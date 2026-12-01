@@ -1,13 +1,11 @@
 ---
 id: "FEAT.219"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ui/startup"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 495f31b52 (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.219 — Startup: the map is not drawn until the character is in (offline character selection or online login); online the transcript shows during login

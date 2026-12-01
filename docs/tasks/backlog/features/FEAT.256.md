@@ -1,13 +1,11 @@
 ---
 id: "FEAT.256"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 7592b4ad4 (2026-11-14) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.256 — Godot Window popups stand in the dialog region (inventory bulk and destination dialogs, Keys help)

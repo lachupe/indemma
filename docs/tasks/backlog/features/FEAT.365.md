@@ -1,13 +1,11 @@
 ---
 id: "FEAT.365"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-11-30: Branch feat/client-bindings is merged into main: KeyMap/KeyMigration/OrderKeys deleted (0eb12c0ca), InputBindings the one resolver, client_bindings_sm"
 ---
 
 # FEAT.365 — Client language 1a: every key and menu entry a binding to a command; #do and the key table removed

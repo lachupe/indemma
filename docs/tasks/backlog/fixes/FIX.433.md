@@ -1,13 +1,11 @@
 ---
 id: "FIX.433"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "ui/offline"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 17678601c (2026-11-10) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.433 — Offline door opening feels slow: check the leaf's animation speed

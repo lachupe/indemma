@@ -1,13 +1,11 @@
 ---
 id: "FIX.721"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 0c1ef55fe (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.721 — The data collection program's dialog opens over the start panel on a first start
