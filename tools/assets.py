@@ -119,8 +119,14 @@ def change_set(root, lib, paths_, add):
     for name, wanted in sorted(by_pack.items()):
         folder, files = lib[name]
         chosen = release_set.listed(root, name)
+        if chosen is None and add:
+            # A pack without a list ships whole; adding the first file would turn the release into that one file and the
+            # next pull would take the rest away (FEAT.440 review, finding 9).
+            raise ValueError("pack %s has no release list (%s/%s.txt): it ships whole, and a first `add` would cut it to the "
+                             "added files; write the list first (every file that is released today)" % (
+                                 name, release_set.RELEASE_DIR, name))
         if chosen is None:
-            chosen = set(files) if not add else set()
+            chosen = set(files)
         new = (chosen | wanted) if add else (chosen - wanted)
         if new != chosen:
             release_set.write(root, name, folder, new)
@@ -434,6 +440,12 @@ def main(argv=None):
         print("then: commit data/release/; tools/store.sh pull --local brings them here" if changed else "already released")
         return 0
     if a.cmd == "retire":
+        # One normal form for every guard below (finding 8): ./assets/x, assets//x, an absolute path and res://assets/x are
+        # the same file; the reserved and used checks compare these, as change_set does.
+        def normal(p):
+            hit = split_path(os.path.relpath(p, ROOT) if os.path.isabs(p) else p, lib)
+            return "%s/%s" % (lib[hit[0]][0], hit[1]) if hit else p
+        a.paths = [normal(p) for p in a.paths]
         held = {f: why for why, ps in all_reservations(ROOT, lib).items() for f in ps}
         kept = [p for p in a.paths if (p[6:] if p.startswith("res://") else p) in held]
         if kept and not a.force:

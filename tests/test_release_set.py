@@ -29,6 +29,13 @@ class Members(unittest.TestCase):
         self.assertEqual(rs.members(names, {"kit/a.glb"}),
                          {"kit/a.glb", "kit/a.glb.import", "kit/README.md", "LICENSE.txt"})
 
+    def test_a_model_called_notice_is_not_a_licence_file(self):
+        """Finding 7: Notice_Board.glb and its picture, import and low copies are models; documents stay licences."""
+        for model in ("a/Notice_Board.glb", "a/Notice_Board_Image_0.jpg", "a/Notice_Board.glb.import", "a/Credits_1.2"):
+            self.assertFalse(rs.is_licence(model), model)
+        for doc in ("a/LICENSE.txt", "a/License", "a/README.md", "a/notice.html", "a/Credits.pdf", "a/.gdignore"):
+            self.assertTrue(rs.is_licence(doc), doc)
+
     def test_a_listed_file_the_pack_lacks_is_not_held(self):
         self.assertEqual(rs.members(["a.png"], {"gone.png"}), set())
 

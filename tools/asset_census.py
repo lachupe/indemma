@@ -330,6 +330,21 @@ def library_files(root=ROOT):
     return files, where
 
 
+def missing_manifests(root=ROOT):
+    """The library packs data/store.json names whose manifest the store checkout does not hold (a main merged in with a
+    newer pack version and no `tools/store.sh pull` yet): such a pack contributes no library files, so the check cannot see
+    what it lacks (FEAT.440 review, finding 5). [] where there is no store checkout; None where there is a record of
+    packs but no store checkout to read them from."""
+    import store_check
+    record, repo = store_check.load_record(root) or {}, store_check.store_paths.store_repo()
+    packs = {n: e for n, e in record.get("packs", {}).items() if n != "world"}
+    if not packs:
+        return []
+    if not os.path.isdir(repo):
+        return None
+    return sorted(n for n, e in packs.items() if store_check.manifest_of(repo, e) is None)
+
+
 def git_files(root, tracked=None):
     """(code roots, data nodes) of git: the game's code, and the data files the game may read."""
     if tracked is None:
@@ -1048,6 +1063,13 @@ def cmd_check(a):
     """The census over the library, then release_problems(); --add-missing puts the used files the set lacks in it."""
     packs, world, not_in = store_packs()
     library = library_files(ROOT)
+    lacking = missing_manifests(ROOT)
+    if lacking is None or lacking:
+        print("asset census check: %s: no verdict (exit 75; run tools/store.sh pull)" % (
+            "data/store.json names packs but there is no store checkout at the path this machine uses" if lacking is None else
+            "the store checkout lacks the manifest of pack(s) %s (data/store.json names a newer version than it holds)" % ", ".join(lacking)),
+              file=sys.stderr)
+        return 75
     if not library[0]:
         print("asset census check: no store checkout or record here: nothing to check")
         return 0
