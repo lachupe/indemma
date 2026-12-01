@@ -303,7 +303,7 @@ func set_pinned(on: bool) -> void:
 	pinned = on
 	pin_button.set_pressed_no_signal(on)
 	pin_button.text = "Pinned" if on else "Pin room"
-	pin_button.add_theme_color_override("font_color", HudStyle.TITLE if on else HudStyle.TEXT)
+	HudStyle.tint(pin_button, &"title" if on else &"text")
 	write_title()
 
 func write_title() -> void:
@@ -405,7 +405,7 @@ func fold(named: String, content: Control, words: String = "", rule: bool = fals
 	head.focus_mode = Control.FOCUS_NONE
 	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	HudStyle.bare_button(head, "", NOTE_SIZE if rule else HEADING_SIZE)
-	head.add_theme_color_override("font_color", DEV_COLOUR if rule else HudStyle.TITLE)
+	HudStyle.tint(head, &"accent" if rule else &"title")
 	var label: String = ("── %s ──" % named) if rule else named.to_upper()
 	var open: bool = bool(open_folds.get(named, false))
 	head.text = fold_head(label, words, open)
