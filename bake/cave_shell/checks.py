@@ -7,6 +7,7 @@ import struct
 
 import numpy as np
 
+from bake.cave_shell import packing
 from bake.cave_shell.field import segment
 from bake.cave_shell.rooms import CELL
 
@@ -71,7 +72,7 @@ FORMATION_HEAD = 18   # a formations section's room: u32 id, f32 x, z, floor, u1
 PIECE = 10
 
 
-def tile_fault(raw: bytes) -> str:
+def tile_fault(raw: bytes, point_bytes: int = packing.POINT_BYTES) -> str:
     """Why a tile's (or a secret patch's) bytes would not read whole as CaveShellFile.decode_tile() reads them, "" when they do."""
     at = 0
     while at < len(raw):
@@ -80,11 +81,11 @@ def tile_fault(raw: bytes) -> str:
         points, count = struct.unpack_from("<II", raw, at + 1)
         if points <= 0 or points > 0xFFFF or count % 3:
             return "a batch with no points, too many, or a broken triangle"
-        end = at + 21 + points * 11 + count * 2
+        end = at + 21 + points * point_bytes + count * 2
         if end > len(raw):
             return "a batch's points or triangles run past its tile's end"
-        low = np.frombuffer(raw, np.uint8, count, at + 21 + points * 11).astype(np.int64)
-        high = np.frombuffer(raw, np.uint8, count, at + 21 + points * 11 + count).astype(np.int64)
+        low = np.frombuffer(raw, np.uint8, count, at + 21 + points * point_bytes).astype(np.int64)
+        high = np.frombuffer(raw, np.uint8, count, at + 21 + points * point_bytes + count).astype(np.int64)
         if count and int((np.cumsum(low | high << 8) & 0xFFFF).max()) >= points:
             return "a batch's triangles name points it does not have"
         at = end
@@ -132,7 +133,7 @@ def read_header(path):
     """(header, where the sections start, the file's bytes) of a cave_shell.bin."""
     with open(path, "rb") as handle:
         data = handle.read()
-    if data[:4] != b"CSH5":
+    if data[:4] not in (packing.MAGIC, packing.OLD_MAGIC):
         raise ValueError("%s is not a shell file" % path)
     length = struct.unpack_from("<I", data, 4)[0]
     return json.loads(data[8:8 + length]), 8 + length, data
@@ -144,6 +145,7 @@ def file_faults(path):
     room map smaller than 2 by 2 cells. [] for a sound file."""
     from compression import zstd
     header, start, data = read_header(path)
+    point_bytes = packing.POINT_BYTES if data[:4] == packing.MAGIC else packing.OLD_POINT_BYTES
     kinds = len(header.get("formations", []))
     out = []
 
@@ -166,12 +168,12 @@ def file_faults(path):
         for storey, cells in row.get("storeys", {}).items():
             for cell, at in cells.items():
                 raw = section(frame, "tile %s %s" % (storey, cell), at)
-                if raw is not None and tile_fault(raw):
-                    out.append("%s tile %s %s: %s" % (frame, storey, cell, tile_fault(raw)))
+                if raw is not None and tile_fault(raw, point_bytes):
+                    out.append("%s tile %s %s: %s" % (frame, storey, cell, tile_fault(raw, point_bytes)))
         for key, patch in row.get("secrets", {}).items():
             raw = section(frame, "secret " + key, patch["block"])
-            if raw is not None and tile_fault(raw):
-                out.append("%s secret %s: %s" % (frame, key, tile_fault(raw)))
+            if raw is not None and tile_fault(raw, point_bytes):
+                out.append("%s secret %s: %s" % (frame, key, tile_fault(raw, point_bytes)))
         for storey, cells in row.get("formations", {}).items():
             for cell, at in cells.items():
                 raw = section(frame, "formations %s %s" % (storey, cell), at)
