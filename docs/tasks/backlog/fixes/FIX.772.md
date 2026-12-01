@@ -63,3 +63,8 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+A1 (branch fix/772-account-keys): the character select preselects on a first list the character played last (the
+  last profile's MUME character, ProfilesController.last_played_character()) where it is listed and not in the game,
+  else the only one that can be played; a selection whose character leaves the list is dropped, not replaced. Enter
+  plays the selected character, Up and Down choose a row, as the offline and profile lists do. Tests:
+  account_select_smoke (Down), account_screen_smoke, account_profiles_smoke, account_pager_smoke.
