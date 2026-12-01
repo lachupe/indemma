@@ -88,6 +88,20 @@ class PackPush(test_store_check.Packs):
             store_check.restore(kept[0]['name'])
         self.assertEqual(b.read(own), b'my own model')
 
+    def test_a_checkout_that_lost_a_file_cannot_shrink_the_store_without_prune(self):
+        """FEAT.440 review finding 4 (ADR 0196: no tool removes a library file): a checkout that is not whole (a pull that
+        stopped) must not send its pack whole; the store keeps the file and the push says why, before anything is copied."""
+        b = self.pulled_machine()
+        os.remove(os.path.join(b.root, IMPORT))
+        code, stop, out = b.call(store_check.push, only=['props'])
+        self.assertEqual(code, 'stop', out)
+        self.assertIn('are not in this checkout', stop)
+        self.assertIn('--prune', stop)
+        self.assertTrue(os.path.exists(os.path.join(b.repo, 'packs/props/kit/rock.glb.import')))
+        out = self.pushed(b, only=['props'], prune=True)
+        self.assertIn('1 removed', out)
+        self.assertFalse(os.path.exists(os.path.join(b.repo, 'packs/props/kit/rock.glb.import')))
+
     def test_a_digest_whose_bytes_are_not_in_the_store_is_refused_and_named(self):
         b = self.pulled_machine()
         f = os.path.join(b.root, IMPORT)

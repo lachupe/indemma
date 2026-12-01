@@ -25,17 +25,21 @@ class Errors:
 			errors += 1
 		lock.unlock()
 
-## One batch of a triangle (pack_tile()'s layout): `points` points, the indices given, steps from the one before.
-static func batch(points: int, index: Array[int]) -> PackedByteArray:
+## One batch of a triangle (pack_tile()'s layout): `points` points, the indices given, steps from the one before; `size` bytes a point
+## (CaveShellFile.POINT_BYTES, or POINT_BYTES_OLD for a file before FEAT.453). Each point's first layer is 2, its share of it 255.
+static func batch(points: int, index: Array[int], size: int = CaveShellFile.POINT_BYTES) -> PackedByteArray:
 	var out := PackedByteArray()
 	out.resize(21)
 	out[0] = 1
 	out.encode_u32(1, points)
 	out.encode_u32(5, index.size())
 	var body := PackedByteArray()
-	body.resize(points * 11)
+	body.resize(points * size)
 	for k: int in range(points):
 		body[k] = 1   # x steps
+	if size == CaveShellFile.POINT_BYTES:
+		body[points * 11] = 2      # the first point's layer a, steps after it 0: every point's
+		body[points * 13] = 255    # and its share of it
 	out.append_array(body)
 	var low := PackedByteArray()
 	var high := PackedByteArray()
@@ -50,15 +54,15 @@ static func batch(points: int, index: Array[int]) -> PackedByteArray:
 	return out
 
 ## A shell file of one frame with one tile `raw` (packed whole) and one fields block `fields`.
-static func shell_file(raw: PackedByteArray, fields: PackedByteArray) -> PackedByteArray:
+static func shell_file(raw: PackedByteArray, fields: PackedByteArray, magic: String = CaveShellFile.MAGIC) -> PackedByteArray:
 	var tile: PackedByteArray = raw.compress(FileAccess.COMPRESSION_ZSTD)
 	var block: PackedByteArray = fields.compress(FileAccess.COMPRESSION_ZSTD)
-	var header: Dictionary = {"tile": 128.0, "formations": [], "frames": {"space:a": {"rock": "6a6058", "rooms": ["7"], "halls": {}, "doors": {},
+	var header: Dictionary = {"tile": 128.0, "layers": ["", "ice", "hewn"], "formations": [], "frames": {"space:a": {"rock": "6a6058", "rooms": ["7"], "halls": {}, "doors": {},
 		"ways": {"7": {"up": {"at": [2.4, 4.2], "facing": 270.0, "way": "stairs", "size": [1.8, 3.4], "opening": [2.4, 4.2], "hidden": false},
 			"down": {"at": [-4.2, 4.2], "facing": 90.0, "way": "ladder", "size": [1.4, 1.3], "opening": [-4.2, 4.0], "hidden": true}}},
 		"storeys": {"0": {"0,0": [0, tile.size(), raw.size()]}}, "formations": {}, "secrets": {}, "fields": [tile.size(), block.size(), fields.size()]}}}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
-	var out: PackedByteArray = "CSH5".to_ascii_buffer()
+	var out: PackedByteArray = magic.to_ascii_buffer()
 	var length := PackedByteArray()
 	length.resize(4)
 	length.encode_u32(0, text.size())
@@ -98,13 +102,30 @@ func run() -> void:
 	check(file.owns("7"), "the header names its room")
 	check_eq((file.batches_of(row) as Array).size(), 1, "a whole tile reads as its one batch")
 	check(file.field_of("7") != null, "a 3 by 3 room map reads")
-	check_eq(file.look_of("space:a"), "6a6058", "a frame with no stone is drawn as the land's rock (B9)")
-	file.frames["space:a"]["stone"] = "ice"
-	check_eq(file.look_of("space:a"), "6a6058|ice", "a frame's stone rides on its look, the key its materials are made by")
-	check_eq(CaveShellDraw.stone_of(file.look_of("space:a")), "ice", "and is read back off it")
-	check_eq(CaveShellDraw.colour_of(file.look_of("space:a")), Color.html("6a6058"), "with its colour")
-	check_eq(CaveShellDraw.stone_of("6a6058"), "", "a look with no stone has none")
-	file.frames["space:a"].erase("stone")
+	check_eq(file.look_of("space:a"), "6a6058", "a frame's look is its rock colour: its surfaces ride on its points (FEAT.453)")
+	check_eq(CaveShellDraw.colour_of(file.look_of("space:a")), Color.html("6a6058"), "read back as a colour")
+	check_eq(file.layers, ["", "ice", "hewn"], "the header names the surfaces in the order of the points' layer bytes")
+	var arrays: Array = (file.batches_of(row) as Array)[0][1]
+	var first: PackedByteArray = arrays[Mesh.ARRAY_CUSTOM0]
+	check(first.size() == 12 and first[0] == 2 and first[4] == 2 and first[2] == 255 and first[10] == 255,
+		"each point's surfaces are four bytes in CUSTOM0: its layer, the next, its share (FEAT.453)")
+	check_eq((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray).size(), 12, "and four in CUSTOM1: the overlays")
+	var mesh := ArrayMesh.new()
+	CaveShellFile.add_batch(mesh, arrays)
+	check(mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0, "a batch's surfaces go into its mesh")
+	var old_path: String = path.get_basename() + "_old.bin"
+	write(old_path, shell_file(batch(3, [0, 1, 2], CaveShellFile.POINT_BYTES_OLD), fields_of(7, 3, 3), CaveShellFile.MAGIC_OLD))
+	var old: CaveShellFile = CaveShellFile.read(old_path)
+	var old_batches: Array = old.batches_of(old.frames["space:a"]["storeys"]["0"]["0,0"])
+	check(old_batches.size() == 1 and old_batches[0][1][Mesh.ARRAY_CUSTOM0] == null, "a file before FEAT.453 still reads, with no surfaces")
+	DirAccess.remove_absolute(old_path)
+	# The surfaces' texture arrays: a slice for each surface the file names, in its order; a file naming a surface they lack gets none.
+	var stones: Dictionary = CaveShellDraw.stone_arrays(CaveShellDraw.CAVE_STONE_LAYERS)
+	if ResourceLoader.exists(CaveShellDraw.CAVE_STONES["stone_maps"]):
+		check(stones.size() == 2 and (stones["stone_maps"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size()
+			and (stones["stone_normals"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size(), "the arrays hold a slice a surface")
+		check(CaveShellDraw.stone_arrays([""]).size() == 2, "an older file's land rock is slice 0")
+	check(CaveShellDraw.stone_arrays(["", "granite"]).is_empty(), "a surface the arrays lack: no arrays, the flat colour")
 
 	# The bake's spot of a way (B10c): read whole, {} where the header has none or a record is short.
 	var spot: Dictionary = file.way_spot("7", "up")

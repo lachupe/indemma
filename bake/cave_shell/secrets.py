@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.cave_shell import mesh, packing, rooms as R, surface
+from bake.cave_shell import mesh, packing, rooms as R, surface, tone
 from bake.cave_shell.field import STUB_PAST, StoreyField
 
 INWARD = 6.5      # units the patch reaches into the room from its side, at least
@@ -165,6 +165,6 @@ def patches(place, storey, grown=(), main=None, which=None):
             row["end"] = [round(a[0], 3), round(-a[1], 3), round(b[0], 3), round(-b[1], 3), round(r.floor - 0.3, 3), round(r.floor + clear[1] + 0.6, 3)]
             if door is not None:
                 door.setdefault("clear", clear)
-        raw = packing.pack_tile(packing.one_block(parts), lambda v: surface.at(f, v))
+        raw = packing.pack_tile(packing.one_block(parts), lambda v: surface.at(f, v), lambda v, floor: tone.layers_at(f, v[:, 0], -v[:, 2], floor))
         out.append(("%s:%s" % (room, word), row, raw))
     return out

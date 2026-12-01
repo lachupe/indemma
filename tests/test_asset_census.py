@@ -69,6 +69,17 @@ class ScratchTree(unittest.TestCase):
         self.assertTrue(chain[0].startswith("assets/p/holder.tscn:"), chain)
         self.assertTrue(chain[-1].startswith("src/s.gd:"), chain)
 
+    def test_the_asset_list_is_never_silently_absent(self):
+        """FEAT.440 review finding 2: a list built from the checkout wins, then the stored one (named stale), else none."""
+        built = {"release": "checkout", "pieces": {}}
+        self.put("stored.json", json.dumps({"release": "abc", "pieces": {}}))
+        stored = os.path.join(self.root, "stored.json")
+        self.assertEqual(ac.resolve_asset_list("", build=lambda: built, stored=stored)[0], built)
+        old, how = ac.resolve_asset_list("", build=lambda: None, stored=stored)
+        self.assertEqual(old["release"], "abc")
+        self.assertIn("older than this checkout", how)
+        self.assertEqual(ac.resolve_asset_list("", build=lambda: None, stored=os.path.join(self.root, "none.json")), (None, ""))
+
     def test_a_material_the_models_import_names_is_used(self):
         """ADR 0196: a used model ships what its .import names (use_external/path), not only what its glb names."""
         self.put("src/a.gd", 'const MODEL: String = "res://assets/p/Axe.glb"\n', True)

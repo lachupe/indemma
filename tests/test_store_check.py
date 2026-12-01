@@ -559,7 +559,7 @@ class Packs(StoreRepo):
         v1 = self.a.read('indemma/data/store.json')
         self.a.write('indemma/assets/props/kit/rock.glb', b'G2' * 100)
         os.remove(os.path.join(self.a.root, 'assets/props/README.md'))
-        self.pushed()
+        self.pushed(prune=True)
         self.assertFalse(os.path.exists(os.path.join(self.a.repo, 'packs/props/README.md')), 'the store\'s tree is the new version')
         self.assertFalse(os.path.exists(os.path.join(self.a.repo, 'packs')) and
                          [f for f in os.listdir(os.path.join(self.a.repo, 'packs')) if f.startswith('world-')], 'no world in the main tree')
@@ -661,7 +661,7 @@ class Packs(StoreRepo):
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
         os.remove(os.path.join(self.a.root, 'assets/props/kit/rock_Image_0.png'))
-        self.pushed()
+        self.pushed(prune=True)
         b.write('indemma/data/store.json', self.a.read('indemma/data/store.json'))
         return b
 
