@@ -18,6 +18,13 @@ extends RefCounted
 # platform and two files that share one flat remote name with different sums (sources are flat). An installed
 # manifest that holds a release back (`held`: the player went back from it) plans nothing while that release is the
 # remote one.
+#
+# Rollback protection (the 2026-12-01 launcher review, F1): every published manifest carries a signed `serial` that only
+# grows and its `kind` (base or delta). The installed manifest keeps `newest`, the highest serial it ever took (Go back
+# keeps it too). A remote release below it (an older signed release served again, or the base alone while a newer delta
+# is installed and the delta's host answers "not there") is not installed: the plan is held on the installed release
+# (`older`), and the player plays what is there. A base manifest of kind delta is a problem; a delta of kind base is
+# ignored. Manifests made before the serial count as serial 0.
 
 const BASE: String = "base"
 const DELTA: String = "delta"
@@ -58,8 +65,11 @@ var notes: PackedStringArray = []
 var restart: bool = false
 ## The installed manifest to write last.
 var manifest: Dictionary = {}
-## The remote release is the one the player went back from: nothing is fetched or switched.
+## The remote release is the one the player went back from, or older than the newest installed (`older`): nothing is
+## fetched or switched.
 var held: bool = false
+## The remote release's serial is below the newest this install took: not installed (rollback protection).
+var older: bool = false
 
 
 ## The plan to bring the install (`installed`, null when there is none) to the remote release. `size_of(file)` gives an
@@ -71,8 +81,13 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 		plan.problems.append("no base manifest")
 		return plan
 	plan.problems.append_array(base.problems)
+	if base.kind != "" and base.kind != BASE:
+		plan.problems.append("the base release's manifest is of kind %s" % base.kind)
 	var laid_over: ReleaseManifest = delta
-	if delta != null and not delta.problems.is_empty():
+	if delta != null and delta.kind != "" and delta.kind != DELTA:
+		plan.notes.append("the delta's manifest is of kind %s: ignored" % delta.kind)
+		laid_over = null
+	elif delta != null and not delta.problems.is_empty():
 		plan.notes.append_array(delta.problems)
 		laid_over = null
 	elif delta != null and delta.base != base.release:
@@ -147,9 +162,19 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 				if not named.has(part.file) and part.file not in plan.removed and safe_path(part.file):
 					plan.removed.append(part.file)
 	var release: String = laid_over.release if laid_over != null else base.release
+	var serial: int = laid_over.serial if laid_over != null else base.serial
+	var floor: int = maxi(installed.newest, installed.serial) if installed != null else 0
 	plan.manifest = {"schema": ReleaseManifest.SCHEMA, "release": release, "base": base.release, "platform": platform,
-		"packs": packs}
-	if installed != null and not installed.held.is_empty() and installed.held == release:
+		"serial": serial, "newest": maxi(floor, serial), "packs": packs}
+	if serial < floor:
+		plan.held = true
+		plan.older = true
+		plan.fetches.clear()
+		plan.removed.clear()
+		plan.restart = false
+		plan.notes.append("the server offers release %s (serial %d), older than the newest this install took (serial "
+			% [release, serial] + "%d): staying on %s" % [floor, installed.release])
+	elif installed != null and not installed.held.is_empty() and installed.held == release:
 		plan.held = true
 		plan.fetches.clear()
 		plan.removed.clear()
@@ -159,15 +184,22 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 	return plan
 
 
-## A file path the install may write: relative, inside the root, not in the launcher's own folders.
+## The launcher's own files, which no entry may name (compared lower-case).
+const OWN_FILES: PackedStringArray = ["launcher.cfg", "launcher-settings.cfg", "packs/manifest.json"]
+
+
+## A file path the install may write: relative, inside the root, not in the launcher's own folders or files. Windows
+## folds case and drops a trailing dot or space from a name, so no piece may end in one and the launcher's folders and
+## files are compared lower-case (the 2026-12-01 launcher review, F14).
 static func safe_path(file: String) -> bool:
 	if file.is_empty() or file.is_absolute_path() or file.begins_with("/") or "\\" in file or ":" in file:
 		return false
 	for piece: String in file.split("/"):
-		if piece == ".." or piece == ".":
+		if piece.is_empty() or piece.ends_with(".") or piece.ends_with(" "):
 			return false
-	var top: String = file.get_slice("/", 0)
-	return top != ".update" and top != ".previous" and not top.begins_with(".update")
+	var lower: String = file.to_lower()
+	var top: String = lower.get_slice("/", 0)
+	return top != ".previous" and not top.begins_with(".update") and lower not in OWN_FILES
 
 
 ## Whether an entry belongs on this platform: every pack does; an engine only when it is this platform's

@@ -6,9 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "user"
 branch: "fix/stabilize-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 ---
 
 # FIX.756 — Session smokes red on main: SessionGate (FIX.714) not in the readers' OUTSIDE list nor the listeners' recorded order

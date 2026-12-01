@@ -1,13 +1,11 @@
 ---
 id: "FEAT.400"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "gameplay/input"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: f3aa5c61f (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.400 — Doors by variable: retire #door; pick a door into $door from $map.door.<dir>

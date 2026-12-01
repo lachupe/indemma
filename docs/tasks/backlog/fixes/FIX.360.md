@@ -1,13 +1,11 @@
 ---
 id: "FIX.360"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "tooling"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 6a8b887cd (2026-11-03) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.360 — sync_checkout skips the store pull after a land.sh --no-tests landing that changed the world pack
