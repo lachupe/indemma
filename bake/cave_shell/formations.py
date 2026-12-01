@@ -91,7 +91,8 @@ class RoomGrid:
         self.off = off
         self.floor = mesh.floor_field(f, self.X, self.Y, -self.depth, mesh.SEED) - r.floor
         base = mesh.heights(f, self.X, self.Y)[1]
-        self.roof = mesh.roof_field(self.X, self.Y, -self.depth, base, f.blended(self.X, self.Y, "soft"), mesh.SEED) - r.floor
+        self.roof = mesh.roof_field(f, self.X, self.Y, -self.depth, base, mesh.SEED) - r.floor
+        self.head = HEAD * r.size.head
         e = 0.1
         gx, gy = -f(self.X + e, self.Y) + f(self.X - e, self.Y), -f(self.X, self.Y + e) + f(self.X, self.Y - e)
         size = np.maximum(np.hypot(gx, gy), 1e-9)
@@ -110,7 +111,7 @@ def allowed(g, k, scale):
         fit = tall / (k.size * scale)
         return (g.depth >= radius + ROOF_LEAN * 0.5) & (g.off >= radius + k.aisle) & (fit >= COLUMN_STRETCH[0]) & (fit <= COLUMN_STRETCH[1])
     tip = g.roof + ROOF_SINK - k.size * scale
-    return (g.depth >= radius + ROOF_LEAN) & (tip - g.floor >= LEAST_TIP) & ((g.off >= radius) | (tip - g.floor >= HEAD))
+    return (g.depth >= radius + ROOF_LEAN) & (tip - g.floor >= LEAST_TIP) & ((g.off >= radius) | (tip - g.floor >= g.head))
 
 
 def piece(g, r, k, at, scale, rng):
@@ -134,7 +135,7 @@ def piece(g, r, k, at, scale, rng):
 
 def plan_room(f, r):
     """The pieces of room `r`, the same on every bake."""
-    if r.owner != "natural" or r.wet:
+    if r.form != "natural" or r.wet:
         return []
     g = RoomGrid(f, r)
     rng = np.random.default_rng(zlib.crc32(("formations:" + r.id).encode()))

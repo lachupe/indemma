@@ -58,7 +58,7 @@ class Falls(unittest.TestCase):
         self.assertEqual(walled, [], "a fall's bottom room has a kit wall: %s" % ", ".join(walled[:20]))
         if os.path.exists(SHELL):
             with open(SHELL, "rb") as handle:
-                handle.read(4)                                  # b"CSH5" (bake/cave_shell/step.py)
+                handle.read(4)                                  # packing.MAGIC (bake/cave_shell/step.py)
                 size = int.from_bytes(handle.read(4), "little")
                 header = json.loads(handle.read(size))
             shelled = sorted({r for f in header.get("frames", {}).values() for r in f.get("rooms", [])} & fallen, key=int)

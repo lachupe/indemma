@@ -73,7 +73,7 @@ func take_up(batches: Variant, id: String, colour: String, row: Dictionary) -> v
 	for one: Array in (batches as Array):
 		var batch: int = one[0]
 		var mesh: ArrayMesh = within if batch == CaveShellDraw.HIGH or batch == CaveShellDraw.DARK else seen
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, one[1])
+		CaveShellFile.add_batch(mesh, one[1])
 		mesh.surface_set_material(mesh.get_surface_count() - 1, _draw.material_for(batch, colour))
 	var node := Node3D.new()
 	node.name = "Secret_%d" % _built.size()
