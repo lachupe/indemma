@@ -25,7 +25,7 @@ POINT_BYTES = 6 + 2 + 3 + LAYER_BYTES
 POINT_BYTES_OF = {MAGIC: POINT_BYTES, b"CSH6": 6 + 2 + 3 + 7, b"CSH5": 6 + 2 + 3}     # every file still read whole, as the game reads them
 FLOOR_BATCHES = (0, 5)  # the floor and the bed under water: they take the rooms' floor surfaces
 # Which batch a part is drawn in. 3 and 4 are seen only from inside, the others from the map camera too.
-BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "bed": 5}
+BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "lid": 4, "bed": 5}     # lid: a way's lining's far end (ways.lining())
 
 
 def octahedral(n):

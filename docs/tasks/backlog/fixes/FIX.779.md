@@ -1,0 +1,47 @@
+---
+id: "FIX.779"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+stage: "gate"
+branch: "fix/cave-way-shafts-779"
+---
+
+# FIX.779 — Grey gap at a corner of the cave ceiling (Troll Warrens lair 6858)
+## Goal and scope
+
+In the Troll Warrens' lair (6858), a grey gap shows at a corner of the cave ceiling in first person: the background shows through
+where the ceiling should close. Owned: bake/cave_shell/mesh.py (ceiling, roof_field, the cap and rim) or the draw's map/inside batches
+(src/runtime/world/cave_shell_draw.gd).
+
+## Acceptance
+
+- No gap in a cave's ceiling in first person: the ceiling closes against the walls everywhere.
+
+## Validation
+
+Off-screen pictures of the same views before and after, through the laptop (the picture machine).
+
+## Decisions and evidence
+
+Found in the Caves session's pictures of the landed FEAT.453 A+B1 (2026-12-01); the user has seen them.
+Picture: <storage>/caves/pictures-453-ab1/raw/warrens-6858-eyes-n.png (top right corner). Not yet known whether it is a hole in the baked mesh or a batch the
+first-person view does not draw (HIGH, DARK).
+
+## Handoff / resume
+
+Updated: 2026-12-01 CET
+Commit: none
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented (with FIX.779 and FIX.780 together, one cause: a way's opening was the box of triangles it touched, nothing round it):
+bake/cave_shell/ways.py opening_field() (a rounded box, corners 0.9 of its short half side, edge wandering 0.22 units), cut_shafts() by it,
+and lining(): a ring of rock 1.5 units outside the opening from the floor down a storey (a way down) or from the ceiling up 3 units
+(a way up), facing in, closed by a dark lid (part "lid", the dark batch) facing back toward the room.
+Validation: tests/test_cave_shell_ways.py (rounded, wandering edge; lining faces in; lid faces the room); trial bake of the
+Warrens, Dunland and the glacier ice cave: 0 file faults (<storage>/caves/dry779). Pictures after the package's bake.
+Next action: pictures of 6858 (ceiling corner) and 6860 (stairs down) after the bake
+Blockers / unverified: no picture yet
