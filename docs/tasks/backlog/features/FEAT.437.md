@@ -47,3 +47,8 @@ Implemented: nothing
 Validation: none
 Next action: build it in the order above
 Blockers / unverified: none
+Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition and its bar, what is known of the
+  creature, then its line in the room and its description, the equipment; the marks in a foot row under everything, the
+  other verbs by the subject; the action column goes under the left one where the region is narrower than both
+  (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
+  and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.
