@@ -236,6 +236,8 @@ class StoreyField:
         only round it."""
         self.place, self.storey, self.seed, self.window = place, storey, seed, window
         self.members = place.on(storey)
+        self._shapes = {}       # room id -> shape(): the numbers of its outline, made once
+        self.reaching = any(r.reach for r in self.members)     # vast() has a hollow to make
         self.built = place.built_on(storey)
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
@@ -299,16 +301,31 @@ class StoreyField:
             value = value * (1.0 - share) + share * getattr(FINISHES["finished"], name)
         return value
 
-    def bent(self, px, py):
+    def bent(self, px, py, fade=None):
+        """The plan points read through the wander; `fade`: their clearance(), where the caller has it already."""
         we, wn = face_line.warp(px, py)
         share, fine = self.blended(px, py, "wander"), self.blended(px, py, "fine")
-        fade = self.clearance(px, py)
+        fade = self.clearance(px, py) if fade is None else fade
         s = self.seed
         fx = (value_noise(px / 7.3 + s, py / 7.3 + 3.1) - 0.5) * 2
         fy = (value_noise(px / 7.3 + 11.9, py / 7.3 + s) - 0.5) * 2
         return px + fade * (fine * fx - share * we), py + fade * (fine * fy - share * wn)
 
     def room_shape(self, qx, qy, r):
+        """Room `r`'s hollow at bent points: its outline's numbers depend on the room and the seed alone, made once a field (shape())."""
+        circle, a, b, c, d, e = self.shape(r)
+        if circle:
+            return np.hypot(qx - a, qy - b) - c
+        return rounded_rect(qx, qy, a, b, c, d, e)
+
+    def shape(self, r):
+        """(circle?, the numbers room_shape() reads): (True, cx, cy, radius, 0, 0) or (False, x, y, half width, half depth, corner)."""
+        made = self._shapes.get(r.id)
+        if made is None:
+            made = self._shapes[r.id] = self.make_shape(r)
+        return made
+
+    def make_shape(self, r):
         cx, cy = r.centre
         hx, hy = r.half
         f = FINISHES[r.owner]
@@ -318,7 +335,7 @@ class StoreyField:
         ox = f.jitter * (float(value_noise(np.array(cx / 5.1 + s), np.array(cy / 5.1))) - 0.5) * 1.6
         oy = f.jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
         if r.shape == "circle":
-            return np.hypot(qx - cx, qy - cy) - min(hx, hy) * 0.78
+            return True, cx, cy, min(hx, hy) * 0.78, 0.0, 0.0
         across = min(hx, hy) * share * grow
         # a long room is as wide as a short one and runs its length, its ends kept off the neighbours
         wide = hx - END_MARGIN * (1 - share) if hx > hy * 1.2 else hx * share * grow
@@ -327,12 +344,15 @@ class StoreyField:
         if r.id in self.way_rooms:      # a way up or down stands off the room's middle: the hollow holds the whole room, so that it stands in the open
             wide, tall = max(wide, hx - WAY_ROOM_IN), max(tall, hy - WAY_ROOM_IN)
             across = min(wide, tall)      # its corners stay as round as its finish makes them at this size
-        return rounded_rect(qx, qy, cx + ox, cy + oy, wide, tall, across * f.corner)
+        return False, cx + ox, cy + oy, wide, tall, across * f.corner
 
-    def vast(self, px, py):
-        """The hollow past the rooms of a vast place, in rock round every room not of it; None where the storey has none."""
+    def vast(self, px, py, fade=None):
+        """The hollow past the rooms of a vast place, in rock round every room not of it; None where the storey has none. `fade`: the
+        points' clearance(), where the caller has it already."""
+        if not self.reaching:
+            return None
         out = None
-        fade = self.clearance(px, py)
+        fade = self.clearance(px, py) if fade is None else fade
         wx = fade * (VAST_WANDER * (value_noise(px / 31.0 + 3.7, py / 31.0) - 0.5) * 2 + VAST_FINE * (value_noise(px / 9.0, py / 9.0 + 1.9) - 0.5) * 2)
         wy = fade * (VAST_WANDER * (value_noise(px / 31.0, py / 31.0 + 8.3) - 0.5) * 2 + VAST_FINE * (value_noise(px / 9.0 + 6.1, py / 9.0) - 0.5) * 2)
         for r in self.members:
@@ -356,7 +376,8 @@ class StoreyField:
             return self.distance(px, py, ())
         # a patch: the cut eased out to the tiles' own field over CUT_BLEND in from its edges (but its far end, the way's own), where the
         # game lays it in: the way's melt into the room bends the room's wall near its mouth, and at the patch's edge that stood off the tiles'
-        own, cut = self.distance(px, py, ()), self.distance(px, py, self.cuts)
+        base = self.common(px, py)      # the part both fields share, made once
+        own, cut = self.cut_into(px, py, base, ()), self.cut_into(px, py, base, self.cuts)
         x0, y0, x1, y1 = self.cut_box
         edges = [px - x0, py - y0, x1 - px, y1 - py]
         edges[self.cut_far] = np.full(px.shape, 1e9)
@@ -365,7 +386,12 @@ class StoreyField:
 
     def distance(self, px, py, cuts):
         """The field at plan points with hidden ways `cuts` cut (none for the tiles)."""
-        qx, qy = self.bent(px, py)
+        return self.cut_into(px, py, self.common(px, py), cuts)
+
+    def common(self, px, py):
+        """(bent points, the field up to its ways out): what the field is with any cuts or none; cut_into() goes on from it."""
+        fade = self.clearance(px, py)       # once: bent() and vast() read it at the same points
+        qx, qy = self.bent(px, py, fade)
         d = np.full(px.shape, 1e9)
         for r in self.members:
             d = np.minimum(d, self.room_shape(qx, qy, r))
@@ -384,11 +410,16 @@ class StoreyField:
             d = smin(d, np.hypot(qx - x, qy - y) - BLOCK_RADIUS, MELT_WIDE)
         for x0, y0, x1, y1 in self.place.open_over(self.storey):     # a shaft under a void: hollow, its rock only past it (mesh.open_voids())
             d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
-        far = self.vast(px, py)
+        far = self.vast(px, py, fade)
         if far is not None:
             d = smin(d, far, VAST_MELT)
         for r, direction, _, _ in self.stubs:
             d = smin(d, stub(qx, qy, r, direction), FINISHES[r.owner].melt)
+        return qx, qy, d
+
+    def cut_into(self, px, py, base, cuts):
+        """The field with hidden ways `cuts` cut, from common()'s `base`; `base` is read, never changed."""
+        qx, qy, d = base
         for r, direction, _, _ in cuts:     # unbent: a cut is no walking line, so the wander runs whole round it and would carry its end on past the patch
             d = smin(d, stub(px, py, r, direction), FINISHES[r.owner].melt)
         paths = self.cut_paths if cuts else []
