@@ -125,7 +125,7 @@ const ArchText = preload("res://tests/architecture_text.gd")
 #                   WordLists.compiled(pattern), one compiled object per pattern text. Ratchets down.
 #   kit_side        `kit_side(` (FEAT.67 P2.2 S3.3 C): a land kit wall's doorway is the bake's, the room hangs the leaf alone. Allowlist 0. gem_seat: `Placement.`, `MapProps.seat(`, `ModelFooting.` in gem_stand.gd (FEAT.287): a gem stands on the bake's bed, never seated on read ground. retired_gem_prop: `amon_sul_crown_whole` in src (FEAT.287): the crown's whole-model prop kind is gone, a gem stands only in its socket (tests/test_gems.py holds the data). Allowlist 0.
 #   retired_ring_plank  `plank_door(`, `PLANK_WALL`, `ring_sides`, `LowWallRun.build_gate(`/`gate_of(`/`gate_for(`, `PalisadeRing.inside(`/`baked(`,
-#                   `ring_across(`, `build_wall_tower(`, `WALL_TOWER`, `Town_Wall_Stone_Module`/`Corner_Tower` (FIX.535: a town's wall is the bake's one ring, bake/city_ring.py) in src/runtime (FEAT.67 S3.4 D3): the plank door and a palisaded village's ring and gate are the bake's
+#                   `ring_across(`, `build_wall_tower(`, `WALL_TOWER`, `Town_Wall_Stone_Module`/`Corner_Tower` (FIX.535: a town's wall is the bake's one ring, bake/city_ring.py), `HedgeRing`/`hedged_row`/`ringed_row` (FIX.773: a gem's hedge is that ring too, city_ring.lay_gems()) in src/runtime (FEAT.67 S3.4 D3): the plank door and a palisaded village's ring and gate are the bake's
 #                   (SideDraw), the client keeps no path of its own. Allowlist 0. retired_side_blobs: `ShapeLibrary.make_sphere(` in room_sides.gd (FEAT.67 D1): a packless rock or hedge side's sphere blobs. Allowlist 0.
 #   surround_shell  `CaveShellFile` or a `"shell"` key in instance_surround.gd and surround_*.gd (FIX.652 option C): who owns the rock in a cave
 #                   shell's frame is the bake's per point (bake/frame_land.py SHELL, FrameLandFile.shell_plane()), never a partition of the
@@ -375,7 +375,7 @@ const KINDS: Dictionary[String, String] = {
 	"regex_new": "RegEx\\.new\\(",
 	"room_text": "get\\(\"name\", \"\"\\)\\) \\+ \"", "kit_side": "\\bkit_side\\(", "retired_side_blobs": "\\bShapeLibrary\\.make_sphere\\(", "gem_seat": "\\bPlacement\\.|\\bMapProps\\.seat\\(|\\bModelFooting\\.", "retired_gem_prop": "\\bamon_sul_crown_whole\\b",
 	"retired_side_deciders": "\\b(?:RoomTrees\\.build_canopy_boundary|RoomDoors\\.dress_free_gate|CaveKit\\.free_gate_segments|free_gate)\\(|\\bRoomHedges\\.TOWERING\\b|\\b(?:OLD_SMALL|OLD_FACELESS|small_side|faces_miniature|old_builder|OLD_CITY|OLD_NO_BAKE|OLD_NONE)\\b",
-	"retired_ring_plank": "\\bplank_door\\(|\\bPLANK_WALL\\b|\\bring_sides\\b|\\bLowWallRun\\.(?:build_gate|gate_of|gate_for)\\(|\\bPalisadeRing\\.(?:inside|baked)\\(|\\bring_across\\(|\\bbuild_wall_tower\\(|\\bWALL_TOWER\\b|\\bTown_Wall_(?:Stone_Module|Corner_Tower)\\b",
+	"retired_ring_plank": "\\bplank_door\\(|\\bPLANK_WALL\\b|\\bring_sides\\b|\\bLowWallRun\\.(?:build_gate|gate_of|gate_for)\\(|\\bPalisadeRing\\.(?:inside|baked)\\(|\\bring_across\\(|\\bbuild_wall_tower\\(|\\bWALL_TOWER\\b|\\bTown_Wall_(?:Stone_Module|Corner_Tower)\\b|\\b(?:HedgeRing|hedged_row|ringed_row)\\b",
 	# ARCH.28 (2026-10-29): one headless harness. The link's stand-in is OfflineLink (`feed()` goes through MumeLink.receive, the
 	# wire's JSON round trip), never a class of a tool's or a test's own; a tool feeds frames to the link, it does not call a
 	# reader's receive() and copy PackageRouter's fan-out by hand; and a tool does not depend on tests/ (its helpers are in

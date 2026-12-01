@@ -60,10 +60,9 @@ static func stand(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, sp
 
 ## The ring of a gem in its socket (FEAT.287: the Dunlending camp south of 12998), built from its row as the bake decided it once
 ## (surface.json `sockets`, bake/socket_bed.py gates_of(): `enclosure` {kind, culture, gates [{side, offset}]}, `size` [width, depth],
-## `sink`), in the gem's frame (GemStand.stand(): turned PI past the land's), on its bed. Null where the row has no palisade.
+## `sink`), in the gem's frame (GemStand.stand(): turned PI past the land's), on its bed. Null where the row has no palisade. A gem's hedge
+## (Bree, enclosure kind "hedge") is the bake's town ring (bake/city_ring.py lay_gems(), FIX.773), drawn as side pieces: none here.
 static func of_row(row: Dictionary) -> Node3D:
-	if HedgeRing.hedged_row(row):
-		return HedgeRing.of_row(row)
 	if not palisaded_row(row):
 		return null
 	var gates: Array[Dictionary] = row_gates(row)
@@ -80,10 +79,6 @@ static func of_row(row: Dictionary) -> Node3D:
 static func palisaded_row(row: Dictionary) -> bool:
 	var enclosure: Variant = row.get("enclosure")
 	return enclosure is Dictionary and str((enclosure as Dictionary).get("kind", "")) == "palisade" and row.get("size") is Array
-
-## Whether gem row `row` has a ring of either kind, palisade or hedge (HedgeRing).
-static func ringed_row(row: Dictionary) -> bool:
-	return palisaded_row(row) or HedgeRing.hedged_row(row)
 
 ## The ring's frame in the gem's (GemStand.stand(): turned PI past the land's), on its bed (the row's `sink` over the model's bottom).
 static func row_frame(row: Dictionary) -> Transform3D:

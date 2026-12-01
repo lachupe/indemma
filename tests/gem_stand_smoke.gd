@@ -106,21 +106,11 @@ func _run_pieces() -> void:
 	var small: Array[Vector2] = PalisadeRing.run_pieces(Vector2(-3.2, -1.9), [-1.9] as Array[float], own, Vector2(-5.6, 5.6))
 	check(small[0].x - small[0].y * 0.5 >= -5.6 - 1e-3 and small[0].x + small[0].y * 0.5 <= -1.9 + 1e-3, "a wing's piece stays on its side: %s" % small[0])
 
-## Bree's hedge ring (HedgeRing, the user, 2026-11-29): the hedge runs along each side but a gate's gap and an `open` span (the hill closing
-## the north-east), the sides stop a thickness short of each corner where they meet; a schema accepts the kind and refuses a bad `open`.
+## A hedge gem's row (Bree): the schema accepts the kind's `open` spans and its ditch, and refuses a bad one. Its ring is the bake's
+## (bake/city_ring.py lay_gems(), FIX.773: tests/test_city_ring.py), so the game stands none.
 func _hedge_ring() -> void:
-	var gates: Array[Dictionary] = PalisadeRing.row_gates({"enclosure": {"gates": [{"side": "west", "offset": 0.0}]}})
-	var posts: Array[float] = []
-	var west: Array[Vector2] = HedgeRing.side_spans(3, 12.0, 1.4, gates, [], 6.0, posts)
-	check(west.size() == 2 and absf(west[0].y - -3.0) < 1e-3 and absf(west[1].x - 3.0) < 1e-3, "a gate leaves a 6 unit gap in the hedge: %s" % [west])
-	check(absf(west[0].x - (-6.0 + 1.4)) < 1e-3, "a west or east side stops a thickness short of the corner: %s" % [west[0]])
-	var posts_north: Array[float] = []
-	var north: Array[Vector2] = HedgeRing.side_spans(0, 12.0, 1.4, [] as Array[Dictionary], [["north", 1.5, 6.0]], 6.0, posts_north)
-	# along a north side seen from outside, west is + (the gates' convention, PalisadeRing.row_gates()): offsets 1.5..6 east are -6..-1.5
-	check(north.size() == 1 and absf(north[0].x - -1.5) < 1e-3 and absf(north[0].y - 6.0) < 1e-3, "an open span east of 1.5 leaves the north hedge's west part: %s" % [north])
-	check(HedgeRing.side_spans(0, 12.0, 1.4, [] as Array[Dictionary], [["south", 0.0, 2.0]], 6.0, posts_north).size() == 1, "an open span of another side leaves this one whole")
 	var row: Dictionary = {"size": [15.0, 15.0], "enclosure": {"kind": "hedge", "open": [["north", 1.5, 7.5]]}}
-	check(HedgeRing.hedged_row(row) and PalisadeRing.ringed_row(row) and not PalisadeRing.palisaded_row(row), "a hedge row is a ringed row, not a palisaded one")
+	check(not PalisadeRing.palisaded_row(row) and PalisadeRing.of_row(row) == null, "a hedge row stands no ring in the game")
 	check(GemSchema.hedge_open_ok(row["enclosure"]["open"]) and not GemSchema.hedge_open_ok([["up", 0.0, 1.0]]) and not GemSchema.hedge_open_ok([["north", 1.0]]),
 		"an open list is [side, from, to]")
 	check(GemSchema.ditch_fault({"side": ["west", "south"], "width": 1.2, "depth": 1.4, "gaps": [["west", -3.0, 3.0]]}) == "" and
