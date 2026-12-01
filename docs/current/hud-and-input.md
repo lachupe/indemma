@@ -364,8 +364,9 @@ from My profile or another profile. Deleting moves the folder to `.deleted/`.
   MUME writes them, doors in brackets while shut; the secret doors' names on their own line only; a keeper's
   verbs. Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
   switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
-- **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines, MUME's sentence
-  and its verbs as buttons. A left click opens it out of a fight; in a fight a click only selects (a container's or a
+- **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines (name and
+  condition first), MUME's sentence after them, and its verbs as buttons: the first that may be pressed alone on the
+  top row as the primary (`lead_verb()`), the rest in rows under it, the marks last. A left click opens it out of a fight; in a fight a click only selects (a container's or a
   corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
   leaving, the room changing or a fight starting.
 - **One list of verbs** (`SubjectVerbs`): `figure()`, `thing()`, `container()`, `keeper()`, `mount()` give entries

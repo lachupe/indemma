@@ -41,9 +41,13 @@ Review page 7. Drawn/Missing and the Log's automatic lines are wanted words: kee
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: none yet (ticket from the dialogs review)
-Implemented: nothing
-Validation: none
-Next action: build it in the order above
-Blockers / unverified: none
+Updated: 2026-12-01 CET
+Commit: branch feat/inplay-437-cards (slice 1, room details, is feat/inplay-437-room)
+Implemented: slice 2, thing card (thing_card.gd): name and condition first, MUME's sentence after them; the first verb
+  that may be pressed stands alone on the top row as the primary (lead_verb()), the others in rows under it, the marks
+  last. Not changed, with the reason: the hover card keeps its full length (the user, 2026-10-01, asked it to show the
+  mob's known stats when pointed at: "Show mobs' stats that we know, when pointed at the mob with the mouse"); the
+  cards stand in the world's part of the screen (world_rect(), the HUD's free_rect), so they cannot cover a room row.
+Validation: thing_card_smoke (order, lead verb, rows), keeper_card_smoke, hover_card_smoke; quick_gate
+Next action: slice 3, examine (storage/ui/feat436-438-plan.md)
+Blockers / unverified: no capture taken
