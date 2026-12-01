@@ -48,5 +48,15 @@ Implemented: slice 1, room details (room_details_window.gd): opens on the descri
   counts on the head; the developer part under its own fold (open to begin with); Pin room / Pinned; one Copy menu (as
   text; as JSON with the Developer menu on, greyed without).
 Validation: developer_words_smoke (order, fold, Copy menu), room_card_smoke, room_window_interaction_smoke, window_fit_smoke; quick_gate
-Next action: slice 2, thing and hover cards (storage/ui/feat436-438-plan.md)
+Next action: slice 4, the large map (storage/ui/feat436-438-plan.md)
 Blockers / unverified: no capture taken
+Slice 2, thing card (branch feat/inplay-437-cards): name and condition first, MUME's sentence after them; the first verb
+  that may be pressed stands alone on the top row as the primary (lead_verb()), the others in rows under it, the marks
+  last. Not changed, with the reason: the hover card keeps its full length (the user, 2026-10-01: "Show mobs' stats that
+  we know, when pointed at the mob with the mouse"); the cards stand in the world's part of the screen (world_rect()),
+  so they cannot cover a room row. Tests: thing_card_smoke, keeper_card_smoke, hover_card_smoke.
+Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition and its bar, what is known of the
+  creature, then its line in the room and its description, the equipment; the marks in a foot row under everything, the
+  other verbs by the subject; the action column goes under the left one where the region is narrower than both
+  (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
+  and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.

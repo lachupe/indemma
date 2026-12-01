@@ -1,13 +1,11 @@
 ---
 id: "FEAT.392"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: fd304fd48 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.392 — Teach Claude Code and Codex the proven batch workflow
