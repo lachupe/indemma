@@ -1,0 +1,45 @@
+---
+id: "FIX.777"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.777 — Cave ice is stretched and streaked, with hard seams across walls and floor (ABR glacier ice cave 119321)
+## Goal and scope
+
+The ice surface (FEAT.453 A, the cave_stones array's ice slice, ambientCG Ice001) draws stretched and streaked in the glacier ice
+cave of the Ancient Broken Road (frame space:glacier-ice-cave, rooms 119319-119322): long smears along walls and floor, and hard faceted
+seams where the triplanar projections meet or the shell's facets turn. Rock, earth and hewn rooms in the same pictures do not show it so
+strongly. Owned: src/runtime/world/shaders/cave_shell_top.gdshader (stone_read, triplanar_weights, parallax on the dominant layer),
+the ice slice's import, bake/cave_shell (ice rooms' facets).
+
+## Acceptance
+
+- The ice cave's walls and floor read as ice without smears or straight seams at play distance and in first person.
+- Rock, earth and hewn rooms look as before.
+
+## Validation
+
+Off-screen pictures of the same views before and after, through the laptop (the picture machine).
+
+## Decisions and evidence
+
+Found in the Caves session's pictures of the landed FEAT.453 A+B1 (2026-12-01); the user has seen them.
+Pictures of 290d80d17 (landed FEAT.453 A+B1): <storage>/caves/pictures-453-ab1/raw2/abr-ice-119321-trix.png, raw/abr-ice-119321-eyes.png, raw/abr-ice-119320-eyes.png.
+Suspects, unverified: the triplanar blend sharpness on steep faceted normals; the parallax march on the ice picture (high-contrast height);
+the ice's tile size (ROCK_TILE 13 m) against its picture; low triangle density of the ice rooms' shell.
+
+## Handoff / resume
+
+Updated: 2026-12-01 CET
+Commit: none
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: nothing yet
+Validation: none
+Next action: the Caves session, after FEAT.453 step 6 lands
+Blockers / unverified: the cause

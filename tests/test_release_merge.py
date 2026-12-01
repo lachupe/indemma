@@ -21,11 +21,12 @@ def part(file, sha):
     return {"file": file, "bytes": 3, "sha256": sha}
 
 
-def build(platform, exe, sha, engine_name=None, code_sha="c"):
+def build(platform, exe, sha, engine_name=None, code_sha="c", serial=100):
     engine = {"name": engine_name or packer.engine_name(platform), "version": "engine-1", "file": exe, "bytes": 3,
               "sha256": sha, "parts": [part(exe, sha), part("override.cfg", "o")]}
     code = {"name": "code", "version": "code-1", "file": "indemma.pck", "bytes": 3, "sha256": code_sha}
-    return {"schema": 1, "release": "2026.12.01-1", "platform": platform, "packs": [engine, code]}
+    return {"schema": 1, "release": "2026.12.01-1", "kind": "base", "serial": serial, "platform": platform,
+            "packs": [engine, code]}
 
 
 class MergeTest(unittest.TestCase):
@@ -45,6 +46,19 @@ class MergeTest(unittest.TestCase):
         windows["packs"][0]["parts"][1]["sha256"] = "another override"
         with self.assertRaises(SystemExit):
             merge.merge([build("linux.x86_64", "indemma.x86_64", "l"), windows])
+
+    def test_the_serial_is_the_highest_input_and_signed_in(self):
+        merged = merge.merge([build("linux.x86_64", "indemma.x86_64", "l", serial=100),
+                              build("windows.x86_64", "indemma.exe", "w", serial=130)])
+        self.assertEqual((merged["serial"], merged["kind"]), (130, "base"))
+        self.assertEqual(merge.merge([build("linux.x86_64", "indemma.x86_64", "l")], serial=7)["serial"], 7)
+
+    def test_manifests_without_a_serial_need_one_given(self):
+        old = build("linux.x86_64", "indemma.x86_64", "l")
+        del old["serial"]
+        with self.assertRaises(SystemExit):
+            merge.merge([old])
+        self.assertEqual(merge.merge([old], serial=5)["serial"], 5)
 
     def test_the_packer_names_clashes(self):
         entries = [{"file": "packs/x.pck", "sha256": "1"}, {"file": "x.pck", "sha256": "2"},

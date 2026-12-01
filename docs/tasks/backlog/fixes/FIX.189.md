@@ -1,13 +1,11 @@
 ---
 id: "FIX.189"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.189"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.189 — Examining someone logs only 'is in an excellent condition': the 'is using' block never reaches the log

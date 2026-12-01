@@ -1,13 +1,11 @@
 ---
 id: "FIX.333"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "ground/ceilings"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 3d4fe24f5 (2026-11-02) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.333 — ceilings_smoke: room 63's side wall is 0.00 under the 8.33 ceiling since the landform audit

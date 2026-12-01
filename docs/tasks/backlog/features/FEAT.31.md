@@ -1,13 +1,11 @@
 ---
 id: "FEAT.31"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.31"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 0b7de8b55 (2026-10-17) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.31 — Oil flasks refill the lantern: inventory actions on the flask and the lantern

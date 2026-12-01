@@ -1,13 +1,11 @@
 ---
 id: "FIX.458"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: c9cfe7a55 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.458 — Settings: the Keys tab is a page or is gone; Graphics notes in plain words

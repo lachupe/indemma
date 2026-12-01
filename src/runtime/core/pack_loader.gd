@@ -71,7 +71,37 @@ func start(install_root: String, update_root: String) -> void:
 	if not failed.is_empty():
 		push_error("packs: could not load " + ", ".join(failed))
 	else:
-		mark_started(install_root)
+		_install_root = install_root
+		mark_running(install_root)
+
+
+## The launcher's Go back stays offered until the game has run this long on a new release (the 2026-12-01 review, F6:
+## not at the first second, so a release that crashes at login or draws a broken world can still be gone back from).
+const STARTED_AFTER_S: float = 180.0
+## Beside the install while the game runs (LauncherInstaller.GAME_MARK): its process id and executable's name, so the
+## launcher never switches files under it (F3).
+const GAME_MARK: String = ".game-running"
+
+var _install_root: String = ""
+
+
+func _ready() -> void:
+	if _install_root.is_empty():
+		return
+	get_tree().create_timer(STARTED_AFTER_S).timeout.connect(func() -> void: mark_started(_install_root))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and not _install_root.is_empty():
+		var mark: String = _install_root.path_join(GAME_MARK)
+		if FileAccess.get_file_as_string(mark).get_slice("\n", 0).strip_edges().to_int() == OS.get_process_id():
+			DirAccess.remove_absolute(mark)
+
+
+## Writes the game's mark beside the install (F3); a failure only means the launcher cannot see the game.
+static func mark_running(install_root: String) -> void:
+	AtomicFile.write_text(install_root.path_join(GAME_MARK), "%d\n%s\n" % [OS.get_process_id(),
+		OS.get_executable_path().get_file()])
 
 
 ## Tells the launcher that the game started on the installed release (FEAT.424 slice 3): while the release before
