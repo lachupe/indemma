@@ -485,6 +485,13 @@ class Census:
                 if self.known(image):
                     self.use(image, rel, "image the model names (images[].uri)")
         if low.endswith(MODEL_EXTS):
+            # What the model's own .import names (use_external/path: a material beside it; ADR 0196 point 2, the import
+            # half): a release checkout without it loses the material, and a fresh import falls back to the embedded one.
+            if rel + ".import" in self.files:
+                for path in set(re.findall(r'res://[^"\n\]]+', read_text(self.full(rel + ".import")) or "")):
+                    if not path.startswith("res://.godot/"):
+                        for target in self.lookup(norm(path), True):
+                            self.use(target, rel, "named by the model's .import")
             stem = os.path.splitext(os.path.basename(low))[0]
             blob = b""
             if not low.endswith(".gltf"):

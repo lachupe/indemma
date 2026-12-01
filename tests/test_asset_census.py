@@ -69,6 +69,18 @@ class ScratchTree(unittest.TestCase):
         self.assertTrue(chain[0].startswith("assets/p/holder.tscn:"), chain)
         self.assertTrue(chain[-1].startswith("src/s.gd:"), chain)
 
+    def test_a_material_the_models_import_names_is_used(self):
+        """ADR 0196: a used model ships what its .import names (use_external/path), not only what its glb names."""
+        self.put("src/a.gd", 'const MODEL: String = "res://assets/p/Axe.glb"\n', True)
+        self.put("assets/p/Axe.glb", b"glTF")
+        self.put("assets/p/Axe.glb.import", '[params]\n_subresources={"materials": {"Wood": {"use_external/path": '
+                 '"res://assets/p/DarkWood.tres"}}}\ndest_files=["res://.godot/imported/Axe.glb-x.scn"]\n')
+        self.put("assets/p/DarkWood.tres", "[gd_resource]\n")
+        self.put("assets/p/Unnamed.tres", "[gd_resource]\n")
+        statuses, rows = self.census()
+        self.assertEqual(statuses["assets/p/DarkWood.tres"], "used")
+        self.assertEqual(statuses["assets/p/Unnamed.tres"], "unreferenced")
+
     def test_data_counts_only_when_the_game_names_it(self):
         self.put("src/a.gd", 'const TABLE: String = "res://data/read.json"\n', True)
         self.put("data/read.json", json.dumps({"model": "assets/p/by_read.glb", "record": "assets/p/by_record.glb"}), True)
