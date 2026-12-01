@@ -6,6 +6,8 @@ priority: "P1"
 area: "caves"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/cave-surfaces-453"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
@@ -73,4 +75,6 @@ tests/cave_shell_file_smoke.gd; shader_compile_smoke headless and Forward+. Dry 
 area median 1.23x main's, 6858 0.94x (it fills its cell round its way; ceiling 4.3 -> 7.4 m), 0 file faults.
 Next action: B2, the dressing (dress_room(): roots, fungus, shoring, rubble, webs by the words; hand items exact and never displaced,
 FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
+Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
+round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
 Blockers / unverified: no picture yet (after the package's bake: 6858/6860 with Trix in frame, an ABR ice run, a Moria hewn hall).
