@@ -6,8 +6,9 @@ priority: "P1"
 area: "caves"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "shots"
 branch: "feat/cave-stains-453"
+stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
