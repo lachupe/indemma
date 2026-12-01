@@ -255,7 +255,23 @@ func large_checks(map: MapCatalogue, minimap: Minimap) -> void:
 	var large_arrow: float = minimap.view_arrow()[0].distance_to(box1.get_center())
 	check(is_equal_approx(large_arrow, small_arrow * 1.5), "and so does the arrow: %f from %f" % [large_arrow, small_arrow])
 	minimap.look_towards(NAN)
+	# The large map's frame (FEAT.437): the place, Find, Map ▾ and Close; Recenter only while dragged off the room.
+	check(minimap.frame.visible and minimap.find_button.visible and minimap.map_button.visible and minimap.close_button.visible
+		and not minimap.recentre_button.visible, "large, the frame shows Find, Map and Close, no Recenter on the room")
+	minimap.set_pan(Vector2(3.0, 0.0))
+	check(minimap.recentre_button.visible, "dragged off the room, Recenter shows")
+	minimap.recentre_button.pressed.emit()
+	check(minimap.pan == Vector2.ZERO and not minimap.recentre_button.visible, "and brings it back")
+	var asked: Array[String] = []
+	minimap.room_menu_requested.connect(func(id: String, _at: Vector2) -> void: asked.append(id))
+	minimap.map_button.pressed.emit()
+	check(asked == [""], "Map ▾ asks for the menu with no room: its View and Map sections")
+	var closed: Array[bool] = []
+	minimap.close_requested.connect(func() -> void: closed.append(true))
+	minimap.close_button.pressed.emit()
+	check(closed.size() == 1, "Close asks for the corner again")
 	minimap.set_large(false)
+	check(not minimap.frame.visible, "the corner map has no frame")
 	minimap.size = Vector2(170.0, 170.0)
 	check(minimap.reach() == Vector2i(Minimap.RADIUS, Minimap.RADIUS) and is_equal_approx(minimap.cell_size(), 10.0)
 		and not minimap.square("7").has_area(), "back in the corner it is the small map again")

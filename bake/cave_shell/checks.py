@@ -133,7 +133,7 @@ def read_header(path):
     """(header, where the sections start, the file's bytes) of a cave_shell.bin."""
     with open(path, "rb") as handle:
         data = handle.read()
-    if data[:4] not in (packing.MAGIC, packing.OLD_MAGIC):
+    if data[:4] not in packing.POINT_BYTES_OF:
         raise ValueError("%s is not a shell file" % path)
     length = struct.unpack_from("<I", data, 4)[0]
     return json.loads(data[8:8 + length]), 8 + length, data
@@ -145,7 +145,7 @@ def file_faults(path):
     room map smaller than 2 by 2 cells. [] for a sound file."""
     from compression import zstd
     header, start, data = read_header(path)
-    point_bytes = packing.POINT_BYTES if data[:4] == packing.MAGIC else packing.OLD_POINT_BYTES
+    point_bytes = packing.POINT_BYTES_OF[data[:4]]
     kinds = len(header.get("formations", []))
     out = []
 

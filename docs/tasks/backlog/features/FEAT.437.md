@@ -60,3 +60,8 @@ Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition 
   other verbs by the subject; the action column goes under the left one where the region is narrower than both
   (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
   and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.
+Slice 4, large map (branch feat/inplay-437-map): a frame along the large map's top (minimap.gd build_frame(),
+  update_frame()): the room looked at and its zone, Find a room… (the Map menu's entry), Recenter only while dragged
+  off the room, Map ▾ (the right-click menu's View and Map sections: camera presets, Go through, Discovery mode) and
+  Close (as M). The corner map has none. No legend drawn: the map has none today (a ticket of its own if wanted). Tests:
+  minimap_smoke (frame, Recenter, Map ▾, Close), group_minimap_smoke.
