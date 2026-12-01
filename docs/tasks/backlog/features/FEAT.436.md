@@ -73,6 +73,9 @@ Validation: log_off_smoke, disconnect_start_smoke, start_screen_smoke, offline_s
   auto-login; TestLoginMemory case; the libs' 28 tests passed in Release), and MMapper's submodule bump with its
   FrontendServer caller (TestFrontend passed, RelWithDebInfo). A Debug build of indemma-libs does not link (mumecore
   sets _GLIBCXX_DEBUG, mumetext does not): found here, not caused here.
+  Slice 6, the profile manager (branch feat/session-436-manager): the foot holds Continue alone; New profile… at the
+  list's head; Edit and Move aside… (was Delete) on a row naming the selected profile ("(playing now)" for the one
+  played); the confirmation says what happens: it leaves the list, nothing is erased, the folder moves to .deleted.
 MMapper: https://github.com/lachupe/MMapper.git fix/login-memory-prompt e73f5f83b370603e1f2e0b21e66c50883d1a8d9c
-Next action: slice 5, offline profiles (storage/ui/feat436-438-plan.md)
+Next action: slice 7a, the profile editor's order and fixed identity (storage/ui/feat436-438-plan.md)
 Blockers / unverified: no capture taken (arch's memory rules: one Godot at a time)
