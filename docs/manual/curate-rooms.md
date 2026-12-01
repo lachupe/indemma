@@ -11,8 +11,8 @@ carries its evidence: the room's words quoted, or "ours: ...".
 
 - **Props by hand**: data/overlays/readings.json `rooms[key]`: `hand` [{prop, n, evidence, at:[x east, y north] m,
   facing}] (pinned in the room's metres, ignores walking lanes: keep ways out clear; [0,0] is where the figure stands,
-  so set centrepieces off it), `suppress` (kinds the words place that a hand line replaces: a named look in `hand`
-  plus its kind in `suppress`, else the room draws both), `remove` (by id), `place`. Never `add` or `props` to swap one
+  so set centrepieces off it), `suppress` (kinds of the words' props to leave out; it never touches a `hand` item, ADR 0210,
+  so a named look in `hand` plus its kind in `suppress` replaces the words' one), `remove` (by id, the words' items only), `place`. Never `add` or `props` to swap one
   kind: either makes the hand layer own the whole room and drops every other kind its words place
   (tools/props_bake.py hand_rooms); use them only for a room whose every prop you list. Edit the file as text: its
   hand lists are one line each; a reformatting dump is a 100-line diff.

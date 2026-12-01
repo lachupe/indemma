@@ -294,6 +294,16 @@ func run() -> void:
 	PropsLayerFixture.lay(overlay, map, ["1"])
 	var suppressed: Array[String] = overlay.room_props(map, "1")
 	check(not "chest" in suppressed and "notice" in suppressed, "suppress removes a kind and keeps the rest")
+	# A hand item always draws (ADR 0210): its kind's `suppress` and a `remove` of its id take only the words' items.
+	overlay.data["rooms"]["1"] = {"suppress": ["chest"], "hand": [{"prop": "chest:iron", "evidence": "test"}]}
+	PropsLayerFixture.lay(overlay, map, ["1"])
+	var hand_ids: Array = []
+	for item: Dictionary in overlay.room_items(map, "1"):
+		if item.get("origin") == "hand":
+			hand_ids.append(item["id"])
+	overlay.data["rooms"]["1"]["remove"] = hand_ids
+	var kept: Array[String] = overlay.room_props(map, "1")
+	check(kept.count("chest:iron") == 1 and not "chest" in kept, "a hand item survives its kind's suppress and a remove of its id")
 	overlay.data["rooms"]["1"] = {"add": ["chest:iron", "throne"]}
 	PropsLayerFixture.lay(overlay, map, ["1"])
 	var added: Array[String] = overlay.room_props(map, "1")

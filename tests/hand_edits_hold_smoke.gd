@@ -241,16 +241,20 @@ func sides_and_props() -> void:
 				check(want_kind == got_kind, "%s: the hand's %s side is %s, resolved %s" % [label(id), side, want_kind, got_kind])
 		var suppress: Variant = (entry as Dictionary).get("suppress")
 		if suppress is Array:
-			var names: Array[String] = overlay.room_props(catalogue, id)
+			# `suppress` takes the words' items of a kind out; the hand's own of that kind stay (ADR 0210).
+			var words: Array[String] = []
+			for item: Dictionary in overlay.room_items(catalogue, id):
+				if item.get("origin") != "hand":
+					words.append(str(item["prop"]))
 			for prop: Variant in suppress as Array:
 				suppressed += 1
-				check(not str(prop) in names, "%s: the hand suppressed %s, the room's props are %s" % [label(id), prop, names])
+				check(not str(prop) in words, "%s: the hand suppressed %s, the words' props are %s" % [label(id), prop, words])
 		var hand_props: Variant = (entry as Dictionary).get("hand")
 		if hand_props is Array and not stale.has(id):
 			var names: Array[String] = overlay.room_props(catalogue, id)
 			for item: Variant in hand_props as Array:
 				if item is Dictionary and (item as Dictionary).has("prop"):
 					placed_props += 1
-					check(str((item as Dictionary)["prop"]) in names or str((item as Dictionary)["prop"]) in (resolved.get("suppress", []) as Array),
-							"%s: the hand placed %s, the room's props are %s" % [label(id), (item as Dictionary)["prop"], names])
+					check(str((item as Dictionary)["prop"]) in names,
+							"%s: the hand placed %s, the room's props are %s (a hand item always draws, ADR 0210)" % [label(id), (item as Dictionary)["prop"], names])
 	check(sides > 0 and suppressed > 0 and placed_props > 0, "the layers hold hand sides, suppressed props and placed props: %d, %d, %d" % [sides, suppressed, placed_props])
