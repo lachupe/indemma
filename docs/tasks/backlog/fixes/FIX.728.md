@@ -1,14 +1,11 @@
 ---
 id: "FIX.728"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/handover-new-test-reds"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.728 — handover_check refuses a NEEDS BAKE branch whose only red is a test main does not have yet

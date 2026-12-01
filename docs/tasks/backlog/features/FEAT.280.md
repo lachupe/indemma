@@ -1,13 +1,11 @@
 ---
 id: "FEAT.280"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "client/share"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.280 — mrequest only uploads to the Worker; no local mapedit inbox on any machine

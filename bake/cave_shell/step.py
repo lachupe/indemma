@@ -99,8 +99,11 @@ def built_parts(f, place, storey):
     and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot ways.shell_anchor() gives), and a way up's
     opening through the ceiling (B10c, ADR 0185)."""
     parts = mesh.open_voids(mesh.build(f), place.open_over(storey))     # a void (a fall nobody draws) keeps its column open down
-    parts = ways.cut_shafts(parts, [box for _k, box in ways.shaft_boxes(place, storey)])
-    return ways.cut_shafts(parts, [box for _k, box in ways.up_boxes(place, storey)], ways.CEILING_PARTS)     # ADR 0185: a way up opens the rock over it
+    downs = [box for _k, box in ways.shaft_boxes(place, storey)]
+    ups = [box for _k, box in ways.up_boxes(place, storey)]
+    parts = ways.cut_shafts(parts, downs)
+    parts = ways.cut_shafts(parts, ups, ways.CEILING_PARTS)     # ADR 0185: a way up opens the rock over it
+    return ways.lined(f, ways.lined(f, parts, downs, "down"), ups, "up")     # FIX.779/780: rock round each opening, no void through it
 
 
 # The pool (PERF.48 A1+A2). A frame is baked as tasks: frame_prep() loads it and seats its ways up a storey at a time, in the storeys' order

@@ -1,14 +1,11 @@
 ---
 id: "FEAT.371"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "editor"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/371-prop-editor-split@671f230da"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.371 — Prop editor (OverlayEditor) split out of the geometry editor and kept

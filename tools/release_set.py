@@ -33,6 +33,7 @@ SIDECAR = ".import"
 # A README, licence, credit or notice, or a .gdignore: goes with its folder (tools/asset_census.py reports them so too).
 LICENCE = re.compile(r"^(readme|licen[cs]e|copying|credits?|attribution|notice|audit)([._-].*)?$|\.md$|^\.gdignore$|^\.gitignore$",
                      re.IGNORECASE)
+DOCUMENT_EXTS = ("", ".txt", ".md", ".pdf", ".html", ".rst")  # a licence is a document: Notice_Board.glb is a model (finding 7)
 HEADER = ("# The release set of pack {pack} (FEAT.440, ADR 0196): files of the library pack that a release holds, one a\n"
           "# line, relative to {folder}/. Their .import and the folders' READMEs and licences go with them.\n"
           "# Add, reserve or retire through tools/assets.py; `# reserved: purpose` keeps a file for a named use not yet\n"
@@ -40,7 +41,10 @@ HEADER = ("# The release set of pack {pack} (FEAT.440, ADR 0196): files of the l
 
 
 def is_licence(path):
-    return bool(LICENCE.search(os.path.basename(path)))
+    base = os.path.basename(path)
+    if not LICENCE.search(base):
+        return False
+    return base.lower().endswith(".md") or base.startswith(".g") or os.path.splitext(base)[1].lower() in DOCUMENT_EXTS
 
 
 # --- the checkout's kind -----------------------------------------------------------------------------------------------
