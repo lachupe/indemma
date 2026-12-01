@@ -119,6 +119,13 @@ func run() -> void:
 	var old_batches: Array = old.batches_of(old.frames["space:a"]["storeys"]["0"]["0,0"])
 	check(old_batches.size() == 1 and old_batches[0][1][Mesh.ARRAY_CUSTOM0] == null, "a file before FEAT.453 still reads, with no surfaces")
 	DirAccess.remove_absolute(old_path)
+	# The surfaces' texture arrays: a slice for each surface the file names, in its order; a file naming a surface they lack gets none.
+	var stones: Dictionary = CaveShellDraw.stone_arrays(CaveShellDraw.CAVE_STONE_LAYERS)
+	if ResourceLoader.exists(CaveShellDraw.CAVE_STONES["stone_maps"]):
+		check(stones.size() == 2 and (stones["stone_maps"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size()
+			and (stones["stone_normals"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size(), "the arrays hold a slice a surface")
+		check(CaveShellDraw.stone_arrays([""]).size() == 2, "an older file's land rock is slice 0")
+	check(CaveShellDraw.stone_arrays(["", "granite"]).is_empty(), "a surface the arrays lack: no arrays, the flat colour")
 
 	# The bake's spot of a way (B10c): read whole, {} where the header has none or a record is short.
 	var spot: Dictionary = file.way_spot("7", "up")

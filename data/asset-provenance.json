@@ -24328,24 +24328,14 @@
 			"added": "2026-12-01",
 			"files": [
 				{
-					"path": "assets/mountain/earth_albedo_height.png",
-					"bytes": 2616582,
-					"sha256": "6037cc7bc4b814d53854a050d125ae6650b57463a6eb7a06a90d9391b6390788"
+					"path": "assets/mountain/cave_stones_albedo_height.png",
+					"bytes": 12289086,
+					"sha256": "16784b34b2bd6ef651bd1c5ec1b19e4a2daf0dc450e9fe669dcd6e17beaccf0d"
 				},
 				{
-					"path": "assets/mountain/earth_normals.png",
-					"bytes": 2007340,
-					"sha256": "d939b2f75a62b569f3ad3084234d96b4eb2b9ae20b0dabef27fd0275d9aa576a"
-				},
-				{
-					"path": "assets/mountain/mud_albedo_height.png",
-					"bytes": 1886260,
-					"sha256": "f0346db2ebc81f13e66fb1899811561ba352cee3fe87d92342a922fe07013975"
-				},
-				{
-					"path": "assets/mountain/mud_normals.png",
-					"bytes": 2106299,
-					"sha256": "c41f8dd8cc35b892ec540b8e38efeee179d86a095d43fbd90a6f81ac95751d40"
+					"path": "assets/mountain/cave_stones_normals.png",
+					"bytes": 11105723,
+					"sha256": "b5537755c13e92944cce09fd359a6d23b1bc80c13e91ebb6cba651aee893ebfa"
 				}
 			]
 		},

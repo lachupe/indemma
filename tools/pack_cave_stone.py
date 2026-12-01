@@ -3,11 +3,12 @@
 ("ice"), Rock050 ("hewn": rock cut by hand), Ground103 ("earth") and Ground051 ("mud"), packed as the land's mountain rock is
 (assets/mountain/README.md), into the store's mountain pack:
 
-    <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height)
+    <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height); ice and hewn alone (RockMass.STONE_MAPS)
     <stone>_normals.png         rg the NormalGL's x and y (z rebuilt in the shader), b 128, a 255
-
-Read by RockMass.STONE_MAPS (src/runtime/rooms/rock_mass.gd) into the cave shell's texture arrays, a slice a surface (CaveShellDraw.stone_arrays();
-each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
+    cave_stones_albedo_height.png, cave_stones_normals.png: every cave surface stacked top to bottom, a 1024 slice each in
+                                tone.LAYERS' order ("" the land's rock: rock_albedo_height.png, mountain_normals.png, then ice, hewn,
+                                earth, mud), imported as texture arrays (2d_array_texture) that the cave shell's shader reads whole
+                                (CaveShellDraw.CAVE_STONES; each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
 The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them); nothing is resized or changed but the channels.
 
     python3 tools/pack_cave_stone.py [--src KEEP_FOLDER] [--out assets/mountain]
@@ -34,21 +35,46 @@ def default_src():
     return paths.keep()
 
 
+# The cave surfaces in the arrays' order: bake/cave_shell/tone.py LAYERS ("" the land's rock), CaveShellDraw.CAVE_STONE_LAYERS.
+LAYERS = ("", "ice", "hewn", "earth", "mud")
+SINGLES = ("ice", "hewn")       # also written alone: RockMass.STONE_MAPS reads them
+LAND_ROCK = ("rock_albedo_height.png", "mountain_normals.png")      # the land's rock, from the store's mountain pack
+SLICE = 1024
+
+
+def maps(src, stone):
+    """(albedo_height, normals) of a stone from its download, as RGBA images."""
+    download, folder, asset = STONES[stone]
+    base = os.path.join(src, download, folder, asset + "_1K-JPG_")
+    colour = Image.open(base + "Color.jpg").convert("RGB")
+    height = Image.open(base + "Displacement.jpg").convert("L").resize(colour.size, Image.LANCZOS)
+    r, g, b = colour.split()
+    normal = Image.open(base + "NormalGL.jpg").convert("RGB").resize(colour.size, Image.LANCZOS)
+    nx, ny, _ = normal.split()
+    return (Image.merge("RGBA", (r, g, b, height)),
+            Image.merge("RGBA", (nx, ny, Image.new("L", colour.size, 128), Image.new("L", colour.size, 255))))
+
+
 def pack(src, out):
     os.makedirs(out, exist_ok=True)
     made = []
-    for stone, (download, folder, asset) in STONES.items():
-        base = os.path.join(src, download, folder, asset + "_1K-JPG_")
-        colour = Image.open(base + "Color.jpg").convert("RGB")
-        height = Image.open(base + "Displacement.jpg").convert("L").resize(colour.size, Image.LANCZOS)
-        r, g, b = colour.split()
-        albedo = os.path.join(out, stone + "_albedo_height.png")
-        Image.merge("RGBA", (r, g, b, height)).save(albedo, optimize=True)
-        normal = Image.open(base + "NormalGL.jpg").convert("RGB").resize(colour.size, Image.LANCZOS)
-        nx, ny, _ = normal.split()
-        normals = os.path.join(out, stone + "_normals.png")
-        Image.merge("RGBA", (nx, ny, Image.new("L", colour.size, 128), Image.new("L", colour.size, 255))).save(normals, optimize=True)
-        made += [albedo, normals]
+    pairs = {}
+    for stone in STONES:
+        pairs[stone] = maps(src, stone)
+        if stone in SINGLES:
+            for image, name in zip(pairs[stone], ("_albedo_height.png", "_normals.png")):
+                path = os.path.join(out, stone + name)
+                image.save(path, optimize=True)
+                made.append(path)
+    pairs[""] = tuple(Image.open(os.path.join(out, name)).convert("RGBA") for name in LAND_ROCK)
+    for i, name in enumerate(("cave_stones_albedo_height.png", "cave_stones_normals.png")):
+        strip = Image.new("RGBA", (SLICE, SLICE * len(LAYERS)))
+        for k, stone in enumerate(LAYERS):
+            image = pairs[stone][i]
+            strip.paste(image if image.size == (SLICE, SLICE) else image.resize((SLICE, SLICE), Image.LANCZOS), (0, k * SLICE))
+        path = os.path.join(out, name)
+        strip.save(path, optimize=True)
+        made.append(path)
     return made
 
 

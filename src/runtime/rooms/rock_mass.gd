@@ -239,14 +239,11 @@ const MAPS: Dictionary[String, String] = {
 const MAPS_KEY: String = "#mountain maps"
 ## B9 (caves/b9-ice-hewn-textures; the user, 2026-11-30, the CC0 picks): the pictures of a stone other than the land's rock, the same two
 ## parameters, packed as the land's (assets/mountain/README.md, tools/pack_cave_stone.py): ambientCG Ice001 for "ice", Rock050 for "hewn"
-## (rock cut by hand). The cave shell takes every surface its file names (CaveShellFile.layers) as one slice each of its texture arrays
-## (CaveShellDraw.stone_arrays(), FEAT.453); a stone whose pictures are not installed falls back to the land's rock.
+## (rock cut by hand); a stone whose pictures are not installed falls back to the land's rock. The cave shell reads every cave surface
+## from its own texture arrays instead (CaveShellDraw.CAVE_STONES, FEAT.453).
 const STONE_MAPS: Dictionary[String, Dictionary] = {
 	"ice": {"rock_map": "res://assets/mountain/ice_albedo_height.png", "rock_normals": "res://assets/mountain/ice_normals.png"},
 	"hewn": {"rock_map": "res://assets/mountain/hewn_albedo_height.png", "rock_normals": "res://assets/mountain/hewn_normals.png"},
-	# FEAT.453 B: ambientCG Ground103, packed earth; Ground051, mud and clay (keep/downloads/cc0-cave-earth-2026-12-01).
-	"earth": {"rock_map": "res://assets/mountain/earth_albedo_height.png", "rock_normals": "res://assets/mountain/earth_normals.png"},
-	"mud": {"rock_map": "res://assets/mountain/mud_albedo_height.png", "rock_normals": "res://assets/mountain/mud_normals.png"},
 }
 
 ## The material of a rock tinted `base`: the palette material's parameters, so that its see-through twin

@@ -27,9 +27,8 @@ README stays in git. Without the pack the land draws its old flat rock and snow 
 ## Cave stone: ice and hewn rock (caves/b9-ice-hewn-textures, 2026-11-30)
 
 The user's pick of the CC0 candidates (2026-11-30, "use, implement"): **Ice001** for ice, **Rock050** for rock cut by hand.
-Read by `RockMass.STONE_MAPS` (`src/runtime/rooms/rock_mass.gd`) into the cave shell's texture arrays, a slice a surface
-(`CaveShellDraw.stone_arrays()`; FEAT.453: each point of the shell takes its room's surface, `bake/cave_shell/tone.py` `layers_at()`:
-"ice" from the rooms' words, "hewn" from their hand-cut finish). Without these files the shell draws that stone as the land's rock above.
+Read alone by `RockMass.STONE_MAPS` (`src/runtime/rooms/rock_mass.gd`); the cave shell reads them as slices of `cave_stones_*` below
+("ice" from the rooms' words, "hewn" from their hand-cut finish).
 
 | File | Made from | Channels |
 | --- | --- | --- |
@@ -52,9 +51,12 @@ Picked by look by the Caves session from eight ambientCG Ground candidates (keep
 shell draws them where a room's words dig it through earth (`bake/cave_shell/tone.py` `ground_of_text()`). Packed by
 `tools/pack_cave_stone.py` as the stones above.
 
+They are not kept alone: they are slices of the cave shell's two texture arrays, which hold every cave surface stacked top to
+bottom, a 1024 slice each in `bake/cave_shell/tone.py` `LAYERS`' order (the land's rock, ice, hewn, earth, mud), imported as
+`2d_array_texture` (5 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
+surface, `layers_at()`). Without them the shell is the palette's flat colour.
+
 | File | Made from | Channels |
 | --- | --- | --- |
-| `earth_albedo_height.png` (1024) | ambientCG **Ground103** 1K-JPG: Color, Displacement | rgb colour, a height |
-| `earth_normals.png` (1024) | Ground103 NormalGL | rg normal x, y; b 128, a 255 |
-| `mud_albedo_height.png` (1024) | ambientCG **Ground051** 1K-JPG: Color, Displacement | rgb colour, a height |
-| `mud_normals.png` (1024) | Ground051 NormalGL | rg normal x, y; b 128, a 255 |
+| `cave_stones_albedo_height.png` (1024 x 5120) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051** (Color, Displacement) | rgb colour, a height |
+| `cave_stones_normals.png` (1024 x 5120) | mountain_normals.png and the four NormalGL maps | rg normal x, y; b 128, a 255 |

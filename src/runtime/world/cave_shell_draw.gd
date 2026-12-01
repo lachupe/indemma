@@ -12,8 +12,6 @@ var _jobs := JobQueue.new()
 var _shown: Array = []
 var _holes_for: Array = []
 var _materials: Dictionary[String, Material] = {}
-## The surfaces' texture arrays (stone_arrays()), by the list of layers they were made for: shared by every shell drawn.
-static var _stones: Dictionary[String, Dictionary] = {}
 var _tops: Dictionary[String, ShaderMaterial] = {}
 var _inside: bool = false
 var _formations := CaveFormationDraw.new()
@@ -245,42 +243,31 @@ func shell_rock(base: Color) -> ShaderMaterial:
 		made.set_shader_parameter(parameter, arrays[parameter])
 	return made
 
-## The pictures of the surfaces `layers` names (RockMass.maps_of(): "" the land's rock), as one texture array a shader parameter
-## ("stone_maps", "stone_normals"), a slice a layer in their order; made once a list. A surface whose pictures are not installed takes the
-## land's rock's; {} where not even those are (the shell is then the palette's flat colour, as before the mountain pack).
-static func stone_arrays(layers: Array) -> Dictionary:
-	var key: String = "|".join(PackedStringArray(layers.map(func(l: Variant) -> String: return str(l))))
-	if _stones.has(key):
-		return _stones[key]
-	var rock: Dictionary = RockMass.maps_of("")
-	var made: Dictionary = {}
-	if not rock.is_empty():
-		for parameter: String in ["rock_map", "rock_normals"]:
-			var images: Array[Image] = []
-			for layer: Variant in layers:
-				var maps: Dictionary = RockMass.maps_of(str(layer)) if not str(layer).is_empty() else rock
-				var texture: Texture2D = (maps if not maps.is_empty() else rock)[parameter]
-				images.append(slice_of(texture, (rock[parameter] as Texture2D).get_size()))
-			var array := Texture2DArray.new()
-			if array.create_from_images(images) == OK:
-				made["stone_maps" if parameter == "rock_map" else "stone_normals"] = array
-		if made.size() < 2:
-			made.clear()
-	_stones[key] = made
-	return made
+## The cave surfaces' texture arrays by shader parameter (tools/pack_cave_stone.py: a 1024 slice a surface, stacked, imported as
+## 2d_array_texture), their slices in CAVE_STONE_LAYERS' order: bake/cave_shell/tone.py LAYERS ("" the land's rock).
+const CAVE_STONES: Dictionary[String, String] = {
+	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
+	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
+}
+const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud"]
 
-## A picture as a slice of a texture array: RGBA8 at `size`, with mipmaps, as every slice must be the same.
-static func slice_of(texture: Texture2D, size: Vector2i) -> Image:
-	var image: Image = texture.get_image()
-	if image.is_compressed():
-		image.decompress()
-	if image.get_format() != Image.FORMAT_RGBA8:
-		image.convert(Image.FORMAT_RGBA8)
-	if Vector2i(image.get_size()) != size:
-		image.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
-	if not image.has_mipmaps():
-		image.generate_mipmaps()
-	return image
+## The texture arrays (CAVE_STONES) for a file whose `layers` name the arrays' slices in their order (an older file names fewer:
+## CSH5's points are all the land's rock, slice 0); {} where the arrays are not installed or the file names surfaces they lack (the
+## shell is then the palette's flat colour, as before the mountain pack). The loads are the engine's resource cache's.
+static func stone_arrays(layers: Array) -> Dictionary:
+	if layers.size() > CAVE_STONE_LAYERS.size():
+		return {}
+	for i: int in layers.size():
+		if str(layers[i]) != CAVE_STONE_LAYERS[i]:
+			return {}
+	var made: Dictionary = {}
+	for parameter: String in CAVE_STONES:
+		var path: String = CAVE_STONES[parameter]
+		var array: TextureLayered = load(path) as TextureLayered if ResourceLoader.exists(path) else null
+		if array == null:
+			return {}
+		made[parameter] = array
+	return made
 
 ## Where found secrets stand in for the rock, in the world: (min x, min z, max x, max z) each.
 func set_secret_cuts(cuts: PackedVector4Array) -> void:

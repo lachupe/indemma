@@ -148,7 +148,11 @@ PACKS = (
                                      # the cave shell's stones (B9, 2026-11-30, tools/pack_cave_stone.py): Ice001, Rock050
                                      'ice_albedo_height.png', 'ice_albedo_height.png.import', 'ice_normals.png', 'ice_normals.png.import',
                                      'hewn_albedo_height.png', 'hewn_albedo_height.png.import', 'hewn_normals.png',
-                                     'hewn_normals.png.import')),
+                                     'hewn_normals.png.import',
+                                     # every cave surface as one texture array (FEAT.453, 2026-12-01): rock, Ice001, Rock050,
+                                     # Ground103, Ground051 stacked
+                                     'cave_stones_albedo_height.png', 'cave_stones_albedo_height.png.import',
+                                     'cave_stones_normals.png', 'cave_stones_normals.png.import')),
     # The land's ground pictures (ambientCG, CC0; 2026-10-22, terrain/plains): the two layered pictures and their .import
     # files; the README and pack_ground.py in git.
     ('ground', 'assets/ground', ('ground_albedo_height.webp', 'ground_albedo_height.webp.import', 'ground_normals.webp',
