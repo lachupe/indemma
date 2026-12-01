@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1293"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e67c192ba37bcd168316a0d521e50d8a"
 requested_at: "2026-11-28T11:13:49Z"
-stage: "shots"
-branch: "mapedit/troll-caves-1129@f8cf87f2d"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1293 — the up exit has a ladder, this ladder is like totally outside of the room now. I guessthe attempt wa

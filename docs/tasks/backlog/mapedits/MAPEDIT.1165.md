@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1165"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "363ff5988ec6386be16fc257c967474e"
 requested_at: "2026-11-23T00:19:44Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1165 — the exit down is actually located 1e of me
@@ -84,3 +82,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Acceptance 2026-12-01: done
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> closing as duplicate, the room is not moved yet

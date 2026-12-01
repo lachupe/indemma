@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1294"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "17ba4cae2c3f952b716139f85d80ef3e"
 requested_at: "2026-11-28T11:15:05Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1294 — not sure if i run the latest build. Tearing, broken connection to the "normal" room. This needs prop

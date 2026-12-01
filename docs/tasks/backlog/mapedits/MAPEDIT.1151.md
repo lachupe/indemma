@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1151"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e615ee2779e03ca0abb3dd6ec5aa7769"
 requested_at: "2026-11-20T22:35:29Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1151 — the gate to the west is still some good 10 meters above the earth

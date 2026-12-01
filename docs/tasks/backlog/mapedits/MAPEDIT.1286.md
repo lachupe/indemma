@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1286"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "ee3cffc8f5999941011bd355d9d52bd0"
 requested_at: "2026-11-28T01:04:21Z"
-stage: "user"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "verified by shots 2026-11-30: Shadowed Path 13421 now lies in the open land with grass and tracks round it; before it floated on a flat plate over the void."
 ---
 
 # MAPEDIT.1286 — this place is quite broken. 1n has no walls, wn has a roof, but it is probablz a cave. Anyways. Take

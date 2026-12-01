@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "87dcaa9205b39b121b12d15b58479741"
 requested_at: "2026-11-22T13:10:41Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1155 — the desc states, that most trees were cut or ripped out here
@@ -89,3 +89,9 @@ Category: D. Objects that contradict the room text (route: map-edit batch, camp 
 Note: the text says most trees were cut down or ripped up
 
 Not staged (2026-11-30 laptop batch, mapedit/ridges-hills-1130): "most of the trees have been cut down or ripped up" needs fewer trees around the camp path; there is no hand layer for trees on a room (props/cover are read, world_overlay.json is not ours to write), so it needs the cover/vegetation track (felled ground or stumps from the words). Left open.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still full of trees, like in the forest

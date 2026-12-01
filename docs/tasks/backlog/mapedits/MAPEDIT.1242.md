@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "498a34e20b07ded98564e3dc00d6a103"
 requested_at: "2026-11-26T21:42:37Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1242 — exit north has no walls, only an arch
@@ -99,3 +99,9 @@ Pictures: storage/tmp/round1/R1a/final/before-3857-eyes0.png, before-3857-play.p
 ## Triage 2026-11-30
 
 Verdict d (still open, never worked): Diagnosed only (90af4ae9b WIP): Gordun's barn 3859 is under open sky so doorless_wall sees no wall and the arch stands free; the rule in boundary()/doorless_wall is not built, ~80 CITY shop rooms need a census first. Owner: cities (Fornost). Table: docs/tasks/triage-stale-1130.md.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still broken. FABLE IT

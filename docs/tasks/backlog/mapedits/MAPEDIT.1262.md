@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1262"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "b5003979714f9f0b640778d2594dc927"
 requested_at: "2026-11-28T00:27:58Z"
-stage: "shots"
-branch: "caves/b10b-shell-shaft@fec79f97e"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1262 — hier the character stand to the knee in the stone and exit down is also hiding its arrow in the ston

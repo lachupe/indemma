@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1090"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9ca0c2d6963ed74b586ae9cbcd091cb9"
 requested_at: "2026-11-19T01:25:48Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_emyn_nu_fuin.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco"
 ---
 
 # MAPEDIT.1090 — north needs to be a proper instance
@@ -93,3 +90,9 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > And not entrance N
 
 Capture rooms: 112378, 1090
+
+## Acceptance 2026-12-01: done
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> It is an exemplatory one now

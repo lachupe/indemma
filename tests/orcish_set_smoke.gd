@@ -90,6 +90,32 @@ func stood(kind: String, appearance: String) -> Node3D:
 	root.add_child(group)
 	return MapProps.place(group, RoomProps.kinds()[kind], appearance, {"position": Vector3.ZERO, "yaw": 0.0}, null)
 
+## The models a kind's orcish look may be, its own first: read from the rule itself (rules.json, kinds.<kind>.appearances
+## .orcish: `piece`, then `any`), so the test follows the rules when a kit is retired (the old "chest" went with
+## FEAT.399 and the rule's chest_wooden failed the copy kept here). `fallback` (the row's list) where the rule names none.
+func orcish_pieces(kind: String, fallback: Array) -> Array:
+	var row: Variant = RoomProps.kinds().get(kind)
+	if not row is Dictionary:
+		return fallback
+	var row_data: Dictionary = row
+	var appearances: Variant = row_data.get("appearances")
+	if not appearances is Dictionary:
+		return fallback
+	var looks: Dictionary = appearances
+	var look: Variant = looks.get("orcish")
+	if not look is Dictionary:
+		return fallback
+	var orcish: Dictionary = look
+	if str(orcish.get("piece", "")).is_empty():
+		return fallback
+	var pieces: Array = [str(orcish["piece"])]
+	var others: Variant = orcish.get("any", [])
+	if others is Array:
+		for other: Variant in others:
+			if not str(other) in pieces:
+				pieces.append(str(other))
+	return pieces
+
 func draws(holder: Node3D, piece: String) -> bool:
 	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		if (node as MeshInstance3D).mesh == NatureKit.mesh(piece):
@@ -118,7 +144,7 @@ func check_props() -> void:
 	for row: Array in ORC_LOOKS:
 		var thing: Node3D = stood(row[0], "orcish")
 		var size: Vector3 = box_of(thing).size
-		var pieces: Array = row[1]
+		var pieces: Array = orcish_pieces(str(row[0]), row[1])
 		var drawn: bool = false
 		for piece: String in pieces:
 			drawn = drawn or draws(thing, piece)
@@ -190,7 +216,7 @@ const TROLL_LOOKS: Array = [["bones", "night_troll_bone_heap", 1.9, 1.0], ["thro
 const ORC_LOOKS: Array = [["campfire", ["orc_firepit"], 1.7, 1.6], ["bed", ["orc_pallet"], 2.0, 1.0], ["bedroll", ["orc_fur_heap"], 1.7, 0.9],
 	["weapon_rack", ["orc_weapon_rack"], 2.0, 1.9], ["banner", ["orc_banner"], 1.2, 2.5], ["pennant", ["orc_banner"], 1.2, 2.3],
 	["cauldron", ["orc_cauldron"], 1.2, 1.1], ["cage", ["orc_cage"], 1.5, 1.7], ["altar", ["orc_altar"], 1.2, 1.1],
-	["chest", ["orc_junk_heap", "chest", "single_chest_dark_iron_bound"], 1.6, 0.8], ["table", ["orc_table"], 2.0, 0.9],
+	["chest", ["orc_junk_heap"], 1.6, 0.8], ["table", ["orc_table"], 2.0, 0.9],
 	["bunk", ["orc_bunks"], 2.0, 1.85], ["chair", ["orc_stool"], 0.7, 0.65]]
 
 ## The floors under the shipped layers on adra.xml of 2026-10-08, a little under what was counted (the map grows).

@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1195"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "323536977542898914533b1475df666a"
 requested_at: "2026-11-25T22:43:12Z"
-stage: "shots"
-branch: "mapedit/ridges-hills-1130@ab28598c4"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1195 — the char stays mostly at the middle of the cliff, when coming from the south. could be a little bit 

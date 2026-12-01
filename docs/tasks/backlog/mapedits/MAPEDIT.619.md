@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.619"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "bf80e1e77848b42209b013f91dc4890d"
 requested_at: "2026-11-13T19:31:43Z"
-stage: "shots"
-branch: "feat/battlements-322"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.619 — we need battlement models or room handlers. There should be smallish walls and embrasures or this te
