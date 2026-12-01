@@ -1,12 +1,14 @@
 """The cave shell identity harness (tools/cave_shell_identity.py, PERF.48 H0) and the field's shared work (PERF.48 C0), on a made-up cave:
 a block is named where the header puts it and the first differing one is found; a hidden way's patch reads the same as its two fields made
-apart (the shared part is never changed by either); a storey with no reach has no vast hollow.
+apart (the shared part is never changed by either); a storey with no reach has no vast hollow. The pool (PERF.48 A1+A2): a frame baked a
+storey and a hidden way at a time in two processes writes the same bytes as the frame baked whole in turn.
 
     python3 -m pytest tests/test_cave_shell_identity.py
 """
 import json
 import os
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -84,6 +86,28 @@ class SharedWork(unittest.TestCase):
     def test_no_reach_no_vast_hollow(self):
         f = StoreyField(cave(), 0)
         self.assertIsNone(f.vast(np.zeros(3), np.zeros(3)))
+
+
+EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
+SMALL = "space:dark-cave"       # two storeys, hidden ways into shell rooms and out
+
+
+@unittest.skipUnless(os.path.exists(EDGES), "no baked edge table (data/world/edges.json.gz)")
+class Pool(unittest.TestCase):
+    def test_split_in_a_pool_writes_the_bytes_of_whole_in_turn(self):
+        # in a process of its own, as the bake runs it (step.in_bake()): the pool forks only where numpy loaded with one thread
+        files = []
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "frames.json"), "w") as handle:
+                json.dump([SMALL], handle)
+            for args in (["--jobs", "1"], ["--jobs", "2", "--split-rooms", "0"]):
+                out = os.path.join(d, args[1])
+                os.makedirs(out)
+                subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", os.path.join(d, "frames.json"),
+                                "--edges", EDGES] + args, cwd=ROOT, check=True, capture_output=True,
+                               env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
+                files.append([open(os.path.join(out, name), "rb").read() for name in ("cave_shell.bin", "play_zones_cave.json")])
+        self.assertEqual(files[0], files[1])
 
 
 if __name__ == "__main__":

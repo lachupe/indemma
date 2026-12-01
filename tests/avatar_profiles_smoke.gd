@@ -61,6 +61,9 @@ func run() -> void:
 	var reopened := Store.new(at)
 	var loaded: Dictionary = reopened.load_profile(str(profile["slug"]))
 	check(loaded["class"] == "mage" and loaded["avatar_id"] == "", "edits survive reopening the store")
+	var fixed: Dictionary = store.update_identity(str(profile["slug"]), {"race": "orc", "sex": "female", "side": "shadow", "subrace": "x"})
+	check(fixed["race"] == "elf" and fixed["sex"] == "male" and str(fixed.get("side", "")) == str(profile.get("side", "")),
+		"an edit never changes race, sex or side (they stay as the profile was made)")
 	check(store.update_identity(str(profile["slug"]), {"character": "bad name"}).is_empty(), "invalid character edit is rejected")
 	check(store.load_profile(str(profile["slug"]))["class"] == "mage", "rejected edit leaves saved profile intact")
 	var frame := UnitFrame.new()
@@ -76,6 +79,9 @@ func run() -> void:
 	screen.edit_selected()
 	check(screen.editing_slug == editable["slug"] and screen.create_button.text == "Save profile" and not screen.name_field.editable, "profile picker offers editing through existing identity form")
 	check(screen.avatar_picker.selected_id == id, "edit form restores persisted avatar")
+	check(screen.identity_line.visible and not screen.race.visible and not screen.sex.visible
+		and not screen.side.visible, "editing shows race, sex and side as words, not pickers")
+	check(screen.identity_line.text.contains("Male"), "the fixed identity line names the sex: %s" % screen.identity_line.text)
 	screen.back()
 	check(memory_store.load_profile(str(editable["slug"]))["avatar_id"] == id, "cancelled edit does not save changes")
 	screen.edit_selected()

@@ -42,6 +42,7 @@ class Rule(unittest.TestCase):
         glb(self.root / "ui/Button.glb", {"images": [{"name": "Image_0"}]})  # even beside one: 2D pictures stay lossless
         glb(self.root / "props/Chosen.glb", {"images": [{"name": "Image_0"}]})
         self.make("props/Chosen_Image_0.jpg", 4, 0)    # compress_to=0: someone chose that
+        self.make("props/Crate_Image_1.jpg", 8, 1)     # the .glb names no Image_1: an orphan of an earlier export, still a model picture
         self.make("props/Lonely_Image_0.jpg", 5, 1)    # no .glb
         self.make("props/Crate_Other_Image_0.jpg", 6, 1)  # another model's picture, the glob finds it
 
@@ -56,9 +57,10 @@ class Rule(unittest.TestCase):
 
     def test_check_lists_exactly_the_model_pictures(self):
         findings, strays, _ = rule.scan(self.root)
-        self.assertEqual(sorted(p.name for p, _, _ in findings), ["Crate_Image_0.jpg", "Crate_Image_2.jpg"])
-        self.assertEqual(sorted(p.name for p in strays), ["Crate_Other_Image_0.jpg"])
-        self.assertEqual({p.name: n for p, _, n in findings}, {"Crate_Image_0.jpg": False, "Crate_Image_2.jpg": True})
+        self.assertEqual(sorted(p.name for p, _, _ in findings), ["Crate_Image_0.jpg", "Crate_Image_1.jpg", "Crate_Image_2.jpg"])
+        self.assertEqual(sorted(p.name for p in strays), ["Crate_Image_1.jpg", "Crate_Other_Image_0.jpg"])
+        self.assertEqual({p.name: n for p, _, n in findings},
+                         {"Crate_Image_0.jpg": False, "Crate_Image_1.jpg": False, "Crate_Image_2.jpg": True})
 
     @staticmethod
     def without_remap(text):
@@ -82,6 +84,38 @@ class Rule(unittest.TestCase):
         for name in ("ui/Button_Image_0.png", "props/Chosen_Image_0.jpg", "props/Lonely_Image_0.jpg", "props/Crate_Other_Image_0.jpg"):
             self.assertEqual(self.text(name), before[name], name)
         self.assertEqual(rule.scan(self.root)[0], [])
+
+    def test_banners_and_foliage_cards_import_bc7_and_the_rest_do_not(self):
+        """PERF.47: BC7 (compress/high_quality, a .bptc.ctex) for a banner model's colour picture and for the foliage
+        cards of HQ_FILES; a banner's normal map, bark and every other model picture stay S3TC."""
+        glb(self.root / "props/Banner_Red.glb", {
+            "images": [{"name": "Image_2", "bufferView": 0}, {"name": "Image_0", "bufferView": 1}],
+            "textures": [{"source": 0}, {"source": 1}],
+            "materials": [{"normalTexture": {"index": 0}, "pbrMetallicRoughness": {"baseColorTexture": {"index": 1}}}]})
+        self.make("props/Banner_Red_Image_0.jpg", 11, 1)
+        self.make("props/Banner_Red_Image_2.jpg", 12, 1)
+        self.make("nature/megakit-bushes/Flowers.png", 13, 1)
+        self.make("nature/megakit-bushes/Bark_Normal.png", 14, 1)
+        findings, _, _ = rule.scan(self.root)
+        for picture, _, is_normal in findings:
+            settings = picture.with_name(picture.name + ".import")
+            settings.write_text(rule.rewrite(settings.read_text(), is_normal, rule.res_path(picture), rule.wants_hq(picture)))
+        colour, normal = self.text("props/Banner_Red_Image_0.jpg"), self.text("props/Banner_Red_Image_2.jpg")
+        card = self.text("nature/megakit-bushes/Flowers.png")
+        for text in (colour, card):
+            self.assertIn("compress/high_quality=true", text)
+            self.assertIn("path.bptc=", text)
+            self.assertIn(".bptc.ctex", text)
+            self.assertNotIn("path.s3tc", text)
+        self.assertNotIn("high_quality=true", normal)
+        self.assertIn("path.s3tc=", normal)
+        self.assertNotIn("high_quality=true", self.text("props/Crate_Image_0.jpg"))
+        self.assertEqual(self.text("nature/megakit-bushes/Bark_Normal.png"), LOSSLESS % (14, 1))
+        self.assertEqual(rule.scan(self.root)[0], [])
+        # the rule is reversible: a picture the rule no longer names goes back to S3TC
+        back = rule.rewrite(colour, False, rule.res_path(self.root / "props/Banner_Red_Image_0.jpg"), False)
+        self.assertIn("path.s3tc=", back)
+        self.assertNotIn("high_quality=true", back)
 
     def test_a_stale_lossless_remap_is_dropped_so_godot_imports_again(self):
         stale = (LOSSLESS % (7, 1)).replace("compress/mode=0", "compress/mode=2").replace("mipmaps/generate=false", "mipmaps/generate=true")

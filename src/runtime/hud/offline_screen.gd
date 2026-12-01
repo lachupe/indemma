@@ -7,15 +7,20 @@ extends PanelContainer
 # last seen, the map mode and when it was last played. A click selects, Play or a double click plays it offline
 # (free travel; nothing goes to MMapper or MUME); New profile… makes one; Back returns to the start window.
 #
+# FEAT.436 (the dialogs review page 3: "a shorter list with name, role and discovery mode, plus selection details when
+# relevant. Keep Back and Play together and show Create profile in the list header or empty state"): the rows hold the
+# profile's name, its role (the MUME character it plays, or an explorer of the map) and Discovery; race, class, the level
+# last seen and when it was last played stand on a line for the selection; Create profile… at the list's head; the foot
+# is [Back] [Play name].
+#
 # It only shows and asks; StartController plays what is chosen. Enter plays the selection, Escape is Back.
 
 signal play_profile(slug: String)
 signal new_profile_pressed
 signal back_pressed
 
-const WIDTH: float = 700.0
-const COLUMNS: Array = [["Profile", 120.0], ["Character", 100.0], ["Race", 120.0], ["Class", 80.0], ["Level", 46.0],
-	["Map", 76.0], ["Last played", 90.0]]
+const WIDTH: float = 520.0
+const COLUMNS: Array = [["Profile", 170.0], ["Role", 180.0], ["Discovery", 90.0]]
 const ROW_HEIGHT: float = 28.0
 const ROWS_SHOWN: int = 12
 
@@ -29,7 +34,9 @@ var title := HudStyle.label("Play offline", HudStyle.WINDOW_SIZE, HudStyle.TITLE
 var subtitle := HudStyle.label("Your stored profiles. Offline, the map is travelled freely; MUME is not asked.", HudStyle.TINY_SIZE, HudStyle.DIM)
 var rows := VBoxContainer.new()
 var rows_scroll := ScrollContainer.new()
-var empty_label := HudStyle.label("No profiles yet: New profile… makes one.", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var empty_label := HudStyle.label("No profiles yet: Create profile… makes one.", HudStyle.SMALL_SIZE, HudStyle.DIM)
+## The selected profile's other facts: race, class, the level last seen, when it was last played.
+var details := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var play_button := Button.new()
 var new_button := Button.new()
 var back_button := Button.new()
@@ -44,7 +51,16 @@ func _init() -> void:
 	add_child(column)
 	# A step screen: "Back" is navigation, in the foot's dismiss place, no "×" (decided by Fable, 2026-11-12).
 	column.add_child(HudStyle.window_head(title, Callable()))
-	column.add_child(subtitle)
+	# The list's head: what it is, and Create profile… at its right (FEAT.436).
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(subtitle)
+	HudStyle.window_button(new_button, "Create profile…", &"", func() -> void: new_profile_pressed.emit())
+	new_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(new_button)
+	column.add_child(head)
 	column.add_child(HSeparator.new())
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 6)
@@ -62,13 +78,15 @@ func _init() -> void:
 	rows_scroll.add_child(rows)
 	column.add_child(rows_scroll)
 	column.add_child(empty_label)
+	details.name = "Details"
+	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(details)
 	column.add_child(HSeparator.new())
-	# [Back] [New profile…] [Play]: dismiss left of the primary (FEAT.239).
+	# [Back] [Play name] together: dismiss left of the primary (FEAT.239, FEAT.436).
 	play_button.name = "PlaySelected"
 	HudStyle.window_button(play_button, "Play", &"primary", play_selection)
-	HudStyle.window_button(new_button, "New profile…", &"", func() -> void: new_profile_pressed.emit())
 	HudStyle.window_button(back_button, "Back", &"", func() -> void: back_pressed.emit())
-	column.add_child(HudStyle.window_foot([back_button, new_button, play_button] as Array[Button]))
+	column.add_child(HudStyle.window_foot([back_button, play_button] as Array[Button]))
 
 func bind(profiles: ProfileStore, table: ProfileRaces) -> void:
 	store = profiles
@@ -112,18 +130,10 @@ func build_row(slug: String, profile: Dictionary) -> Control:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 6)
 	row.add_child(line)
-	var observed: Dictionary = profile.get("observed", {}) if profile.get("observed") is Dictionary else {}
-	var level: int = int(observed.get("level", 0)) if observed.get("level") is int or observed.get("level") is float else 0
-	var character: String = str(profile.get("character", ""))
-	var last: int = int(profile.get("last_used", 0))
 	var cells: Array = [
 		[str(profile.get("name", slug)), HudStyle.BODY_SIZE, HudStyle.TITLE],
-		[character if not character.is_empty() else str(profile.get("name", "")), HudStyle.SMALL_SIZE, HudStyle.TEXT],
-		[race_name(profile), HudStyle.SMALL_SIZE, HudStyle.TEXT],
-		[class_name_of(profile), HudStyle.SMALL_SIZE, HudStyle.TEXT],
-		[str(level) if level > 0 else "", HudStyle.SMALL_SIZE, HudStyle.TEXT],
-		["Discovery" if str(profile.get("mode", "")) == "explorer" else "Full map", HudStyle.SMALL_SIZE, HudStyle.DIM],
-		[Time.get_date_string_from_unix_time(last) if last > 0 else "never", HudStyle.SMALL_SIZE, HudStyle.DIM],
+		[role_of(profile), HudStyle.SMALL_SIZE, HudStyle.TEXT],
+		["On" if str(profile.get("mode", "")) == "explorer" else "Off", HudStyle.SMALL_SIZE, HudStyle.DIM],
 	]
 	for index: int in range(cells.size()):
 		var cell: Array = cells[index]
@@ -132,6 +142,25 @@ func build_row(slug: String, profile: Dictionary) -> Control:
 		label.clip_text = true
 		line.add_child(label)
 	return row
+
+## A profile's role: the MUME character it plays (its own name where it has no other), as the account's list shows it.
+static func role_of(profile: Dictionary) -> String:
+	var character: String = str(profile.get("character", ""))
+	return "plays %s" % (character if not character.is_empty() else str(profile.get("name", "")))
+
+## The selection's line: race, class, the level last seen and when it was last played.
+func details_of(profile: Dictionary) -> String:
+	var observed: Dictionary = profile.get("observed", {}) if profile.get("observed") is Dictionary else {}
+	var level: int = int(observed.get("level", 0)) if observed.get("level") is int or observed.get("level") is float else 0
+	var last: int = int(profile.get("last_used", 0))
+	var parts: PackedStringArray = []
+	for part: String in [race_name(profile), class_name_of(profile)]:
+		if not part.is_empty():
+			parts.append(part)
+	if level > 0:
+		parts.append("level %d" % level)
+	parts.append("last played %s" % (Time.get_date_string_from_unix_time(last) if last > 0 else "never"))
+	return "%s: %s." % [str(profile.get("name", "")), ", ".join(parts)]
 
 func race_name(profile: Dictionary) -> String:
 	var id: String = str(profile.get("race", ""))
@@ -163,6 +192,8 @@ func show_selection() -> void:
 			ground.set_border_width_all(1)
 		row_panels[slug].add_theme_stylebox_override("panel", ground)
 	play_button.disabled = selected.is_empty()
+	var profile: Dictionary = store.load_profile(selected) if not selected.is_empty() and store != null else {}
+	details.text = details_of(profile) if not profile.is_empty() else ("Click a profile to see more; a double click plays it." if not row_panels.is_empty() else "")
 	play_button.text = "Play %s" % str(store.row(selected).get("name", selected)) if not selected.is_empty() and store != null else "Play"
 
 func play_selection() -> void:
