@@ -15,7 +15,8 @@ path inside any git work tree is refused before anything is signed, and no comma
 work; nothing here reads the private key's bytes.
 
 The launcher trusts a LIST of public keys (the user, 2026-12-01: change the key without being stuck): the signing key
-(keep/release-signing/manifest-key.pem) and a spare (keep/release-signing/spare-key.pem, also kept offline). A manifest
+(keep/release-signing/manifest-key.pem) and a spare (its private half only in the user's password storage since
+2026-12-01, F15; its fingerprints in keep/release-signing/spare-fingerprints.txt). A manifest
 is good when any trusted key verifies it. Rotation: when a key must be retired, sign with the spare and ship a launcher
 whose list drops the old key and adds a new spare (keygen, then remove the old PEM from the list by hand).
 """

@@ -46,9 +46,9 @@ off-screen trial: a pack replaced under a running Godot).
 
 ## Handoff / resume
 
-Updated: 2026-12-01 23:30 CET
+Updated: 2026-12-01 21:15 CET
 Commit: branch fix/launcher-mediums (stacked on fix/launcher-hardening, FIX.781)
 Implemented: F3 (.game-running mark from PackLoader; switch and Go back refused while that process lives under that name), F4 (a lock counts only while a launcher holds it, process_named; two launchers settle on the last writer after two frames), F5 off Windows (sync before the manifest), F9 (an up-to-date start writes nothing), F13 (a journal without a release or with a path out of the root is dropped; a move with neither file undoes the switch; clear_previous after the journal is written)
 Validation: launcher_install_smoke 143 checks, launcher_run_smoke 59, launcher_http_smoke 27, all passed; quick gate in the hand-over
-Next action: F5 on Windows (the last switch's files hashed once at the next start), then close
+Next action: none (F5 on Windows done on fix/launcher-leftovers: .update/unproven.json hashed at the next start)
 Blockers / unverified: F3's engine behaviour (Godot reading a pack replaced under it) still unchecked on 4.7.2; the mark protects either way. The window does not unlock on close: the name check makes a stale lock harmless.

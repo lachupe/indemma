@@ -45,6 +45,9 @@ const GONE: String = "gone"
 ## and no Go back runs under a running game (the 2026-12-01 review, F3: Godot reads a pack by path with the offsets of
 ## its start, so a pack replaced under it gives broken resources or a crash).
 const GAME_MARK: String = ".game-running"
+## .update/unproven.json (Windows): the files the last switch moved in, hashed against the installed manifest at the
+## next start; one that does not match (a power cut before the disk had the data) is deleted, so the plan fetches it.
+const UNPROVEN: String = "unproven.json"
 const PART: String = ".part"
 const CHUNK: int = 1 << 20
 ## A hash yields a frame every this many chunks.
@@ -107,6 +110,8 @@ var _unsigned: bool = false
 var hold_back: bool = false
 ## The launcher's executable name: a lock counts only while a process of this name holds it (a test sets another).
 var launcher_name: String = OS.get_executable_path().get_file()
+## Windows has no sync(1): there the files a switch moved are listed (UNPROVEN) and hashed once at the next start (F5).
+var on_windows: bool = OS.has_feature("windows")
 
 
 func _init(install_root: String) -> void:
@@ -151,6 +156,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 		return result
 	if FileAccess.file_exists(root.path_join(PREVIOUS).path_join(STARTED)):
 		clear_previous()
+	await _prove_last_switch()
 	var installed: ReleaseManifest = ReleaseManifest.read(root)
 	var problems: PackedStringArray = []
 	var base_reply: LauncherSource.Reply = await base.read(LauncherPlan.MANIFEST)
@@ -265,6 +271,29 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	return result
 
 
+## Hashes the files the last switch moved in (Windows, F5) against the installed manifest; a file that does not match
+## is deleted, so this run's plan fetches it again. The list goes once checked.
+func _prove_last_switch() -> void:
+	var list_path: String = root.path_join(WORK).path_join(UNPROVEN)
+	if not FileAccess.file_exists(list_path):
+		return
+	var listed: Variant = JsonFile.read(list_path)
+	var installed: ReleaseManifest = ReleaseManifest.read(root)
+	if listed is Array and installed != null:
+		var sums: Dictionary[String, String] = {}
+		for entry: ReleaseManifest.Entry in installed.entries:
+			for part: ReleaseManifest.Part in entry.parts:
+				sums[part.file] = part.sha256
+		for item: Variant in listed:
+			var file: String = str(item)
+			if not sums.has(file) or not LauncherPlan.safe_path(file) or not FileAccess.file_exists(root.path_join(file)):
+				continue
+			if await hash_of(root.path_join(file), file) != sums[file]:
+				DirAccess.remove_absolute(root.path_join(file))
+				_say("%s did not reach the disk whole after the last update: fetched again" % file)
+	DirAccess.remove_absolute(list_path)
+
+
 ## Whether the plan changes the install: a file to fetch or remove, another release, or a serial to record. An up to
 ## date start writes nothing (the 2026-12-01 review, F9).
 static func _changes(plan: LauncherPlan, installed: ReleaseManifest) -> bool:
@@ -353,7 +382,8 @@ func _adopt(plan: LauncherPlan, result: Result) -> void:
 ## Deletes what .update/ holds that this plan does not name (parts of another release, staged files nobody switched,
 ## what a Go back replaced), but the journal and the lock.
 func clean_work(plan: LauncherPlan) -> void:
-	var wanted: Dictionary[String, bool] = {WORK.path_join(JOURNAL): true, WORK.path_join(LOCK): true}
+	var wanted: Dictionary[String, bool] = {WORK.path_join(JOURNAL): true, WORK.path_join(LOCK): true,
+		WORK.path_join(UNPROVEN): true}
 	for fetch: LauncherPlan.Fetch in plan.fetches:
 		wanted[staged(fetch)] = true
 		wanted[staged(fetch) + PART] = true
@@ -418,7 +448,14 @@ func finish_switch() -> String:
 			if not problem.is_empty():
 				return _undo(journal, journal_path, problem)
 	var manifest: Dictionary = journal["manifest"]
-	if not moves.is_empty() and not OS.has_feature("windows"):
+	if not moves.is_empty() and on_windows:
+		var moved: Array[String] = []
+		for item: Variant in moves:
+			if item is Dictionary:
+				var step: Dictionary = item
+				moved.append(str(step.get("to", "")))
+		JsonFile.write(root.path_join(WORK).path_join(UNPROVEN), moved, JsonFile.Style.TAB_KEPT)
+	elif not moves.is_empty():
 		# The renamed files' data on the disk before the manifest names them (F5: a power cut after the switch must not
 		# leave a right-sized file of zeros the manifest calls installed). GDScript has no fsync; sync(1) is everywhere.
 		OS.execute("sync", [])

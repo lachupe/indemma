@@ -187,9 +187,9 @@ func _read_body(client: HTTPClient, into: FileAccess, deadline: int = 0) -> Erro
 		heard = Time.get_ticks_msec()
 		got += chunk.size()
 		if into != null:
-			into.store_buffer(chunk)
-			if into.get_error() != OK:
-				last_why = "the part could not be written (%s)" % error_string(into.get_error())
+			if not into.store_buffer(chunk) or into.get_error() != OK:
+				var why: Error = into.get_error() if into.get_error() != OK else ERR_FILE_CANT_WRITE
+				last_why = "the part could not be written (%s)" % error_string(why)
 				return ERR_FILE_CANT_WRITE
 		else:
 			if _body.size() + chunk.size() > _cap:
