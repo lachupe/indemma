@@ -71,6 +71,8 @@ page's illustration still true to the game's current UI.
   redrawn in a light, slightly goofy drawn style (by Claude, or by ChatGPT in the user's bulk image batches), and must
   stay very recognizable: the same panels, layout and controls, so a player finds the feature at once. This style is
   for the guide's illustrations only; the game's own look stays muted and Tolkien-like.
+- 2026-12-01, the user (ADR 0209): the guide runs on the logo screen while the world loads and warms, before login and
+  before Play; the very first run goes through it first, the Data collection question last; later runs see it as a slide show.
 
 ## Handoff / resume
 

@@ -73,7 +73,8 @@ One link, two ways to MMapper's packages (ADR 0170; `LinkTransport`). The parse,
   the user's Log rules, in `user://log-rules.json` (`ImportantLog.RULES_FILE`: the user layer without ids and the
   defaults switched off), written whenever MMapper sends them while this client drives, and sent again
   (`SetRule`/`DeleteRule`) once per connection to an MMapper whose user layer is empty; an MMapper with rules of its
-  own is not overwritten. The remembered login stays MMapper's, in memory while it runs: the embedded core lives as
+  own is not overwritten. The remembered login stays MMapper's: a separate MMapper saves it as its auto-login (its
+  settings and the system keychain); the embedded core keeps it in memory while it runs: the embedded core lives as
   long as the game, so a reconnect in one run logs in by itself and the next start asks again; the client writes no
   pass phrase anywhere.
 

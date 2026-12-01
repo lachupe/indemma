@@ -1,7 +1,7 @@
 ---
 id: "FEAT.435"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -62,5 +62,5 @@ Implemented: slice 1, the shop: Filter listed items is the first, usual search; 
   Slice 5, the trophies (branch feat/services-435-trophies): search and count kept; with no row to show the table
   gives way to a short line (nothing listed yet, no trophies, or no match for the search).
 Validation: shop_window_smoke, shop_mend_smoke; trade_windows_smoke (inn, guild, trophies); skills_window_smoke
-Next action: all five slices handed over; close FEAT.435 once the last lands, then FEAT.436
+Next action: none. Landed: shop (services-435-shop), inn (c1d73cbfe), guild, skills and trophies (2524e811f)
 Blockers / unverified: no capture taken (arch's memory rules after the 2026-12-01 OOM: one Godot at a time)

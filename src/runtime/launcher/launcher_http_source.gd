@@ -9,12 +9,22 @@ extends LauncherSource
 # whole only when every byte the server named came (an early close is a broken download, the part kept for the next
 # run). HTTPClient rather than HTTPRequest: HTTPRequest's download_file starts its file over, and a pack does not fit in
 # memory. tests/launcher_http_smoke.gd runs it against a server in the test's own process.
+#
+# Two limits: a manifest or signature read (the update check) gives up when the host has not been resolved, connected
+# and begun to answer within ANSWER_MS, so that a launcher with no update server starts the installed game within a
+# few seconds (the user, 2026-12-01: "the launcher should start without updates server being available!"); a download
+# in progress is broken only when nothing came for `idle_ms`.
 
 const REDIRECTS: int = 5
 const AGENT: String = "User-Agent: indemma-launcher"
 
-## A connection that sends nothing this long is broken (ms).
+## The update check's limit (ms): resolve, connect and the first byte of the answer of a manifest or signature read.
+const ANSWER_MS: int = 5000
+
+## A connection that sends nothing this long is broken (ms): a download's connect, answer and body, a read's body.
 var idle_ms: int = 30000
+## A read's connect and first byte (ms); tests shorten it.
+var answer_ms: int = ANSWER_MS
 ## Plain http is spoken too (tests against 127.0.0.1 only; launcher.cfg refuses http).
 var allow_plain: bool = false
 var base_url: String = ""
@@ -31,7 +41,7 @@ func _init(url: String) -> void:
 func read(remote: String, cap: int = CAP) -> Reply:
 	_body = PackedByteArray()
 	_cap = cap
-	var err: Error = await _request(_url_of(remote), "")
+	var err: Error = await _request(_url_of(remote), "", answer_ms)
 	if err == OK:
 		return Reply.of(Found.THERE, _body)
 	if err == ERR_FILE_NOT_FOUND:
@@ -40,7 +50,7 @@ func read(remote: String, cap: int = CAP) -> Reply:
 
 
 func fetch(remote: String, part: String) -> Error:
-	return await _request(_url_of(remote), part)
+	return await _request(_url_of(remote), part, idle_ms)
 
 
 func describe() -> String:
@@ -89,8 +99,9 @@ func _fail(into: FileAccess, result: Error, why: String) -> Error:
 	return _close(into, result)
 
 
-## GETs `url` into the part (or into _body when `part` is "").
-func _request(url: String, part: String) -> Error:
+## GETs `url` into the part (or into _body when `part` is ""), giving the host `answer_within` ms to resolve, connect
+## and begin its answer.
+func _request(url: String, part: String, answer_within: int) -> Error:
 	last_why = ""
 	var into: FileAccess = null
 	var offset: int = 0
@@ -106,12 +117,13 @@ func _request(url: String, part: String) -> Error:
 			return _fail(into, ERR_INVALID_PARAMETER, "not an http(s) address: " + current)
 		if parts[0] == "http" and not allow_plain:
 			return _fail(into, ERR_UNAUTHORIZED, "plain http refused: " + current)
+		var deadline: int = Time.get_ticks_msec() + answer_within
 		var client := HTTPClient.new()
 		var err: Error = client.connect_to_host(parts[1], parts[2].to_int(),
 			TLSOptions.client() if parts[0] == "https" else null)
 		if err != OK:
 			return _fail(into, err, "cannot connect to " + parts[1])
-		if not await _wait(client, [HTTPClient.STATUS_RESOLVING, HTTPClient.STATUS_CONNECTING]) \
+		if not await _wait(client, [HTTPClient.STATUS_RESOLVING, HTTPClient.STATUS_CONNECTING], deadline) \
 				or client.get_status() != HTTPClient.STATUS_CONNECTED:
 			return _fail(into, ERR_CANT_CONNECT, "%s cannot be reached" % parts[1])
 		var headers := PackedStringArray([AGENT, "Accept: */*"])
@@ -120,7 +132,7 @@ func _request(url: String, part: String) -> Error:
 		err = client.request(HTTPClient.METHOD_GET, parts[3], headers)
 		if err != OK:
 			return _fail(into, err, "the request could not be sent")
-		if not await _wait(client, [HTTPClient.STATUS_REQUESTING]) or not client.has_response():
+		if not await _wait(client, [HTTPClient.STATUS_REQUESTING], deadline) or not client.has_response():
 			return _fail(into, ERR_CONNECTION_ERROR, "no answer from " + parts[1])
 		var code: int = client.get_response_code()
 		if code in [301, 302, 303, 307, 308]:
@@ -192,11 +204,11 @@ func _read_body(client: HTTPClient, into: FileAccess) -> Error:
 	return OK if whole else ERR_CONNECTION_ERROR
 
 
-func _wait(client: HTTPClient, while_in: Array) -> bool:
-	var since: int = Time.get_ticks_msec()
+## Polls while the client is in one of `while_in`; false when the deadline (ticks in ms) passes first.
+func _wait(client: HTTPClient, while_in: Array, deadline: int) -> bool:
 	client.poll()
 	while client.get_status() in while_in:
-		if Time.get_ticks_msec() - since > idle_ms:
+		if Time.get_ticks_msec() > deadline:
 			return false
 		await next_frame()
 		client.poll()

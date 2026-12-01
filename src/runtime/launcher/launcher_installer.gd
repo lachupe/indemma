@@ -65,8 +65,10 @@ class Result:
 	var adopted: PackedStringArray = []
 	var refused: PackedStringArray = []
 	var plan: LauncherPlan = null
-	## The base release's host answered: false when it could not be reached.
-	var reached: bool = false
+	## A manifest or its signature could not be read (no DNS, no connection, no answer in time, a server error; not a
+	## 404): the check stopped before planning, nothing fetched or switched. The launcher then starts the installed
+	## release when it is whole (LauncherRun, the user 2026-12-01: start without the update server).
+	var unreachable: bool = false
 	## A download broke or a host did not answer: worth one more try by itself.
 	var broken: bool = false
 	## The run only checked (`fetch_files` off): the plan has files to download, nothing was fetched or switched.
@@ -87,6 +89,7 @@ var went_back_restart: bool = false
 ## sha256 to a checked file of this run with those bytes (adopted or staged).
 var _have: Dictionary[String, String] = {}
 var _broke: bool = false
+var _unreached: bool = false
 
 
 func _init(install_root: String) -> void:
@@ -100,24 +103,28 @@ static func install_root() -> String:
 
 ## Reads the remote manifests, fetches what changed and switches it in. `delta` may be null (no delta source). With
 ## `fetch_files` off it only checks (signatures included) and, when there is something to download, says so
-## (`pending`) and stops: the launcher's "Update automatically" off never downloads without a click.
+## (`pending`) and stops: the launcher's "Update automatically" off never downloads without a click. With `whole_install`
+## (a whole install is there to start) a delta that cannot be read stops the check too (`unreachable`), never an
+## install of the base alone: the installed release is what starts (ADR 0207, never backwards).
 func install(base: LauncherSource, delta: LauncherSource, platform: String,
-		windows: bool = OS.has_feature("windows"), fetch_files: bool = true) -> Result:
+		windows: bool = OS.has_feature("windows"), fetch_files: bool = true, whole_install: bool = false) -> Result:
 	var busy: String = _lock()
 	if not busy.is_empty():
 		var refused := Result.new()
 		refused.refused.append(busy)
 		_say(busy)
 		return refused
-	var result: Result = await _install(base, delta, platform, windows, fetch_files)
+	var result: Result = await _install(base, delta, platform, windows, fetch_files, whole_install)
 	_unlock()
 	return result
 
 
-func _install(base: LauncherSource, delta: LauncherSource, platform: String, windows: bool, fetch_files: bool) -> Result:
+func _install(base: LauncherSource, delta: LauncherSource, platform: String, windows: bool, fetch_files: bool,
+		whole_install: bool) -> Result:
 	var result := Result.new()
 	_have.clear()
 	_broke = false
+	_unreached = false
 	var pending: String = finish_switch()
 	if not pending.is_empty():
 		result.refused.append(pending)
@@ -127,8 +134,8 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	var installed: ReleaseManifest = ReleaseManifest.read(root)
 	var problems: PackedStringArray = []
 	var base_reply: LauncherSource.Reply = await base.read(LauncherPlan.MANIFEST)
-	result.reached = base_reply.found != LauncherSource.Found.FAILED
-	if not result.reached:
+	if base_reply.found == LauncherSource.Found.FAILED:
+		result.unreachable = true
 		result.broken = true
 		result.refused.append("the release at %s cannot be read (%s)" % [base.describe(), base_reply.why])
 		_say(result.refused[0])
@@ -153,8 +160,9 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 					_say("note: no delta at %s any more: back to the base release" % delta.describe())
 			LauncherSource.Found.FAILED:
 				var unread: String = "the delta at %s cannot be read (%s)" % [delta.describe(), reply.why]
-				if delta_installed:
+				if delta_installed or whole_install:
 					result.broken = true
+					_unreached = true
 					problems.append(unread + "; the install stays as it is")
 				else:
 					_say("note: " + unread)
@@ -169,6 +177,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 							delta_manifest.problems))
 	if not problems.is_empty():
 		result.refused.append_array(problems)
+		result.unreachable = _unreached
 		_say("cannot install: " + "; ".join(problems))
 		return result
 	var plan: LauncherPlan = LauncherPlan.make(installed, base_manifest, delta_manifest, platform, windows,
@@ -231,6 +240,7 @@ func _signature_problem(source: LauncherSource, body: PackedByteArray) -> String
 		return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST, LauncherSignature.SUFFIX]
 	if reply.found == LauncherSource.Found.FAILED:
 		_broke = true
+		_unreached = true
 		return "its signature cannot be read (%s)" % reply.why
 	if not LauncherSignature.verify(body, reply.body, keys):
 		return "%s: the manifest's signature is not good: refused" % source.describe()

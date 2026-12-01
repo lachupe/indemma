@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-01 — The login names which password MUME asks for (the account's or a character's), and Remember me says what it keeps.
+
+## 2026-12-01 — The launcher starts the installed game within seconds when the update server cannot be reached
+
 ## 2026-12-01 — tools/store.sh pull now takes away pack files a new pack version dropped (kept first; restore brings them back)
 
 ## 2026-12-01 — The game is called Indemma everywhere: menus, the loading screen, the launcher and the release files; settings and profiles move over once at the first start.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — A way down's well shows its stone at the lip going down into the dark, and every opening's dark has a clearer, lighter rim.
 
 ## 2026-11-30 — Exit openings (cave mouths, burrows, barrow doors, shafts, holes, recesses) are no longer flat black: each is a dark that fits its opening, lighter at the rim and deeper in the middle, and goes darker at night.
-
-## 2026-11-30 — Losing a protection such as shield or sanctuary is now said once, beside the character's frame, instead of in the lower right too; in a fight the effect notices join into one line per effect; hunger and thirst coming and going are noticed again.
-
-## 2026-11-30 — Losing a protection such as shield or sanctuary is now said once, beside the character's frame, instead of in the lower right too; in a fight the effect notices join into one line per effect; hunger and thirst coming and going are noticed again.

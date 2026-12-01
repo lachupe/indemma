@@ -206,8 +206,12 @@ func run() -> void:
 	check(dialog.password_field.editable and dialog.password_field.secret and not dialog.name_field.editable,
 		"in the masked field, the name's shut")
 	check(dialog.password_field.has_focus(), "which has the caret")
-	check(dialog.password_field.visible and not dialog.name_field.visible and dialog.field_label.text == "Pass phrase"
+	check(dialog.password_field.visible and not dialog.name_field.visible and dialog.field_label.text == "Account pass phrase"
 		and dialog.login_button.text == "Log in" and not dialog.remember_words.visible, "the pass phrase step: its field alone, and Log in")
+	# FEAT.436 slice 8 (the user, 2026-12-01): the account's pass phrase and a character's own password are told apart.
+	check(LoginDialog.password_label("MUME asks: Character password:") == "Character password"
+		and LoginDialog.password_label("MUME asks: Please enter your account password:") == "Account pass phrase"
+		and LoginDialog.password_label("MUME asks: Password:") == "Pass phrase", "the field's label follows MUME's prompt")
 	check(console.input.secret, "the command line hides what is typed too")
 	dialog.password_field.text = SECRET
 	# MUME's echo and the map's state are sent again while it is typed: the same prompt, the same serial.
