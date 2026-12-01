@@ -82,7 +82,7 @@ Package total (~54 min today) should fall to ~30 min for a typical landing.
 ## Handoff / resume
 
 Updated: 2026-12-01 CET
-Branch: perf/bake-speed-c0 (steps 1 and 2 of the order below: H0 and C0), commits e50410b0a (H0) and 8c3bdbaff (C0)
+Branch: perf/bake-speed-c0 (steps 1 and 2 of the order below: H0 and C0), commits e50410b0a (H0) and 8c3bdbaff (C0); perf/bake-speed-pool (step 3)
 Implemented:
 - H0: `tools/cave_shell_identity.py` (make / check / show; tests/test_cave_shell_identity.py). Reference from main ef6f80f30 in
   `<storage>/cave-shell-identity/reference.json` (copy `reference-ef6f80f30.json`): 7 frames, 439 blocks. After a world-changing
@@ -106,8 +106,35 @@ CPU seconds, one core, arch shared with other sessions (load 7-10):
 
 `bake/stale.py`: stale from planes (code:planes and code:world, bake/cave_shell/field.py): the code key sees the change; the
 world is byte-identical on the frames checked, a full cave_shell.bin compare comes with the package bake.
-Next action: step 3, A1+A2 (the pool), after FEAT.453 lands and the reference is remade on it.
-Blockers / unverified: no full 602-frame compare (the package bake's compare.py is that proof); the stage-2 resume miss (plan F5).
+
+Step 3, A1+A2 (branch perf/bake-speed-pool, on perf/bake-speed-c0): the cave shell in a task pool (bake/cave_shell/step.py).
+- A frame of at least SPLIT_ROOMS (100) edge-table rooms is baked as tasks: frame_prep() (load, then ways up seated a storey at a time in
+  the storeys' order, a copy of way_spots kept per storey), plan_part()s of 25 rooms joined in the parent, then per storey a tiles_task(),
+  a rooms_task() and one secret_task() per hidden way; a smaller frame is one whole_task() running the same functions in turn. Largest
+  first by a heap the parent feeds as workers free up (not ctx.pmap's chunks); the big frames' chains rank before the small frames.
+  The parent alone places blocks, in wave_frames() order, then storey, hidden ways, tiles, formations, fields; a door's clearance is its
+  hidden way's (place.secrets order), else its storey's. In turn (one worker) every frame is one task: no work made twice.
+- Workers: BAKE_JOBS, lowered so MemAvailable keeps GODOT_SLOT_GB (8) for a capture Godot, at 1 GB a worker; the pool forks only where
+  numpy loaded with one thread (FORK_SAFE: the forked OpenMP hang). in_bake() runs the step in its own process (`python3 -m
+  bake.cave_shell.step`), so the pool forks from a ~0.4 GB process, not world_bake's.
+- Proof (H0, `<storage>/cave-shell-identity/reference-all-c0.json` from C0's serial whole step, and the 7-frame reference):
+  all 602 frames IDENTICAL with 12 workers, with 6 and in turn; the 7 frames IDENTICAL with 12 workers and in turn (seed 0), the quick
+  set with 8 workers and seed 1; in_bake() end to end gave cave_shell.bin and play_zones_cave.json byte-equal to C0's serial step.
+- Timings, arch shared with other sessions (load 3-15 during the runs, so walls vary by about 20 %):
+
+| Run | Wall | CPU | Peak memory |
+|---|---|---|---|
+| Whole step, C0 serial (before) | 522.3 s | 520.7 s | 0.67 GB RSS |
+| Whole step, pool 12 workers | 108.6 s (first split), 119.1 s (load 13), 139 s via in_bake (load 15) | 1167-1218 s | 2.95-3.00 GB PSS |
+| Whole step, pool 6 workers | 129.3 s | 766 s | 1.65 GB PSS |
+| 7 frames together, 12 workers | 62.8 s (78.5 s before the plan and storey splits) | 673 s | 2.44 GB PSS |
+| 7 frames alone, in turn | 380.6 s (C0 387.1 s CPU) | 376.3 s | 0.46 GB PSS |
+
+  12 workers beat 6 by about 16 % on 6 cores and 12 threads; the CPU sum doubles from the shared cores. The critical path is goblin-town's
+  storey 0 tiles task (mesh.build, 65-97 s under load); the whole step is near CPU / workers, so further cuts are per-task work.
+Next action: hand-over of perf/bake-speed-pool; after FEAT.453 lands, rebase both branches and remake the references (`make --force`;
+  the all-frames one: run C0's step serially, `make --from-bake DIR --reference ...-all.json`). Then step 4.
+Blockers / unverified: the stage-2 resume miss (plan F5); timings on a quiet machine.
 
 ## Order after the Fable review (2026-12-01, docs/tasks/bake-speed/fable-review.md; supersedes the plan's order)
 

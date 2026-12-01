@@ -370,6 +370,11 @@ workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.del
   MUME writes them, doors in brackets while shut; the secret doors' names on their own line only; a keeper's
   verbs. Ids, place coordinates and raw exit flags appear only in the Details window, and only with the developer
   switch on. A click on a row selects the figure as a click in the scene does (`InputController.select_figure()`); the row marked is the selection.
+- **Room details** (`RoomDetailsWindow`, the card's Details icon): the room's name as its title, then the description,
+  the exits, who is here and the features and services, the other short fields in columns, the note and saved
+  contents; "Drawn here" (Drawn, Missing, Read, not drawn) folded with its counts on the head; with the developer
+  switch on, the developer's part under its own fold, open to begin with. The head: Pin room (Pinned while pinned)
+  and one Copy menu (as text; as JSON with the developer switch on).
 - **Thing card** (`ThingCard`): a small card beside one figure or thing with the hover card's lines, MUME's sentence
   and its verbs as buttons. A left click opens it out of a fight; in a fight a click only selects (a container's or a
   corpse's card still opens). It closes on a second click, a click elsewhere, Escape, the camera moving, the subject
