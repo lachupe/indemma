@@ -780,7 +780,47 @@ def build(f, seed=SEED):
                     ((CF > -BED_INTO) & (M < -GRID) & ~built)[::2, ::2], True)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
-    return {name: (v, normals(v, tri), tri) for name, (v, tri) in parts.items() if len(tri)}
+    return shaded(parts)
+
+
+# Parts that are one face of the rock, cut in two only for drawing (packing.BATCHES: the wall seen from above and the wall above its top,
+# seen only from inside): their normals are taken together, so the cut is not lit as a crease. Each part's own normals had the seam's
+# points 52 degrees apart in 6858 (FIX.778): a straight bright band along the whole wall at the rock's top height.
+ONE_FACE = (("walls", "walls_high"),)
+
+
+def shaded(parts):
+    """{name: (points, normals, triangles)} of {name: (points, triangles)}: each part's normals, but where the parts of one face (ONE_FACE)
+    meet, the points they share take one normal, from the triangles of both."""
+    out = {name: (v, normals(v, tri), tri) for name, (v, tri) in parts.items() if len(tri)}
+    for names in ONE_FACE:
+        held = [name for name in names if name in out]
+        if len(held) < 2:
+            continue
+        v = np.concatenate([out[name][0] for name in held])
+        tri = np.concatenate([out[name][2] + sum(len(out[m][0]) for m in held[:k]) for k, name in enumerate(held)])
+        _, first = np.unique(np.round(v, 4), axis=0, return_inverse=True)
+        first = first.reshape(-1)
+        n = np.zeros(v.shape)
+        face = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+        for k in range(3):
+            np.add.at(n, first[tri[:, k]], -face)      # summed at each welded point, then handed back to each copy of it
+        n = n[first]
+        n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        # only a point the parts share takes the welded normal: a corner within one part (a jamb's upright edge) keeps its own
+        which = np.concatenate([np.full(len(out[name][0]), k) for k, name in enumerate(held)])
+        lo = np.full(first.max() + 1, len(held))
+        hi = np.full(first.max() + 1, -1)
+        np.minimum.at(lo, first, which)
+        np.maximum.at(hi, first, which)
+        shared = lo[first] != hi[first]
+        at = 0
+        for name in held:
+            pv, pn, pt = out[name]
+            take = shared[at:at + len(pv)]
+            out[name] = (pv, np.where(take[:, None], n[at:at + len(pv)], pn), pt)
+            at += len(pv)
+    return out
 
 
 def under_built_above(f, part):

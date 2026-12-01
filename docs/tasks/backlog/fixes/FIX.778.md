@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/cave-ledge-778"
 ---
 
 # FIX.778 — Cave wall shows a long straight ledge band (Troll Warrens lair 6858)
@@ -32,11 +34,17 @@ and 68 % of its ledges.
 
 ## Handoff / resume
 
-Updated: 2026-12-01 CET
-Commit: none
+Updated: 2026-12-02 CET
+Commit: fix/cave-ledge-778
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet
-Validation: none
-Next action: the Caves session, after FEAT.453 step 6 lands
-Blockers / unverified: the cause
+Implemented: the cause, measured: the wall is drawn in two parts, "walls" up to the rock's top (the floor plus Place.top, a level line on a
+level floor) and "walls_high" above it (packing.BATCHES 1 and 3), and each part took its own normals, so the points of the cut were lit
+from two directions: 52 degrees apart on average along 6858's walls (90 at worst in a test hall). That is the straight band along the whole
+wall. mesh.shaded() takes the normals of the parts of one face (ONE_FACE) together where they share points; corners within a part keep
+theirs. 6858's seam after: 0 degrees over 319 points. Rule test: test_the_wall_is_lit_as_one_face_across_its_drawn_cut (fails at 92
+degrees without the fix).
+Validation: cave shell tests; pictures of 6858 (warrens-6858-eyes-n's view) on the laptop after landing.
+Next action: land; then the laptop's picture of the same view.
+Blockers / unverified: the look in game. The straight room sides of Fable's W2 (a 40 m meander bending a 16 m room's side) are a separate
+cause, for the wall-section rework (form.py), not this band.

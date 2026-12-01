@@ -257,6 +257,19 @@ class Rules(unittest.TestCase):
         self.assertLess(rises[1], rises[0], "a burrow's roof rises less over its middle than a cave's")
         self.assertEqual(formations.plan_room(StoreyField(place([earth]), 0), earth), [], "no dripstone in earth")
 
+    def test_the_wall_is_lit_as_one_face_across_its_drawn_cut(self):
+        """FIX.778: the wall is drawn in two parts (to the rock's top and above it); where they meet each point has one normal, so the cut
+        does not show as a straight band of light along the wall."""
+        hall = room(1, 10, 10, folk="troll")
+        parts = mesh.build(StoreyField(place([hall]), 0))
+        self.assertIn("walls_high", parts)
+        (lv, ln, _), (hv, hn, _) = parts["walls"], parts["walls_high"]
+        high = {tuple(p): i for i, p in enumerate(np.round(hv, 4))}
+        shared = [(i, high[tuple(p)]) for i, p in enumerate(np.round(lv, 4)) if tuple(p) in high]
+        self.assertGreater(len(shared), 8)
+        worst = max(float(np.degrees(np.arccos(np.clip(ln[i] @ hn[j], -1.0, 1.0)))) for i, j in shared)
+        self.assertLess(worst, 1.0)
+
     def test_overlays_need_their_rock_named_and_blend_like_tones(self):
         self.assertEqual(tone.overlays_of_text("Water drips down the walls, which are thick with moss."), {"wet": 1.0, "moss": 1.0})
         self.assertEqual(tone.overlays_of_text("The air is damp. Moss grows on a log."), {})
