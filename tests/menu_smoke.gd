@@ -20,7 +20,7 @@ const PLAYER_TREE: PackedStringArray = [
 	# FEAT.281: the data collection program, in place of Settings › Data and logs › Share map requests.
 	"Game › Data collection program…",
 	"Game › Log off…",
-	"Game › Quit",
+	"Game › Exit client",
 	# The tab openers: Game › Settings… opens the last tab, these their own.
 	"Settings › Graphics",
 	"Settings › Keys and aliases",
@@ -243,6 +243,8 @@ const BAR_TREE: PackedStringArray = [
 ## Where an entry of the bar before FEAT.59 is now: the first rule whose old prefix the line begins with, the rest of
 ## the line kept.
 const MOVES: Array = [
+	# FEAT.436: the Game menu's Quit is Exit client.
+	["Game › Quit", "Game › Exit client"],
 	["Game › MMapper link", "HUD › MMapper link"],
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
@@ -461,7 +463,7 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(menu.text_of(entry))
-	check(texts == wanted and texts.size() == 5, "it holds Settings…, Keys and mouse…, Data collection program… (FEAT.281), Log off… and Quit: %s" % [texts])
+	check(texts == wanted and texts.size() == 5, "it holds Settings…, Keys and mouse…, Data collection program… (FEAT.281), Log off… and Exit client: %s" % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)
