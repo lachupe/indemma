@@ -253,9 +253,9 @@ func run() -> void:
 	var held: String = screen.preview_pose
 	screen.cycle_pose()
 	check(screen.preview_pose == held, "the slow cycle waits while the player has just touched the preview")
-	screen._touched_at = -1000.0
+	screen.touched_at = -1000.0
 	screen.cycle_pose()
-	check(screen.preview_body == null or screen.preview_pose == screen.CYCLE[screen._cycle_step], "and steps on once left alone")
+	check(screen.preview_body == null or screen.preview_pose == screen.CYCLE[screen.cycle_step], "and steps on once left alone")
 
 	screen.queue_free()
 	await process_frame

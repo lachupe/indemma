@@ -155,9 +155,9 @@ var pose_row := HFlowContainer.new()
 var preview_pose: String = "Stand"
 ## The figure's turn: PREVIEW_TURN, then where a drag left it.
 var preview_turn: float = PREVIEW_TURN
-var _cycle_step: int = 0
+var cycle_step: int = 0
 ## When the player last clicked a pose or turned the figure, in seconds of the ticks clock.
-var _touched_at: float = -1000.0
+var touched_at: float = -1000.0
 var _cycle := Timer.new()
 var side_ids: Array[String] = []
 var race_ids: Array[String] = []
@@ -1025,14 +1025,14 @@ func pose_clicked(word: String) -> void:
 func cycle_pose() -> void:
 	if preview_body == null or not is_visible_in_tree():
 		return
-	if Time.get_ticks_msec() / 1000.0 - _touched_at < IDLE_SECONDS:
+	if Time.get_ticks_msec() / 1000.0 - touched_at < IDLE_SECONDS:
 		return
-	_cycle_step = (_cycle_step + 1) % CYCLE.size()
-	show_pose(CYCLE[_cycle_step])
+	cycle_step = (cycle_step + 1) % CYCLE.size()
+	show_pose(CYCLE[cycle_step])
 
 ## A click or drag by the player: the slow cycle waits IDLE_SECONDS.
 func touch() -> void:
-	_touched_at = Time.get_ticks_msec() / 1000.0
+	touched_at = Time.get_ticks_msec() / 1000.0
 
 ## A drag across the stage with the left button turns the figure.
 func preview_input(event: InputEvent) -> void:
