@@ -35,8 +35,10 @@ import sys
 import tempfile
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)  # the project, for the package bake
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import paths  # noqa: E402
+
+ROOT = paths.ROOT
 
 BIG = ["space:goblin-town", "space:moria"]
 QUICK = ["space:the-old-orc-caves", "space:dark-cave", "space:sloping-corridor", "space:the-zaugurz-outpost",
@@ -46,14 +48,8 @@ SETS = {"default": DEFAULT, "quick": QUICK, "big": BIG}
 VERSION = 1
 
 
-def storage_dir():
-    out = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "store_paths.py"), "storage"], capture_output=True, text=True,
-                         check=True).stdout.strip()
-    return out
-
-
 def default_reference():
-    return os.path.join(storage_dir(), "cave-shell-identity", "reference.json")
+    return os.path.join(paths.storage(), "cave-shell-identity", "reference.json")
 
 
 def sha(data: bytes) -> str:
@@ -148,7 +144,7 @@ def git_head():
 def bake_frames(frames, edges, map_path, seed, extra=()):
     """{frame: digest row} of `frames` baked on this tree in a child process; `extra` ["KEY=VALUE"] set in its environment (a kernel
     switched on or off, BAKE_JOBS), so that one reference proves a swap of the code that computes the bytes."""
-    scratch = os.environ.get("SCRATCH") or tempfile.gettempdir()
+    scratch = paths.scratch()
     env = dict(os.environ, PYTHONHASHSEED=str(seed), OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1")
     env.update(dict(item.split("=", 1) for item in extra))
     with tempfile.NamedTemporaryFile(suffix=".json", dir=scratch, delete=False) as handle:
