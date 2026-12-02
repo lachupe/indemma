@@ -48,7 +48,8 @@ The study and the ADR proposal read by the user.
 
 Updated: 2026-12-02 CET
 Commit: branch feat/line-engine
-Implemented: nothing; the study starts
-Validation: none
-Next action: the study (about 3 h, no worker), then the ADR proposal
+Implemented: the study (<storage>/line-engine-1202/study.md) and ADR 0213 (proposed): one LineEngine in mumeproto, one rule syntax
+  (the client language's), one catalogue, the client runs and shows, sound a destination; six steps, about 5-7 session days
+Validation: the user reads ADR 0213
+Next action: the user accepts or changes ADR 0213; then step 1 as its own ticket
 Blockers / unverified: none
