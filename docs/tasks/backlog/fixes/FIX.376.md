@@ -6,6 +6,7 @@ priority: "P1"
 area: "map"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.798"
 ---
 
 # FIX.376 — Rooms named as hills drawn on flat land (Greenway hills, Small Hill by the Greyflood; MAPEDIT.350, 355, 366, 373, 415)
@@ -36,3 +37,9 @@ Implemented: nothing yet
 Validation: none
 Next action: diagnose
 Blockers / unverified: none
+
+## Covered by FIX.798 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.798, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.798's proof must cover: when FIX.798 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
