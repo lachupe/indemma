@@ -51,12 +51,20 @@ Picked by look by the Caves session from eight ambientCG Ground candidates (keep
 shell draws them where a room's words dig it through earth (`bake/cave_shell/tone.py` `ground_of_text()`). Packed by
 `tools/pack_cave_stone.py` as the stones above.
 
+## Cave surfaces of a tree: wood, bark and web (FEAT.453 step 7, 2026-12-01)
+
+Picked by look by the Caves session from ten ambientCG Bark and Wood candidates (keep/downloads/cc0-cave-wood-2026-12-01, PROVENANCE.md):
+**Wood062**, a dark rough grain, for the hollow inside a trunk; **Bark001**, a grey oak bark with deep ridges, for the boughs that floor
+the webbed tunnels of the canopy. The web is drawn by `tools/pack_cave_stone.py` (`web_maps()`: fine strands over a haze of silk, the
+same on every run); no CC0 set holds woven web. The shell draws them where a room's words make it a tree's hollow
+(`bake/cave_shell/tone.py` `trees_of_frame()`), in their pictures' own colour (the shader's `STONE_OWN`), not the land's rock.
+
 They are not kept alone: they are slices of the cave shell's two texture arrays, which hold every cave surface stacked top to
-bottom, a 1024 slice each in `bake/cave_shell/tone.py` `LAYERS`' order (the land's rock, ice, hewn, earth, mud), imported as
-`2d_array_texture` (5 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
+bottom, a 1024 slice each in `bake/cave_shell/tone.py` `LAYERS`' order (the land's rock, ice, hewn, earth, mud, wood, bark, web), imported as
+`2d_array_texture` (8 vertical slices) and read whole by `CaveShellDraw.CAVE_STONES` (each point of the shell takes its room's
 surface, `layers_at()`). Without them the shell is the palette's flat colour.
 
 | File | Made from | Channels |
 | --- | --- | --- |
-| `cave_stones_albedo_height.png` (1024 x 5120) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051** (Color, Displacement) | rgb colour, a height |
-| `cave_stones_normals.png` (1024 x 5120) | mountain_normals.png and the four NormalGL maps | rg normal x, y; b 128, a 255 |
+| `cave_stones_albedo_height.png` (1024 x 8192) | rock_albedo_height.png, Ice001, Rock050, **Ground103**, **Ground051**, **Wood062**, **Bark001** (Color, Displacement), the drawn web | rgb colour, a height |
+| `cave_stones_normals.png` (1024 x 8192) | mountain_normals.png, the six NormalGL maps and the web's | rg normal x, y; b 128, a 255 |

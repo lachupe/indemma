@@ -7,8 +7,8 @@ area: "caves"
 renamed_from: []
 owner: "unassigned"
 stage: "shots"
-branch: "feat/cave-stains-453"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+branch: "feat/cave-wood-453"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
@@ -39,6 +39,21 @@ Order (the proposal's, the user's go):
      between the exits, seep stains under wet walls; lairs (troll holds) darker and filthier;
    - moss and fungus sit where it is damp, low and dark (cracks, hollows, wall feet), never spread evenly like paint;
    - mushrooms as models belong to B2, the dressing.
+
+7. Wood and web tunnels (the user, 2026-12-01: "room 107037 and rooms around it are made as caves. They claim to be tunnels, but
+   the point is - they are WOOD TRUNK tunnels."): a hollow whose words make it of trunk, bough and bark (inside a tree, round a trunk,
+   through the canopy) or woven of web and branches is no rock: surfaces "wood" (bark and bare dark wood) and "web" (grey silk), a round
+   tube's form with branches through it, no dripstone. About 110 shell rooms by a first count (Inside a Dark Trunk 33, Dol Guldur 13, the
+   Old Forest Road, Emyn's webbed ways, hollow trees); a web over rock stays rock with a web overlay.
+   Built (feat/cave-wood-453): tone.trees_of_frame() reads each room (inside a trunk: wood walls and floor; web among boughs: web walls
+   on a bark floor; rock, cave, grotto, earth, dug or underground named keeps the land's rock, a likeness does not) and, where half a
+   frame's hollows are a tree's, gives the rest that name web or boughs their kind ("107037 and rooms around it"). 57 shell rooms: Inside
+   a Dark Trunk 33 web and 3 wood, the Old Forest Road's webs 8, Wild 3, Entangled Trees 2, Dark Narrow Tunnel 1, seven hollow trees.
+   Dol Guldur's webbed pits, Emyn's webbed tunnels and the spider grottos name no bough or name the rock: rock, their webs B2's dressing.
+   Form "tree" (field.FINISHES): round in plan, smooth, a high round vault, no dripstone. Surfaces wood (Wood062), bark (Bark001) and web
+   (drawn by tools/pack_cave_stone.py) in the cave_stones arrays (8 slices), in their pictures' own colour (shader STONE_OWN).
+   CaveShellDraw warns when the arrays are missing or hold fewer slices than the file names (the laptop's flat caves, FIX.777).
+   Left for B2: branches through the tube and the webs over rock, as dressing.
 
 Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and gravel are floors; masonry and brick are the kits.
 

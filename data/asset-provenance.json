@@ -24316,9 +24316,22 @@
 		},
 		{
 			"id": "ambientcg-cave-earth-2026-12-01",
-			"name": "ambientCG Ground103 and Ground051 (the cave shell's packed earth and mud, FEAT.453 B)",
+			"name": "ambientCG Ground103 and Ground051 (the cave shell's packed earth and mud, FEAT.453 B) (slices of the cave_stones arrays, listed under ambientcg-cave-wood-2026-12-01)",
 			"author": "ambientCG (Lennart Demes)",
 			"url": "https://ambientcg.com/view?id=Ground103 ; https://ambientcg.com/view?id=Ground051",
+			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
+			"attribution_required": false,
+			"imported": "assets/mountain",
+			"imported_formats": [
+				"png"
+			],
+			"added": "2026-12-01"
+		},
+		{
+			"id": "ambientcg-cave-wood-2026-12-01",
+			"name": "ambientCG Wood062 and Bark001 (the cave shell's wood inside a trunk and the bark of webbed boughs, FEAT.453 step 7), with a spun web drawn by tools/pack_cave_stone.py; the cave_stones arrays hold every cave surface",
+			"author": "ambientCG (Lennart Demes)",
+			"url": "https://ambientcg.com/view?id=Wood062 ; https://ambientcg.com/view?id=Bark001",
 			"license": "CC0 1.0 Universal (https://docs.ambientcg.com/license/)",
 			"attribution_required": false,
 			"imported": "assets/mountain",
@@ -24329,13 +24342,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 12289086,
-					"sha256": "16784b34b2bd6ef651bd1c5ec1b19e4a2daf0dc450e9fe669dcd6e17beaccf0d"
+					"bytes": 21442938,
+					"sha256": "3a4589e0004cad403952ce57d4fe14d64a261cf02ae425d71acdd416143e8211"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 11105723,
-					"sha256": "b5537755c13e92944cce09fd359a6d23b1bc80c13e91ebb6cba651aee893ebfa"
+					"bytes": 17978233,
+					"sha256": "30df231fe8214c457f9895bd3f33129cc781a32e3b4e571fa5c853baf6076b27"
 				}
 			]
 		},

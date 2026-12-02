@@ -249,25 +249,34 @@ const CAVE_STONES: Dictionary[String, String] = {
 	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
 }
-const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud"]
+const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web"]
 
 ## The texture arrays (CAVE_STONES) for a file whose `layers` name the arrays' slices in their order (an older file names fewer:
 ## CSH5's points are all the land's rock, slice 0); {} where the arrays are not installed or the file names surfaces they lack (the
-## shell is then the palette's flat colour, as before the mountain pack). The loads are the engine's resource cache's.
+## shell is then the palette's flat colour, as before the mountain pack, and says so (_flat()): a checkout without the pictures pulled and
+## imported, or imported with fewer slices than the file names, drew every cave flat with no word, FIX.777). The loads are the engine's
+## resource cache's.
 static func stone_arrays(layers: Array) -> Dictionary:
 	if layers.size() > CAVE_STONE_LAYERS.size():
-		return {}
+		return _flat("the cave file names %d surfaces, the game knows %d" % [layers.size(), CAVE_STONE_LAYERS.size()])
 	for i: int in layers.size():
 		if str(layers[i]) != CAVE_STONE_LAYERS[i]:
-			return {}
+			return _flat("the cave file's surface %d is \"%s\", the game's \"%s\"" % [i, layers[i], CAVE_STONE_LAYERS[i]])
 	var made: Dictionary = {}
 	for parameter: String in CAVE_STONES:
 		var path: String = CAVE_STONES[parameter]
 		var array: TextureLayered = load(path) as TextureLayered if ResourceLoader.exists(path) else null
 		if array == null:
-			return {}
+			return _flat("%s is not imported (tools/store.sh pull, then an import)" % path)
+		if array.get_layers() < layers.size():
+			return _flat("%s holds %d surfaces, the cave file names %d (pull and import again)" % [path, array.get_layers(), layers.size()])
 		made[parameter] = array
 	return made
+
+
+static func _flat(why: String) -> Dictionary:
+	push_warning("CaveShellDraw: the caves are drawn in flat colour: " + why)
+	return {}
 
 ## Where found secrets stand in for the rock, in the world: (min x, min z, max x, max z) each.
 func set_secret_cuts(cuts: PackedVector4Array) -> void:
