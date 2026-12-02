@@ -6,6 +6,7 @@ away far the footprint shrinks, or the front is `unlaid` with the reason (nothin
 
     python3 -m unittest tests/test_building_fronts.py
 """
+import json
 import os
 import sys
 import unittest
@@ -16,6 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import building_fronts as bf  # noqa: E402
 from bake import mouth_land as ml  # noqa: E402
+from bake import house_faults as hf  # noqa: E402
 from bake.grid import east_cells, north_cells  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
@@ -217,12 +219,14 @@ class Fronts(unittest.TestCase):
 
     def test_a_front_on_water_has_no_ground_and_says_so(self):
         # FIX.659 (Shelter 1152 off the lake at 1151 E): water beyond the line and over the room's floor by the side, at the floor's own height:
-        # no seat beyond, no strip inside; the row says why in `no_ground` (the game stands no model there)
+        # no seat beyond, no strip inside: never dropped (ADR 0216), the model is moved to its doorway on the water, the row says why
         lake = lambda ex, ny: ex > 5.5 - 8.0 / 16.0
         for piece in ("house", "hut"):
             _b, new, row, laid, _o, _a = lay("e", wet_at=lake, piece=piece)
             self.assertNotIn("inside", row, piece)
-            self.assertIn(bf.WATER_UNDER, row.get("no_ground", ""), "%s: %s" % (piece, row))
+            self.assertNotIn("no_ground", row, piece)
+            self.assertIn(bf.WATER_UNDER, row.get("moved", ""), "%s: %s" % (piece, row))
+            self.assertTrue(row.get("on_water"), "moved over the water it rests on its surface: %s" % row)
         # water only beyond the line: the front stands inside on its dry floor, on ground
         _b, new, row, laid, _o, _a = lay("e", wet_at=lambda ex, ny: ex > 5.5, piece="house")
         self.assertTrue(row["inside"])
@@ -242,7 +246,9 @@ class Fronts(unittest.TestCase):
         dry = lay("e", piece="house", on_water=True)[2]
         self.assertNotIn("on_water", dry, "on dry land it takes its seat on land")
         self.assertNotIn("no_ground", dry)
-        self.assertIn("no_ground", lay("e", wet_at=lake, piece="house")[2], "a house its words do not stand over the water keeps the old rule")
+        other = lay("e", wet_at=lake, piece="house")[2]
+        self.assertIn("moved", other, "a house its words do not stand over the water is moved there last, never dropped (ADR 0216)")
+        self.assertNotIn("no_ground", other)
 
     def test_the_water_words_and_their_mark(self):
         self.assertTrue(bf.on_water_words("Hythe on the Celebrant. this structure is designed to house a variety of slender boats and barges"))
@@ -450,6 +456,96 @@ class Fronts(unittest.TestCase):
         self.assertEqual(text.count("SIZES["), 1)
 
 
+class FrontRow(unittest.TestCase):
+    """Every key of a front row the game reads reaches it (written(); facts.json `building.front_row` `game_reads`, the game's
+    BuildingFront.ROW_KEYS). A whitelist of the written keys dropped `on_water`: the boathouse of 21446 E stood under the river."""
+
+    def game_reads(self):
+        with open(os.path.join(ROOT, "docs", "contracts", "facts.json"), encoding="utf-8") as f:
+            rows = {r["id"]: r for r in json.load(f)["rows"]}
+        return rows["building.front_row"]["game_reads"]
+
+    def test_no_key_the_game_reads_stays_in_the_bake(self):
+        self.assertFalse(set(self.game_reads()) & bf.INTERNAL)
+
+    def test_a_row_with_every_read_key_is_written_with_each(self):
+        row = {"key": "1:east|2:west", "room": "1", "side": "e", "footprint": [(0, 0, 1)]}
+        row.update({k: 1.0 for k in self.game_reads() if k != "laid"})
+        entry = bf.written(row)
+        for k in self.game_reads():
+            self.assertIn(k, entry, k)
+        self.assertTrue(entry["laid"])
+        for k in bf.INTERNAL:
+            self.assertNotIn(k, entry, k)
+
+    def test_a_house_over_the_water_says_so_to_the_game(self):
+        doc = bf.write({}, [{"key": "21446:east|21921:west", "room": "21446", "side": "e", "piece": "house", "along": 0.0, "width": 10.0,
+                             "depth": 8.0, "on_water": True, "outside": "water under the model"}])
+        row = doc["buildings"]["21446:east"]
+        self.assertTrue(row["on_water"])
+        self.assertFalse(row["laid"])
+        json.dumps(doc)
+
+
+class NeverDropped(unittest.TestCase):
+    """ADR 0216 (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"): no seat rule drops a model."""
+
+    def test_with_every_spot_blocked_the_model_is_moved_to_its_doorway_never_dropped(self):
+        everything = lambda ex, ny: np.ones_like(ex, bool)
+        for piece in ("house", "hut", "chapel", "tower"):
+            _b, new, row, laid, _o, _a = lay("e", held_at=everything, piece=piece)
+            self.assertNotIn("no_ground", row, piece)
+            self.assertTrue(row.get("moved"), "%s: %s" % (piece, row))
+            self.assertGreater(row["width"], 0.0)
+            self.assertTrue(hf.drawn(row), "the game stands it: %s" % row)
+
+    def test_only_a_hands_drop_stands_no_model_and_it_is_no_fault(self):
+        rows = {"1:north": {"piece": "house", "width": 8.0, "depth": 6.0, "no_ground": "dropped by hand: x", "dropped": "x"},
+                "2:south": {"piece": "house", "width": 8.0, "depth": 6.0, "no_ground": "no spot"}}
+        got = hf.faults(rows, {}, {}, BOX)
+        self.assertEqual([n for n, _d in got["no_model"]], ["2:south"], "a rule's no_ground fails; the hand's drop does not")
+
+    def test_a_hands_drop_reaches_the_row(self):
+        e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
+             "portal": {"face": "a", "look": "model", "piece": "house", "by": "hand", "hand_front": {"drop": "the user: no house here"}}}
+        self.assertEqual(bf.fronts_of([e])[0]["hand"]["drop"], "the user: no house here")
+
+
+class ModelFit(unittest.TestCase):
+    """The box a front's model is drawn in is decided once, before the land is laid (fit_models()): the row is the house the game draws,
+    and the side pass's spans are where it stands (FEAT.271 plot)."""
+
+    def test_a_model_is_drawn_at_the_largest_fit_of_its_box_and_no_taller_than_its_cap(self):
+        self.assertEqual(bf.model_fit(10.0, 8.0, (5.0, 4.0, 2.0)), (10.0, 4.0))          # across fits first: the depth is the model's
+        self.assertEqual(bf.model_fit(10.0, 8.0, (5.0, 4.0, 8.0)), (5.0, 8.0))           # deep fits first
+        self.assertEqual(bf.model_fit(10.0, 8.0, (5.0, 4.0, 2.0), tallest=4.0), (5.0, 2.0))   # the cap holds it smaller still
+
+    def test_the_games_fit_of_the_fitted_box_draws_the_same_model(self):
+        size = (10.4, 11.1, 8.7)
+        w, d = bf.model_fit(12.0, 12.0, size)
+        again = bf.model_fit(w, d, size)
+        self.assertLessEqual(max(w - again[0], d - again[1]), 0.03, "fitted once, the game's fit draws it again at the row")
+
+    def test_fit_models_cuts_a_hand_models_box_to_its_model_and_leaves_the_rest(self):
+        fronts = [{"key": "a", "room": "1", "piece": "house", "space": "space:s", "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}},
+                  {"key": "b", "room": "2", "piece": "house", "hand": {"width": 10.0, "depth": 8.0}},
+                  {"key": "c", "room": "3", "piece": "house", "space": "space:grown", "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}},
+                  {"key": "d", "room": "4", "piece": "hut", "course": True, "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}}]
+        fronts.append({"key": "e", "room": "5", "piece": "house", "model_file": "res://hole.glb", "hand": {"width": 10.0, "depth": 8.0}})
+        out = bf.fit_models(fronts, caps={"space:grown": None}, measure=lambda path: (5.0, 4.0, 2.0), smials={"res://hole.glb"})
+        self.assertEqual(bf.size_of(out[0]), (10.0, 4.0))
+        for kept in out[1:]:
+            self.assertEqual(bf.size_of(kept), (10.0, 8.0), kept["key"])
+
+    def test_the_hand_models_file_reaches_the_front(self):
+        e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
+             "portal": {"face": "a", "look": "model", "piece": "house", "by": "front", "model": "res://m.glb", "space": "space:s",
+                        "hand_front": {"width": 10.0, "depth": 8.0}}}
+        self.assertEqual(bf.fronts_of([e])[0]["model_file"], "res://m.glb")
+        e["portal"]["model"] = "built"
+        self.assertNotIn("model_file", bf.fronts_of([e])[0])
+
+
 class OverHouses(unittest.TestCase):
     """A front's seat whose box lies over another house (house_faults.clash(): a miniature's built plate, a pad, an earlier front) is never taken."""
 
@@ -472,7 +568,8 @@ class OverHouses(unittest.TestCase):
         _land, new, row, laid, _out, _along = lay("e", houses=hf.house_rects((), everywhere))
         self.assertIsNone(new)
         self.assertIn("would stand over the miniature house of 200", row["unlaid"])
-        self.assertIn("no_ground", row)
+        self.assertIn("would stand over the miniature house of 200", row["moved"], "moved, never dropped (ADR 0216)")
+        self.assertNotIn("no_ground", row)
 
     def test_the_fronts_own_miniature_room_never_blocks_it(self):
         from bake import house_faults as hf
@@ -673,10 +770,11 @@ class Outside(unittest.TestCase):
             self.assertLessEqual(row["back"] + row["depth"], house_faults.core_free(PLATE, "e", _core(core), BOX), row)
             self.assertGreaterEqual(row["depth"], bf.LEAST - 1e-9)
             self.assertEqual(house_faults.core_reach(row, "e", PLATE, _core(core), BOX), 0.0, "on the rim, never on the core")
-        # the core 2 units from the side: not even the least house fits between; reported, no model
+        # the core 2 units from the side: not even the least house fits between; moved to its doorway, never dropped (ADR 0216)
         _b, new, row, _laid, _o, _a = lay("e", cliff, piece="house", core_at=lambda e, n: (e < 5.5 - 2.0 / 16.0) & (e > 4.6))
         self.assertNotIn("inside", row)
-        self.assertIn("core lies", row["no_ground"])
+        self.assertNotIn("no_ground", row)
+        self.assertIn("core lies", row["moved"])
 
     def test_a_hand_inside_is_refused(self):
         edges = [{"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",

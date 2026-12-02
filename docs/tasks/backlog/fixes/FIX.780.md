@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.795"
 ---
 
 # FIX.780 — Cave way-down openings drawn as flat dark straight-edged rectangles on the floor (Troll Warrens hall 6860)
@@ -50,3 +51,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/cave-way-shafts-779
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Covered by FIX.795 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.795, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.795's proof must cover: when FIX.795 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

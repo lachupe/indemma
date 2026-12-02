@@ -293,10 +293,12 @@ const UNCUT_WALLS: Array[String] = ["living_rock"]
 ## wall); the "" it had here was drawn as the dungeon kit's slabs (MAPEDIT.1317, 3926: "why are this walls used in thie internals of this city?").
 const ROOFED_KITS: Dictionary = {"elven": "elven_house", "elven_ruined": "elven_house_ruined"}
 ## FIX.793 S2a (decided by Fable 2026-12-02, <storage>/decisions/fable-2026-12-02-indoor-walls.md): what a roofed worked room whose words state
-## no walls wears where its builders have no kit (indoor_of()): hobbits and silvan elves the timber look, trolls the rough stone look (a
+## no walls wears where its builders have no kit (built_of()): hobbits and silvan elves the timber look, trolls the rough stone look (a
 ## stand-in: the troll kit is FEAT.242's), anyone else, or nobody, the mannish kit (the stone walls of Men). The dungeon kit only where a
 ## place states it: its space's `walls` "dungeon" (OverlaySchema.SPACE_WALLS; the Coordinator, 2026-12-02: the dungeons of Tharbad, the
-## troll caves, Dol Guldur, a prison cell).
+## troll caves, Dol Guldur, a prison cell). FIX.793 S2b (the Coordinator's decision, 2026-12-02, <storage>/decisions/
+## coordinator-2026-12-02-open-air-walls.md): the same table under the open sky (a house's outside, a stone wall of the open land), the
+## mannish kit unroofed.
 const INDOOR_LOOKS: Dictionary = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 const INDOOR_KIT: String = "mannish"
 ## The kit a state turns a kit into: what orcs have spoiled, and what has gone to ruin (ruined, abandoned or neglected:
@@ -527,15 +529,16 @@ static func roofed(terrain: String, patch: Dictionary) -> bool:
 static func under_roof(kit: String) -> String:
 	return str(ROOFED_KITS.get(kit, kit))
 
-## FIX.793 S2a: the [kit, look] a roofed worked room wears where neither its kit nor its look is said (KitFace.of(): kit_for() gave "" and the
-## room states no wall look): the dungeon kit's ["", ""] where its place states `walls` "dungeon" (`stated`), else its builders' look
-## (INDOOR_LOOKS), else the mannish kit; "" only where stated (T2: no worked face falls to the dungeon kit unsaid).
-static func indoor_of(culture: String, stated: String = "") -> Array[String]:
+## FIX.793 S2a/S2b: the [kit, look] a worked room wears where neither its kit nor its look is said (KitFace.room_kit(): kit_for() gave ""
+## and the room states no wall look), `roofed` or under the open sky: the dungeon kit's ["", ""] where its place states `walls` "dungeon"
+## (`stated`), else its builders' look (INDOOR_LOOKS), else the mannish kit (its roofed one under a roof); "" only where stated (T2: no worked
+## face falls to the dungeon kit unsaid).
+static func built_of(culture: String, roofed: bool, stated: String = "") -> Array[String]:
 	if stated == "dungeon":
 		return ["", ""]
 	if INDOOR_LOOKS.has(culture):
 		return ["", str(INDOOR_LOOKS[culture])]
-	return [under_roof(INDOOR_KIT), ""]
+	return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
 
 ## The kit a room wears, or "": by who built it (`culture`: culture_of()), how it has fared (`state`, the readings'
 ## `materials.state`), its `masonry`, whether it is `roofed`, and the look its walls are drawn in where that is not the

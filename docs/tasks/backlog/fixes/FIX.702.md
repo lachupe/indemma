@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.797"
 ---
 
 # FIX.702 — Houses: 5 house fronts draw no model (release verify 'houses on the land, no_model'): 18265 W, 21446 E, 5284 N, 7816 E, 972 W - three different causes, no seat outside or inside
@@ -55,3 +56,9 @@ Implemented: nothing
 Validation: data read only
 Next action: decide (a) first: which portals are houses at all
 Blockers / unverified: see above
+
+## Covered by FIX.797 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.797, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.797's proof must cover: when FIX.797 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

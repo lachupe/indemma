@@ -33,7 +33,12 @@ class Size:
 # FEAT.453 B (the user, 2026-12-01: "Note, that warrens has to host huge almost 3m big trolls. It seems quite small at the moment."): a troll
 # hold's hollows stand for trolls about 3 m tall (Trix, 3.75 m). One unit is one metre (docs/current/assets-and-models.md): passages about
 # 4.6 m high and 4 m and more across, chambers near 6 m, a high hall 7.4.
-FOLK_SIZE = {"": Size(), "troll": Size(height=1.32, plan=1.22, way=1.3, head=1.5)}
+
+
+def folk_size(folk):
+    """The Size of a hollow dug for `folk` ("troll" or ""): data/folk_sizes.json's `cave` columns (bake/folk.py cave_of(), the one home)."""
+    from bake import folk as folks
+    return Size(**folks.cave_of(folk))
 # A troll hold: its area's name or its own names trolls (the Troll Warrens; Troll Lair, Troll Burrow, Lair of the Hill Trolls...).
 TROLL_WORDS = re.compile(r"\btrolls?\b|\btroll(?:-|'s\b)|\btrollish\b", re.I)
 
@@ -152,7 +157,7 @@ class Room:
     stone: str = ""          # what its text makes its walls: "ice" or "" (tone.stone_of_text(); the frame's stone, tone.stone_of())
     named_growth: bool = False   # its text names dripstone: it grows more (formations.py)
     big: bool = False              # its words call it big (big_of()): a hall in a hold for big folk
-    folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), FOLK_SIZE): "troll" or ""
+    folk: str = ""                 # who it was dug for, by the area's or its own name (folk_of(), folk_size()): "troll" or ""
     ground: tuple = ("", "")       # (walls, floor) its words dig through earth or mud (tone.ground_of_text(), FEAT.453 B)
     tree: tuple = ("", "")         # (walls, floor) of a tree's hollow: wood inside a trunk, web walls on bark boughs (tone.trees_of_frame(), step 7)
     overlays: dict = field(default_factory=dict)   # {overlay: 0..1} its words lay over its rock (tone.overlays_of_text(), FEAT.453)
@@ -180,8 +185,8 @@ class Room:
 
     @property
     def size(self):
-        """How much bigger its hollow is drawn for who lives there (FOLK_SIZE)."""
-        size = FOLK_SIZE[self.folk]
+        """How much bigger its hollow is drawn for who lives there (folk_size())."""
+        size = folk_size(self.folk)
         return replace(size, plan=size.plan * HALL_PLAN) if self.big and self.folk else size
 
     @property

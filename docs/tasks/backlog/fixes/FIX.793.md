@@ -221,3 +221,10 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-47, request 6df15fc75811adb6f3284ff911a10c16, 2026-12-01 21:41, room Dwellings in a Hidden Village (12338): "Something is wrong wioth the walls texture. its heavilly pixelated"; picture <keep>/finds/request-pictures/6df15fc75811adb6f3284ff911a10c16.webp.
 - REQ-67, request b37e93378c46673ab796f44b93bf4900, 2026-12-01 22:21, room An Old Grave Chamber (116335): "Double walls.  or actually quadrupple of walls. one double wall opens but the second set of double walls stays standing and the exit is still shut"; picture <keep>/finds/request-pictures/b37e93378c46673ab796f44b93bf4900.webp.
 - REQ-68, request fec4fb2dcd695288ff52be43ff48639c, 2026-12-01 22:22, room Troll Home (118892): "columns are in the rock walls"; picture <keep>/finds/request-pictures/fec4fb2dcd695288ff52be43ff48639c.webp.
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.793"`); its proof checks each one's acceptance:
+
+- FIX.663: Miniature wall remainders after batch D4b: Rushey 3176 kit wall across a portal way, Grey Havens 1616, secret-
+- FIX.666: Small-room courses laid along a multi-cell run, far past their own side (side_small.lay; Fornost A077, MAPEDIT

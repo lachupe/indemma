@@ -220,3 +220,10 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-39, request aac7a873d81abe110e87dba18e1dfe9c, 2026-12-01 21:33, room Isolated Rocky Hill (116754): "this room is not much of a hill now, but it should be. It has oversight of fornost to the south ..."; picture <keep>/finds/request-pictures/aac7a873d81abe110e87dba18e1dfe9c.webp.
 - REQ-56, request 24b24c2dc5d4089ca4e844d4e175b243, 2026-12-01 21:55, room Dense Forest (17535): "Why, is, this, a hill? Fable list"; picture <keep>/finds/request-pictures/24b24c2dc5d4089ca4e844d4e175b243.webp.
 - REQ-76, request 68a8344c9b42df4f53a00b4a401aff9b, 2026-12-01 22:38, room In the Tree (14631): "terrain is broken around this tree platform"; picture <keep>/finds/request-pictures/68a8344c9b42df4f53a00b4a401aff9b.webp. New to this ticket: the land skin torn round a tree platform (outdoor rooms stacked on storey 1).
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.798"`); its proof checks each one's acceptance:
+
+- FIX.376: Rooms named as hills drawn on flat land (Greenway hills, Small Hill by the Greyflood; MAPEDIT.350, 355, 366, 3
+- FIX.499: A cliff, scarp or hill the room's words name is not drawn, while the panel claims it is (Drawn/Missing disagre

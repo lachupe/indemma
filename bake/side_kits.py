@@ -60,7 +60,8 @@ PLAIN = "kit_plain"             # a plain box of a kit's stone ("kit:<file>:box"
 ROLES = ("kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth", PLAIN)
 BOX = "box"                     # the mesh name's suffix of a kit file drawn as a plain box in its stone (SideKitDraw: a unit box, foot at 0)
 WAY_ROLES = {"gate": "kit_door", "gate_open": "kit_door", "gate_rock": "kit_mouth"}       # the piece in a way through (KitFace.doorway())
-PACKS = {"natural": "cavekit", "worked": "dungeonkit"}       # CaveRule.FAMILIES
+PACKS = {"natural": "cavekit", "worked": "dungeonkit"}       # CaveRule.FAMILIES: the packs' module sizes; no face's file by default (own_module())
+CAVE_PACK, DUNGEON_PACK = PACKS["natural"], PACKS["worked"]
 ROOT = "res://assets/%s.glb"                                 # a module's file under assets/ (CaveRule.ROOT, WallKitRule.ROOT)
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The modules a cave wall is laid of, by file: (width along the side, height), in the module's own units. tests/side_draw_smoke.gd holds these to
@@ -312,17 +313,21 @@ def record(world, e):
         kit = ruined_of(world, e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
         faces[k] = {"look": [str(f.get("palette") or ""), f.get("saturation", -1.0), str(f.get("look") or ""), list(f.get("tint") or [1.0, 1.0, 1.0])],
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
-                    "under_rock": e.get(k) in (world.get("underground") or ())}
+                    "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
+                    "family": str(f.get("family") or "")}
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
     if "b" not in faces:        # the outer face of a wall with nobody across: the kit its outside wears, plain (RoomMaterials.dress_walls())
         a = faces["a"]
-        # A way laid by one face alone (side_portals.one_face(): a way across a frame's line) states no outside: its outer face wears the room's own
-        # kit, not the fallback dungeon kit (MAPEDIT.774/779's shots: dark slabs and pillars beside Rivendell's elven arches, 2026-11-16).
-        outside = e.get("outside_kit") if "outside_kit" in e else (a["kit"] if e.get("across") else "")
-        faces["b"] = {"look": [a["look"][0], a["look"][1], "", [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
-                      "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"]}
+        # Its outside as the edge bake states it (KitFace.annotate(): WallKitRule.outside_kit()), else the room's own kit: a way laid by one face
+        # alone (side_portals.one_face(): a way across a frame's line) states none (MAPEDIT.774/779's shots: dark slabs beside Rivendell's elven
+        # arches, 2026-11-16). FIX.793 S2b: no `across` special case, no fallback kit.
+        outside = e.get("outside_kit") if "outside_kit" in e else a["kit"]
+        # FIX.793 S2b: a wall with no kit outside is its room's look outside too (a timber wall is timber from the land), never the dungeon kit.
+        faces["b"] = {"look": [a["look"][0], a["look"][1], "" if outside else a["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
+                      "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"], "walls": a["walls"],
+                      "family": a["family"]}
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     return {"blocker": KIT, "family": family, "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
@@ -634,7 +639,25 @@ def file_of(family, module, face, key, side, i):
             return WALLKITS + solid_under_rock(row, variants[(sc.seed_of(key, side, "variants") + i) % len(variants)] if keep else files.get("wall", variants[0]), under)
         if piece in files:
             return WALLKITS + solid_under_rock(row, files[piece], under)
-    return "%s/%s" % (PACKS[family], module)
+    return own_module(family, module, face, key, side)
+
+
+class NoKit(ValueError):
+    """A worked face the edge bake gave neither a kit nor a look (FIX.793 T2): KitFace.room_kit() answers every worked face, so this is a bug
+    there or in the edge's facts, and the bake stops with the edge named rather than draw the dungeon kit's slabs."""
+
+
+def own_module(family, module, face, key, side):
+    """FIX.793 S2b: the family's own module, only where it is the face's answer: natural rock's (the cave kit, the face's own family too where the
+    side is laid worked); a kit's slot it has no piece of
+    (the kit's own stand-in: WallKitRule.KITS, "every other slot falls back to the base piece"); or the dungeon kit where the face's place states
+    `walls` "dungeon" (OverlaySchema.SPACE_WALLS). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]`
+    default for it is gone."""
+    if family == "natural" or face.get("family") == "natural":      # a rock face of a side the edge lays worked (a house cut into a cave: 15000|15001)
+        return "%s/%s" % (CAVE_PACK, module)
+    if face.get("kit") or face.get("walls") == "dungeon":
+        return "%s/%s" % (DUNGEON_PACK, module)
+    raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
 def modules(P, g, rec, ground, gaps=(), split=frozenset()):

@@ -217,3 +217,10 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-64, request edc4d22cfb432bc7c6e6e0d422f0240f, 2026-12-01 22:17, room Gabil Felak (61): "Objects in the dark, out there are still illuminated by something. Not coming from above or the sky now, but something"; picture <keep>/finds/request-pictures/edc4d22cfb432bc7c6e6e0d422f0240f.webp.
 - REQ-69, request 072c569316806abec62adbb9fbe90ede, 2026-12-01 22:23, room Lofty Cavern (118902): "Still exactly the same tearing"; picture <keep>/finds/request-pictures/072c569316806abec62adbb9fbe90ede.webp.
 - REQ-83, request b191f2f0f11c5169205a28b0fd11050b, 2026-12-01 23:30, room Excavated Tunnel (113517): "cave is still broken here"; picture <keep>/finds/request-pictures/b191f2f0f11c5169205a28b0fd11050b.webp. New to this ticket: an underground cave drawn as black sheets ("cave is still broken here").
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.796"`); its proof checks each one's acceptance:
+
+- FIX.778: Cave wall shows a long straight ledge band (Troll Warrens lair 6858)
+- FIX.779: Grey gap at a corner of the cave ceiling (Troll Warrens lair 6858)

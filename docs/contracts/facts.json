@@ -352,6 +352,67 @@
    "state": "settled"
   },
   {
+   "id": "wall.wears",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793)",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/rooms/kit_face.gd:room_kit",
+   "record": "data/world/edges.json.gz",
+   "readers": [
+    "bake/side_kits.py",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/world/kit_warmer.gd",
+    "src/runtime/rooms/legend_house.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "return \"%s/%s\" % \\(PACKS\\[family\\], module\\)",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S2b"
+    }
+   ],
+   "guards": [
+    "tests/test_side_kits.py",
+    "tests/wall_kits_smoke.gd"
+   ],
+   "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
+   "ticket": "FIX.793",
+   "state": "settled"
+  },
+  {
+   "id": "building.drawn_box",
+   "sees": "where a building front's model stands on the land and how much of it: the box the game draws the house in, the land levelled under it, the stretch of its plot's sides it closes",
+   "stage": "3 bake Python",
+   "owner": "bake/building_fronts.py:fit_models",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "bake/building_fronts.py",
+    "bake/side_takers.py",
+    "src/runtime/world/building_front.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/rooms/portal_icon.gd",
+     "of": "bake/building_fronts.py",
+     "parity": "tests/test_building_fronts.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/test_side_takers.py"
+   ],
+   "drawn_check": "bake/side_pieces.py unproven_holds() and T0 on the spans the rows give (side_takers.boxes_of())",
+   "ticket": "FEAT.271 plot (slice 1: the drawn box); size itself: building.size (FIX.797, phase B)",
+   "state": "settled"
+  },
+  {
    "id": "door.look",
    "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
    "stage": "4 bake Godot steps",
@@ -566,6 +627,44 @@
    "state": "open"
   },
   {
+   "id": "building.front_row",
+   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground",
+   "stage": "3 bake Python",
+   "owner": "bake/building_fronts.py:written",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "src/runtime/world/building_front.gd",
+    "src/runtime/rooms/room_exits.gd",
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/runtime/rooms/inlay_door.gd"
+   ],
+   "game_reads": [
+    "along",
+    "back",
+    "depth",
+    "gap",
+    "gate",
+    "inside",
+    "laid",
+    "model",
+    "no_ground",
+    "on_water",
+    "piece",
+    "tall",
+    "width",
+    "with"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/building_front_row_smoke.gd"
+   ],
+   "drawn_check": "bake/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
+   "ticket": "MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2",
+   "state": "settled"
+  },
+  {
    "id": "building.size",
    "sees": "how big a building is",
    "stage": "1-3 hand and bake",
@@ -578,6 +677,41 @@
    "drawn_check": "",
    "ticket": "FIX.797",
    "state": "open"
+  },
+  {
+   "id": "folk.sizes",
+   "sees": "how tall a storey and a door are for each people: a hobbit's door, a man's storey, a troll hold's hollows",
+   "stage": "shared data",
+   "owner": "data/folk_sizes.json",
+   "record": "data/folk_sizes.json",
+   "readers": [
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "bake/cave_shell/rooms.py",
+    "bake/side_small.py",
+    "src/runtime/rooms/smial_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "FOLK_SIZE\\s*=\\s*\\{",
+     "known": [],
+     "removed_by": "ADR 0215 slice 1 (cave_shell's table moved into the file)"
+    },
+    {
+     "pattern": "^\\s*(const\\s+)?(DOOR_MOST|DOOR_LEAST|HOUSE_TALLEST)\\s*(:\\s*\\w+\\s*)?=\\s*[\\d.]",
+     "known": [],
+     "removed_by": "ADR 0215 slice 1 (SmialModel and side_small read the file)"
+    }
+   ],
+   "guards": [
+    "tests/test_folk_sizes.py",
+    "tests/folk_sizes_smoke.gd",
+    "tests/portal_icons_smoke.gd"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd: a hobbit's house placed in the game has its door within the hobbit row (FolkSize.door_least(SmialModel.HOBBIT)..door_most())",
+   "ticket": "FEAT.271 (Fable's size design, slice 1); FEAT.455 (the troll row)",
+   "state": "settled"
   },
   {
    "id": "miniature.storeys",
