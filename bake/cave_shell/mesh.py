@@ -179,7 +179,8 @@ def normals(v, tri):
 
 
 def floor_field(f, X, Y, CF, seed):
-    """The cave's ground. Flat on the walking lines and where figures stand, so nobody walks on a bump; away from them it rolls, rises to
+    """The cave's ground. Flat on the walking lines, where figures stand and under every way up or down (stands_flat()), so nobody walks
+    on a bump and a way reaches its storey; away from them it rolls, rises to
     meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level at a side a way crosses into
     a built room (OPEN_LEVEL), whose floor it meets there, and at a way out's flat end."""
     base, _ = heights(f, X, Y)
@@ -193,6 +194,7 @@ def floor_field(f, X, Y, CF, seed):
         # level at a way out's flat end, where it walks on out (FIX.655: the vine veil's mouth at 110035 heaped into mounds there, its last
         # row standing up out of the rock as shards)
         free = free * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
+    free = free * stands_flat(f, X, Y)
     soft = f.blended(X, Y, "soft")
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
             + value_noise(X / 1.7 - seed, Y / 1.7 + 3.3) * FLOOR_GRAIN) * soft
@@ -204,6 +206,29 @@ def floor_field(f, X, Y, CF, seed):
     mounds = np.maximum(value_noise(X / 17.0 + 2.1, Y / 17.0 + seed) - 0.42, 0.0) * MOUND * out
     ground = base + FLOOR_OVER + free * (roll + foot + mounds + aprons.height(f, X, Y))
     return water_bed(f, X, Y, ground)
+
+
+# FIX.725: a way up stands on the room's floor and reaches the storey above from it (tests/stairs_smoke.gd). Against a wall, where it
+# stands, the cave's ground rose to meet the wall (FOOT_RISE) and rolled: the game set the way on that ground (RoomWaysBuilder
+# way_floor()) and its top stood 0.4 to 0.7 over its storey (105740, 105370, 100835). The ground lies level over every way's footprint,
+# up and down, and comes up again over WAY_LEVEL round it.
+WAY_LEVEL = 1.5
+
+
+def stands_flat(f, X, Y):
+    """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()),
+    rising to 1 at WAY_LEVEL from it: the share of the ground's roll and rise that shows."""
+    from bake.cave_shell import ways
+    out = np.ones(X.shape)
+    for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
+        room = f.place.rooms[k]
+        if room.storey != f.storey:
+            continue
+        bx = ways.hole_box(anchor) if direction == "down" else ways.piece_box("up", anchor)
+        x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]
+        past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
+        out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))
+    return out
 
 
 def water_bed(f, X, Y, ground):
