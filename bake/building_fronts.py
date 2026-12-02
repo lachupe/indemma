@@ -870,18 +870,31 @@ def one_house(fronts):
     return out
 
 
+# The keys of a front row that stay in the bake (write() leaves them out): its way's own identity (written as the row's name), what the
+# bake read to lay it, and the laid runs (written to `laid`). Every OTHER key reaches the game. The one owner of which keys reach it
+# (facts.json `building.front_row`): a whitelist of the written ones dropped `on_water`, so the boathouse of 21446 E stood on the river
+# bed under the water (FIX.785 slice 2 never reached the game; MAPEDIT.1122, the user 2026-12-01: "Now it's gone again").
+INTERNAL = frozenset(("key", "room", "side", "dir", "look", "into", "space", "by", "lean", "only", "size", "model_file", "footprint",
+                      "unlaid", "by_land"))
+
+
+def written(row):
+    """The record of front row `row` as the SEATS file holds it: every key but INTERNAL, `laid` (whether land was laid) and `why` (the
+    reason it was not). Pure."""
+    entry = {k: v for k, v in row.items() if k not in INTERNAL}
+    entry["laid"] = "footprint" in row
+    if "unlaid" in row:
+        entry["why"] = row["unlaid"]
+    return entry
+
+
 def write(doc, rows):
-    """The fronts into the SEATS document `doc` (in place): `buildings` by "room:side name", and each laid footprint into `laid`."""
+    """The fronts into the SEATS document `doc` (in place): `buildings` by "room:side name" (written()), and each laid footprint into `laid`."""
     names = vocab.names(4)
     out = {}
     for r in rows:
         name = "%s:%s" % (r["room"], names[r["side"]])
-        entry = {k: r[k] for k in ("piece", "along", "slid", "width", "depth", "gap", "model", "gate", "tall", "culture", "state", "fill_most", "cut_most",
-                                   "hand", "set_into", "face", "no_ground", "course", "with", "steps", "inside", "back", "outside")
-                 if k in r}
-        entry["laid"] = "footprint" in r
-        if "unlaid" in r:
-            entry["why"] = r["unlaid"]
+        entry = written(r)
         out[name] = entry
         if r.get("footprint"):
             doc.setdefault("laid", {})[name] = " ".join("%d:%d-%d" % tuple(t) for t in r["footprint"])

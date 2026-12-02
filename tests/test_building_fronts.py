@@ -6,6 +6,7 @@ away far the footprint shrinks, or the front is `unlaid` with the reason (nothin
 
     python3 -m unittest tests/test_building_fronts.py
 """
+import json
 import os
 import sys
 import unittest
@@ -448,6 +449,37 @@ class Fronts(unittest.TestCase):
             text = f.read()
         self.assertEqual(text.count("SIZES[m["), 0)
         self.assertEqual(text.count("SIZES["), 1)
+
+
+class FrontRow(unittest.TestCase):
+    """Every key of a front row the game reads reaches it (written(); facts.json `building.front_row` `game_reads`, the game's
+    BuildingFront.ROW_KEYS). A whitelist of the written keys dropped `on_water`: the boathouse of 21446 E stood under the river."""
+
+    def game_reads(self):
+        with open(os.path.join(ROOT, "docs", "contracts", "facts.json"), encoding="utf-8") as f:
+            rows = {r["id"]: r for r in json.load(f)["rows"]}
+        return rows["building.front_row"]["game_reads"]
+
+    def test_no_key_the_game_reads_stays_in_the_bake(self):
+        self.assertFalse(set(self.game_reads()) & bf.INTERNAL)
+
+    def test_a_row_with_every_read_key_is_written_with_each(self):
+        row = {"key": "1:east|2:west", "room": "1", "side": "e", "footprint": [(0, 0, 1)]}
+        row.update({k: 1.0 for k in self.game_reads() if k != "laid"})
+        entry = bf.written(row)
+        for k in self.game_reads():
+            self.assertIn(k, entry, k)
+        self.assertTrue(entry["laid"])
+        for k in bf.INTERNAL:
+            self.assertNotIn(k, entry, k)
+
+    def test_a_house_over_the_water_says_so_to_the_game(self):
+        doc = bf.write({}, [{"key": "21446:east|21921:west", "room": "21446", "side": "e", "piece": "house", "along": 0.0, "width": 10.0,
+                             "depth": 8.0, "on_water": True, "outside": "water under the model"}])
+        row = doc["buildings"]["21446:east"]
+        self.assertTrue(row["on_water"])
+        self.assertFalse(row["laid"])
+        json.dumps(doc)
 
 
 class OverHouses(unittest.TestCase):

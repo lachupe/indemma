@@ -65,6 +65,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | which room draws a tree's leaves (`tree.canopy`) | 2 found layer | `src/shared/map/room_facts.gd:canopy_of` | none | settled |
 | how a plate's rim eases toward a way (`plate.rim`) | shared rule | `src/shared/map/height/plate_rim.gd` | none | settled (FIX.795 (way_records.py radius_toward(): no Python copy)) |
 | a way-in model: its piece, size and seat (`wayin.model`) | 3 bake Python | `bake/entrance_fronts.py` | none | open (FIX.797 (the game picks nothing)) |
+| which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground (`building.front_row`) | 3 bake Python | `bake/building_fronts.py:written` | none | settled (MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2) |
 | how big a building is (`building.size`) | 1-3 hand and bake | `planned: one source (FIX.797 / the houses review)` | none | open (FIX.797) |
 | a miniature's storeys and ground cells (`miniature.storeys`) | 4 bake Godot steps | `bake/steps/bake_answer.gd` | 1 | open (FIX.800 step 7) |
 | the look of a street's floor (`street.look`) | 4 bake Godot steps | `src/shared/map/material_rule.gd:street_floor` | 1 | open (FIX.800 step 7) |
