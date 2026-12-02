@@ -56,6 +56,7 @@ func run() -> void:
 	var list: OfflineScreen = start.offline_screen
 	check(list.visible and not start.screen.visible and start.phase == "offline_list", "Play offline lists the stored profiles")
 	check(list.row_panels.size() == 2 and list.row_panels.has("idwar") and list.row_panels.has("woland"), "one row each: %s" % [list.row_panels.keys()])
+	check(list.header_margin.visible and not list.empty_label.visible, "with profiles, the columns' header shows (FIX.776 O1)")
 	check(list.selected == "woland", "the one made (played) last is selected: '%s'" % list.selected)
 	var cells: Node = list.row_panels["idwar"].get_child(0)
 	# FEAT.436: name, role and Discovery in the row; race, class, level and last played on the selection's line.

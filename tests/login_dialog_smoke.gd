@@ -195,6 +195,16 @@ func run() -> void:
 	await settle()
 	check(link.sent == [ACCOUNT], "Log in sends the name, once: %s" % [link.sent])
 	check(dialog.waiting and dialog.login_button.disabled, "and waits for MUME")
+	# FIX.776 L2: with no answer for ten seconds the button comes back and a line says so.
+	var real_clock: Callable = dialog.clock_ms
+	var later: int = int(real_clock.call()) + LoginDialog.WAIT_GIVE_UP_MS + 1
+	dialog.clock_ms = func() -> int: return later
+	dialog.check_wait()
+	check(not dialog.waiting and not dialog.login_button.disabled and dialog.notice.text == LoginDialog.NO_ANSWER_WORDS,
+		"no answer for ten seconds: the button again, and a line says so")
+	dialog.clock_ms = real_clock
+	dialog.waiting = true
+	dialog.refresh()
 	dialog.login_button.pressed.emit()
 	dialog.name_field.text_submitted.emit(dialog.name_field.text)
 	check(link.sent == [ACCOUNT], "a second press while waiting sends nothing")
@@ -206,8 +216,9 @@ func run() -> void:
 	check(dialog.password_field.editable and dialog.password_field.secret and not dialog.name_field.editable,
 		"in the masked field, the name's shut")
 	check(dialog.password_field.has_focus(), "which has the caret")
-	check(dialog.password_field.visible and not dialog.name_field.visible and dialog.field_label.text == "Account pass phrase"
-		and dialog.login_button.text == "Log in" and not dialog.remember_words.visible, "the pass phrase step: its field alone, and Log in")
+	check(dialog.password_field.visible and not dialog.name_field.visible and dialog.field_label.text.begins_with("Account pass phrase for ")
+		and dialog.login_button.text == "Log in" and not dialog.remember_words.visible,
+		"the pass phrase step: its field alone, named for the name it is for (FIX.776 L2), and Log in: %s" % dialog.field_label.text)
 	# FEAT.436 slice 8 (the user, 2026-12-01): the account's pass phrase and a character's own password are told apart.
 	check(LoginDialog.password_label("MUME asks: Character password:") == "Character password"
 		and LoginDialog.password_label("MUME asks: Please enter your account password:") == "Account pass phrase"

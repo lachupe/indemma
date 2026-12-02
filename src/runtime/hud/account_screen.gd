@@ -117,12 +117,21 @@ var viewing_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var details_panel := VBoxContainer.new()
 var details_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var restriction_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
-## The rent waits MUME gave, by character: what the availability and the selection say until a new list.
-var waits: Dictionary[String, String] = {}
+## The rent waits MUME gave, by character: when each ends, on clock_ms (FIX.776 A2: it was the words MUME said, which
+## never counted down or went). The availability and the selection show the time left; a wait that has passed goes.
+var waits: Dictionary[String, int] = {}
+var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+## What the waits said when last shown: the rows are built again only when a word of it changes.
+var _waits_shown: String = ""
 ## The character last asked to play: a wait reply is its.
 var _played: String = ""
 ## Create character's own step (FEAT.436): the list's parts hide while it shows.
 var creating: bool = false
+## FIX.776 A3: the list's page (everything under the head down to the list's foot) and the Create page are shown one at
+## a time; the Create page's problem stands under its field and its buttons in a foot of its own.
+var list_page := VBoxContainer.new()
+var list_foot: HBoxContainer
+var create_foot: HBoxContainer
 var create_title := HudStyle.text("Create a character", HudStyle.SMALL_SIZE, &"title")
 
 var title := HudStyle.text("Characters", HudStyle.WINDOW_SIZE, &"title")
@@ -148,6 +157,8 @@ var create_problem := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 ## The rows, by character name, and the one a click selected ("" none): Play under the rows plays it.
 var row_panels: Dictionary[String, PanelContainer] = {}
 var selected: String = ""
+## The character played last, () -> String ("" for none): preselected when the list comes (FIX.772 A1).
+var last_played: Callable = Callable()
 var play_selected := Button.new()
 ## Info beside Play (FIX.61), and the panel MUME's reply fills; the character asked about ("" none).
 var info_selected := Button.new()
@@ -272,21 +283,38 @@ func _init() -> void:
 	create_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	create_field.text_submitted.connect(func(_text: String) -> void: create_character())
 	create_field.text_changed.connect(func(_text: String) -> void: check_name())
+	create_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	create_row.add_child(create_field)
 	HudStyle.window_button(create_cancel, "Cancel", &"", hide_create)
-	create_row.add_child(create_cancel)
 	HudStyle.window_button(create_go, "Create character", &"primary", create_character)
-	create_row.add_child(create_go)
 	column.add_child(create_row)
 	# One foot action, Play [name] (FEAT.436); Refresh in its place while playing.
 	play_selected.name = "PlaySelected"
 	HudStyle.window_button(play_selected, "Play", &"primary", play_selection)
 	HudStyle.window_button(create_button, "Create character…", &"", show_create)
 	HudStyle.window_button(refresh_account, "Refresh", &"", send_account)
-	column.add_child(HudStyle.window_foot([refresh_account, play_selected] as Array[Button]))
+	list_foot = HudStyle.window_foot([refresh_account, play_selected] as Array[Button])
+	column.add_child(list_foot)
 	create_problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	create_problem.visible = false
 	column.add_child(create_problem)
+	column.move_child(create_problem, create_row.get_index() + 1)
+	create_foot = HudStyle.window_foot([create_cancel, create_go] as Array[Button])
+	create_foot.name = "CreateFoot"
+	create_foot.visible = false
+	column.add_child(create_foot)
+	# The list's page: every part between the head and the Create title, moved into one box shown or hidden whole.
+	list_page.name = "ListPage"
+	list_page.add_theme_constant_override("separation", column.get_theme_constant("separation"))
+	var parts: Array[Node] = []
+	for at: int in range(1, create_title.get_index()):
+		# MUME's notice stays on both pages: a name MUME refuses is said there while Create shows.
+		if column.get_child(at) != notice:
+			parts.append(column.get_child(at))
+	column.add_child(list_page)
+	column.move_child(list_page, 1)
+	for part: Node in parts:
+		part.reparent(list_page, false)
 	build_sorts()
 
 ## Listens to MMapper's packages on `router` and speaks through `sender`, (text: String) -> bool.
@@ -396,8 +424,9 @@ func update_visible() -> void:
 	var show: bool = (game in MENU_WORDS or viewing) and not dismissed and not held
 	for part: Control in [sort_row, info_selected, play_selected, create_button]:
 		part.visible = not viewing and not creating
-	for part: Control in [header.get_parent(), rows_scroll, details_panel]:
-		part.visible = not creating
+	list_page.visible = not creating
+	list_foot.visible = not creating
+	create_foot.visible = creating
 	refresh_account.visible = viewing
 	viewing_line.visible = viewing
 	viewing_line.text = viewing_words()
@@ -484,8 +513,9 @@ func build_rows() -> void:
 		if entry is Dictionary:
 			rows.add_child(build_row(entry))
 	# The selection outlives a new list where its character is still in it.
+	# A first list preselects (FIX.772 A1); a selection whose character left the list is dropped, not replaced.
 	if not row_panels.has(selected):
-		selected = ""
+		selected = preselected() if selected.is_empty() else ""
 	show_selection()
 	empty_label.visible = listed.is_empty()
 	if chars.has("chars") and listed.is_empty():
@@ -562,6 +592,28 @@ func on_row_input(character: String, row: Control, event: InputEvent) -> void:
 		play_character(character)
 	row.accept_event()
 
+## The row to begin with (FIX.772 A1): the character played last where it is listed and not in the game, else the only
+## one that can be played, else none.
+func preselected() -> String:
+	var last: String = str(last_played.call()) if last_played.is_valid() else ""
+	for character: String in row_panels:
+		if character.to_lower() == last.to_lower() and not last.is_empty() and not bool(row_panels[character].get_meta("playing", false)):
+			return character
+	var free: Array[String] = []
+	for character: String in row_panels:
+		if not bool(row_panels[character].get_meta("playing", false)):
+			free.append(character)
+	return free[0] if free.size() == 1 else ""
+
+## Up and Down move the selection along the rows.
+func select_step(step: int) -> void:
+	var order: Array[String] = []
+	order.assign(row_panels.keys())
+	if order.is_empty():
+		return
+	var at: int = order.find(selected)
+	select(order[clampi(at + step, 0, order.size() - 1)] if at >= 0 else order[0 if step > 0 else order.size() - 1])
+
 func select(character: String) -> void:
 	selected = character if row_panels.has(character) else ""
 	show_selection()
@@ -596,7 +648,7 @@ func show_details() -> void:
 		if not value.is_empty() and not (pair[0] == "delete" and value == "never"):
 			parts.append(str(pair[1]) % value)
 	details_line.text = "%s: %s." % [selected, ", ".join(parts)]
-	restriction_line.text = ("MUME says %s must wait %s before it can log in again (its rent)." % [selected, waits[selected]]) if waits.has(selected) else ""
+	restriction_line.text = ("MUME says %s must wait %s more before it can log in again (its rent)." % [selected, wait_words(wait_left(selected))]) if waits.has(selected) else ""
 	restriction_line.visible = not restriction_line.text.is_empty()
 
 ## Whether `entry`'s character can be played now, in a word: in the game, waiting out its rent, or ready.
@@ -605,7 +657,7 @@ func availability(entry: Dictionary) -> String:
 	if bool(entry.get("playing", false)):
 		return "in the game"
 	if waits.has(character):
-		return "wait %s" % waits[character]
+		return "wait %s" % wait_words(wait_left(character))
 	return "ready"
 
 ## While playing: the character in the game, and why the list only shows.
@@ -837,7 +889,7 @@ func show_reply(fields: Dictionary) -> void:
 			var seconds: int = int(fields.get("seconds", 0)) if fields.get("seconds") is float or fields.get("seconds") is int else 0
 			# Beside the selection, for the character it is about (FEAT.436); the notice where none was asked.
 			if not _played.is_empty() and row_panels.has(_played):
-				waits[_played] = wait_words(seconds)
+				waits[_played] = int(clock_ms.call()) + seconds * 1000
 				select(_played)
 				build_rows()
 			else:
@@ -850,6 +902,29 @@ func show_reply(fields: Dictionary) -> void:
 			var text: String = str(fields.get("text", ""))
 			if not text.is_empty():
 				show_notice(text, HudStyle.DIM)
+
+## The seconds left of `character`'s rent wait, 0 for none.
+func wait_left(character: String) -> int:
+	return maxi(0, ceili((waits.get(character, 0) - int(clock_ms.call())) / 1000.0)) if waits.has(character) else 0
+
+## The waits counting down: a passed one goes, and the rows and the selection are shown again when their words change.
+func tick_waits() -> void:
+	if waits.is_empty():
+		return
+	for character: String in waits.keys():
+		if wait_left(character) <= 0:
+			waits.erase(character)
+	var words: PackedStringArray = []
+	for character: String in waits:
+		words.append(character + wait_words(wait_left(character)))
+	var shown: String = ",".join(words)
+	if shown != _waits_shown:
+		_waits_shown = shown
+		build_rows()
+
+func _process(_delta: float) -> void:
+	if visible:
+		tick_waits()
 
 static func wait_words(seconds: int) -> String:
 	if seconds <= 0:
@@ -869,6 +944,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	# FIX.772 A1: Enter plays the selected character, Up and Down choose, as in the offline and profile lists.
+	if (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER) and not create_row.visible:
+		if not play_selected.disabled:
+			play_character(selected)
+		get_viewport().set_input_as_handled()
+		return
+	if (key.keycode == KEY_UP or key.keycode == KEY_DOWN) and not create_row.visible:
+		select_step(-1 if key.keycode == KEY_UP else 1)
+		get_viewport().set_input_as_handled()
 		return
 	if key.keycode == KEY_ESCAPE:
 		if create_row.visible:

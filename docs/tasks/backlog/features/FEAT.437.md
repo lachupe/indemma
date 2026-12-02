@@ -60,6 +60,10 @@ Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition 
   other verbs by the subject; the action column goes under the left one where the region is narrower than both
   (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
   and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.
+Slice 5, find room and prompts (branch feat/inplay-437-find): a visible × on the prompt field (as Escape); hits ranked
+  exact name, then begins with, then holds (MainMenu.search_rank()); each room with its zone, places marked "(place)",
+  the map's number only with the Developer menu on; Go renamed Show, and the line says the view goes and the character
+  stays (request_room() sends nothing to MUME). Tests: menu_smoke (Cancel, Show, the rank rule).
 Slice 9, menus (branch feat/inplay-437-menus): the drop-downs' items hold the label alone and draw the key in the
   menu's own right-aligned key column, as a shortcut switched off (EdgeMenu.show_key(); never acted on by the menu, so
   no key acts twice), the tick in its column as before; menus opened at the pointer (room, group frames, inventory and

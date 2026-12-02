@@ -233,19 +233,36 @@ func run() -> void:
 		"a wait reply stands beside the selection, for the character played: %s" % restriction.text)
 	all = " | ".join(PackedStringArray(rows.find_children("*", "Label", true, false).map(func(label: Node) -> String: return (label as Label).text)))
 	check(all.contains("wait 6 min"), "and its availability says so: %s" % all)
+	# FIX.776 A2: the wait counts down and goes when it has passed.
+	var start_ms: int = int((screen.get("clock_ms") as Callable).call())
+	screen.set("clock_ms", func() -> int: return start_ms + 300 * 1000)
+	screen.call("tick_waits")
+	check(restriction.text.contains("1 min"), "five minutes on, one is left: %s" % restriction.text)
+	screen.set("clock_ms", func() -> int: return start_ms + 400 * 1000)
+	screen.call("tick_waits")
+	all = " | ".join(PackedStringArray(rows.find_children("*", "Label", true, false).map(func(label: Node) -> String: return (label as Label).text)))
+	check(not restriction.visible and not all.contains("wait "), "and once it has passed, it is gone: %s" % all)
 	link.feed([["MMapper.Account.Reply", {"kind": "unknown", "command": "look", "text": "Unknown account command 'look'"}]])
 	await settle()
 	check(notice.visible and notice.text.contains("look"), "an unknown reply too: %s" % notice.text)
 
 	# -- Create --
 	(screen.get("create_button") as Button).pressed.emit()
-	check(not (screen.get("rows_scroll") as Control).visible and (screen.get("create_title") as Control).visible
-		and not (screen.get("play_selected") as Button).visible, "Create character is its own step: the list goes while it shows")
+	check(not (screen.get("rows_scroll") as Control).is_visible_in_tree() and (screen.get("create_title") as Control).visible
+		and not (screen.get("play_selected") as Button).is_visible_in_tree(), "Create character is its own step: the list goes while it shows")
+	# FIX.776 A3: one page at a time, no list part left over; the problem under the field; the buttons in a foot.
+	var page: Control = screen.get("list_page")
+	var cfoot: Control = screen.get("create_foot")
+	check(not page.visible and cfoot.visible and (screen.get("create_go") as Button).get_parent() == cfoot,
+		"the list's page goes whole, and Create's buttons stand in a foot of their own")
 	var field: LineEdit = screen.get("create_field")
 	field.text = "Frodo2"
 	field.text_changed.emit(field.text)
 	(screen.get("create_go") as Button).pressed.emit()
 	check(not link.sent.has("create Frodo2"), "a name with a digit is refused")
+	var problem_label: Control = screen.get("create_problem")
+	check(problem_label.visible and problem_label.get_index() == (screen.get("create_row") as Control).get_index() + 1,
+		"and why stands right under the field")
 	field.text = "Frodo"
 	(screen.get("create_go") as Button).pressed.emit()
 	check(link.sent.back() == "create Frodo", "Create sends `create Frodo`: %s" % [link.sent])

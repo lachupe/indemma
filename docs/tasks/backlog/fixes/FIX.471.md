@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "live"
-stage_note: "landed on main: 6960254d8 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage_note: "live: after rent, the top line and the start card agree"
 ---
 
 # FIX.471 — Top line says MMapper disconnected while the start card says MMapper: ready

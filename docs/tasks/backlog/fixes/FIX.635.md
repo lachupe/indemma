@@ -1,14 +1,11 @@
 ---
 id: "FIX.635"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-branch: "fix/round-2@737c48dcf"
-stage_note: "verified by shots 2026-11-27: 16026 east: no roofed arch over the water any more; the cave mouth is a rock mound on the bank with two wet boulders as a ledge before its opening. Still seen i"
 ---
 
 # FIX.635 — Roofed dark arch standing over water at 16026

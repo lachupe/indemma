@@ -746,7 +746,8 @@ func rebuild_yours() -> void:
 		value.set_copper(offer_copper(target))
 		value.visible = offer_copper(target) >= 0
 		line.add_child(value)
-		# Offer (FEAT.32, the user's word): MMapper's shop.value, the keeper's price without selling.
+		# Offer (FEAT.32, the user's word): MMapper's shop.value, the keeper's price without selling. FIX.776 SH1: one of
+		# the two shows -- Offer until the keeper's price is known, then Sell beside it: a sale is made knowing its price.
 		var value_button := small_button("Offer", HudStyle.TINY_SIZE)
 		value_button.pressed.connect(func() -> void: offer(target))
 		line.add_child(value_button)
@@ -1023,6 +1024,9 @@ func update_buttons() -> void:
 	var each: int = int(price[0])
 	buy_total.visible = buy_button.visible and not chosen.is_empty() and each >= 0
 	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else ""
+	# FIX.776 SH1: a total past the purse is said in warning.
+	var past_purse: bool = each >= 0 and purse_copper() >= 0 and each * many > purse_copper()
+	HudStyle.tint(buy_total, &"warning" if past_purse else &"text_dim")
 	count.editable = int(chosen.get("piece", -1)) < 0
 	var any_ticked: bool = false
 	for target: String in yours_controls:
@@ -1032,6 +1036,9 @@ func update_buttons() -> void:
 			enable(controls["value_button"], "shop.value", open_shop)
 			enable(controls["sell_button"], "shop.sell", open_shop)
 			(controls["tick"] as CheckBox).visible = (controls["sell_button"] as Button).visible
+			var priced: bool = offer_copper(target) >= 0
+			(controls["value_button"] as Button).visible = (controls["value_button"] as Button).visible and not priced
+			(controls["sell_button"] as Button).visible = (controls["sell_button"] as Button).visible and priced
 		if controls.has("mend_button"):
 			enable(controls["mend_button"], "shop.mend", open_shop)
 		if controls.has("resize_button"):

@@ -1,13 +1,11 @@
 ---
 id: "FIX.626"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "cave-shell"
-stage: "user"
-stage_note: "verified by shots 2026-11-27: 12546 Underground Lake now draws as a rocky cave shell with water, not a kit-walled box."
+owner: "unassigned"
 ---
 
 # FIX.626 — Underground lakes, streams and some caves still drawn as old box rooms

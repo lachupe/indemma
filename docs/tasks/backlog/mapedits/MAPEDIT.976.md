@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.976"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "043c3c43035831c3ab9958754d0c010d"
 requested_at: "2026-11-17T22:20:49Z"
-stage: "user"
-stage_note: "verified by shots 2026-11-28: palisade fence now stands on the west, south and east sides, matching the camp fence, with the wattle fence and gate north (14147-close.png, 14147-overview.png)"
 ---
 
 # MAPEDIT.976 — also missing walls

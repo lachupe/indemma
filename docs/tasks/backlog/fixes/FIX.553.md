@@ -1,13 +1,11 @@
 ---
 id: "FIX.553"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-11-27: 13709 shows a single N-S trail with no side-exit trail branches at the room."
 ---
 
 # FIX.553 — Trail rooms draw a crossroads: every side exit of a trail room is painted as trail (13709 runs N-S)
