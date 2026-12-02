@@ -67,4 +67,13 @@ func run() -> void:
 	portal["way_kind"] = "portal"
 	portal["portal"] = {"entrance_model": "res://x.glb", "space": "space:x", "leaf": "stone"}
 	check(WaySides.row(layout, portal)["drawer"] == "model:space:x", "An entrance model draws its way: one drawer")
+	# Caves, 2026-12-03: a kit doorway that carries its own doors (DoorArch's mesh swap: WallKitRule.hangs_leaf() false) is its model's to draw
+	for kit: Variant in WallKitRule.KITS:
+		var walled: Dictionary = secret.duplicate(true)
+		walled["doorway"] = {"piece": "gate", "kit": str(kit), "file": "wallkits/%s/gate" % kit}
+		var drawn_by: String = str(WaySides.row(layout, walled)["drawer"])
+		check((drawn_by == "model:kit:" + str(kit)) == (not WallKitRule.hangs_leaf(str(kit))), "%s: its doorway's model draws only where no leaf hangs in it: %s" % [kit, drawn_by])
+	var dwarven: Dictionary = secret.duplicate(true)
+	dwarven["doorway"] = {"piece": "gate", "kit": "dwarven", "file": "wallkits/dwarven/gate"}
+	check(WaySides.row(layout, dwarven)["drawer"] == "way_object", "A kit doorway that hangs a leaf: WayObject's")
 	end_test(1 if failed else 0)
