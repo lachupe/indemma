@@ -39,7 +39,7 @@ while another landing holds the queue), tests/test_godot_slot.py (the new key), 
 ## Decisions and evidence
 
 - Coordinator, 2026-12-02 (stabilization, the user away): one FIX for both, fixed at the source with rule tests; floor
-  40 GB in machine.conf. The coordinator's <storage>/tmp/land-generic.sh made the worktree before waiting: it can now call
+  40 GB in machine.conf. The coordinator's land-generic.sh (in storage's tmp folder) made the worktree before waiting: it can now call
   `tools/land.sh --sha= --name=` instead (its merge-main retry for ticket .md conflicts stays the coordinator's).
 
 ## Handoff / resume
@@ -54,5 +54,5 @@ Follow-up (branch fix/land-ticket-merge, on top of fix/landing-queue-disk; the c
   into land.sh"): land.sh's finish_conflicted_merge resolves conflicts in ticket records (docs/tasks/**/*.md but
   pipeline.md and the category READMEs) with tools/merge_ticket_blocks.py: both sides' blocks kept in the body (the
   branch's, then main's), main's side in the front matter, an unclosed conflict left as it was; the landing goes on.
-  Any other conflict still exits 3. With it, <storage>/tmp/land-generic.sh can retire for `land.sh --sha= --name=`.
+  Any other conflict still exits 3. With it, the coordinator's land-generic.sh (in storage's tmp folder) can retire for `land.sh --sha= --name=`.
   Tests: test_merge_ticket_blocks (3), test_landing (two slices' blocks land together; a conflict outside tickets stops).
