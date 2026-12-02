@@ -2,6 +2,8 @@ class_name CaveShellDraw
 extends Node3D
 ## Draws the bake's cave shells (CaveShellFile) of the frame the window shows, one node a tile, loaded round the player on a worker. SideDraw owns it.
 ## Walls and ceiling face into the cave, so from the map camera the near wall and the ceiling are not drawn; the rim and cap face up.
+## Which set is drawn is the window's ViewRegime (FIX.796): the map camera the "map" set; third person and the eyes the "inside" set
+## too, and third person cuts the walls and the ceiling between the eye and the figure as the map camera cuts the top (clear_to()).
 
 var file: CaveShellFile = null
 ## Tiles built, by "frame|storey|tx,tz": a node holding a "map" mesh and an "inside" mesh.
@@ -14,6 +16,7 @@ var _holes_for: Array = []
 var _materials: Dictionary[String, Material] = {}
 var _tops: Dictionary[String, ShaderMaterial] = {}
 var _inside: bool = false
+var _regime: StringName = ViewRegime.MAP
 var _formations := CaveFormationDraw.new()
 var _secrets := CaveSecretDraw.new()
 var _cells := CaveShellCells.new()
@@ -42,19 +45,24 @@ const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
-## A ceiling lost in darkness.
-const UNSEEN: Color = Color(0.012, 0.011, 0.012)
 ## Units round the line from the camera to the figure where the rock's top is left out.
 const CUT_RADIUS: float = 4.0
+## In third person the walls and the ceiling are cut too, round the line from the eye to the figure: CUT_RADIUS at the least, a share
+## of the eye's distance from the figure further out, at most CUT_RADIUS_MOST (a wide cut from far off, a narrow one close in).
+const THIRD_CUT_SHARE: float = 0.2
+const CUT_RADIUS_MOST: float = 9.0
 
 func _init() -> void:
 	name = "CaveShellDraw"
 	add_child(_formations)
 	add_child(_secrets)
 
-## Shows the shell of `frame`'s `storeys`, placed for the window's `origin`, and has the tiles round `here` (window space) loaded.
-func follow(shells: CaveShellFile, frame: String, storeys: Array[int], origin: Vector3i, inside: bool, here: Vector3, window: MapWindow = null) -> void:
+## Shows the shell of `frame`'s `storeys`, placed for the window's `origin`, and has the tiles round `here` (window space) loaded; the
+## set drawn is the one for the window's camera (MapWindow.view_regime()).
+func follow(shells: CaveShellFile, frame: String, storeys: Array[int], origin: Vector3i, here: Vector3, window: MapWindow) -> void:
 	FrameBudget.begin(&"cave_shell")
+	_regime = window.view_regime() if window != null else ViewRegime.MAP
+	var inside: bool = _regime != ViewRegime.MAP
 	_jobs.poll(TAKEN_A_FRAME)
 	var changed: bool = shells != file
 	if changed:
@@ -289,13 +297,28 @@ func set_secret_cuts(cuts: PackedVector4Array) -> void:
 
 func dark_material() -> Material:
 	if not _materials.has("#dark"):
-		_materials["#dark"] = MaterialLibrary.standard(UNSEEN, 1.0, MaterialLibrary.UNSHADED)
+		_materials["#dark"] = MaterialLibrary.standard(CaveLight.UNSEEN, 1.0, MaterialLibrary.UNSHADED)   # a ceiling lost in darkness: the dark's own record
 	return _materials["#dark"]
 
-## Keeps the figure in sight from above: the rock's top is left out between the camera and `focus` (global).
+## Keeps the figure in sight: the rock's top is left out between the camera and `focus` (global); in third person the walls and the
+## ceiling too, wider the further the eye (third_cut()). Through the eyes nothing is cut (the shader cuts nothing from a camera at the
+## figure, and the walls get no radius).
 func clear_to(focus: Vector3) -> void:
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
+	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
+	var radius: float = third_cut(camera.global_position.distance_to(focus)) if camera != null and _regime == ViewRegime.THIRD else 0.0
+	for key: String in _materials:
+		if key.begins_with("#"):
+			continue   # the ground, the bed and the dark: under the figure or a sheet of no rock
+		var wall := _materials[key] as ShaderMaterial
+		if wall != null:
+			wall.set_shader_parameter("cut_focus", focus)
+			wall.set_shader_parameter("cut_radius", radius)
+
+## The cut round the line from a third-person eye `distance` units from the figure to it, through the walls and the ceiling.
+static func third_cut(distance: float) -> float:
+	return clampf(distance * THIRD_CUT_SHARE, CUT_RADIUS, CUT_RADIUS_MOST)
 
 func top_of(colour: String) -> ShaderMaterial:
 	if not _tops.has(colour):

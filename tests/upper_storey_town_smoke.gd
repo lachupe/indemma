@@ -107,7 +107,7 @@ func fresh_digest(parts: Dictionary) -> String:
 		fresh.reach_preload.reach_enabled = false
 	fresh.radius = window.radius
 	fresh.limit = window.limit
-	fresh.eyes = window.eyes
+	fresh.regime = window.regime
 	fresh.grid_enabled = window.grid_enabled
 	fresh.roofing.ceilings = window.roofing.ceilings
 	fresh.details_shown = window.details_shown

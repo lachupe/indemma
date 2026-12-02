@@ -183,7 +183,7 @@ func _process(_delta: float) -> void:
 			follow_origin(window.origin)
 			pieces.use_shells(CaveShellFile.of(window.catalogue))
 			var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
-			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, window.ceilings_on(), here, window)
+			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
 			_shell.cut_holes(window.views, window.to_global(here))
 			_shell.follow_cells(window.catalogue)
 			if window.catalogue.rooms.has(window.current):

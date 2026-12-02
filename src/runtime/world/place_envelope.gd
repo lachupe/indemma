@@ -160,11 +160,11 @@ func process_frame_work() -> void:
 	if stale(window):
 		rebuild()
 	visible = shown and window.details_shown
-	# The dark overhead with the ceilings (first person, a ceiling toggled on), never over the orbit camera's view.
+	# The dark overhead with the ceilings (shown in the eyes' regime, MapWindow.set_view_regime()), never over the orbit camera's view.
 	for place: String in canopies:
-		canopies[place].visible = window.ceilings_on()
+		canopies[place].visible = window.ceilings_shown()
 	for place: String in brows:
-		brows[place].visible = window.ceilings_on()
+		brows[place].visible = window.ceilings_shown()
 
 func _exit_tree() -> void:
 	_jobs.drain()
@@ -1069,7 +1069,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 		dark.material_override = canopy_material()
 		dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var window: MapWindow = attached
-		dark.visible = window != null and window.ceilings_on()
+		dark.visible = window != null and window.ceilings_shown()
 		holder.add_child(dark)
 		canopies[place] = dark
 	var brow: Dictionary = result.get("brows", {})
@@ -1078,7 +1078,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 			MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF), under)
 		rock.set_meta("sides", brow["sides"])
 		var shown_by: MapWindow = attached
-		rock.visible = shown_by != null and shown_by.ceilings_on()
+		rock.visible = shown_by != null and shown_by.ceilings_shown()
 		holder.add_child(rock)
 		brows[place] = rock
 	var glow: Dictionary = plan["glow"]
