@@ -816,7 +816,9 @@ static func seat_stone(holder: Node3D, extent: AABB, ground: Callable, lift: flo
 		over = maxf(over, foot.y - land)
 		lowest = minf(lowest, land)
 	var bury: float = minf(STONE_BURY * height, maxf(here - lowest, 0.0))
-	Placement.settle(holder, holder.position.y - clampf(over + bury, 0.0, SEAT_SINK.y * height))
+	# Bedded on the same ground, the sink kept as its lift: settled on a flat ground at the bedded height, the record said lift 0 and
+	# the stone read as sunk under the land (placement_contract_smoke: 367 boulders 0.05-0.7 under at() + lift, FIX.763).
+	Placement.place(holder, Placement.spot(ground, Vector2.INF, lift - clampf(over + bury, 0.0, SEAT_SINK.y * height)), Placement.Footing.SLOPE)
 
 ## The top of a waterfront's deck in its room's frame (TODO FIX.481): the room's floor (a dock's or pier's the bake decked: GroundHeight.decked()),
 ## never under LandCodecs.DECK_OVER_WATER over the water under it (MapLayout.deck_water()). Seated on the land, it went down to the bed under the
