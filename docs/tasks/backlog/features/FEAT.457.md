@@ -1,0 +1,47 @@
+---
+id: "FEAT.457"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "release-build"
+---
+
+# FEAT.457 — Client language in tt++ form with Mudlet's rule shape: aliases, keys, variables, actions
+## Goal and scope
+
+The user (2026-12-02): "Shall we move to more mudlet and cockpit alike style in general then? Aliases, hotkeys? For me
+its ok, anyways i will convert with your help". Earlier the same day: "There is no need to repeat powwow patterns, take a
+look at mumecockpit or mudlet too."
+
+The client language moves from powwow's syntax to tt++'s (MUME Cockpit, webcockpit) with Mudlet's rule records and group
+tree: aliases, keys (`#macro`), variables, actions, gags, highlights, substitutes, classes. One conversion tool for the
+shipped files, presets and players' files (with `.bak`); the powwow parser deleted. ADR 0214.
+
+Fact and owner: "the player's line rules" and "the player's bindings": the client language's layer files (ADR 0159);
+the parser is the one owner; rows added in docs/contracts/facts.json by the building branch.
+
+## Acceptance
+
+- Every shipped and preset file, and the user's own include, reads in tt++ form; nothing parses powwow syntax.
+- The keys window and the rules editor write the same lines the console does.
+- A player's old files convert once, with a `.bak`, and say so in the Info tab.
+
+## Validation
+
+Parser and conversion unit tests over every shipped file; config_include_smoke; quick_gate.
+
+## Decisions and evidence
+
+- ADR 0214 (the user's direction, 2026-12-02); the study <storage>/line-engine-1202/modern-clients.md.
+- Lands before ADR 0213's step 3 (FEAT.456), so the engine parses one language.
+
+## Handoff / resume
+
+Updated: 2026-12-02 CET
+Commit: feat/line-engine (the ADR and this record)
+Implemented: nothing yet
+Validation: none
+Next action: build after the user says which goes first (this or FEAT.456 step 1)
+Blockers / unverified: none

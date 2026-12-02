@@ -51,7 +51,7 @@ collected data in five places. Nothing plays a sound.
    one or more patterns each of a kind (text, begin of line, exact, `re:` regex with named groups, colour, prompt), and
    fields: gag, highlight style, substitute, routes, sound, commands. Text patterns are tt++'s, as MUME Cockpit and
    webcockpit write them: `%1`-`%99`, `%*` `%+` `%?`, `%d` `%w` `%s` `%S`, ranges `%+1..d`, `%!X` not stored, `%i`, `^` `$`,
-   `{regex}`. The console form is tt++'s (`#action {pattern} {commands} {priority}`, `#gag`, `#highlight`, `#substitute`,
+   `{regex}`. The console form is tt++'s (ADR 0214 owns the language) (`#action {pattern} {commands} {priority}`, `#gag`, `#highlight`, `#substitute`,
    plus `#route` and `#sound`); the UI edits the same record, groups as a tree (Mudlet). The engine parses the layer text
    itself (one path for the console, the UI and a text editor), and an action's commands are opaque to it. Every matching
    action fires (fan-out, as Mudlet and webcockpit; MUME Cockpit's ADR 0115 shows single-fire letting a loose player rule
