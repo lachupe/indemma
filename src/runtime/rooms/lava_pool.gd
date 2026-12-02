@@ -62,26 +62,29 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var half: float = Grid.SIZE * 0.5
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The sheet's points stand as close as the floor it lies on is known (FIX.746): a cave field's own step (CaveRoomField.STEP), so
+	# that no step of the shell's floor between two points leaves the lava floating over it or sunk under it; else GRID.
+	var cells: int = int(roundf(Grid.SIZE / CaveRoomField.STEP)) if not spanned and CaveRoomField.of(view) != null else GRID
 	var heats := PackedFloat32Array()
-	for j: int in range(GRID + 1):
-		for i: int in range(GRID + 1):
+	for j: int in range(cells + 1):
+		for i: int in range(cells + 1):
 			# How far in from the nearest rim, as a share of two points' width.
 			var inward: float = INF
 			if not open[0]: inward = minf(inward, float(i))
-			if not open[2]: inward = minf(inward, float(GRID - i))
+			if not open[2]: inward = minf(inward, float(cells - i))
 			if not open[1]: inward = minf(inward, float(j))
-			if not open[3]: inward = minf(inward, float(GRID - j))
+			if not open[3]: inward = minf(inward, float(cells - j))
 			# Rising over the outer quarter of the room: the shader stops the lava along a wandering line inside it.
-			heats.append(1.0 if inward == INF else clampf(inward / 2.0, 0.0, 1.0))
+			heats.append(1.0 if inward == INF else clampf(inward * GRID / cells / 2.0, 0.0, 1.0))
 	var level: float = UNDER_DECK if spanned else OVER_FLOOR
-	for j: int in range(GRID):
-		for i: int in range(GRID):
+	for j: int in range(cells):
+		for i: int in range(cells):
 			# Wound to face up (clockwise seen from above).
 			for corner: Vector2i in [Vector2i(i, j), Vector2i(i + 1, j), Vector2i(i + 1, j + 1), Vector2i(i, j), Vector2i(i + 1, j + 1), Vector2i(i, j + 1)]:
-				var heat: float = heats[corner.y * (GRID + 1) + corner.x]
+				var heat: float = heats[corner.y * (cells + 1) + corner.x]
 				surface.set_normal(Vector3.UP)
 				surface.set_color(Color(heat, heat, heat, 1.0))
-				var at := Vector3(-half + Grid.SIZE * corner.x / GRID, 0.0, -half + Grid.SIZE * corner.y / GRID)
+				var at := Vector3(-half + Grid.SIZE * corner.x / cells, 0.0, -half + Grid.SIZE * corner.y / cells)
 				# On the floor as it is drawn: a pool between rooms on other heights has a floor that runs to theirs.
 				at.y = level + (0.0 if spanned else GroundHeight.in_room(view, at))
 				surface.add_vertex(at)

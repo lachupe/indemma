@@ -127,7 +127,7 @@ func run() -> void:
 	for index: int in range(game_menu.item_count):
 		if game_menu.get_item_text(index).begins_with("Character sheet"):
 			entry = index
-	check(entry >= 0 and game_menu.get_item_text(entry).contains("[P]"), "Character > Character sheet (P) is in the menu")
+	check(entry >= 0 and EdgeMenu.key_shown(game_menu, entry) == "P", "Character > Character sheet (P) is in the menu, its key in the key column")
 	check(window.button_for("info") == window.refresh_button and window.refresh_button.focus_mode == Control.FOCUS_NONE
 		and window.refresh_button.mouse_filter == Control.MOUSE_FILTER_STOP, "Refresh takes the pointer, never the keys")
 	check(window.button_for("stat") == null and window.button_for("score") == null, "no Stat or Score buttons (FEAT.30)")

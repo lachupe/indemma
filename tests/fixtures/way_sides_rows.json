@@ -1,0 +1,834 @@
+{
+ "_note": "Rows of the 'sides' section of data/world/ways.json.gz (WaySides, FIX.794), for tests/way_object_smoke.gd and doors_smoke. The made-up rows (rooms 1-12 by pairs) cover the cases; the rows with real keys were copied from a trial bake of fix/doors-sides-794 (2026-12-02, its 'by' left out; that trial's covers predate the 'of' word). No test reads them as map state.",
+ "schema": 1,
+ "rows": {
+  "1:east|2:west": {
+   "key": "1:east|2:west",
+   "kind": "door",
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object",
+   "faces": {
+    "a": {
+     "room": "1",
+     "frame": "world",
+     "dir": "east",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       2.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     }
+    },
+    "b": {
+     "room": "2",
+     "frame": "world",
+     "dir": "west",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       -2.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     }
+    }
+   },
+   "leaf": {
+    "kind": "plank",
+    "material": "timber",
+    "file": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "none",
+    "file": "",
+    "piece": ""
+   }
+  },
+  "3:north|4:south": {
+   "key": "3:north|4:south",
+   "kind": "door",
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object",
+   "faces": {
+    "a": {
+     "room": "3",
+     "frame": "world",
+     "dir": "north",
+     "exit": true,
+     "secret": true,
+     "wall": "kit",
+     "cover": {
+      "of": "wall",
+      "kit": "",
+      "look": "",
+      "family": "worked",
+      "walls": ""
+     },
+     "window": {
+      "at": [
+       0.0,
+       2.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     }
+    },
+    "b": {
+     "room": "4",
+     "frame": "world",
+     "dir": "south",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       0.0,
+       -2.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     }
+    }
+   },
+   "leaf": {
+    "kind": "slab",
+    "material": "stone",
+    "file": "",
+    "hinge": "b",
+    "pivot": "right",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "none",
+    "file": "",
+    "piece": ""
+   }
+  },
+  "5:east|6:west": {
+   "key": "5:east|6:west",
+   "kind": "gate",
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object",
+   "faces": {
+    "a": {
+     "room": "5",
+     "frame": "world",
+     "dir": "east",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       2.0,
+       0.0
+      ],
+      "width": 3.0,
+      "height": 3.2,
+      "depth": 0.6
+     }
+    },
+    "b": {
+     "room": "6",
+     "frame": "world",
+     "dir": "west",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       -2.0,
+       0.0
+      ],
+      "width": 3.0,
+      "height": 3.2,
+      "depth": 0.6
+     }
+    }
+   },
+   "leaf": {
+    "kind": "pair",
+    "material": "iron",
+    "file": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     3.0,
+     3.2
+    ]
+   },
+   "frame": {
+    "kind": "arch",
+    "file": "",
+    "piece": "round"
+   }
+  },
+  "7:south|8:north": {
+   "key": "7:south|8:north",
+   "kind": "door",
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object",
+   "faces": {
+    "a": {
+     "room": "7",
+     "frame": "space:x",
+     "dir": "south",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "none",
+     "window": {
+      "at": [
+       0.0,
+       -2.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.0
+     }
+    }
+   },
+   "leaf": {
+    "kind": "cloth",
+    "material": "cloth",
+    "file": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "none",
+    "file": "",
+    "piece": ""
+   }
+  },
+  "9:west|10:east": {
+   "key": "9:west|10:east",
+   "kind": "arch",
+   "states": [
+    "open"
+   ],
+   "drawer": "way_object",
+   "faces": {
+    "a": {
+     "room": "9",
+     "frame": "world",
+     "dir": "west",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       -2.0,
+       0.0
+      ],
+      "width": 2.8,
+      "height": 3.4,
+      "depth": 0.6
+     }
+    },
+    "b": {
+     "room": "10",
+     "frame": "world",
+     "dir": "east",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       2.0,
+       0.0
+      ],
+      "width": 2.8,
+      "height": 3.4,
+      "depth": 0.6
+     }
+    }
+   },
+   "leaf": {
+    "kind": "none"
+   },
+   "frame": {
+    "kind": "arch",
+    "file": "",
+    "piece": "pointed"
+   }
+  },
+  "11:north|12:south": {
+   "key": "11:north|12:south",
+   "kind": "portal",
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "model:space:hut",
+   "faces": {
+    "a": {
+     "room": "11",
+     "frame": "world",
+     "dir": "north",
+     "exit": true,
+     "secret": true,
+     "wall": "none",
+     "cover": {
+      "of": "leaf",
+      "leaf": "thicket",
+      "look": "growth",
+      "family": "",
+      "cover": ""
+     },
+     "window": {
+      "at": [
+       0.0,
+       2.0
+      ],
+      "width": 2.4,
+      "height": 3.2,
+      "depth": 0.0
+     }
+    },
+    "b": {
+     "room": "12",
+     "frame": "space:hut",
+     "dir": "south",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "kit",
+     "window": {
+      "at": [
+       0.0,
+       -2.0
+      ],
+      "width": 2.4,
+      "height": 3.2,
+      "depth": 0.6
+     }
+    }
+   },
+   "leaf": {
+    "kind": "plank",
+    "material": "timber",
+    "file": "",
+    "hinge": "b",
+    "pivot": "left",
+    "size": [
+     2.4,
+     3.2
+    ]
+   },
+   "frame": {
+    "kind": "portal",
+    "file": "",
+    "piece": ""
+   }
+  },
+  "real 1:north|3:south": {
+   "key": "1:north|3:south",
+   "faces": {
+    "a": {
+     "room": "1",
+     "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+     "dir": "north",
+     "exit": true,
+     "secret": true,
+     "window": {
+      "at": [
+       0.0,
+       8.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": {
+      "kit": "dwarven",
+      "look": "",
+      "family": "worked",
+      "walls": ""
+     },
+     "wall": "kit"
+    },
+    "b": {
+     "room": "3",
+     "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+     "dir": "south",
+     "exit": true,
+     "secret": true,
+     "window": {
+      "at": [
+       0.0,
+       -8.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": {
+      "kit": "dwarven",
+      "look": "",
+      "family": "worked",
+      "walls": ""
+     },
+     "wall": "kit"
+    }
+   },
+   "kind": "door",
+   "leaf": {
+    "kind": "kit",
+    "material": "stone",
+    "look": "",
+    "family": "",
+    "found_leaf": "",
+    "found_material": "",
+    "cover": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "kit_gate",
+    "file": "wallkits/dwarven/gate",
+    "piece": "gate"
+   },
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object"
+  },
+  "real 1357:west|108301:east": {
+   "key": "1357:west|108301:east",
+   "faces": {
+    "a": {
+     "room": "1357",
+     "frame": "world",
+     "dir": "west",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       -8.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": null,
+     "wall": "kit"
+    },
+    "b": {
+     "room": "108301",
+     "frame": "world",
+     "dir": "east",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       8.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": null,
+     "wall": "kit"
+    }
+   },
+   "kind": "door",
+   "leaf": {
+    "kind": "pair",
+    "material": "timber",
+    "look": "",
+    "family": "",
+    "found_leaf": "",
+    "found_material": "",
+    "cover": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "kit_gate",
+    "file": "wallkits/elven/gate-open",
+    "piece": "gate"
+   },
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object"
+  },
+  "real 827:east|828:west": {
+   "key": "827:east|828:west",
+   "faces": {
+    "a": {
+     "room": "827",
+     "frame": "space:inside-the-old-lodge",
+     "dir": "east",
+     "exit": true,
+     "secret": true,
+     "window": {
+      "at": [
+       8.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": {
+      "kit": "",
+      "look": "timber",
+      "family": "worked",
+      "walls": ""
+     },
+     "wall": "kit"
+    },
+    "b": {
+     "room": "828",
+     "frame": "space:inside-the-old-lodge",
+     "dir": "west",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       -8.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": null,
+     "wall": "kit"
+    }
+   },
+   "kind": "door",
+   "leaf": {
+    "kind": "cloth",
+    "material": "cloth",
+    "look": "cloth",
+    "family": "cloth",
+    "found_leaf": "",
+    "found_material": "",
+    "cover": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "none",
+    "file": "",
+    "piece": ""
+   },
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object"
+  },
+  "real 85:east|86:west": {
+   "key": "85:east|86:west",
+   "faces": {
+    "a": {
+     "room": "85",
+     "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+     "dir": "east",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       8.0,
+       0.0
+      ],
+      "width": 2.4,
+      "height": 3.2,
+      "depth": 0.6
+     },
+     "cover": null,
+     "wall": "kit"
+    },
+    "b": {
+     "room": "86",
+     "frame": "world",
+     "dir": "west",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       -8.0,
+       0.0
+      ],
+      "width": 2.4,
+      "height": 3.2,
+      "depth": 0.0
+     },
+     "cover": null,
+     "wall": "none"
+    }
+   },
+   "kind": "portal",
+   "leaf": {
+    "kind": "none"
+   },
+   "frame": {
+    "kind": "portal",
+    "file": "",
+    "piece": "inset"
+   },
+   "states": [
+    "open"
+   ],
+   "drawer": "model:space:the-dwarven-halls-of-the-blue-mountains"
+  },
+  "real 77:east|85:west": {
+   "key": "77:east|85:west",
+   "faces": {
+    "a": {
+     "room": "77",
+     "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+     "dir": "east",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       8.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": null,
+     "wall": "kit"
+    },
+    "b": {
+     "room": "85",
+     "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+     "dir": "west",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       -8.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.6
+     },
+     "cover": null,
+     "wall": "kit"
+    }
+   },
+   "kind": "door",
+   "leaf": {
+    "kind": "kit",
+    "material": "stone",
+    "look": "",
+    "family": "",
+    "found_leaf": "",
+    "found_material": "",
+    "cover": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "kit_gate",
+    "file": "wallkits/dwarven/gate",
+    "piece": "gate"
+   },
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object"
+  },
+  "real 38:north|39:south": {
+   "key": "38:north|39:south",
+   "faces": {
+    "a": {
+     "room": "38",
+     "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+     "dir": "north",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       0.0,
+       8.0
+      ],
+      "width": 2.8,
+      "height": 3.4,
+      "depth": 0.0
+     },
+     "cover": null,
+     "wall": "none"
+    },
+    "b": {
+     "room": "39",
+     "frame": "space:the-dwarven-halls-of-the-blue-mountains",
+     "dir": "south",
+     "exit": true,
+     "secret": false,
+     "window": {
+      "at": [
+       0.0,
+       -8.0
+      ],
+      "width": 2.8,
+      "height": 3.4,
+      "depth": 0.0
+     },
+     "cover": null,
+     "wall": "none"
+    }
+   },
+   "kind": "arch",
+   "leaf": {
+    "kind": "none"
+   },
+   "frame": {
+    "kind": "arch",
+    "file": "",
+    "piece": "kit"
+   },
+   "states": [
+    "open"
+   ],
+   "drawer": "way_object"
+  },
+  "13:west|14:east": {
+   "key": "13:west|14:east",
+   "kind": "door",
+   "states": [
+    "open",
+    "closed"
+   ],
+   "drawer": "way_object",
+   "faces": {
+    "a": {
+     "room": "13",
+     "frame": "world",
+     "dir": "west",
+     "exit": true,
+     "secret": true,
+     "wall": "none",
+     "cover": {
+      "of": "leaf",
+      "leaf": "thicket",
+      "look": "growth",
+      "family": "",
+      "cover": ""
+     },
+     "window": {
+      "at": [
+       -2.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.0
+     }
+    },
+    "b": {
+     "room": "14",
+     "frame": "world",
+     "dir": "east",
+     "exit": true,
+     "secret": false,
+     "cover": null,
+     "wall": "none",
+     "window": {
+      "at": [
+       2.0,
+       0.0
+      ],
+      "width": 1.4,
+      "height": 2.4,
+      "depth": 0.0
+     }
+    }
+   },
+   "leaf": {
+    "kind": "thicket",
+    "material": "",
+    "look": "growth",
+    "family": "",
+    "found_leaf": "branches",
+    "found_material": "",
+    "cover": "",
+    "file": "",
+    "hinge": "a",
+    "pivot": "left",
+    "size": [
+     1.4,
+     2.4
+    ]
+   },
+   "frame": {
+    "kind": "none",
+    "file": "",
+    "piece": ""
+   }
+  }
+ }
+}

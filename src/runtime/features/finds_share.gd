@@ -19,7 +19,6 @@ extends Node
 # <root>/outbox/<id>.webp64 (base64); once the record is taken it is uploaded on its own (PUT /v1/pictures/<id>) and leaves the
 # outbox only when that succeeds (or the Worker no longer has the request). Requests held for the program go without one.
 
-const URL: String = "https://mume3d-finds.mume3d.workers.dev"
 ## The world pack's bake key, a record's `world_key` (FEAT.125: the manifest's `key`, bake/manifest.py).
 const WORLD_MANIFEST: String = "res://data/world/manifest.json"
 const ROOT: String = "user://share"
@@ -45,7 +44,7 @@ const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always 
 
 var ctx: Contexts
 var root: String = ROOT
-var base_url: String = URL
+var base_url: String = ServiceAddresses.url("uploads")
 var enabled: bool = false
 var install_id: String = ""
 var token: String = ""

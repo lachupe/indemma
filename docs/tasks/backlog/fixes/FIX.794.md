@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/way-object-794"
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)
@@ -258,6 +260,7 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+Sweep 2 (2026-12-02, one-writer sweep, storage/one-writer-1202/SWEEP2.md): S1 (a doorway's height and width: nine numbers in six files, none read from data/folk_sizes.json; the opening size belongs in the way record, registry row door.size) and S5 (fence, palisade and low wall height: the bake's course against RoomDoors.FENCE_HEIGHT 1.3 beside a gate; MAPEDIT.901 raised one writer, registry row course.height; the town fence_run() part goes with FIX.793) end here.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 

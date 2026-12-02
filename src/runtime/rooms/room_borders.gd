@@ -1309,7 +1309,7 @@ static func fence_run(view: MapRoomView, batch: BarrierBatch, side: int, plane: 
 		posts.append(-half_side + i * 2.0 * half_side / count)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":town-fence").hash()
-	batch.add(FenceDoors.fence_mesh(view, batch.holder, turn, posts, RoomDoors.FENCE_HEIGHT, false, rng), turn, timber, Color.WHITE, 0.0,
+	batch.add(FenceDoors.fence_mesh(view, batch.holder, turn, posts, CourseHeights.of("fence"), false, rng), turn, timber, Color.WHITE, 0.0,
 		"fence")
 
 ## What lies at the foot of a bank or a hedge: a stone or two broken off it, now and then a slab

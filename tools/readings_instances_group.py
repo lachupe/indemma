@@ -42,6 +42,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import readings_instances as ri  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
+from bake import sky as room_sky  # noqa: E402
 
 ROOT = store_paths.ROOT
 DEFAULT_PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'group-reading-gri3-instances-2026-11-11.md')
@@ -72,7 +73,6 @@ REASONS = ('does_not_fit', 'odd_exits', 'overlaps', 'many_storeys', 'indoors', '
 PARTS = ri.PARTS
 RELS = ('above', 'below', 'level', 'wall_between', 'opens_to')
 STEP = {'n': (0, 1, 0), 's': (0, -1, 0), 'e': (1, 0, 0), 'w': (-1, 0, 0), 'u': (0, 0, 1), 'd': (0, 0, -1)}
-ROOFED = ('INDOORS', 'CAVERN', 'TUNNEL')
 
 
 # --- the group record -------------------------------------------------------------------------------------------------
@@ -81,7 +81,7 @@ class Map:
     """The map's rooms, their overlay keys, the stored readings and who holds each grid cell."""
 
     def __init__(self, map_path, world):
-        self.mm = rr.load(map_path)
+        self.mm = room_sky.stamp(rr.load(map_path))
         self.keys, _ = rr.by_key(self.mm)
         self.readings = rr.stored_readings([rr.READINGS])
         self.cells = collections.defaultdict(set)
@@ -136,7 +136,7 @@ def geometry(members, ways, m):
     return {'rooms': len(inside), 'storeys': max(zs) - min(zs) + 1, 'span': '%dx%d' % (max(xs) - min(xs) + 1,
                                                                                        max(ys) - min(ys) + 1),
             'overlaps': overlaps, 'odd_exits': odd, 'free': '%d of %d' % (sum(free), len(free)),
-            'roofed': round(sum(1 for i in inside if mm[i]['terrain'] in ROOFED) / max(1, len(inside)), 2),
+            'roofed': round(sum(1 for i in inside if room_sky.covered(room_sky.of_room(mm[i]))) / max(1, len(inside)), 2),
             'shown': shown.most_common(1)[0][0] if shown else 'apart'}
 
 
@@ -322,7 +322,7 @@ def small_groups(world, mm):
 
 
 def cmd_small(a):
-    mm = rr.load(a.map)
+    mm = room_sky.stamp(rr.load(a.map))
     groups = small_groups(a.world, mm)
     rows = ri.gather(a.world, a.map, extra=groups)
     store_paths.write_json(a.out, rows)

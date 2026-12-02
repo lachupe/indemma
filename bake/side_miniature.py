@@ -88,45 +88,23 @@ def load(world, table, overlays_dir, found=None):
     world["mini_cells"] = {c: m["id"] for m in minis for c in m["footprint"]}
     world["mini_rooms"] = {r: m["id"] for m in minis if m["kind"] == "land" for r in m["rooms"]}
     world["mini_framed"] = {m["id"] for m in minis if m["kind"] != "land"}
-    world["mini_storeys"] = storeys_of(table, read_found(overlays_dir) if found is None else found)
+    world["mini_storeys"] = recorded_storeys(read_found(overlays_dir) if found is None else found)
     return world
 
 
-from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey, at the room's scale)
-OPEN_FAMILY = "perch"   # an open space (MapLayout.in_open_space()): its rooms stand off each other's level on the land, all on one storey
-STEP_CLEAN = 0.15       # a lift off the entrance's within this share of a storey of a whole storey is that storey; else unknown
 
 
-def storeys_of(table, found):
-    """{room: (space, storey)} of the rooms of the miniatures realised into the world (found.json's `levels`: their lift off the space's
-    ground; not an open space's, OPEN_FAMILY, whose lifts are the land's), the storey off the entrance's (the room the front portal leads to): -1 a cellar, 1 a loft (MapLayout's lifted.subs, which
-    Storeys.drawn_with() reads). A lift not a whole storey at the room's scale (a perch's hill, an open space's step) is no storey: left out.
-    On the map of 2026-11-28 it agrees with the game's subs for every room it gives."""
-    bake = found.get("bake") or {}
-    levels, spaces, realised = bake.get("levels") or {}, bake.get("spaces") or {}, bake.get("realised") or {}
-    drawn = table.get("world") or {}
-    front = {sid: next((str(p.get("to") or "") for p in sp.get("portals") or () if isinstance(p, dict) and p.get("front")), "")
-             for sid, sp in spaces.items() if isinstance(sp, dict)}
-    out = {}
-    for rid, lv in levels.items():
-        if not isinstance(lv, dict):
-            continue
-        sid = str(lv.get("space") or "")
-        if (spaces.get(sid) or {}).get("family") == OPEN_FAMILY:
-            continue
-        entrance = levels.get(front.get(sid, ""))
-        row = drawn.get(rid) or realised.get(rid)
-        if not isinstance(entrance, dict) or not row:
-            continue
-        step = (float(lv.get("offset", 0.0)) - float(entrance.get("offset", 0.0))) / (LEVEL_HEIGHT * scale_of_row(row))
-        if abs(step - round(step)) <= STEP_CLEAN:
-            out[rid] = (sid, int(round(step)))
-    return out
-
+def recorded_storeys(found):
+    """{room: (space, storey)} of the rooms of the miniatures realised into the world: found.json's `bake.levels` (bake/steps/bake_answer.gd,
+    the one owner: MapLayout.storey_in_space(), the game's lifted.subs, which Storeys.drawn_with() reads), each room's storey off its
+    space's entrance (-1 a cellar, 1 a loft). Read, never worked out again from the levels' offsets (FIX.800 step 7: storeys_of() did,
+    and left out the open spaces' rooms the game gives a storey)."""
+    levels = ((found or {}).get("bake") or {}).get("levels") or {}
+    return {str(rid): (str(lv.get("space") or ""), int(lv.get("storey", 0))) for rid, lv in levels.items() if isinstance(lv, dict)}
 
 def drawn_with(storeys, room, body):
     """Whether room `room` is drawn with the body in room `body` as far as their miniature's storeys go (side_checks.storey_drawn(),
-    Storeys.drawn_with()): rooms of two miniatures, or of none, or a storey not known (storeys_of()), are."""
+    Storeys.drawn_with()): rooms of two miniatures, or of none, or a storey not known (recorded_storeys()), are."""
     from bake import side_checks as chk
     a, b = storeys.get(room), storeys.get(body)
     if a is None or b is None or a[0] != b[0]:

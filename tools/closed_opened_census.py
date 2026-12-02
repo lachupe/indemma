@@ -82,7 +82,7 @@ def census(table, found, head, rec, cells=None, storeys=None):
     """The rows: {room, dir, key, class, gap, why} for every closed side drawn open (CLASSES)."""
     cells = cells or {}
     rect_of, scale_of = pw.rects_of(table, found, cells), pw.scales_of(table, found)
-    storeys = smi.storeys_of(table, found) if storeys is None else storeys
+    storeys = smi.recorded_storeys(found) if storeys is None else storeys
     own = collections.defaultdict(list)
     windows = set()
     for p in pw.located_pieces(head, rec):

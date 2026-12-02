@@ -188,3 +188,26 @@ Validation: none
 Next action: UI Fixes, after FIX.791's current slice: A1+A2 drafts for the user, then steps 1-3.
 Blockers / unverified: decided 2026-12-02: bake/steps/bake_ways.gd is the one writer of data/world/ways.json.gz (FIX.795);
 FIX.794's side ways are a section of it.
+Sweep 2 (2026-12-02, one-writer sweep, storage/one-writer-1202/SWEEP2.md): S3 (is a room water: about 40 hand-written terrain tuples beside the vocab set, registry row room.water) is the water twin of step 5's sky tuples: widen step 5 to the water tuples (same files: cave_shell/rooms.py, readings_sides.py, props_bake.py, land_trench.py); a set that differs on purpose gets a named set in terrain_kinds.json. FIX.796 step 5 (one water body) needs room.water settled first.
+
+### Slice 5a (2026-12-02, chore/sky-owner-800)
+
+The 37 copies the `room.sky` forbid lists ask three questions, not one (triage: <storage>/sky-800/TRIAGE.md): A, tables keyed by
+every terrain (colours, edge types, the MUME list), which decide nothing; B, the sky (under a roof, under rock, enclosed), which
+asks sky_of; C, the terrain's class (walled, built or dug, a plate: CITY or UNDERWATER included), which is not the sky and gets
+its own row `terrain.class`. D, the water question (about 38 tuples, sweep S3), gets its own row `room.water`.
+
+Done here: bake/sky.py, the one Python accessor. It reads found.json `facts.sky`, the rule's answer wherever it differs from
+terrain_sky(). Its terrain_sky() mirrors bake/steps/found_tool.gd, with a parity fixture (tests/fixtures/parity/terrain_sky.json,
+tests/test_sky_parity.py, tests/sky_parity_smoke.gd). Tools rewired, B: props_bake (ROOFED_TERRAIN, and OUTDOOR_NOT split into
+sky + ON_WATER), props_contents, readings_instances_group, readings_cloud/find_candidates. Left for 5b, because each regenerates
+a layer with a digest: readings_light, readings_materials. Also left for 5b: the bake's B copies (readings_sides, side_bodies,
+cave_shell/rooms, land_trench). 5c: the game's.
+
+### Slice 5c (2026-12-02, chore/sky-game-800)
+
+SkyRule.terrain_sky() is the one answer by terrain: found_tool.gd calls it, bake/sky.py mirrors it, and the parity smoke holds the
+two together. The game's sky copies, B: WallKitRule.roofed(), RoomProps.applies() and CaveMouth.stands_outdoors() know only a
+terrain, so they ask terrain_sky(), with the same answer as before. KitWarmer asks roofed() with the room's patch. PathRules.under_cover()
+asks the room's sky (RoomSky), plus UNDERWATER: the 147 INDOORS/TUNNEL/CAVERN rooms the rule opens are no longer under cover there.
+SpaceRulesFinds asks terrain_sky() plus UNDERWATER. Still known: room_props BUILT, which is a C question (terrain.class).

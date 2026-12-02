@@ -283,10 +283,11 @@ def flat_clashes(entries):
     sums, clashes = {}, []
     for entry in entries:
         for part in entry.get("parts") or [entry]:
-            flat = os.path.basename(part["file"])
-            if flat in sums and sums[flat] != part["sha256"] and flat not in clashes:
-                clashes.append(flat)
-            sums.setdefault(flat, part["sha256"])
+            for each in [part] + list(part.get("chunks") or []):  # a file and its zstd chunks (compress.py)
+                flat = os.path.basename(each["file"])
+                if flat in sums and sums[flat] != each["sha256"] and flat not in clashes:
+                    clashes.append(flat)
+                sums.setdefault(flat, each["sha256"])
     return clashes
 
 

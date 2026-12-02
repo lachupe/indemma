@@ -551,7 +551,7 @@ def context(world, map_path=""):
             "mouth_laid": side_small.mouth_laid_of(world) if os.path.exists(os.path.join(world, "mouth_seats.json")) else {}, "table": table, "faces": faces_of(table), "pieces": pieces, "rooms": rooms, "grid": Grid(rooms),
             "shell": shell_rooms(os.path.join(world, "cave_shell.bin")), "city": set(head.get("city") or ()),
             "interface": set(head.get("interface") or ()), "land": set(head.get("land") or ()), "plates": plates,
-            "inside_only": head.get("inside_only") or {}, "over": side_small.table_over(table), "storeys": side_miniature.storeys_of(table, found)}
+            "inside_only": head.get("inside_only") or {}, "over": side_small.table_over(table), "storeys": side_miniature.recorded_storeys(found)}
 
 
 def census(ctx, frames=None):
