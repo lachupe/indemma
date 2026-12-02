@@ -12,6 +12,8 @@ extends "res://tests/test_support.gd"
 class FakeDoors extends Node:
 	signal changed
 	var opened: Dictionary = {}
+	func key_of(catalogue: MapCatalogue, id: String) -> String:
+		return str(catalogue.rooms[id].get("server_id", ""))
 	func is_open(key: String, direction: String) -> bool:
 		return opened.has(key + ":" + direction)
 

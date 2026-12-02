@@ -14,8 +14,6 @@ extends Node3D
 # without the room built again (draw_state() swaps only this node's children). A row drawn by a model ("model:<space id>") gets no WayObject.
 # Door names come from the map at run time (MMapper's exit data), never from the row: nothing here names a door.
 
-const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
-
 ## What fills the window (filling(), `shown`).
 const COVER: String = "cover"
 const LEAF: String = "leaf"
@@ -123,15 +121,16 @@ func refresh() -> void:
 	draw_state(is_open(), is_found())
 
 ## Whether MUME says the door is open from either face's room (DoorState keys rooms by DoorState.key_of(), door.state_key), or the way
-## has no door to shut.
+## has no door to shut. `doors` is DoorState (a Node here, as rooms/ may not reach up into features/): its key_of() and is_open().
 func is_open() -> bool:
 	if not "closed" in (row.get("states", []) as Array):
 		return true
-	if _doors == null or not _doors.has_method(&"is_open"):
+	if _doors == null or not _doors.has_method(&"is_open") or not _doors.has_method(&"key_of"):
 		return false
 	for f: String in faces():
 		var face_row: Dictionary = row["faces"][f]
-		if bool(_doors.call(&"is_open", DoorStateScript.key_of(_catalogue, str(face_row.get("room", ""))), str(face_row.get("dir", "")))):
+		var key: String = str(_doors.call(&"key_of", _catalogue, str(face_row.get("room", ""))))
+		if bool(_doors.call(&"is_open", key, str(face_row.get("dir", "")))):
 			return true
 	return false
 
@@ -240,9 +239,7 @@ func leaf_node() -> Node3D:
 static func block(size: Vector3, colour: Color) -> Mesh:
 	var box := BoxMesh.new()
 	box.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = colour
-	box.material = material
+	box.material = Palette.shade(null, colour, 1.0, 0.0, Palette.DETAIL_NONE)
 	return box
 
 ## A static body with one box `size` at `at`.
