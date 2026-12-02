@@ -432,7 +432,7 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
             reach_of[i] = len(reaches) - 1
     hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, held=held)
     bank_levels(reaches, reach_of, links, banks or {})
-    hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, rise=False)      # a bank took a top down: its foot keeps the drop
+    hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, rise=False, held=held)      # a bank took a top down: its foot keeps the drop
     if sea:
         sea_reaches(reaches, reach_of, links, sea[0], sea[1])
     return reaches, reach_of

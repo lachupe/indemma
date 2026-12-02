@@ -146,3 +146,12 @@ the water bake's lake rule (water_bake.lake_bodies()) joined the Bruinen's meand
 unlike the river rule, did not keep the hand's held floors (FIX.308's HELD_SHORT). Fixed at the source: a block of water is no lake where its
 lowest floor lies more than HELD_SHORT under a floor the hand holds and no hand names it a lake (tests/test_water_bake.py HeldFloorsStayUp).
 Read on the failed world kept at <storage>/store-kept/20261202-012619-before-pull/ (water.json reaches 2269 and 2477, step 2269 -> 2477 join).
+
+2026-12-02 (ledge778b failed the same way after the lake fix): reproduced on that package's own run (world_bake.py --from-stage fine_field
+--snapshot-run <storage>/release-keep/20261202-021924.1Ydw/runs/20261202-022559-release-land): 482 held, HS.972-977 at -0.37. Every room of
+15575..15617, 15700, 15701 stood at 2.8 when the reaches were made, one river reach; water_falls.hand_fall_levels() then let the water down
+below the Bruinen's great fall (LM.bruinen 15666 -> 15667, drop 8) into every reach beside its foot standing no higher than it was, the held
+one among them. Fixed at the source: the let-down never takes a reach holding a hand's floor, nor what lies past it (the rise already kept
+off them); and the sunk river's end at 15609 is a stated fall into the pool (LM.rivendell-falls: 15609 -> 15610, drop 3.17, the pool kept
+at -0.371). Replayed on the same run: 491 held (the one left, LH.18 Weathertop's summit, shows in the replay before the fix too and not in
+the release: the replay's), 15575/15584/15609 at 2.80, 15610/15617/15667/15700 at -0.371 as on main. Logs <storage>/tmp/riv903/land5.log.

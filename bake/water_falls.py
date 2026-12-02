@@ -132,7 +132,8 @@ def hand_fall_levels(falls, reaches, reach_of, links, floor, drops=None, rise=Tr
     reach beside it; not with `rise` false; never a reach holding a hand's floor, `held`: the hand's statement outranks the rise, s1129n
     lifted Rivendell's 7064/7135 from the stated 13.90 to the 13.95 above them and the great fall's foot 6969 with it), the foot's falls to the fall's drop under it (`drops` {(top, foot): drop}, HAND_FALL where it
     names none), and every reach downstream of the foot (beside it and no higher than it was) is let down to it in turn, so the water never
-    rises downstream (the Glanduin, 12354 to 12353: floors 1.90 and 2.04). water_bake.room_reaches() calls it again with `rise` false after
+    rises downstream (the Glanduin, 12354 to 12353: floors 1.90 and 2.04), but never a reach holding a hand's floor (`held`) nor one past it
+    (MAPEDIT.903: Rivendell's Bruinen stated at 2.8 beside the great fall's foot went down to -0.37 with it). water_bake.room_reaches() calls it again with `rise` false after
     the banks, which may take a top's reach down (the Bruinen's 15666 under its bank at the Basin): the drop holds."""
     from bake.water_bake import SAME_LEVEL
     nbrs = collections.defaultdict(set)
@@ -161,6 +162,9 @@ def hand_fall_levels(falls, reaches, reach_of, links, floor, drops=None, rise=Tr
             for n in sorted(nbrs[k]):
                 if n in seen or orig[n] > orig[k] + SAME_LEVEL:
                     continue
+                if set(reaches[n]["rooms"]) & (held or set()):
+                    seen.add(n)       # a reach holding a hand's floor is never let down, nor what lies past it (MAPEDIT.903: the great fall's
+                    continue          # foot 15667 at -0.37 took the Bruinen held at 2.8 beside it down with it)
                 seen.add(n)
                 if reaches[n]["level"] > reaches[k]["level"]:
                     reaches[n]["level"] = reaches[k]["level"]
