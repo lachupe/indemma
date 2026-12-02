@@ -72,6 +72,16 @@ class Spot(unittest.TestCase):
             box = ways.hole_box(a)
             self.assertLessEqual(max(abs(box[0]), abs(box[1]), abs(box[2]), abs(box[3])), ways.GRID / 2.0, kind)
 
+    def test_a_way_to_a_room_beside_runs_toward_it(self):
+        # FIX.292 and FIX.764: the game keeps a baked way as the bake placed it, so the bake's own rules turn it toward the room it leads to
+        for kind in ways.SIZES:
+            for direction in ("up", "down"):
+                for far in ((11, 10), (9, 10), (10, 11), (10, 9), (12, 11), (8, 9), (11, 11), (9, 11), (11, 9), (9, 9)):
+                    for sides in ((), (0, 1, 2, 3)):
+                        a = ways.shell_anchor(direction, kind, (10, 10), far, sides)
+                        toward = (far[0] - 10, far[1] - 10)
+                        self.assertGreaterEqual(ways.run_toward(direction, a, toward), 0.0, (kind, direction, far, sides, a))
+
     def test_the_census_the_planes_and_the_cut_hold_one_copy_of_the_rules(self):
         import vertical_ways_census as V
         from bake import vertical_ways as R

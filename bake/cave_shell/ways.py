@@ -16,7 +16,7 @@ import numpy as np
 from bake.vertical_ways import (  # noqa: F401  (re-exported: the one home of the rules is bake/vertical_ways.py)
     BACK_TURNS, EXIT_FACING, FEATURE_WORDS, GRID, LANDING, NORMALS, OWN_KIND, RUNS, SEAM_AT, SEAM_DEPTH, SEAM_HALF, SHORTEST_RUN, SIDE_CLEAR,
     SIDE_NAMES, SIZES, SLOTS, STAND_EDGE, STAND_LEAN, STAND_NEAR, WALL_KIT, WALL_NATURAL, WALL_OPEN, corner_of, facing_to, hole_of,
-    inside_stand, opening_local, open_sides, piece_box, place_against, place_in_corner, place_in_slot, shell_anchor, stacked_depths, linked, shell_depths, shorter_walk, snap,
+    inside_stand, opening_local, open_sides, piece_box, place_against, place_in_corner, place_in_slot, run_toward, shell_anchor, stacked_depths, linked, shell_depths, shorter_walk, snap,
     to_room, toward_side, turn_of)
 
 HOLE_GROW = 0.1       # CaveShellDraw.HOLE_MARGIN: how far past a way's footprint the game's own floor hole runs
