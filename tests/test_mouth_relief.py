@@ -110,6 +110,28 @@ class Flat(unittest.TestCase):
         self.assertFalse(entrance_report.alone_of(low, out, along, mine, body))
 
 
+class KnobSide(unittest.TestCase):
+    """FIX.548, 106051 W (re-picture 2026-12-02): a way the game draws as the small closed rock (unlaid, any reason but the water's) lays
+    no side pieces on its own face, as a laid mouth's (side_small.under_mouth()): the side's green bank stood along the line under the rock."""
+
+    def test_a_closed_rocks_own_face_lays_no_side_pieces(self):
+        import json
+        import tempfile
+        from bake import side_small
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, ml.SEATS), "w") as handle:
+                json.dump({"unlaid": {"100:north": mr.ALONE, "101:west": ml.UNLAID["tear"], "102:east": ml.UNLAID["water"],
+                                      "103:south": ml.UNLAID["under"]}}, handle)
+            knobs = side_small.mouth_knobs_of(tmp)
+        self.assertEqual(knobs, {("100", "n"), ("101", "w")}, "the water's ways draw no rock on the land: their sides as before")
+        self.assertTrue(side_small.under_mouth({"kind": "drawn", "key": "100:north|"}, {}, None, 0, 0, knobs))
+        self.assertTrue(side_small.under_mouth({"kind": "opening", "key": "101:west|"}, {}, None, 0, 0, knobs))
+        self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "102:east|"}, {}, None, 0, 0, knobs))
+        self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "100:east|"}, {}, None, 0, 0, knobs), "another side of the room")
+        self.assertFalse(side_small.under_mouth({"kind": "closed", "a": "100", "b": "7"}, {}, ((0, 0), (16, 0)), 0, 0, knobs),
+                         "a closed side has no footprint of the rock to lie in")
+
+
 class Behind(unittest.TestCase):
     """FIX.548's re-check on the landed world (7972 N, 8743 W, 117114 W, 6777 W): real relief in the band the mouth faces counts however
     flat the round's median reads (mouth_relief.relief_behind()); a gentle plain and relief only to the sides stay the small rock."""

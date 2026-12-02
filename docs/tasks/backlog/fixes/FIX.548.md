@@ -164,3 +164,13 @@ hand_mouth_model_is_a_mouth().
   stands in the world's land; a miniature keeps its ground). Read from the code, not from a capture: the re-picture confirms it.
 - Rule checks: tests/cave_mouths_smoke.gd hand_mouth_model_is_a_mouth() (the hand's model kept, own colours, own size at most; a cave
   lays no footprint ground).
+
+## Re-picture 2026-12-02 (305d): the strip before 106051 W's rock
+
+The rock passes (the hand's Rock_Entrance_Free_Dark, own colours, smaller, facing the room). The flat dark-green strip with straight
+edges stayed: not the footprint ground. A headless probe on main's world (the opening still laid there) found no flat mesh near the
+mouth but the terrain's rings; the 305d orbit shows a low grassy bank along the room's west side line: the side bake's green "mound"
+piece (the words "a steep overgrown slope"), laid on the way's own face once the mouth was unlaid (side_small.under_mouth() held only a
+laid mouth's face). At the source: side_small.mouth_knobs_of() (mouth_seats.json `unlaid`, any reason but the water's) and
+under_mouth(knobs): the way's own face of a closed rock lays no side pieces, as a laid mouth's (133 ways on main's world). Rule test:
+tests/test_mouth_relief.py KnobSide. NOT CONFIRMED until the re-picture: the trial's side_pieces.bin is not on the test machine.
