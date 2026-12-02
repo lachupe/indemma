@@ -311,7 +311,7 @@ func likely(id: String, patch: Dictionary) -> void:
 		_likely_sets = likely_sets()
 	var terrain: String = _catalogue.field(id, "terrain", "FIELD")
 	var wanted: Array[String] = []
-	if not terrain in INDOOR_TERRAINS:
+	if not WallKitRule.roofed(terrain, patch):
 		wanted.append_array(_likely_sets[0])
 		wanted.append_array(_likely_sets[2])
 	var exits: Dictionary = _catalogue.exits_of(id)
@@ -346,7 +346,6 @@ func likely(id: String, patch: Dictionary) -> void:
 			want(path, true)
 
 ## The rooms out of doors likely() leaves the trees and accents to: under a roof or rock they stand none.
-const INDOOR_TERRAINS: Array[String] = ["INDOORS", "TUNNEL", "CAVERN"]
 
 ## likely()'s pieces by what a room is, gathered once a map: [every kit tree the trees trial can draw (none while it is
 ## off): its looks, and every species, region, wood, mood and deep list of data/props/tree_trial.json, as the pieces of

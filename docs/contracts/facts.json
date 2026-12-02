@@ -93,7 +93,14 @@
    "record": "data/overlays/found.json#skies",
    "readers": [
     "bake/sky.py",
+    "bake/steps/found_tool.gd",
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/runtime/world/kit_warmer.gd",
+    "src/shared/map/path_rules.gd",
+    "src/shared/map/room_props.gd",
     "src/shared/map/sky_rule.gd",
+    "src/shared/map/space_rules_finds.gd",
+    "src/shared/map/wall_kit_rule.gd",
     "tools/props_bake.py",
     "tools/props_contents.py",
     "tools/readings_cloud/find_candidates.py",
@@ -102,7 +109,7 @@
    "mirrors": [
     {
      "file": "bake/sky.py",
-     "of": "bake/steps/found_tool.gd",
+     "of": "src/shared/map/sky_rule.gd",
      "parity": "tests/test_sky_parity.py"
     }
    ],
@@ -125,19 +132,14 @@
       "bake/story.py",
       "bake/surface_io.py",
       "bake/surface_plates.py",
-      "src/runtime/rooms/cave_mouth.gd",
       "src/runtime/rooms/map_room_view.gd",
-      "src/runtime/world/kit_warmer.gd",
       "src/shared/ground/ground_edges.gd",
       "src/shared/ground/ground_model.gd",
       "src/shared/map/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
       "src/shared/map/map_layout.gd",
-      "src/shared/map/path_rules.gd",
       "src/shared/map/room_props.gd",
       "src/shared/map/space_entries.gd",
-      "src/shared/map/space_rules_finds.gd",
-      "src/shared/map/wall_kit_rule.gd",
       "tools/kit_census.gd",
       "tools/land_trench.py",
       "tools/mm2_xml.py",

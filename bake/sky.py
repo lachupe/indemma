@@ -2,10 +2,10 @@
 
 The game's owner is SkyRule (src/shared/map/sky_rule.gd, asked through RoomSky.sky_of()). Python cannot ask it, so it reads
 what the found run recorded of it: data/overlays/found.json `facts.sky`, the rule's sky by room key wherever it differs from
-what the terrain alone gives (bake/steps/found_tool.gd skies(), terrain_sky()). Every bake stage and tool that asks "is this
+what the terrain alone gives (bake/steps/found_tool.gd skies(), SkyRule.terrain_sky()). Every bake stage and tool that asks "is this
 room under a roof, under rock or open" asks sky_of() here, never a tuple of terrains of its own.
 
-terrain_sky() mirrors found_tool.gd terrain_sky(): tests/fixtures/parity/terrain_sky.json holds both to the same answers
+terrain_sky() mirrors SkyRule.terrain_sky() (the found run asks it, found_tool.gd skies()): tests/fixtures/parity/terrain_sky.json holds both to the same answers
 (tests/test_sky_parity.py here, tests/sky_parity_smoke.gd in the game).
 """
 import json
