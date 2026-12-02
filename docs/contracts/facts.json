@@ -1493,6 +1493,44 @@
    "state": "settled"
   },
   {
+   "id": "building.far_size",
+   "sees": "how small a building is drawn far off or zoomed out (it follows the trees)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/distance_dial.gd:size_far",
+   "record": "data/render/distance_dial.json#classes.structure.follows",
+   "readers": [
+    "src/runtime/world/building_front.gd:structure_t",
+    "src/runtime/world/dial_follow.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"structure\":\\s*\\{\"size_far\"",
+     "paths": [
+      "data/render/*.json"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 3 (ADR 0215): the buildings follow the trees' number"
+    },
+    {
+     "pattern": "current == root\\.outside_room\\(\\)",
+     "paths": [
+      "src/runtime/world/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 3: no hold for the building beside the figure"
+    }
+   ],
+   "guards": [
+    "tests/structure_dial_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.797 slice 3",
+   "state": "settled"
+  },
+  {
    "id": "link.quality",
    "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
    "stage": "game runtime",
