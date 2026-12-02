@@ -125,12 +125,18 @@ def footing(ground, X, Y, R, H, BLO, BHI, LIFT, GROW=None, rounds=5):
     return z, R, H, ok
 
 
-def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT):
+def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
     """T1 over placed columns. Returns the indices that fail: (off the ground band, hero under-buried, hanging). `ground`: the support surface
     (bake/support.py: the drawn land, or a drawn floor inside its rectangle), built from the folder's files, never a level the laying chose: a
-    check handed the laying's own level passed every piece laid on a wrong one (FIX.792: 45,000 hung while every land.log said "T1 failures: 0")."""
+    check handed the laying's own level passed every piece laid on a wrong one (FIX.792: 45,000 hung while every land.log said "T1 failures: 0").
+    `ALONG` (with `YAW`): the pieces that are a thin wall module facing YAW (side_kits.lay(): its length across the facing), whose foot is the line
+    along its length, not a disc: a disc of half its length reached both rooms' ground across a step it stands on (FIX.792, 4782|18047)."""
     px = X[:, None] + R[:, None] * RING_X[None, :]
     py = Y[:, None] + R[:, None] * RING_Y[None, :]
+    if ALONG is not None and np.any(ALONG):
+        t = R[ALONG, None] * RING_X[None, :]          # the ring's points projected on the module's length
+        px[ALONG] = X[ALONG, None] + t * np.cos(YAW[ALONG])[:, None]
+        py[ALONG] = Y[ALONG, None] + t * np.sin(YAW[ALONG])[:, None]
     G = ground.at(px, py)
     d = Z[:, None] - G
     plain = LIFT <= 0

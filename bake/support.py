@@ -96,6 +96,12 @@ def pieces_over(world_dir, over=0.05):
     x, y, z, r = c["x"][keep], c["y"][keep], c["z"][keep], c["w"][keep] / 2.0
     px = x[:, None] + r[:, None] * chk.RING_X[None, :]
     py = y[:, None] + r[:, None] * chk.RING_Y[None, :]
+    kit = c["kit"][keep]
+    if kit.any():           # a kit module's foot is the line along its length (side_checks.check_footing()'s ALONG), not a disc across a step
+        t = r[kit, None] * chk.RING_X[None, :]
+        yaw = c["yaw"][keep][kit]
+        px[kit] = x[kit, None] + t * np.cos(yaw)[:, None]
+        py[kit] = y[kit, None] + t * np.sin(yaw)[:, None]
     air = (z[:, None] - support.at(px, py)).min(axis=1)       # over the lowest support under it: a piece on a slope stands at its low side
     return len(keep), keep[air > over], c, air
 

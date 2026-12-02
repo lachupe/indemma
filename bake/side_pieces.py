@@ -298,7 +298,7 @@ def geo_of(world, e, rec, runs):
 class Piece:
     """r is the footing radius (the hull T1 tests: the contact patch, half the visible radius of a round stand-in), wr the visible radius (corridor
     tests, the file), ar the half length along the side's line (the gap tests)."""
-    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut", "floor")
+    __slots__ = ("mesh", "role", "u", "v", "r", "wr", "ar", "h", "yaw", "tint", "blo", "bhi", "lift", "x", "y", "z", "kind", "cap", "k", "shut")
 
     def __init__(self, g, mesh, role, u, v, r, ar, h, yaw, col, blo, bhi, kind, lift=0.0, wr=None):
         self.mesh, self.role, self.u, self.v, self.r, self.ar, self.h, self.yaw, self.tint = mesh, role, u, v, r, ar, h, yaw, col
@@ -518,7 +518,7 @@ def columns(ps):
             "grow": np.array([GROW.get(p.mesh, 3.0) for p in ps])}
 
 
-def stand(ground, ps, on_cut=False):
+def stand(ground, ps, on_cut=False, fell=None):
     """T1 placement of a list of pieces: sets z (and the shrunk r, h), returns the pieces that stand and the count dropped. `on_cut`: the lip crags of a
     ridge (lay_lip) stand beside their cut's face by design, so the ring-in-a-cut-quad test is made on the middle only (the footing T1 is the same)."""
     if not ps:
@@ -538,6 +538,39 @@ def stand(ground, ps, on_cut=False):
                 p.wr *= k
             p.z, p.r, p.h = float(z[i]), float(r[i]), float(h[i])
             keep.append(p)
+        elif fell is not None:
+            fell.append(p)
+    return keep, len(ps) - len(keep)
+
+
+SHIFTS = (0.75, -0.75, 1.5, -1.5)      # across its band, where stand_across() tries a piece the ground under it cannot carry
+STEP_MOVERS = ROUND_MESHES + ("stone", "tuft", "reed")      # the natural pieces stand_across() moves; a built line's stay on it
+
+
+def stand_across(g, ground, ps, counts=None):
+    """stand(), and a piece the ground cannot carry where it was laid (a step in the land under it: a cliff on the line) moved across its side's
+    band, nearest first, to where the ground carries it, before it is dropped (as sw.nudge_dry() moves one out of the water). Laid on a floor
+    level, such pieces stood half in the step's face; on the support they fell and opened the side (FIX.792: 21902|21915, 112027|112028)."""
+    fell = []
+    keep, _ = stand(ground, ps, fell=fell)
+    for p in fell:
+        if p.mesh not in STEP_MOVERS or p.role in ("frame", "lintel", "mouth") or p.lift > 0:
+            continue        # a built course's block keeps its line (a town wall's own: beside_walls())
+        v0 = p.v
+        for dv in SHIFTS:
+            if not g.lo <= v0 + dv <= g.hi:
+                continue
+            p.v = v0 + dv
+            p.x, p.y = g.xy(p.u, p.v)
+            moved, _ = stand(ground, [p])
+            if moved:
+                keep.append(p)
+                if counts is not None:
+                    counts["moved_off_steps"] += 1
+                break
+        else:
+            p.v = v0
+            p.x, p.y = g.xy(p.u, p.v)
     return keep, len(ps) - len(keep)
 
 
@@ -895,7 +928,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
         ps = sw.nudge_dry(g, ps, gnd, counts)                       # T9: a piece the water holds moves to the dry land of its band
         ps, cleared = clear_ways(ps, near, gnd, by)
         counts["cleared_for_ways"] += cleared
-        ps, dropped = stand(gnd, ps)
+        ps, dropped = stand_across(g, gnd, ps, counts)
         counts["dropped_by_footing"] += dropped
         ps, cleared = clear_ways(ps, near, gnd, by)      # a piece grown on a slope may have reached into a way
         counts["cleared_for_ways"] += cleared
@@ -1014,7 +1047,8 @@ def verify(result, world, edges, doc, ground):
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
     if len(ps):
-        off, hero, hang = chk.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"])      # FIX.792: on the support surface (bake/support.py), never a level the laying chose
+        off, hero, hang = chk.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
+                                            np.array([p.role.startswith("kit_") for p in ps], bool))      # FIX.792: on the support surface (bake/support.py), never a level the laying chose
         for name, idx in (("band", off), ("hero_bury", hero), ("overhang", hang)):
             for i in idx:
                 fails["T1"].append((keys[c["edge"][i]], name))
