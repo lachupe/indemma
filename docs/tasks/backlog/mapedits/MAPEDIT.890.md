@@ -96,3 +96,7 @@ The user's words (tools/accept.py, 2026-11-28-1321.json):
 > Yes, but the tree right now takes like the whole room. Make it smaller, push it as far north as possible, may be even squeeeze in with the northern room.
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-875 gone (2026-12-01); back to the open pool.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

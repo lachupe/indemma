@@ -105,3 +105,7 @@ Verdict d (still open, never worked): Diagnosed only (90af4ae9b WIP): Gordun's b
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Still broken. FABLE IT
+
+## Root cause (2026-12-02)
+
+Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

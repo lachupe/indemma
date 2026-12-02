@@ -88,3 +88,7 @@ Triage 2026-11-07 (map-edit coordinator): covered by FIX.376 (open); stays open 
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Block B7 (ground: rooms named as hills on flat land; FIX.376 is listed under B7 in docs/tasks/blocks/BLOCKS.md). A rule of the relief/planes solve, not a hand edit: left for the Caves session.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

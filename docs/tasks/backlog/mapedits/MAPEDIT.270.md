@@ -85,3 +85,7 @@ Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator
 Outcome 2026-11-07 (batch e3-shire, branch mapedit/1107-e3-shire): not a geometry edit; no map line written. Pictures of 1983 and 1982 (off screen, noon): 1983 In a Tree House shows only a lone "↓" arrow (SteadyLabel) on its plank floor at the south edge, and no flight; 1982 An Ancient Tree (the way down's lower room, one cell south, floor 3.72 against 1983's 6.00: a 2.3 drop, and 1982 is a pit 1.8 under its south neighbour 1981) shows only an "↑" arrow and no flight toward 1983. The flicker is most likely the arrow's outlined quad z-fighting the plank floor, or the way's pieces missing/overlapping; a still cannot prove it. Filed as FIX.387 with the findings, the two likely causes and the acceptance (no flicker; the one narrow flight in the lower room, or a stated reason). Left: the fix itself (code, FIX.387). Undo: none. Visual acceptance: pending.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795, FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

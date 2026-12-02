@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Not geometry: routed to the water track (square water piece and the land round it). See docs/tasks/mapedit-batch-2026-11-01/README.md.
 
 Triage 2026-11-07 (map-edit coordinator): another track's: water track.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

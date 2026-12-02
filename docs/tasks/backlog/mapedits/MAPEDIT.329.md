@@ -101,3 +101,7 @@ PASS, to the user. The Old Castle centred on its rock at 19 (about 8 over the to
 ## Closing note (2026-11-29, Cities Icons)
 
 Waiting on the user's look. Known and left as is: the castle rock's west face drops about 9 m to the ruins over a few metres as a rock cliff (FIX.688's owned face); the ruins' inside job is a separate topic, not started.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

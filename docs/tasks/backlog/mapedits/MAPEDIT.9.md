@@ -78,3 +78,7 @@ a band cannot reach past its side): props rules (data/props/rules.json) or a han
 MAPEDIT.9-15161-play, -wide, -from-south (before/after). Undo: the 15161 drop line in bake.json out, bake again.
 
 **2026-10-24 audit:** folds into FEAT.91 packages 16 and 10 (boulder slope south of 15161); trail bed and scree band already baked (990e0dfa2). Covered by FEAT.91.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

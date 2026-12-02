@@ -86,3 +86,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open with MAPEDIT.1139 (
 ## Question for the user
 
 Answered with MAPEDIT.1139 (one relayout): should the chasm bottom (600,-75)/(601,-75) go under the crags as a storey below, or should the block move fewer cells?
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

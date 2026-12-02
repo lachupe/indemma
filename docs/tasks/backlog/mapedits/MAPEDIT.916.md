@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## 2026-11-25
 
 Pictured with MAPEDIT.913 (same place, same finding): see MAPEDIT.913, "Pictures through the capture console". Parked.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

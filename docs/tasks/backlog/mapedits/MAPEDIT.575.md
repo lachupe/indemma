@@ -82,3 +82,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Fix class ticket: FIX.482 (217 cave-named INDOORS rooms). In work: branch fix/cave-not-house (ThinkPad worker).
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: caves named INDOORS drawn as a building is FIX.482 (branch fix/cave-not-house).
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

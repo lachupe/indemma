@@ -113,3 +113,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Blank sides and banked water edges landed (e513ffc75, d71fbf52c); verified 2026-11-27 failed: pools at 7013 still have square stepped corners E/S and nothing marks the blocked exits. Owner: other: water edges and blocked-exit marks. Table: docs/tasks/triage-stale-1130.md.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.794, FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

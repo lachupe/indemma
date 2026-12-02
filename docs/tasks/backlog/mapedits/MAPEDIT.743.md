@@ -95,3 +95,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Its still flying up there on the "ground" level, not in the room. RESEARCH DAMMIT
 
 Capture rooms: 5426
+
+## Root cause (2026-12-02)
+
+Covered by FIX.792, FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

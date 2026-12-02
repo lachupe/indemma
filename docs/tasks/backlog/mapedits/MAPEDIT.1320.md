@@ -49,3 +49,7 @@ Status / next action / blockers: on the branch; next the coordinator's package a
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Yeah, you can watch out of this building, but this tower is too tall, too shallow and tiny, while standing exactly in the middle of the room, We need something not as high thicker and with obvious entrance from the west
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

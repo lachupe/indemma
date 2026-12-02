@@ -78,3 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 5 ruined castles, branch mapedit/batch5-ruins)
 
 Open: "a ruined castle or fort, not some buildings": the instance's rooms (courtyard, fallen towers, barracks rubble) are drawn from the rule's buildings; the fort look is the row `building:numenorean-fort-ruined` (raised to P2, this ticket added) with the ruined wall run and gate arch; nothing to place by hand until they exist. Visual acceptance: pending.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

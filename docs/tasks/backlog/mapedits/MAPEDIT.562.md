@@ -133,3 +133,7 @@ Pictures:
 - <storage>/ticket-shots/s1122i-a/MAPEDIT.562/15759-close.png
 
 Capture rooms: 15759
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

@@ -143,3 +143,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Verified 2026-11-28 failed (4d5089725): 15690 still on the open world, not an instance, two plank walls only, NOT MAPPED label. Owner: other: instances/walls. Table: docs/tasks/triage-stale-1130.md.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

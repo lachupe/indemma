@@ -155,3 +155,7 @@ Pictures:
 - <storage>/ticket-shots/s1122i-a/MAPEDIT.1142/15279-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/reds-c gone (2026-12-01); back to the open pool.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

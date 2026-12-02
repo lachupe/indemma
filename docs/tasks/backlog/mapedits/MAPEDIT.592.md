@@ -84,3 +84,7 @@ words name a cliff, thorns, thistles, a ditch or an old wall, and rooms drawn as
 samples of RC1, the blocker/hills redo (FEAT.226 round 7, branch feat/226-hills-r7 c3d54388b, coded, NOT baked or landed;
 plan storage-notes/blockers/blocker-looks-plan-2026-11-12.md). Owner: that track, not a mapedit batch. Do not hand-fix these rooms;
 verify each one against its words after feat/226-hills-r7 lands, and only what it leaves wrong becomes a hand fix.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

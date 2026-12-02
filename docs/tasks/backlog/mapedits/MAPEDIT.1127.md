@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Class
 
 Linked 2026-11-21 (coordinator): white rocks block an exit / do not read as one: the class is FIX.568; fixed with it.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

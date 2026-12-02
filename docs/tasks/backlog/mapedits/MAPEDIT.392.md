@@ -106,3 +106,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > It is now an instance, got nice icon, but strange doors around it. They must go. Though, the instance lacks properly drawn doors or exits or gates, needs to be redone
 
 Capture rooms: 11995
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

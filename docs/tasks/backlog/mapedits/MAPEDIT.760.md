@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker me-1201d, 2026-12-01: block B5 (a side drawn half transparent, FIX.438's kind) and floating pieces (side_closers_census --floating); the census on main's bake lays 8 closing pieces on each of 13463's closed sides (kit building earth); left for the Caves session with its picture.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

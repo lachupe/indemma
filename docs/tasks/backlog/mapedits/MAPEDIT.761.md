@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Waits on model: building:dwarven-causeway-whole (docs/model-requests.md). The installed corner prop:dwarven-causeway-corner is not used: it does not fit the grid (its arms run 4.35 m off the cell's middle), decided by Fable 2026-11-15 (FEAT.120), so 12133 keeps the built stone L until the whole-causeway model is made (FEAT.255).
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
