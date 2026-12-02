@@ -64,3 +64,8 @@ Slice 1, data collection (branch feat/consent-438-data): the dialog leads with t
   with one new line while in: "To leave the program, press Leave below." The headings and that line are the only new
   words: the user approves the program's wording (FEAT.281). FEAT.442 (the consent as the guide's last page) can
   reuse SENT/WHEN/PRIVATE. Tests: finds_share_smoke (order, state first, the leave line), window_region_smoke.
+Slice 4, developer dialogs (branch feat/dev-438-dialogs): the discard confirmation names the file and the action, on
+  its button too ("<file> has changes that are not saved. Discard them and quit?", [Discard and quit]); the recovery's
+  button is Restore changes (it already said when the changes are from, and Later keeps them); the props report has a
+  Copy button beside OK (the report to the clipboard, said with a flash). Standard file pickers kept. Checks added to
+  editor_smoke (parked tier: not run by the gate; the change is wording and one button).
