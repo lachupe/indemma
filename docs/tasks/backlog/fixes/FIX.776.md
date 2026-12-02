@@ -104,6 +104,11 @@ Blockers / unverified: every finding read from code, none run
 LO2 (branch fix/776-quit-double): a press of the quit button within 400 ms of a quit step does nothing (QUIT_GUARD_MS),
   so a double click no longer goes through both confirmations; each step gives the keyboard to Cancel. The words
   already say where things go ("drops all your equipment where you stand"). Tests: log_off_smoke.
+P5 (branch fix/776-editor-discard): the profile editor's Back/Cancel and Escape ask once where the form changed since
+  it opened (remember_form(), form_changed()): the line says "Unsaved changes. Press Discard changes to drop them, or go
+  on editing." and the button reads Discard changes; the second press drops them; an unchanged form goes at once. Not
+  done: "MUME says Orc: [Use MUME's]" for a race or sex that differs from MUME's (new behaviour: after stabilization).
+  Tests: profiles_smoke (discard_checks), avatar_profiles_smoke, account_profiles_smoke, offline_start_smoke.
 L2 (branch fix/776-login-back): "Waiting for MUME…" gives up after 10 s with no answer: the button comes back and the
   line says "No answer from MUME yet. Press again, or use the terminal." (check_wait()); the pass phrase step's label
   names the name it is for ("Account pass phrase for <name>"). Not done: a "Different name" way back from the pass

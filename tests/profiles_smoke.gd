@@ -741,7 +741,28 @@ func app_checks(map_path: String) -> void:
 		var tall: float = BodyModel.measure(body).size.y * body.scale.y
 		check(absf(tall - 1.25) < 0.15, "the player stands at the race's height: %.2f" % tall)
 	await move_aside_checks()
+	await discard_checks()
 	app.queue_free()
+
+## FIX.776 P5: Back/Cancel or Escape asks once before dropping a changed form; an unchanged form goes at once.
+func discard_checks() -> void:
+	var screen: Screen = app.profile_screen
+	app.profiles_controller.open_profiles()
+	await settle(2)
+	screen.show_creation()
+	await settle(2)
+	screen.back()
+	check(not screen.creation.visible, "an unchanged form goes at once")
+	screen.show_creation()
+	await settle(2)
+	screen.name_field.text = "Somebody"
+	screen.back()
+	check(screen.creation.visible and screen.back_button.text == Screen.DISCARD_WORDS and screen.problem.text == Screen.DISCARD_LINE,
+		"a changed form asks once before Back drops it")
+	screen.back()
+	check(not screen.creation.visible, "the second press drops it")
+	screen.close()
+	await settle(3)
 
 ## FIX.772 P1: "Move X aside?" acts on X, never on what is selected when it is confirmed; it closes when the selection
 ## moves; Enter is not Continue while it asks.
