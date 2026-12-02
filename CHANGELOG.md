@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — Hand map edits are named by their day as 2026MMDD, so a batch's day can no longer pass for a ticket number
+
 ## 2026-12-02 — The tools and the game now agree on which hand rows are valid, checked on shared rows
 
 ## 2026-12-02 — The bake and the tools read a storey's height and a cell's size from one place
@@ -295,5 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Added: the dialogs review (docs/reviews) and its nine tickets (FIX.739, FEAT.431-438).
 
 ## 2026-11-30 — Changed: a trouble's card opens beside its row in the column, covering no other row.
-
-## 2026-11-30 — Changed: troubles now stack in a column at the right edge (the newest at the bottom, the rest move up), and good effects show only under the portrait (FEAT.412, ADR 0191).
