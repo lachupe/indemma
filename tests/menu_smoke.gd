@@ -476,7 +476,8 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
-	check(texts == wanted and texts.size() == 7, "it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s" % [texts])
+	check(texts == wanted and texts.size() == 7, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), "
+		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s") % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)
