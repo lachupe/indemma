@@ -1,13 +1,15 @@
 ---
 id: "FIX.764"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "377bc658d644 2026-12-02"
+stage: "shots"
 branch: "fix/plate-101676-764"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.764 — Map tier: ways up and down reds (ways_toward 60837, door_ways_down 12926 trapdoor, height_invariants plate 101676, ceilings door leaves over the floor)
