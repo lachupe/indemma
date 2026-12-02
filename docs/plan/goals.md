@@ -1,31 +1,48 @@
 ---
 status: current
-checked: 2026-11-29
+checked: 2026-12-02
 ---
 # Current goals
 
-The few things the project is finishing now, in the user's order (2026-11-29: "caves, houses, stabilization; in parallel
-city icons and retire the kenney and quaternius kits"). Every session reads this at start (skill indemma-start-session).
-Only the user adds, drops or reorders a goal; the skill indemma-goals updates the State and Next columns from measurements.
-The order of work inside every goal is the user's (2026-11-25): "First finish the open features. Then do bugfixes, tying in
-mapedits when they are connected. Then at the end do mapedits. Do not lose focus, really."
+The few things the project is finishing now, in the user's order (2026-12-02: "We want to stabilize, finish stale unfinished
+topics and prepare for release, right? Stabilization has the highest priority"; confirmed "Ok" the same day). Every session
+reads this at start (skill indemma-start-session). Only the user adds, drops or reorders a goal; the skill indemma-goals updates
+the State and Next columns from measurements. The order inside every goal stays the user's (2026-11-25): "First finish the open
+features. Then do bugfixes, tying in mapedits when they are connected. Then at the end do mapedits."
 
-| # | Goal | Done looks like | Tickets | Owner | State (measured) | Next |
+How the work is built (2026-12-02): every fix removes its bug class at the source, with one owner per fact in
+[the registry](../contracts/facts.json) (ADR 0212); a ticket reaches the user only when its room changed and a picture
+verifier passed it (FIX.791). The plan that ranks the work and names who does it: `<storage>/plan-1202/fable-next.md`.
+
+| # | Goal | Done looks like | Tickets | Owner | State (measured 2026-12-02) | Next |
 |---|---|---|---|---|---|---|
-| 1 | Caves, walls and ground: root-cause blocks B1-B11 (one block = one bake stage that makes the defect; plan and tickets: [docs/tasks/blocks/BLOCKS.md](../tasks/blocks/BLOCKS.md)) | each block's detector at 0 (or a ratchet the user accepted) and its tickets closed; the user OKs the pictures | FEAT.212 and the tickets per block in BLOCKS.md | Caves track session (B7); laptop (land faces) | B1, B2, B5 step 1 landed 11-28. B7 steps 1-4 landed 11-29 (s1129c/f/h, fa49482ee): doorways held at grade, rock kept out of floors, no cut through a floor, crest/canyon members keep the floor the ridge leaves (ADR 0168); dry run main to step 4: walk peaks 43 to 1, rooms with land over the floor 12 to 5, canyon walls in floors 53 to 0, hollows and cuts 89 to 6. Land faces read at the drawn layout (s1129c): sides with nothing across 584 to 0, wrong neighbours 1999 to 0. Cellars 6169/6562/9175 closed all round | B7 leftovers (5 small stand rows, 6 rim hollows, 101918 E, 8542); then B3+B11 from a fresh session; 110628 cellar windows |
-| 2 | Houses: every open-land building is a model on its own pad, its inside an instance or miniature; no kit walls outside | no open-world kit wall drawer left; every house front outside its doorway (ADR 0163); hand models drawn as told (ADR 0151) | FEAT.271, FEAT.393, FEAT.116, FEAT.324 | coordinator (house track) | fronts landed s1128m: 8 of 12 checked fronts stand beside their room; 5 places have no house (18265 W, 21446 E, 5284 N, 7816 E, 972 W); chests by their words landed, 707 and 21923 not seen in pictures | ticket the 5 house-less fronts; FEAT.393 step A |
-| 3 | Stabilize: the map tier green, then the user's named fixmes | verifier map tier green; the user's named fixmes outside the blocks closed (miniature walls and ground are blocks B6 and B7 of goal 1) | the verifier's FIX list; FIX.560 (P0) | coordinator | not measured in this draft | run the verifier at night when asked |
-| A | Cities as icons, best first: Fornost, Tharbad, Bree, Rivendell | each city's icon owns its walls, gates and entrances; the user OKs its pictures | FEAT.200, MAPEDIT.1297-1300, FEAT.322 | Cities Icons session (paused) | Fornost, Tharbad, Minhiriath landed and judged (1107, 329, 1298-1300, 501 at the user). Bree landed 11-29 (s1129g, f5d0a4581): hedge ring, West-gate and houses on their streets pass; Bree-hill fails (a small bare knob: the rooms round the summit are plates it never raises). Rivendell: valley model to retire, shaped from lore (MAPEDIT.903, FIX.308) | the user's choice for Bree-hill (rooms climb with it, or more free land); then Rivendell |
-| B | Retire the Kenney and Quaternius kits | no kit model drawn; folders gone | FEAT.399, FEAT.397 (chests, landed) | coordinator (assets) | measured 11-28: 14 groups still drawn | step A: delete the 190 MB of dead files |
+| 1 | **Stabilize** (highest priority): the root causes of "flying rocks, no opening doors, double walls, flicker" removed at their source | FIX.791-800 closed, each with its check at 0 and pictures passed; the 152 map edits tied to them verified (closed or reopened); the user's acceptance page empty; open P0/P1 fixes at 0 or each with a recorded decision; the verifier map tier green | FIX.791-801, FIX.746, FIX.761; the P1 list less the ones "covered by" a root-cause ticket | coordinator; sessions per the table below | landed: FIX.792 (53,174 hanging pieces to 0), FIX.793 S1+S2a, FIX.796 steps 1-2, FIX.791 tool steps, FIX.800 steps 1-4, 6, 7a; 331 open fixes (P0 3, P1 94) | doors (FIX.794) is the critical path; landed fixes to pictures every night |
+| 2 | **Finish the unfinished topics** (one at a time, beside goal 1 where they share its tickets) | each topic below passes the user's look and its tickets are closed | the list below | per topic | see the list | see the list |
+| 3 | **Prepare the release** (client side, beside goal 1 where it touches no world code) | a private test release installs and updates on Linux and on Windows (Wine first) | FEAT.418, 424, 425, 426, 450, FIX.760, FEAT.442, FEAT.411, FEAT.456/457 (line engine, client language), FEAT.238 | Release train | launcher safety and the UI review landed (on the user's try page); font handed over | the line engine's first step; FIX.760 in Wine |
 
-Goal 1 is the track the user calls "caves" (2026-11-29). Goals 1-3 run in this order; A and B run in parallel with them, each in its own session.
+## The unfinished topics (goal 2)
+
+Each joins the root-cause ticket that removes its cause; a topic closes when its ticket and its own map edits do.
+
+| Topic | What is still open | Tickets | Who |
+|---|---|---|---|
+| Caves | ways up and down steps 3-7 (beside pairs under rock, supports, openings on land, arrival, the census as the gate); flicker and torn lids; light | FIX.795, FIX.796 steps 3-4 | Caves |
+| Walls and miniatures | one owner per stretch of side (S3), the closed-side check for mouths and frames; miniatures' walls and ground | FIX.793 S3, FIX.799, blocks B6/B7 folded into FIX.793 | Cities |
+| Doors | a door opens and its wall goes with it; one key for a way's state | FIX.794 (bake side: Cities; the game's one leaf drawer: Caves) | Cities, Caves |
+| Houses | the house sides (landed, denser version queued); bigger houses up close with the door cap (the user's picture call); the five fronts with no house (18265 W, 21446 E, 5284 N, 7816 E, 972 W) | FEAT.271, MAPEDIT.1322-1327, FIX.793 T4 | Blue Mountains |
+| Models | a building's model chosen by its words and the hand, not a hash; hand models drawn; FEAT.393's design | FIX.797 (visible part first: steps 4+3, then 5+7) | Blue Mountains |
+| Terrain and land | heights against the words (summits, flat hills, Bree hill), hand heights held, cliffs drawn | FIX.798 steps 4+5, then 2+3 | UI Fixes |
+| Storey height by culture | hobbits small, trolls huge (the user, 2026-12-02), replacing the fixed storey that holds trolls to 4.3 m | FEAT.455 | after goal 1's walls |
+| Cities as icons | Bree hill (a FIX.798 case); Rivendell's valley | FEAT.200, MAPEDIT.903, FIX.308 | paused until FIX.798 |
+| Old kits | retire Kenney and Quaternius: 14 groups still drawn, 190 MB of dead files | FEAT.399 | paused |
+| Players' finds | apply the gathered examines, looks and exits | FEAT.406 | later |
 
 ## Important fixes
 
 Generated, never kept by hand: `python3 tools/task_index.py list --kind=fix --priority=P0` and the fixes a goal row names.
-Priorities are set by skill indemma-prioritize; as of 2026-11-29, 776 tickets are open at P0/P1, so P1 means nothing until that skill's
-first pass (see docs/plan/roadmap.md, "Now").
 
 ## Not goals now
 
 New topics, side quests and ideas become tickets (P3 unless the user says otherwise) and wait; see the roadmap's "Later".
+Deferred on 2026-12-02 (Fable's plan, section 5): water, growth, the model-file migration, the old kits, cave mouths' span copy,
+Rivendell, PERF, the 388 map edits tied to no root cause, and all P2.
