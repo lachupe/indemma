@@ -1091,107 +1091,6 @@ static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
 	result.origin = -Vector3(placed.get_center().x, placed.position.y, placed.get_center().z)
 	return result
 
-## The colours a hanging is woven in, muted: a red, an ochre, a green and a blue for a tapestry or a curtain, grey
-## for a web and brown for a hide.
-const CLOTH_COLOURS: Array[Color] = [Color(0.28, 0.15, 0.12), Color(0.34, 0.27, 0.15), Color(0.19, 0.24, 0.17), Color(0.17, 0.20, 0.26)]
-
-const WEB_COLOUR := Color(0.62, 0.62, 0.60)
-
-const HIDE_COLOUR := Color(0.30, 0.22, 0.15)
-
-# The names of hangings that hang nearly flat -- a tapestry, a banner, a picture, a web, a carpet -- rather than
-# in the deep folds of a curtain, a drape or a hide.
-# (the list: data/vocab/room_words.json, "room_doors.CLOTH_FLAT")
-static var _cloths: Dictionary[String, Mesh] = {}
-
-## A hanging `width` by `height`, centred on itself as a box is, in vertical folds as deep as its name says
-## (CLOTH_FLAT): a plain box read as a painted board. One sheet drawn from both sides, one mesh and one material, so
-## that it is one leaf and fades with the wall as one piece. Made once per size and kind.
-static func hanging_sheet(width: float, height: float, make: String) -> Mesh:
-	var flat: bool = make in ["web", "woven"]
-	var key: String = "%.2f:%.2f:%s" % [width, height, flat]
-	if _cloths.has(key):
-		return _cloths[key]
-	# Peak to peak, and how many folds across.
-	var depth: float = 0.035 if flat else 0.12
-	var folds: int = maxi(2, roundi(width / (1.1 if flat else 0.42)))
-	var steps: int = folds * 4
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# Each face its own smooth group, so the two faces of the one sheet are shaded apart.
-	for face: int in range(2):
-		tool.set_smooth_group(face)
-		for i: int in range(steps):
-			var corners: Array[Vector3] = []
-			for step: int in [i, i + 1]:
-				var x: float = -width * 0.5 + width * float(step) / float(steps)
-				var z: float = depth * 0.5 * sin(TAU * float(folds * step) / float(steps))
-				corners.append(Vector3(x, -height * 0.5, z))
-				corners.append(Vector3(x, height * 0.5, z))
-			# a b at the foot, c d at the top; one winding for one face, the other for the other.
-			var order: Array[int] = [0, 1, 3, 0, 3, 2]
-			if face == 1:
-				order.assign([0, 3, 1, 0, 2, 3])
-			for index: int in order:
-				var corner: Vector3 = corners[index]
-				tool.set_uv(Vector2(corner.x / width + 0.5, 0.5 - corner.y / height))
-				tool.add_vertex(corner)
-	tool.generate_normals()
-	var mesh: ArrayMesh = tool.commit()
-	_cloths[key] = mesh
-	return mesh
-
-## What a hanging of the baked make `make` (the bake: web, woven, hide, folded) is drawn in, chosen by `key` among the cloths. Woven is
-## woven (woven_source()); folded or hide is plain; a web is a grey veil the gap shows through (web_material()).
-static func hanging_dress(make: String, key: String) -> Material:
-	if make == "web":
-		return web_material()
-	var colour: Color = HIDE_COLOUR if make == "hide" else CLOTH_COLOURS[absi(key.hash()) % CLOTH_COLOURS.size()]
-	var woven: bool = make == "woven"
-	return Palette.shade(woven_source() if woven else null, colour, 1.0, 0.0, Palette.DETAIL_NONE)
-
-static var _woven: StandardMaterial3D
-static var _web: StandardMaterial3D
-
-## A web across a way: a grey veil, mostly see-through, drawn from both sides. Opaque it stood in a cave as a pale
-## board. Made once.
-static func web_material() -> StandardMaterial3D:
-	if _web == null:
-		_web = StandardMaterial3D.new()
-		_web.albedo_color = web_colour()
-		_web.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_web.cull_mode = BaseMaterial3D.CULL_DISABLED
-		_web.roughness = 1.0
-	return _web
-
-## The veil's colour: the web's grey, or a plain mist while spiders are drawn as ladybirds (SpiderComfort).
-static func web_colour() -> Color:
-	return SpiderComfort.MIST_COLOUR if SpiderComfort.ladybirds else Color(WEB_COLOUR, 0.3)
-
-## The weave a tapestry or a carpet is drawn with, in grey for its colour to tint: a darker border, two bands and
-## a lozenge in the middle, so that a hanging reads as woven rather than as a painted board. Made once.
-static func woven_source() -> StandardMaterial3D:
-	if _woven != null:
-		return _woven
-	var size := Vector2i(16, 12)
-	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGB8)
-	for y: int in range(size.y):
-		for x: int in range(size.x):
-			var grey: float = 0.85
-			var lozenge: float = absf(x - 7.5) / 8.0 + absf(y - 5.5) / 6.0
-			if x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1:
-				grey = 0.5
-			elif y == 2 or y == size.y - 3:
-				grey = 0.68
-			elif lozenge < 0.3:
-				grey = 1.0
-			elif lozenge < 0.42:
-				grey = 0.66
-			image.set_pixel(x, y, Color(grey, grey, grey))
-	_woven = StandardMaterial3D.new()
-	_woven.albedo_texture = ImageTexture.create_from_image(image)
-	return _woven
-
 ## A door of cloth (the record's leaf "cloth"): a tapestry, a curtain or a web hung from the top of the
 ## gap over the face of the wall, with no frame, and lifted about its top edge into the room when the way opens,
 ## showing the gap behind it. On the face or faces whose room speaks of it (door_faces): the one towards this room in
@@ -1231,9 +1130,9 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 			continue
 		var leaf := MeshInstance3D.new()
 		leaf.name = "DoorLeaf"
-		leaf.mesh = hanging_sheet(width, height, make)
+		leaf.mesh = WayObject.hanging_sheet(width, height, make)
 		var depth: float = leaf.mesh.get_aabb().size.z
-		var material: Material = hanging_dress(make, view.edge_key(side))
+		var material: Material = WayObject.hanging_dress(make, view.edge_key(side))
 		leaf.material_override = material
 		leaf.set_meta("opaque_material", material)
 		leaf.set_meta("made", "cloth")

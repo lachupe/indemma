@@ -81,14 +81,20 @@ func run() -> void:
 	var secret: WayObject = WayObject.make(rows["3:north|4:south"], "a")
 	holder.add_child(secret)
 	secret.follow(catalogue, doors, catalogue.discovery)
+	var hinge: WayObject = WayObject.make(rows["3:north|4:south"], "b")
+	holder.add_child(hinge)
+	hinge.follow(catalogue, doors, catalogue.discovery)
 	check(secret.shown == WayObject.COVER, "unknown: the cover stands")
 	var made: int = secret.made
 	catalogue.discovery.learn("4", "south")
-	check(secret.shown == WayObject.LEAF and secret.made == made + 1 and is_instance_valid(secret), "found from the other room: the leaf, at once, same node")
+	# The leaf hangs on the hinge face (b); the secret face's window empties behind it.
+	check(secret.shown == WayObject.NOTHING and secret.made == made + 1 and is_instance_valid(secret), "found from the other room: the cover goes at once, same node")
+	check(hinge.shown == WayObject.LEAF, "found and shut: the hinge face draws the leaf")
 	check(secret.find_child(WayObject.COVER_NODE, true, false) == null, "no cover left once found")
 	doors.opened["S4:south"] = true
 	doors.changed.emit()
-	check(secret.shown == WayObject.NOTHING and parts(secret) == Vector2i.ZERO, "opened from the other room: nothing in the window")
+	check(secret.shown == WayObject.NOTHING and parts(secret) == Vector2i.ZERO and hinge.shown == WayObject.NOTHING
+			and parts(hinge) == Vector2i.ZERO, "opened from the other room: nothing in the window")
 	catalogue.discovery.configure(catalogue, {}, true)
 	doors.opened.clear()
 	doors.changed.emit()

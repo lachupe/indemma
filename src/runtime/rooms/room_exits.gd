@@ -624,7 +624,7 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 		var shape := ShapeLibrary.make_box(Vector3(1.0, 1.0, 1.0))
 		mesh = shape
 		size = Vector3(opening.x + 0.5, 0.03, opening.y + 0.5)
-		material = RoomDoors.hanging_dress(str(lid.get("cloth", "folded")), view.id + ":" + direction)
+		material = WayObject.hanging_dress(str(lid.get("cloth", "folded")), view.id + ":" + direction)
 		if direction == "down":
 			swing = CARPET_SWING
 	if mesh == null:
