@@ -42,3 +42,8 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+2026-12-02 ~06:30, the Release build session, branch fix/smokes-763:
+- placement_contract_smoke: green (1043 checked, 0 off; was 367 off). MapProps.seat_stone() ended with a view-less
+  Placement.settle() at the bedded height: a flat ground and lift 0 in the record, so every bedded stone read as sunk.
+  Now placed SLOPE on the land's own ground with the sink kept as its lift; heights unchanged. Not yet gated.
+  Next: room_mobs, redhorn_pass, terrain, forest_filler smokes (one per job, --random=50 style args from each header).
