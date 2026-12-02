@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Goal and scope
 
 The user, 2026-12-01, of Bree's icon from the east (gem.bree, after-s1201l pictures): "Why doesn't east gate of bree have the dike
-or this brush wall?". They want the hedge and the dike visible, running up to the gate and past it.
+or this brush wall?". Then, on the round 12 pictures: "Better, but looks quite open still. Northern part too".
 
 A gem's dike (`ditch`) is dug into the land (bake/socket_fit.py hold_beds(), ditch_part()): the outermost `width` units of the bed,
 held `depth` under its level. The fine land grid has one point every 2 units (bake/grid.py FINE, 8 a 16-unit cell).
