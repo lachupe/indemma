@@ -35,7 +35,13 @@ The user sees a house he saw before vanish with no word anywhere: the class is "
   check fails naming the row and its reason (a release with a dropped front does not land).
 - How it seats the seven is a design call (Fable, through the Coordinator): see "Question for the user".
 
-## Question for the user
+## Decision
+
+Option (a), the Coordinator's mechanism call, 2026-12-02 (its rule of 01:30: "the bake never drops a hand-named model silently; it seats it
+or fails the check with the reason"). Limits: the water rule reads the front's kind from its words (boathouse, mill, pier house) and nothing
+else; each step of the seating order gets a rule test; count before and after how many of the 7 seat and how many other rooms move.
+
+## Question for the user (answered above)
 
 Decided by Fable while the user is away (the user: "For decisions contact fable"). Options, recommended first:
 (a) Seat in order: outside, slid, inside against the wall, then inside at smaller shares down to the piece's own least size, then a seat
