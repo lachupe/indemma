@@ -93,3 +93,7 @@ Changed: HS.822 (data/overlays/heights_hand.json): 11897 level with the west ban
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Still not done, files another ticket too
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

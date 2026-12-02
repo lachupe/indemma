@@ -99,3 +99,7 @@ Not staged (2026-11-30 laptop batch, mapedit/ridges-hills-1130): standing underg
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Yeah, only on the sides, does not really cover
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

@@ -80,3 +80,7 @@ Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): he
 Note 2026-11-07 (main coordinator, via the map-edit coordinator): HS.160 (the Glanduin cascade, 12354 over 12353) now asks 3.0 instead of 4.0, because the height solve reaches only 3.0. MAPEDIT.25's waterfall drop is 3.0 for now.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

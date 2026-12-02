@@ -97,3 +97,7 @@ tools/flicker_census.gd (branch fix/flicker-class, FIX.620) on 1618, 108329, 169
 camera; the pier's dark slab under the water at its east edge is worth a look (913: "piers drawn below the pier").
 
 Duplicate filed later: MAPEDIT.1248 ("flicker BELOW the pier", same room), superseded into this record 2026-12-01.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

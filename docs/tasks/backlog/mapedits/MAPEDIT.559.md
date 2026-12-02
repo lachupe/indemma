@@ -78,3 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Fable review note, 2026-11-11
 
 Waits for land cover from the reading (FEAT.196; forest rooms are in the v2 reading).
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

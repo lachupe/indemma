@@ -96,3 +96,7 @@ The user's words (tools/accept.py, acc0208b.json):
 Not fixed: the user's proposal (add the room to the instance; the comment is cut off in the acceptance file) changes membership and the way in of the village instance, whose entrance stands in Secluded Hills 120663's south half; entrance worker's ground, and the full words are lost. Picture before: a small village cluster south of 120663 inside a ring of boulders. Left in fixing.
 
 Capture rooms: 120663
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

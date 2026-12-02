@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 3 Midgewaters, branch mapedit/batch3-midgewater)
 
 Partly fixed (heights); the class put back. A Large Tree on Top of a Hill 4925 stood at 10.6, under its north and east neighbours (115023 11.5, 4918 12.5): HS.660-662 make it a top over Trail around the Hills 101323 (at least 2), An Overgrown Trail around the Hills 115023 and In among the Hills 4918 (at least 1 each), and HS.663 keeps Over the Hills 4919 above it ("This hill is much higher than the rest of them ... down toward the south one giant tree"). Left open: a hill the room's name states drawn from the words for any room is FIX.499. Undo: drop HS.660-663 from data/overlays/heights_hand.json and bake again. Visual acceptance: pending (no captures taken; heights show after the next bake).
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

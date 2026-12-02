@@ -104,3 +104,7 @@ The user's words (tools/accept.py, 2026-11-28-1321.json):
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): No commit; acceptance 2026-11-28 broken: the L-shaped way-station model is still not in use, a single default hut stands (model request building:gamma-house-way-station, FEAT.172/393). Same place as FIX.527. Owner: other: building models/instances. Table: docs/tasks/triage-stale-1130.md.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

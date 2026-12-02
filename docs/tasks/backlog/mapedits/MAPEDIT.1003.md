@@ -90,3 +90,7 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Place the room next to western room
 
 Capture rooms: 114101, 1003
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

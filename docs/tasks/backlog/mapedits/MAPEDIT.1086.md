@@ -99,3 +99,7 @@ Capture rooms: 111965, 1086
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > My bad! This actually should be a room in the world one east and terrain wise lower then 111885
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

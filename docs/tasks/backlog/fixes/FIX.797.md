@@ -1,0 +1,286 @@
+---
+id: "FIX.797"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.797 — One model record per place: what a hand or the words say is drawn; nothing dropped or swapped silently (root cause 2026-12-02)
+kind: fix
+priority: P1 (proposed; the user asked for Fable on eight items of this class: MAPEDIT.1114, 1129, 1130, 1315, 229, REQ-49, REQ-51, REQ-58)
+area: models/placement (bake, hand layers, props, client)
+absorbs: FEAT.393 (the approved 11-28 design, never started), ADR 0210 steps 2-5 for props; builds on FIX.785 and FIX.774 (landing)
+evidence and running notes: `<storage>/rootcause-2026-12-02/findings/models.md`
+
+## Problem
+
+The model or prop a player sees in a room is decided by pickers that do not read what the ticket, the hand record or the room's
+words say, and when a hand does name a model, later stages may shrink, move or drop it without a record. Seven causes, all read
+from main's code and world pack (no bake or Godot run):
+
+1. **A way-in's house is a hash pick from a pool of unlike models, under one height cap.**
+   `src/shared/rooms/door_look.gd:874 entrance_model()` turns any `icon == "house"` outside six regions into the look `cottage`.
+   `bake/entrance_fronts.py:83 pick_piece()` takes `pool[hash(space number) % len(pool)]`; the pool for `cottage` is six models
+   from a low cottage to `entrance_gabled_timber_house` (1.05 x 0.84 x 2.0, a tower house) and a bare roofed doorway.
+   `fit_of()` (:132) scales by `min(box_w/w, box_d/d, tallest/h)` with `tallest` 8.0 for every cottage piece. The Bee-keeper's
+   Abode (one room) so gets `buildings["9575:south"]` 4.19 x 3.36 and 8.0 high: REQ-51's "5 storey building". 136 ways are picked
+   this way; 11 carry the tower house, 9 the doorway.
+2. **A hand space's `family` never reaches its icon.** `src/shared/map/layout_placement.gd:609-619`: `icon = "house"` unless room
+   counts say tower, cave or gate; only a hand `icon` key overrides. `family: "village"` (Hidden Village, Farmyard; of 23 hand
+   villages 5 have no icon and fall to `house`, 6 more carry a hand `house` or `hut` icon) is read by no drawing code, so a village is a cottage (MAPEDIT.1116, REQ-23).
+3. **Six hand spellings of "this model here", five pickers, and a front's hand keys cannot say where.** layout_hand.json
+   `spaces[].model` (181), `portals[].model` (6), `rooms[].house_model` (258, written by a rule), `rooms[].way_models` (14),
+   `spaces[].stairwell_model` (17), gems_hand.json (25 rows). `bake/building_fronts.py:153 HAND_KEYS = ("along", "width",
+   "depth")`: no corner, turn, scale, storeys or piece. Of the 289 building rows, 145 draw a hand model squeezed into the kind's
+   box, 79 the hash pick, 25 a culture table (TOWER_PICKS / HOUSE_PICKS / GATE_PICKS), and 40 nothing: the icon's own built shape,
+   the "default hut" (MAPEDIT.229's 113719:north, MAPEDIT.1301's 12861:south, REQ-31's 107213:north), with no record that it is
+   a fallback.
+4. **Props are drawn by kind; the facts the bake wrote are not read.** `data/props/rules.json:2183`: the default `throne` is the
+   piece `chair` (MAPEDIT.1267; the reading says "huge, bronze throne covered in dented armour and bloody skulls"). `:1528`:
+   `hearth` always carries `{procedural: hearth_fire}`; props.json.gz has `hearth@north, state: broken` for 9188 and the fire burns
+   (MAPEDIT.1302). `bones, amount: littered` in 115709 is asked and not drawn, with no record (MAPEDIT.1000; the props review's
+   F3/F4). Signs are the procedural `fingerpost` / `trade_sign` (`:2451`, `:5272`) while `ks2_sign_board_wall`,
+   `ks2_sign_hanging_bracket` and three `rustic_signpost*` pieces are installed and named by no rule (MAPEDIT.1130).
+5. **A seat rule drops a hand model, and a rule change undoes a hand placement.** `building_fronts.lay()`: no seat meant
+   `no_ground` and no model. ADR 0163 (11-28) removed the inside seat for every front and un-seated the elven boathouse
+   (REQ-49, MAPEDIT.1122). 13 hand-modelled fronts are not laid on main; FIX.785 handles the four `no_ground` ones.
+6. **Facts the user gave sit in `evidence` prose.** "north-west corner, wings along W and N" (229), "of numenor origin" (5047),
+   "smaller, closer to the south border" (12861): no field, so no code can obey or check them.
+7. **Models and props made for a place are installed and then named by no record** (`icons_way_station_gamma`, the sign boards):
+   docs say "installed, not placed" and nothing fails.
+
+## Why it was possible
+
+- No single owner of "which model stands here". Each stage added its own picker and its own hand spelling (four on 11-28, six
+  today), and precedence is whatever order the stages run in.
+- Pickers are keyed by a coarse word (icon `house`, kind `throne`) and break ties by hash. The catalogue rows of the pieces carry
+  no storeys, footprint class, material or state, so a matcher has nothing to match on; "any of the pool" was the only possible rule.
+- The fallback is a drawing, not a fault: PortalIcon's own shape, the kind's default spec, a dropped prop. No row says "this is a
+  fallback", so no census could count it and no gate could fail on it.
+- Fit rules outrank the hand: a seat or socket rule may refuse a hand model (R10, FILL_MIN, `no_ground`) and the old drawing
+  stays. A rule change (ADR 0163) is not checked against the hand rows it un-seats.
+- The hand spec format has free-text `evidence` but few fields; workers wrote the user's placement words there in good faith.
+
+## Why it was hard to fix
+
+- **Most of these were never tried.** 14 of the 17 MAPEDIT records here read "Outcome ... pending" with no commit but the id
+  reservation; the 12-01 sweep staged them as landed (a date in a hand-spec file name matched the ticket number; a `## Class`
+  link, "fixed with it", was read as a fix). The user checked rooms nobody had touched.
+- **Where it was tried, the only tool was the wrong one.** MAPEDIT.229: the L house was generated three times and installed on
+  11-22; the one path that can say corner, turn and scale (a gems row) refused it on generic fit rules (scale 1.26 over a 1.2
+  band, 77% fill under 85%), the worker wrote "installed, not placed" in a doc, and the room kept the default hut. Failed 11-15,
+  11-28 and 12-01 with no commit between.
+- **The root-cause design exists and was approved, but was filed as a feature.** FEAT.393 (2026-11-28) holds the one-record
+  design with the user's answers (ADR 0151: "Hand-named models are always drawn as told ... with the land shaped to fit"; "If we
+  created a special model, it should be used, at least in the place we made it for"). Handoff: "Implemented: nothing (plan)". No
+  commit names it. Stabilization rounds take fixes; the feature waited while per-room edits kept going through the old pickers.
+- **Per-room fixes cannot hold.** A hand `model` fixes which file is drawn, not its box, side or height; an `icon` override fixes
+  one place and leaves the default; the next rule change (the seat rule, the look's pool gaining a piece, which reshuffles every
+  hash) moves it again.
+- **Verification looked at the wrong thing.** Checks asked "is a model drawn at this way" (yes: the hash pick or the default
+  shape), never "is it the model the record names, at the told place, of the told size".
+
+## Solution
+
+One ticket, seven steps. Steps 1-4 change no picture (data and readers, proven by equivalence); steps 5-6 change pictures and
+ride one package bake; step 7 is the check that keeps it closed. Each step is a branch with its own test.
+
+1. **One record: `data/overlays/models_hand.json`** (FEAT.393 section 1, as approved). One row per place: `id`; `where` (`room`,
+   `way` "room dir", or `space`); `piece` (a key of imported_pieces.json) or `thing` (`building:x`) or `"built"`; and the place as
+   fields, each taken as told: `corner` or `at`, `turn`, `scale` or `fit` (e.g. "a third of the cell along N and W"), `stands`
+   (on / inside / over / on_water), plus `culture`, `state`, `storeys`. A gem is the same row with a `socket` block. Read only
+   through `bake/hand_layers.py models()`. `tools/models_hand_migrate.py` moves the 181 + 6 `model`, 14 `way_models`, 17
+   `stairwell_model` and 25 gem rows (`fit: "front"` keeps today's box); the 258 rule-written `house_model` lines leave the hand
+   layer and become the houses rule's picks in the bake (the user, 11-28: "Yes, please"). Test: old and new spellings resolve
+   every place to the same glb.
+2. **Readers switch, old paths deleted.** `src/shared/rooms/edge_ways.gd:929` (portal `model`), `EdgeTable.building_models()`,
+   `bake/building_fronts.py fronts_of()` (HAND_KEYS gains corner, turn, scale, piece, storeys; the row reaches `lay()`),
+   `bake/house_pads.py`, `tools/house_waves.py`, `src/runtime/rooms/entrance_models.gd`, `map_roof.gd named_house_model()`,
+   `bake/socket_bed.py` through a `gems()` view. Forbidding test at 0: no `model`, `house_model`, `way_models`,
+   `stairwell_model`, `model_scale` key in layout_hand.json, the specs or world_overlay.json; no gems_hand.json; no res:// path
+   in a row.
+3. **One chooser for every place without a hand row: `bake/model_choice.py choose(place_facts, catalogue)`.** It replaces
+   `door_look.entrance_model()`'s cottage fall-through, `entrance_fronts.pick_piece()`, TOWER_PICKS, HOUSE_PICKS, GATE_PICKS and
+   the house-waves pick.
+   - Catalogue: every piece that may stand as a building gets `storeys`, `footprint` (hut / house / long / hall / tower / gate /
+     doorway), `culture`, `material`, `state` in imported_pieces.json (tagged once by reading their contact
+     sheets; `tools/assets.py install` refuses a building piece without them).
+   - Place facts, hand over reading over rule: kind (step 4), storeys (the place's own levels; 1 for a one-level place), room
+     count, culture (place_culture.json), state (desolation), and size words from the name and description (small, hut, cottage,
+     hall, long, woodhall, tower) through data/vocab word lists.
+   - Rule: filter the pool by facts, then the stable tie-break among what is left. Height = storeys x storey height (one constant
+     with the tower rule), never `entrance.tallest` alone. A one-room, one-level place cannot take a piece of more than one
+     storey; `single_doorway_roofed` leaves the house pool.
+   - No fit: the row is written `fallback: "<reason>"` and the game draws the built shape as today, but now it is counted (step
+     7) and each such place is a model wish, not a silent hut. The course-gate hut (`building_fronts.py:185`, `"hut" if course`)
+     goes through the same chooser with the place's facts (a courtyard takes no hut).
+   - The game picks nothing: `EntranceModels.pieces_of()` and the client hash go; it draws the row's piece.
+4. **One kind for a place: `SpaceKind.of(record)`** used by `space_rules.gd` and `layout_placement.gd` both: hand `icon` > hand
+   `family` / `kind` > name words (`settlement_icon()` for every space, not only kind gate) > rule kind > room counts. `family:
+   village` draws the village. `place_by_hand.py check` fails a line whose `family` and `icon` disagree, and warns (later fails)
+   on evidence that quotes a placement word (corner, north-west, bigger, smaller, storey, numenorean, elven) no field carries.
+5. **The land obeys the hand row** (FEAT.393 section 2 and step C; FIX.785's rule carried to its end). A row with a place goes
+   to the socket stage; R10's scale band, FILL_MIN, R2/R4/R5 and the pad's cut/fill limits become land work or a note. Only "no
+   ground" and "water under it" (unless `stands: on_water`, FIX.785 slice 2) refuse, and `tools/gem_fit.py` dry-fits every row in
+   `quick_gate.sh`, so the branch is red, not the bake. `house_faults.KNOWN_NO_MODEL` is emptied and deleted. New rows in this
+   step, each from its ticket's words: the way station L house (113719, NW corner, a third of the cell along N and W), the
+   boathouse (21446 E, on water), 12861 S (a small stone hut near the south border), 93651 (a lower, thicker watch house, door
+   west), 118836 E (a small hut at the bridge's east end), 107213 (the L house, if the user confirms which), the castle 5047's
+   `culture: numenorean` with the numenorean-ashlar curtain.
+6. **Props by the same rule** (ADR 0210 steps 2-5 and the review's F3-F6, as one step here).
+   - Every kind's default spec is the thing it names: `throne` gets a throne piece (the chair leaves it); a contract test
+     forbids a default piece of another kind's family.
+   - `PropLooks` matches a piece on the baked facts (state, material, size, culture) with the same matcher as step 3; `state`
+     broken / ruined / cold draws no fire or light part (a `lit: false` variant of hearth, brazier, torch).
+   - Every asked prop ends in a fate written by the bake-time dry placement (`tools/props_drawn.py`): drawn (where) or dropped
+     (why). Amount words (littered, countless) in a pocket room scatter on the room's real floor polygon, not the cell lattice.
+     A ceiling-hung prop is clamped under the room's own ceiling.
+   - Installed pieces with `decision: use` named by no rule, look or row are listed in the landing report (ADR 0152: report); the
+     sign boards get their rule (`sign_trade` draws `ks2_sign_board_wall` / `ks2_sign_hanging_bracket`).
+7. **The check that keeps it closed: `bake/hand_models.py drawn_faults()`**, called at the end of the bake and by
+   `bake/verify.py`. See the contract tests. Its counts go into the landing summary: hand rows, drawn as told, fallbacks,
+   props asked / drawn / dropped.
+
+Deleted by the end: the five pick tables and the client hash pick, the five old model keys and gems_hand.json as a separate
+file, `KNOWN_NO_MODEL`, the chair-as-throne spec. Size: L (steps 1-2 M, 3 M, 4 S, 5 M, 6 M, 7 S); one package bake for 5-6.
+Order: 4 and 3 first if the user wants the visible cottages fixed before the migration (they need no new file).
+
+## Contract tests
+
+Rules any correct map satisfies (no room lists, no goldens):
+- **A named model is drawn.** For every hand row, the baked output names that piece at that place, within 0.25 unit and 1 degree,
+  at its scale; none is `drawn: false`.
+- **Hand rows lost = 0.** Between the previous release and this bake, no hand row goes from drawn to not drawn; a rule change
+  that un-seats one fails the package with the list.
+- **One spelling.** The forbidding test (step 2) at 0.
+- **A model fits its place.** For every chosen (not hand) building: piece.storeys <= the place's storeys; a non-tower's height
+  <= 1.2 x its width; its culture and state do not contradict the place's.
+- **No silent fallback.** Every building row has a piece or a `fallback` reason; the fallback count only falls (a band).
+- **Kind agrees with words.** No space whose `family` or name says village / town / camp draws the house icon.
+- **Catalogue is matchable.** Every building piece has storeys, footprint, culture, material, state; every prop kind's default
+  piece is of that kind.
+- **Props.** asked == drawn + dropped-with-reason per room; hand lines dropped == 0; a prop with state broken / cold has no
+  fire part; dropped words' props only fall.
+
+## Verification on the user's rooms
+
+After the package bake, off-screen pictures (one capture at a time), each judged on the whole room against the user's words:
+- 9578 looking north and 9576 (REQ-51, MAPEDIT.1129): a one-storey small house. 4682 looking east (MAPEDIT.1114): no tower house;
+  ask the user about "the building must be in THIS room" (a layout line).
+- 12112 looking south (MAPEDIT.1116) and 104581 looking west (REQ-23): a village, not a cottage.
+- 113719 (MAPEDIT.229): the L house in the NW corner, wings on N and W. 21446 looking east (REQ-49, MAPEDIT.1122): the elven
+  boathouse over the water. 12861 looking south (MAPEDIT.1301). 14881 looking east (MAPEDIT.1273): a long hall or a recorded
+  fallback with a model wish. 93651 (MAPEDIT.1320). 118836 looking east (REQ-72). 10332 looking east (MAPEDIT.1315): no stray hut.
+- 119278 (MAPEDIT.1267): a throne. 9188 (MAPEDIT.1302): a broken, cold fireplace. 115709 (MAPEDIT.1000, REQ-15): bones over the
+  floor, the hanged man under the ceiling. 9581 and one trade sign, e.g. 117078 (MAPEDIT.1130). 21 (REQ-58, REQ-59).
+- 5047 / 5049 (MAPEDIT.1111): numenorean ashlar.
+- Counts in the landing summary: hand rows drawn as told N of N; fallbacks before and after; cottage picks by piece before and
+  after (the user's "what changed" census of 11-28).
+
+## Covers
+
+Items of this folder:
+
+| item | room | what |
+|---|---|---|
+| REQ-51 | 9578 | 5-storey house for a one-storey building (hash pick) |
+| MAPEDIT.1129 | 9576 | the same house: "4 storey cottage ... almost never fitting" |
+| MAPEDIT.1114 | 4682 | too many storeys east (the same piece); the "in THIS room" half is a layout line |
+| MAPEDIT.1116 | 12112 | a village drawn as a cottage |
+| REQ-23 | 104581 | west must be a village (its entrances: a layout line) |
+| MAPEDIT.1273 | 14881 | a long hall drawn as a square cottage in the slope |
+| MAPEDIT.229 | 113720 (113719) | the L house never used |
+| REQ-31 | 107213 | place the L building here |
+| MAPEDIT.1301 | 12861 | a small stone house, default shape drawn |
+| MAPEDIT.1320 | 93651 | the watch house: lower, thicker, door west |
+| REQ-72 | 118836 | a small hut right at the bridge's east end |
+| REQ-12 | 11446 | scale the gate down |
+| REQ-44 | 5567 | the castle a bit higher and bigger |
+| MAPEDIT.1315 | 10332 | a stray hut for a courtyard east |
+| REQ-49 | 21446 | the elven boathouse gone (with FIX.785) |
+| MAPEDIT.1122 | 21921 | "should be elven": the same boathouse |
+| MAPEDIT.1111 | 5047 | not numenorean (culture only in evidence) |
+| MAPEDIT.1267 | 119278 | a chair for a throne |
+| MAPEDIT.1302 | 9188 | the broken fireplace burns |
+| MAPEDIT.1000 | 115709 | countless bones: none drawn |
+| REQ-15 | 115709 | the hanged man in the ceiling (the "opening up" half: ways-up class) |
+| MAPEDIT.1130 | 9581 | medieval signs: models installed, no rule |
+| REQ-58 | 21 | a stalagmite drawn as a hanging thing |
+| REQ-59 | 21 | the axes missing |
+| MAPEDIT.1272 | 15125 | one building over two rooms (needs the row; the long model is a model request) |
+
+Open map edits of the same kind in the backlog (titles shortened; rooms from their records; verify each when assigning):
+
+| item | room | what |
+|---|---|---|
+| MAPEDIT.761 | 12133 | "Where is our L generated model for the causeway???" |
+| MAPEDIT.1023 | 9714 | a mill: place the model, entrance west |
+| MAPEDIT.837 | 16947 | the mill model on the border of its two entrance rooms |
+| MAPEDIT.758 | 103154 | use the same dark chapel model as the western one |
+| MAPEDIT.1185 | 5704 | this hut needs a better model |
+| MAPEDIT.1244 | 17235 | the model's door 1 m in front of the house |
+| MAPEDIT.247 | 108301 | the house entrance may take much more space |
+| MAPEDIT.743 | 5426 | the entrance is a stonegate; stands like 2 storeys |
+| MAPEDIT.973 | 13935 | the default huge stone gate instead of the palisade gate |
+| MAPEDIT.1198 | 6161 | the cottage south: one house only |
+| MAPEDIT.362 | 120663 | not a cottage, a small village |
+| MAPEDIT.392 | 11995 | east is a small village |
+| MAPEDIT.254 | 110537 | a village, not a tower |
+| MAPEDIT.354 | 120599 | ruins of a village or town |
+| MAPEDIT.1012 | 9096 | a fortress, not a village |
+| MAPEDIT.1071 | 112245 | an orc camp icon |
+| MAPEDIT.708 | 5583 | a ruined castle, not some buildings |
+| MAPEDIT.1230 | 7304 | the house is ruins |
+| MAPEDIT.562 | 15759 | a tower, not this icon |
+| MAPEDIT.691 | 5284 | the tower should have a few storeys (also a FIX.785 row) |
+| MAPEDIT.993 | 115505 | special models for these towers |
+| MAPEDIT.999 | 115363 | a rock spire: replace the model |
+| MAPEDIT.588 | 553 | inside a tree, drawn as a hut |
+| MAPEDIT.890 | 121458 | a huge tree icon |
+| MAPEDIT.891 | 121459 | a hollow trunk icon |
+| MAPEDIT.575 | 17827 | a cave, not an indoors building |
+| MAPEDIT.905 | 9559 | south mixes cave and house |
+| MAPEDIT.1046 | 104784 | the icon is not clear (a tunnel) |
+| MAPEDIT.875 | 101336 | "why is north some strange model?" |
+| MAPEDIT.776 | 101329 | "why isn't 1n also a house?" |
+| MAPEDIT.640 | 118148 | walls of logs, a village-like house |
+| MAPEDIT.739 | 5409 | a hobbit village icon below |
+| MAPEDIT.906 | 21821 | a much better city icon (a model request rides with it) |
+| MAPEDIT.198 | 108350 | "LITTERED with decaying corpses ... and bones" |
+| MAPEDIT.1235 | 118460 | the big black altar missing |
+| MAPEDIT.964 | 101448 | the black altar: model and place |
+
+Also to close with it: FEAT.393 (superseded by this ticket), FIX.785's remaining KNOWN_NO_MODEL rows (1151 E, 972 W, 5284 N,
+7816 E, 110813 S), and the five hand models on rooms with "no plate on the land" (120664 E, 12855 E, 1647 N, 1732 S, 18798 N).
+
+## Not this class
+
+- MAPEDIT.1290 (13404): new information, "not a cave, its a noldor indoors": the room's kind and wall kit; a map edit.
+- MAPEDIT.1269 (119310): the frozen pool wants a better model or texture: a model request, never worked.
+- REQ-05 (3978): an iron gate beside a plain fence: the side's course at a gate; walls / doors class.
+- REQ-07 (3975): "there could be more ruins": a plain request for props.
+- REQ-41 (5049): "lines above the walls": the model's mesh; a Blender fix (skill indemma-fix-models).
+- REQ-78 (13419): "a crude stone house actually": new information on the place's kind; a map edit (uses step 4's field).
+- MAPEDIT.1272's long two-room model, MAPEDIT.1301's small stone house and MAPEDIT.1320's watch house, where no installed piece
+  fits: model requests (skill indemma-request-model); their placement is this ticket.
+- The 14 records staged as landed without work (1000, 1111, 1114, 1116, 1122, 1129, 1130, 1267, 1269, 1272, 1273, 1301, 1302,
+  1315): the pipeline analyst's class; this ticket only fixes what they ask.
+
+## Open for the user
+
+1. REQ-31: which L building for 107213, the way station's piece or a new one?
+2. Order: the visible cottages and villages first (steps 4, 3), or the record first (steps 1, 2)? Recommended: 4 and 3 first.
+3. Not checked here: whether FIX.785's band counts the five "no plate" hand models; and room 21's lines (REQ-58, REQ-59) were
+   judged from the pictures only.
+
+## Handoff / resume
+
+Updated: 2026-12-02 (coordinator)
+Commit: none (filed from the root-cause run; analyst notes storage/rootcause-2026-12-02/findings/models.md)
+Implemented: nothing yet; this record is the analyst's ticket as written.
+Validation: none yet
+Next action: the coordinator assigns a session; the Covers map edits point here.
+Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.

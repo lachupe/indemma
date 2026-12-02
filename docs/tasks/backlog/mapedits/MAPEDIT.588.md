@@ -82,3 +82,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Group B (MAPEDIT.588): 553 Inside a Tree drawn as a dwarven building, outside as a hut. This is TW10 of the entrance epic's
 fallbacks (RC4, FEAT.224: a fallback places a stock piece instead of the words' tree; the instance reading's type loses to a
 culture/kind default). Owner: the entrance track (FEAT.224 RC4, also FEAT.274 words-first resolver). Not a mapedit batch.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

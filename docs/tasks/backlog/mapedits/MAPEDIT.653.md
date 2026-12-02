@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 3 Midgewaters, branch mapedit/batch3-midgewater)
 
 Partly fixed (heights); the rest put back. HS.659: Top of Scarp 4311, north of Narrow Trail 3480, at least 6 over it ("the bottom of a scarp that separates the plains to the north"), today 7.8 over 3.9. Left open: the scarp drawn as a face is FIX.499's (the bake read a side fact up 9.6 on 3480 north and got 2.9). Undo: drop HS.659 from data/overlays/heights_hand.json and bake again. Visual acceptance: pending (no captures taken; heights show after the next bake).
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

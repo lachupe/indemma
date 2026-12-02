@@ -89,3 +89,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Yeah, nothing changed. literaly. FABLE THIS PROBLEM. Somehow we cannot assign a single building without issues!
 > And the building must be in THIS room, not the eastern one
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

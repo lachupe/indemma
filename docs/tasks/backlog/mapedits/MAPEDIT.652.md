@@ -80,3 +80,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 3 Midgewaters, branch mapedit/batch3-midgewater)
 
 Partly fixed (heights); the rest put back. HS.658: Top of Scarp 4312, north of Narrow Trail 3481, at least 6 over it ("Just to the north, a small but steep cliff rises"; 4312 "around twenty feet"), today 7.4 over 3.6. Left open: the investigation the user asked for, why the words' cliff north is listed Drawn while no face is drawn, is FIX.499 (filed for this class from this request), not hand data. Undo: drop HS.658 from data/overlays/heights_hand.json and bake again. Visual acceptance: pending (no captures taken; heights show after the next bake).
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

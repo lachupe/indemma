@@ -108,3 +108,7 @@ Pictures:
 - <storage>/tmp/shots-ef78-b3/MAPEDIT.738/5407-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/broken-ground gone (2026-12-01); back to the open pool.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

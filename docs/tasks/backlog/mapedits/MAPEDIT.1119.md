@@ -90,3 +90,7 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not spec
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > NOPE. FABLE THIS PROBLEM. The room 8469 is STILL ONE THE NORTHERN SIDE. Literally MOVE IT one WEST OF 8467. I don't get what is so complicated. FABLE THIS
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

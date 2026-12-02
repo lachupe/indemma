@@ -93,3 +93,7 @@ look; see FIX.378. Should close it once landed; needs the user's look.
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Done on main: FIX.525 (2927e64a5, "a deck has one walking surface") removed the cause: the trunk stand-in's bark top and walk at one height (176 faces of two materials). Staged shots for the user's live look (flicker shows only in motion); FIX.525 notes a way's head from 11372 meeting the deck's east end (2-4 faces) as its remainder.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

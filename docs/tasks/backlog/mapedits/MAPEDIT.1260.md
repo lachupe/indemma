@@ -130,3 +130,7 @@ Not staged (2026-11-29 laptop batch): the down arrow of Above a Dark Pit 118893 
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Still exactly the same is happening
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

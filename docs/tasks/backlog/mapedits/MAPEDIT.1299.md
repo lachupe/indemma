@@ -130,3 +130,7 @@ PASS, to the user. One cabin icon on both sides: cities/11794-eyes90 a single th
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Not in the middle and the house does not have exit from the west. THere is a wall
+
+## Root cause (2026-12-02)
+
+Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

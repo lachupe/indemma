@@ -84,3 +84,7 @@ Not geometry: routed to FEAT.177 (village entrance look and icon). See docs/task
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.177.
 
 Model request: `building:village-entrance-icon` (requested, P2) in docs/model-requests.md (2026-11-15)
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

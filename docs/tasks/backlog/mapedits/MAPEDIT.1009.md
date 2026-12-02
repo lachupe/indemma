@@ -90,3 +90,7 @@ Capture rooms: 200, 1009
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > The white slab still completelly covers the cave-entrance to the instance. Keep the slab, move the cave to the north, just into the contact zone with the room
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791, FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
