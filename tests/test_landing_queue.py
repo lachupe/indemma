@@ -73,6 +73,17 @@ class LandingQueue(unittest.TestCase):
         self.assertEqual(self.wait_started(), ["ledge fix/ledge"])
         self.assertEqual(self.queue.read_text(), "")
 
+    # FIX.791 9c: a package that dropped its red branches resumes first, alone: never absorbed, never batched into.
+    def test_resume_goes_first_and_alone(self):
+        self.run_tool("add", "m1", "fix/a")
+        self.run_tool("resume", "hand774b", "--no-start")
+        self.run_tool("add", "m2", "fix/b")
+        self.assertEqual(self.queue.read_text().splitlines(), ["--resume hand774b", "m1 fix/a fix/b"])
+        self.assertEqual(self.run_tool("absorb"), ["from m1", "branch fix/a", "branch fix/b"])
+        self.assertEqual(self.queue.read_text(), "--resume hand774b\n")
+        self.run_tool("start", running=False)
+        self.assertEqual(self.wait_started(), ["--resume hand774b"])
+
     def test_absorb_of_an_empty_queue_is_nothing(self):
         self.assertEqual(self.run_tool("absorb"), [])
 

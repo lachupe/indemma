@@ -6,6 +6,26 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — The 81 map requests of 2026-12-01 are tickets now: map edits as map edits, bugs on their root-cause fixes
+
+## 2026-12-02 — Six map requests about houses and icons that leave closed sides open are now tickets under the walls fix
+
+## 2026-12-02 — The Waterfall Path: the river runs north of every room of the path and falls beside Above a Waterfall
+
+## 2026-12-02 — Above a Waterfall stands beside the Bottom of the Waterfall, leaving the river its way north of it
+
+## 2026-12-02 — The acceptance round has its own skill; a room's description now outranks its name for land cover
+
+## 2026-12-02 — A package whose gate is red because of one branch drops that branch and lands the rest (FIX.791)
+
+## 2026-12-02 — A release that never lands can no longer push main's world out of the store (FIX.791)
+
+## 2026-12-02 — The acceptance page opens only verified tickets; no tool reads "landed" from commit messages (FIX.791)
+
+## 2026-12-02 — Ticket stages past landing need a landing's evidence; sweep notes are refused (FIX.791)
+
+## 2026-12-02 — Landings mark a ticket landed only when a commit's `Fixes:` trailer names it (FIX.791)
+
 ## 2026-12-02 — Stairs out of caves no longer start on a lip of floor beside the wall.
 
 ## 2026-12-02 — Rock doors between caves no longer stand on a hump of floor by the wall.
@@ -277,23 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Filed FIX.735, a ragged lip over a way down cut in the land (518 mine shaft), split from FIX.715.
 
 ## 2026-11-30 — Agents resume a failed landing package after a fix instead of baking it again, and a context reload now rereads the role's own rules and checks the rules a session carried over.
-
-## 2026-11-30 — Cave mouths and holes show shades and a way going deeper in their dark, with a soft ragged border into the stone round them.
-
-## 2026-11-30 — The dark inside cave mouths, doorways and holes now shows faint shades and the floor or walls going deeper, instead of one smooth dark, and stays a neutral dark at night.
-
-## 2026-11-30 — Dark grey boxes no longer float where a moved room or a miniature's street used to stand (Grey Havens yard by 110560).
-
-## 2026-11-30 — Recorded where the MMapper libraries live (mume3d-libs) and the release hosting (GitHub Releases and Cloudflare R2).
-
-## 2026-11-30 — Houses drawn inside a village or a town no longer stand on a green square: the ground round each takes the street or yard it opens onto.
-
-## 2026-11-30 — The data collection question is asked once, after the game has finished starting.
-
-## 2026-11-30 — The data collection question no longer opens while the game is still starting; on a first start it froze the game.
-
-## 2026-11-30 — Planned the release launcher (graphics check, downloads and updates), a three-platform release pipeline and static Qt for macOS; the MUME text readers now live in their own library.
-
-## 2026-11-30 — Bake: a way graded across a side no longer cuts into the floor of a room standing between its two rooms (the 97983 rock pillar's dent)
-
-## 2026-11-30 — The release builder now also makes the Windows native libraries (one DLL each, Qt and the compiler runtime inside), checked to load under Wine.

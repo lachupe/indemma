@@ -90,3 +90,11 @@ Answered with MAPEDIT.1139 (one relayout): should the chasm bottom (600,-75)/(60
 ## Root cause (2026-12-02)
 
 Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-34, request 78c1ff2a28488bf23e1212514cd6244a, 2026-12-01 21:25, room Black Brook in a Dark Mountainous Grove (111408): "whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north"; picture <keep>/finds/request-pictures/78c1ff2a28488bf23e1212514cd6244a.webp.

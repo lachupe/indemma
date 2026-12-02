@@ -190,6 +190,7 @@ After the bake of step 2-3, one off-screen picture per room from the room named,
 
 | item | room | what | cause |
 |---|---|---|---|
+| REQ-55 | 86 | the entrance dark panel is rounded while the opening above is a slab (the panel shape; its height is FIX.792) | added 2026-12-02 |
 | REQ-45 | 4725 | open door, wall stays | D1 |
 | MAPEDIT.1009 | 200 | boulders cover the cave's way | D1 (+ the user's move north) |
 | REQ-27 | 106793 | entrance north missing, a secret trunk | D1 |
@@ -241,3 +242,20 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-02, request 7153c78f4def6548bae84f539b35b1e4, 2026-12-01 20:33, room Gate in the Palisade (3902): "west, the gate is missing. Fable to review"; picture <keep>/finds/request-pictures/7153c78f4def6548bae84f539b35b1e4.webp.
+- REQ-03, request 48f4c0bdf73b4f7c0c43a2751879211e, 2026-12-01 20:33, room West of the Wooden Gate (3933): "and east, the gate is missing. I am also quite sure, there should be a city wall, not a fence."; picture <keep>/finds/request-pictures/48f4c0bdf73b4f7c0c43a2751879211e.webp.
+- REQ-27, request 0be411b0ad3b098bb5a777b0940ea8a7, 2026-12-01 21:18, room Abundant Undergrowth (106793): "Entrance to the north is totally missing. Door suggests its some trunk"; picture <keep>/finds/request-pictures/0be411b0ad3b098bb5a777b0940ea8a7.webp.
+- REQ-45, request 2423da008013b520866ff3779418e0a6, 2026-12-01 21:38, room Fallen Inn (4725): "opening exit north leaves this broken wall still coverin open exit"; picture <keep>/finds/request-pictures/2423da008013b520866ff3779418e0a6.webp.
+- REQ-50, request 5cf51dfb998c842f921a17b0a095bd5a, 2026-12-01 21:47, room Cleft in the Weather Hills (17765): "Rocks are still blockin west. How comes? FABLE THIS ISSUE"; picture <keep>/finds/request-pictures/5cf51dfb998c842f921a17b0a095bd5a.webp.
+- REQ-54, request 1a0c1b056688ac130ce53b31667374a7, 2026-12-01 21:52, room Private Corral (13235): "west is a WALL. FABLE IT"; picture <keep>/finds/request-pictures/1a0c1b056688ac130ce53b31667374a7.webp.
+- REQ-55, request bea571ecb6baa3e0406156d2c7e6b51c, 2026-12-01 21:54, room Marble Staircase (86): "The entrance doorway is flying above the ground, like half a meter. and the entrance dark slab is rounded, while above it is a slab."; picture <keep>/finds/request-pictures/bea571ecb6baa3e0406156d2c7e6b51c.webp. New to this ticket: the entrance dark panel is rounded while the opening above is a slab (the panel shape; its height is FIX.792).
+- REQ-62, request 07f4b7ee7c92bb0b456c838a38e7204a, 2026-12-01 22:11, room A Hidden Tunnel (101110): "Exit norht is half covered with walls. door opens, but the wall doesnt."; picture <keep>/finds/request-pictures/07f4b7ee7c92bb0b456c838a38e7204a.webp.
+- REQ-79, request 49aec538768a3bef6ac0bd1626b95132, 2026-12-01 22:42, room End of Animal Track (13189): "This entrance lacks a door"; picture <keep>/finds/request-pictures/49aec538768a3bef6ac0bd1626b95132.webp.
+- REQ-86, request f3e5ca718eaa9fb895d2058bb33b0661, 2026-12-01 23:38, room Dark Dry Cave (8438): "The cave has no opening to the south. there is a clean exit without a doorleaf or so, but nothing"; picture <keep>/finds/request-pictures/f3e5ca718eaa9fb895d2058bb33b0661.webp.

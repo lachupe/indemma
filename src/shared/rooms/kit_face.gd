@@ -259,7 +259,11 @@ static func table() -> Dictionary:
 				files[piece] = str((row["files"] as Dictionary)[piece])
 			if not WallKitRule.variants_of(kit, piece).is_empty():
 				variants[piece] = WallKitRule.variants_of(kit, piece)
-		out[kit] = {"base": WallKitRule.base(kit), "files": files, "variants": variants,
+		var whole: Array[String] = []          # FIX.793 S1: the pieces whose file is a whole wall (WallKitRule.whole_file()): laid once a slot
+		for piece: String in files:
+			if WallKitRule.whole_file(str(files[piece])):
+				whole.append(piece)
+		out[kit] = {"base": WallKitRule.base(kit), "files": files, "variants": variants, "whole": whole,
 			"share": float(row.get("detail_share", WallKitRule.VARIED_SHARE)) / WallKitRule.VARIED_SHARE,
 			"own": rgb(WallKitRule.tint_of(kit)) if WallKitRule.own_colour(kit) else null}
 		var clear: Vector3 = WallKitRule.gate_clear(kit, Vector3.ZERO)

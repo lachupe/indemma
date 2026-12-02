@@ -106,7 +106,8 @@ One idea: **every land or growth word the reading holds becomes an ASK with one 
    terrain (trees on a MOUNTAINS room that reads forest; none on a camp path that reads cut; standing undergrowth on the floor
    for `under: whole`). Delete ForestStand.kind_of()'s region/name logic and the `deep` override as deciders (they become rows
    of the default table). Extend lc-3's name facts (tools/land_fields.py NAME_KEYS) with growth words: Bald, Forested, Thorny,
-   Dense, Barren (the user, MAPEDIT.1194: the name outranks the description for the top's cover: record as an ADR).
+   Dense, Barren. They rank BELOW the room's words (ADR 0211, the user 2026-12-02 on MAPEDIT.1194: "keep the grass etc"): a
+   name fact applies only where the description names no cover or growth of its own.
 7. **A hand lever.** data/overlays/growth_hand.json (room -> trees/under/bare, with reason and request), read by step 6 above
    name and words. Map-edit workers get the lever the four tickets said was missing.
 8. **Delete** after the steps: the letter-from-words write, the "cells" median for fronted land spaces, kind_of()'s tables as
@@ -149,6 +150,8 @@ After each package, off-screen pictures and the ask table's rows (met / got):
 
 | item | room | what | cause |
 |---|---|---|---|
+| REQ-20 | 22650 | the peak is not part of the terrain any more (outdoor room stacked on storey 1) | added 2026-12-02 |
+| REQ-76 | 14631 | the land skin torn round a tree platform (outdoor rooms stacked on storey 1) | added 2026-12-02 |
 | MAPEDIT.652 | 3481 | cliff north not drawn, Drawn claimed | faces (3) |
 | MAPEDIT.1105 | 11924 | bridge hangs, no landing | statements, deck ends (5) |
 | MAPEDIT.1106 | 11897 | lift the room, out of the water | statements (5) |
@@ -193,8 +196,8 @@ Possibly the same kind, to check against the ask table before assigning (heights
   light class, not land words.
 - REQ-38, the fence part ("the fence south should cover the WHOLE side"): a side course on a half-cell room; the walls class.
 - MAPEDIT.1194, the grass part ("there is grass"): the room's words say "sides clad in grass, moss and young conifers", so the
-  cover is right by the words. It is new information from the user (the name outranks the description); step 6 takes it as a
-  name-fact rule with an ADR, not as a cover bug.
+  cover is right by the words. The user decided 2026-12-02 (ADR 0211): the words outrank the name, keep the grass; the
+  ticket is closed with no change.
 - REQ-36: partly a plain request (how deep the user wants the stream); step 5 only makes it expressible.
 - Process: 7 of the 9 broken tickets were never worked and were staged as landed by the 2026-12-01 sweep; the pipeline analyst's.
 
@@ -206,3 +209,14 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-20, request 6199e6cf145b05298ed1c161e60d157b, 2026-12-01 21:07, room On Top of the Huge Rock (22650): "this peak is somehow completelly broken - it is not part of terrain anymore, but it has to be. Also the ledge flickers"; picture <keep>/finds/request-pictures/6199e6cf145b05298ed1c161e60d157b.webp. New to this ticket: the peak is not part of the terrain any more (outdoor room stacked on storey 1).
+- REQ-39, request aac7a873d81abe110e87dba18e1dfe9c, 2026-12-01 21:33, room Isolated Rocky Hill (116754): "this room is not much of a hill now, but it should be. It has oversight of fornost to the south ..."; picture <keep>/finds/request-pictures/aac7a873d81abe110e87dba18e1dfe9c.webp.
+- REQ-56, request 24b24c2dc5d4089ca4e844d4e175b243, 2026-12-01 21:55, room Dense Forest (17535): "Why, is, this, a hill? Fable list"; picture <keep>/finds/request-pictures/24b24c2dc5d4089ca4e844d4e175b243.webp.
+- REQ-76, request 68a8344c9b42df4f53a00b4a401aff9b, 2026-12-01 22:38, room In the Tree (14631): "terrain is broken around this tree platform"; picture <keep>/finds/request-pictures/68a8344c9b42df4f53a00b4a401aff9b.webp. New to this ticket: the land skin torn round a tree platform (outdoor rooms stacked on storey 1).

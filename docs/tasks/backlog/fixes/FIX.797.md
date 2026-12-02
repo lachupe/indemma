@@ -186,6 +186,8 @@ Items of this folder:
 
 | item | room | what |
 |---|---|---|
+| REQ-41 | 5049 | the castle model shows lines above its walls (a model mesh fix, skill indemma-fix-models) | added 2026-12-02 |
+| REQ-43 | 5049 | the castle model floor colour does not match the land | added 2026-12-02 |
 | REQ-51 | 9578 | 5-storey house for a one-storey building (hash pick) |
 | MAPEDIT.1129 | 9576 | the same house: "4 storey cottage ... almost never fitting" |
 | MAPEDIT.1114 | 4682 | too many storeys east (the same piece); the "in THIS room" half is a layout line |
@@ -271,7 +273,11 @@ Also to close with it: FEAT.393 (superseded by this ticket), FIX.785's remaining
 
 ## Open for the user
 
-1. REQ-31: which L building for 107213, the way station's piece or a new one?
+1. REQ-31 (107213 Hidden Courtyard, "place the L shaped building we have here!"): answered 2026-12-02. The user: "there is
+   some station or terminal, it should be placed in a similar L situation nea grey havens. There were tickets about it."
+   So: the way station's L piece (`building:gamma-house-way-station`, installed as `icons_way_station_gamma`; MAPEDIT.229,
+   FEAT.172, FEAT.393 section "Way station"), laid as there: wings along two sides of the room, in a corner. REQ-31 (still
+   a request on the Worker) takes this answer when filed; step 5's hand row carries it.
 2. Order: the visible cottages and villages first (steps 4, 3), or the record first (steps 1, 2)? Recommended: 4 and 3 first.
 3. Not checked here: whether FIX.785's band counts the five "no plate" hand models; and room 21's lines (REQ-58, REQ-59) were
    judged from the pictures only.
@@ -284,3 +290,22 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-12, request 4fc2b772d5749cfd5c23b5c4cefc7eae, 2026-12-01 20:54, room At the Outer Castlegate (11446): "very impressive! But i'd scale the gate down a bit. right now it is bigger then the rest of the castle items"; picture <keep>/finds/request-pictures/4fc2b772d5749cfd5c23b5c4cefc7eae.webp.
+- REQ-15, request 388b8c30f59679a1632eb429bdf9951f, 2026-12-01 20:59, room Sinister Burrow (115709): "Not quite as expected. The hanging man is half eaten by the ceiling. ANd there is an opening up"; picture <keep>/finds/request-pictures/388b8c30f59679a1632eb429bdf9951f.webp.
+- REQ-23, request 58f38784fc241b30ae4babe9a3fb4dc9, 2026-12-01 21:11, room Trail near a Village (104581): "west must be a village, with entrances from W, E and N, but not S."; picture <keep>/finds/request-pictures/58f38784fc241b30ae4babe9a3fb4dc9.webp.
+- REQ-31, request 18e87ba04657e8d58bd66c4066eb587a, 2026-12-01 21:20, room Hidden Courtyard (107213): "Also, place the L shaped building we have here!"; picture <keep>/finds/request-pictures/18e87ba04657e8d58bd66c4066eb587a.webp.
+- REQ-41, request 2ba1e459fa9e04587889b6eeaeeac6b6, 2026-12-01 21:35, room Before the Castle Gate (5049): "the model needs some fixing. Blender it? See this lines above the walls?"; picture <keep>/finds/request-pictures/2ba1e459fa9e04587889b6eeaeeac6b6.webp. New to this ticket: the castle model shows lines above its walls (a model mesh fix, skill indemma-fix-models).
+- REQ-43, request 42c20af48815205891f463c462f71809, 2026-12-01 21:36, room Before the Castle Gate (5049): "may be the floor needs to go too. it's just too different colour"; picture <keep>/finds/request-pictures/42c20af48815205891f463c462f71809.webp. New to this ticket: the castle model floor colour does not match the land.
+- REQ-44, request 8e7e5cb2ca077dc5ddae26856fcd4bae, 2026-12-01 21:38, room Before the Gate (5567): "It could be a bit higher and a bit bigger, i guess. i mean the castle. The boulder south if bigger then the castle."; picture <keep>/finds/request-pictures/8e7e5cb2ca077dc5ddae26856fcd4bae.webp.
+- REQ-49, request 0a51c29c11b2a0780597984b9b5b87af, 2026-12-01 21:46, room Southward Bend in the River (21446): "WTF. We generated a nice elven boathouse and I saw it placed in game. Now it's gone again. WTF. FABLE THIS TOO"; picture <keep>/finds/request-pictures/0a51c29c11b2a0780597984b9b5b87af.webp.
+- REQ-51, request e5039a7a011a0b62b08ea552477e5887, 2026-12-01 21:48, room Bee Farm (9578): "Ok, this is not funny. This is a one storey, small building to the north. How is it getting a like 5 storey building assigned? How is this happening? Fable list of bugs again"; picture <keep>/finds/request-pictures/e5039a7a011a0b62b08ea552477e5887.webp.
+- REQ-58, request 4c84d194f52235a7d53e6fd9cd902d62, 2026-12-01 22:00, room Felak Baruk (21): "thats not the way to use the hanging thing. description even states its a STALAGMITE. Fable it"; picture <keep>/finds/request-pictures/4c84d194f52235a7d53e6fd9cd902d62.webp.
+- REQ-59, request 313e632ee110289e83d9727ffb61adff, 2026-12-01 22:01, room Felak Baruk (21): "and where are all the axes????"; picture <keep>/finds/request-pictures/313e632ee110289e83d9727ffb61adff.webp.
+- REQ-72, request db1c72a040424b7b5b4b4c0b856f58f2, 2026-12-01 22:27, room Covered Bridge over Loseithel (118836): "this eastern entrance should be a small hut RIGHT next to the bridge on the eastern side"; picture <keep>/finds/request-pictures/db1c72a040424b7b5b4b4c0b856f58f2.webp.

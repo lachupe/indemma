@@ -109,3 +109,11 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/cave-wood-453
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-26, request 36838477a2b1881adddc02c79cf4bbca, 2026-12-01 21:16, room Tunnel around a Huge, Gnarled Trunk (107037): "No, no, no - all this tunnels are huge gnarled TRUNKS. Not rock. This whole place is above ground in the air in tops of the trees. If you do a tunnel, then do it rood trunk like."; picture <keep>/finds/request-pictures/36838477a2b1881adddc02c79cf4bbca.webp.

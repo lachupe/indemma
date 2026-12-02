@@ -144,6 +144,7 @@ Size: L in total (M + M + M). The first package alone removes the 45,000 hanging
 
 | Item | Room | What | By which step |
 |---|---|---|---|
+| REQ-35 | 8537 | a bridge whose sides look broken (sides held `bridge`; the gorge cliffs and the deck seating) | added 2026-12-02 |
 | REQ-19 | 8442 Broken Trail | "strange stones flying in the air" north (the peak wish is not covered) | 1-5 |
 | REQ-61 | 5925 On a Rocky Hilltop | "flying round things ... a boulder" | 1-5 |
 | REQ-65 | 15690 Hidden Camp | "flying wall" | 1-5 |
@@ -186,3 +187,16 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-01, request 787be135079efb34d796ddf97bc0105e, 2026-12-01 20:32, room Among the Trees (3959): "no ground beneeth the house north. Somehow terrain is again broken. Fable to review it!"; picture <keep>/finds/request-pictures/787be135079efb34d796ddf97bc0105e.webp.
+- REQ-04, request 0190f8dfcc8777abc10868bf137c40ee, 2026-12-01 20:34, room End of the Old Street (3973): "the building south is flying on no-terrain. Fable!"; picture <keep>/finds/request-pictures/0190f8dfcc8777abc10868bf137c40ee.webp.
+- REQ-35, request b4981d99bed3963542ce15186aa656dd, 2026-12-01 21:26, room A Creaking Bridge (8537): "The sides are completelly broken. FABLE IT"; picture <keep>/finds/request-pictures/b4981d99bed3963542ce15186aa656dd.webp. New to this ticket: a bridge whose sides look broken (sides held `bridge`; the gorge cliffs and the deck seating).
+- REQ-61, request ba029f6b953b278ba7d34a029229437c, 2026-12-01 22:10, room On a Rocky Hilltop (5925): "What are this flying round things? pointing mouse at them states a boulder"; picture <keep>/finds/request-pictures/ba029f6b953b278ba7d34a029229437c.webp.
+- REQ-65, request 8405e673061d5d74f6cd5a8f7bc6b7f7, 2026-12-01 22:18, room Hidden Camp (15690): "WTF is this flying wall? How does it happen? Why?"; picture <keep>/finds/request-pictures/8405e673061d5d74f6cd5a8f7bc6b7f7.webp.
+- REQ-71, request d5d929b138e336f36bcb7cf281efa9d1, 2026-12-01 22:26, room On the Bank of a River (118834): "The bridge is flying in the air. put some ground below its contact with the room!"; picture <keep>/finds/request-pictures/d5d929b138e336f36bcb7cf281efa9d1.webp.

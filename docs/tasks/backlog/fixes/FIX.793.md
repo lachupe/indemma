@@ -142,10 +142,28 @@ After each slice's package bake, the records first (the scratch census in walls.
 - S5: 116335 hewn walls show stone grain; 12338 earth walls not blocky; 14961 one stone with rime; 4725's stair in stone.
 - The user's look is owed on S1, S2 and S4 (first visible changes).
 
+## The user on houses, miniatures and instance icons (2026-12-02)
+
+> The was a ticket, wither pulled or not - about new houses being small and actually placed correctly, but the issue being
+> that the houses do not control their surrounding exits. There is a cottage, or new small house and a miniature. When you
+> enter it, the walls are drawn. When you leave, the hosluse appears. Neat mechanic. But the house as the map states, should
+> block S, E exits, for example. And right now there is just the house standing in the open. Exits are fully free. Thisbis
+> bothering me as a new gap in design
+
+So: a side the map closes (no exit) beside a house, a miniature or an instance icon is closed in the world; where the model
+does not span it, the room owns the rest of the stretch and closes it (a fence, hedge or wall by the place). MAPEDIT.1322-1327.
+
 ## Covers
 
 | Item | Room | What | Slice |
 |---|---|---|---|
+| REQ-05 | 3978 | an iron gate with a plain fence beside it: the side course at a gate | added 2026-12-02 |
+| MAPEDIT.1322 | 116659 | no exit north, the side stands open | T4 + remainder |
+| MAPEDIT.1323 | 10236 | a door alone in the field, no fence beside it (held miniature) | T4 + remainder |
+| MAPEDIT.1324 | 13420 | no walls left and right of the cave entrance (held miniature) | T4 + remainder |
+| MAPEDIT.1325 | 13143 | an instance icon must close N and S | T4 + remainder |
+| MAPEDIT.1326 | 112685 | small houses leave N and W open | T4 + remainder |
+| MAPEDIT.1327 | 112717 | houses do not close the sides with no exit | T4 + remainder |
 | REQ-09 | 15929 An Old Barn | double walls in the miniature | S1 (+S2 outer face, S3 model shell) |
 | MAPEDIT.1317 | 3926 The Crown of Arnor Inn | dungeon walls inside the city | S2 |
 | REQ-67 | 116335 An Old Grave Chamber | quadruple walls, the opened exit still shut | S3, S4a (leaf with class B) |
@@ -187,3 +205,19 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-05, request 54dfc7fff1e4ae72e65c42f198a7f8de, 2026-12-01 20:35, room Entrance to the Burial Grounds (3978): "such an irongate looks weird with just a fence next to it"; picture <keep>/finds/request-pictures/54dfc7fff1e4ae72e65c42f198a7f8de.webp. New to this ticket: an iron gate with a plain fence beside it: the side course at a gate.
+- REQ-09, request e15803eac2c2ab63cc319f4c1816ffed, 2026-12-01 20:42, room An Old Barn (15929): "double walls in the miniature, hehe. FABLE IT!"; picture <keep>/finds/request-pictures/e15803eac2c2ab63cc319f4c1816ffed.webp.
+- REQ-18, request 9e406d9044df48739ef3f5965cf7a3de, 2026-12-01 21:02, room Rimy Cave (14961): "this cave consists of different materials - not quite normal, is it?"; picture <keep>/finds/request-pictures/9e406d9044df48739ef3f5965cf7a3de.webp.
+- REQ-40, request cfa23f1ed536e42c301cefbefeacdf40, 2026-12-01 21:34, room Castle Yard (5047): "walls loom from all sides. Replace this bushes and strange side-wall with proper numenorean ruin walls at least. Also north should be without opening around the gate"; picture <keep>/finds/request-pictures/cfa23f1ed536e42c301cefbefeacdf40.webp.
+- REQ-42, request 51087d2a39f3b01a9a19a9dd5d57f515, 2026-12-01 21:36, room Before the Castle Gate (5049): "and there. The old wall was not cleanly removed, i guess"; picture <keep>/finds/request-pictures/51087d2a39f3b01a9a19a9dd5d57f515.webp.
+- REQ-46, request cfb5f365e6d2bc422a07ea31ba706045, 2026-12-01 21:39, room Fallen Inn (4725): "this staircase up - wtf is that? Where is the texture? It's just plain gray"; picture <keep>/finds/request-pictures/cfb5f365e6d2bc422a07ea31ba706045.webp.
+- REQ-47, request 6df15fc75811adb6f3284ff911a10c16, 2026-12-01 21:41, room Dwellings in a Hidden Village (12338): "Something is wrong wioth the walls texture. its heavilly pixelated"; picture <keep>/finds/request-pictures/6df15fc75811adb6f3284ff911a10c16.webp.
+- REQ-67, request b37e93378c46673ab796f44b93bf4900, 2026-12-01 22:21, room An Old Grave Chamber (116335): "Double walls.  or actually quadrupple of walls. one double wall opens but the second set of double walls stays standing and the exit is still shut"; picture <keep>/finds/request-pictures/b37e93378c46673ab796f44b93bf4900.webp.
+- REQ-68, request fec4fb2dcd695288ff52be43ff48639c, 2026-12-01 22:22, room Troll Home (118892): "columns are in the rock walls"; picture <keep>/finds/request-pictures/fec4fb2dcd695288ff52be43ff48639c.webp.

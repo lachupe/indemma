@@ -485,11 +485,12 @@ func run() -> void:
 					# faint ribs just under it, and a veil hangs inside each walled side, clear at its foot and black
 					# where it meets the sheet, so the walls are lost in the dark by degrees.
 					var sheet_tones: Dictionary = {}
-					for tone: Color in (middle_room.ceiling.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray):
+					var lid_mesh: Mesh = middle_room.ceiling.mesh if middle_room.ceiling != null else null    # (FIX.765: none built is a red, not a crash)
+					for tone: Color in ((lid_mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray) if lid_mesh != null else PackedColorArray()):
 						sheet_tones[snappedf(tone.v, 0.01)] = true
 					check(sheet_tones.size() >= 4 and float(sheet_tones.keys().min()) * dark_lid.albedo_color.v < 0.04,
 						"Round %s the dark has faint ribs under its sheet: tones %s" % [centre, sheet_tones.keys()])
-					var veil := middle_room.ceiling.get_node_or_null(RoomCeiling.VEIL) as MeshInstance3D
+					var veil := middle_room.ceiling.get_node_or_null(RoomCeiling.VEIL) as MeshInstance3D if middle_room.ceiling != null else null
 					check(veil != null and veil.mesh != null, "Round %s the dark's layers hang in the room" % centre)
 					if veil != null and veil.mesh != null:
 						# Level sheets across the whole room, each taking more than the one under it, from under the usual
@@ -696,7 +697,10 @@ func joined(id: String, terrain: String, description: String, position: Array, e
 ## A ceiling mesh's triangles in its own frame, filed by the square unit of floor they lie over, so a ray only meets the few that could be in its way.
 var _probes: Dictionary = {}
 
+## A ceiling with no mesh (built empty) has nothing to meet: no faces (FIX.765: the 718 script errors that hid the hall checks).
 func probe_of(mesh: Mesh) -> Dictionary:
+	if mesh == null:
+		return {"faces": PackedVector3Array(), "buckets": {}}
 	var key: int = mesh.get_instance_id()
 	if _probes.has(key):
 		return _probes[key]

@@ -513,6 +513,29 @@ class StoreRepo(unittest.TestCase):
         self.assertEqual((code, stop), (0, ''), out)
         self.assertNotEqual(self.record(fresh)['packs']['world']['store'], main_world['store'])
 
+    def test_two_dropped_releases_in_turn_leave_main_its_land(self):
+        """FIX.791 9a (2026-12-02 06:12): two packages pushed their worlds before failing their gates; the second rotated
+        main's world off world-prev. world-prev now keeps the world the pushing checkout's record names (main's)."""
+        self.a.call(store_check.push)
+        main_record = self.a.read('indemma/data/store.json')
+        main_world = self.record(self.a)['packs']['world']
+        for name, grid in (('first', b'GRID-FIRST'), ('second', b'GRID-SECOND')):
+            package = Machine(self.tmp.name, name, self.remote)
+            package.write('indemma/data/store.json', main_record)       # a package's merge carries main's record
+            package.write('indemma/data/world/height_fine.bin', grid); package.baked(self.map, grid)
+            code, stop, out = package.call(store_check.push, take_mine=True)   # land.sh --bake pushes with --take-mine
+            self.assertEqual((code, stop), (0, ''), out)
+            prev = subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True,
+                                  text=True).stdout.strip()
+            self.assertEqual(prev, main_world['commit'], f'after the {name} dropped release, world-prev is main\'s world')
+        for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
+            run('git', '-C', self.remote, *args)
+        fresh = Machine(self.tmp.name, 'fresh', self.remote)
+        fresh.write('indemma/data/store.json', main_record); fresh.baked(self.map, self.grid)
+        code, stop, out = fresh.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertEqual(fresh.read('indemma/data/world/height_fine.bin'), self.grid)
+
     def test_map_warning_names_both(self):
         with self.a.here():
             self.assertEqual(store_check.map_warning(os.path.join(self.a.beside, 'adra.xml'), self.a.root), '')

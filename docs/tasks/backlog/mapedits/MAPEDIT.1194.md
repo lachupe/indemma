@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1194"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "540f82017c794e3826cfb2cf814b3a83"
 requested_at: "2026-11-25T22:42:35Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1194 — bald hill, it says
@@ -94,3 +92,12 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer 2026-12-02
+
+Question: Bald Hills' name says bald; its description says its sides are "clad in grass, moss and young conifers". Should
+the name outrank the description?
+
+> keep the grass etc, note it down, close the ticket
+
+Closed with no change: the words outrank the name for land and growth (ADR 0211). The hill already stands as its words say.
