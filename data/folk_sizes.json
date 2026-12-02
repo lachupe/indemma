@@ -1,0 +1,25 @@
+{
+ "about": [
+  "How tall a storey and a door are for each people (folk): the one home of the fact (facts.json `folk.sizes`, ADR 0215; Fable's size design, 2026-12-02).",
+  "A building is drawn no larger than its people's door and storey allow; a cave hollow dug for them is drawn as much larger as its `cave` columns say.",
+  "`base`: the mannish storey and roof rise (WallPieces.HEIGHT, MapRoof.RISE; tests/folk_sizes_smoke.gd holds them equal). A folk's storey is k x base.storey, its rise k x base.rise unless it states `rise`.",
+  "`door_tall`, `door_wide`: [least, most] units. `proposed`: Fable's numbers waiting for the user's look (slice 4); until then the drawn ones stand.",
+  "`cave`: a troll hold's hollow over the plain cave (bake/cave_shell/rooms.py Size: height, plan, way, head), moved here unchanged from FOLK_SIZE. FEAT.455 reconciles it with the built storey (k).",
+  "`words`: the culture words the bake reads (sites, picks) that name a row (dunlending is dunland's)."
+ ],
+ "base": {"storey": 4.15, "rise": 4.2},
+ "default": "mannish",
+ "folks": {
+  "mannish": {"k": 1.0, "door_tall": [2.2, 3.3], "door_wide": [1.2, 2.4]},
+  "dunland": {"k": 1.0, "door_tall": [2.2, 3.3], "door_wide": [1.2, 2.4]},
+  "hobbit": {"k": 0.7, "door_tall": [1.6, 3.6], "door_wide": [1.0, 2.3], "proposed": {"door_tall": [1.4, 2.3]}},
+  "dwarven": {"k": 0.85, "door_tall": [1.9, 2.8], "door_wide": [1.2, 2.4]},
+  "orc": {"k": 0.9, "door_tall": [2.0, 3.0], "door_wide": [1.1, 2.4]},
+  "elven": {"k": 1.1, "door_tall": [2.2, 3.6], "door_wide": [1.1, 2.2]},
+  "dunedain": {"k": 1.15, "door_tall": [2.5, 3.8], "door_wide": [1.3, 2.6]},
+  "troll": {"k": 1.75, "rise": 3.7, "door_tall": [3.9, 5.8], "door_wide": [2.5, 4.5], "cave": {"height": 1.32, "plan": 1.22, "way": 1.3, "head": 1.5}}
+ },
+ "words": {"numenorean": "dunedain", "dunadan": "dunedain", "arnorian": "dunedain", "men of westernesse": "dunedain", "dunlending": "dunland",
+           "hobbits": "hobbit", "dwarves": "dwarven", "dwarvish": "dwarven", "elves": "elven", "elvish": "elven", "orcs": "orc", "orcish": "orc",
+           "trolls": "troll", "trollish": "troll", "men": "mannish", "man": "mannish"}
+}

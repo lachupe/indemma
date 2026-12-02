@@ -19,7 +19,7 @@ extends RefCounted
 # Which one stands for a house: a hand's, where the space's `model` names one of the four; else by a hash of the
 # place (choose()), the first that fits counting on from there round the four, so a house keeps its model in every
 # build and after every restart, and houses vary. A model fits (fit()) when, scaled alike every way, it stays on the
-# ground the hill would have covered, its door is a door's size (DOOR_LEAST to DOOR_MOST) and it fills enough of that
+# ground the hill would have covered, its door is a door's size (FolkSize.door_least(HOBBIT) to door_most(HOBBIT)) and it fills enough of that
 # ground (FILL_LEAST): a long or odd footprint keeps the hill.
 #
 # Over the rooms of a house drawn in place (MapRoof), the model covers the rooms whole, scaled past a door's size, and
@@ -31,10 +31,9 @@ extends RefCounted
 ## The models' measurements (tools/blender/hobbit_hole_measure.py). Read through load(), whose resource cache keeps
 ## the parsed file.
 const DATA_PATH: String = "res://data/props/hobbit_holes.json"
-## How tall a model's round door may stand, at the least and the most: the hill's is 2.3 across, a portal's door 3.2
-## tall (PortalIcon.DOOR_HEIGHT); a little smaller is still a hobbit's door.
-const DOOR_LEAST: float = 1.6
-const DOOR_MOST: float = 3.6
+## How tall a model's round door may stand, at the least and the most: the hobbit row of data/folk_sizes.json (FolkSize.door_least(),
+## door_most() of HOBBIT, ADR 0215; today's 1.6 and 3.6 until the user's look at Fable's 1.4 and 2.3, its `proposed`).
+const HOBBIT: String = "hobbit"
 ## How much of the hill's ground, across and deep, a model must fill to stand for it.
 const FILL_LEAST: float = 0.55
 
@@ -49,23 +48,24 @@ const COSY_ACROSS: float = 8.5
 ## One rule for every imported house model (review 2026-10-18 E8, 2178 A Path Leading North: hobbit_mossy_house over 114942 Lomek's
 ## Warm And Cozy Smial stood 13.7 tall and hobbit_stone_cottage over 2176 A Small Farmhouse 9.6, in their files' own saturated orange
 ## and green, beside the kit's half-timbered houses at 4.15 to their eaves): the tallest one stands is a kit house of one storey, its
-## eaves and its roof's rise over its rooms' floor (MapRoof.BASE + RISE), its door no taller than DOOR_MOST (house_scale()); over
+## eaves and its roof's rise over its rooms' floor (MapRoof.BASE + RISE), its door no taller than FolkSize.door_most(HOBBIT) (house_scale()); over
 ## rooms drawn in place only a model that still covers HOUSE_COVER of them at that size stands (MapRoof.build_turf_model()), else
 ## the hill; and its colours drawn through the palette as the kit's are, pulled toward their own brightness (Palette.shade() at
 ## HOUSE_SATURATION, house_material()).
-const HOUSE_TALLEST: float = MapRoof.BASE + MapRoof.RISE
+## No house model stands taller than one storey and its roof: FolkSize.one_storey() of the default folk (MapRoof.BASE + RISE; the
+## hobbit row's after the user's look).
 const HOUSE_COVER: float = 0.9
 const HOUSE_SATURATION: float = 0.4
 const HOUSE_TINT := Color(0.93, 0.91, 0.86)
 
 ## The scale a house model of `height` (and a round door `door_height` tall, 0 for none known) stands at, at most `wanted`: no taller
-## than HOUSE_TALLEST, its door no taller than DOOR_MOST.
+## than FolkSize.one_storey(""), its door no taller than FolkSize.door_most(HOBBIT).
 static func house_scale(wanted: float, height: float, door_height: float = 0.0) -> float:
 	var scale: float = wanted
 	if height > 0.0:
-		scale = minf(scale, HOUSE_TALLEST / height)
+		scale = minf(scale, FolkSize.one_storey("") / height)
 	if door_height > 0.0:
-		scale = minf(scale, DOOR_MOST / door_height)
+		scale = minf(scale, FolkSize.door_most(HOBBIT) / door_height)
 	return scale
 
 ## A house model's material drawn in the world's palette (Palette.shade() at HOUSE_SATURATION); one that is no StandardMaterial3D as
@@ -168,9 +168,9 @@ static func cosy(seed: String, ground: Rect2, hand: String = "") -> Dictionary:
 ## .smial_ground()): in that frame, from its front at ground.position.y, where the hill's round door is, back to the
 ## feet of its banks, across to their feet either side. The model is turned so that its front faces -Z, its front on
 ## the front of the ground, its door in the middle of it, and scaled alike every way to the largest that keeps it on
-## the ground and its door no taller than DOOR_MOST. {"name", "path", "scale", "transform" (the file's frame
+## the ground and its door no taller than FolkSize.door_most(HOBBIT). {"name", "path", "scale", "transform" (the file's frame
 ## to the ground's), "door" (its door's middle), "out" (the way it faces), "door_height", "size"}; {} where it does not
-## fit: its door smaller than DOOR_LEAST, or it fills less than FILL_LEAST of the ground across or deep. `hand` for a
+## fit: its door smaller than FolkSize.door_least(HOBBIT), or it fills less than FILL_LEAST of the ground across or deep. `hand` for a
 ## hand's choice, which stands whatever it fills. `small` for a cosy home (cosy()): its door no taller than COSY_DOOR,
 ## the whole no more than COSY_ACROSS across, and standing in the middle of the ground, not at its front.
 static func fit(name: String, ground: Rect2, hand: bool = false, small: bool = false) -> Dictionary:
@@ -190,7 +190,7 @@ static func fit(name: String, ground: Rect2, hand: bool = false, small: bool = f
 	if small:
 		scale = minf(scale, minf(COSY_DOOR / door_height, COSY_ACROSS / maxf(high.x - low.x, deep)))
 	var size := Vector3(high.x - low.x, high.y - low.y, deep) * scale
-	if not hand and (scale * door_height < DOOR_LEAST or size.x < FILL_LEAST * ground.size.x
+	if not hand and (scale * door_height < FolkSize.door_least(HOBBIT) or size.x < FILL_LEAST * ground.size.x
 			or size.z < FILL_LEAST * ground.size.y):
 		return {}
 	# Turned half round, the file's +Z front to -Z and its +X to -X.

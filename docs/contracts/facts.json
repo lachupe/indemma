@@ -577,6 +577,41 @@
    "state": "open"
   },
   {
+   "id": "folk.sizes",
+   "sees": "how tall a storey and a door are for each people: a hobbit's door, a man's storey, a troll hold's hollows",
+   "stage": "shared data",
+   "owner": "data/folk_sizes.json",
+   "record": "data/folk_sizes.json",
+   "readers": [
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "bake/cave_shell/rooms.py",
+    "bake/side_small.py",
+    "src/runtime/rooms/smial_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "FOLK_SIZE\\s*=\\s*\\{",
+     "known": [],
+     "removed_by": "ADR 0215 slice 1 (cave_shell's table moved into the file)"
+    },
+    {
+     "pattern": "^\\s*(const\\s+)?(DOOR_MOST|DOOR_LEAST|HOUSE_TALLEST)\\s*(:\\s*\\w+\\s*)?=\\s*[\\d.]",
+     "known": [],
+     "removed_by": "ADR 0215 slice 1 (SmialModel and side_small read the file)"
+    }
+   ],
+   "guards": [
+    "tests/test_folk_sizes.py",
+    "tests/folk_sizes_smoke.gd",
+    "tests/portal_icons_smoke.gd"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd: a hobbit's house placed in the game has its door within the hobbit row (FolkSize.door_least(SmialModel.HOBBIT)..door_most())",
+   "ticket": "FEAT.271 (Fable's size design, slice 1); FEAT.455 (the troll row)",
+   "state": "settled"
+  },
+  {
    "id": "miniature.storeys",
    "sees": "a miniature's storeys and ground cells",
    "stage": "4 bake Godot steps",

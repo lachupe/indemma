@@ -68,6 +68,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | how a plate's rim eases toward a way (`plate.rim`) | shared rule | `src/shared/map/height/plate_rim.gd` | none | settled (FIX.795 (way_records.py radius_toward(): no Python copy)) |
 | a way-in model: its piece, size and seat (`wayin.model`) | 3 bake Python | `bake/entrance_fronts.py` | none | open (FIX.797 (the game picks nothing)) |
 | how big a building is (`building.size`) | 1-3 hand and bake | `planned: one source (FIX.797 / the houses review)` | none | open (FIX.797) |
+| how tall a storey and a door are for each people: a hobbit's door, a man's storey, a troll hold's hollows (`folk.sizes`) | shared data | `data/folk_sizes.json` | none | settled (FEAT.271 (Fable's size design, slice 1); FEAT.455 (the troll row)) |
 | a miniature's storeys and ground cells (`miniature.storeys`) | 4 bake Godot steps | `bake/steps/bake_answer.gd` | 1 | open (FIX.800 step 7) |
 | the look of a street's floor (`street.look`) | 4 bake Godot steps | `src/shared/map/material_rule.gd:street_floor` | 1 | open (FIX.800 step 7) |
 | which textures a room's floor kind takes (`floor.textures`) | shared rule | `src/shared/map/material_rule.gd` | 2 | open (FIX.800 step 7) |
