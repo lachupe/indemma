@@ -18,7 +18,7 @@ The model, the six cases (first release, update, another update, bug fix, rollba
 1. **Which case.** New MAJOR (a new base on GitHub Releases) when the delta would pass half the base or the 5 GB
    budget, a pack is dropped, or the user calls a major; otherwise a delta (MINOR for an update, PATCH for a fix).
    Read the current base and delta: the newest GitHub release (`gh release list --repo lachupe/indemma`) and the
-   delta manifest (`curl -s https://indemma-releases.mume3d.workers.dev/delta/manifest.json`).
+   delta manifest (`curl -s https://releases.indemma.workers.dev/delta/manifest.json`).
 2. **The commit.** A `main` commit with a recorded map-tier result (`tools/gate_results.py`); its reds named or fixed.
    Ask the user before any release that players will get: the version, what is in it, the reds.
 3. **Promote** (the integrator only): `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..]` dry run, then
