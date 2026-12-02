@@ -1113,7 +1113,7 @@ def verify(result, world, edges, doc, ground):
         if rec.get("secret") or ent.get("state") == "secret" or rec.get("blocker") == cn.CANOPY:
             continue        # (a tree room's canopy: its gap is cn.lay()'s, nothing stands on the ground to run)
         if e["key"] in ((result.get("ring") or {}).get("tower_sides") or ()) or ((rec.get("enclosure") or {}).get("run") or {}).get("to_corner") is False: continue      # FIX.540: a gate tower over the way is its enclosure; a free way has none (a model front, a free arch)
-        ps_e = result["pieces"].get(e["key"], [])
+        ps_e = result["pieces"].get(e["key"], []) + result["pieces"].get(((result.get("ring") or {}).get("apart") or {}).get(e["key"], ""), [])      # FIX.765: a ring's gate on the side: its flanks are the way's run
         spans = blocking_spans([p for p in ps_e if p.role != "frame"], sm.scale_of(world, e))
         land = sm.land_closed(sys.modules[__name__], world, e, g, ground)      # FEAT.210: a small room's on its room-unit side, as laid
         u0, u1 = uc - w / 2, uc + w / 2

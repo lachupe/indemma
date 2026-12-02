@@ -357,6 +357,20 @@ class OwnSideBehindTheRing(unittest.TestCase):
         self.assertFalse(ring.ringed(world, "b"))      # a town's street keeps the ring as its closure (FIX.530's wall replaced)
 
 
+class GateInAWholeWall(unittest.TestCase):
+    """FIX.765 (decided by Fable 2026-12-02 at Fornost's 3902 west: "a DOOR way through a town ring is the ring's gate, never a ruin_breach"):
+    in a town whose words name its walls ruined, the ring's sides are ruined, but the side a way goes out through is the gate in a whole wall."""
+
+    def test_the_gate_side_of_a_ruined_ring_is_whole(self):
+        world, edges = town({"t1": (0, 0)}, others={"f1": (1, 0)}, texts={"t1": "The crumbling city walls lie in ruins all around."})
+        for e in edges:
+            if e["key"] == "f1:west|t1:east":
+                e["kind"] = "opening"
+        rows = ring.plan(world, edges)
+        self.assertTrue(rows["f1:west|t1:east"]["gate"])
+        self.assertFalse(rows["f1:west|t1:east"]["ruined"], "the gate's side stands whole")
+        self.assertTrue(rows["t1:north|"]["ruined"], "the ring's other sides keep the ruin the words name")
+
 class GemRing(unittest.TestCase):
     """FIX.773 (the user, 2026-12-01, of Bree's icon: "Why doesn't east gate of bree have the dike or this brush wall?"): a drawn gem whose
     enclosure is a course (Bree's hedge) has its ring laid by the town's ring, the side pass's hedge body, along the gem's rectangle with a
