@@ -42,8 +42,6 @@ const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
-## A ceiling lost in darkness.
-const UNSEEN: Color = Color(0.012, 0.011, 0.012)
 ## Units round the line from the camera to the figure where the rock's top is left out.
 const CUT_RADIUS: float = 4.0
 
@@ -289,7 +287,7 @@ func set_secret_cuts(cuts: PackedVector4Array) -> void:
 
 func dark_material() -> Material:
 	if not _materials.has("#dark"):
-		_materials["#dark"] = MaterialLibrary.standard(UNSEEN, 1.0, MaterialLibrary.UNSHADED)
+		_materials["#dark"] = MaterialLibrary.standard(CaveLight.unseen(), 1.0, MaterialLibrary.UNSHADED)   # a ceiling lost in darkness: the dark's own record
 	return _materials["#dark"]
 
 ## Keeps the figure in sight from above: the rock's top is left out between the camera and `focus` (global).

@@ -54,7 +54,7 @@ void fragment() {
 	// Underground the far cells are rock rather than country, and no light of ours reaches
 	// them: this batch is unshaded, so the sky has to take them away here. Near cells keep
 	// half their colour, which is what leaves the plan of the place readable; past `reach`
-	// they go out into the rock's backdrop (MapLighting.ROCK_BACKDROP, and ROOFED_BACKDROP, the
+	// they go out into the rock's backdrop (CaveLight.backdrop(), under a roof and under rock, the
 	// same) as it comes out on screen -- not into black, which is what the old near-black
 	// (0.020, 0.020, 0.026) was beside it (TODO 5.2). The value is sRGB as every colour here (to_output()),
 	// matched to the backdrop by eye in an off-screen capture, not taken from the Color.

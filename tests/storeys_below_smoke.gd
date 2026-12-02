@@ -221,7 +221,7 @@ func run() -> void:
 	# Without the word: a storey alone, as before.
 	await go("c-T1")
 	check(not app.lighting.over_void and ((app.lighting.target(RoomSky.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color)
-		.v >= MapLighting.ROCK_BACKDROP.v - 0.001, "In the cave without the word the backdrop is no darker than the rock's, as before")
+		.v >= CaveLight.backdrop().v - 0.001, "In the cave without the word the backdrop is no darker than the rock's, as before")
 	check(window.active_frame == &"cave" and drawn() == names("c-", ["T1", "T2"]), "On the cave's top its storey is drawn alone: %s" % [drawn()])
 	check(window.lowest_storey == layout.storey_of("c-T1") and window.surround.level == layout.storey_of("c-T1")
 		and window.drawn_storey == layout.storey_of("c-T1"), "kept, drawn and surrounded as its own storey")

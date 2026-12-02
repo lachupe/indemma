@@ -1,0 +1,62 @@
+class_name CaveLight
+extends RefCounted
+## One record of the dark under rock and under a roof (FIX.796 step 1): what stands behind the rooms, the haze the far walls fade into,
+## the void down a shaft, a ceiling lost in darkness, and the carried light's strength and reach there. Every one of these reads here;
+## none is a free number of its own drawer.
+##
+## Why: the backdrop under rock was a constant (0.14, 0.13, 0.12), tuned in October when the lit cave walls came out at about 0.18 on
+## screen. The caves since became the shell's dark rock, its 0.012 dark sheets and a lantern pool; the constant stayed, and it was the
+## brightest large area of every cave picture (MAPEDIT.1251 at 97368, REQ-64 at 61: "some light still comes in in the far distance";
+## the grey behind MAPEDIT.1257, 1261, REQ-33, REQ-69). The fog by depth paints far rock towards that colour, so a dark far wall was
+## drawn lighter with distance and the band kept its distance from the eye. Now the backdrop is DERIVED from the darkest rock the
+## shell is drawn in, lit by the underground fill alone (what MapLighting.flat_light() reads of the environment), and is a share
+## under it: fog under rock only ever darkens (tests/lighting_smoke.gd, "dark:").
+
+## The darkest rock a cave shell is drawn in: a frame's `rock` (data/cave_shell_pilot.json; the shell's default, CaveShellFile.look_of(),
+## is 6a6058, lighter). A frame given darker rock lowers this with it.
+const DARKEST_ROCK: Color = Color(0.31, 0.29, 0.278)
+## The fill under rock (MapLighting.SKIES' UNDERGROUND `ambient` and `ambient_color`): the only light the far rock has, the carried
+## light and the room lamps reaching the near rooms only.
+const FILL: float = 0.55
+const FILL_COLOR: Color = Color(0.47, 0.48, 0.52)
+## How much of the darkest lit rock's tone the backdrop and the haze are: a share under it, so that nothing behind a room or far down a
+## hall is lighter than the rock in front of it (the ticket's DARKEST_LIT * 0.5).
+const BACKDROP_SHARE: float = 0.5
+## The void down a shaft (MapLighting.over_void), against the backdrop: darker, so each level down is darker than the one over it
+## (it was 0.03 against the old 0.14; now about 0.03 against 0.043).
+const VOID_SHARE: float = 0.7
+## A ceiling lost in darkness (the cave shell's dark sheet, CaveShellDraw.dark_material()), against the backdrop (it was 0.012).
+const UNSEEN_SHARE: float = 0.28
+## The carried light under rock: its strength (MapLighting.SKIES' UNDERGROUND `lantern`) and how far its pool reaches (the omni's
+## attenuation there: lower is a flatter, wider pool). MAPEDIT.1257 ("the light of the lantern should be stronger", 101448) is a
+## tuning wish set with the user in one look, since lantern, fill and backdrop only read right together: the proposal is 0.6 -> 1.1,
+## a pool of about three body lengths. Until that look they stay as they were.
+const LANTERN: float = 0.6
+const LANTERN_FALLOFF: float = 0.55
+
+## `albedo` (sRGB) lit by an ambient fill of `strength` in `colour` (sRGB), as the screen shows it (sRGB): the renderer lights a
+## surface's albedo by the ambient light in linear light, as flat_light() takes it (colour turned linear times its strength).
+static func lit(albedo: Color, colour: Color, strength: float) -> Color:
+	var a: Color = albedo.srgb_to_linear()
+	var f: Color = colour.srgb_to_linear()
+	return Color(a.r * f.r * strength, a.g * f.g * strength, a.b * f.b * strength).linear_to_srgb()
+
+## The darkest rock as the underground fill alone shows it on screen.
+static func darkest_lit() -> Color:
+	return lit(DARKEST_ROCK, FILL_COLOR, FILL)
+
+## What is behind the rooms under rock and under a roof, and the haze the far walls fade into: a share under the darkest lit rock.
+static func backdrop() -> Color:
+	return _share(BACKDROP_SHARE)
+
+## The void down a shaft seen from over it.
+static func void_dark() -> Color:
+	return _share(BACKDROP_SHARE * VOID_SHARE)
+
+## A ceiling lost in darkness.
+static func unseen() -> Color:
+	return _share(BACKDROP_SHARE * UNSEEN_SHARE)
+
+static func _share(share: float) -> Color:
+	var rock: Color = darkest_lit()
+	return Color(rock.r * share, rock.g * share, rock.b * share)
