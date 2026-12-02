@@ -1493,6 +1493,24 @@
    "state": "settled"
   },
   {
+   "id": "link.quality",
+   "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/link_quality.gd:LinkQuality",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/link_status.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/link_quality_smoke.gd"
+   ],
+   "drawn_check": "tests/link_quality_smoke.gd (the mark's words, colour band and tooltip, built-in core and separate MMapper)",
+   "ticket": "FEAT.465",
+   "state": "settled"
+  },
+  {
    "id": "collector.mode",
    "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
    "stage": "6 game",
