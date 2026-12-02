@@ -7,7 +7,7 @@ sites and the play zones); the game only reads it (src/shared/map/room_floors.gd
 no floor of its own (the terrain-gated floor_kind / street gating of RoomMaterials is deleted; tests/test_room_floors.py forbids it).
 
 One reader of the words: stated_floor() below reads the readings' materials row (the census, tools/materials_census.py, and this
-step share it). One table of textures: the game's own (src/shared/map/material_rule.gd FLOOR_KINDS, read from the file by game_tables(),
+step share it). One table of textures: data/floor_kinds.json, the game's and the bake's (game_tables(),
 plus flagstones, the paving every plate already lays): a stated floor with no texture there (carpet: a rug prop, not a floor) is
 listed under `no_texture` and keeps today's paint, never invented.
 
@@ -31,14 +31,13 @@ import argparse
 import collections
 import json
 import os
-import re
 
 from bake import keys as room_keys
 from bake import paths
 from bake.paths import ROOT
 
 FILE = "room_floors.json"
-GAME_FILE = os.path.join(ROOT, "src", "shared", "map", "material_rule.gd")
+KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
 MATERIALS = os.path.join(ROOT, "data", "overlays", "readings_materials.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
 HAND = os.path.join(ROOT, "data", "overlays", "readings.json")   # the hand layer over the readings' materials (MapOverlay order)
@@ -50,12 +49,11 @@ EVERY_KIND = ("INDOORS", "UNDERWATER")    # the terrains that laid any kind of t
 PAVING = "flagstones"                     # kind 0 of the shader: the paving every plate already lays
 
 
-def game_tables(path=GAME_FILE) -> dict:
-    """{"FLOOR_KINDS": {kind: n}} of material_rule.gd, read from the file (the game's one table of the floors it has a texture for)."""
+def game_tables(path=KINDS_FILE) -> dict:
+    """{"FLOOR_KINDS": {kind: n}} of data/floor_kinds.json, the one table of the floors the game has a texture for (facts.json
+    floor.textures; MaterialRule.floor_kind() reads the same file)."""
     with open(path, encoding="utf-8") as handle:
-        text = handle.read()
-    kinds = re.search(r"const FLOOR_KINDS: Dictionary = \{(.*?)\}", text, re.S).group(1)
-    return {"FLOOR_KINDS": {k: int(v) for k, v in re.findall(r'"(\w+)":\s*(\d+)', kinds)}}
+        return {"FLOOR_KINDS": {k: int(v) for k, v in json.load(handle)["kinds"].items()}}
 
 
 def has_texture(floor: str, tables: dict) -> bool:

@@ -45,6 +45,17 @@ const CAVE_TERRAIN: Array[String] = ["TUNNEL", "CAVERN"]
 const TOWN_TERRAIN: Array[String] = ["CITY", "INDOORS"]
 const WATER_TERRAIN: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 const INDOOR_TERRAIN: Array[String] = ["INDOORS", "TUNNEL", "CAVERN"]
+
+## The sky a terrain alone gives (FIX.800 step 5, the one answer by terrain): rock over a tunnel or a cavern, a roof over INDOORS,
+## the open sky over the rest. What a reader that knows only the terrain asks (MapOverlay.resolve() must not read the layout:
+## WallKitRule.roofed(), RoomProps.applies()); a reader that knows the room asks RoomSky.sky_of(). The found layer records a
+## room's sky only where sky() differs from this (found_tool.gd skies()); bake/sky.py mirrors it (tests/fixtures/parity/terrain_sky.json).
+static func terrain_sky(terrain: String) -> String:
+	if terrain in CAVE_TERRAIN:
+		return UNDERGROUND
+	if terrain == "INDOORS":
+		return ROOFED
+	return OPEN
 ## The ways out a room's rock, pocket and water are looked along, in this order.
 const WAYS: Array[String] = ["north", "east", "south", "west", "up", "down"]
 ## The most rooms a pocket sealed by rock may hold. The workshops off the Blue Mountains city come in

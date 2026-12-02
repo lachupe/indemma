@@ -40,7 +40,6 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 ## The most free cells a W course runs over.
 const MOST_FREE: int = 3
 ## The terrains under cover: no trodden path runs over the land from or to them.
-const COVER_TERRAIN: Array[String] = ["INDOORS", "CAVERN", "TUNNEL", "UNDERWATER"]
 ## The terrains a K pivot may not be: water, the bottom of it, a town's street, a building.
 const PIVOT_BARRED: Array[String] = ["WATER", "RAPIDS", "SHALLOW", "UNDERWATER", "CITY", "INDOORS"]
 ## A room across a side whose terrain stands a wall along it.
@@ -454,11 +453,11 @@ static func side_of(step: Vector2i) -> int:
 static func both_water(ctx: Context, a: String, b: String) -> bool:
 	return ctx.layout.water(a) and ctx.layout.water(b)
 
-## Whether a room is under cover: its terrain, or its sky (RoomSky) not open.
+## Whether a room is under cover: its sky (RoomSky, FIX.800 step 5) not open, or under water.
 static func under_cover(ctx: Context, id: String) -> bool:
 	if ctx.covered.has(id):
 		return ctx.covered[id]
-	var found: bool = ctx.layout.terrain_of(id) in COVER_TERRAIN \
+	var found: bool = ctx.layout.terrain_of(id) == "UNDERWATER" \
 		or RoomSky.sky_of(ctx.catalogue, ctx.overlay, id, ctx.layout) != RoomSky.OPEN
 	ctx.covered[id] = found
 	return found

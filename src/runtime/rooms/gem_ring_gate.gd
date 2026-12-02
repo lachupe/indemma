@@ -6,7 +6,7 @@ extends RefCounted
 ## gate's leaf is WayObject's gate model or mesh, hung in the ring's own gap (RoomDoors.GATE_HALF wide, which the ring's gate model is
 ## built to take), turning for DoorState as a lid does (WayLid.hang_leaf()).
 static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D) -> void:
-	var height: float = RoomDoors.PALISADE_HEIGHT
+	var height: float = CourseHeights.of("palisade")
 	var gate_half: float = RoomDoors.GATE_HALF
 	var gate := MeshInstance3D.new()
 	gate.name = "DoorLeaf"

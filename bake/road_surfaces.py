@@ -12,10 +12,10 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
      (road_words.json `builders`, `builder_looks`: Elves white stone, dwarves tiles, Dúnedain flags, orcs rough stones, hobbits fieldstones).
   2. "words": data/vocab/road_words.json over the room's stored readings' `ground.path` rows (data/world/readings, the kind and its
      quote) and the lc-3 road quote; ways whose words match no surface are counted (`unmapped`), never guessed.
-  0. "street": a city street laid in stone takes its floor's look before every rule (street_look(): MaterialRule.street_floor()'s, flags
+  0. "street": a city street laid in stone takes its floor's look before every rule (the recorded street, MaterialRule.street_floor() shipped by the found refresh, flags
      `flagstones`, cobbles `setts`, broken paving `broken`), so the land's way and the room's floor are one stone (roads-3, the user
      2026-11-18: "two types of paved road, one layered above the other").
-  3. "street": a city street of earth or sand (street_look()) as that.
+  3. "street": a city street of earth or sand (its recorded street) as that.
   3b. "floor": a country way whose own materials reading STATES a stone floor (readings_materials.json `floor` with `how.floor`
      "stated": "The ground in front of the entrance is covered with huge tiles", 11446 the Outer Castlegate) is that stone (FLOOR_STONE),
      its builders' look over it, a ruined or worn state its condition; before rule 4, so a room the words pave never borrows a
@@ -41,23 +41,19 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORDS = os.path.join(PROJECT, "data", "vocab", "road_words.json")
 MATERIALS = os.path.join(PROJECT, "data", "overlays", "readings_materials.json")
 STORED = os.path.join(PROJECT, "data", "world", "readings")
-REGIONS = os.path.join(PROJECT, "data", "overlays", "regions.json")
+FOUND = os.path.join(PROJECT, "data", "overlays", "found.json")
 
 # the terrains whose rooms the land draws a way on (the cover's open land and the towns)
 ROAD_TERRAINS = ("FIELD", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "FOREST", "SHALLOW", "CITY")
 TERRAIN_DEFAULT = {"ROAD": "dirt", "FIELD": "dirt", "FOREST": "dirt", "BRUSH": "dirt", "SHALLOW": "mud", "HILLS": "gravel",
                    "MOUNTAINS": "stony", "CITY": "cobbles"}
-# a street's look (street_look()) as a road surface; the stone ones lead (rule 0)
+# a street's look (street_surface()) as a road surface; the stone ones lead (rule 0)
 STREET_SURFACES = {"flags": "flagstones", "cobbles": "setts", "broken": "broken", "earth": "dirt", "sand": "sand",
                    "elven": "white_stone", "dwarven": "dwarven_tiles"}
 # FEAT.313, one rule: a people's paved street is its own stone (CultureFloors.LOOKS in the game: the Elves' paving, the dwarves' tiles);
-# a culture here turns the flags of its towns' streets into that look. Keys are street_look() words.
+# a culture here turns the flags of its towns' streets into that look. Keys are street_surface() words.
 STREET_PEOPLE = ("elven", "dwarven")
 STREET_STONE = ("flags", "cobbles", "broken") + STREET_PEOPLE
-# MaterialRule's lists (src/shared/map/material_rule.gd), mirrored for street_look()
-STREET_WORDS = ("earth", "sand", "cobbles", "broken")
-STONE_FLOORS = ("flagstones", "cobbles", "tiles", "marble")
-TIMBER_CULTURES = ("dunlending",)
 # cut stone by words, over a reading's plain paving or cobbles (rule 1)
 CUT = {"paved": ("flagstones", "setts"), "cobbles": ("flagstones", "setts")}
 # rule 3b: a stated stone floor as a road surface, and a stated state as its condition
@@ -153,34 +149,27 @@ def lc3_road(reading):
     return s, c, str(surface[3] or "") if len(surface) > 3 else ""
 
 
-def street_look(own, materials, area):
-    """A CITY room's street as its floor is drawn (MaterialRule.street_floor(), mirrored: "" there is "flags" here): `own` the room's hand
-    entry (regions.json rooms), `materials` its readings' materials, `area` its area's hand entry. The hand's `streets` ("paved" the
-    flags, cobbles where its words name them), else its words' floor (earth, sand, cobbles, broken; other stone the flags), else its
-    area's `streets`, else earth for a timber culture, else the flags."""
-    look = _street_look(own, materials, area)
-    return materials["culture"] if look == "flags" and materials.get("culture") in STREET_PEOPLE else look
+def recorded_streets(path=FOUND):
+    """{room id: what its street is laid in} of every CITY room: found.json's `bake.streets`, shipped by the found refresh's bake step
+    (bake/steps/bake_answer.gd, MaterialRule.street_floor(), the one rule; "" its paving, here "flags"). {} where the record holds none
+    yet (a found layer from before FIX.800 step 7: no street looks; the next refresh writes them)."""
+    try:
+        with open(path, encoding="utf-8") as handle:
+            streets = (json.load(handle).get("bake") or {}).get("streets") or {}
+    except (OSError, ValueError):
+        return {}
+    return {str(k): (str(v) or "flags") for k, v in streets.items()}
 
 
-def _street_look(own, materials, area):
-    said = str(materials.get("floor", ""))
-    if "streets" in own:
-        if own["streets"] == "paved":
-            return "cobbles" if said == "cobbles" else "flags"
-        return str(own["streets"])
-    if said in STREET_WORDS:
-        return said
-    if said in STONE_FLOORS:
-        return "flags"
-    stated = str(area.get("streets", ""))
-    if not stated and materials.get("culture") in TIMBER_CULTURES:
-        return "earth"
-    return "flags" if stated in ("", "paved") else stated
+def street_surface(said, materials):
+    """A CITY room's street look: `said`, its recorded street (recorded_streets()), its people's own stone where the town is paved
+    (STREET_PEOPLE: the Elves' paving, the dwarves' tiles; `materials` its readings' materials)."""
+    return materials["culture"] if said == "flags" and materials.get("culture") in STREET_PEOPLE else said
 
 
 def own_road(terrain, reading, stored, street, words, census=None, builders=None, materials=None):
     """Rules 0-3b for one room: (surface or None, condition or None, basis or None). `reading` its lc-3 entry, `stored` its stored reading,
-    `street` a CITY room's street_look() (else None), `materials` its readings_materials entry (rule 3b). `census` counts the ways whose
+    `street` a CITY room's street_surface() (else None), `materials` its readings_materials entry (rule 3b). `census` counts the ways whose
     words name no surface (`unmapped`, a Counter of texts)."""
     s, c, quote = lc3_road(reading)
     texts = path_texts(stored) + ([quote] if quote else [])
@@ -340,29 +329,20 @@ def load_materials(path=MATERIALS):
     return {k: v.get("materials") or {} for k, v in rooms.items() if isinstance(v, dict)}
 
 
-def load_regions(path=REGIONS):
-    """(hand rooms {reading key: entry}, hand areas {area name: entry}) of the regions overlay."""
-    if not os.path.exists(path):
-        return {}, {}
-    with open(path, encoding="utf-8") as handle:
-        regions = json.load(handle)
-    return regions.get("rooms", {}) or {}, regions.get("areas", {}) or {}
-
-
 def load_stored(path=STORED):
     """{reading key: stored reading} of data/world/readings (the newest prompt's)."""
     from bake import room_reading as rr
     return rr.stored_readings([path]) if os.path.isdir(path) else {}
 
 
-def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_path=MATERIALS, stored_path=STORED, regions_path=REGIONS, desolation=None):
+def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_path=MATERIALS, stored_path=STORED, found_path=None, desolation=None):
     """Every road room's (surface, condition, basis) of the map `mm` (room_reading.load()), `keys` {id: reading key}, `heights` heights.json's
     rooms, `readings` the lc-3 entries, `area_of(id)` its area. Returns ({id: (surface, condition, basis)}, census)."""
     from bake import room_reading as rr
     words = load_words(words_path)
     builders = load_builders(words_path)
     materials = load_materials(materials_path)
-    hand_rooms, hand_areas = load_regions(regions_path)
+    streets = recorded_streets(found_path or FOUND)
     stored = load_stored(stored_path)
     census = {}
     rooms, own = {}, {}
@@ -378,8 +358,7 @@ def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materi
         room["area"] = area_of(int(rid))
         room["exits"] = [str(t) for d in rr.exit_dirs(m) for t in m["exs"][d]]
         rooms[rid] = room
-        street = street_look(hand_rooms.get(key, {}) or {}, materials.get(key, {}), hand_areas.get(m.get("area") or "", {}) or {}) \
-            if m["terrain"] == "CITY" else None
+        street = street_surface(streets[rid], materials.get(key, {})) if m["terrain"] == "CITY" and rid in streets else None
         own[rid] = own_road(room["terrain"], readings.get(key), stored.get(key), street, words, census, builders, materials.get(key))
     roads = decide(rooms, own)
     floored = 0

@@ -1,0 +1,60 @@
+---
+id: "FIX.811"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.811 — terrain.class: one owner for the terrain's class (walled, built or dug, plate, who draws a room); the 25 copies the room.sky forbid still knows
+## Goal and scope
+
+FIX.800 step 5 (chore/sky-bake-800) moved every copy that asks the SKY to SkyRule / bake/sky.py. The `room.sky` forbid (a tuple
+holding INDOORS with TUNNEL or CAVERN) still knows 25 files, because they ask other questions. Each is listed here with what
+deletes it, so that every known copy names its removal (triage: <storage>/sky-800/TRIAGE.md).
+
+Fact and owner: new `terrain.class`, owner to be SkyRule's neighbour in src/shared/map (one table: walled, built or dug, plate,
+dug room), with a Python mirror and a parity fixture like terrain_sky (tests/fixtures/parity/).
+
+### A. Not deciders: narrow the forbid pattern or allow them (no code change)
+- src/runtime/rooms/map_room_view.gd COLORS and src/shared/ground/ground_model.gd COLOURS (a mirror pair of colours by terrain: their own row)
+- src/shared/ground/ground_edges.gd TYPES; tools/mm2_xml.py TERRAIN (the format's list)
+
+### C. The terrain's class -> `terrain.class`
+- walled: src/shared/map/complex_rule.gd WALLED, src/shared/map/room_props.gd BUILT, tools/place_culture.py WALLED_TERRAINS, tools/room_notes.py WALLED
+- built or dug: bake/settle.py BUILT_OR_DUG, src/shared/map/map_layout.gd BUILT_OR_DUG, bake/story.py STORY_INDOOR + DIP_TERRAIN,
+  bake/side_checks.py BUILT_TERRAIN, bake/surface_io.py BUILT_TERRAINS, tools/separator_audit.py INDOOR, tools/props_flag_sets.py ROOFED (holds CITY)
+- plate: bake/surface_plates.py, bake/side_compose.py, src/shared/map/height/ground_height.gd PLATE_TERRAINS, tools/kit_census.gd PLATE
+- single questions: bake/cover_stage.py NO_CROP, bake/readings_sides.py NO_BANK_TERRAIN + NOT_OPEN + TOWN_TERRAIN, bake/closed_sides.py
+  SOLID_ACROSS, bake/side_facts.py NO_MASS_BESIDE, src/shared/map/space_entries.gd SIDE_DOOR_TERRAINS
+- who draws a room: bake/cave_shell/rooms.py CAVE_TERRAINS (also read by tools/materials_census.py, cavern_space.py, cave_owner_census.py).
+  Asking the sky instead would move 299 of 8,996 frame rooms between the cave shell and the builder (kitless CITY rooms under
+  rock to natural shell, e.g. 95771 A Short Hall, 97484 A Simple Livingroom; 103784 A Deep Hole the other way): a design call
+  with a bake and pictures, decided here, not in FIX.800 step 5.
+
+Not here: the water question (room.water, sweep S3; its row's allow list needs correcting, coordinator 2026-12-02).
+
+## Acceptance
+
+- Every file above either asks the terrain.class owner or is allowed as a non-decider; the room.sky forbid's `known` is empty.
+- Parity fixture holds the Python mirror to the owner.
+- The cave-shell owner change, if made, lists its rooms and rides a package bake with pictures.
+
+## Validation
+
+tools/facts.py check; tests.test_fact_owners; the parity test and smoke; the package bake for the bake copies.
+
+## Decisions and evidence
+
+- FIX.800 step 5 hand-over, 2026-12-02; <storage>/sky-800/changes-5b.md (cave_shell section).
+
+## Handoff / resume
+
+Updated: 2026-12-02 (CET)
+Commit: none
+Implemented: filed
+Validation: none
+Next action: after FIX.800 step 5 lands
+Blockers / unverified: none

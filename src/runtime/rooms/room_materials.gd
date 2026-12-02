@@ -143,7 +143,7 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 ## its words name them in a town whose streets are not paved): its floor's kind on the terrain shader, as a roofed
 ## floor's is set (dress_floor()). Returns the kind set, 0 where none was.
 static func dress_street(view: MapRoomView, floor: String) -> int:
-	var kind: int = int(MaterialRule.FLOOR_KINDS.get(floor, 0))
+	var kind: int = MaterialRule.texture_kind(floor)
 	if kind == 0 or view.sky != RoomSky.OPEN or view.terrain != "CITY":
 		return 0
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D

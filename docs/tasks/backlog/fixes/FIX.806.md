@@ -1,0 +1,74 @@
+---
+id: "FIX.806"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.806 — Where a mob or keeper stands: one floor rule and one keeper spot, not two placers
+## Goal and scope
+
+One fact, one writer. The player sees the fact below; more than one code path decides it today, and the drift counts show each side being fixed alone when something breaks (the user, 2026-12-02: "I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks.").
+
+Done looks like: one owner (named below), every copy deleted or calling it, and a forbid test in docs/contracts/facts.json that fails when a copy comes back.
+
+From the one-writer sweep 2, 2026-12-02; registry row figure.spot (state open, copies listed as `known`). Source: storage/one-writer-1202/SWEEP2.md, finding S6.
+
+Fact and owner: figure.spot (new row in docs/contracts/facts.json; `python3 tools/facts.py who figure.spot`)
+
+## Sweep finding S6 (copied from SWEEP2.md)
+
+- Fact (player): where a shopkeeper, guard or animal stands in a room, whether on a road, in a doorway, behind or in front of
+  its counter; the spot changes when MUME's live "who is here" replaces the theoretical mobs (RoomMobs.yields).
+- Candidate owner: one floor rule `FigureFloor.free(view, point, radius)` + one `keeper_spot()` (today the live one:
+  RoomOccupantsFloor.clear_floor + RoomLayout.keeper_spot via NotableMobs.anchors_for), used by both RoomMobs and
+  RoomOccupants. (Ground height under the spot is FIX.792 / AUDIT F12; this is the spot on the floor.)
+- Copies:
+  - src/runtime/world/room_mobs.gd:363 stands(): wall margin 1.6 (:57 WALL_MARGIN), roads (MapTerrain.fits_road), stairwells
+    by the mob's radius, props (PropSlots.unoccupied). No door clearance, no active-area test here.
+  - src/runtime/world/room_occupants_floor.gd:274 clear_floor(): active area, obstacles + PROP_CLEARANCE 0.6, doors
+    DOOR_CLEARANCE 1.5, role spots 1.2, wells + STAIRWELL_CLEARANCE 0.3; WALL_MARGIN 1.0 (room_occupants.gd:42). No road test.
+  - keeper at a counter: src/runtime/world/room_mobs.gd:424-432 behind the counter (at - front*(back + COUNTER_GAP 0.7)),
+    front only against a wall; src/runtime/features/notable_mobs.gd:446-461 anchors_for() + RoomLayout.keeper_spot
+    (src/shared/map/room_layout.gd:958): always in front (at + front*reach). Same counter, opposite sides.
+  - what is taken: room_mobs.gd:521 taken_in() and :537 counters_in(), notable_mobs.gd:466 taken_in() (the miniature-scale fix,
+    "the crowd stood in them", only here), room_mobs.gd:561 band_pieces_in() and notable_mobs.gd:502 band_pieces() with
+    BAND_PIECE_HEIGHT/RADIUS/WIDEST copied at room_mobs.gd:554-556 and notable_mobs.gd:493-496 ("as the live crowd's").
+  - KEEPER_ANCHORS (notable_mobs.gd:40, by role, guild pieces too) vs COUNTERS (room_mobs.gd, counter/stall only).
+- Drift: room_mobs.gd vs notable_mobs.gd 15 lone / 21 lone / 6 together; vs room_occupants_floor.gd 18 / 6 / 3. The miniature
+  scale fix and the band pieces' transform landed on one side each.
+- Proposed row: {"id": "figure.spot", "sees": "where a mob or person stands on a room's floor, and a keeper at its counter",
+  "owner": "src/runtime/world/room_occupants_floor.gd:clear_floor + src/shared/map/room_layout.gd:keeper_spot", "readers":
+  ["src/runtime/world/room_mobs.gd", "src/runtime/features/notable_mobs.gd"], "forbid": [{"pattern":
+  "const (BAND_PIECE_HEIGHT|BAND_PIECE_RADIUS|BAND_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN)\\b", "allow":
+  ["src/runtime/features/notable_mobs.gd", "src/runtime/world/room_occupants.gd"], "known": ["src/runtime/world/room_mobs.gd"]},
+  {"pattern": "func taken_in\\(", "allow": ["src/runtime/features/notable_mobs.gd"], "known": ["src/runtime/world/room_mobs.gd"]}]}.
+
+## Acceptance
+
+- The owner above is the only place that decides the fact; the copies listed are deleted or read it.
+- The forbid pattern of row figure.spot has an empty `known` list and passes.
+- A drawn check (a test that reads what is drawn) for the fact is named in the row's `drawn_check`.
+- Rooms the player sees: pictures of the rooms named above before and after, read by the picture verifier.
+
+## Validation
+
+Named: `python3 tools/facts.py check`, tests/test_fact_owners.py, plus the guards the owner file already has; quick_gate; a picture check on the rooms that show the fact. NO SLOT is incomplete, never a pass.
+
+## Decisions and evidence
+
+- Who deletes: new ticket (figures; FIX.792 owns only the height). Game only, no bake.
+
+Proposed fix: one owner, the copies deleted, the forbid test above. Evidence: storage/one-writer-1202/SWEEP2.md (S6); main at fdebc2276.
+
+## Handoff / resume
+
+Updated: 2026-12-02 (CET)
+Commit: none (filed from the one-writer sweep 2)
+Implemented: nothing yet; the registry row figure.spot lists the copies.
+Validation: none
+Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
+Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.

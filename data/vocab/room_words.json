@@ -20,7 +20,6 @@
 	"entrance_models.EVIL_WORDS": "\\b(?:orcs?|orcish|orks?|orkish|uruks?|uruk-hai|goblins?|morgul|necromancer|sauron|witch-king)\\b",
 	"entrance_models.FORT_DOOR_WORDS": "\\b(?:castle|fortress|citadel|stronghold|keep|fort|gate|gates|gatehouse|barbican)\\b",
 	"entrance_models.GUARD_WORDS": "\\b(?:guard\\w*|watch ?(?:post|house)s?|outposts?|sentry|sentries|sentinels?|garrisons?|barracks|gatehouses?)\\b",
-	"entrance_models.NOT_COTTAGE_WORDS": "\\b(?:barns?|stables?|sheds?|shacks?|hovels?|byres?|sties|sty|kennels?)\\b",
 	"entrance_models.NOT_TOWER_WORDS": "\\b(?:lighthouse|belfry|minaret|steeple)\\b",
 	"entrance_models.RUIN_WORDS": "\\b(?:ruins?|ruined|ruinous|crumbl\\w*|rubble|collapsed|toppled|burn(?:t|ed) (?:down|out))\\b",
 	"entrance_models.WHITE_TOWER_WORDS": "\\b(?:white|elostirion|elven|elvish)\\b",
@@ -183,5 +182,17 @@
 	"found_family.CAVE_WORDS": "\\b(?:barrows?|tombs?|graves?|crypts?|cairns?|burial|sepulch(?:re|er)s?|mausoleums?|catacombs?)\\b",
 	"found_family.DEN_WORDS": "\\b(?:stumps?|trunks?|hollows?|dens?|lairs?|nests?|burrows?|warrens?|(?:under|below|beneath) the wagon|(?:inside|within) (?:a|an|the) (?:[\\w-]+ ){0,2}(?:tree|oak|ash|elm|willow|beech)|belly of (?:a|an|the) (?:[\\w-]+ )?(?:tree|oak))\\b",
 	"found_family.PATCH_WORDS": "\\b(?:gardens?|orchards?|yards?|courtyards?|allotments?)\\b",
-	"found_family.BUILDING_WORDS": "\\b(?:houses?|homes?|farmhouses?|huts?|cottages?|cabins?|barns?|stables?|sheds?|shacks?|hovels?|hobbit[ -]holes?|smials?|inns?|taverns?|alehouses?|lodges?|lodging|halls?|mills?|windmills?|tents?|temples?|chapels?|church|shrines?|towers?|keep|castles?|citadels?|palaces?|mansions?|manors?|buildings?|shops?|stores?|office|kitchens?|bedrooms?|bedchambers?|living ?rooms?|parlou?rs?|pantry|cellars?|basements?|attics?|lofts?|study|library|workshops?|forges?|smithy|barracks|guardhouses?|coops?|kennels?|porch)\\b"
+	"found_family.BUILDING_WORDS": "\\b(?:houses?|homes?|farmhouses?|huts?|cottages?|cabins?|barns?|stables?|sheds?|shacks?|hovels?|hobbit[ -]holes?|smials?|inns?|taverns?|alehouses?|lodges?|lodging|halls?|mills?|windmills?|tents?|temples?|chapels?|church|shrines?|towers?|keep|castles?|citadels?|palaces?|mansions?|manors?|buildings?|shops?|stores?|office|kitchens?|bedrooms?|bedchambers?|living ?rooms?|parlou?rs?|pantry|cellars?|basements?|attics?|lofts?|study|library|workshops?|forges?|smithy|barracks|guardhouses?|coops?|kennels?|porch)\\b",
+	"entrance_models.NOT_BUILDING_WORDS": "(?i)\\b(?:road|roads|path|track|trail|lane|square|courtyard|court|lawn|garden|field|fields|meadow|bridge|ford|fording|valley|forest|woods?|clearing|crossroads?|centre|center)\\b",
+	"entrance_models.CAVE_WORDS": "(?i)\\b(?:caves?|caverns?|grotto|den|lair)\\b",
+	"entrance_models.TENT_WORDS": "(?i)\\b(?:tents?|pavilions?|yurts?)\\b",
+	"entrance_models.TREE_WORDS": "(?i)\\b(?:trees?|trunk|treehouse|ent-home|stump|oak|pine|mallorn|beech)\\b",
+	"entrance_models.SMIAL_WORDS": "(?i)\\b(?:smials?|hobbit\\w*|mathom\\w*|burrows?)\\b",
+	"entrance_models.MILL_WORDS": "(?i)\\b(?:mills?|millhouse|watermill|windmill)\\b",
+	"entrance_models.BOATHOUSE_WORDS": "(?i)\\b(?:boat ?houses?|hythe|boatsheds?|pier ?houses?)\\b",
+	"entrance_models.FARM_WORDS": "(?i)\\b(?:farm\\w*|homestead|croft)\\b",
+	"entrance_models.BARN_WORDS": "(?i)\\b(?:barns?|stables?|stalls?|hay|paddock|byres?|granary|crop)\\b",
+	"entrance_models.INN_WORDS": "(?i)\\b(?:inns?|tavern|pub|alehouse|hall|mansion|manor|guildhall)\\b",
+	"entrance_models.CABIN_WORDS": "(?i)\\b(?:lodge|cabin|huts?|cot|cottage|woodm[ae]n\\w*|woodsm[ae]n\\w*|hunter\\w*|trapper\\w*|herder\\w*|goatherd\\w*|bee-?keeper\\w*)\\b",
+	"entrance_models.SHELTER_WORDS": "(?i)\\b(?:shelter|sheds?|shacks?|hovels?|kennels?|sty|sties|lean-?to|outhouse|store|storage|storeroom|warehouse|hideout|hideaway|armou?ry|workshop|smithy|forge|butchery)\\b"
 }

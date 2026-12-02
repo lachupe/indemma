@@ -6,7 +6,6 @@ extends SpaceRulesFrames
 # as SpaceRulesMap holds it, as its own members; SpaceRules extends it, and its SOURCES name this file, since the
 # rules' results depend on it.
 
-const ENCLOSED_TERRAIN: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "UNDERWATER"]
 ## The most rooms of a perch over or under its foot. One: a group of two or three reached by one
 ## way up or down is as often the ground under a lone room as a perch over it, and every perch on the
 ## map is a single room.
@@ -658,7 +657,7 @@ func find_enclosed() -> Array[Dictionary]:
 		var share: float = float(world_side) / maxf(1.0, float(ring.size()))
 		var built: int = 0
 		for room: int in rooms:
-			if _terrain[room] in ENCLOSED_TERRAIN:
+			if SkyRule.terrain_sky(str(_terrain[room])) != SkyRule.OPEN or _terrain[room] == "UNDERWATER":
 				built += 1
 		var reason: String = ""
 		if built * 2 >= rooms.size():
