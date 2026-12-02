@@ -1,0 +1,4 @@
+{
+ "what": "How many legacy hand lines (a room's `hand` line without an `anchor`, ADR 0210) the shipped overlay layers hold: tests/test_hand_lines_legacy.py fails if the count rises. Lower it as lines are frozen into the exact form; never raise it. First count 2026-12-01 (step 2 of ADR 0210); 0 after the freeze.",
+ "legacy_hand_lines_max": 402
+}
