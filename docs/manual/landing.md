@@ -215,6 +215,9 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 - **The batch loop and its recovery are skill indemma-run-batch** (the one statement; ADR 0140 one builder; the user,
   2026-11-14: "collect a few changes and land them at once", 2026-12-01: "solo warrior"). A red package is fixed on the
   branch and resumed (skill indemma-run-batch step 6); a branch is dropped only when it cannot be fixed within the hour.
+  One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
+  the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
+  the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
 - **Trial look before landing** (the coordinator's call, ADR 0140), only when the user wants to see a change before it
   lands: topic mode above, run by the coordinator on the test machine or delegated to the edit machine over the channel
   (the edit machine's trial bakes are looks, never releases). It follows the user's 11-16 rule ("run bake, take pictures
