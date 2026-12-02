@@ -57,7 +57,7 @@ def fixture(asked):
     return Recording("answer", asked, {"schema": 1, "map": "m.xml", "rooms": 3, "held": 1, "spaces": {"s": space},
                                        "positions": {"1": [0, 0, 0]}, "rects": {"1": [-0.5, -0.5, 1.0, 1.0, 0]},
                                        "realised": {"2": [0.0, 0.5, 0.5, 0.5, 0]}, "land_rooms": {"2": land_room}, "levels": {"2": level},
-                                       "paths": {"1|east": path}, "aloft": ["3"]})
+                                       "paths": {"1|east": path}, "aloft": ["3"], "streets": {"1": ""}})
 
 
 class BakeAnswerContract(unittest.TestCase):

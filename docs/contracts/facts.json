@@ -756,7 +756,9 @@
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_answer.gd",
    "record": "data/overlays/found.json#bake",
-   "readers": [],
+   "readers": [
+    "bake/side_miniature.py:recorded_storeys"
+   ],
    "mirrors": [],
    "forbid": [
     {
@@ -765,24 +767,28 @@
       "bake/*.py"
      ],
      "allow": [],
-     "known": [
-      "bake/side_miniature.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 7"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/test_side_holds.py"
+   ],
    "drawn_check": "",
    "ticket": "FIX.800 step 7",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "street.look",
    "sees": "the look of a street's floor",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/map/material_rule.gd:street_floor",
-   "record": "",
-   "readers": [],
+   "record": "data/overlays/found.json#bake.streets",
+   "readers": [
+    "src/shared/map/map_overlay.gd",
+    "bake/steps/bake_answer.gd",
+    "bake/road_surfaces.py:recorded_streets"
+   ],
    "mirrors": [],
    "forbid": [
     {
@@ -791,24 +797,35 @@
       "bake/*.py"
      ],
      "allow": [],
-     "known": [
-      "bake/road_surfaces.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 7"
+    },
+    {
+     "pattern": "^(STREET_WORDS|STONE_FLOORS|TIMBER_CULTURES)\\s*=",
+     "paths": [
+      "bake/*.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.800 step 7 (b): the bake reads the street the game lays"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/room_materials_smoke.gd"
+   ],
    "drawn_check": "",
    "ticket": "FIX.800 step 7",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "floor.textures",
    "sees": "which textures a room's floor kind takes",
    "stage": "shared rule",
-   "owner": "src/shared/map/material_rule.gd",
-   "record": "",
-   "readers": [],
+   "owner": "data/floor_kinds.json",
+   "record": "data/floor_kinds.json",
+   "readers": [
+    "src/shared/map/material_rule.gd",
+    "bake/room_floors.py"
+   ],
    "mirrors": [],
    "forbid": [
     {
@@ -819,17 +836,21 @@
      "allow": [
       "bake/manifest.py"
      ],
-     "known": [
-      "bake/road_surfaces.py",
-      "bake/room_floors.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 7 (a bake step ships the table)"
+    },
+    {
+     "pattern": "FLOOR_KINDS\\s*(:\\s*\\w+\\s*)?=\\s*\\{",
+     "known": [],
+     "removed_by": "FIX.800 step 7 (a): the table is data/floor_kinds.json"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/test_room_floors.py"
+   ],
    "drawn_check": "",
    "ticket": "FIX.800 step 7",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "roof.numbers",

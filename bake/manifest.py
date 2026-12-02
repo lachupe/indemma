@@ -99,7 +99,7 @@ INPUTS = {
     "data/cave_shell_pilot.json": "planes",                # FEAT.212: the shell's hand table (a room's finish, shape, tone, a place's rock)
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
     "data/world/features.json.gz": "planes",               # land_features.py
-    "src/shared/map/material_rule.gd": "planes",           # bake/room_floors.py: the game's table of the floors it has a texture for (FLOOR_KINDS)
+    "data/floor_kinds.json": "planes",                     # bake/room_floors.py: the table of the floors the game has a texture for
     "data/overlays/readings_materials.json": "planes",     # bake/room_floors.py: the floor a room's words state (also under data/overlays/*.json)
 }
 # the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
