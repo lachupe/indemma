@@ -32,10 +32,13 @@ MMapper ctest twice: with the user's config in place and with XDG_CONFIG_HOME po
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: none
-MMapper: https://github.com/lachupe/MMapper.git Indemma 1ffda9565178948e33dc3d7f966e36dbfa86cc7b
-Implemented: nothing; filed from the coordinator's landing note.
-Validation: none
-Next action: make TestClient (and the shared test setup) use a test config.
-Blockers / unverified: whether other MMapper tests read getConfig() too.
+Updated: 2026-12-02 CET (Release build session)
+Commit: MMapper https://github.com/lachupe/MMapper.git fix/test-config-718 2984d7a7 (on indemma e73f5f83; lands by fast-forwarding indemma)
+Implemented: tests/CMakeLists.txt gives every registered test XDG_CONFIG_HOME=<build>/tests/test-config, emptied by the setup fixture
+  TestConfigReset (FIXTURES_REQUIRED on every test): one place, a test added later gets it too. Whether other tests read getConfig():
+  yes (TestGroup, TestMainWindow, and those that save the configuration wrote the user's file); all are covered by the one rule.
+Validation: arch, RelWithDebInfo, QT_QPA_PLATFORM=offscreen: ctest 24/24 passed, the same with and without XDG_CONFIG_HOME in the caller's
+  environment; the user's ~/.config/MUME/MMapper2.conf unchanged (sha256 before and after); the tests wrote their own MMapper2.conf in
+  test-config.
+Next action: land the MMapper branch (fast-forward lachupe/indemma); then the user's MMapper/libs rebuild as after any MMapper landing.
+Blockers / unverified: Linux only by design: QSettings on Windows and macOS use the registry and plist, not XDG (not reported there).
