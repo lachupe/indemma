@@ -47,7 +47,7 @@ conf_get() {
     END { gsub(/^[ \t"\047]+|[ \t"\047]+$/, "", v); print v }' "$file"
 }
 
-machine_keys="GODOT_SLOTS GODOT_SLOT_GB GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
+machine_keys="GODOT_SLOTS GODOT_SLOT_GB DISK_FLOOR_GB GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
 machine_default() {
   case "$1" in
     GODOT_SLOTS) echo 2 ;;
@@ -56,6 +56,7 @@ machine_default() {
     ROLE) echo worker ;;
     PYTHON_JOBS) echo 6 ;;
     GODOT_SLOT_GB) echo 4.5 ;;
+    DISK_FLOOR_GB) echo 40 ;;
     SCRATCH)
       # A caller's TMPDIR other than /tmp; else the storage beside the checkout, never /tmp (a RAM tmpfs).
       if [[ -n "${TMPDIR:-}" && "${TMPDIR%/}" != /tmp ]]; then echo "$TMPDIR"
@@ -75,6 +76,7 @@ machine_valid() {
     GATE_JOBS|BAKE_WORKERS|BAKE_JOBS) [[ -z "$2" || "$2" =~ ^[1-9][0-9]*$ ]] ;;
     STAGGER|NICE) [[ "$2" =~ ^[0-9]+$ ]] ;;
     GODOT_SLOT_GB) [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] ;;
+    DISK_FLOOR_GB) [[ "$2" =~ ^[0-9]+$ ]] ;;
     DEV_MODE) [[ "$2" == 0 || "$2" == 1 ]] ;;
     SCREEN|CAPTURES) [[ "$2" == ask || "$2" == ok ]] ;;
     ROLE) [[ "$2" == integrator || "$2" == worker ]] ;;
