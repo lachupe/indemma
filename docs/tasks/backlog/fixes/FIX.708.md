@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 8f2d9f4e8 (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.708 — Four portal fronts float 0.60-0.86 over the ground: 109989 N, 10341 W, 110813 S, 118302 N (entrances_smoke on main)
@@ -64,3 +64,13 @@ tools/seat_census.py's notes now say `air` and `(classes N)` per front (flags un
 104575 S .52, 12075 W .57, 3081 N .59, 9743 W .58), classes water under a front <= 12 wide: 108356 E, 1151 E, 118302 N,
 3081 N, 8557 E (118302 N also its deck 0.5). The rest of the 8 rooms: 10341 W is 0.42 on this world (the 0.6 was main's own land, the same rule).
 
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: 109989 shows the tree-stump front north of the wooden floor from high above; a 0.6 gap under a front cannot be seen from this height, and the note says the fix sits on caves/b11-front-pads (Commit: none), not plainly on main. 10341, 110813 and 118302 have no pictures.
+
+Look at: a low side view of the fronts at 109989 N, 10341 W, 110813 S and 118302 N, and entrances_smoke / rules_build_smoke float rows on main
+
+Pictures:

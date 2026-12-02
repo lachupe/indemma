@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1001"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "77d03d4f2a46be3e01ba1920552cd698"
 requested_at: "2026-11-18T22:28:57Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1001 — why is this rooms edge so square and edgy?

@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "98d6e7064f291f0676fbcf1f36325341"
 requested_at: "2026-11-20T00:12:12Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1111 — i bet all of this is a ruined numenor style. Is it?
@@ -82,3 +82,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still not numenorean

@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: b7bea5da2 (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.729 — 118889: its side passage sits behind a rock overhang since the s1129q shell changes (B1/B2/FIX.655)
@@ -43,3 +43,13 @@ Result on copies of the shell stage (602 frames, no shipped world touched): of 5
 over the floor) 18 -> 13, none newly hidden; 118889 N is visible; 30 of 2,606 links changed shape, in 11 frames. Census: way_uncut 26 -> 23,
 stray_shard 499 -> 497, exit_uncut 41 -> 39 (census line now the straight one), open_edge 235 -> 237 and rim_step 415 -> 416 (rock re-smoothed beside
 the changed carves), the rest equal.
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the shots of 118889 look down on the cave shell from above with the lid off, so the side passage's mouth and any overhang at eye height cannot be judged.
+
+Look at: an eye-level view standing in 118889 toward the side passage on the left: is the opening cut to the way's height with no rock lid hanging over it
+
+Pictures:

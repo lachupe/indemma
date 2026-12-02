@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit b030b2ebe; BUT stage_note: verification 2026-11-26: failed, se"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.632 — Doors with no baked leaf in Hobbiton and Bree
@@ -90,3 +90,13 @@ Look at: a door in Hobbiton or Bree (e.g. 113504, 1919, 17342) with its leaf dra
 Pictures:
 
 Capture rooms: 113504, 1919, 7990
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the ticket is about a 'no baked leaf' log line; the pictures of 113504 show a cobbled courtyard with dark doorways in the north range, but a picture cannot show whether every drawn door has its leaf record (it failed once before).
+
+Look at: the capture log of 113504, 1919 and 7990 for 'DoorLeafDispatch ... has no baked leaf', and a close eye-level look at a door in 1919 and 7990 (no pictures of those rooms)
+
+Pictures:

@@ -163,6 +163,7 @@ def mouths_of(edges, values=RAISING):
         door = e.get("door") if isinstance(e.get("door"), dict) else {}
         out.append(dict({"key": e.get("key", ""), "room": room, "side": letter, "value": value, "ground": mouth_water.own_class(e, face)},
                         **({"hand": hand} if hand.get("inside") else {}),
+                        **({"along": float(hand["along"])} if "along" in hand else {}),     # where a hand stood it on the side (FIX.555)
                         **({"door": {k: str(door.get(k) or "") for k in ("material", "leaf")}} if door else {})))
     return out
 
@@ -821,7 +822,7 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
     # the entrance's, no excuse): where every seat would tear the land, the last seats inside the room (hand_seats()). They keep E21 and
     # E12 as any seat (the release verify of 2026-11-16: 116709 S's rim stepped 6.6, 8211 E's 16.1 and moved 6 of another's points).
     lasts = hand_seats(m["hand"]) if m.get("hand") else []
-    seats = seats_to_try(foot, run, water)
+    seats = seats_to_try(foot, run, water, m.get("along"))
     if shore:       # then every seat along the side up the water, the highest walls over the water first (mouth_water.bank_seats())
         seats += mouth_water.bank_seats(out, along, hd - base, run, seats, regions, POCKET_HALF, WATER_REACH,
                                         None if roof is None else np.isfinite(roof))

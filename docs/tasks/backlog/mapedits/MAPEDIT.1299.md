@@ -8,7 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a2e3d760c31e43505529a688ada343f3"
 requested_at: "2026-11-28T11:36:38Z"
-stage: "user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1299 — well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon,
@@ -123,3 +124,9 @@ The two house icons replaced by one gem.swanfleet-cabin, 8 m (a quarter of the t
 ## Verdict on the s1128m pictures (2026-11-29, Cities Icons; storage/tmp/shots-s1128m/cities)
 
 PASS, to the user. One cabin icon on both sides: cities/11794-eyes90 a single thatched cabin, cities/11473-eyes270 the same cabin with its door; no second building.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Not in the middle and the house does not have exit from the west. THere is a wall

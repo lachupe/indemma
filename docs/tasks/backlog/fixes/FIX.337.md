@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-11-27: 104369 low and side views show trees only on land islands, none standing in the water"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.337 — The world land's trees stand where the land paints water (104369 River Lhun): the tree scatter keeps off water
@@ -42,3 +42,13 @@ Next action: find the world land's tree scatter and keep it off the water paint.
 Blockers / unverified: FEAT.179 may change the paint itself.
 
 Capture rooms: 104369
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> Trees still stand on water: in the 104369 play shot a tree clump sits on the blue water west of the island, and the overview shows a tree in the water west of the island and tree crowns over the blue pond to the east. The note says nothing was implemented.
+
+Look at: 104369 River Lhun, the water west of the island (tree clump on water) and the pond to the east.
+
+Pictures:

@@ -332,58 +332,9 @@ def open_behind(over, out, along, seat, plate):
     return round(max(0.0, top - float(over[m].min())), 2) if m.any() else 0.0
 
 
-# A seated mouth whose model a hand stands elsewhere in its room (the game's LocalSpaceRoot.side_door_stand(): a room place `exit:<side>`
-# with `at`, data/overlays/layout_hand.json `place`) while the bake had no hand site for it (the edge's portal `hand_front`): its plate
-# is not at the pocket, so the open-behind read does not judge it; listed apart (tests/entrances_smoke.gd hand_away(), the same rule and
-# tolerances). The game also needs the way drawn inside the room (`inside`); this port takes a lip on the side line (mouth_seats.json
-# `band`: the cell beyond is another room's) for that, and does not read a Portal's hand_at / hand_facing.
-HAND_AWAY = 2.0                                     # units from the seat's front
-HAND_TURN = 1.0                                     # degrees off the side's bearing
-NORMALS = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
-
-
-def hand_places(root=None):
-    """{(room id, side name): (x, y)}: the hand's room places of the ways out (`exit:<side>` with a two-number `at`, units round the
-    room's middle, y north), by the map's room ids."""
-    root = root or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    path = os.path.join(root, "data", "overlays", "layout_hand.json")
-    if not os.path.exists(path):
-        return {}
-    with open(path, encoding="utf-8") as handle:
-        rooms = json.load(handle).get("rooms") or {}
-    sys.path.insert(0, root)
-    from bake import mapxml
-    ids = {str(r.server): str(r.id) for r in mapxml.rooms_of(mapxml.default_map())}
-    out = {}
-    for key, row in rooms.items():
-        for name, place in ((row or {}).get("place") or {}).items() if isinstance(row, dict) else ():
-            at = (place or {}).get("at") if isinstance(place, dict) else None
-            side = name.split(":", 1)[1] if name.startswith("exit:") else ""
-            if side in NORMALS and isinstance(at, list) and len(at) == 2 and key.split(":", 1)[-1] in ids:
-                out[(ids[key.split(":", 1)[-1]], side)] = (float(at[0]), float(at[1]))
-    return out
-
-
-def hand_away(at, side, seat, half=8.0, spot=None):
-    """Why a model a hand stands at `at` (units round the room's middle, y north) stands away from the mouth's bake seat `seat` (out,
-    along) on `side`, "" where it stands there (within HAND_AWAY, turned no more than HAND_TURN). As the game clamps it into the room."""
-    import math
-    nx, ny = NORMALS[side]
-    out, along = float(seat[0]), float(seat[1]) if len(seat) > 1 else 0.0
-    fx, fy = nx * (half + out), ny * (half + out)
-    off = min(math.hypot(at[0] - fx + k * ny * along, at[1] - fy - k * nx * along) for k in (1, -1))
-    base = math.degrees(math.atan2(-nx, -ny)) % 360.0
-    face = math.degrees(math.atan2(-at[0], -at[1])) % 360.0 if math.hypot(*at) > 0.5 else base
-    turn = abs((face - base + 180.0) % 360.0 - 180.0)
-    return "" if off <= HAND_AWAY and turn <= HAND_TURN else "%.1f units from its seat, turned %.0f degrees" % (off, turn)
-
-
 def proud_of(b):
     """Whether a frame with backing `b` stands proud: over the land behind it by more than PROUD, or a flank under FLANK_SHARE of it."""
     return b["top"] - b["behind"] > PROUD or min(b["flanks"]) < b["top"] * FLANK_SHARE
-
-
-HAND_PLACED = "seated mouths standing at a hand place away from their bake seat (not judged behind the plate)"
 
 
 def census(folder, ways=()):
@@ -421,8 +372,6 @@ def census(folder, ways=()):
                 k: str(d.get(k) or "") for k in ("material", "leaf")}
     set_in, filled = {c: [] for c in SET_IN}, {c: [] for c in SET_IN}
     heights = world.load("heights.json").get("rooms", {}) if world.exists("heights.json") else {}
-    sited = {(m["room"], names[m["side"]]) for m in ml.mouths_of(edges, ml.SEATED) if m.get("hand")}    # the bake's hand sites
-    places, placed = hand_places(), []
     for key, frame in sorted((seats.get("frames") or {}).items()):
         room, side = key.split(":")
         model = frame.get("model")
@@ -449,11 +398,7 @@ def census(folder, ways=()):
             slabs.append("  %s %s: door %s" % (key, model or "bare", doors.get(key)))
         b = backing(over, out, along, (seat[0], seat[1] if len(seat) > 1 else 0.0),       # a sunk opening's top: over its sunk sill
                     (-bare[0] / 2.0, bare[0] / 2.0, bare[1], ml.POCKET_DEPTH) if bare else frame_box(rows[model], frame["scale"]))
-        where = places.get((room, side)) if key in (seats.get("band") or ()) and (room, side) not in sited else None
-        away = hand_away(where, side, seat) if where else ""
-        if away:
-            placed.append("  %s: %s" % (key, away))
-        dip = 0.0 if away else open_behind(over, out, along, (seat[0], seat[1] if len(seat) > 1 else 0.0), plate_of(frame, rows))
+        dip = open_behind(over, out, along, (seat[0], seat[1] if len(seat) > 1 else 0.0), plate_of(frame, rows))
         if dip > 0.1:
             behind.append("  %s %s: %.1f under the plate's top behind it" % (key, model or "bare", dip))
         drawn = drawn_land(fine, cuts, box_w, plate, letter)
@@ -510,7 +455,6 @@ def census(folder, ways=()):
         sets += [" %s (%d):" % (c, len(set_in[c]))] + set_in[c] + ([" %s after the fill rule: %s" % (c, " ".join(filled[c]))] if filled[c] else [])
     return [line + ", cut pieces with no mouth %d; of the laid, raised alone %d, face family unlike the room's others %d, %s %d, %s %d" % (
         len(heaps), len(alone), len(odd), OPEN_BEHIND, len(behind), LEAF_UNLIKE, len(slabs))] + sets + [" %s (%d):" % (OPEN_BEHIND, len(behind))] + behind + [
-            " %s (%d):" % (HAND_PLACED, len(placed))] + placed + [
             " stands proud (%d):" % len(proud)] + proud + [" raised alone (%d):" % len(alone)] + alone + [" %s (%d):" % (LEAF_UNLIKE, len(slabs))] + slabs + [" face family unlike the room's others (%d):" % len(odd)] + odd + \
         [" %s (%d):" % (knob, len(knobs))] + knobs + ([" asked:"] + asked if asked else [])
 

@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1161"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "5b7f4d5a4cc73a9803341d80d75c32e5"
 requested_at: "2026-11-23T00:14:53Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1161 — and this should be a hilltop
@@ -93,3 +91,9 @@ Note: land reading: a hilltop; judge together with 1160
 Branch mapedit/emyn-terrain: 111681 at 22.0, above all four neighbours. 23.0 turned its walkable north exit into a cliff in the trial, so it stays at 22.0. Undo: delete its height statement.
 
 Not staged (2026-11-30 laptop batch, mapedit/ridges-hills-1130): already on main (HS.755, held in the bake of 2026-11-29: Isolated Hilltop 111681 at 22.0, over all four neighbours). Nothing new to do in this batch; waits for the user's look.
+
+## Acceptance 2026-12-01: done
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Well, strill not quite top

@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "32ed9ac5e87d000d84077cb2c57d6e65"
 requested_at: "2026-11-25T22:22:27Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/simple-1127@a2a945f06"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1174 — west is actually a door, normal door, not rockslab
@@ -85,3 +85,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): 5598 west door_leaves kit, the kit's plain door instead of a flush slab (simple_1127_edits.json). Bake-read: the live capture is unchanged and too dark to read, so check after the next bake. Undo: drop the line. Visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> still a rockslab

@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1304"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "83cca9761401f36e9e50ddf20e11f7e7"
 requested_at: "2026-11-28T11:47:35Z"
-stage: "shots"
-branch: "mapedit/crack-valley-1128"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1304 — I'd squeeze this room into the southern to make place for the water and the ridge here

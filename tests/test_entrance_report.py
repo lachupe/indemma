@@ -176,21 +176,5 @@ class OddFamily(unittest.TestCase):
         self.assertFalse(entrance_report.proud_of(b), b)
 
 
-class HandPlaced(unittest.TestCase):
-    """A seated mouth whose model a hand stands elsewhere in the room (a room place `exit:<side>` with `at`) is listed apart, not judged
-    behind a plate that is not at its pocket (5706 west, FIX.555); one a hand stands at its seat is judged as any."""
-
-    def test_the_north_west_corner_is_away_and_turned(self):
-        why = entrance_report.hand_away((-5.25, 5.25), "west", [0.0, 0.0])
-        self.assertIn("5.9 units", why)
-        self.assertIn("turned 45", why)
-
-    def test_at_its_seat_it_is_judged(self):
-        self.assertEqual(entrance_report.hand_away((-8.0, 0.0), "west", [0.0, 0.0]), "")
-        self.assertEqual(entrance_report.hand_away((0.0, -9.5), "south", [1.5, 0.0]), "")
-        self.assertEqual(entrance_report.hand_away((-7.5, 0.0), "west", [-0.5, 0.0]), "")
-        self.assertNotEqual(entrance_report.hand_away((-8.0, 3.0), "west", [0.0, 0.0]), "", "slid along the side")
-
-
 if __name__ == "__main__":
     unittest.main()

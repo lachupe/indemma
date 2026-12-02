@@ -6,9 +6,9 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/emyn-heart"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1122_emyn_heart.json; BUT stage_note: verification 2026-11-25: failed, see the reco"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # MAPEDIT.1148 — Emyn-nu-Fuin heart: 27 rooms in the gap, the rest split into instances, each canyon its own
@@ -88,3 +88,13 @@ Look at: the 27 gap rooms of Emyn-nu-Fuin and each canyon's instance entrance
 Pictures:
 
 Capture rooms: 1148
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the capture shows room 1148, a stream between walled fields with a bridge, not the Emyn-nu-Fuin heart; 1148 is the ticket number, not a room of the gap, so the 27 rooms and the per-canyon instances are not shown (failed once before).
+
+Look at: the Emyn-nu-Fuin heart: 27 rooms in the gap and each canyon its own instance; capture with the zone's real room ids
+
+Pictures:

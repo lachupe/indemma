@@ -308,7 +308,7 @@ const SIZED_FRONT: float = 0.3
 ## western exit leads into the castle" (the user, 2026-10-07, at Forest under the Ridge). Put in the corner it kept
 ## looking east, along the room's northern edge, and from the room's middle and from the map camera south of it the mouth
 ## showed its flank: "no cave mouth is made out" (the off-screen pictures of 2026-10-08). Empty for no such Portal.
-static func side_door_stand(map: MapCatalogue, visuals: MapOverlay, way: Dictionary) -> Dictionary:
+static func side_door_stand(map: MapCatalogue, _visuals: MapOverlay, way: Dictionary) -> Dictionary:
 	if way.is_empty():
 		return {}
 	var room: String = way["room"]
@@ -328,19 +328,20 @@ static func side_door_stand(map: MapCatalogue, visuals: MapOverlay, way: Diction
 		reach = Grid.SIZE * 0.5 + float(way["sized"]) * (0.5 - float(way.get("sized_front", SIZED_FRONT))) / along
 	var at := Vector2(normal.x, normal.y) * reach
 	var facing: float = MapLayout.BEARINGS[(side + 2) % 4]
-	var hand: Variant = visuals.room_places(map, room).get("exit:" + MapPresentation.SIDES[side]) if visuals != null else null
-	if inside and not way.has("sized") and hand is Dictionary and (hand as Dictionary).get("at") is Array and ((hand as Dictionary)["at"] as Array).size() == 2:
+	# Where along its side a hand stood the way (the Portal's `hand_front` `along`: a room place "exit:<side>" with `at`, FIX.555, or
+	# the hand's `hand_at`): there, facing the room square, where the bake lays its pocket or front (bake/mouth_land.py,
+	# bake/building_fronts.py); one place for game and bake.
+	var front: Dictionary = way["hand_front"] if way.get("hand_front") is Dictionary else {}
+	if front.has("along"):
 		var half: float = Grid.SIZE * 0.5 - SIDE_DOOR_SPOT * 0.5
-		at = Vector2(clampf(float(hand["at"][0]), -half, half), clampf(float(hand["at"][1]), -half, half))
-		if at.length() > 0.5:
-			facing = fposmod(rad_to_deg(atan2(-at.x, -at.y)), 360.0)
+		at += Vector2(absf(normal.y), absf(normal.x)) * clampf(float(front["along"]), -half, half)
 	# Where a hand stood and turned the model in the editor (FEAT.84, the Portal's `hand_at` in cells of the frame,
 	# `hand_facing`): round the room's middle, in units.
 	if way.get("hand_at") is Vector2:
 		at = ((way["hand_at"] as Vector2) - map.layout.centre_of(room)) * Grid.SIZE
 	if way.has("hand_facing"):
 		facing = float(way["hand_facing"])
-	return {"at": at, "facing": facing, "inside": inside, "hand": way.has("sized") or way.get("hand_at") is Vector2 or way.has("hand_facing") or (inside and hand is Dictionary and (hand as Dictionary).get("at") is Array and ((hand as Dictionary)["at"] as Array).size() == 2)}   # `hand`: a hand stood it (to_side() leaves it)
+	return {"at": at, "facing": facing, "inside": inside, "hand": way.has("sized") or way.get("hand_at") is Vector2 or way.has("hand_facing") or front.has("along")}   # `hand`: a hand stood it (to_side() leaves it)
 
 ## Where a body come in by the way across side `side` of `room` stands, in the room's own frame (x east, z south, on its
 ## floor): before its model's door (side_door_stand(), the Portal MapLayout.side_portal() says), `clear` from its spot's

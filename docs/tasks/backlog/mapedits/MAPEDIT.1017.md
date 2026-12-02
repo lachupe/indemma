@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1017"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "8ca5d2700441b1a46e1476aff0eda946"
 requested_at: "2026-11-18T23:43:28Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit173_ridge_hut.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.1017 — place the entrance in the actual room 1n, not here

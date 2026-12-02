@@ -65,7 +65,7 @@ on every resize or shown/hidden panel and emits `laid_out`.
 | bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line wraps within the room symmetric about the middle so the cells never move, the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
 | bottom right, bottom up | `SystemButtons`, the modes as bare words, alias buttons, OB/DB/PB (`StatsBar`), effects (`EffectsStrip`), change notices |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
-| overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions |
+| overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
 
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
@@ -80,9 +80,17 @@ cells, figures and system strip. The palette (`HudPalette`, presets "Charcoal, p
 "Classic (cool grey)") is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 MUME's prompt flags (ride, climb, swim, sneak, hidden) are `ModeLetters`, drawn in the command row left of `>`
 (`ConsolePanel.set_prompt_flags()`). The Log has two modes, compact and the full reader (Ctrl+T); its channel tabs
-exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)).
+exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the
+reader is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
+tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
+three lines keep no header. The command row stays at the bottom in both modes.
 
 ## Menus and the menu registry
+
+In a drop-down the label, the key and the tick each stand in their own column: the key is drawn in the menu's key
+column as a switched-off shortcut, so the menu never acts on it (`EdgeMenu.show_key()`). A menu opened at the pointer
+(the room's, the group frames', the inventory's) opens through `WindowPlace.menu_at()`: flipped left or up at the
+window's edges and kept inside it (FEAT.437).
 
 There is no menu bar. Every entry is registered in one `MenuRegistry` (`hud.menu.registry`) by the feature that owns
 it, with a path, an order, an action, and optionally a tick state (`add_check`, `add_radio`), a greying condition

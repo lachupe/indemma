@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1110"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "de09e3f8a904b12b0ab92a810dbd3296"
 requested_at: "2026-11-20T00:11:05Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1110 — west is still not a mill, but a tower. Something is wrong with assignemtns

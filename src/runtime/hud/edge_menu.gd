@@ -15,8 +15,10 @@ extends HBoxContainer
 # buttons (SystemButtons), "HUD" the single controls (the avatar, the link mark, the magnifier). Their drop-downs stay
 # drawn all the same, so that a test can read and press any path (popup_of()).
 #
-# Items carry their key in the label rather than as a menu accelerator: an accelerator would be claimed by the menu
-# whenever it shows, and the same key would then act twice.
+# Items show their key in the menu's own key column, right-aligned (FEAT.437 slice 9: labels, keys and checks each in
+# their column), as a shortcut that is switched off: it is drawn, but the menu never acts on it, so the key is not
+# claimed by the menu whenever it shows and never acts twice (show_key()). text_of() still gives an entry's words with
+# its key, for the Settings window's rows and the tests.
 
 ## The registry's top-level path the corner button opens.
 const GAME: String = "Game"
@@ -139,9 +141,11 @@ func fill(popup: PopupMenu, path: String) -> void:
 			MenuRegistry.Kind.SEPARATOR:
 				popup.add_separator(entry.label, id)
 			MenuRegistry.Kind.CHECK:
-				popup.add_check_item(text_of(entry), id)
+				popup.add_check_item(entry.label, id)
+				show_key(popup, entry)
 			MenuRegistry.Kind.RADIO:
-				popup.add_radio_check_item(text_of(entry), id)
+				popup.add_radio_check_item(entry.label, id)
+				show_key(popup, entry)
 			MenuRegistry.Kind.SUBMENU, MenuRegistry.Kind.PROVIDER:
 				var sub := PopupMenu.new()
 				wire(sub, entry.child_path())
@@ -153,8 +157,27 @@ func fill(popup: PopupMenu, path: String) -> void:
 					_providers[entry.child_path()] = entry
 					fill_provider(sub, entry)
 			_:
-				popup.add_item(text_of(entry), id)
+				popup.add_item(entry.label, id)
+				show_key(popup, entry)
 	_items[path] = held
+
+## The entry's key, as the menu's key column draws it: a shortcut switched off, so only drawn (see the top).
+func show_key(popup: PopupMenu, entry: MenuRegistry.Entry) -> void:
+	if bindings == null or entry.key.is_empty():
+		return
+	var chords: Array[InputBindings.Chord] = bindings.chords_of(entry.key)
+	if chords.is_empty():
+		return
+	var shown := Shortcut.new()
+	shown.events = [chords[0].event()]
+	var at: int = popup.item_count - 1
+	popup.set_item_shortcut(at, shown, false)
+	popup.set_item_shortcut_disabled(at, true)
+
+## The key a drop-down's item shows in its key column, "" for none.
+static func key_shown(popup: PopupMenu, index: int) -> String:
+	var shown: Shortcut = popup.get_item_shortcut(index)
+	return shown.get_as_text() if shown != null and shown.has_valid_event() else ""
 
 ## A provider's entries of the moment, as plain items.
 func fill_provider(popup: PopupMenu, entry: MenuRegistry.Entry) -> void:
