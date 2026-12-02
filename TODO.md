@@ -24,6 +24,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.903](docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1)
 - [MAPEDIT.942](docs/tasks/backlog/mapedits/MAPEDIT.942.md) this fissure became a way too deep canyon and the bridge over it disappeared. Also the trail from no (open, P1)
 - [MAPEDIT.959](docs/tasks/backlog/mapedits/MAPEDIT.959.md) this room has mountain spike to the north. remove it. it even covers the exit n (open, P1)
+- [MAPEDIT.1052](docs/tasks/backlog/mapedits/MAPEDIT.1052.md) likely can be an instance too (open, P1)
+- [MAPEDIT.1062](docs/tasks/backlog/mapedits/MAPEDIT.1062.md) west is not covered anyhow. there is just this ancienttrees exit and the rest is open (open, P1)
 - [MAPEDIT.1096](docs/tasks/backlog/mapedits/MAPEDIT.1096.md) barricade to the west (open, P1)
 - [MAPEDIT.1100](docs/tasks/backlog/mapedits/MAPEDIT.1100.md) place this room, where it belongs, 1D of the bridge above. and the rest to the west into an instance (open, P1)
 - [MAPEDIT.1134](docs/tasks/backlog/mapedits/MAPEDIT.1134.md) when going east from this room it somehow make a full path south then east then north. If this is an (open, P1)
@@ -72,4 +74,4 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2671 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=18; open=1127; parked=17; superseded=154.
+Accounting: 2673 records; blocked=7; done=1330; needs-decision=8; needs-review=6; needs-verification=18; open=1131; parked=17; superseded=156.
