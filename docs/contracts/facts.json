@@ -490,6 +490,24 @@
    "state": "open"
   },
   {
+   "id": "way.side_drawn",
+   "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_object.gd:filling",
+   "record": "",
+   "readers": [
+    "src/shared/map/way_records.gd:sides"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/way_object_smoke.gd"
+   ],
+   "drawn_check": "tests/way_object_smoke.gd (meshes and colliders in the window by state, from both faces; a find clears the cover at once)",
+   "ticket": "FIX.794 step 2 slice 1 (WayObject against a fixture; the row's writer is way.side, Cities'). Slice 2 deletes the old drawers: RoomDoors' leaves, FaceCover, EntranceModels' leaf parts, FenceDoors",
+   "state": "open"
+  },
+  {
    "id": "ground.under_point",
    "sees": "the ground under a point: what a figure, prop or way stands on",
    "stage": "3-4 bake",

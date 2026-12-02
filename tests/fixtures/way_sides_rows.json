@@ -1,0 +1,54 @@
+{
+ "_note": "Made-up rows of the 'sides' section of data/world/ways.json.gz (WaySides, FIX.794), for tests/way_object_smoke.gd. Rooms are map ids of no real map.",
+ "schema": 1,
+ "rows": {
+  "1:east|2:west": {"key": "1:east|2:west", "kind": "door", "states": ["open", "closed"], "drawer": "way_object",
+   "faces": {
+    "a": {"room": "1", "frame": "world", "dir": "east", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [2.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+    "b": {"room": "2", "frame": "world", "dir": "west", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [-2.0, 0.0], "width": 1.4, "height": 2.4, "depth": 0.6}}},
+   "leaf": {"kind": "plank", "material": "timber", "file": "", "hinge": "a", "pivot": "left", "size": [1.4, 2.4]},
+   "frame": {"kind": "none", "file": "", "piece": ""}},
+  "3:north|4:south": {"key": "3:north|4:south", "kind": "door", "states": ["open", "closed"], "drawer": "way_object",
+   "faces": {
+    "a": {"room": "3", "frame": "world", "dir": "north", "exit": true, "secret": true, "wall": "kit",
+          "cover": {"of": "wall", "kit": "", "look": "", "family": "worked", "walls": ""},
+          "window": {"at": [0.0, 2.0], "width": 1.4, "height": 2.4, "depth": 0.6}},
+    "b": {"room": "4", "frame": "world", "dir": "south", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [0.0, -2.0], "width": 1.4, "height": 2.4, "depth": 0.6}}},
+   "leaf": {"kind": "slab", "material": "stone", "file": "", "hinge": "b", "pivot": "right", "size": [1.4, 2.4]},
+   "frame": {"kind": "none", "file": "", "piece": ""}},
+  "5:east|6:west": {"key": "5:east|6:west", "kind": "gate", "states": ["open", "closed"], "drawer": "way_object",
+   "faces": {
+    "a": {"room": "5", "frame": "world", "dir": "east", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [2.0, 0.0], "width": 3.0, "height": 3.2, "depth": 0.6}},
+    "b": {"room": "6", "frame": "world", "dir": "west", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [-2.0, 0.0], "width": 3.0, "height": 3.2, "depth": 0.6}}},
+   "leaf": {"kind": "pair", "material": "iron", "file": "", "hinge": "a", "pivot": "left", "size": [3.0, 3.2]},
+   "frame": {"kind": "arch", "file": "", "piece": "round"}},
+  "7:south|8:north": {"key": "7:south|8:north", "kind": "door", "states": ["open", "closed"], "drawer": "way_object",
+   "faces": {
+    "a": {"room": "7", "frame": "space:x", "dir": "south", "exit": true, "secret": false, "cover": null, "wall": "none",
+          "window": {"at": [0.0, -2.0], "width": 1.4, "height": 2.4, "depth": 0.0}}},
+   "leaf": {"kind": "cloth", "material": "cloth", "file": "", "hinge": "a", "pivot": "left", "size": [1.4, 2.4]},
+   "frame": {"kind": "none", "file": "", "piece": ""}},
+  "9:west|10:east": {"key": "9:west|10:east", "kind": "arch", "states": ["open"], "drawer": "way_object",
+   "faces": {
+    "a": {"room": "9", "frame": "world", "dir": "west", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [-2.0, 0.0], "width": 2.8, "height": 3.4, "depth": 0.6}},
+    "b": {"room": "10", "frame": "world", "dir": "east", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [2.0, 0.0], "width": 2.8, "height": 3.4, "depth": 0.6}}},
+   "leaf": {"kind": "none"},
+   "frame": {"kind": "arch", "file": "", "piece": "pointed"}},
+  "11:north|12:south": {"key": "11:north|12:south", "kind": "portal", "states": ["open", "closed"], "drawer": "model:space:hut",
+   "faces": {
+    "a": {"room": "11", "frame": "world", "dir": "north", "exit": true, "secret": true, "wall": "none",
+          "cover": {"of": "leaf", "leaf": "thicket", "look": "growth", "family": "", "cover": ""},
+          "window": {"at": [0.0, 2.0], "width": 2.4, "height": 3.2, "depth": 0.0}},
+    "b": {"room": "12", "frame": "space:hut", "dir": "south", "exit": true, "secret": false, "cover": null, "wall": "kit",
+          "window": {"at": [0.0, -2.0], "width": 2.4, "height": 3.2, "depth": 0.6}}},
+   "leaf": {"kind": "plank", "material": "timber", "file": "", "hinge": "b", "pivot": "left", "size": [2.4, 3.2]},
+   "frame": {"kind": "portal", "file": "", "piece": ""}}
+ }
+}
