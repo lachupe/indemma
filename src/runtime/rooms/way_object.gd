@@ -30,6 +30,8 @@ const THIN: float = 0.12
 const LEAF_DEPTH: float = 0.12
 ## The drawer the row names for the ways WayObject draws.
 const DRAWER: String = "way_object"
+## The leaves drawn as a gate (gate_mesh(), the gate set's models): the door record's own words for one.
+const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
 ## Leaves one walks through when closed: drawn, with no collider.
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 ## A leaf built from its material, where it has no file: the board's colour by the row's material word.
@@ -45,6 +47,10 @@ var face: String = "a"
 var shown: String = ""
 ## How many times the window's filling was made again (for the tests: a find is one, not a room rebuild).
 var made: int = 0
+## The door's name over the window (labelled()), kept through every draw_state(); null for none.
+var label: Label3D = null
+## Drawn open whatever DoorState says (hold_open(): a capture's "#doors open"); false in play.
+var held_open: bool = false
 
 var _catalogue: MapCatalogue = null
 var _doors: Node = null
@@ -81,7 +87,12 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue) -> 
 			view.add_child(holder)
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
+		if view is MapRoomView:
+			way.labelled(view as MapRoomView)
 		way.follow(catalogue, null, catalogue.discovery)
+	if holder != null and view is MapRoomView:
+		for side: int in range(Grid.SIDES.size()):
+			InsideOnly.tag_leaves(view as MapRoomView, side)
 
 ## Hands `doors` (DoorState) to every WayObject `view` holds, so opening from either face's room changes its window at once.
 static func follow_doors(view: Node3D, doors: Node) -> void:
@@ -91,6 +102,26 @@ static func follow_doors(view: Node3D, doors: Node) -> void:
 	for way: Node in holder.get_children():
 		if way is WayObject:
 			(way as WayObject).follow((way as WayObject)._catalogue, doors, (way as WayObject)._discovery)
+
+## The middle of the way room `view` has on side `side`, in the view's frame: its WayObject's window (window.at on the floor), what the
+## walker and the window read of a side's door once the room stands (ARCH.15); for a side the window freed (RoomSides.free_side()), what it
+## kept. Vector3.INF where the room has no way drawn there.
+static func middle_of(view: MapRoomView, side: int) -> Vector3:
+	if view.freed_sides.has(side):
+		return view.freed_sides[side]["door"]
+	for way: WayObject in of_view(view):
+		if way.direction() == Grid.SIDES[side]:
+			return (way.get_parent() as Node3D).transform * way.position
+	return Vector3.INF
+
+## Every mesh the WayObjects of `view` in `direction` draw now (a leaf, a cover): what a click on a door hits (CommandRunner.door_at()).
+static func meshes_at(view: Node3D, direction: String) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for way: WayObject in of_view(view):
+		if way.direction() == direction:
+			for node: Node in way.find_children("*", "MeshInstance3D", true, false):
+				out.append(node as MeshInstance3D)
+	return out
 
 ## The ways of a room view: its holder's WayObjects, [] where it has none.
 static func of_view(view: Node3D) -> Array[WayObject]:
@@ -152,8 +183,13 @@ func draw_state(open: bool, found: bool) -> void:
 	shown = now
 	made += 1
 	for child: Node in get_children():
+		if child == label:
+			continue
 		remove_child(child)
 		child.queue_free()
+	# A secret's cover has no words over it: they would give it away (the old doorway's rule).
+	if label != null:
+		label.visible = now != COVER
 	match now:
 		COVER:
 			add_child(cover_node())
@@ -177,7 +213,20 @@ func _on_secrets(_id: String, _direction: String) -> void:
 
 ## Draws the way as the followed state holds it now.
 func refresh() -> void:
-	draw_state(is_open(), is_found())
+	draw_state(held_open or is_open(), is_found())
+
+## Draws every way of `view` open (`open`) whatever the game says, or as the game says again: the capture console's "#doors open|shut".
+static func hold_open(view: Node3D, open: bool) -> void:
+	for way: WayObject in of_view(view):
+		way.held_open = open
+		way.refresh()
+
+## Whether a way of `view` in `direction` is drawn open now (its window empty for an open door), for the window's digest.
+static func open_at(view: Node3D, direction: String) -> bool:
+	for way: WayObject in of_view(view):
+		if way.direction() == direction and "closed" in (way.row.get("states", []) as Array) and (way.held_open or way.is_open()):
+			return true
+	return false
 
 ## Whether MUME says the door is open from either face's room (DoorState keys rooms by DoorState.key_of(), door.state_key), or the way
 ## has no door to shut. `doors` is DoorState (a Node here, as rooms/ may not reach up into features/): its key_of() and is_open().
@@ -202,6 +251,26 @@ func is_found() -> bool:
 		if _discovery.secret_found(str(face_row.get("room", "")), str(face_row.get("dir", ""))):
 			return true
 	return false
+
+## The direction of this face's window out of its room.
+func direction() -> String:
+	return str((row["faces"][face] as Dictionary).get("dir", ""))
+
+## Hangs the door's name over the window, as the room's door entry on that side gives it (MapPresentation.door_label()), at the
+## window's height: none where the room's words show the door from one face only (`shown_face`), nor over a secret's cover (draw_state()).
+func labelled(view: MapRoomView) -> void:
+	var side: int = Grid.SIDES.find(direction())
+	if side < 0 or side >= view.door_entries.size():
+		return
+	var entry: Dictionary = view.door_entries[side]
+	if entry.is_empty() or int(entry.get("shown_face", 0)) != 0:
+		return
+	var text: String = MapPresentation.door_label(entry)
+	if text.is_empty():
+		return
+	var secret: bool = bool((row["faces"][face] as Dictionary).get("secret", false))
+	label = RoomExits.marker_label(view, text, Vector3.UP * (window_size().y + 0.45), Color("aad6d5") if secret else Color("d0c9ae"), self)
+	label.name = "WayLabel"
 
 func faces() -> Array:
 	return (row.get("faces", {}) as Dictionary).keys()
@@ -278,6 +347,29 @@ func leaf_node() -> Node3D:
 			part.mesh = block(Vector3(board.x * 0.5 - 0.02, board.y, board.z), colour)
 			part.position = middle + Vector3(board.x * half, 0.0, 0.0)
 			node.add_child(part)
+	elif kind in GATE_LEAVES:
+		# A gate (the door record's own word: a field's, a hedge's, a timber gate, a palisade's): the gate set's model, else the built gate,
+		# hinged on the +X post and reaching across the window.
+		var palisade: bool = kind == "palisade_gate"
+		var gate: Mesh = leaf_model(leaf_piece(palisade, str(leaf.get("named", ""))), board.x, board.y)
+		var piece := MeshInstance3D.new()
+		piece.name = "LeafPiece"
+		piece.mesh = gate if gate != null else gate_mesh(board.x, board.y)
+		piece.material_override = Palette.shade(gate.surface_get_material(0) as StandardMaterial3D, Color.WHITE, 1.0) if gate != null \
+				else Palette.shade(null, RoomDoors.GATE_TIMBER, 1.0, 0.0, Palette.DETAIL_NONE)
+		piece.position = Vector3(board.x * 0.5, 0.0, size.z * 0.5)
+		node.add_child(piece)
+	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_leaf() != null:
+		# Bars: the barred leaf's model (WallKitRule.IRON_GATE_LEAF), stretched to the leaf.
+		var bars: WallKitRule.Leaf = WayLid.bars_leaf()
+		var mesh_bars: Mesh = CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path)
+		var box_bars: AABB = mesh_bars.get_aabb()
+		var piece := MeshInstance3D.new()
+		piece.name = "LeafPiece"
+		piece.mesh = mesh_bars
+		piece.transform = Transform3D(Basis.from_scale(Vector3(board.x / maxf(box_bars.size.x, 0.01), board.y / maxf(box_bars.size.y, 0.01), 1.0)),
+				middle) * Transform3D(Basis(), -box_bars.get_center())
+		node.add_child(piece)
 	elif kind in ["cloth", "curtain"]:
 		var sheet := MeshInstance3D.new()
 		sheet.name = "LeafPiece"
@@ -414,3 +506,74 @@ static func collider(size: Vector3, at: Vector3) -> StaticBody3D:
 	shape.position = at
 	body.add_child(shape)
 	return body
+
+
+# The gates (moved here from FenceDoors, FIX.794): a gate leaf's model or its built mesh, for a row's gate leaf and a gem's ring gate.
+## PERF.35 (PERF.29): the gate leaves of the model set of 2026-11-21 (data/props/meshy_kits/models-1121.json): a field gate's five bars, a
+## wattle hurdle where the door's name says wattle or hurdle, a palisade's pointed logs. gate_mesh() where the model is not installed.
+const LEAF_PIECES: Dictionary = {"field": "m1121_gate_field", "wattle": "m1121_gate_wattle", "palisade": "m1121_gate_palisade"}
+const WATTLE_WORDS: Array[String] = ["wattle", "hurdle"]
+
+## The model of a gate's leaf (LEAF_PIECES) for a palisade's gate or a fence's of door name `name`.
+static func leaf_piece(palisade: bool, name: String) -> String:
+	if palisade:
+		return LEAF_PIECES["palisade"]
+	var words: String = name.to_lower()
+	for word: String in WATTLE_WORDS:
+		if words.contains(word):
+			return LEAF_PIECES["wattle"]
+	return LEAF_PIECES["field"]
+
+## The leaf model `piece` as gate_mesh() shapes a leaf: `width` across along -X from its hinge at the origin, `height` tall from y 0, as
+## deep as its width scales it, turned so its long side lies along X; null where the model is not installed.
+static func leaf_model(piece: String, width: float, height: float) -> Mesh:
+	var whole: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
+	if whole == null:
+		return null
+	var box: AABB = whole.get_aabb()
+	var turn: bool = box.size.z > box.size.x
+	var long: float = maxf(box.size.z if turn else box.size.x, 0.001)
+	var fit := Vector3(width / long, height / maxf(box.size.y, 0.001), width / long)
+	var centre: Vector3 = box.get_center()
+	var made := ArrayMesh.new()
+	for surface: int in range(whole.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(whole, surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL] if arrays[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+		for i: int in range(vertices.size()):
+			var v := Vector3(vertices[i].x - centre.x, vertices[i].y - box.position.y, vertices[i].z - centre.z)
+			if turn:
+				v = Vector3(v.z, v.y, -v.x)
+			vertices[i] = Vector3(v.x * fit.x - width * 0.5, v.y * fit.y, v.z * fit.z)
+		for i: int in range(normals.size()):
+			var n: Vector3 = Vector3(normals[i].z, normals[i].y, -normals[i].x) if turn else normals[i]
+			normals[i] = (n / fit).normalized()
+		arrays[Mesh.ARRAY_VERTEX] = vertices
+		if not normals.is_empty():
+			arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TANGENT] = null
+		GpuReadback.add_surface(made, whole.surface_get_primitive_type(surface), arrays)
+		made.surface_set_material(surface, whole.surface_get_material(surface))
+	return made
+
+## A field gate `width` across and `height` tall, as one mesh hinged at its origin and reaching along -X: two stiles,
+## three rails and a brace from the foot of the hinge stile to the top of the far one.
+static func gate_mesh(width: float, height: float) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bar := BoxMesh.new()
+	var parts: Array[Transform3D] = []
+	var stile: float = 0.12
+	for x: float in [-stile * 0.5, -width + stile * 0.5]:
+		parts.append(Transform3D(Basis.from_scale(Vector3(stile, height, 0.1)), Vector3(x, height * 0.5, 0.0)))
+	for y: float in [0.18, height * 0.55, height - 0.07]:
+		parts.append(Transform3D(Basis.from_scale(Vector3(width, 0.11, 0.07)), Vector3(-width * 0.5, y, 0.0)))
+	var rise: float = height - 0.25
+	var span: float = width - stile
+	var long: float = sqrt(rise * rise + span * span)
+	parts.append(Transform3D(Basis(Vector3.BACK, -atan2(rise, span)) * Basis.from_scale(Vector3(long, 0.1, 0.06)),
+		Vector3(-width * 0.5, 0.18 + rise * 0.5 - 0.06, 0.0)))
+	for part: Transform3D in parts:
+		tool.append_from(bar, 0, part)
+	tool.generate_normals()
+	return tool.commit()

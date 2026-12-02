@@ -338,10 +338,10 @@ func check_panel() -> void:
 	var near: MapRoomView = app.window.views.get("1")
 	var far: MapRoomView = app.window.views.get("3")
 	# The gate is one edge: the window shows one copy of it and frees the other (ARCH.15); asked from either room, it answers for the copy
-	# shown (RoomDoors.edge_copy()), whose leaf stands open.
+	# shown (WayLid.edge_copy()), whose leaf stands open.
 	var gate: Array = app.window.shown_copy("1", 2)
-	var gate_leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(gate[0], Grid.SIDES[gate[1]]) if not gate.is_empty() else []
-	check(near != null and far != null and RoomDoors.door_open(near, "east") and RoomDoors.door_open(far, "west") and not RoomDoors.door_open(near, "south") and not RoomDoors.door_open(near, "down")
+	var gate_leaves: Array[MeshInstance3D] = WayLid.door_leaves(gate[0], Grid.SIDES[gate[1]]) if not gate.is_empty() else []
+	check(near != null and far != null and WayLid.door_open(near, "east") and WayLid.door_open(far, "west") and not WayLid.door_open(near, "south") and not WayLid.door_open(near, "down")
 		and not gate_leaves.is_empty() and Door.of(gate_leaves[0]).open,
 		"and the leaves stand so: the gate open from both rooms, its shown leaf open, the vault and the door down shut")
 	# The vault unlocked and opened.
@@ -378,12 +378,12 @@ func check_panel() -> void:
 	check(panel() == "Exits: (west)", "The room the body is in now writes the gate open:\n" + panel())
 	near = app.window.views.get("3")
 	var shown_gate: Array = app.window.shown_copy("3", 0)
-	var shown_leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(shown_gate[0], Grid.SIDES[shown_gate[1]]) if not shown_gate.is_empty() else []
-	check(near != null and RoomDoors.door_open(near, "west") and not shown_leaves.is_empty() and Door.of(shown_leaves[0]).open, "and its leaf is open")
+	var shown_leaves: Array[MeshInstance3D] = WayLid.door_leaves(shown_gate[0], Grid.SIDES[shown_gate[1]]) if not shown_gate.is_empty() else []
+	check(near != null and WayLid.door_open(near, "west") and not shown_leaves.is_empty() and Door.of(shown_leaves[0]).open, "and its leaf is open")
 	# The session gone.
 	app.link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "disconnected"}]])
 	check(panel() == "Exits: [west]" and doors.room.is_empty(), "MUME gone: the gate is written shut:\n" + panel())
-	check(near != null and not RoomDoors.door_open(near, "west"), "and its leaf shut")
+	check(near != null and not WayLid.door_open(near, "west"), "and its leaf shut")
 	# The link gone (the explorer's forget hook).
 	app.link.feed([["Room.Info", {"id": 503, "name": "Room 3", "exits": {"w": {"id": 501, "name": "gate", "flags": ["door"]}}}]])
 	check(panel() == "Exits: (west)", "Open again on the next Room.Info")

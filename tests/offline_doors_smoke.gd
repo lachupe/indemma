@@ -90,7 +90,7 @@ func run() -> void:
 	check(said().contains("Ok.") and doors.is_open("1001", "east"), "`op e` opens the gate")
 	var view: MapRoomView = app.window.views.get("1")
 	if view != null:
-		check(RoomDoors.door_open(view, "east"), "the leaf of room 1 stands open")
+		check(WayLid.door_open(view, "east"), "the leaf of room 1 stands open")
 	await type("open east")
 	check(said().contains("It's already open!"), "open again: already open")
 	await type("e")
@@ -106,9 +106,9 @@ func run() -> void:
 	await type("w")
 	check(app.body_view.body_room == "1", "`open gate w` by its name, and through")
 	if view != null:
-		check(RoomDoors.door_open(view, "east"), "the leaf of room 1 is open again")
+		check(WayLid.door_open(view, "east"), "the leaf of room 1 is open again")
 		await type("close exit e")
-		check(not RoomDoors.door_open(view, "east"), "`close exit e` turns the leaf shut")
+		check(not WayLid.door_open(view, "east"), "`close exit e` turns the leaf shut")
 
 	# Locked and missing.
 	await type("open north")
@@ -133,7 +133,7 @@ func run() -> void:
 		"DoorState knows the room by its map id and the hedge open (%s)" % doors.room)
 	var hedge: MapRoomView = app.window.views.get("5")
 	if hedge != null:
-		check(RoomDoors.door_open(hedge, "west"), "the leaf of room 5 stands open")
+		check(WayLid.door_open(hedge, "west"), "the leaf of room 5 stands open")
 	await type("close w")
 	check(not doors.is_open(doors.room, "west"), "and `close w` shuts it")
 

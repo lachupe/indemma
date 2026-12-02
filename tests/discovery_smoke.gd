@@ -257,7 +257,7 @@ func explorer_checks() -> void:
 	check(not map.discovery.secret_unknown(map, "3", "west"), "the same door is found from the room beyond")
 	check(app.results.item_count == 2, "what the search found stays")
 	# A door with its leaf, and its name over it with a ◇ (the user, 2026-09-30).
-	check(app.window.views.has("2") and not RoomDoors.door_leaves(app.window.views["2"] as MapRoomView, "east").is_empty()
+	check(app.window.views.has("2") and not WayLid.door_leaves(app.window.views["2"] as MapRoomView, "east").is_empty()
 		and labels_of(app.window.views["2"]).any(func(text: String) -> bool: return text == "◇ slab"),
 		"the secret door found is drawn with its name at once: %s" % [labels_of(app.window.views.get("2"))])
 	app.discovery.toggle_discovery()

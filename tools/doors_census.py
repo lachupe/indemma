@@ -66,7 +66,7 @@ SEEN_READS = {
     "grate": {"iron_gate", "portcullis"},
     "gate": {"timber_gate", "field_gate", "palisade_gate", "iron_gate", "portcullis", "pair", "kit", "plank"},
 }
-## What a found secret's `found_leaf` hangs as (DoorLeafDispatch.FOUND_AS): the look shown once found, and with Discovery off.
+## What a found secret's `found_leaf` hangs as (WayLid.FOUND_AS): the look shown once found, and with Discovery off.
 FOUND_AS = {"branches": "branches", "boulder": "boulder", "rock": "rockdoor", "stonedoor": "slab"}
 ## Reads whose way is open (no leaf is right).
 OPEN_READS = {"archway", "gap_in_hedge"}
@@ -184,7 +184,7 @@ def soft_closed(pieces_path: str, table: dict, coords: dict) -> dict:
 
 def shown_leaf(door: dict) -> str:
     """The leaf a face shows with Discovery off (every secret found): its found_leaf's hanger where it has one, else its leaf
-    (DoorLeafDispatch.state_look())."""
+    (WayLid.state_look())."""
     return FOUND_AS.get(str(door.get("found_leaf") or ""), "") or str(door.get("leaf") or "")
 
 

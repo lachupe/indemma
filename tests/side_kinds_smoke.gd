@@ -29,7 +29,7 @@ extends "res://tests/test_support.gd"
 # recorded list, LEFT_TO_ANOTHER_BAND: the user, 2026-10-21, "If its about invariants on the map, or locked down states - better
 # remove"; "We gonna edit geometry a lot").
 # The gate: the door's side of both rooms has a gate leaf (DoorLeaf with its rails) and no arch, fence pieces stand beside its gap,
-# and it opens and shuts as a door does (RoomDoors.set_door_open()).
+# and it opens and shuts as a door does (WayLid.set_door_open()).
 
 const MapSource = preload("res://tests/map_source.gd")
 const BakedSide = preload("res://tests/baked_side.gd")
@@ -263,7 +263,7 @@ func gate_checks() -> void:
 		if view.freed_sides.has(int(pair[1])):
 			continue
 		var direction: String = Grid.SIDES[int(pair[1])]
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, direction)
+		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, direction)
 		check(leaves.size() == 1, "%s %s: one gate leaf (%d)" % [pair[0], direction, leaves.size()])
 		var arch: bool = false
 		for holder: Node in [view.wall_groups[int(pair[1])], view.wall_shells[int(pair[1])]]:
@@ -288,10 +288,10 @@ func gate_checks() -> void:
 		check(leaf.get_child_count() >= 5, "%s %s: the leaf has its rails, stiles and brace (%d)" % [pair[0], direction,
 			leaf.get_child_count()])
 		var shut: Transform3D = leaf.transform
-		check(RoomDoors.set_door_open(view, direction, true, false), "%s %s: the gate opens" % [pair[0], direction])
-		check(RoomDoors.door_open(view, direction) and not leaf.transform.is_equal_approx(shut),
+		check(WayLid.set_door_open(view, direction, true, false), "%s %s: the gate opens" % [pair[0], direction])
+		check(WayLid.door_open(view, direction) and not leaf.transform.is_equal_approx(shut),
 			"%s %s: the leaf has swung" % [pair[0], direction])
-		RoomDoors.set_door_open(view, direction, false, false)
+		WayLid.set_door_open(view, direction, false, false)
 		check(leaf.transform.is_equal_approx(shut), "%s %s: and shuts again" % [pair[0], direction])
 
 ## Every border piece of `side` under `node` (RoomBorders.build_land_border(); the band batches are gone where the surface owns the ground).

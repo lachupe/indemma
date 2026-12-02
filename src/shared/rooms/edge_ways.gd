@@ -63,7 +63,7 @@ var _baked_doors: Dictionary = {}
 ## stamp changes, since a hand edit moves the stamp and the patch is what the edit's re-bake made.
 var _patch_faces: Dictionary = {}
 var _patch_doors: Dictionary = {}
-## Every face the client has hung, by the leaf it hung as (DoorLeafDispatch.counts()), with "unbaked" for each plain placeholder.
+## Every face the client has hung, by the leaf it hung as (WayLid.counts()), with "unbaked" for each plain placeholder.
 var hung: Dictionary = {}
 ## The entrances' refit laid beside the door patch (lay_refit(), bake/side_refit.py): {edge key: header look or {}}, the sides' header row's
 ## 5th element a door re-bake fitted (an empty one for a secret, which has no row).

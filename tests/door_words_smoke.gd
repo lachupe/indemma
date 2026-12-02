@@ -80,8 +80,8 @@ func run() -> void:
 	check(EdgeWays.look_on(map, overlay, bars, EAST) == "barred", "Iron bars in the words: barred look")
 	view = built(map, overlay, bars)
 	var bars_mesh: Mesh = null
-	if RoomDoors.bars_leaf() != null:
-		bars_mesh = CaveKit.loaded("look/leaf/%s" % RoomDoors.bars_leaf().path.get_file(), RoomDoors.bars_leaf().path)
+	if WayLid.bars_leaf() != null:
+		bars_mesh = CaveKit.loaded("look/leaf/%s" % WayLid.bars_leaf().path.get_file(), WayLid.bars_leaf().path)
 		check(bars_mesh != null and leaves(view).any(func(leaf: Node) -> bool: return (leaf as MeshInstance3D).mesh == bars_mesh), "hangs the barred leaf")
 	check(overlay.opening_on(map, bars, "east").is_empty() and RoomProps.derive(map, bars).filter(func(item: Dictionary) -> bool: return RoomProps.kind_of(str(item.get("name", item.get("prop", "")))) in RoomProps.DOORWAY_KINDS).is_empty(),
 		"and draws no portcullis prop")

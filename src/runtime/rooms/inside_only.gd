@@ -14,14 +14,16 @@ const LEAVES: StringName = &"inside_only_leaves"
 static func shows(node: Node, room: String) -> bool:
 	return not node.has_meta(META) or room in (node.get_meta(META) as PackedStringArray)
 
-## Marks the door leaves room `view` hung on side `side` as the building's (LEAVES), where that side is a building model's kit wall.
+## Marks the ways room `view` has on side `side` (their WayObjects: leaf and cover) as the building's (LEAVES), where that side is a
+## building model's kit wall (WayObject.hang_all()).
 static func tag_leaves(view: MapRoomView, side: int) -> void:
 	var rooms: PackedStringArray = view.room_build.inside_only(view.id, side) if view.room_build != null else PackedStringArray()
 	if rooms.is_empty():
 		return
-	for leaf: MeshInstance3D in RoomDoors.door_leaves(view, Grid.SIDES[side]):
-		leaf.set_meta(META, rooms)
-		leaf.add_to_group(LEAVES)
+	for way: WayObject in WayObject.of_view(view):
+		if way.direction() == Grid.SIDES[side]:
+			way.set_meta(META, rooms)
+			way.add_to_group(LEAVES)
 
 ## Shows or hides every tagged leaf of `tree` for the body in room `room`, those just hung too.
 static func follow(tree: SceneTree, room: String) -> void:

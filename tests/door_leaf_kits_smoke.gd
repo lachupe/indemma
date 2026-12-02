@@ -6,10 +6,10 @@ extends "res://tests/test_support.gd"
 #
 # - the registry: a kit's `own_leaf` entry (WallKitRule.leaf_from(), leaf_of()) is a file, a native W x H x D and single
 #   or pair; none is given yet, so every kit hangs as before (hangs_leaf() unchanged, CaveKit.kit_leaf() null);
-# - every leaf fills its doorway's opening as measured (RoomDoors.shut_clear(), CaveKit.opening(); FIX.261, the user,
+# - every leaf fills its doorway's opening as measured (WayLid.shut_clear(), CaveKit.opening(); FIX.261, the user,
 #   2026-10-23: "Door leafs leave open gaps, which are way too big"): the dwarven kit's own leaf and the shared dungeon
 #   leaf in the dungeon arch, jamb to jamb and up to the crown;
-# - a stand-in leaf (a BoxMesh of the true size) hung as a kit's own (RoomDoors.hang_own_leaf()): a single dwarven leaf
+# - a stand-in leaf (a BoxMesh of the true size) hung as a kit's own (WayLid.hang_own_leaf()): a single dwarven leaf
 #   1.38 x 2.69 x 0.25 stretched to fill the middle of the 1.44 x 2.75 opening; a pair of elven leaves 0.82 x 3.6 x 0.12,
 #   the left mirrored, meeting in the middle of a 1.70 opening, each filling its half; both swing into the room and away
 #   from it; a leaf too big for its opening fitted to it on each axis;
@@ -163,7 +163,7 @@ func near(a: Vector3, b: Vector3, within: float = 0.01) -> bool:
 
 ## The leaves hung in the side's wall group: DoorLeaf and the pair's left.
 func leaves_of(view: MapRoomView, side: int) -> Array[MeshInstance3D]:
-	return RoomDoors.door_leaves(view, Grid.SIDES[side])
+	return WayLid.door_leaves(view, Grid.SIDES[side])
 
 ## Takes the leaves out of a side, so a stand-in can be hung in their place.
 func unhang(view: MapRoomView, side: int) -> void:
@@ -199,7 +199,7 @@ func check_leaves() -> void:
 	var dwarven := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
 	var box := BoxMesh.new()
 	box.size = Vector3(1.38, 2.69, 0.25)
-	RoomDoors.hang_own_leaf(hall, surface, turn, false, clear, dwarven, box)
+	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, box)
 	var single: Array[MeshInstance3D] = leaves_of(hall, EAST)
 	check(single.size() == 1 and single[0].name == "DoorLeaf", "A single leaf is one DoorLeaf: %d" % single.size())
 	if single.size() == 1:
@@ -217,13 +217,13 @@ func check_leaves() -> void:
 	var half := BoxMesh.new()
 	half.size = Vector3(0.82, 3.6, 0.12)
 	var archway := Vector3(0.85, 3.6, 0.7)
-	RoomDoors.hang_own_leaf(hall, surface, turn, false, archway, elven, half)
+	WayLid.hang_own_leaf(hall, surface, turn, false, archway, elven, half)
 	var two: Array[MeshInstance3D] = leaves_of(hall, EAST)
 	check(two.size() == 2, "A pair is two leaves: %d" % two.size())
 	if two.size() == 2:
 		var right: MeshInstance3D = two[0] if two[0].name == "DoorLeaf" else two[1]
 		var left: MeshInstance3D = two[1] if right == two[0] else two[0]
-		check(left.name == RoomDoors.PAIR_LEAF, "the left one %s" % RoomDoors.PAIR_LEAF)
+		check(left.name == WayLid.PAIR_LEAF, "the left one %s" % WayLid.PAIR_LEAF)
 		var r: AABB = shut_box(right)
 		var l: AABB = shut_box(left)
 		check(absf(r.size.x - 0.85) < 0.01 and absf(l.size.x - 0.85) < 0.01 and absf(r.size.y - 3.6) < 0.01 and absf(l.size.y - 3.6) < 0.01,
@@ -241,7 +241,7 @@ func check_leaves() -> void:
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
 	var too_big := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(3.0, 3.6, 0.8), "pair": false})
-	RoomDoors.hang_own_leaf(hall, surface, turn, false, clear, too_big, big)
+	WayLid.hang_own_leaf(hall, surface, turn, false, clear, too_big, big)
 	var fitted: Array[MeshInstance3D] = leaves_of(hall, EAST)
 	check(fitted.size() == 1, "The big leaf is hung")
 	if fitted.size() == 1:
@@ -253,7 +253,7 @@ func check_leaves() -> void:
 	unhang(hall, EAST)
 	var wrong := BoxMesh.new()
 	wrong.size = Vector3(1.0, 2.0, 0.2)
-	RoomDoors.hang_own_leaf(hall, surface, turn, false, clear, dwarven, wrong)
+	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, wrong)
 	check(warnings.said.size() == 1 and warnings.said[0].contains("entry says"), "A model not of its entry's size is warned of: %s" % [warnings.said])
 	for view: MapRoomView in [hall, street]:
 		view.queue_free()
@@ -263,16 +263,16 @@ func check_swing(view: MapRoomView, leaves: Array[MeshInstance3D], what: String)
 	var shut: Array[float] = []
 	for leaf: MeshInstance3D in leaves:
 		shut.append(now_box(leaf).get_center().z)
-	check(RoomDoors.set_door_open(view, "east", true, false) and RoomDoors.door_open(view, "east"), "%s opens" % what)
+	check(WayLid.set_door_open(view, "east", true, false) and WayLid.door_open(view, "east"), "%s opens" % what)
 	for i: int in range(leaves.size()):
 		var open: AABB = now_box(leaves[i])
 		check(Door.of(leaves[i]).angle > 1.0 and open.get_center().z < shut[i] - 0.2, "%s swings into the room: %.2f from %.2f" % [what, open.get_center().z, shut[i]])
-	RoomDoors.set_door_open(view, "east", false, false)
-	check(RoomDoors.set_door_open(view, "east", true, false, true), "%s opens away" % what)
+	WayLid.set_door_open(view, "east", false, false)
+	check(WayLid.set_door_open(view, "east", true, false, true), "%s opens away" % what)
 	for i: int in range(leaves.size()):
 		var open: AABB = now_box(leaves[i])
 		check(open.get_center().z > shut[i] + 0.2, "%s swings away from the room: %.2f from %.2f" % [what, open.get_center().z, shut[i]])
-	RoomDoors.set_door_open(view, "east", false, false)
+	WayLid.set_door_open(view, "east", false, false)
 	for i: int in range(leaves.size()):
 		check(absf(now_box(leaves[i]).get_center().z - shut[i]) < 0.01, "%s shuts again" % what)
 

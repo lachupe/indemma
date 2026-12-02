@@ -165,7 +165,7 @@ var ground_sides: Array[Node3D] = [null, null, null, null]
 var ground_twins: Dictionary = {}
 ## The sides whose copy this room built and the window does not show (EdgeLayer.owns_side()), freed once the room stood
 ## (RoomSides.free_side(), ARCH.15): side -> what the window's passes still read of it ({"top", "roof", "door"}:
-## RoomSides.side_top(), RoomDoors.door_middle()). Their shell and wall group stand empty. A side freed that the window
+## RoomSides.side_top(), WayObject.middle_of()). Their shell and wall group stand empty. A side freed that the window
 ## comes to show has the room built again (MapWindow.update_owners()).
 var freed_sides: Dictionary[int, Dictionary] = {}
 ## The map and overlay the room is being built from, while build_map_room() runs (what build_band() reads of the room across); nothing after.
@@ -1122,16 +1122,8 @@ func build_cave_boundary(surface: Node3D, side: int, plane: Vector3, opening: bo
 				# where the kit had no doorway and the family's stands.
 				if CaveKit.kit_of(arch.mesh).is_empty():
 					gate_kit = ""
-				# The kit whose own leaf, at its true size, hangs here where it has one (RoomDoors.hang_own_leaf()).
-				var facts: DoorArch = DoorArch.attach(arch, gate_kit, str(segment["piece"]))
-				# A doorway that carries its own doors has no leaf to swing: where its kit has the doorway standing open
-				# too, that is what an open door shows (RoomDoors.set_door_open()).
-				var standing_open: Mesh = CaveKit.mesh("gate_open", family, gate_kit) if door and not WallKitRule.hangs_leaf(gate_kit) else null
-				if standing_open != null:
-					facts.shut_mesh = arch.mesh
-					facts.shut_material = arch.material_override
-					facts.open_mesh = standing_open
-					facts.open_material = kit_material(standing_open)
+				# The kit whose own leaf, at its true size, hangs here where it has one (WayLid.hang_own_leaf()).
+				DoorArch.attach(arch, gate_kit, str(segment["piece"]))
 				if reaches:
 					RoomGroundFrame.reach_to_ground(self, arch)
 			continue

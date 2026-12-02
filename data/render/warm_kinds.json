@@ -70,7 +70,6 @@
 		{"m":"std:StandardMaterial3D|0|0|0|0|false|0|1|0|0|false|false|false|false|false|false|false|0|0|true|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|true|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":23,"p":3,"i":false},
 		{"m":"res://src/runtime/world/shaders/waterfall.gdshader","f":63,"p":3,"i":false},
 		{"m":"res://src/runtime/world/shaders/water_crash.gdshader","f":63,"p":3,"i":false},
-		{"m":"res://src/runtime/world/shaders/inlay_lines.gdshader","f":7,"p":3,"i":false},
 		{"m":"res://src/runtime/world/shaders/waterfall.gdshader","f":57,"p":3,"i":false},
 		{"m":"std:StandardMaterial3D|0|0|0|0|false|0|1|0|2|false|true|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|true|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":23,"p":3,"i":false},
 		{"m":"std:StandardMaterial3D|0|0|2|0|false|0|1|0|2|false|false|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|false|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":23,"p":3,"i":false},

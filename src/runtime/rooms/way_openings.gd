@@ -307,7 +307,7 @@ static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictio
 ## else the dungeon kit's (in stone's grey for a stone door); a secret's greyed. The doorway carries what a side's arch
 ## does for it (a DoorArch).
 ##
-## Each leaf built is named `WayDoor_<direction>_<side>`, so the way's own direction finds it (RoomDoors.door_leaves(),
+## Each leaf built is named `WayDoor_<direction>_<side>`, so the way's own direction finds it (WayLid.door_leaves(),
 ## which door state swings it by) and no side's does: `Walker.walk_out_local()` reads a side's DoorLeaf to place where
 ## figures walk out by that side, which is not where this way goes. Hanging it in the wall group also means it fades
 ## with the wall (Chamber.wall_meshes()), as the doorway does.
@@ -319,8 +319,7 @@ static func hang_way_door(view: MapRoomView, surface: Node3D, doorway: MeshInsta
 	var named: String = "WayDoor_" + ("up" if rise > 0.0 else "down") + "_" + Grid.SIDES[side]
 	var before: Array[Node] = surface.get_children()
 	var lid: Dictionary = lid_on(view, door_room, door_dir)
-	DoorLeafDispatch.hang(view, DoorLeafDispatch.arch_leaf_of_lid(lid, doorway), surface, surface, Transform3D(turn, foot), side, secret, "",
-		DoorLeafDispatch.counts(view), {"arch": doorway})
+	WayLid.hang_way_leaf(view, lid, surface, Transform3D(turn, foot), side, secret, doorway)
 	var hung: int = 0
 	for child: Node in surface.get_children():
 		if before.has(child) or not (child is MeshInstance3D) or Door.of(child) == null:

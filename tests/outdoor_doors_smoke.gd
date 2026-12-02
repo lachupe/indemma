@@ -220,7 +220,7 @@ func check_burrow() -> String:
 		var mouth := (view.wall_shells[side].get_node("DoorFrame").find_child("BurrowMouth*", false, false)) as MeshInstance3D
 		check(mouth != null and mouth.material_override is ShaderMaterial and (mouth.material_override as ShaderMaterial).shader == OpeningDark.OpeningDarkShader,
 			"and the mouth is an opening's dark (OpeningDark, FIX.715) in %s" % id)
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, direction)
+		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, direction)
 		var made: Array = leaves.map(func(leaf: MeshInstance3D) -> String: return str(leaf.get_meta("made", "")))
 		check(leaves.size() == 2 and made == ["growth", "growth"], "Its brush is two halves of growth in %s: %s" % [id, made])
 		check(label_text(view, side) == "◇ burrow", "and the map's name stands over it with a ◇ in %s: %s" % [id, label_text(view, side)])
@@ -228,11 +228,11 @@ func check_burrow() -> String:
 			var tall: float = leaf_box(leaves[0]).size.y
 			check(tall < 2.4, "The brush over the burrow is low, %.2f, not the hedge's door" % tall)
 			var shut: float = middle(leaves[0]).distance_to(middle(leaves[1]))
-			check(RoomDoors.set_door_open(view, direction, true, false), "It opens in %s" % id)
+			check(WayLid.set_door_open(view, direction, true, false), "It opens in %s" % id)
 			var apart: float = middle(leaves[0]).distance_to(middle(leaves[1]))
 			var turned: bool = Door.of(leaves[0]).angle > 0.5 and Door.of(leaves[1]).angle > 0.5
 			check(turned and apart > shut + 0.5, "both halves turn aside in %s, apart: %.2f -> %.2f" % [id, shut, apart])
-			RoomDoors.set_door_open(view, direction, false, false)
+			WayLid.set_door_open(view, direction, false, false)
 			check(is_equal_approx(Door.of(leaves[0]).angle, 0.0) and is_equal_approx(Door.of(leaves[1]).angle, 0.0), "and close again in %s" % id)
 			said.append("%s parts %.2f -> %.2f" % [id, shut, apart])
 	return "burrow: " + ", ".join(said)
@@ -253,7 +253,7 @@ func check_boulder() -> String:
 		view = shown[0]
 		side = shown[1]
 		var direction: String = Grid.SIDES[side]
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, direction)
+		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, direction)
 		check(leaves.size() == 2 and leaves.all(func(leaf: MeshInstance3D) -> bool: return str(leaf.get_meta("made", "")) == "rock"),
 			"The hidden boulder door is a screen of rocks in two halves in %s: %s" % [id, leaves])
 		check(view.wall_groups[side].get_node_or_null("DoorArch") == null and not frame_pieces(view, side).has("DoorShoulder"),
@@ -272,17 +272,17 @@ func check_boulder() -> String:
 			check(absf(box.position.y - view.global_position.y) < 0.8, "and sits on the ground: foot %.2f" % (box.position.y - view.global_position.y))
 			check(Door.of(leaf).seconds > 1.0, "A DELAYED screen parts slowly: %.1f s" % Door.of(leaf).seconds)
 		check(tallest >= BarrierOpening.SCREEN_TALL.x - 0.3, "and stands as tall as the bank's rocks: %.2f" % tallest)
-		RoomDoors.set_door_open(view, direction, true, false)
+		WayLid.set_door_open(view, direction, true, false)
 		var moved: float = 0.0
 		for k: int in range(2):
 			moved = maxf(moved, leaf_box(leaves[k]).get_center().distance_to(shut[k]))
 		check(moved > 0.8, "Opened its halves part in %s: %.2f moved" % [id, moved])
-		RoomDoors.set_door_open(view, direction, false, false)
+		WayLid.set_door_open(view, direction, false, false)
 		check(leaf_box(leaves[0]).get_center().distance_to(shut[0]) < 0.01, "and shut they are back in %s" % id)
 		said.append("%s parts %.2f" % [id, moved])
 	var clump: MapRoomView = await view_of("100")
 	if clump != null:
-		var made: Array = RoomDoors.door_leaves(clump, "east").map(func(leaf: MeshInstance3D) -> String: return str(leaf.get_meta("made", "")))
+		var made: Array = WayLid.door_leaves(clump, "east").map(func(leaf: MeshInstance3D) -> String: return str(leaf.get_meta("made", "")))
 		check(made == ["growth", "growth"] and frame_pieces(clump, 2).count("BurrowMound") == 1,
 			"The dirtclump is a mound under brush, not a boulder: %s %s" % [made, frame_pieces(clump, 2)])
 	return "boulder: " + ", ".join(said)
@@ -307,7 +307,7 @@ func check_gates() -> String:
 			names.append(str(child.name).rstrip("0123456789"))
 		var stone: bool = group.get_node_or_null("DoorArch") != null or view.boundary_styles[side] == "stone"
 		check(not stone and names.count("Fence") == 2, "A fence runs across the side either side of the gate in %s, no stone: %s" % [id, names])
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, direction)
+		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, direction)
 		check(leaves.size() == 1 and str(leaves[0].get_meta("made", "")) == "fence", "Its gate is one leaf in %s: %s" % [id, leaves])
 		if id == "90":
 			check(names.count("GatePost") == 0 and leaves.size() == 1
@@ -318,15 +318,15 @@ func check_gates() -> String:
 			check(names.count("GatePost") == 2, "between two posts in %s: %s" % [id, names])
 		if leaves.size() == 1:
 			var shut: Vector3 = leaf_box(leaves[0]).get_center()
-			RoomDoors.set_door_open(view, direction, true, false)
+			WayLid.set_door_open(view, direction, true, false)
 			var opened: Vector3 = leaf_box(leaves[0]).get_center()
 			check(Door.of(leaves[0]).angle > 1.0 and opened.distance_to(shut) > 0.8, "It swings open in %s: %.2f" % [id, opened.distance_to(shut)])
-			RoomDoors.set_door_open(view, direction, false, false)
+			WayLid.set_door_open(view, direction, false, false)
 			check(leaf_box(leaves[0]).get_center().distance_to(shut) < 0.01, "and shut again in %s" % id)
 			said.append("%s %s" % [id, "secret" if id == "90" else "gate"])
 	var castle: MapRoomView = await view_of("80")
 	if castle != null:
-		check(castle.boundary_styles[2] == "stone" and RoomDoors.door_leaves(castle, "east").size() == 1
+		check(castle.boundary_styles[2] == "stone" and WayLid.door_leaves(castle, "east").size() == 1
 			and castle.wall_groups[2].find_child("Fence*", false, false) == null, "The gate in the castle wall stays in dressed stone")
 	return "gates: " + ", ".join(said)
 
@@ -346,7 +346,7 @@ func check_review_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 			and RoomDoors.door_of(wood, 0).get("leaf", "") == RoomDoors.door_of(hall, 2).get("leaf", ""),
 			"The tree's door (\"rottingwood\", \"oldbark\") is a built door in the hall's wall, not a clump of growth: %s, %s (%s, %s)"
 			% [RoomDoors.door_of(hall, 2).get("leaf", ""), RoomDoors.door_of(wood, 0).get("leaf", ""), hall.boundary_styles[2], wood.boundary_styles[0]])
-		check(hall.wall_groups[2].get_node_or_null("DoorArch") == null or not RoomDoors.door_leaves(hall, "east").is_empty(),
+		check(hall.wall_groups[2].get_node_or_null("DoorArch") == null or not WayLid.door_leaves(hall, "east").is_empty(),
 			"and a leaf hangs in its arch")
 		hall.room_build = null
 		wood.room_build = null
@@ -359,7 +359,7 @@ func check_review_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 			check(not str(RoomDoors.door_of(chute, 2).get("leaf", "")) in ["boulder", "heap", "thicket"],
 				"A door of rock in the dwarven kit's masonry is the wall's own door, a stone leaf: %s on %s" % [RoomDoors.door_of(chute, 2).get("leaf", ""), kit])
 			# The kit's doorway round it is the bake's (SideDraw, FEAT.67; no bake on this made-up map): the leaf is asked, not the arch.
-			check(not RoomDoors.door_leaves(chute, "east").is_empty(), "a leaf hangs, seen: not hidden in the wall")
+			check(not WayLid.door_leaves(chute, "east").is_empty(), "a leaf hangs, seen: not hidden in the wall")
 			said.append("dwarven door (%s)" % kit)
 		else:
 			said.append("dwarven door: no side kit")
@@ -390,7 +390,7 @@ func check_unfound(map: MapCatalogue, overlay: MapOverlay) -> String:
 		if view == null:
 			continue
 		var side: int = 2 if int(id) % 2 == 0 else 0
-		if not RoomDoors.door_leaves(view, "east" if side == 2 else "west").is_empty():
+		if not WayLid.door_leaves(view, "east" if side == 2 else "west").is_empty():
 			traces.append(id + " leaf")
 		if view.wall_shells[side].get_node_or_null("DoorFrame") != null:
 			traces.append(id + " frame")

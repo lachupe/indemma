@@ -167,7 +167,7 @@ func leaf_off_arch(view: MapRoomView, side: int, way: String) -> String:
 		return "no DoorArch holder for %s" % way
 	if DoorArch.of(holder) != null and not DoorArch.of(holder).hangs_leaf:
 		return ""
-	for leaf: Node in RoomDoors.door_leaves(view, Grid.SIDES[side]):
+	for leaf: Node in WayLid.door_leaves(view, Grid.SIDES[side]):
 		if leaf.get_parent() == holder.get_parent():
 			return ""
 	return "no leaf in the doorway %s" % way
