@@ -57,6 +57,31 @@ class RowsTest(Records):
         row = accept.build_rows(["MAPEDIT.1"], None, self.root)[0]
         self.assertEqual((row["room"], row["room_name"], row["request"]), ("22", "Under the Bridge", "the bridge is too low"))
 
+    def test_a_row_shows_the_request_picture_beside_the_passed_ones(self):
+        # FIX.791 step 6: the player's view when asking beside the view the fix was passed on, both kept with the ticket
+        from unittest import mock
+        keep = self.root / "keep"
+        (keep / "finds/request-pictures").mkdir(parents=True)
+        (keep / "finds/request-pictures/MAPEDIT.1.webp").write_bytes(b"RIFF")
+        (keep / "finds/after-pictures/MAPEDIT.1").mkdir(parents=True)
+        for name in ("2026-12-01-22-close.png", "2026-12-02-22-close.png", "2026-12-02-22-overview.png"):
+            (keep / "finds/after-pictures/MAPEDIT.1" / name).write_bytes(b"PNG")
+        path = self.root / self.record("MAPEDIT.1")["path"]
+        path.write_text(path.read_text() + "\n## Request picture\n\n<keep>/finds/request-pictures/MAPEDIT.1.webp (asked)\n"
+                        "\n## Verification 2026-12-01: passed\n\n- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-01-22-close.png\n"
+                        "\n## Verification 2026-12-02: passed\n\n- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-02-22-close.png\n"
+                        "- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-02-22-overview.png\n- <keep>/finds/after-pictures/MAPEDIT.1/gone.png\n")
+        with mock.patch("bake.paths.keep", lambda: str(keep)):
+            rows = accept.build_rows(["MAPEDIT.1", "FIX.2"], None, self.root)
+        files = accept.row_pictures(rows)
+        row, bare = rows
+        self.assertEqual(row["request_url"], "/ticket/MAPEDIT.1/request")
+        self.assertEqual(row["after_urls"], ["/ticket/MAPEDIT.1/after/0", "/ticket/MAPEDIT.1/after/1"])  # the latest pass, files on this machine
+        self.assertEqual(files["/ticket/MAPEDIT.1/after/1"].name, "2026-12-02-22-overview.png")
+        self.assertEqual((bare["request_url"], bare["after_urls"]), ("", []))
+        self.assertNotIn("request_picture", row)
+        json.dumps(rows)   # the page embeds the rows as JSON
+
     def test_a_record_without_a_request_block_has_no_room(self):
         row = accept.build_rows(["FIX.3"], None, self.root)[0]
         self.assertEqual((row["room"], row["room_name"], row["request"]), ("", "", ""))

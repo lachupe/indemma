@@ -14,6 +14,7 @@ import math
 import os
 import re
 import subprocess
+import time
 import tempfile
 from pathlib import Path
 
@@ -110,6 +111,42 @@ def atomic_write(path: Path, text: str, *, exclusive: bool = False) -> None:
         Path(temporary).unlink(missing_ok=True)
 
 
+FOLLOWED_STAGES = ("fixing", "shots", "user")
+
+
+def followed(root: Path, rows: list[dict], request: dict, ident: str) -> list[dict]:
+    """The active tickets a fresh request on the same room follows (FIX.791 step 6): a map edit at fixing, shots or user
+    whose own request names the room the player asked from. The new ticket carries their ask; they close as superseded."""
+    import accept  # noqa: PLC0415  (its request_block()/room_of() read a record's request)
+    room, _ = accept.room_of(request)
+    if not room:
+        return []
+    out = []
+    for row in rows:
+        if row["id"] == ident or row["kind"] != "mapedit" or row["status"] in task_index.FINAL:
+            continue
+        if row.get("stage") not in FOLLOWED_STAGES:
+            continue
+        older, _ = accept.room_of(accept.request_block((root / row["path"]).read_text()))
+        if older == room:
+            out.append(row)
+    return out
+
+
+def link_follows(root: Path, ident: str, request: dict, day: str) -> list[str]:
+    """Write `follows: OLD` on the new ticket and close each older one as superseded by it; the ids closed."""
+    rows = task_index.load(root)
+    olds = followed(root, rows, request, ident)
+    if not olds:
+        return []
+    new = next(r for r in rows if r["id"] == ident)
+    task_index.set_field(root, new, "follows", ", ".join(r["id"] for r in olds))
+    for old in olds:
+        task_index.supersede(root, old, ident, f"A fresh request on the same room ({ident}, {day}) carries its ask; the "
+                             "page shows the new one only (FIX.791 step 6).", day)
+    return [r["id"] for r in olds]
+
+
 def import_requests(root: Path, requests: list[dict], *, write: bool = False,
                     pictures: dict[str, str] | None = None) -> list[tuple[str, str]]:
     """`pictures`: request_id -> its ticket section `## What the picture shows` (FEAT.363), for requests with one."""
@@ -148,6 +185,8 @@ def import_requests(root: Path, requests: list[dict], *, write: bool = False,
                 atomic_write(path, markdown(request, ident, (pictures or {}).get(request["request_id"], "")), exclusive=True)
             imported.append((request["request_id"], ident))
             seen.add(request["request_id"])
+            if write:
+                link_follows(root, ident, request, time.strftime("%Y-%m-%d"))
         if write:
             # If index writing fails, requests remain and existing request_id metadata makes retry safe.
             rows = task_index.load(root)

@@ -296,13 +296,36 @@ def build_rows(ids: list[str], stage: str | None, root: Path = task_index.ROOT) 
         room, name = room_of(request)
         if not room:
             room, name = sample_room(text)
+        kept = kept_pictures(text)
         rows.append({"id": record["id"], "group": GROUPS.get(record["kind"], record["kind"]),
+                     "request_picture": str(kept["request"] or ""), "after_pictures": [str(p) for p in kept["after"]],
                      "title": task_index.short_title(record, 160), "status": record["status"],
                      "stage": record.get("stage", ""), "room": room, "room_name": name,
                      "request": str(request.get("description", "")).strip(),
                      "cases": [{"id": f"{record['id']}#{n}", **case} for n, case in enumerate(cases_of(text), 1)]})
     order = list(GROUPS.values())
     return sorted(rows, key=lambda r: order.index(r["group"]) if r["group"] in order else len(order))
+
+
+def kept_pictures(text: str) -> dict:
+    """The ticket's request picture and the pictures it passed verification on (tools/finds.py, their one reader)."""
+    import finds  # noqa: PLC0415
+    return finds.kept_pictures(text)
+
+
+def row_pictures(rows: list[dict]) -> dict[str, Path]:
+    """{URL path: file} of the rows' kept pictures (the request, then the after pictures), and each row's picture fields
+    turned into those URLs: a row shows the player's view when asking beside the view the fix was passed on (FIX.791 step 6)."""
+    files = {}
+    for row in rows:
+        request = row.pop("request_picture", None)
+        after = row.pop("after_pictures", None) or []
+        row["request_url"] = f"/ticket/{row['id']}/request" if request else ""
+        row["after_urls"] = [f"/ticket/{row['id']}/after/{n}" for n in range(len(after))]
+        if request:
+            files[row["request_url"]] = Path(request)
+        files.update({url: Path(path) for url, path in zip(row["after_urls"], after)})
+    return files
 
 
 def render_page(rows: list[dict], token: str, template: Path = TEMPLATE, questions: list[dict] | None = None) -> str:
@@ -480,10 +503,11 @@ def serve_html(page: bytes, submit, port: int, banner: str, files: dict[str, Pat
 def serve(rows: list[dict], port: int, storage: Path, questions: list[dict] | None = None) -> Path | None:
     """Serve the acceptance page until one accepted Submit; return the results file."""
     token, questions = secrets.token_hex(16), questions or []
+    files = {**picture_files(questions, storage), **row_pictures(rows)}
     page = render_page(rows, token, questions=questions).encode("utf-8")
     asked = sum(len(q["items"]) for q in questions)
     return serve_html(page, lambda body: handle_post(body, rows, token, storage, questions=questions), port,
-                      f"Acceptance page for {len(rows)} tickets and {asked} questions", picture_files(questions, storage))
+                      f"Acceptance page for {len(rows)} tickets and {asked} questions", files)
 
 
 # --- apply -------------------------------------------------------------------------------------------------------

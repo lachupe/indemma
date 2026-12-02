@@ -90,6 +90,9 @@ section.group h2 span { font: 400 .85rem var(--mono) }
 .pics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px }
 .pics img { max-width: 100%; max-height: 320px; border: 1px solid var(--line); border-radius: 6px }
 .pics .missingpic { font: .85rem var(--mono); color: var(--muted) }
+.pair figure { margin: 0; flex: 1 1 280px; min-width: 0 }
+.pair figcaption { font-size: .8rem; color: var(--muted); margin-bottom: 4px }
+.pair img { width: 100%; height: auto }
 </style>
 </head>
 <body>
@@ -170,6 +173,7 @@ function renderList() {
         <div class="main">
           <div class="meta"><span class="tid">${esc(t.id)}</span>${t.room ? `<button class="room" type="button" data-room="${esc(t.room)}" title="Copy room number">${esc(t.room)}</button>` : ""}${t.room ? `<button class="room goto" type="button" data-copy="mgoto ${esc(t.room)}" title="Copy the mgoto command">mgoto</button>` : ""}<span class="name">${esc(t.room_name)}</span></div>
           ${t.request ? `<p class="req">${esc(t.request)}</p>` : ""}
+          ${pairOf(t)}
           <p class="title">${esc(t.title)}</p>
           <textarea class="note" data-t="${esc(t.id)}" placeholder="What you saw (needed for Broken)">${esc(noteOf(t))}</textarea>
         </div>
@@ -178,6 +182,13 @@ function renderList() {
     </section>`).join("");
 }
 
+function pairOf(t) {
+  // FIX.791 step 6: the player's view when asking beside the view the fix was passed on
+  const fig = (label, url) => `<figure><figcaption>${label}</figcaption><a href="${esc(url)}" target="_blank"><img src="${esc(url)}" alt="${esc(label)}" loading="lazy"></a></figure>`;
+  const after = t.after_urls || [];
+  if (!t.request_url && !after.length) return "";
+  return `<div class="pics pair">${t.request_url ? fig("When asked", t.request_url) : `<figure><figcaption>When asked</figcaption><span class="missingpic">no picture kept</span></figure>`}${after.map((u, n) => fig(n ? "After the fix (" + (n + 1) + ")" : "After the fix", u)).join("")}</div>`;
+}
 function casesOf(t) {
   if (!(t.cases || []).length) return "";
   return `<div class="cases"><h3>Cases to check (${t.cases.length}): a comment on each room you looked at</h3>${t.cases.map(c => `

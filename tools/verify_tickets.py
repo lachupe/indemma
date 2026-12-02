@@ -296,14 +296,10 @@ def ticket_brief(row: dict, text: str) -> dict:
 
 def request_picture(text: str) -> str:
     """The player's picture when asking, kept with the ticket (tools/finds.py, FIX.791 step 5), as a path on this machine;
-    empty when the ticket has none or this machine does not hold keep/."""
-    match = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
-    if not match:
-        return ""
-    sys.path.insert(0, str(ROOT))
-    from bake import paths  # noqa: PLC0415
-    path = Path(paths.keep()) / match[1]
-    return str(path) if path.is_file() else ""
+    empty when the ticket has none or this machine does not hold keep/. Read by finds.kept_pictures(), its one reader."""
+    import finds  # noqa: PLC0415
+    found = finds.kept_pictures(text)["request"]
+    return str(found) if found else ""
 
 
 def views_for(ident: str, room: str, sides: list[str]) -> list[tuple[str, str]]:
@@ -526,6 +522,10 @@ def changed_of(index: dict, ident: str) -> bool | None:
     return room_changes.changed(ident)
 
 
+def reload_row(root: Path, ident: str) -> dict:
+    return next(r for r in task_index.load(root) if r["id"] == ident)
+
+
 def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = None) -> list[str]:
     """pass -> stage user (note "verified by shots DATE"); fail -> status open, stage fixing, a '## Verification DATE:
     failed' section with the reason and the picture paths. ValueError (nothing changed) on an unknown id or verdict.
@@ -533,7 +533,8 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
     verdicts = json.loads(verdicts_file.read_text())
     index_file = verdicts_file.parent / "index.json"
     index = json.loads(index_file.read_text()) if index_file.exists() else {"tickets": []}
-    pictures = {t["id"]: [storage_path(verdicts_file.parent / p) for p in t["pictures"]] for t in index["tickets"]}
+    files = {t["id"]: [verdicts_file.parent / p for p in t["pictures"]] for t in index["tickets"]}
+    pictures = {ident: [storage_path(f) for f in found] for ident, found in files.items()}
     by_id = {r["id"]: r for r in task_index.load(root)}
     unknown = [i for i in verdicts if i not in by_id]
     if unknown:
@@ -558,6 +559,10 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
                     task_index.set_stage(root, record, "user", pictures=pictures.get(ident, []),
                                          note=f"verified by shots {day}: {' '.join(str(v.get('reason', '')).split())[:160]}")
                     changes.append(f"{ident}: stage user")
+                    import finds  # noqa: PLC0415  (the owner of a ticket's kept pictures)
+                    kept = finds.keep_after_pictures(root, reload_row(root, ident), files.get(ident, []), day)
+                    if kept:
+                        changes.append(f"{ident}: kept {len(kept)} picture(s) with the ticket")
                 except task_index.StageRefused as error:
                     changes.append(f"{ident}: pass REFUSED, {error}")
             continue

@@ -67,6 +67,31 @@ class Intake(unittest.TestCase):
         result = inbox.import_requests(self.root, [request(), request(), request(2)], write=True)
         self.assertEqual([pair[1] for pair in result], ["MAPEDIT.29", "MAPEDIT.30"])
 
+    def test_a_fresh_request_on_a_room_in_flight_follows_its_ticket(self):
+        # FIX.791 step 6: the new ticket names the older one (`follows:`), the older closes as superseded, never as done
+        path = self.root / "docs/tasks/backlog/mapedits/MAPEDIT.28.md"
+        inbox.atomic_write(path, inbox.markdown(request(28), "MAPEDIT.28"), exclusive=True)
+        other = request(27)
+        other["context"] = {**other["context"], "viewed_room": "9"}
+        inbox.atomic_write(path.with_name("MAPEDIT.27.md"), inbox.markdown(other, "MAPEDIT.27"), exclusive=True)
+        for ident in ("MAPEDIT.28", "MAPEDIT.27"):
+            task_index.set_stage(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), "fixing")
+        result = inbox.import_requests(self.root, [request(2)], write=True)   # room 1 again
+        self.assertEqual(result[0][1], "MAPEDIT.29")
+        rows = {r["id"]: r for r in task_index.load(self.root)}
+        self.assertEqual(rows["MAPEDIT.29"]["follows"], "MAPEDIT.28")
+        self.assertEqual((rows["MAPEDIT.28"]["status"], rows["MAPEDIT.28"]["superseded_by"]), ("superseded", "MAPEDIT.29"))
+        self.assertNotIn("stage", rows["MAPEDIT.28"])
+        self.assertEqual((rows["MAPEDIT.27"]["status"], rows["MAPEDIT.27"]["stage"]), ("open", "fixing"))   # another room
+
+    def test_a_request_on_a_room_with_no_ticket_in_flight_follows_nothing(self):
+        path = self.root / "docs/tasks/backlog/mapedits/MAPEDIT.28.md"
+        inbox.atomic_write(path, inbox.markdown(request(28), "MAPEDIT.28"), exclusive=True)   # open, no stage
+        inbox.import_requests(self.root, [request(2)], write=True)
+        rows = {r["id"]: r for r in task_index.load(self.root)}
+        self.assertNotIn("follows", rows["MAPEDIT.29"])
+        self.assertEqual(rows["MAPEDIT.28"]["status"], "open")
+
     def test_invalid_batch_does_not_partially_import(self):
         bad = request(2)
         bad["schema_version"] = True

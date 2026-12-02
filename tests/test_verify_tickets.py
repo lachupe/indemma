@@ -40,6 +40,10 @@ class Records(unittest.TestCase):
         storage = mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root / "storage")})   # no real room-changes/
         storage.start()
         self.addCleanup(storage.stop)
+        import finds  # a pass keeps its pictures under keep/: here a scratch folder, never the machine's keep/
+        kept = mock.patch.object(finds, "after_dir", lambda: self.root / "keep/finds/after-pictures")
+        kept.start()
+        self.addCleanup(kept.stop)
 
     def record(self, ident):
         return next(r for r in task_index.load(self.root) if r["id"] == ident)
@@ -205,6 +209,21 @@ class ApplyTest(Records):
         (folder / "MAPEDIT.1.json").write_text(json.dumps({"landed": "abd", "changed": True, "rooms": {"117141": True}}))
         file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
         self.assertEqual(verify_tickets.apply_verdicts(file, self.root, day="2026-12-02"), ["MAPEDIT.1: stage user"])
+
+    def test_a_pass_keeps_its_pictures_with_the_ticket(self):
+        # FIX.791 step 6: the acceptance page shows the request picture beside the pictures the verifier passed it on
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
+        index = json.loads((self.out / "index.json").read_text())
+        shot = next(t for t in index["tickets"] if t["id"] == "MAPEDIT.1")["pictures"][0]
+        (self.out / shot).parent.mkdir(parents=True, exist_ok=True)
+        (self.out / shot).write_bytes(b"PNG")
+        changes = verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
+        self.assertIn("MAPEDIT.1: kept 1 picture(s) with the ticket", changes)
+        name = Path(shot).name
+        self.assertEqual((self.root / "keep/finds/after-pictures/MAPEDIT.1" / f"2026-12-02-{name}").read_bytes(), b"PNG")
+        text = (self.root / self.record("MAPEDIT.1")["path"]).read_text()
+        self.assertIn(f"## Verification 2026-12-02: passed", text)
+        self.assertIn(f"- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-02-{name}", text)
 
     def test_unknown_id_or_verdict_refuses_the_whole_file(self):
         for data in ({"MAPEDIT.1": {"verdict": "pass"}, "FIX.99": {"verdict": "pass"}},
