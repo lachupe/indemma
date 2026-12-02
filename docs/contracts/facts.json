@@ -449,28 +449,92 @@
    "id": "way.vertical",
    "sees": "where a way up or down stands: its spot, opening, arrow and arrival",
    "stage": "4 bake Godot steps",
-   "owner": "bake/vertical_ways.py",
+   "owner": "bake/steps/bake_ways.gd",
    "record": "data/world/ways.json.gz",
-   "readers": [],
+   "readers": [
+    "src/shared/map/way_records.gd",
+    "bake/way_records.py"
+   ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
-     "allow": [],
-     "known": [
-      "bake/cave_shell/ways.py",
-      "bake/vertical_ways.py",
-      "src/runtime/rooms/room_ceiling.gd",
-      "src/runtime/world/cave_shell_draw.gd",
+     "allow": [
       "src/shared/ground/room_ground.gd"
      ],
-     "removed_by": "FIX.795 steps 1-2 (one opening polygon in the record)"
+     "known": [],
+     "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin RoomWays.OPENING_MARGIN)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_records_contract.py",
+    "tests/way_records_smoke.gd",
+    "tests/opening_record_smoke.gd"
+   ],
+   "drawn_check": "tools/vertical_ways_census.py (reads the records)",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); steps 3-6 open",
+   "state": "settled"
+  },
+  {
+   "id": "way.lid",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it",
+   "stage": "6 game",
+   "owner": "src/shared/map/room_ways.gd:hatch",
+   "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"center\"\\s*:\\s*Vector3\\(",
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/stand_in_openings.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads RoomWays.hatch() in the way's well)"
     }
    ],
    "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.795: the owner moves to bake/steps/bake_ways.gd, the one writer of ways.json.gz",
-   "state": "open"
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way)",
+   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`)",
+   "state": "settled"
+  },
+  {
+   "id": "way.height",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey",
+   "stage": "6 game",
+   "owner": "src/shared/map/room_ways.gd:reach_of",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/cave_shell_ways.gd",
+    "src/runtime/rooms/room_ceiling.gd",
+    "src/runtime/rooms/room_exits.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "RoomWays\\.reach\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 round 4 (a way's height is RoomWays.reach_of() less the floor it stands on, RoomWays.FLOOR_RISE, set once by CaveShellWays.on_floor(); CaveShellWays.seat()'s own floor read deleted)"
+    }
+   ],
+   "guards": [
+    "tests/stairs_smoke.gd"
+   ],
+   "drawn_check": "tests/stairs_smoke.gd (a way up reaches one storey, measured on the built pieces)",
+   "ticket": "FIX.795 round 4 (a way's height on a cave shell's floor; the land's sunk() height stays RoomWaysBuilder.way_floor(), next slice)",
+   "state": "settled"
   },
   {
    "id": "way.side",
@@ -561,6 +625,44 @@
    "drawn_check": "",
    "ticket": "FIX.797 (the game picks nothing)",
    "state": "open"
+  },
+  {
+   "id": "building.front_row",
+   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground",
+   "stage": "3 bake Python",
+   "owner": "bake/building_fronts.py:written",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "src/runtime/world/building_front.gd",
+    "src/runtime/rooms/room_exits.gd",
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/runtime/rooms/inlay_door.gd"
+   ],
+   "game_reads": [
+    "along",
+    "back",
+    "depth",
+    "gap",
+    "gate",
+    "inside",
+    "laid",
+    "model",
+    "no_ground",
+    "on_water",
+    "piece",
+    "tall",
+    "width",
+    "with"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/building_front_row_smoke.gd"
+   ],
+   "drawn_check": "bake/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
+   "ticket": "MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2",
+   "state": "settled"
   },
   {
    "id": "building.size",
@@ -783,7 +885,6 @@
      ],
      "allow": [],
      "known": [
-      "bake/cave_shell/rooms.py",
       "bake/ctx.py",
       "tools/place_walls_census.py",
       "tools/river_ends.py"
@@ -815,7 +916,6 @@
       "src/runtime/map/land_paint.gd",
       "src/runtime/rooms/bank_mouth.gd",
       "src/runtime/rooms/side_pieces.gd",
-      "src/shared/ground/room_ground.gd",
       "src/shared/map/world_surface.gd"
      ],
      "removed_by": "FIX.800 step 9"

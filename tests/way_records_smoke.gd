@@ -1,0 +1,35 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The way records (FIX.795): an end written by the way bake (WayRecords.encode()) reads back as the place the rules made, whatever it holds
+# (a way over the ground's plan with its points, a deck ladder's reach, the way's words), its plain fields winning (the bake's Python stages
+# move `at` there: a way seated in the cave's hollow); and the game reads only them: with the rules' mode off, RoomLayout.placed_ways() is
+# the records.
+
+var failed: bool = false
+
+func run() -> void:
+	var anchor: Dictionary = {"at": [1.25, -2.5, 0.4], "facing": 270.0, "size": [1.8, 5.0], "way": "stairs", "placed_by": "described",
+		"way_origin": "words", "way_door": false, "reach": 3.4, "ground_route": PackedVector3Array([Vector3(0, 0, 0), Vector3(1, 2, 3)]),
+		"ground_way": {"piece": "steps", "a": Vector3(1, 2, 3), "profile": PackedVector3Array([Vector3(4, 5, 6)])}}
+	var record: Dictionary = WayRecords.encode("down", anchor)
+	check(record["at"] == [1.25, -2.5, 0.4] and is_equal_approx(float(record["facing"]), 270.0) and record["way"] == "stairs"
+		and record["placed_by"] == "described" and bool(record["ground"]), "The plain fields: %s" % [record.keys()])
+	var text: String = JSON.stringify(record)
+	var back: Dictionary = WayRecords.decode(JSON.parse_string(text))
+	check(back["ground_route"] is PackedVector3Array and (back["ground_route"] as PackedVector3Array)[1] == Vector3(1, 2, 3),
+		"A way over the ground's points come back as points")
+	check((back["ground_way"] as Dictionary)["a"] == Vector3(1, 2, 3) and is_equal_approx(float(back["reach"]), 3.4) and back["way_origin"] == "words",
+		"The rest of the place comes back as it was")
+	var moved: Dictionary = JSON.parse_string(text)
+	moved["at"] = [2.0, -1.0, 0.4]
+	var seated: Dictionary = WayRecords.decode(moved)
+	check(seated["at"] == [2.0, -1.0, 0.4], "The record's own spot wins over the anchor's: %s" % [seated["at"]])
+	moved["shell_cut"] = true
+	check(RoomLayout.baked(WayRecords.decode(moved)) and not RoomLayout.baked(back), "The cave shell's cut is read off the record")
+	check(not WayRecords.rules_on(), "The game reads the records: the rules' mode is a bake step's alone")
+	var made_up := MapCatalogue.new()
+	check(not WayRecords.applies(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
+	made_up.set_meta(WayRecords.LAID_MAP, true)
+	check(WayRecords.applies(made_up), "The map laid out by the pipeline reads the records")
+	end_test(1 if failed else 0)

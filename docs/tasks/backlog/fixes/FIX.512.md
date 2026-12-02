@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.794"
 ---
 
 # FIX.512 — Doors and exits: census of every way, every class fixed at its source
@@ -151,3 +152,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): main commit db44e483c: FIX.512: gate fixes: FaceCover reads the catalogue through room_build,; BUT stage_note:
 - the branch field was: fix/doors-wall-and-door@4cd01f2dd
+
+## Covered by FIX.794 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.794, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.794's proof must cover: when FIX.794 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

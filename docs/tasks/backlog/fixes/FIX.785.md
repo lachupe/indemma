@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.797"
 ---
 
 # FIX.785 — A house with no seat gets no model: the bake drops a hand-named house model silently (7 rows: 21446 the elven boathouse, 972, 1151, 18265, 5284, 7816, 110813)
@@ -105,3 +106,9 @@ bigger room). The census flagged any door over 0.5 from the side while the seat 
 counted before were all such positions. One rule now: seat_census.seat_rule_door() reads building_fronts' positions; a door off its side
 by anything else is the fault. On water785's world (<storage>/release-keep/20261202-050810.4WAc/land): door 8 before, 0 after; the band's base
 lowered to 0 (it only falls). Not a raised limit (AGENTS.md: a ratchet rises only by the user's word).
+
+## Covered by FIX.797 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.797, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.797's proof must cover: when FIX.797 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

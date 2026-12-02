@@ -226,7 +226,7 @@ def stands_flat(f, X, Y):
     out = np.ones(X.shape)
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
         room = f.place.rooms[k]
-        if room.storey != f.storey:
+        if room.storey != f.storey or anchor.get("seat_only"):
             continue
         bx = ways.hole_box(anchor) if direction == "down" else ways.piece_box("up", anchor)
         x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]

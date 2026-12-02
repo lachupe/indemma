@@ -17,7 +17,7 @@ extends RefCounted
 # every room matches() takes, once those rooms have been looked at.
 #
 # Data and questions only: the room's view builds the steps, the core and the shaft's wall (SpiralStairSteps), leaves out
-# its floor, its walls and the pieces of its ways up and down, and RoomLayout puts its places on the steps (lay_places()).
+# its floor, its walls and the pieces of its ways up and down, and the way bake puts its ways on the steps (lay_ways()) and RoomLayout its spots (lay_spots()).
 
 ## The rooms the rule is applied to by name in this round; empty: every room matches() takes.
 const APPLIED_NAMES: Array[String] = ["The Endless Stair"]
@@ -97,29 +97,35 @@ static func on_steps(share: Dictionary, turn: float) -> Array:
 	var pivot: Vector2 = share["pivot"]
 	return [pivot.x + cos(angle) * radius, pivot.y + sin(angle) * radius, height]
 
-## The places of a room of the stair, on its steps (RoomLayout.resolve()): its way down at its foot, its way up at its head,
-## each facing along the steps, and every spot people stand on half way, on the floor's height. No way of a kind: the
-## steps are the way, and nothing is built for it.
-static func lay_places(catalogue: MapCatalogue, id: String, places: Dictionary) -> void:
+## The spots of a room of the stair, on its steps (RoomLayout.resolve()): every spot people stand on half way, on the floor's height.
+static func lay_spots(catalogue: MapCatalogue, id: String, places: Dictionary) -> void:
 	var share: Dictionary = share_of(catalogue, id)
 	if share.is_empty():
 		return
 	for key: String in places.keys():
 		if str(key).begins_with("spot:"):
 			places[key] = {"at": on_steps(share, 0.5), "facing": facing_at(share, 0.5)}
+
+## The ways of a room of the stair on its steps (WayRules.placed_ways(), in the bake: the way records carry them): its way down at its foot,
+## its way up at its head, each facing along the steps. No way of a kind: the steps are the way, and nothing is built for it. `ways`
+## "up" / "down" -> place, changed in place.
+static func lay_ways(catalogue: MapCatalogue, id: String, ways: Dictionary) -> void:
+	var share: Dictionary = share_of(catalogue, id)
+	if share.is_empty():
+		return
 	# The ways on the middle of the first and the last step (their arrows over them), not at the cell's edge in the wall.
 	var first: float = 0.5 / float(share["steps"])
-	# Each keeps what RoomLayout gave it (its kind of way, how it was placed: the places' contract, stairs_smoke and
+	# Each keeps what the rules gave it (its kind of way, how it was placed: the places' contract, stairs_smoke and
 	# way_placement_smoke) and is moved onto its step, its floor a step's (SPIRAL_SIZE): nothing is built for it.
-	for pair: Array in [["exit:down", first], ["exit:up", 1.0 - first]]:
-		if not places.has(pair[0]):
+	for pair: Array in [["down", first], ["up", 1.0 - first]]:
+		if not ways.has(pair[0]):
 			continue
-		var place: Dictionary = (places[pair[0]] as Dictionary).duplicate(true)
+		var place: Dictionary = (ways[pair[0]] as Dictionary).duplicate(true)
 		place["at"] = on_steps(share, float(pair[1]))
 		place["facing"] = facing_at(share, float(pair[1]))
 		place["size"] = [SPIRAL_SIZE.x, SPIRAL_SIZE.y]
 		place["spiral"] = true
-		places[pair[0]] = place
+		ways[pair[0]] = place
 
 ## The compass bearing (degrees clockwise from north) of going up the steps at `turn`.
 static func facing_at(share: Dictionary, turn: float) -> float:

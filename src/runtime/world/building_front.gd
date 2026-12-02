@@ -14,6 +14,13 @@ const SEATS: String = "mouth_seats.json"
 const META: StringName = &"front_stand"
 
 ## The bake's front of the way `way` ({"room", "dir"}: the room outside and its side), {} where the bake gave none.
+## The keys of a front row (mouth_seats.json `buildings`) the game reads: here, RoomExits.inside_fronts(), CaveMouth.front_no_ground(),
+## InlayDoor. docs/contracts/facts.json `building.front_row` lists the same (`game_reads`); the bake writes every key but its INTERNAL ones
+## (bake/building_fronts.py written()), and tests/test_building_fronts.py fails a read key the bake would drop (the boathouse of 21446 E
+## lost `on_water` that way and stood under the river). A new read key goes here and in the row's list.
+const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "inside", "laid", "model", "no_ground", "on_water", "piece", "tall",
+	"width", "with"]
+
 static func of(way: Dictionary) -> Dictionary:
 	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
 	if not seats is Dictionary:
