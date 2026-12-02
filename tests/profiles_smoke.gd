@@ -500,6 +500,9 @@ func app_checks(map_path: String) -> void:
 	screen.name_field.text = "T1"
 	screen.validate()
 	check(screen.create_button.disabled, "a name with a digit cannot be created")
+	check(screen.problem.get_parent() == screen.create_button.get_parent() and not screen.problem.text.is_empty()
+		and screen.problem.get_index() < screen.create_button.get_index(),
+		"why Create is greyed stands in the foot, left of the buttons (FIX.772 P3): %s" % screen.problem.text)
 	screen.name_field.text = "testa"
 	screen.validate()
 	check(not screen.create_button.disabled, "a valid name can be created")

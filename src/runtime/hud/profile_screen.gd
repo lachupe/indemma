@@ -360,11 +360,23 @@ func build_creation() -> void:
 	sex.item_selected.connect(func(_index: int) -> void: fill_bodies())
 	subrace.item_selected.connect(func(_index: int) -> void: refresh_avatars())
 	problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(problem)
-	# [Back/Cancel] [Create]: dismiss left of the primary (FEAT.239).
+	# [Back/Cancel] [Create]: dismiss left of the primary (FEAT.239). Why Create is greyed stands in the foot, at the
+	# left of the buttons, always in sight (FIX.772 P3: at the bottom of the scroll it was out of sight under the stage).
 	HudStyle.window_button(back_button, "Back", &"", back)
 	HudStyle.window_button(create_button, "Create profile", &"primary", create_profile)
-	creation.add_child(HudStyle.window_foot([back_button, create_button] as Array[Button]))
+	var foot: HBoxContainer = HudStyle.window_foot([back_button, create_button] as Array[Button])
+	problem.name = "Problem"
+	problem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	problem.custom_minimum_size.x = 160.0
+	problem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	problem.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	foot.add_child(problem)
+	# After the foot's gap, right next to the buttons; the gap gives its share to the line.
+	var gap: Control = foot.get_node_or_null("Gap") as Control
+	foot.move_child(problem, gap.get_index() + 1 if gap != null else 0)
+	if gap != null:
+		gap.size_flags_stretch_ratio = 0.01
+	creation.add_child(foot)
 
 func add_field(grid: GridContainer, text: String, control: Control) -> void:
 	grid.add_child(HudStyle.label(text, HudStyle.SMALL_SIZE, HudStyle.DIM))

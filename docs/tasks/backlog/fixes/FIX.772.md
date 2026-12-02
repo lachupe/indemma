@@ -91,3 +91,6 @@ A1 (branch fix/772-account-keys): the character select preselects on a first lis
   else the only one that can be played; a selection whose character leaves the list is dropped, not replaced. Enter
   plays the selected character, Up and Down choose a row, as the offline and profile lists do. Tests:
   account_select_smoke (Down), account_screen_smoke, account_profiles_smoke, account_pager_smoke.
+P3 (branch fix/772-create-reason): why Create (or Save) is greyed now stands in the creation view's foot, right next to
+  Back and Create, always in sight, instead of at the bottom of the scroll under the 320x440 stage. Tests:
+  profiles_smoke (the line in the foot, left of the buttons), window_frame_smoke.
