@@ -148,6 +148,13 @@ Deleted by the end: the five pick tables and the client hash pick, the five old 
 file, `KNOWN_NO_MODEL`, the chair-as-throne spec. Size: L (steps 1-2 M, 3 M, 4 S, 5 M, 6 M, 7 S); one package bake for 5-6.
 Order: 4 and 3 first if the user wants the visible cottages fixed before the migration (they need no new file).
 
+### Standing rule: a hand-chosen model is never dropped (ADR 0216)
+
+The user, 2026-12-02: "But why it then did not just MOVE it? Or print a warning?! We should never drop hand crafted models, unless
+hand-dropped". No rule drops a building front's model: the seat moves it (building_fronts.lay(): its doorway at the least share,
+`moved`, named in the census); only a hand front's `drop` (the user's words) stands none; there is no KNOWN_NO_MODEL; the release fails
+on any front the game draws nothing at. Landed in fix/hand-models-kept with fix/front-row-keys (every read key reaches the game).
+
 ## Contract tests
 
 Rules any correct map satisfies (no room lists, no goldens):
