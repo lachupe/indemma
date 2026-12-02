@@ -36,7 +36,7 @@ STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
             snapshots=False, label=None, snapshot_run=None, workers=None, dump=None, from_stage=None, tiles=None, tiles_from=None, incremental_from=None,
-            planes=None, planes_from=None, planes_of=None, touched=None, reach=None):
+            planes=None, planes_from=None, planes_of=None, touched=None, reach=None, ways=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's)."""
     if tier not in TIERS:
@@ -75,6 +75,7 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     if snapshots:
         argv += ["--snapshots", "--snapshot-label", label or "release-world"]
     argv += ["--ledges", ledges]
+    argv += ["--ways", ways] if ways else []      # FIX.795: the way records planned on stage 1's land (bake/steps/bake_ways.gd)
     if out:
         argv += ["--out", out]
     return argv + ["--from-stage", from_stage or "fine_field", "--snapshot-run", snapshot_run]
@@ -103,13 +104,19 @@ def ledges(map, land, out):
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out]
 
 
+def ways(map, land, out, shell):
+    """The way records planned on stage 1's land (FIX.795: bake/steps/bake_ways.gd), the cave shell's rooms as `shell` names them."""
+    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
+            "--shell-rooms=%s" % shell]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="what", required=True)
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "tiles", "tiles-from", "incremental-from", "planes", "planes-from", "planes-of", "touched", "reach"):
+                 "from-stage", "tiles", "tiles-from", "incremental-from", "planes", "planes-from", "planes-of", "touched", "reach", "ways"):
         one.add_argument("--" + name)
     one.add_argument("--snapshots", action="store_true")
     two = sub.add_parser("inputs")
@@ -118,16 +125,21 @@ def main(argv=None):
     three = sub.add_parser("ledges")
     for name in ("map", "land", "out"):
         three.add_argument("--" + name)
+    four = sub.add_parser("ways")
+    for name in ("map", "land", "out", "shell"):
+        four.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
                         ledges=a.ledges, snapshots=a.snapshots, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, tiles=a.tiles, tiles_from=a.tiles_from, incremental_from=a.incremental_from,
-                        planes=a.planes, planes_from=a.planes_from, planes_of=a.planes_of, touched=a.touched, reach=a.reach)
+                        planes=a.planes, planes_from=a.planes_from, planes_of=a.planes_of, touched=a.touched, reach=a.reach, ways=a.ways)
         print("\n".join(lines))
     elif a.what == "inputs":
         for name, line in inputs(a.map, a.work, a.facts_out):
             print("%s\t%s" % (name, " ".join(shlex.quote(word) for word in line)))
+    elif a.what == "ways":
+        print("\n".join(ways(a.map, a.land, a.out, a.shell)))
     else:
         print("\n".join(ledges(a.map, a.land, a.out)))
     return 0

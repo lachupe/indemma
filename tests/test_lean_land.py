@@ -18,7 +18,7 @@ MAP = "/nowhere/map.xml"
 
 
 def context(lean):
-    args = SimpleNamespace(planes_faces="off", lean_land=lean, map=MAP, out="/nowhere/out", edges="/nowhere/edges.json.gz")
+    args = SimpleNamespace(planes_faces="off", lean_land=lean, map=MAP, out="/nowhere/out", edges="/nowhere/edges.json.gz", ways=None)
     return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={})
 
 

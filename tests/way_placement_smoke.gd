@@ -25,7 +25,7 @@ extends "res://tests/test_support.gd"
 #   lower peak, goes down to 8258 beside it without climbing, and the facing pairs of the old suite (the Stairfalls,
 #   the Muddy Slope, the pass under the ruined fortress; facing_ways_smoke, retired) are one way each over the ground,
 #   the same from either end, drawn by the lower. Prints how many ways each rule placed.
-# - A room with a way up and a way down makes them one stairwell (RoomLayout.arrange()): two flights
+# - A room with a way up and a way down makes them one stairwell (WayRules.arrange()): two flights
 #   side by side or turned along the next wall, the way down linked to the room below staying put, and
 #   the storeys of a building chaining up one shaft; with a map, no room's two ways overlap (37199 was
 #   the one that did), and the count of rooms whose two ways share one well is printed.
@@ -49,8 +49,10 @@ func room(id: String, terrain: String, name: String, description: String, positi
 	return entry
 
 func run() -> void:
+	WayRecords.use_rules(true)     # made-up rooms: the rules themselves (the bake's mode); the map below reads the bake's records
 	synthetic_checks()
 	well_checks()
+	WayRecords.use_rules(false)
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -229,8 +231,8 @@ func well_checks() -> void:
 		# One well: the two flights stand together, their floors no further apart than the rail between.
 		var gap: float = rect_gap(RoomLayout.stairwell_rect("up", up), RoomLayout.stairwell_rect("down", down))
 		check(gap <= RoomWays.WELL_GAP + 0.05, "and stand together in one well, %.2f apart" % gap)
-		check(not RoomLayout.in_approach("down", down, RoomLayout.stairwell_rect("up", up))
-			and not RoomLayout.in_approach("up", up, RoomLayout.stairwell_rect("down", down)),
+		check(not WayRules.in_approach("down", down, RoomLayout.stairwell_rect("up", up))
+			and not WayRules.in_approach("up", up, RoomLayout.stairwell_rect("down", down)),
 			"and neither stands where whoever comes off the other walks into the room")
 	# The shaft: each storey's flight down is the flight up of the one under it.
 	var hall: Dictionary = RoomLayout.resolve(catalogue, overlay, "101", ["up", "down"])
@@ -267,10 +269,11 @@ static func rect_gap(a: Rect2, b: Rect2) -> float:
 # a way to a room beside is a piece over the ground between the two (GroundWays), and a deck's flight beside it is GroundWays' too.
 # Mesher.rim() has no caller left in src/.
 
-## Whether `plate` holds a way down's opening (RoomGround.opening_on()) at some point of its north half (units north of the
-## room's middle >= 0), sampled every HOLE_SAMPLE over the room's cell. A {} plate (the surface does not own the room) holds it.
+## Whether `plate` holds way down `anchor`'s opening (RoomGround.opening_on(), its outline WayRules.opening_outline()) at some point of its
+## north half (units north of the room's middle >= 0), sampled every HOLE_SAMPLE over the room's cell. A {} plate (the surface does not own
+## the room) holds it.
 const HOLE_SAMPLE: float = 0.25
-func plate_holds_north(plate: Dictionary) -> bool:
+func plate_holds_north(plate: Dictionary, anchor: Dictionary) -> bool:
 	if plate.is_empty():
 		return true
 	var half: float = Grid.SIZE * 0.5
@@ -278,7 +281,7 @@ func plate_holds_north(plate: Dictionary) -> bool:
 	while east <= half:
 		var north: float = 0.0
 		while north <= half:
-			if RoomGround.opening_on(plate, Vector2(east, north)):
+			if RoomGround.opening_on(plate, WayRules.opening_outline(anchor, Vector2(east, north))):
 				return true
 			north += HOLE_SAMPLE
 		east += HOLE_SAMPLE
@@ -322,13 +325,13 @@ func map_checks() -> void:
 				# The plate wins (FIX.518, decided by Fable, 2026-11-22): a way down on a plate that holds its opening nowhere in its
 				# north half ends at the plate's centre, wherever that is. Derived from the plate, never a list of rooms; a warning, so
 				# the plates that cannot hold an opening are fixed at their source (the ticket filed with FIX.600) and this goes to 0.
-				if direction == "down" and not plate_holds_north(RoomGround.plate_of(layout, id)):
+				if direction == "down" and not plate_holds_north(RoomGround.plate_of(layout, id), anchor):
 					plate_south.append(id + ":" + direction)
 				else:
 					south.append(id + ":" + direction)
 			# The way down to a room right under this one, and back up: one point.
 			var far: String = RoomWays.far_end(catalogue, id, direction)
-			if direction == "down" and RoomLayout.stacked(layout, id, far, direction) \
+			if direction == "down" and WayRules.stacked(layout, id, far, direction) \
 					and MapPresentation.visible_exit(catalogue.exits_of(far).get("up", {})) and id in catalogue.targets(far, "up"):
 				var partner: Dictionary = RoomLayout.resolve(catalogue, overlay, far, ["up"])["exit:up"]
 				if anchor.has("border") or partner.has("border") or rule == "hand":
@@ -341,15 +344,20 @@ func map_checks() -> void:
 				pairs += 1
 				if not plan(anchor).is_equal_approx(plan(partner)):
 					apart.append("%s %s / %s %s" % [id, anchor["at"], far, partner["at"]])
-	# The bake's records (surface.json plates `openings`, B10 step a): the opening it decided lies on the plate; those it could not seat are counted (a warning)
+	# The bake's records (FIX.795: WayRules.fit_on_plate() in the way bake): a way down it stood on its plate holds its opening there; those no
+	# spot of the plate held are counted (a warning: the way stands at the plate's middle)
 	var seated: int = 0
 	var unseated: Array[String] = []
+	var records: WayRecords = WayRecords.of(catalogue)
 	for id: String in ids:
-		var entry: Variant = layout.ground.surface.plates.get(id) if layout.ground != null and layout.ground.surface != null else null
-		var spot: Variant = RoomGround.opening_of(entry as Dictionary) if entry is Dictionary else null
-		if spot == null:
+		var end: Variant = (records.rooms.get(id, {}) as Dictionary).get("down")
+		if not end is Dictionary or not bool((end as Dictionary).get("fit_plate", false)):
 			continue
-		if RoomGround.opening_on(RoomGround.plate_of(layout, id), spot as Vector2):
+		var at: Array = (end as Dictionary)["at"]
+		if str((end as Dictionary).get("plate_fit", "")) != "nowhere":
+			var anchor: Dictionary = records.anchor_of(id, "down")
+			check(RoomGround.opening_on(RoomGround.plate_of(layout, id), WayRules.opening_outline(anchor, Vector2(float(at[0]), float(at[1])))),
+				"%s's way down holds its opening on its plate where the bake stood it" % id)
 			seated += 1
 		else:
 			unseated.append(id)
@@ -462,7 +470,7 @@ func map_checks() -> void:
 			# the east side. A way over the ground ("ground") ends where the land meets the room's floor, moved in from the
 			# edge point toward the middle (GroundWays.meet_floor(), review 2026-10-18 point 24): on the grid 0b83b2aa that is
 			# 1.68 east of the middle, at the top of the face down to 8258: still on the east side, toward 8258. That end is where
-			# the climb starts, not a slot chosen (RoomLayout.shorter_walk() chooses between slots of a placed flight).
+			# the climb starts, not a slot chosen (WayRules.shorter_walk() chooses between slots of a placed flight).
 			var east: float = float(bend["at"][0])
 			check((str(bend["placed_by"]) == "toward" and east > 3.0)
 				or (str(bend["placed_by"]) == "ground" and east > 0.5 and east > absf(float(bend["at"][1]))),

@@ -732,6 +732,7 @@ launcher_http_smoke fast
 user_data_migration_smoke fast
 shell_open_smoke fast
 exact_hand_smoke fast
+way_records_smoke fast
 hand_parity_smoke fast
 folk_sizes_smoke fast
 building_front_row_smoke fast

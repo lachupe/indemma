@@ -96,7 +96,7 @@ def storey_parts(f, place, storey):
 
 def built_parts(f, place, storey):
     """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
-    and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot ways.shell_anchor() gives), and a way up's
+    and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
     opening through the ceiling (B10c, ADR 0185)."""
     parts = mesh.open_voids(mesh.build(f), place.open_over(storey))     # a void (a fall nobody draws) keeps its column open down
     downs = [box for _k, box in ways.shaft_boxes(place, storey)]
@@ -161,7 +161,7 @@ def frame_prep(frame, edges, map_path):
         ways.seat_ups(StoreyField(place, storey), place, storey)
         spots.append((storey, copy.deepcopy(place.way_spots)))
     hidden = {storey: [i for i, row in enumerate(place.secrets) if place.rooms[row[0]].storey == storey] for storey, _ in spots}
-    return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.written(place), "secrets": hidden,
+    return {"frame": frame, "place": loaded, "info": info, "doors": doors, "spots": spots, "ways": ways.seated(place), "secrets": hidden,
             "members": {storey: len(place.on(storey)) for storey, _ in spots}}
 
 
@@ -343,6 +343,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     header, blob, at = {"tile": packing.TILE, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
+    seated = {}
 
     def put(packed, raw_size):
         nonlocal at
@@ -376,7 +377,7 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
             standing.update(part["standing"])
             maps += part["maps"]
             row["formations"][str(storey)] = {cell: put(packed, raw_size) for cell, packed, raw_size in part["grown"]}
-        row["ways"] = prep["ways"]      # after the storeys: the ways up are seated by then
+        seated.update(prep["ways"])     # after the storeys: the ways up are seated by then (into the way records below)
         raw = packing.pack_fields(maps, formations.INDEX)
         row["fields"] = put(packing.compress(raw), len(raw))
         header["frames"][frame] = row
@@ -386,6 +387,11 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
         handle.write(packing.MAGIC + struct.pack("<I", len(text)) + text + b"".join(blob))
     os.replace(path + ".tmp", path)
     zones.write(out, standing)
+    records = room_data.way_records(edges)
+    if records is not None:      # the ways the shell cut and seated, back into the bake's way records (FIX.795)
+        from bake import way_records
+        way_records.set_shell(records, seated)
+        way_records.write(way_records.path_in(out), records)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
     return "cave_shell.bin: %d frames, %d rooms, %d triangles, %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s" % (
         len(header["frames"]), rooms, triangles, tiles, os.path.getsize(path) // 1024, len(text) // 1024, raw_total // 1024, largest // 1024,

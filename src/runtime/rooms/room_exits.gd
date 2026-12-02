@@ -504,14 +504,15 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(RoomWays.far_end(catalogue, view.id, "up")): return
 	if hidden_hatch(view, entry, direction): return
+	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
+	# The lid lies on the way where the way's record stands it, in the way's own frame (its well, MapRoomView.build_vertical_exit()):
+	# over the top of a way up, just under the floor above, or in the floor round a way down (RoomWays.hatch(), the one place). No
+	# spot of its own: with no way built there is no lid (FIX.795 round 3; facts.json way.lid).
+	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
 	var hatch := Node3D.new()
 	hatch.name = "Hatch_" + direction
 	view.add_child(hatch)
-	# In the way's own frame, where the way says its opening is: over the top of a way up, just
-	# under the floor above, or in the floor round a way down (RoomWays.hatch).
-	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
-	var place: Dictionary = {"center": Vector3(5.6, 1.62, 2.8) if direction == "up" else Vector3(-5.6, 0.12, 2.9),
-		"size": Vector2(1.7, 0.8)}
+	var place: Dictionary = RoomWays.hatch(anchor, direction)
 	# A way on a side, up the face to a raised room beside or down it (MapElevation), has no hatch to
 	# lift: its door is the way itself, a path or a gap in the rock. Where a wall kit dresses the side,
 	# the doorway the way builds hangs that door (WayOpenings.hang_way_door()), and its name is shown
@@ -528,16 +529,12 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		# A way over the ground (GroundWays): its door lies at this room's end of the way, the way's mouth here, turned along it; not
 		# at a default place in a frame the way does not stand in.
 		hatch.transform = RoomGroundFrame.ground_node(view).transform * Transform3D(Basis(Vector3.UP, RoomLayout.exit_turn(direction, anchor)), RoomLayout.point(anchor))
-		place = {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
-	elif view.stair_frames.has(direction):
-		var pieces: Node3D = view.stair_frames[direction]
-		# The way stands on the ground at the land's scale (MapRoomView.ground, R.3 P2): its lid with it, in the view's frame.
-		var on_ground: Transform3D = RoomGroundFrame.ground_node(view).transform * (pieces.get_parent() as Node3D).transform
-		hatch.transform = on_ground * pieces.transform
-		if anchor.has("way"):
-			# Set down with the way where it was sunk into the ground (RoomWaysBuilder.sunk(), FIX.231).
-			hatch.transform = on_ground.translated_local(Vector3.UP * float(view.get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0)))
-			place = RoomWays.hatch(anchor, direction)
+	else:
+		# The way stands on the ground at the land's scale (MapRoomView.ground, R.3 P2): its lid with it, in the view's frame, set down
+		# with the way where it was sunk into the ground (RoomWaysBuilder.sunk(), FIX.231).
+		var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
+		hatch.transform = (RoomGroundFrame.ground_node(view).transform * well.transform) \
+			.translated_local(Vector3.UP * float(view.get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0)))
 	if WayModel.is_way(view, direction):
 		# No way drawn for the lid to lie on (a model is the way: the catacomb): it lies on the land at its place, never at the way's
 		# anchor height over a slope (13612's rock pile hung 1.1 over the land beside the catacomb, the user, 2026-11-05: "why is the
@@ -866,7 +863,7 @@ static func grown_model_rect(layout: MapLayout, space: StringName, into: Transfo
 ## down stands on a side, to a lower room beside it (MapElevation), and goes through no floor.
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	# A ladder off a bridge's deck (RoomLayout.off_deck_way()) hangs from its edge: nothing is cut.
+	# A ladder off a bridge's deck (WayRules.off_deck_way()) hangs from its edge: nothing is cut.
 	if anchor.is_empty() or anchor.has("ground_way") or RoomWays.arrow_only(anchor) or bool(anchor.get("off_deck", false)):
 		return Rect2()
 	# A ruin standing as the way down (RoomWaysBuilder.way_head()) is walked into: no hole in the floor under it.

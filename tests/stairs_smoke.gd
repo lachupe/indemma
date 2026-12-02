@@ -16,7 +16,7 @@ extends "res://tests/test_support.gd"
 # - With a map: every exit up and down is counted by kind and by where its kind came from, and
 #   the same measures are taken over real rooms of every kind; the explorer's figure climbs out
 #   of a ladder with the climbing clip and walks off stairs.
-# - A room with a way up and a way down makes them one stairwell (RoomLayout.arrange()): in the fixture
+# - A room with a way up and a way down makes them one stairwell (WayRules.arrange()): in the fixture
 #   rooms and, with a map, in 37199 (whose flight up and linked flight down overlapped) and in the first
 #   real room whose two flights share a well side by side, both ways are built to fit as above, neither
 #   into the other.
@@ -54,6 +54,9 @@ func room(id: String, terrain: String, name: String, description: String, positi
 	return entry
 
 func run() -> void:
+	# Made-up rooms, and the map's rooms on a catalogue of their own (map_checks(): no layout of the game's, so not the bake's records): the
+	# rules themselves (the bake's mode). The figure on the map, loaded as the game loads it, reads the bake's records.
+	WayRecords.use_rules(true)
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
@@ -63,6 +66,8 @@ func run() -> void:
 			map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
 		await map_checks(map_path)
+	WayRecords.use_rules(false)
+	if not map_path.is_empty():
 		await figure_checks(map_path)
 	if failed:
 		end_test(1)
@@ -628,7 +633,7 @@ func map_checks(map_path: String) -> void:
 		measured, worst["wall_gap"], worst["prop_gap"], worst["spot_gap"]])
 	# Rooms with a way up and a way down: 37199, and the first whose two flights share one well side by side.
 	# Since the facing ways (11487c32d) a way whose partner stands in the same frame, not stacked, faces it and joins no
-	# well (RoomLayout.well_joiner() leaves "facing" out): on adra.xml of 2026-09-20, 81 of the 82 rooms with two flights
+	# well (WayRules.well_joiner() leaves "facing" out): on adra.xml of 2026-09-20, 81 of the 82 rooms with two flights
 	# face both partners and the last (4000) has one way placed otherwise, so no real room's two flights share a well any
 	# more. The well is the fixture rooms' matter (above); here the first real room with one is measured where there is
 	# one, and every room's two flights are counted (FIX.177; until 11487c32d one was required).
@@ -696,7 +701,7 @@ func figure_checks(map_path: String) -> void:
 		var above: String = RoomWays.far_end(app.catalogue, id, "up")
 		if above.is_empty() or app.walker.step_way(id, above) != "up":
 			continue
-		# A climb out of the way's top: the upper room draws its end (one way per pair, RoomLayout.one_drawer(): a pair on one storey is
+		# A climb out of the way's top: the upper room draws its end (one way per pair, WayRules.one_drawer(): a pair on one storey is
 		# drawn by its lower room, and the upper room has its arrow alone, which a figure comes in at).
 		if RoomWays.arrow_only(RoomLayout.placed_ways(app.catalogue, app.overlay, above, ["down"]).get("down", {})):
 			continue

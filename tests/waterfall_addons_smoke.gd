@@ -91,12 +91,12 @@ func check_massive_fall() -> void:
 	add_room(map, "11", Vector3i(0, 1, 0), "SHALLOW", {"down": "10"})
 	var overlay := MapOverlay.new()
 	overlay.data["rooms"] = {"10": {"waterfall": {"side": "north", "partner": "across", "role": "foot", "along": -0.12}}}
-	check(RoomLayout.fall_aside(map, overlay, map.layout, "10", "11") == 1.0 and RoomLayout.fall_aside(map, overlay, map.layout, "11", "10") == 1.0,
+	check(WayRules.fall_aside(map, overlay, map.layout, "10", "11") == 1.0 and WayRules.fall_aside(map, overlay, map.layout, "11", "10") == 1.0,
 		"the fall west of the middle: the way at the east end, from either room")
 	overlay.data["rooms"] = {"11": {"waterfall": {"side": "south", "partner": "across", "role": "top", "along": 0.3}}}
-	check(RoomLayout.fall_aside(map, overlay, map.layout, "10", "11") == -1.0, "a fall east of the middle: the way at the west end")
+	check(WayRules.fall_aside(map, overlay, map.layout, "10", "11") == -1.0, "a fall east of the middle: the way at the west end")
 	overlay.data["rooms"] = {}
-	check(RoomLayout.fall_aside(map, overlay, map.layout, "10", "11") == 0.0, "no fall: the way where it was")
+	check(WayRules.fall_aside(map, overlay, map.layout, "10", "11") == 0.0, "no fall: the way where it was")
 	var way: Dictionary = {"piece": "ladder"}
 	check(GroundWays.look_of(way, "climb", "", "a|b") == "holds" and GroundWays.look_of({"piece": "ladder"}, "ladder", "", "a|b") == "ladder",
 		"a hand's climb is handholds in the rock, its ladder a ladder")

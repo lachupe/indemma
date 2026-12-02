@@ -182,6 +182,12 @@ if (( probe )); then
         || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step6.log" | sed 's/^/      /' >&2; exit 1; }
       ptimes+=("ledges: $(( $(date +%s) - t )) s")
       pledges=("ledges=$probed/ledges.json")
+      # FIX.795: the way records on that land too (their own Godot step), the cave shell's rooms from the probe's edge table
+      python3 -m bake.way_records shell-rooms "--edges=$probed/edges.json.gz" "--map=$map" "--out=$probed/shell_rooms.json" > "$probed/step6w.log" 2>&1 \
+        && mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pk/land" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json") \
+        && nice -n "$NICE" "${ways_command[@]}" >> "$probed/step6w.log" 2>&1 \
+        || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step6w.log" | sed 's/^/      /' >&2; exit 1; }
+      pledges+=("ways=$probed/ways.json.gz")
     fi
   else
     echo "probe: no stage-1 land in $pk: the ledges are not probed"
@@ -317,7 +323,7 @@ esac
 # heights.json, massifs.json, sea_mask.json and the files world.json names). Fail loudly if what it reads is missing, or (when stage 1 ran
 # in this run) not this run's. Here, after stage 1, not in the probe branch, where $land and $work are not set yet (FIX of the review 11-10).
 if (( run && from <= 6 )); then
-  for file in world.json heights.json height_fine.bin; do
+  for file in world.json heights.json height_fine.bin surface.json; do     # surface.json: the plates the way records stand on (FIX.795)
     [[ -s "$land/$file" ]] || { echo "release.sh: stage 1 left no $land/$file, which the ledges step reads" >&2; exit 1; }
     (( from > 5 )) || [[ "$start1" == skip || "$land/$file" -nt "$work/stage1.began" ]] \
       || { echo "release.sh: $land/$file is not from this run's stage 1" >&2; exit 1; }
@@ -326,6 +332,12 @@ fi
 mapfile -t ledge_command < <(python3 bake/recipe.py ledges "--map=$map" "--land=$land" "--out=$ledges")
 (( run )) && { cp "$ledges" "$ledges.before" 2>/dev/null || rm -f "$ledges.before"; }
 step 6 "ledge courses on that land" "${ledge_command[@]}"
+# FIX.795: every way up or down placed once, by the rules, on that land (bake/steps/bake_ways.gd); stage 2 fits them on its plates and the
+# cave shell seats them (bake/way_records.py), into the world's ways.json.gz
+ways="$work/ways.json.gz" shell_rooms="$work/shell_rooms.json"
+step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$work/edges.json.gz" "--map=$map" "--out=$shell_rooms"
+mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$ways" "--shell=$shell_rooms")
+step 6 "way records on that land" "${ways_command[@]}"
 if (( run && from <= 7 )) && [[ "$start1" != skip ]]; then   # a rerun from 8 has no stage-1 run to name
   landrun="$(run_of "$work/step5.log")"
   [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot named in $work/step5.log" >&2; exit 1; }
@@ -341,17 +353,17 @@ elif (( run )) && [[ -f "$ledges" && -f "$land/world.json" ]]; then
   python3 bake/touched.py notches "$ledges" "$land/world.json" "$work/touched2.json" \
     && world_tiles+=("--planes-from=$work/planes1" "--planes-of=$land" "--touched=$work/touched2.json")
 fi
-(( from <= 7 )) && read -r start2 run2 why2 < <(plan 2 "ledges=$ledges")
+(( from <= 7 )) && read -r start2 run2 why2 < <(plan 2 "ledges=$ledges" "ways=$ways")
 (( from <= 7 )) || start2=full run2=- why2=""
 [[ -n "$kept" ]] && (( run && from <= 7 )) && echo "    stage 2 starts: $start2 ($why2)"
 worldrun=""
 case "$start2" in
-  skip) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--snapshot-run=$landrun"
+  skip) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun"
         step 7 "world bake (stage 2): nothing it reads changed, its manifest written again" "${command[@]}" --manifest-only
         worldrun="$run2" ;;
-  full) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--snapshot-run=$landrun" "${world_snaps[@]}" "${world_tiles[@]}"
+  full) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun" "${world_snaps[@]}" "${world_tiles[@]}"
         step 7 "world bake (stage 2, the ledges notched)" env "${runs[@]}" "${command[@]}" ;;
-  *)    bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--snapshot-run=$run2" "--from-stage=$start2" "${world_snaps[@]}" "${world_tiles[@]}"
+  *)    bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$run2" "--from-stage=$start2" "${world_snaps[@]}" "${world_tiles[@]}"
         step 7 "world bake (stage 2, the ledges notched) from $start2" env "${runs[@]}" "${command[@]}" ;;
 esac
 (( run && keep && from <= 7 )) && [[ "$start2" != skip ]] && worldrun="$(run_of "$work/step7.log")"
@@ -359,7 +371,7 @@ esac
 land_env=(); (( trial )) && land_env=("MUME_WORLD_FINE=$(realpath -m "$out")")
 step 8 "found land" env "${land_env[@]}" ./run.sh --headless --no-header --script tools/found.gd -- "--map=$map" land
 # found_land.json is a file of the world pack the bake's manifest names: written again now that the file exists (nothing else is baked)
-bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--snapshot-run=$landrun"
+bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun"
 step 9 "manifest again" "${command[@]}" --manifest-only
 # FIX.686: only a passed verify stamps the world publishable (verified.json names this manifest's sha256; tools/store_check.py
 # world-pending refuses a world without it). Step 9 wrote the manifest before verify: an older stamp is removed first.
