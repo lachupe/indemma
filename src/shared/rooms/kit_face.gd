@@ -95,6 +95,12 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 		kit = WallKitRule.under_roof(kit)
 	var materials: Variant = patch.get("materials")
 	var look: String = MaterialRule.wall_look(materials)
+	# FIX.793 S2a (Fable, 2026-12-02): a roofed worked wall with neither kit nor look of its own wears its builders' indoor wall (WallKitRule.indoor_of()),
+	# never the family's fallback pack (the dungeon kit's slabs inside Fornost's inn 3926)
+	if roofed and family == "worked" and kit.is_empty() and look.is_empty():
+		var indoor: Array[String] = WallKitRule.indoor_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))))
+		kit = indoor[0]
+		look = indoor[1]
 	var tint: Color = MaterialRule.wall_tint(materials)
 	var face: Dictionary = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", false)),
 		"plain": kit.is_empty() and look.is_empty() and tint == Color.WHITE, "built": built, "kit": kit, "roofed": roofed, "look": look,
@@ -161,6 +167,19 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 	var b: Dictionary = record.get("kit_b", {})
 	if a.is_empty() and b.is_empty():
 		return
+	# FIX.793 S2a: one face of a wall with no kit and no look of its own wears the kit of the face across (the same masonry, under its own roof),
+	# never the family's fallback pack: Fornost's 3921:east|3926:west stood numenorean on 3921's face and the dungeon kit's slabs on 3926's.
+	if not a.is_empty() and not b.is_empty():
+		var a_kit: String = across_kit(a, b)
+		var b_kit: String = across_kit(b, a)
+		if not a_kit.is_empty():
+			a["kit"] = a_kit
+			a["plain"] = false
+			a["kit_by"] = "across"
+		if not b_kit.is_empty():
+			b["kit"] = b_kit
+			b["plain"] = false
+			b["kit_by"] = "across"
 	if not a.is_empty():
 		a["face_kit"] = WallKitRule.face_kit(str(a["kit"]), bool(b.get("roofed", false)))
 	if not b.is_empty():
@@ -172,6 +191,16 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 	if str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
 		record["narrows"] = narrowing
 		record["doorway"] = doorway(record)
+
+## FIX.793 S2a: the kit face `face` takes from the face `other` across its wall, "" where it keeps its own: only a face with neither kit nor look
+## of its own, of the masonry the other's kit is built in, under its own roof (WallKitRule.under_roof()).
+static func across_kit(face: Dictionary, other: Dictionary) -> String:
+	var theirs: String = str(other.get("kit", ""))
+	if not str(face.get("kit", "")).is_empty() or not str(face.get("look", "")).is_empty() or theirs.is_empty():
+		return ""
+	if WallKitRule.base(theirs) != str(face.get("family", "")):
+		return ""
+	return WallKitRule.under_roof(theirs) if bool(face.get("roofed", false)) else theirs
 
 ## Whether room `id` is one MMapper calls INDOORS that the game draws under the open sky (MapPresentation.is_indoor() false: a deathtrap's
 ## fall, its sky as its words say; a room the overlay gives the sky), FEAT.67 S4 B4; never a building under the open sky
