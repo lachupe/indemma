@@ -67,7 +67,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | a miniature's storeys and ground cells (`miniature.storeys`) | 4 bake Godot steps | `bake/steps/bake_answer.gd` | 1 | open (FIX.800 step 7) |
 | the look of a street's floor (`street.look`) | 4 bake Godot steps | `src/shared/map/material_rule.gd:street_floor` | 1 | open (FIX.800 step 7) |
 | which textures a room's floor kind takes (`floor.textures`) | shared rule | `src/shared/map/material_rule.gd` | 2 | open (FIX.800 step 7) |
-| a roof's eave, a ceiling's tuck, a palisade's sink (`roof.numbers`) | shared numbers | `src/runtime/rooms/map_roof.gd` | 1 | open (FIX.800 step 7) |
+| a roof's eave over a side and how deep a ring's pieces sink into sloping ground (a ceiling's TUCK is the game's own; the ring's TUCK is another number, equal by chance) (`roof.numbers`) | shared numbers | `src/runtime/rooms/map_roof.gd` | none | settled (FIX.800 step 7a (bake/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)) |
 | how high a space or a lifted room stands (`space.level`) | 2-4 | `src/shared/map/height/space_elevation.gd` | none | open (FIX.792 (bake/miniature_levels.py is a copy)) |
 | a room's rectangle and cell, as the bake's Python reads them (`room.rect_python`) | 3 bake Python | `bake/rect_points.py:rect_of` | 8 | open (FIX.798 step 4) |
 | a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6) (`world.no_fallback`) | 6 game | `planned: each world file's schema check refuses an older world (FIX.800 step 9)` | 5 | open (FIX.800 step 9) |
