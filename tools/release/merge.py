@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import packer  # noqa: E402
 
-SAME = ("version", "bytes", "sha256")
+SAME = ("version", "bytes", "sha256", "chunks")  # chunks: compress.py's, the same when the bytes are
 
 
 def merge(manifests, release=None, serial=None):
