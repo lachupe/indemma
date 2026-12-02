@@ -578,6 +578,15 @@
    "mirrors": [],
    "forbid": [
     {
+     "pattern": "\\[\\s*\"drawer\"\\s*\\]\\s*=",
+     "allow": [
+      "bake/way_records.py",
+      "src/shared/map/way_sides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/socket_bed.py gates_of() alone, written into the carried rows by bake/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
+    },
+    {
      "pattern": "WaySides\\.rows\\(",
      "allow": [
       "bake/steps/bake_edges.gd"
