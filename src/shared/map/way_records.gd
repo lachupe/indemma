@@ -142,36 +142,36 @@ static func decode(record: Dictionary) -> Dictionary:
 ## An end's record from the place the rules made (bake_ways.gd).
 static func encode(direction: String, place: Dictionary) -> Dictionary:
 	var at: Array = place.get("at", [0.0, 0.0])
-	var record: Dictionary = {"place": JSON.from_native(place)}
+	var row: Dictionary = {"place": JSON.from_native(place)}
 	var plain_at: Array = [snappedf(float(at[0]), 0.01), snappedf(float(at[1]), 0.01)]
 	if at.size() > 2:
 		plain_at.append(snappedf(float(at[2]), 0.01))
-	record["at"] = plain_at
-	record["facing"] = snappedf(fposmod(float(place.get("facing", RoomLayout.EXITS[direction]["facing"])), 360.0), 0.01)
+	row["at"] = plain_at
+	row["facing"] = snappedf(fposmod(float(place.get("facing", RoomLayout.EXITS[direction]["facing"])), 360.0), 0.01)
 	var size: Vector2 = RoomWays.size_of(place)
-	record["size"] = [snappedf(size.x, 0.01), snappedf(size.y, 0.01)]
-	record["way"] = str(place.get("way", ""))
-	record["placed_by"] = str(place.get("placed_by", ""))
+	row["size"] = [snappedf(size.x, 0.01), snappedf(size.y, 0.01)]
+	row["way"] = str(place.get("way", ""))
+	row["placed_by"] = str(place.get("placed_by", ""))
 	for flag: String in ["fit_plate", "shell_linked", "shell_rule", "spiral"]:
 		if bool(place.get(flag, false)):
-			record[flag] = true
+			row[flag] = true
 	if place.has("plate_fit"):
-		record["plate_fit"] = str(place["plate_fit"])
-	record["ground"] = place.has("ground_way")
-	record["arrow"] = RoomWays.arrow_only(place)
-	record["hand"] = bool(place.get("by_hand", false))
+		row["plate_fit"] = str(place["plate_fit"])
+	row["ground"] = place.has("ground_way")
+	row["arrow"] = RoomWays.arrow_only(place)
+	row["hand"] = bool(place.get("by_hand", false))
 	# The way's shape, from the game's own geometry, as offsets from its spot (east, north): the bake's stages move a way, never turn it, so
 	# its footprint (RoomLayout.stairwell_rect()), a way down's opening (RoomLayout.hole_rect()) and its arrow's plan point (its mouth,
 	# WayBuilder) follow `at` by adding them (bake/way_records.py finish()). No Python copy of the shapes.
-	if place.has("way") and not record["ground"] and not record["arrow"]:
+	if place.has("way") and not row["ground"] and not row["arrow"]:
 		var here := Vector2(float(at[0]), float(at[1]))
 		var footprint: Rect2 = RoomLayout.stairwell_rect(direction, place)
-		record["footprint_off"] = offsets(footprint, here)
+		row["footprint_off"] = offsets(footprint, here)
 		# The opening it cuts: a way down's hole in the floor, a way up's in the ceiling, RoomWays.OPENING_MARGIN past it (the one margin).
-		record["opening_off"] = offsets((RoomLayout.hole_rect(place) if direction == "down" else footprint).grow(RoomWays.OPENING_MARGIN), here)
+		row["opening_off"] = offsets((RoomLayout.hole_rect(place) if direction == "down" else footprint).grow(RoomWays.OPENING_MARGIN), here)
 		var mouth: Vector3 = RoomWays.in_room(direction, place, RoomWays.mouth(place))
-		record["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
-	return record
+		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
+	return row
 
 ## A rectangle of the room's frame (x east, y south) as [west, south, east, north] offsets from `here` (east, north).
 static func offsets(rect: Rect2, here: Vector2) -> Array:
