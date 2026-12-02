@@ -70,7 +70,7 @@ func run() -> void:
 	share.batch = share.outbox()
 	share.took_records(429, {"accepted": [], "duplicate": [], "rejected": []})
 	check_eq(share.said.size(), told, "the same reason again is not said twice")
-	share._on_completed(HTTPRequest.RESULT_CANT_RESOLVE, 0, PackedStringArray(), PackedByteArray())
+	share.took_answer(HTTPRequest.RESULT_CANT_RESOLVE, 0, PackedStringArray(), PackedByteArray())
 	check(share.said.size() == told + 1 and share.said[-1].contains("address cannot be found"),
 		"another reason is said: %s" % share.said[-1])
 

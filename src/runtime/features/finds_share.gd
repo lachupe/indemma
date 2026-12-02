@@ -110,7 +110,7 @@ func _ready() -> void:
 	load_config()
 	_http.timeout = 30.0
 	add_child(_http)
-	_http.request_completed.connect(_on_completed)
+	_http.request_completed.connect(took_answer)
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_child(dialog)
 		ctx.ui.hud.add_child(picture_dialog)
@@ -478,7 +478,8 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 		_busy = ""
 		back_off("the request could not be started on this computer")
 
-func _on_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+## HTTPRequest finished: its result and the server's answer go to the reader of that kind (public: the smoke drives it).
+func took_answer(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	var kind: String = _busy
 	_busy = ""
 	if result != HTTPRequest.RESULT_SUCCESS:
