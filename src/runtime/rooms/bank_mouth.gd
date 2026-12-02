@@ -56,12 +56,8 @@ static func bank_of(_map: MapCatalogue, entry: Dictionary) -> Dictionary:
 		return {"side": CaveMouth.SIDES.find(str(baked["side"])), "sill": float((baked as Dictionary).get("sill", 0.0))}
 	return {}
 
-static var _refused: bool = false
-
 static func _refuse_old_world() -> void:
-	if not _refused:
-		_refused = true
-		push_error("BankMouth: %s has no `%s` table (FIX.636 added it): rebake it; no bank mouth is drawn" % [CaveMouth.SEATS, BANKS])
+	push_error("BankMouth: %s has no `%s` table (FIX.636 added it): rebake it; no bank mouth is drawn" % [CaveMouth.SEATS, BANKS])
 
 ## The way the mouth of the space `id` (`record`, entered by `entry`) stands at, as a Portal of a side door (MapLayout.side_portal()'s fields,
 ## LocalSpaceRoot.configure_portal() draws it) on its bank side, with its SILL; {} where it is no cave entered up out of a river.
