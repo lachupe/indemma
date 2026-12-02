@@ -139,6 +139,16 @@ func card() -> void:
 	# A narrow screen: the painting gives way, the text keeps its width.
 	shown.place_beside(Rect2(0, 40, 600, 600), Vector2(1280, 720))
 	check(shown.position.x >= 600.0 and shown.position.x + shown.extent().x <= 1280.0 + 0.5, "on a narrow screen the painting shrinks to fit (%s)" % shown.extent())
+	check(not shown.stacked, "with room for both, the painting stays at the left of the text")
+	# FEAT.437 slice 8: too narrow beside the panel for both: the painting over the text, its credit with it, the name first.
+	shown.place_beside(Rect2(0, 40, 400, 600), Vector2(900, 720))
+	check(shown.stacked and shown.body.vertical and shown.body.get_child(0) == shown.painting_column
+		and shown.painting_column.get_child(1) == shown.credit and shown.text().begins_with("The Shire\nPainting: Freyja"),
+		"narrow: the painting with its credit over the text, the name first")
+	check(shown.position.x >= 400.0 and shown.position.x + shown.extent().x <= 900.5 and shown.position.y + shown.extent().y <= 720.5
+		and shown.picture.custom_minimum_size.x <= ZoneCard.TEXT_WIDTH + 0.5, "narrow: the stacked card fits beside the panel (%s)" % shown.extent())
+	shown.place_beside(Rect2(0, 40, 600, 600), Vector2(1280, 720))
+	check(not shown.stacked and not shown.body.vertical, "with room again, side by side again")
 	shown.place_beside(Rect2(1250, 40, 300, 500), Vector2(1600, 900))
 	check(not Rect2(shown.position, shown.extent()).intersects(Rect2(1250, 40, 300, 500)), "at its left where the right has no room")
 	check(shown.dismiss() and not shown.visible and not shown.dismiss(), "closes once")

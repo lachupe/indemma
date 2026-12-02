@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "shots"
+branch: "fix/cave-ice-stretch-777"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.777 — Cave ice is stretched and streaked, with hard seams across walls and floor (ABR glacier ice cave 119321)
@@ -39,7 +42,10 @@ Updated: 2026-12-01 CET
 Commit: none
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet
-Validation: none
-Next action: the Caves session, after FEAT.453 step 6 lands
-Blockers / unverified: the cause
+Implemented: each cave surface takes its own share of the relief depth, bump and grain (cave_shell_top.gdshader STONE_RELIEF,
+STONE_GRAIN), measured from its picture by tools/pack_cave_stone.py --measure: the land's rock's height step and light-and-dark spread
+over the surface's own (ice: relief 0.34, grain 0.37; earth relief 0.62). Ice001's height is three times as steep as the rock's and
+its grain 2.7 times as contrasty: the relief march stepped and smeared on it with the rock's depth.
+Validation: shader_compile_smoke on Forward+ (xvfb); pictures of the ice cave before and after from the laptop.
+Next action: the laptop's pictures of 119321/119320 on this branch; if the faceted seams stay, they are the shell's geometry (FIX.778's wall section)
+Blockers / unverified: no picture yet

@@ -219,9 +219,7 @@ func start_room_menu(id: String) -> void:
 
 ## Shows the room menu at a point of the window.
 func pop_room_menu(point: Vector2) -> void:
-	popup.reset_size()
-	var placement: Vector2 = point if popup.is_embedded() else ports.ui.viewport().get_screen_transform() * point
-	popup.popup(Rect2i(Vector2i(placement), popup.size))
+	WindowPlace.menu_at(popup, point)
 
 ## The room menu's items: 0 is the explorer's own, 
 ## 100-199 belong to the overlay editor, and the rest to whichever context provider takes them.

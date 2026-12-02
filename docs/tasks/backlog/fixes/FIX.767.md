@@ -67,3 +67,9 @@ Blockers / unverified: whether a red needs a bake to show its fix
   RoomOccupantsFloor.in_well() is the one well test (clear_floor() uses it), and out_of_wells() moves any place given
   outside the floor's free places (the rows ahead, the rings round a hand's spot) to the nearest lattice place out of
   every well; ordered_point() and place_point() go through it.
+
+2026-12-02 ~02:35, the Release build session, branch fix/region-767:
+- region_smoke: green. The map's one room of MUME's area "somewhere else" is Inside the Battle Coach (123191), at Bree
+  (its door east into the Chief of Bree's Office, 117700, area Bree); the area had no row in
+  data/overlays/regions.json. It now has region bree (decided here: the coach stands at Bree; a later room of that
+  area elsewhere takes a per-room row under `rooms`).

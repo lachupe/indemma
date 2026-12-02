@@ -56,6 +56,28 @@ const float ROCK_TILE = 13.0;
 const float ROCK_GRAIN = 0.9;
 const float ROCK_TONE = 0.8;
 const float ROCK_BUMP = 0.8;
+// Each surface's own share of ROCK_RELIEF (and of ROCK_BUMP) and of ROCK_GRAIN, by slice (CaveShellDraw.CAVE_STONE_LAYERS: rock, ice, hewn,
+// earth, mud, wood, bark, web): the land's rock's height steepness and light-and-dark over the surface's own, so a steep or contrasty picture does not smear
+// in the relief march or stand out in stripes (FIX.777: Ice001's height is three times the rock's steepness, its grain 2.7 times its
+// contrast). Measured by tools/pack_cave_stone.py --measure.
+const float STONE_RELIEF[8] = {1.0, 0.34, 0.98, 0.62, 1.0, 0.27, 0.14, 0.05};
+const float STONE_GRAIN[8] = {1.0, 0.37, 0.94, 1.0, 1.0, 0.95, 0.41, 0.63};
+
+// FEAT.453 step 7: a tree's surfaces (wood, bark, web) are not the land's rock in another grain: they take their picture's own colour,
+// darkened by this much (Mirkwood's "blackened oak"; 0: the surface is the vertex colour's rock, lit and shaded by its picture).
+const float STONE_OWN[8] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.55, 0.5, 0.9};
+
+float stone_own(float layer) {
+	return STONE_OWN[clamp(int(layer), 0, 7)];
+}
+
+float stone_relief(float layer) {
+	return STONE_RELIEF[clamp(int(layer), 0, 7)];
+}
+
+float stone_grain(float layer) {
+	return STONE_GRAIN[clamp(int(layer), 0, 7)];
+}
 
 vec3 triplanar_weights(vec3 n) {
 	vec3 w = pow(abs(n), vec3(4.0));
@@ -154,13 +176,15 @@ void fragment() {
 		vec4 two = top_two();
 		float share = two.z / max(two.z + two.w, 0.0001);
 		// The relief is marched in the surface that weighs most; the other is read at the same moved point.
-		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF,
+		vec3 rock_world = rock_parallax_layer(world, rock_normal, (eye - world) / max(rock_away, 0.001), stone_maps, two.x, ROCK_TILE, ROCK_RELIEF * stone_relief(two.x),
 			ground_fine ? rock_parallax_share(rock_away) : 0.0, ground_fine ? rock_parallax_steps(rock_away) : 0);
 		vec3 w = triplanar_weights(rock_normal);
 		vec4 read = stone_read(rock_world, w, two.x);
 		// The picture's mean, from its smallest mip: the grain is light and dark about it, the colour the rock's own.
 		vec3 mean = textureLod(stone_maps, vec3(0.5, 0.5, two.x), 12.0).rgb;
 		vec3 tilt = stone_tilt(rock_world, w, two.x);
+		// own: how much of the fragment is a surface of its own colour (STONE_OWN), as the two meet (k)
+		float own = step(0.001, stone_own(two.x));
 		if (share < 0.995) {
 			vec4 other = stone_read(rock_world, w, two.y);
 			// The higher of the two pictures, each lifted by its weight, shows: the second fills the first's hollows where it gains.
@@ -168,11 +192,14 @@ void fragment() {
 			read = mix(read, other, k);
 			mean = mix(mean, textureLod(stone_maps, vec3(0.5, 0.5, two.y), 12.0).rgb, k);
 			tilt = mix(tilt, stone_tilt(rock_world, w, two.y), k);
+			own = mix(own, step(0.001, stone_own(two.y)), k);
 		}
 		float light = dot(read.rgb, vec3(0.2126, 0.7152, 0.0722)) / max(dot(mean, vec3(0.2126, 0.7152, 0.0722)), 0.05);
-		albedo *= mix(1.0, light, ROCK_GRAIN) * ROCK_TONE;
+		float grain = mix(stone_grain(two.y), stone_grain(two.x), share);
+		albedo *= mix(1.0, light, ROCK_GRAIN * grain) * ROCK_TONE;
+		albedo = mix(albedo, read.rgb * max(stone_own(two.x), stone_own(two.y)), own);	// read.rgb is as authored (sRGB), as albedo here
 		albedo *= mix(1.0, mix(ROCK_HOLLOW, ROCK_CREST, smoothstep(0.12, 0.58, read.a)), ground_fine ? rock_parallax_share(rock_away) : 0.0);
-		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP);
+		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP * mix(stone_relief(two.y), stone_relief(two.x), share));
 		// Moss on what faces up and in the picture's hollows, by the words (surface_overlays.y).
 		float moss = surface_overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
 		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
