@@ -580,18 +580,18 @@
      "allow": [],
      "known": [
       "bake/side_frame.py",
+      "src/runtime/rooms/cave_kit.gd",
       "src/runtime/rooms/map_room_view.gd",
-      "src/runtime/rooms/portal_icon.gd",
-      "src/runtime/rooms/cave_kit.gd"
+      "src/runtime/rooms/portal_icon.gd"
      ],
-     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); FIX.794 (the opening size in the way record); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9; per-people sizes: a new ticket once the record carries them"
+     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
     }
    ],
    "guards": [
     "tests/way_sides_smoke.gd"
    ],
    "drawn_check": "",
-   "ticket": "FIX.794 sweep S1 (SWEEP2.md); FIX.794",
+   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
    "state": "open"
   },
   {
