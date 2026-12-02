@@ -303,7 +303,7 @@ func check_runs() -> void:
 
 ## SideDraw: mound pieces become the one "Side_bank" mesh; no stand-in "mound" layer.
 func check_draw() -> void:
-	var header := {"schema": 1, "meshes": ["mound", "rock"], "roles": ["core"], "edges": ["5:north|6:south"], "count": 7, "tiles": [[0, 0, 0, 7]]}
+	var header := {"schema": 1, "inside_only": {}, "meshes": ["mound", "rock"], "roles": ["core"], "edges": ["5:north|6:south"], "count": 7, "tiles": [[0, 0, 0, 7]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
 	raw.append_array("SIDP".to_ascii_buffer())

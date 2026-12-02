@@ -76,7 +76,7 @@ var _failed_rooms: Dictionary[String, Dictionary] = {}
 ## Room id -> the models on its own floor (`sockets.floor`, floor_gems_of()).
 var _floor_rooms: Dictionary = {}
 ## The banks the river's bends made (FEAT.91 package 12: surface.json borders `banks`, {land room: {side letter: "cut" | "bar"}}): a side
-## with one is that bank, not a bank of boulders (MapPresentation.river_bank()). Empty for a bake before it.
+## with one is that bank, not a bank of boulders (MapPresentation.river_bank()). Empty where the bake made none; a surface.json without the table is refused (load_ownership()).
 var banks: Dictionary = {}
 ## The cliffs of the solved surface (world.json `surface.cuts`, cuts.bin): R8, one byte a fine point, bit 0 a cut to the east, bit 1
 ## to the south; null where the bake wrote none or it does not fit the fine grid. GroundHeight splits the quads they cross.
@@ -86,7 +86,7 @@ var cuts: Image = null
 ## where the bake drew none.
 var massif_rooms: Dictionary[String, String] = {}
 ## What the land is: forest in red, marsh in green, water in blue (the sea and lakes 1, rivers
-## about 0.78), roads in alpha. Absent from a surface baked before it existed.
+## about 0.78), roads in alpha.
 var classes: Image
 ## The classes as drawn: `classes` until WorldTerrain shows the land of its layout with the footprints of the miniatures
 ## standing on it laid with their own ground (show_classes(), SettledLand.drawn_classes()). What the land's shader and LandHeight
@@ -223,7 +223,7 @@ func load_ownership(folder: String) -> void:
 					owned[index] = 1
 			owned_source = "data"
 	if owned_source != "data":
-		# No mask in the data (a bake before the surface bake): nothing is owned.
+		push_error("WorldSurface: %s has no usable surface mask (a world baked before the surface bake): rebake it; nothing is owned" % folder)
 		owned = PackedByteArray()
 		return
 	for value: int in owned:
@@ -247,6 +247,8 @@ func load_ownership(folder: String) -> void:
 		if parsed is Dictionary and (parsed as Dictionary).get("borders") is Dictionary \
 				and ((parsed as Dictionary)["borders"] as Dictionary).get("banks") is Dictionary:
 			banks = (parsed as Dictionary)["borders"]["banks"]
+		else:
+			push_error("WorldSurface: %s has no borders.banks table (a world baked before FIX.91 package 12): rebake it" % document)
 
 ## Takes surface.json's `sockets` ({"list": [row]}): the rows drawn (sockets), by room (socket_of()).
 func read_sockets(document: Variant) -> void:

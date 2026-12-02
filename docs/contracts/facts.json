@@ -1037,12 +1037,7 @@
       "src/*.gd"
      ],
      "allow": [],
-     "known": [
-      "src/runtime/map/land_paint.gd",
-      "src/runtime/rooms/bank_mouth.gd",
-      "src/runtime/rooms/side_pieces.gd",
-      "src/shared/map/world_surface.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 9"
     }
    ],
