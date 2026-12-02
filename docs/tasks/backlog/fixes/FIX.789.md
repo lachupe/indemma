@@ -39,7 +39,7 @@ while another landing holds the queue), tests/test_godot_slot.py (the new key), 
 ## Decisions and evidence
 
 - Coordinator, 2026-12-02 (stabilization, the user away): one FIX for both, fixed at the source with rule tests; floor
-  40 GB in machine.conf. The coordinator's storage/tmp/land-generic.sh made the worktree before waiting: it can now call
+  40 GB in machine.conf. The coordinator's <storage>/tmp/land-generic.sh made the worktree before waiting: it can now call
   `tools/land.sh --sha= --name=` instead (its merge-main retry for ticket .md conflicts stays the coordinator's).
 
 ## Handoff / resume
