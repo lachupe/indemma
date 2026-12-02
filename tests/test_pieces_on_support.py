@@ -1,6 +1,6 @@
-# guards: bake/support.py, bake/side_pieces.py
-"""Nothing hangs (FIX.792): every side piece of a bake folder stands on the support surface (the drawn land, or a drawn floor inside that floor's
-rectangle) or on a piece of its side that does. Read from the files alone, so it holds any bake, the user's install included: a rule, not map
+# guards: bake/support.py, bake/side_pieces.py, tools/pieces_hang.py
+"""Nothing hangs (FIX.792): every side piece of a bake folder stands on the support surface (bake/support.py: the drawn land) or on a piece of its
+side that does (tools/pieces_hang.py). Read from the files alone, so it holds any bake, the user's install included: a rule, not map
 state. On 2026-12-02 (main 272b8c6a9) 57,760 pieces hung on 3,284 sides, 36,184 of them more than 1.5 over their ground."""
 import os
 import unittest
@@ -8,6 +8,7 @@ import unittest
 import numpy as np
 
 from bake import support
+from tools import pieces_hang
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
@@ -25,7 +26,7 @@ class SupportSurface(unittest.TestCase):
                      "no bake folder with side_pieces.bin and surface.json")
 class NothingHangs(unittest.TestCase):
     def test_every_piece_stands_on_its_support_or_on_a_piece_that_does(self):
-        counted, left, c, air = support.hanging(WORLD)
+        counted, left, c, air = pieces_hang.hanging(WORLD)
         self.assertGreater(counted, 0)
         worst = left[np.argsort(-air[left])][:12] if len(left) else []
         self.assertEqual(len(left), 0, "%d pieces hang on %d sides, e.g. %s" % (
