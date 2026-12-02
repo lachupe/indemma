@@ -82,6 +82,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | how high a space or a lifted room stands (`space.level`) | 2-4 | `src/shared/map/height/space_elevation.gd` | none | open (FIX.792 (bake/miniature_levels.py is a copy)) |
 | a room's rectangle and cell, as the bake's Python reads them (`room.rect_python`) | 3 bake Python | `bake/rect_points.py:rect_of` | 7 | open (FIX.798 step 4) |
 | a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6) (`world.no_fallback`) | 6 game | `planned: each world file's schema check refuses an older world (FIX.800 step 9)` | none | open (FIX.800 step 9) |
+| where the game sends finds and map requests and where the launcher fetches releases (`service.addresses`) | shared settings | `data/services.json` | none | settled (FEAT.424) |
 | how tall and wide a doorway, its lintel and its leaf are, per people (S1) (`door.size`) | 4 bake Godot steps | `data/folk_sizes.json` | 5 | open (FIX.794) |
 | how tall a mob or player figure is drawn, by its kind, race and size words (S2) (`figure.size`) | game runtime | `src/runtime/data/creature_catalogue.gd:size_of` | 4 | open (FIX.805) |
 | whether a room is water, and which kind: still, deep, wadeable, under (S3) (`room.water`) | 1-2 hand and found layer | `data/vocab/terrain_kinds.json` | 27 | open (FIX.800 step 5) |
