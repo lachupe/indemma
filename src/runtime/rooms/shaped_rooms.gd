@@ -62,7 +62,7 @@ func surface_room(point: Vector3) -> Dictionary:
 			beside = minf(beside, maxf(0.0, maxf(level - local.y, local.y - level - lift)))
 		if beside >= Grid.LEVEL_HEIGHT * 0.5 + 0.5:
 			continue
-		var heights: Array[float] = [room.global_position.y + CaveRoomField.height_in(room, local)]
+		var heights: Array[float] = [room.global_position.y + GroundHeight.in_room(room, local)]
 		if room.has_meta("deck"):
 			heights.append(room.global_position.y + level + lift)
 		for h: int in range(heights.size()):
@@ -93,7 +93,7 @@ func shaped_top(point: Vector3) -> float:
 		var local: Vector3 = room.global_transform.affine_inverse() * point
 		if maxf(absf(local.x), absf(local.z)) * RoomGroundFacts.of(room).relief_scale > 8.0:
 			continue
-		var y: float = room.global_position.y + CaveRoomField.height_in(room, local)
+		var y: float = room.global_position.y + GroundHeight.in_room(room, local)
 		top = y if is_nan(top) else maxf(top, y)
 	return top
 
@@ -115,7 +115,7 @@ func shaped_top_on(point: Vector3) -> Vector2:
 		var local: Vector3 = room.global_transform.affine_inverse() * point
 		if maxf(absf(local.x), absf(local.z)) * RoomGroundFacts.of(room).relief_scale > 8.0:
 			continue
-		var y: float = room.global_position.y + CaveRoomField.height_in(room, local)
+		var y: float = room.global_position.y + GroundHeight.in_room(room, local)
 		top = y if is_nan(top) else maxf(top, y)
 		if on == 0.0:
 			# surface_room()'s measure of a room the point's height is on.

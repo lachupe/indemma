@@ -155,7 +155,7 @@ func stand(group: Node3D) -> void:
 		var holder := Node3D.new()
 		holder.name = "Mob%d" % index
 		var at: Vector3 = spot["position"]
-		at.y = CaveRoomField.height_in(view, at)
+		at.y = GroundHeight.in_room(view, at)
 		holder.position = at
 		# In a play zone (FEAT.268) the mobs are drawn at its scale, for every viewer (PlayZone).
 		holder.basis = (back * Basis(Vector3.UP, float(spot["yaw"]))).scaled(Vector3.ONE * PlayZone.scale_of(view.id))

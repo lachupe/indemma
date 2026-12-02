@@ -919,7 +919,7 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 				continue
 			# The shallows' water is their ground, which may be shaped; a river's and a lake's lie level.
 			var at: Vector3 = candidate["position"]
-			candidate["position"] = Vector3(at.x, level + CaveRoomField.height_in(room, at), at.z)
+			candidate["position"] = Vector3(at.x, level + GroundHeight.in_room(room, at), at.z)
 			candidate["afloat"] = room.id
 			return candidate
 		# No room on its own water, what already stands there taking it: on the water across a side, as a quay does.

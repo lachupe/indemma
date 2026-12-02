@@ -336,7 +336,27 @@ def inside_kit(rec):
     return rec.get("blocker") == sk.KIT or bool(rec.get("kit")) or rec.get("reason") == "kit_client"
 
 
-def under_mouth(e, laid, ends, west, north):
+KNOB_UNDRAWN = ("water", "under", "falls", "bridge")   # mouth_land.UNLAID's keys whose way the game draws no small closed rock on the land for
+                                                        # (CaveMouth.stands_unlaid(), stands_in_water(): the water's own)
+
+
+def mouth_knobs_of(folder):
+    """{(room, side letter)} of the cave ways the bake left unlaid that the game draws as the small closed rock (mouth_seats.json `unlaid`,
+    any reason but the water's: KNOB_UNDRAWN): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
+    the side's green bank stood along the line under and before the rock). Empty without the file."""
+    import json
+    import os
+    from bake import mouth_land
+    path = os.path.join(folder, mouth_land.SEATS)
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as handle:
+        unlaid = json.load(handle).get("unlaid") or {}
+    water = {mouth_land.UNLAID[k] for k in KNOB_UNDRAWN}
+    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")) for key, why in unlaid.items() if why not in water}
+
+
+def under_mouth(e, laid, ends, west, north, knobs=()):
     """Whether closure side `e` lies in a cave mouth's land (FEAT.224 E12, held "mouth" by side_pieces.run()): the side's line, at a quarter,
     the middle and three quarters of it (`ends`: its two ends in world units), lies in a mouth's footprint, whichever room the side is
     listed under (the cell beyond a lip's mouth is another room's, whose own one-sided closed side lies on the same line) (`laid`: bake/mouth_land.py laid_of(), {(room, side): {(j, i)}} on the fine grid of the land box `west`, `north`): the
@@ -344,13 +364,14 @@ def under_mouth(e, laid, ends, west, north):
     and stays listed. A way's side is never held here (only closed sides), but the side a laid mouth opens in: its own face ("room:dir|",
     the portal's way) is held whatever its kind and line where the footprint covers it (side_pieces.run() lays its course past the footprint,
     mouth_spans(), E21 rule 2): the mouth's terrace, pocket and inset (its leaf too, CaveMouth.inset_leaf_of()) are that way, no enclosure
-    of rocks and no heap leaf across the opening (5533 W, 7645 N, re-check 2026-11-12)."""
-    if not laid:
-        return False
+    of rocks and no heap leaf across the opening (5533 W, 7645 N, re-check 2026-11-12). `knobs` (mouth_knobs_of()): the ways the game draws as
+    the small closed rock: their own face is held alike (the rock is that way, no course or bank along the line under it)."""
     from bake.mouth_land import SIDES
     face, _, other = str(e.get("key", "")).partition("|")
-    if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in laid:
+    if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in set(laid or ()) | set(knobs or ()):
         return True
+    if not laid:
+        return False
     if not ends or e.get("kind") not in ("closed", "void"):
         return False
     from bake.grid import CELL_UNITS, FINE

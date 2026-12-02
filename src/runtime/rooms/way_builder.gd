@@ -84,7 +84,7 @@ static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anc
 		# door on it, never a ring of stones beside the door's lid (review 2026-10-18 round 5, 104685 Cleared Forest's stump).
 		var ground: Node3D = RoomGroundFrame.ground_node(view)
 		var at: Vector3 = ground.transform.affine_inverse() * (carry * (way.position + RoomWays.opening(anchor)))
-		at.y = CaveRoomField.height_in(view, at)
+		at.y = GroundHeight.in_room(view, at)
 		# The label stands over the mouth, not under the land.
 		arrow = carry.affine_inverse() * (ground.transform * (at + Vector3.UP * 0.9))
 		if covered:
@@ -120,7 +120,7 @@ static func throat(view: MapRoomView, ground: Node3D, frame: Transform3D, anchor
 	# A point of the way's frame (x across, z down the way from its top) on the land, `lift` over it, in the Ground's frame.
 	var on_land: Callable = func(x: float, z: float, lift: float) -> Vector3:
 		var at: Vector3 = frame * Vector3(x, 0.0, z)
-		at.y = CaveRoomField.height_in(view, at) + lift
+		at.y = GroundHeight.in_room(view, at) + lift
 		return at
 	# The hole's dark (OpeningDark.flat(), FIX.715: 518's mine shaft, the user's black square): its UVs 0..1 across the cut, lighter at
 	# the hole's rim, near black in its middle.

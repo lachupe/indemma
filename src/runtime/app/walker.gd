@@ -716,7 +716,7 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 		return point
 	var view: MapRoomView = ports.map.window().views.get(room) if not room.is_empty() else null
 	if view != null and view.ground_facts.has_relief():
-		point.y = view.global_transform.origin.y + CaveRoomField.height_in(view, view.to_local(point))
+		point.y = view.global_transform.origin.y + GroundHeight.in_room(view, view.to_local(point))
 		return point
 	if view != null and view.surfaced and not view.bridge and ground_field() != null:
 		var found: Dictionary = ground_field().surface(point.x, point.z, point.y, false)

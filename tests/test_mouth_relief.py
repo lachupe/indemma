@@ -1,4 +1,5 @@
 """FIX.548: no cave mouth raises a mound alone on flat land (bake/mouth_relief.py, asked by bake/mouth_land.py lay_all()); made-up land."""
+import math
 import os
 import sys
 import unittest
@@ -109,6 +110,28 @@ class Flat(unittest.TestCase):
         self.assertFalse(entrance_report.alone_of(low, out, along, mine, body))
 
 
+class KnobSide(unittest.TestCase):
+    """FIX.548, 106051 W (re-picture 2026-12-02): a way the game draws as the small closed rock (unlaid, any reason but the water's) lays
+    no side pieces on its own face, as a laid mouth's (side_small.under_mouth()): the side's green bank stood along the line under the rock."""
+
+    def test_a_closed_rocks_own_face_lays_no_side_pieces(self):
+        import json
+        import tempfile
+        from bake import side_small
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, ml.SEATS), "w") as handle:
+                json.dump({"unlaid": {"100:north": mr.ALONE, "101:west": ml.UNLAID["tear"], "102:east": ml.UNLAID["water"],
+                                      "103:south": ml.UNLAID["under"]}}, handle)
+            knobs = side_small.mouth_knobs_of(tmp)
+        self.assertEqual(knobs, {("100", "n"), ("101", "w")}, "the water's ways draw no rock on the land: their sides as before")
+        self.assertTrue(side_small.under_mouth({"kind": "drawn", "key": "100:north|"}, {}, None, 0, 0, knobs))
+        self.assertTrue(side_small.under_mouth({"kind": "opening", "key": "101:west|"}, {}, None, 0, 0, knobs))
+        self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "102:east|"}, {}, None, 0, 0, knobs))
+        self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "100:east|"}, {}, None, 0, 0, knobs), "another side of the room")
+        self.assertFalse(side_small.under_mouth({"kind": "closed", "a": "100", "b": "7"}, {}, ((0, 0), (16, 0)), 0, 0, knobs),
+                         "a closed side has no footprint of the rock to lie in")
+
+
 class Behind(unittest.TestCase):
     """FIX.548's re-check on the landed world (7972 N, 8743 W, 117114 W, 6777 W): real relief in the band the mouth faces counts however
     flat the round's median reads (mouth_relief.relief_behind()); a gentle plain and relief only to the sides stay the small rock."""
@@ -183,6 +206,64 @@ class Hill(unittest.TestCase):
                 doc = {"laid": {"100:north": runs("footprint")}, "stood": {"100:north": runs("stood")} if row.get("stood") else {}}
                 self.assertEqual(mouth_rims([m], doc, fine, {"100": PLATE}), [], "E21: the rim within rim_most('hump')")
 
+    def test_a_hill_on_flat_land_is_a_small_rounded_knoll(self):
+        """FEAT.305 option 2 (the user on 118877 E: "still too massive"; FEAT.224: "a hump"): the knoll is only the hill the opening needs:
+        its walls at the frame's own top, a crown over them and nothing higher; behind the opening's face no side steeper than a natural
+        grade (KNOLL_STEEP) and no level top; its footprint no wider or deeper than that grade needs, clearly smaller than the 24 x 20 of
+        the stamp and body it replaces (the hump stamp is gone: lay_once() raises no stamp for a hill)."""
+        ex, ny = grid()
+        out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+        frame = mr.hill_frame({})
+        top = float(frame["top"]) + mouth_frames.UNDER_LAND
+        for key in ("100:north|7:south", "13045:south|17827:north", "880:south|881:north"):
+            row, laid, fine, before = lay_all("outcrop", np.full(SHAPE, 15.0), look={"set_into": "hillside"}, key=key)
+            self.assertEqual((laid, row.get("hill")), (1, True), row)
+            over = fine.astype(np.float64) - 15.0
+            up = over > 0.05
+            self.assertLessEqual(float(over.max()), top + 2.0 * ml.TOLERANCE + ml.KNOLL_CROWN + ml.CRAG["hump"] + ml.TOLERANCE, key)
+            self.assertGreaterEqual(float(over.max()), mouth_frames.UNDER_LAND + float(frame["top"]) - ml.TOLERANCE, "the frame's top")
+            width, depth = float(np.ptp(along[up])), float(np.ptp(out[up]))
+            skirt = ml.knoll_skirt(top + 2.0 * ml.TOLERANCE) * (1.0 + ml.KNOLL_WARP)
+            crest = math.hypot(max(float(frame["half"]) + ml.KNOLL_RIM, ml.POCKET_HALF + ml.ALONG_STEP), ml.KNOLL_MIDDLE)
+            self.assertLessEqual(width, 2.0 * (crest + skirt) + ml.ALONG_STEP, key)
+            self.assertLess(width, 22.0, "clearly narrower than 24: " + key)
+            self.assertLess(depth, 16.0, "clearly shallower than 20: " + key)
+            seat = float(row["seat"][0])
+            behind = out > seat + ml.POCKET_DEPTH + ml.ALONG_STEP           # behind the walls' rows: the knoll's own flanks and back
+            for axis in (0, 1):
+                step = np.abs(np.diff(over, axis=axis)) / ml.CELL * 8.0     # units a unit between neighbouring points (2 units apart)
+                both = np.take(behind, range(1, SHAPE[axis]), axis) & np.take(behind, range(SHAPE[axis] - 1), axis)
+                self.assertLessEqual(float(step[both].max()), ml.KNOLL_STEEP + 0.1, "no straight side behind the face: " + key)
+            self.assertLess(float((over[up] > 0.9 * over.max()).mean()), 0.2, "a crown, no level top: " + key)
+
+    def test_a_hillside_way_on_land_too_low_for_a_bare_opening_takes_the_knoll_first(self):
+        """FIX.548's 118877 E (Fable, 2026-12-02): land past the side 1.8 over the floor is no flat round (its median over FLAT_LAND's 1.5),
+        so the bare opening was laid and stood proud with nothing behind it; with no relief behind the side (low_for_bare()) a hillside
+        way is laid straight into the knoll. Another way there keeps its bare opening (counted by the census, never changed)."""
+        _ex, ny = grid()
+        land = np.where(ny > 5.5, 16.8, 15.0)
+        out, along = (ny - 5.5) * ml.CELL, (_ex - 5.0) * ml.CELL
+        self.assertFalse(mr.flat_round(land - 15.0, out, along))
+        self.assertTrue(mr.low_for_bare(land - 15.0, out, along))
+        row, laid, _fine, _before = lay_all("outcrop", land, look={"set_into": "hillside"})
+        self.assertEqual((laid, row.get("hill"), row.get("bare")), (1, True, None), row)
+        row, laid, _fine, _before = lay_all("outcrop", land, look={"set_into": "ground", "words": "a small cave"})
+        self.assertEqual((laid, row.get("hill"), row.get("bare")), (1, None, True), row)
+
+    def test_low_for_bare_is_the_relief_behind_rule_and_the_census_reads_it(self):
+        ex, ny = grid()
+        out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+        flat = np.zeros(SHAPE)
+        bank = np.where((out > 4.0) & (np.abs(along) <= 6.0), mr.FLAT_LAND[1] + 0.5, 0.0)
+        self.assertTrue(mr.low_for_bare(flat, out, along))
+        self.assertFalse(mr.low_for_bare(bank, out, along), "a bank behind the side holds the opening")
+        mine = (out > 2.0) & (out < 6.0) & (np.abs(along) < 3.0)
+        raised = (out > 2.0) & (out < 12.0) & (np.abs(along) < 6.0)
+        own = np.where(raised, 3.0, 0.0)            # the opening's own mound is no relief to hold it
+        self.assertTrue(entrance_report.low_of(own, out, along, mine, raised))
+        self.assertEqual(entrance_report.low_of(own, out, along, mine, raised), mr.low_for_bare(own, out, along, mine | raised))
+        self.assertFalse(entrance_report.low_of(np.maximum(own, bank * (out > 12.0)), out, along, mine, raised))
+
     def test_only_this_ways_hill_words_make_a_hill(self):
         """The reading's `set_into` decides; the way's words only where it set the way into nothing (118841 E: a cottage's door "close by
         the base of a boulder-covered hill" is no hillside cave)."""
@@ -231,8 +312,28 @@ class HillsOff(unittest.TestCase):
         finally:
             mr.HILLS_ON_FLAT = was
 
-    def test_the_switch_is_off_in_this_branch(self):
+    def test_the_switch_is_off(self):
+        """FEAT.305: the knoll failed the pictures of 2026-12-02 (big trapezoid blocks); hillside ways on flat land are the closed rock."""
         self.assertFalse(mr.HILLS_ON_FLAT)
+
+    def test_a_hillside_way_on_land_too_low_for_a_bare_opening_is_the_closed_rock(self):
+        """FIX.548's 118877 E (Fable, 2026-12-02, the knoll's fallback): land past the side 1.8 over the floor is no flat round, but too low
+        for a bare opening (low_for_bare()): a hillside way there is `unlaid` ALONE, the small closed rock, before any bare liner is tried;
+        another way there keeps its bare opening (counted by the census, never changed)."""
+        was, mr.HILLS_ON_FLAT = mr.HILLS_ON_FLAT, False
+        try:
+            ex, ny = grid()
+            land = np.where(ny > 5.5, 16.8, 15.0)
+            out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+            self.assertFalse(mr.flat_round(land - 15.0, out, along))
+            self.assertTrue(mr.low_for_bare(land - 15.0, out, along))
+            row, laid, fine, before = lay_all("outcrop", land, look={"set_into": "hillside"})
+            self.assertEqual((row.get("unlaid"), laid, row.get("bare"), row.get("hill")), (mr.ALONE, 0, None, None), row)
+            self.assertTrue(np.array_equal(fine, before), "nothing laid")
+            row, laid, _fine, _before = lay_all("outcrop", land, look={"set_into": "ground", "words": "a small cave"})
+            self.assertEqual((laid, row.get("bare")), (1, True), row)
+        finally:
+            mr.HILLS_ON_FLAT = was
 
 
 class Capped(unittest.TestCase):

@@ -126,6 +126,30 @@ class MiniatureLevels(unittest.TestCase):
         self.assertEqual(set(floors), {"4", "5", "6"})
         self.assertTrue(all(abs(f - 2.255) < 1e-6 for f in floors.values()))
 
+    def test_rooms_on_one_rectangle_have_one_land_floor(self):
+        # FIX.764: a tower lifted off its ground on the same rectangle as a room on its ground (101676 over 101674) keeps where it stands,
+        # but the land under the rectangle is one: its floor is its partner's, not its own plane (the field stamps one floor there)
+        planes = planes_of(r1=10.0, r2=10.1, r3=9.4, r4=9.0, r5=9.0, r6=12.0)
+        spec = levels({"2": ("s", 0.0), "3": ("s", 0.8), "4": ("s", 0.0), "5": ("s", 0.6), "6": ("s", 0.5)}, {"s": {"by": "room", "front": "1"}})
+        rects = {"2": [5, 5, 2, 2], "3": [5, 5, 2, 2], "4": [8, 5, 2, 2], "5": [8, 5, 2, 2], "6": [8, 5, 2, 2]}
+        floors, space_levels, stands = miniature_levels(spec, planes, rects=rects)
+        self.assertEqual(floors["3"], floors["2"])          # the lifted tower on its partner's land
+        self.assertEqual(stands["3"], 10.8)                 # standing where its offset puts it
+        self.assertEqual(floors["5"], floors["4"])
+        self.assertEqual(floors["6"], floors["4"])          # a stand under its plane (not written): it stands on its plane still
+        self.assertEqual(stands["6"], 12.0)
+        for rect in ({tuple(r) for r in rects.values()}):
+            self.assertEqual(len({floors[m] for m, r in rects.items() if tuple(r) == rect}), 1)
+        alone, _, _ = miniature_levels(spec, planes)       # without rectangles no room is moved off its plane
+        self.assertNotIn("3", alone)
+
+    def test_a_lifted_room_on_a_land_rooms_rectangle_takes_its_floor(self):
+        planes = planes_of(r2=5.3, r3=4.8)
+        spec = levels({"2": ("s", 0.0), "3": ("s", 1.0)}, {"s": {"by": "cells", "front": ""}})
+        floors, _, stands = miniature_levels(spec, planes, land_rooms={"2"}, rects={"2": [1, 1, 1, 1], "3": [1, 1, 1, 1]})
+        self.assertEqual(floors, {"3": 5.3})
+        self.assertEqual(stands["3"], 6.3)
+
     def test_a_space_with_no_room_in_the_planes_has_no_level(self):
         floors, space_levels, stands = miniature_levels(levels({"2": ("s", 0.0)}, {"s": {"by": "room", "front": "1"}}), {})
         self.assertEqual((floors, space_levels), ({}, {}))
@@ -147,7 +171,7 @@ class LandSlopesDownToALevelledSpace(unittest.TestCase):
         inputs = sb.synthetic(box, [room(x) for x in range(2, 2 + self.N)], land=10.0)
         mid = [str(x) for x in range(2 + self.N // 2 - 1, 2 + self.N // 2 + 2)]
         floors = {r: self.LEVEL for r in mid} if level_the_space else {}
-        fake = lambda levels, planes, land=(), steps=None: (floors, {"s": self.LEVEL}, dict(floors))      # noqa: E731
+        fake = lambda levels, planes, land=(), steps=None, rects=None: (floors, {"s": self.LEVEL}, dict(floors))      # noqa: E731
         with mock.patch.object(ml, "miniature_levels", fake):
             return rp.solve(inputs, {}, set(), {}, say=lambda m: None), mid
 
