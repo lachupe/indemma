@@ -738,3 +738,4 @@ hand_parity_smoke fast
 folk_sizes_smoke fast
 building_front_row_smoke fast
 tt_language_smoke fast
+launcher_chunks_smoke fast

@@ -232,7 +232,7 @@ func can_start_offline() -> bool:
 func bytes_done() -> int:
 	if step not in [Step.FETCHING, Step.VERIFYING] or current_part.is_empty():
 		return bytes_before
-	return bytes_before + maxi(0, mini(LauncherInstaller.file_size(current_part), current_bytes))
+	return bytes_before + maxi(0, mini(installer.progress_in_file(), current_bytes))
 
 
 ## The installed game's command: [executable, arguments...]; empty when the install does not have it whole. The
@@ -317,7 +317,7 @@ func _engine_file(installed: ReleaseManifest) -> String:
 func _on_fetching(index: int, fetch: LauncherPlan.Fetch, part: String) -> void:
 	bytes_before = 0 if index == 0 else bytes_before + current_bytes
 	current_part = part
-	current_bytes = fetch.bytes
+	current_bytes = fetch.download_size()
 	fetch_index = index
 	fetch_count = installer.current_plan.fetches.size()
 	bytes_total = installer.current_plan.download_bytes()
