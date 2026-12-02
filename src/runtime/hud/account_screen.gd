@@ -117,8 +117,12 @@ var viewing_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var details_panel := VBoxContainer.new()
 var details_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var restriction_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
-## The rent waits MUME gave, by character: what the availability and the selection say until a new list.
-var waits: Dictionary[String, String] = {}
+## The rent waits MUME gave, by character: when each ends, on clock_ms (FIX.776 A2: it was the words MUME said, which
+## never counted down or went). The availability and the selection show the time left; a wait that has passed goes.
+var waits: Dictionary[String, int] = {}
+var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+## What the waits said when last shown: the rows are built again only when a word of it changes.
+var _waits_shown: String = ""
 ## The character last asked to play: a wait reply is its.
 var _played: String = ""
 ## Create character's own step (FEAT.436): the list's parts hide while it shows.
@@ -621,7 +625,7 @@ func show_details() -> void:
 		if not value.is_empty() and not (pair[0] == "delete" and value == "never"):
 			parts.append(str(pair[1]) % value)
 	details_line.text = "%s: %s." % [selected, ", ".join(parts)]
-	restriction_line.text = ("MUME says %s must wait %s before it can log in again (its rent)." % [selected, waits[selected]]) if waits.has(selected) else ""
+	restriction_line.text = ("MUME says %s must wait %s more before it can log in again (its rent)." % [selected, wait_words(wait_left(selected))]) if waits.has(selected) else ""
 	restriction_line.visible = not restriction_line.text.is_empty()
 
 ## Whether `entry`'s character can be played now, in a word: in the game, waiting out its rent, or ready.
@@ -630,7 +634,7 @@ func availability(entry: Dictionary) -> String:
 	if bool(entry.get("playing", false)):
 		return "in the game"
 	if waits.has(character):
-		return "wait %s" % waits[character]
+		return "wait %s" % wait_words(wait_left(character))
 	return "ready"
 
 ## While playing: the character in the game, and why the list only shows.
@@ -862,7 +866,7 @@ func show_reply(fields: Dictionary) -> void:
 			var seconds: int = int(fields.get("seconds", 0)) if fields.get("seconds") is float or fields.get("seconds") is int else 0
 			# Beside the selection, for the character it is about (FEAT.436); the notice where none was asked.
 			if not _played.is_empty() and row_panels.has(_played):
-				waits[_played] = wait_words(seconds)
+				waits[_played] = int(clock_ms.call()) + seconds * 1000
 				select(_played)
 				build_rows()
 			else:
@@ -875,6 +879,29 @@ func show_reply(fields: Dictionary) -> void:
 			var text: String = str(fields.get("text", ""))
 			if not text.is_empty():
 				show_notice(text, HudStyle.DIM)
+
+## The seconds left of `character`'s rent wait, 0 for none.
+func wait_left(character: String) -> int:
+	return maxi(0, ceili((waits.get(character, 0) - int(clock_ms.call())) / 1000.0)) if waits.has(character) else 0
+
+## The waits counting down: a passed one goes, and the rows and the selection are shown again when their words change.
+func tick_waits() -> void:
+	if waits.is_empty():
+		return
+	for character: String in waits.keys():
+		if wait_left(character) <= 0:
+			waits.erase(character)
+	var words: PackedStringArray = []
+	for character: String in waits:
+		words.append(character + wait_words(wait_left(character)))
+	var shown: String = ",".join(words)
+	if shown != _waits_shown:
+		_waits_shown = shown
+		build_rows()
+
+func _process(_delta: float) -> void:
+	if visible:
+		tick_waits()
 
 static func wait_words(seconds: int) -> String:
 	if seconds <= 0:

@@ -106,3 +106,7 @@ L2 (branch fix/776-login-back): "Waiting for MUME…" gives up after 10 s with n
   names the name it is for ("Account pass phrase for <name>"). Not done: a "Different name" way back from the pass
   phrase step -- what MUME takes at its password prompt to go back to the name is not known here (a live read of
   MUME's login, or MMapper's login handling, first). Tests: login_dialog_smoke, remember_login_smoke.
+A2 (branch fix/776-rent-wait): a rent wait is kept as when it ends (waits: character -> deadline), not as MUME's words;
+  the availability ("wait 5 min") and the selection's line show the time left and count down (tick_waits(), rows built
+  again only when a word changes), and the wait goes once it has passed; a new session clears them as before. Tests:
+  account_screen_smoke (five minutes on, one left; then gone), account_select_smoke.
