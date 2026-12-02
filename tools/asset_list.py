@@ -75,20 +75,11 @@ def model_of(source):
 
 
 def side_records(path):
-    """(header, [(mesh index, edge index)]) of side_pieces.bin (bake/side_frames.py encode()): 'Z' zstd or 'D' deflate of 'SIDP', u32
-    header length, header JSON, 21-byte records whose first byte is the mesh and last four the edge."""
-    with open(path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    elif raw[:1] == b"D":
-        import zlib
-        raw = zlib.decompress(raw[1:])
-    size = int.from_bytes(raw[4:8], "little")
-    head = json.loads(raw[8:8 + size])
-    body = raw[8 + size:8 + size + int(head.get("count", 0)) * 21]
-    return head, [(body[i], int.from_bytes(body[i + 17:i + 21], "little")) for i in range(0, len(body), 21)]
+    """(header, [(mesh index, edge index)]) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from bake import side_pieces_file  # noqa: PLC0415
+    head, rec = side_pieces_file.read(path)
+    return head, list(zip(rec["mesh"].tolist(), rec["edge"].tolist()))
 
 
 def edge_rooms(key):
