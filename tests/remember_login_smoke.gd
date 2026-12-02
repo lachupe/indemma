@@ -74,6 +74,7 @@ func run() -> void:
 	check(remember_requests() == [{"remember": false}] and link.sent == ["dmitry"], "unticked: remember false, then the name: %s" % [link.packages])
 	await prompt("password", {"rememberedAccount": null})
 	check(not dialog.remember_box.visible, "the box is the name prompt's only")
+	check(dialog.hint.visible and dialog.hint.text == LoginDialog.HINT_NOT_KEPT, "unticked: the pass phrase is not kept (FIX.772 L1)")
 	await end_login()
 
 	# -- Ticked --
@@ -87,6 +88,7 @@ func run() -> void:
 	check(remember_requests() == [{"remember": true}], "ticked: remember true goes ahead of the name: %s" % [link.packages])
 	check(link.packages.size() == 1 and (link.packages[0][1] as Dictionary).size() == 1, "the request carries the flag alone")
 	await prompt("password", {"rememberedAccount": null})
+	check(dialog.hint.text == LoginDialog.HINT_KEPT_SEPARATE, "ticked, with a separate MMapper: the line says MMapper keeps the login: %s" % dialog.hint.text)
 	dialog.password_field.text = SECRET
 	dialog.login_button.pressed.emit()
 	await settle()

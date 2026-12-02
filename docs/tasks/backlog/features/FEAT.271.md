@@ -1,14 +1,11 @@
 ---
 id: "FEAT.271"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Special Objects session"
-stage: "user"
-branch: "fix/houses-a3@ca1566492"
-stage_note: "verified by shots 2026-11-27: 707: no stone kit enclosure; the hut model is its own inside (faded over the player), the floor the land's. 709: the cabin on levelled land, no whole-cell green"
+owner: "unassigned"
 ---
 
 # FEAT.271 — Houses: a model outside on a prepared flat socket, the inside as an instance or miniature; no outside kit walls

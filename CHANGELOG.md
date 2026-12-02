@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — Entering a Blue Mountains mountain no longer hides it: it opens, lidless, its walls see-through.
+
+## 2026-12-02 — The miniature walls census no longer reports Moria 37909's cleft as walled across.
+
 ## 2026-12-02 — A cave mouth a hand placed along its room's side (5706 west) is cut into the land where its model stands, facing the room.
 
 ## 2026-12-02 — Ladders, climbs and trees up out of caves now reach the floor above exactly instead of standing on a hump by the wall.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — The roofs check knows that a house on a levelled house floor has no turf skirt.
 
 ## 2026-11-30 — In the Blue Mountains halls the great cavern's darkness hangs high above its carved mountains, and no roof lids hang over the underground avenues.
-
-## 2026-11-30 — The Blue Mountains workshops draw what their words name: looms, spinning wheels, wool bales, potter's wheels, toy shelves, a bloomery furnace, smelting pots, tanning vats, hide frames and kilns.
-
-## 2026-11-30 — Paved ground the rooms' words state (a castle gate's broken tiles, an old stone road) is drawn as stone, no longer as the next room's earth.

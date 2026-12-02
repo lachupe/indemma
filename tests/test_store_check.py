@@ -288,6 +288,34 @@ class StoreRepo(unittest.TestCase):
         log = subprocess.run(['git', '-C', self.a.repo, 'log', '--oneline'], capture_output=True, text=True)
         self.assertNotEqual(log.returncode, 0, 'nothing committed')
 
+    def swallowed_push(self, branch):
+        """FIX.788: git as the store tool calls it, but a `git push` naming `branch` says it worked and sends nothing (a
+        full disk, a push that died after printing nothing)."""
+        real = store_check.git
+        def fake(repo, *args, check=True, text=True, **kw):
+            if args and args[0] == 'push' and any(branch in a for a in args[1:]):
+                return subprocess.CompletedProcess(['git', *args], 0, '' if text else b'', '' if text else b'')
+            return real(repo, *args, check=check, text=text, **kw)
+        return mock.patch.object(store_check, 'git', fake)
+
+    def test_a_world_push_that_never_reached_github_stops_before_the_record(self):
+        before = self.a.read('indemma/data/store.json') if os.path.exists(os.path.join(self.a.beside, 'indemma/data/store.json')) else None
+        with self.swallowed_push(f'refs/heads/{store_check.WORLD_BRANCH}'):
+            code, stop, out = self.a.call(store_check.push)
+        self.assertEqual(code, 'stop', out)
+        self.assertIn('did not reach GitHub whole', stop)
+        self.assertIn(f'branch {store_check.WORLD_BRANCH} on GitHub', stop)
+        after = self.a.read('indemma/data/store.json') if os.path.exists(os.path.join(self.a.beside, 'indemma/data/store.json')) else None
+        self.assertEqual(after, before, 'no record names a world commit GitHub lacks')
+        code, stop, out = self.a.call(store_check.push)
+        self.assertEqual((code, stop), (0, ''), 'pushed again with git working, it goes and is recorded: ' + out)
+
+    def test_a_store_branch_push_that_never_reached_github_stops_before_the_record(self):
+        with self.swallowed_push(f'HEAD:{store_check.BRANCH}'):
+            code, stop, out = self.a.call(store_check.push)
+        self.assertEqual(code, 'stop', out)
+        self.assertIn(f'branch {store_check.BRANCH} on GitHub', stop)
+
     def test_a_release_replaces_the_world_branch(self):
         self.a.call(store_check.push)
         old_record = self.a.read('indemma/data/store.json')

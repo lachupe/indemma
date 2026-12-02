@@ -70,21 +70,41 @@ func find_rooms() -> void:
 			if not room in members:
 				room = members[0] if not members.is_empty() else ""
 			if not room.is_empty() and ports.map.catalogue().mapped(room):
-				ports.ui.results.add_item("%s · a place · %s" % [SpaceNames.label(layout, space), room])
+				ports.ui.results.add_item("%s (place)%s" % [SpaceNames.label(layout, space), zone_words(room)])
 				ports.ui.results.set_item_metadata(ports.ui.results.item_count - 1, room)
 	if query.length() >= 2:
+		# FEAT.437 ("exact hits first"): a name that is the query, then one that begins with it, then one that holds it.
+		var lower: String = query.to_lower()
+		var found: Array[Array] = []
 		for id: String in ports.map.catalogue().rooms:
-			if id != exact and query.to_lower() in str(ports.map.catalogue().rooms[id]["name"]).to_lower():
-				add_search_result(id)
-				if ports.ui.results.item_count >= 50: break
-	ports.ui.tell("%d matches (up to 50). Select one and Go." % ports.ui.results.item_count)
+			var named: String = str(ports.map.catalogue().rooms[id]["name"]).to_lower()
+			if id != exact and lower in named:
+				found.append([search_rank(named, lower), named, id])
+		found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] if a[0] != b[0] else str(a[1]) < str(b[1]))
+		for hit: Array in found:
+			add_search_result(str(hit[2]))
+			if ports.ui.results.item_count >= 50: break
+	# Show moves the view, never the character (navigator.request_room(): nothing is sent to MUME).
+	ports.ui.tell("%d matches (up to 50). Pick one and Show: the view goes there, your character stays." % ports.ui.results.item_count)
 	ports.ui.update_status()
 
 func add_search_result(id: String) -> void:
 	if not ports.map.catalogue().mapped(id):
 		return
-	ports.ui.results.add_item(str(ports.map.catalogue().rooms[id]["name"]) + " · " + id)
+	# The room's zone tells rooms of one name apart; the map's number only with the Developer menu on (FIX.454).
+	var developer: bool = ports.ui.hud != null and ports.ui.hud.menu != null and ports.ui.hud.menu.registry.developer
+	ports.ui.results.add_item(str(ports.map.catalogue().rooms[id]["name"]) + zone_words(id) + (" · " + id if developer else ""))
 	ports.ui.results.set_item_metadata(ports.ui.results.item_count - 1, id)
+
+## Where a room named `named` stands among the search's hits for `query` (both lower case): 0 the name is the query, 1 it
+## begins with it, 2 it holds it.
+static func search_rank(named: String, query: String) -> int:
+	return 0 if named == query else 1 if named.begins_with(query) else 2
+
+## " · Bree": the zone of room `id` for a search result, "" where the map names none.
+func zone_words(id: String) -> String:
+	var zone: String = str(ports.map.catalogue().field(id, "area")).strip_edges()
+	return "" if zone.is_empty() else " · " + zone
 
 func go_to_result() -> void:
 	if ports.ui.results.selected >= 0:
@@ -422,7 +442,8 @@ func build_places(menu: EdgeMenu) -> void:
 	ports.ui.results.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	ports.ui.results.focus_mode = Control.FOCUS_NONE
 	var go := Button.new()
-	go.text = "Go"
+	# "Show", not "Go": the view goes to the room, the character does not (FEAT.437).
+	go.text = "Show"
 	go.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(go)
 	go.pressed.connect(go_to_result)

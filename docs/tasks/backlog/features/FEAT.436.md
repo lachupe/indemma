@@ -88,3 +88,9 @@ Validation: log_off_smoke, disconnect_start_smoke, start_screen_smoke, offline_s
 MMapper: https://github.com/lachupe/MMapper.git fix/login-memory-prompt e73f5f83b370603e1f2e0b21e66c50883d1a8d9c
 Next action: slice 5 (offline) merged again and landed; then FEAT.437; the start-up track (ADR 0209) when the coordinator says
 Blockers / unverified: no capture taken (arch's memory rules: one Godot at a time)
+Start window, proxy line (branch feat/start-proxy-choice; the user, 2026-12-02: "The login dialog - remove the "A 3d
+  view of the game" piece. Remove the through MMapper and play your character. Leave just selection of "mmapper" or
+  "Integrated mmapper core". Like / Proxy: MMapper / Integrated / Button Play online / And below the rest"): no
+  subtitle and no outcome line for Play online; the online part reads Proxy [MMapper | Integrated MMapper core], then
+  Play online under it, then the status, Try again and the notice; Play offline below as before. Tests:
+  start_screen_smoke (the order and the picker's words).

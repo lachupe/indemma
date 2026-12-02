@@ -25,6 +25,8 @@ var handler: Callable = Callable()
 var search_row := HBoxContainer.new()
 var search: LineEdit
 var searching: bool = false
+## A visible way out (FEAT.437; the dialogs review, page 7: "Find room and prompts: a visible cancel"), as Escape.
+var cancel_button := Button.new()
 
 func _init() -> void:
 	name = "PromptField"
@@ -43,6 +45,11 @@ func _init() -> void:
 	search_row.add_theme_constant_override("separation", 6)
 	search_row.visible = false
 	row.add_child(search_row)
+	cancel_button.name = "Cancel"
+	HudStyle.close_button(cancel_button)
+	cancel_button.focus_mode = Control.FOCUS_NONE
+	cancel_button.pressed.connect(cancel)
+	row.add_child(cancel_button)
 	# Bottom centre, over the command line: always the same spot.
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH

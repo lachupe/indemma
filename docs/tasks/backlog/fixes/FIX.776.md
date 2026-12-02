@@ -101,3 +101,50 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+LO2 (branch fix/776-quit-double): a press of the quit button within 400 ms of a quit step does nothing (QUIT_GUARD_MS),
+  so a double click no longer goes through both confirmations; each step gives the keyboard to Cancel. The words
+  already say where things go ("drops all your equipment where you stand"). Tests: log_off_smoke.
+P5 (branch fix/776-editor-discard): the profile editor's Back/Cancel and Escape ask once where the form changed since
+  it opened (remember_form(), form_changed()): the line says "Unsaved changes. Press Discard changes to drop them, or go
+  on editing." and the button reads Discard changes; the second press drops them; an unchanged form goes at once. Not
+  done: "MUME says Orc: [Use MUME's]" for a race or sex that differs from MUME's (new behaviour: after stabilization).
+  Tests: profiles_smoke (discard_checks), avatar_profiles_smoke, account_profiles_smoke, offline_start_smoke.
+L2 (branch fix/776-login-back): "Waiting for MUME…" gives up after 10 s with no answer: the button comes back and the
+  line says "No answer from MUME yet. Press again, or use the terminal." (check_wait()); the pass phrase step's label
+  names the name it is for ("Account pass phrase for <name>"). Not done: a "Different name" way back from the pass
+  phrase step -- what MUME takes at its password prompt to go back to the name is not known here (a live read of
+  MUME's login, or MMapper's login handling, first). Tests: login_dialog_smoke, remember_login_smoke.
+A2 (branch fix/776-rent-wait): a rent wait is kept as when it ends (waits: character -> deadline), not as MUME's words;
+  the availability ("wait 5 min") and the selection's line show the time left and count down (tick_waits(), rows built
+  again only when a word changes), and the wait goes once it has passed; a new session clears them as before. Tests:
+  account_screen_smoke (five minutes on, one left; then gone), account_select_smoke.
+A3 (branch fix/776-create-step): the character select shows one page at a time -- the list's page (everything from the
+  account line to the info panel, in one box: list_page) or Create's -- so no list part is left over while Create
+  shows; MUME's notice stays on both pages; Create's problem stands right under its field and its Cancel and Create
+  in a foot of their own (create_foot, through window_foot). Tests: account_screen_smoke, the other account smokes,
+  window_frame_smoke.
+SH1 (branch fix/776-shop-sell): a carried row shows one of the two: Offer until the keeper's price is known, then Sell
+  beside the offered money, so a sale is made knowing its price; the buy total is in warning past the purse. Not
+  changed: the purse's age stays the mark it has (" ·" aging, "(stale)"). Tests: shop_window_smoke, inventory_actions_smoke,
+  trade_windows_smoke, architecture_smoke.
+R1 (branch fix/776-room-copy): with the Developer menu off Copy is a plain button (as text) that says "Copied"; the
+  menu of formats, JSON in it, shows only with the Developer menu on (no menu of one live item and a greyed one); the
+  pinned button reads Unpin (the title says "(pinned)"). Not done: the dim "Pinned: not the room you are in. [Show
+  current room]" line -- the window does not know the room the player stands in; left for the medium list. Tests:
+  developer_words_smoke, room_card_smoke, room_window_interaction_smoke, window_frame_smoke.
+T1 (branch fix/776-card-primary): the card's lead verb is lit (primary, on a row of its own) only when it is a keeper's
+  role's or a container's verb (Look in, Open, Get from…); where the first verb is plain Examine it leads unlit, in a
+  row with the other verbs, no break forced. Tests: thing_card_smoke, keeper_card_smoke, hover_card_smoke, examine_popup_smoke.
+E1 (branch fix/776-examine-stack): stacked (narrow), the examine card's actions stand right under the condition lines
+  (the condition, its bar, the Consider verdict), before the facts and prose, not last; every action's hint, the special
+  Consider and Give too, goes through KeyHints (Alt), no tooltip. Kept as a column, not a flow. Tests:
+  examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke, thing_card_smoke.
+P4 (branch fix/776-body-pose): the body row reads "Body 2 of 5" (the model's file only in its tooltip); the pose
+  buttons are toggles in one group, the pose shown pressed, by a click and by the slow cycle alike (show_pose()). Not
+  done: the narrow "Pose: Stand < >" stepper (layout, held with the wording items). Tests: profile_creation_smoke,
+  profiles_smoke, avatar_profiles_smoke, window_frame_smoke.
+O1, behaviour part (branch fix/776-offline-empty): the offline list's column header is hidden while there is no
+  profile (the empty line alone). Held with the wording items: the Role column's words and Discovery as words.
+  Tests: offline_start_smoke, window_frame_smoke, window_fit_smoke, start_screen_smoke.
+FIX.776 left after this: wording and layout only (S1-S3, L3, P2, P6, P7, I1, A4, A5, SK1, R2, C1, C2, the rest of O1,
+  P4's narrow stepper, R1's pinned-elsewhere line, P5's "Use MUME's"): held until after the review (stabilization).

@@ -1,13 +1,11 @@
 ---
 id: "FIX.691"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Blue Mountains session"
-stage: "user"
-stage_note: "verified by shots 2026-11-30: Gabil Felak 97368: the coffered ceiling is now one smooth stone vault."
+owner: "unassigned"
 ---
 
 # FIX.691 — One ceiling over an open space: rooms open onto a hall share its ceiling (Gabil Felak's mixed ceilings)
@@ -71,3 +69,9 @@ Next action: a trial bake with pictures of Gabil Felak (61, 62, 66, 68) and the 
   landing.
 Paused: no (the user, 2026-11-29: "Lets do the mountains, ceilings ...").
 Blockers / unverified: none
+
+## Acceptance 2026-12-02: done
+
+The user's words (tools/accept.py, 2026-12-02-0039.json):
+
+> I believe you as i see no ceiling - it is very dark. But i do not see the blocky short ceiling from tbefore
