@@ -106,7 +106,8 @@ One idea: **every land or growth word the reading holds becomes an ASK with one 
    terrain (trees on a MOUNTAINS room that reads forest; none on a camp path that reads cut; standing undergrowth on the floor
    for `under: whole`). Delete ForestStand.kind_of()'s region/name logic and the `deep` override as deciders (they become rows
    of the default table). Extend lc-3's name facts (tools/land_fields.py NAME_KEYS) with growth words: Bald, Forested, Thorny,
-   Dense, Barren (the user, MAPEDIT.1194: the name outranks the description for the top's cover: record as an ADR).
+   Dense, Barren. They rank BELOW the room's words (ADR 0211, the user 2026-12-02 on MAPEDIT.1194: "keep the grass etc"): a
+   name fact applies only where the description names no cover or growth of its own.
 7. **A hand lever.** data/overlays/growth_hand.json (room -> trees/under/bare, with reason and request), read by step 6 above
    name and words. Map-edit workers get the lever the four tickets said was missing.
 8. **Delete** after the steps: the letter-from-words write, the "cells" median for fronted land spaces, kind_of()'s tables as
@@ -193,8 +194,8 @@ Possibly the same kind, to check against the ask table before assigning (heights
   light class, not land words.
 - REQ-38, the fence part ("the fence south should cover the WHOLE side"): a side course on a half-cell room; the walls class.
 - MAPEDIT.1194, the grass part ("there is grass"): the room's words say "sides clad in grass, moss and young conifers", so the
-  cover is right by the words. It is new information from the user (the name outranks the description); step 6 takes it as a
-  name-fact rule with an ADR, not as a cover bug.
+  cover is right by the words. The user decided 2026-12-02 (ADR 0211): the words outrank the name, keep the grass; the
+  ticket is closed with no change.
 - REQ-36: partly a plain request (how deep the user wants the stream); step 5 only makes it expressible.
 - Process: 7 of the 9 broken tickets were never worked and were staged as landed by the 2026-12-01 sweep; the pipeline analyst's.
 

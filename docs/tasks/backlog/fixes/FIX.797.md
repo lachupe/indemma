@@ -271,7 +271,11 @@ Also to close with it: FEAT.393 (superseded by this ticket), FIX.785's remaining
 
 ## Open for the user
 
-1. REQ-31: which L building for 107213, the way station's piece or a new one?
+1. REQ-31 (107213 Hidden Courtyard, "place the L shaped building we have here!"): answered 2026-12-02. The user: "there is
+   some station or terminal, it should be placed in a similar L situation nea grey havens. There were tickets about it."
+   So: the way station's L piece (`building:gamma-house-way-station`, installed as `icons_way_station_gamma`; MAPEDIT.229,
+   FEAT.172, FEAT.393 section "Way station"), laid as there: wings along two sides of the room, in a corner. REQ-31 (still
+   a request on the Worker) takes this answer when filed; step 5's hand row carries it.
 2. Order: the visible cottages and villages first (steps 4, 3), or the record first (steps 1, 2)? Recommended: 4 and 3 first.
 3. Not checked here: whether FIX.785's band counts the five "no plate" hand models; and room 21's lines (REQ-58, REQ-59) were
    judged from the pictures only.
