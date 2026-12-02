@@ -567,7 +567,7 @@
    "owner": "data/folk_sizes.json",
    "record": "data/world/ways.json.gz#sides (a door's window)",
    "readers": [
-    "src/shared/map/way_sides.gd:door_window",
+    "src/shared/rooms/way_sides.gd:door_window",
     "bake/folk.py",
     "src/shared/core/folk_size.gd",
     "src/runtime/rooms/room_doors.gd",
@@ -598,7 +598,7 @@
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
-   "owner": "src/shared/map/way_sides.gd:rows",
+   "owner": "src/shared/rooms/way_sides.gd:rows",
    "record": "data/world/edges.json.gz#sides (decided once in bake/steps/bake_edges.gd; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
@@ -611,7 +611,7 @@
      "pattern": "\\[\\s*\"drawer\"\\s*\\]\\s*=",
      "allow": [
       "bake/way_records.py",
-      "src/shared/map/way_sides.gd"
+      "src/shared/rooms/way_sides.gd"
      ],
      "known": [],
      "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/socket_bed.py gates_of() alone, written into the carried rows by bake/way_records.py ring_gates() (the Coordinator, 2026-12-03)"

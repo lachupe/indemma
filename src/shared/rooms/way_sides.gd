@@ -46,11 +46,11 @@ const DEPTHS: Dictionary = {"worked": 0.6, "natural": 1.2}
 
 ## Every side way's row, by edge key, of the edge table `edges` (edges.json.gz's "edges", bake/steps/bake_edges.gd) on `layout`.
 ## `counts` gets the rows by kind and the census's disagreements.
-static func rows(layout: MapLayout, edges: Array, counts: Dictionary) -> Dictionary:
+static func rows(layout: MapLayout, edges: Array, counts: Dictionary, catalogue: MapCatalogue = null) -> Dictionary:
 	var result: Dictionary = {}
 	for raw: Variant in edges:
 		var e: Dictionary = raw as Dictionary
-		var made: Dictionary = row(layout, e)
+		var made: Dictionary = row(layout, e, catalogue)
 		if made.is_empty():
 			continue
 		result[str(e.get("key", ""))] = made
@@ -64,7 +64,7 @@ static func rows(layout: MapLayout, edges: Array, counts: Dictionary) -> Diction
 	return result
 
 ## The row of one edge record, {} where it is no way through a side (no exit on either face, or a way up or down).
-static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
+static func row(layout: MapLayout, e: Dictionary, catalogue: MapCatalogue = null) -> Dictionary:
 	if not (bool(e.get("exit_a", false)) or bool(e.get("exit_b", false))):
 		return {}
 	if str(e.get("dir_a", "")) not in Grid.SIDES:
@@ -89,7 +89,7 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 		"key": str(e.get("key", "")),
 		"faces": faces,
 		"kind": kind,
-		"leaf": leaf_of(door, portal, size, scale, by, disagree),
+		"leaf": leaf_details(leaf_of(door, portal, size, scale, by, disagree), door, e, catalogue, by),
 		"frame": frame_of(e, portal, by, disagree),
 		"states": ["open", "closed"] if not door.is_empty() else ["open"],
 		"drawer": drawer_of(layout, e, portal, by),
@@ -182,6 +182,40 @@ static func leaf_of(door: Dictionary, portal: Dictionary, size: Array, scale: fl
 	var said: String = str(portal.get("leaf", ""))
 	if not said.is_empty() and said != leaf["material"] and said != leaf["kind"]:
 		disagree.append({"field": "leaf", "lost": said, "by": "the portal's leaf (edge.portal)"})
+	return leaf
+
+## What the drawer needs of a leaf beyond its kind and size, each from its one owner (Caves, 2026-12-03: WayObject reads only the row):
+## `model` a kit leaf's own model (WallKitRule.leaf_of(): file, size, pair); `furniture` the piece a door named for furniture is
+## (DoorLook.furniture_of()); `slab` the wall a slab of the wall is cut from (its face's kit and family, as RoomDoors.slab_mesh() builds it);
+## `cloth` a hanging's make (DoorLook.cloth_of()); `growth` the growth's look (the door record's, MapPresentation.growth_look()); `pictured`
+## an inlaid door's picture (DoorLook.pictured()).
+static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, catalogue: MapCatalogue, by: Dictionary) -> Dictionary:
+	var kind: String = str(leaf.get("kind", "none"))
+	var named: String = str(door.get("called", "")) if not str(door.get("called", "")).is_empty() else str(door.get("named", ""))
+	var hinge: String = str(leaf.get("hinge", "a"))
+	var wear: Dictionary = e.get("kit_" + hinge, {}) if e.get("kit_" + hinge) is Dictionary else {}
+	match kind:
+		"kit":
+			var kit: String = str(door.get("kit", wear.get("kit", "")))
+			var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit, named)
+			if own != null:
+				leaf["model"] = {"kit": kit, "file": own.path, "size": [own.size.x, own.size.y, own.size.z], "pair": own.pair}
+				by["leaf_model"] = "WallKitRule.leaf_of() of the kit %s and the door's name" % kit
+		"furniture":
+			var piece: Dictionary = DoorLook.furniture_of(named)
+			leaf["furniture"] = {"piece": piece["piece"], "width": piece["width"], "height": piece["height"], "depth": piece["depth"], "lie": piece["lie"]}
+		"slab":
+			leaf["slab"] = {"kit": str(wear.get("kit", "")), "family": str(wear.get("family", ""))}
+		"cloth":
+			leaf["cloth"] = DoorLook.cloth_of(named)
+		"thicket", "branches", "growth":
+			var growth: Variant = door.get("growth")
+			if growth is Dictionary:
+				leaf["growth"] = {"style": str((growth as Dictionary).get("style", "")), "tall": (growth as Dictionary).get("tall", 0.0),
+						"thorny": bool((growth as Dictionary).get("thorny", false))}
+		"inlay", "rockdoor":
+			var room: String = str(e.get(hinge, e.get("a", "")))
+			leaf["pictured"] = DoorLook.pictured(catalogue, room, str(e.get("dir_" + hinge, e.get("dir_a", ""))))
 	return leaf
 
 static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree: Array) -> Dictionary:
