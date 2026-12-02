@@ -248,13 +248,21 @@ func run() -> void:
 
 	# -- Create --
 	(screen.get("create_button") as Button).pressed.emit()
-	check(not (screen.get("rows_scroll") as Control).visible and (screen.get("create_title") as Control).visible
-		and not (screen.get("play_selected") as Button).visible, "Create character is its own step: the list goes while it shows")
+	check(not (screen.get("rows_scroll") as Control).is_visible_in_tree() and (screen.get("create_title") as Control).visible
+		and not (screen.get("play_selected") as Button).is_visible_in_tree(), "Create character is its own step: the list goes while it shows")
+	# FIX.776 A3: one page at a time, no list part left over; the problem under the field; the buttons in a foot.
+	var page: Control = screen.get("list_page")
+	var cfoot: Control = screen.get("create_foot")
+	check(not page.visible and cfoot.visible and (screen.get("create_go") as Button).get_parent() == cfoot,
+		"the list's page goes whole, and Create's buttons stand in a foot of their own")
 	var field: LineEdit = screen.get("create_field")
 	field.text = "Frodo2"
 	field.text_changed.emit(field.text)
 	(screen.get("create_go") as Button).pressed.emit()
 	check(not link.sent.has("create Frodo2"), "a name with a digit is refused")
+	var problem_label: Control = screen.get("create_problem")
+	check(problem_label.visible and problem_label.get_index() == (screen.get("create_row") as Control).get_index() + 1,
+		"and why stands right under the field")
 	field.text = "Frodo"
 	(screen.get("create_go") as Button).pressed.emit()
 	check(link.sent.back() == "create Frodo", "Create sends `create Frodo`: %s" % [link.sent])

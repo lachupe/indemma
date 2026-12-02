@@ -110,3 +110,8 @@ A2 (branch fix/776-rent-wait): a rent wait is kept as when it ends (waits: chara
   the availability ("wait 5 min") and the selection's line show the time left and count down (tick_waits(), rows built
   again only when a word changes), and the wait goes once it has passed; a new session clears them as before. Tests:
   account_screen_smoke (five minutes on, one left; then gone), account_select_smoke.
+A3 (branch fix/776-create-step): the character select shows one page at a time -- the list's page (everything from the
+  account line to the info panel, in one box: list_page) or Create's -- so no list part is left over while Create
+  shows; MUME's notice stays on both pages; Create's problem stands right under its field and its Cancel and Create
+  in a foot of their own (create_foot, through window_foot). Tests: account_screen_smoke, the other account smokes,
+  window_frame_smoke.
