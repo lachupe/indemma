@@ -675,6 +675,36 @@
    "state": "open"
   },
   {
+   "id": "wayin.look",
+   "sees": "which kind of model a place's way in gets: a cabin, a farm, a tent, an inn, a tree, a town house... (the look; entrance_fronts then picks a piece of it)",
+   "stage": "2 edge bake (GDScript)",
+   "owner": "src/shared/rooms/door_look.gd:entrance_model",
+   "record": "data/world/edges.json.gz#portal.entrance_model",
+   "readers": [
+    "bake/entrance_fronts.py",
+    "src/runtime/rooms/entrance_models.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^VARIANTS\\s*=",
+     "paths": [
+      "tools/*.py"
+     ],
+     "known": [
+      "tools/house_waves.py"
+     ],
+     "removed_by": "FIX.797 step 3 (one chooser for a building's model)"
+    }
+   ],
+   "guards": [
+    "tests/entrance_models_smoke.gd"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd: no house outside a town falls to the town cottage; every look has an installed piece",
+   "ticket": "FIX.797 (the entrance review, agreed 2026-12-02)",
+   "state": "open"
+  },
+  {
    "id": "building.front_row",
    "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground",
    "stage": "3 bake Python",
