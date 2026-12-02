@@ -192,6 +192,28 @@ class Enclosure(unittest.TestCase):
                  {"key": "k13s", "a": "13", "dir_a": "south"}]
         self.assertEqual(side_city.gem_keys(world, edges), {"k13s"}, "a building's own wall stays its own (93651 south); the land's side is the gem's")
 
+    def test_a_gems_closed_side_is_held_by_the_gem(self):
+        # FIX.775 (117986 north by gem.bree): a side the gem draws gets no piece, so the header holds it "gem"; left out of every list, the
+        # client found no record for it. The class, not the room: any gem's closed side, never one off the gem.
+        import numpy as np
+        from bake import coarse_bodies as cb
+        from bake import side_compose as sc
+        from bake import side_kits as sk
+        from bake import side_pieces as sp
+        from tests import test_side_kits as tk
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+        try:
+            world = cb.make_world({"g": tk.room(0, 0), "f": tk.room(1, 0)})
+            world["plates"], world["gem_sides"] = {}, [(set(), {"g"})]
+            edges = [tk.closed("g", "north", closure_a={"kind": "none"}), tk.closed("f", "north", closure_a={"kind": "none"})]
+            composed = sc.compose(world, edges)
+            result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, tk.ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        finally:
+            sk.use({"edges": []})
+        self.assertEqual(result["held"].get("g:north|"), sp.GEM_HELD)
+        self.assertFalse(result["pieces"].get("g:north|"), "the gem draws it: no piece")
+        self.assertNotIn("f:north|", result["held"], "a side off the gem is the land's as before")
+
     def test_gem_sides_read_only_drawn_rows(self):
         import json
         import tempfile

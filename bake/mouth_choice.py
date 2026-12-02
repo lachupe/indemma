@@ -42,10 +42,12 @@ def grade(margin, out, along, over, seat, fitted=None):
     return SET_IN if got is None or not mouth_setin.open_of(got, box[2]) else (1, 0.0)
 
 
-def seats_to_try(foot, run, water=False):
+def seats_to_try(foot, run, water=False, hand=None):
     """The seats [out, along] a pocket tries, in order (E20): along the side nearest first (|along| <= run/2 - POCKET_HALF - POCKET_RIM), and on
     each from the face's foot back toward the room, at most SLIDE_BACK into the own cell. A `water` room's first goes on from the foot up
-    the water, to WATER_REACH past the side (the water is its threshold: its mouth is where the water meets the face, 18518 N, 116953 W)."""
+    the water, to WATER_REACH past the side (the water is its threshold: its mouth is where the water meets the face, 18518 N, 116953 W).
+    `hand`: where along the side a hand stood the way (its portal's hand_front `along`, FIX.555): "nearest" is to it, kept in the side
+    (the hand's own place first, then the side's steps nearest it), where the game stands the model; else to the side's middle."""
     from bake.mouth_land import ALONG_STEP, POCKET_HALF, POCKET_RIM, SLIDE_BACK, SLIDE_STEP, WATER_REACH
     most = max(run / 2.0 - POCKET_HALF - POCKET_RIM, 0.0)
     alongs = [0.0]
@@ -53,6 +55,9 @@ def seats_to_try(foot, run, water=False):
     while k * ALONG_STEP <= most + 1e-6:
         alongs += [k * ALONG_STEP, -k * ALONG_STEP]
         k += 1
+    if hand is not None:
+        said = round(min(max(float(hand), -most), most), 3)
+        alongs = [said] + sorted((a for a in alongs if abs(a - said) > 1e-6), key=lambda a: abs(a - said))
     outs = [float(foot)]
     while water and outs[-1] + SLIDE_STEP <= WATER_REACH + 1e-6:
         outs.append(round(outs[-1] + SLIDE_STEP, 3))

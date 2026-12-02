@@ -240,3 +240,19 @@ class Cut(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WaysStandLevel(unittest.TestCase):
+    def test_the_ground_lies_level_under_every_way_hidden_or_shown(self):
+        """FIX.725: a way stands on the room's floor and reaches its storey from it; the cave's ground rose to meet the wall where a way
+        stood against it, and the way stood 0.4 to 0.7 over its storey. Level over its footprint, up or down, hidden or shown."""
+        for direction, kind, hidden in (("up", "climb", False), ("up", "tree", True), ("down", "hole", False)):
+            p = cave(direction, kind, hidden)
+            r = p.rooms["1"]
+            f = StoreyField(p, 0)
+            a = p.way_spots[("1", direction)]
+            b = ways.hole_box(a) if direction == "down" else ways.piece_box("up", a)
+            X, Y = np.meshgrid(np.linspace(r.centre[0] + b[0], r.centre[0] + b[2], 7), np.linspace(r.centre[1] + b[1], r.centre[1] + b[3], 7))
+            ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor
+            self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
+            self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))
