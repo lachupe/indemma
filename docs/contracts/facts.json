@@ -729,6 +729,43 @@
    "drawn_check": "",
    "ticket": "FIX.800 step 9",
    "state": "open"
+  },
+  {
+   "id": "room.masonry",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), and the cut kit that dresses it",
+   "stage": "overlay resolve",
+   "owner": "src/shared/map/masonry_rule.gd:of",
+   "record": "",
+   "readers": [
+    "src/shared/map/map_overlay.gd",
+    "tools/dressing_census.gd",
+    "tests/readings_places_smoke.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\\s*\"(masonry|hewn)\"\\s*\\]\\s*=[^=]",
+     "paths": [
+      "src/*/*.gd",
+      "src/*/*/*.gd",
+      "tools/*.gd",
+      "bake/*.gd",
+      "bake/*/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/masonry_rule.gd",
+      "src/shared/map/map_overlay.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.803 (2026-12-02: the readings', the uncut words', the complex's and the cut rock's writes folded into MasonryRule.of(); resolve() writes its answer once)"
+    }
+   ],
+   "guards": [
+    "tests/masonry_rule_smoke.gd"
+   ],
+   "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
+   "ticket": "FIX.803",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -18,7 +18,7 @@ const FAMILY_OF_WALLS: Dictionary = {"dressed_stone": "worked", "rough_stone": "
 ## The walls the room's own words say nobody cut (FIX.476, RC2; the user, 2026-11-13: "words decide the look"): rock as it
 ## was found, earth or clay, stone laid rough. Where the room's words state them (OWN_WORDS) and say nothing of cutting
 ## (room_words.json material_rule.CUT_WORDS), they win over every masonry laid over the room -- a place reading's `hewn` for a mine, a region's or a
-## culture's --: no cut kit and no built kit, the walls in their own look (lay_uncut(), MapOverlay.resolve()). By the
+## culture's --: no cut kit and no built kit, the walls in their own look (uncut_masonry(), MasonryRule.of()). By the
 ## masonry they are: earth and rock as found natural (a cave of clay is nobody's masonry, whoever dug it), rough stone worked.
 const UNCUT_SAID_WALLS: Dictionary = {"earth": "natural", "living_rock": "natural", "rough_stone": "worked"}
 ## The bases of a `materials.how.walls` that are the room's own words (quoted from it), not a building's or a region's.
@@ -104,14 +104,6 @@ static func uncut_masonry(materials: Variant, description: String, masonry: Stri
 	if masonry == "natural" or not walls_said_uncut(materials, description):
 		return masonry
 	return str(UNCUT_SAID_WALLS[str((materials as Dictionary)["walls"])])
-
-## Lays the masonry of walls_said_uncut() walls over `resolved` (MapOverlay.resolve(): after every other masonry, before the
-## cut kit is chosen), so no `hewn` and no kit of another masonry dresses them (uncut_masonry()).
-static func lay_uncut(resolved: Dictionary, description: String) -> void:
-	var was: String = str(resolved.get("masonry", ""))
-	var now: String = uncut_masonry(resolved.get("materials"), description, was)
-	if now != was:
-		resolved["masonry"] = now
 
 ## The look a room's walls are drawn in where it is not the kit's (TIMBER, ROUGH, EARTH), or "".
 static func wall_look(materials: Variant) -> String:
