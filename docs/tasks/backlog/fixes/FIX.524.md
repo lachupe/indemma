@@ -6,8 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 2c4b988e9; BUT stage_note: verification 2026-11-26: failed, se"
+stage: "gate"
+branch: "fix/way-squares-524"
+stage_note: "fixed on main by FIX.715's flat dark; rule added to ways_ends_smoke MOUTH"
 ---
 
 # FIX.524 — Exits down drawn as black upright squares: Foothills 518's mine shaft
@@ -81,3 +82,18 @@ Pictures:
 Capture rooms: 8050, 18097
 
 Track: FEAT.272 (ways up and down, 2026-11-29); fix of the opening itself: FIX.715.
+
+## Diagnosis 2026-12-02 (main 0b559d6e0)
+
+Measured headless (a probe building 518's room view on the shipped map, listing every mesh of the way with its faces' tilt and
+each vertex's height over the land, GroundHeight.in_room()): the way down is a covered way (surfaced room, buried_way()), drawn by
+WayBuilder.throat() as "Mouth/Dark", a 1.4 x 1.4 opening laid on the hill (4 x 4 cells, each corner at the land + 0.03, rising
+0.46 across its width with the slope), no face more upright than 45 degrees, in OpeningDark.flat() since FIX.715 (rim lit, middle
+dark). The way's own pieces under it (Descent "Well", "Dark", "Plain") stand at or under the land (Well 0 vertices over it; Plain,
+the lining's coping, at most 0.35 over the land on the downhill lip). Nothing of the room stands upright and dark: the user's
+"black square standing up" was the pure black quad of before FIX.715 on the slope, seen from the play camera. Fixed on main by
+FIX.715's dark (and FIX.430's throat); FIX.779/780 (cave shell ways) do not touch it.
+
+Rule added (tests/ways_ends_smoke.gd, MOUTH): every way down's dark opening ("Mouth" with way_direction down) lies on the land:
+no face more upright than 45 degrees, each corner within 0.6 of the land; 518 joins the built sample. Pictures still wanted in
+daylight from a low side angle (the 11-26 verifier's ask), and the mineworks timber frame east is outside this ticket.
