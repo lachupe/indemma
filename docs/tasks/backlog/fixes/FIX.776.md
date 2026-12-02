@@ -101,3 +101,6 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+T1 (branch fix/776-card-primary): the card's lead verb is lit (primary, on a row of its own) only when it is a keeper's
+  role's or a container's verb (Look in, Open, Get from…); where the first verb is plain Examine it leads unlit, in a
+  row with the other verbs, no break forced. Tests: thing_card_smoke, keeper_card_smoke, hover_card_smoke, examine_popup_smoke.
