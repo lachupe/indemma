@@ -6,9 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "shots"
 branch: "fix/way-squares-524"
-stage_note: "fixed on main by FIX.715's flat dark; rule added to ways_ends_smoke MOUTH"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.524 — Exits down drawn as black upright squares: Foothills 518's mine shaft
