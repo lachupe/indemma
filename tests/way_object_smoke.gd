@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # WayObject (FIX.794 step 2), the game's one drawer of a way's leaf, cover and frame, on made-up rows (tests/fixtures/way_sides_rows.json):
 # a plain door, a secret door with its cover, a pair, a cloth, an open arch, and a row a model draws. Rules any map satisfies: open, nothing
 # with a mesh or a collider is in the window, from either face; unknown (the face secret, the way found by neither room), the cover fills
-# the window across and up; found or not secret and shut, the leaf; a model's row gets no WayObject. The user (2026-12-02): "The cover of
+# the window across and up; found or not secret and shut, the leaf, drawn by the hinge face only; a model's row gets no WayObject. The user (2026-12-02): "The cover of
 # the secret should go away as soon as its discovered": finding from either room clears it at once, the same node, no room built again.
 #
 #   ./run.sh --headless --script tests/way_object_smoke.gd
@@ -62,6 +62,8 @@ func run() -> void:
 						check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
 					elif str(row["leaf"]["kind"]) == "none":
 						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
+					elif f != WayObject.hinge_of(row):
+						check(have == Vector2i.ZERO, "%s: only the hinge face draws the leaf, this one nothing" % said)
 					else:
 						check(way.shown == WayObject.LEAF and have.x > 0, "%s: the leaf (%s)" % [said, have])
 						check((have.y > 0) != (str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES), "%s: a solid leaf has a collider, a hanging none" % said)

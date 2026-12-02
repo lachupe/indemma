@@ -106,6 +106,8 @@ func _ready() -> void:
 	router.on_session_state(on_session_state)
 	# A room built after its doors became known is given them once it is standing.
 	ctx.map.window().child_entered_tree.connect(func(node: Node) -> void:
+		if node is MapRoomView:
+			WayObject.follow_doors.call_deferred(node, self)   # its ways' windows follow this state (FIX.794)
 		if node is MapRoomView and not room.is_empty():
 			dress_view.call_deferred(node))
 

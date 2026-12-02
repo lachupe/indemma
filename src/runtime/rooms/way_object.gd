@@ -22,6 +22,8 @@ const NOTHING: String = "none"
 const COVER_NODE: String = "WayCover"
 const LEAF_NODE: String = "WayLeaf"
 const FRAME_NODE: String = "WayFrame"
+## The room view's child that holds its WayObjects (hang_all()).
+const HOLDER: String = "Ways"
 ## How deep a leaf or cover is at least where the face stands in no wall (depth 0): a board, not a plane.
 const THIN: float = 0.12
 ## A leaf's thickness inside the window's depth.
@@ -62,6 +64,43 @@ static func make(row_in: Dictionary, f: String) -> WayObject:
 	way.transform = window_transform(faces[f])
 	return way
 
+## Hangs one WayObject per face `view`'s room has in the "sides" rows (WayRecords.sides_of()), under one holder (HOLDER), each at its
+## window in the room's frame, following the finds at once (DiscoveryPolicy) and the doors once DoorState hands itself over
+## (follow_doors()). Built once with the room; the state changes only what fills each window, never the room.
+static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue) -> void:
+	if catalogue == null:
+		return
+	var holder: Node3D = null
+	for pair: Array in WayRecords.sides_of(catalogue, room_id):
+		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]))
+		if way == null:
+			continue
+		if holder == null:
+			holder = Node3D.new()
+			holder.name = HOLDER
+			view.add_child(holder)
+		holder.add_child(way)
+		way.follow(catalogue, null, catalogue.discovery)
+
+## Hands `doors` (DoorState) to every WayObject `view` holds, so opening from either face's room changes its window at once.
+static func follow_doors(view: Node3D, doors: Node) -> void:
+	var holder: Node = view.get_node_or_null(HOLDER)
+	if holder == null:
+		return
+	for way: Node in holder.get_children():
+		if way is WayObject:
+			(way as WayObject).follow((way as WayObject)._catalogue, doors, (way as WayObject)._discovery)
+
+## The ways of a room view: its holder's WayObjects, [] where it has none.
+static func of_view(view: Node3D) -> Array[WayObject]:
+	var out: Array[WayObject] = []
+	var holder: Node = view.get_node_or_null(HOLDER)
+	if holder != null:
+		for way: Node in holder.get_children():
+			if way is WayObject:
+				out.append(way as WayObject)
+	return out
+
 ## The window's frame in its room's frame: origin at the window's middle on the wall's face line on the floor, +Z out of the room through
 ## the wall, +X across.
 static func window_transform(face_row: Dictionary) -> Transform3D:
@@ -83,7 +122,17 @@ static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> S
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	if str(leaf.get("kind", "none")) in ["none", ""] or not "closed" in (row_in.get("states", []) as Array):
 		return NOTHING
+	# One leaf per way: only the hinge face (leaf.hinge, "a" where the door names none) draws it; the other face's window stays empty
+	# behind it.
+	if f != hinge_of(row_in):
+		return NOTHING
 	return LEAF
+
+## The face that draws the way's leaf: leaf.hinge, "a" where the row names none.
+static func hinge_of(row_in: Dictionary) -> String:
+	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
+	var hinge: String = str(leaf.get("hinge", ""))
+	return hinge if hinge in ["a", "b"] else "a"
 
 ## Draws the window as the state says; swaps the children only when what fills it changes.
 func draw_state(open: bool, found: bool) -> void:
@@ -161,7 +210,7 @@ func cover_node() -> Node3D:
 	node.name = COVER_NODE
 	node.set_meta("cover", cover)
 	var mesh: Mesh = null
-	if str(cover.get("of", "wall")) == "wall":
+	if str(cover["of"]) == "wall":
 		var family: String = str(cover.get("family", ""))
 		if family.is_empty():
 			family = CaveRule.DEFAULT_FAMILY
@@ -195,7 +244,7 @@ func leaf_node() -> Node3D:
 	node.set_meta("leaf", kind)
 	var pivot: String = str(leaf.get("pivot", "left"))
 	node.set_meta("pivot", pivot if face == "a" else ("right" if pivot == "left" else "left"))
-	node.set_meta("hinge", str(leaf.get("hinge", "a")))
+	node.set_meta("hinge", hinge_of(row))
 	var colour: Color = MATERIAL_COLOURS.get(str(leaf.get("material", "")), PLAIN_COLOUR)
 	# The leaf's size is the row's (leaf.size, which the bake decided with the folk's door, data/folk_sizes.json), never a constant
 	# here; the window's where a row has none.
