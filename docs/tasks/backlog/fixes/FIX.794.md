@@ -243,6 +243,12 @@ swap would change every comparison against MUME's id. When the way record takes 
 for it (RoomKey.memory: `mume:<id>` where MUME gives one) and convert MUME's package id once, at the session boundary.
 Registry row `door.state_key` (docs/contracts/facts.json) lists it as open until then. The state is session-only (not
 saved), so no stored data moves.
+## The user's words on the goal (2026-12-02)
+
+"The cover of the secret should go away as soon as its discovered." So the test of FIX.794 is what the player sees: a secret
+way is drawn as the wall (its cover) until the character has discovered it; from the moment it is discovered, the cover is
+gone and the way shows (a door where MUME has one, its leaf swung by open or shut). "Discovered" is the player's knowledge
+(`found`), keyed the same way as the way's state (section "One key for a way's state").
 
 ## Handoff / resume
 

@@ -78,3 +78,6 @@ recommended answer to both (yes). The user can still overrule either.
 ## Sources
 FIX.800; the one-writer audit of 2026-12-02 (F1-F14, Part 2, kept with FIX.800's evidence); FIX.792-798; AGENTS.md principle 1; ADR 0034, 0041, 0042,
 0140, 0172; the coordinator's message of 2026-12-02 relaying the user's words.
+
+Later the same day the user confirmed decision 8 ("design checks: agreed"); decision 6 stands as taken while the user asks what
+"old" world files means (answered: files a bake wrote before the code that reads them changed, told apart by a stamp, not by age).
