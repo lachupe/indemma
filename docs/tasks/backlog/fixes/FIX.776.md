@@ -127,3 +127,7 @@ R1 (branch fix/776-room-copy): with the Developer menu off Copy is a plain butto
 T1 (branch fix/776-card-primary): the card's lead verb is lit (primary, on a row of its own) only when it is a keeper's
   role's or a container's verb (Look in, Open, Get from…); where the first verb is plain Examine it leads unlit, in a
   row with the other verbs, no break forced. Tests: thing_card_smoke, keeper_card_smoke, hover_card_smoke, examine_popup_smoke.
+E1 (branch fix/776-examine-stack): stacked (narrow), the examine card's actions stand right under the condition lines
+  (the condition, its bar, the Consider verdict), before the facts and prose, not last; every action's hint, the special
+  Consider and Give too, goes through KeyHints (Alt), no tooltip. Kept as a column, not a flow. Tests:
+  examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke, thing_card_smoke.
