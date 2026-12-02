@@ -47,7 +47,6 @@ import collections
 import gzip
 import json
 import os
-import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
@@ -83,22 +82,14 @@ def world_dir(given: str) -> str:
 
 
 def side_header(path: str) -> dict:
-    with open(path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    elif raw[:1] == b"D":
-        import zlib
-        raw = zlib.decompress(raw[1:])
-    return json.loads(raw[8:8 + struct.unpack_from("<I", raw, 4)[0]])
+    """side_pieces.bin's header, through its one reader (bake/side_pieces_file.py)."""
+    from bake import side_pieces_file  # noqa: PLC0415
+    return side_pieces_file.read_header(path)
 
 
 SOFT_MESHES = {"mound", "scree", "stone", "tuft", "reed", "snow", "ice", "cobble", "step", "rubble", "recess", "mouth", "lintel", "crown", "limb"}
 STACK_MESHES = {"block", "wall"}
 CLOSE_H, GAP_MOST = 1.0, 0.9          # bake/side_checks.py: a closing piece's height, the widest walkable gap
-RECORD = [("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"), ("h", "<u2"),
-          ("r", "u1"), ("g", "u1"), ("b", "u1"), ("edge", "<u4")]
 
 
 ## bake/side_frame.py WALL_LEAVES and DOOR_LEAVES: a secret's kit wall runs whole only over a leaf of the wall, a land course over anything but a
@@ -143,35 +134,15 @@ def hung_on_whole(door: dict, kit: bool) -> list:
 
 
 def records(pieces_path: str):
-    """(header, records) of side_pieces.bin."""
-    import numpy as np
-    with open(pieces_path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    elif raw[:1] == b"D":
-        import zlib
-        raw = zlib.decompress(raw[1:])
-    hl = struct.unpack_from("<I", raw, 4)[0]
-    head = json.loads(raw[8:8 + hl])
-    return head, np.frombuffer(raw[8 + hl:8 + hl + head["count"] * 21], dtype=np.dtype(RECORD))
+    """(header, records) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
+    from bake import side_pieces_file  # noqa: PLC0415
+    return side_pieces_file.read(pieces_path)
 
 
 def soft_closed(pieces_path: str, table: dict, coords: dict) -> dict:
     """{edge key: widest soft-only span} over the world's closed sides keyed by a room at its map cell (side_pieces.bin's records)."""
     import numpy as np
-    with open(pieces_path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    elif raw[:1] == b"D":
-        import zlib
-        raw = zlib.decompress(raw[1:])
-    hl = struct.unpack_from("<I", raw, 4)[0]
-    head = json.loads(raw[8:8 + hl])
-    rec = np.frombuffer(raw[8 + hl:8 + hl + head["count"] * 21], dtype=np.dtype(RECORD))
+    head, rec = records(pieces_path)
     tile = head["tile"]
     ax, ay, world = np.zeros(len(rec)), np.zeros(len(rec)), np.zeros(len(rec), bool)
     for tx, ty, first, count, frame, _storey in head["tiles"]:
