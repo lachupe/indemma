@@ -212,6 +212,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0135 — A settlement's own side on the open land is a row of houses, its words' course, or open; never a kit wall](0135-town-side-on-open-land-is-houses-not-kit.md) · accepted · walls, sides, houses, cities
 - [0163 — A house stands outside its doorway; inside its room only against the wall, clear of the core](0163-house-fronts-stand-outside.md) · accepted · houses, placement
 - [0208 — The Kenney and Quaternius kits are retired; their seven animals stay only as clip sources](0208-the-kenney-and-quaternius-kits-are-retired-their-seven-animals-stay-on.md) · accepted · models, kits, animation, assets
+- [0210 — Hand items are exact and never dropped; wall lights and banners by a wall-bay rule](0210-hand-items-are-exact-and-never-dropped.md) · accepted · props, placement, hand
 
 ## Look, view and interface
 
@@ -282,6 +283,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **figures**: 0090, 0112, 0113
 - **floors**: 0074, 0186, 0190
 - **ground**: 0066, 0067
+- **hand**: 0210
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163
@@ -311,10 +313,10 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
 - **performance**: 0031, 0078
 - **pictures**: 0070
-- **placement**: 0072, 0133, 0151, 0163
+- **placement**: 0072, 0133, 0151, 0163, 0210
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206
 - **project**: 0192
-- **props**: 0055, 0072, 0091, 0107, 0133
+- **props**: 0055, 0072, 0091, 0107, 0133, 0210
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202

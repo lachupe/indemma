@@ -1,0 +1,38 @@
+---
+id: "FIX.774"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "BM session"
+stage: "package"
+stage_note: "handed over 2026-12-01 fix/hand-items-exact@7145c37bd; next: land, then pictures of 113426 and 24"
+---
+
+# FIX.774 — Hand items never dropped: suppress and remove take only the words' items
+## Goal and scope
+
+A room's `suppress` (and `remove`) dropped the hand's own items of the kinds it names (src/shared/map/map_overlay.gd
+`_shown_items`), while the curators' manual told them to pair a hand look with its kind in `suppress`: 23 hand centrepieces in
+20 rooms drew nowhere (feast tables, the obsidian and ebony thrones, marble counters, fountains, dwarven smithies, book shelves,
+five Troll Warrens lines), and nothing recorded the drop. Rule (ADR 0210): a hand item always draws; `suppress` and `remove`
+act on the words' items only. Step 1 of the props review's plan (storage/advice-2026-12-01-props/REVIEW.md, F1).
+
+## Acceptance
+
+- Every hand line of the shipped layers is among its room's props whatever the room's `suppress`/`remove` say
+  (tests/hand_edits_hold_smoke.gd; on main 23 such checks fail).
+- `suppress` still removes the words' items of a kind (tests/props_smoke.gd, plus a rule check that a hand item survives its
+  kind's suppress and a remove of its id).
+
+## Validation
+
+props_smoke and hand_edits_hold_smoke (the latter's "no hand position ... newly lost" red is main's own, the same 15 rooms);
+quick_gate; pictures of 113426 (the feast table, the ebony seat) and 24 (the obsidian throne) after landing.
+
+## Decisions and evidence
+
+The user, 2026-12-01: "Sounds like to me, that we need an exact hand placed items. Exact place, exact model, exact type, color,
+scale etc. Hand placed without variants to remove, hide etc."; on the review's plan: "Recommended steps: start asap". ADR 0210.
+Confirmed 2026-12-01 by tools/props_placed_dump.gd on 113426: the table and the seat absent, no fate.
