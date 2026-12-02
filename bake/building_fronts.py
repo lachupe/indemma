@@ -61,12 +61,14 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import re
 import zlib
 
 import numpy as np
 
 from bake import vocab
+from bake.side_small import MODEL_BUILT
 from bake.grid import STEP_MAX, east_cells, north_cells
 
 PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")     # the portal pieces that are a building (edges.json.gz portal `piece`)
@@ -192,6 +194,8 @@ def fronts_of(edges):
                  "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
         if course:
             front["course"] = True
+        elif p.get("model") and p.get("model") != MODEL_BUILT and not city:
+            front["model_file"] = str(p["model"])     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
         if space:
@@ -248,6 +252,73 @@ def size_of(m):
         return float(m["size"][0]), float(m["size"][1])
     piece = m["piece"]
     return SIZES[piece]
+
+
+def model_fit(width, depth, size, tallest=math.inf):
+    """(width, depth) units of a model of `size` (x, y, z: side_small.model_size()) as the game draws it in a box `width` across and `depth`
+    deep: scaled alike every way to the largest that fits the box and stands no taller than `tallest` (PortalIcon.place_model()), floored to
+    the centimetre so the game's own fit of it is the same model at the same size. Pure."""
+    sx, sy, sz = (max(float(v), 0.001) for v in size)
+    fit = min(float(width) / sx, float(depth) / sz, float(tallest) / sy)
+    return math.floor(sx * fit * 100.0) / 100.0, math.floor(sz * fit * 100.0) / 100.0
+
+
+def hand_caps(path=None):
+    """{space id: its hand's `model_height`, or None where the hand grows the model (`model_scale`)} of the hand layer's spaces
+    (data/overlays/layout_hand.json): the cap the game stands a hand's model under (PortalIcon.build()); a grown model is drawn past its box."""
+    import os
+    from bake.common import PROJECT
+    try:
+        with open(path or os.path.join(PROJECT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except OSError:
+        return {}
+    out = {}
+    for sid, sp in spaces.items():
+        key = sid if sid.startswith("space:") else "space:" + sid
+        if float(sp.get("model_scale", 1.0)) != 1.0:
+            out[key] = None
+        elif "model_height" in sp:
+            out[key] = float(sp["model_height"])
+    return out
+
+
+def smial_paths(path=None):
+    """The model files the game stands as a hobbit's house of its own size (data/props/hobbit_holes.json `models` with no `pool_only`:
+    SmialModel.name_of(), PortalIcon.build_smial_model() / build_home()), never fitted into a row."""
+    import os
+    from bake.common import PROJECT
+    try:
+        with open(path or os.path.join(PROJECT, "data", "props", "hobbit_holes.json"), encoding="utf-8") as handle:
+            models = json.load(handle).get("models") or {}
+    except OSError:
+        return frozenset()
+    return frozenset(str(m.get("path", "")) for m in models.values() if m.get("path") and "pool_only" not in m)
+
+
+def fit_models(fronts, caps=None, measure=None, smials=None):
+    """`fronts` (fronts_of()) with the box of each front a hand's model stands at (`model_file`) cut to that model's own fit (model_fit()) inside
+    the box it stood in (size_of()): the one place the drawn box of a front's model is decided. The land is levelled under it (seat()), the side
+    pass's spans are its (side_takers.boxes_of(): the row), and the game's fit of the model into the row draws it at the row
+    (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
+    (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
+    as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
+    (smial_paths(): stood at its own size), and a model file that does not read keep their box. Pure but for reading the files
+    (`measure`: side_small.model_size)."""
+    from bake import side_small
+    caps = hand_caps() if caps is None else caps
+    measure = side_small.model_size if measure is None else measure
+    smials = smial_paths() if smials is None else smials
+    out = []
+    for f in fronts:
+        path, space = f.get("model_file"), f.get("space") or ""
+        fitted = path and path not in smials and not f.get("course") and caps.get(space, math.inf) is not None
+        size = measure(path) if fitted else None
+        if size:
+            w, d = model_fit(*size_of(f), size, caps.get(space, math.inf))
+            f = dict(f, hand=dict(f.get("hand") or {}, width=w, depth=d))
+        out.append(f)
+    return out
 
 
 def along_of(m, run, width):
@@ -954,7 +1025,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     from bake import mouth_land as ml
     from bake import entrance_fronts
     numbers = entrance_fronts.numbers()
-    fronts = entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of)    # a house's seat is its model's own fit (113777 N)
+    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of))    # a house's seat is its model's own fit (113777 N)
     rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
                 for x, y in (ml.middle(plate),)}
     exits = {(str(e[f]), str(e.get("dir_" + f, "")).lower()) for e in edges for f in ("a", "b") if e.get("exit_" + f) and e.get(f)}

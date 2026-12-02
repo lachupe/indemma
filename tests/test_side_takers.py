@@ -60,5 +60,28 @@ class TestSpans(unittest.TestCase):
                 self.assertAlmostEqual(a, b)
 
 
+class TestYard(unittest.TestCase):
+    """The rest of a plot's line is one built line of the side's own family, never a scatter one walks through."""
+
+    def test_a_plots_course_is_a_built_line_of_its_family_with_no_loose_stretch(self):
+        bramble = {"blocker": "bramble", "family": "wood", "secondary": [{"kind": "boulder_field", "from": 1.0, "to": 8.0}]}
+        got = st.yard(bramble)
+        self.assertEqual((got["blocker"], got["secondary"]), ("hedgerow", []))
+        self.assertEqual(st.yard({"blocker": "field_fence", "family": "fence", "secondary": [{"kind": "bramble"}]})["secondary"], [])
+        self.assertEqual(st.yard({"blocker": "boulder_field", "family": "rock"})["blocker"], "drystone_wall")
+        self.assertEqual(st.yard({"blocker": "ruined_wall", "family": "ruin"})["blocker"], "ruined_wall")
+
+    def test_every_yard_kind_is_a_straight_built_line_the_side_pass_lays(self):
+        from bake import side_pieces as sp
+        for kind in set(st.YARD_KINDS) | set(st.YARD_OF.values()):
+            self.assertIn(kind, sp.SPEC, kind)
+        for kind in set(st.YARD_OF.values()):
+            self.assertIn(kind, st.YARD_KINDS, kind)
+
+    def test_a_water_side_keeps_its_own_course(self):
+        shore = {"blocker": "reed_bed", "family": "water", "secondary": []}
+        self.assertIs(st.yard(shore), shore)
+
+
 if __name__ == "__main__":
     unittest.main()
