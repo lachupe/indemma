@@ -1,13 +1,14 @@
 ---
 id: "FEAT.367"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "hud/settings"
 renamed_from: []
 owner: "unassigned"
 stage: "shots"
 stage_note: "landed on main: a6d5dde49 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+landed: "aed458f61 2026-12-01"
 ---
 
 # FEAT.367 — Client language 2: keys and settings windows laid out on the one bindings list
@@ -70,3 +71,14 @@ hud_palette_smoke, window_frame_smoke, window_region_smoke, architecture_smoke; 
 hand-over). Off-screen captures (tools/hud_capture.gd --settings) in storage/settings-windows/.
 Next action: land with FEAT.386; the user's look at the windows.
 Blockers / unverified: no live look; the user may want the foot closed as shipped.
+
+## Try this (the user)
+
+Landed (see `landed:`: keys_dialog.gd and keys_foot.gd came with the fresh-history import; FEAT.386 done); recorded 2026-12-02 by the Release build session.
+
+- Settings › Keys and aliases: one table per tab (Bindings, Aliases, Variables, Actions, Gags, Buttons), each row with where it comes from (shipped, preset, Core, Character).
+- Bindings: grouped by Play, While typing, In a window, Everywhere; Press… captures a key; Unbind and Reset to shipped per row.
+- The old "Mouse and more" tab is a fold under the Bindings table, and says what the ghost is (Alt with W A S D Q E or the keypad).
+- The foot: Reset all keys to shipped, and the rules files' Open the folder, Import, Export, Reload.
+- Settings tabs fill the window's height; an unticked box shows as an outline, not a dark square.
+
