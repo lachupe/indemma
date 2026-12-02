@@ -4,7 +4,7 @@ the bake wrote (data/world/ways.json.gz, bake/way_records.py: the rules placed e
 recomputes no spot):
 
   opening_off_plate   a way down the rules stood on its plate (`fit_plate`) away from their own spot: `moved` the plate search put it
-                      elsewhere to hold its opening (HOLE_REACH 2.15 round the pivot, HOLE_MARGIN 0.5 inside the rim), `nowhere` no spot
+                      elsewhere to hold its opening outline (RoomGround.opening_on()), `nowhere` no spot
                       of the plate holds it (the way stands at the plate's middle);
   arrow_buried        a way's arrow (its mouth's plan point, the record's `arrow_off`, 0.35 over the floor) under the ground of the cave shell: the highest top
                       of the shell's floor or rock cap over its plan point is above the arrow (clearance < 0: MAPEDIT.1260 118893, MAPEDIT.1262
