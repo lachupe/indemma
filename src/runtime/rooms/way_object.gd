@@ -18,6 +18,8 @@ extends Node3D
 const COVER: String = "cover"
 const LEAF: String = "leaf"
 const NOTHING: String = "none"
+## How much of a segment a kit's wall piece must span to be a cover (cover_node()).
+const COVER_WHOLE: float = 0.75
 ## The children's names, for whoever looks for them.
 const COVER_NODE: String = "WayCover"
 const LEAF_NODE: String = "WayLeaf"
@@ -192,9 +194,9 @@ func draw_state(open: bool, found: bool) -> void:
 		label.visible = now != COVER
 	match now:
 		COVER:
-			add_child(cover_node())
+			cover_node()
 		LEAF:
-			add_child(leaf_node())
+			leaf_node()
 
 ## Follows the game's state of the way: DoorState's word on either face's door (its `changed`) and the profile's finds (DiscoveryPolicy's
 ## `secrets_changed`), and draws it as it stands now.
@@ -256,6 +258,52 @@ func is_found() -> bool:
 func direction() -> String:
 	return str((row["faces"][face] as Dictionary).get("dir", ""))
 
+## The room view this way hangs under (hang_all(): the view's HOLDER), null for a WayObject standing alone (a fixture's).
+func room_view() -> MapRoomView:
+	var holder: Node = get_parent()
+	return holder.get_parent() as MapRoomView if holder != null else null
+
+## The leaf's look word now: the row's leaf.kind, or for a secret found its found leaf (WayLid.FOUND_AS of leaf.found_leaf: cut
+## branches, a boulder, the rock's own face, a slab), as the old drawers showed a found secret (DoorLeafDispatch.state_look()).
+func leaf_kind() -> String:
+	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	var found_as: String = str(WayLid.FOUND_AS.get(str(leaf.get("found_leaf", "")), ""))
+	if not found_as.is_empty() and secret_way() and is_found():
+		return found_as
+	return str(leaf.get("kind", ""))
+
+## The leaf's material now: the found leaf's (leaf.found_material) where leaf_kind() is a found secret's, else the row's.
+func leaf_material() -> String:
+	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	if leaf_kind() != str(leaf.get("kind", "")) and not str(leaf.get("found_material", "")).is_empty():
+		return str(leaf["found_material"])
+	return str(leaf.get("material", ""))
+
+## Whether either face of the way is a secret.
+func secret_way() -> bool:
+	for f: String in faces():
+		if bool((row["faces"][f] as Dictionary).get("secret", false)):
+			return true
+	return false
+
+## The leaf's size: the row's leaf.size [width, height], the window's where the row has none.
+func leaf_size() -> Vector2:
+	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
+	var size: Vector3 = window_size()
+	return Vector2(float(said[0]), float(said[1])) if said.size() == 2 else Vector2(size.x, size.y)
+
+## The kit family the side's wall is built of where this face stands in a kit wall (the row's face `wall` "kit"): the room's cave family on
+## that side, else its masonry; "" for none (a bank, a hedge, open land): what a slab, a bookcase or a hanging is cut from (WayLooks).
+func wall_family(view: MapRoomView) -> String:
+	if str((row["faces"][face] as Dictionary).get("wall", "")) != "kit":
+		return ""
+	var side: int = Grid.SIDES.find(direction())
+	var family: String = view.cave_sides[side] if side >= 0 and side < view.cave_sides.size() else ""
+	if family.is_empty() or not CaveRule.available(family):
+		family = view.masonry if CaveRule.available(view.masonry) else ""
+	return family
+
 ## Hangs the door's name over the window, as the room's door entry on that side gives it (MapPresentation.door_label()), at the
 ## window's height: none where the room's words show the door from one face only (`shown_face`), nor over a secret's cover (draw_state()).
 func labelled(view: MapRoomView) -> void:
@@ -288,6 +336,16 @@ func cover_node() -> Node3D:
 	var node := Node3D.new()
 	node.name = COVER_NODE
 	node.set_meta("cover", cover)
+	add_child(node)
+	# A cover of the leaf's own (cover.of "leaf"): the barrier's screen its word names, else the leaf drawn as a secret's (WayLooks).
+	var view: MapRoomView = room_view()
+	if str(cover["of"]) == "leaf" and view != null:
+		var side: int = Grid.SIDES.find(direction())
+		var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+		if WayLooks.cover(view, node, side, str(leaf.get("cover", ""))) or WayLooks.build(view, node, side, str(leaf.get("kind", "")),
+				str(leaf.get("material", "")), leaf_size(), wall_family(view), true):
+			node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
+			return node
 	var mesh: Mesh = null
 	if str(cover["of"]) == "wall":
 		var family: String = str(cover.get("family", ""))
@@ -295,11 +353,20 @@ func cover_node() -> Node3D:
 			family = CaveRule.DEFAULT_FAMILY
 		if CaveRule.available(family):
 			mesh = CaveKit.mesh("wall", family, str(cover.get("kit", "")))
+			# A kit whose wall is no whole wall (a ruin's broken stub) would leave the doorway showing beside it: the family's own plain
+			# wall stands for it (the old FaceCover.wall()).
+			if mesh != null and mesh.get_aabb().size.x < COVER_WHOLE * CaveKit.SEGMENT:
+				mesh = CaveKit.mesh("wall", family)
 	var piece := MeshInstance3D.new()
 	piece.name = "CoverPiece"
 	if mesh != null:
 		var box: AABB = mesh.get_aabb()
 		piece.mesh = mesh
+		if view != null:
+			# One of the shades the walls round it are drawn in, chosen by the edge, so both rooms agree (the old FaceCover.wall()).
+			var rng := RandomNumberGenerator.new()
+			rng.seed = (str(row.get("key", "")) + ":face-cover").hash()
+			piece.material_override = view.shaded_material(mesh, 1 + rng.randi() % 3)
 		# A kit's wall faces into the room that built it (-Z): its back on the face line, its body through the wall's depth, stretched to
 		# the window.
 		var stretch := Vector3(size.x / maxf(box.size.x, 0.01), size.y / maxf(box.size.y, 0.01), size.z / maxf(box.size.z, 0.01))
@@ -317,14 +384,15 @@ func cover_node() -> Node3D:
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
 	var leaf: Dictionary = row["leaf"]
-	var kind: String = str(leaf.get("kind", ""))
+	var kind: String = leaf_kind()
 	var node := Node3D.new()
 	node.name = LEAF_NODE
 	node.set_meta("leaf", kind)
+	add_child(node)
 	var pivot: String = str(leaf.get("pivot", "left"))
 	node.set_meta("pivot", pivot if face == "a" else ("right" if pivot == "left" else "left"))
 	node.set_meta("hinge", hinge_of(row))
-	var colour: Color = MATERIAL_COLOURS.get(str(leaf.get("material", "")), PLAIN_COLOUR)
+	var colour: Color = MATERIAL_COLOURS.get(leaf_material(), PLAIN_COLOUR)
 	# The leaf's size is the row's (leaf.size, which the bake decided with the folk's door, data/folk_sizes.json), never a constant
 	# here; the window's where a row has none.
 	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
@@ -332,7 +400,12 @@ func leaf_node() -> Node3D:
 	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
-	if mesh != null:
+	var view: MapRoomView = room_view()
+	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), kind, leaf_material(),
+			Vector2(board.x, board.y), wall_family(view), secret_way()):
+		# The look its kind and material name (WayLooks: the old drawers' looks, in the one drawer), sized by the row.
+		pass
+	elif mesh != null:
 		var box: AABB = mesh.get_aabb()
 		var piece := MeshInstance3D.new()
 		piece.name = "LeafPiece"
