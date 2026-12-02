@@ -471,8 +471,7 @@ func _ready() -> void:
 			var mist := str(settings_dict.get("ground_mist", "on"))
 			lighting.ground_mist = mist if MapLighting.GROUND_MIST.has(mist) else "on"
 			socials.set_mode(str(settings_dict.get("socials", "on")))
-			collector.enabled = persist_settings and TypedRead.flag(settings_dict, "collect", true)
-			collector.update_status()
+			collector.restore(settings_dict.get("collect", {}) if persist_settings else false)
 			main_menu.load_keys(settings_dict)
 			# Game > Developer menu, as it was left, or on where the machine says so (FEAT.77).
 			hud.menu.registry.set_developer(TypedRead.flag(settings_dict, "developer", false) or MenuRegistry.machine_developer())
@@ -628,7 +627,7 @@ func saved_settings() -> Dictionary:
 		"quick_strip": hud.quick_actions_shown(), "hud_panels": hud.panels_shown, "transcript_descriptions": session_controller.transcript.shown,
 		"log_auto": console.auto_filter_settings(), "log_view": console.view_settings(),
 		"flashes": lighting.flashes, "ground_mist": lighting.ground_mist,
-		"socials": socials.mode, "collect": collector.enabled, "renderer": renderer_choice,
+		"socials": socials.mode, "collect": collector.settings(), "renderer": renderer_choice,
 		"developer": hud.menu.registry.developer, "hint_hold": hud.hints.hold_seconds, "key_preset": hud.bindings.preset,
 		"theory_mobs": theory_mobs(), "room_grid": window.grid_mode, "link": link_setting}.merged(camera_controller.saved_settings())
 

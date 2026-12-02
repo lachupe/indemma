@@ -79,4 +79,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | how high a space or a lifted room stands (`space.level`) | 2-4 | `src/shared/map/height/space_elevation.gd` | none | open (FIX.792 (bake/miniature_levels.py is a copy)) |
 | a room's rectangle and cell, as the bake's Python reads them (`room.rect_python`) | 3 bake Python | `bake/rect_points.py:rect_of` | 7 | open (FIX.798 step 4) |
 | a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6) (`world.no_fallback`) | 6 game | `planned: each world file's schema check refuses an older world (FIX.800 step 9)` | 4 | open (FIX.800 step 9) |
+| whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically (`collector.mode`) | 6 game | `src/runtime/features/collector.gd:set_mode` | none | settled (FEAT.462) |
 <!-- end of the facts table -->
