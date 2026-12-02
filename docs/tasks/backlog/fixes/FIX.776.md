@@ -1,11 +1,12 @@
 ---
 id: "FIX.776"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "bc015aba6 2026-12-02"
 ---
 
 # FIX.776 — UI review (Fable 2026-12-01): the medium and low findings, one place: start window, login, log off, character select, profiles, services, room details, cards
@@ -148,3 +149,21 @@ O1, behaviour part (branch fix/776-offline-empty): the offline list's column hea
   Tests: offline_start_smoke, window_frame_smoke, window_fit_smoke, start_screen_smoke.
 FIX.776 left after this: wording and layout only (S1-S3, L3, P2, P6, P7, I1, A4, A5, SK1, R2, C1, C2, the rest of O1,
   P4's narrow stepper, R1's pinned-elsewhere line, P5's "Use MUME's"): held until after the review (stabilization).
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Quit: a double click no longer goes through both confirmations.
+- Profile editor: Back with unsaved changes asks once (Discard changes); unchanged, it goes at once.
+- Login: "Waiting for MUME…" gives up after 10 s and lets you press again; the pass phrase step names the account.
+- Character select: a rent wait counts down and goes when it has passed.
+- Character select: Create shows as its own page, its Cancel and Create in its own foot.
+- Shop: a carried item shows Offer until the keeper's price is known, then Sell beside the price; a buy total past your purse warns.
+- Room window: Copy is one button that says Copied (formats only with the Developer menu); a pinned room's button reads Unpin.
+- Item cards: the first action is lit only for a keeper's or a container's verb (Look in, Open), not plain Examine.
+- Examine card, narrow: its actions stand right under the condition lines.
+- Profile creation: the body row reads "Body 2 of 5"; the pose buttons show the pose pressed.
+- Offline start with no profile: just the empty line, no column header.
+
+Still open: the wording and layout items held until after stabilization (S1-S3, L3, P2, P6, P7, I1, A4, A5, SK1, R2, C1, C2, the rest of O1, P4's narrow stepper, R1's pinned-elsewhere line, P5's "Use MUME's").
