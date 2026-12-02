@@ -29,8 +29,15 @@ MessagePlaces, ADR 0184); two homes for the player's rules (MMapper's user Log r
 collected data in five places. Nothing plays a sound.
 
 ## Decision
-1. **One engine, in indemma-libs.** A `LineEngine` (mumeproto, C++, its matcher the index of ADR 0001 moved from Indemma's
-   native/gags) takes every line of MUME's once, after mumetext's readers have tagged it, and does three things in order:
+1. **One engine, in indemma-libs.** A `LineEngine` (mumeproto, C++, Qt Core only; the matcher core plain C++17) takes every
+   chunk of MUME's once, at the go-ahead (per chunk, not at the prompt window's close), after mumetext's readers have tagged
+   it, with each line's colour and bold runs and the prompt split (LineStart's job moves here), and does three things in order.
+   Its matcher: an Aho-Corasick automaton over each rule's longest literal (one for the shipped rules, one for the player's)
+   as prefilter, then a segment verifier that returns capture offsets; a regex only for `re:` rules, on QRegularExpression;
+   step budgets so no rule can stall the core. Measured (FEAT.456, the Fable study): 0.5 us a line over 1999 real rules and
+   3345 lines, the same at 9563 rules, 0 wrong against PCRE2; RE2::Set 327 lines/s and 231 MB, no captures; a word trie
+   and today's rarest-word index 8-10 us. ADR 0001's index is not moved (Godot's RegEx; its first-word bucket cannot hold
+   the 873 templates that start with a hole), and Indemma's native/gags goes with the Highlights' step:
    - **recognise**: what the line is: the readers' tags and typed event (Combat.Event, Char.Affects, Char.Level, ...), and
      a message of the shipped catalogue (item 3) with its class (spell, boon, trouble, level, comm, ...) and phase;
    - **the player's rules**: the layers in the order the client language lays them (shipped < presets < Core's includes <
@@ -39,23 +46,34 @@ collected data in five places. Nothing plays a sound.
      comms, group, info, notice, banner, change, alert, frame, status) and its sound; and, for an `#action`, the rule that
      fired with its captures.
    The built-in core runs it in-process; a separate MMapper runs the same library: one behaviour.
-2. **One rule syntax, the client language's.** Every rule is a client-language line (powwow patterns, ADR 0148, 0156),
-   compiled by the engine to its stored form. MMapper's 1740 Log rules become a shipped rule file in that syntax by a
-   one-time conversion (the template words <N> <O> <Q> <#> `*` map to powwow's), and the Highlights' highlights.txt becomes
-   `#highlight` lines in the player's own files, once (as gags.txt was, ADR 0156). New: `#highlight`, `#route`, `#sound`;
-   `#print` is `#show`.
+2. **One pattern language, two containers.** The player's surface is the client language (powwow patterns, ADR 0148,
+   0156) plus `$N#` (a number), `&N'` (quoted words), `{a|b}`, a final `$` (end anchor) and `re:`; options `-tag -nottag
+   -when -colour -prio -nocase` before the pattern; verbs `#action #gag #highlight #route #sound #rank`; `#show` stays a
+   command and `#print` is `#show log`; `*` stays literal (MUME prints `*an Orc*`). The engine parses the rule lines itself
+   (the client sends a whole layer as text: one path for the console, the UI and a text editor), and an action's commands
+   are opaque to it. Shipped data are catalogue rows (pattern in the same language, plus rank, route, sound, class
+   columns), compiled to the same stored form: MMapper's 1740 Log rules convert into rows (<N>/<O> need at least one
+   character and whole-line anchors). The Highlights' highlights.txt becomes `#highlight` lines in the player's own files,
+   once (as gags.txt was, ADR 0156).
 3. **One catalogue of MUME's messages.** The data collected so far (affects.json, effect_timings.json, message_places.json,
    action_rules.json's outcome lines, data/combat, rules.json's notes, the game-messages census) becomes one catalogue in
    indemma-libs: each message's words, class, phase and its default destinations and sound. The readers keep code only where
    a line is parsed into fields (a fight's blow, a shop's list); plain recognition is catalogue data.
-4. **The client only runs and shows.** The client language sends its rule layers to the engine (over the frontend
-   protocol, in-process or over the WebSocket alike) and receives, per line, the engine's answer; it runs an action's
-   commands (aliases, variables and MUME sends stay the client's, ADR 0156's bounds), and its views subscribe to
-   destinations. No view and no client script matches MUME's words.
-5. **Sound is a destination.** `#sound NAME` and the catalogue's defaults name sounds of data/audio/sound_catalogue.json; a
+4. **The client only runs and shows.** The client language writes the rule file first, then sends the whole layer to the
+   engine (`Lines.SetLayer`, over the frontend protocol, in-process or over the WebSocket alike; switching a rule or a group
+   on or off is a bit, no rebuild; the player's automaton is rebuilt per edit, the shipped one once), and receives, per
+   line, the engine's answer; `Lines.Explain` says every rule that matched a line and which won each field. The client runs
+   an action's commands (aliases, variables and MUME sends stay the client's, ADR 0156's bounds), and its views subscribe
+   to destinations. No view and no client script matches MUME's words. The web export only talks to a core over a
+   WebSocket: no wasm build of the engine, and the GDScript twin is deleted with no replacement.
+5. **The destinations are a data table.** Sinks of four behaviours (stream: log, comms, combat, group, info; toast: notice,
+   banner, change, alert; state: frame, status; audio), with exclusivity groups, so the engine itself keeps "nothing shown
+   twice" (ADR 0184). The Transcript is not a sink: it always has every line. `#gag` is `#route =-log`; a declarative
+   `#route PATTERN=SINK TEXT` replaces the shipped `#action ...=#show ...` lines.
+6. **Sound is a destination.** `#sound NAME` and the catalogue's defaults name sounds of data/audio/sound_catalogue.json; a
    level gained, a spell landing or failing may sound. This supersedes ADR 0184's "no sound"; the rest of 0184 (one place
    table, nothing shown twice, a continuing message updates in place) becomes the catalogue's default destinations.
-6. **One writer each** (ADR 0212): rows in docs/contracts/facts.json for "what a MUME line is" (the engine's recognise),
+7. **One writer each** (ADR 0212): rows in docs/contracts/facts.json for "what a MUME line is" (the engine's recognise),
    "whether and how a line is shown, where and with what sound" (the engine's destinations) and "the player's line rules"
    (the client language's files), with every copy it replaces named and deleted by its step.
 
@@ -65,8 +83,10 @@ modern UI in mind; the home in indemma-libs so the built-in core and MMapper beh
 
 ## Consequences
 - Steps, each landing on its own, each deleting what it replaces (AGENTS.md principle 1, ADR 0212):
-  1. The engine and the rule syntax in mumeproto, with MMapper's Log rules converted; ImportantLog ranks through it.
-     Deleted: LogRules' own matcher and template form.
+  1. The engine and the pattern language in mumeproto, with MMapper's Log rules converted to catalogue rows; ImportantLog
+     ranks through it. Before LogRules' matcher is deleted, a parity test: the old classify() and the new engine give the
+     same rule per line over LogLinesData.h and the 1740 rules. The engine's input (LineFacts) gains the colour runs and the
+     prompt split. Deleted: LogRules' own matcher and template form.
   2. The Highlights into the engine (`#highlight`). Deleted: HighlightList, LineRuleList, Indemma's native/gags and its
      GDScript twin, highlights.txt after migration.
   3. `#gag` and `#action` matching into the engine; the client runs what fired. Deleted: CommandEngine's per-line matching
@@ -83,11 +103,16 @@ modern UI in mind; the home in indemma-libs so the built-in core and MMapper beh
   assets; about 5-7 session days.
 
 ## Alternatives considered
+- Matchers, measured: RE2::Set (does not compile at its default memory budget; 327 lines/s at 256 MB, ids only), a word trie
+  with wildcard nodes and a rarest-word index (8-10 us a line: substring patterns and regexes fall to the every-line list),
+  PCRE2 JIT on every rule (152 us a line). Hyperscan/Vectorscan: not measured (no captures, no incremental add, a heavy
+  build on Windows).
 - The engine in the client (MMapper sends raw lines and typed events only): simpler for UI work, but a separate MMapper
   would lose its ranking; the user chose indemma-libs.
 
 ## Sources
-FEAT.456; <storage>/line-engine-1202/study.md; ADR 0001, 0148, 0156, 0184, 0212; indemma-libs mumeproto/resources/log/rules.json,
+FEAT.456; <storage>/line-engine-1202/study.md; the Fable study and its benchmark, <storage>/line-engine-1202/fable-matcher.md and
+<storage>/line-engine-1202/fable/ (Hyperscan/Vectorscan not measured: judged unneeded, no captures, no incremental add); ADR 0001, 0148, 0156, 0184, 0212; indemma-libs mumeproto/resources/log/rules.json,
 mumeproto/src/mumeproto/LogRules.h, mumetext/src/mumetext/LineTags.h; src/runtime/hud/command_engine.gd, output_zones.gd,
 src/runtime/session/gags/, src/runtime/session/important_log.gd; data/ui (affects, effect_timings, message_places,
 action_rules), data/audio/sound_catalogue.json.
