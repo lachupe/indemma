@@ -6,13 +6,16 @@ nor on a piece of their side that does. Read from the files alone, so it holds a
 from __future__ import annotations
 
 import os
+import sys
 
 import numpy as np
 
-from bake import side_checks as chk
-from bake import support
-from bake.support import SLACK, STACK_GAP
-from tools import side_closers_census as census
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+
+from bake import side_checks as chk  # noqa: E402
+from bake import support  # noqa: E402
+from bake.support import SLACK, STACK_GAP  # noqa: E402
+from tools import side_closers_census as census  # noqa: E402
 
 
 def pieces_over(world_dir, over=SLACK):
