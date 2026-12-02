@@ -16,6 +16,8 @@ each line tagged with the spec's name and an `evidence`. Specs live in `tools/pl
 
 ```
 tools/place_by_hand.py check --drift tools/place_by_hand/farm_house.json   # read-only: spec against layer
+tools/place_by_hand.py move 8469 --to=456,-53 --evidence="MAPEDIT.1119 ..." --dry-run   # what is tied to the room
+tools/place_by_hand.py move 8469 --to=456,-53 --evidence="MAPEDIT.1119 ..." --carry     # move it and carry the ties
 tools/place_by_hand.py apply tools/place_by_hand/farm_house.json --dry-run # prints the layer it would write
 tools/place_by_hand.py apply tools/place_by_hand/farm_house.json           # WRITES layout_hand.json
 tools/place_by_hand.py check tools/place_by_hand/farm_house.json           # rooms, stale lines, exits that do not meet
