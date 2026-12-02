@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "feat/link-probe-466"
 ---
 
 # FEAT.466 — Link quality from GMCP Core.Ping (through MMapper) and a native ICMP probe for loss; the system ping removed
@@ -63,8 +65,12 @@ native test (Linux), and under Wine for the Windows path.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: MMapper fork slice (Core.Ping relay) and Indemma slice (native probe, LinkQuality switch) in parallel
-Blockers / unverified: the MMapper slice lands before the Indemma slice can show Core.Ping live
+Commit: branch feat/link-probe-466 (Indemma slice); MMapper slice lachupe/MMapper feat/core-ping, indemma-libs feat/core-ping
+Implemented: IcmpProbe (native/mumecore_godot, Linux/macOS datagram socket, Windows IcmpSendEcho2); LinkQuality on
+MMapper.Link.Ping (subscribes MMapper.Link 1, sends MMapper.Input.Ping every 5 s) and the probe's loss; the probe's round
+trip until MMapper answers; system ping, its parser and INDEMMA_NO_PING removed; spec section; facts row.
+Validation: link_quality_smoke and icmp_probe_smoke (127.0.0.1, forced refusal, unresolved) pass on the test machine;
+the Windows DLL builds with tools/release/native.sh --platform=windows (imports IPHLPAPI, WS2_32) and loads under wine.
+Next action: land; then the embedded core built from indemma-libs with feat/core-ping answers Core.Ping; drop the three
+proposed.json lines when MMapper's vocabulary has them.
+Blockers / unverified: the Windows echo path is compiled, not run (no Windows or Wine ping run); macOS not built.
