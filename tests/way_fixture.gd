@@ -42,13 +42,38 @@ static func row_between(room_id: String, side: int, other: String, leaf: Diction
 ## The row of the door record `door` (EdgeWays.door_on(), the record the bake's rows come from) on `side` of `view`: its leaf word and
 ## material (and a secret's found leaf and cover), sized by `width` x `height`.
 static func row_of_door(view: MapRoomView, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4) -> Dictionary:
+	return row_door(view.id, side, other, door, width, height)
+
+## The same for room `room_id`, no view needed; both faces secret where the record's way is.
+static func row_door(room_id: String, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4) -> Dictionary:
 	var leaf: Dictionary = {"kind": str(door.get("leaf", "plank")), "material": str(door.get("material", "timber")),
 			"found_leaf": str(door.get("found_leaf", "")), "found_material": str(door.get("found_material", "")), "cover": str(door.get("cover", ""))}
-	var row: Dictionary = row_of(view, side, other, leaf, bool(door.get("secret", false)), width, height)
-	if bool(door.get("secret", false)):
-		row["faces"]["a"]["cover"] = {"of": "leaf" if str(door.get("leaf", "")) in ["growth", "thicket", "boulder", "rock", "branches", "burrow", "heap"] else "wall",
+	var secret: bool = bool(door.get("secret", false))
+	var row: Dictionary = row_between(room_id, side, other, leaf, secret, width, height, 0.6, true)
+	if secret:
+		var cover: Dictionary = {"of": "leaf" if str(door.get("leaf", "")) in ["growth", "thicket", "boulder", "rock", "branches", "burrow", "heap"] else "wall",
 				"kit": "", "look": "", "family": "", "walls": ""}
+		row["faces"]["a"]["cover"] = cover
+		row["faces"]["b"]["cover"] = cover
 	return row
+
+## Puts a row into `catalogue`'s "sides" for every door of its horizontal exits, made from the door records the rooms' words give (what the
+## bake does for the real map; a made-up map has none), so a built room draws its doors as WayObject does. Call before the rooms are built.
+static func inject(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	for id: String in catalogue.rooms:
+		var exits: Dictionary = catalogue.rooms[id].get("exits", {})
+		for side: int in range(4):
+			var direction: String = Grid.SIDES[side]
+			if not exits.has(direction) or not "DOOR" in (exits[direction] as Dictionary).get("flags", []):
+				continue
+			var outgoing: Array = (exits[direction] as Dictionary).get("outgoing", [])
+			var door: Dictionary = EdgeWays.door_on(catalogue, overlay, id, side)
+			if outgoing.is_empty() or door.is_empty() or not catalogue.rooms.has(str(outgoing[0])):
+				continue
+			var row: Dictionary = row_door(id, side, str(outgoing[0]), door)
+			var back: String = "%s:%s|%s:%s" % [outgoing[0], Grid.SIDES[(side + 2) % 4], id, direction]
+			if not WayRecords.sides(catalogue).has(back):
+				WayRecords.sides(catalogue)[str(row["key"])] = row
 
 ## Hangs face a of `row` under `view` as hang_all() does (holder, ground, label, follow) and returns it.
 static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: Dictionary, overlay: MapOverlay = null) -> WayObject:

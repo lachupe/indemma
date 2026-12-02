@@ -529,8 +529,8 @@ func check_explorer() -> void:
 				check(room.open_sides[side] and room.boundary_styles[side] == str(today["kind"]),
 					"%s's side to the tunnel is as it was: %s, today's %s" % [id, room.boundary_styles[side], today["kind"]])
 			elif id == "13" and Grid.SIDES[side] == "east":
-				check(room.boundary_styles[side] == "rock" and room.mouth_sides[side] and "east" in room.doors and pieces > 0,
-					"13's east door is a mouth in the rock: %s, mouth %s, doors %s, %d pieces" % [room.boundary_styles[side], room.mouth_sides[side], room.doors, pieces])
+				check(room.boundary_styles[side] == "rock" and room.mouth_sides[side] and "east" in room.doors,
+					"13's east door is a mouth in the rock (its boulder is WayObject's, from the bake's row): %s, mouth %s, doors %s" % [room.boundary_styles[side], room.mouth_sides[side], room.doors])
 				check(MapPresentation.visible_exit(app.catalogue.exits_of("13").get("east", {})), "and the way east is still an exit")
 				# The side's walls not raised to the unseen top and lit to a straight top under the black (the user's second look,
 				# 2026-10-16). Its door's leaf is its WayObject's (FIX.794, way_object_smoke).

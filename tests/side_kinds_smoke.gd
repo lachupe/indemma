@@ -28,11 +28,12 @@ extends "res://tests/test_support.gd"
 # or a miniature): the others are not checked, and are printed, so that the result says what was skipped (no longer held to a
 # recorded list, LEFT_TO_ANOTHER_BAND: the user, 2026-10-21, "If its about invariants on the map, or locked down states - better
 # remove"; "We gonna edit geometry a lot").
-# The gate: the door's side of both rooms has a gate leaf (DoorLeaf with its rails) and no arch, fence pieces stand beside its gap,
-# and it opens and shuts as a door does (WayLid.set_door_open()).
+# The gate: the door's side of both rooms has a gate leaf (WayObject's, one to the way) and no arch, fence pieces stand beside its gap,
+# and it empties when it opens and stands again shut.
 
 const MapSource = preload("res://tests/map_source.gd")
 const BakedSide = preload("res://tests/baked_side.gd")
+const WayFixture = preload("res://tests/way_fixture.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 ## Rooms per kind, with the side the data gives the kind (tools/readings_sides.py's report, "rooms per side kind").
@@ -254,6 +255,7 @@ func gate_checks() -> void:
 	var side: int = Grid.SIDES.find(GATE_SIDE)
 	check(app.navigator.request_room(GATE_ROOM, true), "Grazing Land (%s) is built" % GATE_ROOM)
 	await FiguresProbe.settle(self, app)
+	var drawers: int = 0
 	for pair: Array in [[GATE_ROOM, side], [GATE_ACROSS, (side + 2) % 4]]:
 		var view: MapRoomView = app.window.views.get(str(pair[0]))
 		if view == null:
@@ -263,8 +265,8 @@ func gate_checks() -> void:
 		if view.freed_sides.has(int(pair[1])):
 			continue
 		var direction: String = Grid.SIDES[int(pair[1])]
-		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, direction)
-		check(leaves.size() == 1, "%s %s: one gate leaf (%d)" % [pair[0], direction, leaves.size()])
+		var ways: Array[WayObject] = WayObject.of_view(view).filter(func(way: WayObject) -> bool: return way.direction() == direction)
+		check(ways.size() == 1, "%s %s: one way drawn there, WayObject's (%d)" % [pair[0], direction, ways.size()])
 		var arch: bool = false
 		for holder: Node in [view.wall_groups[int(pair[1])], view.wall_shells[int(pair[1])]]:
 			arch = arch or holder.find_child("DoorArch", true, false) != null
@@ -282,17 +284,18 @@ func gate_checks() -> void:
 			pieces = baked.size()
 			fence = baked.any(func(one: Dictionary) -> bool: return str(one["mesh"]) == "fence")
 		check(fence, "%s %s: the gate stands in a fence border (%d pieces)" % [pair[0], direction, pieces])
-		if leaves.is_empty():
+		if ways.size() != 1:
 			continue
-		var leaf: MeshInstance3D = leaves[0]
-		check(leaf.get_child_count() >= 5, "%s %s: the leaf has its rails, stiles and brace (%d)" % [pair[0], direction,
-			leaf.get_child_count()])
-		var shut: Transform3D = leaf.transform
-		check(WayLid.set_door_open(view, direction, true, false), "%s %s: the gate opens" % [pair[0], direction])
-		check(WayLid.door_open(view, direction) and not leaf.transform.is_equal_approx(shut),
-			"%s %s: the leaf has swung" % [pair[0], direction])
-		WayLid.set_door_open(view, direction, false, false)
-		check(leaf.transform.is_equal_approx(shut), "%s %s: and shuts again" % [pair[0], direction])
+		# One leaf to the way: the hinge face draws it, the other face's window stays empty behind it.
+		var way: WayObject = ways[0]
+		if way.shown == WayObject.LEAF:
+			drawers += 1
+			check(not WayFixture.pieces(way).is_empty(), "%s %s: the gate has its leaf" % [pair[0], direction])
+			WayObject.hold_open(view, true)
+			check(way.shown == WayObject.NOTHING and WayFixture.pieces(way).is_empty(), "%s %s: open, the window holds nothing" % [pair[0], direction])
+			WayObject.hold_open(view, false)
+			check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "%s %s: and shut again the gate stands" % [pair[0], direction])
+	check(drawers <= 1, "the gate has one leaf in all, not one to each room (%d)" % drawers)
 
 ## Every border piece of `side` under `node` (RoomBorders.build_land_border(); the band batches are gone where the surface owns the ground).
 ## A side's batches: under its room, and those of the edge in the window's edge layer it claimed (EdgeLayer, FEAT.91 package 11:

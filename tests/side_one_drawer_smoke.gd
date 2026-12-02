@@ -20,8 +20,8 @@ extends "res://tests/test_support.gd"
 #   (d) S3.2's contract: where drawer_of() says `city` (a city's own side, or the interface beside one), SideDraw shows nothing: the city
 #       draws its own walls, gates and entrances, and nothing stands on the interface (the user, 2026-11-05).
 #   (e) S3.4 D1's contract: a door in a way through a kit wall the bake draws with a doorway piece (SidePieces.kit_way()), in a frame or on the
-#       land, hangs its leaf in the hidden DoorArch holder at the bake's doorway (DoorArch.hold()), unless the kit's doorway carries its own
-#       doors (DoorArch.hangs_leaf false), the door is a secret, or a hand states it open.
+#       land, has ONE drawer of its leaf, WayObject (one to each face of the way), and no leaf node of the room's own, unless the door is a secret or a hand
+#       states it open.
 #   (f) S3.4 D2a's contract: SideDraw shows no kit wall of an edge whose rooms the window leaves out with the body (Storeys.drawn_with(): a
 #       miniature's storeys over the one the body stands on, or under it). Round the Commander's Tent (18808) the North Tower's and the
 #       Battlements' walls (18806, 18807, over the Mustering Grounds) stood in the air, their floors not drawn.
@@ -154,23 +154,23 @@ func old_course(view: MapRoomView, side: int) -> PackedStringArray:
 				found.append("barrier")
 			for name: String in OLD_COURSE:
 				if str(node.name).begins_with(name) and not name in found and not (node is Node3D and not (node as Node3D).visible):
-					found.append(name)   # (the bake's doorway is held hidden for the leaf: DoorArch.hold(), never drawn)
+					found.append(name)   # 
 	return found
 
-## Why the door on `view`'s side `side` hangs no leaf in the bake's doorway where (e) wants one: "" where it does, or needs none.
+## Why the door on `view`'s side `side` has more than one drawer of its leaf where (e) wants one: "" where it has one at most. (FIX.794: the leaf is
+## WayObject's, one to each face of the way and none in a doorway holder; no node of the old leaf drawers stands on the side.)
 func leaf_off_arch(view: MapRoomView, side: int, way: String) -> String:
 	if way in ["", "-"] or not view.doors.has(Grid.SIDES[side]) or MapPresentation.secret_door(view.door_entries[side]) \
 			or RoomSides.stated_open(view, side) or view.freed_sides.has(side):   # (a copy the window freed: the door stands on the one shown, ARCH.15)
 		return ""
-	var holder: Node = view.wall_groups[side].find_child("DoorArch", true, false)   # (a long side's piece holds its own: RoomSides.build_segments())
-	if holder == null:
-		return "no DoorArch holder for %s" % way
-	if DoorArch.of(holder) != null and not DoorArch.of(holder).hangs_leaf:
-		return ""
-	for leaf: Node in WayLid.door_leaves(view, Grid.SIDES[side]):
-		if leaf.get_parent() == holder.get_parent():
-			return ""
-	return "no leaf in the doorway %s" % way
+	var ways: Array[WayObject] = WayObject.of_view(view).filter(func(one: WayObject) -> bool: return one.direction() == Grid.SIDES[side])
+	if ways.size() > 1:
+		return "%d WayObjects for one way %s" % [ways.size(), way]
+	for holder: Node in [view.wall_groups[side], view.wall_shells[side]]:
+		for node: Node in holder.find_children("*", "", true, false):
+			if str(node.name).begins_with("DoorLeaf") or str(node.name).begins_with("DoorFrame"):
+				return "a leaf drawn by the room beside WayObject's: %s on %s" % [node.name, way]
+	return ""
 
 ## Whether room `id`'s side `side` lies on its cell's edge, where the bake's edge is: a room drawn smaller than its cell (a cottage, a barn)
 ## has its own walls on its rectangle inside the cell, another line than the bake's course on the cell's edge.

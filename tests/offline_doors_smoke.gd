@@ -9,6 +9,8 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/offline_doors_smoke.gd
 
+const WayFixture = preload("res://tests/way_fixture.gd")
+
 var failed: bool = false
 var app: Node3D
 var ms: int = 100000
@@ -51,6 +53,10 @@ func run() -> void:
 	add_room(map, "5", Vector3i(2, 0, 0), false)
 	link_rooms(map, "2", "east", "5", "hedge")
 	link_rooms(map, "5", "west", "2", "hedge")
+	# The two doors' ways as the bake's "sides" rows give them (FIX.794: WayObject draws every leaf; this made-up map has no bake).
+	for pair: Array in [["1", 2, "2", "plank"], ["2", 2, "5", "plank"]]:
+		var way_row: Dictionary = WayFixture.row_between(pair[0], pair[1], pair[2], {"kind": pair[3], "material": "timber"})
+		WayRecords.sides(map)[str(way_row["key"])] = way_row
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -90,7 +96,7 @@ func run() -> void:
 	check(said().contains("Ok.") and doors.is_open("1001", "east"), "`op e` opens the gate")
 	var view: MapRoomView = app.window.views.get("1")
 	if view != null:
-		check(WayLid.door_open(view, "east"), "the leaf of room 1 stands open")
+		check(WayObject.open_at(view, "east"), "the leaf of room 1 stands open")
 	await type("open east")
 	check(said().contains("It's already open!"), "open again: already open")
 	await type("e")
@@ -106,9 +112,9 @@ func run() -> void:
 	await type("w")
 	check(app.body_view.body_room == "1", "`open gate w` by its name, and through")
 	if view != null:
-		check(WayLid.door_open(view, "east"), "the leaf of room 1 is open again")
+		check(WayObject.open_at(view, "east"), "the leaf of room 1 is open again")
 		await type("close exit e")
-		check(not WayLid.door_open(view, "east"), "`close exit e` turns the leaf shut")
+		check(not WayObject.open_at(view, "east"), "`close exit e` turns the leaf shut")
 
 	# Locked and missing.
 	await type("open north")
@@ -133,7 +139,7 @@ func run() -> void:
 		"DoorState knows the room by its map id and the hedge open (%s)" % doors.room)
 	var hedge: MapRoomView = app.window.views.get("5")
 	if hedge != null:
-		check(WayLid.door_open(hedge, "west"), "the leaf of room 5 stands open")
+		check(WayObject.open_at(hedge, "west"), "the leaf of room 5 stands open")
 	await type("close w")
 	check(not doors.is_open(doors.room, "west"), "and `close w` shuts it")
 
