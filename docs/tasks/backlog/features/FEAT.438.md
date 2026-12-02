@@ -74,3 +74,7 @@ Slice 5, the check pass (branch feat/check-438-regions): window_region_smoke now
   and account +118 px over at 1280x800; FIX.739's fit_room() had already closed that, and the check now keeps it). The
   rest of the review's matrix (the largest UI scale, long text, focus, stale data, paging, errors, a fight while open)
   is not automated here: it needs live windows with data, left to FIX.776's list and the verify pass.
+Opt out (branch fix/438-optout; the user, 2026-12-02, on "To leave the program, press Leave below": "I dont get it -
+  why leave? There should be an option to opt-out from the data capture."): while in, the button is Opt out (was
+  Leave) and the line says "To opt out of data collection, press Opt out below: nothing more is sent from this
+  install." Out of the program nothing is sent at all (When), with Join and Not now as before. Tests: finds_share_smoke.

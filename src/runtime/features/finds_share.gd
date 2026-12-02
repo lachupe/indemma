@@ -3,7 +3,7 @@ extends Node
 
 # FEAT.125 stage 2: what this install shares with the project's Worker (services/requests-worker/), off as shipped.
 # The switch is the data collection program (FEAT.281): a player not in it is asked once, with DataProgramDialog (the
-# banner, after the first login once the session is quiet: FIX.721), and Game › Data collection program… opens it again with Join or Leave. A #createticket goes only to the Worker
+# banner, after the first login once the session is quiet: FIX.721), and Game › Data collection program… opens it again with Join or Opt out. A #createticket goes only to the Worker
 # (FEAT.280; MapeditRequest.send is queue_request()): while in the program it becomes one record in an outbox,
 # <root>/outbox/<id>.json; out of it, the request waits in memory while the program is offered, and goes if the player
 # joins. The outbox is sent over HTTPS in batches: on start, a few seconds after a new record and every ten minutes. The
@@ -155,7 +155,7 @@ func offer_when_quiet() -> bool:
 	open_program()
 	return true
 
-## The program's dialog: Join while out, Leave while in.
+## The program's dialog: Join while out, Opt out while in.
 func open_program() -> void:
 	dialog.open(enabled)
 
