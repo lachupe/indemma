@@ -423,6 +423,14 @@ def world_rev(repo, entry):
     return None
 
 
+def kept_world(repo, root):
+    """The store commit of the world this checkout's data/store.json records (before this push rewrites it), when the
+    store checkout has that commit (it was on world or world-prev as fetched); else None."""
+    entry = ((load_record(root) or {}).get('packs') or {}).get('world') or {}
+    commit = entry.get('commit')
+    return commit if entry.get('branch') == WORLD_BRANCH and has_commit(repo, commit) else None
+
+
 def send_world(repo, root, pk, message):
     """The world branch becomes one commit, no parent, holding this checkout's world pack (packs/world-<id8>/ and its
     manifest), force-pushed to GitHub: the land a release replaces leaves the store's history (the user, 2026-10-29).
@@ -444,7 +452,10 @@ def send_world(repo, root, pk, message):
     os.remove(index)
     commit = git(repo, 'commit-tree', tree, '-m', message).stdout.strip()
     # The release the branch holds goes to world-prev first, in the same push: never a moment with neither on GitHub.
-    replaced = world_head(repo)
+    # FIX.791 9a: world-prev keeps the world this checkout's record names (main's, in a package) wherever the store has
+    # it, not merely the branch's head: on 2026-12-02 two failed packages pushed in turn, the second rotated the first
+    # failed one onto world-prev and main's own world off both refs, and every later package failed at its sync.
+    replaced = kept_world(repo, root) or world_head(repo)
     refs = [f'+{commit}:refs/heads/{WORLD_BRANCH}']
     if replaced and replaced != commit:
         refs.append(f'+{replaced}:refs/heads/{WORLD_PREV_BRANCH}')
