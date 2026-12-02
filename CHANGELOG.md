@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — A cave mouth a hand placed along its room's side (5706 west) is cut into the land where its model stands, facing the room.
+
+## 2026-12-02 — Ladders, climbs and trees up out of caves now reach the floor above exactly instead of standing on a hump by the wall.
+
+## 2026-12-02 — Cave walls no longer show a straight bright band running along them at head height.
+
+## 2026-12-02 — Tunnels inside hollow trees and through Mirkwood's webbed canopy are now drawn as wood, bark and spider web instead of rock.
+
+## 2026-12-02 — Ice caves no longer look stretched and streaked: each cave surface takes its own depth and grain.
+
 ## 2026-12-01 — Ways up and down in caves open through rounded holes lined with rock, not straight-edged gaps onto nothing.
 
 ## 2026-12-01 — Cave floors gather dirt toward their walls, worn off where feet go, dirtiest in lairs and troll holds; fungus and slime, mineral streaks and crusts show where the rooms' words name them.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — The Blue Mountains workshops draw what their words name: looms, spinning wheels, wool bales, potter's wheels, toy shelves, a bloomery furnace, smelting pots, tanning vats, hide frames and kilns.
 
 ## 2026-11-30 — Paved ground the rooms' words state (a castle gate's broken tiles, an old stone road) is drawn as stone, no longer as the next room's earth.
-
-## 2026-11-30 — Miniature walls: the census separates miniatures standing on one another's footprints (Hobbiton's road) from land sides, and counts closed miniature sides with no wall; one rule decides which line the land leaves to a miniature.
-
-## 2026-11-30 — The Blue Mountains crafts quarter is furnished from its rooms' words: smelting pots, kilns, tanning vats, hide frames, desks, lanterns, carts of cloth and iron, dwarven forges.
-
-## 2026-11-30 — The three mountains of the Dwarven Halls' great cavern now stand over their guild halls.
-
-## 2026-11-30 — Villages on a hillside now step up the slope house by house, and town houses no longer stand on square green pads.
-
-## 2026-11-30 — The row of effects under the portrait is back; for now the effects show both there and at the lower right, until a play test decides how to split them.

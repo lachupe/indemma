@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1154"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "dc5172a41962cddabb59ce0c442a1e9c"
 requested_at: "2026-11-22T13:09:59Z"
-stage: "shots"
-branch: "mapedit/simple-1127@a2a945f06"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1154 — remove the building added here, i mean the little cottages.

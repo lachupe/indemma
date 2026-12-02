@@ -461,6 +461,22 @@ func fronts_and_portals() -> void:
 	var said: Dictionary = SpaceSchema.portal_said(overlay.space_entry(str(id)), "mume:1002 north")
 	check(side.get("look") == "model" and side.get("icon") == "cave" and said.get("look") == "model" and said.get("icon") == "cave",
 		"the way's Portal is a cave model, the space's Portal there says so: %s %s" % [side, said])
+	# A hand's room place of the way ("exit:north" with `at`, FIX.555, 5706 west) is the Portal's hand_front: its `along` is the
+	# bake's seat along the side (bake/mouth_land.py) and the game stands the model there, on the side, facing the room square.
+	var unplaced: Dictionary = (overlay.data["rooms"] as Dictionary).get("2", {}).duplicate(true)
+	overlay.set_room_entry("2", unplaced.merged({"place": {"exit:north": {"at": [3.0, 5.25]}}}))
+	relayout(world)
+	var hand_placed: Dictionary = map.layout.portal(id, "2 north")
+	check(hand_placed.get("hand_front") is Dictionary and is_equal_approx(float((hand_placed["hand_front"] as Dictionary).get("along", NAN)), 3.0),
+		"a hand's room place of the way is its Portal's front along the side: %s" % [hand_placed])
+	var stood: Dictionary = LocalSpaceRoot.side_door_stand(map, overlay, hand_placed)
+	var north: int = MapLayout.HORIZONTAL.find("north")
+	check(not stood.is_empty() and is_equal_approx((stood["at"] as Vector2).x, 3.0)
+		and is_equal_approx(float(stood["facing"]), MapLayout.BEARINGS[(north + 2) % 4]) and bool(stood["hand"]),
+		"the model stands there on the side, facing the room square: %s" % [stood])
+	overlay.set_room_entry("2", unplaced)
+	relayout(world)
+	check(not map.layout.portal(id, "2 north").has("hand_front"), "no room place, no hand front: %s" % [map.layout.portal(id, "2 north")])
 	# A body come out by a way whose model a hand sized stands before that model's door, never inside it (MAPEDIT.1112): its
 	# model's near face is half of `sized` from its middle (side_door_stand()), the body that and more from it, toward the room.
 	step(world, "sportal mume:1002 north size 8", "sportal sizes the way's model")

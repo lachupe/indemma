@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "897aef9df7e4083d4bf690401f3956d5"
 requested_at: "2026-11-28T00:38:45Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1269 — this frozen pool needs a way better texture or model
@@ -122,3 +122,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Absolutely the same model same place

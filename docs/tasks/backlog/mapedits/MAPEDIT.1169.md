@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1169"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "6a1f45ba62219e8b7758e4d11aefe1c6"
 requested_at: "2026-11-25T22:09:18Z"
-stage: "shots"
-branch: "mapedit/land-300-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1169 — this is a waterfall, not a small one apparenlty. We somehow have no heights. Check the area and desc

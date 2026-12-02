@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1101"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "0183e0c9b1aa45f98827e58a885a2a69"
 requested_at: "2026-11-19T23:44:45Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1101 — the water is actually coming from the east

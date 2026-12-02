@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1288"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "95acc0aa1c19728aac6f3c550b67a934"
 requested_at: "2026-11-28T01:06:02Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1288 — this should be also a room like rooms E and N

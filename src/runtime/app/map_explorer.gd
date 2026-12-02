@@ -1004,6 +1004,9 @@ func setup_ui() -> void:
 	room_context.window_input.connect(input_controller.popup_input.bind(room_context))
 	add_child(hud)
 	hud.minimap.room_menu_requested.connect(room_menu.show_minimap_context)
+	# The large map's frame (FEAT.437): Find a room… as the Map menu's entry, Close as M.
+	hud.minimap.find_requested.connect(main_menu.focus_search)
+	hud.minimap.close_requested.connect(func() -> void: camera_controller.set_large_map(false))
 	mob_panel.bind(mob_db, occupants.catalogue, room_chars)
 	mob_panel.examine_requested.connect(func(command: String) -> void: console.propose(command))
 	mob_panel.assignment_changed.connect(func(key: String) -> void:

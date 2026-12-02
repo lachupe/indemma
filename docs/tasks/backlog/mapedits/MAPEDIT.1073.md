@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1073"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "890c0c479a00e5dbb7130ca8f1936442"
 requested_at: "2026-11-19T01:07:43Z"
-stage: "shots"
-branch: "mapedit/land-rest-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1073 — the barricade should be placed atr the eastern corner

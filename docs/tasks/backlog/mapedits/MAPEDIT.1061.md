@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1061"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "23b294e420ada938715e770676ea666e"
 requested_at: "2026-11-19T00:33:32Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_mirkwood_tangle.json; BUT stage_note: acceptance 2026-11-20: broken, see the r"
 ---
 
 # MAPEDIT.1061 — also an instance

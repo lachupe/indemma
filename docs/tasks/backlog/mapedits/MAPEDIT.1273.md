@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d1c4ab2d33c46f36ae93254c94684c85"
 requested_at: "2026-11-28T00:46:07Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1273 — the building to the east is long, rectangular, stretches to the east
@@ -121,3 +121,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> no building

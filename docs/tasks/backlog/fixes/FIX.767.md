@@ -44,3 +44,32 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+
+2026-12-01 23:45, the Release build session, branch fix/map-reds-767:
+- orcish_set_smoke: green. The test kept its own copy of the orcish chest's models with "chest", a piece that went
+  with FEAT.399's kit retirement; the rule names chest_wooden. The test now reads each kind's orcish models from the
+  rule (rules.json kinds.<kind>.appearances.orcish: piece, then any).
+- figures_ground_smoke: still red, cause not found. "an elf in 8264 (behind) stands stairwell" is AT REST (the test now
+  says rest/walking and the height), steady at the same spot (feet y 100.8969) in every run. Ruled out by trials, each
+  still red: (1) clear_floor()'s point in the crowd node's space passed to view.to_local() as world (now via
+  world_of()); (2) a kept place not re-checked for wells in lay_floor()'s "keeps its place" path; (3) ground_view
+  unset when place_people() runs (a lazy view_of() lookup); (4) the overflow rows (a warning there never fired). A
+  push_warning() in the probe's fault branch printed nothing in the test run (warnings filtered?): use print() next
+  time to dump occ.ground_view, in_well, _spot_of/_fight_at/_party_at for the elf. Suspects left: the fight or party
+  places (RoomOccupantsFight.fight_places, RoomOccupantsParty.party_places) and nearest_free()'s source list.
+
+
+2026-12-02 00:30, the Release build session, branch fix/map-reds-767:
+- figures_ground_smoke: green. Printed from the probe: the elf had no floor place (_spot_of, _fight_at, _party_at
+  empty) and stood in the overflow rows (row 0, 1 of 3). Dangerous Climb's ladder route keeps most of its floor clear
+  (14 kept-clear rectangles), the crowd of 31 ran out of free places, and ordered_point() laid the rows with no well
+  check; trial (4) above was wrong only because its push_warning() never showed. Fix at the source:
+  RoomOccupantsFloor.in_well() is the one well test (clear_floor() uses it), and out_of_wells() moves any place given
+  outside the floor's free places (the rows ahead, the rings round a hand's spot) to the nearest lattice place out of
+  every well; ordered_point() and place_point() go through it.
+
+2026-12-02 ~02:35, the Release build session, branch fix/region-767:
+- region_smoke: green. The map's one room of MUME's area "somewhere else" is Inside the Battle Coach (123191), at Bree
+  (its door east into the Chief of Bree's Office, 117700, area Bree); the area had no row in
+  data/overlays/regions.json. It now has region bree (decided here: the coach stands at Bree; a later room of that
+  area elsewhere takes a per-room row under `rooms`).

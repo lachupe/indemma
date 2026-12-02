@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1289"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d1cac1b443cbc48d0e8a4d398394f982"
 requested_at: "2026-11-28T01:06:36Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1289 — windows to the north are not really fitting the setting of the underground!

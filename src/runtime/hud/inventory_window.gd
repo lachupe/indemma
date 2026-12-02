@@ -1100,8 +1100,7 @@ func choose_lantern(flask: Dictionary) -> void:
 	for i: int in range(_fill_choices.size()):
 		fill_menu.add_item(str(_fill_choices[i]["label"]), i)
 	if is_inside_tree():
-		fill_menu.position = Vector2i(get_viewport().get_mouse_position())
-		fill_menu.popup()
+		WindowPlace.menu_at(fill_menu, get_viewport().get_mouse_position())
 
 func refresh_storage() -> void:
 	storage.render_visible()
@@ -1364,8 +1363,7 @@ func show_actions_menu() -> void:
 	# Live giving is not implemented; do not offer an empty destination chooser.
 	if controller != null and controller.has_method("demo_drop"):
 		context_menu.add_item("Give to…", 2)
-	context_menu.position = Vector2i(get_viewport().get_mouse_position())
-	context_menu.popup()
+	WindowPlace.menu_at(context_menu, get_viewport().get_mouse_position())
 
 func add_quick_action(label: String, target: Dictionary) -> void:
 	var id: int = quick_actions.size()

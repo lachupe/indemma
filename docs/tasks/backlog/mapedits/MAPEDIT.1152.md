@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a32f5afb78dc10a483eb51e7e1c6d249"
 requested_at: "2026-11-20T22:50:00Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1152 — why is this a hill?
@@ -87,3 +87,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Category: C. Land that should not be there (route: with MAPEDIT.1149, the hill at the guard tower)
 Note: a forest room reads as a hill, two cells from the tower
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Broken, added new ticket with a screenshot
