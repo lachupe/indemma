@@ -242,6 +242,25 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 	by["leaf"] = "no kit wall, nothing natural: a plain plank door between posts (RoomDoors.build_box_doorway())"
 	return {"leaf": "plank"}
 
+## The areas whose inlaid doors carry the picture (pictured()): the West-gate's design is Moria's own.
+const PICTURE_AREAS: Array[String] = ["moria"]
+
+## Whether the inlaid door on room `id`'s side `direction` carries the picture: only where the room or the room the door leads to lies in
+## one of PICTURE_AREAS (the West-gate, 14967 east into Moria). Anywhere else the face is the plain door in the rock, a "rockdoor" (FIX.526,
+## the user, 2026-11-15, of Rocky Deadend 113001 in the Tower Hills: "the stone with moria gate entrance should not be used everywhere").
+## The one rule: InlayDoor and the way's row (WaySides) ask it.
+static func pictured(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if catalogue == null or not catalogue.rooms.has(id):
+		return false
+	var rooms: Array = [id]
+	rooms.append_array((catalogue.exits_of(id).get(direction, {}) as Dictionary).get("outgoing", []))
+	for room: Variant in rooms:
+		var area: String = str(catalogue.field(str(room), "area", "")).to_lower()
+		for named: String in PICTURE_AREAS:
+			if area.contains(named):
+				return true
+	return false
+
 ## The leaf in a kit wall's doorway arch (RoomDoors.hang_arch_leaf()): a plug boulder of a vast place, cut branches, a clump of growth
 ## or a boulder, bars, nothing where the kit hangs none, the kit's own leaf (or pair) by the name, the wall look's gate, else the dungeon
 ## kit's plain leaf.

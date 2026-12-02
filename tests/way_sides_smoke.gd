@@ -48,6 +48,19 @@ func run() -> void:
 	smial["kit_a"] = {"kit": "", "look": "timber", "family": "worked", "culture": "hobbit"}
 	check(is_equal_approx(float(WaySides.row(layout, smial)["faces"]["a"]["window"]["height"]), FolkSize.door_least("hobbit")),
 		"A hobbit's room with no kit has a hobbit's door")
+	# Caves, 2026-12-03: WayObject reads only the row, so the leaf carries what its look needs, each from its owner.
+	var own: Dictionary = WaySides.row(layout, secret)["leaf"]
+	check(own.get("model") is Dictionary and str(own["model"]["file"]) == WallKitRule.leaf_of("dwarven", "").path, "A kit leaf carries the kit's own model: %s" % [own.get("model")])
+	for case: Array in [["furniture", "a heavy bookcase", "furniture"], ["cloth", "a tapestry", "cloth"], ["thicket", "", "growth"]]:
+		var dressed: Dictionary = secret.duplicate(true)
+		dressed["door"]["leaf"] = case[0]
+		dressed["door"]["named"] = case[1]
+		dressed["door"]["growth"] = {"style": "thicket", "tall": 2.0, "thorny": true}
+		var got: Dictionary = WaySides.row(layout, dressed)["leaf"]
+		check(got.has(case[2]), "A %s leaf carries its %s: %s" % [case[0], case[2], got])
+	check(str(WaySides.row(layout, (func() -> Dictionary:
+		var c: Dictionary = secret.duplicate(true); c["door"]["leaf"] = "furniture"; c["door"]["named"] = "a heavy bookcase"; return c).call())["leaf"]["furniture"]["piece"])
+		== str(DoorLook.furniture_of("a heavy bookcase")["piece"]), "The furniture piece is DoorLook's")
 	var told: Dictionary = secret.duplicate(true)
 	told["door"]["described"] = true
 	var open_row: Dictionary = WaySides.row(layout, told)

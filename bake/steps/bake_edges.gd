@@ -63,7 +63,7 @@ func run() -> void:
 	table["models_inside"] = EdgeTable.inside_models(laid.catalogue, laid.overlay, table["models"])   # ... and those whose model is their inside (ADR 0093)
 	# Every way through a side, decided once (WaySides, FIX.794 / FIX.793 S3): the windows the side plans of both stages keep open, read from
 	# here; bake/steps/bake_ways.gd carries the same rows into ways.json.gz for the game.
-	table["sides"] = {"schema": WaySides.SCHEMA, "rows": WaySides.rows(laid.catalogue.layout, table["edges"], {})}
+	table["sides"] = {"schema": WaySides.SCHEMA, "rows": WaySides.rows(laid.catalogue.layout, table["edges"], {}, laid.catalogue)}
 	Prof.end("bake.edge_facts")
 	var edges: Array[EdgeWay] = owner.sides()
 	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys())

@@ -62,24 +62,11 @@ const DOOR_SWING: float = PI * 80.0 / 180.0
 ## The node and meta a trigger finds the lines by.
 const LINES_NODE: String = "InlayLines"
 
-## The areas whose inlaid doors carry the picture (pictured_at()): the West-gate's design is Moria's own.
-const PICTURE_AREAS: Array[String] = ["moria"]
-
-## Whether the inlaid door on `view`'s side `side` carries the picture: only where the room or the room the door leads to lies in one
-## of PICTURE_AREAS (the West-gate, 14967 east into Moria). Anywhere else the face is the plain door in the rock, a "rockdoor" (FIX.526,
-## the user, 2026-11-15, of Rocky Deadend 113001 in the Tower Hills: "the stone with moria gate entrance should not be used everywhere").
+## Whether the inlaid door on `view`'s side `side` carries the picture (DoorLook.pictured(), the one rule; the way's row carries the
+## same answer for WayObject, WaySides).
 static func pictured_at(view: MapRoomView, side: int) -> bool:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if catalogue == null or not catalogue.rooms.has(view.id):
-		return false
-	var rooms: Array = [view.id]
-	rooms.append_array((catalogue.exits_of(view.id).get(MapPresentation.SIDES[side], {}) as Dictionary).get("outgoing", []))
-	for room: Variant in rooms:
-		var area: String = str(catalogue.field(str(room), "area", "")).to_lower()
-		for named: String in PICTURE_AREAS:
-			if area.contains(named):
-				return true
-	return false
+	return DoorLook.pictured(catalogue, view.id, MapPresentation.SIDES[side])
 
 ## The land stage's row (mouth_seats.json `buildings`) of a door in the rock on `room`'s side `dir`: {} where there is none.
 static func baked_row(room: String, dir: String) -> Dictionary:
