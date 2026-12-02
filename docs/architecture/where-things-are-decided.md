@@ -50,6 +50,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | whether a room or space is under rock (a cap, not a lid) (`room.under_rock`) | 2 found layer | `src/shared/map/sky_rule.gd:under_rock` | none | open (FIX.800 step 5 (three meanings: RoomSky.under_rock, MapBuildings.under_rock, LocalSpaceRoot.under_rock)) |
 | whether a hand row (a gem, an envelope) is taken or dropped (`hand.valid`) | 1 hand | `src/shared/map/gem_schema.gd:gem_fault` | none | settled (FIX.800 step 6 (hints_fault and exits_fault are held through gem_fault's rows in tests/test_gems.py)) |
 | what the hand's files say, read anywhere in the bake and tools (`hand.read`) | 1 hand | `bake/hand_layers.py:read` | none | settled (FIX.800 step 10) |
+| what stands on every side as the bake laid it (side_pieces.bin), as every Python check, census and room print reads it (`side_pieces.read`) | 5 world files | `bake/side_pieces_file.py:read` | none | settled (FIX.800) |
 | where a room the user placed by hand stands (`room.hand_position`) | 1 hand | `tools/place_by_hand.py:apply` | none | settled |
 | where a river's course runs (the hand's course points) (`river.course_points`) | 1 hand | `tools/hand_move.py:act` | none | settled (FIX.791 step 8 (a move carries or keeps each point; otherwise only a hand edits the file)) |
 | what a closed side is: cliff, slope, wall (`side.letter`) | 3 bake Python | `bake/closed_sides.py` | none | settled (FIX.798) |
@@ -57,7 +58,8 @@ with no row has no owner: add the row in the same branch as the code that decide
 | which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest (`side.taker_spans`) | 3 bake Python | `bake/side_takers.py:spans_on` | none | settled (FEAT.271 plot; FIX.793 T4 (holds_cover(); mouths: FIX.799)) |
 | what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793) (`wall.wears`) | 4 bake Godot steps | `src/shared/rooms/kit_face.gd:room_kit` | none | settled (FIX.793) |
 | how a door looks (ADR 0042; the game decides only open or shut) (`door.look`) | 4 bake Godot steps | `src/shared/rooms/door_look.gd` | none | settled (FIX.794) |
-| where a way up or down stands: its spot, opening, arrow and arrival (`way.vertical`) | 4 bake Godot steps | `bake/vertical_ways.py` | 5 | open (FIX.795: the owner moves to bake/steps/bake_ways.gd, the one writer of ways.json.gz) |
+| where a way up or down stands: its spot, opening, arrow and arrival (`way.vertical`) | 4 bake Godot steps | `bake/steps/bake_ways.gd` | none | settled (FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); steps 3-6 open) |
+| where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it (`way.lid`) | 6 game | `src/shared/map/room_ways.gd:hatch` | none | settled (FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`)) |
 | a way through a side: its window, leaf and state (`way.side`) | 4 bake Godot steps | `planned: bake/steps/bake_ways.gd (section `sides`, decided 2026-12-02)` | none | open (FIX.794 (the stretch table of FIX.793 reads the window)) |
 | the ground under a point: what a figure, prop or way stands on (`ground.under_point`) | 3-4 bake | `planned: bake/support.py Support.at() (FIX.792)` | none | open (FIX.792 (21 game ground functions to classify)) |
 | whether a ledge is steep (`ledge.steep`) | 4 bake Godot steps | `src/shared/map/height/ground_ledges.gd:ledge_whole` | none | settled |
@@ -70,6 +72,6 @@ with no row has no owner: add the row in the same branch as the code that decide
 | which textures a room's floor kind takes (`floor.textures`) | shared rule | `src/shared/map/material_rule.gd` | 2 | open (FIX.800 step 7) |
 | a roof's eave, a ceiling's tuck, a palisade's sink (`roof.numbers`) | shared numbers | `src/runtime/rooms/map_roof.gd` | 1 | open (FIX.800 step 7) |
 | how high a space or a lifted room stands (`space.level`) | 2-4 | `src/shared/map/height/space_elevation.gd` | none | open (FIX.792 (bake/miniature_levels.py is a copy)) |
-| a room's rectangle and cell, as the bake's Python reads them (`room.rect_python`) | 3 bake Python | `bake/rect_points.py:rect_of` | 8 | open (FIX.798 step 4) |
-| a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6) (`world.no_fallback`) | 6 game | `planned: each world file's schema check refuses an older world (FIX.800 step 9)` | 5 | open (FIX.800 step 9) |
+| a room's rectangle and cell, as the bake's Python reads them (`room.rect_python`) | 3 bake Python | `bake/rect_points.py:rect_of` | 7 | open (FIX.798 step 4) |
+| a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6) (`world.no_fallback`) | 6 game | `planned: each world file's schema check refuses an older world (FIX.800 step 9)` | 4 | open (FIX.800 step 9) |
 <!-- end of the facts table -->

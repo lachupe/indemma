@@ -32,8 +32,6 @@ var start: int = 0
 var tile: float = 128.0
 ## "room:side" -> the leaf of a door that is the cave's own rock (a boulder): it stands in the shell's opening, with no frame.
 var doors: Dictionary = {}
-## "room" -> {"up" | "down" -> the bake's record of the way: at, facing, way, size, opening, hidden} (bake/cave_shell/ways.py written()).
-var ways: Dictionary[String, Dictionary] = {}
 ## Each shell room's frame, and the frames' room maps once read (field_of()), under `_fields_lock`.
 var frame_of: Dictionary[String, String] = {}
 var _fields: Dictionary[String, Dictionary] = {}
@@ -90,8 +88,6 @@ static func read(named: String = "") -> CaveShellFile:
 			file.rock_of[str(room)] = str(file.frames[frame]["rock"])
 			file.frame_of[str(room)] = frame
 		file.doors.merge(file.frames[frame].get("doors", {}) as Dictionary)
-		for room: Variant in (file.frames[frame].get("ways", {}) as Dictionary):
-			file.ways[str(room)] = (file.frames[frame]["ways"] as Dictionary)[room]
 	return file
 
 ## What frame `frame`'s rock is drawn as: its colour, the key CaveShellDraw makes its materials by. Each point's surface (ice, hewn...)
@@ -104,23 +100,6 @@ func hall_of(frame: String, place: String) -> Dictionary:
 	if not frames.has(frame):
 		return {}
 	return ((frames[frame] as Dictionary).get("halls", {}) as Dictionary).get(place, {})
-
-## Where the bake stands room `id`'s way `direction` ("up" | "down"), as the layout's anchor fields: {at, size, facing, way}, units east and north of the
-## room's middle; {} where the bake wrote none (RoomLayout.placed_own() then uses its own rules). The one reader of the header's `ways`.
-func way_spot(id: String, direction: String) -> Dictionary:
-	var record: Variant = (ways.get(id, {}) as Dictionary).get(direction)
-	if not record is Dictionary:
-		return {}
-	var row: Dictionary = record
-	var at: Variant = row.get("at")
-	var size: Variant = row.get("size")
-	if not (at is Array and (at as Array).size() == 2 and size is Array and (size as Array).size() == 2 and row.has("facing") and row.has("way")):
-		return {}
-	return {"at": [float(at[0]), float(at[1])], "size": [float(size[0]), float(size[1])], "facing": float(row["facing"]), "way": str(row["way"])}
-
-## Whether the bake left room `id`'s way `direction` whole (a hidden way: no opening cut until it is found).
-func way_hidden(id: String, direction: String) -> bool:
-	return bool(((ways.get(id, {}) as Dictionary).get(direction, {}) as Dictionary).get("hidden", false))
 
 ## The leaf of the rock door on room `id`'s side named `side`, "" for none.
 func door_leaf(id: String, side: String) -> String:

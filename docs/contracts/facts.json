@@ -234,6 +234,34 @@
    "state": "settled"
   },
   {
+   "id": "side_pieces.read",
+   "sees": "what stands on every side as the bake laid it (side_pieces.bin), as every Python check, census and room print reads it",
+   "stage": "5 world files",
+   "owner": "bake/side_pieces_file.py:read",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "tools/place_walls_census.py",
+    "tools/side_closers_census.py",
+    "tools/asset_list.py",
+    "tools/doors_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\(\"mesh\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
+     "allow": [
+      "bake/side_pieces_file.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.800 (2026-12-02: the four parsers folded into the one reader)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/edge_pieces_once_smoke.gd (the pieces as the game draws them from the file)",
+   "ticket": "FIX.800",
+   "state": "settled"
+  },
+  {
    "id": "room.hand_position",
    "sees": "where a room the user placed by hand stands",
    "stage": "1 hand",
@@ -374,28 +402,59 @@
    "id": "way.vertical",
    "sees": "where a way up or down stands: its spot, opening, arrow and arrival",
    "stage": "4 bake Godot steps",
-   "owner": "bake/vertical_ways.py",
+   "owner": "bake/steps/bake_ways.gd",
    "record": "data/world/ways.json.gz",
-   "readers": [],
+   "readers": [
+    "src/shared/map/way_records.gd",
+    "bake/way_records.py"
+   ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
-     "allow": [],
-     "known": [
-      "bake/cave_shell/ways.py",
-      "bake/vertical_ways.py",
-      "src/runtime/rooms/room_ceiling.gd",
-      "src/runtime/world/cave_shell_draw.gd",
+     "allow": [
       "src/shared/ground/room_ground.gd"
      ],
-     "removed_by": "FIX.795 steps 1-2 (one opening polygon in the record)"
+     "known": [],
+     "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin RoomWays.OPENING_MARGIN)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_records_contract.py",
+    "tests/way_records_smoke.gd",
+    "tests/opening_record_smoke.gd"
+   ],
+   "drawn_check": "tools/vertical_ways_census.py (reads the records)",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); steps 3-6 open",
+   "state": "settled"
+  },
+  {
+   "id": "way.lid",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it",
+   "stage": "6 game",
+   "owner": "src/shared/map/room_ways.gd:hatch",
+   "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"center\"\\s*:\\s*Vector3\\(",
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/stand_in_openings.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads RoomWays.hatch() in the way's well)"
     }
    ],
    "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.795: the owner moves to bake/steps/bake_ways.gd, the one writer of ways.json.gz",
-   "state": "open"
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way)",
+   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`)",
+   "state": "settled"
   },
   {
    "id": "way.side",
@@ -662,7 +721,6 @@
      ],
      "allow": [],
      "known": [
-      "bake/cave_shell/rooms.py",
       "bake/ctx.py",
       "tools/place_walls_census.py",
       "tools/river_ends.py"
@@ -694,7 +752,6 @@
       "src/runtime/map/land_paint.gd",
       "src/runtime/rooms/bank_mouth.gd",
       "src/runtime/rooms/side_pieces.gd",
-      "src/shared/ground/room_ground.gd",
       "src/shared/map/world_surface.gd"
      ],
      "removed_by": "FIX.800 step 9"

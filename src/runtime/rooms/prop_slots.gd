@@ -722,7 +722,7 @@ static func deck_openings(room: MapRoomView, yaw: float) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	var anchor: Dictionary = room.anchors.get("exit:down", {})
 	# Ways beside a deck are ways over the ground now (GroundWays, a rope from the deck's edge): no opening in the rail.
-	# A ladder off the deck's edge (RoomLayout.off_deck_way()) is reached through the rail too.
+	# A ladder off the deck's edge (WayRules.off_deck_way()) is reached through the rail too.
 	if anchor.is_empty() or not (bool(anchor.get("beside_deck", false)) or bool(anchor.get("off_deck", false))):
 		return result
 	var size: Vector2 = RoomWays.size_of(anchor)

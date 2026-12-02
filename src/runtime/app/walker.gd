@@ -914,7 +914,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 		figure.move_to(goal, duration)
 		return ahead.normalized() if ahead.length() > 0.01 else facing_of(figure)
 	var points := PackedVector3Array()
-	# The end of a pair that the other room draws (RoomLayout.one_drawer(): its arrow alone): the figure takes the drawn piece, in the
+	# The end of a pair that the other room draws (WayRules.one_drawer(): its arrow alone): the figure takes the drawn piece, in the
 	# room it leaves, from its mouth to its far end, and only then comes in at this end (review 2026-10-18 E24: "the char goes up,
 	# hidden in the mountain and then appears in the room in NW corner").
 	var climb_anchor: Dictionary = anchor

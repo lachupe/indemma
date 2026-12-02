@@ -75,7 +75,7 @@ func _initialize() -> void:
 					"door": "DOOR" in flags}
 				if layout.frame_of(target) == layout.frame_of(id):
 					if direction in MapLayout.VERTICAL:
-						way["stacked"] = RoomLayout.stacked(layout, id, target, direction)
+						way["stacked"] = WayRules.stacked(layout, id, target, direction)
 					else:
 						way["adjacent"] = RectIndex.adjacent(layout, id, target, MapLayout.HORIZONTAL.find(direction))
 				targets.append(way)

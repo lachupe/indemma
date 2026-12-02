@@ -69,5 +69,40 @@ class RoomChangesTest(unittest.TestCase):
         self.assertEqual(result, {"MAPEDIT.4": True})
 
 
+
+class BakedSides(unittest.TestCase):
+    """FIX.791 step 5b: a fix that changes only a room's baked sides (side_pieces.bin, a world layer the room print builds
+    without) is a change: MAPEDIT.1322 on recs2 went from a side held for a gem with no piece to 9 pieces of hillside."""
+
+    DTYPE = [("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
+             ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4")]
+
+    def bin_of(self, pieces, held):
+        import numpy as np
+        head = {"edges": ["116659:north|", "200:south|201:north"], "meshes": ["rock", "steep_hillside"], "held": held}
+        rec = np.array([(m, 0x80, x, 10, 0, 0, 100, 100, (0, 0, 0), e) for m, x, e in pieces], dtype=self.DTYPE)
+        return head, rec
+
+    def test_a_sides_only_change_is_a_change(self):
+        prints = {"116659": ["room 116659 terrain HILLS"], "200": ["room 200"]}
+        before = {r: v + room_changes.side_lines(*self.bin_of([], {"116659:north|": "gem"}), {r}).get(r, []) for r, v in prints.items()}
+        after_pieces = [(1, 1000 * n, 0) for n in range(9)]
+        after = {r: v + room_changes.side_lines(*self.bin_of(after_pieces, {}), {r}).get(r, []) for r, v in prints.items()}
+        self.assertNotEqual(before["116659"], after["116659"])
+        self.assertEqual(before["200"], after["200"])   # its side is another key, unchanged
+        with tempfile.TemporaryDirectory() as folder:
+            result = room_changes.judge({"MAPEDIT.1322": ["116659"], "MAPEDIT.9": ["200"]}, before, after, "abc", Path(folder))
+        self.assertEqual(result, {"MAPEDIT.1322": True, "MAPEDIT.9": False})
+
+    def test_a_moved_piece_or_a_new_hold_is_a_change_and_the_same_bin_is_not(self):
+        base = room_changes.side_lines(*self.bin_of([(1, 10, 0)], {}), {"116659"})
+        self.assertEqual(base, room_changes.side_lines(*self.bin_of([(1, 10, 0)], {}), {"116659"}))
+        self.assertNotEqual(base, room_changes.side_lines(*self.bin_of([(1, 11, 0)], {}), {"116659"}))
+        self.assertNotEqual(base, room_changes.side_lines(*self.bin_of([(1, 10, 0)], {"116659:north|": "miniature"}), {"116659"}))
+
+    def test_both_rooms_of_a_shared_side_see_it(self):
+        lines = room_changes.side_lines(*self.bin_of([(0, 5, 1)], {}), {"200", "201"})
+        self.assertEqual(lines["200"], lines["201"])
+
 if __name__ == "__main__":
     unittest.main()

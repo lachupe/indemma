@@ -11,7 +11,8 @@ extends RefCounted
 # the land beside it. EDGE content -- stairwells, ways up and down, doors and entrances -- is not clipped: it stands on the plate's
 # edge or in the corridor toward its target, facing it, on GroundHeight.at() with a footing (the user's rule, 2026-10-17, relayed
 # by the coordinator), so RoomLayout leaves the ways' anchors where RoomWays put them -- but a way down's opening, whose lining goes down
-# through the floor: it lies on the plate at the spot the bake decided (opening_spot(), FIX.518, FIX.606), never through the face where the plate's edge drops.
+# through the floor: it lies on the plate at the spot the bake decided (its way record, WayRules.fit_on_plate(): FIX.518, FIX.606, FIX.795), never through
+# the face where the plate's edge drops.
 #
 # Without the bake's plates (a room the bake lists no plate for, MUME_SURFACE=all) every owned room has the STUB plate: a round plate of STUB_RADIUS.
 
@@ -61,44 +62,18 @@ static func clip_slot(plate: Dictionary, at: Vector2) -> Vector2:
 		return at
 	return centre + offset.normalized() * reach
 
-## How far round its middle a way down's opening and the lining under it reach (RoomLayout.HOLE's half diagonal, at any facing), and how far
-## inside the plate's rim that reach is kept (the bake's plate holds it: bake/vertical_ways.py).
-const HOLE_REACH: float = 2.15
+## How far inside the plate's rim a way down's opening is kept (the ONE plate margin: WayRules.fit_on_plate() stands a way down where its
+## plate holds the opening so, FIX.606, FIX.795).
 const HOLE_MARGIN: float = 0.5
 
-## The spot the BAKE decided for a room's way down (surface.json plate `openings`: {"down": [east, north, r]}, units from the room's middle;
-## B10 step a, FIX.606): the plate was sized to hold the opening there, so the game never searches the plate for one. null where the bake wrote
-## none (a room with no plate or no way down, a bake before it).
-static func opening_of(entry: Dictionary) -> Variant:
-	var openings: Variant = entry.get("openings")
-	if not openings is Dictionary:
-		return null
-	var down: Variant = (openings as Dictionary).get("down")
-	if down is Array and (down as Array).size() >= 2:
-		return Vector2(float(down[0]), float(down[1]))
-	return null
-
-## A way down placed by the rules (`placed`, its "at": units east and north of the room's middle) moved to the bake's spot for room `id`
-## (opening_of()), the rest of it kept; as it was where the bake has none (the surface does not own the room).
-static func opening_spot(layout: MapLayout, id: String, placed: Dictionary) -> Dictionary:
-	var ground: GroundHeight = layout.ground
-	if ground == null or not ground.owns_any() or ground.surface == null:
-		return placed
-	var entry: Variant = ground.surface.plates.get(id)
-	var spot: Variant = opening_of(entry as Dictionary) if entry is Dictionary else null
-	var at: Array = placed.get("at", [])
-	if spot == null or at.size() < 2:
-		return placed
-	var moved: Dictionary = placed.duplicate()
-	moved["at"] = [(spot as Vector2).x, (spot as Vector2).y] + at.slice(2)
-	return moved
-
-## Whether a way down's opening with its middle at `at` (units east and north of the room's middle) lies on `plate` (a check, the tests' and the
-## contracts': the game places nothing by it): every point HOLE_REACH
-## round it, on sixteen bearings, HOLE_MARGIN inside the rim.
-static func opening_on(plate: Dictionary, at: Vector2) -> bool:
-	for k: int in range(16):
-		var edge: Vector2 = at + Vector2.from_angle(TAU * k / 16.0) * HOLE_REACH - (plate["c"] as Vector2)
+## Whether a way down's opening `outline` (its record's `opening`: east and north of the room's middle, x0 y0 x1 y1 as a Rect2 of
+## position (x0, y0) and end (x1, y1)) lies on `plate`, HOLE_MARGIN inside the rim: its corners and the middles of its sides.
+static func opening_on(plate: Dictionary, outline: Rect2) -> bool:
+	var a: Vector2 = outline.position
+	var b: Vector2 = outline.end
+	for point: Vector2 in [a, Vector2(b.x, a.y), b, Vector2(a.x, b.y), Vector2((a.x + b.x) * 0.5, a.y), Vector2(b.x, (a.y + b.y) * 0.5),
+			Vector2((a.x + b.x) * 0.5, b.y), Vector2(a.x, (a.y + b.y) * 0.5)]:
+		var edge: Vector2 = point - (plate["c"] as Vector2)
 		if edge.length() + HOLE_MARGIN > PlateRim.radius_toward(plate["r"], edge.angle()):
 			return false
 	return true

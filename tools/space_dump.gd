@@ -10,7 +10,7 @@ extends SceneTree
 # --overlay=PATH, repeatable, lays files over the shipped layers (the shipped layers alone with none). Each room:
 # its key, name, terrain, MMapper's cell, its centre in cells of the space's frame, storey, size, elevation, the
 # height it is drawn at in the space's frame, and its exits to rooms of the space with, for a way up or down,
-# whether the layout holds the two rooms stacked (RoomLayout.stacked()), and for every exit: `jump`, whether its two
+# whether the layout holds the two rooms stacked (WayRules.stacked()), and for every exit: `jump`, whether its two
 # rooms do not touch (ExitLines.jump(), but for a RANDOM or SPECIAL exit as there; a maze's rooms, which the game draws
 # no lines for, are not told apart here), which until 2026-10-02 was a line; `stub`, whether it is then a way to
 # another storey of the space, drawn as a stair or a doorway and no line (FarWays); `line`, a jump that is no stub: a
@@ -110,7 +110,7 @@ func _initialize() -> void:
 				var way: Dictionary = {"to": SpaceNesting.key_of(layout, target), "jump": jump, "stub": jump and FarWays.leaves_storey(layout, id, target),
 					"line": jump and not FarWays.leaves_storey(layout, id, target)}
 				if direction in MapLayout.VERTICAL:
-					way["stacked"] = RoomLayout.stacked(layout, id, target, direction)
+					way["stacked"] = WayRules.stacked(layout, id, target, direction)
 				else:
 					way["adjacent"] = RectIndex.adjacent(layout, id, target, MapLayout.HORIZONTAL.find(direction))
 				targets.append(way)

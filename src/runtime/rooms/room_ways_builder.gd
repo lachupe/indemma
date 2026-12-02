@@ -514,7 +514,7 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 	# Open water is swum through: nothing stands in it, and the surface over it is not cut.
 	if kind == "water":
 		return
-	# A ladder off a bridge's deck (RoomLayout.off_deck_way()): hung from the deck's edge, just outside it, down to what lies
+	# A ladder off a bridge's deck (WayRules.off_deck_way()): hung from the deck's edge, just outside it, down to what lies
 	# under the deck, its rails standing on over the deck as handholds; nothing cut in the deck, no lining.
 	if bool(anchor.get("off_deck", false)):
 		m.ladder(Vector3(0.0, -h, back + 0.18), Vector3(0.0, 1.0, back + 0.18), 0.54)

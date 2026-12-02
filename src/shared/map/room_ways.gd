@@ -461,12 +461,16 @@ const BACK_TURNS: Array[float] = [-90.0, 180.0, 90.0, 0.0]
 ## the north or the south side, across the view of the camera, which looks north.
 const SLOTS: Dictionary = {"nw": [0, 1], "ne": [2, 1], "n": [1, -1], "sw": [0, 3], "se": [2, 3]}
 const STEPS: Array[String] = ["nw", "ne", "n", "sw", "se"]
-## The first slot of STEPS on the south side, and the north corners RoomLayout.arrange() tries moved south along their
-## side wall before it (RoomLayout.slid_south()).
+## The first slot of STEPS on the south side, and the north corners WayRules.arrange() tries moved south along their
+## side wall before it (WayRules.slid_south()).
 const STEPS_SOUTH: String = "sw"
 const STEPS_SLID: Array[String] = ["nw", "ne"]
 ## How far apart two ways of one room keep, where neither is the other's well.
 const WAY_CLEARANCE: float = 0.5
+## How far past a way's own floor its opening is cut: a way down's hole in the ground or the cave's floor (RoomLayout.hole_rect()), a way
+## up's in the ceiling over its stairs (RoomLayout.stairwell_rect()). The ONE cut margin: the way records' `opening` (WayRecords.encode()),
+## which the cave shell cuts (bake/cave_shell/ways.py), and the game's own cuts (CaveShellDraw.cut_holes(), RoomCeiling.opening_for()).
+const OPENING_MARGIN: float = 0.3
 ## The kinds a way up continues straight on from the way down under it, as one post or one ladder:
 ## a winding stair round its post, a ladder or a rope ladder up from the hole's back, a rope, a tree's
 ## trunk, and open water, where nothing is built and one swims on up or down.
@@ -568,7 +572,7 @@ const WELL_GAP: float = 0.2
 
 ## The places a way `kind` going `direction` may take to stand with `anchor`, the room's other way (going
 ## the other way), as one stairwell, best first, each {"at", "size", "facing", "joined"}; `size` is the
-## floor the way would take on its own (a flight as long as its room lets it). RoomLayout.arrange() takes
+## floor the way would take on its own (a flight as long as its room lets it). WayRules.arrange() takes
 ## the first that keeps inside the room, off where people stand and out of the other way's approach.
 ##
 ## - "post": a winding stair, a ladder, a rope, a tree's trunk or open water going on from where the other
@@ -870,8 +874,12 @@ static func reach(direction: String) -> float:
 	return Grid.LEVEL_HEIGHT - TOP_GAP if direction == "up" else Grid.LEVEL_HEIGHT
 
 ## Where a hatch lies over this way, in its frame: {"center", "size"}, the size its leaf and rails
-## are cut to. Over the top of a way up, just under the floor above; in the floor round a way down.
+## are cut to. Over the top of a way up, just under the floor above; in the floor round a way down; a way over the ground's
+## (GroundWays) at its mouth. The one place a way's lid is put (RoomExits.build_vertical_door() lays it in the way's own frame,
+## the way record's spot and facing; FIX.795 round 3: no spot of its own in the game, facts.json way.lid).
 static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
+	if anchor.has("ground_way"):
+		return {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
 	var size: Vector2 = size_of(anchor)
 	var back: float = size.y / 2.0
 	var kind: String = str(anchor.get("way", ""))

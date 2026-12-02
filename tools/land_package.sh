@@ -170,9 +170,11 @@ next_package() {
 # changed (<storage>/room-changes/ID.json), which verify_tickets.py capture shows and apply holds a pass to. Never stops a
 # package: a step that fails is noted and the tickets get no word (their pictures alone decide). --resume keeps the first
 # run's before-prints (the package's log folder).
-room_print() {   # room_print ROOMS OUT
+room_print() {   # room_print ROOMS OUT: the rooms as built, then their baked sides from side_pieces.bin (a world layer the
+  # room build alone does not see: a sides-only fix was judged unchanged, MAPEDIT.1322 on recs2)
   tools/godot_slot.sh ./run.sh --headless --no-header --script tools/room_fingerprint.gd -- \
-    "--map=$(python3 tools/store_paths.py map)" "--rooms=$1" "--out=$2" >> "$log_dir/room-prints.log" 2>&1
+    "--map=$(python3 tools/store_paths.py map)" "--rooms=$1" "--out=$2" >> "$log_dir/room-prints.log" 2>&1 \
+    && python3 tools/room_changes.py sides "--print=$2" >> "$log_dir/room-prints.log" 2>&1
 }
 room_prints_before() {
   [[ -f tools/room_changes.py ]] || return 0

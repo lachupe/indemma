@@ -1,29 +1,19 @@
 #!/usr/bin/env python3
-"""A read-only census of the vertical ways' footprints (block B10, FIX.606), end by end, in three classes:
+"""A read-only census of the vertical ways' footprints (block B10, FIX.606, FIX.795), end by end, in three classes, read off the way records
+the bake wrote (data/world/ways.json.gz, bake/way_records.py: the rules placed every way once, in bake/steps/bake_ways.gd; this census
+recomputes no spot):
 
-  opening_off_plate   a way down whose opening (HOLE_REACH 2.15 round the way's pivot, HOLE_MARGIN 0.5 inside the rim) is not at the rules' spot
-                      on the plate the bake sized for its room (surface.json `plates`). The BAKE decides the spot (bake/vertical_ways.py: the
-                      rules, the plate grown to hold it by the planes stage, the nearest fit where it still does not, written as the plate's
-                      `openings`): this census reads that record (`recorded` true) and compares it with the rules' spot. `moved`: the bake
-                      put the way off the rules' spot onto the plate; `nowhere`: no spot of the plate holds the opening (the way stands at the
-                      plate's middle). A world with no record (a bake before B10 step a): the census mirrors the fit as the game used to;
-  arrow_buried        a way's arrow (the way down's opening point at the floor, 0.35 over it) under the ground of the cave shell: the highest top
+  opening_off_plate   a way down the rules stood on its plate (`fit_plate`) away from their own spot: `moved` the plate search put it
+                      elsewhere to hold its opening outline (RoomGround.opening_on()), `nowhere` no spot
+                      of the plate holds it (the way stands at the plate's middle);
+  arrow_buried        a way's arrow (its mouth's plan point, the record's `arrow_off`, 0.35 over the floor) under the ground of the cave shell: the highest top
                       of the shell's floor or rock cap over its plan point is above the arrow (clearance < 0: MAPEDIT.1260 118893, MAPEDIT.1262
                       118904, arrows in the stone). Shell rooms only (cave_shell.bin); a land room's arrow needs the land mesh, not read here;
-  piece_into_neighbour the way piece's box (the footprint of its kind turned by its facing and boxed square, RoomLayout.stairwell_rect()) crosses
-                      the rectangle of another room of the same frame and storey by more than PIECE_CROSS units on both axes (a ladder of the room
-                      north sticking through this room: MAPEDIT.1211 109518).
+  piece_into_neighbour the way piece's box (its record's `footprint`, RoomLayout.stairwell_rect()) crosses the rectangle of another room of the
+                      same frame and storey by more than PIECE_CROSS units on both axes (a ladder of the room north sticking through this room:
+                      MAPEDIT.1211 109518).
 
-What is mirrored from the game, in Python from the bake's outputs (edges.json.gz, surface.json, cave_shell.bin, the map): RoomGround.plate_from(),
-opening_on() and the fit (bake/vertical_ways.py now: the bake's own); RoomWays.place_in_corner(), place_against(), place_in_slot(), corner_of(),
-facing_to(), SIZES, hole(), hatch(); RoomLayout.toward_side(), inside_stand(), shorter_walk(), turned_rect(), exit_turn(), stairwell_rect().
-NOT mirrored (a way placed by them may stand elsewhere in the game): a hand's `place`, a way over the ground (GroundWays), the way of a room
-linked to the way up under it (linked()), a stairwell well of two ways, off_deck_way(), arrange()'s clearing of the two ways of a room, and
-RoomWays.wall_depths() (the catalogue's boundary and masonry): the depths of a plated room's sides are WALL_OPEN (0.3, WALL_KIT 1.25 for a
-city plate), a shell room's WALL_NATURAL 2.9 on a closed side and WALL_OPEN on a side with an open level exit, a built room's WALL_KIT. The way's
-kind is the edge's `way_kind` (a kind the game has no size for is a flight, as RoomWays.SIZES.get(kind, stairs)).
-
-Reads the world's own files and the map. Writes nothing.
+Reads the world's own files (ways.json.gz, edges.json.gz, cave_shell.bin) and the map. Writes nothing.
 
     python3 tools/vertical_ways_census.py [--world=DIR] [--room=ID ...] [--json]
 
@@ -34,9 +24,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
-import math
 import os
-import re
 import sys
 import time
 
@@ -47,15 +35,9 @@ from bake.paths import ROOT  # noqa: E402
 
 CLASSES = ("opening_off_plate", "arrow_buried", "piece_into_neighbour")
 
-# --- RoomGround and the rules, moved to the bake (bake/vertical_ways.py: one implementation) -----------------------------------------
-from bake import vertical_ways  # noqa: E402
-from bake.vertical_ways import (  # noqa: E402,F401
-    BACK_TURNS, BEARINGS, EXIT_FACING, FEATURE_WORDS, GRID, HOLE_MARGIN, HOLE_REACH, HOLE_STEP, LANDING, NORMALS, OWN_KIND, RUNS, SEAM_AT,
-    SEAM_DEPTH, SEAM_HALF, SHORTEST_RUN, SIDE_CLEAR, SIDE_NAMES, SIZES, SLOTS, STAND_EDGE, STAND_LEAN, STAND_NEAR, STUB_RADIUS, WALL_KIT,
-    WALL_NATURAL, WALL_OPEN, Table, corner_of, facing_to, hole_of, inside_stand, nearest_opening, opening_local, opening_on, open_sides,
-    piece_box, place_against, place_in_corner, place_in_slot, plate_from, radius_toward, shell_anchor, shell_depths, shorter_walk, snap,
-    to_room, toward_side, turn_of)
-from bake.vertical_ways import fit_on_plate as hole_on_plate  # noqa: E402,F401  (the search the game had: the bake's now)
+from bake import way_records  # noqa: E402
+
+from bake.grid import CELL_UNITS as GRID  # noqa: E402
 
 # --- the census's own measures ----------------------------------------------------------------------------------------------------------
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
@@ -65,39 +47,30 @@ FLAT = 0.4               # |normal's up| of a floor or cap triangle, at least
 FLOOR, WALLS, RIM_CAP, HIGH, DARK = 0, 1, 2, 3, 4
 
 
-class World(Table):
-    """The bake's Table (rooms, open level exits, vertical ends: bake/vertical_ways.py) of a world folder, with its plates and the map's names."""
+class Rects:
+    """The rooms' rectangles in cells (frame, west, south, width, height, storey) from a world's edge table (its frames' rows and the rooms
+    drawn off their cell), a room it does not list standing in its map cell; and the rooms of each (frame, storey)."""
 
     def __init__(self, world_dir):
         from bake import mapxml
-        with open(os.path.join(world_dir, "surface.json")) as handle:
-            self.plates = json.load(handle).get("plates", {})
-        super().__init__(vertical_ways.read_table(world_dir), mapxml.read_map(mapxml.default_map()))
+        with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+            table = json.load(handle)
+        self.rect = {}
+        for k, row in table["world"].items():
+            self.rect[k] = ("", row[0], row[1], row[2], row[3], int(row[4]))
+        for frame, body in table["frames"].items():
+            for k, row in body["rooms"].items():
+                self.rect[k] = (frame, row[0], row[1], row[2], row[3], int(row[4]))
+        for k, m in mapxml.read_map(mapxml.default_map()).items():
+            if k not in self.rect:
+                self.rect[k] = ("", m["x"] - 0.5, m["y"] - 0.5, 1.0, 1.0, m["z"])
+        self.by_frame = {}
+        for k, r in self.rect.items():
+            self.by_frame.setdefault((r[0], r[5]), []).append(k)
 
-
-def spot_of(w, k, direction, far, kind, shell):
-    """The anchor the rules give the way (RoomLayout.placed_ways()'s plain path): its corner, a plated room's stand spot, a way down at the
-    bake's record on its plate (surface.json plate `openings`, bake/vertical_ways.py write()); a world with no record: the spot the bake's
-    fit (vertical_ways.fit_on_plate(), the search the game had) would give. Returns (anchor, how: "kept" | "moved" | "nowhere" | "")."""
-    plate_row = w.plates.get(k)
-    city = plate_row is not None and plate_row.get("class") == "city"
-    if shell or plate_row is None:
-        depths = vertical_ways.depths_of(w, k, city, shell)
-        _side, _doors, placed = vertical_ways.placed_by_rules(w, k, direction, far, kind, depths if shell else [WALL_KIT] * 4)
-        return placed, ""
-    placed = vertical_ways.rules_anchor(w, k, direction, far, kind, city)
-    how = ""
-    if direction == "down":
-        plate = plate_from(plate_row, w.middle(k))
-        rec = (plate_row.get("openings") or {}).get("down")
-        if rec:
-            at = (rec[0], rec[1])
-            how = ("kept" if math.hypot(at[0] - placed["at"][0], at[1] - placed["at"][1]) < 0.01 else "moved") if opening_on(plate, at) else "nowhere"
-            placed = dict(placed, recorded=True)
-        else:
-            at, how = hole_on_plate(plate, placed["at"])
-        placed = dict(placed, at=(at[0], at[1]))
-    return placed, how
+    def middle(self, k):
+        _f, w, s, wd, ht, _st = self.rect[k]
+        return (w + wd / 2.0, s + ht / 2.0)
 
 
 # --- the shell ---------------------------------------------------------------------------------------------------------------------------
@@ -127,15 +100,16 @@ def tops_over(view, x, z, floor):
 
 
 def census(world_dir, rooms=None, say=None):
-    """{"counts": {class: rooms}, "rows": [...], "ends": n, "shell_ends": n, "plated_ends": n} over every vertical way end."""
+    """{"counts": {class: rooms}, "rows": [...], "ends": n, "shell_ends": n, "plated_ends": n} over every vertical way end the records hold."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import cave_shell_census as C
     from bake.cave_shell import rooms as R
-    w = World(world_dir)
+    doc = way_records.read(way_records.path_in(world_dir))
+    w = Rects(world_dir)
     shell = C.ShellFile(os.path.join(world_dir, "cave_shell.bin"))
     pilot = os.path.join(ROOT, "data", "cave_shell_pilot.json")
     edges = os.path.join(world_dir, "edges.json.gz")
-    shell_rooms, floors = {}, {}
+    shell_rooms = {}
     for frame in sorted(shell.frames):
         place = R.load(frame, edges, None, pilot)
         for k, r in place.rooms.items():
@@ -143,26 +117,22 @@ def census(world_dir, rooms=None, say=None):
                 shell_rooms[k] = (frame, r)
         if say:
             say(frame)
-    ends = w.ends()
+    ends = way_records.ends(doc)
     rows, views = [], {}
     n_shell = n_plated = 0
-    for k, direction, far, kind in ends:
-        if rooms and k not in rooms:
+    for k, direction, end in ends:
+        if (rooms and k not in rooms) or k not in w.rect or end.get("ground") or end.get("arrow") or not end.get("way"):
             continue
-        is_shell = k in shell_rooms
-        anchor, how = spot_of(w, k, direction, far, kind, is_shell)
-        frame, west, south, wd, ht, storey, _floor = w.rect[k]
+        kind = end["way"]
+        anchor = way_records.anchor_of(end)
+        frame, _west, _south, _wd, _ht, storey = w.rect[k]
         mx, my = w.middle(k)
-        if k in w.plates and not is_shell:
+        if end.get("fit_plate"):
             n_plated += 1
-            if direction == "down":
-                plate = plate_from(w.plates[k], (mx, my))
-                rules = vertical_ways.rules_spot(w, k, direction, far, kind, w.plates[k].get("class") == "city")
-                if how in ("moved", "nowhere"):
-                    rows.append({"class": "opening_off_plate", "room": k, "dir": direction, "kind": kind, "frame": frame,
-                                 "what": {"rules_spot": [round(rules[0], 2), round(rules[1], 2)], "game_spot": [round(anchor["at"][0], 2), round(anchor["at"][1], 2)],
-                                          "outcome": how, "recorded": bool(anchor.get("recorded")), "widest_rim": round(max(plate["r"]), 2)}})
-        if is_shell:
+            if end.get("plate_fit") in ("moved", "nowhere"):
+                rows.append({"class": "opening_off_plate", "room": k, "dir": direction, "kind": kind, "frame": frame,
+                             "what": {"spot": [round(anchor["at"][0], 2), round(anchor["at"][1], 2)], "outcome": end["plate_fit"]}})
+        if k in shell_rooms:
             n_shell += 1
             sframe, r = shell_rooms[k]
             key = (sframe, r.storey)
@@ -170,11 +140,7 @@ def census(world_dir, rooms=None, say=None):
                 views[key] = shell.storey(sframe, r.storey)
                 C._boxes.clear()
             cx, cy = r.centre
-            if direction == "down":
-                lx, lz = opening_local(anchor)
-                ex, ny = to_room(direction, anchor, (lx, lz))
-            else:
-                ex, ny = anchor["at"]
+            ex, ny = way_records.arrow_spot(anchor)
             x, z = cx + ex, -(cy + ny)
             top = tops_over(views[key], x, z, r.floor)
             if top is not None:
@@ -183,14 +149,14 @@ def census(world_dir, rooms=None, say=None):
                     rows.append({"class": "arrow_buried", "room": k, "dir": direction, "kind": kind, "frame": sframe,
                                  "what": {"clearance": round(clearance, 2), "ground_top": round(top, 2), "floor": round(r.floor, 2),
                                           "at": [round(ex, 2), round(ny, 2)]}})
-        box = piece_box(direction, anchor)
+        box = end.get("footprint") or way_records.piece_box(direction, anchor)
         mine = (mx * GRID, my * GRID)
         b = (box[0] + mine[0], box[1] + mine[1], box[2] + mine[0], box[3] + mine[1])
         hit = []
         for o in w.by_frame.get((frame, storey), ()):
             if o == k:
                 continue
-            _f, ow, os_, owd, oht, _st, _fl = w.rect[o]
+            _f, ow, os_, owd, oht, _st = w.rect[o]
             ox0, oy0, ox1, oy1 = ow * GRID, os_ * GRID, (ow + owd) * GRID, (os_ + oht) * GRID
             if min(b[2], ox1) - max(b[0], ox0) > PIECE_CROSS and min(b[3], oy1) - max(b[1], oy0) > PIECE_CROSS:
                 hit.append(o)
@@ -213,7 +179,7 @@ def bands(counts):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of cave_shell.bin, edges.json.gz and surface.json")
+    ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of ways.json.gz, cave_shell.bin and edges.json.gz")
     ap.add_argument("--room", action="append", help="only the ends of this room (repeatable)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)

@@ -59,7 +59,7 @@ from bake.snapshot_retention import resumable  # noqa: E402  (no numpy: the plan
 WORLD = ("read", "fit", "solve", "land", "fine_field", "write", "planes")   # snapshots.ORDER (that module needs numpy)
 ORDER = ("facts", "godot") + WORLD
 # a code step -> the stage it runs as (manifest.CODE, GODOT_CODE)
-CODE_STAGE = {"facts": "facts", "world": "read", "planes": "planes", "settle": "godot", "census": "godot", "edges": "godot", "ledges": "ledges"}
+CODE_STAGE = {"facts": "facts", "world": "read", "planes": "planes", "settle": "godot", "census": "godot", "edges": "godot", "ledges": "ledges", "ways": "ledges"}
 # The knobs that change how a bake runs, not what it makes (manifest.RUN_KNOBS, not recorded since BAKE.17; an older manifest's are
 # skipped here). PYTHONHASHSEED is pinned to 0 by every entry (world_bake.py, surface_bake.py, planes_faces_stage.py).
 RUN_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
@@ -68,7 +68,7 @@ RUN_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
 GODOT_STEPS = tuple(manifest.GODOT_CODE)                           # settle, census, ledges, edges
 GODOT_CODE_NAMES = {"code:" + step for step in GODOT_STEPS}      # a change of these alone is judged by a probe, not a bake
 STORY_THROUGH = "fine_field"         # the story passes bake read..fine_field (world_bake.py --story-passes: they stop after it)
-NO_STORY = ("arg:ledges",)            # read only by stage 2, which bakes from a snapshot without story passes
+NO_STORY = ("arg:ledges", "arg:ways")            # read only by stage 2, which bakes from a snapshot without story passes
 
 
 def count_from(name, tag):
@@ -452,7 +452,8 @@ def heights_only(world, keep, arguments, state_path=None, environ=None, project=
 
 # Every output a Godot step of the bake writes (manifest.CODE's godot steps): a probe that leaves one out lets a change of that step's
 # code land with no bake (FIX.428: the edge step's door looks landed unbaked, 2026-11-09). tests/test_bake_stale.py holds the two lists equal.
-PROBED = (("settle", "settle_input.json"), ("census", "census_storyoff.json"), ("edges", "edges.json.gz"), ("ledges", "ledges.json"))   # name, file in a keep folder
+PROBED = (("settle", "settle_input.json"), ("census", "census_storyoff.json"), ("edges", "edges.json.gz"), ("ledges", "ledges.json"),
+          ("ways", "ways.json.gz"))   # name, file in a keep folder
 
 
 def probe(world, keep, arguments, state_path=None, environ=None, project=None):
