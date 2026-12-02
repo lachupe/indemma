@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1327"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,6 @@ owner: "unassigned"
 request_id: "96bd1bc3c4c487443194261fe6822b3b"
 requested_at: "2026-12-01T23:34:34Z"
 landed: "159f2e74f873 2026-12-02"
-stage: "user"
-stage_note: "forced to the user without verifier pictures by the user, 2026-12-02: \"Please, force this.\" (the tickets waiting for a screenshot)"
 ---
 
 # MAPEDIT.1327 — Look at this, the houses do not cover the sides they are no approachable from at all. The map is not

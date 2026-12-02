@@ -1,14 +1,12 @@
 ---
 id: "FIX.548"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "dab29d520c54 2026-12-02"
-stage: "user"
-stage_note: "forced to the user without verifier pictures by the user, 2026-12-02: \"Please, force this.\" (the tickets waiting for a screenshot)"
 ---
 
 # FIX.548 — Laid cave mouths that look wrong: boxy mound alone on flat land, liner standing proud, boulder in the opening, see-through shell (118575, 118877, 13045, 880, 5300)

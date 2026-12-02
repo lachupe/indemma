@@ -1,13 +1,11 @@
 ---
 id: "FIX.659"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-12-02: 1151 east no model on the water; 109989 trunk on its deck, no gap; 972 west no hut (no_ground row, which the acceptance allows); the missing houses are a separa"
 verified_before: "2026-12-02"
 ---
 
