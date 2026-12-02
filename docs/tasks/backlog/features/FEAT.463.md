@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "feat/report-button-463"
 ---
 
 # FEAT.463 — Report button in the top bar runs #createticket; a wizard page explains map requests
@@ -35,13 +37,23 @@ Client smokes for the changed HUD/menu parts in quick_gate; the user's look on a
 
 ## Decisions and evidence
 
-- Icon open: the user, "Now sure about the icon."
+- Icon open: the user, "Now sure about the icon." Proposed (worker, 2026-12-02): a drawn flag (pole and pennant) in
+  the corner row's own drawn glyph set (EdgeMenu.GlyphButton, beside the grid, magnifier and menu glyphs), tooltip
+  "Report a map problem here (same as #createticket)". For the user's look.
+- The button asks what is wrong in the prompt field (as the magnifier asks for a room) and runs the answer as the
+  typed line `#createticket TEXT` (CommandRunner.ask_ticket() -> run_typed()): one path, identical requests.
+- No start-up wizard exists yet (FEAT.442, the newcomer guide, is open). The page is built as the guide's first page,
+  src/runtime/hud/guide/map_requests_page.gd, a plain window opened from Game › How map requests work… (beside Data
+  collection program…); FEAT.442 takes its words in when it builds the wizard.
+- The developer capture mark keeps "● capture" and gets a tooltip (the user, 2026-12-02: "capture (with a tooltip!)
+  seems ok").
 
 ## Handoff / resume
 
 Updated: 2026-12-02 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: build in a client worktree after FEAT.462; show the user the icon choice
+Commit: feat/report-button-463
+Implemented: report flag (EdgeMenu.report_button -> HUD › Report a map problem… -> CommandRunner.ask_ticket());
+  MapRequestsPage (Game › How map requests work…); capture mark tooltip
+Validation: mapedit_request_smoke (flag request == typed request), menu_smoke, live_capture_smoke; quick_gate
+Next action: land; show the user the flag icon and the page on a live session
 Blockers / unverified: none

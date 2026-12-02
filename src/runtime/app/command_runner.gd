@@ -375,6 +375,14 @@ func run_typed(text: String) -> void:
 	_begin()
 	engine.run_typed(text)
 
+## The report flag and its menu entry (FEAT.463; the user, 2026-12-02: "leads to the same alias executes that i used at
+## the moment"): the prompt field asks what is wrong, and the answer runs as the typed line `#createticket TEXT`, so the
+## button and the command make one request by one path (SessionController.create_ticket(), MapeditRequest, FindsShare).
+const TICKET_LABEL: String = "map request (what is wrong here?)"
+
+func ask_ticket() -> void:
+	prompt.ask(TICKET_LABEL, "#createticket $0", "", func(text: String) -> void: run_typed("#createticket " + text))
+
 ## Wires an alias row (FEAT.46's AliasButtons, which the HUD no longer stands up; tests/alias_buttons_smoke.gd) to this
 ## engine as the HUD once did.
 func wire_alias_row(row: AliasButtons) -> void:

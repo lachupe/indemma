@@ -25,6 +25,8 @@ var mob_panel: MobPanel
 var settings := SettingsWindow.new()
 ## Its Graphics tab.
 var graphics: GraphicsDialog
+## The guide's page on map requests (FEAT.463), made when first opened.
+var map_requests: MapRequestsPage = null
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
@@ -135,6 +137,10 @@ func build_menu() -> void:
 	entries.add_check(&"game.link", "HUD", "MMapper link", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
+	# The report flag over the minimap (FEAT.463): what is wrong here, then `#createticket` (CommandRunner.ask_ticket()).
+	entries.add(&"project.report", "HUD", "Report a map problem…", commands.ask_ticket, 30)
+	# How map requests work (FEAT.463): the guide's page, beside Data collection program… (FindsShare's, 30).
+	entries.add(&"help.map_requests", "Game", MapRequestsPage.MENU_WORDS, open_map_requests, 31)
 	build_settings_entries(entries)
 	# Minimap: its right-click menu's sections. View: the camera presets, which stay bindable actions; Map: finding a
 	# room, going through an exit, what of the map is shown.
@@ -450,6 +456,8 @@ func build_places(menu: EdgeMenu) -> void:
 	commands.prompt.attach_search(ports.ui.search, ports.ui.results, go)
 	# The magnifier in the minimap's upper row.
 	menu.search_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"map.find"))
+	# The report flag beside it: Report a map problem… (FEAT.463).
+	menu.report_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"project.report"))
 	# The avatar: a left click on the player's portrait opens the profile editor.
 	var frame: UnitFrame = ports.ui.hud.frame
 	frame.gui_input.connect(func(event: InputEvent) -> void:
@@ -459,6 +467,13 @@ func build_places(menu: EdgeMenu) -> void:
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	# The link mark at the top: a click links to MMapper, or unlinks.
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
+
+## Game › How map requests work…: the guide's page on map requests (FEAT.463), made on first use.
+func open_map_requests() -> void:
+	if map_requests == null:
+		map_requests = MapRequestsPage.new()
+		ports.ui.hud.add_child(map_requests)
+	map_requests.open()
 
 ## Opens the Settings window on `tab` ("" for the one last shown).
 func open_settings(tab: String) -> void:
