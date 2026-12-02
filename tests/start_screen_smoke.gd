@@ -67,6 +67,9 @@ func run() -> void:
 		and screen.online_choice.is_ancestor_of(screen.status) and screen.online_choice.is_ancestor_of(screen.link_picker)
 		and screen.offline_choice.is_ancestor_of(screen.offline_button) and screen.default_button() == screen.log_in_button,
 		"Play online holds the MMapper line and is the default; Play offline is its own choice")
+	# The user, 2026-12-02: the Proxy line first, Play online under it, no subtitle or outcome line.
+	check(screen.link_row.get_index() < screen.log_in_button.get_parent().get_index() and screen.link_picker.get_item_text(0) == "MMapper"
+		and screen.link_picker.get_item_text(1) == "Integrated MMapper core", "Proxy: MMapper / Integrated MMapper core, then Play online")
 	check(probe.asked == 1 and "Looking" in screen.status.text, "the window looks for MMapper: '%s'" % screen.status.text)
 	check(link.opened == 0, "starting the game opens no link")
 	check(app.profiles_controller.profile_open(), "the window takes the world's keys as the profile screen does")

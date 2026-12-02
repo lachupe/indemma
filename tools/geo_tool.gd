@@ -275,14 +275,15 @@ func clashes() -> Dictionary:
 ## (OpsWhere.known_lost()), "lost": [{"room": key, "frame", "reason", "known"}], "new": how many are not on that list,
 ## "report": mstale's list and that count}.
 func lost() -> Dictionary:
-	var known: Dictionary = OpsWhere.known_lost()
+	var known: Dictionary[String, String] = OpsWhere.known_lost_rooms(ops)
 	var found: Array[Dictionary] = OpsWhere.lost(ops)
 	var listed: Array = []
 	var fresh: int = 0
 	for item: Dictionary in found:
-		var key: String = SpaceNesting.key_of(catalogue.layout, str(item["room"]))
-		listed.append({"room": key, "frame": str(item["frame"]), "reason": str(item["reason"]), "known": known.has(key)})
-		fresh += 0 if known.has(key) else 1
+		var room: String = str(item["room"])
+		var key: String = SpaceNesting.key_of(catalogue.layout, room)
+		listed.append({"room": key, "frame": str(item["frame"]), "reason": str(item["reason"]), "known": known.has(room)})
+		fresh += 0 if known.has(room) else 1
 	var report: String = OpsWhere.lost_report(ops)
 	if not found.is_empty():
 		report += "\n%d of them not among the known lost places of %s%s" % [fresh, OpsWhere.KNOWN_LOST_PATH,

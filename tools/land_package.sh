@@ -29,6 +29,8 @@
 #   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);
 #   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/stale.py), bakes when it
 #      is, runs the quick gate once and lands. No full tests: those are the verifier's, when the user asks for it.
+#      A red gate whose new reds belong to some branches (tools/package_culprit.py) drops them; the same package resumes
+#      with the rest, first in the queue (FIX.791 9c).
 # Then the next line of the landing queue (<storage>/landing-queue.txt: `NAME [--changelog-file=F] BRANCH ...`) starts at
 # once, so arch never waits for the coordinator between packages.
 # BATCHED BY DEFAULT (the user, 2026-11-15: "always try to bake batches of packages"): as it starts, a package takes every
@@ -162,6 +164,38 @@ next_package() {
   # shellcheck disable=SC2086
   (cd "$here" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- 6>&- > /dev/null 2>&1)
 }
+# 9c (FIX.791): a fix that passed its own gate lands. When the package's quick gate is red (land.sh exit 1) and every red not
+# shared with main (the gate record's new_reds) belongs to some merged branches (tools/package_culprit.py: a branch that edits
+# the red test, else those whose own change picks it), THE SAME PACKAGE goes on without them (skill indemma-run-batch step 6:
+# resumed, never a new one): land/NAME is merged again from the main it started on with the rest, the failed phase is set to
+# `merge` and `--resume NAME` goes first in the landing queue, so specs, found, props and the preflight are checked again and
+# bake/stale.py bakes only what is stale (data/world stays). The dropped branches go back to their sessions (the channel line).
+# On 2026-12-02 one room of one branch stopped six packages in a row. A red no merged branch reaches, one every branch
+# reaches, or a merge of the rest that does not go cleanly fails the package as before, land/NAME as it was.
+drop_red_branches() {
+  local record reds rest=() drop=() b orig
+  record="$(git rev-parse --git-common-dir)/gate-results/$(git rev-parse HEAD).json"
+  [[ -f "$record" && -f tools/package_culprit.py ]] || return 0
+  reds="$(python3 -c 'import json, sys; print(",".join(json.load(open(sys.argv[1])).get("new_reds") or []))' "$record" 2>/dev/null)"
+  [[ -n "$reds" ]] || return 0
+  mapfile -t drop < <(python3 tools/package_culprit.py "--base=$before" "--reds=$reds" "${merged[@]}" 2>> "$log_dir/culprit.log") \
+    || { step "gate red ($reds): no single cause among the merged branches (culprit.log)"; return 0; }
+  (( ${#drop[@]} )) || return 0
+  for b in "${merged[@]}"; do [[ " ${drop[*]} " == *" $b "* ]] || rest+=("$b"); done
+  orig="$(git rev-parse HEAD)"
+  git reset -q --hard "$before"
+  for b in "${rest[@]}"; do
+    if ! git merge -q --no-edit "origin/$b" >> "$log_dir/merge.log" 2>&1; then
+      git merge --abort 2>/dev/null; git reset -q --hard "$orig"
+      step "gate red ($reds) belongs to ${drop[*]}, but the rest does not merge cleanly without it ($b): the package fails whole"
+      return 0
+    fi
+  done
+  merged=("${rest[@]}") dropped+=("${drop[@]}") phase=merge
+  python3 tools/landing_queue.py "--queue=$storage/landing-queue.txt" resume "$name" --no-start >> "$log_dir/culprit.log" 2>&1
+  step "DROPPED for the gate red ($reds): ${drop[*]} (culprit.log); land/$name merged again with the rest, --resume $name next: ${rest[*]}"
+  say "coordinator: package $name: gate red $reds belongs to ${drop[*]}: DROPPED, back to its session; the other ${#rest[@]} branch(es) go on (--resume $name, first in the queue)."
+}
 phase=start
 # A failed package keeps land/$name for --resume (FEAT.326): its tracked leftovers (partial bake outputs) are committed as WIP so the
 # next package in this worktree cannot reset them, and the phase is noted so a resume knows what to redo.
@@ -179,6 +213,9 @@ phase=fetch
 cd "$here" && git fetch -q origin || fail "fetch"
 if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi
 if [[ ! -d "$wt" ]]; then
+  # FIX.789: no new landing worktree (4-7 GB) and so no bake under the disk floor (DISK_FLOOR_GB, machine.conf).
+  source "$here/tools/lib/disk_floor.sh"
+  disk_floor_ok "$here" "package $name (its landing worktree)" || fail "disk floor: under DISK_FLOOR_GB free"
   git worktree add -q -B "land/$name" "$wt" origin/main && (cd "$wt" && tools/worktree_setup.sh > "$log_dir/setup.log" 2>&1) || fail "landing worktree"
 fi
 cd "$wt" || fail "landing worktree"
@@ -367,6 +404,7 @@ keep_log "$log_dir/land.log"
 tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--changelog-file=$changelog"} > "$log_dir/land.log" 2>&1
 code=$?
 tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
+(( code == 1 && ! resume )) && drop_red_branches
 (( code == 0 )) || fail "land.sh exit $code (land.log)"
 rm -f "$log_dir/failed-phase"
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"

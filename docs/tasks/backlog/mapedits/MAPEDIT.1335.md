@@ -1,0 +1,117 @@
+---
+id: "MAPEDIT.1335"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "553498d634ba13a51d43e435c4d8af8d"
+requested_at: "2026-12-01T21:14:23Z"
+---
+
+# MAPEDIT.1335 — may be move this room next to the rooms with exit D into it and just lower it a little bit. Like pla
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "109292",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "109292"
+  },
+  "created_at": "2026-12-01T21:14:23Z",
+  "description": "may be move this room next to the rooms with exit D into it and just lower it a little bit. Like place it on the same storey, but a meter or two lower and open up the cave. Exit down will lead into the submerged cavern",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 5906,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 357.9,
+      "looking_down_degrees": 37.5,
+      "position": [
+        7825.59,
+        24.98,
+        622.29
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "553498d634ba13a51d43e435c4d8af8d",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          515,
+          -71
+        ],
+        "frame": "space:entrance-to-a-tunnel",
+        "size": [
+          1,
+          1
+        ],
+        "storey": -2
+      },
+      "display": {
+        "frame": "space:entrance-to-a-tunnel",
+        "position": [
+          515,
+          -71,
+          -2
+        ]
+      },
+      "key": "mume:12182403",
+      "map_id": "109292",
+      "mmapper_cell": [
+        514,
+        -73,
+        0
+      ],
+      "name": "Submerged Cavern"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-01T21:14:42.968Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera is at about height 25, looking north (heading 358°) and tilted down about 37°. The viewed room is 109292, Submerged Cavern. The camera is looking into it from the south, so the far side is north.
+
+**2. What is drawn:** The picture is very dark, and most of it is black silhouette.
+- **Ground:** A dim, brownish lit floor fills the centre. It looks like a shallow bowl or pit.
+- **Walls:** A pale, rough rim runs around the far (north) and side edges, and it reads as a stone wall or ceiling-like lip. Thin light streaks run along the left and right edges.
+- **Near side (south):** The foreground is almost fully black, with no clear floor or openings visible.
+- **Props and figures:** A small glowing figure stands near the lower-centre of the lit floor, probably a player or creature. A small spike-shaped object sits on the left, about midway up the view. A pale mark is near the lower right edge.
+- **Labels:** None are visible.
+- **Water, stairs, doors:** None are clearly visible. Water is not visible, so the "submerged" nature of the room cannot be confirmed from the image.
+
+**3. What looks wrong against the request:** The request asks for the room to be lowered a meter or two and the cave opened up so that the down exit reads clearly. The picture shows a walled, closed-looking rim on the north and side edges, with no visible opening toward the neighbouring rooms that use exit D. That suggests the cave is still enclosed, which is the thing to open. Whether the floor is lowered relative to its neighbours cannot be judged from this dark image.
+- Also seen: a dark, unlit foreground that hides the south edge; a stray spike on the left wall area; and possible thin floating edge lines along the sides. These are uncertain.
+
+**4. Likely target:** The request most likely points at room 109292, Submerged Cavern (mmapper cell 514, -73, 0), and its walls and floor relative to the rooms that connect to it. Confidence is moderate for the room itself, since it is the viewed room and the only one in the context. Confidence is low for the exact wall or floor pieces, because the image is too dark to resolve them.
+
+_Read at intake on 2026-12-02 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

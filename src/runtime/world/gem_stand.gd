@@ -45,7 +45,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)):
 			lift(leaf, view)
 	# (a gem is something to stand: a model, parts, or a ring; the Dunlending village with its parts lost stood nothing, not even its ring)
-	if carrier(row) != view.id or piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.ringed_row(row):
+	if carrier(row) != view.id or piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):
 		return null
 	var holder := Node3D.new()
 	holder.name = NODE_NAME

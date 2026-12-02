@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the Ettenmoors rim): asks for a ruin look (rubble, ruined walls) for Small Ruin 7304 instead of the house, and its down way to the cellar (space:in-the-dark-cellar): a ruin model or kit and an up/down way, other tracks. Left open.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

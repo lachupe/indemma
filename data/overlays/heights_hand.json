@@ -676,8 +676,8 @@
 			"rooms": [
 				"119699"
 			],
-			"height": 22.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 119699 High Moor (386,-75), the north rim over the tile's west cell (baked 17.3).",
+			"height": 30.0,
+			"reason": "2026-12-01: 30.0 (was 22.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 22.00 to 30.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 119699 High Moor (386,-75), the north rim over the tile's west cell (baked 17.3).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -688,8 +688,8 @@
 			"rooms": [
 				"7058"
 			],
-			"height": 22.5,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7058 Massive Spur above the Waterfall (387,-75): \"heel of rock ... overhanging a lofty waterfall ... a wide bowl-shaped valley ... can be guessed westward\": the rim's highest point over the falls (baked 16.6).",
+			"height": 30.5,
+			"reason": "2026-12-01: 30.5 (was 22.5). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 22.50 to 30.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7058 Massive Spur above the Waterfall (387,-75): \"heel of rock ... overhanging a lofty waterfall ... a wide bowl-shaped valley ... can be guessed westward\": the rim's highest point over the falls (baked 16.6).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -700,8 +700,8 @@
 			"rooms": [
 				"6977"
 			],
-			"height": 20.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6977 High Moors (385,-75), the north rim over the gorge's head (baked 14.3).",
+			"height": 28.0,
+			"reason": "2026-12-01: 28.0 (was 20.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 20.00 to 28.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6977 High Moors (385,-75), the north rim over the gorge's head (baked 14.3).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -712,8 +712,8 @@
 			"rooms": [
 				"120218"
 			],
-			"height": 20.5,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 120218 High Moors (386,-74), behind the north rim; 6978 Dip in the Moors' up exit to it stays (baked 17.1).",
+			"height": 28.5,
+			"reason": "2026-12-01: 28.5 (was 20.5). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 20.50 to 28.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 120218 High Moors (386,-74), behind the north rim; 6978 Dip in the Moors' up exit to it stays (baked 17.1).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -724,8 +724,8 @@
 			"rooms": [
 				"120216"
 			],
-			"height": 20.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 120216 High Moors (387,-74), behind the spur (baked 12.5).",
+			"height": 28.0,
+			"reason": "2026-12-01: 28.0 (was 20.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 20.00 to 28.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 120216 High Moors (387,-74), behind the spur (baked 12.5).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -736,8 +736,8 @@
 			"rooms": [
 				"7487"
 			],
-			"height": 21.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7487 High Moors (386,-77), the south rim over the tile's west cell: the south way down the valley wall starts here, 7996 \"A well built and obvious path leads down the valley wall\" (baked 14.2).",
+			"height": 29.0,
+			"reason": "2026-12-01: 29.0 (was 21.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 21.00 to 29.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7487 High Moors (386,-77), the south rim over the tile's west cell: the south way down the valley wall starts here, 7996 \"A well built and obvious path leads down the valley wall\" (baked 14.2).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -748,8 +748,8 @@
 			"rooms": [
 				"7488"
 			],
-			"height": 21.5,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7488 High Moors (387,-77), the south rim over the tile's east cell (baked 15.2).",
+			"height": 29.5,
+			"reason": "2026-12-01: 29.5 (was 21.5). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 21.50 to 29.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7488 High Moors (387,-77), the south rim over the tile's east cell (baked 15.2).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -760,8 +760,8 @@
 			"rooms": [
 				"7489"
 			],
-			"height": 21.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7489 A Thicket of Silvery Firs (388,-77), the south rim east of the falls (baked 16.5).",
+			"height": 29.0,
+			"reason": "2026-12-01: 29.0 (was 21.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 21.00 to 29.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7489 A Thicket of Silvery Firs (388,-77), the south rim east of the falls (baked 16.5).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -772,8 +772,8 @@
 			"rooms": [
 				"7494"
 			],
-			"height": 20.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7494 Wooded Plateau (389,-76): a sheer drop on three sides, the gorge floor with the south fork to the north (baked 16.5).",
+			"height": 28.0,
+			"reason": "2026-12-01: 28.0 (was 20.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 20.00 to 28.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7494 Wooded Plateau (389,-76): a sheer drop on three sides, the gorge floor with the south fork to the north (baked 16.5).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -784,8 +784,8 @@
 			"rooms": [
 				"7492"
 			],
-			"height": 19.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7492 High Moors (386,-78), space:rivendell-2's front: the moor rising to the rim (baked 14.4).",
+			"height": 27.0,
+			"reason": "2026-12-01: 27.0 (was 19.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 19.00 to 27.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7492 High Moors (386,-78), space:rivendell-2's front: the moor rising to the rim (baked 14.4).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -796,8 +796,8 @@
 			"rooms": [
 				"7491"
 			],
-			"height": 19.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7491 High Moors (387,-78), the moor rising to the rim (baked 15.3).",
+			"height": 27.0,
+			"reason": "2026-12-01: 27.0 (was 19.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 19.00 to 27.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7491 High Moors (387,-78), the moor rising to the rim (baked 15.3).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -808,8 +808,8 @@
 			"rooms": [
 				"7490"
 			],
-			"height": 18.5,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7490 High Moor (388,-78), the moor rising to the rim (baked 15.3).",
+			"height": 26.5,
+			"reason": "2026-12-01: 26.5 (was 18.5). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 18.50 to 26.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 7490 High Moor (388,-78), the moor rising to the rim (baked 15.3).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -820,8 +820,8 @@
 			"rooms": [
 				"6943"
 			],
-			"height": 17.0,
-			"reason": "The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6943 High Moors (385,-78), the moor west of the front (baked 14.1).",
+			"height": 25.0,
+			"reason": "2026-12-01: 25.0 (was 17.0). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 17.00 to 25.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6943 High Moors (385,-78), the moor west of the front (baked 14.1).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -856,8 +856,8 @@
 			"rooms": [
 				"6969"
 			],
-			"height": 9.8,
-			"reason": "FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6969 Rapids in the River Bruinen: 9.8, the foot of the great fall and the top of the rapids (was 10.5). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6969 Rapids in the River Bruinen (385,-76), where the river leaves the valley westward, level with the South Fork below it (6944, 10.5; baked 12.1, over it).",
+			"height": 6.0,
+			"reason": "2026-12-01: 6.0 (was 9.8). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rapids under the great fall: 9.80 to 6.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6969 Rapids in the River Bruinen: 9.8, the foot of the great fall and the top of the rapids (was 10.5). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6969 Rapids in the River Bruinen (385,-76), where the river leaves the valley westward, level with the South Fork below it (6944, 10.5; baked 12.1, over it).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -868,8 +868,8 @@
 			"rooms": [
 				"6945"
 			],
-			"height": 8.6,
-			"reason": "FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6945 River Bruinen: 8.6, the foot of the rapids (was 10.5); the reach downstream is let down to it, over the Meeting of the Forks 6303 (8.2). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6945 River Bruinen (385,-77), below the rapids (baked 12.1, over 6944 10.5 downstream).",
+			"height": 4.8,
+			"reason": "2026-12-01: 4.8 (was 8.6). MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement. Before: FIX.308 / MAPEDIT.903 step 1 (the user, 2026-11-29, Cities Icons: \"retire the model and i guess prepare the valley according to the lore\"; depth \"try to make it higher\"; the water is lowered, never the banks raised, ADR 0033 and ADR 0171): the South Fork runs downhill westward round the Ford (7181 14.3 down to 7135 13.85, 0.05 a room; the solve had it climb 7068 12.94 to 7065 14.0 and fall 3.2 at 7065->7064, one cell upstream of its fall), the great fall at the Roaring Waterfall 7136 (LM.rivendell-falls: 7135 to 6969, drop 4.0) and the Rapids a real step (6969 to 6945, drop 1.2); the rim rooms (HS.60-72) keep their floors. 6945 River Bruinen: 8.6, the foot of the rapids (was 10.5); the reach downstream is let down to it, over the Meeting of the Forks 6303 (8.2). Undo: put the height back to 10.5. The user, 2026-10-30: \"get the terrain right ... there is a hill next to fornost ... There must be a valley right at rivendell ... adjust the terrain, get it right to the lore. Then we will have to consider how to place city icons\". Rivendell (FIX.308, space:rivendell-2's valley tile over (386,-76) and (387,-76)): the user: \"Start at rivendell 2 room spot, and follow the room descriptions and river logic - where the water starts, how the valley may be build and squeezed in our terrain. How the moors approach in.\" The valley is sunk into the High Moors (the place reading: \"hidden green valley sunk into the High Moors\"; 8001: \"A river runs through the centre of the valley, several hundred feet below\"); the South Fork comes from the east at the Ford in the Bruinen (7066, 10.9), falls into the valley at the Roaring Waterfall (7136, a deathtrap at (387,-76)) and leaves it west at the Rapids (6969) into the gorge (20660 Small Rapids: \"towering walls of stone\") on toward the Ford of Bruinen. The baked moors round the tile stood 12.5..17.3, 1..6 over the river (10.5..12.1): a dip, not a valley. The rim is raised to about 10 over the river, the moors rising to it from the Path to the Misty Mountains. Undo: drop the Rivendell statements (HS.60..) and bake again. 6945 River Bruinen (385,-77), below the rapids (baked 12.1, over 6944 10.5 downstream).",
 			"author": "the user (asked: \"adjust the terrain, get it right to the lore\", 2026-10-30); the heights from the rooms' words",
 			"made": "2026-10-30",
 			"request": "FIX.308"
@@ -3618,6 +3618,1676 @@
 			"author": "the user",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.1106"
+		},
+		{
+			"id": "HS.823",
+			"kind": "at",
+			"rooms": ["6249"],
+			"height": 3.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Ford of Bruinen and its reach: 7.51 to 3.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.824",
+			"kind": "at",
+			"rooms": ["6281"],
+			"height": 3.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the bend below the Ford: 6.76 to 3.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.825",
+			"kind": "at",
+			"rooms": ["6282"],
+			"height": 3.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the bend below the Ford: 6.76 to 3.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.826",
+			"kind": "at",
+			"rooms": ["6283"],
+			"height": 3.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Ford of Bruinen and its reach: 7.51 to 3.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.827",
+			"kind": "at",
+			"rooms": ["6284"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.828",
+			"kind": "at",
+			"rooms": ["6302"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.829",
+			"kind": "at",
+			"rooms": ["6303"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.830",
+			"kind": "at",
+			"rooms": ["6304"],
+			"height": 4.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.831",
+			"kind": "at",
+			"rooms": ["6305"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.832",
+			"kind": "at",
+			"rooms": ["6757"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.833",
+			"kind": "at",
+			"rooms": ["6758"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.834",
+			"kind": "at",
+			"rooms": ["6759"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.835",
+			"kind": "at",
+			"rooms": ["6760"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.836",
+			"kind": "at",
+			"rooms": ["6762"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.837",
+			"kind": "at",
+			"rooms": ["6763"],
+			"height": 4.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Meeting of the Forks and its reach: 8.20 to 4.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.838",
+			"kind": "at",
+			"rooms": ["6924"],
+			"height": 3.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the Ford of Bruinen and its reach: 7.51 to 3.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.839",
+			"kind": "at",
+			"rooms": ["6934"],
+			"height": 20.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 12.56 to 20.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.840",
+			"kind": "at",
+			"rooms": ["6935"],
+			"height": 22.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 14.56 to 22.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.841",
+			"kind": "at",
+			"rooms": ["6936"],
+			"height": 24.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 16.67 to 24.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.842",
+			"kind": "at",
+			"rooms": ["6940"],
+			"height": 4.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.843",
+			"kind": "at",
+			"rooms": ["6941"],
+			"height": 4.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.844",
+			"kind": "at",
+			"rooms": ["6942"],
+			"height": 22.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 14.38 to 22.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.845",
+			"kind": "at",
+			"rooms": ["6944"],
+			"height": 4.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the South Fork below the rapids: 8.59 to 4.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.846",
+			"kind": "at",
+			"rooms": ["6946"],
+			"height": 22.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 17.78 to 22.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.847",
+			"kind": "at",
+			"rooms": ["6947"],
+			"height": 19.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.95 to 19.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.848",
+			"kind": "at",
+			"rooms": ["6961"],
+			"height": 18.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 16.85 to 18.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.849",
+			"kind": "at",
+			"rooms": ["6962"],
+			"height": 16.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 11.28 to 16.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.850",
+			"kind": "at",
+			"rooms": ["6971"],
+			"height": 22.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 14.94 to 22.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.851",
+			"kind": "at",
+			"rooms": ["6972"],
+			"height": 26.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 18.26 to 26.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.852",
+			"kind": "at",
+			"rooms": ["6975"],
+			"height": 19.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 14.72 to 19.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.853",
+			"kind": "at",
+			"rooms": ["6976"],
+			"height": 23.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 15.75 to 23.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.854",
+			"kind": "at",
+			"rooms": ["6978"],
+			"height": 21.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 13.53 to 21.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.855",
+			"kind": "at",
+			"rooms": ["6979"],
+			"height": 13.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 8.69 to 13.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.856",
+			"kind": "at",
+			"rooms": ["6980"],
+			"height": 14.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 9.61 to 14.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.857",
+			"kind": "at",
+			"rooms": ["6981"],
+			"height": 4.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen above the Meeting: 8.76 to 4.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.858",
+			"kind": "at",
+			"rooms": ["6982"],
+			"height": 4.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen above the Meeting: 8.76 to 4.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.859",
+			"kind": "at",
+			"rooms": ["6983"],
+			"height": 4.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen above the Meeting: 8.76 to 4.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.860",
+			"kind": "at",
+			"rooms": ["6984"],
+			"height": 12.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 10.33 to 12.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.861",
+			"kind": "at",
+			"rooms": ["6985"],
+			"height": 4.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen above the Meeting: 8.76 to 4.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.862",
+			"kind": "at",
+			"rooms": ["7008"],
+			"height": 5.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen at its west spur: 9.13 to 5.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.863",
+			"kind": "at",
+			"rooms": ["7009"],
+			"height": 5.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen at its west spur: 9.13 to 5.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.864",
+			"kind": "at",
+			"rooms": ["7010"],
+			"height": 5.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen at its west spur: 9.13 to 5.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.865",
+			"kind": "at",
+			"rooms": ["7011"],
+			"height": 5.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen at its west spur: 9.13 to 5.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.866",
+			"kind": "at",
+			"rooms": ["7012"],
+			"height": 4.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen above the Meeting: 8.76 to 4.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.867",
+			"kind": "at",
+			"rooms": ["7013"],
+			"height": 4.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the North Bruinen above the Meeting: 8.76 to 4.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.868",
+			"kind": "at",
+			"rooms": ["7030"],
+			"height": 22.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 17.08 to 22.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.869",
+			"kind": "at",
+			"rooms": ["7031"],
+			"height": 27.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 19.02 to 27.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.870",
+			"kind": "at",
+			"rooms": ["7032"],
+			"height": 30.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 22.11 to 30.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.871",
+			"kind": "at",
+			"rooms": ["7033"],
+			"height": 24.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 15.96 to 24.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.872",
+			"kind": "at",
+			"rooms": ["7034"],
+			"height": 26.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 18.47 to 26.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.873",
+			"kind": "at",
+			"rooms": ["7035"],
+			"height": 23.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 18.73 to 23.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.874",
+			"kind": "at",
+			"rooms": ["7036"],
+			"height": 19.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.47 to 19.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.875",
+			"kind": "at",
+			"rooms": ["7042"],
+			"height": 26.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 21.57 to 26.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.876",
+			"kind": "at",
+			"rooms": ["7043"],
+			"height": 27.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 19.00 to 27.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.877",
+			"kind": "at",
+			"rooms": ["7044"],
+			"height": 24.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 16.41 to 24.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.878",
+			"kind": "at",
+			"rooms": ["7045"],
+			"height": 22.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 14.90 to 22.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.879",
+			"kind": "at",
+			"rooms": ["7046"],
+			"height": 28.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 20.70 to 28.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.880",
+			"kind": "at",
+			"rooms": ["7047"],
+			"height": 18.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 13.07 to 18.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.881",
+			"kind": "at",
+			"rooms": ["7048"],
+			"height": 20.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 18.09 to 20.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.882",
+			"kind": "at",
+			"rooms": ["7054"],
+			"height": 18.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 16.20 to 18.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.883",
+			"kind": "at",
+			"rooms": ["7055"],
+			"height": 20.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 15.14 to 20.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.884",
+			"kind": "at",
+			"rooms": ["7056"],
+			"height": 26.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 18.42 to 26.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.885",
+			"kind": "at",
+			"rooms": ["7061"],
+			"height": 18.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 10.92 to 18.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.886",
+			"kind": "at",
+			"rooms": ["7062"],
+			"height": 19.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 14.64 to 19.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.887",
+			"kind": "at",
+			"rooms": ["7063"],
+			"height": 14.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 12.40 to 14.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.888",
+			"kind": "at",
+			"rooms": ["7069"],
+			"height": 24.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 16.15 to 24.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.889",
+			"kind": "at",
+			"rooms": ["7070"],
+			"height": 25.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 17.33 to 25.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.890",
+			"kind": "at",
+			"rooms": ["7071"],
+			"height": 21.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 16.52 to 21.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.891",
+			"kind": "at",
+			"rooms": ["7072"],
+			"height": 19.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.08 to 19.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.892",
+			"kind": "at",
+			"rooms": ["7122"],
+			"height": 23.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 21.18 to 23.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.893",
+			"kind": "at",
+			"rooms": ["7124"],
+			"height": 25.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 17.92 to 25.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.894",
+			"kind": "at",
+			"rooms": ["7125"],
+			"height": 25.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 16.99 to 25.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.895",
+			"kind": "at",
+			"rooms": ["7128"],
+			"height": 25.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 23.71 to 25.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.896",
+			"kind": "at",
+			"rooms": ["7129"],
+			"height": 22.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 17.04 to 22.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.897",
+			"kind": "at",
+			"rooms": ["7130"],
+			"height": 24.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 16.53 to 24.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.898",
+			"kind": "at",
+			"rooms": ["7136"],
+			"height": 20.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 12.62 to 20.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.899",
+			"kind": "at",
+			"rooms": ["7138"],
+			"height": 23.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 15.46 to 23.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.900",
+			"kind": "at",
+			"rooms": ["7139"],
+			"height": 24.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 16.37 to 24.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.901",
+			"kind": "at",
+			"rooms": ["7141"],
+			"height": 23.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 15.16 to 23.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.902",
+			"kind": "at",
+			"rooms": ["7142"],
+			"height": 22.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 14.73 to 22.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.903",
+			"kind": "at",
+			"rooms": ["7143"],
+			"height": 24.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 15.95 to 24.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.904",
+			"kind": "at",
+			"rooms": ["7144"],
+			"height": 23.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 15.82 to 23.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.905",
+			"kind": "at",
+			"rooms": ["7146"],
+			"height": 20.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 15.55 to 20.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.906",
+			"kind": "at",
+			"rooms": ["7147"],
+			"height": 24.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 16.09 to 24.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.907",
+			"kind": "at",
+			"rooms": ["7148"],
+			"height": 24.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 16.54 to 24.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.908",
+			"kind": "at",
+			"rooms": ["7150"],
+			"height": 21.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 16.04 to 21.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.909",
+			"kind": "at",
+			"rooms": ["7151"],
+			"height": 19.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 14.73 to 19.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.910",
+			"kind": "at",
+			"rooms": ["7152"],
+			"height": 19.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.13 to 19.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.911",
+			"kind": "at",
+			"rooms": ["7153"],
+			"height": 17.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 15.51 to 17.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.912",
+			"kind": "at",
+			"rooms": ["7154"],
+			"height": 19.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.92 to 19.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.913",
+			"kind": "at",
+			"rooms": ["7155"],
+			"height": 24.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 19.53 to 24.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.914",
+			"kind": "at",
+			"rooms": ["7156"],
+			"height": 29.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 21.57 to 29.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.915",
+			"kind": "at",
+			"rooms": ["7157"],
+			"height": 30.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 22.11 to 30.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.916",
+			"kind": "at",
+			"rooms": ["7278"],
+			"height": 25.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 20.63 to 25.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.917",
+			"kind": "at",
+			"rooms": ["7279"],
+			"height": 33.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 25.23 to 33.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.918",
+			"kind": "at",
+			"rooms": ["7280"],
+			"height": 39.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 31.21 to 39.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.919",
+			"kind": "at",
+			"rooms": ["7281"],
+			"height": 34.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 26.63 to 34.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.920",
+			"kind": "at",
+			"rooms": ["7282"],
+			"height": 32.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 27.79 to 32.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.921",
+			"kind": "at",
+			"rooms": ["7285"],
+			"height": 24.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 22.25 to 24.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.922",
+			"kind": "at",
+			"rooms": ["7289"],
+			"height": 26.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 24.93 to 26.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.923",
+			"kind": "at",
+			"rooms": ["7290"],
+			"height": 24.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 22.50 to 24.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.924",
+			"kind": "at",
+			"rooms": ["7291"],
+			"height": 22.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 20.93 to 22.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.925",
+			"kind": "at",
+			"rooms": ["7292"],
+			"height": 25.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 20.72 to 25.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.926",
+			"kind": "at",
+			"rooms": ["7293"],
+			"height": 20.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 18.77 to 20.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.927",
+			"kind": "at",
+			"rooms": ["7294"],
+			"height": 23.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 18.49 to 23.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.928",
+			"kind": "at",
+			"rooms": ["7295"],
+			"height": 34.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 26.16 to 34.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.929",
+			"kind": "at",
+			"rooms": ["7296"],
+			"height": 26.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 21.13 to 26.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.930",
+			"kind": "at",
+			"rooms": ["7297"],
+			"height": 24.1,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 19.09 to 24.1 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.931",
+			"kind": "at",
+			"rooms": ["7319"],
+			"height": 28.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 26.25 to 28.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.932",
+			"kind": "at",
+			"rooms": ["7320"],
+			"height": 20.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 18.74 to 20.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.933",
+			"kind": "at",
+			"rooms": ["7321"],
+			"height": 26.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 21.71 to 26.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.934",
+			"kind": "at",
+			"rooms": ["7322"],
+			"height": 28.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 26.30 to 28.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.935",
+			"kind": "at",
+			"rooms": ["7323"],
+			"height": 23.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 21.73 to 23.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.936",
+			"kind": "at",
+			"rooms": ["7325"],
+			"height": 23.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 18.01 to 23.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.937",
+			"kind": "at",
+			"rooms": ["7335"],
+			"height": 20.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 15.27 to 20.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.938",
+			"kind": "at",
+			"rooms": ["7336"],
+			"height": 23.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 18.40 to 23.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.939",
+			"kind": "at",
+			"rooms": ["7337"],
+			"height": 25.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 17.90 to 25.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.940",
+			"kind": "at",
+			"rooms": ["7338"],
+			"height": 24.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 16.22 to 24.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.941",
+			"kind": "at",
+			"rooms": ["7339"],
+			"height": 25.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 17.90 to 25.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.942",
+			"kind": "at",
+			"rooms": ["7340"],
+			"height": 23.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 15.38 to 23.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.943",
+			"kind": "at",
+			"rooms": ["7341"],
+			"height": 22.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 14.78 to 22.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.944",
+			"kind": "at",
+			"rooms": ["7342"],
+			"height": 22.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 14.27 to 22.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.945",
+			"kind": "at",
+			"rooms": ["7343"],
+			"height": 22.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 14.83 to 22.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.946",
+			"kind": "at",
+			"rooms": ["7344"],
+			"height": 22.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 14.65 to 22.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.947",
+			"kind": "at",
+			"rooms": ["7345"],
+			"height": 22.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 14.83 to 22.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.948",
+			"kind": "at",
+			"rooms": ["7346"],
+			"height": 19.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.53 to 19.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.949",
+			"kind": "at",
+			"rooms": ["7350"],
+			"height": 22.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 14.64 to 22.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.950",
+			"kind": "at",
+			"rooms": ["7351"],
+			"height": 22.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 14.28 to 22.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.951",
+			"kind": "at",
+			"rooms": ["7352"],
+			"height": 23.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 15.20 to 23.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.952",
+			"kind": "at",
+			"rooms": ["7353"],
+			"height": 25.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 2 cell(s) from the gorge, +8: 17.64 to 25.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.953",
+			"kind": "at",
+			"rooms": ["7354"],
+			"height": 20.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 15.75 to 20.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.954",
+			"kind": "at",
+			"rooms": ["7355"],
+			"height": 22.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 17.76 to 22.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.955",
+			"kind": "at",
+			"rooms": ["7356"],
+			"height": 24.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 19.51 to 24.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.956",
+			"kind": "at",
+			"rooms": ["7357"],
+			"height": 23.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 18.67 to 23.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.957",
+			"kind": "at",
+			"rooms": ["7358"],
+			"height": 21.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 19.74 to 21.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.958",
+			"kind": "at",
+			"rooms": ["7368"],
+			"height": 26.0,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 24.05 to 26.0 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.959",
+			"kind": "at",
+			"rooms": ["7369"],
+			"height": 26.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 24.77 to 26.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.960",
+			"kind": "at",
+			"rooms": ["7370"],
+			"height": 19.9,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.94 to 19.9 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.961",
+			"kind": "at",
+			"rooms": ["7379"],
+			"height": 25.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 23.32 to 25.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.962",
+			"kind": "at",
+			"rooms": ["7380"],
+			"height": 25.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 23.83 to 25.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.963",
+			"kind": "at",
+			"rooms": ["7493"],
+			"height": 25.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 1 cell(s) from the gorge, +8: 17.83 to 25.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.964",
+			"kind": "at",
+			"rooms": ["7495"],
+			"height": 19.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 14.65 to 19.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.965",
+			"kind": "at",
+			"rooms": ["7496"],
+			"height": 20.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 15.54 to 20.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.966",
+			"kind": "at",
+			"rooms": ["7497"],
+			"height": 21.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 16.46 to 21.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.967",
+			"kind": "at",
+			"rooms": ["7498"],
+			"height": 14.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 12.82 to 14.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.968",
+			"kind": "at",
+			"rooms": ["7499"],
+			"height": 16.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 14.56 to 16.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.969",
+			"kind": "at",
+			"rooms": ["7500"],
+			"height": 17.5,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 15.48 to 17.5 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.970",
+			"kind": "at",
+			"rooms": ["7506"],
+			"height": 17.7,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 15.72 to 17.7 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.971",
+			"kind": "at",
+			"rooms": ["7507"],
+			"height": 14.4,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 12.43 to 14.4 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.972",
+			"kind": "at",
+			"rooms": ["15575"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.973",
+			"kind": "at",
+			"rooms": ["15576"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.974",
+			"kind": "at",
+			"rooms": ["15584"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.975",
+			"kind": "at",
+			"rooms": ["15585"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.976",
+			"kind": "at",
+			"rooms": ["15599"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.977",
+			"kind": "at",
+			"rooms": ["15600"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.978",
+			"kind": "at",
+			"rooms": ["15607"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.979",
+			"kind": "at",
+			"rooms": ["15608"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.980",
+			"kind": "at",
+			"rooms": ["15609"],
+			"height": 2.8,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): water, the rejuvenated Bruinen down to the next fall (15610): 6.26 to 2.8 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.981",
+			"kind": "at",
+			"rooms": ["20645"],
+			"height": 18.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 16.25 to 18.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.982",
+			"kind": "at",
+			"rooms": ["97157"],
+			"height": 25.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 20.35 to 25.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.983",
+			"kind": "at",
+			"rooms": ["97452"],
+			"height": 19.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 17.62 to 19.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.984",
+			"kind": "at",
+			"rooms": ["99911"],
+			"height": 25.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 23.20 to 25.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.985",
+			"kind": "at",
+			"rooms": ["99912"],
+			"height": 21.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 19.30 to 21.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.986",
+			"kind": "at",
+			"rooms": ["99936"],
+			"height": 25.6,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 23.62 to 25.6 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.987",
+			"kind": "at",
+			"rooms": ["101155"],
+			"height": 21.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 4 cell(s) from the gorge, +2: 19.30 to 21.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.988",
+			"kind": "at",
+			"rooms": ["115095"],
+			"height": 22.2,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 17.15 to 22.2 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
+		},
+		{
+			"id": "HS.989",
+			"kind": "at",
+			"rooms": ["116020"],
+			"height": 21.3,
+			"reason": "MAPEDIT.903 / FIX.308 depth round (the user, 2026-11-30, on the vale's pictures: \"The waterfall and rapids do no seem that big and deadly\", choosing \"Both, raise the rims and sink the Bruinen\"; 2026-12-01, asked whether to stop at the Ford: \"Sink through the Ford (Recommended)\"): land, 3 cell(s) from the gorge, +5: 16.34 to 21.3 (water lowered, never banks raised, ADR 0033 and ADR 0171; the rims rise as land, tapering out). Undo: drop this statement.",
+			"author": "the user",
+			"made": "2026-12-01",
+			"request": "MAPEDIT.903"
 		}
 	]
 }

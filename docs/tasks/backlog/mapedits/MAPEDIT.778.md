@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker me-1201d, 2026-12-01: Rivendell (105219 White Platform with a Pavilion), the Cities track's, and flicker is block B8 (its proof room: props flush with the floor); skipped here.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

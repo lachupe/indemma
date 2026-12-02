@@ -213,7 +213,9 @@ func check_schema() -> void:
 		if not said.is_empty():
 			towns[area] = said
 		check(OverlaySchema.patch_error(regions["areas"][area]).is_empty(), "The area %s is valid" % area)
-	check(towns == {"the Grey Havens": "elven"}, "and of the Grey Havens' region only the Havens' own area is elven, not the Lhun Valley or the Tower Hills: %s" % [towns])
+	# A rule, not today's list (FIX.559: an exact dictionary went red when the Blue Mountains became dwarven, rightly).
+	check(towns.get("the Grey Havens", "") == "elven" and towns.get("the Lhun Valley", "") != "elven" and towns.get("the Tower Hills", "") != "elven",
+		"and of the Grey Havens' region only the Havens' own area is elven, not the Lhun Valley or the Tower Hills: %s" % [towns])
 
 ## A map of made-up rooms: a dwarven delving (region), an elven town (region) and a town of Men.
 func build_map() -> MapCatalogue:

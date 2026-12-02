@@ -91,3 +91,7 @@ the land). For the user's eye: MAPEDIT.10-15257-play, -wide, -from-north (before
 ### 2026-10-15 the user's look (session mume-cf)
 
 The Redhorn Pass in the game (main before the bake-mapedits land bake): "Redhorn looks good now, i didn't check the descs, but it impresses at least." No boulder floats and the land is mountain: accepted. The pending bake (MAPEDIT.8/11 drops and walls) changes the land round 15257/15279; a look after it lands is MAPEDIT.8's. Status: done.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

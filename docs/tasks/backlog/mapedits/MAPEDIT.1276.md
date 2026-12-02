@@ -86,3 +86,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. In the Tree 14631 one cell west, (347,-168) storey 1, over A Mountain Ridge 14702 (its way up); south it sits over the ledge 14676. Undo: drop the 14631 line. Visual acceptance: pending.
 
 Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

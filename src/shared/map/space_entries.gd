@@ -267,6 +267,10 @@ static func list_portals(layout: MapLayout, only: Array[StringName] = []) -> voi
 				var door_size: Variant = null
 				if door.has("hand_at"):
 					door_at = ((door["hand_at"] as Vector2) - layout.centre_of(outside)) * Grid.SIZE
+				else:
+					# A hand's room place of the way ("exit:<side>" with `at`, FIX.555, 5706 west): its place along the side is the
+					# front's, where the bake lays the pocket and the game stands the model (LocalSpaceRoot.side_door_stand()).
+					door_at = RoomPositions.hand_exit_at(layout, outside, direction)
 				if door.has("size"):
 					door_size = Vector2.ONE * float(door["size"])
 				var side_front: Dictionary = hand_front(direction, layout.dims_of(outside), door_at, door_size)

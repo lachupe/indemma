@@ -1,0 +1,222 @@
+---
+id: "FIX.798"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
+kind: fix
+priority: P1 (proposal). It is the class behind FIX.499 (open since 2026-11-14, P1) and about 35 open map edits.
+Supersedes: FIX.499 (fold it in; its acceptance is step 3 here).
+Notes: findings/terrain.md (evidence, censuses, rooms). main at 2ee3a12a3, world of 2026-12-02.
+
+## Problem
+
+The room's words about land and growth are read, quoted, checked and stored (lc-3: `form`, `sides`, `trees`, cover accents,
+name facts). But the two things that decide what the player sees do not take them as inputs:
+
+1. **Heights.** `bake/landform_field.py:hill_lifts()` lifts a hill member only where it has a CLOSED side to non-hill land.
+   A summit gets no height from being a summit. 116754 "Isolated Rocky Hill" (hilltop 0.7, one-member hill, sides walk/smooth/open)
+   has `landform: crown, hill_lift: 0.0` and stands 11.5 under its north neighbour's 12.8. 112047 "Forested Mountain Peak" stands
+   28.8 under its west neighbour's 29.2. On main's world 718 of 1490 summits are not even 0.5 over every room round their hill.
+2. **Cliffs.** `bake/closed_sides.py:keep_fact_words()` turns a word cliff into the side's letter (C) and `fact_words`; the step
+   between the rooms comes from a solve where a cliff without a number asks nothing, and a `face` edge counts only inside a hill
+   body. 175 of 1174 word-cliff sides with a room across stand under 2.3 units, 85 under 1.0 (248 west: "cliff", 0.34, letter F).
+   The room record read "Drawn" off the letter (`heights.json:sides` "C/R"), so the panel said DRAWN CLIFF NORTH over a bank
+   (MAPEDIT.652).
+3. **Growth.** `src/runtime/rooms/terrain_dressing.gd:build_details()` plants by `match terrain`; the count is
+   `forest_stand.gd:kind_of()` (a region table and four name words, data/render/forest_density.json); a region's `canopy` makes
+   every room a dark wood. The read `trees` row (density none..impenetrable, canopy, age; about 29.7k rooms in
+   data/overlays/readings_land.json.gz) has no reader in bake/ or src/. Accents (thicket, thorns) reach the paint and the side
+   barriers only. So: 14630 read "thick, closed" stands a handful of trees; 115499 read "scattered ... a few smaller ones still
+   living" is a dark wood; 112047 (MOUNTAINS, "Towering trees") can never have a tree; 112121 read "thicket, whole" has it on the
+   sides only.
+4. **Where a room is solved.** The 124 land rooms of miniatures (found.json `bake.land_rooms`) have no `positions` row, so
+   `bake/room_heights.py:room_heights()` (`prior_of(rooms[i]["x"], rooms[i]["y"])`) seeds them at MMapper's cell, not where they
+   are drawn; a displaced patch's long ways are cut from the solve, and `bake/miniature_levels.py:level_of()` ("cells") keeps the
+   median of its own planes. space:dense-forest (17534-17538) stands at 41.3 in one cell whose neighbours are 26-33: the cone
+   hill of MAPEDIT.1152.
+5. **The hand's height statements say half of what was asked.** `level` has no anchor (HS.822: the high bank 11923 came DOWN from
+   2.25 to 1.05 to meet 11897; `held: true`; the deck 11924 at 2.64 now hangs over both banks). `at` pins a number where the ask
+   was "the local top" (HS.756 held, the peak is lower than its neighbour). `above` has no upper bound (HS.771: 3 asked, 25 got).
+
+## Why it was possible
+
+- The readings were built as DATA ("first step: data only") with no rule that a stored field must have a consumer. `trees` is
+  validated by tools/land_fields.py check_trees() and scored by tools/lc_score.py, so every gate is green while nothing draws it.
+- Rule 1 of the land compiler (2026-11-12) made passability the only source of shape: "height is only a means". Right for closed
+  sides; it left names like Hill, Peak, Knoll and forms like hilltop without any height rule. `side_forms()` still labels the room
+  `crown`, so the data looks as if the rule ran.
+- Two descriptions of one side: the letter (from the words) and the step (from the solve). Nothing ties them; the "Drawn" claim
+  read the first.
+- Two positions of one room (MMapper's cell, the drawn rect) with no single accessor; route A (2026-11-29) fixed the land
+  compiler's reads, not the height solve's prior.
+- Planting has two deciders (terrain match, region canopy) written before the readings existed; the readings were added beside
+  them (cover paint) instead of replacing them.
+- Tests guard that readings parse and that hills with closed sides lift. No test states "what the words ask is met or listed".
+
+## Why it was hard to fix
+
+- For 7 of the 9 broken tickets nothing was tried. MAPEDIT.1155, 1159, 1162 and 1194 say in their records "there is no hand layer
+  for trees on a room ... Left open"; 1152 and 1275 have no outcome. The 2026-12-01 sweep staged them as landed. There was no lever,
+  so a map-edit worker could not fix them, and the class ticket (the "vegetation track") was never filed.
+- FIX.499 was filed as the class on 2026-11-14 with "Commit: none"; the only landing under it (ae3ecfe30) reworded the panel. The
+  room itself got a per-room statement (HS.658). The class count never ran.
+- The per-room fixes used the hand statements, which cannot carry the ask (Problem 5), and their check (`held`) passed on the
+  literal half. HS.822 was written, baked, reported held, and made the bridge worse. HS.756 held while its neighbour passed it.
+- Heights need a full bake to see; workers do not bake; the tickets say "unverified until the bake" and nobody returned.
+
+## Solution
+
+One idea: **every land or growth word the reading holds becomes an ASK with one owner, and the bake writes for each ask
+"met" or "not met, because ..."**. The count of unmet asks without a reason is the contract, ratcheted to 0.
+
+1. **The ask table** (new, `bake/land_asks.py`, written to data/world/land_asks.json by the bake). One row per room and ask,
+   built from room_land.json.gz, readings_land.json.gz, name facts and the hand layers:
+   `top` (summit of a hill body: over every non-member room and room-less cell round the body by PROMINENCE[knoll|hill|peak]),
+   `face` (side: the high room over the low by FACE_LEAST or the words' size), `flat` (a room whose form is flat/valley_floor inside
+   a patch: within a step of its walked neighbours), `trees` (density, canopy), `under` (thicket/brush: none|patches|whole),
+   `bare` (name or words: Bald, barren, treeless). Each row: room, kind, value, source (lc-3 | name | hand), quote, and after the
+   bake `met`, `got`, `why`.
+2. **Heights: tops.** In `bake/landform_field.py:hill_lifts()` add the prominence rule for `top` asks (summits first, flanks by
+   the existing smooth-inside rule; walks stay walkable through the existing clamps; FACE_LIFT_MOST stays the cap and what it
+   cuts is listed `why: capped`). Remove the "crown with hill_lift 0" state: a crown either stands or is listed.
+3. **Heights: faces (FIX.499).** Every room_land `face` edge and every wall-kind `fact_words` side becomes a row of the story's
+   solve through the existing `landform_field.face_rows()` shape, hill or not. The side letter is then derived from the solved
+   step in ONE place (delete the write of the letter from words in bake/closed_sides.py; `fact_words` stays as the look only).
+   "Drawn" = a face in planes_faces.json on that side of at least the ask: one function, used by tools/room_record.py,
+   tools/room_notes.py (the panel) and the verifier.
+4. **Heights: one position.** One accessor `drawn_cell(room)` (realised rect centre, else positions, else the map cell) used by
+   room_heights()'s prior, at_cell and every "who stands beside" read. For a displaced space with land rooms, replace the cut
+   long ways by a clamp from each front room to the room it enters (a walked step unless the way's words say up or down).
+   Delete the "cells" median branch in miniature_levels.level_of() for spaces that have a front room on the land.
+5. **Hand statements carry the intent.** bake/hand_layers.py: `level` requires `anchor` (the room that stays); new kind `top`
+   (rooms [X], by_at_least B: X over every room round it), which replaces `at` wherever the reason says peak/top (migrate the 93
+   `at` rows by their reason, the rest stay); `above` takes optional `by_at_most`. A bridge deck's ends join the solve: deck end
+   floor within STEP_MAX of the room it leads to, one rule in bake/settle.py for every bridge (no per-bridge statements).
+   `held` is true only when every part holds; a statement with `request` blocks its ticket's stage until held.
+6. **Growth: one record, one reader.** bake/cover_stage.py writes `growth` per room into cover.json (trees density/canopy/age,
+   under, bare, basis), filled like the cover (own words, name facts, hand, neighbours, area, terrain default). The terrain
+   default table takes over what `match terrain`, forest_density.json's regions and the region canopy decide today, so behaviour
+   without words is unchanged. `terrain_dressing.gd:build_details()` takes the growth record and plants from it for EVERY
+   terrain (trees on a MOUNTAINS room that reads forest; none on a camp path that reads cut; standing undergrowth on the floor
+   for `under: whole`). Delete ForestStand.kind_of()'s region/name logic and the `deep` override as deciders (they become rows
+   of the default table). Extend lc-3's name facts (tools/land_fields.py NAME_KEYS) with growth words: Bald, Forested, Thorny,
+   Dense, Barren. They rank BELOW the room's words (ADR 0211, the user 2026-12-02 on MAPEDIT.1194: "keep the grass etc"): a
+   name fact applies only where the description names no cover or growth of its own.
+7. **A hand lever.** data/overlays/growth_hand.json (room -> trees/under/bare, with reason and request), read by step 6 above
+   name and words. Map-edit workers get the lever the four tickets said was missing.
+8. **Delete** after the steps: the letter-from-words write, the "cells" median for fronted land spaces, kind_of()'s tables as
+   code, per-room HS statements that a `top`/`face` ask now makes (list them, drop those the ask reproduces).
+
+Order and size: 4 (S) and 5 (M) first, they fix today's three height tickets; then 2+3 (M, one bake, big diff: expect many rooms
+to move, so compare.py before/after and a look at ten of the user's rooms); then 6+7 (L, runtime plus bake, no height change).
+Three packages, one ticket. About 3-4 worker days.
+
+## Contract tests
+
+All on rules any map satisfies; each is a count with a ratchet to 0 and a reasoned exceptions list written by the bake.
+- `tops`: no hill summit without `met` or a `why` (today 718 of 1490 fail the 0.5 form of it).
+- `faces`: no word-cliff side with a room across under FACE_LEAST without a `why` (today 175; 85 under 1.0); no side letter C
+  with a step under CLIFF_WORDS_FROM.
+- `drawn = drawn`: for a sample world, every side the panel calls drawn has a face in planes_faces.json (unit test on made-up rooms).
+- `one position`: every land room's prior is sampled inside its realised rect; every fronted, non-perch space stands within
+  STEP_MAX of its front room or has a worded reason.
+- `statements`: every `level` has an anchor that did not move; every deck end is within STEP_MAX of its bank.
+- `growth`: a room with trees none/scattered stands at most N trees, thick/impenetrable at least M (ForestStand.ASKED/STOOD are
+  already kept on the room); `under: whole` stands undergrowth inside the room, not only on its sides.
+- Architecture: the dressing takes the growth record; reading `room.terrain` to choose what to plant outside the default table
+  fails tests/architecture_smoke.gd.
+- No reader, no field: a test lists every field of readings_land.json.gz and its consumer; a field with none fails (this is the
+  test that would have caught `trees`).
+
+## Verification on the user's rooms
+
+After each package, off-screen pictures and the ask table's rows (met / got):
+- 116754: floor over 116732, 116725, 116753 by the hill's prominence; Fornost seen below to the south.
+- 112047: over 112089 (north) and 112090 (west) by a peak's prominence; trees standing on it, closed canopy.
+- 3481: face north to 4312, at least 6; the panel's Drawn line and the picture agree. Then 3480, 5557, 117803.
+- 17535: the five rooms within a step of 757 (about 31), no cone.
+- 11897 / 11924: 11897 at 11923's ORIGINAL 2.25 or the deck's 2.64 less a step; both deck ends land; the room's ground dry.
+- 8552: the stream about 3 under the bridge 8537 (by_at_most), or the user's word on how deep.
+- 14630: at least the thick count stands; 115499: a few small trees and stumps; 112121: undergrowth across the floor;
+  5911: no tree on the top, bare top by the name (with the ADR).
+
+## Covers
+
+| item | room | what | cause |
+|---|---|---|---|
+| REQ-20 | 22650 | the peak is not part of the terrain any more (outdoor room stacked on storey 1) | added 2026-12-02 |
+| REQ-76 | 14631 | the land skin torn round a tree platform (outdoor rooms stacked on storey 1) | added 2026-12-02 |
+| MAPEDIT.652 | 3481 | cliff north not drawn, Drawn claimed | faces (3) |
+| MAPEDIT.1105 | 11924 | bridge hangs, no landing | statements, deck ends (5) |
+| MAPEDIT.1106 | 11897 | lift the room, out of the water | statements (5) |
+| REQ-38 | 11897 | 0.5-1 m higher, not under water (height part) | statements (5) |
+| MAPEDIT.1152 | 17535 | "why is this a hill?" | one position (4) |
+| REQ-56 | 17535 | same room, same picture | one position (4) |
+| MAPEDIT.1159 | 112047 | peak not a peak, not forested | tops (2), growth (6) |
+| REQ-39 | 116754 | not much of a hill | tops (2) |
+| MAPEDIT.1155 | 115499 | trees cut, still a forest | growth (6) |
+| MAPEDIT.1162 | 112121 | undergrowth only on the sides | growth (6) |
+| MAPEDIT.1194 | 5911 | "bald" with trees and grass | growth (6, name facts) |
+| MAPEDIT.1275 | 14630 | forest with 3 trees | growth (6) |
+| REQ-36 | 8552 | valley too deep | statements (5, by_at_most) |
+| MAPEDIT.1108 | 116754 | "this got to be a HILL" (same room as REQ-39) | tops |
+| MAPEDIT.1032 | 9513 | "yeah, it says a hill!" | tops |
+| MAPEDIT.661 | 4925 | "where is the HILL the room name literally states?" | tops |
+| MAPEDIT.373 | 120978 | "this should be a hill, a proper hill" | tops |
+| MAPEDIT.350 | 120256 | room east named in the hill, no hill east | tops |
+| MAPEDIT.355 | 120483 | a hill north | tops |
+| MAPEDIT.415 | 11781 | "this should be a hill!" | tops |
+| MAPEDIT.366 | 120791 | "so many rooms claiming to be hills" | tops |
+| MAPEDIT.653 | 3480 | bottom of the scarp to the north | faces |
+| MAPEDIT.705 | 5557 | "where is my steep cliff to the west??" | faces |
+| MAPEDIT.578 | 13525 | "this is a mountain cliff - where is the cliff?" | faces |
+| MAPEDIT.632 | 117145 | "East is a cliff!" (the hut part is not this ticket) | faces |
+| MAPEDIT.589, 590 | 120416, 120423 | "this exit east should be more cliffy" | faces |
+| MAPEDIT.592, 593, 594 | 120692, 120481, 120472 | east looks walkable, should not be | faces |
+| MAPEDIT.559 | 118365 | "densely packed trees. And I see exactly ONE" | growth |
+| MAPEDIT.638 | 118119 | dense woods with a few trees | growth |
+| MAPEDIT.961 | 6057 | no forest round the cave | growth |
+| MAPEDIT.662 | 115023 | "Overgrown! The room is bald" (the trail part is not this ticket) | growth |
+| MAPEDIT.1142 | 15279 | raise this room over the southern one | statements (check after 5) |
+| FIX.499 | class | named cliff/scarp/hill not drawn | folded in (2, 3) |
+
+Possibly the same kind, to check against the ask table before assigning (heights too big rather than missing): MAPEDIT.1186
+(5703 hills twice lower), 955 (120760 quarry too deep), 942 (13812 fissure too deep), 769 (120469 room drops 100 m), 752 and 959
+(peaks/spike to remove), 1019 (9606 landmark much higher), 655, 704, 674 (FIX.499's list; not open or not found in my listing).
+
+## Not this class
+
+- REQ-83 (113517 Excavated Tunnel, "cave is still broken here"): an underground cave shell drawn as black sheets; the caves /
+  light class, not land words.
+- REQ-38, the fence part ("the fence south should cover the WHOLE side"): a side course on a half-cell room; the walls class.
+- MAPEDIT.1194, the grass part ("there is grass"): the room's words say "sides clad in grass, moss and young conifers", so the
+  cover is right by the words. The user decided 2026-12-02 (ADR 0211): the words outrank the name, keep the grass; the
+  ticket is closed with no change.
+- REQ-36: partly a plain request (how deep the user wants the stream); step 5 only makes it expressible.
+- Process: 7 of the 9 broken tickets were never worked and were staged as landed by the 2026-12-01 sweep; the pipeline analyst's.
+
+## Handoff / resume
+
+Updated: 2026-12-02 (coordinator)
+Commit: none (filed from the root-cause run; analyst notes storage/rootcause-2026-12-02/findings/terrain.md)
+Implemented: nothing yet; this record is the analyst's ticket as written.
+Validation: none yet
+Next action: the coordinator assigns a session; the Covers map edits point here.
+Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-20, request 6199e6cf145b05298ed1c161e60d157b, 2026-12-01 21:07, room On Top of the Huge Rock (22650): "this peak is somehow completelly broken - it is not part of terrain anymore, but it has to be. Also the ledge flickers"; picture <keep>/finds/request-pictures/6199e6cf145b05298ed1c161e60d157b.webp. New to this ticket: the peak is not part of the terrain any more (outdoor room stacked on storey 1).
+- REQ-39, request aac7a873d81abe110e87dba18e1dfe9c, 2026-12-01 21:33, room Isolated Rocky Hill (116754): "this room is not much of a hill now, but it should be. It has oversight of fornost to the south ..."; picture <keep>/finds/request-pictures/aac7a873d81abe110e87dba18e1dfe9c.webp.
+- REQ-56, request 24b24c2dc5d4089ca4e844d4e175b243, 2026-12-01 21:55, room Dense Forest (17535): "Why, is, this, a hill? Fable list"; picture <keep>/finds/request-pictures/24b24c2dc5d4089ca4e844d4e175b243.webp.
+- REQ-76, request 68a8344c9b42df4f53a00b4a401aff9b, 2026-12-01 22:38, room In the Tree (14631): "terrain is broken around this tree platform"; picture <keep>/finds/request-pictures/68a8344c9b42df4f53a00b4a401aff9b.webp. New to this ticket: the land skin torn round a tree platform (outdoor rooms stacked on storey 1).

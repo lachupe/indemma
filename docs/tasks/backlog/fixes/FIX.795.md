@@ -1,0 +1,236 @@
+---
+id: "FIX.795"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.795 — One record per way up or down decided once in the bake; the game only draws it (holes, arrows, arrival; root cause 2026-12-02)
+- kind: fix
+- priority: P1 (proposal). It is the source of the largest standing group of "exit up/down" reports (FEAT.272's 60+ children) and of
+  three census classes that sit at 1130 / 835 / 328 rooms as report-only bands.
+- size: L (five steps, each lands on its own with a bake; steps 1-2 are the refactor, 3-6 are rules on top of it)
+- parent: FEAT.272 (this ticket is its S2/S3/S4 done as one refactor instead of a study plus per-room fixes)
+
+## Problem
+
+A way up or down is decided by two programs that only partly agree, and measured by a third.
+
+1. **The game places the way.** `src/shared/map/room_layout.gd` `placed_own()` (lines 243-403) picks one of eleven branches, in a fixed
+   order: a way over the ground (`GroundWays.plan()`), a ladder off a deck (`off_deck_way()`), the bake's cave spot
+   (`CaveShellFile.way_spot()`, only when the kinds match), `linked()`, described / toward / default corner, `inside_stand()` /
+   `shorter_walk()`, the bake's plate spot (`RoomGround.opening_spot()`), the turn toward the far room, a hand's `exit:<dir>`, `arrange()`.
+   Then `one_drawer()` decides which end draws, and at build time `CaveShellWays.seat()` and `RoomWaysBuilder.way_floor()/sunk()` move it
+   again on what is drawn.
+2. **The bake cuts the hole.** `bake/vertical_ways.py` ("RoomWays and RoomLayout, mirrored") and `bake/cave_shell/rooms.py spot_ways()`
+   re-implement a subset of those rules in Python and cut the land's plate, the cave's floor and its ceiling there. Both files list what
+   they do not mirror: a hand's place, ways over the ground, off-deck ladders, stairwells of two ways, `arrange()`, catalogue wall depths.
+3. **The census is a further copy.** `tools/vertical_ways_census.py spot_of()` recomputes spots instead of reading what the bake wrote,
+   has no `linked()` for cave rooms and sizes an unknown kind as a 1.8 x 5 flight.
+
+Whenever a way takes a branch the bake does not mirror, the hole and the piece are in different places, or the hole has no piece. Seen:
+
+- **119261** (MAPEDIT.1263, REQ-70): after the hand move the pair 119261 down / 119256 up stands side by side on storeys -3 / -4. The bake
+  cut a slope's hole in 119261 at [2.4, 3.9] (cave_shell.bin `ways`). The game takes the GroundWays branch: one "steps" piece owned by
+  the lower room, between two points 1.6 inside each rectangle. 119261 shows the hole and nothing in it.
+- **109292** (REQ-24): the same branch for 109292 up / 109291; the bake cut a ceiling hole at [0, -4.1]; the game's steps lie inside the
+  cave's rock wall (the shell keeps 2.9 of rock on a closed side). "No ladder, no rope, nothing".
+- **5594, 14554** (REQ-08, REQ-10): the hole was every grid triangle the box touched: a straight-edged void a unit larger than the stair.
+  FIX.779/780 (landed 12-01 23:28, after the pictures) rounds and lines it; the game's rectangular stair well still stands inside a
+  wider opening made by another program.
+- **118893** (MAPEDIT.1260), **14640** (REQ-74): the arrow is a label at the room's flat floor + 0.35 (`MapRoomView.build_vertical_exit()`);
+  nothing puts it over the cave ground that rises to the wall, or over a lake's surface. The census reports 118893's arrow at
+  [-4.1, 6.7]; the bake's own record says [4.1, 4.1].
+- **11426** (REQ-13): a one-way climb to a room in another frame is placed by the rectangle alone (toward side, `inside_stand()`): two
+  poles in a field beside the castle. No rule input says where a wall, face or model is.
+- **667** (MAPEDIT.1296): the user's decided bridge rule (FEAT.272 S4, 2026-11-30: a ladder beside the deck at the end nearer the lower
+  room, foot on the bank or a pier) is not in the code; `RoomWays.THROUGH_DECK` / `off_deck_way()` hang it at the middle of the deck's
+  side and read the ground at one point, so it can hang in the bank's rock.
+- **7211** (REQ-63): plate rim 1.99 < the 2.65 an opening needs: "nowhere", the way at the plate's middle, and the opened door shows no
+  opening (FIX.430's class, open since 11-10).
+- **Arrival** (REQ-28, 29, 30, 48, 82): `Walker.spot_in_room()` is the rectangle's middle + 3 units toward the side, then
+  `StandClear.clear()` treats every mesh bounding box (a tree's crown included) as solid and moves the figure up to 7 units to the first
+  free ring point: a corner. It reads only the room's own meshes (not a neighbour's village model) and knows no stand zone in a long room.
+
+## Why it was possible
+
+- The opening has to exist before the land and the cave shell are made, but the rules lived in the game. Instead of running the game's
+  rules in the bake (as `bake/steps/bake_edges.gd` already does for the edge table), FIX.606 and B10b/B10c copied them into Python.
+- No contract joins the two sides. `tests/test_cave_shell_ways.py` tests the mirror against itself; ways_ends / stairs / ways_toward
+  smokes test the game against its own floor plane. No test says "the piece drawn stands in the opening cut".
+- The game keeps a fallback for everything (`if str(placed.get("way")) == kind ... else placed = {}`), so a disagreement is silent.
+- A way's inputs are the room rectangle and its exits only: no face, wall, model, deck side or water surface is an input.
+- The census bands are report-only with ceilings in the hundreds, so a wrong way never fails anything.
+- Arrival is derived at run time from the rectangle and bounding boxes; the way in itself (door, gap, stair head) is not an input.
+
+## Why it was hard to fix
+
+- FEAT.272 has been the epic since 2026-11-13; its plan (census, rules in the bake, openings, bridges) was never scheduled. In its place
+  one rule at a time moved: FIX.606 (plate spot), fec79f97e B10b (shell shaft), aa3cf085d B10c (linked), FIX.725 (level ground under a
+  footprint), FIX.779/780 (rounded opening), FIX.764 (turn toward, with `REACH_CELLS` copied; a level apron). Each is right for its
+  branch and each adds to the mirror, so the next unmirrored branch shows as a new bug in another room.
+- A map edit changes the branch without anyone seeing it: MAPEDIT.1263's move turned a stacked way (mirrored) into a beside way (not).
+- The instrument disagrees with the bake, so "arrow buried: 835 rooms" could not be used to find or prove anything.
+- Most fixes "need a bake to show" and went to shots unseen; MAPEDIT.1260 ("Not staged: needs a code fix") and MAPEDIT.1296 (no outcome
+  at all) reached the user's acceptance page on the triage note.
+
+## Solution
+
+One record per end of every vertical way, written by the bake, read by everything else. No placement rule runs in the game.
+
+1. **The record and its writer (the refactor's core).**
+   - New GDScript bake step `bake/steps/bake_ways.gd`, run right after `bake_edges.gd` on the final layout and hand layers. It calls the
+     game's own rule code once per pair (today's `RoomWays.way_of()`, `RoomLayout.placed_own()` branches, `GroundWays.plan()`,
+     `one_drawer()`), so the rules exist once, in GDScript.
+   - It writes `data/world/ways.json.gz`: per pair `{key, kind, look, material, source (hand|words|flag|terrain|rule), branch,
+     drawer, hidden, door}` and per end `{at, facing, size, footprint (polygon in room units), opening (polygon, or none), reach,
+     support {kind: face|wall|model|deck_side|tree|none, at, normal}, arrow [e, n], arrive [e, n]}`.
+   - New `bake/way_records.py`: the ONE reader/adjuster for Python stages (`read()`, `fit_on_plate()`, `seat_in_hollow()`, `write_final()`).
+     The planes stage grows a plate from `opening`; the cave shell cuts `opening`, levels `footprint`, and seats a way up; each writes the
+     adjusted spot back through `write_final()`. Heights (`arrow` h, `arrive` h) are filled last from the made surfaces: the highest drawn
+     top within the opening's ring (cave ground, land, water sheet, deck) + 0.35.
+   - Delete: the rules half of `bake/vertical_ways.py` (rules_spot, placed_by_rules, shell_anchor, place_*, inside_stand, shorter_walk,
+     linked, turned_toward and the mirrored constants), `cave_shell/rooms.py spot_ways()`, the `ways` block of the shell header, the plate
+     rows' `openings`, and `spot_of()` in the census (it reads the records).
+2. **The game reads the record.**
+   - `RoomLayout.placed_ways()` becomes `WayRecords.of(catalogue).ends(id)`; `placed_own()`'s branches, `arrange()`, `CaveShellWays.seat()`'s
+     move, `RoomGround.opening_spot()`, `CaveShellFile.way_spot()` and `RoomWaysBuilder.sunk()/way_floor()` re-seating are deleted from the
+     runtime (the rule code moves under `bake/steps/` or a `bake_only` folder that `tests/architecture_smoke.gd` forbids the runtime to call).
+   - A hand's `exit:<dir>` place and `way_models` are inputs of the bake step (branch "hand"), no longer a runtime override. The editor
+     marks a changed way "shows after the bake" (the user sends map edits; live preview ranks low).
+   - `RoomWaysBuilder.shape()` builds the piece's well from the record's `opening` polygon, so the piece and the hole are one outline;
+     `MapRoomView.build_vertical_exit()` puts the arrow at the record's `arrow`.
+3. **Beside pairs under rock (119261, 109292).** In `bake_ways.gd`, a pair in a cave shell frame whose rooms stand side by side takes
+   branch "side passage": the way's head and foot at the shared side, the opening on that side, the piece (slope or steps, as the kind
+   says) owned by the lower room AND its upper landing drawn in the upper room. The shell stage opens the rock along the footprint
+   (a ramped passage through the wall between the storeys) instead of a floor hole in a corner. A drawn piece never lies in rock.
+4. **Supports (11426, 667, bridges).** Kinds that are climbed (climb, ladder, rope, rope_ladder) must have `support != none`. The step
+   looks, in order: a hand model or entrance model of the room or the far room's frame front; a cliff or wall face of the room's sides
+   (side records); a tree; a deck side. It moves the way to the support (foot against it, facing it). With none within the room it
+   changes the kind to a free-standing one (stairs/slope by region) and records `branch: "no support"`. Bridges: the S4 rule as decided
+   (ladder beside the deck at the end nearer the lower room, foot on the bank or a pier, the ladder's whole line tested clear of the
+   land; through the deck only when words name a hatch or hole). `THROUGH_DECK` and `off_deck_way()`'s middle-of-side rule are deleted;
+   the ADR FEAT.272 asked for is written with this step.
+5. **Openings on land (7211) and doors.** A way down on a plate that cannot hold the opening: the planes stage grows the plate (as FIX.606
+   does for natural rooms) for every plate class, or the step chooses a kind with a small opening (hatch 1.1 x 0.95) and records it;
+   "nowhere" becomes a bake error, not a spot at the middle. A way with a door: the record carries `opening`; opened, the game shows that
+   opening (dark throat + piece), shut or hidden, the leaf over the same outline. This closes FIX.430's rule for every room.
+6. **Arrival (class I).** `arrive` per way in: for a vertical way, a step off its head/foot toward the room's stand point, outside its
+   footprint; for a side, a point inside the gap/door of that side (the side record's crossing, or the model's door for an instance or a
+   sized gate), 2-3 units in, moved along the walking line only. `Walker.spot_in_room()` reads it. `StandClear` keeps only a last-resort
+   nudge of at most 1 unit and uses trunks (a model's catalogue footprint radius), never crown boxes, and also the neighbours' models that
+   reach into the room. A room larger than a cell gets one stand zone (PlayZone) for everyone who arrives (REQ-82); the village model at
+   12216's north side is sized to its cell by the same check (REQ-48) or the size request is done as a hand line.
+7. **The census becomes the gate.** `tools/vertical_ways_census.py` reads `ways.json.gz` and the made meshes only. Its three bands turn
+   from report-only into ratchets that fall to 0 with steps 2-5 (the user's word is needed to set them as failing).
+
+Order: 1 and 2 together (one package, one bake; no visible change wanted: the records must reproduce today's spots for the mirrored
+branches, proven by a diff of spots before/after). Then 3, 4, 5, 6 as separate packages. 7 with step 2.
+
+## Contract tests (rules, not map state)
+
+- `tests/test_way_records_contract.py`: every visible vertical exit of the map has exactly one record; every record's `drawer` is one of
+  its ends; no Python file outside `bake/way_records.py` and no GDScript under `src/runtime` computes a way's spot (a forbidding grep
+  ratchet at 0, like `tests/test_opening_spot_contract.py`, which it replaces).
+- `tests/way_piece_in_opening_smoke.gd` (map tier): for every built way, the piece's footprint lies inside the record's `opening`
+  (way down) or under its ceiling opening (way up), within 0.2; and the made ground/shell has no triangle inside the opening and no
+  opening without a record. This is the test that would have caught 119261, 109292, 5594.
+- `no piece in rock`: a way's piece has clear hollow (shell field depth >= 0.3, or land below it) along its whole run.
+- `arrow shows`: the record's arrow point is at least 0.2 over every drawn top (ground, cap, water, deck) within 1 unit.
+- `climbed ways lean on something`: a climb/ladder/rope record has a support within 0.5 behind it; a deck's ladder line is clear of land.
+- `arrival`: every way in has an `arrive` point; it lies within 4 units of its way in, on walkable ground, outside every model
+  footprint (own and neighbours'), and not within 2 units of a room corner unless the way in is there.
+- Unit: `bake_ways.gd` on synthetic layouts for each branch (stacked, beside on land, beside under rock, deck, other frame, hand, hidden).
+
+## Verification on the user's rooms
+
+After each step's bake, `tools/verify_tickets.py capture` (daylight or lit, low side angle AND play camera), judged on the whole room:
+- step 2: 5594, 14554 (the stair fills its rounded opening, no void, no second square); 118893 (arrow clear of the lip from the play camera).
+- step 3: 119261 (a slope or stair going down east into 119256, as the user asked), 109292 (a visible way up toward 109291).
+- step 4: 11426 (the climb stands against the castle wall), 667 and two more bridges with a way down (ladder beside the deck, on the bank,
+  nothing in stone), 8537 (the existing off-deck ladder).
+- step 5: 7211 opened and shut, 12926 opened (FIX.430), 518 (FIX.524).
+- step 6: walk into 106813 from the south, into 107213 from each side and out of its hut north and east, out of the village south into
+  12216, and along 8536 with a second figure; `tools/arrival_spots_probe.gd` over those rooms.
+- 14640: the down arrow shows over the water.
+
+## Covers
+
+| Item | Room | What |
+|---|---|---|
+| MAPEDIT.1260 | 118893 | arrow down under the rock lip |
+| MAPEDIT.1263 | 119261 | slope/stair down east missing |
+| REQ-70 | 119261 | bare opening down |
+| MAPEDIT.1296 | 667 | ladder beside the bridge, all bridges |
+| REQ-08 | 5594 | square opening round the stair down |
+| REQ-10 | 14554 | exit down broken / unfinished |
+| REQ-13 | 11426 | exits up not attached to the walls |
+| REQ-24 | 109292 | exit up a bare opening, no ladder or rope |
+| REQ-63 | 7211 | exit down does not open |
+| REQ-74 | 14640 | exit down not marked, no arrow |
+| REQ-28 | 106813 | arrival in the south-west corner |
+| REQ-29 | 107213 | arrival in the south-west corner |
+| REQ-30 | 107213 | leaving the instance: north-east corner |
+| REQ-48 | 12216 | arrival inside the village model (see Not this class for the size) |
+| REQ-82 | 8536 | long room: one zone for arrivals |
+| MAPEDIT.194 | 543 | character stuck in the up exit (ladder) |
+| MAPEDIT.235 | 113715 | climb up then jump down |
+| MAPEDIT.270 | 1983 | exit down flickering (piece vs hole) |
+| MAPEDIT.344 | 17445 | stone circles marking exits down |
+| MAPEDIT.465 | 12353 | up and down exits apart, nothing joining |
+| MAPEDIT.711 | 16350 | stair too big for the room |
+| MAPEDIT.729 | 5047 | stair kind from the words (cracked stair) |
+| MAPEDIT.738 | 5407 | arrival at the very edge, in the air |
+| MAPEDIT.740 / 741 / 742 | 5425 / 5424 / 5426 | no openings toward the stairs; secret stair needs a leaf |
+| MAPEDIT.767 | 12335 | exit down not drawn |
+| MAPEDIT.930 | 120941 | huge stair down under a flying grass piece |
+| MAPEDIT.934 | 2733 | lands exactly in the tree |
+| MAPEDIT.978, MAPEDIT.1285 | 14532 | ladder / way plate flickering |
+| MAPEDIT.1181 | 5620 | stone too small for the hole down |
+| MAPEDIT.1240 | 113001 | standing in the boulder on arrival |
+| MAPEDIT.1291 | 13189 | ruin over the exit down, dark opening |
+| FIX.430, FIX.524, FIX.764 (ways part), FEAT.272 S2-S4 | 12926, 518, 60837 | same source; closed by steps 2-5 |
+
+(The open map edits were found by title in `tools/task_index.py list --kind=mapedit`; the coordinator should check each against its
+picture before assigning. MAPEDIT.199, 759, 772, 796 and FIX.371, 518, 523 are FEAT.272 children of the same kind if still open.)
+
+## Not this class
+
+- REQ-48 (12216), the words "the village icon is too big, scale it down a little": a size request for the village model (layout/sizes
+  class K); the arrival contract in step 6 would flag it, but the scale is the user's ask.
+- REQ-82 (8536): new information from the user (a rule for long rooms); taken as step 6's stand zone, not a defect of today's code.
+- REQ-08 / REQ-10 / REQ-24 / REQ-70, the straight-edged void itself: already fixed by FIX.779/780 (landed after the pictures); they
+  stay here only for the piece-in-opening contract and their pictures.
+- MAPEDIT.1213, 1214, 1220, 1221, 1102, 512 ("place this room above / below the exit"): plain layout moves (class K); but each move
+  can switch a way's branch, so they should be verified with the step-2 contract test.
+- MAPEDIT.1260's and 1296's arrival on the acceptance page unverified: the pipeline analyst's cause (the triage note).
+
+## Handoff / resume
+
+Updated: 2026-12-02 (coordinator)
+Commit: none (filed from the root-cause run; analyst notes storage/rootcause-2026-12-02/findings/updown.md)
+Implemented: nothing yet; this record is the analyst's ticket as written.
+Validation: none yet
+Next action: the coordinator assigns a session; the Covers map edits point here.
+Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-08, request e0fd7808c8cf245a9ca3bfb38bb7e9c2, 2026-12-01 20:41, room A Granite Passage (5594): "exit down is quite broken. square opening around the exit down. stair is ok"; picture <keep>/finds/request-pictures/e0fd7808c8cf245a9ca3bfb38bb7e9c2.webp.
+- REQ-10, request 3925be6ecc236f9aabc01ba5dfaaca13, 2026-12-01 20:52, room Natural Entryway (14554): "another exit down broken, though probably just not finished"?"; picture <keep>/finds/request-pictures/3925be6ecc236f9aabc01ba5dfaaca13.webp.
+- REQ-13, request e9451e932eb7d7e928cb48a6c2714c34, 2026-12-01 20:54, room At the Castle Wall (11426): "the exits up are not attached to the walls"; picture <keep>/finds/request-pictures/e9451e932eb7d7e928cb48a6c2714c34.webp.
+- REQ-24, request 5c88f053f3fc4794da95432597304f9a, 2026-12-01 21:12, room Submerged Cavern (109292): "exit up is just this opening, no ladder, no rope, nothing"; picture <keep>/finds/request-pictures/5c88f053f3fc4794da95432597304f9a.webp.
+- REQ-28, request 4ad587c2ed0017f777df79cb4b65fe29, 2026-12-01 21:19, room Deep in the Tangle (106813): "When coming from the south, i end up like this in almost the very west south corner of the room"; picture <keep>/finds/request-pictures/4ad587c2ed0017f777df79cb4b65fe29.webp.
+- REQ-29, request c44b79f8b34377b1386d708d722aef56, 2026-12-01 21:19, room Hidden Courtyard (107213): "same issue here. when i come into the room, i end up in south west corner"; picture <keep>/finds/request-pictures/c44b79f8b34377b1386d708d722aef56.webp.
+- REQ-30, request 0519b5c828b94f9ce95bf83ab9c8594e, 2026-12-01 21:20, room Hidden Courtyard (107213): "and when i leave the instance, from N or E i end up in north eastern corner"; picture <keep>/finds/request-pictures/0519b5c828b94f9ce95bf83ab9c8594e.webp.
+- REQ-63, request bfd96b2fce2929586317050f92b83700, 2026-12-01 22:13, room Under the High Cliffs (7211): "exit down does not open up"; picture <keep>/finds/request-pictures/bfd96b2fce2929586317050f92b83700.webp.
+- REQ-70, request dbdede51c5e55b3a5f5d7d8ae894a0fc, 2026-12-01 22:24, room Dark, Cramped Cavern (119261): "nice opening down ..."; picture <keep>/finds/request-pictures/dbdede51c5e55b3a5f5d7d8ae894a0fc.webp.
+- REQ-74, request d09a279d1c0deb157eab54bb755dccbc, 2026-12-01 22:34, room Shadowy Lake (14640): "Exit down is not designated. At least an arrow down should be pointing here"; picture <keep>/finds/request-pictures/d09a279d1c0deb157eab54bb755dccbc.webp.
+- REQ-82, request 1079f41023c977bc8387ff3fa70a82e1, 2026-12-01 22:48, room Pebbled Path (8536): "When doing such a long room, place the players in the same zone when they arrive. right now the players end up everywhere across the place"; picture <keep>/finds/request-pictures/1079f41023c977bc8387ff3fa70a82e1.webp.

@@ -23,8 +23,10 @@ PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 SHAPE = (100, 100)
 
 
-def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=()):
+def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False):
     m = {"key": "100:%s|2:x" % letter, "room": "100", "side": letter, "piece": piece, "set_into": set_into}
+    if on_water:
+        m["on_water"] = True
     if hand:
         m["hand"] = hand
     win = ml.window_of(PLATE, letter, BOX, bf.WINDOW_IN)
@@ -228,6 +230,30 @@ class Fronts(unittest.TestCase):
         # dry land: on ground
         self.assertNotIn("no_ground", lay("e", piece="house")[2])
 
+    def test_a_house_its_words_stand_over_the_water_stands_there_last(self):
+        # FIX.785 slice 2 (REQ-49, the elven boathouse at 21446 E: "Now it's gone again"): a boathouse, a mill or a pier house by its words
+        # stands over the water at its doorway where no seat on land holds, no land laid; where a seat on land holds it takes that seat
+        lake = lambda ex, ny: ex > 5.5 - 8.0 / 16.0
+        _b, new, row, laid, _o, _a = lay("e", wet_at=lake, piece="house", on_water=True)
+        self.assertTrue(row.get("on_water"), row)
+        self.assertNotIn("no_ground", row)
+        self.assertIsNone(new)
+        self.assertIsNone(laid)
+        dry = lay("e", piece="house", on_water=True)[2]
+        self.assertNotIn("on_water", dry, "on dry land it takes its seat on land")
+        self.assertNotIn("no_ground", dry)
+        self.assertIn("no_ground", lay("e", wet_at=lake, piece="house")[2], "a house its words do not stand over the water keeps the old rule")
+
+    def test_the_water_words_and_their_mark(self):
+        self.assertTrue(bf.on_water_words("Hythe on the Celebrant. this structure is designed to house a variety of slender boats and barges"))
+        self.assertTrue(bf.on_water_words("The Boathouse"))
+        self.assertTrue(bf.on_water_words("Inside the Old Water Mill"))
+        self.assertFalse(bf.on_water_words("A Windmill on the Hill"))
+        self.assertFalse(bf.on_water_words("A small stone cottage"))
+        fronts = [{"piece": "house", "into": "1"}, {"piece": "house", "into": "2"}, {"piece": "tower", "into": "1"}]
+        bf.mark_on_water(fronts, {"1": "The Boathouse", "2": "A Cottage"})
+        self.assertEqual([bool(f.get("on_water")) for f in fronts], [True, False, False])
+
     def test_ground_of_reads_the_rows_own_box(self):
         out, along = np.meshgrid(np.arange(-16.0, 16.01, 2.0), np.arange(-16.0, 16.01, 2.0))
         land = np.full(out.shape, 15.0)
@@ -273,6 +299,17 @@ class Fronts(unittest.TestCase):
                 self.assertAlmostEqual(size[0] - 2.0 * bf.SIDE_PAD, width * share, msg="%s at %s" % ((width, depth), share))
                 self.assertAlmostEqual(size[1] - bf.BACK_PAD, depth * share)
                 self.assertGreaterEqual(size[0] - 2.0 * bf.SIDE_PAD, bf.LEAST - 1e-9)
+
+    def test_a_front_shallower_than_least_keeps_its_own_depth(self):
+        # FIX.785: a hand's 3.85 x 2.1 house (18265 W) was refused as "no footprint" for being under LEAST deep at full size; it seats at
+        # its own size, and still shrinks no further than that
+        flat = np.zeros((40, 40))
+        out, along = np.meshgrid(np.linspace(-2.0, 18.0, 40), np.linspace(-10.0, 10.0, 40))
+        size, why = bf.seat(flat, out, along, 0.0, np.zeros(flat.shape, bool), 3.85, 2.1, pad=(2.0 * bf.SIDE_PAD, bf.BACK_PAD))
+        self.assertIsNotNone(size, why)
+        self.assertAlmostEqual(size[1] - bf.BACK_PAD, 2.1)
+        self.assertEqual(bf.least_of(2.1), 2.1)
+        self.assertEqual(bf.least_of(8.0), bf.LEAST)
 
     def test_box_air_reads_the_lowest_sample_of_the_box(self):
         _b, _n, _r, _l, out, along = lay("e")

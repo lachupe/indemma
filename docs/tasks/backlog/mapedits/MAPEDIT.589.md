@@ -86,3 +86,7 @@ plan storage-notes/blockers/blocker-looks-plan-2026-11-12.md). Owner: that track
 verify each one against its words after feat/226-hills-r7 lands, and only what it leaves wrong becomes a hand fix.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: a closed side drawn as a walkable slope where the words say cliff is the blocker/hills class (FEAT.226 round 7); verify after it lands.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

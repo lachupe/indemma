@@ -1,12 +1,12 @@
 {
  "code": {
-  "census": "ee91f63a925d57770c12815286cf5cb99fa378c8beb0d8e2f3dfcabb6d57f88b",
-  "edges": "3b6b0b47baec79362c1459ed843ac7a96fbdb59bbba45ade0867d5e0fa2cab90",
+  "census": "4ff18630371adba34b7cdcb7b40d6a411cc63005bf1874cd2c7b5e2cfbb08f92",
+  "edges": "c5ed630312a7822eed0d6cdaa52b224f68dbd9ccb96c4eb3c84d1cbda2083d99",
   "facts": "edf5775d01711f316cb8690ca100f34a7e0842d24ce0e4bd0e4912766b08dd74",
-  "ledges": "aea028cb933b554c138ae514e9c52b73f514ef60a59fb22905b949ec41600926",
-  "planes": "571b25992f53a154dcf5f28e08a9ca05ec91542759f83dd0222e724628e6a305",
-  "settle": "ee91f63a925d57770c12815286cf5cb99fa378c8beb0d8e2f3dfcabb6d57f88b",
-  "world": "5ef0f4c75ec40082c39287f9629640fc0f89320f80b3df5b220d646aaac1ede4"
+  "ledges": "e80e05df7213facfeb8bd27b97e3334b2f7c8544a8db558c607ed4485c664188",
+  "planes": "d135781b19a88c04a5d8dc37b92069dcfcfd755288f16485bdfc5af359c9fb70",
+  "settle": "4ff18630371adba34b7cdcb7b40d6a411cc63005bf1874cd2c7b5e2cfbb08f92",
+  "world": "3bafbe07daf0527770c1033e6e0bc8e76e29dd70d006343ea627415419689f66"
  },
  "code_files": {
   "census": {
@@ -16,28 +16,29 @@
    "bake/steps/found_tool.gd": "dd0b65eb1c59a1df997eb74b1ea5437377edc0c4aed29d43cf9c1ba881348681",
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
-   "data/overlays/found.json": "c202f4b5a8c0b3dc2ca19e9ea6713db73ce80ca278e4e7bd0e50d31daf9e2fa1",
+   "data/overlays/found.json": "ca7354a7984ca0f3ef73590c488abf582382bc9128b2f1fe69db8def62c4324f",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
-   "data/overlays/layout_hand.json": "e15f3e1a77f40d27e6f547090571867980b0d472882dcc1aec7c555cea469ad5",
+   "data/overlays/layout_hand.json": "a2fa874a0b0d80203abfec4fe38acd68f968f5e19c8e00795e164663203c43ae",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
    "data/overlays/place_culture.json": "65bdff6191a1d3fce2fe21dcf56e94ec9fb3feff421ba4396a630dd678bbed49",
    "data/overlays/places_envelopes.json": "c403a2c9581383fda9f8fde8f7abb40db878a192b2f757f42fcb75ba374b05a5",
-   "data/overlays/readings.json": "6f8bc14836bbaa9a12ae5ca436a37ebe629e71a1c7f9bcc8c089d800f5add00d",
+   "data/overlays/readings.json": "e223055ebd4b39e1a4e69024b10d7957564fcaf9018083cc93076813b1e1cf42",
    "data/overlays/readings_ceilings.json": "e242e596fdfd555d18c0a582fb57f8ed26c3242eb29fb0905838faf7b04aa542",
    "data/overlays/readings_climbs.json": "7d9e0b4f4900c38cc5ff9c655e1322ab11acada9629b2ff9f38af6bd0d4cab24",
    "data/overlays/readings_ground.json": "39788ea52175139d533265609d5bbce32a877e0bf583c42778fc1897b6e797ce",
-   "data/overlays/readings_light.json": "04276ccee9b888bc1599554e66c382c2dba27e3430e797510fedc9b96f6988a2",
-   "data/overlays/readings_materials.json": "defc1a8d83b240f59b5ba45321a007efd489d2a2db636f1bf43f6d322d7b9b6b",
+   "data/overlays/readings_light.json": "e57f8e7521a8dba954ec771f2ba0bd816d826d32814c4375a833d93fd9f157a7",
+   "data/overlays/readings_materials.json": "01dcf09bfa677f267d7354eb32823caf782ba673a732c8cb7efde8fe67cacd06",
    "data/overlays/readings_mist.json": "68b77a757b05f59f2866e97f037f7f38c64d67aaf53a924d6c4fbb1f78fc3677",
    "data/overlays/readings_place.json": "65a64e4af7efd1989a7897c9807af6a0064d0d4b359c3e561e1f5967ff0681b7",
    "data/overlays/readings_places.json": "39a59c2a90d0a804d06f16fab096e5c4680e29213dc47aeed56baff984604f13",
    "data/overlays/readings_places_over.json": "9353750ed2fc1baa4889d75340693b9b095681a3c6f890b1f82199d5c0914915",
    "data/overlays/readings_skies.json": "001fc51baaa9ad782c6a3d5109f97c158e1c660f8237ae93f93acd77b8f81221",
    "data/overlays/readings_water.json": "c387c9ef172c57b7137b1a7d0626a896e852859eda54f89bef8f147fc6c460fe",
-   "data/overlays/regions.json": "8110ce48021858615c25e83826e4c4c0d8d2553f819d2cbe257bb337c2a9772b",
+   "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/overlays/relief_climbs.json": "5f74074159670d5c0290ec681608128f889a767e8647c6a62a42dc69abc12e1e",
    "data/overlays/relief_scale.json": "efa583a54001ef20ddbd1b275de08d07f27bd5260b35ad498489de96f45c5354",
    "data/overlays/space_ids.json": "f40839b6362db41685ba1cd64f2bc411d7b86a399a30a1992171082c3f652bd7",
+   "data/props/imported_pieces.json": "6fc28e0b95d4aeafbe52ad045455d6edce4b407e592ac47282bf6f2e5a1df6db",
    "data/props/rules.json": "e686b8b781c0e73ed83b64837964f9238544c1e4c11691cf35ab80d982564ebf",
    "data/props/ways.json": "6cf173a2acd962396b43bc6c481bb0252e38a36995e464b29499b1eb6c10c9ec",
    "data/schemas/bake_answer.json": "16be7504e8345f2c5b0905ee757affdc3efb0653698876328fa970fdc3b9bec1",
@@ -57,7 +58,7 @@
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
    "project.godot": "e9b78acbbf97fd1fdcc295cde18d7d3c56d6d14642e3c63e5f7226b2b2efbd0e",
-   "src/shared/core/atomic_file.gd": "f19aaab10448ba3dad035b05de6666827573732cfbe83bd840e35ab8d9cb0085",
+   "src/shared/core/atomic_file.gd": "2c2e786c07cd4dbd15cb090ec0f736079f8d708e9e692a1210945e49a138e346",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
    "src/shared/core/fast_rooms.gd": "f859915f979343be9ca8d6e4f8cd9697c5865b504a7160cbd5b614aae07c95fa",
@@ -115,7 +116,7 @@
    "src/shared/map/map_buildings.gd": "6bfc40e352ec5c220d662cd0f1ffcc61bb0b167bbc7353367ecfbc41ebba1023",
    "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
    "src/shared/map/map_layout.gd": "57a1cde477e56518e59269c54d8ffbfdf7bf18f0447f6a979ec49b3610652b81",
-   "src/shared/map/map_overlay.gd": "5dcf42c997cfb242aa37c393119a29c2f8a5f3be416670affef21a85eeda90fa",
+   "src/shared/map/map_overlay.gd": "2e92c62a76a5a32ae42acccaf692e9f964126161f20e360be43b5bac7b4cdef5",
    "src/shared/map/map_presentation.gd": "9121c28c5230bda77ddffbd319d05219f648f977907925763af0cc335b2784f1",
    "src/shared/map/material_rule.gd": "9b4af5c7b6723f1b0a5688f27f53bc00df1295a7bc401a22355906e439244158",
    "src/shared/map/maze_rule.gd": "0082c5fe6b93133249a9e8e57b2e69cfa407647389842d2a9c736d689f87e6dd",
@@ -124,7 +125,7 @@
    "src/shared/map/overlay_io.gd": "2c99507c650cc88b1525bb6dff7012cb675e55a44f4803c4fece0961738cc4f5",
    "src/shared/map/overlay_keys.gd": "e69018ade29bb73f682b58ae058fe1f18c79cd986c29b5f96ebe4c773d2ac669",
    "src/shared/map/overlay_provenance.gd": "56ff35dd564178d507f5215a6d94bff5fcece5820f2d65a6fdca95c8376a135b",
-   "src/shared/map/overlay_schema.gd": "fe55c2c66a846c679d125e611e9203ebbe0119481f08d4337b2f587f827b7557",
+   "src/shared/map/overlay_schema.gd": "6d9c20536d7aeee4e288448813d503f2415b81b9c2a337e7babecfca8e981235",
    "src/shared/map/path_record.gd": "6d4b2f7ccba56aef6f596293d33cda0293a0abb4d50ed14ccd41549d30e79e25",
    "src/shared/map/path_rules.gd": "c82bc7919bff979414bd8434abd906a0a1721b926e7c96f94d80299bdfb719bb",
    "src/shared/map/place_floor.gd": "bf25f78af1a1c31a72e07853032175d0e474a51c74cb45dc80284c7c4a60f666",
@@ -136,7 +137,7 @@
    "src/shared/map/room_layout.gd": "4b23d5d7398bf6ff5e7d2a5cb068a53360b0c0165a5ae8f6836172699f5315b0",
    "src/shared/map/room_lifts.gd": "a5141e0084df4cb51e5e9d21fc4f4ee7061d54ac6b0b24327140bc06f27b8595",
    "src/shared/map/room_places.gd": "8b36c3d4971beb61e05e104cd9192c16ce88d8907f4b551369223180b2caf5ec",
-   "src/shared/map/room_positions.gd": "252ddda9d8bedeb2a6542cb357d3ee9800e60b1d38b781111ff942677adca483",
+   "src/shared/map/room_positions.gd": "f7f2e10caf847c11c76cf4fe3983964b06c9c29ab0f49d4095cef69cdad1d030",
    "src/shared/map/room_props.gd": "f285d41657c4333ef6d36d8263e3c958cdb34e61f150304c855dc1143ff7484e",
    "src/shared/map/room_rects.gd": "ec78a4bb9b49ec55969024a9ba5f0cc114787b17ab372290084b8846bea3bf00",
    "src/shared/map/room_sky.gd": "4bf928f6e776defc03baedd719218c0f7353d2a29aa2b070c4ca23f9e19a225f",
@@ -152,7 +153,7 @@
    "src/shared/map/sky_rule.gd": "aff4f7743b54beb4f718c08a3760fd0963cd47e04d9d87d8eb81534525f6326b",
    "src/shared/map/space_claims.gd": "e1ad827bda546de298ad68b90bba0ef010242a921402ecf62648f04d0d98ac67",
    "src/shared/map/space_doors.gd": "2939dd8742c5fd58d517f2b9c8c18d352bf7b073e7a1c07707116f02d62c6b80",
-   "src/shared/map/space_entries.gd": "8d272cbe26d6614bf2f212327bc67af3c97a058dbec8aa34bd6e28d3e0e99a1b",
+   "src/shared/map/space_entries.gd": "3e328c825c0dec954ba89e1206a1d10c0091f44f86f2e68064ffeda601c9c96f",
    "src/shared/map/space_ground.gd": "d508241f66feff51774963fd8b1a5934e4b09303a903082b716711fe68d94857",
    "src/shared/map/space_ids.gd": "01f5792ba1c82aa1439d83171eb25c4c60b2449c15c5d3512b64430366f1a5fc",
    "src/shared/map/space_nesting.gd": "66ac1ae26d59f239656f23e4ffab35541543ad4145a43dbb9d15f148b38e0b00",
@@ -164,7 +165,7 @@
    "src/shared/map/space_schema.gd": "b06d019f29df57c6aaed8b1b6f19411ce99ab99d02cc8f9a3056aae8429a6b11",
    "src/shared/map/spiral_stair.gd": "73187670ecbc9ac659b4ae50632183ec8452e200ec35210d38251510718d1190",
    "src/shared/map/storeys.gd": "929d7a34fda7f85777035678577a8de7d6d137c9e3d9c1152bf19120afab20ec",
-   "src/shared/map/wall_kit_rule.gd": "402233b8ac980fc73308be4cf2da2db43b9c14d9a9b607357cf5a77de7a98da1",
+   "src/shared/map/wall_kit_rule.gd": "3be11fa6c7d2b7dd78a66c8a27fc03f62bf8150aa992e23c5bef078459f8b2dc",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
    "src/shared/map/word_lists.gd": "228aea23b35107295689fed4c7674b1a4a812d635b734c7cadafbaadea5f209f",
@@ -176,35 +177,36 @@
    "src/shared/rooms/edge_table.gd": "c918921c4e677a1bd149353ffc88ae3ffd65bc586901f0f792872aaeacb66c77",
    "src/shared/rooms/edge_way.gd": "5a1aa491524e637202416e393926c3ab808e58ffd23a02f795b1070e68f7b89c",
    "src/shared/rooms/edge_ways.gd": "2d84c5e6debfd00232a9912ba22607121b39d39fede061e99628ac9e782474e3",
-   "src/shared/rooms/kit_face.gd": "adb3ff6c5d3a53db8c5c48d3e7cc329036b94306a0ee246ed57be8588b670c58"
+   "src/shared/rooms/kit_face.gd": "6a1ca9e1ef6d284ac7e429c91d5498937588115a52f828c75dc0751ccec66dbf"
   },
   "edges": {
    "bake/steps/bake_edges.gd": "9a67e0acad059383f6ff542a47f0528fbc0270c1ace86f1073110be35731bf3b",
    "bake/steps/bake_load.gd": "9f4b5f883b61bd46beaab94f054de8990c5034e64c1d75979f7a5523a4be6254",
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
-   "data/overlays/found.json": "c202f4b5a8c0b3dc2ca19e9ea6713db73ce80ca278e4e7bd0e50d31daf9e2fa1",
+   "data/overlays/found.json": "ca7354a7984ca0f3ef73590c488abf582382bc9128b2f1fe69db8def62c4324f",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
-   "data/overlays/layout_hand.json": "e15f3e1a77f40d27e6f547090571867980b0d472882dcc1aec7c555cea469ad5",
+   "data/overlays/layout_hand.json": "a2fa874a0b0d80203abfec4fe38acd68f968f5e19c8e00795e164663203c43ae",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
    "data/overlays/place_culture.json": "65bdff6191a1d3fce2fe21dcf56e94ec9fb3feff421ba4396a630dd678bbed49",
    "data/overlays/places_envelopes.json": "c403a2c9581383fda9f8fde8f7abb40db878a192b2f757f42fcb75ba374b05a5",
-   "data/overlays/readings.json": "6f8bc14836bbaa9a12ae5ca436a37ebe629e71a1c7f9bcc8c089d800f5add00d",
+   "data/overlays/readings.json": "e223055ebd4b39e1a4e69024b10d7957564fcaf9018083cc93076813b1e1cf42",
    "data/overlays/readings_ceilings.json": "e242e596fdfd555d18c0a582fb57f8ed26c3242eb29fb0905838faf7b04aa542",
    "data/overlays/readings_climbs.json": "7d9e0b4f4900c38cc5ff9c655e1322ab11acada9629b2ff9f38af6bd0d4cab24",
    "data/overlays/readings_ground.json": "39788ea52175139d533265609d5bbce32a877e0bf583c42778fc1897b6e797ce",
-   "data/overlays/readings_light.json": "04276ccee9b888bc1599554e66c382c2dba27e3430e797510fedc9b96f6988a2",
-   "data/overlays/readings_materials.json": "defc1a8d83b240f59b5ba45321a007efd489d2a2db636f1bf43f6d322d7b9b6b",
+   "data/overlays/readings_light.json": "e57f8e7521a8dba954ec771f2ba0bd816d826d32814c4375a833d93fd9f157a7",
+   "data/overlays/readings_materials.json": "01dcf09bfa677f267d7354eb32823caf782ba673a732c8cb7efde8fe67cacd06",
    "data/overlays/readings_mist.json": "68b77a757b05f59f2866e97f037f7f38c64d67aaf53a924d6c4fbb1f78fc3677",
    "data/overlays/readings_place.json": "65a64e4af7efd1989a7897c9807af6a0064d0d4b359c3e561e1f5967ff0681b7",
    "data/overlays/readings_places.json": "39a59c2a90d0a804d06f16fab096e5c4680e29213dc47aeed56baff984604f13",
    "data/overlays/readings_places_over.json": "9353750ed2fc1baa4889d75340693b9b095681a3c6f890b1f82199d5c0914915",
    "data/overlays/readings_skies.json": "001fc51baaa9ad782c6a3d5109f97c158e1c660f8237ae93f93acd77b8f81221",
    "data/overlays/readings_water.json": "c387c9ef172c57b7137b1a7d0626a896e852859eda54f89bef8f147fc6c460fe",
-   "data/overlays/regions.json": "8110ce48021858615c25e83826e4c4c0d8d2553f819d2cbe257bb337c2a9772b",
+   "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/overlays/relief_climbs.json": "5f74074159670d5c0290ec681608128f889a767e8647c6a62a42dc69abc12e1e",
    "data/overlays/relief_scale.json": "efa583a54001ef20ddbd1b275de08d07f27bd5260b35ad498489de96f45c5354",
    "data/overlays/space_ids.json": "f40839b6362db41685ba1cd64f2bc411d7b86a399a30a1992171082c3f652bd7",
+   "data/props/imported_pieces.json": "6fc28e0b95d4aeafbe52ad045455d6edce4b407e592ac47282bf6f2e5a1df6db",
    "data/props/rules.json": "e686b8b781c0e73ed83b64837964f9238544c1e4c11691cf35ab80d982564ebf",
    "data/props/ways.json": "6cf173a2acd962396b43bc6c481bb0252e38a36995e464b29499b1eb6c10c9ec",
    "data/vocab/cover_areas.json": "12daf8fcf597afa07b4f64ad3b3ed48cb2093e1f5aa19bdf92ebeb5e2ab3f11a",
@@ -223,7 +225,7 @@
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
    "project.godot": "e9b78acbbf97fd1fdcc295cde18d7d3c56d6d14642e3c63e5f7226b2b2efbd0e",
-   "src/shared/core/atomic_file.gd": "f19aaab10448ba3dad035b05de6666827573732cfbe83bd840e35ab8d9cb0085",
+   "src/shared/core/atomic_file.gd": "2c2e786c07cd4dbd15cb090ec0f736079f8d708e9e692a1210945e49a138e346",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
    "src/shared/core/fast_rooms.gd": "f859915f979343be9ca8d6e4f8cd9697c5865b504a7160cbd5b614aae07c95fa",
@@ -281,7 +283,7 @@
    "src/shared/map/map_buildings.gd": "6bfc40e352ec5c220d662cd0f1ffcc61bb0b167bbc7353367ecfbc41ebba1023",
    "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
    "src/shared/map/map_layout.gd": "57a1cde477e56518e59269c54d8ffbfdf7bf18f0447f6a979ec49b3610652b81",
-   "src/shared/map/map_overlay.gd": "5dcf42c997cfb242aa37c393119a29c2f8a5f3be416670affef21a85eeda90fa",
+   "src/shared/map/map_overlay.gd": "2e92c62a76a5a32ae42acccaf692e9f964126161f20e360be43b5bac7b4cdef5",
    "src/shared/map/map_presentation.gd": "9121c28c5230bda77ddffbd319d05219f648f977907925763af0cc335b2784f1",
    "src/shared/map/material_rule.gd": "9b4af5c7b6723f1b0a5688f27f53bc00df1295a7bc401a22355906e439244158",
    "src/shared/map/maze_rule.gd": "0082c5fe6b93133249a9e8e57b2e69cfa407647389842d2a9c736d689f87e6dd",
@@ -290,7 +292,7 @@
    "src/shared/map/overlay_io.gd": "2c99507c650cc88b1525bb6dff7012cb675e55a44f4803c4fece0961738cc4f5",
    "src/shared/map/overlay_keys.gd": "e69018ade29bb73f682b58ae058fe1f18c79cd986c29b5f96ebe4c773d2ac669",
    "src/shared/map/overlay_provenance.gd": "56ff35dd564178d507f5215a6d94bff5fcece5820f2d65a6fdca95c8376a135b",
-   "src/shared/map/overlay_schema.gd": "fe55c2c66a846c679d125e611e9203ebbe0119481f08d4337b2f587f827b7557",
+   "src/shared/map/overlay_schema.gd": "6d9c20536d7aeee4e288448813d503f2415b81b9c2a337e7babecfca8e981235",
    "src/shared/map/path_record.gd": "6d4b2f7ccba56aef6f596293d33cda0293a0abb4d50ed14ccd41549d30e79e25",
    "src/shared/map/path_rules.gd": "c82bc7919bff979414bd8434abd906a0a1721b926e7c96f94d80299bdfb719bb",
    "src/shared/map/place_floor.gd": "bf25f78af1a1c31a72e07853032175d0e474a51c74cb45dc80284c7c4a60f666",
@@ -302,7 +304,7 @@
    "src/shared/map/room_layout.gd": "4b23d5d7398bf6ff5e7d2a5cb068a53360b0c0165a5ae8f6836172699f5315b0",
    "src/shared/map/room_lifts.gd": "a5141e0084df4cb51e5e9d21fc4f4ee7061d54ac6b0b24327140bc06f27b8595",
    "src/shared/map/room_places.gd": "8b36c3d4971beb61e05e104cd9192c16ce88d8907f4b551369223180b2caf5ec",
-   "src/shared/map/room_positions.gd": "252ddda9d8bedeb2a6542cb357d3ee9800e60b1d38b781111ff942677adca483",
+   "src/shared/map/room_positions.gd": "f7f2e10caf847c11c76cf4fe3983964b06c9c29ab0f49d4095cef69cdad1d030",
    "src/shared/map/room_props.gd": "f285d41657c4333ef6d36d8263e3c958cdb34e61f150304c855dc1143ff7484e",
    "src/shared/map/room_rects.gd": "ec78a4bb9b49ec55969024a9ba5f0cc114787b17ab372290084b8846bea3bf00",
    "src/shared/map/room_sky.gd": "4bf928f6e776defc03baedd719218c0f7353d2a29aa2b070c4ca23f9e19a225f",
@@ -318,7 +320,7 @@
    "src/shared/map/sky_rule.gd": "aff4f7743b54beb4f718c08a3760fd0963cd47e04d9d87d8eb81534525f6326b",
    "src/shared/map/space_claims.gd": "e1ad827bda546de298ad68b90bba0ef010242a921402ecf62648f04d0d98ac67",
    "src/shared/map/space_doors.gd": "2939dd8742c5fd58d517f2b9c8c18d352bf7b073e7a1c07707116f02d62c6b80",
-   "src/shared/map/space_entries.gd": "8d272cbe26d6614bf2f212327bc67af3c97a058dbec8aa34bd6e28d3e0e99a1b",
+   "src/shared/map/space_entries.gd": "3e328c825c0dec954ba89e1206a1d10c0091f44f86f2e68064ffeda601c9c96f",
    "src/shared/map/space_ground.gd": "d508241f66feff51774963fd8b1a5934e4b09303a903082b716711fe68d94857",
    "src/shared/map/space_ids.gd": "01f5792ba1c82aa1439d83171eb25c4c60b2449c15c5d3512b64430366f1a5fc",
    "src/shared/map/space_nesting.gd": "66ac1ae26d59f239656f23e4ffab35541543ad4145a43dbb9d15f148b38e0b00",
@@ -330,7 +332,7 @@
    "src/shared/map/space_schema.gd": "b06d019f29df57c6aaed8b1b6f19411ce99ab99d02cc8f9a3056aae8429a6b11",
    "src/shared/map/spiral_stair.gd": "73187670ecbc9ac659b4ae50632183ec8452e200ec35210d38251510718d1190",
    "src/shared/map/storeys.gd": "929d7a34fda7f85777035678577a8de7d6d137c9e3d9c1152bf19120afab20ec",
-   "src/shared/map/wall_kit_rule.gd": "402233b8ac980fc73308be4cf2da2db43b9c14d9a9b607357cf5a77de7a98da1",
+   "src/shared/map/wall_kit_rule.gd": "3be11fa6c7d2b7dd78a66c8a27fc03f62bf8150aa992e23c5bef078459f8b2dc",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
    "src/shared/map/word_lists.gd": "228aea23b35107295689fed4c7674b1a4a812d635b734c7cadafbaadea5f209f",
@@ -342,7 +344,7 @@
    "src/shared/rooms/edge_table.gd": "c918921c4e677a1bd149353ffc88ae3ffd65bc586901f0f792872aaeacb66c77",
    "src/shared/rooms/edge_way.gd": "5a1aa491524e637202416e393926c3ab808e58ffd23a02f795b1070e68f7b89c",
    "src/shared/rooms/edge_ways.gd": "2d84c5e6debfd00232a9912ba22607121b39d39fede061e99628ac9e782474e3",
-   "src/shared/rooms/kit_face.gd": "adb3ff6c5d3a53db8c5c48d3e7cc329036b94306a0ee246ed57be8588b670c58"
+   "src/shared/rooms/kit_face.gd": "6a1ca9e1ef6d284ac7e429c91d5498937588115a52f828c75dc0751ccec66dbf"
   },
   "facts": {
    "bake/__init__.py": "ad2e13b69c4fc1fda46413f740f426fc1793cfc6d6da8d226ba619f1aef48be7",
@@ -386,28 +388,29 @@
    "bake/steps/ledge_input.gd": "f356efb5af80af5340e27ec70d3d9682ee0399173785e465f19e223b939f33ad",
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
-   "data/overlays/found.json": "c202f4b5a8c0b3dc2ca19e9ea6713db73ce80ca278e4e7bd0e50d31daf9e2fa1",
+   "data/overlays/found.json": "ca7354a7984ca0f3ef73590c488abf582382bc9128b2f1fe69db8def62c4324f",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
-   "data/overlays/layout_hand.json": "e15f3e1a77f40d27e6f547090571867980b0d472882dcc1aec7c555cea469ad5",
+   "data/overlays/layout_hand.json": "a2fa874a0b0d80203abfec4fe38acd68f968f5e19c8e00795e164663203c43ae",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
    "data/overlays/place_culture.json": "65bdff6191a1d3fce2fe21dcf56e94ec9fb3feff421ba4396a630dd678bbed49",
    "data/overlays/places_envelopes.json": "c403a2c9581383fda9f8fde8f7abb40db878a192b2f757f42fcb75ba374b05a5",
-   "data/overlays/readings.json": "6f8bc14836bbaa9a12ae5ca436a37ebe629e71a1c7f9bcc8c089d800f5add00d",
+   "data/overlays/readings.json": "e223055ebd4b39e1a4e69024b10d7957564fcaf9018083cc93076813b1e1cf42",
    "data/overlays/readings_ceilings.json": "e242e596fdfd555d18c0a582fb57f8ed26c3242eb29fb0905838faf7b04aa542",
    "data/overlays/readings_climbs.json": "7d9e0b4f4900c38cc5ff9c655e1322ab11acada9629b2ff9f38af6bd0d4cab24",
    "data/overlays/readings_ground.json": "39788ea52175139d533265609d5bbce32a877e0bf583c42778fc1897b6e797ce",
-   "data/overlays/readings_light.json": "04276ccee9b888bc1599554e66c382c2dba27e3430e797510fedc9b96f6988a2",
-   "data/overlays/readings_materials.json": "defc1a8d83b240f59b5ba45321a007efd489d2a2db636f1bf43f6d322d7b9b6b",
+   "data/overlays/readings_light.json": "e57f8e7521a8dba954ec771f2ba0bd816d826d32814c4375a833d93fd9f157a7",
+   "data/overlays/readings_materials.json": "01dcf09bfa677f267d7354eb32823caf782ba673a732c8cb7efde8fe67cacd06",
    "data/overlays/readings_mist.json": "68b77a757b05f59f2866e97f037f7f38c64d67aaf53a924d6c4fbb1f78fc3677",
    "data/overlays/readings_place.json": "65a64e4af7efd1989a7897c9807af6a0064d0d4b359c3e561e1f5967ff0681b7",
    "data/overlays/readings_places.json": "39a59c2a90d0a804d06f16fab096e5c4680e29213dc47aeed56baff984604f13",
    "data/overlays/readings_places_over.json": "9353750ed2fc1baa4889d75340693b9b095681a3c6f890b1f82199d5c0914915",
    "data/overlays/readings_skies.json": "001fc51baaa9ad782c6a3d5109f97c158e1c660f8237ae93f93acd77b8f81221",
    "data/overlays/readings_water.json": "c387c9ef172c57b7137b1a7d0626a896e852859eda54f89bef8f147fc6c460fe",
-   "data/overlays/regions.json": "8110ce48021858615c25e83826e4c4c0d8d2553f819d2cbe257bb337c2a9772b",
+   "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/overlays/relief_climbs.json": "5f74074159670d5c0290ec681608128f889a767e8647c6a62a42dc69abc12e1e",
    "data/overlays/relief_scale.json": "efa583a54001ef20ddbd1b275de08d07f27bd5260b35ad498489de96f45c5354",
    "data/overlays/space_ids.json": "f40839b6362db41685ba1cd64f2bc411d7b86a399a30a1992171082c3f652bd7",
+   "data/props/imported_pieces.json": "6fc28e0b95d4aeafbe52ad045455d6edce4b407e592ac47282bf6f2e5a1df6db",
    "data/props/rules.json": "e686b8b781c0e73ed83b64837964f9238544c1e4c11691cf35ab80d982564ebf",
    "data/props/ways.json": "6cf173a2acd962396b43bc6c481bb0252e38a36995e464b29499b1eb6c10c9ec",
    "data/vocab/cover_areas.json": "12daf8fcf597afa07b4f64ad3b3ed48cb2093e1f5aa19bdf92ebeb5e2ab3f11a",
@@ -426,7 +429,7 @@
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
    "project.godot": "e9b78acbbf97fd1fdcc295cde18d7d3c56d6d14642e3c63e5f7226b2b2efbd0e",
-   "src/shared/core/atomic_file.gd": "f19aaab10448ba3dad035b05de6666827573732cfbe83bd840e35ab8d9cb0085",
+   "src/shared/core/atomic_file.gd": "2c2e786c07cd4dbd15cb090ec0f736079f8d708e9e692a1210945e49a138e346",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
    "src/shared/core/fast_rooms.gd": "f859915f979343be9ca8d6e4f8cd9697c5865b504a7160cbd5b614aae07c95fa",
@@ -483,7 +486,7 @@
    "src/shared/map/map_buildings.gd": "6bfc40e352ec5c220d662cd0f1ffcc61bb0b167bbc7353367ecfbc41ebba1023",
    "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
    "src/shared/map/map_layout.gd": "57a1cde477e56518e59269c54d8ffbfdf7bf18f0447f6a979ec49b3610652b81",
-   "src/shared/map/map_overlay.gd": "5dcf42c997cfb242aa37c393119a29c2f8a5f3be416670affef21a85eeda90fa",
+   "src/shared/map/map_overlay.gd": "2e92c62a76a5a32ae42acccaf692e9f964126161f20e360be43b5bac7b4cdef5",
    "src/shared/map/map_presentation.gd": "9121c28c5230bda77ddffbd319d05219f648f977907925763af0cc335b2784f1",
    "src/shared/map/material_rule.gd": "9b4af5c7b6723f1b0a5688f27f53bc00df1295a7bc401a22355906e439244158",
    "src/shared/map/maze_rule.gd": "0082c5fe6b93133249a9e8e57b2e69cfa407647389842d2a9c736d689f87e6dd",
@@ -492,7 +495,7 @@
    "src/shared/map/overlay_io.gd": "2c99507c650cc88b1525bb6dff7012cb675e55a44f4803c4fece0961738cc4f5",
    "src/shared/map/overlay_keys.gd": "e69018ade29bb73f682b58ae058fe1f18c79cd986c29b5f96ebe4c773d2ac669",
    "src/shared/map/overlay_provenance.gd": "56ff35dd564178d507f5215a6d94bff5fcece5820f2d65a6fdca95c8376a135b",
-   "src/shared/map/overlay_schema.gd": "fe55c2c66a846c679d125e611e9203ebbe0119481f08d4337b2f587f827b7557",
+   "src/shared/map/overlay_schema.gd": "6d9c20536d7aeee4e288448813d503f2415b81b9c2a337e7babecfca8e981235",
    "src/shared/map/path_record.gd": "6d4b2f7ccba56aef6f596293d33cda0293a0abb4d50ed14ccd41549d30e79e25",
    "src/shared/map/path_rules.gd": "c82bc7919bff979414bd8434abd906a0a1721b926e7c96f94d80299bdfb719bb",
    "src/shared/map/place_floor.gd": "bf25f78af1a1c31a72e07853032175d0e474a51c74cb45dc80284c7c4a60f666",
@@ -504,7 +507,7 @@
    "src/shared/map/room_layout.gd": "4b23d5d7398bf6ff5e7d2a5cb068a53360b0c0165a5ae8f6836172699f5315b0",
    "src/shared/map/room_lifts.gd": "a5141e0084df4cb51e5e9d21fc4f4ee7061d54ac6b0b24327140bc06f27b8595",
    "src/shared/map/room_places.gd": "8b36c3d4971beb61e05e104cd9192c16ce88d8907f4b551369223180b2caf5ec",
-   "src/shared/map/room_positions.gd": "252ddda9d8bedeb2a6542cb357d3ee9800e60b1d38b781111ff942677adca483",
+   "src/shared/map/room_positions.gd": "f7f2e10caf847c11c76cf4fe3983964b06c9c29ab0f49d4095cef69cdad1d030",
    "src/shared/map/room_props.gd": "f285d41657c4333ef6d36d8263e3c958cdb34e61f150304c855dc1143ff7484e",
    "src/shared/map/room_rects.gd": "ec78a4bb9b49ec55969024a9ba5f0cc114787b17ab372290084b8846bea3bf00",
    "src/shared/map/room_sky.gd": "4bf928f6e776defc03baedd719218c0f7353d2a29aa2b070c4ca23f9e19a225f",
@@ -519,7 +522,7 @@
    "src/shared/map/sky_rule.gd": "aff4f7743b54beb4f718c08a3760fd0963cd47e04d9d87d8eb81534525f6326b",
    "src/shared/map/space_claims.gd": "e1ad827bda546de298ad68b90bba0ef010242a921402ecf62648f04d0d98ac67",
    "src/shared/map/space_doors.gd": "2939dd8742c5fd58d517f2b9c8c18d352bf7b073e7a1c07707116f02d62c6b80",
-   "src/shared/map/space_entries.gd": "8d272cbe26d6614bf2f212327bc67af3c97a058dbec8aa34bd6e28d3e0e99a1b",
+   "src/shared/map/space_entries.gd": "3e328c825c0dec954ba89e1206a1d10c0091f44f86f2e68064ffeda601c9c96f",
    "src/shared/map/space_ground.gd": "d508241f66feff51774963fd8b1a5934e4b09303a903082b716711fe68d94857",
    "src/shared/map/space_ids.gd": "01f5792ba1c82aa1439d83171eb25c4c60b2449c15c5d3512b64430366f1a5fc",
    "src/shared/map/space_nesting.gd": "66ac1ae26d59f239656f23e4ffab35541543ad4145a43dbb9d15f148b38e0b00",
@@ -531,7 +534,7 @@
    "src/shared/map/space_schema.gd": "b06d019f29df57c6aaed8b1b6f19411ce99ab99d02cc8f9a3056aae8429a6b11",
    "src/shared/map/spiral_stair.gd": "73187670ecbc9ac659b4ae50632183ec8452e200ec35210d38251510718d1190",
    "src/shared/map/storeys.gd": "929d7a34fda7f85777035678577a8de7d6d137c9e3d9c1152bf19120afab20ec",
-   "src/shared/map/wall_kit_rule.gd": "402233b8ac980fc73308be4cf2da2db43b9c14d9a9b607357cf5a77de7a98da1",
+   "src/shared/map/wall_kit_rule.gd": "3be11fa6c7d2b7dd78a66c8a27fc03f62bf8150aa992e23c5bef078459f8b2dc",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
    "src/shared/map/word_lists.gd": "228aea23b35107295689fed4c7674b1a4a812d635b734c7cadafbaadea5f209f",
@@ -543,7 +546,7 @@
    "src/shared/rooms/edge_table.gd": "c918921c4e677a1bd149353ffc88ae3ffd65bc586901f0f792872aaeacb66c77",
    "src/shared/rooms/edge_way.gd": "5a1aa491524e637202416e393926c3ab808e58ffd23a02f795b1070e68f7b89c",
    "src/shared/rooms/edge_ways.gd": "2d84c5e6debfd00232a9912ba22607121b39d39fede061e99628ac9e782474e3",
-   "src/shared/rooms/kit_face.gd": "adb3ff6c5d3a53db8c5c48d3e7cc329036b94306a0ee246ed57be8588b670c58"
+   "src/shared/rooms/kit_face.gd": "6a1ca9e1ef6d284ac7e429c91d5498937588115a52f828c75dc0751ccec66dbf"
   },
   "planes": {
    "bake/__init__.py": "ad2e13b69c4fc1fda46413f740f426fc1793cfc6d6da8d226ba619f1aef48be7",
@@ -554,28 +557,28 @@
    "bake/battlements.py": "1659852209df280f4a956d5608af4a1669db7d49a49d8710f1930e0ec7d3677b",
    "bake/bed_outline.py": "9b1880a01969d7e57fb3a322f3bcfefa4d4b6daccd7bc7fdd215ef0ec78af107",
    "bake/bridges_under.py": "768c7141d0d1682f6af5d8e4c7cc78f7a7f18d1c26834f648ec6780826212486",
-   "bake/building_fronts.py": "555cc1288d055e0c91c0c9a7b53193fbe13dfec69c1098e6ed6c181f81303804",
+   "bake/building_fronts.py": "80045fc7fbd59a9a31191667fbdf5d17fbe7ab9abf551bc398281146c988364b",
    "bake/canyon_dress.py": "f719a8ceb5544385da712de467b1f44dad08402373cc696a062729e23a5dd057",
    "bake/canyon_gorge.py": "edb9e1c91a11fc68d2c629ccb9d02243ef4deed1d7544c6032d20b390194265c",
    "bake/canyon_planes.py": "a8807ffc3c7b92cfc15401281c2a3ce9046d1455eeffed0e22cb924900c23a61",
    "bake/cave_shell/__init__.py": "d698715e3049d8530c17b87f5aeeb1c728ca5c6b758eebc9fd32b9abcbf1a010",
    "bake/cave_shell/aprons.py": "45782429dd124b17261fdbd380d7097584dc7bd26ba8e187ea337007e6c82a0b",
    "bake/cave_shell/checks.py": "a9d30c9d0bc7579e8e221bb74284a1d912531e78d85b49ccef015a7eac71e34f",
-   "bake/cave_shell/field.py": "8fc8d45b454208ffecb9996ee97c76b52d243625c66806732972e182c753211a",
+   "bake/cave_shell/field.py": "1575872f6b9c32f0ea6e8f429e417793e631d4015d530bfb3d7e6698cc2f03cf",
    "bake/cave_shell/formations.py": "1a45b3b66362799d134143d92ff8c35a66b461548fd94a02bed2dfcab17e9d7a",
-   "bake/cave_shell/mesh.py": "bbb7818fe568da7d0b5b63baeafb098fc23dc6ec0c1e29505d593ca0c7f6f667",
+   "bake/cave_shell/mesh.py": "1026e3117411a4b22a9aacadcddbeefbcfbe3a3ba5b2941a118ddaad50b922db",
    "bake/cave_shell/outline.py": "ee4b33ae7d80b0502cdb9b4c4bbbb50e615b4f8313e76c14c31ed42f4d5cc12a",
    "bake/cave_shell/packing.py": "bb5a4059d1c961792809b42595903c04de7a5f3794b53fecec2bb54e4e3d2e5b",
    "bake/cave_shell/query.py": "40851c58eb424ed35bcbe1afb772e325f07688f58c7a17a6e8ec6d0753a1af24",
-   "bake/cave_shell/rooms.py": "9126123d373e70f83e06dc123b44befb7425c11b548fcd8b43acf1fac61478fb",
+   "bake/cave_shell/rooms.py": "7dc7a2e2c990ad1d78df78550400caf186cd18f1d037e00acf58dc307fa0fead",
    "bake/cave_shell/secrets.py": "b3bd3f5582e16d198e8acc423f97d65cbf4fe3f79b0bceb7713e806cd29c1364",
    "bake/cave_shell/space.py": "71175ae3e8b02ee00965028d79f76734b70108aa9869b0aa3183f1c41676740f",
    "bake/cave_shell/step.py": "dceb4876a368a5b0399a792ed7840cfc868109f84824ef00bdfd836ba4f33fc9",
    "bake/cave_shell/surface.py": "8689461a1fbbe1e47ce380881962e29722ebf46a56508456ceb0b361c9b9482e",
-   "bake/cave_shell/tone.py": "a60a2ee5b22d8ebfa8d1c2232967633e8e1ab6c2b2ece486e42aed10a8c12a9c",
-   "bake/cave_shell/ways.py": "853ebe43e845b4c9c84b74f137bc724f2b4d17fccd8e3f96df563b3725ab41d2",
+   "bake/cave_shell/tone.py": "8bf039497051ab0508fc81c7fe36f4841c24f5ccf05020379998abcb723b0168",
+   "bake/cave_shell/ways.py": "ed81c46f1a28e5333ed30512cdd62e2c6de18bf94bb55f66edbd7a8698af3c8f",
    "bake/cave_shell/zones.py": "ee3b9bc55d527737db757b2cab36f1724600a2c3e28162aaebbdc6c2ac84eed3",
-   "bake/city_ring.py": "b9233667087f87277e550bc90a933eb87f25de99f26564f19cff592e1cc0bbd2",
+   "bake/city_ring.py": "c0eb3e455bc15f0c641756a794b498417a0074cdb7ae57548d9bdfe3dbb3cb91",
    "bake/closed_sides.py": "bdfa4576865d751f8e11629422f352e34888c53f14bca00630a7a256156c0f73",
    "bake/coarse_bodies.py": "a409ad79b128af56ef294992d4b2c870535768140a3c4a9ae92d6ec9a4e2614b",
    "bake/common.py": "d454432cbc2968d5bec4ea73185fd400489aa986189d97cd978a812c0ed16012",
@@ -615,7 +618,7 @@
    "bake/hand_layers.py": "9f84c9c6d40ba0d38162189832b64e564748c6a5f15570f20863cb878b65e172",
    "bake/held_over_drops.py": "f6fec2becde36e263764f8f269fc88bfe4a018f188e5c6b50721469f08e8e718",
    "bake/horns.py": "b9eba4c3b76dbd7bb52026d17bae6490ae4d48c7e2f4fb6b34d768ee2102fe98",
-   "bake/house_faults.py": "2e76124da867d3ca7ce3c64eabe30ae1ec22f05ec11f2978880dba10acbd6c69",
+   "bake/house_faults.py": "344fae7245028bb4a446f89c0a1a34689dbff39cf84e798f828f4ab96f9295a7",
    "bake/house_pads.py": "5d7229f27133c9315712c00e52145d8cc0ee9f49c2bf1ed7eb8c399a132c9e26",
    "bake/house_solve.py": "7f0dc79edcb7cbfce853cecd34b4ac41c9d653afe6f9bda9e23c981dce50b369",
    "bake/keys.py": "ede71093fdf50ed24face54e5375d1157df9acb7c2e84c9cfcac5d8b42205beb",
@@ -633,12 +636,12 @@
    "bake/mountain.py": "b146a18c7a5f6e7e73aa232beea0309d76877ec3873e69f09e32c5417dc5b85c",
    "bake/mountain_kernels.cpp": "ba579a653ffcb1a8eb8a485e66bac8356043020a29e81bfdc6685bfbdcff04dc",
    "bake/mouth_body.py": "f8fdeab0ee27e8493cd17769f51a3471596a07fe98214077573c763de46d2267",
-   "bake/mouth_choice.py": "145355d95558ec8cb5374097d420a748b623b6ed195d5d3716175085de19bf92",
+   "bake/mouth_choice.py": "1a453a7bf53cbbe85d7d90970f096c3f176518c3459eaef1cbcc0cd92f0ddaa7",
    "bake/mouth_deck.py": "b9717054f6313851ab7583406798cf7c79c68861f61ca8197a2909e8988a6423",
    "bake/mouth_frames.py": "317ce4a6144383f7a38e12ce8754779c33f791b6aa29934cbf126ea7635dd0bf",
    "bake/mouth_grid.py": "40f338daee74a23d101713f52d4ed9253d168bc4e2d43eabf70c8fbff3b9238f",
    "bake/mouth_held.py": "99eaaa12fe4acda35fe86ae5806180002a0c0e8883958c995983b11b528be8c1",
-   "bake/mouth_land.py": "d87902cb81ffab2d61bc0f9289a28a7ed6d2859c040cdb159665057620359cc2",
+   "bake/mouth_land.py": "502d6146857d40bd64a955621cf0731d6bd2e27f595303f5af707c7a0f0e65af",
    "bake/mouth_relief.py": "09a7e9524da7af44378163b32fded73be0673c7c420e5d6303aaff0671c9d3a7",
    "bake/mouth_setin.py": "9924f074da6c99cb09debfa27d268bb57728a39924854acf87a23ea625460c0f",
    "bake/mouth_sunk.py": "959ddd54a2a12b3973d1cf57072c2bcc2ad8a973c4264276e1220ca195bfbd3b",
@@ -679,7 +682,7 @@
    "bake/side_canopy.py": "d6df25daf14897b61fcc2f4748509f6527c0826d6c90a1c82935a2d6d95db722",
    "bake/side_census.py": "a8ffb086e2dc79f5c93b3448b9299310d645031cbffefd05e651dccaebc5ff4d",
    "bake/side_checks.py": "c39a73e689b28538241710428688e8c7217d9269340ede8443faf85634dbcb0b",
-   "bake/side_city.py": "5717c8dcadeec5591b2cfcff192f39dc03c596871b849b449206dadda0d6928d",
+   "bake/side_city.py": "01b5bac79bf47d0a8e18ba0588039af36ef60d1baab94049e6a9ad9f01ec41db",
    "bake/side_compose.py": "01be178014c0b63322d2709186c9b6c622034e95bd054c173fe85879c6182aba",
    "bake/side_facts.py": "87fc009432bbb5a5ddc116588078c82cc5c034861bb558398d387bfc912cbbe7",
    "bake/side_fallen.py": "dec4be3bdb72dad49f92ef64cfedde1a7f7cc21f1ebe73945fc4514df99aca45",
@@ -687,12 +690,12 @@
    "bake/side_frames.py": "afe89b2ccdd2f7d9917db44b1eb98a324526f08ca8a12ad7ed15d98ad987b866",
    "bake/side_hand.py": "7af8881cb72944110a722fed582e061b2dd92c29ce26d21ef4602badca0a8409",
    "bake/side_houses.py": "78a68e3daf48406fd0e23b37ea34a2efe502b66e426766fc8ca0591ff4350cdc",
-   "bake/side_kits.py": "efc2cefa503bdacb4200c8ef4329707de2de875cfec4612147a61c9fdebbca65",
+   "bake/side_kits.py": "0941640ecc6beb584f7a4c9fd4d5f6ca8335502c0718845da5046621d3abcb4b",
    "bake/side_land.py": "b3be5c7275e72ddfc37f51412480536d388496609dfce147e1848c604cba0ca8",
    "bake/side_marsh.py": "95b1f9f9b03ed791bf6bc776d91902bda2abb026a71703b9843abd3c876d8df0",
    "bake/side_miniature.py": "8aabce25fe2c193d6d8c6a6a5d37f78d2842c674793a452df14d3a97f9ea4005",
    "bake/side_open.py": "54628e4836a1c7af18605e43bea8dbfda24d5c64335ddcde5531e67cd268b983",
-   "bake/side_pieces.py": "d8f2983a91df44b265d8e50b21d88a015b294f1f77cd237954eeb398e23e430f",
+   "bake/side_pieces.py": "1eca148e854a2c0146dd96145cc526dec11e86b610434d344c5aff1099cdfda2",
    "bake/side_portals.py": "d56b85f09737b6d60ce94b4b443f8c83ecb76b6ad6bc4d781d7c99aafc5a28b8",
    "bake/side_record.py": "a7540f022fb6778a1e04131d42f79275700e30dccb98587ec821be70e36e91b4",
    "bake/side_refit.py": "a0f4d25f5669652a3174517344928bb6e5a6da60163a866dfcb5b62d0e3534de",
@@ -735,14 +738,14 @@
    "bake/town_houses.py": "2e99a93e4cb9e2fc56a50355374e14c39cfb7c3d7c7389620d4e06e1bfc47ef8",
    "bake/trail_rooms.py": "fd0dd9741d3ca6ae88591380cf9236ce65960e7ad34949aa736532294bc8f4a5",
    "bake/valleys.py": "25c085ca8064ae78b92c4957e99cb87ffb8552425a5111f04330a30d24d09c71",
-   "bake/vertical_ways.py": "4af134e96d3ad80beb19702fa528b2f90f2681561eb14eb834a467633d91215b",
+   "bake/vertical_ways.py": "3455013346ccb96164a40b81652fbd9802b899f704bf21e98be64aa2e30db141",
    "bake/vocab.py": "a73c264f8a995a55b25320287c8fa0c4b134614d256b5125d89dad14ce363481",
    "bake/wade.py": "530075663a9aea673d4ca42c9aac98f499c3a9dc7da5c5fb9848a2e37dfaa455",
-   "bake/water_bake.py": "f82d0119c0a4bd29d9180e183c22e435313fac635b256ff256b3df396f4b7220",
+   "bake/water_bake.py": "dd58ca01c772b0b5f8869b05e291ce149a06fbd3452c51bd3a65fe8370316eba",
    "bake/water_channels.py": "c30faf6b4df77ba33c93150a5542a6d6427b37f4ce6a7ff700295c3726e721c1",
    "bake/water_courses.py": "d42a7b3fc2950aac3cf2d0aad5f26779643fac95ca2f1c3831fc775d63fa230f",
    "bake/water_ends.py": "71fa68b908d8a1861841b424bdd7dd9397b8981c9c484b646d70bc612d0c7d95",
-   "bake/water_falls.py": "c22371016fd962e2a495529d0f7d1de3fca7147472b98f3e27f71bfecca9b95a",
+   "bake/water_falls.py": "8881a40ff68be493d70ce9cbc8fe28d4dfaa8c658650d5f3827a3ffae64a387e",
    "bake/water_grid.py": "984805a6935b0055546c0499ac7b93544c14c8f9e1e015a194beb2b3e8f435ab",
    "bake/water_joins.py": "23098cb830b1b64ea39b557142128cb8e5ac8ac058d63e2da10e5a2e01043fa3",
    "bake/water_model.py": "c6e0e5fcd15748ce48554477f69c1177435a2c6e6427296509602fd98e86397b",
@@ -770,28 +773,29 @@
    "bake/steps/found_tool.gd": "dd0b65eb1c59a1df997eb74b1ea5437377edc0c4aed29d43cf9c1ba881348681",
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
-   "data/overlays/found.json": "c202f4b5a8c0b3dc2ca19e9ea6713db73ce80ca278e4e7bd0e50d31daf9e2fa1",
+   "data/overlays/found.json": "ca7354a7984ca0f3ef73590c488abf582382bc9128b2f1fe69db8def62c4324f",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
-   "data/overlays/layout_hand.json": "e15f3e1a77f40d27e6f547090571867980b0d472882dcc1aec7c555cea469ad5",
+   "data/overlays/layout_hand.json": "a2fa874a0b0d80203abfec4fe38acd68f968f5e19c8e00795e164663203c43ae",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
    "data/overlays/place_culture.json": "65bdff6191a1d3fce2fe21dcf56e94ec9fb3feff421ba4396a630dd678bbed49",
    "data/overlays/places_envelopes.json": "c403a2c9581383fda9f8fde8f7abb40db878a192b2f757f42fcb75ba374b05a5",
-   "data/overlays/readings.json": "6f8bc14836bbaa9a12ae5ca436a37ebe629e71a1c7f9bcc8c089d800f5add00d",
+   "data/overlays/readings.json": "e223055ebd4b39e1a4e69024b10d7957564fcaf9018083cc93076813b1e1cf42",
    "data/overlays/readings_ceilings.json": "e242e596fdfd555d18c0a582fb57f8ed26c3242eb29fb0905838faf7b04aa542",
    "data/overlays/readings_climbs.json": "7d9e0b4f4900c38cc5ff9c655e1322ab11acada9629b2ff9f38af6bd0d4cab24",
    "data/overlays/readings_ground.json": "39788ea52175139d533265609d5bbce32a877e0bf583c42778fc1897b6e797ce",
-   "data/overlays/readings_light.json": "04276ccee9b888bc1599554e66c382c2dba27e3430e797510fedc9b96f6988a2",
-   "data/overlays/readings_materials.json": "defc1a8d83b240f59b5ba45321a007efd489d2a2db636f1bf43f6d322d7b9b6b",
+   "data/overlays/readings_light.json": "e57f8e7521a8dba954ec771f2ba0bd816d826d32814c4375a833d93fd9f157a7",
+   "data/overlays/readings_materials.json": "01dcf09bfa677f267d7354eb32823caf782ba673a732c8cb7efde8fe67cacd06",
    "data/overlays/readings_mist.json": "68b77a757b05f59f2866e97f037f7f38c64d67aaf53a924d6c4fbb1f78fc3677",
    "data/overlays/readings_place.json": "65a64e4af7efd1989a7897c9807af6a0064d0d4b359c3e561e1f5967ff0681b7",
    "data/overlays/readings_places.json": "39a59c2a90d0a804d06f16fab096e5c4680e29213dc47aeed56baff984604f13",
    "data/overlays/readings_places_over.json": "9353750ed2fc1baa4889d75340693b9b095681a3c6f890b1f82199d5c0914915",
    "data/overlays/readings_skies.json": "001fc51baaa9ad782c6a3d5109f97c158e1c660f8237ae93f93acd77b8f81221",
    "data/overlays/readings_water.json": "c387c9ef172c57b7137b1a7d0626a896e852859eda54f89bef8f147fc6c460fe",
-   "data/overlays/regions.json": "8110ce48021858615c25e83826e4c4c0d8d2553f819d2cbe257bb337c2a9772b",
+   "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/overlays/relief_climbs.json": "5f74074159670d5c0290ec681608128f889a767e8647c6a62a42dc69abc12e1e",
    "data/overlays/relief_scale.json": "efa583a54001ef20ddbd1b275de08d07f27bd5260b35ad498489de96f45c5354",
    "data/overlays/space_ids.json": "f40839b6362db41685ba1cd64f2bc411d7b86a399a30a1992171082c3f652bd7",
+   "data/props/imported_pieces.json": "6fc28e0b95d4aeafbe52ad045455d6edce4b407e592ac47282bf6f2e5a1df6db",
    "data/props/rules.json": "e686b8b781c0e73ed83b64837964f9238544c1e4c11691cf35ab80d982564ebf",
    "data/props/ways.json": "6cf173a2acd962396b43bc6c481bb0252e38a36995e464b29499b1eb6c10c9ec",
    "data/schemas/bake_answer.json": "16be7504e8345f2c5b0905ee757affdc3efb0653698876328fa970fdc3b9bec1",
@@ -811,7 +815,7 @@
    "data/vocab/step_words.json": "679b7f2dc858f8a394a337fd71d331d53d58e1c0413b494ee736df05c838234d",
    "data/vocab/terrain_kinds.json": "e1eef71763594b2236b2b24fef6f4c143a1d6a0b035e99e02cc5f38b0f483ae1",
    "project.godot": "e9b78acbbf97fd1fdcc295cde18d7d3c56d6d14642e3c63e5f7226b2b2efbd0e",
-   "src/shared/core/atomic_file.gd": "f19aaab10448ba3dad035b05de6666827573732cfbe83bd840e35ab8d9cb0085",
+   "src/shared/core/atomic_file.gd": "2c2e786c07cd4dbd15cb090ec0f736079f8d708e9e692a1210945e49a138e346",
    "src/shared/core/build_clock.gd": "62d59a382e8639b26b02b0f36009f949eecadc86a7acb353d20fab2dd6624b4c",
    "src/shared/core/fan_out.gd": "9001ad02dcf22b021c97df924b21a8699d1414a36ea06f58c14a5876b72c7d3c",
    "src/shared/core/fast_rooms.gd": "f859915f979343be9ca8d6e4f8cd9697c5865b504a7160cbd5b614aae07c95fa",
@@ -869,7 +873,7 @@
    "src/shared/map/map_buildings.gd": "6bfc40e352ec5c220d662cd0f1ffcc61bb0b167bbc7353367ecfbc41ebba1023",
    "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
    "src/shared/map/map_layout.gd": "57a1cde477e56518e59269c54d8ffbfdf7bf18f0447f6a979ec49b3610652b81",
-   "src/shared/map/map_overlay.gd": "5dcf42c997cfb242aa37c393119a29c2f8a5f3be416670affef21a85eeda90fa",
+   "src/shared/map/map_overlay.gd": "2e92c62a76a5a32ae42acccaf692e9f964126161f20e360be43b5bac7b4cdef5",
    "src/shared/map/map_presentation.gd": "9121c28c5230bda77ddffbd319d05219f648f977907925763af0cc335b2784f1",
    "src/shared/map/material_rule.gd": "9b4af5c7b6723f1b0a5688f27f53bc00df1295a7bc401a22355906e439244158",
    "src/shared/map/maze_rule.gd": "0082c5fe6b93133249a9e8e57b2e69cfa407647389842d2a9c736d689f87e6dd",
@@ -878,7 +882,7 @@
    "src/shared/map/overlay_io.gd": "2c99507c650cc88b1525bb6dff7012cb675e55a44f4803c4fece0961738cc4f5",
    "src/shared/map/overlay_keys.gd": "e69018ade29bb73f682b58ae058fe1f18c79cd986c29b5f96ebe4c773d2ac669",
    "src/shared/map/overlay_provenance.gd": "56ff35dd564178d507f5215a6d94bff5fcece5820f2d65a6fdca95c8376a135b",
-   "src/shared/map/overlay_schema.gd": "fe55c2c66a846c679d125e611e9203ebbe0119481f08d4337b2f587f827b7557",
+   "src/shared/map/overlay_schema.gd": "6d9c20536d7aeee4e288448813d503f2415b81b9c2a337e7babecfca8e981235",
    "src/shared/map/path_record.gd": "6d4b2f7ccba56aef6f596293d33cda0293a0abb4d50ed14ccd41549d30e79e25",
    "src/shared/map/path_rules.gd": "c82bc7919bff979414bd8434abd906a0a1721b926e7c96f94d80299bdfb719bb",
    "src/shared/map/place_floor.gd": "bf25f78af1a1c31a72e07853032175d0e474a51c74cb45dc80284c7c4a60f666",
@@ -890,7 +894,7 @@
    "src/shared/map/room_layout.gd": "4b23d5d7398bf6ff5e7d2a5cb068a53360b0c0165a5ae8f6836172699f5315b0",
    "src/shared/map/room_lifts.gd": "a5141e0084df4cb51e5e9d21fc4f4ee7061d54ac6b0b24327140bc06f27b8595",
    "src/shared/map/room_places.gd": "8b36c3d4971beb61e05e104cd9192c16ce88d8907f4b551369223180b2caf5ec",
-   "src/shared/map/room_positions.gd": "252ddda9d8bedeb2a6542cb357d3ee9800e60b1d38b781111ff942677adca483",
+   "src/shared/map/room_positions.gd": "f7f2e10caf847c11c76cf4fe3983964b06c9c29ab0f49d4095cef69cdad1d030",
    "src/shared/map/room_props.gd": "f285d41657c4333ef6d36d8263e3c958cdb34e61f150304c855dc1143ff7484e",
    "src/shared/map/room_rects.gd": "ec78a4bb9b49ec55969024a9ba5f0cc114787b17ab372290084b8846bea3bf00",
    "src/shared/map/room_sky.gd": "4bf928f6e776defc03baedd719218c0f7353d2a29aa2b070c4ca23f9e19a225f",
@@ -906,7 +910,7 @@
    "src/shared/map/sky_rule.gd": "aff4f7743b54beb4f718c08a3760fd0963cd47e04d9d87d8eb81534525f6326b",
    "src/shared/map/space_claims.gd": "e1ad827bda546de298ad68b90bba0ef010242a921402ecf62648f04d0d98ac67",
    "src/shared/map/space_doors.gd": "2939dd8742c5fd58d517f2b9c8c18d352bf7b073e7a1c07707116f02d62c6b80",
-   "src/shared/map/space_entries.gd": "8d272cbe26d6614bf2f212327bc67af3c97a058dbec8aa34bd6e28d3e0e99a1b",
+   "src/shared/map/space_entries.gd": "3e328c825c0dec954ba89e1206a1d10c0091f44f86f2e68064ffeda601c9c96f",
    "src/shared/map/space_ground.gd": "d508241f66feff51774963fd8b1a5934e4b09303a903082b716711fe68d94857",
    "src/shared/map/space_ids.gd": "01f5792ba1c82aa1439d83171eb25c4c60b2449c15c5d3512b64430366f1a5fc",
    "src/shared/map/space_nesting.gd": "66ac1ae26d59f239656f23e4ffab35541543ad4145a43dbb9d15f148b38e0b00",
@@ -918,7 +922,7 @@
    "src/shared/map/space_schema.gd": "b06d019f29df57c6aaed8b1b6f19411ce99ab99d02cc8f9a3056aae8429a6b11",
    "src/shared/map/spiral_stair.gd": "73187670ecbc9ac659b4ae50632183ec8452e200ec35210d38251510718d1190",
    "src/shared/map/storeys.gd": "929d7a34fda7f85777035678577a8de7d6d137c9e3d9c1152bf19120afab20ec",
-   "src/shared/map/wall_kit_rule.gd": "402233b8ac980fc73308be4cf2da2db43b9c14d9a9b607357cf5a77de7a98da1",
+   "src/shared/map/wall_kit_rule.gd": "3be11fa6c7d2b7dd78a66c8a27fc03f62bf8150aa992e23c5bef078459f8b2dc",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
    "src/shared/map/word_lists.gd": "228aea23b35107295689fed4c7674b1a4a812d635b734c7cadafbaadea5f209f",
@@ -930,7 +934,7 @@
    "src/shared/rooms/edge_table.gd": "c918921c4e677a1bd149353ffc88ae3ffd65bc586901f0f792872aaeacb66c77",
    "src/shared/rooms/edge_way.gd": "5a1aa491524e637202416e393926c3ab808e58ffd23a02f795b1070e68f7b89c",
    "src/shared/rooms/edge_ways.gd": "2d84c5e6debfd00232a9912ba22607121b39d39fede061e99628ac9e782474e3",
-   "src/shared/rooms/kit_face.gd": "adb3ff6c5d3a53db8c5c48d3e7cc329036b94306a0ee246ed57be8588b670c58"
+   "src/shared/rooms/kit_face.gd": "6a1ca9e1ef6d284ac7e429c91d5498937588115a52f828c75dc0751ccec66dbf"
   },
   "world": {
    "bake/__init__.py": "ad2e13b69c4fc1fda46413f740f426fc1793cfc6d6da8d226ba619f1aef48be7",
@@ -943,7 +947,7 @@
    "bake/battlements.py": "1659852209df280f4a956d5608af4a1669db7d49a49d8710f1930e0ec7d3677b",
    "bake/bed_outline.py": "9b1880a01969d7e57fb3a322f3bcfefa4d4b6daccd7bc7fdd215ef0ec78af107",
    "bake/bridges_under.py": "768c7141d0d1682f6af5d8e4c7cc78f7a7f18d1c26834f648ec6780826212486",
-   "bake/building_fronts.py": "555cc1288d055e0c91c0c9a7b53193fbe13dfec69c1098e6ed6c181f81303804",
+   "bake/building_fronts.py": "80045fc7fbd59a9a31191667fbdf5d17fbe7ab9abf551bc398281146c988364b",
    "bake/call_cache.py": "e8d9bce6122dc32322f082e52f6d99a6dae8e21ea14a076f914da727938a5ca1",
    "bake/canyon_dress.py": "f719a8ceb5544385da712de467b1f44dad08402373cc696a062729e23a5dd057",
    "bake/canyon_gorge.py": "edb9e1c91a11fc68d2c629ccb9d02243ef4deed1d7544c6032d20b390194265c",
@@ -951,21 +955,21 @@
    "bake/cave_shell/__init__.py": "d698715e3049d8530c17b87f5aeeb1c728ca5c6b758eebc9fd32b9abcbf1a010",
    "bake/cave_shell/aprons.py": "45782429dd124b17261fdbd380d7097584dc7bd26ba8e187ea337007e6c82a0b",
    "bake/cave_shell/checks.py": "a9d30c9d0bc7579e8e221bb74284a1d912531e78d85b49ccef015a7eac71e34f",
-   "bake/cave_shell/field.py": "8fc8d45b454208ffecb9996ee97c76b52d243625c66806732972e182c753211a",
+   "bake/cave_shell/field.py": "1575872f6b9c32f0ea6e8f429e417793e631d4015d530bfb3d7e6698cc2f03cf",
    "bake/cave_shell/formations.py": "1a45b3b66362799d134143d92ff8c35a66b461548fd94a02bed2dfcab17e9d7a",
-   "bake/cave_shell/mesh.py": "bbb7818fe568da7d0b5b63baeafb098fc23dc6ec0c1e29505d593ca0c7f6f667",
+   "bake/cave_shell/mesh.py": "1026e3117411a4b22a9aacadcddbeefbcfbe3a3ba5b2941a118ddaad50b922db",
    "bake/cave_shell/outline.py": "ee4b33ae7d80b0502cdb9b4c4bbbb50e615b4f8313e76c14c31ed42f4d5cc12a",
    "bake/cave_shell/packing.py": "bb5a4059d1c961792809b42595903c04de7a5f3794b53fecec2bb54e4e3d2e5b",
    "bake/cave_shell/query.py": "40851c58eb424ed35bcbe1afb772e325f07688f58c7a17a6e8ec6d0753a1af24",
-   "bake/cave_shell/rooms.py": "9126123d373e70f83e06dc123b44befb7425c11b548fcd8b43acf1fac61478fb",
+   "bake/cave_shell/rooms.py": "7dc7a2e2c990ad1d78df78550400caf186cd18f1d037e00acf58dc307fa0fead",
    "bake/cave_shell/secrets.py": "b3bd3f5582e16d198e8acc423f97d65cbf4fe3f79b0bceb7713e806cd29c1364",
    "bake/cave_shell/space.py": "71175ae3e8b02ee00965028d79f76734b70108aa9869b0aa3183f1c41676740f",
    "bake/cave_shell/step.py": "dceb4876a368a5b0399a792ed7840cfc868109f84824ef00bdfd836ba4f33fc9",
    "bake/cave_shell/surface.py": "8689461a1fbbe1e47ce380881962e29722ebf46a56508456ceb0b361c9b9482e",
-   "bake/cave_shell/tone.py": "a60a2ee5b22d8ebfa8d1c2232967633e8e1ab6c2b2ece486e42aed10a8c12a9c",
-   "bake/cave_shell/ways.py": "853ebe43e845b4c9c84b74f137bc724f2b4d17fccd8e3f96df563b3725ab41d2",
+   "bake/cave_shell/tone.py": "8bf039497051ab0508fc81c7fe36f4841c24f5ccf05020379998abcb723b0168",
+   "bake/cave_shell/ways.py": "ed81c46f1a28e5333ed30512cdd62e2c6de18bf94bb55f66edbd7a8698af3c8f",
    "bake/cave_shell/zones.py": "ee3b9bc55d527737db757b2cab36f1724600a2c3e28162aaebbdc6c2ac84eed3",
-   "bake/city_ring.py": "b9233667087f87277e550bc90a933eb87f25de99f26564f19cff592e1cc0bbd2",
+   "bake/city_ring.py": "c0eb3e455bc15f0c641756a794b498417a0074cdb7ae57548d9bdfe3dbb3cb91",
    "bake/coarse_bodies.py": "a409ad79b128af56ef294992d4b2c870535768140a3c4a9ae92d6ec9a4e2614b",
    "bake/common.py": "d454432cbc2968d5bec4ea73185fd400489aa986189d97cd978a812c0ed16012",
    "bake/constraints_cache.py": "c44e7300dee7cbd1d5a35ba12b554afc49b8752a87558130d2cb8240a76b18d4",
@@ -1003,7 +1007,7 @@
    "bake/hand_layers.py": "9f84c9c6d40ba0d38162189832b64e564748c6a5f15570f20863cb878b65e172",
    "bake/held_over_drops.py": "f6fec2becde36e263764f8f269fc88bfe4a018f188e5c6b50721469f08e8e718",
    "bake/horns.py": "b9eba4c3b76dbd7bb52026d17bae6490ae4d48c7e2f4fb6b34d768ee2102fe98",
-   "bake/house_faults.py": "2e76124da867d3ca7ce3c64eabe30ae1ec22f05ec11f2978880dba10acbd6c69",
+   "bake/house_faults.py": "344fae7245028bb4a446f89c0a1a34689dbff39cf84e798f828f4ab96f9295a7",
    "bake/house_pads.py": "5d7229f27133c9315712c00e52145d8cc0ee9f49c2bf1ed7eb8c399a132c9e26",
    "bake/house_solve.py": "7f0dc79edcb7cbfce853cecd34b4ac41c9d653afe6f9bda9e23c981dce50b369",
    "bake/instance_rules.py": "ed1cd794ecb1cc00f9cf95165fe96f1c97108deb8c1fad0381dc02a68d6501be",
@@ -1022,12 +1026,12 @@
    "bake/mountain.py": "b146a18c7a5f6e7e73aa232beea0309d76877ec3873e69f09e32c5417dc5b85c",
    "bake/mountain_kernels.cpp": "ba579a653ffcb1a8eb8a485e66bac8356043020a29e81bfdc6685bfbdcff04dc",
    "bake/mouth_body.py": "f8fdeab0ee27e8493cd17769f51a3471596a07fe98214077573c763de46d2267",
-   "bake/mouth_choice.py": "145355d95558ec8cb5374097d420a748b623b6ed195d5d3716175085de19bf92",
+   "bake/mouth_choice.py": "1a453a7bf53cbbe85d7d90970f096c3f176518c3459eaef1cbcc0cd92f0ddaa7",
    "bake/mouth_deck.py": "b9717054f6313851ab7583406798cf7c79c68861f61ca8197a2909e8988a6423",
    "bake/mouth_frames.py": "317ce4a6144383f7a38e12ce8754779c33f791b6aa29934cbf126ea7635dd0bf",
    "bake/mouth_grid.py": "40f338daee74a23d101713f52d4ed9253d168bc4e2d43eabf70c8fbff3b9238f",
    "bake/mouth_held.py": "99eaaa12fe4acda35fe86ae5806180002a0c0e8883958c995983b11b528be8c1",
-   "bake/mouth_land.py": "d87902cb81ffab2d61bc0f9289a28a7ed6d2859c040cdb159665057620359cc2",
+   "bake/mouth_land.py": "502d6146857d40bd64a955621cf0731d6bd2e27f595303f5af707c7a0f0e65af",
    "bake/mouth_relief.py": "09a7e9524da7af44378163b32fded73be0673c7c420e5d6303aaff0671c9d3a7",
    "bake/mouth_setin.py": "9924f074da6c99cb09debfa27d268bb57728a39924854acf87a23ea625460c0f",
    "bake/mouth_sunk.py": "959ddd54a2a12b3973d1cf57072c2bcc2ad8a973c4264276e1220ca195bfbd3b",
@@ -1069,7 +1073,7 @@
    "bake/side_canopy.py": "d6df25daf14897b61fcc2f4748509f6527c0826d6c90a1c82935a2d6d95db722",
    "bake/side_census.py": "a8ffb086e2dc79f5c93b3448b9299310d645031cbffefd05e651dccaebc5ff4d",
    "bake/side_checks.py": "c39a73e689b28538241710428688e8c7217d9269340ede8443faf85634dbcb0b",
-   "bake/side_city.py": "5717c8dcadeec5591b2cfcff192f39dc03c596871b849b449206dadda0d6928d",
+   "bake/side_city.py": "01b5bac79bf47d0a8e18ba0588039af36ef60d1baab94049e6a9ad9f01ec41db",
    "bake/side_compose.py": "01be178014c0b63322d2709186c9b6c622034e95bd054c173fe85879c6182aba",
    "bake/side_facts.py": "87fc009432bbb5a5ddc116588078c82cc5c034861bb558398d387bfc912cbbe7",
    "bake/side_fallen.py": "dec4be3bdb72dad49f92ef64cfedde1a7f7cc21f1ebe73945fc4514df99aca45",
@@ -1077,12 +1081,12 @@
    "bake/side_frames.py": "afe89b2ccdd2f7d9917db44b1eb98a324526f08ca8a12ad7ed15d98ad987b866",
    "bake/side_hand.py": "7af8881cb72944110a722fed582e061b2dd92c29ce26d21ef4602badca0a8409",
    "bake/side_houses.py": "78a68e3daf48406fd0e23b37ea34a2efe502b66e426766fc8ca0591ff4350cdc",
-   "bake/side_kits.py": "efc2cefa503bdacb4200c8ef4329707de2de875cfec4612147a61c9fdebbca65",
+   "bake/side_kits.py": "0941640ecc6beb584f7a4c9fd4d5f6ca8335502c0718845da5046621d3abcb4b",
    "bake/side_land.py": "b3be5c7275e72ddfc37f51412480536d388496609dfce147e1848c604cba0ca8",
    "bake/side_marsh.py": "95b1f9f9b03ed791bf6bc776d91902bda2abb026a71703b9843abd3c876d8df0",
    "bake/side_miniature.py": "8aabce25fe2c193d6d8c6a6a5d37f78d2842c674793a452df14d3a97f9ea4005",
    "bake/side_open.py": "54628e4836a1c7af18605e43bea8dbfda24d5c64335ddcde5531e67cd268b983",
-   "bake/side_pieces.py": "d8f2983a91df44b265d8e50b21d88a015b294f1f77cd237954eeb398e23e430f",
+   "bake/side_pieces.py": "1eca148e854a2c0146dd96145cc526dec11e86b610434d344c5aff1099cdfda2",
    "bake/side_portals.py": "d56b85f09737b6d60ce94b4b443f8c83ecb76b6ad6bc4d781d7c99aafc5a28b8",
    "bake/side_record.py": "a7540f022fb6778a1e04131d42f79275700e30dccb98587ec821be70e36e91b4",
    "bake/side_refit.py": "a0f4d25f5669652a3174517344928bb6e5a6da60163a866dfcb5b62d0e3534de",
@@ -1128,15 +1132,15 @@
    "bake/town_houses.py": "2e99a93e4cb9e2fc56a50355374e14c39cfb7c3d7c7389620d4e06e1bfc47ef8",
    "bake/trail_rooms.py": "fd0dd9741d3ca6ae88591380cf9236ce65960e7ad34949aa736532294bc8f4a5",
    "bake/valleys.py": "25c085ca8064ae78b92c4957e99cb87ffb8552425a5111f04330a30d24d09c71",
-   "bake/vertical_ways.py": "4af134e96d3ad80beb19702fa528b2f90f2681561eb14eb834a467633d91215b",
+   "bake/vertical_ways.py": "3455013346ccb96164a40b81652fbd9802b899f704bf21e98be64aa2e30db141",
    "bake/vocab.py": "a73c264f8a995a55b25320287c8fa0c4b134614d256b5125d89dad14ce363481",
    "bake/wade.py": "530075663a9aea673d4ca42c9aac98f499c3a9dc7da5c5fb9848a2e37dfaa455",
    "bake/warp.py": "797db56ac2e60ddf7790d5b9cb807c1828f32e673e8300edf36f48edfda868d9",
-   "bake/water_bake.py": "f82d0119c0a4bd29d9180e183c22e435313fac635b256ff256b3df396f4b7220",
+   "bake/water_bake.py": "dd58ca01c772b0b5f8869b05e291ce149a06fbd3452c51bd3a65fe8370316eba",
    "bake/water_channels.py": "c30faf6b4df77ba33c93150a5542a6d6427b37f4ce6a7ff700295c3726e721c1",
    "bake/water_courses.py": "d42a7b3fc2950aac3cf2d0aad5f26779643fac95ca2f1c3831fc775d63fa230f",
    "bake/water_ends.py": "71fa68b908d8a1861841b424bdd7dd9397b8981c9c484b646d70bc612d0c7d95",
-   "bake/water_falls.py": "c22371016fd962e2a495529d0f7d1de3fca7147472b98f3e27f71bfecca9b95a",
+   "bake/water_falls.py": "8881a40ff68be493d70ce9cbc8fe28d4dfaa8c658650d5f3827a3ffae64a387e",
    "bake/water_grid.py": "984805a6935b0055546c0499ac7b93544c14c8f9e1e015a194beb2b3e8f435ab",
    "bake/water_joins.py": "23098cb830b1b64ea39b557142128cb8e5ac8ac058d63e2da10e5a2e01043fa3",
    "bake/water_model.py": "c6e0e5fcd15748ce48554477f69c1177435a2c6e6427296509602fd98e86397b",
@@ -1411,43 +1415,43 @@
  },
  "inputs": {
   "arg:arda": "06ccf7ea47c8b14dc504cea0d18c584327d92fe073e1ea9cd862feabdcbfddf9",
-  "arg:census": "034460558dcee0d1654c0295dfb6746ab92c9f159a413e14699d67e2ca1abab5",
-  "arg:edges": "c355b5709cdeb8658030afda5971b44cd773c7ca529916745845c7191e0c7f79",
+  "arg:census": "a47a68c363025ff3ac27826a4c8b68ad98838ea23b299192bbd83e8d233f8b74",
+  "arg:edges": "974520eb3a8072b6fb3978da6067232374eaccb6aa4f044adbf49d36c9e69036",
   "arg:facts": "bcee67859de0e96df18ad0e15fdeb2f1bbbf9acee5fda6d5eb3862d2b61db0cc",
   "arg:facts_hand": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
-  "arg:found": "read:9ac14cd17a8e83810458101fa5ff7e86829e0311baca7725077ba8ee1cf3e6c2",
-  "arg:ledges": "c9078513858d814f1366a9590979e41e6bb543a2b6504556fcfcf59904ea0d59",
+  "arg:found": "read:bb9b6717643c369a42bc47487b4f958957045b5a53df8d36405d0a1717552f96",
+  "arg:ledges": "073acf2fd13a3e49988b60a25525de28cc9992b175bf5b14dacbd0d077b24f49",
   "arg:map": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
   "arg:pandora_areas": "c4c8316c2fc3cc110d1a02df78865441d238eb08271ec26e7124f76c2ae02fc1",
   "arg:pandora_match": "8563cc9622d53d0ad4906829366670c7cecca30060a8d1a3d5823e70f429ff0f",
   "arg:readings": "58ed00624462ae522ed129c4d6ea28ce438b483f85241217fb1cdae7db7dabe1",
   "arg:recipe": "83174f47f379dbfe1fec557d5196879df7870406dfbeee2fa131cfd8710f736c",
-  "arg:settle": "067cff85a449a3186b98929f89a779216067756b1462231ed98eb872311c59ab",
-  "arg:statements": "7aa7cef4b27545b653942cd6fef63e17dd3b258a66bcdc31dddb2240aa3f3f80",
+  "arg:settle": "7fb402fb87631c3cd1fef82c1d351802ebc84dfc470fb5a34c5943747619801d",
+  "arg:statements": "9c3f84aa40317c0c6beb5037390ca7ce8d3045f37b416c5a9a94f89741beb0b7",
   "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
   "data/cave_shell_waves.json": "92ae85fcb51d3d95885ab04a03887ee33edb485ac8005e012c0a9bf95510316d",
   "data/overlays/*.json": "sides:b979205ed94beef873f272e3f242ad9c8fb2d3c4a8483197214e745d752f984e",
-  "data/overlays/found.json": "read:9ac14cd17a8e83810458101fa5ff7e86829e0311baca7725077ba8ee1cf3e6c2",
-  "data/overlays/gems_hand.json": "f4ad5fc326ef509f7ad973b8dee6562340dff85006f0fbf9345c0f50bfd596fe",
-  "data/overlays/heights_hand.json": "7aa7cef4b27545b653942cd6fef63e17dd3b258a66bcdc31dddb2240aa3f3f80",
+  "data/overlays/found.json": "read:bb9b6717643c369a42bc47487b4f958957045b5a53df8d36405d0a1717552f96",
+  "data/overlays/gems_hand.json": "ebcc1d01ee72a9c1cf870825ba12d0a5e9d7c016a294131a32b5df4342febd91",
+  "data/overlays/heights_hand.json": "9c3f84aa40317c0c6beb5037390ca7ce8d3045f37b416c5a9a94f89741beb0b7",
   "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
   "data/overlays/land_hand.json": "e4fd6ca2c021ee2cf43c50997d7f70ec9b89e4e1086d1a31543cd3583ee59e6d",
-  "data/overlays/landmarks_hand.json": "a1ce0f27fb3ed5811c504e44b674bc1ef484793cc5c2bc8ba3f3aa2271178cdf",
-  "data/overlays/layout_hand.json": "e15f3e1a77f40d27e6f547090571867980b0d472882dcc1aec7c555cea469ad5",
+  "data/overlays/landmarks_hand.json": "5894dd39fbce38e1987355ea5d2db7130ff958b3426522e09f789b5d49322cda",
+  "data/overlays/layout_hand.json": "a2fa874a0b0d80203abfec4fe38acd68f968f5e19c8e00795e164663203c43ae",
   "data/overlays/massifs.json": "5eba6ac3cd19392504b917fdf5a44621f0f98ee9b1def5645eac17a7759be022",
   "data/overlays/place_culture.json": "65bdff6191a1d3fce2fe21dcf56e94ec9fb3feff421ba4396a630dd678bbed49",
   "data/overlays/play_zones_hand.json": "c21a36e36d6c42c6f327342931822a2a317093c6349fd4b5b070ccbe7494e471",
-  "data/overlays/readings.json": "6f8bc14836bbaa9a12ae5ca436a37ebe629e71a1c7f9bcc8c089d800f5add00d",
+  "data/overlays/readings.json": "e223055ebd4b39e1a4e69024b10d7957564fcaf9018083cc93076813b1e1cf42",
   "data/overlays/readings_ceilings.json": "e242e596fdfd555d18c0a582fb57f8ed26c3242eb29fb0905838faf7b04aa542",
   "data/overlays/readings_instances.json": "bc5da92202e1781a4ce24abb9790667ea07be242c7377df0b2dc66d0d877e18b",
   "data/overlays/readings_land.json.gz": "53e53f07fc96a12b6d5250ac15562b8e43870084763d1256cc89dad588b83fb5",
-  "data/overlays/readings_materials.json": "defc1a8d83b240f59b5ba45321a007efd489d2a2db636f1bf43f6d322d7b9b6b",
+  "data/overlays/readings_materials.json": "01dcf09bfa677f267d7354eb32823caf782ba673a732c8cb7efde8fe67cacd06",
   "data/overlays/readings_place.json": "65a64e4af7efd1989a7897c9807af6a0064d0d4b359c3e561e1f5967ff0681b7",
   "data/overlays/readings_places.json": "39a59c2a90d0a804d06f16fab096e5c4680e29213dc47aeed56baff984604f13",
   "data/overlays/readings_places_over.json": "9353750ed2fc1baa4889d75340693b9b095681a3c6f890b1f82199d5c0914915",
   "data/overlays/readings_skies.json": "001fc51baaa9ad782c6a3d5109f97c158e1c660f8237ae93f93acd77b8f81221",
-  "data/overlays/regions.json": "8110ce48021858615c25e83826e4c4c0d8d2553f819d2cbe257bb337c2a9772b",
-  "data/overlays/rivers_hand.json": "dc8cc4b128096a64f6b1d9c8d0638eba82646d0c2b7dca92986ba559a6e7169d",
+  "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
+  "data/overlays/rivers_hand.json": "f46063f728876cf6db5ce2adfcbd17664b164095b6c1c7b8056fa6f6f207800a",
   "data/overlays/sea_sides_hand.json": "872ef515836d161981a359bd5d672307fd3fb68f8a689c8b2bf47214970c083a",
   "data/overlays/sides_hand.json": "aa8d71b8cb4403cc0a339dc7a2f200cd651433e4dcedbcafefbae1d2a1cbe3d0",
   "data/props/imported_pieces.json": "6fc28e0b95d4aeafbe52ad045455d6edce4b407e592ac47282bf6f2e5a1df6db",
@@ -1468,43 +1472,43 @@
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
   "src/shared/map/material_rule.gd": "9b4af5c7b6723f1b0a5688f27f53bc00df1295a7bc401a22355906e439244158"
  },
- "key": "ed1c924160ed992760fbb9fac16b6c5529b5de14c4e0b5ecdeb706b042c5b24c",
+ "key": "6b0140eac69863fb2c18d152bb6f17cc32e91a95bb52610ac0436ac76362de04",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
  "missing": [],
  "outputs": {
   "cave_shell.bin": {
-   "bytes": 43224878,
-   "sha256": "87f1b15700d1d098b4c201e890f828f9d8a829bb616d118264d47f7ddc8590d6"
+   "bytes": 43115964,
+   "sha256": "87b8f6f3580d36338518133f025c976a6c755b1c63698a96b5a8524e5f40bba2"
   },
   "classes.bin": {
-   "bytes": 463628,
-   "sha256": "96300a5350d5d7ccf26d35bcb307f6869e0a5fdc7e1d317e3bfab6cb682e94c3"
+   "bytes": 463610,
+   "sha256": "d332c659e60fcb09bd3e0219f0ed619c1cd19da07063e027a5601ad72b06b3ba"
   },
   "corridors.bin": {
-   "bytes": 2452538,
-   "sha256": "afe734b74e1a0939db9c3fd0248517008deed01549e60c2486c33231d55f5e62"
+   "bytes": 2453322,
+   "sha256": "114b6ff4bb9d9b0d51b9ffea5cca04e62839188562ddd0c382ecc23195242d25"
   },
   "cover.bin": {
-   "bytes": 196831,
-   "sha256": "68fdb2d135725f09e04ac43c8c799d2f4ef47c7031d401a220cb9d4a862f1fb4"
+   "bytes": 196826,
+   "sha256": "0ef92fdcd7eaa8793e2f3895bc6f21f64a45d67ffc92658bb9ded743d0268e6b"
   },
   "cover.json": {
-   "bytes": 4659801,
-   "sha256": "afe9b58b4982103cc6744e6a867d7975c93ad4c7061e469760b692365848a4e4"
+   "bytes": 4659785,
+   "sha256": "29c8b78b8ee4074da3e4df28605b41a51bee1b07f30b1030081a729afb95c0c9"
   },
   "cuts.bin": {
-   "bytes": 87633,
-   "sha256": "87fb2db5cb8351ec5550ddc59943c025a7f1ac26bc6645137b0a58059ae6eeb5"
+   "bytes": 87591,
+   "sha256": "3a074030feb292afc16569892b2962077951af023cd216eaef43a974054c8f74"
   },
   "edges.json.gz": {
-   "bytes": 2039015,
-   "sha256": "df818c67d23d9b1c5843cfbb7080cad125e374a5301ed80752875cd742054ab5"
+   "bytes": 2039090,
+   "sha256": "c2725bf1e362f95791a17d92579ec7a4462f8d40e3c8b96544d4b8aba380602a"
   },
   "faces.bin": {
-   "bytes": 73508,
-   "sha256": "bea4f17156a40da0ff8710b9f832c4d20a16cb7c21ff135a858138b32cc08d21"
+   "bytes": 73480,
+   "sha256": "0bf8d783cd8bbe29b4c55cee5f071d3b268d944c9d1ebf7b96f2b5157789bafe"
   },
   "far_rivers.bin": {
    "bytes": 140492,
@@ -1512,35 +1516,35 @@
   },
   "found_land.json": {
    "bytes": 340734,
-   "sha256": "5ae9c46bc233f6135abaadc341eaae897232183f185d61fa99db092b99e3d489"
+   "sha256": "8c3db8c4f996991586ece4bd4057c4de0e1e185055b84cdd1260a491f2372b54"
   },
   "frame_land.bin": {
    "bytes": 118855,
    "sha256": "eade43875b6f145ecea955fb8602f6a5a12c2df8f24813c09ed983026ad8b431"
   },
   "ground.bin": {
-   "bytes": 3254241,
-   "sha256": "91fd6b0b11541de09618b5944a4ff6d639f4d9d4ff8bdbe5ea22af8eaac3d8c8"
+   "bytes": 3254227,
+   "sha256": "0d8e0de69e904fd15f2a376a10b7b73f7568930bc094381c9c74015e910930b6"
   },
   "height.bin": {
-   "bytes": 3711716,
-   "sha256": "157ff124faa8008ee1c1b7623c3f23ec605d2215dc4d5dbac12493f797fed8eb"
+   "bytes": 3711749,
+   "sha256": "cdc5904e038dc6212f44ab72be1091d0b4e44d7264397419d4064900859101e5"
   },
   "height_fine.bin": {
-   "bytes": 52448816,
-   "sha256": "cb7914336be0798e5aa640ad42410b8e0b5bda3972f8f6191c10523bb3f0f537"
+   "bytes": 52448619,
+   "sha256": "2a32e11a76b30bd931d97542fab8540dabd7a91ffde4a52cb1b7cee7210e5e66"
   },
   "heights.json": {
-   "bytes": 2948685,
-   "sha256": "d1c940471ab038a374b0f0a97ca306c1de3df2e95e02bb94704607f3b2328609"
+   "bytes": 3066273,
+   "sha256": "40917b2b7c766f9fef5eb75e7774be6c3a7377c6992163a41ba47c3dc412da59"
   },
   "landform_groups.json": {
    "bytes": 1120502,
    "sha256": "c7ab05c8c7819e4eb0047a9e7dea26965365cc46f7e4e296c8120cc23ed8c33c"
   },
   "ledges.json": {
-   "bytes": 42034,
-   "sha256": "59550fc28cdf87e581d1bcdf48a62aa3c361404a1c83a35efd8971773136d58c"
+   "bytes": 42396,
+   "sha256": "e4524c97e947001e7a5c1cef83f5d8dd24333ac9b6315cac98f77937fe630c05"
   },
   "masses.json": {
    "bytes": 557656,
@@ -1551,44 +1555,44 @@
    "sha256": "640254c6baa6727686be7e543f83943b61e510ea22e76c3fb188ab6f6986bf7f"
   },
   "mouth_seats.json": {
-   "bytes": 225079,
-   "sha256": "1355658417618be0239588603a4237283858c7c7b2e459cbbfd3b36390ae39b4"
+   "bytes": 223580,
+   "sha256": "c03439f72a480eb3f5612c07b0b6dc8a51556ccd25b338d25f30223fe51a6b95"
   },
   "paint.bin": {
-   "bytes": 2740441,
-   "sha256": "346c00c89f96278c70ec60d4f787edb1590fda70d9e087a43e7419b5ff5775e1"
+   "bytes": 2740431,
+   "sha256": "3a2262a6c58727c1ed1eece8615274c00fe820c89f541e4922075ccb75c49d3f"
   },
   "paint_classes.bin": {
-   "bytes": 215296,
-   "sha256": "c22d293525c105afddc73494188b16c5c63837d62074c06762073628540e4bb9"
+   "bytes": 215303,
+   "sha256": "0a27d63b3b51d2e7cbe437827b10ab6ee5b4cea3d5b55b2e2c65c74787bdae23"
   },
   "paint_ways.bin": {
-   "bytes": 4269107,
-   "sha256": "003c01e14e8c74be0020b30b643143a9e35ce0cfffd9d8b03163ef3238cd08d8"
+   "bytes": 4270161,
+   "sha256": "f715e73d281208ac89766021feaa53d049745fc1331030346801a5e6858cb211"
   },
   "planes_faces.json": {
-   "bytes": 643456,
-   "sha256": "613b52f36c6fb7bcdae1e0eb689a35f55e107dac17599cba7224d83d42f816e4"
+   "bytes": 641493,
+   "sha256": "16f832a207a1d372bc3086038c4573a36c0f73e5212e5f30f5e15453445399b6"
   },
   "play_zones.json": {
-   "bytes": 1139313,
-   "sha256": "aa9bef4710acea06bc37ee9ef5d4cc07930ab7194dcf2e4a511d72ce6eec753c"
+   "bytes": 1140251,
+   "sha256": "78adfeca7d666e23326b2ce7a4aed19b313afc0b9aa800e66a01a4567c718d26"
   },
   "play_zones_cave.json": {
-   "bytes": 1578302,
-   "sha256": "dc4766bcaf3e7b048e851c0790b18b934bdeda2e5d620c2027bc310fbede8185"
+   "bytes": 1578300,
+   "sha256": "d80c6d26d3f77bcdb6636925c1ec6b9eae6852ab4272a73c2082c3dc936b8478"
   },
   "rock.bin": {
-   "bytes": 977688,
-   "sha256": "02db25ff634ebd577230206b3b16cada21b3f02f5d67280950e67605f2807fce"
+   "bytes": 977900,
+   "sha256": "d2c88468e0059af51fec45d74550b723d3ea8847a295c8eae520eb0921b6dfe1"
   },
   "room_floors.json": {
    "bytes": 39387,
    "sha256": "396adb44478f3feca926b67133bccfb17d6298bf3df8a5edebe07f460d6cf16e"
   },
   "room_land.json.gz": {
-   "bytes": 1248366,
-   "sha256": "c06749e975e46fb8b262ce0c9c5666ce69bbba804aa6e2aa72b007af1b35f376"
+   "bytes": 1248367,
+   "sha256": "390c1a80003cf37dc82e0ef74ea8b46fcf4fd06e7c09c4605096d09abc7dcbe9"
   },
   "sea_mask.bin": {
    "bytes": 10376,
@@ -1596,63 +1600,63 @@
   },
   "sea_mask.json": {
    "bytes": 196,
-   "sha256": "7b2418b39a33d1222f256a52dac3daf3a1bcdd6c53f2f2346e44fa2cf83bdb1e"
+   "sha256": "fc9c090df035e0b69c919b1f507f0a84cb0f958996e419e4f7914d4580d2a75d"
   },
   "side_kinds.json": {
-   "bytes": 2981322,
-   "sha256": "02066b71097e42dd24a6ff7b36d3c1e75e76a60020b8eea150ac308b85357810"
+   "bytes": 2981067,
+   "sha256": "831a30cae66bd219aac262d7c951186d0fd7e4f5a7357d3ab28e205203d3279c"
   },
   "side_land.json": {
-   "bytes": 4118,
-   "sha256": "ceadbfe877c4518b83ed86c6625959cddac36cf3716a41aaf1ae0c1135d3f2d6"
+   "bytes": 5130,
+   "sha256": "1b0b3ccffa415d10406f828fe95b75602adefa1f01a11e129b4e0da16b2428ad"
   },
   "side_pieces.bin": {
-   "bytes": 11061899,
-   "sha256": "835383a265bca9ecadc4aa16d0399f47a1e888bd165b919670e2781efb45ba1a"
+   "bytes": 11062173,
+   "sha256": "3fa235622d38f1d50683caab854f9560b1ada8e0ae38e158c4296743a6272321"
   },
   "side_probes.json": {
-   "bytes": 448008,
-   "sha256": "d9a14f14fcb59daf9382eb3b84c3fc2e166788e23e56f7fac7fd25326561184d"
+   "bytes": 448034,
+   "sha256": "3fa745509ac02e5d8347fc585f708319c80f1d84e7f9bd47eb5a6702d8f17184"
   },
   "sides.json": {
-   "bytes": 11542096,
-   "sha256": "de63a1df5aa3920774a70cb775bd9ef11ff6938caf268e54f88cf547b4742683"
+   "bytes": 11541345,
+   "sha256": "3b83db4e000aab5ec67749886290ab1fb50de323b7cecdcf267ec688e94b4463"
   },
   "sites.json": {
    "bytes": 1402186,
    "sha256": "65a685e31de5661d8fbcf0934897a099674b8a583f61f64e3ecc1cd0c219ca18"
   },
   "steps.json": {
-   "bytes": 81980,
-   "sha256": "7ca89b41b9edf9593b44a8a450154b5bf9803e059f498adbe51b7b7787b1fcf5"
+   "bytes": 81978,
+   "sha256": "4dca5383b05dd8359a54e041283834c5ffdd6801973a3d5a7c38398128c83ac1"
   },
   "surface.json": {
-   "bytes": 9589000,
-   "sha256": "af18d20f290c4c50f63058e23779544a1361b7ba74347dbb7232cdedbfe0e055"
+   "bytes": 9591359,
+   "sha256": "74456bde5ad44f3a062f2ffcb4e3b824f085926d269d7ba9d629dab0f28da99f"
   },
   "surface_mask.bin": {
    "bytes": 3090,
-   "sha256": "4c2eb86667cea1eb5d638af7db3812ab7b02ff3d5fe2b7a91fbf673429a3735e"
+   "sha256": "6d4d4300309011e18dc35865f6b206767d7f73cb0028700d972ba235ffc171cb"
   },
   "unstacked_ups.json": {
    "bytes": 57568,
-   "sha256": "639719528a6004b14745995a340cf410ad017e9f0603552191692ba12689ddc4"
+   "sha256": "834213a4e0eda6e8a162ab5c8ee4757ef16c5a18dba3a49d62e3360ad5e04b9a"
   },
   "water.bin": {
-   "bytes": 58965,
-   "sha256": "e6a1c76311fa0ff0386a036acb6aa80fd1da9be57c6da8196c7e0b8d8e03b06a"
+   "bytes": 58979,
+   "sha256": "2918d321272c25e4fe17e0808b51c108697b913256ba853b62b77034df87ca65"
   },
   "water.json": {
-   "bytes": 937363,
-   "sha256": "0bf183fe5b6d70a5ae506d987a3183cc882ed4b87e52aec1155bf317c729fa63"
+   "bytes": 940131,
+   "sha256": "ca7b38a5557c552f7db34d7ddaa4039c7b51fe60f7b7757f850a47d9a7fe2c55"
   },
   "water_sheet.bin": {
-   "bytes": 195552,
-   "sha256": "404768fb945365ab24a8ba7f7798419c895675fe072ea65f78d73756c88ec541"
+   "bytes": 195448,
+   "sha256": "372ef24492dbae4901960388c18208e99f0cb6fdfcc412d55b5e3ab60b3c4cda"
   },
   "world.json": {
-   "bytes": 561847,
-   "sha256": "e246798590151d3dc5acb02c5f942e02a8c27ccff726a975c3fbf26434b7574d"
+   "bytes": 561807,
+   "sha256": "8edc56116c7343d4f6c7154c1dc123f8ea64c5efa12e1daa77d2c2b0290bf436"
   }
  },
  "schema": 1,

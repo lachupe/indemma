@@ -75,6 +75,7 @@ OUT = 2.2                                           # units: the ring's line out
 TUCK = 0.12                                                     # share of a gatehouse's width each flank wall runs into its side (lay_side())
 INWARD_MOST = 1.5                                   # units a run stops short of a corner the ring turns inwards at, at the most (the run it meets closes the rest)
 SINK = 0.25                                         # a module's foot under the lowest ground on its line
+GATE_EDGE = 0.1                                     # units a stone ring's gate keeps its flank modules off the way's corridor (lay_side(), FIX.765)
 SLOT = 4.0                                          # a module's length (LowWallRun.PIECES: 4.0)
 MODULE_OVERLAP = 1.08                               # each module this much longer than its slot: at 1.02 the models' bevelled ends left a see-through slit (MAPEDIT.602)
 EAVE = 1.3                                          # units a roofed neighbour's eaves reach over a side (MapRoof.EAVE): a gate tower keeps clear of them
@@ -384,7 +385,9 @@ def plan(world, edges):
             # a way into a place of the town entered apart (a house, a cellar): no gate of the ring, but the ring stands on the side (its way's
             # corridor kept clear, clear()); before 2026-11-16 the side had no ring at all and Fornost's north stood open (the user: "holes")
             kind = kinds[here]
-            ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact))
+            # a way through the ring is its gate in a whole wall, never a breach (FIX.765, decided by Fable 2026-12-02 at Fornost's 3902 west:
+            # "a DOOR way through a town ring is the ring's gate, never a ruin_breach")
+            ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             out[e["key"]] = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
                              "roofed": bool((kit or {}).get("roofed")), "out": sign}
             if into:
@@ -539,10 +542,20 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
     reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
     lo, hi = -ends[0] * reach[0] * k, g.L + ends[1] * reach[1] * k      # outwards: to the corner of the two lines; inwards: into the body of the run it meets
     spans, pieces = [(lo, hi)], []
-    if row["gate"] and not row.get("into"):                     # a way into a place entered apart: the ring runs whole, clear() keeps its way
+    if row["gate"] and (not row.get("into") or kind in (STONE, RUINED)):     # a way into a place entered apart: a palisade ring runs whole, clear() keeps its way;
+        # a stone ring stands its gate in a whole wall there too (FIX.765, Fable 2026-12-02: Fornost's 3902 west into the ruins' instance): the
+        # corridor's clear() took two whole modules out (102572 N: a hole 7.7 wide beside a way 2.9 wide)
         own = [w for w in ways if w["key"] == e["key"]]       # (FIX.541's shots: Tharbad 11493's hole plugged by the dungeon's way-in model)
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
+        if not gate_model and kind in (STONE, RUINED):
+            # FIX.765 (Fable, 2026-12-02: the gate in a whole wall): a stone ring's gate with no gate model is as wide as its way (its own
+            # corridor's width, else the clear way), the wall run up to its frame (a gatehouse, below, widens it again); at GATE wide its flanks
+            # left the way's run bare (T8) once the side's own course stood down under the ring (Fornost 102572 N, 3851 W, 108503 E)
+            # (the clear way at least, and the reach a module's overlap (MODULE_OVERLAP) and a hand take past its slot, each side: the flanks
+            # stand clear of the way's corridor, T3, and run to its frame, T8)
+            way = max(float(own[0].get("w") or 0.0) if own else 0.0, chk.CLEAR_WAY * k)
+            wide = min(wide, way + 2.0 * (SLOT * k * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE * k))
         room = not gate_model and kind in (STONE, RUINED) and not row["ruined"] and not row.get("into") and not row.get("no_tower") \
             and bool(GATEHOUSE_KEPT & ({row["room"]} | set(chain)))       # FIX.540, the user 2026-11-17: the gatehouse only where it works (Tharbad north)      # a way into a place entered apart: the gap alone, no gatehouse (FIX.541)
         if room and g.L > GATE_ROOM[0] * cb.CELL * k + 1e-6:     # the outer gate room is a street along the wall, wider than the gatehouse (Tharbad's
@@ -731,6 +744,7 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
     edges, by_key = list(edges) + more, dict({e["key"]: e for e in more}, **by_key)
     rows = plan(world, edges)
     result = {"plan": rows, "laid": [], "flanks": [], "apart": {}, "towns": header_towns(world), "ring_town": (world.get("ring") or {}).get("town") or {}}
+    result["gems"] = lay_gems(P, world, pieces, geos, ground, index, counts)
     if not rows:
         return result
     gates = (world.get("ring") or {}).get("gates") or {}
@@ -831,6 +845,11 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
                                                                   # the side's main piece one of the course's: a field edge's rocks with a few mounds is no hedge (Bree 117619 N, m1115bb)
             continue
         from bake import side_houses
+        if row["gate"] and row["kind"] in (STONE, RUINED) and (ps or tw):      # a palisade ring's gate keeps the side's own run (the Dunlending camps)
+            # FIX.765 (Fable, 2026-12-02): the ring's gate is the side's wall: the side's own course of its words (a ruin course with its breach,
+            # 3902 west) does not stand under it; the way's own pieces (its entrance, frame and leaf) stay
+            pieces[key] = [p for p in pieces.get(key) or () if p.role != "enclosure"]
+            counts["ring_gate_courses_yielded"] += 1
         if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
                 or any(side_houses.is_row_piece(p) for p in pieces.get(key) or ()):      # FEAT.271 1b: a town side's row of houses stays, the ring behind its backs
             if ps or tw:                                     # a way's ring (its flanks and its gate, beside whatever draws the way itself) and the ring behind a building's own wall
@@ -879,6 +898,74 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
         if key in rows and key in result["laid"] and key not in result["apart"]:
             result["apart"][key] = under
     return result
+
+
+GEM_INSET = 0.3                                     # units the ring's line runs inside a gem's edge when its row names no `inset`
+GEM_GATE = 5.0                                      # units of gap a gate leaves in a gem's ring when its row names no `gate_width`
+GEM_SIDES = {"north": ((-1, 1), (1, 1), (0, 1)), "south": ((-1, -1), (1, -1), (0, -1)),
+             "east": ((1, -1), (1, 1), (1, 0)), "west": ((-1, -1), (-1, 1), (-1, 0))}     # a side's two ends (signs of the half extents) and its way out
+
+
+def gem_rings(rows):
+    """The rows of drawn gems (surface.json `sockets`) whose `enclosure` is a course kind (COURSE: Bree's hedge): their ring is laid here."""
+    return [r for r in rows or () if r.get("laid") and r.get("drawn") and str((r.get("enclosure") or {}).get("kind", "")) in COURSE
+            and isinstance(r.get("size"), list) and r.get("carrier")]
+
+
+def gem_spans(row, side):
+    """The stretches (offsets along `side` of the gem's own frame: east for a north or south side, north for an east or west one, the gates'
+    `offset`) of a gem ring's side that stand the course: the whole side less each gate's gap and each `open` span [side, from, to]."""
+    enclosure = row["enclosure"]
+    inset = float(enclosure.get("inset", GEM_INSET))
+    half = float(row["size"][0 if side in ("north", "south") else 1]) / 2.0 - inset
+    cuts = [(float(g.get("offset", 0.0)) - float(enclosure.get("gate_width", GEM_GATE)) / 2.0,
+             float(g.get("offset", 0.0)) + float(enclosure.get("gate_width", GEM_GATE)) / 2.0) for g in enclosure.get("gates") or () if g.get("side") == side]
+    cuts += [(min(float(o[1]), float(o[2])), max(float(o[1]), float(o[2]))) for o in enclosure.get("open") or () if o and o[0] == side]
+    spans = [(-half, half)]
+    for a, b in cuts:
+        spans = [piece for lo, hi in spans for piece in ((lo, min(hi, a)), (max(lo, b), hi)) if piece[1] - piece[0] > 1e-6]
+    return [(lo, hi) for lo, hi in spans if hi - lo >= 1.0]
+
+
+def gem_frame(row):
+    """(to_world, turned) of a gem's own frame: to_world(x, y) the world point (units, the side pass's) of [east, north] units of the gem at
+    its `turn` (degrees counter clockwise) and `scale`, about its `centre` (cells: a cell's middle is its number, side_city.along_dist());
+    turned(x, y) a direction."""
+    a = math.radians(float(row.get("turn", 0.0)))
+    c, s = math.cos(a), math.sin(a)
+    k = float(row.get("scale", 1.0))
+    cx, cy = float(row["centre"][0]) * cb.CELL, float(row["centre"][1]) * cb.CELL
+    return (lambda x, y: (cx + k * (c * x - s * y), cy + k * (s * x + c * y))), (lambda x, y: (c * x - s * y, s * x + c * y))
+
+
+def lay_gems(P, world, pieces, geos, ground, index, counts):
+    """FIX.773: the ring of a drawn gem whose enclosure is a course (Bree's hedge): the side pass's course of that kind (lay_course(), a hedge
+    as side_bodies.lay_hedge(), the same body a town's stated hedge is) along each side of the gem's rectangle, `inset` inside its edge, its
+    gaps at the gates the bake decided (socket_bed.gates_of()) and at the row's `open` spans, under the pseudo keys ring_key(carrier, n, gem)
+    shown with the room that carries the gem (GemStand.carrier()). The game stands no ring of its own for such a gem: one drawer, the
+    town's. Returns {gem id: [keys]}."""
+    out = {}
+    for row in world.get("gem_rings") or ():
+        gem, kind, carrier = str(row["id"]), str(row["enclosure"]["kind"]), str(row["carrier"])
+        inset = float(row["enclosure"].get("inset", GEM_INSET))
+        hx, hy = float(row["size"][0]) / 2.0 - inset, float(row["size"][1]) / 2.0 - inset
+        to_world, turned = gem_frame(row)
+        keys = out.setdefault(gem, [])
+        for side, (a, b, o) in GEM_SIDES.items():
+            for lo, hi in gem_spans(row, side):
+                if side in ("north", "south"):
+                    p, q = to_world(lo, b[1] * hy), to_world(hi, b[1] * hy)
+                else:
+                    p, q = to_world(a[0] * hx, lo), to_world(a[0] * hx, hi)
+                n = turned(*o)
+                key = ring_key(carrier, len(keys), gem)
+                g = P.Geo(key, p, q, n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
+                ps = clear(lay_course(P, None, g, kind, n, 0.0, ground, line=(p, q)), P.corridors_near(index, *P.box_of(g)), ground)
+                if ps:
+                    pieces[key], geos[key] = ps, g
+                    keys.append(key)
+                    counts["gem_ring_pieces"] += len(ps)
+    return out
 
 
 def clear_towers(towers, pieces, counts, why, edges, ring_keys, margin=None, emptied=None):

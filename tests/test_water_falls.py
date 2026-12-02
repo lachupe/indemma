@@ -158,6 +158,22 @@ class Reaches(unittest.TestCase):
         self.assertAlmostEqual(held[1]["level"] - held[2]["level"], 4.0, delta=water_bake.F16_STEP)
         self.assertGreaterEqual(held[1]["level"] - held[2]["level"], 4.0 - 1e-6)
 
+    def test_the_let_down_below_a_fall_stops_at_a_held_reach(self):
+        # MAPEDIT.903: the great fall's foot let down every reach beside it standing no higher than it was, the Bruinen held at 2.8 beside
+        # the pool among them (2.8 to -0.37); a reach holding a hand's floor is never let down, nor what lies past it
+        links = [("1", "2"), ("2", "3"), ("3", "4")]
+        reaches = [{"level": 10.0, "rooms": ["1"]}, {"level": 2.8, "rooms": ["2"]}, {"level": 2.8, "rooms": ["3"]}, {"level": 2.8, "rooms": ["4"]}]
+        reach_of = {"1": 0, "2": 1, "3": 2, "4": 3}
+        floors = {"1": 10.0, "2": 2.8, "3": 2.8, "4": 2.8}
+        free = [dict(r) for r in reaches]
+        water_falls.hand_fall_levels([("1", "2")], free, reach_of, links, dict(floors), {("1", "2"): 10.4}, rise=False)
+        self.assertLess(free[2]["level"], 0.0, "without the hand the water beside the foot is let down with it")
+        held = [dict(r) for r in reaches]
+        water_falls.hand_fall_levels([("1", "2")], held, reach_of, links, dict(floors), {("1", "2"): 10.4}, rise=False, held={"3"})
+        self.assertLess(held[1]["level"], 0.0, "the foot keeps the drop")
+        self.assertEqual(held[2]["level"], 2.8, "the reach holding a hand's floor keeps it")
+        self.assertEqual(held[3]["level"], 2.8, "and the water past it")
+
     def test_a_fall_is_a_channel_whatever_its_exits(self):
         falls = [{"top": "2", "foot": "3", "drop": 8.0}, {"top": 7, "foot": 8}, {"top": "2", "foot": "9"}]
         self.assertEqual(fall_links(falls, {"2": 10.0, "3": 2.0, "7": 1.0, "8": 0.0}), [("2", "3"), ("7", "8")],

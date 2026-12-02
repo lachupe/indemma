@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker note (batch mapedit-1115, 2026-11-15): Not done: the house of a legend home stands in the cell across its front room's side, searched from the front room's MIDDLE cell; Path Bordered by Pine Trees 101329 is two rows deep (MAPEDIT.72), so that cell is its own north row, `face`/`column_reach` finds it taken and Kazadoe's Praying Room 103023 is drawn as a door only. Needs a placement change (search from the room's far edge) or the room one cell deep; not a hand line.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

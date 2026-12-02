@@ -281,9 +281,16 @@ north, Bree row north-east), within the models' own base. Undo: the rises back t
 ## Work 2026-12-01, round 12
 
 The user, of the east side of Bree's icon (after-s1201l pictures): "Why doesn't east gate of bree have the dike or this brush
-wall?". They want the hedge and the dike running up to the gate and past it.
-- gem.bree's `enclosure.open` loses ["east", 2.0, 7.5]: the hedge now runs on both sides of the east road's opening. Only the
+wall?". - gem.bree's `enclosure.open` loses ["east", 2.0, 7.5]: the hedge now runs on both sides of the east road's opening. Only the
   north span stays open, for the hill.
 - The dike does not show because it is a land cut finer than the land's grid: FIX.773.
 - Room 117063's south side already carries a hedge (readings_sides). Room 117097's words put its hedge only toward the icon,
   so there is no outside side to add.
+
+## Work 2026-12-01, round 13
+
+The user, on the round 12 pictures (after-breehedge): "Better, but looks quite open still. Northern part too".
+- gem.bree's `enclosure.open` is now empty: the hedge closes the north side too, the hill notwithstanding.
+- "Quite open still" also points at FIX.773: a hedge that runs on past the icon, and the dike.
+- Correction: round 12's note said the user wanted the hedge "running up to the gate and past it". That was the Coordinator's
+  reading, not the user's words. The user said only "Why doesn't east gate of bree have the dike or this brush wall?".

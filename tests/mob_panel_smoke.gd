@@ -242,6 +242,7 @@ func run() -> void:
 	room(usual_room())
 	type_filter("  WRAITH ")
 	check(rows() == ["dark wraith   · not met"], "the filter searches everything known, met or only written about: %s" % [rows()])
+	check(panel.count_label.text == "1 found", "the count line says how many the search found: %s" % panel.count_label.text)
 	check(panel.selected == "dark wraith" and panel.facts.text.contains("Not met yet.") and not panel.facts.text.contains("Met in"),
 		"one never met says so")
 	check(panel.facts.text.contains("wiki:[/color] family Undead · lives Barrow-downs, Old Forest · ob GO"),

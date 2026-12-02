@@ -22,6 +22,8 @@ def write_record(root: Path, ident: str, kind: str, status="open", stage=None, b
     front = {"id": ident, "kind": kind, "status": status, "priority": "P1", "renamed_from": [], "owner": "unassigned"}
     if stage:
         front.update({"stage": stage, "branch": "b@abc1234"})
+    if stage in ("shots", "live", "user"):
+        front["landed"] = "abc1234 2026-12-01"   # FIX.791: the landed stages carry a landing's evidence
     path = root / "docs/tasks/backlog" / folder / f"{ident}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("---\n" + "".join(f"{k}: {json.dumps(v)}\n" for k, v in front.items()) + "---\n\n"
@@ -73,7 +75,7 @@ class RowsTest(Records):
         self.assertFalse(accept.is_room("330", "M", names))
         self.assertTrue(accept.is_room("123", "Anything", {}))   # no map at hand: nothing is checked
 
-    def test_only_user_tickets_reach_the_page_unless_unchecked(self):
+    def test_only_user_tickets_reach_the_page_no_flag_exists(self):
         from unittest import mock
         original = accept.build_rows
         asked = accept.build_questions
@@ -81,7 +83,8 @@ class RowsTest(Records):
                 mock.patch.object(accept, "build_questions", lambda ids, storage: asked(ids, self.root, storage)), \
                 mock.patch.object(accept, "serve", lambda rows, port, storage, questions=None: None):
             self.assertEqual(accept.main(["FIX.3"]), 1)                  # stage live: refused
-            self.assertEqual(accept.main(["FIX.3", "--unchecked"]), 0)
+            with self.assertRaises(SystemExit):                         # FIX.791: the switch is gone
+                accept.main(["FIX.3", "--unchecked"])
             self.assertEqual(accept.main(["FIX.2"]), 0)                  # stage user
 
     def test_unknown_id_is_refused(self):

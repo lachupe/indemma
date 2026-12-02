@@ -197,7 +197,7 @@ ADR_INDEX = """# ADRs
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/adr_index.py")
 
     def setUp(self):
@@ -271,17 +271,20 @@ class LandShTest(LandBase):
 
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
-        write_record(wt, "FIX.2", "Named in a commit", status="needs-verification")
+        # FIX.791: only a `Fixes:` trailer lands a ticket; an id in the subject or body (FIX.4, FIX.3) lands nothing.
+        write_record(wt, "FIX.2", "Fixed by a trailer", status="open")
         write_record(wt, "FIX.3", "Fixed but not landed here", status="needs-verification")
-        write_record(wt, "FIX.4", "Named but still open", status="open")
-        git(wt, "add", "-A"); git(wt, "commit", "-qm", "records")
-        self.commit(wt, "Fix the bridge (FIX.2), FIX.4 is next\n\nChangelog: Bridge fixed (FIX.2)", bridge_dot_txt="x")
+        write_record(wt, "FIX.4", "Named in the subject only", status="needs-verification")
+        git(wt, "add", "-A"); git(wt, "commit", "-qm", "records FIX.3")
+        self.commit(wt, "Fix the bridge, FIX.4 is next\n\nChangelog: Bridge fixed (FIX.2)\nFixes: FIX.2", bridge_dot_txt="x")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         def front(ident):
             return git(self.scratch.origin, "show", f"main:docs/tasks/backlog/fixes/{ident}.md").stdout.split("---")[1]
         self.assertIn('stage: "shots"', front("FIX.2"))
         self.assertIn('status: "needs-verification"', front("FIX.2"))
+        self.assertRegex(front("FIX.2"), r'landed: "[0-9a-f]{12} \d{4}-\d\d-\d\d"')
+        self.assertNotIn("landed:", front("FIX.4"))
         self.assertNotIn("stage:", front("FIX.3"))
         self.assertNotIn("stage:", front("FIX.4"))
         self.assertIn("Pipeline: landed tickets to shots (FIX.2)", git(self.scratch.origin, "log", "--format=%s", "main").stdout)
@@ -344,6 +347,38 @@ class LandShTest(LandBase):
         self.assertIn("# from g", smoke)
         self.assertNotIn("<<<<<<<", smoke)
 
+    def test_ticket_blocks_both_branches_appended_are_merged(self):
+        """FIX.789 follow-up: two slice branches each append a block to one ticket's Handoff; the second lands with both."""
+        a, b = self.worktree("ta"), self.worktree("tb")
+        for wt in (a, b):
+            write_record(wt, "FIX.9", "Two slices")
+        git(a, "add", "-A"); git(a, "commit", "-qm", "FIX.9 record")
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        git(b, "fetch", "-q", "origin"); git(b, "reset", "-q", "--hard", "origin/main")
+        a2, b2 = self.worktree("ta2"), b
+        record = Path("docs/tasks/backlog/fixes/FIX.9.md")
+        for wt, block in ((a2, "Slice 4 (branch ta2)."), (b2, "Slice 5 (branch tb).")):
+            path = wt / record
+            path.write_text(path.read_text().rstrip("\n") + "\n" + block + "\n")
+            git(wt, "commit", "-qam", f"FIX.9 {block}")
+        self.assertEqual(self.land(a2, "--gate").returncode, 0)
+        done = self.land(b2, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        landed = git(self.scratch.origin, "show", f"main:{record}").stdout
+        self.assertIn("Slice 4 (branch ta2).", landed)
+        self.assertIn("Slice 5 (branch tb).", landed)
+        self.assertNotIn("<<<<<<<", landed)
+        self.assertIn("ticket records merged", done.stdout, "the two blocks did meet in a conflict")
+
+    def test_a_conflict_outside_tickets_still_stops(self):
+        a, b = self.worktree("oa"), self.worktree("ob")
+        for wt, word in ((a, "one"), (b, "two")):
+            (wt / "shared.txt").write_text(word + "\n")
+            git(wt, "add", "-A"); git(wt, "commit", "-qm", word)
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        done = self.land(b, "--gate")
+        self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
+
     def test_adr_index_conflict_is_merged(self):
         a, b = self.worktree("p"), self.worktree("q")
         for wt, num, tag in ((a, "0158", "caves"), (b, "0159", "doors")):
@@ -378,6 +413,45 @@ class LandShTest(LandBase):
         text = self.origin_changelog()
         self.assertIn("One (T.3)", text)
         self.assertIn("Two (T.4)", text)
+
+
+class LandFromSha(LandBase):
+    """FIX.789: `land.sh --sha=SHA --name=NAME` from the shared checkout makes its landing worktree only once it is first in
+    the queue and the disk floor holds, lands, and removes the worktree (2026-12-01: queued landings each held a 4-7 GB
+    worktree while they waited, and the disk filled)."""
+
+    def made(self, name):
+        return Path(self.main.parent, f"{self.main.name}-{name}-landing")
+
+    def branch_sha(self):
+        wt = self.worktree("s")
+        self.commit(wt, "from sha\n\nChangelog: From a sha (T.9)", sha_dot_txt="s")
+        return git(wt, "rev-parse", "HEAD").stdout.strip()
+
+    def test_lands_from_the_shared_checkout_and_removes_its_worktree(self):
+        sha = self.branch_sha()
+        done = self.land(self.main, f"--sha={sha}", "--name=x1", "--gate", DISK_FREE_GB="500")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("From a sha (T.9)", self.origin_changelog())
+        self.assertFalse(self.made("x1").exists(), "the landing worktree is removed once landed")
+
+    def test_under_the_disk_floor_no_worktree_is_made(self):
+        sha = self.branch_sha()
+        done = self.land(self.main, f"--sha={sha}", "--name=x2", "--gate", DISK_FREE_GB="5", DISK_FLOOR_GB="40")
+        self.assertEqual(done.returncode, 6, done.stdout + done.stderr)
+        self.assertIn("DISK FLOOR", done.stderr)
+        self.assertFalse(self.made("x2").exists())
+
+    def test_no_worktree_while_it_waits_in_the_queue(self):
+        sha = self.branch_sha()
+        lock = self.main / ".git/landing-queue.lock"
+        holder = subprocess.Popen(["flock", str(lock), "sleep", "20"])
+        self.addCleanup(holder.kill)
+        time.sleep(0.5)
+        done = self.land(self.main, f"--sha={sha}", "--name=x3", "--gate", "--queue-wait=0", DISK_FREE_GB="500")
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("no worktree made yet", done.stdout)
+        self.assertFalse(self.made("x3").exists(), "nothing made while another landing holds the queue")
 
 
 class MainMovedByABakeInput(LandBase):

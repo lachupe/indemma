@@ -86,3 +86,7 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 Not mine: the building entrance east of Ancient Broken Road 117032 stands in the middle of the room (entrance position, the entrance worker's scope). Left in fixing.
 
 Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:dark-cavern's way in from Ancient Broken Road 117032 east is placed by hand against the room's east side (portal 370.3125,-108, 0.375 x 0.5, facing west), not the middle of the room. Spec tools/place_by_hand/mapedit_1110_broken_road_b5.json. Undo: drop the portal, apply again. If the bake still stands it mid-room, it is FIX.531's class (entrance pieces in the middle of the parent room). Visual acceptance: pending.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

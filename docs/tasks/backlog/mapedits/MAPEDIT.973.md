@@ -85,3 +85,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): changed: spec tools/place_by_hand/mapedit_1201_land_rest.json: space:in-a-small-encampment (the camp entered south from 13935) drawn with the palisade gate model (res://assets/props/meshy-next/Dunland_Palisade_Gate.glb, the villages' ring gate) instead of the bake's stone gate. Undo: drop the space line. Shows after the next bake (the bake seats the hand's model).
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

@@ -120,3 +120,7 @@ Verdict c (failed verification, still open): Verified 2026-11-28 failed twice (b
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Still broken. Assign fable to see what the fuck is happening here
+
+## Root cause (2026-12-02)
+
+Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

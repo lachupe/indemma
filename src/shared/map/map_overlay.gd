@@ -269,6 +269,18 @@ func room_positions() -> Dictionary:
 			if not result.has(str(id)):
 				result[str(id)] = {}
 			result[str(id)]["built_floor"] = true
+		# Where a hand stood the way across a side in the room (`place` "exit:<side>" with `at`, units round its middle): the
+		# Portal's `hand_front` there (SpaceEntries.list_portals(), RoomPositions.hand_exit_at()), FIX.555.
+		var places: Variant = (entry as Dictionary).get("place")
+		if places is Dictionary:
+			for side: String in MapPresentation.SIDES:
+				var placed: Variant = (places as Dictionary).get("exit:" + side)
+				if placed is Dictionary and (placed as Dictionary).get("at") is Array and ((placed as Dictionary)["at"] as Array).size() == 2:
+					if not result.has(str(id)):
+						result[str(id)] = {}
+					if not (result[str(id)] as Dictionary).has("exits_at"):
+						result[str(id)]["exits_at"] = {}
+					result[str(id)]["exits_at"][side] = Vector2(float(placed["at"][0]), float(placed["at"][1]))
 	return result
 
 ## Why a hand's position or size no longer does what it was made to (dead_positions()), in the order
@@ -821,7 +833,9 @@ func _shown_items(catalogue: MapCatalogue, id: String, seeded: bool, with_by_pla
 	for item: Dictionary in items:
 		var name: String = item["prop"]
 		var stale: bool = prints.has(item["id"]) and str(prints[item["id"]]) != str(item.get("print", ""))
-		if (item["id"] in removed and not stale) or name in suppressed or RoomProps.kind_of(name) in suppressed:
+		# A hand item always draws (ADR 0210): `remove` and `suppress` take the words' items out, never the hand's own.
+		var hand: bool = item.get("origin") == "hand"
+		if not hand and ((item["id"] in removed and not stale) or name in suppressed or RoomProps.kind_of(name) in suppressed):
 			continue
 		if bool(item.get("by_place", false)) and not with_by_place:
 			continue

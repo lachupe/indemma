@@ -2,6 +2,7 @@
 
     python3 -m unittest tests.test_landing_queue
 """
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,9 +18,15 @@ class LandingQueue(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.queue = Path(self.tmp.name) / "landing-queue.txt"
 
-    def run_tool(self, *args):
+    def run_tool(self, *args, running=True):
+        """A package runs unless `running` is False; a start writes its arguments to started.txt instead of landing."""
+        self.started = Path(self.tmp.name) / "started.txt"
+        recorder = Path(self.tmp.name) / "record.sh"
+        recorder.write_text(f'#!/bin/sh\necho "$@" >> {self.started}\n')
+        recorder.chmod(0o755)
+        env = {**os.environ, "LANDING_QUEUE_STATUS": "true" if running else "false", "LANDING_QUEUE_START": str(recorder)}
         done = subprocess.run([sys.executable, str(ROOT / "tools/landing_queue.py"), f"--queue={self.queue}", *args],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, env=env)
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout.splitlines()
 
@@ -39,6 +46,43 @@ class LandingQueue(unittest.TestCase):
         said = self.run_tool("absorb", "--have=fix/walls")
         self.assertEqual(said, ["from m1115j", "order /o.txt", "branch fix/doors", "from m1115k", "branch feat/causeway"])
         self.assertEqual(self.queue.read_text(), "risky --alone feat/big\n")
+
+    def wait_started(self):
+        for _ in range(50):
+            if self.started.exists() and self.started.read_text():
+                return self.started.read_text().splitlines()
+            import time; time.sleep(0.1)
+        return []
+
+    # FIX.789: a line added while no package runs starts at once; while one runs it waits for that one's end.
+    def test_add_with_no_package_running_starts_the_line(self):
+        said = self.run_tool("add", "ledge", "fix/ledge", running=False)
+        self.assertTrue(any("started ledge" in line for line in said), said)
+        self.assertEqual(self.wait_started(), ["ledge fix/ledge"])
+        self.assertEqual(self.queue.read_text(), "", "the started line has left the queue")
+
+    def test_add_while_a_package_runs_only_queues(self):
+        self.run_tool("add", "ledge", "fix/ledge", running=True)
+        self.assertEqual(self.queue.read_text(), "ledge fix/ledge\n")
+        self.assertFalse(self.started.exists(), "nothing started behind a running package")
+
+    def test_no_start_only_queues_and_start_starts_later(self):
+        self.run_tool("add", "--no-start", "ledge", "fix/ledge", running=False)
+        self.assertEqual(self.queue.read_text(), "ledge fix/ledge\n")
+        self.run_tool("start", running=False)
+        self.assertEqual(self.wait_started(), ["ledge fix/ledge"])
+        self.assertEqual(self.queue.read_text(), "")
+
+    # FIX.791 9c: a package that dropped its red branches resumes first, alone: never absorbed, never batched into.
+    def test_resume_goes_first_and_alone(self):
+        self.run_tool("add", "m1", "fix/a")
+        self.run_tool("resume", "hand774b", "--no-start")
+        self.run_tool("add", "m2", "fix/b")
+        self.assertEqual(self.queue.read_text().splitlines(), ["--resume hand774b", "m1 fix/a fix/b"])
+        self.assertEqual(self.run_tool("absorb"), ["from m1", "branch fix/a", "branch fix/b"])
+        self.assertEqual(self.queue.read_text(), "--resume hand774b\n")
+        self.run_tool("start", running=False)
+        self.assertEqual(self.wait_started(), ["--resume hand774b"])
 
     def test_absorb_of_an_empty_queue_is_nothing(self):
         self.assertEqual(self.run_tool("absorb"), [])

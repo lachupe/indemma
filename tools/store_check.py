@@ -423,6 +423,14 @@ def world_rev(repo, entry):
     return None
 
 
+def kept_world(repo, root):
+    """The store commit of the world this checkout's data/store.json records (before this push rewrites it), when the
+    store checkout has that commit (it was on world or world-prev as fetched); else None."""
+    entry = ((load_record(root) or {}).get('packs') or {}).get('world') or {}
+    commit = entry.get('commit')
+    return commit if entry.get('branch') == WORLD_BRANCH and has_commit(repo, commit) else None
+
+
 def send_world(repo, root, pk, message):
     """The world branch becomes one commit, no parent, holding this checkout's world pack (packs/world-<id8>/ and its
     manifest), force-pushed to GitHub: the land a release replaces leaves the store's history (the user, 2026-10-29).
@@ -444,7 +452,10 @@ def send_world(repo, root, pk, message):
     os.remove(index)
     commit = git(repo, 'commit-tree', tree, '-m', message).stdout.strip()
     # The release the branch holds goes to world-prev first, in the same push: never a moment with neither on GitHub.
-    replaced = world_head(repo)
+    # FIX.791 9a: world-prev keeps the world this checkout's record names (main's, in a package) wherever the store has
+    # it, not merely the branch's head: on 2026-12-02 two failed packages pushed in turn, the second rotated the first
+    # failed one onto world-prev and main's own world off both refs, and every later package failed at its sync.
+    replaced = kept_world(repo, root) or world_head(repo)
     refs = [f'+{commit}:refs/heads/{WORLD_BRANCH}']
     if replaced and replaced != commit:
         refs.append(f'+{replaced}:refs/heads/{WORLD_PREV_BRANCH}')
@@ -1503,8 +1514,50 @@ def push(root=ROOT, take_mine=False, keep_store=False, big=False, message=None, 
         print(f'world    {world.store} -> branch {WORLD_BRANCH} at {commit[:12]} (force-pushed: the one bake the branch holds)')
     if git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).returncode == 0:
         send(repo)
+    verify_sent(repo, sent)
     write_record(root, repo, sent)
     return 0
+
+
+def origin_head(repo, branch):
+    """The commit GitHub's `branch` points at now, asked of GitHub itself (ls-remote); None where it has no such branch or
+    could not be asked."""
+    r = git(repo, 'ls-remote', 'origin', f'refs/heads/{branch}', check=False)
+    if r.returncode != 0:
+        return None
+    line = next((l for l in r.stdout.split('\n') if l.endswith(f'refs/heads/{branch}')), '')
+    return line.split('\t', 1)[0] or None
+
+
+def verify_sent(repo, sent):
+    """FIX.788: a push says done only once GitHub holds what it sent. On 2026-12-02 00:41 a push on a full disk said
+    `done` and wrote data/store.json naming a world commit GitHub never got; every store check failed after. Here: the
+    world branch on GitHub points at the world entry's commit, the store branch at this checkout's HEAD, and each pack's
+    manifest is in the commit that carries it. Anything else stops the push before the record is written."""
+    missing = []
+    world = sent.get('world')
+    if world:
+        at = origin_head(repo, WORLD_BRANCH)
+        if at != world.get('commit'):
+            missing.append(f'branch {WORLD_BRANCH} on GitHub is at {(at or "nothing")[:12]}, not the world commit '
+                           f'{str(world.get("commit"))[:12]} just sent')
+        elif git(repo, 'cat-file', '-e', f'{world["commit"]}:{world["store"]}.json', check=False).returncode != 0:
+            missing.append(f'the world commit {world["commit"][:12]} lacks its manifest {world["store"]}.json')
+    others = {name: entry for name, entry in sent.items() if name != 'world'}
+    head = git(repo, 'rev-parse', '-q', '--verify', 'HEAD', check=False).stdout.strip()
+    if head:
+        at = origin_head(repo, BRANCH)
+        if at != head:
+            missing.append(f'branch {BRANCH} on GitHub is at {(at or "nothing")[:12]}, not this checkout\'s {head[:12]}')
+        for name, entry in others.items():
+            if git(repo, 'cat-file', '-e', f'{head}:{entry["store"]}.json', check=False).returncode != 0:
+                missing.append(f'pack {name}: its manifest {entry["store"]}.json is not in {head[:12]}')
+    elif others:
+        missing.append('packs were sent but the store checkout has no commit')
+    if missing:
+        raise Stop('the push did not reach GitHub whole; data/store.json was NOT written (a full disk or a failed git push):\n' +
+                   '\n'.join(f'  {m}' for m in missing) +
+                   f'\n  Free space if a disk is full, look at `git -C {repo} status`, then run tools/store.sh push again.')
 
 
 def update_from_remote_or_note(repo):

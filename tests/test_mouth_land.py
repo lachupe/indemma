@@ -1355,6 +1355,27 @@ class Rim(unittest.TestCase):
         e["portal"]["hand_front"]["inside"] = False
         self.assertNotIn("hand", ml.mouths_of([e], ml.SEATED)[0])
 
+    def test_a_hands_place_along_the_side_is_tried_first(self):
+        """FIX.555 (5706 W): a hand's place of the way along its side (the portal's hand_front `along`, from a room place "exit:<side>"
+        with `at`) is where the pocket goes, kept in the side; then the side's steps nearest it. Without one, the side's middle first."""
+        e = {"key": "5706:west|5707:east", "a": "5706", "b": "5707", "dir_a": "west", "dir_b": "east", "way_kind": "portal",
+             "portal": {"face": "a", "mouth": "fissure", "hand_front": {"along": 5.25}}}
+        m = ml.mouths_of([e], ml.SEATED)[0]
+        self.assertEqual((m["along"], "hand" in m), (5.25, False), m)
+        most = 8.0 - ml.POCKET_HALF - ml.POCKET_RIM
+        seats = ml.seats_to_try(3.0, 16.0, hand=m["along"])
+        self.assertEqual(seats[0], [3.0, round(most, 3)], "the hand's place, kept in the side")
+        self.assertEqual([abs(a - most) for _o, a in seats], sorted(abs(a - most) for _o, a in seats), "then nearest it")
+        self.assertEqual(ml.seats_to_try(3.0, 16.0, hand=-1.0)[0], [3.0, -1.0])
+        win = ml.window_of(PLATE, "n", BOX)
+        j0, j1, i0, i1 = win
+        ex, ny = grid()
+        stands = [(np.hypot(ex[j0:j1, i0:i1] - 5.0, ny[j0:j1, i0:i1] - 5.0) < 0.3, 15.0)]
+        laid = {"key": "1:n|2:x", "room": "100", "side": "n", "value": "rock_face", "along": 2.0}
+        _new, _bits, row, _foot = ml.lay(laid, PLATE, np.full(SHAPE, 15.0, np.float32)[j0:j1, i0:i1], win, BOX,
+                                         np.zeros((j1 - j0, i1 - i0), bool), stands)
+        self.assertEqual(row.get("seat", [None, None])[1], 2.0, "laid at the hand's place on open land: %s" % row)
+
     def test_rock_already_standing_takes_the_pocket(self):
         """7645 N: a cliff a few units behind the face's foot: the pocket's front moves back to the rock's foot (cut into it)."""
         jj, ii = np.mgrid[0:40, 0:20]

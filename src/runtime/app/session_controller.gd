@@ -391,6 +391,7 @@ func setup_link() -> void:
 	# Window 2 of the start (TODO 11.10): each character's profile on its row, and a play that loads it, or makes
 	# it first.
 	ports.ui.account_screen().profile_of = profiles_controller.profile_name_for
+	ports.ui.account_screen().last_played = profiles_controller.last_played_character
 	ports.ui.account_screen().before_play = profiles_controller.before_account_play
 	hud.add_popup(ports.ui.account_screen())
 	lifecycle.on_link_state(SessionLifecycle.Stage.CONTROL, on_link_state)

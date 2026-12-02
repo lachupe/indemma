@@ -92,3 +92,7 @@ Linked 2026-11-21 (coordinator): white rocks block an exit / do not read as one:
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Not solved. Asked to fable this. Fresh screenshot available.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

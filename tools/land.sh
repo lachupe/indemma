@@ -4,6 +4,9 @@
 #
 #   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake | --bake-from=OUT] [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
 #                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
+#   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
+#     waits first in the queue with NO worktree, checks the disk floor (DISK_FLOOR_GB), then makes <main>-NAME-landing on
+#     land1/NAME at SHA, lands from it and removes it. A caller never makes a landing worktree to wait in.
 #
 # THE TWO MODES (AGT.2): `--gate` runs tools/quick_gate.sh on the merge result (seconds when the merge brought nothing
 # new: the result cache) and lands only when it passes; `--no-tests` lands what was gated before and READS THE GATE RECORD
@@ -29,8 +32,8 @@
 # (tools/sync_checkout.sh: store pull, native libraries, import); runs the gate or tests; takes the push lock (the last merge
 # check and the push only); if main moved meanwhile, merges again, with another round unless only text (*.md, docs/) or only
 # files this branch does not touch moved (and then, when not only text, bake/stale.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
-# leaves none; moves the landed tickets to the pipeline stage `shots` (tools/land_stages.py, one more commit, taken back with
-# the entry); pushes fast-forward only; brings the shared checkout's main along with tools/sync_checkout.sh; with
+# leaves none; moves the tickets the landed commits' `Fixes:` trailers name to the pipeline stage `shots` with `landed: <sha>
+# <day>` (tools/land_stages.py, one more commit, taken back with the entry; FIX.791: the trailer is the only source of "landed"); pushes fast-forward only; brings the shared checkout's main along with tools/sync_checkout.sh; with
 # `--cleanup` removes this worktree and branch when the branch reached main.
 #
 # CHANGELOG.md is written here, never by the branch (a branch that edits it is refused, exit 5): the entry is the file named
@@ -75,8 +78,14 @@ source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
 changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 bake_from="" bake_tip="" allow_stale=0
+land_sha="" land_name="" passed=()
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
+  case "$argument" in
+    --sha=*) land_sha="${argument#--sha=}"; continue ;;
+    --name=*) land_name="${argument#--name=}"; continue ;;
+  esac
+  passed+=("$argument")
   case "$argument" in
     --session=*) session="${argument#--session=}" ;;
     --tests=*) tests="${argument#--tests=}" ;;
@@ -120,6 +129,29 @@ fi
 
 common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 main_checkout="$(dirname "$common")"
+# --sha=SHA --name=NAME (FIX.789): the landing worktree is made here, AFTER this landing is first in the queue and the disk
+# floor holds, never by the caller while it waits (2026-12-01 00:41: each queued landing held a 4-7 GB synced worktree and the
+# disk filled). The worktree <main checkout>-NAME-landing on branch land1/NAME at SHA; then land.sh goes on inside it with the
+# queue still held (fd 9 is inherited; LAND_QUEUE_HELD stops it being taken again), and removes the worktree once landed.
+if [[ -n "$land_sha$land_name" ]]; then
+  [[ -n "$land_sha" && "$land_name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "land.sh: --sha=SHA goes with --name=NAME (letters, digits, . _ -)" >&2; exit 5; }
+  exec 9>>"$common/landing-queue.lock"
+  if ! flock -n 9; then
+    echo "land.sh: waiting in the landing queue (no worktree made yet) behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown)"
+    flock -w $(( queue_wait_min * 60 )) 9 || { echo "land.sh: the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
+  fi
+  source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
+  disk_floor_ok "$main_checkout" "the landing worktree for $land_name" || exit 6
+  land_wt="$(dirname "$main_checkout")/$(basename "$main_checkout")-$land_name-landing"
+  git -C "$main_checkout" fetch -q "$remote" 2>/dev/null
+  if [[ ! -d "$land_wt" ]]; then
+    git -C "$main_checkout" worktree add -q -B "land1/$land_name" "$land_wt" "$land_sha" || { echo "land.sh: could not make $land_wt at $land_sha" >&2; exit 5; }
+  fi
+  [[ "$(git -C "$land_wt" rev-parse HEAD)" == "$(git -C "$main_checkout" rev-parse "$land_sha^{commit}")" ]] \
+    || { echo "land.sh: $land_wt is not at $land_sha: look at it, it was not made by this call" >&2; exit 5; }
+  (cd "$land_wt" && tools/worktree_setup.sh > /dev/null 2>&1)
+  cd "$land_wt" && LAND_QUEUE_HELD=1 exec bash tools/land.sh "${passed[@]}" --cleanup
+fi
 branch="$(git symbolic-ref --short -q HEAD)"
 [[ -n "$branch" && "$branch" != main ]] || { echo "land.sh: run it from a worktree on its own branch, not main" >&2; exit 5; }
 [[ "$PWD" != "$main_checkout" ]] || { echo "land.sh: run it from a worktree, not the shared checkout" >&2; exit 5; }
@@ -312,8 +344,8 @@ add_changelog() {
   git add CHANGELOG.md && git -c user.email="${LAND_EMAIL:-lachupe@gmail.com}" commit -q -m "CHANGELOG: $(head -1 <<< "$titles")" \
     && note "CHANGELOG entry written: $(head -1 <<< "$titles")"
 }
-# The landed tickets go to the pipeline stage `shots` (tools/land_stages.py: the records whose branch field or id a landed
-# commit names, fixed or in a landing stage), in one commit beside the CHANGELOG entry and taken back with it. Never stops a
+# The landed tickets go to the pipeline stage `shots` (tools/land_stages.py: the records a landed commit's `Fixes:` trailer
+# names get `landed: <sha> <day>`; a subject or body naming an id lands nothing, FIX.791), in one commit beside the CHANGELOG entry and taken back with it. Never stops a
 # landing: a failure is noted and the records are left as they were.
 stage_landed() {
   local moved
@@ -339,10 +371,12 @@ trap 'cleanup_exit; exit 130' INT TERM
 
 # The queue: held for the whole landing (released when this process ends, however it ends). The tests get fd 9
 # closed, so a stray test process can't keep it.
-exec 9>>"$common/landing-queue.lock"
-if ! flock -n 9; then
-  note "waiting in the landing queue behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown)"
-  flock -w $(( queue_wait_min * 60 )) 9 || { note "the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
+if [[ "${LAND_QUEUE_HELD:-}" != 1 ]]; then
+  exec 9>>"$common/landing-queue.lock"
+  if ! flock -n 9; then
+    note "waiting in the landing queue behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown)"
+    flock -w $(( queue_wait_min * 60 )) 9 || { note "the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
+  fi
 fi
 echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$)" > "$common/landing-queue.owner"
 note "first in the landing queue"
@@ -382,7 +416,8 @@ take_lock() {
 # A merge conflicting in generated task views (TODO.md; the old committed index.json and category READMEs, which a branch
 # that touched them meets as modify/delete since AGT.1) is finished by dropping them: TODO.md is rebuilt right after
 # (rebuild_todo), the others are no longer committed. tests/architecture_allowlist.json and architecture_smoke.gd are merged
-# by tools/merge_allowlist.py (counts three-way, the lower of two changes; both blocks of the smoke test kept). CHANGELOG.md
+# by tools/merge_allowlist.py (counts three-way, the lower of two changes; both blocks of the smoke test kept); ticket records
+# (docs/tasks/**/*.md) by tools/merge_ticket_blocks.py (both sides' blocks, main's front matter). CHANGELOG.md
 # never conflicts (the branch does not edit it). Any other conflict stays for the session.
 finish_conflicted_merge() {
   local git_dir path unmerged; git_dir="$(git rev-parse --git-dir)"
@@ -397,6 +432,14 @@ finish_conflicted_merge() {
         fi ;;
     esac
   done < <(git diff --name-only --diff-filter=U)
+  # Ticket records (FIX.789 follow-up): two branches appending their blocks to one Handoff, or both touching a front-matter
+  # field. The body keeps both sides' blocks (the branch's, then main's); the front matter takes main's (tools/merge_ticket_blocks.py).
+  local tickets=()
+  mapfile -t tickets < <(git diff --name-only --diff-filter=U | grep -E '^docs/tasks/.+\.md$' | grep -v -x -E 'docs/tasks/pipeline\.md|docs/tasks/backlog/[^/]+/README\.md')
+  if (( ${#tickets[@]} )); then
+    python3 tools/merge_ticket_blocks.py "${tickets[@]}" && git add -- "${tickets[@]}" \
+      && note "ticket records merged, both sides' blocks kept (tools/merge_ticket_blocks.py): ${tickets[*]}"
+  fi
   if git diff --name-only --diff-filter=U | grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)'; then
     python3 tools/merge_allowlist.py \
       && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && note "architecture allowlist merged by tools/merge_allowlist.py"
@@ -520,6 +563,8 @@ for round in 1 2 3; do
         made_by="Release outputs of the preview bake (--bake-from) for the landing of $branch (world, props, store push)"
       else
         note "a bake is needed (${stale%%$'\n'*}): bake/release.sh --run --no-found"
+        source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
+        disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
         RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found 9>&- || { note "the release bake failed (its verify, above); nothing pushed" >&2; exit 1; }
         made_by="Release bake for the landing of $branch (world, props, store push)"
       fi

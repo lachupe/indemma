@@ -73,24 +73,25 @@ func no_clashes() -> void:
 ## lost). Those the layers held when this was built are named in data/lost_places_known.json, which only shrinks: one
 ## answered since is said, to be taken out of it.
 func none_lost() -> void:
-	var known: Dictionary = OpsWhere.known_lost()
-	check(not known.is_empty(), "the known lost places are read from %s" % OpsWhere.KNOWN_LOST_PATH)
+	check(not OpsWhere.known_lost().is_empty(), "the known lost places are read from %s" % OpsWhere.KNOWN_LOST_PATH)
 	var ops := GeometryOps.new(catalogue, overlay, layout)
+	var known: Dictionary[String, String] = OpsWhere.known_lost_rooms(ops)
 	var found: Array[Dictionary] = OpsWhere.lost(ops)
 	var fresh: PackedStringArray = []
 	var still: Dictionary[String, bool] = {}
 	for item: Dictionary in found:
-		var key: String = SpaceNesting.key_of(layout, str(item["room"]))
-		still[key] = true
-		if not known.has(key):
-			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), key])
+		var room: String = str(item["room"])
+		still[room] = true
+		if not known.has(room):
+			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), SpaceNesting.key_of(layout, room)])
 	check(fresh.is_empty(), "no hand position of the shipped layers is newly lost: %d, %s" % [fresh.size(), "; ".join(fresh.slice(0, 10))])
-	var answered: int = 0
-	for key: Variant in known:
-		if not still.has(str(key)):
-			answered += 1
-	if answered > 0:
-		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it" % answered)
+	var answered: PackedStringArray = []
+	for room: String in known:
+		if not still.has(room):
+			answered.append(known[room])
+	if not answered.is_empty():
+		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
+			% [answered.size(), ", ".join(answered)])
 
 ## The map id a stored key names, "" where this map lacks the room (a line kept for a map that has it). A `mume:` key is a
 ## server id, read as the layout reads it (SpaceNesting.resolve_key()), never the map id of the same digits (FIX.593: the
@@ -241,16 +242,20 @@ func sides_and_props() -> void:
 				check(want_kind == got_kind, "%s: the hand's %s side is %s, resolved %s" % [label(id), side, want_kind, got_kind])
 		var suppress: Variant = (entry as Dictionary).get("suppress")
 		if suppress is Array:
-			var names: Array[String] = overlay.room_props(catalogue, id)
+			# `suppress` takes the words' items of a kind out; the hand's own of that kind stay (ADR 0210).
+			var words: Array[String] = []
+			for item: Dictionary in overlay.room_items(catalogue, id):
+				if item.get("origin") != "hand":
+					words.append(str(item["prop"]))
 			for prop: Variant in suppress as Array:
 				suppressed += 1
-				check(not str(prop) in names, "%s: the hand suppressed %s, the room's props are %s" % [label(id), prop, names])
+				check(not str(prop) in words, "%s: the hand suppressed %s, the words' props are %s" % [label(id), prop, words])
 		var hand_props: Variant = (entry as Dictionary).get("hand")
 		if hand_props is Array and not stale.has(id):
 			var names: Array[String] = overlay.room_props(catalogue, id)
 			for item: Variant in hand_props as Array:
 				if item is Dictionary and (item as Dictionary).has("prop"):
 					placed_props += 1
-					check(str((item as Dictionary)["prop"]) in names or str((item as Dictionary)["prop"]) in (resolved.get("suppress", []) as Array),
-							"%s: the hand placed %s, the room's props are %s" % [label(id), (item as Dictionary)["prop"], names])
+					check(str((item as Dictionary)["prop"]) in names,
+							"%s: the hand placed %s, the room's props are %s (a hand item always draws, ADR 0210)" % [label(id), (item as Dictionary)["prop"], names])
 	check(sides > 0 and suppressed > 0 and placed_props > 0, "the layers hold hand sides, suppressed props and placed props: %d, %d, %d" % [sides, suppressed, placed_props])

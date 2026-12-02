@@ -93,3 +93,7 @@ Note: no walls in the cellar; possibly a miniature fault
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Now it's sinking the player in some grey mass. Make lower room an instance then. this room actually
+
+## Root cause (2026-12-02)
+
+Covered by FIX.791, FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

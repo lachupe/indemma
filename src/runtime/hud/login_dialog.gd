@@ -57,6 +57,11 @@ var kind: String = ""
 var serial: int = -1
 ## An answer went out and MUME has not asked or refused since.
 var waiting: bool = false
+## FIX.776 L2: "Waiting for MUME…" gives up after WAIT_GIVE_UP_MS with no answer: the button comes back with a line.
+const WAIT_GIVE_UP_MS: int = 10000
+const NO_ANSWER_WORDS: String = "No answer from MUME yet. Press again, or use the terminal."
+var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var _waiting_since: int = 0
 ## Escape or "Use the terminal" put the window away; it stays away until this login is over.
 var dismissed: bool = false
 ## Another window stands where this one would (the profile screen).
@@ -73,6 +78,11 @@ var field_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 ## 0170); a separate MMapper keeps an accepted login as its own auto-login (its settings and the system keychain).
 const REMEMBER_BUILT_IN: String = "Kept only in memory while the game runs; nothing is written to disk."
 const REMEMBER_SEPARATE: String = "MMapper keeps the login once MUME accepts it, as its own auto-login (its settings and the system keychain), until you untick this."
+## The pass phrase step's line, by the state (FIX.772 L1: "not kept" was wrong while Remember me keeps the login in a
+## separate MMapper, and the box is not on that step to say so).
+const HINT_NOT_KEPT: String = "The pass phrase goes straight to MUME: it is not shown, kept or logged."
+const HINT_KEPT_SEPARATE: String = "The pass phrase goes to MUME and is not shown or logged here. Remember me is on: MMapper keeps the login, with it, in its settings and the system keychain."
+const HINT_KEPT_BUILT_IN: String = "The pass phrase goes to MUME and is not shown or logged. Remember me is on: it is kept only in memory while the game runs."
 ## The two steps' button words.
 const CONTINUE_WORD: String = "Continue"
 const LOG_IN_WORD: String = "Log in"
@@ -85,7 +95,7 @@ var notice := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
 var login_button := Button.new()
 var terminal_button := Button.new()
 ## Under the pass phrase field at 11 px (FEAT.237; decided by Fable, 2026-11-12, user asleep).
-var hint := HudStyle.label("The pass phrase goes straight to MUME: it is not shown, kept or logged.", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var hint := HudStyle.label(HINT_NOT_KEPT, HudStyle.SMALL_SIZE, HudStyle.DIM)
 var remember_box := CheckBox.new()
 var remember_note := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
 ## How long a remembered login lasts, beside the box.
@@ -197,6 +207,12 @@ static func password_label(said: String) -> String:
 		return "Account pass phrase"
 	return "Pass phrase"
 
+## The pass phrase line for the state: whether Remember me was on when the name went, and which MMapper keeps it.
+func hint_text() -> String:
+	if not remember_box.button_pressed or not remember_unavailable.is_empty():
+		return HINT_NOT_KEPT
+	return HINT_KEPT_BUILT_IN if built_in.is_valid() and bool(built_in.call()) else HINT_KEPT_SEPARATE
+
 func refresh_remember() -> void:
 	remember_words.text = REMEMBER_BUILT_IN if built_in.is_valid() and bool(built_in.call()) else REMEMBER_SEPARATE
 	var can: bool = remember_unavailable.is_empty()
@@ -277,8 +293,18 @@ func press() -> void:
 			say("That did not reach MUME.")
 			return
 	waiting = true
+	_waiting_since = int(clock_ms.call())
 	notice.text = ""
 	refresh()
+
+func _process(_delta: float) -> void:
+	check_wait()
+
+## Gives the button back, with NO_ANSWER_WORDS, once MUME has not answered for WAIT_GIVE_UP_MS.
+func check_wait() -> void:
+	if waiting and int(clock_ms.call()) - _waiting_since >= WAIT_GIVE_UP_MS:
+		waiting = false
+		say(NO_ANSWER_WORDS)
 
 const ECHO_ON_WORDS: String = "MUME has not hidden what is typed, so the pass phrase is not asked for here."
 
@@ -305,7 +331,11 @@ func refresh() -> void:
 	name_field.visible = not asks_password
 	password_field.visible = asks_password
 	hint.visible = asks_password
+	hint.text = hint_text()
 	field_label.text = password_label(prompt_label.text) if asks_password else "Account or character name"
+	# The name the pass phrase is for, above the field (FIX.776 L2).
+	if asks_password and not name_field.text.strip_edges().is_empty():
+		field_label.text += " for %s" % name_field.text.strip_edges()
 	name_field.editable = asks_name and not waiting
 	password_field.editable = asks_password and not waiting and not echo
 	password_field.placeholder_text = "" if asks_password else "asked for after the name"

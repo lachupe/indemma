@@ -92,3 +92,7 @@ Linked 2026-11-21 (coordinator): icon wrong kind or size (special objects): the 
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Not solved, fresh screenshot, fable list.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

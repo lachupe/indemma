@@ -1,0 +1,172 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# Exact hand items (ADR 0210): a hand line with an `anchor` is one item, exactly where, what, how tall and what colour its line
+# says, whatever else the room holds. The schema refuses an exact line missing a field or with a bad value
+# (OverlaySchema.exact_hand_error()); PropAnchor.resolve() reads its anchor in the room's frame; MapProps.lay_exact() draws it,
+# and nothing else drops, moves, swaps or shrinks it. Synthetic rooms under every hostile condition at once: the items' kinds
+# suppressed and their ids removed, a cave, a crowded room (the words' props and a legacy hand line on the same spot), a bridge.
+#
+#   ./run.sh --headless --script tests/exact_hand_smoke.gd
+
+var failed: bool = false
+
+func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, contents: String = "") -> void:
+	map.index_room({"room_id": id, "server_id": str(1000 + int(id)), "name": "Room " + id,
+		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain], "contents": [contents]}, "exits": {}})
+
+## Two catalogue pieces the test may draw: the first of data/props/imported_pieces.json whose model loads, and another.
+func drawable_pieces() -> Array[String]:
+	var found: Array[String] = []
+	for name: String in NatureKit.imported_pieces():
+		if NatureKit.mesh(name) != null and NatureKit.height_of(name) > 0.0:
+			found.append(name)
+			if found.size() == 2:
+				break
+	return found
+
+func lines_of(pieces: Array[String]) -> Array[Dictionary]:
+	return [
+		{"prop": "throne:obsidian", "pieces": [pieces[0]], "anchor": "floor", "at": [1.5, 4.5], "facing": 180, "height": 2.6,
+			"tint": "none", "evidence": "test: a floor item"},
+		{"prop": "torch", "pieces": [pieces[1]], "anchor": "wall", "side": "west", "along": 0.35, "off": 0.12, "up": 2.4,
+			"facing": 0, "height": 0.9, "tint": "#aa3311", "evidence": "test: a wall item"},
+		{"prop": "torch", "pieces": [pieces[1]], "anchor": "wall", "side": "north", "along": 0.8, "off": 0.5, "up": 1.0,
+			"facing": 30, "height": 0.6, "tint": "none", "evidence": "test: a second wall item, turned"},
+		{"prop": "chest", "pieces": [pieces[0], pieces[1]], "anchor": "ceiling", "at": [-3.0, 2.0], "drop": 0.25, "facing": 90,
+			"height": 1.4, "tint": "#33cc55", "evidence": "test: a ceiling item of two pieces"},
+	]
+
+func run() -> void:
+	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
+	var pieces: Array[String] = drawable_pieces()
+	if pieces.size() < 2:
+		skip("no two catalogue pieces load here")
+		return
+	check_schema(pieces)
+	check_resolver()
+	var lines: Array[Dictionary] = lines_of(pieces)
+	for terrain: String in ["CAVERN", "INDOORS"]:
+		for bridge: bool in [false, true]:
+			check_drawn(lines, terrain, bridge)
+	end_test(1 if failed else 0)
+
+func check_schema(pieces: Array[String]) -> void:
+	var lines: Array[Dictionary] = lines_of(pieces)
+	for line: Dictionary in lines:
+		check(OverlaySchema.exact_hand_error(line).is_empty(), "a valid %s line passes: %s" % [line["anchor"], OverlaySchema.exact_hand_error(line)])
+		for key: Variant in line:
+			var short: Dictionary = line.duplicate(true)
+			short.erase(key)
+			if key == "anchor":
+				continue   # without an anchor it is a legacy line, refused for its own extra fields below
+			check(not OverlaySchema.exact_hand_error(short).is_empty(), "a %s line without `%s` is refused" % [line["anchor"], key])
+	check(OverlaySchema.patch_error({"hand": [lines[0]]}).is_empty(), "a hand list of an exact line passes the schema")
+	check(OverlaySchema.patch_error({"hand": [{"prop": "chest", "at": [1.0, 2.0]}, "barrel"]}).is_empty(), "legacy hand lines stay readable")
+	var bad: Array = [
+		["n with an anchor", {"n": 2}], ["scale", {"scale": 1.2}], ["origin", {"origin": "hand"}], ["a tint name", {"tint": "red"}],
+		["a short tint", {"tint": "#abc"}], ["a signed tint", {"tint": "#-12345"}], ["an unknown piece", {"pieces": ["no_such_piece_x"]}],
+		["empty pieces", {"pieces": []}], ["a piece as text", {"pieces": pieces[0]}], ["no height", {"height": 0}],
+		["an unknown kind", {"prop": "no_such_kind"}], ["empty evidence", {"evidence": " "}], ["an anchor word", {"anchor": "roof"}],
+		["`at` with a height", {"at": [1.0, 4.5, 0.5]}], ["`at` outside the room", {"at": [9.0, 0.0]}], ["a wall field on the floor", {"side": "west"}],
+	]
+	for case: Array in bad:
+		var line: Dictionary = lines[0].duplicate(true)
+		line.merge(case[1], true)
+		check(not OverlaySchema.exact_hand_error(line).is_empty(), "an exact line with %s is refused" % case[0])
+		check(not OverlaySchema.patch_error({"hand": [line]}).is_empty(), "a hand list holding an exact line with %s is refused" % case[0])
+	for case: Array in [["along 1.2", {"along": 1.2}], ["a side word", {"side": "up"}], ["negative off", {"off": -0.1}], ["no up", {"up": -1}]]:
+		var wall: Dictionary = lines[1].duplicate(true)
+		wall.merge(case[1], true)
+		check(not OverlaySchema.exact_hand_error(wall).is_empty(), "a wall line with %s is refused" % case[0])
+	var ceiling: Dictionary = lines[3].duplicate(true)
+	ceiling["drop"] = -0.5
+	check(not OverlaySchema.exact_hand_error(ceiling).is_empty(), "a ceiling line with a negative drop is refused")
+	check(not OverlaySchema.patch_error({"add": [lines[0]]}).is_empty(), "an exact line belongs in `hand`, not `add`")
+
+func check_resolver() -> void:
+	var half: float = Grid.SIZE / 2.0
+	var near := func(a: Vector3, b: Vector3) -> bool: return a.distance_to(b) < 0.001
+	var west: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "west", "along": 0.0, "off": 0.5, "up": 2.0, "facing": 0})
+	check(near.call(west["position"], Vector3(-half + 0.5, 2.0, -half)) and is_equal_approx(float(west["yaw"]), Compass.yaw_of(90.0))
+		and bool(west["hung"]) and int(west["side"]) == Grid.SIDES.find("west"), "a west wall item at along 0 is at the wall's north end, facing east: %s" % [west])
+	var north: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "north", "along": 0.25, "off": 1.0, "up": 0.0, "facing": 0})
+	check(near.call(north["position"], Vector3(-half / 2.0, 0.0, -half + 1.0)) and is_equal_approx(float(north["yaw"]), Compass.yaw_of(180.0)),
+		"a north wall item runs from the west end and faces south into the room: %s" % [north])
+	var east: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "east", "along": 1.0, "off": 0.0, "up": 1.0, "facing": 90})
+	check(near.call(east["position"], Vector3(half, 1.0, half)) and absf(angle_difference(float(east["yaw"]), Compass.yaw_of(0.0))) < 0.001,
+		"an east wall item at along 1 is at its south end; facing 90 turns it from west to north: %s" % [east])
+	var south: Dictionary = PropAnchor.resolve({"anchor": "wall", "side": "south", "along": 0.5, "off": 2.0, "up": 0.0, "facing": 0})
+	check(near.call(south["position"], Vector3(0.0, 0.0, half - 2.0)), "a south wall item at along 0.5 is at the wall's middle, off into the room")
+	var floor: Dictionary = PropAnchor.resolve({"anchor": "floor", "at": [1.5, 4.5], "facing": 270})
+	check(near.call(floor["position"], PropSlots.pinned_slot([1.5, 4.5])["position"]) and is_equal_approx(float(floor["yaw"]), Compass.yaw_of(270.0))
+		and not bool(floor["hung"]), "a floor item's `at` is a pinned `at`, its facing a compass bearing")
+
+## The room of `terrain` with the exact lines in its hand, everything hostile at once, built alone: each line drawn once,
+## as its line says.
+func check_drawn(lines: Array[Dictionary], terrain: String, bridge: bool) -> void:
+	var map := MapCatalogue.new()
+	add_room(map, "1", Vector3i(0, 0, 0), terrain,
+		"A wooden chest stands in the corner.\nA large bookshelf sits against the wall.\nA throne stands here.\nA torch burns on the wall.")
+	var overlay := MapOverlay.new()
+	var hand: Array = lines.duplicate(true)
+	# A legacy hand line on the floor item's own spot, and the words' props round it: a crowded room.
+	hand.append({"prop": "barrel", "at": [1.5, 4.5], "evidence": "test: a legacy line on the same spot"})
+	var ids: Array = []
+	var counted: Dictionary[String, int] = {}
+	for line: Variant in hand:
+		ids.append(MapOverlay.numbered("hand", str((line as Dictionary)["prop"]), counted))
+	overlay.set_room_entry("1", {"suppress": ["throne", "torch", "chest", "barrel"], "remove": ids, "hand": hand,
+		"add": ["chest", "bookshelf", "throne"]})
+	PropsLayerFixture.lay(overlay, map)
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "1")
+	if view.has_node("Props"):
+		var old: Node = view.get_node("Props")
+		view.remove_child(old)
+		old.free()
+	view.bridge = bridge
+	MapProps.build(view, map, overlay)
+	var label: String = "%s%s" % [terrain.to_lower(), " bridge" if bridge else ""]
+	var group: Node3D = view.get_node_or_null("Props")
+	check(group != null, "%s: the room has its props" % label)
+	if group == null:
+		view.free()
+		return
+	for index: int in range(lines.size()):
+		var line: Dictionary = lines[index]
+		var id: String = str(ids[index])
+		var drawn: Array[Node3D] = []
+		for child: Node in group.get_children():
+			if str(child.get_meta("item", "")) == id:
+				drawn.append(child as Node3D)
+		check(drawn.size() == 1, "%s: %s (%s) draws exactly once, got %d" % [label, id, line["anchor"], drawn.size()])
+		if drawn.size() != 1:
+			continue
+		var holder: Node3D = drawn[0]
+		var want: Dictionary = PropAnchor.resolve(line, view, map, overlay)
+		var at: Vector3 = want["position"]
+		var off: Vector3 = holder.position - at
+		if line["anchor"] == "floor":
+			off.y = 0.0   # stood on the ground under it (place()); checked below to be upright
+		check(off.length() < 0.01, "%s: %s stands at its resolved place %s, drawn at %s" % [label, id, at, holder.position])
+		check(absf(angle_difference(holder.rotation.y, float(want["yaw"]))) < 0.001 and is_zero_approx(holder.rotation.x) and is_zero_approx(holder.rotation.z),
+			"%s: %s turns as its line says, upright" % [label, id])
+		var extent: AABB = holder.get_meta("extent", AABB())
+		var tall: float = extent.size.y * holder.scale.y
+		check(absf(tall - float(line["height"])) <= 0.02 * float(line["height"]) and absf(extent.position.y) < 0.001,
+			"%s: %s is %.2f tall from its base, its line %.2f" % [label, id, tall, float(line["height"])])
+		check(str(holder.get_meta("pieces", [])) == str(line["pieces"]), "%s: %s draws its own pieces %s, drew %s" % [label, id, line["pieces"], holder.get_meta("pieces", [])])
+		check(str(holder.get_meta("tint", "")) == str(line["tint"]), "%s: %s is tinted %s, drawn %s" % [label, id, line["tint"], holder.get_meta("tint", "")])
+		if line["anchor"] == "ceiling":
+			var ceiling: float = RoomCeiling.height_over(view, map, overlay, Vector3(at.x, 0.0, at.z))
+			check(absf(holder.position.y + tall - (ceiling - float(line["drop"]))) < 0.01, "%s: %s hangs its top %.2f under the ceiling" % [label, id, float(line["drop"])])
+	# The words' items of the suppressed kinds are gone, the hand's exact items are not.
+	for child: Node in group.get_children():
+		if not bool(child.get_meta("exact", false)) and str(child.get_meta("origin", "")) != "hand":
+			check(not str(child.get_meta("kind", "")) in ["throne", "torch", "chest"], "%s: the words' %s is suppressed" % [label, child.get_meta("kind", "")])
+	view.free()
+
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")

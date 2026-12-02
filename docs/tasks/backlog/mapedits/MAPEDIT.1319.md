@@ -52,3 +52,7 @@ Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep th
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
 
 Worker me-1201d, 2026-12-01: found by the B6 census (miniatures' cells overlapping): block B6's own work, left for the Caves session.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

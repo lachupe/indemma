@@ -165,6 +165,17 @@ class Miniatures(unittest.TestCase):
         return {"id": "space:m", "kind": "land", "display": "miniature", "family": "house", "frame": frame, "rooms": {r: (rect, 1.0) for r, rect in rooms.items()},
                 "footprint": footprint, "plate": list(footprint) if plate is True else (plate or [])}
 
+    def test_a_ways_row_without_room_bs_offset_is_measured_from_room_as_middle(self):
+        # Room b (south, 1.5 cells wide) under room a (north, 1.25 cells, half a cell east): the edge's row holds room a's offset alone
+        # (side_compose.along_of(): -2 from a's side middle), so b's window stands about a's middle on the shared line, not b's own.
+        b, a = [0.0, 0.0, 1.5, 1.0], [0.5, -1.0, 1.25, 1.0]
+        key = "A:north|B:south"
+        _line, lo, hi = census.way_window(b, "south", key, {key: [-2.0, 4.0, "cleft", ""]}, room="B", other=a)
+        self.assertEqual((lo, hi), (14.0, 18.0))       # a spans 8..28 on the line: middle 18, less 2
+        # A face's own row is about its own middle.
+        _line, lo, hi = census.way_window(b, "south", key, {"B:south|": [0.0, 4.0, "cleft", ""]}, room="B", other=a)
+        self.assertEqual((lo, hi), (10.0, 14.0))
+
     def test_a_land_rooms_piece_along_the_footprint_is_a_land_side(self):
         # footprint cell (10, 10) spans units 152..168; a field room L's thicket stands on its edge, a kit's wall and a gate beside it do not count
         mini = self.mini({"h": [9.5, 9.5, 1.0, 1.0], "h2": [9.5, 10.5, 1.0, 1.0]}, [(10, 10)])

@@ -9,10 +9,16 @@ carries its evidence: the room's words quoted, or "ours: ...".
 
 ## Edit recipes
 
-- **Props by hand**: data/overlays/readings.json `rooms[key]`: `hand` [{prop, n, evidence, at:[x east, y north] m,
-  facing}] (pinned in the room's metres, ignores walking lanes: keep ways out clear; [0,0] is where the figure stands,
-  so set centrepieces off it), `suppress` (kinds the words place that a hand line replaces: a named look in `hand`
-  plus its kind in `suppress`, else the room draws both), `remove` (by id), `place`. Never `add` or `props` to swap one
+- **Props by hand** (ADR 0210): data/overlays/readings.json `rooms[key]`: `hand`, one exact line per item, every field
+  written: `prop` (kind[:look]), `pieces` (catalogue keys of data/props/imported_pieces.json, in the kind's order),
+  `anchor` with its fields (`wall`: `side` north|east|south|west, `along` 0..1 from the wall's west or north end, `off` m
+  into the room from the side line, `up` m over the floor; `floor`: `at` [east, north] m, [0,0] the figure's spot, so set
+  centrepieces off it; `ceiling`: `at` and `drop` m under the ceiling), `facing` (degrees, 0 north clockwise; on a wall 0 is
+  straight into the room), `height` (m, its drawn top over its base), `tint` ("none" or "#rrggbb"), `evidence`. No `n`,
+  `scale` or `where`: two of a thing are two lines. The schema refuses a line missing a field; nothing (suppress, remove,
+  looks, lanes, walls) moves or drops it, so keep ways out clear yourself. Lines without `anchor` are legacy, frozen later
+  (tests/test_hand_lines_legacy.py); write no new ones. `suppress` (kinds of the words' props to leave out), `remove` (by id)
+  and `place` act on the words' items only. Never `add` or `props` to swap one
   kind: either makes the hand layer own the whole room and drops every other kind its words place
   (tools/props_bake.py hand_rooms); use them only for a room whose every prop you list. Edit the file as text: its
   hand lists are one line each; a reformatting dump is a 100-line diff.

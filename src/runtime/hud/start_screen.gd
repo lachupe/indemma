@@ -10,6 +10,11 @@ extends PanelContainer
 #
 # It only shows and asks: StartController (src/runtime/app/start_controller.gd) looks for MMapper, connects and decides
 # when the window goes. Small, restrained text; no tooltips; Enter is the default choice, nothing else takes a key.
+#
+# The online part (the user, 2026-12-02: "remove the "A 3d view of the game" piece. Remove the through MMapper and play
+# your character. Leave just selection of "mmapper" or "Integrated mmapper core". Like / Proxy: MMapper / Integrated /
+# Button Play online / And below the rest"): the Proxy line first, Play online under it, then the status, Try again
+# and the notice; Play offline below, as before. No subtitle and no outcome line for Play online.
 
 signal log_in_pressed
 signal offline_pressed
@@ -23,16 +28,13 @@ const LINK_KINDS: Array[String] = ["websocket", "embedded"]
 
 const WIDTH: float = 380.0
 
-## The two choices' outcomes, under their names.
-const ONLINE_OUTCOME: String = "Log in to MUME through MMapper and play your character."
+## Play offline's outcome, beside its button.
 const OFFLINE_OUTCOME: String = "Walk the map with a stored profile. Nothing goes to MUME."
 
 ## What the window shows: "choose" (the two buttons) or "connecting" (how far logging in has come, Cancel).
 var phase: String = "choose"
 
 var title := HudStyle.text("MUME", HudStyle.HERO_SIZE, &"title")
-## What the client is and that it needs MMapper, in one line (FEAT.237; decided by Fable, 2026-11-12, user asleep).
-var subtitle := HudStyle.label("A 3D view of the game. It plays through MMapper.", HudStyle.SMALL_SIZE, HudStyle.DIM)
 ## Whether MMapper is there, or how far logging in has come.
 var status := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
 ## Why the window came back (MUME or MMapper gone), or why logging in failed; hidden when there is nothing to say.
@@ -66,7 +68,6 @@ func _init() -> void:
 	# title (docs/current/ui-style.md, "Type").
 	column.add_child(HudStyle.window_head(title, Callable()))
 	title.add_theme_font_size_override("font_size", HudStyle.HERO_SIZE)
-	column.add_child(subtitle)
 	column.add_child(HSeparator.new())
 	online_choice.name = "OnlineChoice"
 	offline_choice.name = "OfflineChoice"
@@ -77,17 +78,24 @@ func _init() -> void:
 	column.add_child(offline_choice)
 	HudStyle.window_button(log_in_button, "Play online", &"primary", func() -> void: log_in_pressed.emit())
 	HudStyle.window_button(offline_button, "Play offline", &"", func() -> void: offline_pressed.emit())
-	online_choice.add_child(choice_head(log_in_button, ONLINE_OUTCOME))
 	offline_choice.add_child(choice_head(offline_button, OFFLINE_OUTCOME))
 	link_row = HBoxContainer.new()
+	link_row.name = "ProxyRow"
 	link_row.add_theme_constant_override("separation", 6)
-	link_row.add_child(HudStyle.label("MMapper", HudStyle.SMALL_SIZE, HudStyle.DIM))
-	link_picker.add_item("A separate MMapper")
-	link_picker.add_item("Built into the game")
+	var proxy_words := HudStyle.text("Proxy", HudStyle.SMALL_SIZE, &"text_dim")
+	link_row.add_child(proxy_words)
+	link_picker.add_item("MMapper")
+	link_picker.add_item("Integrated MMapper core")
 	link_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	link_picker.item_selected.connect(func(index: int) -> void: link_chosen.emit(LINK_KINDS[index]))
 	link_row.add_child(link_picker)
 	online_choice.add_child(link_row)
+	# Play online under the Proxy line, at the right.
+	var play_row := HBoxContainer.new()
+	play_row.name = "PlayOnlineRow"
+	play_row.alignment = BoxContainer.ALIGNMENT_END
+	play_row.add_child(log_in_button)
+	online_choice.add_child(play_row)
 	link_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	link_reason.visible = false
 	online_choice.add_child(link_reason)
@@ -170,7 +178,7 @@ func show_link(kind: String, core_missing: String, web: bool = OS.has_feature("w
 	link_row.visible = not web
 	link_picker.set_item_disabled(1, not core_missing.is_empty())
 	link_picker.select(maxi(0, LINK_KINDS.find(kind)))
-	link_reason.text = "" if core_missing.is_empty() else "Built into the game: not available (%s)." % core_missing
+	link_reason.text = "" if core_missing.is_empty() else "Integrated MMapper core: not available (%s)." % core_missing
 	link_reason.visible = not web and not core_missing.is_empty()
 
 func say_notice(text: String) -> void:

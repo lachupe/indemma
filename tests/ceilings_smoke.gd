@@ -448,6 +448,25 @@ func run() -> void:
 			check(int(found["hanging"]) == 0, "Round %s no ceiling hangs over an opening onto nothing: %s" % [centre, found["hanging_at"]])
 			check(int(found["void"]) == 0, "Round %s looking up always shows a ceiling: %s" % [centre, found["void_at"]])
 			check(int(found["floating"]) == 0, "Round %s every wall piece stands on the floor: %s" % [centre, found["floating_at"]])
+			# A room of the bake's cave shell is roofed by the shell (CaveRoomField.takes_ceiling(): its rock, its dark, its one dome over a
+			# hall, bake/cave_shell; tests/test_cave_shell.py), not by a ceiling of its own. What follows is RoomCeiling's: for a shell's
+			# room it is what the game draws without the shell (no bake), so the round is built again with the shells withheld (FIX.764).
+			var centre_view: MapRoomView = near.views.get(centre)
+			if centre_view != null and centre_view.has_meta(CaveRoomField.SHELL):
+				check(centre_view.ceiling == null or not centre_view.ceiling.visible,
+					"Round %s a room of a cave shell shows no ceiling of its own: the shell roofs it" % centre)
+				near.queue_free()
+				await process_frame
+				var shells: Variant = world.get_meta(&"cave_shells")
+				world.set_meta(&"cave_shells", CaveShellFile.new())
+				near = MapWindow.new()
+				near.radius = 4
+				root.add_child(near)
+				near.configure(world, visuals, centre)
+				near.build_all_pending()
+				near.update_boundaries()
+				near.roofing.set_ceilings(true)
+				world.set_meta(&"cave_shells", shells)
 			# FEAT.18, step 2: the rooms of one hall are one ceiling: one ridge down the hall's middle, not one a room (the walls
 			# against a risen ceiling: risen_walls(), on the game's layout).
 			var risen: Dictionary = survey_risen(near, world)
@@ -466,11 +485,12 @@ func run() -> void:
 					# faint ribs just under it, and a veil hangs inside each walled side, clear at its foot and black
 					# where it meets the sheet, so the walls are lost in the dark by degrees.
 					var sheet_tones: Dictionary = {}
-					for tone: Color in (middle_room.ceiling.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray):
+					var lid_mesh: Mesh = middle_room.ceiling.mesh if middle_room.ceiling != null else null    # (FIX.765: none built is a red, not a crash)
+					for tone: Color in ((lid_mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] as PackedColorArray) if lid_mesh != null else PackedColorArray()):
 						sheet_tones[snappedf(tone.v, 0.01)] = true
 					check(sheet_tones.size() >= 4 and float(sheet_tones.keys().min()) * dark_lid.albedo_color.v < 0.04,
 						"Round %s the dark has faint ribs under its sheet: tones %s" % [centre, sheet_tones.keys()])
-					var veil := middle_room.ceiling.get_node_or_null(RoomCeiling.VEIL) as MeshInstance3D
+					var veil := middle_room.ceiling.get_node_or_null(RoomCeiling.VEIL) as MeshInstance3D if middle_room.ceiling != null else null
 					check(veil != null and veil.mesh != null, "Round %s the dark's layers hang in the room" % centre)
 					if veil != null and veil.mesh != null:
 						# Level sheets across the whole room, each taking more than the one under it, from under the usual
@@ -677,7 +697,10 @@ func joined(id: String, terrain: String, description: String, position: Array, e
 ## A ceiling mesh's triangles in its own frame, filed by the square unit of floor they lie over, so a ray only meets the few that could be in its way.
 var _probes: Dictionary = {}
 
+## A ceiling with no mesh (built empty) has nothing to meet: no faces (FIX.765: the 718 script errors that hid the hall checks).
 func probe_of(mesh: Mesh) -> Dictionary:
+	if mesh == null:
+		return {"faces": PackedVector3Array(), "buckets": {}}
 	var key: int = mesh.get_instance_id()
 	if _probes.has(key):
 		return _probes[key]
@@ -811,7 +834,7 @@ func survey_risen(window: MapWindow, world: MapCatalogue) -> Dictionary:
 			continue
 		var plan: Dictionary = view.ceiling.get_meta("ceiling_plan")
 		var scale: float = float(plan["scale"])
-		if not hall.is_empty() and str(plan.get("hall_id", "")) == hall:
+		if not hall.is_empty() and str(plan.get("hall_id", "")) == hall and drawn_ceiling(view):
 			found["hall_rooms"] += 1
 			var highest: float = 0.0
 			for i: int in range(9):
@@ -844,6 +867,11 @@ func survey_risen(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				if (found["short_at"] as Array).size() < 4:
 					found["short_at"].append("%s side %d: wall %.2f under %.2f" % [id, side, top, meets])
 	return found
+
+## Whether `view` draws a ceiling of its own: a room of a vast place under its dark has a ceiling with no mesh, the place's canopy over it
+## (RoomCeiling.build(), "envelope_dark"; Kizdin Crafts' round in the Blue Mountains), and what is looked at overhead there is the place's.
+func drawn_ceiling(view: MapRoomView) -> bool:
+	return view.ceiling != null and view.ceiling.mesh != null
 
 func survey_ceilings(window: MapWindow) -> Dictionary:
 	var found: Dictionary = {"rooms": 0, "meshes": 0, "shafts": 0, "joins": 0, "gaps": 0, "gap_at": [], "mouths": 0,
@@ -884,7 +912,7 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 					found["floating"] += 1
 					if (found["floating_at"] as Array).size() < 4:
 						found["floating_at"].append("%s %s at %.2f" % [id, group.get_path_to(thing), whole.position.y])
-		if view.ceiling == null:
+		if not drawn_ceiling(view):
 			continue
 		found["rooms"] += 1
 		# A room of a vast place whose ceiling is out of sight (RoomCeiling.build(): `envelope_dark`, no mesh of its own): looking up shows
@@ -932,7 +960,7 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 			for candidate: String in window.catalogue.cells.get(coordinate + Grid.OFFSETS[side], []):
 				if window.views.has(candidate):
 					other = window.views[candidate]
-			if state == RoomCeiling.OPEN and (other == null or other.ceiling == null or int(other.id) < int(id)):
+			if state == RoomCeiling.OPEN and (other == null or not drawn_ceiling(other) or int(other.id) < int(id)):
 				continue
 			for k: int in range(8):
 				var along: float = -7.0 + 2.0 * k

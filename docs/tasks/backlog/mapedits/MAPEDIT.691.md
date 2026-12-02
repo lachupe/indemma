@@ -84,3 +84,7 @@ Open: the tower north of the overlook (space:inside-a-ruined-tower, 7 storeys, r
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Done on main: since 5e6b701fe (2026-11-19, after this request) a Dunedain ruined tower's front is the model `mapedit_models_numenorean_tower_ruined_shell` (bake/building_fronts.py TOWER_PICKS, the row building:numenorean-tower-ruined-shell, modelled and installed 2026-11-15: storeys open, a breach in the wall). The tower north of the overlook is space:inside-a-ruined-tower (7 rooms, house_model, culture dunedain, state ruined, front 5284 north). Staged shots: look at the tower north of Ruined Overlook 5284.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

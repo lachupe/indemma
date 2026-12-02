@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Goal and scope
 
 The user, 2026-12-01, of Bree's icon from the east (gem.bree, after-s1201l pictures): "Why doesn't east gate of bree have the dike
-or this brush wall?". They want the hedge and the dike visible, running up to the gate and past it.
+or this brush wall?". Then, on the round 12 pictures: "Better, but looks quite open still. Northern part too".
 
 A gem's dike (`ditch`) is dug into the land (bake/socket_fit.py hold_beds(), ditch_part()): the outermost `width` units of the bed,
 held `depth` under its level. The fine land grid has one point every 2 units (bake/grid.py FINE, 8 a 16-unit cell).
@@ -57,3 +57,10 @@ Implemented: none
 Validation: none
 Next action: design the shared body (where the dike's chain is laid: bake side piece or runtime mesh) and price it.
 Blockers / unverified: whether the Fornost ditch shows at all (no capture yet).
+
+Slice 1 (2026-12-01, branch fix/gem-ring-city-773): the gem's hedge is the town ring's. bake/city_ring.py lay_gems() lays a drawn gem's
+course enclosure (Bree's hedge) with the side pass's hedge body (side_bodies.lay_hedge(): hedgerow, bank, ditch mounds) along the gem's
+rectangle, `inset` in, gaps at its gates and `open` spans, under ring_key(carrier, n, gem) shown with the carrier room. HedgeRing, its
+LowWallRun "hedge" piece and PalisadeRing.ringed_row() are deleted; architecture_smoke retired_ring_plank forbids them (allowlist 0).
+Palisade gems (the Dunlending village, the small encampment) keep PalisadeRing.of_row(): their gate leaves hang from it (gate_frames()).
+Step 2 (the dike cut, schema >= 4 units) waits for the pictures after this lands: the bank mound may already read as the dike.

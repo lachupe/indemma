@@ -20,7 +20,7 @@ const PLAYER_TREE: PackedStringArray = [
 	# FEAT.281: the data collection program, in place of Settings › Data and logs › Share map requests.
 	"Game › Data collection program…",
 	"Game › Log off…",
-	"Game › Quit",
+	"Game › Exit client",
 	# The tab openers: Game › Settings… opens the last tab, these their own.
 	"Settings › Graphics",
 	"Settings › Keys and aliases",
@@ -243,6 +243,8 @@ const BAR_TREE: PackedStringArray = [
 ## Where an entry of the bar before FEAT.59 is now: the first rule whose old prefix the line begins with, the rest of
 ## the line kept.
 const MOVES: Array = [
+	# FEAT.436: the Game menu's Quit is Exit client.
+	["Game › Quit", "Game › Exit client"],
 	["Game › MMapper link", "HUD › MMapper link"],
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
@@ -460,8 +462,8 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var wanted: PackedStringArray = []
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
-			wanted.append(menu.text_of(entry))
-	check(texts == wanted and texts.size() == 5, "it holds Settings…, Keys and mouse…, Data collection program… (FEAT.281), Log off… and Quit: %s" % [texts])
+			wanted.append(entry.label)
+	check(texts == wanted and texts.size() == 5, "it holds Settings…, Keys and mouse…, Data collection program… (FEAT.281), Log off… and Exit client: %s" % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)
@@ -546,7 +548,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	await settle(1)
 
 ## The minimap's right-click menu: off any room, its View and Map sections; each entry with its words.
-func minimap_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
+func minimap_checks(_menu: EdgeMenu, registry: MenuRegistry) -> void:
 	app.room_menu.show_minimap_context("", Vector2(900, 120))
 	var popup: PopupMenu = app.room_context
 	var texts: PackedStringArray = []
@@ -559,7 +561,7 @@ func minimap_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 		var entry: MenuRegistry.Entry = registry.find(registry.id_at(line))
 		if entry.kind == MenuRegistry.Kind.PROVIDER:
 			continue # the room's exits: none without a room (hud_smoke lists them).
-		check(menu.text_of(entry) in texts, "%s is in the minimap's menu" % line)
+		check(entry.label in texts, "%s is in the minimap's menu" % line)
 	# Room view chosen from it runs the preset.
 	var at: int = texts.find("Face north")
 	var turned: Array[int] = [0]
@@ -629,8 +631,14 @@ func control_checks(registry: MenuRegistry) -> void:
 	var prompt: PromptField = app.commands.prompt
 	check(prompt.visible and prompt.searching and prompt.caption.text == "find:" and app.search.get_parent() == prompt.search_row
 		and app.results.get_parent() == prompt.search_row, "Find a room… opens the prompt field's search mode, with the results and Go")
-	prompt.cancel()
-	check(not prompt.visible and not prompt.searching, "and Escape's cancel closes it")
+	var show: Button = app.results.get_parent().get_child(app.results.get_index() + 1) as Button
+	check(prompt.cancel_button.is_visible_in_tree() and show != null and show.text == "Show",
+		"a visible Cancel, and Show (the view goes, not the character) in place of Go (FEAT.437)")
+	check(MainMenu.search_rank("bree", "bree") < MainMenu.search_rank("bree gate", "bree")
+		and MainMenu.search_rank("bree gate", "bree") < MainMenu.search_rank("south of bree", "bree"),
+		"exact names first, then those that begin with the words, then those that hold them")
+	prompt.cancel_button.pressed.emit()
+	check(not prompt.visible and not prompt.searching, "and Cancel, as Escape, closes it")
 
 ## Whether doing `trigger` runs entry `id`'s action once (the action swapped for a count meanwhile).
 func runs(registry: MenuRegistry, id: StringName, trigger: Callable) -> bool:
@@ -652,6 +660,15 @@ func key_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBindings) -> 
 		check(function_key.search(text) == null, "%s shows no function key: %s" % [line, text])
 		var hint: String = text.get_slice("   [", 1).trim_suffix("]") if text.contains("   [") else ""
 		check(hint == (keys.hint(entry.key) if not entry.key.is_empty() else ""), "%s shows the key bound exactly to its command, or none: '%s' for '%s'" % [line, hint, entry.key])
+		# FEAT.437 slice 9: the drop-down's item holds the label alone, its key in the key column, switched off.
+		var popup: PopupMenu = menu.popup_of(entry.path) if entry.kind != MenuRegistry.Kind.SEPARATOR else null
+		if popup != null:
+			for index: int in popup.item_count:
+				if popup.get_item_text(index) != entry.label:
+					continue
+				check(EdgeMenu.key_shown(popup, index).is_empty() == hint.is_empty()
+					and (hint.is_empty() or popup.is_item_shortcut_disabled(index)),
+					"%s: the key in the key column, never acted on by the menu: '%s'" % [line, EdgeMenu.key_shown(popup, index)])
 		if not entry.key.is_empty() and MenuRegistry.is_developer_path(entry.path):
 			check(entry.key.begins_with("#dev "), "a Developer entry's command is a developer's: %s" % entry.key)
 

@@ -1,13 +1,11 @@
 ---
 id: "FIX.636"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-11-27: No dark block stands in the river at 12773 in any of the three views."
 ---
 
 # FIX.636 — Dark block standing in the Glanduin river at A High Clifftop 12773

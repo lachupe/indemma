@@ -179,7 +179,8 @@ def normals(v, tri):
 
 
 def floor_field(f, X, Y, CF, seed):
-    """The cave's ground. Flat on the walking lines and where figures stand, so nobody walks on a bump; away from them it rolls, rises to
+    """The cave's ground. Flat on the walking lines, where figures stand and under every way up or down (stands_flat()), so nobody walks
+    on a bump and a way reaches its storey; away from them it rolls, rises to
     meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level at a side a way crosses into
     a built room (OPEN_LEVEL), whose floor it meets there, and at a way out's flat end."""
     base, _ = heights(f, X, Y)
@@ -193,6 +194,7 @@ def floor_field(f, X, Y, CF, seed):
         # level at a way out's flat end, where it walks on out (FIX.655: the vine veil's mouth at 110035 heaped into mounds there, its last
         # row standing up out of the rock as shards)
         free = free * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
+    free = free * stands_flat(f, X, Y)
     soft = f.blended(X, Y, "soft")
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
             + value_noise(X / 1.7 - seed, Y / 1.7 + 3.3) * FLOOR_GRAIN) * soft
@@ -204,6 +206,71 @@ def floor_field(f, X, Y, CF, seed):
     mounds = np.maximum(value_noise(X / 17.0 + 2.1, Y / 17.0 + seed) - 0.42, 0.0) * MOUND * out
     ground = base + FLOOR_OVER + free * (roll + foot + mounds + aprons.height(f, X, Y))
     return water_bed(f, X, Y, ground)
+
+
+# FIX.725: a way up stands on the room's floor and reaches the storey above from it (tests/stairs_smoke.gd). Against a wall, where it
+# stands, the cave's ground rose to meet the wall (FOOT_RISE) and rolled: the game set the way on that ground (RoomWaysBuilder
+# way_floor()) and its top stood 0.4 to 0.7 over its storey (105740, 105370, 100835). The ground lies level over every way's footprint,
+# up and down, and comes up again over WAY_LEVEL round it.
+WAY_LEVEL = 1.5
+# A way is stepped onto from beside its footprint: a stair's foot lands just past it (the game lays the flight's foot on the drawn
+# ground, GroundWayBuilder.laid_stair()); 109529's rock-cut steps stood 0.67 over their floor (ways_ends_smoke STAIRS). The ground stays
+# level WAY_APRON round the footprint before it starts to rise.
+WAY_APRON = 1.2
+
+
+def stands_flat(f, X, Y):
+    """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()), and
+    over every door's threshold (thresholds()), rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
+    from bake.cave_shell import ways
+    out = np.ones(X.shape)
+    for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
+        room = f.place.rooms[k]
+        if room.storey != f.storey:
+            continue
+        bx = ways.hole_box(anchor) if direction == "down" else ways.piece_box("up", anchor)
+        x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]
+        past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
+        out = np.minimum(out, np.clip((past - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
+    for x0, y0, x1, y1 in thresholds(f):
+        past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
+        out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))
+    return out
+
+
+# FIX.764 (ceilings_smoke): a door's leaf stands on the ground at its threshold. A hidden way is no walking line (field.py
+# secret_lines), so the ground rose to the wall's foot there, 1.4 to 2.3 over the room's floor (34286 west, 34302 south, 750 east:
+# their rock doors, CaveRubble, stood on that hump). Every door of a shell room, hidden or not, has its threshold level: DOOR_HALF along
+# the side either way, from DOOR_OUT past its side in to where the hollow opens (the field's edge on the line in from the side's
+# middle; about 4 units in a one-cell room) and DOOR_IN past it, where the leaf stands.
+DOOR_HALF, DOOR_IN, DOOR_OUT = 1.6, 1.5, 0.6
+
+
+def thresholds(f):
+    """[(x0, y0, x1, y1)] in plan units: the thresholds of the doors of the storey's shell rooms, of the cave's own rock (Place.doors) and
+    hidden (Place.secrets), at the middle of their sides."""
+    from bake.cave_shell.rooms import STEP
+    sides = {tuple(k.split(":", 1)) for k in getattr(f.place, "doors", {})}
+    sides |= {(room, word) for room, _step, word, _other in getattr(f.place, "secrets", [])}
+    out = []
+    for room_id, word in sorted(sides):
+        room = f.place.rooms.get(room_id)
+        if room is None or room.storey != f.storey or word not in STEP:
+            continue
+        (cx, cy), (hx, hy) = room.centre, room.half
+        dx, dy = STEP[word]
+        sx, sy = cx + dx * hx, cy + dy * hy       # the side's middle
+        reach = hx if dx else hy
+        t = np.linspace(0.0, reach, int(reach / 0.25) + 1)
+        inside = f(sx - dx * t, sy - dy * t) < 0.0
+        opens = float(t[np.argmax(inside)]) if inside.any() else reach * 0.5     # where the hollow opens on the line in
+        if dx:
+            xs = sorted((sx - dx * (opens + DOOR_IN), sx + dx * DOOR_OUT))
+            out.append((xs[0], sy - DOOR_HALF, xs[1], sy + DOOR_HALF))
+        else:
+            ys = sorted((sy - dy * (opens + DOOR_IN), sy + dy * DOOR_OUT))
+            out.append((sx - DOOR_HALF, ys[0], sx + DOOR_HALF, ys[1]))
+    return out
 
 
 def water_bed(f, X, Y, ground):
@@ -780,7 +847,47 @@ def build(f, seed=SEED):
                     ((CF > -BED_INTO) & (M < -GRID) & ~built)[::2, ::2], True)
     parts = {"floor": ground, "walls": wall, "walls_high": high, "rim": rim, "ceiling": ceiling, "dark": sheet, "cap": cap, "bed": bed}
     parts = {name: under_built_above(f, part) for name, part in parts.items()}
-    return {name: (v, normals(v, tri), tri) for name, (v, tri) in parts.items() if len(tri)}
+    return shaded(parts)
+
+
+# Parts that are one face of the rock, cut in two only for drawing (packing.BATCHES: the wall seen from above and the wall above its top,
+# seen only from inside): their normals are taken together, so the cut is not lit as a crease. Each part's own normals had the seam's
+# points 52 degrees apart in 6858 (FIX.778): a straight bright band along the whole wall at the rock's top height.
+ONE_FACE = (("walls", "walls_high"),)
+
+
+def shaded(parts):
+    """{name: (points, normals, triangles)} of {name: (points, triangles)}: each part's normals, but where the parts of one face (ONE_FACE)
+    meet, the points they share take one normal, from the triangles of both."""
+    out = {name: (v, normals(v, tri), tri) for name, (v, tri) in parts.items() if len(tri)}
+    for names in ONE_FACE:
+        held = [name for name in names if name in out]
+        if len(held) < 2:
+            continue
+        v = np.concatenate([out[name][0] for name in held])
+        tri = np.concatenate([out[name][2] + sum(len(out[m][0]) for m in held[:k]) for k, name in enumerate(held)])
+        _, first = np.unique(np.round(v, 4), axis=0, return_inverse=True)
+        first = first.reshape(-1)
+        n = np.zeros(v.shape)
+        face = np.cross(v[tri[:, 1]] - v[tri[:, 0]], v[tri[:, 2]] - v[tri[:, 0]])
+        for k in range(3):
+            np.add.at(n, first[tri[:, k]], -face)      # summed at each welded point, then handed back to each copy of it
+        n = n[first]
+        n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        # only a point the parts share takes the welded normal: a corner within one part (a jamb's upright edge) keeps its own
+        which = np.concatenate([np.full(len(out[name][0]), k) for k, name in enumerate(held)])
+        lo = np.full(first.max() + 1, len(held))
+        hi = np.full(first.max() + 1, -1)
+        np.minimum.at(lo, first, which)
+        np.maximum.at(hi, first, which)
+        shared = lo[first] != hi[first]
+        at = 0
+        for name in held:
+            pv, pn, pt = out[name]
+            take = shared[at:at + len(pv)]
+            out[name] = (pv, np.where(take[:, None], n[at:at + len(pv)], pn), pt)
+            at += len(pv)
+    return out
 
 
 def under_built_above(f, part):

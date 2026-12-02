@@ -355,3 +355,62 @@ class OwnSideBehindTheRing(unittest.TestCase):
         world = {"ring": {"town": {"a": "v", "b": "t"}, "ringed": ["v"]}}
         self.assertTrue(ring.ringed(world, "a"))
         self.assertFalse(ring.ringed(world, "b"))      # a town's street keeps the ring as its closure (FIX.530's wall replaced)
+
+
+class GateInAWholeWall(unittest.TestCase):
+    """FIX.765 (decided by Fable 2026-12-02 at Fornost's 3902 west: "a DOOR way through a town ring is the ring's gate, never a ruin_breach"):
+    in a town whose words name its walls ruined, the ring's sides are ruined, but the side a way goes out through is the gate in a whole wall."""
+
+    def test_the_gate_side_of_a_ruined_ring_is_whole(self):
+        world, edges = town({"t1": (0, 0)}, others={"f1": (1, 0)}, texts={"t1": "The crumbling city walls lie in ruins all around."})
+        for e in edges:
+            if e["key"] == "f1:west|t1:east":
+                e["kind"] = "opening"
+        rows = ring.plan(world, edges)
+        self.assertTrue(rows["f1:west|t1:east"]["gate"])
+        self.assertFalse(rows["f1:west|t1:east"]["ruined"], "the gate's side stands whole")
+        self.assertTrue(rows["t1:north|"]["ruined"], "the ring's other sides keep the ruin the words name")
+
+class GemRing(unittest.TestCase):
+    """FIX.773 (the user, 2026-12-01, of Bree's icon: "Why doesn't east gate of bree have the dike or this brush wall?"): a drawn gem whose
+    enclosure is a course (Bree's hedge) has its ring laid by the town's ring, the side pass's hedge body, along the gem's rectangle with a
+    gap at each gate and each `open` span; a palisade gem is not this ring's."""
+
+    ROW = {"id": "gem.t", "laid": True, "drawn": True, "carrier": "7", "centre": [1.0, 1.0], "turn": 0.0, "scale": 1.0, "size": [15.0, 15.0],
+           "enclosure": {"kind": "hedge", "inset": 1.5, "gate_width": 6.0, "open": [["north", 1.5, 7.5]], "gates": [{"side": "east", "offset": 0.0, "room": "7"}]}}
+
+    def test_spans_leave_the_gates_and_open_stretches(self):
+        self.assertEqual(ring.gem_spans(self.ROW, "east"), [(-6.0, -3.0), (3.0, 6.0)])
+        self.assertEqual(ring.gem_spans(self.ROW, "north"), [(-6.0, 1.5)])
+        self.assertEqual(ring.gem_spans(self.ROW, "west"), [(-6.0, 6.0)])
+
+    def test_only_drawn_course_gems_are_rung(self):
+        palisade = dict(self.ROW, enclosure={"kind": "palisade"})
+        self.assertEqual([r["id"] for r in ring.gem_rings([self.ROW, palisade, dict(self.ROW, id="gem.u", drawn=False)])], ["gem.t"])
+
+    def lay(self, row):
+        import numpy as np
+        from collections import Counter
+        from bake import side_pieces as sp
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        pieces, geos = {}, {}
+        keys = ring.lay_gems(sp, {"gem_rings": [row]}, pieces, geos, ground, {}, Counter())[row["id"]]
+        return keys, pieces, geos
+
+    def test_the_hedge_stands_round_the_gem_shown_with_its_carrier_and_open_at_the_gate(self):
+        keys, pieces, geos = self.lay(self.ROW)
+        self.assertTrue(keys)
+        self.assertTrue(all(k.startswith("ring:town/7#gem.t.") for k in keys))
+        hedge = [p for k in keys for p in pieces[k] if p.kind == "hedgerow"]
+        self.assertTrue(hedge)
+        cx, cy = 16.0, 16.0
+        for p in hedge:                                   # each on the ring's line, 6 units out of the middle on some side
+            self.assertAlmostEqual(max(abs(p.x - cx), abs(p.y - cy)), 6.0, delta=1.0)
+        east_gap = [p for p in hedge if p.x - cx > 5.0 and abs(p.y - cy) < 2.0]
+        self.assertEqual(east_gap, [], "the east gate's way stands clear")
+        self.assertFalse([p for p in hedge if p.y - cy > 5.0 and 2.5 < p.x - cx < 5.0], "the open span north-east stands no hedge on the north side")
+
+    def test_a_turned_gem_turns_its_ring(self):
+        keys, pieces, _ = self.lay(dict(self.ROW, turn=90.0))
+        hedge = [p for k in keys for p in pieces[k] if p.kind == "hedgerow"]
+        self.assertFalse([p for p in hedge if p.y - 16.0 > 5.0 and abs(p.x - 16.0) < 2.0], "the east gate turned to the north")

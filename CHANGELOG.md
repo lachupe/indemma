@@ -6,6 +6,52 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — The 81 map requests of 2026-12-01 are tickets now: map edits as map edits, bugs on their root-cause fixes
+
+## 2026-12-02 — Six map requests about houses and icons that leave closed sides open are now tickets under the walls fix
+
+## 2026-12-02 — The Waterfall Path: the river runs north of every room of the path and falls beside Above a Waterfall
+
+## 2026-12-02 — Above a Waterfall stands beside the Bottom of the Waterfall, leaving the river its way north of it
+
+## 2026-12-02 — The acceptance round has its own skill; a room's description now outranks its name for land cover
+
+## 2026-12-02 — A package whose gate is red because of one branch drops that branch and lands the rest (FIX.791)
+
+## 2026-12-02 — A release that never lands can no longer push main's world out of the store (FIX.791)
+
+## 2026-12-02 — The acceptance page opens only verified tickets; no tool reads "landed" from commit messages (FIX.791)
+
+## 2026-12-02 — Ticket stages past landing need a landing's evidence; sweep notes are refused (FIX.791)
+
+## 2026-12-02 — Landings mark a ticket landed only when a commit's `Fixes:` trailer names it (FIX.791)
+
+## 2026-12-02 — Stairs out of caves no longer start on a lip of floor beside the wall.
+
+## 2026-12-02 — Rock doors between caves no longer stand on a hump of floor by the wall.
+
+## 2026-12-02 — A rule now checks that every way down's dark opening lies on the land, never standing up (FIX.524).
+
+## 2026-12-02 — A cave's way up or down to a room beside now runs toward that room (60837 Chasm Trail).
+
+## 2026-12-02 — Hand-placed items can now be written exactly and always draw as written (tests' bookkeeping).
+
+## 2026-12-02 — Hand-placed items can now be written exactly (model, wall/floor/ceiling spot, facing, height in metres, tint) and always draw as written.
+
+## 2026-12-02 — Entering a Blue Mountains mountain no longer hides it: it opens, lidless, its walls see-through.
+
+## 2026-12-02 — The miniature walls census no longer reports Moria 37909's cleft as walled across.
+
+## 2026-12-02 — A cave mouth a hand placed along its room's side (5706 west) is cut into the land where its model stands, facing the room.
+
+## 2026-12-02 — Ladders, climbs and trees up out of caves now reach the floor above exactly instead of standing on a hump by the wall.
+
+## 2026-12-02 — Cave walls no longer show a straight bright band running along them at head height.
+
+## 2026-12-02 — Tunnels inside hollow trees and through Mirkwood's webbed canopy are now drawn as wood, bark and spider web instead of rock.
+
+## 2026-12-02 — Ice caves no longer look stretched and streaked: each cave surface takes its own depth and grain.
+
 ## 2026-12-01 — Ways up and down in caves open through rounded holes lined with rock, not straight-edged gaps onto nothing.
 
 ## 2026-12-01 — Cave floors gather dirt toward their walls, worn off where feet go, dirtiest in lairs and troll holds; fungus and slime, mineral streaks and crusts show where the rooms' words name them.
@@ -251,49 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Filed FIX.735, a ragged lip over a way down cut in the land (518 mine shaft), split from FIX.715.
 
 ## 2026-11-30 — Agents resume a failed landing package after a fix instead of baking it again, and a context reload now rereads the role's own rules and checks the rules a session carried over.
-
-## 2026-11-30 — Cave mouths and holes show shades and a way going deeper in their dark, with a soft ragged border into the stone round them.
-
-## 2026-11-30 — The dark inside cave mouths, doorways and holes now shows faint shades and the floor or walls going deeper, instead of one smooth dark, and stays a neutral dark at night.
-
-## 2026-11-30 — Dark grey boxes no longer float where a moved room or a miniature's street used to stand (Grey Havens yard by 110560).
-
-## 2026-11-30 — Recorded where the MMapper libraries live (mume3d-libs) and the release hosting (GitHub Releases and Cloudflare R2).
-
-## 2026-11-30 — Houses drawn inside a village or a town no longer stand on a green square: the ground round each takes the street or yard it opens onto.
-
-## 2026-11-30 — The data collection question is asked once, after the game has finished starting.
-
-## 2026-11-30 — The data collection question no longer opens while the game is still starting; on a first start it froze the game.
-
-## 2026-11-30 — Planned the release launcher (graphics check, downloads and updates), a three-platform release pipeline and static Qt for macOS; the MUME text readers now live in their own library.
-
-## 2026-11-30 — Bake: a way graded across a side no longer cuts into the floor of a room standing between its two rooms (the 97983 rock pillar's dent)
-
-## 2026-11-30 — The release builder now also makes the Windows native libraries (one DLL each, Qt and the compiler runtime inside), checked to load under Wine.
-
-## 2026-11-30 — A release and a checkout keep their captures, zone-scout records and props-editor saves in the user folder; nothing writes the project's data folder any more.
-
-## 2026-11-30 — Release build: tools/release/build.sh makes a Linux release as separate packs with one manifest; its MMapper core library carries Qt inside and runs on glibc 2.35 or newer.
-
-## 2026-11-30 — Blue Mountains: the guilds' upper floors no longer hide the carved mountains in the great cavern
-
-## 2026-11-30 — Blue Mountains halls: floors by hall kind (ruby hall, homes, shrines, market avenue), Trader's Way's painted sky and Kizdin Crafts' carved ceiling
-
-## 2026-11-30 — The roofs check knows that a house on a levelled house floor has no turf skirt.
-
-## 2026-11-30 — In the Blue Mountains halls the great cavern's darkness hangs high above its carved mountains, and no roof lids hang over the underground avenues.
-
-## 2026-11-30 — The Blue Mountains workshops draw what their words name: looms, spinning wheels, wool bales, potter's wheels, toy shelves, a bloomery furnace, smelting pots, tanning vats, hide frames and kilns.
-
-## 2026-11-30 — Paved ground the rooms' words state (a castle gate's broken tiles, an old stone road) is drawn as stone, no longer as the next room's earth.
-
-## 2026-11-30 — Miniature walls: the census separates miniatures standing on one another's footprints (Hobbiton's road) from land sides, and counts closed miniature sides with no wall; one rule decides which line the land leaves to a miniature.
-
-## 2026-11-30 — The Blue Mountains crafts quarter is furnished from its rooms' words: smelting pots, kilns, tanning vats, hide frames, desks, lanterns, carts of cloth and iron, dwarven forges.
-
-## 2026-11-30 — The three mountains of the Dwarven Halls' great cavern now stand over their guild halls.
-
-## 2026-11-30 — Villages on a hillside now step up the slope house by house, and town houses no longer stand on square green pads.
-
-## 2026-11-30 — The row of effects under the portrait is back; for now the effects show both there and at the lower right, until a play test decides how to split them.

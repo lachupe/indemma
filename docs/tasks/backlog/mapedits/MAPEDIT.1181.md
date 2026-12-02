@@ -83,3 +83,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-29 laptop batch): the floorstone over the hidden way down in the Small Chamber 5620 is the way's cover prop, sized by the way-drawing code; no hand field sizes it. Needs a rule/code change (cover sized to the hole) or a model.
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

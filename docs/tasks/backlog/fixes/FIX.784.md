@@ -41,13 +41,17 @@ none yet
 
 ## Handoff / resume
 
-Updated: 2026-12-01 23:30 CET
+Updated: 2026-12-01 21:15 CET
 Commit: branch fix/launcher-mediums (stacked on fix/launcher-hardening, FIX.781)
-Implemented: F10 (a base 404 or a missing signature with a whole install is unreachable: READY offline), F11 (one deadline per read, the body of a manifest included)
+Implemented: F10 (a base 404 or a missing signature with a whole install is unreachable: READY offline), F11 (one deadline per read, the body of a manifest included); on fix/launcher-leftovers F12 (store_buffer's result checked; AtomicFile renames only a file of every byte) and F15 (the spare's private half deleted, see Answer)
 Validation: launcher_install_smoke 143 checks, launcher_run_smoke 59, launcher_http_smoke 27, all passed; quick gate in the hand-over
-Next action: F12 (check Godot 4.7.2's FileAccess write errors), F15 waits on the user's answer
-Blockers / unverified: F12 unverified on the engine
+Next action: none (F12 and F15 done on fix/launcher-leftovers)
+Blockers / unverified: F12: Godot refuses to open a device file, so a full disk could not be simulated without root; the fix checks store_buffer's result and the written size, right whichever way the engine reports it
 
-## Question for the user
+## Answer 2026-12-01
 
-Both private signing keys sit unencrypted in one folder (keep/release-signing/), so whoever reads it holds every key the launchers trust and switching to the spare gains nothing. Recommended: delete the spare's private half from arch and keep it only on your offline copy (after you confirm that copy reads). Do that?
+The user, 21:25 (through the Coordinator), then confirmed here: "Ok, both keys saved in a password storage"; "Delete
+it". The spare's private file was deleted from keep/release-signing/ at 21:29 after its fingerprints were recorded in
+keep/release-signing/spare-fingerprints.txt (private file sha256 8875fe72..., public key DER sha256 790197a9...; both
+built-in public keys match the files). The main key signs and the launcher's own verify accepts it (checked 21:26).
+F15 done.

@@ -5,11 +5,11 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "f38868d85b1db3b33288b1902d9fb4c807bb8c126f3dfd4edf925d88252919b3",
+  "digest": "ec4bbb53c76343daff43a36ab041a3655d38d8ce4006e52914d2bad7747ed358",
   "files": {
    "bake/room_reading.py": "f22ad06b6efa03d0f1edaa53af4df550d02b2d87427e792080b3a7d4b69ac194",
    "data/overlays/readings_places.json": "39a59c2a90d0a804d06f16fab096e5c4680e29213dc47aeed56baff984604f13",
-   "data/overlays/regions.json": "8110ce48021858615c25e83826e4c4c0d8d2553f819d2cbe257bb337c2a9772b",
+   "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/vocab/dwarven_floor_words.json": "a1abd36696fbb0b986bee2dd930e7e143a88c8163595f0bc7fc891d34f110e6f",
    "data/vocab/roof_words.json": "0542b3d3752575b966f91bd70301574d17b4dbd7226905ad9d6dea45fee24e33",
    "data/world/readings/ancient-broken-road.jsonl.gz": "441879063da0412e0575b455fe41aa2f5eb90f9801ec1cb489c2c0afb9f47abb",

@@ -192,6 +192,9 @@ var map_overlay: MapOverlay
 ## The room views fit() has already measured, by instance, so a rebuilt room is measured
 ## again and one already seen is not.
 var measured: Dictionary[String, bool] = {}
+## The top of each of its rooms' own walls (and its way up), in the lid's units, by room id, as fit() measured them: once every room
+## is measured the lid settles on the tallest (FIX.765).
+var tops: Dictionary[String, float] = {}
 static var _eave_height: float = -1.0
 static var _wall_height: float = -1.0
 ## The board closing the gap between the tops of the walls and the eaves, or null.
@@ -643,8 +646,8 @@ static func wall_height() -> float:
 ## floor of the room it stands in, once that room is built (its four wall shells). Only the
 ## house's own walls (the user, 2026-10-21: "own walls only"): a taller room's wall beside it
 ## does not lift it (The Inn's Stables 17238 and the General Store 17233 floated 1.33 over their
-## own walls by a neighbour's), and the lid stands against that wall. A lid only ever goes up: it
-## is built before its rooms are, and a room that turns out shorter than the kits' tallest piece is no reason to lower it onto the others.
+## own walls by a neighbour's), and the lid stands against that wall. While some of its rooms are not built a lid only
+## goes up (it is built before its rooms are); once every one is measured it stands on the tallest of their walls (FIX.765).
 ## `views` is the window's room id to MapRoomView; a room not built yet is measured when it is,
 ## the next time this is asked (WindowRoofs.sync_roofs_near(), for a miniature's lids too: Gware's
 ## Retreat 17531's lid was measured once before its rooms were built, 0.23 into its walls).
@@ -652,7 +655,6 @@ static func wall_height() -> float:
 func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 	if pieces.is_empty():
 		return
-	var needed: float = base
 	for room: String in rooms:
 		var view: MapRoomView = views.get(room, null) as MapRoomView
 		# Not built yet (its walls come over the next frames): measured when it is.
@@ -662,12 +664,29 @@ func fit(views: Dictionary, _catalogue: MapCatalogue) -> void:
 		if measured.has(key):
 			continue
 		measured[key] = true
+		var top: float = 0.0
 		for side: int in range(view.wall_shells.size()):
-			needed = maxf(needed, wall_top(view, side) + CLEARANCE)
+			# What the room built on the side, as high as MAX_BASE lets a lid go; and a wall the bake lays, which is the room's wall whatever
+			# its height (FIX.765: the Mannish kit's walls of the Heavy Wool Marquee 117693 stand 6.59, over MAX_BASE, and the lid sat 0.09
+			# into them), at its own height over the floor, not with the land's rise under the side (a wall on a bank rises through the eaves
+			# as a gable end: A Small House 117690's north wall stands 2.6 up its slope, and the lid floated 1.71 over its other walls).
+			var built: float = float(view.freed_sides[side]["roof"]) if view.freed_sides.has(side) else tallest_in(view.wall_shells[side], view, true, 0.0)
+			var own: float = minf(built, MAX_BASE - CLEARANCE)
+			top = maxf(top, lid_height(view, maxf(own, float(RoomBuild.side(view, side).get("top", 0.0)))))
 		var ascent: Node3D = view.get_node_or_null("Ground/Ascent") as Node3D   # and its way up (FIX.642: 106593's stair up the trunk, 0.48 through)
-		needed = maxf(needed, (global_transform.affine_inverse() * view.global_transform * Vector3(0.0, tallest_in(ascent, view), 0.0)).y + CLEARANCE if ascent != null and is_inside_tree() and view.is_inside_tree() else needed)
-	needed = minf(needed, MAX_BASE)
-	if needed > base + 0.01:
+		if ascent != null and is_inside_tree() and view.is_inside_tree():
+			top = maxf(top, (global_transform.affine_inverse() * view.global_transform * Vector3(0.0, tallest_in(ascent, view), 0.0)).y)
+		tops[room] = top
+	var needed: float = base
+	for top: float in tops.values():
+		needed = maxf(needed, top + CLEARANCE)
+	# FIX.765: once every room under it is measured the lid stands on its own walls, down as well as up (A Small House 117690's earth
+	# walls stand 4.79: the kits' tallest eaves left its lid floating 1.71 over them). Until then it only goes up.
+	if tops.size() >= rooms.size() and not tops.is_empty():
+		needed = BASE
+		for top: float in tops.values():
+			needed = maxf(needed, top + CLEARANCE)
+	if absf(needed - base) > 0.01 and (needed > base or tops.size() >= rooms.size()):
 		lift(needed - base)
 
 ## The top of the walls under `shell` of the room `view`, in the lid's own units over its eaves' floor: read in the lid's frame
@@ -682,6 +701,12 @@ func wall_top(view: MapRoomView, side: int) -> float:
 	if not is_inside_tree() or not view.is_inside_tree():
 		return maxf(top, 0.0) * in_lid_units(view)
 	return maxf((global_transform.affine_inverse() * view.global_transform * Vector3(0.0, top, 0.0)).y, 0.0)
+
+## Height `height` over room `view`'s floor, in the lid's units over its eaves' floor (wall_top()'s frame).
+func lid_height(view: MapRoomView, height: float) -> float:
+	if not is_inside_tree() or not view.is_inside_tree():
+		return maxf(height, 0.0) * in_lid_units(view)
+	return maxf((global_transform.affine_inverse() * view.global_transform * Vector3(0.0, height, 0.0)).y, 0.0)
 
 ## How many of the lid's units up one of a room's is (MAPEDIT.14): a room drawn smaller than its cell is lower too, and
 ## the lid over it is laid at its tallest room's scale (LidPlacement.lid_transform()), so a height read in a lower room's

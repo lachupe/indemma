@@ -50,8 +50,11 @@ FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             # FEAT.453 B: a burrow dug through earth (the user: "Hewn, dirt earth tunnel etc?"; "different forms of the tunnels"): rounded in plan
             # (not wholly: a room holding a way up or down fills its cell, and a round one lost a fifth of it, 6858),
             # lumpy, its roof low-domed and sagging, the earth slumped at its foot.
-            "burrow": Finish(0.30, 0.75, 0.55, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7)}
-ROUND_FORMS = ("natural", "burrow")     # forms whose ways are round tubes, not squared (way())
+            "burrow": Finish(0.30, 0.75, 0.55, 0.70, 0.46, 0.60, 1.6, 1.00, rise=0.2, lump=1.7),
+            # FEAT.453 step 7: a tree's hollow, inside a trunk or woven of web among boughs (the user: "they are WOOD TRUNK tunnels"): a round
+            # tube, its plan rounder than a cave's and its wall smooth (grown, not broken), its roof a high round vault, no lumps.
+            "tree": Finish(0.35, 0.40, 0.95, 0.66, 0.42, 0.50, 1.8, 1.00, rise=1.6, lump=0.35)}
+ROUND_FORMS = ("natural", "burrow", "tree")     # forms whose ways are round tubes, not squared (way())
 PLAN_MOST = 0.95                # the most of its cell's half a hollow takes, whatever its folk: a rib stays beside it
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 WAY_NARROW = 2.6                # radius of any other way

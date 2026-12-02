@@ -1,0 +1,125 @@
+---
+id: "MAPEDIT.1338"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "b0348d768d82289d882fe09efe722244"
+requested_at: "2026-12-01T21:30:56Z"
+---
+
+# MAPEDIT.1338 — the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered 
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "11897",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "11897"
+  },
+  "created_at": "2026-12-01T21:30:56Z",
+  "description": "the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered by the water",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 146580,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 43.6,
+      "looking_down_degrees": 24.3,
+      "position": [
+        3634.97,
+        11.31,
+        2140.81
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "b0348d768d82289d882fe09efe722244",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          254,
+          -167.75
+        ],
+        "frame": "",
+        "size": [
+          1,
+          0.5
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          254,
+          -168,
+          0.22736956179142
+        ]
+      },
+      "key": "mume:6671087",
+      "map_id": "11897",
+      "mmapper_cell": [
+        254,
+        -168,
+        0
+      ],
+      "name": "Before a Wooden Bridge"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-01T21:31:03.274Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks northeast (heading 43.6°, north up on the map) from high above, tilted about 24° down. The player stands in the middle of the frame, marked by a cyan ring, which is most likely the viewed room, "Before a Wooden Bridge" (map id 11897). The ring sits on open water.
+
+**What is drawn:**
+- **Centre:** The ring and a small figure stand on dark teal water, with no land under them.
+- **Near side (south-west, toward the bottom of the frame):** A wooden plank bridge with railings fills the lower-left corner. A small grassy islet at lower-centre holds a short run of grey wooden fence (posts and rails, some leaning). The fence stands partly in the water and covers only a short stretch.
+- **Left:** Dark water with a floating label "The Hoarwell". A line of grey boulders runs along the shore, and a pale flat slab lies on the water.
+- **Right and far side (north-east):** Grassy banks with reeds, bushes and small trees. A log cabin with a thatched roof stands on higher ground at the top, with a chimney. An orange-brown plank pad sits at the shore edge, and a few dark stumps are scattered on the grass.
+
+**What looks wrong against the request:**
+- The south fence covers only a short section of the south side, not the whole side. It stands on an islet, not along the room's edge (guess: the fence should be extended to span the full south edge).
+- The room's ground is under water. The ring marks water, not land, so it needs raising about 0.5–1 m above the water line, as requested.
+
+**Also seen:**
+- Flat pale slabs float on the water to the left-centre and right-centre.
+- Thin white dashed lines run across the water at lower right, probably path or road markers.
+- A low grey bank near the middle-left looks like a sunken or raised patch.
+
+**Likely target:** The viewed room 11897 "Before a Wooden Bridge", and its south fence piece. I'm fairly confident about the room, since it is the only captured room and the ring sits on it. I'm less sure which fence object is meant, since the picture shows only the short islet fence.
+
+_Read at intake on 2026-12-02 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Root cause (2026-12-02)
+
+Partly covered by FIX.798: the room's height over the water; the fence along the whole south side is FIX.793's. The request was REQ of the root-cause folder 2026-12-02.

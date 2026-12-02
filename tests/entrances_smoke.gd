@@ -57,12 +57,6 @@ const POCKET_DEPTH: float = 0.6 - 0.2 + 0.25
 const BEHIND_READS: Array[float] = [0.35, 1.2]
 const PLATE_SHARE: float = 0.6
 const PLATE_TOLERANCE: float = 0.3
-## A seated mouth whose model a hand stood elsewhere (LocalSpaceRoot.side_door_stand() `hand`: a room place `exit:<side>` with `at`, a
-## Portal's hand_at or hand_facing, a hand's size) where the bake was given no hand site (no `hand_front`), more than HAND_AWAY units from its bake seat's front (the side's middle, the seat's out
-## and along), or turned more than HAND_TURN degrees off the side's bearing, has its plate away from the pocket the bake laid: it is not
-## judged by the two pocket checks below but counted and listed in its own line (5706 west, the north-west corner; the fix's ticket).
-const HAND_AWAY: float = 2.0
-const HAND_TURN: float = 1.0
 ## The land's grid (height_fine.bin): a point every FINE_STEP units, on the odd units of the map's coordinates (a side line, on a quarter
 ## cell, lies between two points).
 const FINE_STEP: float = 2.0
@@ -139,7 +133,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var bare: Array[String] = []
 	var no_exit: Array[String] = []
 	var off_storey: Array[String] = []
-	var hand_placed: Array[String] = []
 	for id: StringName in SpaceNesting.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if record.get("parent", MapLayout.WORLD) != MapLayout.WORLD or str(record.get("display", "")) != "portal":
@@ -229,10 +222,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				if over > FLOAT_LIMIT and not ModelFloat.named(str(id), over):
 					floating.append("%s over %.2f" % [label, over])
 				var seated: bool = made.icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, made.record, way, overlay) in CaveMouth.SEATED
-				var away: String = hand_away(catalogue, overlay, way, CaveMouth.seat_of(catalogue, made.record, way)) if seated else ""
-				if not away.is_empty():
-					hand_placed.append("%s %s" % [label, away])
-				elif seated:
+				if seated:
 					# A seated mouth: open before its front, a face behind its pocket (E16); never the old read inside the recess.
 					var door: Vector3 = placed * Vector3(0.0, 0.0, -OPEN_BEFORE)
 					var faced: float = INF
@@ -267,8 +257,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	print("entrances: floating %d %s" % [floating.size(), floating.slice(0, 20)])
 	print("entrances: buried %d %s" % [buried.size(), buried])
 	print("entrances: open behind the plate %d %s" % [hollow.size(), hollow])
-	print("entrances: %d seated mouths stand at a hand place away from their bake seat (not judged by the pocket checks): %s" % [
-		hand_placed.size(), hand_placed])
 	check(counts["several"] > 50, "Many portals have more than one way in: %d" % counts["several"])
 	check(unknown(bare, BARE_KNOWN_TICKETS, "a portal entrance with no model").is_empty(), "Every portal entrance has a model: %s" % [
 		unknown(bare, BARE_KNOWN_TICKETS, "")])
@@ -286,27 +274,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	check(hard_buried.size() <= BURIED_KNOWN, "No more portal entrances' doors under the land than %d: %d %s" % [BURIED_KNOWN, hard_buried.size(), hard_buried])
 	check(hollow.is_empty(), "No seated mouth has a cut open behind its plate (the hill behind it whole): %d %s" % [hollow.size(), hollow])
 	holder.queue_free()
-
-## Why the model of a seated mouth at `way` stands away from its bake seat `seat` (out, along; CaveMouth.seat_of()), "" where it stands
-## there: a hand stood it (LocalSpaceRoot.side_door_stand() `hand`) more than HAND_AWAY units from the seat's front in the room's frame
-## (the side's middle, out past the side and along it, either sense of along) or turned more than HAND_TURN degrees off the side's bearing.
-static func hand_away(catalogue: MapCatalogue, overlay: MapOverlay, way: Dictionary, seat: Vector2) -> String:
-	var stands: Dictionary = LocalSpaceRoot.side_door_stand(catalogue, overlay, way)
-	if stands.is_empty() or not bool(stands.get("hand", false)) or way.has("hand_front"):
-		return ""           # (a `hand_front` site the bake lays the pocket at: bake/mouth_land.py mouths_of() `hand`, judged as any)
-	var side: int = MapLayout.HORIZONTAL.find(str(way["dir"]))
-	var normal: Vector3i = Grid.OFFSETS[side]
-	var n := Vector2(normal.x, normal.y)
-	var t := Vector2(-n.y, n.x)
-	var out: float = 0.0 if is_nan(seat.x) else seat.x
-	var along: float = 0.0 if is_nan(seat.y) else seat.y
-	var front: Vector2 = n * (Grid.SIZE * 0.5 + out)
-	var at: Vector2 = stands["at"]
-	var off: float = minf(at.distance_to(front + t * along), at.distance_to(front - t * along))
-	var turn: float = absf(angle_difference(deg_to_rad(float(stands["facing"])), deg_to_rad(MapLayout.BEARINGS[(side + 2) % 4])))
-	if off <= HAND_AWAY and rad_to_deg(turn) <= HAND_TURN:
-		return ""
-	return "(%.1f units from its seat, turned %.0f degrees)" % [off, rad_to_deg(turn)]
 
 ## How far the ground behind a seated mouth's plate (the "Mouth" panel of `icon`, drawn at `placed`) lies under the plate's top (its
 ## panel's top, at most the opening's `tall`), read BEHIND_READS behind it (behind the pocket's back line at least) across PLATE_SHARE of
