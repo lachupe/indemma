@@ -586,18 +586,16 @@
      "removed_by": "FIX.793 S3: one decider, the edge step; bake_ways.gd carries its rows (the Coordinator, 2026-12-02)"
     },
     {
-     "pattern": "^ENTRANCES\\s*=|const (DOOR_FRAME_HEIGHT|DOOR_HEIGHT)\\s*:",
+     "pattern": "const (DOOR_FRAME_HEIGHT|DOOR_HEIGHT)\\s*:",
      "paths": [
-      "bake/*.py",
       "src/runtime/rooms/*.gd"
      ],
      "allow": [],
      "known": [
-      "bake/side_compose.py",
       "src/runtime/rooms/map_room_view.gd",
       "src/runtime/rooms/portal_icon.gd"
      ],
-     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject draws every leaf and cover)"
+     "removed_by": "FIX.794 step 2 (WayObject draws every leaf and cover); the bake's copy (side_compose.py ENTRANCES' width) went with FIX.793 S3"
     }
    ],
    "guards": [
