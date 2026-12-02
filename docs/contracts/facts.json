@@ -1555,7 +1555,7 @@
    "guards": [
     "tests/structure_dial_smoke.gd"
    ],
-   "drawn_check": "",
+   "drawn_check": "tests/structure_dial_smoke.gd (BuildingFront's own size factor, the scale the game draws a building at, equal to a tree's at every t)",
    "ticket": "FIX.797 slice 3",
    "state": "settled"
   },
