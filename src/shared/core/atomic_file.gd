@@ -13,11 +13,18 @@ static func write_text(path: String, text: String) -> Error:
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
-	file.store_string(text)
+	var stored: bool = file.store_string(text)
 	file.flush()
 	var result: Error = file.get_error()
 	file.close()
+	if result == OK and not stored:
+		result = ERR_FILE_CANT_WRITE
+	# A full disk can show only when stdio writes out at close: the file must have every byte before it replaces what
+	# was there (the 2026-12-01 launcher review, F12: a short manifest or journal renamed into place).
+	if result == OK and FileAccess.get_size(pending) != text.to_utf8_buffer().size():
+		result = ERR_FILE_CANT_WRITE
 	if result != OK:
+		DirAccess.remove_absolute(pending)
 		return result
 	return DirAccess.rename_absolute(pending, path)
 

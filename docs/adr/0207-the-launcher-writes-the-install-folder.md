@@ -40,7 +40,9 @@ install back to the base.
   user, 2026-12-01, through the coordinator: change the key without being stuck): the signing key and a spare, both
   RSA-3072 with SHA-256 PKCS#1 v1.5 (the user: "Ok, lets go with RSA"; EC brings no gain here and Godot has no
   Ed25519); a manifest is good when any trusted key verifies it.
-  The spare's private half is in keep/ beside the signing key and copied offline. **Rotation:** when a key must be
+  The spare's private half is NOT on arch: the user keeps both keys in a password storage and the spare's file was
+  deleted from keep/ on 2026-12-01 (the launcher review's F15: a spare beside the signing key protects nothing; the
+  user: "Ok, both keys saved in a password storage"). Its fingerprints are in keep/release-signing/spare-fingerprints.txt. **Rotation:** when a key must be
   retired, sign with the spare and ship a launcher whose list drops the old key and adds a new spare. Sources are https or a folder; a redirect from
   https to http is refused.
 - **Never backwards by accident.** A delta that cannot be read (as opposed to one that is not there, a 404) while a
@@ -98,8 +100,9 @@ host ships an executable to every player at the next start; it is cheap now and 
   the player plays the install; a present but wrong signature stays a failure. Publish the signature with the
   manifest (draft first, signature last, then the release). One deadline covers a manifest read: every redirect hop
   and its body (F11).
-- Off Windows the launcher runs `sync` before the manifest names the switched files (F5). On Windows a power cut
-  right after a switch is not covered yet (FIX.782).
+- Off Windows the launcher runs `sync` before the manifest names the switched files (F5). On Windows (no sync) the
+  switched files are listed in `.update/unproven.json` and hashed once at the next start; one that does not match is
+  fetched again. AtomicFile renames a file into place only when it holds every byte written (F12).
 
 ## Sources
 FEAT.424 (Decisions, slice 3); the review `storage/reviews/2026-12-01/launcher.md` (findings 1-14); ADR 0177, 0179,

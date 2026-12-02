@@ -560,6 +560,23 @@ func guards_and_holds() -> void:
 	OS.kill(game)
 	check(LauncherInstaller.process_named(OS.get_process_id(), OS.get_executable_path().get_file()),
 		"this process is named as its executable")
+	var windows: LauncherInstaller = installer_of(install)
+	windows.on_windows = true
+	var three: String = releases.path_join("m-three")
+	write_release(three, "r3", "", {"engine": "engine one", "code": "code one", "playdata": "playdata 3",
+		"props": "props 3"})
+	check((await windows.install(LauncherFolderSource.new(three), null, PLATFORM, false)).ok, "r3 installs (Windows rules)")
+	check(FileAccess.file_exists(install.path_join(".update/unproven.json")), "the switched files are listed (F5)")
+	write(install.path_join("packs/props.pck"), "\u0000\u0000\u0000\u0000\u0000\u0000\u0000")
+	var proven: LauncherInstaller.Result = await windows.install(LauncherFolderSource.new(three), null, PLATFORM, false)
+	check(proven.ok and installed_text(install, "packs/props.pck") == "props 3",
+		"a file the power cut left wrong is found at the next start and fetched again: %s" % "; ".join(proven.refused))
+	check_eq(JSON.parse_string(installed_text(install, ".update/unproven.json")), ["packs/props.pck"],
+		"the list then names only the file fetched again (itself switched in)")
+	var wide: String = "release ∑ é ✓ " .repeat(50)
+	var path: String = install.path_join("wide.json")
+	check(AtomicFile.write_text(path, wide) == OK and FileAccess.get_file_as_string(path) == wide
+		and not FileAccess.file_exists(path + ".tmp"), "a whole write of multi-byte text passes the size check (F12)")
 
 
 func goes_back() -> void:
