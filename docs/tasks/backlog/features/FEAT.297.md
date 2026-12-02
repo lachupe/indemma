@@ -1,13 +1,11 @@
 ---
 id: "FEAT.297"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-stage_note: "verified by shots 2026-11-27: far shrink reads: against the overview, the outlying houses and huts at 114553 (west house, north hut, field sheds) come out about 0.55-0.65 of the land's own s"
 ---
 
 # FEAT.297 — Distance dial: buildings at 0.8 of the room, landmarks keep their size

@@ -1,12 +1,12 @@
 class_name DataProgramDialog
 extends AcceptDialog
 
-# The data collection program (FEAT.281): what an install in it sends to the Indemma project, and Join or Leave. FindsShare
+# The data collection program (FEAT.281): what an install in it sends to the Indemma project, and Join or Opt out. FindsShare
 # shows it once to a player not in the program (the banner) and from Game › Data collection program… afterwards; it only
 # asks, FindsShare keeps the switch. The wording is the user's to approve (FEAT.281).
 #
 # FEAT.438 slice 1: the state first (in or not in), then the same sentences in three parts under their headings --
-# What is sent, When, What stays private -- and the buttons: Not now and Join while out, Stay in and Leave while in.
+# What is sent, When, What stays private -- and the buttons: Not now and Join while out, Stay in and Opt out while in.
 # Only the order and the three headings are new; the sentences are FEAT.281's as approved.
 
 const TITLE: String = "Data collection program"
@@ -22,11 +22,13 @@ const WHEN: String = ("When\n" +
 const PRIVATE: String = ("What stays private\n" +
 	"It never sends what you say or hear in the game, your password or anything else you type.")
 const IN: String = "You are in the program. Thank you!"
-## The one new sentence (FEAT.438): where Leave is, while in.
-const LEAVE_LINE: String = "To leave the program, press Leave below."
+## While in: how to opt out (the user, 2026-12-02: "why leave? There should be an option to opt-out from the data
+## capture"): the button says Opt out, and this line says what it does.
+const OPT_OUT_LINE: String = "To opt out of data collection, press Opt out below: nothing more is sent from this install."
+const OPT_OUT_WORD: String = "Opt out"
 const OUT: String = "You are not in the program."
 
-## Called with true for Join, false for Leave; Not now and Stay in call `answered` with nothing changed.
+## Called with true for Join, false for Opt out; Not now and Stay in call `answered` with nothing changed.
 var choose: Callable = Callable()
 ## Called once the dialog is closed by any button (FindsShare remembers that the banner was shown).
 var answered: Callable = Callable()
@@ -44,13 +46,13 @@ func _init() -> void:
 		_closed())
 	canceled.connect(_closed)
 
-## Shows the program's words and the button the state calls for: Join while out, Leave while in.
+## Shows the program's words and the button the state calls for: Join while out, Opt out while in.
 func open(joined: bool) -> void:
 	_joined = joined
 	dialog_text = "%s\n\n%s\n\n%s\n\n%s" % [IN if joined else OUT + " " + ASK, SENT, WHEN, PRIVATE]
 	if joined:
-		dialog_text += "\n\n" + LEAVE_LINE
-	ok_button_text = "Leave" if joined else "Join"
+		dialog_text += "\n\n" + OPT_OUT_LINE
+	ok_button_text = OPT_OUT_WORD if joined else "Join"
 	_not_now.text = "Stay in" if joined else "Not now"
 	if is_inside_tree():
 		WindowPlace.popup(self, Vector2i(620, 0))

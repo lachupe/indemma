@@ -602,7 +602,7 @@ SCREEN=bogus
 
 class MachineLib(unittest.TestCase):
     """tools/lib/machine.sh, the helpers the gate scripts share (AGT.7): a fixture machine.conf, made-up processes."""
-    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "GATE_JOBS", "STAGGER", "PYTHON_JOBS", "NICE", "SCRATCH", "BAKE_WORKERS", "BAKE_JOBS", "DEV_MODE", "GODOT_BIN", "BLENDER_BIN", "SCREEN", "CAPTURES", "ROLE", "TEST_HOST")
+    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "DISK_FLOOR_GB", "GATE_JOBS", "STAGGER", "PYTHON_JOBS", "NICE", "SCRATCH", "BAKE_WORKERS", "BAKE_JOBS", "DEV_MODE", "GODOT_BIN", "BLENDER_BIN", "SCREEN", "CAPTURES", "ROLE", "TEST_HOST")
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="machine-lib-test-"))

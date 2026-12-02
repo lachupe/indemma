@@ -238,6 +238,11 @@ func run() -> void:
 	screen.pose_clicked("Sit")
 	check(screen.preview_pose == "Sit" and (screen.preview_body == null or screen.preview_body.target() == "sit"),
 		"the Sit button seats the preview figure")
+	var sit: Button = screen.pose_row.get_node("Sit")
+	var stand: Button = screen.pose_row.get_node("Stand")
+	check(sit.toggle_mode and sit.button_pressed and not stand.button_pressed, "the pose shown is the pressed one (FIX.776 P4)")
+	check(screen.body_label.text.begins_with("Body ") or screen.body_label.text == "No body installed",
+		"the body row counts bodies, no file name: %s" % screen.body_label.text)
 	screen.pose_clicked("Rest")
 	check(screen.preview_body == null or screen.preview_body.target() == "rest", "the Rest button rests it")
 	screen.pose_clicked("Stand")
@@ -256,6 +261,7 @@ func run() -> void:
 	screen.touched_at = -1000.0
 	screen.cycle_pose()
 	check(screen.preview_body == null or screen.preview_pose == screen.CYCLE[screen.cycle_step], "and steps on once left alone")
+	check((screen.pose_row.get_node(screen.preview_pose) as Button).button_pressed, "the cycle presses the pose it shows")
 
 	screen.queue_free()
 	await process_frame

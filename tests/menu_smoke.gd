@@ -631,8 +631,14 @@ func control_checks(registry: MenuRegistry) -> void:
 	var prompt: PromptField = app.commands.prompt
 	check(prompt.visible and prompt.searching and prompt.caption.text == "find:" and app.search.get_parent() == prompt.search_row
 		and app.results.get_parent() == prompt.search_row, "Find a room… opens the prompt field's search mode, with the results and Go")
-	prompt.cancel()
-	check(not prompt.visible and not prompt.searching, "and Escape's cancel closes it")
+	var show: Button = app.results.get_parent().get_child(app.results.get_index() + 1) as Button
+	check(prompt.cancel_button.is_visible_in_tree() and show != null and show.text == "Show",
+		"a visible Cancel, and Show (the view goes, not the character) in place of Go (FEAT.437)")
+	check(MainMenu.search_rank("bree", "bree") < MainMenu.search_rank("bree gate", "bree")
+		and MainMenu.search_rank("bree gate", "bree") < MainMenu.search_rank("south of bree", "bree"),
+		"exact names first, then those that begin with the words, then those that hold them")
+	prompt.cancel_button.pressed.emit()
+	check(not prompt.visible and not prompt.searching, "and Cancel, as Escape, closes it")
 
 ## Whether doing `trigger` runs entry `id`'s action once (the action swapped for a count meanwhile).
 func runs(registry: MenuRegistry, id: StringName, trigger: Callable) -> bool:

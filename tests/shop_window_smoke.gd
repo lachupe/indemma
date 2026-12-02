@@ -585,6 +585,10 @@ func check_yours() -> void:
 	# What is worn is not offered.
 	feed("MMapper.Char.Equipment", {"owner": "you", "items": [{"slot": "head", "label": "worn on head", "name": "a steel helm", "count": 1}]})
 	check(shop.yours_controls.size() == 5, "what is worn is not offered")
+	# FIX.776 SH1: Offer until the keeper's price is known, then Sell beside it.
+	check((shop.yours_controls["2.helm"]["value_button"] as Button).visible == (shop.offer_copper("2.helm") < 0)
+		and (shop.yours_controls["2.helm"]["sell_button"] as Button).visible == (shop.offer_copper("2.helm") >= 0),
+		"one of Offer and Sell shows: Sell once a price is known")
 	# One item: sold at once, by its selector.
 	var before: int = mark()
 	(shop.yours_controls["2.helm"]["sell_button"] as Button).pressed.emit()

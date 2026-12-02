@@ -176,6 +176,13 @@ const ROW_CLASSES: Dictionary = {"W": "warrior", "M": "mage", "C": "healer", "T"
 var _pending_play: String = ""
 
 ## The name of the profile stored for MUME character `character` (one profile per character), or "".
+## The MUME character of the profile played last, "" for none (the character select preselects it: FIX.772 A1).
+func last_played_character() -> String:
+	var store: ProfileStore = ports.session.profiles()
+	if store == null or store.last_slug().is_empty():
+		return ""
+	return str(store.load_profile(store.last_slug()).get("character", ""))
+
 func profile_name_for(character: String) -> String:
 	if ports.session.profiles() == null:
 		return ""

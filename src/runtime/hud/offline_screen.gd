@@ -34,6 +34,8 @@ var title := HudStyle.label("Play offline", HudStyle.WINDOW_SIZE, HudStyle.TITLE
 var subtitle := HudStyle.label("Your stored profiles. Offline, the map is travelled freely; MUME is not asked.", HudStyle.TINY_SIZE, HudStyle.DIM)
 var rows := VBoxContainer.new()
 var rows_scroll := ScrollContainer.new()
+## The columns' header, hidden over an empty list (FIX.776 O1).
+var header_margin := MarginContainer.new()
 var empty_label := HudStyle.label("No profiles yet: Create profile… makes one.", HudStyle.SMALL_SIZE, HudStyle.DIM)
 ## The selected profile's other facts: race, class, the level last seen, when it was last played.
 var details := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -68,7 +70,7 @@ func _init() -> void:
 		var cell := HudStyle.label(str(entry[0]), HudStyle.TINY_SIZE, HudStyle.DIM)
 		cell.custom_minimum_size.x = float(entry[1])
 		header.add_child(cell)
-	var header_margin := MarginContainer.new()
+	header_margin.name = "Header"
 	header_margin.add_theme_constant_override("margin_left", 6)
 	header_margin.add_child(header)
 	column.add_child(header_margin)
@@ -117,6 +119,7 @@ func build_rows() -> void:
 	if not row_panels.has(selected):
 		selected = ""
 	empty_label.visible = row_panels.is_empty()
+	header_margin.visible = not row_panels.is_empty()
 	rows_scroll.custom_minimum_size.y = minf(row_panels.size(), ROWS_SHOWN) * (ROW_HEIGHT + 2.0)
 	show_selection()
 

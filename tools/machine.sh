@@ -9,6 +9,8 @@
 #                 GODOT_SLOTS may only lower it for that caller.
 #   GODOT_SLOT_GB GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this. Default 4.5,
 #                 0 for no memory budget (tools/godot_slot.sh).
+#   DISK_FLOOR_GB free GB a landing keeps: below it land.sh and land_package.sh make no new worktree and start no bake,
+#                 and say so (FIX.789: the disk filled twice on 2026-12-01). Default 40; 0 turns the floor off.
 #   GATE_JOBS     tests a quick gate / land --gate runs at once (tests/run_all.sh --jobs). Default min(GODOT_SLOTS, 6).
 #   STAGGER       seconds between two Godot starts (heat guard; 0 = none). Default 0.
 #   PYTHON_JOBS   Python test modules at a time (tools/py_tests.sh: python_unittests and the gate's Python step; they need
@@ -60,7 +62,7 @@ export NICE SCRATCH TMPDIR="$SCRATCH" MACHINE_CONF
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   if [[ "${1:-}" == --show ]]; then
     echo "machine settings (file: ${MACHINE_CONF:-none}$([[ -f "$MACHINE_CONF" ]] || echo ", not there"))"
-    for machine_key in GODOT_SLOTS GODOT_SLOT_GB STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
+    for machine_key in GODOT_SLOTS GODOT_SLOT_GB DISK_FLOOR_GB STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
       machine_resolve "$machine_key"
       shown="$machine_value"
       case "$machine_key" in
