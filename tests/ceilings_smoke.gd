@@ -448,6 +448,25 @@ func run() -> void:
 			check(int(found["hanging"]) == 0, "Round %s no ceiling hangs over an opening onto nothing: %s" % [centre, found["hanging_at"]])
 			check(int(found["void"]) == 0, "Round %s looking up always shows a ceiling: %s" % [centre, found["void_at"]])
 			check(int(found["floating"]) == 0, "Round %s every wall piece stands on the floor: %s" % [centre, found["floating_at"]])
+			# A room of the bake's cave shell is roofed by the shell (CaveRoomField.takes_ceiling(): its rock, its dark, its one dome over a
+			# hall, bake/cave_shell; tests/test_cave_shell.py), not by a ceiling of its own. What follows is RoomCeiling's: for a shell's
+			# room it is what the game draws without the shell (no bake), so the round is built again with the shells withheld (FIX.764).
+			var centre_view: MapRoomView = near.views.get(centre)
+			if centre_view != null and centre_view.has_meta(CaveRoomField.SHELL):
+				check(centre_view.ceiling == null or not centre_view.ceiling.visible,
+					"Round %s a room of a cave shell shows no ceiling of its own: the shell roofs it" % centre)
+				near.queue_free()
+				await process_frame
+				var shells: Variant = world.get_meta(&"cave_shells")
+				world.set_meta(&"cave_shells", CaveShellFile.new())
+				near = MapWindow.new()
+				near.radius = 4
+				root.add_child(near)
+				near.configure(world, visuals, centre)
+				near.build_all_pending()
+				near.update_boundaries()
+				near.roofing.set_ceilings(true)
+				world.set_meta(&"cave_shells", shells)
 			# FEAT.18, step 2: the rooms of one hall are one ceiling: one ridge down the hall's middle, not one a room (the walls
 			# against a risen ceiling: risen_walls(), on the game's layout).
 			var risen: Dictionary = survey_risen(near, world)

@@ -699,7 +699,7 @@ static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 		return not RectIndex.stacked_on(layout, id, up).is_empty()
 	return not layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(0, 0, up)).is_empty()
 
-## The hall a room's ceiling is one with: {"id", "box": the rectangle round the hall's rooms in the room's frame, in
+## The hall a room's ceiling is one with: {"id", "box": the rectangle round the hall's read rooms (not those joined to it) in the room's frame, in
 ## cells, "axis": the way its vault runs, along its longer side} -- the rooms of its frame and storey that name the same
 ## `ceiling_hall` (OverlaySchema), two at least, "rise": the highest `ceiling_rise` among them, and "over": how many
 ## storeys up the rooms stand that cap the hall (hall_over()); {} for a room of no hall. One ceiling over them all: a vault's ridge
@@ -785,7 +785,9 @@ static func hall_kind(hall: Dictionary, own: String) -> String:
 ## and whose floor is the same terrain, and which is no place of its own (a shop, an inn, a guild by the map's flags, or a room under the
 ## open sky: the same ceiling kind, ceiling_kind()), is one ceiling with the hall: the pool of the great cavern under its dark, a passage under its grand hall's vault. A room of other
 ## walls (a shop, a guild inside its carved mountain, a worked doorway into a natural cavern) keeps its own ceiling. Each room joins
-## once, the first hall by room id that reaches it; a joined room does not reach further. Writes into `halls` and `of_room`.
+## once, the first hall by room id that reaches it; a joined room does not reach further. A joined room takes the hall's height and kind
+## but not its span: the hall's "box" (its vault's or dome's width) stays the read rooms', and the joined room's ceiling runs on from the
+## hall's edge (FIX.764). Writes into `halls` and `of_room`.
 static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls: Dictionary, of_room: Dictionary) -> void:
 	var rooms: Dictionary = overlay.rooms()
 	var members: Array = of_room.keys().filter(func(key: Variant) -> bool: return int((halls[of_room[key]] as Dictionary)["rooms"]) > 1)
@@ -819,7 +821,8 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			joined[other] = name
 			var hall: Dictionary = halls[name]
-			hall["box"] = (hall["box"] as Rect2).merge(catalogue.layout.rect_of(other))
+			# Its height and kind, not its span: the hall's box stays its read rooms' (FIX.764). A road or a stair joined at a hall's side
+			# had widened the vault over the whole cross (the Hall of Lore's 3 by 3 under a vault 5 by 5), its crown flat over every room.
 			hall["rooms"] = int(hall["rooms"]) + 1
 			var nearest: int = 0
 			for up: int in range(1, HALL_OVER_MOST + 1):
