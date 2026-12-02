@@ -73,24 +73,25 @@ func no_clashes() -> void:
 ## lost). Those the layers held when this was built are named in data/lost_places_known.json, which only shrinks: one
 ## answered since is said, to be taken out of it.
 func none_lost() -> void:
-	var known: Dictionary = OpsWhere.known_lost()
-	check(not known.is_empty(), "the known lost places are read from %s" % OpsWhere.KNOWN_LOST_PATH)
+	check(not OpsWhere.known_lost().is_empty(), "the known lost places are read from %s" % OpsWhere.KNOWN_LOST_PATH)
 	var ops := GeometryOps.new(catalogue, overlay, layout)
+	var known: Dictionary[String, String] = OpsWhere.known_lost_rooms(ops)
 	var found: Array[Dictionary] = OpsWhere.lost(ops)
 	var fresh: PackedStringArray = []
 	var still: Dictionary[String, bool] = {}
 	for item: Dictionary in found:
-		var key: String = SpaceNesting.key_of(layout, str(item["room"]))
-		still[key] = true
-		if not known.has(key):
-			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), key])
+		var room: String = str(item["room"])
+		still[room] = true
+		if not known.has(room):
+			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), SpaceNesting.key_of(layout, room)])
 	check(fresh.is_empty(), "no hand position of the shipped layers is newly lost: %d, %s" % [fresh.size(), "; ".join(fresh.slice(0, 10))])
-	var answered: int = 0
-	for key: Variant in known:
-		if not still.has(str(key)):
-			answered += 1
-	if answered > 0:
-		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it" % answered)
+	var answered: PackedStringArray = []
+	for room: String in known:
+		if not still.has(room):
+			answered.append(known[room])
+	if not answered.is_empty():
+		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
+			% [answered.size(), ", ".join(answered)])
 
 ## The map id a stored key names, "" where this map lacks the room (a line kept for a map that has it). A `mume:` key is a
 ## server id, read as the layout reads it (SpaceNesting.resolve_key()), never the map id of the same digits (FIX.593: the
