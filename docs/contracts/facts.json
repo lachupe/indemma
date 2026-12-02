@@ -582,7 +582,6 @@
      "allow": [],
      "known": [
       "bake/side_compose.py",
-      "src/runtime/rooms/map_room_view.gd",
       "src/runtime/rooms/portal_icon.gd"
      ],
      "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject draws every leaf and cover)"
