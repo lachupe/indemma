@@ -1,0 +1,55 @@
+{
+ "name": "hand-20261123-emyn-swamp",
+ "who": "the user, 2026-11-23 (MAPEDIT.1163, MAPEDIT.1164)",
+ "rooms": [
+  {
+   "room": "map:112138",
+   "frame": "",
+   "at": [
+    598,
+    -63,
+    0
+   ],
+   "evidence": "MAPEDIT.1163: Tangled Marshlands 112138, on the way down from 112096, stands one north of 112096, whose text has a long forested slope falling to a valley on its north. Undo: drop this line"
+  },
+  {
+   "room": "map:112141",
+   "frame": "",
+   "at": [
+    597,
+    -63,
+    0
+   ],
+   "evidence": "MAPEDIT.1163: Musty Copse 112141, on the way down from 112096, stands one northwest of 112096 and just south of 112107, whose text has an almost vertical slope down to denser forest on its south. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:emyn-foul-swamp": {
+   "name": "Foul Swamp",
+   "display": "instance",
+   "icon": "path",
+   "rooms": [
+    "map:112139",
+    "map:112224",
+    "map:112352",
+    "map:112392",
+    "map:112393",
+    "map:112396",
+    "map:112394",
+    "map:112410",
+    "map:112397",
+    "map:112398",
+    "map:112399"
+   ],
+   "front": "map:112095 down",
+   "evidence": "MAPEDIT.1164: the swamp block of the MMapper map as one instance, with the cavern behind its door. Its only way in is 112095 down, and it leaves one-way west into 112138. Open air, so its way in is a path. Undo: drop this line"
+  }
+ },
+ "watch": [
+  112095,
+  112096,
+  112107,
+  112138,
+  112141
+ ]
+}

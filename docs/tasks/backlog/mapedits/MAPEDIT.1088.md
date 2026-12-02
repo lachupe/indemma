@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1087: the whole zone of Black Granite Cavern 112316 is in the one instance space:dark-cave. Spec mapedit_1119_emyn_nu_fuin.json. Undo: drop the dark-cave line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1087: the whole zone of Black Granite Cavern 112316 is in the one instance space:dark-cave. Spec hand_20261119_emyn_nu_fuin.json. Undo: drop the dark-cave line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

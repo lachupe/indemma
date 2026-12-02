@@ -81,9 +81,9 @@ Not done in the 2026-10-31 batch: the down way's mark on On a Bridge 667 is plac
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): On a Bridge 667's way down (the hidden door plank) stands on the deck body (hand place exit:down at 1.5 east, 4 south of the room's middle, spec tools/place_by_hand/mapedit_1107_e1_blue_mountains.json); the after capture shows the ladder on the planks. Undo: drop the 667 line from that spec. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): On a Bridge 667's way down (the hidden door plank) stands on the deck body (hand place exit:down at 1.5 east, 4 south of the room's middle, spec tools/place_by_hand/hand_20261107_e1_blue_mountains.json); the after capture shows the ladder on the planks. Undo: drop the 667 line from that spec. Visual acceptance: pending.
 
-Outcome 2026-11-07 round 2 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains, after the verifier): 764's way up (the ladder) is placed at the same spot as 667's way down (spec line map:764, place only; the trial's capture shows the west-bank ladder gone and both ends on the deck; 764 stays on its storey, because a storey -1 broke its water sides and drew an ochre line); the check still lists 667/764 as not meeting, as before (the river cell and the deck share the cell). The 764 line is untested alone after dropping its storey. Undo: drop the 764 line of mapedit_1107_e1_blue_mountains.json. Visual acceptance: pending.
+Outcome 2026-11-07 round 2 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains, after the verifier): 764's way up (the ladder) is placed at the same spot as 667's way down (spec line map:764, place only; the trial's capture shows the west-bank ladder gone and both ends on the deck; 764 stays on its storey, because a storey -1 broke its water sides and drew an ochre line); the check still lists 667/764 as not meeting, as before (the river cell and the deck share the cell). The 764 line is untested alone after dropping its storey. Undo: drop the 764 line of hand_20261107_e1_blue_mountains.json. Visual acceptance: pending.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
 

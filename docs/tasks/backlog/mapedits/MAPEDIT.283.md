@@ -79,6 +79,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Temple Ruins, Overgrown Valley (the four rooms east, east, north, north), Temple Crypt 2152, the Burial Crypt rooms and Dark Pit 2157 are ONE instance, the rule's space:temple-ruins widened (13 rooms), front Far Downs Pass 2148 south to Temple Ruins 2147, plus a Portal at Ranger Outpost 2163 whose way down enters the Dark Pit. The rule spaces burial-crypt and overgrown-valley are rejected.
 
-Undo: drop the spec's lines (spec `tools/place_by_hand/mapedit_1101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
+Undo: drop the spec's lines (spec `tools/place_by_hand/hand_20261101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

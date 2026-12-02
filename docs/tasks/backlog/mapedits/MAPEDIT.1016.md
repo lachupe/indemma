@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:an-ancient-cellar is an instance (display instance); the rooms behind the cellar (Flooded Basement 9203, Flooded Escape Route 9202, An Escape Route 9201, Battered Escape Route 9199, The Storage Chamber 9200, Collapsed Escape Route 9198) stand one storey under An Ancient Cellar 9204 at their map places, the way laid out as the user wrote it (down = south and down, then E N N E W). The cellar's one-way east into 9201 now steps down a storey. Spec tools/place_by_hand/mapedit_1119_anduin_vales.json. Undo: drop the six room lines and the space's display, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:an-ancient-cellar is an instance (display instance); the rooms behind the cellar (Flooded Basement 9203, Flooded Escape Route 9202, An Escape Route 9201, Battered Escape Route 9199, The Storage Chamber 9200, Collapsed Escape Route 9198) stand one storey under An Ancient Cellar 9204 at their map places, the way laid out as the user wrote it (down = south and down, then E N N E W). The cellar's one-way east into 9201 now steps down a storey. Spec tools/place_by_hand/hand_20261119_anduin_vales.json. Undo: drop the six room lines and the space's display, apply again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

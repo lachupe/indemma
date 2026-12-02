@@ -46,17 +46,17 @@ main since):
 
 | Package (apply commit) | Space | Newer line (owner, date) | Overwritten by (older) | Lost |
 |---|---|---|---|---|
-| m1118e (377468b6c) | the-entrance-hall-3 | mapedit-1116-castle-gate, MAPEDIT.894, 11-16 | mapedit-1107-greyflood (MAPEDIT.409), 11-07 | castle instance from the outer gate, model Entrance_Castle_Keep.glb (not restored: retired by the user; replacement pending), front 16421366 east, portal 5x5 at 233,-174, kind keep, 9 added rooms |
-| m1118s (6f29ae094) | inside-the-tree-trunk | mapedit-1115-tree-trunk, 11-14 | mapedit-1107-greyflood, 11-07 | portals (the way in at 247.5,-165), icon door |
-| m1118s (6f29ae094) | lair-of-the-termite | mapedit-1116-hollow-tree, 11-16 | mapedit-1107-greyflood, 11-07 | model Tree_Trunk_Giant_Chamber.glb, front 10215668 south, portal, room 8673328 |
-| m1118s (6f29ae094) | stone-walled-corridor-2 | hand note MAPEDIT.231, 11-15 (mapedit/wire-models-1115) | mapedit-1031-tower-hills, 10-31 | model Tower_Small_Elven.glb (ks2_tower_small_elven) |
+| m1118e (377468b6c) | the-entrance-hall-3 | hand-20261116-castle-gate, MAPEDIT.894, 11-16 | hand-20261107-greyflood (MAPEDIT.409), 11-07 | castle instance from the outer gate, model Entrance_Castle_Keep.glb (not restored: retired by the user; replacement pending), front 16421366 east, portal 5x5 at 233,-174, kind keep, 9 added rooms |
+| m1118s (6f29ae094) | inside-the-tree-trunk | hand-20261115-tree-trunk, 11-14 | hand-20261107-greyflood, 11-07 | portals (the way in at 247.5,-165), icon door |
+| m1118s (6f29ae094) | lair-of-the-termite | hand-20261116-hollow-tree, 11-16 | hand-20261107-greyflood, 11-07 | model Tree_Trunk_Giant_Chamber.glb, front 10215668 south, portal, room 8673328 |
+| m1118s (6f29ae094) | stone-walled-corridor-2 | hand note MAPEDIT.231, 11-15 (mapedit/wire-models-1115) | hand-20261031-tower-hills, 10-31 | model Tower_Small_Elven.glb (ks2_tower_small_elven) |
 | m1118s (6f29ae094) | a-space-in-eregion-1 | hand note MAPEDIT.904, 11-17 (icons session) on a line of arrows | arrows, 10-10 | model Tent_Camp_Eregion.glb (icons_tent_camp_eregion), icon village, footing draped, portal at 16395797 east, stored frame |
 | m1118s (6f29ae094) | the-glacier | layout-batch, 10-17 | arrows, 10-10 | display instance (became miniature), icon path, stored frame |
 | m1117j (b036b9bf5) | dwarven-council | mapedit854-rivendell-legend-homes, 11-16 | mapedit8-legend-homes, 10-18 | the owner (evidence) only |
-| m1117b (4afb886b8) | abandoned-dwarven-mine-deep | mapedit-1031-west-lhun, 10-31 | feat92-hand-round, 10-23 | portal note at 8998838 south (MAPEDIT.194) |
-| m1115z (f8a674ce6) | cluttered-tomb | hand note MAPEDIT.524 (relayed 11-07, made 11-15) | mapedit-1107-greenway, 11-07 | footing draped |
+| m1117b (4afb886b8) | abandoned-dwarven-mine-deep | hand-20261031-west-lhun, 10-31 | feat92-hand-round, 10-23 | portal note at 8998838 south (MAPEDIT.194) |
+| m1115z (f8a674ce6) | cluttered-tomb | hand note MAPEDIT.524 (relayed 11-07, made 11-15) | hand-20261107-greenway, 11-07 | footing draped |
 
-Not a loss of this class: m1114p4c's mapedit-1114-ruined-castles (11-13) took older lines (castle-lonelands 10-09, hand
+Not a loss of this class: m1114p4c's hand-20261114-ruined-castles (11-13) took older lines (castle-lonelands 10-09, hand
 notes 09-30/10-10), as meant. Seen beside it, not fixed here: same-spec re-applies (arrows, mapedit8-legend-homes,
 mapedit28-decaying-tower, ~75 spaces) drop a space's stored `frame`/`parent` that no evidence dates (a forced apply takes
 undated fields, as before).
@@ -74,7 +74,7 @@ Implemented: the rule, the package's unchanged-spec skip, nine lines restored.
 Validation: unit tests, replay of the two packages, drift and check of the owner specs (above); quick gate on the branch.
 Next action: the castle's model: Entrance_Castle_Keep.glb was retired by the user (coordinator, 2026-11-19), so the restored
 line has rooms, front, kind and portal but no `model`; the replacement the user picks goes in its line and in
-mapedit_1116_castle_gate.json. Then the coordinator bakes it in the next package; captures of the castle keep, the Eregion camp, the White Tower.
+hand_20261116_castle_gate.json. Then the coordinator bakes it in the next package; captures of the castle keep, the Eregion camp, the White Tower.
 Blockers / unverified: no bake, no pictures.
 
 ## Acceptance 2026-11-20: broken

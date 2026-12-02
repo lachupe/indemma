@@ -120,9 +120,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-29, laptop map-edit batch)
 
-Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. Shadowed Path 13421 and Before a Stone House 13420 left the Hall of Celebration instance, in the world west of 13423 at (334,-167) and (333,-167); the instance's front is 13420 north (A Crude Stone Shelter 13419 and all past it), its portal inside 13420's cell on the north side. Undo: drop the 13420/13421 lines and the space:hall-of-celebration line. Visual acceptance: pending.
+Branch mapedit/misty-west-1129, spec tools/place_by_hand/hand_20261129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. Shadowed Path 13421 and Before a Stone House 13420 left the Hall of Celebration instance, in the world west of 13423 at (334,-167) and (333,-167); the instance's front is 13420 north (A Crude Stone Shelter 13419 and all past it), its portal inside 13420's cell on the north side. Undo: drop the 13420/13421 lines and the space:hall-of-celebration line. Visual acceptance: pending.
 
-Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/hand_20261129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
 
 ## Request picture
 

@@ -77,4 +77,4 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-The Old Druid's House 117524 and the Library 117525 up from it are an instance, not a miniature. Undo: drop the space entry space:old-druid-s-house from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+The Old Druid's House 117524 and the Library 117525 up from it are an instance, not a miniature. Undo: drop the space entry space:old-druid-s-house from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.

@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Grand Hallway 111247 is one cell (395,-27, storey -1); its way west to the Stairway 8050 now leaves a gap of two cells (an arrow).
-Batch: spec tools/place_by_hand/mapedit_1115_rivendell.json (spec mapedit-1115-rivendell); undo: drop its line. Visual acceptance: pending.
+Batch: spec tools/place_by_hand/hand_20261115_rivendell.json (spec hand-20261115-rivendell); undo: drop its line. Visual acceptance: pending.

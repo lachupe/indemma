@@ -50,5 +50,5 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_eregion_tents.json: the rules' house space:tent-stable (113430, 113440, 113441) turned down; the three are plain rooms of the tent-camp instance (arrows.json space:map:113427, which lists them). Undo: drop the spec's line.
+Edit: tools/place_by_hand/hand_20261116_eregion_tents.json: the rules' house space:tent-stable (113430, 113440, 113441) turned down; the three are plain rooms of the tent-camp instance (arrows.json space:map:113427, which lists them). Undo: drop the spec's line.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

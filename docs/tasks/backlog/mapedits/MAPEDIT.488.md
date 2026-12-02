@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): A Storage Cave 11668 is a full cell (mapedit_1107_tharbad_sewers.json, as before); new: A Deserted Cave 11669 north of it fills the half cell left between it and A Dark Niche 11637 (1 x 1.25), so their way meets without a gap (mapedit_1119_tharbad.json). Undo: drop the 11669 line and apply. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): A Storage Cave 11668 is a full cell (hand_20261107_tharbad_sewers.json, as before); new: A Deserted Cave 11669 north of it fills the half cell left between it and A Dark Niche 11637 (1 x 1.25), so their way meets without a gap (hand_20261119_tharbad.json). Undo: drop the 11669 line and apply. Visual acceptance: pending.

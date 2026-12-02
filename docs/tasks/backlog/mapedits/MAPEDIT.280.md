@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Became the legend home `space:anton-s-green-tower` (display instance/legendhome, family legend), 3 rooms: 101422 Anton's Green Tower, 101423 Inside the Green Tower, 101424 Top of Anton's Green Tower. Front: 1878 Road to the Grey Havens, north way, drawn only as a door in that room's side, taking no cell. Spec: tools/place_by_hand/mapedit_1101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:anton-s-green-tower` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
+Became the legend home `space:anton-s-green-tower` (display instance/legendhome, family legend), 3 rooms: 101422 Anton's Green Tower, 101423 Inside the Green Tower, 101424 Top of Anton's Green Tower. Front: 1878 Road to the Grey Havens, north way, drawn only as a door in that room's side, taking no cell. Spec: tools/place_by_hand/hand_20261101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:anton-s-green-tower` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

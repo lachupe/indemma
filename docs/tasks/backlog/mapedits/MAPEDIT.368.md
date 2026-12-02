@@ -79,6 +79,6 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Answered, no hand line: yes, east of the brambles at (222,-113) lies Small Cave 123043, reached by a hidden door east of Field of Small Bushes 120807, not from the brambles. Spec tools/place_by_hand/mapedit_1107_greenway.json (batch mapedit-1107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Answered, no hand line: yes, east of the brambles at (222,-113) lies Small Cave 123043, reached by a hidden door east of Field of Small Bushes 120807, not from the brambles. Spec tools/place_by_hand/hand_20261107_greenway.json (batch hand-20261107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
 
-Triage 2026-11-07: batch mapedit-1107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).
+Triage 2026-11-07: batch hand-20261107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).

@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1045: the path's icon is a cave mouth (icon cave) on the side between the two rooms that lead in, and the second way (from 104782) is drawn by the same icon. Spec mapedit_1119_mirkwood_west.json. Undo: drop the hidden-path-2 line.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1045: the path's icon is a cave mouth (icon cave) on the side between the two rooms that lead in, and the second way (from 104782) is drawn by the same icon. Spec hand_20261119_mirkwood_west.json. Undo: drop the hidden-path-2 line.
 
 Left 2026-11-19: needs a model: a two-mouthed tunnel icon (one opening toward each room) does not exist; the cave icon is the stand-in. FEAT.178 (models wanted) is its home, and the coordinator adds the docs/model-requests.md row. Visual acceptance: pending.
 

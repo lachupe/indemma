@@ -1,0 +1,16 @@
+{
+	"name": "hand-20261116-deep-murky-mud",
+	"who": "the user, 2026-11-16 (MAPEDIT.841)",
+	"rooms": [],
+	"spaces": {
+		"space:dark-water": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.841 (the user, 2026-11-16, at Very Foul, Stinking Water 105440: \"105440 may be just added to the same instance west\"): the cave of the foul pond (A Foul, Shallow Pond of Mud 105439 and 9 more) was entered at 105440's west side alone and stood as a place of its own inside the Deep Murky Mud place (space:deep-murky-mud, which already holds its 10 rooms and 105440). Adding 105440 to the cave would leave its way in at the deathtrap Deadly Mud 105441; turning the cave down makes 105440 and the pond rooms of one place, with no cave mouth between them. Undo: drop this line (spec hand-20261116-deep-murky-mud)"
+		}
+	},
+	"watch": [
+		105440,
+		105439,
+		105434
+	]
+}

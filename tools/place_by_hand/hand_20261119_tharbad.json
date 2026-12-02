@@ -1,0 +1,138 @@
+{
+ "name": "hand-20261119-tharbad",
+ "who": "the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)",
+ "rooms": [
+  {
+   "room": "map:11581",
+   "frame": "space:tharbad",
+   "at": [
+    214,
+    -189,
+    2
+   ],
+   "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): High above the City one east, over the Grocery 11537, so its ways north (Old Tower Street 11541) and west (Main Street 11539) meet. Undo: drop this line"
+  },
+  {
+   "room": "map:11582",
+   "frame": "space:tharbad",
+   "at": [
+    215,
+    -189,
+    2
+   ],
+   "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): Atop the Roof one east, so its way north (Old Tower Street 11542) meets and its way down (11528) is one cell east. Undo: drop this line"
+  },
+  {
+   "room": "map:11584",
+   "frame": "space:tharbad",
+   "at": [
+    215,
+    -190,
+    2
+   ],
+   "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): Upon the Rooftops one east, beside the Old Tower Street 11527 (its way east). Undo: drop this line"
+  },
+  {
+   "room": "map:11579",
+   "frame": "space:tharbad",
+   "at": [
+    214,
+    -190,
+    2
+   ],
+   "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): On the Rooftop one east, straight over Chapman's Lane 11578 (its way down). Undo: drop this line"
+  },
+  {
+   "room": "map:11583",
+   "frame": "space:tharbad",
+   "at": [
+    216,
+    -189,
+    2
+   ],
+   "evidence": "MAPEDIT.567 (the user, 2026-11-11, at On the Roofs 11583: \"move this room and it's upper room S W. Keep it on the same level, where it is, just place it south west of current location.\"): On the Roofs one south-west of 217,-188, the same storey: straight over the Old Tower Street 11528 (its way down) and east of Atop the Roof 11582 (its way west, MAPEDIT.821's \"back to its neighbours\" after 566's move). Undo: drop this line"
+  },
+  {
+   "room": "map:11586",
+   "frame": "space:tharbad",
+   "at": [
+    216,
+    -189,
+    3
+   ],
+   "evidence": "MAPEDIT.567 (the user, 2026-11-11, at On the Roofs 11583: \"move this room and it's upper room S W. Keep it on the same level, where it is, just place it south west of current location.\"): its upper room, On the Tower-Roof 11586, one south-west with it, straight over On the Roofs (its way down). Undo: drop this line"
+  },
+  {
+   "room": "map:11585",
+   "frame": "space:tharbad",
+   "at": [
+    215,
+    -189,
+    3
+   ],
+   "evidence": "MAPEDIT.567: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, one south-west, so the way west still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:11587",
+   "frame": "space:tharbad",
+   "at": [
+    217,
+    -189,
+    3
+   ],
+   "evidence": "MAPEDIT.567: Off the Tower-roof 11587 (east of the Tower-Roof 11586) moves with it, one south-west, so the way east still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:11588",
+   "frame": "space:tharbad",
+   "at": [
+    216,
+    -188,
+    3
+   ],
+   "evidence": "MAPEDIT.567: Off the Tower-roof 11588 (north of the Tower-Roof 11586) moves with it, one south-west, so the way north still meets. Undo: drop this line"
+  },
+  {
+   "room": "map:11602",
+   "frame": "space:tharbad",
+   "at": [
+    212,
+    -198,
+    0
+   ],
+   "evidence": "MAPEDIT.921 (the user, 2026-11-17, at Outside the South Gate 11602: \"this room has to be normal size room, also without a fake building to the east\"): one cell, straight south of Inside the South Gate 11507 (its way north), replacing FIX.540's three-cell room; the house drawn in the empty cells east is code (FIX.565). Undo: drop this line",
+   "size": [
+    1,
+    1
+   ]
+  },
+  {
+   "room": "map:11669",
+   "frame": "space:the-dungeons-of-tharbad",
+   "at": [
+    230,
+    -190.875,
+    0
+   ],
+   "evidence": "MAPEDIT.488 (the user, 2026-11-07, at A Storage Cave 11668: \"no need squeezing this room with the northern one\"): the Storage Cave is a full cell (MAPEDIT.488 in hand-20261107-tharbad-sewers); A Deserted Cave 11669 north of it fills the gap between it and A Dark Niche 11637 (1 x 1.25, -191.5 to -190.25), so its way south meets instead of leaving a gap. Undo: drop this line",
+   "size": [
+    1,
+    1.25
+   ]
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  11528,
+  11578,
+  11580,
+  11589,
+  11537,
+  11541,
+  11542,
+  11527,
+  11507,
+  11668,
+  11637
+ ]
+}

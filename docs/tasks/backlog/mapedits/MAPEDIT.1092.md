@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1091: the caves' instance reaches up to Damp Cave 111838 (and the dead end north of it). Spec mapedit_1119_emyn_nu_fuin.json. Undo: drop the roughly-hewn-tunnel line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1091: the caves' instance reaches up to Damp Cave 111838 (and the dead end north of it). Spec hand_20261119_emyn_nu_fuin.json. Undo: drop the roughly-hewn-tunnel line. Visual acceptance: pending.

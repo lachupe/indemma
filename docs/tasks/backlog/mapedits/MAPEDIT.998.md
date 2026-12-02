@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The rule's two-room miniature space:rotting-vegetation is turned down (it drew Soggy Hole 115599 beside Rotting Vegetation 115597 in one cell); Rotting Vegetation stands at its own cell and Soggy Hole is a one-room instance space:soggy-hole under it, entered by the way down (a stairwell front). Spec mapedit_1119_dol_guldur.json. Undo: drop the rotting-vegetation and soggy-hole lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The rule's two-room miniature space:rotting-vegetation is turned down (it drew Soggy Hole 115599 beside Rotting Vegetation 115597 in one cell); Rotting Vegetation stands at its own cell and Soggy Hole is a one-room instance space:soggy-hole under it, entered by the way down (a stairwell front). Spec hand_20261119_dol_guldur.json. Undo: drop the rotting-vegetation and soggy-hole lines. Visual acceptance: pending.

@@ -1,0 +1,93 @@
+{
+	"name": "hand-mapedit.1107-fornost-west",
+	"who": "the user, 2026-11-28 (MAPEDIT.1107, FIX.370: the ruins west of Fornost become an instance)",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:map:3933": {
+			"name": "the Ruins West of Fornost",
+			"rooms": [
+				"map:3933",
+				"map:3934",
+				"map:3935",
+				"map:3936",
+				"map:3937",
+				"map:3938",
+				"map:3939",
+				"map:3940",
+				"map:3941",
+				"map:3942",
+				"map:3943",
+				"map:3944",
+				"map:3947",
+				"map:3948",
+				"map:3949",
+				"map:3950",
+				"map:3951",
+				"map:3952",
+				"map:3953",
+				"map:3954",
+				"map:3955",
+				"map:3956",
+				"map:3957",
+				"map:3958",
+				"map:3959",
+				"map:3960",
+				"map:3961",
+				"map:3962",
+				"map:3963",
+				"map:3964",
+				"map:3965",
+				"map:3966",
+				"map:3967",
+				"map:3968",
+				"map:3969",
+				"map:3970",
+				"map:3971",
+				"map:3972",
+				"map:3973",
+				"map:3974",
+				"map:3975",
+				"map:3976",
+				"map:3977",
+				"map:3978",
+				"map:3979",
+				"map:3980",
+				"map:3983",
+				"map:3984",
+				"map:3985",
+				"map:4035",
+				"map:116756",
+				"map:116769",
+				"map:3982",
+				"map:3981",
+				"map:3946",
+				"map:3945"
+			],
+			"display": "instance",
+			"front": "map:116704 east",
+			"footprint": {
+				"at": [
+					16.0,
+					-11.0
+				],
+				"size": [
+					16.0,
+					26.0
+				],
+				"facing": 270.0
+			},
+			"evidence": "MAPEDIT.1107 (the user, 2026-11-28, on the ruins west of Fornost's palisade, space:a-space-in-fornost-1, MMapper space 13322210: \"Miniature is too small here.\"; the ticket 2026-11-20: \"The miniature is not working. Move everything into either fornost instance or its own.\"; FIX.370, 2026-11-27: \"fornost west zone is still broken, should be an instance\"): the 52 rooms of the ruins, from West of the Wooden Gate (3933) to the Sloping Path (3985) and the Field under Grey Peaks (116756), stop being the miniature of arrow census A077 and are an instance of their own, with the 4 rooms of the two cellars under them, which were rooms of Fornost Erain's frame: the Empty Basement (3982, down from Inside the Fallen Walls 3965) and the Hidden Room (3981) east of it, the Entrance to the Black Dagger Guild (3946, down from the Ruined House 3947) and the Guild of the Black Dagger (3945) east of it, each pair a dead end reached only through its stair (56 rooms). Entered from the west by the one way to the world, Grassy Field near Fornost (116769) west to the Aged Pine Forest (116704), whose door stands on the cells (216,-27) and (216,-28) the miniature's plate covered (the outside icon of the next step), facing west. The way east from West of the Wooden Gate (3933) to the Gate in the Palisade (3902) is a way between two instances, and the Sloping Path (3985) east to the drawbridge (3986) one into the Old Castle (space:the-old-castle, its own instance, entered also from outside at 116642). Undo: remove this spec's space line (space:map:3933), restore the entry `space:map:3933` of tools/place_by_hand/arrows.json and apply both specs again; put the four cellar keys back in Fornost Erain's `rooms` (a hand edit of data/overlays/layout_hand.json, its evidence says which)"
+		}
+	},
+	"watch": [
+		3933,
+		3902,
+		3965,
+		3947,
+		3985,
+		3986,
+		116769,
+		116704
+	]
+}

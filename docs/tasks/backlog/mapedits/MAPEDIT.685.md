@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 5 ruined castles, branch mapedit/batch5-ruins)
 
-Fixed in the spec tools/place_by_hand/mapedit_1114_ruined_castles.json: everything south of Before the Castle Gate 5049 is one instance, space:the-old-castle-of-the-lone-lands (front 5049 south): the Old Castle Gate 5048, yard 5047, walls 5046, tower 5045, the Old Stone Building 5094, the Castle Square 5086 and the 13 rooms of the keep. The yard stack (space:the-old-castle-s-tower, castle-lonelands) and the rules' keep miniature (space:corridor) are rejected in it. Undo: drop the entries and apply castle-lonelands again. Visual acceptance: pending (no bake, no captures).
+Fixed in the spec tools/place_by_hand/hand_20261114_ruined_castles.json: everything south of Before the Castle Gate 5049 is one instance, space:the-old-castle-of-the-lone-lands (front 5049 south): the Old Castle Gate 5048, yard 5047, walls 5046, tower 5045, the Old Stone Building 5094, the Castle Square 5086 and the 13 rooms of the keep. The yard stack (space:the-old-castle-s-tower, castle-lonelands) and the rules' keep miniature (space:corridor) are rejected in it. Undo: drop the entries and apply castle-lonelands again. Visual acceptance: pending (no bake, no captures).
 
 Decision 2026-11-14: decided by Fable, 2026-11-14: one instance for castle and keep; the user's 2026-11-13 request is newer than the 2026-10-09 keep-miniature choice (kept here as origin note); inside the instance the keep is drawn full size with real passages.
 

@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): the fort's gate model at Before the Gate 5567 down to 8 across (half the room, from 16) and all of its depth inside the room (sized_front 1.0, from 0.25): it fills the east half of 5567 against its east side and no longer reaches into the cell east (tools/place_by_hand/mapedit_1201_before_the_gate.json, the Portal mume:776438 east of space:the-last-bridge-fortress). A body coming out of the fort stands before it (MAPEDIT.1112).
+Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): the fort's gate model at Before the Gate 5567 down to 8 across (half the room, from 16) and all of its depth inside the room (sized_front 1.0, from 0.25): it fills the east half of 5567 against its east side and no longer reaches into the cell east (tools/place_by_hand/hand_20261201_before_the_gate.json, the Portal mume:776438 east of space:the-last-bridge-fortress). A body coming out of the fort stands before it (MAPEDIT.1112).

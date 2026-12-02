@@ -75,7 +75,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): Small Cottage (11793) a one-room instance (space:map:11793) entered south from A Fine Lawn (11792); its east door to A Trail in the Plains (11473) is its second way in. Undo: drop the space in mapedit_1107_greyflood.json. Visual acceptance: pending.
+Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): Small Cottage (11793) a one-room instance (space:map:11793) entered south from A Fine Lawn (11792); its east door to A Trail in the Plains (11473) is its second way in. Undo: drop the space in hand_20261107_greyflood.json. Visual acceptance: pending.
 
 ## Acceptance 2026-11-17: broken
 
@@ -83,7 +83,7 @@ The user's words (tools/accept.py, 2026-11-17-1543.json):
 
 > two rooms, room 11792 should also be in the instance
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): A Fine Lawn 11792 is a room of the cottage instance with the Small Cottage 11793; the instance is entered east from Brushy Grassland 11794 (the lawn's way west) and west from A Trail in the Plains 11473 (the cottage's hidden east door, drawn as a house) (tools/place_by_hand/mapedit_1107_greyflood.json, space:map:11793). Undo: take 11792 out of the space, put the front back to map:11792 south and drop the 11473 portal. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): A Fine Lawn 11792 is a room of the cottage instance with the Small Cottage 11793; the instance is entered east from Brushy Grassland 11794 (the lawn's way west) and west from A Trail in the Plains 11473 (the cottage's hidden east door, drawn as a house) (tools/place_by_hand/hand_20261107_greyflood.json, space:map:11793). Undo: take 11792 out of the space, put the front back to map:11792 south and drop the 11473 portal. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

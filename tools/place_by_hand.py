@@ -206,7 +206,7 @@ def newer(before, after, spec):
     """The one rule of --force (FIX.560): the date of the foreign hand work the layer's `before` holds where it is the same
     day as `spec` or later, else None. Foreign is every evidence of `before` (at any depth) that is not the spec's own: one
     that neither ends with its tag nor is written again in `after`. A forced apply takes what refuses() names only from
-    work older than the spec, or undated; an older spec never takes a newer line back (2026-11-18: mapedit-1107-greyflood,
+    work older than the spec, or undated; an older spec never takes a newer line back (2026-11-18: hand-20261107-greyflood,
     re-applied in two packages, gave the castle keep, the tree trunk and the termite lair back their lines of 11-07), and
     a same-day one is a conflict for a hand, kept and listed."""
     tag, own = tag_of(spec), set(evidences(after))

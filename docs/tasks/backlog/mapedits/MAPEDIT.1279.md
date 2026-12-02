@@ -120,9 +120,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-29, laptop map-edit batch)
 
-Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. In the Shadowy Lake 14674 now a storey under Shadowy Lake 14640 (351,-172,-1); the Strange Cave instance stays east of it (front 14674 east, portal now at (352,-172)). The stones entrance look was not changed: the readings already say the way in is through hidden stones (cave mouth); not checked in a bake. Undo: drop the 14674 line. Visual acceptance: pending.
+Branch mapedit/misty-west-1129, spec tools/place_by_hand/hand_20261129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. In the Shadowy Lake 14674 now a storey under Shadowy Lake 14640 (351,-172,-1); the Strange Cave instance stays east of it (front 14674 east, portal now at (352,-172)). The stones entrance look was not changed: the readings already say the way in is through hidden stones (cave mouth); not checked in a bake. Undo: drop the 14674 line. Visual acceptance: pending.
 
-Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/hand_20261129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
 
 ## Request picture
 

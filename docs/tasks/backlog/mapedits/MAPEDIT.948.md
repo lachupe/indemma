@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Large Farm 110311 and the Spacious Barn 110385 join space:large-farmhouse, a hand instance drawn as a farmstead (icon village, the Farmstead_Mannish model, as the Cosy Farmhouse) in the free cell (220,-89) south of Rocky Valley 110310 (front 110310 south) and east of Rocky Slope 110312. Spec tools/place_by_hand/mapedit_1119_large_farm.json. Undo: drop the space entry from the spec and apply again (--force). Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Large Farm 110311 and the Spacious Barn 110385 join space:large-farmhouse, a hand instance drawn as a farmstead (icon village, the Farmstead_Mannish model, as the Cosy Farmhouse) in the free cell (220,-89) south of Rocky Valley 110310 (front 110310 south) and east of Rocky Slope 110312. Spec tools/place_by_hand/hand_20261119_large_farm.json. Undo: drop the space entry from the spec and apply again (--force). Visual acceptance: pending.

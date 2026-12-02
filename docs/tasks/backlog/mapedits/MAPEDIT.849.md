@@ -83,5 +83,5 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_abandoned_hobbit_hole.json: space:abandoned-hobbit-hole an instance drawn as the model assets/town/meshy-shire/Hobbit_Small_Hole_A.glb (no walls), front 2775 east, against Bridgefields' east side. Undo: drop the spec's line.
+Edit: tools/place_by_hand/hand_20261116_abandoned_hobbit_hole.json: space:abandoned-hobbit-hole an instance drawn as the model assets/town/meshy-shire/Hobbit_Small_Hole_A.glb (no walls), front 2775 east, against Bridgefields' east side. Undo: drop the spec's line.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

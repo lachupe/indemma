@@ -1,0 +1,55 @@
+{
+ "name": "hand-20261119-lower-pass",
+ "who": "the user, 2026-11-19 (pack-1119 list; MAPEDIT.937, 938)",
+ "rooms": [],
+ "spaces": {
+  "space:hidden-valley-2": {
+   "icon": "cave",
+   "family": "cave",
+   "front": "map:8301 north",
+   "portals": {
+    "map:8301 north": {
+     "at": [
+      464.0,
+      -57.6875
+     ],
+     "size": [
+      0.375,
+      0.375
+     ],
+     "facing": 180.0,
+     "icon": "cave",
+     "evidence": "MAPEDIT.937 (the user, 2026-11-19 list, at Road through the Lower Pass 8301: \"the entrance north is not great. almost unrecognizable\"): the way north into the Hidden Valley 8348 is \"a small tunnel behind a rock to the south\" (the valley's words; \"steep walls guard its perimeter\"), so a small cave mouth against the road's north side, not a door mark. Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.937 (the user, 2026-11-19 list): the Hidden Valley's one-room instance is drawn as a small cave (its tunnel), not a door; see the portal. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  "space:abandoned-hovel": {
+   "display": "instance",
+   "icon": "hut",
+   "front": "map:17900 east",
+   "portals": {
+    "map:17900 east": {
+     "at": [
+      463.3125,
+      -53.0
+     ],
+     "size": [
+      0.375,
+      0.375
+     ],
+     "facing": 270.0,
+     "icon": "hut",
+     "evidence": "MAPEDIT.938 (the user, 2026-11-19 list, at Bend in the Path 17900: \"east also lacks an entrance\"): the hidden way east into the Abandoned Hovel 8346 (an orc's bare, cracked room) is a small hut against the Bend's east side. Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.938 (the user, 2026-11-19 list): the Abandoned Hovel and the Steep Path behind it, hidden until now (display hidden: no way in drawn), are an instance entered east from Bend in the Path 17900; see the portal. Pack-1119, 2026-11-19. Undo: drop this line"
+  }
+ },
+ "watch": [
+  8301,
+  8348,
+  17900,
+  8346
+ ]
+}

@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The Stygian block is moved two cells north into the cells the channel left (MAPEDIT.1083): the line Stygian Shadows 111802 to Shattered Outcrop 111793 and the rooms south of it down to Dead-end 112015 (18 rooms, 578-582, MMapper -86..-89, now -84..-87), with Tree-top Nest 111781 a storey over 111779. Spec mapedit_1119_mirkwood_east.json. Undo: drop the 19 MAPEDIT.1084 room lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The Stygian block is moved two cells north into the cells the channel left (MAPEDIT.1083): the line Stygian Shadows 111802 to Shattered Outcrop 111793 and the rooms south of it down to Dead-end 112015 (18 rooms, 578-582, MMapper -86..-89, now -84..-87), with Tree-top Nest 111781 a storey over 111779. Spec hand_20261119_mirkwood_east.json. Undo: drop the 19 MAPEDIT.1084 room lines. Visual acceptance: pending.

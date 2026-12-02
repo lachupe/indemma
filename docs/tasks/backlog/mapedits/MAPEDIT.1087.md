@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The dark cave under Dangerous Woods 111913 (space:dark-cave, 29 rooms, Underground Cavern 111942 and Black Granite Cavern 112316 with the caves west of it) is one instance; it was drawn as the rule's miniature at its shaft. Spec mapedit_1119_emyn_nu_fuin.json. Undo: drop the dark-cave line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The dark cave under Dangerous Woods 111913 (space:dark-cave, 29 rooms, Underground Cavern 111942 and Black Granite Cavern 112316 with the caves west of it) is one instance; it was drawn as the rule's miniature at its shaft. Spec hand_20261119_emyn_nu_fuin.json. Undo: drop the dark-cave line. Visual acceptance: pending.

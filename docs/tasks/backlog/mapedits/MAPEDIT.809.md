@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Hatch in the Tunnel 110062 stands in the half cell over The Tunnel 110064 (184,-131.75, storey 1) and In the Well 110063 north of it, instead of two cells away.
-Batch: tools/place_by_hand/mapedit_1115_catacombs_hatch.json (spec mapedit-1115-catacombs-hatch); undo: drop the two lines. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_catacombs_hatch.json (spec hand-20261115-catacombs-hatch); undo: drop the two lines. Visual acceptance: pending.

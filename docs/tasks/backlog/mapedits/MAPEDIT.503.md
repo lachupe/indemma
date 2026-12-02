@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held: MAPEDIT.689's later word made A Dark and Muddy Culvert 99390 and Thorny Cavern 99388 one cave instance entered north from Thorny Brush 5213 (spec tools/place_by_hand/mapedit_1114_thorny_cavern.json, no drift), which replaces drawing 99390 a storey under the road. No edit. Undo: nothing. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held: MAPEDIT.689's later word made A Dark and Muddy Culvert 99390 and Thorny Cavern 99388 one cave instance entered north from Thorny Brush 5213 (spec tools/place_by_hand/hand_20261114_thorny_cavern.json, no drift), which replaces drawing 99390 a storey under the road. No edit. Undo: nothing. Visual acceptance: pending.

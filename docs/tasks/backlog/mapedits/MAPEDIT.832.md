@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The rules' instance space:hollow-3 is turned down; Hollow 12495 (south of Flat Land 12400) stands in the world at its cell (271,-177).
-Batch: tools/place_by_hand/mapedit_1115_flat_land.json (spec mapedit-1115-flat-land); undo: drop the rejection. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_flat_land.json (spec hand-20261115-flat-land); undo: drop the rejection. Visual acceptance: pending.

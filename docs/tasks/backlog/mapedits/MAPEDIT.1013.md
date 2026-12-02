@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Ruined Cottage 9188 leaves the outpost's instance and stands in the world at its map cell (477,-55), north of the Cottage in the Plains 9117 (whose way north now meets it); its way down to the escape tunnel is a side way of the instance with no model. Spec tools/place_by_hand/mapedit_1119_anduin_vales.json. Undo: drop the 9188 line and the space's rooms list and `map:9188 down` portal, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Ruined Cottage 9188 leaves the outpost's instance and stands in the world at its map cell (477,-55), north of the Cottage in the Plains 9117 (whose way north now meets it); its way down to the escape tunnel is a side way of the instance with no model. Spec tools/place_by_hand/hand_20261119_anduin_vales.json. Undo: drop the 9188 line and the space's rooms list and `map:9188 down` portal, apply again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

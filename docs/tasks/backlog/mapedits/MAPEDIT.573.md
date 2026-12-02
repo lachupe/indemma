@@ -81,7 +81,7 @@ Package with FIX.484; siblings MAPEDIT.572, MAPEDIT.574. Words-first rule: FEAT.
 
 ## Outcome 2026-11-13 (batch 1113)
 
-Outcome 2026-11-13 (batch 1113, branch mapedit/batch-1113): A Small Encampment (12855, terrain CITY, culture unnamed) and the Chicken Coop (12857) now read culture dunlending (materials culture dunlending, floor earth for the street): the rules lay an earth street and fence the yards for a Dunlending place (MaterialRule.TIMBER_CULTURES, Settlements.timber_village()) instead of paving and stone walls. The huts (12854, 12858, 12859) and the corral (12856) already read dunlending. Spec mapedit_1113_dunland_camp.json. Undo: drop the three room lines (mume:6572603, mume:14991184, mume:3498774) from layout_hand.json. Visual acceptance: pending (no preview bake or captures made; the lead batches the bake). Left: the camp's outside look from 12864 (the instance model, space:a-small-encampment) is still the rules' hut icon; no Dunlending camp model fits yet (question in FIX.484).
+Outcome 2026-11-13 (batch 1113, branch mapedit/batch-1113): A Small Encampment (12855, terrain CITY, culture unnamed) and the Chicken Coop (12857) now read culture dunlending (materials culture dunlending, floor earth for the street): the rules lay an earth street and fence the yards for a Dunlending place (MaterialRule.TIMBER_CULTURES, Settlements.timber_village()) instead of paving and stone walls. The huts (12854, 12858, 12859) and the corral (12856) already read dunlending. Spec hand_20261113_dunland_camp.json. Undo: drop the three room lines (mume:6572603, mume:14991184, mume:3498774) from layout_hand.json. Visual acceptance: pending (no preview bake or captures made; the lead batches the bake). Left: the camp's outside look from 12864 (the instance model, space:a-small-encampment) is still the rules' hut icon; no Dunlending camp model fits yet (question in FIX.484).
 
 ## Acceptance 2026-11-14: broken
 
@@ -91,7 +91,7 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 
 ## Worker me1115b 2026-11-15 (branch mapedit/me1115b)
 
-The user's east is Inside a Rough Shelter 12858 (walls of treated animal hides, with the Winter Store 12859): the rules drew it as a walled stone building on paving (picture before). It is now an instance of its own, standing as the round hide hut model (Hut_Round_Hide.glb, 0.7 cell, facing the street, on the cell east of 12855). Spec mapedit_1113_dunland_camp.json, space:inside-a-rough-shelter. Undo: drop that entry and apply again.
+The user's east is Inside a Rough Shelter 12858 (walls of treated animal hides, with the Winter Store 12859): the rules drew it as a walled stone building on paving (picture before). It is now an instance of its own, standing as the round hide hut model (Hut_Round_Hide.glb, 0.7 cell, facing the street, on the cell east of 12855). Spec hand_20261113_dunland_camp.json, space:inside-a-rough-shelter. Undo: drop that entry and apply again.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

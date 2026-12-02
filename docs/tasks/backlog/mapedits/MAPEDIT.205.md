@@ -81,7 +81,7 @@ Not done in the 2026-10-31 batch: a room is a bridge when it holds a span prop (
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): Plank 110131 is a bridge room: a span prop bridge@east in its hand line (spec mapedit_1107_e1_blue_mountains.json); the after capture shows a railed plank deck across the room running east-west. Undo: drop the 110131 line. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): Plank 110131 is a bridge room: a span prop bridge@east in its hand line (spec hand_20261107_e1_blue_mountains.json); the after capture shows a railed plank deck across the room running east-west. Undo: drop the 110131 line. Visual acceptance: pending.
 
 Capture rooms: 110131
 

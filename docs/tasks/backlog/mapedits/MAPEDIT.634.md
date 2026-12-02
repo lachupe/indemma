@@ -77,4 +77,4 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-The farm east of In Front of a Farm 117418 is drawn with the installed farmstead model (building:farmstead-mannish, family village), standing in the east half of 117418 (216.25,-56; half a cell wide) behind its gate, instead of the gate icon. Undo: drop the space entry space:intersection-between-fields (but its add, MAPEDIT.633) from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+The farm east of In Front of a Farm 117418 is drawn with the installed farmstead model (building:farmstead-mannish, family village), standing in the east half of 117418 (216.25,-56; half a cell wide) behind its gate, instead of the gate icon. Undo: drop the space entry space:intersection-between-fields (but its add, MAPEDIT.633) from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.

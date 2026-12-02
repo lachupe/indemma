@@ -81,5 +81,5 @@ Rocky Slope 5412 stands directly west of Rolling Plains 5413 (its way east; 5413
 what appears to be an overlook"), at (299,-82); the rooms to the west and on to the north keep MMapper's shape, moved 2
 west and 3 north into the cells the cave left when it became an instance: Stony Plateau 5411 (298,-82), 5410 (297,-82),
 A Wide Plateau 5408 (296,-82), Ledge Overlooking a Settlement 5409 (295,-82), A Small Levee 5407 (296,-81, under the
-Rocky Gully 5399). World positions, spec tools/place_by_hand/mapedit_1114_hollow_ridge.json. Heights untouched (the land's).
+Rocky Gully 5399). World positions, spec tools/place_by_hand/hand_20261114_hollow_ridge.json. Heights untouched (the land's).
 Undo: drop the six position lines of the spec (5407-5412). Visual acceptance: pending.

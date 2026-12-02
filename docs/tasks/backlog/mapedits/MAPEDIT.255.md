@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Done: space:whitewashed-kitchen is a miniature (was portal): 110540 and 110541 squeezed into the one free cell (63,-89) east of Path by a Back Door 110539 (both rooms in that cell by intent). Spec mapedit_1101_harlond.json. Picture: ~/mume/storage/mapedit-batch/2026-11-01/B/110540-play.png. Undo: drop the line. Visual acceptance: pending.
+Done: space:whitewashed-kitchen is a miniature (was portal): 110540 and 110541 squeezed into the one free cell (63,-89) east of Path by a Back Door 110539 (both rooms in that cell by intent). Spec hand_20261101_harlond.json. Picture: ~/mume/storage/mapedit-batch/2026-11-01/B/110540-play.png. Undo: drop the line. Visual acceptance: pending.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 
@@ -89,7 +89,7 @@ The user's words (tools/accept.py, acc0208b.json):
 
 > 110540 and 110541 got to swap places. They are in incorrect positions
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds since the acceptance, no edit: in the kitchen miniature the Whitewashed Kitchen 110540 takes the west cell (62,-89) and the Large Garden 110541 the east cell (63,-89, storey 1) (tools/place_by_hand/mapedit_1115_trivial.json, written after the 2026-11-15 acceptance). Undo: drop those two lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds since the acceptance, no edit: in the kitchen miniature the Whitewashed Kitchen 110540 takes the west cell (62,-89) and the Large Garden 110541 the east cell (63,-89, storey 1) (tools/place_by_hand/hand_20261115_trivial.json, written after the 2026-11-15 acceptance). Undo: drop those two lines. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

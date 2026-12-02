@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Read: the squeezed pair at x 544, In a Narrow Ravine 107791 and Top of a Narrow Ravine 107790 (its way north), each moved half a cell north, still squeezed: 107791 in the south half of (544,-75), meeting 107792 west, and 107790 north of it in the strip Windswept Hills left. Spec mapedit_1119_mirkwood_west.json (--force over mapedit64's lines). Undo: drop the MAPEDIT.1065 lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Read: the squeezed pair at x 544, In a Narrow Ravine 107791 and Top of a Narrow Ravine 107790 (its way north), each moved half a cell north, still squeezed: 107791 in the south half of (544,-75), meeting 107792 west, and 107790 north of it in the strip Windswept Hills left. Spec hand_20261119_mirkwood_west.json (--force over mapedit64's lines). Undo: drop the MAPEDIT.1065 lines. Visual acceptance: pending.

@@ -86,4 +86,4 @@ Track: FEAT.272 (ways up and down, 2026-11-29)
 
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
-Changed: hand line `no_exits {"down": ...}` on Hidden Camp 15690 (spec tools/place_by_hand/mapedit_1201_place_exits.json), as MAPEDIT.888, 956 and 1183. The class (a way flagged NO_MATCH with no room at its end, 31 on the map) is filed as FIX.753 for the user's yes.
+Changed: hand line `no_exits {"down": ...}` on Hidden Camp 15690 (spec tools/place_by_hand/hand_20261201_place_exits.json), as MAPEDIT.888, 956 and 1183. The class (a way flagged NO_MATCH with no room at its end, 31 on the map) is filed as FIX.753 for the user's yes.

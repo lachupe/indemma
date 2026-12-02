@@ -83,5 +83,5 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_flet.json: On a Flet 17171 at (438,-166) storey 1 in space:path-in-the-mallorn-forest, straight over Path in the Mallorn Forest 16600 (as the Caras Galadhon flets). Fallback if the picture is wrong: a height statement (17171 above 16600 by a storey) in data/overlays/heights_hand.json.
+Edit: tools/place_by_hand/hand_20261116_flet.json: On a Flet 17171 at (438,-166) storey 1 in space:path-in-the-mallorn-forest, straight over Path in the Mallorn Forest 16600 (as the Caras Galadhon flets). Fallback if the picture is wrong: a height statement (17171 above 16600 by a storey) in data/overlays/heights_hand.json.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

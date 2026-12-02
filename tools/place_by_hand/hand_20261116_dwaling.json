@@ -1,0 +1,36 @@
+{
+ "name": "hand-20261116-dwaling",
+ "who": "the user, 2026-11-16 (MAPEDIT.878, 879, 880 at Dwaling)",
+ "rooms": [
+  {
+   "room": "map:17239",
+   "frame": "",
+   "evidence": "MAPEDIT.878 (the user, 2026-11-16, at the Village Square of Dwaling 17234: \"again, house 1n sealed with walls, though its a model\"): the Bakery 17239 north of the square is drawn as a Shire hobbit house model (the grey thatched round house, the Smial's own pick) but had no house_model of its own, so the side bake laid a ring of kit walls round the model; given the model as its hand house_model (Hobbit_Small_Hole_A, the look now drawn) it counts as a building model (Settlements.building_model(), EdgeTable.building_models(), bake/side_small.py model_rooms()): no wall or course of its own, its ways the model's doors. Undo: drop this line",
+   "fields": {
+    "house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+   }
+  }
+ ],
+ "spaces": {
+  "space:the-waterside-inn": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.879 (the user, 2026-11-16, at The Waterside Inn 17236: \"no need to be a miniature in an instance here\"): the rule's house space of the Waterside Inn 17236 and the Inn's Rooms 17237 is turned down; both rooms are members of the Dwaling instance (space:village-square-of-dwaling) and stand there in their own MMapper cells (186,-61) and (186,-60), the inn's thatched house model (hand-20261116-fix) over them. Undo: drop this line"
+  },
+  "space:village-square-of-dwaling": {
+   "icon": "village",
+   "evidence": "MAPEDIT.880 (the user, 2026-11-16, at the Fish Market of Dwaling 17242: \"north could be a better icon\"): the Dwaling square's instance stood in the world as a plain small cottage with one door; a village stands there, so the village icon (TownModel.village(): the Shire's hobbit houses, in_shire) replaces it. Undo: drop this line",
+   "display": "instance",
+   "name": "Village Square of Dwaling",
+   "rooms": [
+    "map:17234",
+    "map:17233",
+    "map:17239",
+    "map:17235",
+    "map:17236",
+    "map:17237",
+    "map:17238"
+   ],
+   "front": "map:17242 north"
+  }
+ }
+}

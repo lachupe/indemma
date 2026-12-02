@@ -122,9 +122,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-29, laptop map-edit batch)
 
-Branch mapedit/troll-caves-1129, spec tools/place_by_hand/mapedit_1129_troll_caves.json (one spec for the batch; not applied to layout_hand.json on the branch: its lines take over 2026-11-24 lines of abr-troll-caverns, so the integrator applies it with --force). No bake: shows after the coordinator's landing bake. Done. The way up is now a storey-to-storey link: Watery Descent 119145 from (377,-133), diagonal, to (378,-132), straight over Subterranean River 119147; Shattered Forge 119144 moved with it to (378,-133) to stay its south neighbour. Undo: drop the line(s) from the spec and apply again. Visual acceptance: pending.
+Branch mapedit/troll-caves-1129, spec tools/place_by_hand/hand_20261129_troll_caves.json (one spec for the batch; not applied to layout_hand.json on the branch: its lines take over 2026-11-24 lines of abr-troll-caverns, so the integrator applies it with --force). No bake: shows after the coordinator's landing bake. Done. The way up is now a storey-to-storey link: Watery Descent 119145 from (377,-133), diagonal, to (378,-132), straight over Subterranean River 119147; Shattered Forge 119144 moved with it to (378,-133) to stay its south neighbour. Undo: drop the line(s) from the spec and apply again. Visual acceptance: pending.
 
-Handoff (2026-11-29): mapedit/troll-caves-1129@f8cf87f2d, spec tools/place_by_hand/mapedit_1129_troll_caves.json, applied by the integrator with --force (takes 2026-11-24 abr-troll-caverns lines); space_dump --all over the spec's lines --against the base moves only the 11 batch rooms (0 stale, 0 warnings, no clash); tests/test_specs_apply.py and tests/test_hand_layers.py OK; waits for the coordinator's landing bake.
+Handoff (2026-11-29): mapedit/troll-caves-1129@f8cf87f2d, spec tools/place_by_hand/hand_20261129_troll_caves.json, applied by the integrator with --force (takes 2026-11-24 abr-troll-caverns lines); space_dump --all over the spec's lines --against the base moves only the 11 batch rooms (0 stale, 0 warnings, no clash); tests/test_specs_apply.py and tests/test_hand_layers.py OK; waits for the coordinator's landing bake.
 Track: FEAT.272 (ways up and down, 2026-11-29)
 
 ## Request picture

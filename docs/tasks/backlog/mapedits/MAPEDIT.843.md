@@ -50,5 +50,5 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_watery_cave.json: space:watery-cave-2 adds Underwater 11091, front 11072 down (the way down from On a Flat Rock on the river). found.json's L-4 move of 11091 under 11072 falls away with it (the landing's found refresh). Undo: drop the spec's line.
+Edit: tools/place_by_hand/hand_20261116_watery_cave.json: space:watery-cave-2 adds Underwater 11091, front 11072 down (the way down from On a Flat Rock on the river). found.json's L-4 move of 11091 under 11072 falls away with it (the landing's found refresh). Undo: drop the spec's line.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

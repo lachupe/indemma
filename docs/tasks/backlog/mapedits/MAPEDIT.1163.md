@@ -88,8 +88,8 @@ Note: layout: move the down exit and its two rooms
 
 ## Outcome (2026-11-23)
 
-Branch mapedit/emyn-swamp, spec tools/place_by_hand/mapedit_1123_emyn_swamp.json: 112138 at (598,-63), one north of 112096, and 112141 at (597,-63), one northwest. This replaces arrow move A036, dropped from arrows.json. Undo: drop the two room lines and restore A036. Their slopes down still need the terrain step.
+Branch mapedit/emyn-swamp, spec tools/place_by_hand/hand_20261123_emyn_swamp.json: 112138 at (598,-63), one north of 112096, and 112141 at (597,-63), one northwest. This replaces arrow move A036, dropped from arrows.json. Undo: drop the two room lines and restore A036. Their slopes down still need the terrain step.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (mapedit_1123_emyn_swamp.json); slopes need the terrain step. Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (hand_20261123_emyn_swamp.json); slopes need the terrain step. Not staged.
 
 Capture rooms: 112096 112138 112141

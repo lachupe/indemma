@@ -118,7 +118,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-28)
 
-Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done as corrected by MAPEDIT.1310. The bridge 8537 is one cell north, at (456,-45) (8538's old cell). Foot of a Mountain 8538 went north, squeezed with 8539 (MAPEDIT.1310). East of the bridge is a cliff: sides_hand line mapedit-1305-bridge-east-cliff (8537 east). Pebbled Path 8536 is drawn two cells long (456,-47..-46) so that its way north meets the bridge. Undo: drop the 8537 and 8536 lines and the side line.
+Branch mapedit/crack-valley-1128, spec tools/place_by_hand/hand_20261128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done as corrected by MAPEDIT.1310. The bridge 8537 is one cell north, at (456,-45) (8538's old cell). Foot of a Mountain 8538 went north, squeezed with 8539 (MAPEDIT.1310). East of the bridge is a cliff: sides_hand line mapedit-1305-bridge-east-cliff (8537 east). Pebbled Path 8536 is drawn two cells long (456,-47..-46) so that its way north meets the bridge. Undo: drop the 8537 and 8536 lines and the side line.
 
 ## The user's answer (2026-11-29)
 

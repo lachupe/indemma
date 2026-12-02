@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: The Old Tower Street 11545 and 11544 are no longer squeezed (11545 two cells long, 11544 one), and 11544 meets Before the North Gate 11540 (the room south of the north gate) east of it (tharbad.json, mapedit_1115_tharbad.json). Undo: drop those lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: The Old Tower Street 11545 and 11544 are no longer squeezed (11545 two cells long, 11544 one), and 11544 meets Before the North Gate 11540 (the room south of the north gate) east of it (tharbad.json, hand_20261115_tharbad.json). Undo: drop those lines. Visual acceptance: pending.

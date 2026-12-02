@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The rules' instance space:among-the-hedgerow is turned down; the six hedgerow rooms stand in the world on their MMapper cells (no clash).
-Batch: tools/place_by_hand/mapedit_1115_hedgerow.json (spec mapedit-1115-hedgerow); undo: drop the rejection. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_hedgerow.json (spec hand-20261115-hedgerow); undo: drop the rejection. Visual acceptance: pending.

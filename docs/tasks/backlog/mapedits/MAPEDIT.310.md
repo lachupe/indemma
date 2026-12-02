@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-The Barrow-downs zone south of Grassy Downs fits whole (same rejection as 308), not only the upper parts; the way south of the room 119368 (205,-82) is a jump of 51 cells to (183,-111). Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+The Barrow-downs zone south of Grassy Downs fits whole (same rejection as 308), not only the upper parts; the way south of the room 119368 (205,-82) is a jump of 51 cells to (183,-111). Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

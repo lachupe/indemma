@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): One entrance on the line between At a Huge Tree 12075 and At the Edge of a Clearing 12076 (247.5,-165); the way from 12076 is a plain way into the same trunk; the house icon (paved doorstep) is replaced by the door icon.
-Batch: tools/place_by_hand/mapedit_1115_tree_trunk.json (spec mapedit-1115-tree-trunk); undo: put back the portal `mume:4823071 west` without `at` and icon house. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_tree_trunk.json (spec hand-20261115-tree-trunk); undo: put back the portal `mume:4823071 west` without `at` and icon house. Visual acceptance: pending.
 Model request: `building:tree-trunk-giant-chamber` (installed, ready: placement only) in docs/model-requests.md (2026-11-15)
 
 ## Acceptance 2026-11-17: broken
