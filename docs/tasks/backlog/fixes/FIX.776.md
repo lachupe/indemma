@@ -101,3 +101,7 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+P4 (branch fix/776-body-pose): the body row reads "Body 2 of 5" (the model's file only in its tooltip); the pose
+  buttons are toggles in one group, the pose shown pressed, by a click and by the slow cycle alike (show_pose()). Not
+  done: the narrow "Pose: Stand < >" stepper (layout, held with the wording items). Tests: profile_creation_smoke,
+  profiles_smoke, avatar_profiles_smoke, window_frame_smoke.
