@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: space:dark-cavern (21 rooms, the Ruined Inn 118617 with loft and cellar) gets icon house, so its way in from 117032 east is drawn as a building. Sky-rule misread, not changed here: found.json facts.sky gives the inn, loft and cellar 'underground' though they are INDOORS; likely sky_rule.gd flanked_by_rock() counts MMapper's cave terrain beside them. Spec tools/place_by_hand/mapedit_1110_broken_road_b5.json (batch mapedit-1110-broken-road-b5, mapedits B5, 2026-11-10). Undo: drop the line or entry from the spec and re-apply. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: space:dark-cavern (21 rooms, the Ruined Inn 118617 with loft and cellar) gets icon house, so its way in from 117032 east is drawn as a building. Sky-rule misread, not changed here: found.json facts.sky gives the inn, loft and cellar 'underground' though they are INDOORS; likely sky_rule.gd flanked_by_rock() counts MMapper's cave terrain beside them. Spec tools/place_by_hand/hand_20261110_broken_road_b5.json (batch hand-20261110-broken-road-b5, mapedits B5, 2026-11-10). Undo: drop the line or entry from the spec and re-apply. Visual acceptance: pending the user's look.
 
 ## Acceptance 2026-11-14: broken
 
@@ -85,7 +85,7 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 
 Not mine: the building entrance east of Ancient Broken Road 117032 stands in the middle of the room (entrance position, the entrance worker's scope). Left in fixing.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:dark-cavern's way in from Ancient Broken Road 117032 east is placed by hand against the room's east side (portal 370.3125,-108, 0.375 x 0.5, facing west), not the middle of the room. Spec tools/place_by_hand/mapedit_1110_broken_road_b5.json. Undo: drop the portal, apply again. If the bake still stands it mid-room, it is FIX.531's class (entrance pieces in the middle of the parent room). Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:dark-cavern's way in from Ancient Broken Road 117032 east is placed by hand against the room's east side (portal 370.3125,-108, 0.375 x 0.5, facing west), not the middle of the room. Spec tools/place_by_hand/hand_20261110_broken_road_b5.json. Undo: drop the portal, apply again. If the bake still stands it mid-room, it is FIX.531's class (entrance pieces in the middle of the parent room). Visual acceptance: pending.
 
 ## Root cause (2026-12-02)
 

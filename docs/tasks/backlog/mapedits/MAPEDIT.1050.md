@@ -81,6 +81,6 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): A Tunnel under the Forest 109056 (MAPEDIT.63's instance under the Old Forest Road, kept) shows a cave icon at both its mouths: south from Spidery Grove 106290 (the main way) and north from Ravaged Mirkwood 108901, where MAPEDIT.63 had said look none. The road row between the two rooms is taken, so the icons stand at the two mouths and not between them. Spec mapedit_1119_mirkwood_west.json (applied with --force: it takes over MAPEDIT.63's entry of this space and keeps its fields). Undo: drop the a-tunnel-under-the-forest line (MAPEDIT.63's entry comes back with the next mapedit63 apply).
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): A Tunnel under the Forest 109056 (MAPEDIT.63's instance under the Old Forest Road, kept) shows a cave icon at both its mouths: south from Spidery Grove 106290 (the main way) and north from Ravaged Mirkwood 108901, where MAPEDIT.63 had said look none. The road row between the two rooms is taken, so the icons stand at the two mouths and not between them. Spec hand_20261119_mirkwood_west.json (applied with --force: it takes over MAPEDIT.63's entry of this space and keeps its fields). Undo: drop the a-tunnel-under-the-forest line (MAPEDIT.63's entry comes back with the next mapedit63 apply).
 
 Left 2026-11-19: needs a model: the same two-mouthed tunnel icon as MAPEDIT.1046. Visual acceptance: pending.

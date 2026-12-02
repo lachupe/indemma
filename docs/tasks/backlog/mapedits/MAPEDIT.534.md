@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (batch B1 2026-11-10, spec `tools/place_by_hand/mapedit_1110_eregion_village.json`, branch mapedit/eregion-village-b1): the Secluded Village stays the one hand instance `space:secluded-village` (14 rooms: the Village Training Ground 12813, the village 12812 east, the Wooden Temple 12811 east-north, and the zone north: the Wooden Hut 12814, Underground Cavern 12815, Secret Room 12816, Underground Stream 116452 and the rest). The rules had also made the 11 rooms north of the training ground a cave of their own (`space:bend-in-the-underground-stream`, entered north from 12813); it is turned down, so nothing splits the village.
+Outcome (batch B1 2026-11-10, spec `tools/place_by_hand/hand_20261110_eregion_village.json`, branch mapedit/eregion-village-b1): the Secluded Village stays the one hand instance `space:secluded-village` (14 rooms: the Village Training Ground 12813, the village 12812 east, the Wooden Temple 12811 east-north, and the zone north: the Wooden Hut 12814, Underground Cavern 12815, Secret Room 12816, Underground Stream 116452 and the rest). The rules had also made the 11 rooms north of the training ground a cave of their own (`space:bend-in-the-underground-stream`, entered north from 12813); it is turned down, so nothing splits the village.
 Undo: drop the space:bend-in-the-underground-stream entry from the spec and apply again (or from data/overlays/layout_hand.json).
 Visual acceptance: pending (the user's look after the landing).
 

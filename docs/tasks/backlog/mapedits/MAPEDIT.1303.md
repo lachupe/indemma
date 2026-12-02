@@ -123,7 +123,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-28)
 
-Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Partly. The way west of Pebbled Path 8536 leads to On a Steep Slope 8543 (now the south half of its cell, MAPEDIT.1304). The rise comes from the relief reading (8543 4.6 over 8536). A hand side in data/world/relief_hand.json (misty-block `sides`: 8543 over 8536 at most 2.4, a walked slope) makes it a gentle climb, but only after the relief reading is solved again (tools/relief_read.py --area=misty-block, the coordinator's call); until then the step stays as it is. Undo: drop that side.
+Branch mapedit/crack-valley-1128, spec tools/place_by_hand/hand_20261128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Partly. The way west of Pebbled Path 8536 leads to On a Steep Slope 8543 (now the south half of its cell, MAPEDIT.1304). The rise comes from the relief reading (8543 4.6 over 8536). A hand side in data/world/relief_hand.json (misty-block `sides`: 8543 over 8536 at most 2.4, a walked slope) makes it a gentle climb, but only after the relief reading is solved again (tools/relief_read.py --area=misty-block, the coordinator's call); until then the step stays as it is. Undo: drop that side.
 
 ## The user's answer (2026-11-29)
 

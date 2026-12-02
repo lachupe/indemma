@@ -83,7 +83,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_stone_staircase.json: the way west from A Stone Staircase 5426 into the Stoor village is drawn as a stone slab (door_looks west stone: "a massive slab of rock blocking travel to the west"). Why the entrance stands two storeys high: 5426 is lowered by its hand `elevation` -9.0 (the hollow-ridge stair of MAPEDIT.698), while the Stoor village's front portal (292.625,-81) is placed at the frame's storey, not at the room's lowered floor. Left 2026-11-19: needs code: a portal (way into a nested instance) must stand on its room's floor including `elevation` (FEAT.272 epic). Undo: drop the spec's line and apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_stone_staircase.json: the way west from A Stone Staircase 5426 into the Stoor village is drawn as a stone slab (door_looks west stone: "a massive slab of rock blocking travel to the west"). Why the entrance stands two storeys high: 5426 is lowered by its hand `elevation` -9.0 (the hollow-ridge stair of MAPEDIT.698), while the Stoor village's front portal (292.625,-81) is placed at the frame's storey, not at the room's lowered floor. Left 2026-11-19: needs code: a portal (way into a nested instance) must stand on its room's floor including `elevation` (FEAT.272 epic). Undo: drop the spec's line and apply again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 
@@ -101,5 +101,5 @@ Covered by FIX.792, FIX.797 (the user's root-cause run: storage/rootcause-2026-1
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_stone_staircase.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261119_stone_staircase.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
 - the branch field was: mapedit/pack-1119

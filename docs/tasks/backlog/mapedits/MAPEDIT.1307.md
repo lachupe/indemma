@@ -124,7 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-28)
 
-Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done. On a Cliff 8546 is one cell south, the south half of (455,-46). Its two northern rooms are squeezed into the same cell as quarter strips: On a Ridge 8549 over it, On the Edge 8548 at the north end, looking down on the stream (8553). Undo: drop the 8546, 8549 and 8548 lines.
+Branch mapedit/crack-valley-1128, spec tools/place_by_hand/hand_20261128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done. On a Cliff 8546 is one cell south, the south half of (455,-46). Its two northern rooms are squeezed into the same cell as quarter strips: On a Ridge 8549 over it, On the Edge 8548 at the north end, looking down on the stream (8553). Undo: drop the 8546, 8549 and 8548 lines.
 
 ## The user's answer (2026-11-29)
 

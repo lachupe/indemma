@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Submerged Cavern 109292 is placed a cell north of End of a Tunnel 109291 and a storey under it, in the tunnel's frame (space:entrance-to-a-tunnel; it stood a cell west and a cell south). Spec mapedit_1119_mirkwood_west.json. Undo: drop the 109292 line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Submerged Cavern 109292 is placed a cell north of End of a Tunnel 109291 and a storey under it, in the tunnel's frame (space:entrance-to-a-tunnel; it stood a cell west and a cell south). Spec hand_20261119_mirkwood_west.json. Undo: drop the 109292 line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

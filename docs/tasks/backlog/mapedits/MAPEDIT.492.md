@@ -75,5 +75,5 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): already on main: mapedit_1107_tharbad_sewers.json lines sky underground for 11704-11707 (11707 included); no new edit.
+Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): already on main: hand_20261107_tharbad_sewers.json lines sky underground for 11704-11707 (11707 included); no new edit.
 Capture rooms: 11707

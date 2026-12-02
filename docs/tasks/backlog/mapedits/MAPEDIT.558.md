@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: space:path-to-the-bandit-camp is a village (icon and family village); its way in is a village icon 0.8 by 0.8 at (366,-118.5), centred between Bend 117013 and Dry Field 118849. Spec tools/place_by_hand/mapedit_1110_broken_road_b5.json (batch mapedit-1110-broken-road-b5, mapedits B5, 2026-11-10). Undo: drop the line or entry from the spec and re-apply. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: space:path-to-the-bandit-camp is a village (icon and family village); its way in is a village icon 0.8 by 0.8 at (366,-118.5), centred between Bend 117013 and Dry Field 118849. Spec tools/place_by_hand/hand_20261110_broken_road_b5.json (batch hand-20261110-broken-road-b5, mapedits B5, 2026-11-10). Undo: drop the line or entry from the spec and re-apply. Visual acceptance: pending the user's look.
 
 ## Acceptance 2026-11-14: done
 

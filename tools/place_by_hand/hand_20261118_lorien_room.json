@@ -1,0 +1,27 @@
+{
+ "name": "hand-20261118-lorien-room",
+ "who": "the user, 2026-11-18 (MAPEDIT.906, the icons session)",
+ "rooms": [
+  {
+   "room": "map:21824",
+   "frame": "",
+   "at": [
+    440.0,
+    -156.625,
+    0
+   ],
+   "size": [
+    1.0,
+    0.25
+   ],
+   "evidence": "MAPEDIT.906 (the user, 2026-11-18, of Caras Galadhon's model at End of a Forest Road 21821, \"extremely small\": \"the room has to be made. We need to squeeze rooms around then\"): A Deep Fosse 21824 (\"High above, you can make out the glittering line that reaches across the fosse ... into the fair city\") is squeezed into the north quarter of its cell (440,-157), a strip a quarter of a cell deep: it keeps its three ways, west to the white road 21825, east to the fosse 21823 and north to 21829, and has none south; the south three quarters of the cell, north of End of a Forest Road, are the city's. Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  21821,
+  21825,
+  21823,
+  21829
+ ]
+}

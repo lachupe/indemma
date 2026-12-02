@@ -77,15 +77,15 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 3 Midgewaters, branch mapedit/batch3-midgewater)
 
-Partly fixed (move); the trail put back. A Trail along the Hills 4920 half a cell south, its middle at 237,-65.5, drawn two cells deep (237,-66.5 to -64.5) so its north way still meets In among the Hills 4918 and its south way the path 3475 in the north half of 237,-67 (MAPEDIT.665), with no gap where 3475 stood. Left open: the trail drawn along its west way to A Lost Trail 4921, three cells west (the rooms do not meet): code, filed as FIX.500. Spec tools/place_by_hand/mapedit_1114_midgewater_bridge.json, applied. Undo: drop the 4920 line from the spec and apply again. Visual acceptance: pending (no captures taken; heights show after the next bake).
+Partly fixed (move); the trail put back. A Trail along the Hills 4920 half a cell south, its middle at 237,-65.5, drawn two cells deep (237,-66.5 to -64.5) so its north way still meets In among the Hills 4918 and its south way the path 3475 in the north half of 237,-67 (MAPEDIT.665), with no gap where 3475 stood. Left open: the trail drawn along its west way to A Lost Trail 4921, three cells west (the rooms do not meet): code, filed as FIX.500. Spec tools/place_by_hand/hand_20261114_midgewater_bridge.json, applied. Undo: drop the 4920 line from the spec and apply again. Visual acceptance: pending (no captures taken; heights show after the next bake).
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): move done on main (mapedit_1114_midgewater_bridge.json); the fake trail to the west link is code (FIX.500). Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): move done on main (hand_20261114_midgewater_bridge.json); the fake trail to the west link is code (FIX.500). Not staged.
 
-Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): move and trail on main: the half-room move is in mapedit_1114_midgewater_bridge.json and the fake trail from 4920 west to 4921 was fixed by FIX.500 (done), per the coordinator; no new edit.
+Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): move and trail on main: the half-room move is in hand_20261114_midgewater_bridge.json and the fake trail from 4920 west to 4921 was fixed by FIX.500 (done), per the coordinator; no new edit.
 Capture rooms: 4920 4921
 
 ## Unstaged 2026-12-02 (FIX.791)
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_midgewater_bridge.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_midgewater_bridge.json

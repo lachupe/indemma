@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:threshold-to-a-shelter holds the four rooms (Threshold 98196, A Reconstructed Shelter 98197, the roofs 98198 and 98199) as one instance entered north from Narrow Dale 98043, the roof's way up to Dried Sea of Grass 98110 its second way. Spec tools/place_by_hand/mapedit_1119_dried_sea.json. Undo: drop the space entry, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:threshold-to-a-shelter holds the four rooms (Threshold 98196, A Reconstructed Shelter 98197, the roofs 98198 and 98199) as one instance entered north from Narrow Dale 98043, the roof's way up to Dried Sea of Grass 98110 its second way. Spec tools/place_by_hand/hand_20261119_dried_sea.json. Undo: drop the space entry, apply again. Visual acceptance: pending.

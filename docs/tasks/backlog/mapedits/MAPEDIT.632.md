@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-Burned Plains 117131 stands at least 6.0 (about twenty feet) over Depositioned Plains 117145 (height statement HS.666 in data/overlays/heights_hand.json), so the side between them is a drop; the frontage hut the words put on 117145's east side is taken out (kind hut suppressed in the room), the Abandoned Hut stays drawn in 117131. If the drop is not drawn as a cliff face, that is FIX.499 (a named cliff not drawn). Undo: drop HS.666 and bake again; drop the 117145 line from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+Burned Plains 117131 stands at least 6.0 (about twenty feet) over Depositioned Plains 117145 (height statement HS.666 in data/overlays/heights_hand.json), so the side between them is a drop; the frontage hut the words put on 117145's east side is taken out (kind hut suppressed in the room), the Abandoned Hut stays drawn in 117131. If the drop is not drawn as a cliff face, that is FIX.499 (a named cliff not drawn). Undo: drop HS.666 and bake again; drop the 117145 line from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 
@@ -99,4 +99,4 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_fornost_road.json; BUT stage_note: acceptance 2026-11-14: broken, see the reco
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_fornost_road.json; BUT stage_note: acceptance 2026-11-14: broken, see the reco

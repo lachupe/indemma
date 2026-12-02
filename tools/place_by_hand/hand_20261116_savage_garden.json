@@ -1,0 +1,20 @@
+{
+	"name": "hand-20261116-savage-garden",
+	"who": "the user, 2026-11-15 (MAPEDIT.838)",
+	"rooms": [],
+	"spaces": {
+		"space:ruins-of-a-keep": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.838 (the user, 2026-11-15, at An Overgrown Stone Well 77054: \"77054 north should not be a miniature, part of the instance, west too.\"): the keep north of the well (Ruins of a Keep 116454 and its storeys, 11 rooms), which the rules drew as a keep of its own inside the Savage Garden, is turned down: its rooms are rooms of the Savage Garden instance (space:savage-garden, which holds them all already), on their own cells and storeys. Undo: drop this line (spec hand-20261116-savage-garden)"
+		},
+		"space:a-ruined-stable": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.838 (the user, 2026-11-15, at An Overgrown Stone Well 77054: \"77054 north should not be a miniature, part of the instance, west too.\"): the ruined stable west of the well (Overgrown Castle Yard 77055 and its other room), a house of its own in the rules, is turned down: its rooms are rooms of the Savage Garden instance (space:savage-garden), no door standing free at 77054 west. Undo: drop this line (spec hand-20261116-savage-garden)"
+		}
+	},
+	"watch": [
+		77054,
+		116454,
+		77055
+	]
+}

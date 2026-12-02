@@ -50,5 +50,5 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_emyn_cranny.json: space:dank-cave-2 turned down and its rooms (111548, 111549, 111554, 111555) added to space:emyn-nu-fuin: the cranny is part of the plateau's instance. Not done: the "proper new layout" of the zone, which waits for the user's own edit of it (111856, 111861, 112220, 112241, 112320 left as they are). Doubtful: the folded rooms take their own cells; overlaps not pictured.
+Edit: tools/place_by_hand/hand_20261116_emyn_cranny.json: space:dank-cave-2 turned down and its rooms (111548, 111549, 111554, 111555) added to space:emyn-nu-fuin: the cranny is part of the plateau's instance. Not done: the "proper new layout" of the zone, which waits for the user's own edit of it (111856, 111861, 112220, 112241, 112320 left as they are). Doubtful: the folded rooms take their own cells; overlaps not pictured.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

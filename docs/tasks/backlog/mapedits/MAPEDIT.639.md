@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-The Crude Shelter 118148 is an instance entered east from Dense Forest 118143, not a miniature (which drew its one room as a platform); its way in is a house (MAPEDIT.640). Undo: drop the space entry space:crude-shelter from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+The Crude Shelter 118148 is an instance entered east from Dense Forest 118143, not a miniature (which drew its one room as a platform); its way in is a house (MAPEDIT.640). Undo: drop the space entry space:crude-shelter from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 
@@ -89,7 +89,7 @@ The user's words (tools/accept.py, 2026-11-14-1722.json):
 Model request: `building:shelter-leaning-logs-woodsman` (stand-in made_hut_lean_to, new model P1) in docs/model-requests.md (2026-11-15)
 ## Outcome (redo) 2026-11-14 (branch mapedit/accept-redo-arch)
 
-Class fix, small: a place entered from a wood whose rooms' names say a shelter, a lean-to, a wigwam (data/vocab/room_words.json layout_placement.SHELTER_WORDS) is drawn as a lean-to of trunks: LayoutPlacement.forest_variant() gives the forest way-in its new variant lean_to before any other (whatever the place's terrain: a shelter's room is INDOORS), and PortalIcon.build_lean_to() draws 18 slim trunks from a ring on the ground leaning together to a point, a gap and a dark opening towards the front room ("dozens of slim, downed trunks are organised in a wide circle with their tops leaning against each other and forming a primitive shelter", 118143). The Crude Shelter's space now has the hand icon thicket (not house), so it takes that look. Not done: the wider pass the user describes (a nest or shelter named by a room's words in a direction, the small place there made an instance with its own icon, where today it is a prop or a room): it is a rule over the readings and the instance rules, bigger than this redo; proposed as a ticket. Drawing only: no land, heights or water change. Undo: set the space's icon back to house in tools/place_by_hand/mapedit_1114_fornost_road.json and apply it; revert the SHELTER_WORDS / lean_to change. Visual acceptance: pending (the package bake).
+Class fix, small: a place entered from a wood whose rooms' names say a shelter, a lean-to, a wigwam (data/vocab/room_words.json layout_placement.SHELTER_WORDS) is drawn as a lean-to of trunks: LayoutPlacement.forest_variant() gives the forest way-in its new variant lean_to before any other (whatever the place's terrain: a shelter's room is INDOORS), and PortalIcon.build_lean_to() draws 18 slim trunks from a ring on the ground leaning together to a point, a gap and a dark opening towards the front room ("dozens of slim, downed trunks are organised in a wide circle with their tops leaning against each other and forming a primitive shelter", 118143). The Crude Shelter's space now has the hand icon thicket (not house), so it takes that look. Not done: the wider pass the user describes (a nest or shelter named by a room's words in a direction, the small place there made an instance with its own icon, where today it is a prop or a room): it is a rule over the readings and the instance rules, bigger than this redo; proposed as a ticket. Drawing only: no land, heights or water change. Undo: set the space's icon back to house in tools/place_by_hand/hand_20261114_fornost_road.json and apply it; revert the SHELTER_WORDS / lean_to change. Visual acceptance: pending (the package bake).
 
 ## Verification 2026-11-15: failed
 
@@ -105,4 +105,4 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.639/118148-overview.png
 - <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.639/118148-close.png
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held (space:crude-shelter instance, lean-to way in from Dense Forest 118143, spec mapedit_1114_fornost_road.json); the verifier's picture missed the way in: capture from 118143. No edit. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held (space:crude-shelter instance, lean-to way in from Dense Forest 118143, spec hand_20261114_fornost_road.json); the verifier's picture missed the way in: capture from 118143. No edit. Visual acceptance: pending.

@@ -1,0 +1,36 @@
+{
+ "name": "hand-20261116-fallow-farmhouse",
+ "who": "the user, 2026-11-15 and 2026-11-17 (MAPEDIT.836; batch mapedit-1116, pack-1119)",
+ "rooms": [],
+ "spaces": {
+  "space:farm-track": {
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:117421 east",
+   "portals": {
+    "map:117421 east": {
+     "at": [
+      216.5,
+      -64.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.836 (the user, 2026-11-17 at the picture: \"we even have 2 icons. Could it be that this place consists of two instances? It should be merged into one. One icon placed in the middle\"; 2026-11-15: \"117432 ... could stand right in the middle of two rooms ... two entrances\"): the farm (Farm Track 117422, Farm Track before a Farmhouse 117423, the crops 117424 117427, the barn 117425, Back Fields 117426 and the farmhouse 117957 117958 117828) is entered from Farm Track 117421 (east, the track) and Fallow Fields 117432 (west, the lean-to); the two rooms stand side by side (216,-64 and 217,-64) and both ways point at the line between them, so one piece with two opposite entrances (Village_Hamlet_Two_Entrances) stands on that line (216.5,-64), a cell across. Undo: drop this line (spec hand-20261116-fallow-farmhouse)"
+    },
+    "map:117432 west": {
+     "look": "none",
+     "evidence": "MAPEDIT.836 (the user, 2026-11-15/17): Fallow Fields' way west into the lean-to is the second entrance of the same one piece, no model or icon of its own. Undo: drop this line (spec hand-20261116-fallow-farmhouse)"
+    }
+   },
+   "evidence": "MAPEDIT.836 (the user, 2026-11-17: \"It should be merged into one. One icon placed in the middle\"): the whole farm of nine rooms (the rules' displaced patch space:farm-track with the farmhouse nested in it) is one instance with two entrances, 117421 east (front) and 117432 west, drawn as one two-entranced piece between them. Undo: drop this line (spec hand-20261116-fallow-farmhouse)",
+   "model": "res://assets/props/meshy-mapedit-models/Village_Hamlet_Two_Entrances.glb"
+  },
+  "space:simple-farmhouse": {
+   "state": "rejected",
+   "origin": "hand",
+   "evidence": "MAPEDIT.836 (the user, 2026-11-17: \"we even have 2 icons ... It should be merged into one\"): the rules' house of the Simple Farmhouse (117957, 117958, 117828), nested in the farm, turned down: its rooms stay rooms of the farm's one instance (space:farm-track), no second instance or icon. Undo: drop this line (spec hand-20261116-fallow-farmhouse)"
+  }
+ }
+}

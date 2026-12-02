@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: the rooftop rooms are rooms of the city on storeys 2 and 3 over the streets they climb from (tharbad.json MAPEDIT.434/496); this pack moved them once more for MAPEDIT.566 and 567 (mapedit_1119_tharbad.json). Undo: drop those lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: the rooftop rooms are rooms of the city on storeys 2 and 3 over the streets they climb from (tharbad.json MAPEDIT.434/496); this pack moved them once more for MAPEDIT.566 and 567 (hand_20261119_tharbad.json). Undo: drop those lines. Visual acceptance: pending.

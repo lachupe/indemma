@@ -1,0 +1,27 @@
+{
+ "name": "hand-20261114-moria-hall",
+ "who": "the user, 2026-11-13 (mapedit request 709 in Moria; batch 8 of 2026-11-14)",
+ "queries": [
+  {
+   "frame": "space:moria",
+   "box": [
+    135,
+    -208,
+    138,
+    -206
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:34063",
+   "frame": "space:moria",
+   "fields": {
+    "suppress": [
+     "archway"
+    ]
+   },
+   "evidence": "MAPEDIT.709 (the user, 2026-11-13, at First Hall of Moria 34062: \"why is the archway west inserted without walls?\"): the free-standing archway on the open side between the two rooms of the First Hall (34062 west, 34063 east) came from 34063's words \"East and west, the roof soars high above, supported by lofty arches seemingly too slender to support the mountain above them\": the arches hold the hall's roof, they are no doorway, and the hall runs on west as one open passage, so no archway kind stands in 34063 (`suppress`). Decided by Fable, 2026-11-14: take the archway out, no walls round it (walls would close the hall's passage). Undo: drop this line"
+  }
+ ]
+}

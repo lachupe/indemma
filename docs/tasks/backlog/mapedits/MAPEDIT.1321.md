@@ -29,9 +29,9 @@ processing it; expand into a separate design only when the change needs one.
 Batch / shared handoff: <IDs or link; owner/worktree>
 Map identity: <when relevant>
 Authoring frame / displayed frame: <when relevant>
-Edit / owned layer entries: tools/place_by_hand/mapedit_1321.json: 110813 one cell -> [1.0, 1.5] (half a cell north), 110756 one cell ->
+Edit / owned layer entries: tools/place_by_hand/hand_mapedit.1321.json: 110813 one cell -> [1.0, 1.5] (half a cell north), 110756 one cell ->
 its north half [1.0, 0.5]. North because the words put the building "nested in a wind-sheltered nook" below the slope, and the river lies south.
-Undo: drop both lines of the spec (tag mapedit1321) from data/overlays/layout_hand.json.
+Undo: drop both lines of the spec (tag hand-mapedit.1321) from data/overlays/layout_hand.json.
 Undo restores: both rooms one whole cell, as MMapper places them.
 Dependencies / unresolved choices: <IDs or none>
 

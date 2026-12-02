@@ -79,7 +79,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (2026-11-17, mapedit/batch-875): The castle space space:the-entrance-hall-3 now starts at the outer gate: adds 11446, 11447, 11448, 11451, 11450, 11458, 11459 (and 11449, 11452 as the user's "etc"), rejects old-guardpost, old-barracks and the-castle-stables, front 99279 east, keep portal 5x5 at [233,-174] (spec mapedit_1116_castle_gate.json). Risk: the keep model stretched from 3x3 to 5x5. Undo: drop the spec. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
+Outcome (2026-11-17, mapedit/batch-875): The castle space space:the-entrance-hall-3 now starts at the outer gate: adds 11446, 11447, 11448, 11451, 11450, 11458, 11459 (and 11449, 11452 as the user's "etc"), rejects old-guardpost, old-barracks and the-castle-stables, front 99279 east, keep portal 5x5 at [233,-174] (spec hand_20261116_castle_gate.json). Risk: the keep model stretched from 3x3 to 5x5. Undo: drop the spec. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
 
 ## Acceptance 2026-11-17: done
 

@@ -1,0 +1,15 @@
+{
+	"name": "hand-20261116-chasm-protrusion",
+	"who": "the user, 2026-11-16 (MAPEDIT.851)",
+	"rooms": [],
+	"spaces": {
+		"space:a-small-cave": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.851 (the user, 2026-11-16, of one-room places entered from inside another place: \"If single rooms, just join them\", \"Or 1-3 rooms\"): A Small Cave 98065 (one room, west of A Protrusion in the Chasms Wall 98062) was a cave of its own inside the Protrusion's place (space:a-protrusion-in-the-chasms-wall, which holds it already); turned down, it is a room of that place and no free-standing rock entrance stands between them. Undo: drop this line (spec hand-20261116-chasm-protrusion)"
+		}
+	},
+	"watch": [
+		98062,
+		98065
+	]
+}

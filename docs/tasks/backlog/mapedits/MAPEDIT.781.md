@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): Superseded by MAPEDIT.783 ("nevermind previous ticket about this room"): the Stables are squeezed into A Large Field 1w, not with the Herbalist.
-Batch: spec tools/place_by_hand/mapedit_1115_rivendell.json (spec mapedit-1115-rivendell). Visual acceptance: pending.
+Batch: spec tools/place_by_hand/hand_20261115_rivendell.json (spec hand-20261115-rivendell). Visual acceptance: pending.

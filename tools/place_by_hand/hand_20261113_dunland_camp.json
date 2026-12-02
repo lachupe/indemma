@@ -1,0 +1,111 @@
+{
+	"name": "hand-20261113-dunland-camp",
+	"who": "the user, 2026-11-13 (mapedit batch 1113: MAPEDIT.572, 573; FIX.484)",
+	"queries": [],
+	"rooms": [
+		{
+			"room": "map:12855",
+			"frame": "space:a-small-encampment",
+			"was": [
+				309.0,
+				-191.0,
+				0
+			],
+			"fields": {
+				"culture": "dunlending",
+				"materials": {
+					"culture": "dunlending",
+					"floor": "earth",
+					"roof": "timber",
+					"evidence": "MAPEDIT.573 (the user, 2026-11-13, at A Small Encampment 12855: \"i bet this whole place has no paved road and no proper walls of stone. This is a dunlending place.\"): the camp's street is packed earth and its yards are fenced, as a Dunlending village's are (the camp's huts and corral already read dunlending; this street room named nobody). Undo: drop this line (spec hand-20261113-dunland-camp)"
+				}
+			},
+			"evidence": "MAPEDIT.573 (the user, 2026-11-13, \"i bet this whole place has no paved road and no proper walls of stone. This is a dunlending place.\"): A Small Encampment 12855 (terrain CITY, so the rules laid paving and stone) is a Dunlending place: its materials say culture dunlending and an earth floor, which the rules read as earth for the street and fences for the yards (MaterialRule.TIMBER_CULTURES, Settlements.timber_village()). Undo: drop this line (spec hand-20261113-dunland-camp)"
+		},
+		{
+			"room": "map:12857",
+			"frame": "space:a-small-encampment",
+			"was": [
+				308.0,
+				-192.0,
+				0
+			],
+			"fields": {
+				"culture": "dunlending",
+				"materials": {
+					"culture": "dunlending",
+					"walls": "timber",
+					"roof": "timber",
+					"state": "neglected",
+					"how": {
+						"walls": "stated",
+						"state": "stated",
+						"roof": "implied"
+					},
+					"evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): A Small Chicken Coop 12857, \"patched wooden walls\": a coop of the Dunlending camp (the corral 12856 east of it reads dunlending already), its reading as before plus the culture. Undo: drop this line (spec hand-20261113-dunland-camp)"
+				}
+			},
+			"evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): the coop gets the camp's culture (wooden walls as its reading says). Undo: drop this line (spec hand-20261113-dunland-camp) Round 2 (MAPEDIT.572, the user, 2026-11-14: \"12855 and 12856 must be one instance\"): the coop is a room of the camp's one instance now (frame space:a-small-encampment); the corral is no instance of its own. Undo: put frame space:a-small-corral back and drop the rejected corral space (spec hand-20261113-dunland-camp)"
+		},
+		{
+			"room": "map:13226",
+			"frame": "",
+			"was": [
+				312.0,
+				-180.0,
+				0
+			],
+			"fields": {
+				"culture": "dunlending",
+				"materials": {
+					"culture": "dunlending",
+					"walls": "earth",
+					"roof": "timber",
+					"state": "neglected",
+					"how": {
+						"culture": "region",
+						"walls": "stated",
+						"state": "stated",
+						"roof": "implied"
+					},
+					"evidence": "FIX.484 (the user, 2026-11-13, at 12864 Near an Encampment): A Decaying Hut 13226, \"walls made of large branches packed with dried mud\" in Dunland beside the Dunlending camp (12864: primitive huts of branches and dry mud): the reading said culture mannish, which drew a half-timbered town house; a hut of Dunlenders is drawn as the Dunlending house (Settlements.dunland_hut()). Undo: drop this line (spec hand-20261113-dunland-camp)"
+				}
+			},
+			"evidence": "FIX.484 (the user, 2026-11-13: the huts of 12864 drawn as a town house): 13226 A Decaying Hut is a hut of Dunlenders (culture dunlending, walls of branches and dried mud), so it is drawn as the Dunlending hut and not the mannish town house. Undo: drop this line (spec hand-20261113-dunland-camp)"
+		}
+	],
+	"spaces": {
+		"space:a-small-corral": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.572 round 2 (the user, 2026-11-14: \"12855 and 12856 must be one instance. The doors and entrances in this zone should be reviewed.\"): A Small Encampment 12855 and A Small Corral 12856 (and the coop 12857) are one instance, the camp's own (space:a-small-encampment, which already claims all six rooms); the corral's own instance (round 1, MAPEDIT.572 of 2026-11-13) is rejected, so its rooms stand on their MMapper cells (308,-191), (308,-192) in the camp's frame beside 12855 (309,-191). Undo: drop this line and the spec's space returns (see git history of this spec for the corral instance with the Dunland_Cattle_Byre model) (spec hand-20261113-dunland-camp)"
+		},
+		"space:inside-a-rough-shelter": {
+			"display": "instance",
+			"icon": "hut",
+			"model": "res://assets/props/meshy-generated/Hut_Round_Hide.glb",
+			"evidence": "MAPEDIT.573 (the user, 2026-11-14 acceptance, at A Small Encampment 12855: \"East should be a SMALL HUT, not numenorean stronghold\"): the east way from the camp street leads into Inside a Rough Shelter 12858 (\"the walls of the shelter are made from\" treated animal hides, with the Secret Winter Store 12859 beside it): a small Dunlending hide hut, drawn as the round hide hut model, not the rules house for the place. Undo: drop this entry (spec hand-20261113-dunland-camp)",
+			"front": "map:12855 east",
+			"portals": {
+				"front": {
+					"at": [
+						310.0,
+						-191.0
+					],
+					"size": [
+						0.7,
+						0.7
+					],
+					"facing": 270.0
+				}
+			}
+		}
+	},
+	"watch": [
+		12854,
+		12856,
+		12858,
+		12859,
+		12862,
+		12864
+	]
+}

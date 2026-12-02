@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): Dum Khazdul 50, 97313, 97325, 97326 one row north and 97328, 97327 one row north (the way north from 97328 now meets 97368); Dum Khazdul 51 with Ironworks 52 above it and 53 one north, Broad Tunnel 18057 two rows deep so its way north meets 50 and its way east still meets the Marble Staircase 18058 (18058 keeps its cell: 97309 holds the cell north of it).
-Batch: tools/place_by_hand/mapedit_1115_dwarven_stair.json (spec mapedit-1115-dwarven-stair); undo: drop the ten lines. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_dwarven_stair.json (spec hand-20261115-dwarven-stair); undo: drop the ten lines. Visual acceptance: pending.
 
 ## Acceptance 2026-11-17: broken
 
@@ -88,4 +88,4 @@ The user's words (tools/accept.py, 2026-11-17-1543.json):
 
 > almost but not quite, room 18058 must be moved 1n and the rooms may take their normal size
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the Marble Staircase 18058 one cell north (25,-44 of the halls' frame), the Broad Tunnel 18057 one cell again (24,-44) and Dum Khazdul 97309 one cell again (25,-43), so the rooms take their normal size and every way among them meets. Specs tools/place_by_hand/mapedit_1115_dwarven_stair.json (18057, 18058) and mapedit_1031_blue_mountains.json (97309). Undo: drop the 18058 line, put 18057's at [24,-44.5] size [1,2] and 97309's at [25,-43.5] size [1,2] back, apply both. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the Marble Staircase 18058 one cell north (25,-44 of the halls' frame), the Broad Tunnel 18057 one cell again (24,-44) and Dum Khazdul 97309 one cell again (25,-43), so the rooms take their normal size and every way among them meets. Specs tools/place_by_hand/hand_20261115_dwarven_stair.json (18057, 18058) and hand_20261031_blue_mountains.json (97309). Undo: drop the 18058 line, put 18057's at [24,-44.5] size [1,2] and 97309's at [25,-43.5] size [1,2] back, apply both. Visual acceptance: pending.

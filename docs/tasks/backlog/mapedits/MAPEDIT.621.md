@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-Edge of the Brush 117114 half a cell west (middle 222.5,-39), so its way south to Dense Bushes 117113 meets as well as its way north; the Wolves' Den's mouth moved with it into the west half of the old cell (221.75,-39; half a cell wide), clear of 117192 west of it. Undo: drop the 117114 line and the space entry space:wolves-den from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+Edge of the Brush 117114 half a cell west (middle 222.5,-39), so its way south to Dense Bushes 117113 meets as well as its way north; the Wolves' Den's mouth moved with it into the west half of the old cell (221.75,-39; half a cell wide), clear of 117192 west of it. Undo: drop the 117114 line and the space entry space:wolves-den from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 

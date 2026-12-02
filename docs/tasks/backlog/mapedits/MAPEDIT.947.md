@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:a-small-encampment is an instance drawn as a village icon (0.8 a side) in the free cell north of Track Leading to a Camp 12862 (317,-180), facing it; the stone dwelling's hut moved into the cell north of that (12861's own cell, MAPEDIT.944). Spec tools/place_by_hand/mapedit_1119_dunland_track.json. Undo: drop the space entry, apply again (--force). Left 2026-11-19: needs a model: the palisade icon (none exists; a row for docs/model-requests.md, not written by this pack). Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:a-small-encampment is an instance drawn as a village icon (0.8 a side) in the free cell north of Track Leading to a Camp 12862 (317,-180), facing it; the stone dwelling's hut moved into the cell north of that (12861's own cell, MAPEDIT.944). Spec tools/place_by_hand/hand_20261119_dunland_track.json. Undo: drop the space entry, apply again (--force). Left 2026-11-19: needs a model: the palisade icon (none exists; a row for docs/model-requests.md, not written by this pack). Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

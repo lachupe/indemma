@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Giant Pile of Garbage 114101 added to the same instance (its door north from Falling Ridge 114098 is a second way in). The outpost's entrance stands in the free north half of the cell the garbage left (483,-154.75), between Falling Ridge's door south and Brush Maze's hidden door north. Spec mapedit_1119_dol_guldur.json. Undo: drop the hidden-orkish-outpost line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Giant Pile of Garbage 114101 added to the same instance (its door north from Falling Ridge 114098 is a second way in). The outpost's entrance stands in the free north half of the cell the garbage left (483,-154.75), between Falling Ridge's door south and Brush Maze's hidden door north. Spec hand_20261119_dol_guldur.json. Undo: drop the hidden-orkish-outpost line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

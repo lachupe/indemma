@@ -1,0 +1,80 @@
+{
+ "name": "hand-20261116-hidden-trail",
+ "who": "the user, 2026-11-16 (mapedit request 886 at A Hidden Trail 17719; batch mapedit-1116)",
+ "rooms": [
+  {
+   "room": "map:2723",
+   "frame": "",
+   "at": [
+    182,
+    -68,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the end of the Hidden Trail (2723, below A Valley 2609 by the hidden door) in the world at its MMapper cell, a trail between trees. Undo: drop this line"
+  },
+  {
+   "room": "map:2722",
+   "frame": "",
+   "at": [
+    183,
+    -68,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the Hidden Trail 2722 in the world at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:2724",
+   "frame": "",
+   "at": [
+    184,
+    -68,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the Hidden Trail 2724 in the world at its MMapper cell. Undo: drop this line"
+  },
+  {
+   "room": "map:17719",
+   "frame": "",
+   "at": [
+    185,
+    -68,
+    0
+   ],
+   "size": [
+    1,
+    1
+   ],
+   "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the trail room whose east way leads into the tunnel 2725, MMapper drew it ten cells east of 2724 (194,-67); it stands in line east of 2724 on row -68, the last trail cell before the Tunnel in the Hills instance, whose way in is now this room's east side. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:a-tunnel-in-the-hills": {
+   "display": "instance",
+   "name": "A Tunnel in the Hills",
+   "add": [
+    "mume:13133838",
+    "mume:3405010",
+    "mume:15013023"
+   ],
+   "remove": [
+    "map:2723",
+    "map:2722",
+    "map:2724",
+    "map:17719"
+   ],
+   "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the four Hidden Trail rooms leave the tunnel instance; its way in from the trail is then 17719 east. Undo: drop this line (the space keeps its display, name and the three Abandoned Hobbit Holes it had added by hand; this line replaces the older hand line of the space, so apply it with --force and take out the three old local lines of 2722, 2723, 2724 first)"
+  }
+ }
+}

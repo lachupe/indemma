@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-A crack into the castle's Flooded Basement 116952 stands in the north-west corner of Fast Flowing River 116953 (213.75,-37.75; 0.375 a side), opening east to the river, its look a fissure (hand site in data/overlays/instances_hand.json); the river and the water under the bridge are as they were. Undo: drop the portal map:116953 west of space:dark-entryway from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again; drop the row space:dark-entryway from data/overlays/instances_hand.json. Visual acceptance: pending.
+A crack into the castle's Flooded Basement 116952 stands in the north-west corner of Fast Flowing River 116953 (213.75,-37.75; 0.375 a side), opening east to the river, its look a fissure (hand site in data/overlays/instances_hand.json); the river and the water under the bridge are as they were. Undo: drop the portal map:116953 west of space:dark-entryway from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again; drop the row space:dark-entryway from data/overlays/instances_hand.json. Visual acceptance: pending.
 
 Found refresh 2026-11-14 (landing m1114b2): with this batch's layer the rules split the basement and the four rooms beneath the ruins off the keep as a new cave space:the-road-to-fornost (flagged "opens into a building"); the split follows unrelated hand changes too (the Old Druid's House's display alone gives it), so it is the rules' merge of a place found in two pieces, not this edit. The spec rejects space:the-road-to-fornost by hand and adds the five rooms to space:dark-entryway, so the keep keeps its 15 rooms plus Gates of a Ruined Castle; the found dry run has 0 flagged entries. Undo: drop the space:the-road-to-fornost entry and the five rooms of the add from the spec, apply it again.
 
@@ -107,5 +107,5 @@ Capture rooms: 116953
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_fornost_road.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_fornost_road.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco
 - the branch field was: mapedit/pack-1119

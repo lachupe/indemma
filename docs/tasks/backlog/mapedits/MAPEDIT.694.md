@@ -78,6 +78,6 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 6 of 2026-11-14, branch mapedit/batch6-caves)
 
 A Hidden Pool 5406 is in the cave's instance, one storey straight over A Hollowed-out Ridge 5405 (5405's way up;
-"Dipping slightly below the pool"), spec tools/place_by_hand/mapedit_1114_hollow_ridge.json. Its hidden way south to A Small Levee 5407 (in the world) is a way out with
+"Dipping slightly below the pool"), spec tools/place_by_hand/hand_20261114_hollow_ridge.json. Its hidden way south to A Small Levee 5407 (in the world) is a way out with
 no model on 5407's side.
 Undo: take map:5406 out of `space:a-hollow-ridge`'s rooms and drop its line. Visual acceptance: pending.

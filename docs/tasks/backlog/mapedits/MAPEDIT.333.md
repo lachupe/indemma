@@ -79,7 +79,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch mapedit-1107-tharbad (branch mapedit/1107-tharbad, 2026-11-07): spec mapedit_1031_west_lhun.json: the tree hut's portal at 39.3,-53 (554's east edge), 0.5 wide. Undo: drop the line from its spec. Visual acceptance: needs-verification (the user's look).
+Outcome / batch / undo / visual acceptance: batch mapedit-1107-tharbad (branch mapedit/1107-tharbad, 2026-11-07): spec hand_20261031_west_lhun.json: the tree hut's portal at 39.3,-53 (554's east edge), 0.5 wide. Undo: drop the line from its spec. Visual acceptance: needs-verification (the user's look).
 
 ## Related
 

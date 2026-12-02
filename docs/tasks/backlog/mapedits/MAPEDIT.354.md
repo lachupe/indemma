@@ -79,9 +79,9 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Entrance-to-the-ruins drawn as an instance with the village icon (ruined settlement); a ruined-village model is wanted (model request). Spec tools/place_by_hand/mapedit_1107_greenway.json (batch mapedit-1107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Entrance-to-the-ruins drawn as an instance with the village icon (ruined settlement); a ruined-village model is wanted (model request). Spec tools/place_by_hand/hand_20261107_greenway.json (batch hand-20261107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
 
-Triage 2026-11-07: batch mapedit-1107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).
+Triage 2026-11-07: batch hand-20261107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).
 
 ## Acceptance 2026-11-15: broken
 
@@ -103,4 +103,4 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greenway.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_greenway.json

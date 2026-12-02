@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): On Top of a Crumbling Tower 13663 is a one-room hand instance space:crumbling-tower-1119, entered up from Below a Crumbling Tower 13065 and drawn there as a tower (0.5 a side), not a room floor over the hill. Spec tools/place_by_hand/mapedit_1119_dunland_track.json. Undo: drop the space entry, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): On Top of a Crumbling Tower 13663 is a one-room hand instance space:crumbling-tower-1119, entered up from Below a Crumbling Tower 13065 and drawn there as a tower (0.5 a side), not a room floor over the hill. Spec tools/place_by_hand/hand_20261119_dunland_track.json. Undo: drop the space entry, apply again. Visual acceptance: pending.

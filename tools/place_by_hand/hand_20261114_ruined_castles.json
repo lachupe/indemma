@@ -1,0 +1,69 @@
+{
+	"name": "hand-20261114-ruined-castles",
+	"who": "the user, 2026-11-13 (mapedit requests 671, 685 of the evening walk; batch 5 of 2026-11-14)",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:cellar-of-a-citadel": {
+			"name": "Cellar of a Citadel",
+			"rooms": [
+				"map:4598",
+				"map:4599",
+				"map:4600",
+				"map:4601"
+			],
+			"display": "instance",
+			"front": "map:4574 down",
+			"icon": "cave",
+			"stairwell_model": "res://assets/props/meshy-entrances/Ruined_Catacomb_Entrance.glb",
+			"evidence": "MAPEDIT.671 (the user, 2026-11-13, at Cellar of a Citadel 4598: \"make this and rooms E E N all one instance\"): the cellar 4598, its east way the Crypts of a Citadel 4599, east again 4600, and north 4601 (Deep inside the Crypts) are one instance entered by the old stone stairs down from the Ruins of a Citadel 4574. Undo: drop this entry (spec hand-20261114-ruined-castles) and apply again. The way down keeps the ruined catacomb entrance a hand stood there on 2026-10-10 (172edd05f: the user, \"The 27 clear ones\"), which the forced apply of this spec in package m1114p4c dropped (FIX.593)."
+		},
+		"space:the-old-castle-s-tower": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.685 (the user, 2026-11-13, at Before the Castle Gate 5049: \"i guess the whole place south should be an instance, otherwise it takes too much space on the map\"): the yard, walls and tower stack (FIX.125 P5, castle-lonelands) is now part of the one instance space:the-old-castle-of-the-lone-lands. Undo: drop this line and the instance (spec hand-20261114-ruined-castles) and apply castle-lonelands again."
+		},
+		"space:corridor": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.685 (the user, 2026-11-13): the rules' keep miniature (Corridor, 13 rooms behind the Castle Square) is now part of the one instance space:the-old-castle-of-the-lone-lands. Undo: drop this line and the instance (spec hand-20261114-ruined-castles)."
+		},
+		"space:the-old-castle-of-the-lone-lands": {
+			"name": "the Old Castle of the Lone-lands",
+			"rooms": [
+				"map:5048",
+				"map:5047",
+				"map:5046",
+				"map:5045",
+				"map:5094",
+				"map:5086",
+				"map:5087",
+				"map:5088",
+				"map:5089",
+				"map:5091",
+				"map:5092",
+				"map:5093",
+				"map:5095",
+				"map:5096",
+				"map:5097",
+				"map:5098",
+				"map:5099",
+				"map:5100",
+				"map:103448"
+			],
+			"display": "instance",
+			"family": "space",
+			"front": "map:5049 south",
+			"icon": "gate",
+			"evidence": "MAPEDIT.685 (the user, 2026-11-13, at Before the Castle Gate 5049: \"i guess the whole place south should be an instance, otherwise it takes too much space on the map\"; MAPEDIT.683: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin\"): everything south of the broken portcullis 5049: the Old Castle Gate 5048, the Castle Yard 5047 with the walls 5046 and the tower 5045 up from it, the Old Stone Building 5094, the Castle Square 5086 and the keep (Entrance to the Castle Keep 103448 and the 12 rooms of its halls, kitchen, throne-hall, dungeon and prison cell), one ruined Numenorean castle. Its look (ruined Numenorean walls, floor, stairs up) waits on the ruin kit: docs/model-requests.md. Undo: drop this entry and the two rejections (spec hand-20261114-ruined-castles), then apply castle-lonelands again."
+		}
+	},
+	"watch": [
+		5049,
+		5048,
+		5086,
+		4574,
+		4598,
+		5054,
+		5050,
+		5051
+	]
+}

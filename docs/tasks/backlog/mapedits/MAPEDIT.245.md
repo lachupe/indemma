@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Became the legend home `space:shaodan-s-garden-cottage-home` (display instance/legendhome, family legend), 1 room: 108327 Shaodan's Garden Cottage. Front: 1698 Vegetable Garden, west way, drawn only as a door in that room's side, taking no cell. Taken out of space:elven-village; the house is a door in the side of its village room, no longer a cell of the Grey Havens. Spec: tools/place_by_hand/mapedit_1101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:shaodan-s-garden-cottage-home` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
+Became the legend home `space:shaodan-s-garden-cottage-home` (display instance/legendhome, family legend), 1 room: 108327 Shaodan's Garden Cottage. Front: 1698 Vegetable Garden, west way, drawn only as a door in that room's side, taking no cell. Taken out of space:elven-village; the house is a door in the side of its village room, no longer a cell of the Grey Havens. Spec: tools/place_by_hand/hand_20261101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:shaodan-s-garden-cottage-home` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

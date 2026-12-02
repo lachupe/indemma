@@ -73,7 +73,7 @@ elven-temple request, with the instance made now and the entrance model swapped 
 
 Updated: 2026-11-10 CET
 Commit: branch mapedit/tharbad-eregion-1109 (see the hand-over)
-Implemented: tools/place_by_hand/mapedit_1109_tharbad_eregion.json: space:alkarambar (12344 + 12345, the rules' space) display instance, front 12343 north (the door; the record's 'south' is 12344's way out to 12343), entrance model res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb (building:temple-ancient-stone; the user, 2026-11-10: 'Stone temple now, elven later'). Row building:temple-elven added to docs/model-requests.md (owner coordinator, P2, requested; Meshy approved by the user 2026-11-10 for this one model; no model generated). Undo: drop the space line (spec mapedit-1109-tharbad-eregion).
+Implemented: tools/place_by_hand/hand_20261109_tharbad_eregion.json: space:alkarambar (12344 + 12345, the rules' space) display instance, front 12343 north (the door; the record's 'south' is 12344's way out to 12343), entrance model res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb (building:temple-ancient-stone; the user, 2026-11-10: 'Stone temple now, elven later'). Row building:temple-elven added to docs/model-requests.md (owner coordinator, P2, requested; Meshy approved by the user 2026-11-10 for this one model; no model generated). Undo: drop the space line (spec hand-20261109-tharbad-eregion).
 Validation: place_by_hand check; hand_edits_hold_smoke; see the hand-over
 Next action: user looks at it in game
 Blockers / unverified: the stone temple is 18 x 17 m on a default portal of 2 x 1 cells; size and look not inspected

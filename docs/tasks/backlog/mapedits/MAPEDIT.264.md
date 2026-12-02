@@ -79,7 +79,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Done by MAPEDIT.268: the camp is part of the Elven Village instance, where Smoking Chamber 1584 lies at (98,-82) storey -1, directly under Storage Tent 1590, by their up and down ways. The rule house space:storage-tent (a miniature) is rejected.
 
-Undo: drop the spec's lines (spec `tools/place_by_hand/mapedit_1101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
+Undo: drop the spec's lines (spec `tools/place_by_hand/hand_20261101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 1 Fornost, branch mapedit/batch1-fornost)
 
-Fixed by MAPEDIT.604's move: the cell east of By the Gate 3854 (218,-12) is now the Exercise Yard 3856 at full size (no miniature, no stretched Animal's Court), with no way between them, so the side is a closed side between two rooms. If it is still drawn open after the bake, it is the class FIX.496 (a side drawn open where the room has no exit), not this layout. Spec tools/place_by_hand/fornost_mapedit_1114.json (the yard's line). Undo: as MAPEDIT.604. Visual acceptance: pending (no captures taken; the preview bake checked the hand lines hold).
+Fixed by MAPEDIT.604's move: the cell east of By the Gate 3854 (218,-12) is now the Exercise Yard 3856 at full size (no miniature, no stretched Animal's Court), with no way between them, so the side is a closed side between two rooms. If it is still drawn open after the bake, it is the class FIX.496 (a side drawn open where the room has no exit), not this layout. Spec tools/place_by_hand/fornost_hand_20261114.json (the yard's line). Undo: as MAPEDIT.604. Visual acceptance: pending (no captures taken; the preview bake checked the hand lines hold).
 
 ## Acceptance 2026-11-14: broken
 

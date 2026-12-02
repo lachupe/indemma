@@ -79,7 +79,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Bottom of the Well 17874 now at (129,-84), storey -1, directly below Thinker's Hill 2123, whose way down leads to it (a well, a real stacked place). Its west way out to Forgotten Trail 2122 stays.
 
-Undo: drop the spec's lines (spec `tools/place_by_hand/mapedit_1101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
+Undo: drop the spec's lines (spec `tools/place_by_hand/hand_20261101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

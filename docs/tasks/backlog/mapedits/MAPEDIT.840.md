@@ -53,7 +53,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_hythe.json: space:hythe-on-the-celebrant drawn as an instance (display instance); its place is kept. Undo: drop the spec's line.
+Edit: tools/place_by_hand/hand_20261116_hythe.json: space:hythe-on-the-celebrant drawn as an instance (display instance); its place is kept. Undo: drop the spec's line.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.
 
 ## Acceptance 2026-11-17: broken
@@ -62,7 +62,7 @@ The user's words (tools/accept.py, 2026-11-17-1543.json):
 
 > similar as tharbad instance - the entrance is missing. a small hut may be placed here
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held: after the acceptance of 2026-11-17 the icons batch (f02e56ff7) gave the hythe its entrance, the white elven boathouse Hythe_Boathouse_Elven at 21446 east, and 28298faf2 (2026-11-17 late) moved the model from the front portal (where nothing drew it) to the space's `model`, so it is drawn (spec mapedit_1116_hythe.json, no drift). Nothing more to write. Undo: as those commits. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held: after the acceptance of 2026-11-17 the icons batch (f02e56ff7) gave the hythe its entrance, the white elven boathouse Hythe_Boathouse_Elven at 21446 east, and 28298faf2 (2026-11-17 late) moved the model from the front portal (where nothing drew it) to the space's `model`, so it is drawn (spec hand_20261116_hythe.json, no drift). Nothing more to write. Undo: as those commits. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 
