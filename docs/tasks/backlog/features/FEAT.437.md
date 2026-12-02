@@ -60,6 +60,13 @@ Slice 3, examine (branch feat/inplay-437-examine): the name, then the condition 
   other verbs by the subject; the action column goes under the left one where the region is narrower than both
   (stack()). examine_popup_smoke's mark press had looked the button up as "mark.friend" (Godot names it "mark_friend")
   and so never ran: it runs now. Tests: examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke.
+Slice 9, menus (branch feat/inplay-437-menus): the drop-downs' items hold the label alone and draw the key in the
+  menu's own right-aligned key column, as a shortcut switched off (EdgeMenu.show_key(); never acted on by the menu, so
+  no key acts twice), the tick in its column as before; menus opened at the pointer (room, group frames, inventory and
+  its fill menu) open through WindowPlace.menu_at(): flipped left/up at the window's edges, kept inside. Not moved: the
+  rare items -- the registry's tree already keeps Developer entries in their submenu and the Game menu at five; no
+  entry was found that a player would miss. Carries slice 5's menu_smoke fix (Exit client), the same commit.
+  Tests: menu_smoke (key column, switched off), context_menu_smoke (flip rule, the room menu inside the window).
 Slice 8, zone card (branch feat/inplay-437-zone): the Zone's name first (as it was); where the room beside the room
   panel cannot hold the painting at its least height beside the text, the card stacks: the painting with its credit
   under it, over the text, a column wide, the painting at most half the height (stack(), fit_stacked()); side by side
