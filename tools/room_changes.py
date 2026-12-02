@@ -3,6 +3,7 @@
 
     python3 tools/room_changes.py plan --base=REV --out=PLAN.json BRANCH [BRANCH ...]   # prints the rooms, comma-joined
     python3 tools/room_changes.py judge --plan=PLAN.json --before=B.json --after=A.json [--head=HEAD]
+    python3 tools/room_changes.py sides --print=PRINT.json [--bin=data/world/side_pieces.bin]   # adds the baked sides
     python3 tools/room_changes.py show ID
 
 tools/land_package.sh runs it around a package: `plan` reads the `Fixes:` trailers of each branch's own commits
@@ -57,6 +58,61 @@ def plan(root: Path, base: str, branches: list[str]) -> dict[str, list[str]]:
     return {ident: rooms for ident, rooms in out.items() if rooms}
 
 
+# side_pieces.bin's header sections keyed by an edge key: what the bake decided for a side besides its pieces (a hold and its
+# reason, a ring, an entrance row, a way over or beside it, an open or inside-only side). Lists of keys say the same by
+# membership. Any of them changing is a change of the room's side.
+KEYED = ("held", "ring", "entrances", "over_ways", "twin_ways", "open_sides", "bodies", "inside_only", "past_stretch")
+LISTED = ("city", "interface", "land", "model_unreached", "tower_ways")
+
+
+def side_lines(head: dict, rec, rooms: set[str]) -> dict[str, list[str]]:
+    """{room: [one line per baked side of the room]} from side_pieces.bin's header and records (the bake's one record of
+    what stands on a side; FIX.791 step 5b: the room print builds each room alone and never sees it, so a fix that changes
+    only a side was judged unchanged, MAPEDIT.1322 on recs2). A line names the edge key, the pieces (count, a hash of mesh,
+    role, place and size of each), and every header section that names the key."""
+    import hashlib  # noqa: PLC0415
+    keys = head["edges"]
+    wanted = {}
+    for index, key in enumerate(keys):
+        for face in key.split("|"):
+            room = face.split(":", 1)[0]
+            if room in rooms:
+                wanted.setdefault(index, set()).add(room)
+    pieces: dict[int, list] = {index: [] for index in wanted}
+    meshes = head["meshes"]
+    if len(rec) and wanted:
+        import numpy as np  # noqa: PLC0415
+        for i in np.nonzero(np.isin(rec["edge"], np.array(sorted(wanted), dtype=rec["edge"].dtype)))[0]:
+            r = rec[int(i)]
+            pieces[int(r["edge"])].append((str(meshes[int(r["mesh"])]), int(r["role"]), int(r["x"]), int(r["y"]), int(r["z"]),
+                                           int(r["yaw"]), int(r["w"]), int(r["h"])))
+    listed = {name: set(head.get(name) or []) for name in LISTED}
+    out: dict[str, list[str]] = {}
+    for index, owners in sorted(wanted.items()):
+        key = keys[index]
+        found = sorted(pieces[index])
+        digest = hashlib.sha1(json.dumps(found).encode()).hexdigest()[:12]
+        said = {name: (head.get(name) or {}).get(key) for name in KEYED if key in (head.get(name) or {})}
+        said.update({name: True for name in LISTED if key in listed[name]})
+        line = "baked side %s pieces %d %s %s" % (key, len(found), digest, json.dumps(said, sort_keys=True, default=str))
+        for room in owners:
+            out.setdefault(room, []).append(line)
+    return {room: sorted(lines) for room, lines in out.items()}
+
+
+def add_sides(print_file: Path, side_bin: Path) -> int:
+    """Append each printed room's baked side lines (side_lines()) to its print; the rooms given lines."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import place_walls_census  # noqa: PLC0415  (read_pieces(): the reader of side_pieces.bin)
+    prints = json.loads(print_file.read_text())
+    head, rec = place_walls_census.read_pieces(str(side_bin))
+    lines = side_lines(head, rec, set(prints))
+    for room, extra in lines.items():
+        prints[room] = list(prints[room]) + extra
+    print_file.write_text(json.dumps(prints, indent=1, sort_keys=True) + "\n")
+    return len(lines)
+
+
 def judge(planned: dict[str, list[str]], before: dict, after: dict, sha: str, out: Path,
           landed: set[str] | None = None) -> dict[str, bool]:
     """Write out/<ID>.json per ticket (of `landed`, when given) whose rooms were printed; ticket -> changed."""
@@ -96,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("plan", "before", "after"):
         judging.add_argument(f"--{name}", type=Path, required=True)
     judging.add_argument("--head", default="HEAD")
+    siding = sub.add_parser("sides")
+    siding.add_argument("--print", dest="print_file", type=Path, required=True)
+    siding.add_argument("--bin", type=Path, default=ROOT / "data/world/side_pieces.bin")
     showing = sub.add_parser("show")
     showing.add_argument("id")
     args = parser.parse_args(argv)
@@ -112,6 +171,9 @@ def main(argv: list[str] | None = None) -> int:
         result = judge(read[0].get("tickets", {}), read[1], read[2], head[:12], changes_dir(), landed)
         for ident, value in sorted(result.items()):
             print(f"{ident}: {'changed' if value else 'UNCHANGED'}")
+        return 0
+    if args.command == "sides":
+        print("baked sides added to %d rooms" % add_sides(args.print_file, args.bin))
         return 0
     value = changed(args.id)
     print({True: "changed", False: "unchanged", None: "no print"}[value])
