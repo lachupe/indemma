@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "09551089bd340845f7d07f250fa64b03"
 requested_at: "2026-10-31T14:47:56Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e2_harlond.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.235 — my read or this room and rooms W W S is that the climb always leads up a bit and then you jump down 
@@ -103,3 +100,10 @@ Capture rooms: 113715
 ## Root cause (2026-12-02)
 
 Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e2_harlond.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the branch field was: mapedit/pack-1119

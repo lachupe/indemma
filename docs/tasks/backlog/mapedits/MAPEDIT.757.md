@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "64ceaff15a5b86e9c432b65d81bb7f74"
 requested_at: "2026-11-14T17:01:33Z"
-stage: "shots"
-stage_note: "already on main, evidence in the record (map-edit worker 2026-12-01)"
 ---
 
 # MAPEDIT.757 — the last bridge icon is a bit too wide. i mean in X axis. it takes like 2 rooms. Its western part is
@@ -84,3 +82,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): main already does it: MAPEDIT.1147 (the user, 2026-11-22) drew the Last Bridge 5549 by its own model at 0.85 (23.2 m, its ends 3.6 m into 5548 and 5550; data/props/bridges.json model_scale, model_yaw 5), and HS.696 holds the east bank Junction to an Inn 5550 level with the deck, so the 1 m drop to the trail is gone. Staged shots for the verifier's look.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main, evidence in the record (map-edit worker 2026-12-01)

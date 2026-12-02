@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a99a3c71c842b27683a3f3d100a9d2a8"
 requested_at: "2026-11-14T16:09:34Z"
-stage: "shots"
-stage_note: "done already on main (see the record's 2026-12-01 note)"
 ---
 
 # MAPEDIT.733 — north is FOR SURE not secret exit. Research, why we have walls covering exits
@@ -87,3 +85,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Done already on main by the rule: FIX.512 (366df23ff, decided by Fable 2026-11-14, naming MAPEDIT.732-734) draws a nameless door in a built wall, HIDDEN or not, as the kit's door, no flush slab. 5098 north (End of Hallway 5092, "a small broken door to the south") is such a door; the map flags it HIDDEN, so it shows once found or with Discovery off. Staged shots, as MAPEDIT.732.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done already on main (see the record's 2026-12-01 note)

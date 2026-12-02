@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0d9bdc7f3dff22ae80b55f550356ea24"
 requested_at: "2026-11-17T21:25:06Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.954 — the city walls here also have a gap between the room and the wall. THis is nopt bad per se, but it l
@@ -82,3 +80,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "28058888affd8dea40ee9a324165c5a3"
 requested_at: "2026-10-31T14:41:31Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.234 — exit north in this room looks quite passable, whilst it really isnt
@@ -100,3 +98,9 @@ Look 2026-11-22 (o234): north still a green slope beside a rock face; heights qu
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Hand cliff fact and HS.674 landed (1bbb54ad2); acceptance 2026-11-15 'still looks passable, sloppy slope'; walls worker look 2026-11-22: north still a green slope beside a rock face, a heights question. Owner: other: heights/sides (HS.674). Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

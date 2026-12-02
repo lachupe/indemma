@@ -6,8 +6,6 @@ priority: "P3"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.66"
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.48"
 ---
 
 # MAPEDIT.66 — Angmar citadel: a complete rework as the Witch-king's seat, not a regular city; the skull over the gate at 102823
@@ -55,3 +53,9 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 Triage 2026-11-07 (map-edit coordinator): another track's: models FEAT.178.
 
 Capture rooms: 102823
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.48

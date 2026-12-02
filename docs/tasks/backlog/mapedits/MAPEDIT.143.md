@@ -8,8 +8,6 @@ legacy_id: "MAPEDIT.143"
 owner: "unassigned"
 request_id: "01efc2f1e2265791b2fb36cb6d16444c"
 requested_at: "2026-10-26T16:31:17Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.143 — this room makes it very hard to recognize that there is no way S and E
@@ -82,3 +80,9 @@ Triage 2026-11-07 (map-edit coordinator): another track's: sides.
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o143): south and east are cliff faces with boulders on a mountain; reads closed-ish. For the user's look. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

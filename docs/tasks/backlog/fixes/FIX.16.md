@@ -1,7 +1,7 @@
 ---
 id: "FIX.16"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.16"
@@ -9,8 +9,6 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "2491-2527"
-stage: "shots"
-stage_note: "landed on main: e8d657625 (2026-10-04) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.16 Modern combat messages
@@ -70,3 +68,9 @@ The following is dated source material; the triage above and current decisions/c
   - **Open questions:** does live `Room.Chars` name a player "*Jones the Mountain Troll*" or
     "*Jones*"? Everything that names another player resolves on it (*live*, L). Does the live
     stream wrap or glue lines at all (*live*)?
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: e8d657625 (2026-10-04) names it; nothing reopened it (ticket cleanup 2026-12-01)

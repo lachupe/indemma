@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "db99fecfaae6284b3861facbd8636ff4"
 requested_at: "2026-11-09T22:44:18Z"
-stage: "shots"
-branch: "mapedit/me1115a@5d6522a92"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.535 — place this room storey below. It may be north of the previous, but keep it one level lower
@@ -91,3 +88,11 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 The user: "When in upper room, the north down room is a blue square, flickering a bit". The cache stood one storey down AND one cell north of the tent (a diagonal way down), so from the tent its cell showed an unfloored hole into the lower storey. The ask was "place this room storey below. It may be north of the previous" (north optional): the hand place (mume:8178697 local, spec mapedit-1110-eregion-village) is dropped, the house's own layout stacks the cache straight under the tent again (303,-175,-1), a plain cellar below. The line is removed from the spec and from layout_hand. Undo: put the room line back from git history of the spec and apply.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/me1115a@5d6522a92
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

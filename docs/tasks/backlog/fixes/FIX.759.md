@@ -8,6 +8,7 @@ renamed_from: []
 owner: "UI Fixes (arch)"
 stage: "user"
 stage_note: "verified 2026-12-02: keeper_card_smoke passes on main (164 checks), fix/busy-before-gate landed (UI Fixes)"
+proven: "2ee3a12a30ec 2026-12-02 auto_gate_smoke,keeper_card_smoke,trade_windows_smoke"
 ---
 
 # FIX.759 — keeper_card_smoke red on main: a click while a trade runs says 'the room is not quiet (trade running)' instead of naming what MMapper is finishing

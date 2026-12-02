@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "589f9ed937b53f98cd6417ad88f4bce5"
 requested_at: "2026-11-07T17:40:42Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.505 — what are this green stones to the north in this room? Why so acid green?
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## fix/ground-bumps 2026-11-22 (A9 ground bumps worker)
 
 Looked (main 6ff034652; picture t505-5323.png): no acid green stones north of A Circle of Trees 5323 on current main (grey boulders and the same flat-topped rock blocks on the hill as MAPEDIT.502). Likely gone with the muted rock colours; stays for the verifier's picture. Not a ground bump.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

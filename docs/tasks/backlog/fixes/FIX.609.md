@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 branch: "fix/reds-a@2bcd7fbde"
 stage_note: "verified by shots 2026-11-25: a stale test fixed (demo_studio_smoke reads the named-mob table); no look"
+verified_before: "2026-12-02"
 ---
 
 # FIX.609 — demo_studio_smoke named Tom Bombadil's old Meshy body; read his body from the named-mob table

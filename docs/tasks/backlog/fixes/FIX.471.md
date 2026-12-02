@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "live"
-stage_note: "live: after rent, the top line and the start card agree"
 ---
 
 # FIX.471 — Top line says MMapper disconnected while the start card says MMapper: ready
@@ -38,3 +36,10 @@ Implemented: see Acceptance
 Validation: quick_gate + handover_check on arch (see the PLEASE LAND line)
 Next action: land; next live check confirms it in the game
 Blockers / unverified: no live re-check (no live tests in this package)
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: live: after rent, the top line and the start card agree
+- its live check is still to do: live: after rent, the top line and the start card agree

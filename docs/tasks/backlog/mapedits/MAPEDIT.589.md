@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ba277cf3e2e9d6b492f3fadb7ffadbd4"
 requested_at: "2026-11-12T22:33:51Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.589 — this exit east should be more cliffy
@@ -90,3 +88,9 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

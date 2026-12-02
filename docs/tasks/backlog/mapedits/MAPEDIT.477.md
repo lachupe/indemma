@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0db8dfc840da4643be8e8868354a52e1"
 requested_at: "2026-11-07T17:15:27Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.477 — this room is also sinking
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-14 (arch): needs a look, put back open. The Sharp Knife Alley 11502 stands at 216,-196 by hand (MAPEDIT.419's south block one north); what sinks it is not in the hand data (the 11-07 triage proposed a hand elevation). Off-screen captures show the data collection dialog over the room today (FIX.514); after it, a capture of 11502 decides between a hand raise and a FIX.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

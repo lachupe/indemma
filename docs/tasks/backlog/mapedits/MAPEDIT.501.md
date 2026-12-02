@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "48d9a0d0609c186996a8a33aa35445c7"
 requested_at: "2026-11-07T17:36:49Z"
-stage: "user"
-branch: "feat/tharbad-icon"
 ---
 
 # MAPEDIT.501 — this and northern room should be both part of the city instance. The city may keep 2x2 icon space.
@@ -110,3 +108,10 @@ icon's west rim by the water in 11214-wide.
 ## Closing note (2026-11-29, Cities Icons)
 
 Waiting on the user's look. Two small things seen in the s1128l pictures, not fixed, for the user to weigh: the curtain walls next to the south gate stand tall against the gate, and an orange earth bank shows on the west rim. Fix only if the user asks.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `user` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: (none)
+- the branch field was: feat/tharbad-icon

@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/596-ground@33afff7f5"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit a89afb1e8; main commit ad8a1638a: FIX.596: hand fixes for the"
 ---
 
 # FIX.596 — Verifier red: Ground and heights disagree: room_ground() against resolve(), piers off the grid, water floors, road steps, hulls on nan ground, miniatures off the land
@@ -212,3 +209,10 @@ Pictures:
 - <storage>/ticket-shots/s1122i-a/FIX.596/709-close.png
 
 Capture rooms: 29991, 60190, 60191
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit a89afb1e8; main commit ad8a1638a: FIX.596: hand fixes for the
+- the branch field was: fix/596-ground@33afff7f5

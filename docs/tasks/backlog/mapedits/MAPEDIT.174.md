@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f3aa6b041eb314048c85064c913a8aa9"
 requested_at: "2026-10-31T11:45:02Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.174 — stalagmites here are carved into statues, see descs
@@ -82,3 +80,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Props: FEAT.61 (Blue Mountains props).
 
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.61.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -17,6 +17,7 @@ The screenshot check after a landing (pipeline stage `shots`; AGENTS.md "Integra
     python3 tools/verify_tickets.py capture [IDS... | --stage=shots] [--out=DIR] [--plan-only] [--local]
     python3 tools/verify_tickets.py judge DIR                 # the brief for the verifier agent, who writes DIR/verdicts.json
     python3 tools/verify_tickets.py apply DIR/verdicts.json   # on a branch: pass -> stage user, fail -> fixing (status open)
+    python3 tools/verify_tickets.py prove ID [ID...]          # not a map edit: its named tests pass on main -> proven, user
 `capture` reads each ticket (the request's viewed/current room, rooms named in the title, the user's words and the last
 broken acceptance, the sides named: north ... up, down), plans per room a play view towards each named side, the eyes facing
 that side, an overview and a close view, and takes them all in ONE off-screen Godot (tools/verify_capture.sh, a Light job in
@@ -40,6 +41,7 @@ ROOT = Path(os.environ.get("VT_ROOT") or Path(__file__).resolve().parent.parent)
 sys.path.insert(0, str(ROOT / "tools"))
 import task_index  # noqa: E402
 import accept  # noqa: E402
+import room_changes  # noqa: E402
 
 PLAY = re.compile(r"\b(hud|panel|menu|button|keys?|click|combat|inventory|equipment|settings|chat|tell|tooltip|font|camera|"
                   r"orb|minimap|login|account|character select|sound|window|combo|alias|group|prompt)\b", re.I)
@@ -288,7 +290,20 @@ def ticket_brief(row: dict, text: str) -> dict:
     return {"id": row["id"], "kind": row["kind"], "title": row["title"], "stage": row.get("stage", ""),
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
             "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
-            "outcome": outcome, "earlier_failures": len(failed), "path": row["path"]}
+            "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
+            "request_picture": request_picture(text), "changed": room_changes.changed(row["id"])}
+
+
+def request_picture(text: str) -> str:
+    """The player's picture when asking, kept with the ticket (tools/finds.py, FIX.791 step 5), as a path on this machine;
+    empty when the ticket has none or this machine does not hold keep/."""
+    match = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
+    if not match:
+        return ""
+    sys.path.insert(0, str(ROOT))
+    from bake import paths  # noqa: PLC0415
+    path = Path(paths.keep()) / match[1]
+    return str(path) if path.is_file() else ""
 
 
 def views_for(ident: str, room: str, sides: list[str]) -> list[tuple[str, str]]:
@@ -470,7 +485,12 @@ def judge(out: Path) -> str:
         quoted = "\n".join("> " + line if line else ">" for line in t["words"].splitlines())
         parts.append(f"\n## {t['id']} ({t['kind']}, rooms {', '.join(t['rooms']) or 'none'}, sides "
                      f"{', '.join(t['sides']) or 'none'}{', failed ' + str(t['earlier_failures']) + ' time(s) before' if t['earlier_failures'] else ''})\n\n"
-                     f"{t['title']}\n\nThe user's words:\n\n{quoted}\n\nThe fix's note:\n\n{t['outcome'] or '(none)'}\n\nPictures:\n"
+                     f"{t['title']}\n\nThe user's words:\n\n{quoted}\n\nThe fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
+                     + ("Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
+                        if t.get("changed") is False else "")
+                     + (f"The player's picture when asking (the room BEFORE the fix: what it shows must have changed as the "
+                        f"words ask): {t['request_picture']}\n\n" if t.get("request_picture") else "")
+                     + "Pictures:\n"
                      + "".join(f"- {p}\n" for p in pics)
                      + (f"Missing or blank pictures (fail unless the others show enough): {', '.join(lost)}\n" if lost else "")
                      + ("No room found: fail with 'needs a room to check' unless the fix needs no look.\n" if not t["rooms"] else ""))
@@ -498,6 +518,14 @@ def storage_path(path: Path) -> str:
         return str(path)
 
 
+def changed_of(index: dict, ident: str) -> bool | None:
+    """The capture's word on the ticket's rooms (index.json), else the latest landing's (tools/room_changes.py)."""
+    for ticket in index.get("tickets", []):
+        if ticket.get("id") == ident and ticket.get("changed") is not None:
+            return bool(ticket["changed"])
+    return room_changes.changed(ident)
+
+
 def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = None) -> list[str]:
     """pass -> stage user (note "verified by shots DATE"); fail -> status open, stage fixing, a '## Verification DATE:
     failed' section with the reason and the picture paths. ValueError (nothing changed) on an unknown id or verdict.
@@ -522,6 +550,9 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             continue
         path = root / record["path"]
         if v["verdict"] == "pass":
+            if changed_of(index, ident) is False:   # FIX.791 step 5: an unchanged room cannot pass
+                changes.append(f"{ident}: pass REFUSED, unchanged room: cannot pass (tools/room_changes.py show {ident})")
+                continue
             if record.get("stage") != "user":
                 try:  # FIX.791: user needs `landed:` and this verdict's pictures
                     task_index.set_stage(root, record, "user", pictures=pictures.get(ident, []),
@@ -546,9 +577,59 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
     return changes
 
 
+def run_test(name: str, root: Path = ROOT) -> bool:
+    """One test the record names, run on this checkout: a Python module by unittest, a smoke by tests/run_all.sh (no cache,
+    the map: its own results line)."""
+    if name.endswith(".py"):
+        return subprocess.run([sys.executable, "-m", "unittest", f"tests.{name[:-3]}"], cwd=root,
+                              capture_output=True).returncode == 0
+    out = Path(subprocess.run([sys.executable, "tools/store_paths.py", "storage"], cwd=root, capture_output=True,
+                              text=True).stdout.strip() or "/nonexistent") / "prove" / f"{name}-{int(time.time())}"
+    subprocess.run(["tests/run_all.sh", f"--out={out}", "--no-cache", name], cwd=root, capture_output=True)
+    results = out / "results.txt"
+    lines = results.read_text().split("\n") if results.exists() else []
+    return any(line.split()[:2] == [name, "0"] for line in lines if line.strip())
+
+
+def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None, ref: str = "origin/main") -> str:
+    """FIX.791's test-proof route: the tests the record itself names (its *_smoke and test_*.py words) all pass on a clean
+    checkout at `ref` or an older commit of its line -> `proven: "<sha> <day> <tests>"` and stage user. ValueError (nothing
+    written) for a map edit (its room needs pictures), a record naming no test, a checkout off that line or dirty, or a
+    failing test."""
+    record = next((r for r in task_index.load(root) if r["id"] == ident), None)
+    if record is None or record["status"] in task_index.FINAL:
+        raise ValueError(f"{ident}: no active record")
+    if record["kind"] == "mapedit":
+        raise ValueError(f"{ident} is a map edit: its room is verified by pictures (capture, judge, apply), not by tests")
+    tests = tests_of((root / record["path"]).read_text())
+    if not tests:
+        raise ValueError(f"{ident} names no test (a *_smoke or test_*.py in its record): nothing to prove it by")
+    head = git("rev-parse", "HEAD").strip() if root == ROOT else subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    target = subprocess.run(["git", "-C", str(root), "rev-parse", ref], capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=no", "--", ".",
+                            ":!docs/tasks", ":!TODO.md"],   # the records prove itself writes are no code
+                           capture_output=True, text=True).stdout.strip()
+    on_line = bool(head) and subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", head, target],
+                                            capture_output=True).returncode == 0
+    if not on_line or dirty:   # a commit of main's own line (main may move while the tests run)
+        raise ValueError(f"prove runs on a clean checkout at {ref} or an older commit of it (here {head[:12] or 'no commit'}"
+                         f"{', dirty' if dirty else ''})")
+    failed = [t for t in tests if not runner(t, root)]
+    if failed:
+        raise ValueError(f"{ident}: red on {ref} {head[:12]}: {', '.join(failed)}; nothing written")
+    day = day or time.strftime("%Y-%m-%d")
+    task_index.set_field(root, record, "proven", f"{head[:12]} {day} {','.join(tests)}")
+    record = next(r for r in task_index.load(root) if r["id"] == ident)
+    if record.get("stage") != "user":
+        task_index.set_stage(root, record, "user", note=f"proven {day}: {', '.join(tests)} pass on {ref} {head[:12]}")
+    task_index.write_indexes(task_index.load(root), root, todo=task_index.on_main(root))
+    return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; stage user"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["scan", "check", "page", "sheets", "apply", "capture", "judge"])
+    ap.add_argument("cmd", choices=["scan", "check", "page", "sheets", "apply", "capture", "judge", "prove"])
     ap.add_argument("args", nargs="*", help="capture: ticket ids; judge: DIR; apply: DIR/verdicts.json")
     ap.add_argument("--out", default=None)
     ap.add_argument("--decisions", help="apply: the decisions.json the review page saved (the old review page)")
@@ -576,6 +657,17 @@ def main() -> int:
             return 1
         print("\n".join(changes) if changes else "Nothing to change (already applied).")
         return 0
+    if a.cmd == "prove":
+        if not a.args:
+            ap.error("prove ID [ID...]: on a clean checkout at origin/main")
+        code = 0
+        for ident in a.args:
+            try:
+                print(prove(ident))
+            except ValueError as error:
+                print(error, file=sys.stderr)
+                code = 1
+        return code
     if a.cmd == "judge":
         if len(a.args) != 1:
             ap.error("judge DIR")

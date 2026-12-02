@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/sea-cliffs"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 54467107c; BUT stage_note: verification 2026-11-26: failed, se"
 ---
 
 # FIX.597 — Verifier red: Sides drawn wrong: towns' open sides, the sea cliff's face, faces laid alone, no wall courses, props on sides with no wall
@@ -177,3 +174,10 @@ Capture rooms: 117677, 2163, 6081
 ## Seen 2026-12-01 (Blue Mountains session)
 
 Dum Khazdul 97311 east side (to 97310): a lone archway on an open side, no wall either side (storage/bm-halls/cap-me1/me797-97311-orbit.png); from MAPEDIT.797, whose sinking is fixed.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 54467107c; BUT stage_note: verification 2026-11-26: failed, se
+- the branch field was: fix/sea-cliffs

@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "user"
 stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
+proven: "272b8c6a953d 2026-12-02 rules_build_smoke"
 ---
 
 # FIX.647 — A Small Water Cave: its stairwell head drawn standing in the Green River (rules_build_smoke, portal on water)

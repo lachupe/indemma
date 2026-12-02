@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "24b62d8704ad184303d02ad1efcbe15e"
 requested_at: "2026-11-15T00:44:16Z"
-stage: "shots"
-branch: "fix/place-walls@53d9ad92f"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.810 — exit south must be blocked
@@ -89,3 +86,11 @@ Outcome / batch / undo / visual acceptance: pending.
 Look 2026-11-22 (o810): as MAPEDIT.770. Pictures: ../storage/tmp/walls/before1..3 (arch).
 
 See also (ticket cleanup 2026-12-01): MAPEDIT.770 (south exit here is blocked). Same room, related ask: the verifier judges them together.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/place-walls@53d9ad92f
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

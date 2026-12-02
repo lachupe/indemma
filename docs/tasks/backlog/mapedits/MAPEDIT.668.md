@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "60bafd7efdbe1fc098cca3e0f44d714f"
 requested_at: "2026-11-13T21:00:48Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.668 — we need a model of dunadan mansion for this and other similar places
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 5 ruined castles, branch mapedit/batch5-ruins)
 
 Open: needs a model. Added a row `building:dunedain-mansion-worn` to docs/model-requests.md (the Dunadan mansion for 4765 and similar manors); nothing in assets/, data/things or keep/meshy fits (only the generic house and the Numenorean tower/gatehouse briefs). The space (Left Wing, 3 rooms) already draws as a worn Dunedain house by its reading, so no hand data helps until the model exists. Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

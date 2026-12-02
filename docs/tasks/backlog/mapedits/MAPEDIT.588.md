@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "11520a3fd2b96352ac487c170d4959f7"
 requested_at: "2026-11-12T22:16:12Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.588 — This room is "inside a tree" Not a dwarven building. Outside it's also presented as a hut, But it ha
@@ -86,3 +84,9 @@ culture/kind default). Owner: the entrance track (FEAT.224 RC4, also FEAT.274 wo
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

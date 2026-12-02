@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "34c0f3f68d891c807a66633a1cdfa21c"
 requested_at: "2026-11-13T16:09:42Z"
-stage: "shots"
-branch: "mapedit/me1115b@79d20237a"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.573 — i bet this whole place has no paved road and no proper walls of stone. This is a dunlending place.
@@ -95,3 +92,11 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 ## Worker me1115b 2026-11-15 (branch mapedit/me1115b)
 
 The user's east is Inside a Rough Shelter 12858 (walls of treated animal hides, with the Winter Store 12859): the rules drew it as a walled stone building on paving (picture before). It is now an instance of its own, standing as the round hide hut model (Hut_Round_Hide.glb, 0.7 cell, facing the street, on the cell east of 12855). Spec mapedit_1113_dunland_camp.json, space:inside-a-rough-shelter. Undo: drop that entry and apply again.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/me1115b@79d20237a
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

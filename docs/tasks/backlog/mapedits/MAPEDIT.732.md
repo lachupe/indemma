@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3596b7ee1f5d3b83f99a950680a23479"
 requested_at: "2026-11-14T16:04:59Z"
-stage: "shots"
-stage_note: "already on main per 366df23ff (FIX.512, names MAPEDIT.732); pictures to confirm"
 ---
 
 # MAPEDIT.732 — I am quite sure again, east is a normal door, not a secret. Double check!
@@ -85,3 +83,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): already on main by the rule: FIX.512 (366df23ff, decided by Fable 2026-11-14, naming MAPEDIT.732-734) draws a nameless door in a built wall as the kit's door, no flush slab; 5096 east is such a door; no hand line.
 Capture rooms: 5096 5097
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main per 366df23ff (FIX.512, names MAPEDIT.732); pictures to confirm

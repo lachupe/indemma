@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "66fa3451de0657d8f4df44359c18b48f"
 requested_at: "2026-11-13T20:51:40Z"
-stage: "shots"
-stage_note: "done on main, evidence in the record (worker 2026-12-01)"
 ---
 
 # MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
@@ -88,3 +86,9 @@ Done on main: FIX.500 (done; 08428ed0a, ae03c9a91, 2026-11-14) paints trail room
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done on main, evidence in the record (worker 2026-12-01)

@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.581 — 13289 Riverbluff Walk: unidentified green wavy strips on the east side; missing cliff south, iron railing, slope north
@@ -41,3 +39,9 @@ Branch / SHA / dirty paths: none
 Status / next action / blockers: open; next: process in a map-edit batch
 
 Model request: `prop:wrought-iron-railing-run` (new, P3); the fallen tree is `prop:fallen-trunk-root-plate` in docs/model-requests.md (2026-11-15)
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0c576242cd0c31c2d31600e2ea93a179"
 requested_at: "2026-11-18T22:12:15Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.995 — this "plane" may go back into the world. Needs proper baking, hills on the southern side, etc. With 
@@ -86,3 +84,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## fix/ground-bumps 2026-11-22 (A9 ground bumps worker)
 
 Looked (main 6ff034652; picture t995-115146.png): Barren Hillocks 115146 and its neighbours are drawn as a flat rectangular plate of their own in empty land (a space's plate), not on the world's land: a layout question (put the rooms back in the world frame, then the bake's hills), not the height stage. Not fixed here.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

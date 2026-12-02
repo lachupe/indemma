@@ -8,6 +8,7 @@ legacy_id: "FIX.145"
 owner: "unassigned"
 stage: "user"
 stage_note: "verified by shots 2026-11-22: Code on main: AccountScreen.MENU_WORDS = menu, rented, quit (account_screen.gd:79); account_screen_smoke pins rented and quit showing the window."
+verified_before: "2026-12-02"
 ---
 
 # FIX.145 — Character select does not come up after a rent

@@ -125,3 +125,7 @@ Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_va
 The user, of the east side under the bridge: "Drop some bulky boulder here, it must be clear, that there is no way east from under the bridge and back."
 
 No rising cliff and no height edit east of the bridge. The hand line mapedit-1305-bridge-east-cliff (8537 east) is removed: the deck's parapet holds that side (it laid no piece) and the boulder replaces it. A new line mapedit-1305-gorge-east-boulder closes Mountain River 8552 east, the east end of the gorge under the deck, with the bulkiest rock kind (mountain: crag pieces, 2.2 wide and 2.6 tall) instead of the gorge line's boulder field; 8552 east left mapedit-322-mountain-stream-gorge. 8552 is no bridge, so the parapet guard does not refuse it. Check in the pictures that the crag stands at the gorge's end at the water, not only up on the rim (the trial's boulder field there stood at 68-74, on the land east).
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1305.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: e2bd3dae9 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.628 — Black blocky models in the Grey Mountains (7645, 7642)
@@ -44,3 +42,9 @@ Implemented: space:barracks drawn as Stone_Watchtower
 Validation: branch capture of 7642 play
 Next action: capture 7642 after the landing bake
 Blockers / unverified: <explicit, or none>
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: e2bd3dae9 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)

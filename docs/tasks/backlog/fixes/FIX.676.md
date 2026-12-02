@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 branch: "fix/sea-mask-test@8a11b5082"
 stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
+proven: "272b8c6a953d 2026-12-02 sea_colour_smoke"
 ---
 
 # FIX.676 — sea_colour_smoke: the sea beside the Lhun's rooms read through the rooms, Arda's coast accepted (red on main)
