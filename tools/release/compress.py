@@ -2,7 +2,7 @@
 """Compresses a release's files into standalone zstd chunks for download (FEAT.424 slice 4, ADR 0193).
 
     python3 tools/release/compress.py OUT_DIR [--manifest OUT_DIR/packs/manifest.json] [--previous OLD_DIR]
-        [--level 19] [--jobs N]
+        [--level 19] [--jobs N] [--chunk-bytes 67108864]
 
 Every file the manifest names (each pack, each engine file, the launcher) is cut into fixed CHUNK-byte pieces of its
 bytes and each piece compressed as one standalone zstd frame (level 19, long matching over the chunk: --long=WINDOW_LOG),
@@ -124,10 +124,12 @@ def main(argv):
     parser.add_argument("--previous", help="an older release folder whose chunks/ may be reused")
     parser.add_argument("--level", type=int, default=LEVEL)
     parser.add_argument("--jobs", type=int)
+    parser.add_argument("--chunk-bytes", type=int, default=CHUNK, help="input bytes a chunk (tests; releases: 64 MiB)")
     args = parser.parse_args(argv)
     if not shutil.which("zstd"):
         raise SystemExit("compress.py: no zstd command (install zstd)")
-    compress(args.out, args.manifest, args.previous, args.level, args.jobs, say=lambda line: print(line, file=sys.stderr))
+    compress(args.out, args.manifest, args.previous, args.level, args.jobs, args.chunk_bytes,
+             say=lambda line: print(line, file=sys.stderr))
     return 0
 
 

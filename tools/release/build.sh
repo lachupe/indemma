@@ -12,6 +12,8 @@
 #                                     launcher refuses an unsigned manifest. The private key is read from keep/
 #                                     (release-signing/manifest-key.pem, or RELEASE_SIGNING_KEY) and checked before the
 #                                     export: a key inside a repository is refused
+#   chunks/<file>.<sha12>.zst.<n>    every file above as standalone zstd chunks (tools/release/compress.py): what the
+#                                     launcher downloads; the manifest names them
 #   override.cfg                      PackLoader as the first autoload, its own user folder (an engine file)
 #   play.sh (Linux)                   starts it (one restart when the game picks a renderer); on Windows indemma.exe
 #                                     itself starts again through the engine's own restart (RendererChoice.restart())
@@ -136,6 +138,9 @@ engine_args=()
 for name in "${engine[@]}"; do engine_args+=(--engine "$name"); done
 python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --platform "$target" --map "$map" \
   "${engine_args[@]}" --launcher launcher.pck ${previous:+--previous "$previous/packs/manifest.json"}
+# Every file the manifest names, also as standalone zstd chunks in chunks/ (what the launcher downloads, FEAT.424 slice 4):
+# the manifest's entries gain `chunks` before it is signed.
+nice -n "$NICE" python3 tools/release/compress.py "$out" ${previous:+--previous "$previous"}
 python3 tools/release/sign.py sign "$out/packs/manifest.json" --key "$signing_key" >&2
 release="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["release"])' "$out/packs/manifest.json")"
 if [[ "$platform" == linux ]]; then
