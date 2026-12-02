@@ -1648,10 +1648,9 @@ func trees_in(view: MapRoomView, kit: bool) -> int:
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:
 	var found: int = 0
 	var half: float = Grid.SIZE / 2
-	# The ground the holder was set on (Placement.view_ground()): a cave shell's own floor, else GroundHeight's (CaveRoomField.height_in()).
-	# GroundHeight alone reads a shell room's flat grid: 116785's lamp, hung 2.70 over the shell's floor rising 1.19 at its north wall,
-	# read as 3.89 over a floor nothing stands on.
-	var ground: float = CaveRoomField.height_in(view, Vector3(holder.position.x, 0.0, holder.position.z))
+	# The ground the holder was set on, the one query (GroundHeight.in_room(): a cave shell's own floor where the room draws one). Read
+	# off the flat grid, 116785's lamp, hung 2.70 over the shell's floor rising 1.19 at its north wall, read as 3.89 over it.
+	var ground: float = GroundHeight.in_room(view, Vector3(holder.position.x, 0.0, holder.position.z))
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
 		if not drawn.has_meta("hung"):
