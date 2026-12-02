@@ -68,7 +68,6 @@ import zlib
 import numpy as np
 
 from bake import vocab
-from bake.side_small import MODEL_BUILT
 from bake.grid import STEP_MAX, east_cells, north_cells
 
 PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")     # the portal pieces that are a building (edges.json.gz portal `piece`)
@@ -194,7 +193,7 @@ def fronts_of(edges):
                  "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
         if course:
             front["course"] = True
-        elif p.get("model") and p.get("model") != MODEL_BUILT and not city:
+        elif p.get("model") and p.get("model") != side_small_built() and not city:
             front["model_file"] = str(p["model"])     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
@@ -252,6 +251,12 @@ def size_of(m):
         return float(m["size"][0]), float(m["size"][1])
     piece = m["piece"]
     return SIZES[piece]
+
+
+def side_small_built():
+    """side_small.MODEL_BUILT (a portal `model` that keeps the icon's own shape), read late: side_small imports this module's readers."""
+    from bake import side_small
+    return side_small.MODEL_BUILT
 
 
 def model_fit(width, depth, size, tallest=math.inf):
