@@ -101,3 +101,8 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+O1, behaviour part (branch fix/776-offline-empty): the offline list's column header is hidden while there is no
+  profile (the empty line alone). Held with the wording items: the Role column's words and Discovery as words.
+  Tests: offline_start_smoke, window_frame_smoke, window_fit_smoke, start_screen_smoke.
+FIX.776 left after this: wording and layout only (S1-S3, L3, P2, P6, P7, I1, A4, A5, SK1, R2, C1, C2, the rest of O1,
+  P4's narrow stepper, R1's pinned-elsewhere line, P5's "Use MUME's"): held until after the review (stabilization).
