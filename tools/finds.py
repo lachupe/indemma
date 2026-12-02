@@ -263,20 +263,24 @@ def fetch_picture(worker: Worker, record: dict, shots: Path) -> Path | None:
     return path
 
 
-def sweep_shots(shots: Path, days: int = SHOT_DAYS, now: float | None = None) -> int:
-    """Delete the pictures older than `days` (their tickets carry what they showed); how many went."""
+def sweep_shots(shots: Path, days: int = SHOT_DAYS, now: float | None = None, waiting: set[str] | None = None) -> int:
+    """Delete the pictures older than `days` (a filed ticket's own copy is in keep/, FIX.791); never one whose request still
+    waits on the Worker (`waiting`: it is kept when the request is filed). How many went."""
     if not shots.is_dir():
         return 0
     limit = (now or time.time()) - days * 86400
     gone = 0
     for path in shots.iterdir():
+        if path.stem in (waiting or set()):
+            continue
         if path.is_file() and path.stat().st_mtime < limit:
             path.unlink()
             gone += 1
     return gone
 
 
-def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None, keep_pictures: bool | None = None) -> dict:
+def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None, keep_pictures: bool | None = None,
+         kept: Path | None = None) -> dict:
     """Store the finds and delete them on the Worker; delete requests already filed as tickets; the rest wait. On the
     machine that keeps pictures, download those of the requests waiting and delete the ones older than SHOT_DAYS."""
     records = worker.records()
@@ -297,7 +301,12 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
         shots = shots or shots_dir()
         for record in with_pictures:
             fetched += 0 if shot_path(shots, record["id"]).exists() else int(fetch_picture(worker, record, shots) is not None)
-        swept = sweep_shots(shots)
+        rows = {row["id"]: row for row in task_index.load(root)}
+        for record in already:   # filed elsewhere: its picture still goes with its ticket before any sweep
+            shot = shot_path(shots, record["id"])
+            if shot.is_file() and tickets[record["id"]] in rows:
+                keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
+        swept = sweep_shots(shots, waiting={record["id"] for record in records if record["id"] not in done})
     return {"finds": kinds, "already_filed": len(already), "deleted": len(deleted),
             "waiting": len(records) - len(finds) - len(already), "pictures": len(with_pictures),
             "pictures_fetched": fetched, "pictures_swept": swept, "keeps_pictures": keep_pictures}

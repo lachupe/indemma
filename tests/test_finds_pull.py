@@ -170,6 +170,19 @@ class Pictures(unittest.TestCase):
         finds.pull(self.worker, self.out, self.root, shots=self.shots, keep_pictures=True)
         self.assertEqual(len(self.asked), 1, "a picture already here is not fetched again")
 
+    def test_the_sweep_never_takes_a_waiting_requests_picture(self):
+        # FIX.791: the user's 12-01 requests wait on the Worker longer than the sweep's days; their pictures must stay.
+        self.shots.mkdir(parents=True)
+        waiting, gone = self.shots / f"{1:032x}.webp", self.shots / ("e" * 32 + ".webp")
+        for path in (waiting, gone):
+            path.write_bytes(WEBP)
+            long_ago = os.path.getmtime(path) - (finds.SHOT_DAYS + 1) * 86400
+            os.utime(path, (long_ago, long_ago))
+        summary = finds.pull(self.worker, self.out, self.root, shots=self.shots, keep_pictures=True)
+        self.assertEqual(summary["pictures_swept"], 1)
+        self.assertTrue(waiting.exists(), "request 1 still waits: its picture stays")
+        self.assertFalse(gone.exists())
+
     def test_accept_write_reads_the_picture_into_the_ticket_then_the_worker_deletes_it(self):
         ident = f"{1:032x}"
         records = finds.chosen(self.worker, ident, self.root)

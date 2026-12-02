@@ -286,3 +286,16 @@ did the same for 55 tickets filed before whose picture was still in <storage>/re
 older ones). verify_tickets.py judge shows it as "the room BEFORE the fix". Tests: test_finds_pull (two), test_verify_tickets.
 Step 5b (`changed:` at capture, apply refusing an unchanged room) is the next slice: it needs per-room prints taken before
 and after a package (room_fingerprint.gd on the Fixes tickets' rooms), so it touches land_package.sh.
+
+Step 5b (2026-12-02, UI-track session, branch fix/791-room-changed, on 5a): a pass needs its room changed.
+tools/room_fingerprint.gd `--rooms=a,b` prints exactly those rooms on the game's own layers (checked: three rooms printed
+twice, 0 differ, under a second each). tools/land_package.sh prints the rooms of the tickets the branches' `Fixes:`
+trailers name (tools/room_changes.py plan) on main's world before its merges (synced first: the landing worktree may hold
+a failed package's bake) and on the landed world after; `room_changes.py judge` writes <storage>/room-changes/<ID>.json
+(`changed`, per room) for the tickets the landed commits name. verify_tickets capture carries it, judge tells the
+verifier, apply refuses a pass with `changed: false`. A ticket with no room or no print gets no word (pictures alone);
+a print that fails never stops a package. Also: the 30-day sweep of <storage>/request-shots never takes the picture of a
+request still waiting, and pull keeps a picture whose request was filed elsewhere. Tests: test_room_changes,
+test_verify_tickets (unchanged room refused), test_finds_pull (the sweep). Not covered end to end: the shell around the
+prints in land_package.sh (no fixture). Before step 5's `changed` reaches the tickets of 12-01, they must land again
+through a package with a Fixes: trailer.

@@ -36,6 +36,10 @@ class Records(unittest.TestCase):
                      body="## Goal and scope\n\nAfter FIX.497 the pool 14538 Rivulet near the Sirannon is deep; 1736 points.\n")
         write_record(self.root, "FIX.3", "fix", status="done", stage="shots")
         self.out = self.root / "shots"
+        from unittest import mock
+        storage = mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root / "storage")})   # no real room-changes/
+        storage.start()
+        self.addCleanup(storage.stop)
 
     def record(self, ident):
         return next(r for r in task_index.load(self.root) if r["id"] == ident)
@@ -187,6 +191,20 @@ class ApplyTest(Records):
         from unittest import mock
         with mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root)}):
             self.assertEqual(verify_tickets.storage_path(self.root / "shots/FIX.2/a.png"), "<storage>/shots/FIX.2/a.png")
+
+    def test_an_unchanged_room_cannot_pass(self):
+        # FIX.791 step 5: the landing printed MAPEDIT.1's rooms before and after and they were the same.
+        folder = self.root / "storage/room-changes"
+        folder.mkdir(parents=True)
+        (folder / "MAPEDIT.1.json").write_text(json.dumps({"landed": "abc", "changed": False, "rooms": {"117141": False}}))
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
+        self.assertIn("Its rooms did NOT change", verify_tickets.judge(self.out))
+        changes = verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
+        self.assertEqual(changes, ["MAPEDIT.1: pass REFUSED, unchanged room: cannot pass (tools/room_changes.py show MAPEDIT.1)"])
+        self.assertEqual(self.record("MAPEDIT.1")["stage"], "shots")
+        (folder / "MAPEDIT.1.json").write_text(json.dumps({"landed": "abd", "changed": True, "rooms": {"117141": True}}))
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
+        self.assertEqual(verify_tickets.apply_verdicts(file, self.root, day="2026-12-02"), ["MAPEDIT.1: stage user"])
 
     def test_unknown_id_or_verdict_refuses_the_whole_file(self):
         for data in ({"MAPEDIT.1": {"verdict": "pass"}, "FIX.99": {"verdict": "pass"}},

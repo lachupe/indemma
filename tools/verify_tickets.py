@@ -41,6 +41,7 @@ ROOT = Path(os.environ.get("VT_ROOT") or Path(__file__).resolve().parent.parent)
 sys.path.insert(0, str(ROOT / "tools"))
 import task_index  # noqa: E402
 import accept  # noqa: E402
+import room_changes  # noqa: E402
 
 PLAY = re.compile(r"\b(hud|panel|menu|button|keys?|click|combat|inventory|equipment|settings|chat|tell|tooltip|font|camera|"
                   r"orb|minimap|login|account|character select|sound|window|combo|alias|group|prompt)\b", re.I)
@@ -290,7 +291,7 @@ def ticket_brief(row: dict, text: str) -> dict:
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
             "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
-            "request_picture": request_picture(text)}
+            "request_picture": request_picture(text), "changed": room_changes.changed(row["id"])}
 
 
 def request_picture(text: str) -> str:
@@ -485,6 +486,8 @@ def judge(out: Path) -> str:
         parts.append(f"\n## {t['id']} ({t['kind']}, rooms {', '.join(t['rooms']) or 'none'}, sides "
                      f"{', '.join(t['sides']) or 'none'}{', failed ' + str(t['earlier_failures']) + ' time(s) before' if t['earlier_failures'] else ''})\n\n"
                      f"{t['title']}\n\nThe user's words:\n\n{quoted}\n\nThe fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
+                     + ("Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
+                        if t.get("changed") is False else "")
                      + (f"The player's picture when asking (the room BEFORE the fix: what it shows must have changed as the "
                         f"words ask): {t['request_picture']}\n\n" if t.get("request_picture") else "")
                      + "Pictures:\n"
@@ -515,6 +518,14 @@ def storage_path(path: Path) -> str:
         return str(path)
 
 
+def changed_of(index: dict, ident: str) -> bool | None:
+    """The capture's word on the ticket's rooms (index.json), else the latest landing's (tools/room_changes.py)."""
+    for ticket in index.get("tickets", []):
+        if ticket.get("id") == ident and ticket.get("changed") is not None:
+            return bool(ticket["changed"])
+    return room_changes.changed(ident)
+
+
 def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = None) -> list[str]:
     """pass -> stage user (note "verified by shots DATE"); fail -> status open, stage fixing, a '## Verification DATE:
     failed' section with the reason and the picture paths. ValueError (nothing changed) on an unknown id or verdict.
@@ -539,6 +550,9 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             continue
         path = root / record["path"]
         if v["verdict"] == "pass":
+            if changed_of(index, ident) is False:   # FIX.791 step 5: an unchanged room cannot pass
+                changes.append(f"{ident}: pass REFUSED, unchanged room: cannot pass (tools/room_changes.py show {ident})")
+                continue
             if record.get("stage") != "user":
                 try:  # FIX.791: user needs `landed:` and this verdict's pictures
                     task_index.set_stage(root, record, "user", pictures=pictures.get(ident, []),

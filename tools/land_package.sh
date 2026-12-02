@@ -162,6 +162,36 @@ next_package() {
   # shellcheck disable=SC2086
   (cd "$here" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- 6>&- > /dev/null 2>&1)
 }
+# FIX.791 step 5: the rooms of the tickets the branches' `Fixes:` trailers name are printed (tools/room_fingerprint.gd --rooms)
+# on main's world before the merges and on the landed world after; tools/room_changes.py judge writes per ticket whether they
+# changed (<storage>/room-changes/ID.json), which verify_tickets.py capture shows and apply holds a pass to. Never stops a
+# package: a step that fails is noted and the tickets get no word (their pictures alone decide). --resume keeps the first
+# run's before-prints (the package's log folder).
+room_print() {   # room_print ROOMS OUT
+  tools/godot_slot.sh ./run.sh --headless --no-header --script tools/room_fingerprint.gd -- \
+    "--map=$(python3 tools/store_paths.py map)" "--rooms=$1" "--out=$2" >> "$log_dir/room-prints.log" 2>&1
+}
+room_prints_before() {
+  [[ -f tools/room_changes.py ]] || return 0
+  local rooms
+  rooms="$(python3 tools/room_changes.py plan --base=HEAD --out="$log_dir/room-plan.json" "${branches[@]}" 2>> "$log_dir/room-prints.log")" \
+    || { step "room prints: no plan (room-prints.log)"; return 0; }
+  [[ -n "$rooms" ]] || { step "room prints: no Fixes: ticket with a room"; return 0; }
+  # main's own world under the prints: the worktree may hold a failed package's bake
+  if ! tools/sync_checkout.sh "--from=$1" >> "$log_dir/room-prints.log" 2>&1 || ! room_print "$rooms" "$log_dir/rooms-before.json"; then
+    rm -f "$log_dir/rooms-before.json"; step "room prints before: failed (room-prints.log); the tickets get no word"; return 0
+  fi
+  step "room prints before: $(tr ',' '\n' <<< "$rooms" | wc -l) rooms of the package's Fixes: tickets"
+}
+room_prints_after() {
+  [[ -f "$log_dir/room-plan.json" && -f "$log_dir/rooms-before.json" ]] || return 0
+  local rooms
+  rooms="$(python3 -c 'import json, sys; print(",".join(sorted({r for v in json.load(open(sys.argv[1]))["tickets"].values() for r in v})))' "$log_dir/room-plan.json")"
+  room_print "$rooms" "$log_dir/rooms-after.json" || { step "room prints after: failed (room-prints.log); the tickets get no word"; return 0; }
+  python3 tools/room_changes.py judge "--plan=$log_dir/room-plan.json" "--before=$log_dir/rooms-before.json" \
+    "--after=$log_dir/rooms-after.json" > "$log_dir/room-changes.log" 2>&1 || { step "room changes: judge failed (room-changes.log)"; return 0; }
+  step "room changes: $(grep -c ': changed' "$log_dir/room-changes.log") changed, $(grep -c ': UNCHANGED' "$log_dir/room-changes.log") UNCHANGED (room-changes.log)"
+}
 phase=start
 # A failed package keeps land/$name for --resume (FEAT.326): its tracked leftovers (partial bake outputs) are committed as WIP so the
 # next package in this worktree cannot reset them, and the phase is noted so a resume knows what to redo.
@@ -203,10 +233,12 @@ if (( resume )); then
   esac
   rm -f "$log_dir/failed-phase"
 else
+was="$(git rev-parse HEAD)"
 git reset -q --hard
 git clean -fdq -e data/world/   # a failed package's untracked leftovers (a .uid stopped the next gate, 2026-11-08)
 git checkout -q -B "land/$name" origin/main || fail "branch land/$name (uncommitted changes in $wt?)"
 before="$(git rev-parse HEAD)"
+room_prints_before "$was"
 fi
 phase=merge
 
@@ -372,6 +404,7 @@ code=$?
 tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
 (( code == 0 )) || fail "land.sh exit $code (land.log)"
 rm -f "$log_dir/failed-phase"
+room_prints_after
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"
 say "coordinator: package $name ENDED, landed $(git rev-parse --short HEAD) ($(date +%H:%M))${dropped:+; dropped: ${dropped[*]}}."
 next_package
