@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "613ba241c7fd0d39b9121c8e4ef62d25"
 requested_at: "2026-11-16T21:14:23Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.885 — when looking west from this room, the lids open up in two place, all west and in the north western c
@@ -86,3 +84,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Triage 2026-11-30
 
 Verdict d (still open, never worked): Never fixed; stage note: not a view fade, the instance surround lays open ground W and NW of the tunnel, needs a surround/sky design call. Owner: caves-adjacent: instance surround (A Tunnel in the Hills). Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

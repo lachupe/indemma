@@ -8,8 +8,6 @@ legacy_id: "MAPEDIT.165"
 owner: "unassigned"
 request_id: "d08c84599e17e13ae8849d70ce54c98c"
 requested_at: "2026-10-28T22:01:29Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.165 — this room may actually go to its actual below the bridge posiotion below 15549
@@ -83,3 +81,9 @@ Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): Left, not
 Follow-up 2026-11-08: the Savage Garden refit (2 arrows at 77054/77055 when 66719 leaves) is filed as FIX.391.
 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): spec exists but held (mapedit_1107_e4_redhorn_165.json.held): moving 66719 refits the Savage Garden patch (2 new arrows, FIX.391); not simple. Not staged.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

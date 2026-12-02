@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "user"
 stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
+proven: "272b8c6a953d 2026-12-02 side_draw_smoke"
 ---
 
 # FIX.554 — side_draw_smoke red on main: 7 forest trees 'visibility range, no cone' and 2 kit:look/timber/wall:box checks

@@ -120,3 +120,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome (2026-11-28)
 
 Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done. On the Edge 8594 is in the Zaugurz Outpost instance, on its storey just south of Bottom of a Crack 8595 (way north, meets). The crack's portal (8594 north) is inside now and dropped; the Outpost keeps its front (8604 east). 8594's one-way climb down to Deep Valley 8582 leaves the instance. Undo: drop the 8594 line and the space line.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1311.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

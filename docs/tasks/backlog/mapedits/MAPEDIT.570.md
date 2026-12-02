@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ae22c1392111e18392a787646832ceae"
 requested_at: "2026-11-13T15:42:12Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.570 — the pier is still under water
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Update 2026-11-13 (ThinkPad worker, tickets from the user walk)
 
 Linked: FIX.481 (piers and docks as a class: 709 deck above water, 99150 pillars).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -6,9 +6,6 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/retire-kits-399b"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.399 — Retire the Kenney and Quaternius kits: replace what the game still draws, delete the dead files
@@ -248,3 +245,11 @@ Blockers / unverified: room-dressing counts need a Godot census; weapons' share 
   the store's history (f15e2214^) and put on data/release/weapons.txt beside Steel.tres and White.tres, which were
   already there. Deleted therefore 772 files. Every other deleted path was checked for a res:// reference in the
   tree's .import, .gd, .tscn, .tres, .json, .cfg and .gdshader files: none left.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/retire-kits-399b
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

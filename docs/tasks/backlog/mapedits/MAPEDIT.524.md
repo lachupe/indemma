@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.524 — Greenway temple (MAPEDIT.363 follow-up): the footing is a flat grey slab sticking out beyond the temple model, not draped on the ground
@@ -51,3 +49,9 @@ Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep th
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
 
 Source 2026-11-07: the main coordinator, from the user's look at batch A's temple (MAPEDIT.363: Temple_Ancient_Stone west of In Front of an Ancient Temple 120738; the Cluttered Tomb instance from Entrance of an Ancient Temple 120745). The Greenway session is archived, so this comes to the map-edit coordinator, batch E5.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -140,3 +140,7 @@ author, made}; bake/hand.py read_land_extras() and walk_grades(), one reader). T
 grade and the hand grade and may bend past the 1.9 cap (bake/surface_corridors.py apply_walks(), corridor()); the side land lays the way's band at
 that grade (bake/side_land.py way_limits(), walked_ways(), grade_way()). Row LW.1: 8536 <-> 8543 at 0.4, the rooms' heights as they are.
 tests/test_hand_walks.py guards the rule. Needs the landing bake; look at 8536 eyes270 and 8543 eyes90.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1303.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

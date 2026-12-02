@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1149 — No hill under the Dwarven Guard Tower (87)
@@ -49,3 +47,9 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

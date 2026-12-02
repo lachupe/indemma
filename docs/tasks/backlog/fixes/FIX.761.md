@@ -1,14 +1,11 @@
 ---
 id: "FIX.761"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/stabilize-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.761 — Instance cache: a window built ahead by the reach and then shown keeps its sides hidden (instance_cache_smoke cached != fresh)
@@ -56,3 +53,11 @@ Validation: instance_cache_smoke `--cases=far` red before, green after; the whol
 edge_owner_smoke, buildings_smoke, local_spaces_smoke; tools/quick_gate.sh
 Next action: the coordinator lands fix/stabilize-1201
 Blockers / unverified: no look in the game (the walls under a hobbit-house model when the body is outside, as before)
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/stabilize-1201
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

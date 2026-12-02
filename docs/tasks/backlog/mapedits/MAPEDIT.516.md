@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fea8234d7f89ca8432b94f3714e0275f"
 requested_at: "2026-11-07T17:48:28Z"
-stage: "shots"
-stage_note: "done already on main (see the record's 2026-12-01 note)"
 ---
 
 # MAPEDIT.516 — this is not a legendhome! exit west is missing, there is a door
@@ -83,3 +81,9 @@ Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): no
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Done already on main: the Catacombs became an instance (e4343b533, landed with mapedit/1107-b-followup-2, 7db2b6a91) and the Treasure Chamber 17847 and the Wightlord's Chamber 17846 stand side by side and meet. The door west is in the map as a DOOR (seen from 17846 it is HIDDEN): drawn as a wall-kit door once found or with Discovery off (FIX.512, 366df23ff). Staged shots: judge the door in the picture.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done already on main (see the record's 2026-12-01 note)

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "624c51106a46bee175795886a5dc0ddf"
 requested_at: "2026-11-14T15:57:26Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.726 — we need better entrances for instances leading down. Actually I asked for ruins of a citadel - gener
@@ -86,3 +84,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Model request: `building:numenorean-fort-ruined` (requested, P2) in docs/model-requests.md (2026-11-15)
 
 See also (ticket cleanup 2026-12-01): MAPEDIT.672 (this should be ruins of a citadel) and MAPEDIT.932 (still, no ruins? Citadel?, a later re-report). Same room, related ask: the verifier judges them together.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

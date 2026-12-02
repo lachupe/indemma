@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/batch-f@068f6d60a"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit d58d7f0b8; main commit b9bbb1a3f: MAPEDIT.615: Fornost 3952's"
 ---
 
 # FIX.666 — Small-room courses laid along a multi-cell run, far past their own side (side_small.lay; Fornost A077, MAPEDIT.615)
@@ -87,3 +84,10 @@ Look at: rooms 3952, 3953, 3983, 3973, 3963 (Fornost A077 miniature), from above
 Pictures:
 
 Capture rooms: 3952, 3953
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit d58d7f0b8; main commit b9bbb1a3f: MAPEDIT.615: Fornost 3952's
+- the branch field was: fix/batch-f@068f6d60a

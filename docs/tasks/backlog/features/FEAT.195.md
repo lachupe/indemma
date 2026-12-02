@@ -1,13 +1,11 @@
 ---
 id: "FEAT.195"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "live"
-stage_note: "landed on main: 482cab2b9 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.195 — An idle character is pulled into the void: show a detached state, and expect to be moved on return
@@ -65,3 +63,10 @@ type a command in the void (back, room re-read), note what MUME prints on return
 Room.Chars come.
 Blockers / unverified: whether MUME sends Room.Info/Room.Chars on the return; the idle time before the drop; whether
 the drop closes the connection or shows the login prompt.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 482cab2b9 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+- its live check is still to do: landed on main: 482cab2b9 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

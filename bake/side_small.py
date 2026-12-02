@@ -630,18 +630,15 @@ def moved(g, gv, pt, s):
 class Scaled:
     """The land under side `g` as seen from its room-unit side `gv` (virtual()): a point of `gv`'s frame reads the land at the point of `g` it shrinks
     onto, and its height over `z0` (the land at the side's middle) over the scale `s`, so the room-unit side is the real one grown by 1 / `s` about
-    its middle in all three directions: what stands there, shrunk back (shrink()), stands on the real land. B5: with the drawn room's `floor` the
-    side stands at that floor at its middle, the land's relief about it kept (a miniature on a slope, a room over a drop: its walls stand at the
-    floor its floor plate is drawn at, not on the land or a lower neighbour's floor at the line)."""
+    its middle in all three directions: what stands there, shrunk back (shrink()), stands on the real land. `ground` is the support surface
+    (bake/support.py, FIX.792): the drawn land, which the planes hold at a drawn floor's level over its outline, so a room drawn on its
+    plate stands level on it with no level of its own here; a floor NUMBER as the ground (B5's `floor`) hung the side over fallen land."""
 
-    def __init__(self, ground, g, gv, s, floor=None):
+    def __init__(self, ground, g, gv, s):
         self.ground, self.g, self.gv, self.s = ground, g, gv, s
-        self.mid = float(ground.at(*g.xy(g.L / 2.0, 0.0)))      # the land at the side's middle: the relief about it is the land's
-        self.flat = floor is not None                           # B5: the drawn room's floor is a flat plate: the side stands level on it
-        self.z0 = self.mid if floor is None else float(floor)  # B5: the height the side stands at there: the drawn room's floor, else the land
+        self.mid = float(ground.at(*g.xy(g.L / 2.0, 0.0)))      # the support at the side's middle: the relief about it is the support's
+        self.z0 = self.mid
         self.cuts, self.closed, self.sheet = getattr(ground, "cuts", None), getattr(ground, "closed", None), None
-        if floor is not None:
-            self.land_of = Scaled(ground, g, gv, s)      # B5: the land the side stands over, for what the water covers (side_water.in_water()) and its unwalkable spans (side_census.gaps_of())
         self.scaled_of = ground          # side_water.closed_at(): a frame's water rooms and pits (`closed`), read on the real ground
 
     def real(self, X, Y):
@@ -649,8 +646,6 @@ class Scaled:
         return self.g.xy(u * self.s, v * self.s)
 
     def at(self, X, Y):
-        if self.flat:
-            return np.full(np.shape(np.asarray(X, float)), self.z0)
         return self.z0 + (self.ground.at(*self.real(X, Y)) - self.mid) / self.s
 
     def water_at(self, X, Y):
@@ -758,31 +753,23 @@ def shrink(g, ps, s, z0):
 
 
 def lay(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None):
-    """B5: lay_at() at each floor the side stands at (side_stand.courses(): one, the higher room's where the floors differ by FACE_STEP or more, two
-    where each room has its own); the pieces of every course, the first's main kind. None as lay_at()."""
-    floors = sstand.courses_of(world, e) or [None]
-    out = [lay_at(P, world, e, g, rec, ground, near, counts, failures, models, left, gaps, over, f) for f in floors]
-    if any(o is None for o in out):
-        return None
-    for (ps, _), f in zip(out, floors):
-        for p in ps:
-            p.floor = np.nan if f is None else float(f)      # the floor this course was laid on: the one record T1 reads (side_pieces.floors_of())
-    return [x for ps, _ in out for x in ps], out[0][1]
+    """lay_at(), one course on the support surface (FIX.792: no course per floor number). None as lay_at()."""
+    return lay_at(P, world, e, g, rec, ground, near, counts, failures, models, left, gaps, over)
 
 
-def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None, floor=None):
+def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None):
     """The pieces of edge `e`'s composed record `rec` on side `g`, at the room's scale (scale_of()): (pieces, main kind), or None where this side is
     laid as a full room's (a coarse body's or a canopy's side: the land's and a tree's, not the room's). Laid as side_pieces.run() lays a side, on
     the room-unit side over Scaled land, then shrunk; `near`: the ways near the real side (shrink_ways()), kept clear after; T0 and T8's gap along
     the room-unit side go into `failures`; `left`, a list, gets the spans a kit wall leaves clear for other rooms' ways (side_kits.lay()); `gaps`, a
-    dict, the widest gap left on the room-unit side by its key; `floor`, the floor this course stands at (side_stand.courses()): None, the land."""
+    dict, the widest gap left on the room-unit side by its key."""
     from bake import side_bodies as sb
     s = scale_of(world, e)
     if s >= FULL or sb.body_of(rec) or rec.get("blocker") == cn.CANOPY:
         return None
     gv = virtual(P, g, s)
     rv = in_units(P, g, gv, rec, s)
-    land = Scaled(ground, g, gv, s, floor)
+    land = Scaled(ground, g, gv, s)
     rng = random.Random(P.seed_of(g.key, "pieces"))
     mine = [w for w in [P.corridor_of(gv, rv) if "entrance" in rv else None] if w]
     if is_front(e):                 # FIX.663: a front's whole opening is its way (front_width()): no filler closes it to a common door's width
@@ -806,7 +793,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         ps = fr.lay_enclosure(P, gv, rng, rv)
     ps = sw.nudge_dry(gv, ps, land, counts)
     ps, _ = P.clear_ways(ps, own, land)
-    ps, _ = P.stand(land, ps)
+    ps, _ = P.stand_across(gv, land, ps, counts)      # FIX.792: a natural piece the ground cannot carry moves across its band before it drops
     ps, _ = P.clear_ways(ps, own, land)
     ps, _ = sw.out_of_water(ps, land)
     ps, left = P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand")

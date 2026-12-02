@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/600-ways@c2a25f743"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 54467107c; BUT stage_note: verification 2026-11-22: failed, se"
 ---
 
 # FIX.600 — Verifier red: Ways, stairs and bridges: stairs not a storey, ways placed in the south half, a stair into a building's lid, bridge decks not their stand-ins
@@ -135,3 +132,10 @@ Pictures:
 - <storage>/ticket-shots/s1122i-a/FIX.600/12139-close.png
 
 Capture rooms: 101155, 37765, 37911
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 54467107c; BUT stage_note: verification 2026-11-22: failed, se
+- the branch field was: fix/600-ways@c2a25f743

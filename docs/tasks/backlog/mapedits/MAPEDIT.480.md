@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8f5ad0e49a316537196d576f2ae7aef2"
 requested_at: "2026-11-07T17:17:46Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: tharbad.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.480 — draw water to the south and a wall to the west
@@ -106,3 +103,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > We need 2-3 rooms of water at the actual docks, or squeeze the docks more north
 
 Capture rooms: 119659
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: tharbad.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the branch field was: mapedit/pack-1119

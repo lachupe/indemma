@@ -9,6 +9,10 @@ extends SceneTree
 #
 #   ./run.sh --headless --script tools/room_fingerprint.gd -- --map=$(tools/store_paths.py map) --out=/tmp/rooms.json \
 #       [--around=1917,117184,90,4951] [--reach=4] [--against=/tmp/before.json] [--reverse] [--steps] [--kit] [--flat]
+#       [--rooms=8467,8469]
+#
+# --rooms builds exactly those rooms, on the game's own layers (no fixture layer, no sample): a ticket's rooms before and
+# after a package (tools/land_package.sh, FIX.791 step 5: a pass needs its room changed).
 #
 # The sample: tools/room_signatures.gd's (every sized room, the rooms of their spaces, 400 at random) and the rooms
 # within --reach cells of each room of --around (open country, where the bands are). Each room is built alone, as
@@ -33,17 +37,23 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var loaded: Dictionary = MapReportTool.load_map(HeadlessWorld.argument("map"), HeadlessWorld.layers(HAND))
+	var only: PackedStringArray = HeadlessWorld.argument("rooms").split(",", false)
+	var loaded: Dictionary = MapReportTool.load_map(HeadlessWorld.argument("map"), HeadlessWorld.layers("" if not only.is_empty() else HAND))
 	if loaded.has("error"):
 		push_error("The map does not load: %s" % loaded["error"])
 		quit(1)
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
-	var ids: Array[String] = RoomSignatures.sample(catalogue)
+	var ids: Array[String] = []
+	if only.is_empty():
+		ids = RoomSignatures.sample(catalogue)
+	else:
+		for id: String in only:
+			ids.append(id)
 	var layout: MapLayout = catalogue.layout
 	var reach: float = float(HeadlessWorld.argument("reach", "4"))
-	for around: String in HeadlessWorld.argument("around", "1917,117184,90,4951,2661").split(",", false):
+	for around: String in ("" if not only.is_empty() else HeadlessWorld.argument("around", "1917,117184,90,4951,2661")).split(",", false):
 		if not catalogue.rooms.has(around):
 			continue
 		for id: String in RectIndex.near_point(layout, layout.centre_of(around), reach, layout.frame_of(around), layout.storey_of(around)):

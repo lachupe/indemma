@@ -6,9 +6,6 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/378-volumetric-clouds@5dc4e92ef"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.378 — Volumetric sky clouds behind Game > Graphics (study: clayjohn-style raymarch in sky.gdshader, flat layer fallback)
@@ -75,3 +72,11 @@ Sky clouds row; sky_capture `--clouds=`, frame_cost_probe `--sky-clouds=` and `-
 Validation: weather_smoke and graphics_settings_smoke pass on arch; full-map frame cost in the study note; quick_gate on arch (hand-over message).
 Next action: the user looks at the volumetric clouds in the game (Settings > Graphics > Sky clouds).
 Blockers / unverified: not measured on the ThinkPad's iGPU (Laptop preset keeps flat); Mobile renderer not looked at.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/378-volumetric-clouds@5dc4e92ef
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

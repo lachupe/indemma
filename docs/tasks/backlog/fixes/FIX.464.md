@@ -1,13 +1,11 @@
 ---
 id: "FIX.464"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "live"
-stage_note: "landed on main: 615ec82b7 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.464 — mgoto view-only travel keeps the current room's panel and draws its people in the viewed room
@@ -47,3 +45,10 @@ Commit: fix/live-world-state-1112
 Implemented: the gate above.
 Next action: live re-check.
 Blockers / unverified: no live test.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 615ec82b7 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+- its live check is still to do: landed on main: 615ec82b7 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2a0ab009e8d833708bb09d167910885e"
 requested_at: "2026-11-13T20:57:14Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_midgewater_bridge.json"
 ---
 
 # MAPEDIT.666 — move this room 0.5 rooms south and draw this "fake trail" to its western connection
@@ -85,3 +83,9 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): move don
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): move and trail on main: the half-room move is in mapedit_1114_midgewater_bridge.json and the fake trail from 4920 west to 4921 was fixed by FIX.500 (done), per the coordinator; no new edit.
 Capture rooms: 4920 4921
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_midgewater_bridge.json

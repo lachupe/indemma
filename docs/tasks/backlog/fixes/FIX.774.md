@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "BM session"
-stage: "shots"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.774 — Hand items never dropped: suppress and remove take only the words' items
@@ -36,3 +34,10 @@ quick_gate; pictures of 113426 (the feast table, the ebony seat) and 24 (the obs
 The user, 2026-12-01: "Sounds like to me, that we need an exact hand placed items. Exact place, exact model, exact type, color,
 scale etc. Hand placed without variants to remove, hide etc."; on the review's plan: "Recommended steps: start asap". ADR 0210.
 Confirmed 2026-12-01 by tools/props_placed_dump.gd on 113426: the table and the seat absent, no fate.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

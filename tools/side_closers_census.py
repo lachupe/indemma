@@ -140,6 +140,8 @@ def read_pieces(path):
     cols["linear"] = linear[rec["mesh"]] if len(names) else np.zeros(n, bool)
     canopy = np.array([n in CANOPY for n in names] or [False], bool)
     cols["canopy"] = canopy[rec["mesh"]] if len(names) else np.zeros(n, bool)
+    kit = np.array([n.startswith("kit:") for n in names] or [False], bool)
+    cols["kit"] = kit[rec["mesh"]] if len(names) else np.zeros(n, bool)      # a kit module: long across its yaw, its face (side_kits.lay())
     return head, cols
 
 

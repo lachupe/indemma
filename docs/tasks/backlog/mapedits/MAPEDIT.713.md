@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b0941da770ab49b9e67f00b471cc3306"
 requested_at: "2026-11-14T10:17:51Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.713 — no door to the north
@@ -87,3 +84,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
 
 Needs code, not hand data. The door north of The Corridor 3872 (into the Scout Trainer's Room 3928) is flagged DOOR+HIDDEN in the map, and the room's words say "A door is in the northern wall", so it is in plain sight; but a hidden door is built only once Discovery has found it (MapPresentation.local_boundary: a hidden exit not found leaves no trace). The only way to say "seen" by hand is `side_kinds` with `gate` and `seen` true, and OverlaySchema accepts `gate` only on kind fence or hedge (a gate in a hedge or palisade), so a door in a stone wall cannot be stated. `door_looks` inlay/rockdoor would build it but draws a picture or rock face, wrong for an office corridor. Suggested fix: allow `seen` on a door of a built wall (a field such as `seen_doors` per side, or `seen` without `gate` on a stone side), read by MapPresentation.seen_gate()/local_boundary(); then one hand line on 3872 north. The same fix serves any hidden-flagged door the words name.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/batch-mreq-1114

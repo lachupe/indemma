@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/way-squares-524"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.524 — Exits down drawn as black upright squares: Foothills 518's mine shaft
@@ -97,3 +94,11 @@ FIX.715's dark (and FIX.430's throat); FIX.779/780 (cave shell ways) do not touc
 Rule added (tests/ways_ends_smoke.gd, MOUTH): every way down's dark opening ("Mouth" with way_direction down) lies on the land:
 no face more upright than 45 degrees, each corner within 0.6 of the land; 518 joins the built sample. Pictures still wanted in
 daylight from a low side angle (the 11-26 verifier's ask), and the mineworks timber frame east is outside this ticket.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/way-squares-524
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

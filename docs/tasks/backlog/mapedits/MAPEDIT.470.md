@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "52f72747b3568342624a99bc8db9a39d"
 requested_at: "2026-11-07T01:57:19Z"
-stage: "shots"
-stage_note: "already on main per sides_hand mapedit470-forglanduin-north; pictures to confirm"
 ---
 
 # MAPEDIT.470 — no exit north
@@ -85,3 +83,9 @@ Look 2026-11-22 (o470): north is the causeway's broken columns over the pool, wa
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): already on main: closed side line mapedit470-forglanduin-north (sides_hand.json); the walls look of 2026-11-22 left the causeway north open by the user's answer on water (connections across water stay open); no new edit.
 Capture rooms: 12379
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main per sides_hand mapedit470-forglanduin-north; pictures to confirm

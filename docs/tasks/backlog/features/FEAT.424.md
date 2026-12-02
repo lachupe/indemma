@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
-stage: "shots"
-branch: "feat/launcher-424-offline"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.424 — Release launcher: picks the renderer and graphics preset on first start by test starts, then downloads and installs the packs and updates
@@ -180,3 +177,11 @@ Blockers / unverified: TLS against GitHub and R2 untested (the local check spoke
   INDEMMA_LAUNCHER_LOOPBACK_HTTP); Windows (FIX.760: renaming the running launcher and pack, tasklist for the lock, the
   working folder); macOS install root open (FEAT.426); the repository and R2 names are placeholders (FEAT.441,
   FEAT.425); the spare private key must also be copied offline by the user.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/launcher-424-offline
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

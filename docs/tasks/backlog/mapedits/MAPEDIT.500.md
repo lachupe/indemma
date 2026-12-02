@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "48753277cfb6b28e85ddbcdaf85dd7ee"
 requested_at: "2026-11-07T17:35:45Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.500 — the bridge needs some connection to the east though. three way bridge or something?
@@ -76,3 +74,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

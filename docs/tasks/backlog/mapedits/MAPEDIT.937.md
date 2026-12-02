@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3af16f8af35b77648d264a52785974f6"
 requested_at: "2026-11-17T15:16:30Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_lower_pass.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.937 — the entrance north is not great. almost unrecognizable
@@ -93,3 +90,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Nope, totally unrecognisable and nothing opens on open exit
 
 Capture rooms: 8301
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_lower_pass.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the branch field was: mapedit/pack-1119

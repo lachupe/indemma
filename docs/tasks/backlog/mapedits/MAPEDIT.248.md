@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "12bbce9699a79c46a59b4995883c0beb"
 requested_at: "2026-10-31T22:56:32Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.248 — same with the second entrance to the west here - it could also take one full room
@@ -84,3 +82,9 @@ Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): the same 
 Left out, needs a design call. The house (space:entranceway-inside-a-farmhouse, portal at 63,-81 size 1x1) already holds the one free cell west of An Open Courtyard 1358; the cells west of it (x=62, y -82..-79) all hold world rooms (Overgrown Quarry 108325, A Shack 108324, Apple-Tree 108323, Sand Pit 108299), so no whole free room exists to the west. Which room(s) may the house take over, or may it grow north/south? Nothing written. (Same house as MAPEDIT.247, entered west from 1358.)
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

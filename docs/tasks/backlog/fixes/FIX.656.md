@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Cave systems research (FEAT.212 cave shell)"
-stage: "shots"
-stage_note: "landed on main: 6a6026ea9 (2026-11-26) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.656 — A cave room whose name says cave is rock, never a people's kit walls
@@ -30,3 +28,9 @@ The user's answer 2026-11-26 (question asked by the Coordinator). An ADR records
 ## Handoff / resume
 
 Sent to Cave for fix/shell-built-overlap (package s1125u).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 6a6026ea9 (2026-11-26) names it; nothing reopened it (ticket cleanup 2026-12-01)

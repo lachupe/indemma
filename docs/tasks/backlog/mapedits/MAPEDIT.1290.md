@@ -131,3 +131,7 @@ Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_han
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > THis exact room is not a cave, its a noldor indoors
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1290.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

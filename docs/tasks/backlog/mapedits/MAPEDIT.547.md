@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c8c2eee4636823093a880b3345f80aad"
 requested_at: "2026-11-09T23:02:19Z"
-stage: "shots"
-stage_note: "already on main, evidence in the record (map-edit worker 2026-12-01)"
 ---
 
 # MAPEDIT.547 — bug, in this room character actually sinks and stand onm the bottom of the river
@@ -82,3 +80,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Needs a readings_water / readings_ground row, then the bake (FIX.444); the wrong layer for a hand edit. Source: storage-notes/reviews/fable-bugs-mapedits-bake-2026-11-11.md finding 9.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): the sinking is gone at its source: FIX.497 (bake/wade.py shallows()) and FIX.509 (walked_beds(), the last write to the land) hold every walked spot of a SHALLOW room at most wading depth (0.7) under the drawn water; on the last bake Riverbed of a Tributary 13155 has its bed at 4.92 under a sheet of 5.62 at its middle and all four arrival spots (0.70), and tools/walk_depth.py counts 1 room over (the pier 110713). Staged shots. What is left is the look: the words ("pathetic flow", "trickle of muddy water") want a shallower, narrower stream than SHALLOW's one depth and width, the same gap as MAPEDIT.548 (FIX.444, water rows).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main, evidence in the record (map-edit worker 2026-12-01)

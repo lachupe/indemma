@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fb7fee0feb7833c84a0484a03de14231"
 requested_at: "2026-11-09T22:38:10Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.529 — this room and western room lack exits. For example this room lacks exits west and south. They might 
@@ -85,3 +83,9 @@ Implemented: nothing written: see Blockers
 Validation: place_by_hand check; hand_edits_hold_smoke; see the hand-over
 Next action: user looks at it in game
 Blockers / unverified: MMapper already has all four exits of 95760 (north 12130, south 99350, east 12118, west 95761) and 95761 has four, and the layout places them side by side; the overlay schema has no field that adds an exit. So the wish is a look (open sides under the bridge?), not a missing exit; needs the user to say what he sees or a capture, then maybe `boundaries` none on those sides
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

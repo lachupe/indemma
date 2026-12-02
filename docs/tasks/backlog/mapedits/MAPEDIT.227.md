@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "690e96d72b83359214ee68482addeea7"
 requested_at: "2026-10-31T14:29:24Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: tower_hills_chimney.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.227 — this should be a normal room, not a miniature. Normal room taking place on top of the hill, or its w
@@ -101,3 +98,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > 113001 room has the entrance west and it is too high. like 10m above the ground
 
 Capture rooms: 113726
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: tower_hills_chimney.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the branch field was: mapedit/pack-1119

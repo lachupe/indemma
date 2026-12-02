@@ -176,3 +176,7 @@ decision and a trial bake to see.
 Route A, the class fix, follows on its own branch: the land faces (land_crest's crest objects, room_land's edge neighbours) read on the
 drawn layout instead of the MMapper cells, and a closed side that a room of the layout touches never left "nothing across" (the edge table
 pairs a wide side with one room only, src/shared/rooms/edge_ways.gd _make_closed()).
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1307.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

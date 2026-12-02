@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/icon-fade"
-stage_note: "landed on main: 178f10c03 (2026-11-14) names it; branch fix/icon-fade gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.510 — Instance icons fade fully even when not in the way
@@ -41,3 +38,10 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 178f10c03 (2026-11-14) names it; branch fix/icon-fade gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: fix/icon-fade

@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "51fb0b011c83b5dec2cb66d76e3db7b5"
 requested_at: "2026-11-14T15:32:52Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.720 — this bump in the terrain, like S E of me, should very likely be removed. I dont mind it, but i bet i
@@ -91,3 +88,10 @@ Needs code (height stage), not hand data. Trail along the Marsh 3488 (226,-65) s
 ## fix/ground-bumps 2026-11-22 (A9 ground bumps worker)
 
 Looked again on main 6ff034652 (picture ../storage/ground-bumps/main1/t720-3488.png on arch, heights.json): the 11-14 cause is gone. 3488 -1.0, 3487 -1.0, 4293-4295 -1.1, 4294 (south-east) a flat cell (max 0.3); the cliff faces between equal floors (3487 eC3 sC3, 4293 nC3 wC2) are no longer there (3487 is now nR1eB3sB3, bank dressing). The rises left near 3488 are the scarp itself (4318 8.0, 3485 2.3 with land to 11.4) and Mouth of Gully 3486 (0.3, land to 4.8). No change made; stays fixing until its own picture shows the user's bump gone (the verifier's check).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/batch-mreq-1114

@@ -1,13 +1,11 @@
 ---
 id: "FEAT.59"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.59"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: a3ed7c9ad (2026-10-21) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.59 — No menu bar in play: a corner game menu, one tabbed Settings window, settings where they belong
@@ -102,3 +100,9 @@ Unverified: nothing seen on screen (no captures asked for): the corner buttons' 
 layout, the prompt field's search mode with the results list. The bar's status line (room ids, last notice) is no
 longer shown anywhere (EdgeMenu.status_text keeps it).
 Next action: the user's look; then FEAT.59 done.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: a3ed7c9ad (2026-10-21) names it; nothing reopened it (ticket cleanup 2026-12-01)

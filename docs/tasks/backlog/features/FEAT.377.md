@@ -6,9 +6,6 @@ priority: "P2"
 area: "water/render"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/water-ssr@a957e79c9"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.377 — Water reflections: screen-space reflections on the rivers' and lakes' water, a Graphics switch
@@ -95,3 +92,11 @@ Validation: see Validation.
 Next action: the coordinator lands feat/water-ssr (FEAT.376 and FEAT.377 together; no bake).
 Blockers / unverified: sea_colour_smoke red on main too (FIX.676: west of River Lhun 104394 is land again, needs a bake): the
 landing waits on the user's word (fix the land first, or land past the known red).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/water-ssr@a957e79c9
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

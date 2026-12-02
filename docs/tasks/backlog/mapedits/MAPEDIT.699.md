@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9b5d1d0f024c9f10fb00273cb7684cc3"
 requested_at: "2026-11-13T21:39:41Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_hollow_ridge.json"
 ---
 
 # MAPEDIT.699 — place the lower level - the stoor village in its own instance and likely place it on the map as an i
@@ -89,3 +87,9 @@ a layout/renderer change (no ticket covers it yet; proposed to the coordinator).
 Model request: `icon:stoor-village-valley` (new, P2) in docs/model-requests.md (2026-11-15)
 
 Capture rooms: 5427
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_hollow_ridge.json
