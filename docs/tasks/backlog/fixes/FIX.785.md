@@ -72,3 +72,20 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Handoff / slices
+
+Slice 1 (2026-12-02, fix/house-seat-1202, Cities session):
+- Dropped from (a): the seat in the room's middle with its walks laid round it. It puts a house in its room's walkable core, which ADR 0163
+  forbids (the user, 2026-11-28: "inside against the wall only as the last resort, clear of the core"; verify's house_core fails on any).
+  The Coordinator agreed (2026-12-02): ADR 0163 wins; a middle seat is a question for the user if it is ever wanted.
+- Step (1): a front's model shrinks no further than LEAST, or its own depth where it is already shallower (building_fronts.least_of(): seat()
+  and rim_seat()); 18265 W's hand 3.85 x 2.1 house was refused at full size. Rule test: test_a_front_shallower_than_least_keeps_its_own_depth.
+- Step (3): the release fails on any front with no model but those known with their ticket (house_faults.KNOWN_NO_MODEL: 21446 E, 1151 E,
+  972 W, 5284 N, 7816 E, 110813 S); data/count_bands.json house_no_model fail 0 (was report only). A known row is a KNOWN line in the verify.
+- Not yet: step (2), the water rule by words (a boathouse, a mill, a pier house stands over the water at its doorway, no land laid). It is a
+  second problem: besides the bake, the game's ModelFloat (a model over water reads as floating over the bed) and rules_build_smoke's "on
+  water" check must take such a front. Slice 2, own branch.
+- Counts: before 7 rows with no model (main 925d2c9e6). After: 18265 W should seat (the rule test), the 6 others are known; the package bake's
+  verify (houses on the land, no_model) gives the measured count. No other row's seat changes: least_of() is LEAST for every model 4 or more
+  deep, so only models shallower than 4 seat differently.

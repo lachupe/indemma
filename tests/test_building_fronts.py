@@ -274,6 +274,17 @@ class Fronts(unittest.TestCase):
                 self.assertAlmostEqual(size[1] - bf.BACK_PAD, depth * share)
                 self.assertGreaterEqual(size[0] - 2.0 * bf.SIDE_PAD, bf.LEAST - 1e-9)
 
+    def test_a_front_shallower_than_least_keeps_its_own_depth(self):
+        # FIX.785: a hand's 3.85 x 2.1 house (18265 W) was refused as "no footprint" for being under LEAST deep at full size; it seats at
+        # its own size, and still shrinks no further than that
+        flat = np.zeros((40, 40))
+        out, along = np.meshgrid(np.linspace(-2.0, 18.0, 40), np.linspace(-10.0, 10.0, 40))
+        size, why = bf.seat(flat, out, along, 0.0, np.zeros(flat.shape, bool), 3.85, 2.1, pad=(2.0 * bf.SIDE_PAD, bf.BACK_PAD))
+        self.assertIsNotNone(size, why)
+        self.assertAlmostEqual(size[1] - bf.BACK_PAD, 2.1)
+        self.assertEqual(bf.least_of(2.1), 2.1)
+        self.assertEqual(bf.least_of(8.0), bf.LEAST)
+
     def test_box_air_reads_the_lowest_sample_of_the_box(self):
         _b, _n, _r, _l, out, along = lay("e")
         flat = np.full(out.shape, 15.0)

@@ -354,6 +354,12 @@ def rect(out, along, at, width, depth):
     return (out >= 0.0) & (out <= depth) & (np.abs(along - at) <= width / 2.0)
 
 
+def least_of(depth):
+    """The least a front's model is shrunk to deep (FIX.785): LEAST, or its own depth where the model is already shallower (a hand's 3.85 x
+    2.1 house at 18265 W was refused as "no footprint" for being under LEAST at full size), as a narrow model keeps its own width."""
+    return min(LEAST, depth)
+
+
 def seat(before, out, along, floor, held, width, depth, at=0.0, shares=SHRINK, pad=(0.0, 0.0), free=None):
     """The largest share of the model's (width, depth) (`shares`, SHRINK), `pad` (across, behind) of land at the floor added to it, whose
     model box touches nothing `held` (another room's core or walk, water, a mouth's land, another's door: the pads may lie on it, never moved)
@@ -364,7 +370,7 @@ def seat(before, out, along, floor, held, width, depth, at=0.0, shares=SHRINK, p
     worst = None
     blocked = held if free is None else held & ~free
     for share in shares:
-        if width * share < min(LEAST, width) or depth * share + pad[1] < LEAST:
+        if width * share < min(LEAST, width) or depth * share + pad[1] < LEAST and depth * share < least_of(depth) - 1e-9:
             break
         w, d = width * share + pad[0], depth * share + pad[1]
         box = rect(out, along, at, w, d)
@@ -547,8 +553,8 @@ def rim_seat(hd, out, along, floor, held, width, depth, run, spots, core, wet=No
     door, a mouth's land, the room's floor point, water) under the box; the strip under it levelled to the door's floor (inside_strip()); a
     seat that leaves the model more than AIR_KEEP in the air is not taken, nor one whose box `over` (lay()) says lies over another house. Pure."""
     reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
-    if reach - BACK_IN - CORE_CLEAR < LEAST:
-        return None, "the room's core lies %.1f from its side: no house %.0f deep fits between" % (reach, LEAST)
+    if reach - BACK_IN - CORE_CLEAR < least_of(depth):
+        return None, "the room's core lies %.1f from its side: no house %.1f deep fits between" % (reach, least_of(depth))
     why = None
     for back in BACKS:
         room_for = reach - back - CORE_CLEAR
@@ -558,7 +564,7 @@ def rim_seat(hd, out, along, floor, held, width, depth, run, spots, core, wet=No
                 f = room_for / d
                 w, d = w * f, d * f
             w = max(w, min(LEAST, width))
-            if d < LEAST - 1e-9:
+            if d < least_of(depth) - 1e-9:
                 break
             for at in spots:
                 if abs(at) + w / 2.0 > run + 1e-6:
