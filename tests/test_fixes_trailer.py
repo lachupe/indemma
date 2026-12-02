@@ -86,5 +86,28 @@ class FixesTrailerTest(unittest.TestCase):
         self.assertEqual(land_stages.move(self.root, self.base), [])
 
 
+class NoTextSweepTest(unittest.TestCase):
+    """No tool derives "landed" by reading ticket ids out of commit messages: land_stages.py reads `Fixes:` trailers only,
+    verify_tickets.py reads the `landed:` field (FIX.791 step 3). A tool that runs `git log` and matches ticket ids in
+    its output is a new text sweep."""
+    ALLOWED = {"tools/land_stages.py"}   # reads the trailers (%(trailers:key=Fixes)), never the subject or body
+
+    def test_no_tool_greps_commit_messages_for_ticket_ids(self):
+        import re
+        ids = re.compile(r"MAPEDIT\|FIX")
+        offenders = []
+        for path in sorted((ROOT / "tools").rglob("*.py")):
+            text = path.read_text(errors="replace")
+            name = path.relative_to(ROOT).as_posix()
+            if name not in self.ALLOWED and re.search(r"[\"']log[\"']", text) and ids.search(text):
+                offenders.append(name)
+        self.assertEqual(offenders, [], "these tools read ticket ids out of git log: use `landed:` (FIX.791)")
+
+    def test_accept_has_no_unchecked_switch(self):
+        import accept
+        with self.assertRaises(SystemExit):
+            accept.main(["--unchecked"])
+
+
 if __name__ == "__main__":
     unittest.main()

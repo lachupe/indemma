@@ -209,7 +209,7 @@ that waits for a running package. DIR (default `<storage>/ticket-shots/DATE-HHMM
 The verifier Reads every picture and writes `{"ID": {"verdict": "pass"|"fail", "reason": "...", "look_at": "..."}}`: pass
 only when the room matches the user's words; unsure is a fail with what to look at. `apply` refuses the whole file on an
 unknown id or verdict and changes nothing the second time; a fail appends `## Verification DATE: failed` with the reason and
-the picture paths. Only `user` tickets reach `tools/accept.py` (`--unchecked` names others on purpose).
+the picture paths. Only `user` tickets reach `tools/accept.py`; there is no switch to force others (FIX.791), it prints the counts instead.
 
 ## Coordinator rules and lessons
 

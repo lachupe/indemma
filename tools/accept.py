@@ -2,14 +2,16 @@
 """The user's acceptance of landed tickets: a local page to mark each Done, Broken or Skip, and applying the results.
 
     python3 tools/accept.py                       # every ticket at stage `user`
-    python3 tools/accept.py MAPEDIT.467 FIX.12    # these tickets (each must be at stage `user`; --unchecked to force)
+    python3 tools/accept.py MAPEDIT.467 FIX.12    # these tickets (each must be at stage `user`)
     python3 tools/accept.py --port=8765           # the port on 127.0.0.1 (default 8765)
     python3 tools/accept.py --questions           # only the open questions for the user
     python3 tools/accept.py apply RESULTS.json    # the coordinator, on a branch: hand the results to the records
 
 Only `user` tickets reach the page (AGENTS.md: no ticket reaches the user unchecked): a ticket gets there through
-tools/verify_tickets.py apply (a verifier passed its off-screen pictures). Naming a ticket at another stage is refused
-unless --unchecked says it on purpose. A ticket whose record has a `## Cases to check` table is the exception: its cases
+tools/verify_tickets.py apply (a verifier passed its off-screen pictures). Naming a ticket at another stage is refused,
+with the counts printed (verified, landed not pictured, open); there is no switch to force it (FIX.791: on 2026-12-01
+`--unchecked` put 365 unverified tickets on the page, 32 of them never changed by anything). A ticket whose record has
+a `## Cases to check` table is the exception: its cases
 are rooms the user looks at to decide, not a fix to accept, so it opens at any stage (`accept.py FIX.551`).
 
 The page (template tools/accept/page.html) shows one row per ticket: id, room number (click to copy), room name, the
@@ -602,11 +604,18 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
 
 # --- CLI ---------------------------------------------------------------------------------------------------------
 
+def counts(root: Path = ROOT) -> str:
+    """The line printed instead of an unverified page (FIX.791): what is verified, landed but not pictured, and open."""
+    active = [r for r in task_index.load(root) if r["status"] not in task_index.FINAL]
+    verified = sum(r.get("stage") == PAGE_STAGE for r in active)
+    landed = sum(r.get("stage") in ("shots", "live") and bool(r.get("landed")) for r in active)
+    return (f"verified (stage user, the page): {verified}; landed, not pictured yet: {landed}; "
+            f"the rest is open or not landed: {len(active) - verified - landed}. Only the verified set opens.")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("ids", nargs="*", help="ticket ids, or `apply RESULTS.json`")
-    parser.add_argument("--unchecked", action="store_true",
-                        help="allow named tickets that are not at stage `user` (not verified by pictures)")
     parser.add_argument("--questions", action="store_true", help="only the open questions for the user")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args(argv)
@@ -635,9 +644,9 @@ def main(argv: list[str] | None = None) -> int:
         if unasked:
             print("no open question in: " + ", ".join(unasked), file=sys.stderr)
     unchecked = [r["id"] for r in rows if r["stage"] != PAGE_STAGE and not r["cases"]]
-    if unchecked and not args.unchecked:
+    if unchecked:
         print("not at stage user (not verified by tools/verify_tickets.py): " + ", ".join(unchecked)
-              + "; run capture, a verifier and apply first, or pass --unchecked", file=sys.stderr)
+              + "; run capture, a verifier and apply first.\n" + counts(), file=sys.stderr)
         return 1
     if not rows and not questions:
         print(f"No tickets at stage {stage} and no open questions." if stage else "Nothing to show.")

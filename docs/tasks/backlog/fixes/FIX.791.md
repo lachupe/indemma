@@ -238,3 +238,11 @@ landed differ from origin/main) to those stages without `landed:`, so a worker a
 record is not stopped; `--strict` lists all of them (523 lines today) until slice 4 unstages them. Tests: test_task_index PipelineStageTest (five new), test_accept and
 test_verify_tickets fixtures carry `landed:`. NOTE for the coordinator: records at `shots` from before this landing have
 no `landed:`, so `verify_tickets.py apply` refuses their pass until slice 4 sorts them (re-landed by evidence or unstaged).
+
+Slice 3 (2026-12-02, UI-track session, branch fix/791-no-sweeps, on slice 2): Solution steps 3 and 6, first part.
+`accept.py --unchecked` is deleted: naming a ticket not at `user` (and without `## Cases to check`) is refused and the
+counts are printed (verified / landed not pictured / the rest). `verify_tickets.py landings()` reads the records'
+`landed:` field instead of commit messages, and the `machine` bucket needs it. Tests: test_fixes_trailer NoTextSweepTest
+(no tool under tools/ reads ticket ids out of `git log`, except land_stages.py's trailer read; no --unchecked),
+test_accept, test_verify_tickets. Not yet in step 3: the rename of `mapedit_MMDD_*` specs and `mapedit-MMDD` row
+sources (touches bake inputs: its own slice, with a package bake).

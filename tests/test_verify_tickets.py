@@ -58,6 +58,11 @@ class LandStagesTest(unittest.TestCase):
         self.assertTrue(land_stages.before("fixing", "shots"))
         self.assertTrue(land_stages.before("", "shots"))
 
+    def test_landings_come_from_the_landed_field_only(self):
+        # FIX.791: the old landings() read commit messages, so the commit that filed a ticket "landed" it.
+        rows = [{"id": "FIX.1", "landed": "abc1234def56 2026-12-02"}, {"id": "FIX.2"}, {"id": "FIX.3", "landed": "x y"}]
+        self.assertEqual(verify_tickets.landings(rows), {"FIX.1": {"last": "abc1234def56", "last_day": "2026-12-02"}})
+
     def test_ids_are_whole_ids_only(self):
         self.assertEqual(land_stages.IDS.findall("MAPEDIT.712-725 and FIX.509, not XFIX.1 or a.FIX.2"),
                          ["MAPEDIT.712", "FIX.509"])
