@@ -1,7 +1,7 @@
 ---
 id: "FEAT.238"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -35,9 +35,13 @@ Source: Fable UI/UX review 2026-11-12, T14. Review: storage-notes/reviews/fable-
 
 ## Handoff / resume
 
-Updated: 2026-11-14, ui-tickets session (arch worktree ~/mume/indemma-ui-mono)
-Commit: branch fix/ui-monospace (the interim step only)
-Implemented: HudStyle.MONOSPACE_FACES names the fixed-width faces asked for, first found wins: DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, Menlo, Consolas, Courier New, then the generic monospace; HudStyle.monospace() (room flow and transcript) takes them. No font file shipped: that needs the user licence yes.
-Validation: tests/hud_palette_smoke.gd: the face is fixed width (80 i as wide as 80 W at BODY_SIZE).
-Next action: the user picks a face to bundle (licence yes; DejaVu Sans Mono is free under the Bitstream Vera licence and is the arch face today), then ship it in assets/ui/ and reach HudStyle.embolden() too.
-Blockers / unverified: the bundled face waits on the user licence yes; ThinkPad and desktop not compared.
+Updated: 2026-12-02 CET, Release build session (arch)
+Commit: feat/mono-font-238
+Implemented: DejaVu Sans Mono Book and Bold ship in assets/ui/fonts/ with LICENSE-DejaVu.txt and a README of provenance.
+HudStyle.monospace(bold) is the one owner of the face: it loads the shipped file, with the system faces as fallback for
+missing characters; the room card's name takes the Bold cut (was a SystemFont weight), the Log's bold lines take it
+(were the Book face), embolden() takes it on the shipped face.
+Validation: hud_palette_smoke: fixed width, the shipped face Book and Bold, Bold keeps the 80-column width.
+Next action: the user looks at the room card and the Log (the face was already DejaVu on the test machine; the Log's
+bold lines are new)
+Blockers / unverified: the edit machine not compared by capture.
