@@ -8,7 +8,8 @@ good as we need it. Add fences or somethng?"; 2026-12-02: "may be add a side whe
 The rule, one for every taker of this kind:
   boxes_of()   the takers' boxes on the land, in the side pass's world units: each laid building front (mouth_seats.json `buildings`,
                bake/building_fronts.py: its front on its room's side line, `along` off the side's middle, `width` across, `depth` beyond
-               the line, or inside its room for an `inside` row) and each drawn gem (its socket's `centre`, `size`, `turn`).
+               the line, or inside its room for an `inside` row) and what each drawn gem stands (gem_boxes(): its model's rectangle, its
+               ring's runs, its parts; never the socket's rectangle of a gem built from parts).
   spans_on()   the spans (u0, u1) of a side's line a taker stands on: the projection of each box whose wall stands within ACROSS of
                the line (side_checks.ACROSS: how far off its line a closing piece may stand), merged.
   covers()     side_checks.holds_cover(): no open stretch over GAP_MOST outside the spans. Such a line is held whole for its taker; any
@@ -56,19 +57,79 @@ def front_box(rect, side, along, width, depth, inside=False):
     return (cx + along - width / 2.0, y0, cx + along + width / 2.0, y1)
 
 
-def gem_box(centre, size, turn):
-    """(west, south, east, north) world units of a gem's socket: `size` (x, y units) about `centre` (cells), turned `turn` degrees: the box
-    round its turned rectangle. Pure."""
-    a = math.radians(float(turn or 0.0))
-    hx, hy = float(size[0]) / 2.0, float(size[1]) / 2.0
-    rx, ry = abs(math.cos(a)) * hx + abs(math.sin(a)) * hy, abs(math.sin(a)) * hx + abs(math.cos(a)) * hy
-    cx, cy = float(centre[0]) * CELL, float(centre[1]) * CELL
-    return (cx - rx, cy - ry, cx + rx, cy + ry)
+def turned(points, degrees, about=(0.0, 0.0), scale=1.0):
+    """`points` [(x, y)] scaled by `scale` and turned `degrees` counter clockwise about the origin, then moved to `about`. Pure."""
+    a = math.radians(float(degrees or 0.0))
+    ca, sa = math.cos(a) * scale, math.sin(a) * scale
+    return [(about[0] + x * ca - y * sa, about[1] + x * sa + y * ca) for x, y in points]
+
+
+def rect_points(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def gem_corners(row, points):
+    """`points` [(x, y)] of a gem's own frame (east, north units from its middle at turn 0, its front north) in the world, as the game
+    stands the gem (GemStand.spot()): at socket row `row`'s `scale`, turned its `turn` degrees counter clockwise about its `centre`
+    (cells). Pure."""
+    return turned(points, row.get("turn"), (float(row["centre"][0]) * CELL, float(row["centre"][1]) * CELL), float(row.get("scale") or 1.0))
+
+
+def part_corners(part, record):
+    """The corners, in the gem's frame, of hand part `part` ({piece, at, turn, scale}) with its piece's `record` (imported_pieces.json:
+    `width` east and `depth` north at turn 0): its footprint at its `scale`, turned its `turn` about its `at` (GemStand.part_spot()). Pure."""
+    k = float(part.get("scale") or 1.0)
+    w, d = float(record.get("width", 0.0)) * k / 2.0, float(record.get("depth", record.get("width", 0.0))) * k / 2.0
+    return turned(rect_points(-w, -d, w, d), part.get("turn"), (float(part["at"][0]), float(part["at"][1])))
+
+
+def ring_runs(half, inset, opened):
+    """The runs [(x0, y0, x1, y1)] of a ring round a gem's footprint of half extents `half`, in the gem's frame: each side's line `inset`
+    in from the edge, less its `opened` stretches ([side, from, to], units along the side from its middle: a hedge ring's `open`). Pure."""
+    from bake import curtain_walls as cw
+    hx, hy = half[0] - inset, half[1] - inset
+    out = []
+    for side in cw.SIDES:
+        along, across = (hx, hy) if side in ("north", "south") else (hy, hx)
+        across = across if side in ("north", "east") else -across
+        gaps = [(float(lo), float(hi)) for s, lo, hi in opened or () if s == side]
+        for lo, hi in cw._free(-along, along, gaps):
+            out.append((lo, across, hi, across) if side in ("north", "south") else (across, lo, across, hi))
+    return out
+
+
+def gem_boxes(row, records):
+    """[(corners, taker)] of what drawn socket row `row` (surface.json `sockets`) stands on the land, each the four world corners of a
+    rectangle (gem_corners()); `records` the pieces' sizes (gem_layout.pieces()). Three things close a line beside a gem, and only they:
+      its model     a row with a `piece`: the model's own rectangle (`size`, its gem block's measure);
+      its ring      a row with an `enclosure` (a palisade, a hedge): the ring's runs on its footprint's edge (ring_runs());
+      its parts     each part (`parts` and `plug`: the hand's pieces and the curtain's wall runs, bake/curtain_walls.py) that stands
+                    CLOSE_H or taller as drawn: its own footprint (part_corners()).
+    A gem built from parts with no ring is NOT its socket's rectangle: that is the room its parts were laid in, and a face no part stands
+    on is open land (the user's row for the ruins west of Fornost: "the south side are open"; the bake held ten units of 116659's north
+    side for that face and laid nothing, MAPEDIT.1322: "the exit to the north still looks completelly open"). Pure."""
+    name, k = str(row.get("id", "gem")), float(row.get("scale") or 1.0)
+    size = row.get("size") or (0.0, 0.0)
+    half = (float(size[0]) / 2.0, float(size[1]) / 2.0)
+    shapes = []
+    if isinstance(row.get("piece"), str) and row["piece"]:
+        shapes.append(rect_points(-half[0], -half[1], half[0], half[1]))
+    ring = row.get("enclosure")
+    if isinstance(ring, dict):
+        shapes.extend(rect_points(*run) for run in ring_runs(half, float(ring.get("inset", 0.0)), ring.get("open")))
+    for part in list(row.get("parts") or ()) + list(row.get("plug") or ()):
+        record = records.get(part.get("piece")) if isinstance(part, dict) else None
+        if not record or not part.get("at"):
+            continue
+        if float(record.get("height", 0.0)) * float(part.get("scale") or 1.0) * k >= chk.CLOSE_H:
+            shapes.append(part_corners(part, record))
+    return [(gem_corners(row, shape), name) for shape in shapes]
 
 
 def boxes_of(world_dir, rooms):
     """[(box, taker)] of every laid building front and drawn gem of the bake folder `world_dir` (mouth_seats.json, surface.json), `rooms` the
-    side pass's world rooms (a front's room rectangle). A front the game stands no model at (`unlaid`, `no_ground`, `with` another) is none."""
+    side pass's world rooms (a front's room rectangle). A front the game stands no model at (`unlaid`, `no_ground`, `with` another) is none;
+    a gem gives what it stands (gem_boxes())."""
     from bake import side_small as sm
     out = []
     path = os.path.join(world_dir, "mouth_seats.json")
@@ -86,18 +147,28 @@ def boxes_of(world_dir, rooms):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as handle:
             sockets = ((json.load(handle).get("sockets") or {}).get("list")) or ()
+        from bake import gem_layout
         for row in sockets:
             if row.get("drawn") and row.get("centre") and row.get("size"):
-                out.append((gem_box(row["centre"], row["size"], row.get("turn")), str(row.get("id", "gem"))))
+                out.extend(gem_boxes(row, gem_layout.pieces()))
     return out
 
 
+def corners_of(box):
+    """The corners [(x, y)] of a taker's box: (west, south, east, north), or its corners as they are (a turned rectangle). Pure."""
+    if len(box) == 4 and not isinstance(box[0], (tuple, list)):
+        w, s, e, n = box
+        return [(w, s), (e, s), (e, n), (w, n)]
+    return list(box)
+
+
 def spans_on(g, boxes, across=chk.ACROSS):
-    """The merged spans (u0, u1) of side Geo `g`'s line (0..g.L) its takers' `boxes` ([(box, taker)]) stand on: each box whose nearest wall
-    along the line stands within `across` of it (or that the line runs through), projected onto the line. Pure."""
+    """The merged spans (u0, u1) of side Geo `g`'s line (0..g.L) its takers' `boxes` ([(box, taker)], a box as corners_of() reads it) stand
+    on: each box whose nearest wall along the line stands within `across` of it (or that the line runs through), projected onto the line.
+    Pure."""
     spans = []
-    for (w, s, e, n), _taker in boxes:
-        uv = [g.uv(x, y) for x, y in ((w, s), (e, s), (e, n), (w, n))]
+    for box, _taker in boxes:
+        uv = [g.uv(x, y) for x, y in corners_of(box)]
         us, vs = [p[0] for p in uv], [p[1] for p in uv]
         off = 0.0 if min(vs) <= 0.0 <= max(vs) else min(abs(min(vs)), abs(max(vs)))
         u0, u1 = max(min(us), 0.0), min(max(us), g.L)

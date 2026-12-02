@@ -53,11 +53,97 @@ class TestSpans(unittest.TestCase):
             self.assertTrue(chk.holder_stands(why, "r", spans=[(0.0, 16.0)], length=16.0), why)
         self.assertEqual(st.ICON, "icon")
 
-    def test_a_turned_gem_takes_its_turned_box(self):
-        for got, want in ((st.gem_box((0.0, 0.0), (26.0, 10.0), 90.0), (-5.0, -13.0, 5.0, 13.0)),
-                          (st.gem_box((1.0, 0.0), (26.0, 10.0), 0.0), (3.0, -5.0, 29.0, 5.0))):
-            for a, b in zip(got, want):
-                self.assertAlmostEqual(a, b)
+
+def gem_row(**more):
+    """A drawn socket row (surface.json `sockets`) of a gem 12 x 12 on the cell north of north_line()'s room: its south edge 2 units past
+    the line."""
+    return dict({"id": "gem.test", "drawn": True, "centre": [0.0, 1.0], "size": [12.0, 12.0], "turn": 0.0, "scale": 1.0, "piece": None}, **more)
+
+
+RECORDS = {"wall": {"width": 4.0, "depth": 1.0, "height": 4.0}, "house": {"width": 6.0, "depth": 4.0, "height": 4.0},
+           "flowers": {"width": 6.0, "depth": 4.0, "height": 0.5}}
+
+
+class TestGems(unittest.TestCase):
+    """A gem closes a line where it stands something on it: its model, its ring, a part. Never its socket's empty rectangle (the user,
+    2026-12-02, on a side with no exit beside a ruin built from parts: "the exit to the north still looks completelly open")."""
+
+    def spans(self, row, g=None):
+        return [(round(a, 6), round(b, 6)) for a, b in st.spans_on(g or north_line(), st.gem_boxes(row, RECORDS))]
+
+    def test_a_gem_of_parts_takes_no_line_its_parts_do_not_stand_on(self):
+        house = {"piece": "house", "at": [0.0, 0.0], "turn": 0}       # in the middle: its wall 8 units past the line
+        self.assertEqual(self.spans(gem_row(parts=[house])), [], "the socket's rectangle is no wall: the land's course closes the whole line")
+        self.assertEqual(self.spans(gem_row(parts=[])), [])
+
+    def test_a_part_on_the_line_takes_its_own_width(self):
+        wall = {"piece": "wall", "at": [-3.0, -5.5], "turn": 0}       # a run along the gem's south edge, x -5..-1
+        self.assertEqual(self.spans(gem_row(parts=[wall])), [(3.0, 7.0)])
+        across = dict(wall, turn=90)                                  # the same run turned across the line: its thickness only
+        self.assertEqual(self.spans(gem_row(parts=[across])), [(4.5, 5.5)])
+        self.assertEqual(self.spans(gem_row(parts=[dict(wall, scale=2.0)])), [(1.0, 9.0)], "a part is as wide as it is drawn")
+
+    def test_a_low_part_closes_nothing(self):
+        self.assertEqual(self.spans(gem_row(parts=[{"piece": "flowers", "at": [0.0, -4.0], "turn": 0}])), [])
+        self.assertEqual(self.spans(gem_row(parts=[{"piece": "house", "at": [0.0, -4.0], "turn": 0, "scale": 0.2}])), [], "drawn under CLOSE_H")
+        self.assertEqual(self.spans(gem_row(parts=[{"piece": "not installed", "at": [0.0, -4.0]}])), [])
+
+    def test_a_gem_that_is_one_model_takes_its_rectangle_as_drawn(self):
+        self.assertEqual(self.spans(gem_row(piece="house")), [(2.0, 14.0)])
+        self.assertEqual(self.spans(gem_row(piece="house", scale=0.5)), [], "drawn at half its size its wall stands 5 units off the line")
+        self.assertEqual(self.spans(gem_row(piece="house", size=[12.0, 8.0])), [], "its short side 4 units off the line")
+        self.assertEqual(self.spans(gem_row(piece="house", size=[12.0, 8.0], turn=90.0)), [(4.0, 12.0)], "turned, its end is on the line")
+        big = self.spans(gem_row(piece="house", size=[8.0, 8.0], scale=1.5))
+        self.assertEqual(big, [(2.0, 14.0)], "a gem drawn larger than its measure reaches the line (the box was the unscaled size)")
+
+    def test_a_ringed_gem_takes_its_ring_less_the_stretches_left_open(self):
+        self.assertEqual(self.spans(gem_row(enclosure={"kind": "palisade"})), [(2.0, 14.0)])
+        self.assertEqual(self.spans(gem_row(enclosure={"kind": "hedge", "inset": 0.5})), [(2.5, 13.5)], "the ring stands in from the edge")
+        self.assertEqual(self.spans(gem_row(enclosure={"kind": "hedge", "open": [["south", -2.0, 6.0]]})), [(2.0, 6.0)])
+        self.assertEqual(self.spans(gem_row(enclosure={"kind": "hedge", "inset": 3.0})), [], "a ring 5 units off the line is not on it")
+
+    def test_a_turned_gem_turns_its_parts_counter_clockwise(self):
+        wall = {"piece": "wall", "at": [5.5, 3.0], "turn": 270}       # along the gem's east edge at turn 0; at turn 270 that edge faces south
+        self.assertEqual(self.spans(gem_row(parts=[wall], turn=0.0)), [])
+        self.assertEqual(self.spans(gem_row(parts=[wall], turn=270.0)), [(9.0, 13.0)])
+
+    def test_boxes_of_reads_a_gem_as_what_it_stands(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            with open(os.path.join(folder, "surface.json"), "w", encoding="utf-8") as handle:
+                json.dump({"sockets": {"list": [gem_row(id="gem.parts", parts=[]), gem_row(id="gem.model", piece="house"),
+                                                gem_row(id="gem.undrawn", piece="house", drawn=False)]}}, handle)
+            takers = st.boxes_of(folder, {})
+        self.assertEqual([name for _box, name in takers], ["gem.model"])
+
+
+class TestKitWall(unittest.TestCase):
+    """A building's own kit wall is its own, whatever stands on the land outside it: a model covering its line holds a land course, never
+    the wall a body inside the room sees."""
+
+    def test_a_kit_wall_on_a_plot_line_is_laid_though_a_model_covers_the_line(self):
+        from bake import coarse_bodies as cb
+        from bake import side_compose as sc
+        from bake import side_kits as sk
+        from bake import side_pieces as sp
+        from tests import test_side_kits as tk
+        import numpy as np
+        rooms, edges = tk.house_map()               # the house h on cell (1, 0); the cell north of it is an instance's icon
+        covering = [((8.0, 8.0, 24.0, 20.0), "front icon")]
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+        try:
+            world = cb.make_world(rooms)
+            world.update(plates={}, mini_cells={(1, 1): "space:icon"}, mini_framed={"space:icon"}, mini_rooms={}, takers=covering)
+            composed = sc.compose(world, edges)
+            self.assertEqual(composed["sides"]["h:north|"].get("blocker"), sk.KIT)
+            result = sp.run(world, edges, {"sides": composed["sides"], "runs": composed["runs"]}, tk.ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+        finally:
+            sk.use({"edges": []})
+        self.assertIn("h:north|", result["plot_spans"], "the line is a plot's")
+        self.assertTrue(chk.holds_cover(*result["plot_spans"]["h:north|"]), "and its model covers it")
+        self.assertNotIn("h:north|", result["held"])
+        self.assertTrue(result["pieces"].get("h:north|"), "the house keeps its wall")
 
 
 class TestYard(unittest.TestCase):
