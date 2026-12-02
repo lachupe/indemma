@@ -44,6 +44,22 @@ func hand_mouth_model_is_a_mouth() -> void:
 	holder.add_child(icon)
 	icon.build({"icon": "cave", "model": str(free["path"]), "id": &"space:made-up"}, {})
 	check(labelled(icon, "Model").is_empty(), "A cave's hand mouth model is not drawn raw over its footprint")
+	check(str(icon.get_meta(CaveMouth.HAND_MOUTH, "")) == CaveMouth.FREE_FRAMES[0], "The hand's mouth model is kept for its knob")
+	# MAPEDIT.1049 (the user: "nice. could be a bit smaller"): where the bake laid no pocket the knob IS the hand's model, in its own
+	# colours, at its own size at most (smaller than its footprint), with its closed back (no through frame).
+	var hand: Dictionary = CaveMouth.knob_frame(7, false, CaveMouth.FREE_FRAMES[0])
+	check(str(hand.get("model", "")) == CaveMouth.FREE_FRAMES[0] and bool(hand.get(MouthFrame.OWN_COLOUR, false)), "The knob is the hand's own model: %s" % [hand])
+	check(float((hand.get("scale", [9.0]) as Array)[0]) <= 1.0 and float((hand.get("scale", [9.0]) as Array)[1]) * 5.157 <= CaveMouth.KNOB_FREE.y + 0.01,
+		"The hand's knob stands at its own size at most: %s" % [hand])
+	var stood := PortalIcon.new()
+	holder.add_child(stood)
+	check(MouthFrame.build(stood, hand, Color(0.9, 0.9, 0.9), "stone"), "The hand's knob is drawn")
+	var frames: Array[MeshInstance3D] = labelled(stood, "Frame")
+	var mesh: Mesh = frames[0].mesh if not frames.is_empty() else null
+	check(mesh != null and frames[0].material_override == mesh.surface_get_material(0), "The hand's knob keeps the model's own colours")
+	# A closed rock on the land has no flat ground plate of its own before it (the dark rectangle at 106051 W): a cave lays none.
+	check(not LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}) and LocalSpaceRoot.lays_footprint_ground({"icon": "house"})
+		and LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}, "miniature"), "A cave's way in lays no footprint ground; a house's and a miniature's do")
 	holder.free()
 
 ## The bake's pocket ends POCKET_BACK behind the inset's front (bake/mouth_land.py POCKET_DEPTH 0.65 behind the seat, the front

@@ -170,9 +170,11 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	# A model file a hand gave the space's outside stands instead of the icon's own shape, and else a Meshy model of what
 	# the place is, a ruin, a castle, a tower or an evil place's gate (EntranceModels); BUILT keeps the icon's shape.
 	var hand_model: String = str(record.get("model", ""))
-	# A cave's mouth model a hand named (MouthFrame.mouth_model()) is drawn as its mouth (CaveMouth.build_cave(): the laid frame, or the
-	# small closed rock where the bake laid no pocket), never raw over the footprint: 106051 W (FIX.548) stood a big open arch on flat land.
+	# A cave's mouth model a hand named (MouthFrame.mouth_model()) is drawn as its mouth (CaveMouth.build_cave(): the laid frame, or where
+	# the bake laid no pocket the closed rock as that very model, CaveMouth.knob_frame()), never raw over the footprint: 106051 W (FIX.548)
+	# stood a big open arch on flat land.
 	if kind == "cave" and MouthFrame.mouth_model(hand_model):
+		set_meta(CaveMouth.HAND_MOUTH, MouthFrame.mouth_model_id(hand_model))      # the knob is that model (CaveMouth.knob_frame())
 		hand_model = ""
 	# A hand's `model_scale` draws it that much larger than its footprint, centred on it, as it draws a miniature's shell
 	# (LocalSpaceRoot.build_shell()): Rivendell's valley a little over the hole cut for it, its edges under the land round it.

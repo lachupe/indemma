@@ -53,18 +53,22 @@ static func row_of(id: String) -> Dictionary:
 			return row
 	return {}
 
-## Whether the model file `path` is one of the mouth models (a row of MOUTH_FRAMES or FREE_MOUTHS, by its `path`): drawn only as a mouth,
-## by its row (build(): its turn, its dark, its scale to the opening), never as a raw model of the place (FIX.548, 106051 W: a hand's
-## Rock_Entrance_Free_Dark on a way the bake left unlaid stood as a big arch turned sideways, the forest seen straight through it).
-static func mouth_model(path: String) -> bool:
+## The id of the mouth model whose file is `path` (a row of MOUTH_FRAMES or FREE_MOUTHS, by its `path`), "" where none: such a file is
+## drawn only as a mouth, by its row (build(): its turn, its dark, its scale), never as a raw model of the place (FIX.548, 106051 W: a
+## hand's Rock_Entrance_Free_Dark drawn raw over its footprint stood as a big arch turned sideways, the forest seen straight through it).
+static func mouth_model_id(path: String) -> String:
 	if path.is_empty():
-		return false
+		return ""
 	for file: String in [MOUTH_FRAMES, FREE_MOUTHS]:
 		var doc: Variant = JsonFile.cached(file)
 		for row: Variant in ((doc as Dictionary).get("frames", []) as Array) if doc is Dictionary else []:
 			if row is Dictionary and str((row as Dictionary).get("path", "")) == path:
-				return true
-	return false
+				return str((row as Dictionary).get("id", ""))
+	return ""
+
+## Whether `path` is a mouth model's file (mouth_model_id()).
+static func mouth_model(path: String) -> bool:
+	return not mouth_model_id(path).is_empty()
 
 ## The kind of the frame models of dressed stone (bake/mouth_frames.py DWARVEN_KIND): drawn in the rock's colour whatever face they are set in.
 const DRESSED_KIND: String = "dwarven"
@@ -125,7 +129,8 @@ static func build(icon: PortalIcon, frame: Dictionary, tone: Color, leaf: String
 	var turn := Basis(Vector3.UP, float(row.get("turn", 0)) * PI * 0.5)
 	var shift := Vector3(-(float(span[0]) + float(span[1])) * 0.5 * scale.x, -float(o.get("sill", 0.0)) * scale.y, FRAME_FRONT - float(box_z[0]) * scale.z)
 	var piece: MeshInstance3D = icon.add_piece(mesh, Transform3D(Basis.from_scale(scale) * turn, shift),
-		own_material(mesh, tone) if bool(row.get("own", false)) else Palette.as_colour(mesh, 0, tone, Palette.DETAIL_ROCK), "Frame")
+		mesh.surface_get_material(0) if bool(frame.get(OWN_COLOUR, false)) else own_material(mesh, tone) if bool(row.get("own", false)) \
+			else Palette.as_colour(mesh, 0, tone, Palette.DETAIL_ROCK), "Frame")
 	piece.set_meta(FLOOR_CLIP, true)
 	var wide: float = (float(span[1]) - float(span[0])) * scale.x
 	var clear: float = minf(float(o.get("clear", span[1] - span[0])) * scale.x, wide)
@@ -141,6 +146,9 @@ static func build(icon: PortalIcon, frame: Dictionary, tone: Color, leaf: String
 	shut(icon, leaf, str(frame.get("leaf", "")), wide, high, at - 0.3, tone)   # the opening's whole span: its rough edges are the frame's rock
 	icon.set_meta("frame_model", id)
 	return true
+
+## A frame's key: drawn in the model's own painted colours, untinted (a hand's own model, CaveMouth.knob_frame(): MAPEDIT.1049's dark rock).
+const OWN_COLOUR: String = "own_colour"
 
 ## How much of the model's own colour an `own` row keeps against the place's rock (own_material()).
 const OWN_KEEP: float = 0.35

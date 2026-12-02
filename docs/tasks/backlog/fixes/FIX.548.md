@@ -151,3 +151,16 @@ cave's hand model that is a mouth model (MouthFrame.mouth_model(): a row of mout
 the cave is drawn as its mouth (CaveMouth.build_cave(): the laid frame, or the small closed rock, the same model at its own size, where
 no pocket is laid). Other hand models (115363 E's rockspire) stand as before. Rule check: tests/cave_mouths_smoke.gd
 hand_mouth_model_is_a_mouth().
+
+## Re-picture 2026-12-02 (305c): 106051 W, the hand's own model and the dark rectangle
+
+- The rock drawn was the generic closed rock: the knob takes rock_entrance_free, whose file IS MAPEDIT.1049's Rock_Entrance_Free_Dark,
+  but tinted to the region's rock (own_material) and at the knob's small size, so it read light grey and generic. The user accepted
+  their model on 2026-11-20 ("nice. could be a bit smaller"). Now a hand's mouth model is that place's knob (CaveMouth.knob_frame()
+  `hand`, the icon's HAND_MOUTH): in its own colours (MouthFrame OWN_COLOUR), at its own size at most within KNOB_FREE (7.5 x 5.2,
+  about half the footprint it stood raw over), turned and seated as any knob, its closed back behind its opening.
+- The dark flat rectangle with straight edges before the rock: the space's footprint ground (LocalSpaceRoot.build_ground()), a flat
+  plate the old bare opening's mound had covered. A cave's way in lays none now (LocalSpaceRoot.lays_footprint_ground(): its mouth
+  stands in the world's land; a miniature keeps its ground). Read from the code, not from a capture: the re-picture confirms it.
+- Rule checks: tests/cave_mouths_smoke.gd hand_mouth_model_is_a_mouth() (the hand's model kept, own colours, own size at most; a cave
+  lays no footprint ground).
