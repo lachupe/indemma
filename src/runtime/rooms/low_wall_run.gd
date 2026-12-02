@@ -28,8 +28,6 @@ const PIECES: Dictionary = {
 	# a Meshy piece of the props pack (`path`), centred on its origin, stood at its own height (`height`).
 	"palisade": {"path": "res://assets/props/meshy-urgent/Palisade_Run_Village.glb", "thick": 0.44, "height": 2.4, "length": 4.0,
 		"name": "Palisade"},
-	# A hedge ring's run (HedgeRing, Bree's "towering hedge"): the laid hedgerow, drawn tall and thick.
-	"hedge": {"path": "res://assets/props/meshy-next/Hedgerow_Run_Laid.glb", "thick": 1.4, "height": 2.6, "length": 3.2, "name": "Hedge"},
 }
 
 ## A timber rail's height over the floor (timber_rail()): waist to chest high, the land seen over it.

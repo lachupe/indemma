@@ -731,6 +731,7 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
     edges, by_key = list(edges) + more, dict({e["key"]: e for e in more}, **by_key)
     rows = plan(world, edges)
     result = {"plan": rows, "laid": [], "flanks": [], "apart": {}, "towns": header_towns(world), "ring_town": (world.get("ring") or {}).get("town") or {}}
+    result["gems"] = lay_gems(P, world, pieces, geos, ground, index, counts)
     if not rows:
         return result
     gates = (world.get("ring") or {}).get("gates") or {}
@@ -879,6 +880,74 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
         if key in rows and key in result["laid"] and key not in result["apart"]:
             result["apart"][key] = under
     return result
+
+
+GEM_INSET = 0.3                                     # units the ring's line runs inside a gem's edge when its row names no `inset`
+GEM_GATE = 5.0                                      # units of gap a gate leaves in a gem's ring when its row names no `gate_width`
+GEM_SIDES = {"north": ((-1, 1), (1, 1), (0, 1)), "south": ((-1, -1), (1, -1), (0, -1)),
+             "east": ((1, -1), (1, 1), (1, 0)), "west": ((-1, -1), (-1, 1), (-1, 0))}     # a side's two ends (signs of the half extents) and its way out
+
+
+def gem_rings(rows):
+    """The rows of drawn gems (surface.json `sockets`) whose `enclosure` is a course kind (COURSE: Bree's hedge): their ring is laid here."""
+    return [r for r in rows or () if r.get("laid") and r.get("drawn") and str((r.get("enclosure") or {}).get("kind", "")) in COURSE
+            and isinstance(r.get("size"), list) and r.get("carrier")]
+
+
+def gem_spans(row, side):
+    """The stretches (offsets along `side` of the gem's own frame: east for a north or south side, north for an east or west one, the gates'
+    `offset`) of a gem ring's side that stand the course: the whole side less each gate's gap and each `open` span [side, from, to]."""
+    enclosure = row["enclosure"]
+    inset = float(enclosure.get("inset", GEM_INSET))
+    half = float(row["size"][0 if side in ("north", "south") else 1]) / 2.0 - inset
+    cuts = [(float(g.get("offset", 0.0)) - float(enclosure.get("gate_width", GEM_GATE)) / 2.0,
+             float(g.get("offset", 0.0)) + float(enclosure.get("gate_width", GEM_GATE)) / 2.0) for g in enclosure.get("gates") or () if g.get("side") == side]
+    cuts += [(min(float(o[1]), float(o[2])), max(float(o[1]), float(o[2]))) for o in enclosure.get("open") or () if o and o[0] == side]
+    spans = [(-half, half)]
+    for a, b in cuts:
+        spans = [piece for lo, hi in spans for piece in ((lo, min(hi, a)), (max(lo, b), hi)) if piece[1] - piece[0] > 1e-6]
+    return [(lo, hi) for lo, hi in spans if hi - lo >= 1.0]
+
+
+def gem_frame(row):
+    """(to_world, turned) of a gem's own frame: to_world(x, y) the world point (units, the side pass's) of [east, north] units of the gem at
+    its `turn` (degrees counter clockwise) and `scale`, about its `centre` (cells: a cell's middle is its number, side_city.along_dist());
+    turned(x, y) a direction."""
+    a = math.radians(float(row.get("turn", 0.0)))
+    c, s = math.cos(a), math.sin(a)
+    k = float(row.get("scale", 1.0))
+    cx, cy = float(row["centre"][0]) * cb.CELL, float(row["centre"][1]) * cb.CELL
+    return (lambda x, y: (cx + k * (c * x - s * y), cy + k * (s * x + c * y))), (lambda x, y: (c * x - s * y, s * x + c * y))
+
+
+def lay_gems(P, world, pieces, geos, ground, index, counts):
+    """FIX.773: the ring of a drawn gem whose enclosure is a course (Bree's hedge): the side pass's course of that kind (lay_course(), a hedge
+    as side_bodies.lay_hedge(), the same body a town's stated hedge is) along each side of the gem's rectangle, `inset` inside its edge, its
+    gaps at the gates the bake decided (socket_bed.gates_of()) and at the row's `open` spans, under the pseudo keys ring_key(carrier, n, gem)
+    shown with the room that carries the gem (GemStand.carrier()). The game stands no ring of its own for such a gem: one drawer, the
+    town's. Returns {gem id: [keys]}."""
+    out = {}
+    for row in world.get("gem_rings") or ():
+        gem, kind, carrier = str(row["id"]), str(row["enclosure"]["kind"]), str(row["carrier"])
+        inset = float(row["enclosure"].get("inset", GEM_INSET))
+        hx, hy = float(row["size"][0]) / 2.0 - inset, float(row["size"][1]) / 2.0 - inset
+        to_world, turned = gem_frame(row)
+        keys = out.setdefault(gem, [])
+        for side, (a, b, o) in GEM_SIDES.items():
+            for lo, hi in gem_spans(row, side):
+                if side in ("north", "south"):
+                    p, q = to_world(lo, b[1] * hy), to_world(hi, b[1] * hy)
+                else:
+                    p, q = to_world(a[0] * hx, lo), to_world(a[0] * hx, hi)
+                n = turned(*o)
+                key = ring_key(carrier, len(keys), gem)
+                g = P.Geo(key, p, q, n, -P.ENCLOSURE_BAND / 2.0, P.ENCLOSURE_BAND / 2.0, P.sc.run_course(key, 1, P.ENCLOSURE_BAND))
+                ps = clear(lay_course(P, None, g, kind, n, 0.0, ground, line=(p, q)), P.corridors_near(index, *P.box_of(g)), ground)
+                if ps:
+                    pieces[key], geos[key] = ps, g
+                    keys.append(key)
+                    counts["gem_ring_pieces"] += len(ps)
+    return out
 
 
 def clear_towers(towers, pieces, counts, why, edges, ring_keys, margin=None, emptied=None):

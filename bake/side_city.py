@@ -228,6 +228,7 @@ def footprints(world, out_dir):
     import os
     world["town_cells"] = town_cells(os.path.join(out_dir, "world.json"))
     world["gem_sides"] = gem_sides(os.path.join(out_dir, "surface.json"))
+    world["gem_rings"] = gem_rings(os.path.join(out_dir, "surface.json"))
 
 
 def gem_sides(surface_json_path):
@@ -240,6 +241,16 @@ def gem_sides(surface_json_path):
         return []
     return [({(int(c[0]), int(c[1])) for c in row.get("cells") or ()}, {str(r) for r, place in (row.get("rooms") or {}).items() if place in ("on", "atop")})
             for row in rows if row.get("laid") and row.get("drawn") and "sides" in (row.get("replaces") or ())]
+
+
+def gem_rings(surface_json_path):
+    """The drawn gems whose ring the side pass lays (city_ring.gem_rings(): a course kind, Bree's hedge; FIX.773), surface.json `sockets` rows."""
+    from bake import city_ring
+    try:
+        with open(surface_json_path, encoding="utf-8") as handle:
+            return city_ring.gem_rings((json.load(handle).get("sockets") or {}).get("list"))
+    except OSError:
+        return []
 
 
 GEM_MARGIN = 1.0      # units: a side on a gem's footprint's outline (its own cells' sides, not the room beyond as a city's MARGIN)
