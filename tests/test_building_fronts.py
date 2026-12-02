@@ -426,6 +426,21 @@ class Fronts(unittest.TestCase):
         self.assertEqual(bf.along_of(m, 8.0, 6.0), 5.0)
         self.assertEqual(bf.along_of({"piece": "tower"}, 8.0, 6.0), 0.0)
 
+    def test_a_house_leans_to_its_plots_closed_flank(self):
+        # 114553 (94, -53) south into house-119768's plot (94, -54): 112685 (95, -54) east of the plot has no exit west (MAPEDIT.1326)
+        plate = {"c": [94.0, -53.0], "f": 0.0}
+        m = {"piece": "house", "side": "s", "room": "114553"}
+        rooms_at = {(95, -54): "112685", (93, -54): "112684"}
+        exits = {("112684", "east")}
+        self.assertEqual(bf.lean_of(m, plate, rooms_at, exits), 1, "toward the closed east flank")
+        self.assertEqual(bf.lean_of(m, plate, rooms_at, exits | {("112685", "west")}), 0, "both open: the middle")
+        self.assertEqual(bf.lean_of(m, plate, rooms_at, set()), 0, "both closed: the middle, the plot's course closes the rest")
+        self.assertEqual(bf.lean_of(m, plate, {(93, -54): "112684"}, set()), -1, "toward the west flank, the only room there")
+        self.assertEqual(bf.lean_of(dict(m, piece="tower"), plate, rooms_at, exits), 0, "a tower stands where it is")
+        self.assertEqual(bf.lean_of({"piece": "hut", "side": "e", "room": "r"}, plate, {(95, -52): "n"}, set()), 1, "an east front: north is higher")
+        self.assertEqual(bf.along_of(dict(m, lean=1), 8.0, 10.0), 3.0, "against the end, the model within the side")
+        self.assertEqual(bf.along_of(dict(m, lean=1, hand={"along": -2.0}), 8.0, 10.0), -2.0, "a hand's along wins")
+
     def test_no_front_takes_its_kinds_size_past_the_hand(self):
         # the old way (a front sized by SIZES alone, the hand's size dropped) is gone: only size_of() reads SIZES
         with open(os.path.join(ROOT, "bake", "building_fronts.py"), encoding="utf-8") as f:
