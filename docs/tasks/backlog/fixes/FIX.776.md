@@ -115,3 +115,7 @@ A3 (branch fix/776-create-step): the character select shows one page at a time -
   shows; MUME's notice stays on both pages; Create's problem stands right under its field and its Cancel and Create
   in a foot of their own (create_foot, through window_foot). Tests: account_screen_smoke, the other account smokes,
   window_frame_smoke.
+SH1 (branch fix/776-shop-sell): a carried row shows one of the two: Offer until the keeper's price is known, then Sell
+  beside the offered money, so a sale is made knowing its price; the buy total is in warning past the purse. Not
+  changed: the purse's age stays the mark it has (" ·" aging, "(stale)"). Tests: shop_window_smoke, inventory_actions_smoke,
+  trade_windows_smoke, architecture_smoke.
