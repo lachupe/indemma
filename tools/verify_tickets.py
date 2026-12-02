@@ -524,8 +524,12 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
         path = root / record["path"]
         if v["verdict"] == "pass":
             if record.get("stage") != "user":
-                task_index.set_stage(root, record, "user", note=f"verified by shots {day}: {' '.join(str(v.get('reason', '')).split())[:160]}")
-                changes.append(f"{ident}: stage user")
+                try:  # FIX.791: user needs `landed:` and this verdict's pictures
+                    task_index.set_stage(root, record, "user", pictures=pictures.get(ident, []),
+                                         note=f"verified by shots {day}: {' '.join(str(v.get('reason', '')).split())[:160]}")
+                    changes.append(f"{ident}: stage user")
+                except task_index.StageRefused as error:
+                    changes.append(f"{ident}: pass REFUSED, {error}")
             continue
         section = verification_section(day, str(v.get("reason", "")), str(v.get("look_at", "")), pictures.get(ident, []))
         if section in path.read_text():

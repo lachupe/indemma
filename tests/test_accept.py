@@ -22,6 +22,8 @@ def write_record(root: Path, ident: str, kind: str, status="open", stage=None, b
     front = {"id": ident, "kind": kind, "status": status, "priority": "P1", "renamed_from": [], "owner": "unassigned"}
     if stage:
         front.update({"stage": stage, "branch": "b@abc1234"})
+    if stage in ("shots", "live", "user"):
+        front["landed"] = "abc1234 2026-12-01"   # FIX.791: the landed stages carry a landing's evidence
     path = root / "docs/tasks/backlog" / folder / f"{ident}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("---\n" + "".join(f"{k}: {json.dumps(v)}\n" for k, v in front.items()) + "---\n\n"
