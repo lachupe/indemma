@@ -98,3 +98,10 @@ front on the line, no land laid, its row `on_water` (no `no_ground`). The game m
 "on water" check accepts it. 21446:east (Hythe on the Celebrant 21921: "designed to house a variety of slender boats and barges") leaves
 house_faults.KNOWN_NO_MODEL. Rule tests: test_a_house_its_words_stand_over_the_water_stands_there_last, test_the_water_words_and_their_mark.
 After the bake: rules_build_smoke and the release's houses no_model line; a picture of 21446 east.
+
+2026-12-02 (package water785 failed one band: "seats: building fronts whose door is over 0.5 from the room side: 8 (at most 7)"): the new row
+was 110813 S, now seated inside against the wall a fine point short of the line (BACKS, back 2.25: ADR 0163's last resort, MAPEDIT.1321's
+bigger room). The census flagged any door over 0.5 from the side while the seat rule itself puts doors there (BACKS, GAPS, COURSE_GAP): the 7
+counted before were all such positions. One rule now: seat_census.seat_rule_door() reads building_fronts' positions; a door off its side
+by anything else is the fault. On water785's world (<storage>/release-keep/20261202-050810.4WAc/land): door 8 before, 0 after; the band's base
+lowered to 0 (it only falls). Not a raised limit (AGENTS.md: a ratchet rises only by the user's word).

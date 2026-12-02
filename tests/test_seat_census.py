@@ -86,6 +86,15 @@ class Building(unittest.TestCase):
         got = self.rows(lambda o, a: np.zeros_like(o), {"piece": "hut", "width": 6.0, "depth": 6.0, "back": 2.0, "inside": True})
         self.assertTrue(got["door"]["flag"])
 
+    def test_a_door_where_the_seat_rule_puts_it_is_no_fault(self):
+        # FIX.785: one rule for the seat and the census (seat_rule_door()): an inside front a fine point short of the line (BACKS, 110813 S at
+        # 2.25), a door off a bridge (GAPS) or a course gate's hut behind its gate (COURSE_GAP) stands where the seat rule puts it
+        from bake import building_fronts as bf
+        flat = lambda o, a: np.zeros_like(o)
+        self.assertFalse(self.rows(flat, {"piece": "hut", "width": 6.0, "depth": 6.0, "back": bf.BACKS[-1], "inside": True})["door"]["flag"])
+        self.assertFalse(self.rows(flat, {"piece": "house", "width": 6.0, "depth": 3.5, "gap": bf.GAPS[1]})["door"]["flag"])
+        self.assertFalse(self.rows(flat, {"piece": "hut", "width": 7.0, "depth": 6.0, "gap": bf.COURSE_GAP})["door"]["flag"])
+
     def test_land_over_the_door_buries_it(self):
         got = self.rows(lambda o, a: np.full_like(o, 1.7), {"piece": "hut", "width": 6.0, "depth": 6.0, "back": 0.25, "inside": True})
         self.assertTrue(got["under"]["flag"])
