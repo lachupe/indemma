@@ -55,3 +55,5 @@ TtScript (a lossless document; rule records of #action #alias #gag #highlight #s
 TestTtScript; all 29 indemma-libs tests pass (checked by the session). Notes: <storage>/feat457/NOTES.md.
 Open for the user: how a single rule is written switched off (tt++ has no flag); `Alt+ArrowLeft` (webcockpit's) or
 `Alt+Left` as the written arrow name. Next: the GDExtension binding and the powwow -> tt++ converter (with .bak).
+Answered 2026-12-02 (the user: "questions 1 and 2 - agree"): a single rule off is `#nop {off} #action {...}`, a powwow
+label becomes a `#class` (closed = off); arrows written `Alt+ArrowLeft`. ADR 0214 items 8-9.

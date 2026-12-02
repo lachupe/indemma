@@ -45,6 +45,11 @@ out and keeps system and user rules apart). Read from source: <storage>/line-eng
    the GDExtension, by the client. What a command does in the game (aliases' expansion into sends, `#window`, `#target`)
    stays in the client's command registry: it drives Godot's UI and MUME's sends, which the library does not see.
 
+8. **Switched off** (the user, 2026-12-02, "agree"): a powwow label becomes a `#class`, and a closed class is a set
+   switched off (tt++'s own way); a single rule switched off is written `#nop {off} #action {...}` (tt++ ignores the
+   line, the file stays valid tt++; the rules editor flips it).
+9. **Arrows** (the user, "agree"): written as webcockpit writes them, `Alt+ArrowLeft`; `Alt+Left` is read too.
+
 ## Why
 The user's words: the modern clients MUME players know are the model, and the user converts their own files.
 
