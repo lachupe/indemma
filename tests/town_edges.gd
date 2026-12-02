@@ -128,7 +128,7 @@ static func clusters(map: MapCatalogue, overlay: MapOverlay) -> Array:
 	var layout: MapLayout = map.layout
 	var built: Dictionary = {}
 	for id: String in map.rooms:
-		if map.drawn(id) and MapPresentation.built_room(map, overlay, id, layout):
+		if map.drawn(id) and MapPresentation.built_room(map, overlay, id, layout) and not MapPresentation.in_rock(map, overlay, id):      # a room in the rock is a cave's (walled())
 			built[id] = true
 	var seen: Dictionary = {}
 	var found: Array = []
@@ -236,10 +236,12 @@ static func open_by_rule(app: Node, id: String, side: int, across: Array) -> Str
 	return ""
 
 ## Whether room `id` is a town's or a building's as the sides' rules read it: a CITY room, or a room indoors by the sky rule
-## (MapPresentation.is_indoor(), which reads the readings' environment and a deathtrap's sky); never a deathtrap.
+## (MapPresentation.is_indoor(), which reads the readings' environment and a deathtrap's sky); never a deathtrap, and never a room in
+## the rock (MapPresentation.in_rock(): its own entry states its walls natural or hewn rock, as Gabil Felak's cavern halls 62-64 and 73,
+## CITY by the map; its sides are the cave's rock whatever stands across, FIX.765), which is a cave's, not a town's.
 static func walled(app: Node, id: String) -> bool:
 	var map: MapCatalogue = app.catalogue
-	return map.drawn(id) and not map.layout.deathtrap(id) \
+	return map.drawn(id) and not map.layout.deathtrap(id) and not MapPresentation.in_rock(map, app.overlay, id) \
 		and (map.field(id, "terrain", "") == "CITY" or MapPresentation.is_indoor(map, app.overlay, id))
 
 ## Whether a hand states the side open (`boundaries` "none") on a room it draws as a house model of its own (`house_model`), this one or one
