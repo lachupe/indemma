@@ -384,7 +384,9 @@ def plan(world, edges):
             # a way into a place of the town entered apart (a house, a cellar): no gate of the ring, but the ring stands on the side (its way's
             # corridor kept clear, clear()); before 2026-11-16 the side had no ring at all and Fornost's north stood open (the user: "holes")
             kind = kinds[here]
-            ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact))
+            # a way through the ring is its gate in a whole wall, never a breach (FIX.765, decided by Fable 2026-12-02 at Fornost's 3902 west:
+            # "a DOOR way through a town ring is the ring's gate, never a ruin_breach")
+            ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             out[e["key"]] = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
                              "roofed": bool((kit or {}).get("roofed")), "out": sign}
             if into:
@@ -831,6 +833,11 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
                                                                   # the side's main piece one of the course's: a field edge's rocks with a few mounds is no hedge (Bree 117619 N, m1115bb)
             continue
         from bake import side_houses
+        if row["gate"] and row["kind"] in LAID and (ps or tw):
+            # FIX.765 (Fable, 2026-12-02): the ring's gate is the side's wall: the side's own course of its words (a ruin course with its breach,
+            # 3902 west) does not stand under it; the way's own pieces (its entrance, frame and leaf) stay
+            pieces[key] = [p for p in pieces.get(key) or () if p.role != "enclosure"]
+            counts["ring_gate_courses_yielded"] += 1
         if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
                 or any(side_houses.is_row_piece(p) for p in pieces.get(key) or ()):      # FEAT.271 1b: a town side's row of houses stays, the ring behind its backs
             if ps or tw:                                     # a way's ring (its flanks and its gate, beside whatever draws the way itself) and the ring behind a building's own wall
