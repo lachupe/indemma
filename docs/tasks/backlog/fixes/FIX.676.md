@@ -1,14 +1,11 @@
 ---
 id: "FIX.676"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "water/land"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-branch: "fix/sea-mask-test@8a11b5082"
-stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
 proven: "272b8c6a953d 2026-12-02 sea_colour_smoke"
 ---
 
