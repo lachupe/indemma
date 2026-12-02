@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "user"
+stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
 ---
 
 # FIX.651 — Bree: the displaced rule's 191 rooms not as the smoke expects for a walled town (local_spaces_smoke)
