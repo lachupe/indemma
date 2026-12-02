@@ -101,3 +101,7 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+A2 (branch fix/776-rent-wait): a rent wait is kept as when it ends (waits: character -> deadline), not as MUME's words;
+  the availability ("wait 5 min") and the selection's line show the time left and count down (tick_waits(), rows built
+  again only when a word changes), and the wait goes once it has passed; a new session clears them as before. Tests:
+  account_screen_smoke (five minutes on, one left; then gone), account_select_smoke.
