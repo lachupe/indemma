@@ -6,6 +6,8 @@ priority: "P1"
 area: "bake/mouths"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/mouth-hand-front-555"
 ---
 
 # FIX.555 — A cave mouth a hand placed elsewhere in the room: the bake lays its pocket at the side's middle, not at the hand place (5706 west)
@@ -53,11 +55,23 @@ Options (the coordinator, 2026-11-18, not decided):
 
 Until then tests/entrances_smoke.gd hand_away() and tools/entrance_report.py hand_away() list such a mouth apart (2.0 units, 1 degree).
 
+Decided (the Caves session, 2026-12-02): option 2, one seating path for hand-placed ways, not a second one. A hand's room place
+"exit:<side>" with `at` on a way into a space is that Portal's `hand_front` (`along` = the `at`'s coordinate along the side:
+MapOverlay.room_positions() `exits_at`, RoomPositions.hand_exit_at(), SpaceEntries.list_portals()); the bake lays the pocket there
+(mouths_of() carries `along`, seats_to_try(hand=) tries the hand's place first, kept in the side's run, then the steps nearest it, for
+every hand_front with an `along`, 116953 W too); the game stands the model on the side at that `along`, facing the room square
+(LocalSpaceRoot.side_door_stand(): the room-place branch and its 45-degree turn are gone; the portal's front is the one reader). The
+model's final place is the bake's seat (ModelFooting.inset() moves the plate there), so game and bake read one place. On a 16-unit side
+the pocket reaches 4.2 along at most (POCKET_HALF + POCKET_RIM from the end): 5706 W's mouth stands at the north end of its west side.
+The exemptions are dropped (tests/entrances_smoke.gd hand_away() and its list line, tools/entrance_report.py hand_away()/hand_places()).
+
 ## Handoff / resume
 
-Updated: 2026-11-18 (Europe/Berlin)
-Commit: fix/mouth-hollow (the smoke's and the census's exemption)
-Implemented: nothing of the fix; the exemption only
-Validation: entrances_smoke green on the kept m1118h world with 5706 west listed apart
-Next action: choose option 1 or 2
-Blockers / unverified: no bakes or previews allowed (the user, 2026-11-17)
+Updated: 2026-12-02 (Europe/Berlin)
+Commit: fix/mouth-hand-front-555
+Implemented: option 2 (above): room place -> Portal hand_front; bake seats at its along; game stands the model there, no turn;
+  exemptions dropped. Rule tests: tests/space_verbs_smoke.gd (fronts_and_portals: a room place gives the Portal's hand_front along and
+  side_door_stand() there, square), tests/test_mouth_land.py test_a_hands_place_along_the_side_is_tried_first.
+Validation: quick_gate on the branch (see the hand-over line)
+Next action: the package bake; then entrances_smoke and tools/entrance_report.py --census on the baked world judge 5706 W's pocket
+Blockers / unverified: entrances_smoke's pocket checks for 5706 W (and 116953 W's moved seat) only judge after the package bake

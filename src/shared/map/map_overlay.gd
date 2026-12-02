@@ -269,6 +269,18 @@ func room_positions() -> Dictionary:
 			if not result.has(str(id)):
 				result[str(id)] = {}
 			result[str(id)]["built_floor"] = true
+		# Where a hand stood the way across a side in the room (`place` "exit:<side>" with `at`, units round its middle): the
+		# Portal's `hand_front` there (SpaceEntries.list_portals(), RoomPositions.hand_exit_at()), FIX.555.
+		var places: Variant = (entry as Dictionary).get("place")
+		if places is Dictionary:
+			for side: String in MapPresentation.SIDES:
+				var placed: Variant = (places as Dictionary).get("exit:" + side)
+				if placed is Dictionary and (placed as Dictionary).get("at") is Array and ((placed as Dictionary)["at"] as Array).size() == 2:
+					if not result.has(str(id)):
+						result[str(id)] = {}
+					if not (result[str(id)] as Dictionary).has("exits_at"):
+						result[str(id)]["exits_at"] = {}
+					result[str(id)]["exits_at"][side] = Vector2(float(placed["at"][0]), float(placed["at"][1]))
 	return result
 
 ## Why a hand's position or size no longer does what it was made to (dead_positions()), in the order
