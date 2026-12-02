@@ -866,7 +866,7 @@ static func grown_model_rect(layout: MapLayout, space: StringName, into: Transfo
 ## down stands on a side, to a lower room beside it (MapElevation), and goes through no floor.
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	# A ladder off a bridge's deck (RoomLayout.off_deck_way()) hangs from its edge: nothing is cut.
+	# A ladder off a bridge's deck (WayRules.off_deck_way()) hangs from its edge: nothing is cut.
 	if anchor.is_empty() or anchor.has("ground_way") or RoomWays.arrow_only(anchor) or bool(anchor.get("off_deck", false)):
 		return Rect2()
 	# A ruin standing as the way down (RoomWaysBuilder.way_head()) is walked into: no hole in the floor under it.

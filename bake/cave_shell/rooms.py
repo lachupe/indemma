@@ -10,6 +10,7 @@ import functools
 import gzip
 import json
 import math
+import os
 import re
 from dataclasses import dataclass, field, replace
 
@@ -104,62 +105,32 @@ def wall_art(path="data/props/murals.json"):
             out[str(row["room"]).split(" ")[0]] = tuple(sorted(sides & {"north", "east", "south", "west"}))
     return out
 
-def cell_of(room):
-    """A room's integer cell (x, y): its middle in cells, rounded as the game's grid does."""
-    return (math.floor(room.west + room.width / 2 + 0.5), math.floor(room.south + room.height / 2 + 0.5))
+
+_RECORDS = {}
 
 
-def covers_cell(room, cell):
-    """Whether `room`'s rectangle holds the middle of `cell` (x, y)."""
-    return room.west <= cell[0] <= room.west + room.width and room.south <= cell[1] <= room.south + room.height
+def way_records(edges_path):
+    """The way records (bake/way_records.py) beside the edge table `edges_path` (the bake's folder), read once a run; None where there are none."""
+    from bake import way_records as records
+    path = os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
+    if path not in _RECORDS:
+        _RECORDS[path] = records.read(path) if os.path.exists(path) else None
+    return _RECORDS[path]
 
 
-def stacked_over(near, far, direction):
-    """RoomLayout.stacked(): `far` is right over `near` (direction "up") or right under it ("down"), one storey off, in one cell. The game's cell of a
-    room a hand centred between cells (a sized room, 118902 Lofty Cavern) is not its rectangle's middle rounded, so such a room is in the cell of the
-    other where its rectangle holds that cell's middle (way_placement_smoke, s1130k: 118904 Long Slope over it was not linked). Any room of the
-    frame, shell or not (s1130k: a shell room's way down over a built cellar, 102618 over 102625, stood apart from the cellar's way up)."""
-    if far is None or far.storey - near.storey != (1 if direction == "up" else -1):
-        return False
-    a, b = cell_of(near), cell_of(far)
-    if a == b:
-        return True
-    if centred(near) and not centred(far):
-        return covers_cell(far, a)
-    if centred(far) and not centred(near):
-        return covers_cell(near, b)
-    return False
-
-
-def centred(room):
-    """Whether `room`'s middle is a cell's middle (the game's grid; a hand's centre between cells is not)."""
-    return abs((room.west + room.width / 2) % 1.0) < 1e-6 and abs((room.south + room.height / 2) % 1.0) < 1e-6
-
-
-def spot_ways(place, sides, kinds, hidden):
-    """place.way_spots: every vertical way of a shell room at the spot the rules give it (ways.shell_anchor()), the ways up first. A way down right
-    over the room under it (stacked_over()) is that room's way up seen from the top (RoomWays.linked(): the game links them): linked where the
-    bake placed that way up (a shell room's); where the room under is not a shell room the game places its way up by its own rules, so the bake
-    writes no spot for the way down and cuts no shaft for it (the game links it and cuts its hole: CaveShellDraw.cut_holes())."""
-    rooms = place.rooms
-    # The ways up first: a way down right under one is that way seen from the top. Of a room's two ways one way (11713's two ways down, to 11613
-    # and to 11681 under it, s1130k), the stacked one last: it is the one the game links, so its decision stands.
-    order = sorted(place.vertical, key=lambda v: (v[1] != "up", stacked_over(rooms[v[0]], rooms.get(v[2]), v[1])))
-    for k, d, other, way in order:
-        near = rooms[k]
-        far = rooms.get(other)
-        stacked = stacked_over(near, far, d)
-        if stacked and d == "down" and (other, "up") not in place.way_spots and not far.shell:
-            place.way_spots.pop((k, d), None)
-            continue
-        depths = ways.shell_depths(sides.get(k, ()))
-        if stacked and d == "up":
-            depths = ways.stacked_depths(depths, ways.shell_depths(sides.get(other, ())))
-        anchor = ways.shell_anchor(d, kinds[(k, d)], cell_of(near), cell_of(far) if far is not None else None, sides.get(k, ()), depths)
-        joined_down = stacked and d == "down" and (other, "up") in place.way_spots
-        if joined_down:
-            anchor = ways.linked(place.way_spots[(other, "up")], ways.OWN_KIND.get(kinds[(k, d)], kinds[(k, d)]))
-        place.way_spots[(k, d)] = dict(anchor, hidden=(k, d) in hidden, linked=joined_down)
+def spot_ways(place, doc, hidden):
+    """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/way_records.py shell_spots(): the bake's rules,
+    bake/steps/bake_ways.gd, decided them; the shell cuts and seats them, never places one). No records: none."""
+    if doc is None:
+        place.way_spots = {}
+        return
+    from bake import way_records as records
+    place.way_spots = records.shell_spots(doc, [k for k, r in place.rooms.items() if r.shell], hidden)
+    # A way up into another frame (a space entered from the room over it) meets that frame's way down where the layout seats the space by
+    # the two: it is not moved off it (seat_ups() skips a way already seated).
+    for (k, d), a in place.way_spots.items():
+        if d == "up" and a.get("far") and a["far"] not in place.rooms:
+            a["seated"] = True
 
 
 @dataclass
@@ -234,7 +205,7 @@ class Place:
     stubs: list = field(default_factory=list)     # (room, (dx, dy), kind, across): a level exit from a shell room to anything else
     ribs: list = field(default_factory=list)      # (a, b, (x0, y0, x1, y1)): two shell rooms touching with no exit, their shared side
     vertical: list = field(default_factory=list)  # (room, way up or down, other room, kind): cut in step 3
-    way_spots: dict = field(default_factory=dict) # (room, "up" | "down") -> the anchor ways.shell_anchor() gives the way: where the shell cuts its footprint (cut_ways())
+    way_spots: dict = field(default_factory=dict) # (room, "up" | "down") -> the way as its record stands it (spot_ways()): where the shell cuts and seats it
     secrets: list = field(default_factory=list)   # (room, (dx, dy), its direction, other room): an end of a hidden level exit, solid rock here (secrets.py)
     doors: dict = field(default_factory=dict)     # "room:side" -> {leaf, other, clear}: a door of the cave's own rock
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view
@@ -621,7 +592,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
     space.fill(place, names, pilot)
     joined = set()
-    kinds, hidden = {}, set()
+    hidden = set()
     for e in mine:
         a, b = e.get("a"), e.get("b")
         if not (e.get("exit_a") or e.get("exit_b")) or e.get("kind") == "closed":
@@ -635,7 +606,6 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
             for s, other, d in (("a", b, e.get("dir_a")), ("b", a, e.get("dir_b"))):
                 if e.get(s) in rooms and rooms[e[s]].shell:
                     place.vertical.append((e[s], d, other, way))
-                    kinds[(e[s], d)] = e.get("way_kind") or "stairs"
                     if (e.get("discovery") or {}).get("secret") or (e.get("discovery") or {}).get("hidden"):
                         hidden.add((e[s], d))
             continue
@@ -655,7 +625,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
-    spot_ways(place, ways.open_sides(mine), kinds, hidden)
+    spot_ways(place, way_records(edges_path), hidden)
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):
         for b in shell[i + 1:]:

@@ -34,9 +34,8 @@ const BED_SHARE: float = 0.6
 const LOAD_REACH: float = 208.0
 ## Tiles on their way at once, and taken up a frame.
 const ASKED_MOST: int = 4
-## The floor holes one material holds (cave_shell_top.gdshader), and how far past a way's footprint a hole runs.
+## The floor holes one material holds (cave_shell_top.gdshader); a hole runs RoomWays.OPENING_MARGIN past a way's footprint.
 const MOST_HOLES: int = 16
-const HOLE_MARGIN: float = 0.1
 const TAKEN_A_FRAME: int = 2
 ## The ground is the rock worn to dust: paler than its walls, so the floor reads from the map camera.
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
@@ -207,9 +206,9 @@ func cut_holes(views: Dictionary, here: Vector3) -> void:
 		var anchor: Dictionary = view.anchors["exit:down"]
 		if RoomWays.arrow_only(anchor):
 			continue
-		if RoomLayout.baked(anchor) and not file.way_hidden(view.id, "down"):
-			continue   # the bake cut this way's shaft through the shell (ADR 0185); a hidden way's floor is whole in the file, so found, it is cut here
-		var rect: Rect2 = RoomLayout.hole_rect(anchor).grow(HOLE_MARGIN)
+		if RoomLayout.baked(anchor):
+			continue   # the bake cut this way's shaft through the shell (its record's shell_cut, ADR 0185); a hidden way's floor is whole in the file, so found, it is cut here
+		var rect: Rect2 = RoomLayout.hole_rect(anchor).grow(RoomWays.OPENING_MARGIN)
 		var a: Vector3 = view.to_global(Vector3(rect.position.x, 0.0, rect.position.y))
 		var b: Vector3 = view.to_global(Vector3(rect.end.x, 0.0, rect.end.y))
 		found.append([a.distance_squared_to(here), Vector4(minf(a.x, b.x), minf(a.z, b.z), maxf(a.x, b.x), maxf(a.z, b.z))])

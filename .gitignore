@@ -85,6 +85,7 @@ data/mapedit_requests/
 /data/world/water.bin
 /data/world/water.json
 /data/world/water_sheet.bin
+/data/world/ways.json.gz
 /assets/items/
 /assets/animations/
 /assets/creatures/

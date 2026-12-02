@@ -54,7 +54,7 @@ func run() -> void:
 				counts["stone_natural"] += 1
 				if (samples["stone_natural"] as Array).size() < 12:
 					samples["stone_natural"].append("%s %s->%s" % [id, d, far])
-			if not GroundWays.applies(lay, id, far) or RoomLayout.stacked(lay, id, far, d):
+			if not GroundWays.applies(lay, id, far) or WayRules.stacked(lay, id, far, d):
 				continue
 			counts["beside"] += 1
 			if str(anchor.get("placed_by", "")) == "ground" or anchor.has("ground_way"):

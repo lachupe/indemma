@@ -60,8 +60,6 @@ static func shell_file(raw: PackedByteArray, fields: PackedByteArray, magic: Str
 	var tile: PackedByteArray = raw.compress(FileAccess.COMPRESSION_ZSTD)
 	var block: PackedByteArray = fields.compress(FileAccess.COMPRESSION_ZSTD)
 	var header: Dictionary = {"tile": 128.0, "layers": ["", "ice", "hewn"], "formations": [], "frames": {"space:a": {"rock": "6a6058", "rooms": ["7"], "halls": {}, "doors": {},
-		"ways": {"7": {"up": {"at": [2.4, 4.2], "facing": 270.0, "way": "stairs", "size": [1.8, 3.4], "opening": [2.4, 4.2], "hidden": false},
-			"down": {"at": [-4.2, 4.2], "facing": 90.0, "way": "ladder", "size": [1.4, 1.3], "opening": [-4.2, 4.0], "hidden": true}}},
 		"storeys": {"0": {"0,0": [0, tile.size(), raw.size()]}}, "formations": {}, "secrets": {}, "fields": [tile.size(), block.size(), fields.size()]}}}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var out: PackedByteArray = magic.to_ascii_buffer()
@@ -136,14 +134,6 @@ func run() -> void:
 			and (stones["stone_normals"] as TextureLayered).get_layers() == CaveShellDraw.CAVE_STONE_LAYERS.size(), "the arrays hold a slice a surface")
 		check(CaveShellDraw.stone_arrays([""]).size() == 2, "an older file's land rock is slice 0")
 	check(CaveShellDraw.stone_arrays(["", "granite"]).is_empty(), "a surface the arrays lack: no arrays, the flat colour")
-
-	# The bake's spot of a way (B10c): read whole, {} where the header has none or a record is short.
-	var spot: Dictionary = file.way_spot("7", "up")
-	check(spot.get("way") == "stairs" and is_equal_approx(float(spot["facing"]), 270.0) and (spot["at"] as Array).size() == 2 and (spot["size"] as Array).size() == 2,
-		"a way's record reads as the layout's anchor fields: %s" % [spot])
-	check(file.way_spot("7", "down").get("way") == "ladder" and file.way_hidden("7", "down") and not file.way_hidden("7", "up"), "a hidden way says so")
-	check(file.way_spot("8", "up").is_empty() and file.way_spot("7", "sideways").is_empty() and not file.way_hidden("8", "up"), "no record: nothing")
-	check(RoomLayout.baked({"placed_by": "bake"}) and not RoomLayout.baked({"placed_by": "toward"}) and not RoomLayout.baked({}), "a baked anchor is told by placed_by")
 
 	# Another bake renamed over the name, as store_check.put() and the cave step do: the open file is still the one its header names.
 	var other: String = folder.path_join("cave_shell.bin.part")

@@ -103,8 +103,6 @@ const LOWEST_TIP: float = 2.75
 ## How far the face over an opening with nothing roofed beyond it stands above the highest
 ## point of the ceiling behind it.
 const FACE_OVER: float = 0.35
-## The margin the opening for a way up keeps round the stairs' own floor.
-const HOLE_MARGIN: float = 0.3
 ## An opening for a way up that comes this close to a side of the room is carried out to it.
 const SIDE_SNAP: float = 2.0
 ## How far a shaft over a way up rises above the ceiling it opens in, to its cap.
@@ -1056,7 +1054,7 @@ static func box_in(mesh_view: MeshInstance3D, room: Node3D) -> AABB:
 ## of ceiling left between the opening and a wall read as a slab hanging on its own.
 static func opening_for(stairs: Rect2) -> Rect2:
 	var half: float = Grid.SIZE / 2.0
-	var grown: Rect2 = stairs.grow(HOLE_MARGIN)
+	var grown: Rect2 = stairs.grow(RoomWays.OPENING_MARGIN)
 	var x0: float = clampf(grown.position.x, -half, half)
 	var z0: float = clampf(grown.position.y, -half, half)
 	var x1: float = clampf(grown.end.x, -half, half)

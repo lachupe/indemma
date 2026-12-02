@@ -1,0 +1,179 @@
+class_name WayRecords
+extends RefCounted
+
+# Where every way up and down stands, as the bake decided it once (FIX.795 steps 1 and 2): data/world/ways.json.gz, written by
+# bake/steps/bake_ways.gd with the rules (WayRules), its spots then fitted on the land's plates and seated in the cave shell by the
+# bake's Python stages (bake/way_records.py). The game reads it and runs no placement rule: RoomLayout.placed_ways() is ends().
+#
+# The file is made of named sections, each written by bake/steps/bake_ways.gd alone (the ONE writer of ways.json.gz): "ends", the ways up and
+# down (FIX.795); FIX.794's side ways come as a section of their own ("sides"), through the same writer. A reader takes its section and
+# leaves the rest.
+#
+# The "ends" section: {"schema": 1, "ends": {room: {"up" | "down": end}}}; an end's plain fields (at [east, north(, up)], facing, size, way,
+# placed_by, footprint, opening, branch flags) are what the bake's stages read and adjust, its `anchor` (JSON.from_native()) the
+# rest of the place as the rules made it (a way over the ground's plan, a deck's ladder's reach, the way's words and material); the
+# plain `at`, `facing` and `size` win over the anchor's.
+#
+# A bake step lays the map out in the rules' mode (use_rules(): bake_ways.gd, and BakeLoad where the bake folder has no records
+# yet), where the rules themselves stand the ways.
+
+const NAME: String = "ways.json.gz"
+const SCHEMA: int = 1
+
+## The plain fields of an end, laid over its anchor (the bake's stages may have moved them).
+const PLAIN: Array[String] = ["at", "facing", "size", "way", "placed_by"]
+
+static var _rules: bool = false
+
+## The catalogue meta LayoutPipeline.load() sets: the map laid out as the game lays it, whose ways are the bake's records. A catalogue of
+## made-up rooms (a test's, an editor preview's) is no map the bake saw: the rules stand its ways (applies()).
+const LAID_MAP: StringName = &"way_records_map"
+
+## Whether `catalogue`'s ways are read from the records: the map, laid out, outside the bake's rules mode.
+static func applies(catalogue: Object) -> bool:
+	return not _rules and catalogue != null and catalogue.has_meta(LAID_MAP)
+
+## The bake's own mode: the rules stand the ways (WayRules), no records are read. Only a bake step calls this.
+static func use_rules(on: bool = true) -> void:
+	_rules = on
+
+static func rules_on() -> bool:
+	return _rules
+
+## Room `id`'s ways' places, "up" / "down" -> anchor, of every way its exits show and any of `asked` the bake recorded.
+static func ends(catalogue: MapCatalogue, id: String, asked: Array[String] = []) -> Dictionary:
+	var file: WayRecords = of(catalogue)
+	var own: Dictionary = file.rooms.get(id, {})
+	if own.is_empty():
+		return {}
+	if not catalogue.rooms.has(id):
+		return {}
+	# The records are the map's: a catalogue of other rooms under the same ids (a test's made-up rooms) has none of them.
+	var named: String = str(((own.values()[0]) as Dictionary).get("room_name", ""))
+	if named != str(catalogue.rooms[id].get("name", "")):
+		return {}
+	var exits: Dictionary = catalogue.exits_of(id)
+	var result: Dictionary = {}
+	for direction: String in ["down", "up"]:
+		if not own.has(direction):
+			continue
+		if MapPresentation.visible_exit(exits.get(direction, {})) or direction in asked:
+			result[direction] = file.anchor_of(id, direction)
+	return result
+
+## The records of `catalogue`'s map, read once and kept on it.
+static func of(catalogue: Object) -> WayRecords:
+	if catalogue == null:
+		return WayRecords.new()
+	if not catalogue.has_meta(&"way_records"):
+		catalogue.set_meta(&"way_records", read())
+	return catalogue.get_meta(&"way_records") as WayRecords
+
+## Drops the records kept on `catalogue` (a bake step that wrote them anew).
+static func forget(catalogue: Object) -> void:
+	if catalogue != null and catalogue.has_meta(&"way_records"):
+		catalogue.remove_meta(&"way_records")
+
+## The bake folder's file (or the file at `named`), an empty one where there is none.
+static func read(named: String = "") -> WayRecords:
+	var file := WayRecords.new()
+	if named.is_empty():
+		named = BakeFolder.named(NAME)
+	file.path = named
+	if not FileAccess.file_exists(named):
+		return file
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(named)
+	var text: String = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if bytes.size() > 0 else ""
+	var doc: Variant = JSON.parse_string(text)
+	if not doc is Dictionary or int((doc as Dictionary).get("schema", 0)) != SCHEMA:
+		push_warning("WayRecords: %s is not a way records file of schema %d" % [named, SCHEMA])
+		return file
+	file.rooms = (doc as Dictionary).get("ends", {})
+	file.found = true
+	return file
+
+## Whether a record file exists in the bake folder.
+static func present() -> bool:
+	return FileAccess.file_exists(BakeFolder.named(NAME))
+
+var path: String = ""
+var found: bool = false
+## room -> {"up" | "down" -> the end's record}
+var rooms: Dictionary = {}
+var _anchors: Dictionary = {}
+var _lock := Mutex.new()
+
+## The anchor of one end (shared: duplicate it to change it), {} for none.
+func anchor_of(id: String, direction: String) -> Dictionary:
+	var key: String = id + ":" + direction
+	_lock.lock()
+	var kept: Variant = _anchors.get(key)
+	_lock.unlock()
+	if kept is Dictionary:
+		return kept
+	var record: Variant = (rooms.get(id, {}) as Dictionary).get(direction)
+	if not record is Dictionary:
+		return {}
+	var anchor: Dictionary = decode(record)
+	_lock.lock()
+	_anchors[key] = anchor
+	_lock.unlock()
+	return anchor
+
+## An end's record as the place the rules made, its plain fields laid over.
+static func decode(record: Dictionary) -> Dictionary:
+	var native: Variant = JSON.to_native(record.get("anchor", {}))
+	var anchor: Dictionary = (native as Dictionary).duplicate() if native is Dictionary else {}
+	for field: String in PLAIN:
+		if record.has(field):
+			anchor[field] = record[field]
+	var at: Array = anchor.get("at", [])
+	var floats: Array = []
+	for value: Variant in at:
+		floats.append(float(value))
+	anchor["at"] = floats
+	if anchor.has("size"):
+		anchor["size"] = [float(anchor["size"][0]), float(anchor["size"][1])]
+	anchor["facing"] = float(anchor.get("facing", 0.0))
+	if bool(record.get("shell_cut", false)):
+		anchor["shell_cut"] = true
+	return anchor
+
+## An end's record from the place the rules made (bake_ways.gd).
+static func encode(direction: String, anchor: Dictionary) -> Dictionary:
+	var at: Array = anchor.get("at", [0.0, 0.0])
+	var record: Dictionary = {"anchor": JSON.from_native(anchor)}
+	var plain_at: Array = [snappedf(float(at[0]), 0.01), snappedf(float(at[1]), 0.01)]
+	if at.size() > 2:
+		plain_at.append(snappedf(float(at[2]), 0.01))
+	record["at"] = plain_at
+	record["facing"] = snappedf(fposmod(float(anchor.get("facing", RoomLayout.EXITS[direction]["facing"])), 360.0), 0.01)
+	var size: Vector2 = RoomWays.size_of(anchor)
+	record["size"] = [snappedf(size.x, 0.01), snappedf(size.y, 0.01)]
+	record["way"] = str(anchor.get("way", ""))
+	record["placed_by"] = str(anchor.get("placed_by", ""))
+	for flag: String in ["fit_plate", "shell_linked", "shell_rule", "spiral"]:
+		if bool(anchor.get(flag, false)):
+			record[flag] = true
+	if anchor.has("plate_fit"):
+		record["plate_fit"] = str(anchor["plate_fit"])
+	record["ground"] = anchor.has("ground_way")
+	record["arrow"] = RoomWays.arrow_only(anchor)
+	record["hand"] = bool(anchor.get("by_hand", false))
+	# The way's shape, from the game's own geometry, as offsets from its spot (east, north): the bake's stages move a way, never turn it, so
+	# its footprint (RoomLayout.stairwell_rect()), a way down's opening (RoomLayout.hole_rect()) and its arrow's plan point (its mouth,
+	# WayBuilder) follow `at` by adding them (bake/way_records.py finish()). No Python copy of the shapes.
+	if anchor.has("way") and not record["ground"] and not record["arrow"]:
+		var here := Vector2(float(at[0]), float(at[1]))
+		var footprint: Rect2 = RoomLayout.stairwell_rect(direction, anchor)
+		record["footprint_off"] = offsets(footprint, here)
+		# The opening it cuts: a way down's hole in the floor, a way up's in the ceiling, RoomWays.OPENING_MARGIN past it (the one margin).
+		record["opening_off"] = offsets((RoomLayout.hole_rect(anchor) if direction == "down" else footprint).grow(RoomWays.OPENING_MARGIN), here)
+		var mouth: Vector3 = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor))
+		record["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
+	return record
+
+## A rectangle of the room's frame (x east, y south) as [west, south, east, north] offsets from `here` (east, north).
+static func offsets(rect: Rect2, here: Vector2) -> Array:
+	return [snappedf(rect.position.x - here.x, 0.01), snappedf(-rect.end.y - here.y, 0.01), snappedf(rect.end.x - here.x, 0.01),
+		snappedf(-rect.position.y - here.y, 0.01)]

@@ -23,6 +23,8 @@
 		},
 		"static_var": {
 			"res://src/shared/core/prof.gd": 3,
+			"res://src/shared/map/way_records.gd": 1,
+			"res://src/shared/map/way_rules.gd": 2,
 			"res://src/runtime/rooms/side_dressing.gd": 2,
 			"res://src/runtime/core/gpu_readback.gd": 2,
 			"res://src/runtime/bodies/nameplate.gd": 1,
@@ -633,6 +635,8 @@
 			"res://tools/band_body_probe.gd": "A measuring probe (native-bands, 2026-10-09): it times the band bodies on 1 to 3 workers with the main thread waiting for them on purpose; it ships nothing."
 		},
 		"static_var": {
+			"res://src/shared/map/way_records.gd": "The rules' mode (FIX.795): set once a process by a bake step before it lays the map out (BakeLoad.load(), bake_ways.gd; the layout places the ways while the catalogue is made, so no catalogue exists to carry it yet), read after; the game never sets it and reads the way records.",
+			"res://src/shared/map/way_rules.gd": "The cave shell's rooms (shell_rooms, shell_given) bake_ways.gd reads from --shell-rooms: set once, on the main thread, before the map is laid out, read after; only the way bake sets them (FIX.795).",
 			"res://src/shared/core/prof.gd": "Whether Tracy profiling is on (INDEMMA_TRACY) and its MumeTracy object: decided once a process, on the first call from any thread, behind the file's own Mutex (_lock); after that only read. Never reset: the environment does not change within a process.",
 			"res://src/runtime/rooms/side_dressing.gd": "The cover as the room being dressed sees it (_edge) and the kinds its spill stood (_spill_kinds), set by begin() and cleared by end() inside TerrainDressing.build_details(), read by add() and DialRanks.extras() on the main thread alone, like _dressing_room (FEAT.306).",
 			"res://src/runtime/bodies/label_kinds.gd": "The one live state of the words over the world (settings per kind and the frame the camera sent: third person, the figure, each kind's reach), FEAT.316: read by every SteadyLabel, Nameplate and the ground items' row each frame, written by the Settings menu and DialFollow.follow() on the main thread (with FEAT.299 the held size rule for the frame and the crowding's per-word shares, both replaced every frame); the words hold no context to hand it in; the frame is replaced every frame, the settings by the menu or the settings file.",

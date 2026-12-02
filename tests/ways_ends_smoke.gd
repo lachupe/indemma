@@ -355,7 +355,7 @@ func run() -> void:
 				var expected: Vector3 = GroundWays.end_of(layout, str(end[0]), str(end[1]))
 				# A way stepped aside along the side the pair shares, of a way in's model there (a cave's mouth, a door: MAPEDIT.90
 				# round 3) or of a waterfall (MAPEDIT.106), has its ends moved along that side, in the rooms and on the ground there.
-				var aside: Vector3 = GroundWays.aside_of(layout, lo, hi, RoomLayout.fall_aside(catalogue, overlay, layout, lo, hi))
+				var aside: Vector3 = GroundWays.aside_of(layout, lo, hi, WayRules.fall_aside(catalogue, overlay, layout, lo, hi))
 				if aside != Vector3.ZERO and not way.has("model"):
 					expected = GroundWays.shifted_end(layout, str(end[0]), expected, aside)
 				# A flight beside a deck has its own ends (GroundWays.beside_ends()).

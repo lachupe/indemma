@@ -236,6 +236,8 @@ def bake(argv, made):
     parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
+    parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
+                        "final plates and seated in the cave shell into OUT/ways.json.gz (bake/way_records.py)")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
@@ -1245,16 +1247,17 @@ def planes_stage(ctx):
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
     cover = lambda: stage_clocks.cover_map(args.out, args.map, log)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
     stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layers.OVERLAYS, log), cave_shell.in_bake(args.out, args.map, log)), cover,
-                              lambda: vertical_ways_after_planes(args.out, rooms))
+                              lambda: vertical_ways_after_planes(args.out, rooms, args.ways))
     log(planes_clock.line("after the planes stage"))
     if os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
         rebuild_readings_sides(args.map)
 
 
-def vertical_ways_after_planes(out, rooms):
-    """The way-down opening records on the final plates (bake/vertical_ways.py write(), B10 step a); imported here, so its code is the planes stage's."""
-    from bake import vertical_ways
-    return vertical_ways.write(out, rooms, log)
+def vertical_ways_after_planes(out, rooms, given=None):
+    """The way records (FIX.795: bake/steps/bake_ways.gd's `--ways FILE`) taken into OUT (bake/way_records.py take_in()); the cave shell then
+    cuts and seats its rooms' ways from them. Imported here, so its code is the planes stage's."""
+    from bake import way_records
+    return way_records.take_in(out, given, log)
 
 
 def paint_after_planes(args, planes_dump):

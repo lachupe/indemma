@@ -8,7 +8,7 @@ extends RefCounted
 #   path    the profile is gentle (PATH_GRADE): stones laid along it;
 #   steps   it is steeper: treads, each level, on the profile;
 #   ladder  only against a real face: a stretch steeper than FACE_GRADE that rises FACE_LEAST at least;
-#   rope    from a deck's edge down to the floor under it (RoomLayout.deck_drop()'s rule): a rope ladder;
+#   rope    from a deck's edge down to the floor under it (WayRules.deck_drop()'s rule): a rope ladder;
 #   arrow   nothing fits (the ends meet, or no ground joins them; off the land a rise over a stair's: the room's own way), or
 #           the two rooms are of one body of water, swum between (plan()).
 #   model   a stair model laid from the lower end's ground up to the upper end's floor: a hand's (the overlay's `way_models` on
@@ -69,7 +69,7 @@ static func applies(layout: MapLayout, id: String, far: String, laid: bool = fal
 	var a: Rect2 = layout.rect_of(id)
 	var b: Rect2 = layout.rect_of(far)
 	# One over the other is a way through a floor, not over the ground; but a deck and the room under it in its cell
-	# are joined at the deck's edge (RoomLayout.deck_drop()).
+	# are joined at the deck's edge (WayRules.deck_drop()).
 	if a.intersects(b) and not (a.end.x <= b.position.x + 0.001 or b.end.x <= a.position.x + 0.001
 			or a.end.y <= b.position.y + 0.001 or b.end.y <= a.position.y + 0.001):
 		return layout.ground.is_fixed(id) or layout.ground.is_fixed(far)
@@ -104,7 +104,7 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 	var ground: GroundHeight = layout.ground
 	var a: Vector3 = end_of(layout, lo, hi)
 	var b: Vector3 = end_of(layout, hi, lo)
-	# A deck over the room under it in its cell (RoomLayout.deck_drop()): the rope hangs from the deck's edge facing that
+	# A deck over the room under it in its cell (WayRules.deck_drop()): the rope hangs from the deck's edge facing that
 	# room, straight down to its ground.
 	if not model.is_empty():
 		var laid: Array = model_ends(layout, lo, hi, a, b)
@@ -137,7 +137,7 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 	var pair: Array = [lo, hi]
 	pair.sort()
 	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand,
-		beside < 0 and (not is_nan(RoomLayout.deck_drop(layout, lo, hi, "up")) or not is_nan(RoomLayout.deck_drop(layout, lo, hi, "down"))),
+		beside < 0 and (not is_nan(WayRules.deck_drop(layout, lo, hi, "up")) or not is_nan(WayRules.deck_drop(layout, lo, hi, "down"))),
 		false, ground.has_land() and ground.land_holds(lo), ground.has_land() and ground.land_holds(hi), words, wide_enough(layout, lo, hi),
 		"|".join(PackedStringArray(pair)))
 	if beside >= 0:
@@ -161,7 +161,7 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 	return result
 
 ## How far along the side the pair shares the way between `lo` and `hi` steps aside (world units), plan()'s ends moved by it
-## (shifted_end()): of a way in's model on that side (aside_of_mouth()), or, `fall_aside` not 0 (RoomLayout.fall_aside()), of a
+## (shifted_end()): of a way in's model on that side (aside_of_mouth()), or, `fall_aside` not 0 (WayRules.fall_aside()), of a
 ## waterfall there: the way climbs at the side's far end beside the falling water, as far along as the rooms allow (shifted_end()
 ## keeps it EDGE_KEEP inside them; the user at 16477: "the stair should be for example on the MAX east possible side of the room
 ## and the waterfall falling down"). ZERO where it stays at the edge points.
@@ -594,7 +594,7 @@ static func choose(way: Dictionary, hand: String, words: String = "", wide: bool
 # in the rock: the wild's own), "crack" (handholds up a dark cleft), "scramble" (rocks stacked against a low face), "rope" (a rope
 # fixed on iron pins), "iron" (iron rungs driven into the rock). Steps: "cut" (treads cut in the rock) or "boulders" (rocks laid as
 # steps). A path: "stones". A ledge: "ledge" (its zigzag lanes, walked: the user, "Zigzag was supposed to be walkable").
-# The words are the pair's whole text (both rooms' names and descriptions, RoomLayout.pair_text()).
+# The words are the pair's whole text (both rooms' names and descriptions, WayRules.pair_text()).
 # (the list: data/vocab/room_words.json, "ground_ways.LOOK_LADDER_WORDS")
 # (the list: data/vocab/room_words.json, "ground_ways.LOOK_ROPE_WORDS")
 # (the list: data/vocab/room_words.json, "ground_ways.LOOK_IRON_WORDS")

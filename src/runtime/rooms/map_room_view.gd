@@ -272,6 +272,10 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	for direction: String in ["up", "down"]:
 		if MapPresentation.visible_exit(exits.get(direction, {})): vertical_exits.append(direction)
 	anchors = RoomLayout.resolve(catalogue, overlay, id, vertical_exits, ways_cache)
+	# A way the bake has no record of (an exit a hand's overlay added after the bake: it shows after the next, FIX.795) is not built.
+	for direction: String in vertical_exits.duplicate():
+		if not anchors.has("exit:" + direction):
+			vertical_exits.erase(direction)
 	RoomExits.keep_clear_of_spaces(self, catalogue)
 	for prop: String in overlay.room_props(catalogue, id):
 		if str(RoomProps.kinds().get(RoomProps.kind_of(prop), {}).get("place", "")) == "span": bridge = true
@@ -396,7 +400,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 	for direction: String in vertical_exits:
-		# On a spiral stair the steps are the way (SpiralStair.lay_places()), and an outside piece's door (RoomExits.in_piece(): the cairn's
+		# On a spiral stair the steps are the way (SpiralStair.lay_ways()), and an outside piece's door (RoomExits.in_piece(): the cairn's
 		# slab) has the piece: no piece, no door; only the usual arrow (the user, 2026-10-25: "add usual up down arrows").
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, overlay, id, direction):
 			build_vertical_exit(direction)
