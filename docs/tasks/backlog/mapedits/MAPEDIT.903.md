@@ -154,4 +154,4 @@ below the Bruinen's great fall (LM.bruinen 15666 -> 15667, drop 8) into every re
 one among them. Fixed at the source: the let-down never takes a reach holding a hand's floor, nor what lies past it (the rise already kept
 off them); and the sunk river's end at 15609 is a stated fall into the pool (LM.rivendell-falls: 15609 -> 15610, drop 3.17, the pool kept
 at -0.371). Replayed on the same run: 491 held (the one left, LH.18 Weathertop's summit, shows in the replay before the fix too and not in
-the release: the replay's), 15575/15584/15609 at 2.80, 15610/15617/15667/15700 at -0.371 as on main. Logs <storage>/tmp/riv903/land5.log.
+the release: the replay's), 15575/15584/15609 at 2.80, 15610/15617/15667/15700 at -0.371 as on main. Logs in the scratch folder, riv903/land5.log.
