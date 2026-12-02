@@ -54,6 +54,7 @@ func check(condition: bool, message: String) -> void:
 		# Enough to see what differs; one failure per kind is as good as a thousand.
 		if failures <= 20:
 			push_error(message)
+			print("FAILED CHECK: " + message)   # push_error() does not reach a test's log
 
 func run() -> void:
 	made_up_spaces()
@@ -311,42 +312,41 @@ func squashed_agree(layout: MapLayout, rooms: Array[String], label: String) -> v
 			check(now == want, "%s: near(%s, %d) %s against the rectangles %s" % [label, id, radius, now, want])
 			count("near, off cells")
 
-## The two rooms of one cell the hand squeezed apart, held as the rectangles have them: each is beside the other
-## where its half touches the other's, and a room a whole cell beyond the squashed one is not beside it. What the
-## cell lookups answer for these is what agrees() leaves out (b782bda34, the arrow census; c1751321c, the Bruinen
-## pocket), so the pairs are named here instead.
-func squashed_pairs(layout: MapLayout, label: String) -> void:
-	var against: Array[Array] = [
-		["13903", "east", ["13800"], "in the west half of 13800's cell, two halves west of 13801"],
-		["13801", "west", ["13800"], "a whole cell east of the cell 13903 stands in the west half of"],
-		["13800", "west", ["13903"], "the east half of the cell 13903 stands in the west half of"],
-		["13800", "east", ["13801"], "touching 13800's east side"],
-		["16085", "east", ["16173"], "the east half of its own cell (375, -112, 0)"],
-		["16173", "west", ["16085"], "the west half of that cell"],
-		["16172", "west", ["16173"], "a whole cell east of the cell 16173 stands in the east half of"],
-		["6961", "north", ["6964"], "the north half of its own cell (384, -81, 0)"],
-		["6964", "south", ["6961"], "the south half of that cell"],
-		["7515", "east", ["7516"], "the west half of its own cell (398, -62, 0), the Bruinen pocket (c1751321c)"],
-		["7516", "west", ["7515"], "the east half of that cell"],
-		["7625", "east", ["7626"], "the first third of its own cells (406, 407, -58, 0)"],
-		["7626", "west", ["7625"], "the middle third of them"],
-		["7626", "east", ["7627"], "the last third of them"],
-		["7627", "west", ["7626"], "the first third of them"],
-		["10140", "north", ["10348"], "the south half of its own cell (500, -28, 0)"],
-		["10348", "south", ["10140"], "the north half of that cell"],
-		["112269", "west", ["112270"], "the east half of its own cell (576, -77, 0)"],
-		["112270", "east", ["112269"], "the west half of that cell"],
-		["106029", "west", ["106078"], "the east half of its own cell (535, -83, 0)"],
-		["106078", "east", ["106029"], "the west half of that cell"],
-		["16000", "north", ["78758"], "the south half of its own cell (376, -105, 0)"],
-		["78758", "south", ["16000"], "the north half of that cell"],
-	]
-	for row: Array in against:
-		var id: String = str(row[0])
-		var side: int = Grid.SIDES.find(str(row[1]))
-		check(layout.beside(id, side) == (row[2] as Array),
-			"%s: beside(%s, %s) is %s, not %s: %s stands %s" % [label, id, row[1], layout.beside(id, side), row[2], id, row[3]])
-		count("beside, off cells")
+## Every room a hand placed off whole cells is beside, on each side, exactly the rooms whose rectangles stand
+## across that side (RectIndex.stands_across()), found by looking at every room of its storey rather than through
+## the index: the two rooms of one cell the hand squeezed apart are beside each other where their halves touch,
+## and a room a whole cell beyond a squashed one is not beside it. What the cell lookups answer for these is
+## what agrees() leaves out, so the rule is held here for all of them, never for a list of named rooms (a list
+## went stale with the next map edit, FIX.767).
+func squashed_pairs(layout: MapLayout, rooms: Array[String], label: String) -> void:
+	var banded: bool = not layout.lifted.lifts.is_empty()
+	var by_storey: Dictionary[int, Array] = {}
+	for room: String in layout.rooms.keys():
+		if layout.frame_of(room) != MapLayout.WORLD:
+			continue
+		var storey: int = layout.storey_of(room)
+		if not by_storey.has(storey):
+			by_storey[storey] = []
+		by_storey[storey].append(room)
+	for id: String in rooms:
+		var rect: Rect2 = layout.rect_of(id)
+		var near: Array[String] = []
+		for room: Variant in by_storey.get(layout.storey_of(id), []):
+			if str(room) != id and layout.rect_of(str(room)).intersects(rect.grow(2.0)):
+				near.append(str(room))
+		for side: int in range(4):
+			var want: Array = []
+			for room: String in near:
+				var other: Rect2 = layout.rect_of(room)
+				if RectIndex.stands_across(rect, other, side) and (not banded or layout.ground.same_band(id, room)) \
+						and (not banded or not RectIndex.rects_overlap(rect, other)):
+					want.append(room)
+			want.sort()
+			var now: Array = layout.beside(id, side).duplicate()
+			now.sort()
+			check(now == want, "%s: beside(%s, %s) is %s, the rooms whose rectangles stand across that side of %s are %s" % [
+				label, id, Grid.SIDES[side], now, rect, want])
+			count("beside, off cells")
 
 ## Every question the index answers against the cell lookups, for one room.
 func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberGenerator) -> void:
@@ -679,7 +679,7 @@ func real_map(map_path: String) -> void:
 	index_matches(layout, every, "real")
 	var squashed: Array[String] = squashed_rooms(layout)
 	squashed_agree(layout, squashed, "real")
-	squashed_pairs(layout, "real")
+	squashed_pairs(layout, squashed, "real")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 42
 	for id: Variant in sample:

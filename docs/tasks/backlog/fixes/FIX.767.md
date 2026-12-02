@@ -93,3 +93,8 @@ Validation: hand_edits_hold_smoke passed on fix/hand-positions-lost (before: 24 
   (walker.floor_rect()). (2) "a click picks ... -1": the click reached #select and picked the scholar (41), but
   #select sets the selection (TargetState.show(), the card's figure) and leaves the fight's target as it is; the test
   still read targets.selected. Now shown_id().
+2026-12-02 ~04:00, the Release build session, branch fix/rectangles-767:
+- rectangles_smoke: green. Its 7 reds were a list of named room pairs a hand squashed into halves of a cell, gone
+  stale with later map edits (10140 now stands alone in its cell). Replaced by a rule over every room off whole cells
+  (119 on today's map): on each side beside() names exactly the rooms whose rectangles stand across it, found over
+  the whole storey (476 checks). check() now prints its failure (push_error does not reach a test's log).
