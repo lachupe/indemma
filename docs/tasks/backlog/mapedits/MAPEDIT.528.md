@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "22dc737bee706f23c1caab90062e2f57"
 requested_at: "2026-11-09T22:36:21Z"
-stage: "shots"
-stage_note: "already on main per space:a-dark-plunge, mapedit_1113_dark_plunge.json; pictures to confirm"
 ---
 
 # MAPEDIT.528 — make this room an instance
@@ -97,3 +95,9 @@ Note (2026-11-10, P2.2 vacate worker): A Dark Plunge's emptied hedge is not the 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already an instance on main (space:a-dark-plunge, mapedit_1113_dark_plunge.json). Not staged.
 
 Capture rooms: 119686
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main per space:a-dark-plunge, mapedit_1113_dark_plunge.json; pictures to confirm

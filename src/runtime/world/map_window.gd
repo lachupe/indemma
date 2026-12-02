@@ -17,14 +17,15 @@ var buildings := MapBuildings.new()
 var desired: Array[String] = []
 var pending: Array[String] = []
 var radius: int = 8
-## How far round the body the rooms are built in detail while the eyes are the camera (set_eyes()): under a roof
+## How far round the body the rooms are built in detail while the eyes are the camera (ViewRegime.EYES): under a roof
 ## or rock, where nothing further than the next rooms can be seen, a little way; in the open, a field or two. The
 ## distant map draws the rest, as it does past `radius`. At eye level every room of the window stood in view --
 ## behind a cave's walls too, which the renderer draws all the same -- five times what the map camera draws, and
 ## in a cave in Dunland the frames came slowly: "There are some extreme slowdowns, when i entered 117184 in FPS".
 const EYES_REACH: int = 5
 const EYES_REACH_INSIDE: int = 2
-var eyes: bool = false
+## What the camera is, for what is drawn (ViewRegime: map, third, eyes); set by the camera controller alone (set_view_regime()).
+var regime: StringName = ViewRegime.MAP
 var limit: int = 289
 ## The most rooms an instance's storey may hold for the window to build it whole (storey_reach()), above `limit`, which
 ## caps the window's square: the Old Forest with its northern maze is 305 rooms on one storey (the user, 2026-10-02:
@@ -107,12 +108,32 @@ func hold_reach(waiting: bool) -> void:
 func reach_search() -> Reach:
 	return reach_preload.reach
 
-## The lids' and ceilings' switch for the first-person view (WindowRoofs.set_ceilings()), and whether the ceilings are on.
-func show_ceilings(on: bool, lazily: bool = false) -> void:
-	roofing.set_ceilings(on, lazily)
+## What the camera is, for what is drawn (ViewRegime): every drawer reads this, none asks the camera.
+func view_regime() -> StringName:
+	return regime
 
-func ceilings_on() -> bool:
+## Whether the roofed rooms' ceilings and what goes with them (a vast place's dark canopy, a house model's rooms' ceilings) are
+## shown: the roofs' own state, which the eyes' regime turns on (set_view_regime()). Not a camera test: drawers read this or the regime.
+func ceilings_shown() -> bool:
 	return roofing.ceilings
+
+## The camera controller's alone (CameraController.follow_regime()). Into the eyes: the rooms round the body built as far as the
+## eyes see (EYES_REACH), then the ceilings, those near the body at once and the rest over the next frames (WindowRoofs.set_ceilings():
+## all at once were 57-63 ms in Bree). Out of them: the ceilings off, then the rooms as far as the map camera builds them.
+func set_view_regime(next: StringName) -> void:
+	if next == regime:
+		return
+	var was_eyes: bool = regime == ViewRegime.EYES
+	regime = next
+	var eyes_now: bool = regime == ViewRegime.EYES
+	if eyes_now == was_eyes:
+		return
+	if not eyes_now:
+		roofing.set_ceilings(false)
+	if catalogue != null and not current.is_empty():
+		refresh(current)
+	if eyes_now:
+		roofing.set_ceilings(true, true)
 
 ## The root of a local space drawn in the frame, or null (a freed one reads as null through is_instance_valid()).
 func space_root(space: StringName) -> Variant:
@@ -1642,7 +1663,7 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 	# the body's too, after its own: from the floor of a shaft one looks up at the turns overhead (the user on the
 	# chasm of Unqalome, 2026-10-08: "from below the player sees UP the shaft, not a slab"). Never for the map's
 	# camera, which looks down: the turns overhead would cover the body.
-	if eyes and Storeys.below_shown(layout, layout.frame_of(around)):
+	if regime == ViewRegime.EYES and Storeys.below_shown(layout, layout.frame_of(around)):
 		var above: Array[int] = []
 		above.assign(range(storey + 1, Storeys.highest_storey(layout, layout.frame_of(around)) + 1))
 		levels = levels.slice(0, 1) + above + levels.slice(1)
@@ -1737,7 +1758,7 @@ var _town_overlay: int = 0
 func reach_for(id: String) -> int:
 	if catalogue == null or not catalogue.rooms.has(id):
 		return radius
-	if not eyes:
+	if regime != ViewRegime.EYES:
 		return maxi(radius, storey_reach(id))
 	var inside: bool = RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN
 	return mini(radius, EYES_REACH_INSIDE if inside else EYES_REACH)
@@ -1777,15 +1798,6 @@ func storey_reach(id: String) -> int:
 	return ceili(maxf(maxf(middle.x - whole.position.x, whole.end.x - middle.x), maxf(middle.y - whole.position.y, whole.end.y - middle.y)))
 ## The boxes storey_reach() found, by its key; an empty box for a storey too large to hold whole.
 var _storey_boxes: Dictionary[String, Rect2i] = {}
-
-## Builds the rooms round the body in detail as far as the eyes see (EYES_REACH), or as far as the map camera
-## does again, and lets the distant map draw the rest.
-func set_eyes(on: bool) -> void:
-	if on == eyes:
-		return
-	eyes = on
-	if catalogue != null and not current.is_empty():
-		refresh(current)
 
 ## The closed building masses in the frame's holes near the room: built as it comes near them, taken down as it goes.
 func sync_masses(id: String) -> void:

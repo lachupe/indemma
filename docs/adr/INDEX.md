@@ -141,6 +141,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0074 — Dwarven floors: regular big squares for grand halls, an ashlar mix for lesser towns](0074-dwarven-floors-grand-and-common.md) · accepted · floors, culture, dwarves, art
 - [0076 — Old country roads use round fieldstones; cut flagstones stay for places that ask](0076-round-fieldstone-country-roads.md) · accepted · roads, land-cover, art
 - [0211 — A room's words outrank its name for land and growth](0211-a-room-s-words-outrank-its-name-for-land-and-growth.md) · accepted · land-cover, readings, growth
+- [0212 — A fact the player sees has one writer; the registry names it](0212-a-fact-the-player-sees-has-one-writer-the-registry-names-it.md) · accepted · architecture, bake, tests, process
 
 ## Places: entrances, instances, caves and doors
 
@@ -254,10 +255,10 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064
 - **agents**: 0160, 0206
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
@@ -316,7 +317,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184
@@ -340,7 +341,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **start-up**: 0209
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198
 - **studies**: 0204
-- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173
+- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198
 - **tripo**: 0112
 - **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209

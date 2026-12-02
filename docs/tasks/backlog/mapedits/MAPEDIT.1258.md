@@ -135,3 +135,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Verified 2026-11-28 failed (e15a03106): the tall orange-brown cut earth slab still runs along 118877's east edge and the way ends in a boxed liner; same mouth as FIX.548. Owner: caves (cave mouths, FIX.548). Table: docs/tasks/triage-stale-1130.md.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1258.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

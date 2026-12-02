@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c1c8b023806f8a74e271ac87757d0b79"
 requested_at: "2026-11-07T00:33:06Z"
-stage: "shots"
-branch: "mapedit/me1115b@79d20237a"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.356 — this seems to be a massive nest, not a watchtower
@@ -95,3 +92,11 @@ The user's words (tools/accept.py, acc0208b.json):
 ## Worker me1115b 2026-11-15 (branch mapedit/me1115b)
 
 The way up the tree is a vertical way: it draws a stair head (here a stone stub with a timber lid, seen at Massive Hornet Nest 120492) and erases the space model (local_space_root.gd configure(): shown.erase("model")), so the `model` of the 11-07 fix never showed; the user saw the watchtower stub. The entry now carries the hand field `stairwell_model` (Hornet_Nest_Massive.glb), as the catacomb entrance does over a way down: the massive nest stands in the tree at the way up. Spec mapedit_1107_greenway.json + layout_hand.json (applied with --force: the entry differed from the spec). Undo: drop stairwell_model from the entry. The inside (121787) is not changed.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/me1115b@79d20237a
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

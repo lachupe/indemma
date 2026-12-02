@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fc879690841b37dd66bc926328f24c7f"
 requested_at: "2026-11-07T17:44:29Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): main commit 4fd965d67: FEAT.206: a waterfall down a room's own closed side (from MAPEDIT.517); hand spec on ma"
 ---
 
 # MAPEDIT.509 — draw this room above souther one
@@ -83,3 +81,9 @@ Open: the Hatch in the Tunnel (110062, where MAPEDIT.336 put it at (186,-130,0) 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (mapedit_1107_barrows.json); its open Hatch/Well question needs the user. Not staged.
 
 Capture rooms: 110064 17496
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (medium): main commit 4fd965d67: FEAT.206: a waterfall down a room's own closed side (from MAPEDIT.517); hand spec on ma

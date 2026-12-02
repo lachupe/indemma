@@ -31,7 +31,11 @@ The user's rules, with the reason; each came from a day that went wrong.
 
 1. **Remove a class of bug at its source.** When a kind of bug appears, change the code so it cannot occur: one API, the
    old path deleted, a contract test that forbids the old way (ratchet to 0). Never fix one case at a time with captures,
-   and never leave two systems side by side. Reason: per-case fixes leave the source alive and the user finds the next ten.
+   and never leave two systems side by side. A new stage, layer or feature is a writer too: look the fact up in
+   [the registry](docs/contracts/facts.json) (`tools/facts.py who`) before writing code that decides it, and add the row
+   in the same branch if there is none (ADR 0212, [where things are decided](docs/architecture/where-things-are-decided.md)).
+   Reason: per-case fixes leave the source alive and the user finds the next ten; every copy the 2026-12-02 audit found
+   came in as a feature after this rule, never as a fix.
 2. **Tests guard rules, not map state.** A test asserts what any correct map satisfies (footing, nothing sunk, ways climb
    their storey), never today's bake numbers, room lists or recorded goldens. A red snapshot is removed, not re-recorded;
    a timing or load check warns. Nor a source file's wording: no test that a script or shader contains some text (a check

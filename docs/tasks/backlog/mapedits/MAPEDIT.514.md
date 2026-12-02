@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9eda40b6451a2f3fe5a9a79ad15b5790"
 requested_at: "2026-11-07T17:47:21Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json"
 ---
 
 # MAPEDIT.514 — this rooms are ALSO part of the instance. Why is it so hard to place all rooms into one and the same
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): the cave behind the Catacombs (14 rooms, 101450-101468, whose one way out is the Entrance's north to 17504) added to the instance on storey -3, its MMapper layout shifted so the Entrance stands right south of 17504. Undo: drop the `add` entries and the lines. Visual acceptance: pending.
 
 Capture rooms: 101468
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json

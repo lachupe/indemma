@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.797"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "33099e584bb32b235001a2eaa0c232dc"
 requested_at: "2026-11-15T00:01:47Z"
-stage: "shots"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.797 — fix this dwarven archway sinking issue. Walls are placed OK but the archways drop a storey or so
@@ -86,3 +84,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-12-01
 
 Checked on main 2026-12-01 (Blue Mountains session; the user asleep, decided by the coordinator's instruction): the archway on 97311's east side stands on the floor, no storey drop (picture storage/bm-halls/cap-me1/me797-97311-orbit.png). Done. What is left is a lone archway on an open side with no wall: the class FIX.597, not this ticket.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

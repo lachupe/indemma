@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Cave systems (FEAT.212 cave shell)"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit dd5718f8d: FIX.639 hand-off: done, validation, what is open"
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
@@ -55,3 +53,9 @@ Next action: the package bake; then pictures. Open: from the rim (60190) the sha
 Blockers / unverified: the void rule applies to every shell cave with a deathtrap (Dunland has 11 voids; other caves unchecked in pictures).
 
 Capture rooms: 60221, 60816, 60842
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): main commit dd5718f8d: FIX.639 hand-off: done, validation, what is open

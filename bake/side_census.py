@@ -204,7 +204,7 @@ def gaps_of(sp, g, ps, ground, ways, extra=(), kind=None, bridge_first=False, wh
     measures it."""
     us = np.arange(0.25, g.L, 0.5)
     vs = np.arange(g.lo, g.hi + 0.01, 0.5)
-    land = chk.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 and not whole else []      # B5: a wall stood on its floor (side_stand.Stood) still has the land's own unwalkable spans closed     # `whole`: a hand line closes its side end to end, land or water
+    land = chk.land_closed(getattr(ground, "land_of", ground), g.xy, us, vs) if len(vs) > 1 else []      # the land's own unwalkable spans close, a hand line's too (`whole`: end to end over water, not up a cliff's face no piece stands on: FIX.792, 112027|112028's fillers hung on it)
     ex = exempt_spans(g, ways) + list(extra)
     free = chk.gaps(sp.blocking_spans(ps), 0.0, g.L, land, ex)
     cols = with_ways(g, closing(sp, ps), ways)

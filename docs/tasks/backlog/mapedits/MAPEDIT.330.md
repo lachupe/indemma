@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.330 — Blue Mountains gate (Marble Staircase 86): the gate front sits in a tall dark slot cut into the mountain; the watchtower stands on a dark block at the river
@@ -108,3 +106,9 @@ feat/prominent-gate: not merged. Its ring-0 fix is on main already; the rest is 
 
 Open, the user's call: **no door leaf at 86 W.** MUME has no door on 86 W or 85 E, so the game has no state to open one, and a shut leaf would stand across a way that is always walked. The real iron doors are 85 W to 77, and they draw and open (picture). Options: leave the dark arch; two iron leaves always standing open (client code, no new model); or a leaf showing 85 W's state.
 Undo: revert the branch's commits. Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -6,9 +6,6 @@ priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "perf/bake-speed-c0"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.48 — The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, content keys, C++ where it keeps bytes
@@ -159,3 +156,11 @@ Blockers / unverified: the stage-2 resume miss (plan F5); timings on a quiet mac
    the release bake) and 11-29.
 Expected: a full release from about 37 to about 24-25 minutes after steps 1-3; the typical-landing target (at most 900 s) also needs
 steps 5-6 and the later incremental slices.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: perf/bake-speed-c0
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

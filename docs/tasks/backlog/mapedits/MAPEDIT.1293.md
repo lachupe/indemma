@@ -126,3 +126,7 @@ Branch mapedit/troll-caves-1129, spec tools/place_by_hand/mapedit_1129_troll_cav
 
 Handoff (2026-11-29): mapedit/troll-caves-1129@f8cf87f2d, spec tools/place_by_hand/mapedit_1129_troll_caves.json, applied by the integrator with --force (takes 2026-11-24 abr-troll-caverns lines); space_dump --all over the spec's lines --against the base moves only the 11 batch rooms (0 stale, 0 warnings, no clash); tests/test_specs_apply.py and tests/test_hand_layers.py OK; waits for the coordinator's landing bake.
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1293.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

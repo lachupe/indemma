@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "55e21a423ab8f59cc5578c0722154697"
 requested_at: "2026-11-13T16:09:11Z"
-stage: "shots"
-branch: "mapedit/me1115a@5d6522a92"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.572 — make this place an isntance AND move this and southern rooms 1s, where they belong
@@ -95,3 +92,11 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 ## Round 2 2026-11-15 (worker me1115a, branch mapedit/me1115a)
 
 The user: "12855 and 12856 must be one instance. The doors and entrances in this zone should be reviewed." Fix (data): the corral's own instance (round 1, display instance with the cattle byre model) is rejected (`space:a-small-corral` state rejected, tools/place_by_hand/mapedit_1113_dunland_camp.json), so the corral 12856 and the coop 12857 are rooms of the camp's one instance (space:a-small-encampment, which claimed all six rooms already): rooms on their MMapper cells (308,-191), (308,-192) beside 12855 (309,-191); the camp's instance now holds four rooms in a 2 x 3 box (scale 1/3, was 1/2). The cattle byre model is no longer used (the spec's git history has the old entry). Undo: drop the rejected corral line and the spec's corral space returns. NOT done: the review of doors and entrances in this zone waits for m1115j (doors are another worker's).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/me1115a@5d6522a92
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

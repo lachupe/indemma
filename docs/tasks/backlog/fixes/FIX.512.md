@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/doors-wall-and-door@4cd01f2dd"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit db44e483c: FIX.512: gate fixes: FaceCover reads the catalogue through room_build,; BUT stage_note:"
 ---
 
 # FIX.512 — Doors and exits: census of every way, every class fixed at its source
@@ -147,3 +144,10 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955/FIX.512/524-close.png
 
 Capture rooms: 5579, 34062, 116953
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): main commit db44e483c: FIX.512: gate fixes: FaceCover reads the catalogue through room_build,; BUT stage_note:
+- the branch field was: fix/doors-wall-and-door@4cd01f2dd

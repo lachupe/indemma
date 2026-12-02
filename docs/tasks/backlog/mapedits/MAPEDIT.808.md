@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7c31ec59c1e19444c1c4b9590577e755"
 requested_at: "2026-11-15T00:37:30Z"
-stage: "shots"
-branch: "mapedit/batch-1115@17695259f"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_dwaling.json; BUT stage_note: verification 2026-11-16: failed, see the record"
 ---
 
 # MAPEDIT.808 — make this and room 1e and instance
@@ -114,3 +111,10 @@ Pictures:
 - <storage>/ticket-shots/1116-m1115aw-b/MAPEDIT.808/17246-close.png
 
 Capture rooms: 17246
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_dwaling.json; BUT stage_note: verification 2026-11-16: failed, see the record
+- the branch field was: mapedit/batch-1115@17695259f

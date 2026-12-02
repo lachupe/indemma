@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: a1b34fb9d (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.629 — White boxes and a floating platform near Weathertop (4724 Cobblestone Road)
@@ -45,3 +43,9 @@ Implemented: side mesh `wall` -> stone town-wall module
 Validation: branch capture of 4724 play and eyes: textured crenellated stone walls
 Next action: capture 4724 after landing
 Blockers / unverified: <explicit, or none>
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: a1b34fb9d (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)

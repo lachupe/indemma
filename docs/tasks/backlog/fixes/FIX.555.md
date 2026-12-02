@@ -6,9 +6,6 @@ priority: "P1"
 area: "bake/mouths"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/mouth-hand-front-555"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.555 — A cave mouth a hand placed elsewhere in the room: the bake lays its pocket at the side's middle, not at the hand place (5706 west)
@@ -76,3 +73,11 @@ Implemented: option 2 (above): room place -> Portal hand_front; bake seats at it
 Validation: quick_gate on the branch (see the hand-over line)
 Next action: the package bake; then entrances_smoke and tools/entrance_report.py --census on the baked world judge 5706 W's pocket
 Blockers / unverified: entrances_smoke's pocket checks for 5706 W (and 116953 W's moved seat) only judge after the package bake
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/mouth-hand-front-555
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

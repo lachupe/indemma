@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/solo-batch-1@483b88626"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 49bddaab8; fixed/closed by done ticket MAPEDIT.917; BUT stage_"
 ---
 
 # FIX.545 — Grey Havens: city wall on the land sides only, open harbours; a white elven town-wall set
@@ -158,3 +155,10 @@ Pictures:
 - <storage>/ticket-shots/2026-11-26-0419/FIX.545/1611-close.png
 
 Capture rooms: 1714, 1770, 1612
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 49bddaab8; fixed/closed by done ticket MAPEDIT.917; BUT stage_
+- the branch field was: fix/solo-batch-1@483b88626

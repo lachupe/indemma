@@ -724,6 +724,18 @@ func probe_of(mesh: Mesh) -> Dictionary:
 func into_mesh(view: MapRoomView) -> Transform3D:
 	return (view.global_transform * view.ceiling.transform).affine_inverse()
 
+## How high over the world point `at` a place's canopy stands (its mesh hit straight up), INF where it does not cover it.
+func canopy_over(canopy: MeshInstance3D, at: Vector3) -> float:
+	var local: Vector3 = canopy.global_transform.affine_inverse() * at
+	var faces: PackedVector3Array = canopy.mesh.get_faces()
+	var lowest: float = INF
+	for t: int in range(0, faces.size(), 3):
+		var hit: Variant = Geometry3D.segment_intersects_triangle(Vector3(local.x, local.y - 1.0, local.z), Vector3(local.x, local.y + 500.0, local.z),
+			faces[t], faces[t + 1], faces[t + 2])
+		if hit != null:
+			lowest = minf(lowest, (hit as Vector3).y - local.y)
+	return lowest
+
 ## How high over the floor the lowest part of a room's ceiling is, straight above a point of the room's floor (x, z in the room's frame); INF where
 ## looking up shows nothing.
 func height_over(view: MapRoomView, at: Vector2) -> float:
@@ -866,6 +878,9 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 		"hanging": 0, "hanging_at": [], "void": 0, "void_at": [], "floating": 0, "floating_at": []}
 	var meshes: Dictionary = {}
 	var half: float = Grid.SIZE / 2.0
+	# The places' canopies are made in threaded jobs on a frame (PlaceEnvelope.process_frame_work()): have them made and taken up.
+	window.place_envelope.process_frame_work()
+	window.place_envelope.finish()
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
 		for group: Node3D in view.wall_groups:
@@ -900,6 +915,21 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 		if not drawn_ceiling(view):
 			continue
 		found["rooms"] += 1
+		# A room of a vast place whose ceiling is out of sight (RoomCeiling.build(): `envelope_dark`, no mesh of its own): looking up shows
+		# the place's one dark, its canopy (PlaceEnvelope, FEAT.29; Gabil Felak 62-68 under "the ceiling is lost in darkness").
+		if view.ceiling.has_meta("envelope_dark"):
+			var envelope: Dictionary = window.overlay.resolve(window.catalogue, id).get("envelope", {})
+			var key: String = "%s@%d" % [envelope.get("place", ""), window.catalogue.layout.storey_of(id)]     # PlaceEnvelope.gather()'s key
+			var canopy: MeshInstance3D = window.place_envelope.canopies.get(key, null)
+			for i: int in range(5):
+				for j: int in range(5):
+					var at := Vector2(-7.0 + 3.5 * i, -7.0 + 3.5 * j)
+					if canopy == null or canopy_over(canopy, view.to_global(Vector3(at.x, 0.0, at.y))) == INF:
+						found["void"] += 1
+						if (found["void_at"] as Array).size() < 4:
+							found["void_at"].append("%s at %s: %s" % [id, at, "no canopy %s (of %d)" % [key, window.place_envelope.canopies.size()]
+								if canopy == null else "its canopy %s not over it" % key])
+			continue
 		meshes[view.ceiling.mesh] = true
 		var plan: Dictionary = view.ceiling.get_meta("ceiling_plan")
 		# Over a way up: a shaft, closed at the top, rising clear of the ceiling round it.

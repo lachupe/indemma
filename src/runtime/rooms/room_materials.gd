@@ -68,13 +68,12 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 		var patch: Dictionary = overlay.resolve(catalogue, id)
 		if found.is_empty() and patch.get("materials") is Dictionary:
 			found = (patch["materials"] as Dictionary).duplicate()
-		# Roofed as the room's own view reads it (MapRoomView.walls_roofed): by its patch, or by the sky rule.
-		var covered: bool = WallKitRule.roofed(catalogue.field(id, "terrain", "FIELD"), patch) \
-			or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN
+		# What it wears and whether it is roofed, as the room's own view reads it (KitFace.room_kit(), the one owner).
+		var wears: Dictionary = KitFace.room_kit(catalogue, overlay, id, patch,
+			str(patch.get("masonry", CaveRule.default_family(str(catalogue.field(id, "terrain", "FIELD"))))))
+		var covered: bool = bool(wears["roofed"])
 		if kit.is_empty():
-			kit = str(patch.get("wall_kit", ""))
-			if covered:
-				kit = WallKitRule.under_roof(kit)
+			kit = str(wears["kit"])
 		roofed = roofed or covered
 	if not kit.is_empty() or roofed:
 		found[WEARS] = kit

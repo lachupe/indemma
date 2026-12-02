@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/hall-crowns-764"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.787 — ceilings_smoke hall crowns and shell rounds (FIX.764 ceilings (b))
@@ -56,3 +53,11 @@ Implemented: hall box kept to its read rooms; shell rounds in ceilings_smoke.
 Validation: ceiling_halls_smoke ok (14 checks); ceilings_smoke: the three ceiling reds and the SCRIPT ERRORs gone; the door-leaf reds remain (fix/door-threshold-764).
 Next action: land.
 Blockers / unverified: the shell's own dark over 112064 shows only in a bake.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/hall-crowns-764
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

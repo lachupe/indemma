@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/water-ssr@a957e79c9"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.376 — Water looks: foam at banks and round things in the water, faint caustics on shallow beds, Gerstner swell on the open sea
@@ -68,3 +65,11 @@ only in the band under 1.6 at the banks, under the foam; now it reaches 2.5 (fad
 light across A Bend in the Tributary 900 at noon, none at night; shader_compile_smoke passes.
 Blockers / unverified: a cap cut by a straight line where the rooms' calm sea meets the deep sea's strong waves (also on main);
 no picture of water_surface or sea_surround.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/water-ssr@a957e79c9
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

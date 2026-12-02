@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6193d6d1ce44fb7a78425d724a4c72d1"
 requested_at: "2026-10-31T23:01:23Z"
-stage: "shots"
-branch: "mapedit/me1115a@5d6522a92"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.252 — why is this room so far away from the northern one? Why is it a miniature and not an instance all to
@@ -93,3 +90,11 @@ The user's words (tools/accept.py, acc0208b.json):
 ## Round 2 2026-11-15 (worker me1115a, branch mapedit/me1115a)
 
 The user: "113385 and 112620 are still fully separated. this two may stand next to each other". Cause: the instance lays its rooms out by exits, and the hidden south door of 112620 (NO_MATCH exit, doorname stonepanel on the far side) is not a way the layout follows, so 113385 stood where its stair down (113384) put it, 3 cells east and 5 south of the hall. Fix (data): a hand place for 113385 in the instance's frame, `at` (65,-101,-2), the cell directly south of 112620 (65,-100,-2), tools/place_by_hand/mapedit_1115a.json (layout_hand mume:3881070 local). Its stair down to 113384 (68,-105,-3) is now a stair between non-stacked rooms; the rooms below stay as laid out. Undo: drop that line (spec mapedit-1115a).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/me1115a@5d6522a92
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

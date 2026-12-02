@@ -13,6 +13,8 @@ Runs: a fresh Sonnet worker in its own worktree for a briefed batch; Opus when t
 
 Commands, examples and traps: docs/manual/map-edits.md (the script header of `tools/place_by_hand.py` has every field). Policy: docs/agent-workflow.md, "Small map edits in batches".
 
+Owners this touches (ADR 0212, `tools/facts.py who`): `room.hand_position` (tools/place_by_hand.py apply; a move through `place_by_hand.py move`), `hand.read` (bake/hand_layers.py), closed sides (tools/side_kinds.py, the one writer of sides_hand.json). Never write a hand file by its own path from a new tool.
+
 1. Worktree branch, then `tools/worktree_setup.sh` (else "geo failed (2)"). The coordinator lands and bakes; no `preview_bake.sh` (method 11-25: sessions code and push). Never write `data/world_overlay.json` or `found.json` from a worktree.
 2. Read the ticket's rooms and words, both rooms of each exit; layout follows the exits (a room sits where its ways lead).
    A ticket that asks for a model ("we need a model here", a named building or thing no installed piece draws): indemma-request-model
@@ -20,6 +22,11 @@ Commands, examples and traps: docs/manual/map-edits.md (the script header of `to
    the model is made, installed and placed into this room through that row, and the ticket is judged once it stands there.
 3. Copy a close spec (`tools/place_by_hand/farm_house.json` fields, `grey_havens.json` a whole one); every `evidence` says who, when, why and "Undo: drop this line". No `was`: the tool reads each base itself.
 4. `tools/place_by_hand.py check --drift SPEC`, `apply SPEC --dry-run`, then `apply SPEC`, then `check SPEC`. A space line edits only the keys it names (FIX.681); `"replace": true` rewrites the record. An apply that leaves a room lost or in a clash puts the layer back and exits 1: give the room over another an elevation a band apart (a storey only for a really stacked place: a tower, a cave, a room under a deck; never to raise an outdoor room, ADR 0018; truly stacked outdoor up/down rooms: ADR 0203, not yet relied on by hand specs until FEAT.445), or a bridge's `over`.
+   A room that already stands and only moves (one west, half a cell, a block of rooms): `tools/place_by_hand.py move ROOM
+   --to=X,Y --evidence="the user's words" --dry-run`, then with `--carry` (FIX.791 step 8, tools/hand_move.py). It lists
+   every row tied to the old cell or the room (river points, portals, waterfall and side readings, closed sides, land and
+   heights rows); without `--carry` it refuses; with it the points shift and the BY HAND rows are printed: change each
+   to fit the new place before you hand over. Never move a room by editing its `at` alone.
 5. Several specs: `tools/mapedit_batch.py run SPEC... --trial --no-captures --out=../storage/mapedit-batch/NAME` (drift, proofs, apply, check, `review.html`); a clean checkout only.
 6. Closed sides: `tools/side_kinds.py --add-line` (manual section). A player's `#createticket`: `tools/finds.py` files it as a MAPEDIT ticket.
 7. Proof nothing else moved: `tools/space_dump.gd` / `tools/room_fingerprint.gd` with `--against` (tests-and-gates "The proofs"); `tests/test_specs_apply.py` applies every spec offline.

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "cdb8c90568cb800e2f5590a0bbb2351d"
 requested_at: "2026-10-31T13:00:21Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.210 — there is no exit south, also in the room east there is no exit south. Place some bushes or so
@@ -100,3 +98,9 @@ Look 2026-11-22 (o210): 877 south and 876 south are a line of thicket and trees 
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Acceptance 2026-11-15 'Still broken'; outcome 2026-11-15 (not fixed, doors/sides class); walls worker look 2026-11-22: 877 S and 876 S read as thicket and trees along the bank, closed from the orbit view, never re-accepted. Unproven. Owner: other: doors/sides (walls). Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

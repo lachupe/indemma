@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5caf0989b45c817b57c2b1add6023513"
 requested_at: "2026-11-07T17:42:52Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json"
 ---
 
 # MAPEDIT.506 — what is the problem with rendering rooms which are slightly lower then current room? room to the sou
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): The Tunnelcrossing (17486) back on the tunnels' storey -1 (338's storey down taken back) and lowered within it by `elevation` -1.4 (layout_hand.json), so it is drawn from the Meetingroom. Undo: drop the lines and the elevation. Visual acceptance: pending.
 
 Capture rooms: 17485
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json

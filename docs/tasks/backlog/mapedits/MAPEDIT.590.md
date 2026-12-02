@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4720506699399cda83347690e38108ad"
 requested_at: "2026-11-12T22:33:53Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.590 — this exit east should be more cliffy
@@ -86,3 +84,9 @@ plan storage-notes/blockers/blocker-looks-plan-2026-11-12.md). Owner: that track
 verify each one against its words after feat/226-hills-r7 lands, and only what it leaves wrong becomes a hand fix.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: as MAPEDIT.589 (blocker/hills class, FEAT.226 round 7).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

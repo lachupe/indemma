@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "766a9607297fdf753cb298bc333a21df"
 requested_at: "2026-11-13T21:06:06Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.672 — this should be ruins of a citadel.
@@ -82,3 +80,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Partly done: the cellar below is a ruined Dunedain stair-head site (instances_hand, MAPEDIT.671). The ruined citadel itself above (fallen moss-grown stone blocks in a circle round a 30-yard pit) has no model: it waits on the row `building:numenorean-fort-ruined` (raised to P2, this ticket added) or `module:numenorean-wall-ruined-run`, both briefed, not made. Visual acceptance: pending.
 
 See also (ticket cleanup 2026-12-01): MAPEDIT.726 (better entrances; ruins of a citadel asked again) and MAPEDIT.932 (still, no ruins? Citadel?, a later re-report). Same room, related ask: the verifier judges them together.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -6,8 +6,6 @@ priority: "P1"
 area: "bake/land"
 renamed_from: []
 owner: "Caves track session"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 3654e2ccf: FIX.442: the planes join fills pits again after the banks and the side"
 ---
 
 # FIX.442 — Instances vacate cells and the bake leaves hollows and emptied sides
@@ -60,3 +58,9 @@ MAPEDIT.530 and the Sluice line of 531 (528 waits for its own fix above).
 Blockers / unverified: 531 (the Sluice) not previewed; no full trial bake (the package's).
 
 Capture rooms: 12139, 12340
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): main commit 3654e2ccf: FIX.442: the planes join fills pits again after the banks and the side

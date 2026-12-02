@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "10b8c6e2730de40f64216e12718f2b43"
 requested_at: "2026-11-17T22:20:36Z"
-stage: "shots"
-branch: "mapedit/land-rest-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.973 — the apparently default HUGE stone gate is used there instead of the palisade gate
@@ -89,3 +86,11 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): changed: spec tools/place_by_
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/land-rest-1201
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
