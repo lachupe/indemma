@@ -31,6 +31,7 @@ from collections import Counter
 
 import numpy as np
 
+from bake import way_records
 from bake import coarse_bodies as cb
 from bake import side_checks as chk, support
 from bake import side_census as census
@@ -1277,6 +1278,7 @@ def extras(map_path, out_dir, overlays_dir):
     gem_fronts.after_fit(table["edges"], gem_fronts.read_surface(out_dir))      # a gem the fit check failed keeps its ways' old doorway and portal pieces (FAILED_KEEPS_OLD)
     world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)      # every room where the game draws it in the world (FIX.411)
     world["plates"] = sc.load_plates(map_path, world)
+    world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)      # the town miniatures' cells, the gems that draw their own sides (FEAT.287)
     edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
@@ -1330,6 +1332,7 @@ def main(argv=None):
     table = cb.read_edges(args.edges or os.path.join(args.world, "edges.json.gz"))
     world = cb.load_world(args.map, floors, args.overlays, table.get("world"), args.world)
     world["plates"] = sc.load_plates(args.map, world)
+    world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
     side_miniature.load(world, table, args.overlays); sc_city.footprints(world, args.world)
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}       # FIX.442: the cells the spaces' rooms left
     edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1, FEAT.216 (extras())
