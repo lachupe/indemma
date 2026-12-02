@@ -298,6 +298,23 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice 3a (2026-12-03, houses session): fix/one-chooser-fronts @ 65d29862d. house_spaces writes no way-in `model`; 111 rule rows migrated
+(restore <storage>/houses-sides-1202/chooser-3a/deleted-space-models.json). The chooser (DoorLook.entrance_model()) picks every rule front.
+Slice 3 (far law, ADR 0215 section 3): fix/far-law @ 2fdc2b4f1: buildings follow the trees' size_far, no hold.
+Slices 2 + 4 (near rule): fix/near-size @ 00c62e465 (contains 3a): bake/building_size.py near_size() (0.8 of the plot, storeys measured
+as the model's height over its door, the folk's door); 116 rule portal sizes migrated (restore <storage>/houses-sides-1202/near-size/);
+the hobbit door row 1.4 - 2.3.
+Slice 3b (parked until 2 + 4 land): fix/one-chooser-in-place: a room's `house_in_place` {icon, with}; Settlements.building_model() picks
+with DoorLook.in_place_model(); 251 room models migrated (restore <storage>/houses-sides-1202/chooser-3b/).
+The Shire rule (the Coordinator for the user, 2026-12-03: "not every hobbit house is a smial ... pick by the words (hole, burrow, bank,
+smial -> smial; house, cottage, inn -> the hobbit house family)"): in SHIRE_REGIONS, DoorLook.house_look() gives `smial` where the words
+match smial.HOLE_WORDS (the one list Settlements.is_smial() reads, "bank" added), `hobbit_house` for the house, cottage, inn and cabin
+families and for a house with no word of its own; mill, barn, farm, tent and the rest keep their families. The pieces of `hobbit_house`:
+Hobbit_Stone_Cottage, Hobbit_Thatched_Cottage, Hobbit_Low_Thatch (retagged from smial).
+Still to price and do: step 3 "whole" (Fable's 2026-12-03 review): 3c building_fronts TOWER/HOUSE/GATE_PICKS and side_houses into the
+one pool; 3d entrance_fronts.pick_piece() to the game's pick through found.json, house_waves VARIANTS/type_of() deleted.
+Look questions for the user: the tree ways drawn as miniatures (1891 N and 7 more) show no tree model.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
