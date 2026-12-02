@@ -123,3 +123,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome (2026-11-28)
 
 Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done, with MAPEDIT.1310. On a Mountain 8539 keeps the east half of its cell (456,-44) as a shelf; 8538 has the west half. The rooms below the bridge are in the cells freed earlier: Mountain River 8552 under the bridge, the stream 8553-8556 to the west, the landing 8557 at (453,-44). Height statements HS.692-694 (set at the stream's old place, about 20 over the bridge) are replaced by HS.771-775 (deck at least 3 over the water; the water falls west). RV.5 (rivers_hand.json, the roomless cell between 8555 and 8556 at the old place) is dropped. Undo: drop those lines, put HS.692-694 and RV.5 back.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1309.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

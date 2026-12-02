@@ -1,0 +1,702 @@
+{
+ "_comment": [
+  "One fact, one writer (FIX.800, ADR 0212): every fact the player sees, its one owner, and every copy still standing.",
+  "Read and checked by tools/facts.py (who, left, table, check, handover) and tests/test_fact_owners.py; the table in docs/architecture/where-things-are-decided.md is generated from it.",
+  "A new fact, bake stage or mirror adds its row in the same branch. `known` lists only shrink: a ticket that deletes a copy deletes its line."
+ ],
+ "rows": [
+  {
+   "id": "grid.numbers",
+   "sees": "how high a storey is and how wide a cell is",
+   "stage": "shared numbers",
+   "owner": "src/shared/core/grid.gd:LEVEL_HEIGHT",
+   "record": "",
+   "readers": [
+    "bake/grid.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*[A-Z_]*(STOREY|LEVEL_HEIGHT|LEVEL)\\b[^=\\n]*=\\s*4\\.6\\b",
+     "allow": [
+      "src/shared/core/grid.gd"
+     ],
+     "known": [
+      "bake/cave_shell/mesh.py",
+      "bake/entrance_fronts.py",
+      "bake/frame_land.py",
+      "bake/miniature_levels.py",
+      "bake/mouth_land.py",
+      "bake/side_frames.py",
+      "bake/side_miniature.py",
+      "bake/story.py",
+      "tools/land_crest.py",
+      "tools/place_readings_apply.py",
+      "tools/reading_targets.py",
+      "tools/side_closers_census.py",
+      "tools/ways_census.py"
+     ],
+     "removed_by": "FIX.800 step 4"
+    },
+    {
+     "pattern": "^\\s*(const\\s+)?(CELL|UNITS|GRID|ROOM|CELL_UNITS|CELL_SIZE)\\s*(:\\s*\\w+\\s*)?=\\s*16(\\.0)?\\b",
+     "allow": [
+      "bake/grid.py"
+     ],
+     "known": [
+      "bake/abrupt_face.py",
+      "bake/cave_shell/rooms.py",
+      "bake/closed_sides.py",
+      "bake/coarse_bodies.py",
+      "bake/house_faults.py",
+      "bake/house_pads.py",
+      "bake/mouth_land.py",
+      "bake/mouth_water.py",
+      "bake/side_city.py",
+      "bake/side_miniature.py",
+      "bake/side_small.py",
+      "bake/socket_bed.py",
+      "bake/socket_fit.py",
+      "bake/vertical_ways.py",
+      "src/runtime/rooms/surface_index.gd",
+      "src/runtime/world/horizon_view.gd",
+      "src/runtime/world/travel_zoom.gd",
+      "src/shared/map/space_schema.gd",
+      "tools/gem_shots.py",
+      "tools/gem_study.py",
+      "tools/house_spaces.py",
+      "tools/house_waves.py",
+      "tools/place_by_hand.py",
+      "tools/place_envelopes.py",
+      "tools/place_walls_census.py",
+      "tools/side_closers_census.py",
+      "tools/two_surfaces_census.py",
+      "tools/walk_depth.py"
+     ],
+     "removed_by": "FIX.800 step 4"
+    }
+   ],
+   "guards": [
+    "tests/test_world_bake.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.800",
+   "state": "settled"
+  },
+  {
+   "id": "room.key",
+   "sees": "which room a row, a door or a find belongs to",
+   "stage": "2 found layer",
+   "owner": "src/shared/map/room_key.gd:of",
+   "record": "",
+   "readers": [],
+   "mirrors": [
+    {
+     "file": "bake/keys.py",
+     "of": "src/shared/map/room_key.gd",
+     "parity": "tests/test_room_keys.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/overlay_keys_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "words.vocab",
+   "sees": "the words a room's text is read by",
+   "stage": "1-2 hand and found layer",
+   "owner": "bake/vocab.py",
+   "record": "",
+   "readers": [],
+   "mirrors": [
+    {
+     "file": "src/shared/core/vocab.gd",
+     "of": "bake/vocab.py",
+     "parity": "tests/test_vocab_parity.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/vocab_parity_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "room.sky",
+   "sees": "the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it)",
+   "stage": "2 found layer",
+   "owner": "src/shared/map/room_sky.gd:sky_of",
+   "record": "data/overlays/found.json#skies",
+   "readers": [
+    "src/shared/map/sky_rule.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?[A-Z_]+\\s*(:[^=]*)?=\\s*[\\(\\{\\[](?=.*INDOORS)(?=.*(TUNNEL|CAVERN))",
+     "allow": [
+      "src/shared/map/sky_rule.gd"
+     ],
+     "known": [
+      "bake/cave_shell/rooms.py",
+      "bake/closed_sides.py",
+      "bake/cover_stage.py",
+      "bake/readings_sides.py",
+      "bake/settle.py",
+      "bake/side_bodies.py",
+      "bake/side_checks.py",
+      "bake/side_compose.py",
+      "bake/side_facts.py",
+      "bake/story.py",
+      "bake/surface_io.py",
+      "bake/surface_plates.py",
+      "src/runtime/rooms/cave_mouth.gd",
+      "src/runtime/rooms/map_room_view.gd",
+      "src/runtime/world/kit_warmer.gd",
+      "src/shared/ground/ground_edges.gd",
+      "src/shared/ground/ground_model.gd",
+      "src/shared/map/complex_rule.gd",
+      "src/shared/map/height/ground_height.gd",
+      "src/shared/map/map_layout.gd",
+      "src/shared/map/path_rules.gd",
+      "src/shared/map/room_props.gd",
+      "src/shared/map/space_entries.gd",
+      "src/shared/map/space_rules_finds.gd",
+      "src/shared/map/wall_kit_rule.gd",
+      "tools/kit_census.gd",
+      "tools/land_trench.py",
+      "tools/mm2_xml.py",
+      "tools/place_culture.py",
+      "tools/props_bake.py",
+      "tools/props_flag_sets.py",
+      "tools/readings_cloud/find_candidates.py",
+      "tools/readings_instances_group.py",
+      "tools/readings_light.py",
+      "tools/readings_materials.py",
+      "tools/room_notes.py",
+      "tools/separator_audit.py"
+     ],
+     "removed_by": "FIX.800 step 5"
+    }
+   ],
+   "guards": [
+    "tests/look_sky_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.800",
+   "state": "settled"
+  },
+  {
+   "id": "room.under_rock",
+   "sees": "whether a room or space is under rock (a cap, not a lid)",
+   "stage": "2 found layer",
+   "owner": "src/shared/map/sky_rule.gd:under_rock",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 5 (three meanings: RoomSky.under_rock, MapBuildings.under_rock, LocalSpaceRoot.under_rock)",
+   "state": "open"
+  },
+  {
+   "id": "hand.valid",
+   "sees": "whether a hand row (a gem, an envelope) is taken or dropped",
+   "stage": "1 hand",
+   "owner": "src/shared/map/gem_schema.gd:gem_fault",
+   "record": "",
+   "readers": [],
+   "mirrors": [
+    {
+     "file": "bake/hand_layers.py:gem_fault",
+     "of": "src/shared/map/gem_schema.gd",
+     "parity": "tests/test_gems.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 6 (socket_fit, curtain_walls, place_envelopes: parity fixtures)",
+   "state": "open"
+  },
+  {
+   "id": "hand.read",
+   "sees": "what the hand's files say, read anywhere in the bake and tools",
+   "stage": "1 hand",
+   "owner": "bake/hand_layers.py:read",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hand_layers.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 10",
+   "state": "settled"
+  },
+  {
+   "id": "room.hand_position",
+   "sees": "where a room the user placed by hand stands",
+   "stage": "1 hand",
+   "owner": "tools/place_by_hand.py:apply",
+   "record": "data/overlays/layout_hand.json#rooms",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hand_edits_hold_smoke.gd"
+   ],
+   "drawn_check": "tests/hand_edits_hold_smoke.gd",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "side.letter",
+   "sees": "what a closed side is: cliff, slope, wall",
+   "stage": "3 bake Python",
+   "owner": "bake/closed_sides.py",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/cliff_side_agreement_smoke.gd",
+   "ticket": "FIX.798",
+   "state": "settled"
+  },
+  {
+   "id": "side.what_stands",
+   "sees": "what stands on each side of a room (ADR 0041)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_compose.py",
+   "record": "data/world/sides.json",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.793 S3 (one stretch owner per side)",
+   "state": "settled"
+  },
+  {
+   "id": "side.taker_spans",
+   "sees": "which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest",
+   "stage": "3 bake Python",
+   "owner": "bake/side_takers.py:spans_on",
+   "record": "data/world/side_pieces.bin#held",
+   "readers": [
+    "bake/side_pieces.py",
+    "bake/side_small.py",
+    "bake/side_checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(side_reached|model_reach)\\b",
+     "known": [],
+     "removed_by": "FEAT.271 plot phase A (decision 9 by spans)"
+    }
+   ],
+   "guards": [
+    "tests/test_side_takers.py",
+    "tests/test_socket_bed.py",
+    "tests/test_side_small.py"
+   ],
+   "drawn_check": "bake/side_pieces.py unproven_holds(): T0 fails a span hold open past its model's spans, on the laid pieces the game draws",
+   "ticket": "FEAT.271 plot; FIX.793 T4 (holds_cover(); mouths: FIX.799)",
+   "state": "settled"
+  },
+  {
+   "id": "door.look",
+   "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/rooms/door_look.gd",
+   "record": "data/world/edges.json.gz",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.794",
+   "state": "settled"
+  },
+  {
+   "id": "way.vertical",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/vertical_ways.py",
+   "record": "data/world/ways.json.gz",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
+     "allow": [],
+     "known": [
+      "bake/cave_shell/ways.py",
+      "bake/vertical_ways.py",
+      "src/runtime/rooms/room_ceiling.gd",
+      "src/runtime/world/cave_shell_draw.gd",
+      "src/shared/ground/room_ground.gd"
+     ],
+     "removed_by": "FIX.795 steps 1-2 (one opening polygon in the record)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.795: the owner moves to bake/steps/bake_ways.gd, the one writer of ways.json.gz",
+   "state": "open"
+  },
+  {
+   "id": "way.side",
+   "sees": "a way through a side: its window, leaf and state",
+   "stage": "4 bake Godot steps",
+   "owner": "planned: bake/steps/bake_ways.gd (section `sides`, decided 2026-12-02)",
+   "record": "data/world/ways.json.gz#sides",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.794 (the stretch table of FIX.793 reads the window)",
+   "state": "open"
+  },
+  {
+   "id": "ground.under_point",
+   "sees": "the ground under a point: what a figure, prop or way stands on",
+   "stage": "3-4 bake",
+   "owner": "planned: bake/support.py Support.at() (FIX.792)",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.792 (21 game ground functions to classify)",
+   "state": "open"
+  },
+  {
+   "id": "ledge.steep",
+   "sees": "whether a ledge is steep",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/map/height/ground_ledges.gd:ledge_whole",
+   "record": "bake/steps/ledge_input.gd",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_ledge_rule_owner.py"
+   ],
+   "drawn_check": "",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "tree.canopy",
+   "sees": "which room draws a tree's leaves",
+   "stage": "2 found layer",
+   "owner": "src/shared/map/room_facts.gd:canopy_of",
+   "record": "data/overlays/found.json#bake.aloft",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_one_canopy_rule.py"
+   ],
+   "drawn_check": "",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "plate.rim",
+   "sees": "how a plate's rim eases toward a way",
+   "stage": "shared rule",
+   "owner": "src/shared/map/height/plate_rim.gd",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_rim_easing_owner.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.795 (way_records.py radius_toward(): no Python copy)",
+   "state": "settled"
+  },
+  {
+   "id": "wayin.model",
+   "sees": "a way-in model: its piece, size and seat",
+   "stage": "3 bake Python",
+   "owner": "bake/entrance_fronts.py",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.797 (the game picks nothing)",
+   "state": "open"
+  },
+  {
+   "id": "building.size",
+   "sees": "how big a building is",
+   "stage": "1-3 hand and bake",
+   "owner": "planned: one source (FIX.797 / the houses review)",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.797",
+   "state": "open"
+  },
+  {
+   "id": "miniature.storeys",
+   "sees": "a miniature's storeys and ground cells",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_answer.gd",
+   "record": "data/overlays/found.json#bake",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^def storeys_of\\(",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [
+      "bake/side_miniature.py"
+     ],
+     "removed_by": "FIX.800 step 7"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 7",
+   "state": "open"
+  },
+  {
+   "id": "street.look",
+   "sees": "the look of a street's floor",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/map/material_rule.gd:street_floor",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^def street_look\\(",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [
+      "bake/road_surfaces.py"
+     ],
+     "removed_by": "FIX.800 step 7"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 7",
+   "state": "open"
+  },
+  {
+   "id": "floor.textures",
+   "sees": "which textures a room's floor kind takes",
+   "stage": "shared rule",
+   "owner": "src/shared/map/material_rule.gd",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "material_rule\\.gd",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [
+      "bake/manifest.py"
+     ],
+     "known": [
+      "bake/road_surfaces.py",
+      "bake/room_floors.py"
+     ],
+     "removed_by": "FIX.800 step 7 (a bake step ships the table)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 7",
+   "state": "open"
+  },
+  {
+   "id": "roof.numbers",
+   "sees": "a roof's eave, a ceiling's tuck, a palisade's sink",
+   "stage": "shared numbers",
+   "owner": "src/runtime/rooms/map_roof.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_ceiling.gd",
+    "src/runtime/rooms/palisade_ring.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^EAVE\\s*=",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py"
+     ],
+     "allow": [],
+     "known": [
+      "bake/city_ring.py"
+     ],
+     "removed_by": "FIX.800 step 7 (TUCK and SINK of bake/city_ring.py too)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 7",
+   "state": "open"
+  },
+  {
+   "id": "space.level",
+   "sees": "how high a space or a lifted room stands",
+   "stage": "2-4",
+   "owner": "src/shared/map/height/space_elevation.gd",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.792 (bake/miniature_levels.py is a copy)",
+   "state": "open"
+  },
+  {
+   "id": "room.rect_python",
+   "sees": "a room's rectangle and cell, as the bake's Python reads them",
+   "stage": "3 bake Python",
+   "owner": "bake/rect_points.py:rect_of",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^def rect_of\\(",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/rect_points.py"
+     ],
+     "known": [
+      "bake/city_ring.py",
+      "bake/reach.py",
+      "bake/side_frames.py",
+      "bake/spaces.py"
+     ],
+     "removed_by": "FIX.800 step 8 with FIX.798 step 4"
+    },
+    {
+     "pattern": "^def cell_of\\(",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [
+      "bake/cave_shell/rooms.py",
+      "bake/ctx.py",
+      "tools/place_walls_census.py",
+      "tools/river_ends.py"
+     ],
+     "removed_by": "FIX.800 step 8 with FIX.798 step 4"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.798 step 4",
+   "state": "open"
+  },
+  {
+   "id": "world.no_fallback",
+   "sees": "a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6)",
+   "stage": "6 game",
+   "owner": "planned: each world file's schema check refuses an older world (FIX.800 step 9)",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "(baked before (it|the bake)|a bake before|an older bake|a bin baked before)",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/map/land_paint.gd",
+      "src/runtime/rooms/bank_mouth.gd",
+      "src/runtime/rooms/side_pieces.gd",
+      "src/shared/ground/room_ground.gd",
+      "src/shared/map/world_surface.gd"
+     ],
+     "removed_by": "FIX.800 step 9"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 9",
+   "state": "open"
+  }
+ ],
+ "mirror_phrases": {
+  "pattern": "(?i)(mirror of|same rule as [A-Z][A-Za-z]+\\.|as the (game|client) (does|reads|draws|stands))",
+  "paths": [
+   "bake/*.py",
+   "bake/*/*.py",
+   "tools/*.py",
+   "tools/*/*.py"
+  ],
+  "known": [
+   "bake/cave_shell/checks.py",
+   "bake/cave_shell/packing.py",
+   "bake/cave_shell/step.py",
+   "bake/curtain_walls.py",
+   "bake/hand.py",
+   "bake/held_over_drops.py",
+   "bake/landform_field.py",
+   "bake/mouth_setin.py",
+   "bake/socket_fit.py",
+   "bake/story.py",
+   "bake/verify.py",
+   "tools/arrow_census.py",
+   "tools/blender/tripo_quadruped_retarget.py",
+   "tools/cave_shell_census.py",
+   "tools/entrance_report.py",
+   "tools/pandora_spaces.py",
+   "tools/pandora_spaces_show.py",
+   "tools/place_envelopes.py",
+   "tools/place_reading.py",
+   "tools/proofreading_rules.py",
+   "tools/readings_cloud/propose_heights.py",
+   "tools/room_record.py",
+   "tools/space_ids.py"
+  ]
+ },
+ "unchecked_ceiling": 24
+}

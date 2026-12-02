@@ -11,7 +11,6 @@ from bake import side_checks as chk
 from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_small as sm
-from bake import side_stand as sstand
 from bake import side_water as sw
 from tests import test_side_kits as tk
 
@@ -89,45 +88,36 @@ class Scaled(unittest.TestCase):
             self.assertLessEqual(abs(p.z - float(ground.at(p.x, p.y))), p.h + 1e-6, "every piece stands on the real land")
         self.assertAlmostEqual(max(p.h for p in ps), widest * s)
 
-    def test_a_side_laid_with_the_rooms_floor_stands_on_that_floor_not_the_land_at_the_line(self):
-        # B5: a small room's walls stand at the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its 3.45)
+    def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
+        # B5, FIX.792: a small room's walls stand on the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its
+        # 3.45): the planes hold the land at that floor, and the support surface (bake/support.py) is the land
         g, s = side(), 0.25
-        ground = Flat(z=0.0, k=0.05)
+        ground = Flat(z=6.0, k=0.05)
         gv = sm.virtual(sp, g, s)
-        land = sm.Scaled(ground, g, gv, s, 6.0)
+        land = sm.Scaled(ground, g, gv, s)
         ps = sp.lay_course(gv, random.Random(1), "hedgerow", 0.0, gv.L)
         ps, _ = sp.stand(land, ps)
         ps = sm.shrink(g, ps, s, land.z0)
         self.assertTrue(ps)
         for p in ps:
-            self.assertLessEqual(abs(p.z - 6.0), 0.3 * p.h + 0.1, "every piece stands on the room's floor (6.0), not on the land (0.0)")
+            self.assertLessEqual(abs(p.z - float(ground.at(p.x, p.y))), 0.3 * p.h + 0.1, "every piece stands on the land that holds the floor")
 
     def test_a_side_with_no_floor_stands_on_the_land_as_before(self):
         g, s = side(), 0.25
         ground = Flat(z=10.0, k=0.05)
-        land = sm.Scaled(ground, g, sm.virtual(sp, g, s), s, None)
+        land = sm.Scaled(ground, g, sm.virtual(sp, g, s), s)
         self.assertAlmostEqual(land.z0, float(ground.at(*g.xy(g.L / 2.0, 0.0))))
         X, Y = np.array([1.0, 3.0]), np.array([0.0, 0.0])
         self.assertAlmostEqual(float(land.at(X, Y)[0]), land.z0 + (float(ground.at(*land.real(X, Y))[0]) - land.mid) / s)
 
-    def test_a_shared_side_stands_by_the_one_rule_of_side_stand(self):
-        world = {"rooms": {"a": {"floor": 2.0}, "b": {"floor": 2.2}, "c": {"floor": 6.6}, "d": {}, "e": {"floor": 3.5}}}
-        self.assertEqual(sstand.courses_of(world, {"a": "a", "b": "b", "key": "a:east|b:west"}), [2.0])
-        self.assertEqual(sstand.courses_of(world, {"a": "a", "key": "a:east|"}), [2.0])
-        self.assertEqual(sstand.courses_of(world, {"a": "a", "b": "c", "key": "a:east|c:west"}), [6.6], "a drop of FACE_STEP or more: the higher room's wall")
-        self.assertEqual(sstand.courses_of(world, {"a": "a", "b": "e", "key": "a:east|e:west"}), [2.0, 3.5], "a step under FACE_STEP: a course of each room's own")
-        self.assertEqual(sstand.courses_of(world, {"a": "d", "key": "d:east|"}), [], "a room with no floor: the land")
-
-    def test_lay_lays_one_course_at_each_floor_the_rule_names(self):
-        world = {"rooms": {"a": {"floor": 2.0}, "b": {"floor": 3.5}, "c": {"floor": 9.0}}}
+    def test_lay_lays_one_course_on_the_support(self):
+        # FIX.792: one course, on the support surface; no course per floor number (B5's two courses at a step stood over fallen land)
+        world = {"rooms": {"a": {"floor": 2.0}, "b": {"floor": 3.5}}}
         got, real = [], sm.lay_at
-        sm.lay_at = lambda P, w, e, g, rec, ground, near, counts, failures, models, left, gaps, over, floor: (got.append(floor), ([types.SimpleNamespace()], "kind"))[1]
+        sm.lay_at = lambda P, w, e, g, rec, ground, near, counts, failures, models, left, gaps, over: (got.append(ground), ([types.SimpleNamespace()], "kind"))[1]
         try:
-            out = sm.lay(sp, world, {"a": "a", "b": "b", "key": "a:east|b:west"}, None, {}, None, [], {}, {})
-            self.assertEqual((got, [p.floor for p in out[0]], out[1]), ([2.0, 3.5], [2.0, 3.5], "kind"), "a step: a course of each room's own, each piece records its floor")
-            got.clear()
-            sm.lay(sp, world, {"a": "a", "b": "c", "key": "a:east|c:west"}, None, {}, None, [], {}, {})
-            self.assertEqual(got, [9.0], "a drop: the higher room's wall")
+            out = sm.lay(sp, world, {"a": "a", "b": "b", "key": "a:east|b:west"}, None, {}, "support", [], {}, {})
+            self.assertEqual((got, len(out[0]), out[1]), (["support"], 1, "kind"))
         finally:
             sm.lay_at = real
 
@@ -141,12 +131,11 @@ class Scaled(unittest.TestCase):
         ground = Pond(z=10.0, k=0.1)
         gv = sm.virtual(sp, g, s)
         X, Y = np.array([0.0, 4.0, 7.0]), np.array([0.0, 0.0, 0.0])
-        for floor in (None, 20.0, 0.0):
-            land = sm.Scaled(ground, g, gv, s, floor)
-            RX, RY = land.real(X, Y)
-            depth_real = (ground.water_at(RX, RY) - ground.at(RX, RY)) / s
-            np.testing.assert_allclose(land.water_at(X, Y) - land.at(X, Y), depth_real)
-            np.testing.assert_array_equal(sw.in_water(land, X, Y), depth_real > sw.WATER_DEEP)
+        land = sm.Scaled(ground, g, gv, s)
+        RX, RY = land.real(X, Y)
+        depth_real = (ground.water_at(RX, RY) - ground.at(RX, RY)) / s
+        np.testing.assert_allclose(land.water_at(X, Y) - land.at(X, Y), depth_real)
+        np.testing.assert_array_equal(sw.in_water(land, X, Y), depth_real > sw.WATER_DEEP)
 
     def test_a_frames_water_room_and_pit_are_read_on_the_real_ground(self):
         # FEAT.210 step 2: a small room's side in a frame is laid on scaled land; the frame's water rooms and pits (Ground.closed) stay where they are

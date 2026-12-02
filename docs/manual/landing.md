@@ -80,8 +80,9 @@ with a hand edit lands through `land_package.sh` (it refreshes found.json, as th
 one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
 reused landing worktree, the branches merged (a conflicting one dropped and named), the specs applied, the found layer
 refreshed, the preflight, then `land.sh --gate --bake`. A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, the category
-READMEs) or only in a ticket record's `status`/`stage`/`branch`/`stage_note` lines does not drop a branch: the views are rebuilt
-(`task_index.py rebuild`), the record keeps the further status (`tools/merge_task_views.py`); any other conflict still drops it.
+READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
+(`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
+main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
 While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs older
 than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
@@ -192,7 +193,10 @@ commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and wr
 in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
 branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
 A fix commit carries it in its last paragraph, like `Changelog:` (`Fixes: MAPEDIT.1119, MAPEDIT.795`); name only the tickets
-the branch really changed, never one it left. After each package the coordinator runs:
+the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms) on
+main's world before its merges and on the landed world after; tools/room_changes.py writes per ticket whether they changed
+(<storage>/room-changes/ID.json, steps.log "room changes: N changed, M UNCHANGED"); capture shows it to the verifier and
+apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
 
 ```
 python3 tools/verify_tickets.py capture --stage=shots          # or IDS...; --plan-only; --local (this machine's Godot)
@@ -231,9 +235,11 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 - **Pipeline stages** (`tools/task_index.py stage ID... STAGE`, view [pipeline](../tasks/pipeline.md)): `fixing` → `gate`
   → `package` → `baking` → `shots` → `live` → `user`; the user's OK sets done. Workers set fixing and gate, the
   coordinator package and baking; the landing itself sets shots. FIX.791: `shots`, `live` and `user` need `landed:` (written
-  only by the landing, from a `Fixes:` trailer) naming an ancestor of HEAD; `user` comes only from `verify_tickets.py apply`
-  (a pass with its pictures); a note in a sweep's words (triage, likely-fixed, names it, already on main) is refused at any
-  stage; `task_index.py check` fails a record at those stages without `landed:`.
+  only by the landing, from a `Fixes:` trailer) or `proven:` (`verify_tickets.py prove`: the tests the record names pass on a
+  clean origin/main; never a map edit) naming an ancestor of HEAD; `user` comes only from `verify_tickets.py apply` (a pass
+  with its pictures) or `prove`; the 12 picture-verified tickets of the 2026-12-02 page keep `user` with `verified_before`
+  (tools/unstage_sweeps.py, once; tests/test_stage_evidence.py holds every record to this, ratchet 0); a note in a sweep's
+  words (triage, likely-fixed, names it, already on main) is refused at any stage.
 - **No ticket reaches the user unchecked** (the user, 2026-11-14: "shitload of broken stuff after the checking of done
   tickets"; "add checking if the fix really works"): after each package `tools/verify_tickets.py capture --stage=shots`,
   a verifier agent judges every picture (see "Screenshot check"). Never mark a map edit verified from a green gate.

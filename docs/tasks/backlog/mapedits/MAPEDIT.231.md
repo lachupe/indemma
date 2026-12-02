@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6a84f8d3fabc14559923aba2386a3a4c"
 requested_at: "2026-10-31T14:36:19Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.231 — this is an instance! Place it into an instance and make it look like white tower from the outside. L
@@ -103,3 +101,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Nothing built (outcome 2026-11-07: grey watchtower, no white tower model); verified 2026-11-27 failed: still only an interior two-room box, no white tower exterior. Owner: other: instances/gems (FIX.560, FEAT.96). Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

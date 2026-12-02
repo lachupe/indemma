@@ -1,13 +1,11 @@
 ---
 id: "FIX.470"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "live"
-stage_note: "landed on main: d1bf00c6b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.470 — Account (crown) icon sends account but no window opens
@@ -42,3 +40,10 @@ Implemented: see Acceptance
 Validation: quick_gate + handover_check on arch (see the PLEASE LAND line)
 Next action: land; next live check confirms it in the game
 Blockers / unverified: no live re-check (no live tests in this package)
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: d1bf00c6b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+- its live check is still to do: landed on main: d1bf00c6b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

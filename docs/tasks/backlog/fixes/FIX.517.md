@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-11-30: Mouth tone is the rock of the place, landed 13646887b; the record's re-check 2026-11-25 (main 2c4b988e9, batch1 sheet) shows 110373 in muted grey, the"
 ---
 
 # FIX.517 — Cave entrances drawn orange everywhere: the mouth pieces skip the rock's colour
@@ -60,3 +58,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict a (fixed by another branch): Mouth tone is the rock of the place, landed 13646887b; the record's re-check 2026-11-25 (main 2c4b988e9, batch1 sheet) shows 110373 in muted grey, the remaining orange is the region's own sandstone cliff; the 2026-11-26 verifier fail only says 'needs a room to check (no pictures captured)'. Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-11-30: Mouth tone is the rock of the place, landed 13646887b; the record's re-check 2026-11-25 (main 2c4b988e9, batch1 sheet) shows 110373 in muted grey, the

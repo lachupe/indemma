@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3e793c6a80d0e004d86cd3a3b548b10b"
 requested_at: "2026-11-15T01:00:40Z"
-stage: "shots"
-branch: "mapedit/batch-1115@17695259f"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record"
 ---
 
 # MAPEDIT.821 — move this room back to its neighbours W W S
@@ -100,3 +97,10 @@ Pictures:
 - <storage>/ticket-shots/1116-m1115at/MAPEDIT.821/11583-close.png
 
 Capture rooms: 11583
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record
+- the branch field was: mapedit/batch-1115@17695259f

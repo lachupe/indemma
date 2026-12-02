@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6e538527cbaff269d665bc476047a64d"
 requested_at: "2026-11-15T00:59:51Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.819 — when drawin a room below, for some reason its a square with paved road. Should be just water
@@ -84,3 +82,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker note (batch mapedit-1115, 2026-11-15): Not done: Under the Bridge 11595 is terrain WATER, drawn as a paved square under On the Bridge 11530 (its way east and west both lead to it); the pave is the surface bake's (a built-name room under open sky), not a layout line. Bake-side ground class; needs a diagnosis with a capture.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

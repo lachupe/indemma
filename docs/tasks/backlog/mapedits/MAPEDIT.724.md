@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0f71d90711b42fb8a20585288513d51c"
 requested_at: "2026-11-14T15:54:03Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.724 — tie western part of the bridge to the northern bit of the room at least a bit.
@@ -87,3 +84,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
 
 Needs code, not hand data. A Rickety Rope Bridge 3474 (237,-67.25, half a cell deep) and A Path to an Old Rope Bridge 3475 (237,-66.75) are already squeezed into one cell by batch 3 (MAPEDIT.665); the user now wants the bridge's western end tied to the path's room ("the northern bit of the room"), i.e. the bridge deck should meet the bank of the north half. The bridge is a deck on the bridge-ends stage (tools/bridge_ends_probe.gd, settle_surface() deck) whose west end ends at the cell edge rather than reaching the bank of the trail room north of it. Suggested fix: extend the deck's west end to the neighbouring room's bank (bridge tie-in in the bridge ends / deck step), not a hand position. Left open.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/batch-mreq-1114

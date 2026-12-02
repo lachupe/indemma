@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "628e9f9e5416deb7ef570b535f1b50ff"
 requested_at: "2026-11-06T23:59:39Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.334 — is there already a ticket about this place? At least this room and i bet room west also is actuallz 
@@ -92,3 +90,9 @@ Triage 2026-11-07: batch mapedit-1107-tharbad (docs/tasks/mapedit-batches-2026-1
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
 Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): Outside a Grove 555 and Between Hills 556 set into the land on their north side (HS.604 set_in 5; a side line mapedit334-valley-hill-north slope for 556 beside 555's existing one), and the hill north made of the mine block's rooms: HS.602 (745 at least 4 over 555), HS.603 (744 at least 4 over 556); they stood 1.6 and 1.8 over. Shows after the next bake (unmet steps to check in heights.json). Undo: drop HS.602-604 and the side line. Left: the ridge south of the grove (the rooms there, 622/624, lie under their own cliff; raising them would raise the forest rows they walk on; a hand ridge land shape, track P1.8) and the green grove look. Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

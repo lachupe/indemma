@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 923a382b2 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.482 — Cave-named rooms drawn as a house because MUME terrain is INDOORS (17827 A Small Cave; 217 rooms): the words decide the look
@@ -51,3 +49,9 @@ outside waves 1-5 where at least half the rooms are the shell's by its own owner
 underground lake alone: 37 places. Decided: hobbit holes and smials stay houses (a home dug in a hill, not a cave); built halls, a forest
 chapel, crypts, barrows and cairns stay out. Preview pictures storage/tmp/cave-all/batch1-after/sheet.png (17827, 7593, 7725, 17282,
 116048, 110131): rock shells, no house walls. Needs the bake.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 923a382b2 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)

@@ -6,9 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: lhun_village_bridge.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.568 — Lhun-mouth piers out of the elf-village miniature, over the water
@@ -55,3 +52,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > make the pier smaller, make it take like 0.5 southern part of the room
 
 Capture rooms: 110704, 110637, 110713
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: lhun_village_bridge.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the branch field was: mapedit/pack-1119

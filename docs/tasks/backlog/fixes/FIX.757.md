@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 branch: "fix/stabilize-1201"
 stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
+proven: "2ee3a12a30ec 2026-12-02 badges_smoke"
 ---
 
 # FIX.757 — badges_smoke red on main: it still expects the mood pill's one-click swap that FEAT.409 replaced by the menu

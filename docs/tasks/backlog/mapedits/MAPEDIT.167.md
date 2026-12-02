@@ -8,8 +8,6 @@ legacy_id: "MAPEDIT.167"
 owner: "unassigned"
 request_id: "9473524ab236eca0461830494cede28c"
 requested_at: "2026-10-28T22:05:05Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e4_redhorn.json"
 ---
 
 # MAPEDIT.167 — the bridge has to be placed where it belongs
@@ -83,3 +81,9 @@ Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): partly. T
 Follow-up 2026-11-08: found_refresh refusing any hand move of 118835 ('refused: under') is filed as FIX.390.
 
 Capture rooms: 118837
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e4_redhorn.json

@@ -6,8 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 42184d577 (2026-11-27) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.363 — Map requests carry a screenshot of the player view (asked first in a popup)
@@ -66,3 +64,9 @@ No bake. Client + Worker + intake tool.
 - At intake (`tools/finds.py pull`/`accept`), the picture is downloaded to arch only (storage/request-shots/, never git, never the laptop), and a picture reader (a model call, the same way other readings are made in tools/; cheap model, the user's credit) looks at it together with the request text and the captured context, and writes a section `## What the picture shows` into the ticket: what is drawn where (by side: north/east/south/west, near/far), what looks wrong against the request, which pieces/rooms it points at. That text must be enough to work the ticket without the picture.
 - The picture may then be deleted; keep it at most 30 days on arch (a cleanup in the pull step), then gone. Nothing downstream (verify_tickets, workers) may depend on the file existing.
 - Same rule applies to pictures the user pastes into sessions: the ticket carries the description, not the picture.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 42184d577 (2026-11-27) names it; nothing reopened it (ticket cleanup 2026-12-01)

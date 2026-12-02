@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3ba141352a40469e8553e9bf792e383d"
 requested_at: "2026-10-31T12:25:46Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e1_blue_mountains.json"
 ---
 
 # MAPEDIT.200 — Seen from Bleak Plains #727 (exits [south] (door/hidden: bushytangle), west): Amon Othar #728, the r
@@ -119,3 +117,9 @@ Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountai
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
 Capture rooms: 727, 728
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e1_blue_mountains.json

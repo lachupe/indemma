@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7d664d9906937bd10b7dc0979e0a0493"
 requested_at: "2026-11-14T15:52:38Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.723 — draw the binding connection to the wesr as this trail connection.
@@ -87,3 +84,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
 
 Needs code, not hand data; the same ask as MAPEDIT.666 (batch 3 put the trail back: "code: a way between rooms that do not meet"). A Trail along the Hills 4920 (237,-65.5) has a west way (ROAD) to A Lost Trail 4921 four cells away; ExitLines.jump() marks it as a way between rooms that do not meet and it is drawn as an arrow. The user wants such a way drawn as a trail connection, a path on the ground between the two rooms' edges. Suggested fix: a drawn trail for a flagged ROAD/trail exit that jumps (a hand `trail` line or a rule for ROAD jumps under a length), then no arrow. Left open.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/batch-mreq-1114

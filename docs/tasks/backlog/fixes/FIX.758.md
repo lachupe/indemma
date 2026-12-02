@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 branch: "fix/tool-guards-1201"
 stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
+proven: "2ee3a12a30ec 2026-12-02 test_godot_slot.py"
 ---
 
 # FIX.758 — godot_slot admits Godots by count x GODOT_SLOT_GB; capture Godots grow to ~7 GB; 2026-12-01 four parallel captures OOM-wedged arch 80 min

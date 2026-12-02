@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.180"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a0112c2c22a87ee102455d5abec11486"
 requested_at: "2026-10-31T11:56:40Z"
-stage: "shots"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.180 — south is a wall with an archway. What happened to the exits and openings work? This should be a wall
@@ -86,3 +84,10 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.97/FEAT.141.
 ## Outcome 2026-12-01
 
 Checked on main 2026-12-01 (Blue Mountains session): Trader's Way 39's south side is a wall with an opening between columns, not a lone archway (picture storage/bm-halls/cap-me1/me180-39-s.png). Done.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

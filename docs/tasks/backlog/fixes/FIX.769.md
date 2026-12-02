@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Release build"
-stage: "shots"
-branch: "fix/pull-removes-dropped-pack-files"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.769 — store.sh pull leaves files a new pack version dropped: take them away (kept set first)
@@ -119,3 +116,11 @@ a second pull (record present) took them away again. 2.3 s for the pull.
 Next action: land. Then retire <storage>/tmp/move-deleted-kits.py; the moved-aside leftovers
 (<storage>/tmp/kits-deleted-leftovers/) are now only copies the store's history holds: delete after a look.
 Blockers / unverified: no pull in a real older checkout (not touched: other sessions' worktrees).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/pull-removes-dropped-pack-files
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "cities-icons"
-stage: "shots"
-branch: "fix/sentry-box-93651"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.736 — Layout hand house models never take the newer model house_waves gives (24 rooms)
@@ -98,3 +95,11 @@ spec takes a wave model only); the branch's quick_gate.
 Next action: the coordinator's package and bake; pictures of a tent (13787), a tree home (11317) and a barn (110723).
 **The user wants to see 93651 (MAPEDIT.1320) in acceptance after landing.**
 Blockers / unverified: no bake, no pictures yet. NEEDS BAKE.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/sentry-box-93651
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

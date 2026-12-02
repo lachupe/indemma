@@ -78,6 +78,14 @@ Blockers / unverified: ways_toward_smoke green only after a bake; 60837's turned
   question (the slab, 2026-11-27 verification) stays FIX.430's.
 - ceilings (a) measured: the shell floor over the room's floor at the leaf's middle: 34286 1.47, 34302 2.32, 750 1.38 (CaveRoomField.floor_at()).
 
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/way-reds-764
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
 ## Findings (fix/plate-101676-764, 2026-12-02)
 
 - Plate 101676 confirmed and its class measured: 9 rectangles in heights.json hold a room on its ground and a room lifted off it (or dug under

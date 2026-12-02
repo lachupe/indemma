@@ -8,8 +8,6 @@ renamed_from: []
 owner: "FIX.374"
 request_id: "631b4e8d1272405e85e24d4e2a859c0e"
 requested_at: "2026-11-07T01:05:55Z"
-stage: "shots"
-stage_note: "done on main, see the worker note 2026-12-01"
 ---
 
 # MAPEDIT.399 — chimney again
@@ -90,3 +88,9 @@ Triage 2026-11-07 (map-edit coordinator): covered by FIX.374 (open); stays open 
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Done on main: 695b37b97 (2026-11-07, after this request) keeps Durin's Chimney's tower to Moria (data/props/rules.json `regions`, tests/test_props_bake.py Regions). The props layer on main gives By the Neglected Cottage 12077 one prop, a vine on the cottage wall; no chimney_tower anywhere outside Moria (data/overlays/props.json.gz). Staged shots for a picture.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done on main, see the worker note 2026-12-01

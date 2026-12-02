@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bb463b0f55b5379c496c1e2cf3c9e74e"
 requested_at: "2026-11-14T15:30:31Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.719 — we need a path or a valley leading to a proper icon of a village on the other side, replacing curren
@@ -88,3 +85,10 @@ Model request: `building:village-entrance-icon` (requested, P2) in docs/model-re
 ## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
 
 Needs code, not hand data. Steep-walled Gully 117818's west way into the Camp in the Rolling Hills (space:camp-in-the-rolling-hills, hut icon) is a portal from open land, and a way into a place from open ground is always drawn as the muted waymark (SpaceEntries: "into anything else a waymark", PortalIcon.build_waymark(), edge table icon waymark by rule) whatever the site's entrance says (the reading names it kind path, set_into open, conf 0.4). The user wants the gully/valley leading to the camp's own village icon: that is a rule that lets a path-kind way in from open land carry the site's icon (hut/village) at the end of a cut valley or path (land step), instead of the waymark. Left open; no site row written, since it would not change the waymark.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/batch-mreq-1114

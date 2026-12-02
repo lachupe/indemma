@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9d903b6d67706ade3df79d3374753988"
 requested_at: "2026-11-14T15:34:47Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.722 — this and northern rooms are gully going southward. i believe it must be more noticable
@@ -87,3 +84,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
 
 Needs code (height stage), not hand data. Brush-filled Gully 4317 (228,-64) is read as a gully (landform gully, elevation sunken, relief.drop scarp to the south) and the cleft feature is drawn, but its floor is 4.8 between 8.8 (4318, west) and 11.3 (4316, east) and falls to -0.3 at 3486 in the marsh south, and the room's sides are drawn FSFS, with the "gorge south" side disagreeing (drawn as F): the walls are shallow slopes, so the gully does not read. Suggested fix: the gully landform should cut steeper walls (C or T faces) along its length and the south gorge side must be drawn as a gorge, not F; the same landform pass as MAPEDIT.720/721. Left open.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/batch-mreq-1114

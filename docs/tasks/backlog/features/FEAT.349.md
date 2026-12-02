@@ -6,8 +6,6 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: d49ee0689 (2026-11-21) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.349 — Sockets step 2b: away gems get their own bed plate and an approach per entering room
@@ -54,3 +52,9 @@ Next action: MAPEDIT.1089 (the gem row), then `tools/quick_gate.sh` and the one 
 Blockers / unverified: the planes stage (planes_region) with a bed in a real window is untested; a stair on a bed way is not seen by
 side_land.walked_ways() (map edges only), so no built steps there; portal sides stay out if a gem is unlaid after the corridors (R6);
 corridors.bin rows carry the negative bed id.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: d49ee0689 (2026-11-21) names it; nothing reopened it (ticket cleanup 2026-12-01)

@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1f2682ff2a83d0ff81f008132ca25b7d"
 requested_at: "2026-11-14T10:16:27Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_mreq_minas_hall.json; BUT stage_note: verification 2026-11-15: failed, see the"
 ---
 
 # MAPEDIT.712 — exit to the north is just plain, non numenorean archway, without wall.
@@ -101,3 +98,10 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.712/3777-close.png
 
 Capture rooms: 3777
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_mreq_minas_hall.json; BUT stage_note: verification 2026-11-15: failed, see the
+- the branch field was: mapedit/batch-mreq-1114

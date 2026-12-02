@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a6b6d0b9a293a1cf51116cf11a633291"
 requested_at: "2026-11-07T17:48:01Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.515 — i doubt this room has saurons redeye murals. Pick something different or remake the mural for this r
@@ -98,3 +96,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Hand forest fresco in rules.json mural facets (fe01613d7, on main); verified 2026-11-27 failed: close shot still shows red eye-like murals on the north wall of the Noble Room. Owner: other: murals. Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "184e571237f0e9223ef31134765a60e7"
 requested_at: "2026-10-31T22:56:06Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit39_farmhouse.json"
 ---
 
 # MAPEDIT.247 — this house to the west, i mean the instance entrance, may also take much more space. there is at lea
@@ -90,3 +88,9 @@ Capture rooms: 108301
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit39_farmhouse.json

@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
-stage: "shots"
-branch: "feat/zone-pictures-pack"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.439 — Freyja zone paintings and area music as a store pack (zones), read by the zone cards and shipped in a release
@@ -48,3 +45,11 @@ Implemented: the pack, the store record, ZoneBook reading it, run.sh no longer p
 Validation: see the hand-over
 Next action: none here; area music playback and Freyja's OK are their own steps
 Blockers / unverified: a release start showing a Zone card's painting (not looked at)
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/zone-pictures-pack
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

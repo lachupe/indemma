@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "84718dfee92137e044f1098d7e28686c"
 requested_at: "2026-11-07T00:31:25Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greenway.json"
 ---
 
 # MAPEDIT.354 — and turns out its some ruins of some village or even town
@@ -100,3 +98,9 @@ Capture rooms: 120599
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greenway.json

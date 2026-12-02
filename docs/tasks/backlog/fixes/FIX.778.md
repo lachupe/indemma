@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/cave-ledge-778"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.778 — Cave wall shows a long straight ledge band (Troll Warrens lair 6858)
@@ -49,3 +46,11 @@ Validation: cave shell tests; pictures of 6858 (warrens-6858-eyes-n's view) on t
 Next action: land; then the laptop's picture of the same view.
 Blockers / unverified: the look in game. The straight room sides of Fable's W2 (a 40 m meander bending a 16 m room's side) are a separate
 cause, for the wall-section rework (form.py), not this band.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/cave-ledge-778
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: a3db02974 (2026-11-05) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.372 — River and course water: the stair-stepped edge, and the chequerboard where a course meets room water
@@ -101,3 +99,9 @@ after (7 views), tests/test_valleys.py, water_shore_smoke, sea_beyond_smoke, qui
 Next action: land (arch's integrator)
 Blockers / unverified: the rooms' own water edges (the Greyflood's and the Brandywine's room rivers) keep their cell-line shape (not in
 this fix); the far rivers' paint beside a course shows as small dark patches where it is wider than the course's water
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: a3db02974 (2026-11-05) names it; nothing reopened it (ticket cleanup 2026-12-01)

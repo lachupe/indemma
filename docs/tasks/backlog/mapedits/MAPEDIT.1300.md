@@ -127,3 +127,7 @@ The trunk is a third of a cell (portal size 0.333) centred in 12076's east third
 ## Verdict on the s1128m pictures (2026-11-29, Cities Icons; storage/tmp/shots-s1128m/cities)
 
 PASS, to the user. The trunk stands off the landing spot between the rooms: cities/12075-eyes270 shows it at a distance between the trees, cities/12076-eyes90 on its mound at the room's west side, the player's ground clear in front of it.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1300.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

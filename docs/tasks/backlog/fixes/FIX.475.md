@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: bcd3004db (2026-11-22) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.475 — Farm and pasture gates drawn as a stone wall with a secret slab: a fence line with a wooden field gate
@@ -68,3 +66,9 @@ Blockers / unverified: whether HIDDEN gates should still be drawn closed; the sl
 ## Update 2026-11-15
 
 feat/224-entrances-joint's RC3 (c59efd1d7), which carried this ticket's reading gate rule, is dropped: FIX.512's DoorLook.seen_leaf() on main covers it (doors census a_read_hidden 0). The other commits of that branch: FEAT.224's update of the same day.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: bcd3004db (2026-11-22) names it; nothing reopened it (ticket cleanup 2026-12-01)

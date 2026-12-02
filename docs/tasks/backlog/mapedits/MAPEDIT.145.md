@@ -8,8 +8,6 @@ legacy_id: "MAPEDIT.145"
 owner: "unassigned"
 request_id: "5fc67602f39b53ed4ab78c4b2dadb915"
 requested_at: "2026-10-26T16:34:02Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.145 — there i would also say west and east are available as exits
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-07 (map-edit coordinator): another track's: sides.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

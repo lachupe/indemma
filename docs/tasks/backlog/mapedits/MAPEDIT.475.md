@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b0f0c94d63110ccc49a7e44f15871b27"
 requested_at: "2026-11-07T17:13:53Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.475 — this and thje whole like n, 2n, s somehow drowned in gray padding for the zone or something
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-14 (arch): needs a look before any edit, put back open. The grey padding is not visible in the data: Shadows' Street 11518/11511 (and Main Street 11517/11512) are squeezed half cells by MAPEDIT.419's own ask, and the 11-07 triage (E6) proposed unsqueezing them, which would undo 419. Off-screen captures show the data collection dialog over the room (FIX.514), so no picture today; after FIX.514 a capture of 11511 decides between unsqueezing and a renderer FIX for what the half cells leave.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

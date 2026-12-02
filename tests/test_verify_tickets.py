@@ -36,6 +36,10 @@ class Records(unittest.TestCase):
                      body="## Goal and scope\n\nAfter FIX.497 the pool 14538 Rivulet near the Sirannon is deep; 1736 points.\n")
         write_record(self.root, "FIX.3", "fix", status="done", stage="shots")
         self.out = self.root / "shots"
+        from unittest import mock
+        storage = mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root / "storage")})   # no real room-changes/
+        storage.start()
+        self.addCleanup(storage.stop)
 
     def record(self, ident):
         return next(r for r in task_index.load(self.root) if r["id"] == ident)
@@ -114,6 +118,24 @@ class PlanTest(Records):
         self.assertIn("> the tower should be smaller", ticket)
         self.assertIn("MAPEDIT.1/117141-close.png", ticket)
 
+    def test_the_kept_request_picture_is_in_the_brief(self):
+        # FIX.791 step 5: the verifier sets the room after the fix beside the player's picture of it before.
+        from unittest import mock
+        keep = self.root / "keep"
+        (keep / "finds/request-pictures").mkdir(parents=True)
+        (keep / "finds/request-pictures/MAPEDIT.1.webp").write_bytes(b"RIFF....WEBP")
+        path = self.root / self.record("MAPEDIT.1")["path"]
+        path.write_text(path.read_text() + "\n## Request picture\n\n<keep>/finds/request-pictures/MAPEDIT.1.webp (the "
+                        "player's view when asking)\n")
+        with mock.patch.dict("os.environ", {"MUME_KEEP": str(keep)}):
+            from bake import paths
+            with mock.patch.object(paths, "keep", lambda: str(keep)):
+                verify_tickets.plan_capture(["MAPEDIT.1", "FIX.2"], None, self.out, self.root)
+        brief = verify_tickets.judge(self.out)
+        self.assertIn("The player's picture when asking (the room BEFORE the fix", brief)
+        self.assertIn(str(keep / "finds/request-pictures/MAPEDIT.1.webp"), brief)
+        self.assertEqual(brief.count("The player's picture when asking"), 1, "FIX.2 has none")
+
     def test_stage_picks_active_tickets_and_unknown_ids_are_refused(self):
         index = verify_tickets.plan_capture([], "shots", self.out, self.root)
         self.assertEqual(sorted(t["id"] for t in index["tickets"]), ["FIX.2", "MAPEDIT.1"])   # done FIX.3 left out
@@ -169,6 +191,20 @@ class ApplyTest(Records):
         from unittest import mock
         with mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root)}):
             self.assertEqual(verify_tickets.storage_path(self.root / "shots/FIX.2/a.png"), "<storage>/shots/FIX.2/a.png")
+
+    def test_an_unchanged_room_cannot_pass(self):
+        # FIX.791 step 5: the landing printed MAPEDIT.1's rooms before and after and they were the same.
+        folder = self.root / "storage/room-changes"
+        folder.mkdir(parents=True)
+        (folder / "MAPEDIT.1.json").write_text(json.dumps({"landed": "abc", "changed": False, "rooms": {"117141": False}}))
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
+        self.assertIn("Its rooms did NOT change", verify_tickets.judge(self.out))
+        changes = verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
+        self.assertEqual(changes, ["MAPEDIT.1: pass REFUSED, unchanged room: cannot pass (tools/room_changes.py show MAPEDIT.1)"])
+        self.assertEqual(self.record("MAPEDIT.1")["stage"], "shots")
+        (folder / "MAPEDIT.1.json").write_text(json.dumps({"landed": "abd", "changed": True, "rooms": {"117141": True}}))
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
+        self.assertEqual(verify_tickets.apply_verdicts(file, self.root, day="2026-12-02"), ["MAPEDIT.1: stage user"])
 
     def test_unknown_id_or_verdict_refuses_the_whole_file(self):
         for data in ({"MAPEDIT.1": {"verdict": "pass"}, "FIX.99": {"verdict": "pass"}},

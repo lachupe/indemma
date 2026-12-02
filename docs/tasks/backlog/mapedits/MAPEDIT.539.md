@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c9e77bd64cb8a09f01cd8b913a0d7f10"
 requested_at: "2026-11-09T22:54:57Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1110_b2_ost_in_edhil.json; BUT stage_note: acceptance 2026-11-20: broken, see the r"
 ---
 
 # MAPEDIT.539 — south lacks proper entrance and instance icon
@@ -95,3 +92,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Well, it's not proper. We need some elven entrance type. render one
 
 Capture rooms: 12640
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1110_b2_ost_in_edhil.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
+- the branch field was: mapedit/pack-1119

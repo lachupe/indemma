@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f5a219763a7113c61f230754d98a8473"
 requested_at: "2026-11-17T22:17:14Z"
-stage: "shots"
-stage_note: "triage 2026-11-30: The request was 'no walls in this room': 7793f3940 (Huts: a building model room keeps its kit walls, shown from inside only; MAPEDIT.971/972/974/975)"
 ---
 
 # MAPEDIT.972 — also no walls in this room
@@ -108,3 +106,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict a (fixed by another branch): The request was 'no walls in this room': 7793f3940 (Huts: a building model room keeps its kit walls, shown from inside only; MAPEDIT.971/972/974/975) walls 13963; walls worker look 2026-11-22 confirms 'walled from inside'. The 2026-11-27 verifier's fail ('still has stone walls all round') reads the request backwards. Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-11-30: The request was 'no walls in this room': 7793f3940 (Huts: a building model room keeps its kit walls, shown from inside only; MAPEDIT.971/972/974/975)

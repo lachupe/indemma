@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "14a9a13efe180093caa54287dae8773c"
 requested_at: "2026-11-12T22:39:58Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.592 — east is a slope, looks very much walkable, but it shouldb not be
@@ -88,3 +86,9 @@ verify each one against its words after feat/226-hills-r7 lands, and only what i
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

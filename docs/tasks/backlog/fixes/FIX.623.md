@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 5aa9bcaa1 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.623 — Death-trap skull post buried under the floor at Canyon Trail 6573
@@ -45,3 +43,9 @@ Implemented: a death post stands on the room's floor (RoomExits.on_floor())
 Validation: branch capture of 6573 (post 12.9 against -0.2); death_post_smoke, exit_marks_smoke
 Next action: capture 6573 after landing
 Blockers / unverified: <explicit, or none>
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 5aa9bcaa1 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)

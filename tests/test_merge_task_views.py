@@ -63,23 +63,59 @@ class Resolve(unittest.TestCase):
         self.assertIn('status: "needs-verification"', text)
         self.assertNotIn("stage_note", text)
 
-    def test_a_conflict_in_the_body_is_not_resolved(self):
+    def test_a_conflict_in_the_body_keeps_both_sides_mains_first(self):
         self.edit("worker", lambda t: t.replace("body", "theirs"))
         self.edit("main", lambda t: t.replace("body", "ours"), base="main")
         git(self.repo, "checkout", "-q", "main")
-        self.assertEqual(self.merge("worker"), 1)
+        self.assertEqual(self.merge("worker"), 0)
+        text = self.record.read_text()
+        self.assertLess(text.index("ours"), text.index("theirs"))
+        self.assertNotRegex(text, r"(?m)^(<<<<<<<|=======|>>>>>>>)")
 
-    def test_a_body_conflict_next_to_a_frontmatter_one_refuses_whole(self):
+    def test_sections_appended_on_both_sides_are_both_kept(self):
+        self.edit("worker", lambda t: t + "\n## Unstaged 2026-12-02 (FIX.791)\n\nback to the pool\n")
+        self.edit("main", lambda t: t + "\n## Findings\n\nmeasured\n", base="main")
+        git(self.repo, "checkout", "-q", "main")
+        self.assertEqual(self.merge("worker"), 0)
+        text = self.record.read_text()
+        self.assertIn("## Findings", text)
+        self.assertIn("## Unstaged 2026-12-02 (FIX.791)", text)
+
+    def test_mains_landed_evidence_and_stage_win_and_the_branchs_keys_join(self):
+        self.edit("worker", lambda t: t.replace('status: "open"', 'status: "open"\nverified_before: "2026-12-02"'))
+        self.edit("main", lambda t: t.replace('status: "open"', 'status: "needs-verification"\nlanded: "abc 2026-12-02"' + STAGE), base="main")
+        git(self.repo, "checkout", "-q", "main")
+        self.assertEqual(self.merge("worker"), 0)
+        text = self.record.read_text()
+        for line in ('status: "needs-verification"', 'landed: "abc 2026-12-02"', 'stage: "package"', 'verified_before: "2026-12-02"'):
+            self.assertIn(line, text)
+
+    def test_a_body_conflict_next_to_a_frontmatter_one_resolves_both(self):
         self.edit("worker", lambda t: t.replace('status: "open"', 'status: "open"' + STAGE).replace("body", "theirs"))
         self.edit("main", lambda t: t.replace('status: "open"', 'status: "done"').replace("body", "ours"), base="main")
         git(self.repo, "checkout", "-q", "main")
-        self.assertEqual(self.merge("worker"), 1)
+        self.assertEqual(self.merge("worker"), 0)
+        text = self.record.read_text()
+        self.assertIn('status: "done"', text)
+        self.assertNotRegex(text, r"(?m)^(stage|branch|stage_note):")
+        self.assertIn("ours", text)
+        self.assertIn("theirs", text)
 
-    def test_other_frontmatter_keys_are_not_resolved(self):
+    def test_another_frontmatter_key_takes_mains_side(self):
         self.edit("worker", lambda t: t.replace('owner: "unassigned"', 'owner: "w1"'))
         self.edit("main", lambda t: t.replace('owner: "unassigned"', 'owner: "w2"'), base="main")
         git(self.repo, "checkout", "-q", "main")
-        self.assertEqual(self.merge("worker"), 1)
+        self.assertEqual(self.merge("worker"), 0)
+        self.assertIn('owner: "w2"', self.record.read_text())
+        self.assertNotIn('owner: "w1"', self.record.read_text())
+
+    def test_a_frontmatter_line_that_is_no_key_is_not_resolved(self):
+        text = "---\nid: x\n<<<<<<< HEAD\n  - a list item\n=======\nowner: b\n>>>>>>> w\n---\nbody\n"
+        self.assertIsNone(merge_task_views.resolve_text(text, "", ""))
+
+    def test_a_diff3_base_section_is_neither_side(self):
+        text = "---\nid: x\n---\n<<<<<<< HEAD\nours\n||||||| base\nold\n=======\ntheirs\n>>>>>>> w\n"
+        self.assertEqual(merge_task_views.resolve_text(text, "", ""), "---\nid: x\n---\nours\ntheirs\n")
 
 
 class Views(unittest.TestCase):

@@ -147,3 +147,7 @@ Verdict c (failed verification, still open): Verified 2026-11-28 failed (4d50897
 ## Root cause (2026-12-02)
 
 Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1254.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

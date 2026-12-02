@@ -18,6 +18,8 @@ from bake import side_frame as sf
 from bake import side_pieces as sp
 from bake import side_water as sw
 from bake import side_small as sm
+from bake import side_kits as sk
+from bake import side_stones as ss
 
 
 def land(fn, west=-2, north=4, wide=8, deep=8, per=8):
@@ -174,6 +176,45 @@ class Gaps(unittest.TestCase):
         self.assertTrue(a <= 0.0 and 4.0 <= b <= 6.0, (a, b))
         gentle = land(lambda X, Y: X * 0.8)                                  # a slope one may walk (0.4 per 0.5): the land does not close it
         self.assertEqual(chk.land_closed(gentle, lambda U, V: (U, V), us, vs), [])
+
+
+class FillerInsideItsGap(unittest.TestCase):
+    def test_a_filler_stays_within_its_gap_where_the_gap_holds_it(self):
+        # FIX.792: past a gap's end lies a closing piece or an exempt way; a filler reaching into the way fell to clear_ways() (21902|21915)
+        g = sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
+        p = sp.make(g, random.Random(1), "fence", "filler", 1.9, 1.0, 0.0)
+        reach = max(p.ar, p.wr)
+        sp.inside_gap(g, p, 0.0, 2.0)
+        self.assertAlmostEqual(p.u, 2.0 - reach)
+        self.assertAlmostEqual(p.x, p.u)
+        wide = sp.make(g, random.Random(1), "fence", "filler", 1.0, 3.0, 0.0)
+        sp.inside_gap(g, wide, 0.0, 2.0)
+        self.assertEqual(wide.u, 1.0, "a gap narrower than the piece: left where it was laid")
+
+
+class OneSeat(unittest.TestCase):
+    """FIX.792: nothing laid hangs: a kit piece over the support under its own length is drawn down to it (side_kits.seat()); an upper stone whose
+    base a later pass dropped goes with it (side_stones.unrested())."""
+
+    def geo(self):
+        return sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
+
+    def test_a_kit_piece_is_drawn_down_to_the_support_under_its_length(self):
+        g = self.geo()
+        slope = land(lambda X, Y: np.where(X > 8.0, 2.0, 1.0))         # a step under the module's far end
+        p = sk.piece(sp, g, "kit:x", "kit_wall", 8.0, 0.0, 2.0, 3.0, g.dir, 0, 0, 2.0, False)
+        sk.seat({"k": [p]}, slope)
+        self.assertAlmostEqual(p.z, 1.0)
+        self.assertAlmostEqual(p.h, 4.0, msg="as much taller: its top stays")
+
+    def test_an_upper_stone_whose_base_fell_goes_with_it(self):
+        g = self.geo()
+        base = sp.make(g, random.Random(1), "dry_stone_wall" if "dry_stone_wall" in sp.SPEC else "wall", "core", 4.0, 1.0, 0.0)
+        base.z, base.h = 0.0, 0.6
+        upper = sp.make(g, random.Random(2), "dry_stone_wall" if "dry_stone_wall" in sp.SPEC else "wall", "core", 4.0, 1.0, 0.0)
+        upper.mesh, upper.z, upper.h, upper.lift = "block", 0.58, 0.3, 0.58
+        self.assertEqual(ss.unrested([base, upper])[1], 0)
+        self.assertEqual(ss.unrested([upper]), ([], 1))
 
 
 class Closed(unittest.TestCase):
@@ -357,13 +398,13 @@ class Footing(unittest.TestCase):
         self.assertEqual(list(off), [0])
 
 
-    def test_t1_a_piece_standing_on_its_rooms_floor_is_read_on_that_floor_not_the_land(self):
-        # B5: a small room's side stands level on the floor its plate is drawn at (side_small.floor_of()); T1 reads that floor for its pieces
-        g = flat_ground(10.0)
-        args = (g, np.array([0.0]), np.array([0.0]), np.array([4.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]), np.array([False]), np.zeros(1))
-        self.assertEqual(list(chk.check_footing(*args)[0]), [0], "on the land it hangs 6 under it")
-        self.assertEqual(list(chk.check_footing(*args, np.array([4.0]))[0]), [], "on its floor it stands")
-        self.assertEqual(list(chk.check_footing(*args, np.array([np.nan]))[0]), [0], "a side with no floor: the land")
+    def test_t1_reads_the_support_surface_a_piece_at_a_floor_number_over_the_land_hangs(self):
+        # FIX.792: T1 reads the support surface (bake/support.py: the drawn land), never a level the laying chose: a piece on the land stands; the
+        # same piece at a floor's number 3 over the land hangs, and the check says so.
+        g = flat_ground(1.0)
+        args = (np.array([1.0]), np.array([0.5]), np.array([False]), np.zeros(1))
+        self.assertEqual(list(chk.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([1.0]), np.array([1.0]), *args)[0]), [], "on the land it stands")
+        self.assertEqual(list(chk.check_footing(g, np.array([0.0]), np.array([0.0]), np.array([4.0]), np.array([1.0]), *args)[0]), [0], "at a floor's number over the land it hangs 3 up")
 
 
 class Canopy(unittest.TestCase):
