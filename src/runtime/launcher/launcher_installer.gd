@@ -847,7 +847,7 @@ func _fetch_chunks(fetch: LauncherPlan.Fetch, source: LauncherSource, part: Stri
 		at += fetch.chunks[first].raw_bytes
 		_progress_done += fetch.chunks[first].bytes
 		first += 1
-	if have > at and not cut_to(part, at):
+	if have > at and not AtomicFile.cut_part(part, at):
 		return "%s %s: its part could not be cut back to its whole chunks" % [fetch.name, fetch.file]
 	for index: int in range(first, fetch.chunks.size()):
 		var chunk: ReleaseManifest.Chunk = fetch.chunks[index]
@@ -904,20 +904,10 @@ func _unpack(fetch: LauncherPlan.Fetch, chunk: ReleaseManifest.Chunk, chunk_path
 	var stored: bool = into.store_buffer(raw) and into.get_error() == OK
 	into.close()
 	if not stored:
-		cut_to(part, file_size(part) - raw.size())
+		AtomicFile.cut_part(part, file_size(part) - raw.size())
 		return "%s %s: could not be written to the disk (full?)" % [fetch.name, fetch.file]
 	await LauncherSource.next_frame()
 	return ""
-
-
-## Cuts the file at `path` to `length` bytes (a part whose last chunk was half added); false when it cannot.
-static func cut_to(path: String, length: int) -> bool:
-	var file: FileAccess = FileAccess.open(path, FileAccess.READ_WRITE)
-	if file == null:
-		return false
-	var err: Error = file.resize(maxi(0, length))
-	file.close()
-	return err == OK
 
 
 func _rename_checked(fetch: LauncherPlan.Fetch, part: String, done: String) -> String:

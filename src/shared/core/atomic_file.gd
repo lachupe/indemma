@@ -39,3 +39,14 @@ static func open_part(part: String, from_start: bool = false) -> FileAccess:
 	if file != null:
 		file.seek_end()
 	return file
+
+
+## Cuts a download's `.part` file back to `length` bytes (a chunk half added when the launcher stopped; FEAT.424). The
+## part is never the file in use. False when it cannot.
+static func cut_part(part: String, length: int) -> bool:
+	var file := FileAccess.open(part, FileAccess.READ_WRITE)
+	if file == null:
+		return false
+	var err: Error = file.resize(maxi(0, length))
+	file.close()
+	return err == OK
