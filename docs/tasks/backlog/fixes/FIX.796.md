@@ -158,6 +158,7 @@ Live or moving looks, because stills cannot show flicker or a fog band. The user
 
 | item | room | what |
 |---|---|---|
+| REQ-83 | 113517 | an underground cave drawn as black sheets ("cave is still broken here") | added 2026-12-02 |
 | MAPEDIT.1251 | 97368 | far objects lit in a dungeon (step 1) |
 | REQ-64 | 61 | objects in the dark lit by something (step 1) |
 | MAPEDIT.1257 | 101448 | lantern stronger (step 1, tuning with the user) |
@@ -204,3 +205,15 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-16, request 9db0c0f73ce52312badea56f847ab89f, 2026-12-01 21:01, room Dark, Damp Cavern (115870): "This is not really the way water should behave. Its just a square plank on top of whatever is in the room. FABLE THIS. Fable review code and handling of terrain in instances. we got to get it to work better"; picture <keep>/finds/request-pictures/9db0c0f73ce52312badea56f847ab89f.webp.
+- REQ-33, request 7c5865c5f801ffe390b83057c832aa80, 2026-12-01 21:23, room Rough Fork (112302): "only issue with this tunnel, it looks like this from this perspective. I.e. breaks if i look at it in third person. But it is ok in FPS!"; picture <keep>/finds/request-pictures/7c5865c5f801ffe390b83057c832aa80.webp.
+- REQ-64, request edc4d22cfb432bc7c6e6e0d422f0240f, 2026-12-01 22:17, room Gabil Felak (61): "Objects in the dark, out there are still illuminated by something. Not coming from above or the sky now, but something"; picture <keep>/finds/request-pictures/edc4d22cfb432bc7c6e6e0d422f0240f.webp.
+- REQ-69, request 072c569316806abec62adbb9fbe90ede, 2026-12-01 22:23, room Lofty Cavern (118902): "Still exactly the same tearing"; picture <keep>/finds/request-pictures/072c569316806abec62adbb9fbe90ede.webp.
+- REQ-83, request b191f2f0f11c5169205a28b0fd11050b, 2026-12-01 23:30, room Excavated Tunnel (113517): "cave is still broken here"; picture <keep>/finds/request-pictures/b191f2f0f11c5169205a28b0fd11050b.webp. New to this ticket: an underground cave drawn as black sheets ("cave is still broken here").

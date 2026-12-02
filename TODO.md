@@ -41,7 +41,28 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1246](docs/tasks/backlog/mapedits/MAPEDIT.1246.md) wrong cave used for the entrance - it should be that one cave with two openings (open, P1)
 - [MAPEDIT.1299](docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon, (open, P1)
 - [MAPEDIT.1320](docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not… (open, P1)
+- [MAPEDIT.1328](docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to (open, P1)
+- [MAPEDIT.1329](docs/tasks/backlog/mapedits/MAPEDIT.1329.md) there could be more ruins (open, P1)
+- [MAPEDIT.1330](docs/tasks/backlog/mapedits/MAPEDIT.1330.md) this room must ne higher and actually above previous, its a tower (open, P1)
+- [MAPEDIT.1331](docs/tasks/backlog/mapedits/MAPEDIT.1331.md) this tree trunk should be a bit more to the east and it lacks an opening to the west! (open, P1)
+- [MAPEDIT.1332](docs/tasks/backlog/mapedits/MAPEDIT.1332.md) move the room next to its western room. also it must be in the same instance as western room (open, P1)
+- [MAPEDIT.1333](docs/tasks/backlog/mapedits/MAPEDIT.1333.md) this peak in the west south corner is not really required. also north of the room there are strange (open, P1)
+- [MAPEDIT.1334](docs/tasks/backlog/mapedits/MAPEDIT.1334.md) idea for this rock - just render an actual huge rock and place it in the north east corner of the ro (open, P1)
+- [MAPEDIT.1335](docs/tasks/backlog/mapedits/MAPEDIT.1335.md) may be move this room next to the rooms with exit D into it and just lower it a little bit. Like pla (open, P1)
+- [MAPEDIT.1336](docs/tasks/backlog/mapedits/MAPEDIT.1336.md) this valley does not have to be that deep down (open, P1)
+- [MAPEDIT.1337](docs/tasks/backlog/mapedits/MAPEDIT.1337.md) move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern (open, P1)
+- [MAPEDIT.1338](docs/tasks/backlog/mapedits/MAPEDIT.1338.md) the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered (open, P1)
+- [MAPEDIT.1339](docs/tasks/backlog/mapedits/MAPEDIT.1339.md) leaving the village from the south leaves you visually still standing in the village. I guess the vi (open, P1)
+- [MAPEDIT.1340](docs/tasks/backlog/mapedits/MAPEDIT.1340.md) this room could be moved east and take a whole room space (open, P1)
+- [MAPEDIT.1341](docs/tasks/backlog/mapedits/MAPEDIT.1341.md) the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector spa (open, P1)
+- [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
+- [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
+- [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
+- [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
+- [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
+- [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
+- [MAPEDIT.1348](docs/tasks/backlog/mapedits/MAPEDIT.1348.md) move this room 1west (open, P1)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2643 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=35; open=1082; parked=17; superseded=154.
+Accounting: 2664 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=35; open=1103; parked=17; superseded=154.

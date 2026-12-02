@@ -216,3 +216,21 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-08, request e0fd7808c8cf245a9ca3bfb38bb7e9c2, 2026-12-01 20:41, room A Granite Passage (5594): "exit down is quite broken. square opening around the exit down. stair is ok"; picture <keep>/finds/request-pictures/e0fd7808c8cf245a9ca3bfb38bb7e9c2.webp.
+- REQ-10, request 3925be6ecc236f9aabc01ba5dfaaca13, 2026-12-01 20:52, room Natural Entryway (14554): "another exit down broken, though probably just not finished"?"; picture <keep>/finds/request-pictures/3925be6ecc236f9aabc01ba5dfaaca13.webp.
+- REQ-13, request e9451e932eb7d7e928cb48a6c2714c34, 2026-12-01 20:54, room At the Castle Wall (11426): "the exits up are not attached to the walls"; picture <keep>/finds/request-pictures/e9451e932eb7d7e928cb48a6c2714c34.webp.
+- REQ-24, request 5c88f053f3fc4794da95432597304f9a, 2026-12-01 21:12, room Submerged Cavern (109292): "exit up is just this opening, no ladder, no rope, nothing"; picture <keep>/finds/request-pictures/5c88f053f3fc4794da95432597304f9a.webp.
+- REQ-28, request 4ad587c2ed0017f777df79cb4b65fe29, 2026-12-01 21:19, room Deep in the Tangle (106813): "When coming from the south, i end up like this in almost the very west south corner of the room"; picture <keep>/finds/request-pictures/4ad587c2ed0017f777df79cb4b65fe29.webp.
+- REQ-29, request c44b79f8b34377b1386d708d722aef56, 2026-12-01 21:19, room Hidden Courtyard (107213): "same issue here. when i come into the room, i end up in south west corner"; picture <keep>/finds/request-pictures/c44b79f8b34377b1386d708d722aef56.webp.
+- REQ-30, request 0519b5c828b94f9ce95bf83ab9c8594e, 2026-12-01 21:20, room Hidden Courtyard (107213): "and when i leave the instance, from N or E i end up in north eastern corner"; picture <keep>/finds/request-pictures/0519b5c828b94f9ce95bf83ab9c8594e.webp.
+- REQ-63, request bfd96b2fce2929586317050f92b83700, 2026-12-01 22:13, room Under the High Cliffs (7211): "exit down does not open up"; picture <keep>/finds/request-pictures/bfd96b2fce2929586317050f92b83700.webp.
+- REQ-70, request dbdede51c5e55b3a5f5d7d8ae894a0fc, 2026-12-01 22:24, room Dark, Cramped Cavern (119261): "nice opening down ..."; picture <keep>/finds/request-pictures/dbdede51c5e55b3a5f5d7d8ae894a0fc.webp.
+- REQ-74, request d09a279d1c0deb157eab54bb755dccbc, 2026-12-01 22:34, room Shadowy Lake (14640): "Exit down is not designated. At least an arrow down should be pointing here"; picture <keep>/finds/request-pictures/d09a279d1c0deb157eab54bb755dccbc.webp.
+- REQ-82, request 1079f41023c977bc8387ff3fa70a82e1, 2026-12-01 22:48, room Pebbled Path (8536): "When doing such a long room, place the players in the same zone when they arrive. right now the players end up everywhere across the place"; picture <keep>/finds/request-pictures/1079f41023c977bc8387ff3fa70a82e1.webp.

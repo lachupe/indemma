@@ -104,3 +104,11 @@ FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
 Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
 round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
 Blockers / unverified: no picture yet (after the package's bake: 6858/6860 with Trix in frame, an ABR ice run, a Moria hewn hall).
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-26, request 36838477a2b1881adddc02c79cf4bbca, 2026-12-01 21:16, room Tunnel around a Huge, Gnarled Trunk (107037): "No, no, no - all this tunnels are huge gnarled TRUNKS. Not rock. This whole place is above ground in the air in tops of the trees. If you do a tunnel, then do it rood trunk like."; picture <keep>/finds/request-pictures/36838477a2b1881adddc02c79cf4bbca.webp.
