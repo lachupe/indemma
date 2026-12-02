@@ -252,8 +252,13 @@ class WaysStandLevel(unittest.TestCase):
             f = StoreyField(p, 0)
             a = p.way_spots[("1", direction)]
             b = ways.hole_box(a) if direction == "down" else ways.piece_box("up", a)
-            X, Y = np.meshgrid(np.linspace(r.centre[0] + b[0], r.centre[0] + b[2], 7), np.linspace(r.centre[1] + b[1], r.centre[1] + b[3], 7))
-            ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor
+            grow = 1.0      # a stair's foot lands just past its footprint (109529): level a unit round it too
+            X, Y = np.meshgrid(np.linspace(r.centre[0] + b[0] - grow, r.centre[0] + b[2] + grow, 9),
+                               np.linspace(r.centre[1] + b[1] - grow, r.centre[1] + b[3] + grow, 9))
+            x0, y0, x1, y1 = r.centre[0] + b[0], r.centre[1] + b[1], r.centre[0] + b[2], r.centre[1] + b[3]
+            past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
+            inside = (f(X, Y) < 0.0) & (past <= grow)
+            ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
             self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
             self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))
 

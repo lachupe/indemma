@@ -213,6 +213,10 @@ def floor_field(f, X, Y, CF, seed):
 # way_floor()) and its top stood 0.4 to 0.7 over its storey (105740, 105370, 100835). The ground lies level over every way's footprint,
 # up and down, and comes up again over WAY_LEVEL round it.
 WAY_LEVEL = 1.5
+# A way is stepped onto from beside its footprint: a stair's foot lands just past it (the game lays the flight's foot on the drawn
+# ground, GroundWayBuilder.laid_stair()); 109529's rock-cut steps stood 0.67 over their floor (ways_ends_smoke STAIRS). The ground stays
+# level WAY_APRON round the footprint before it starts to rise.
+WAY_APRON = 1.2
 
 
 def stands_flat(f, X, Y):
@@ -227,7 +231,7 @@ def stands_flat(f, X, Y):
         bx = ways.hole_box(anchor) if direction == "down" else ways.piece_box("up", anchor)
         x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]
         past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
-        out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))
+        out = np.minimum(out, np.clip((past - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
     for x0, y0, x1, y1 in thresholds(f):
         past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
         out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))
