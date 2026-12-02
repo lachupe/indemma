@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import math
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 CITY_TERRAIN = "CITY"
 CITY_LANDMARKS = ("settlement", "fortress")
 TOWN_ICONS = ("town", "village")          # a miniature drawn on the land (heights doors list): the cells it stands on are the city's footprint

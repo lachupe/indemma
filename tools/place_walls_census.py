@@ -58,7 +58,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import side_miniature as smi      # noqa: E402  (FEAT.216: the miniatures and the along rule, the side pass's own)
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
 OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
 STEP = 0.25                     # units: the step the side's line is sampled at

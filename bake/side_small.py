@@ -80,7 +80,7 @@ def model_rooms(world, edges):
     return out
 
 
-GRID = 16.0                 # Grid.SIZE: room units a cell
+from bake.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
 WALL_OUT = 0.9              # Smial.WALL_OUT: MapRoof grows each room's rectangle by it before it fits the model (build_turf_model())
 HOUSE_TALLEST = 4.15 + 4.2  # SmialModel.HOUSE_TALLEST (MapRoof.BASE + RISE): no house model stands taller
 REACH = 1.0                 # decision 9 (batch D4b, decided by Fable 2026-11-26): a side is the model's only where its drawn footprint comes this near

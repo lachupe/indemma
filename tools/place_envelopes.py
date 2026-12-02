@@ -46,7 +46,7 @@ BRIEFS = os.path.join(ROOT, 'data', 'world', 'special_places_briefs.jsonl')
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'places_envelopes.json')
 MAP = store_paths.map_path()
 NOTE = 'envelope (tools/place_envelopes.py, FEAT.29)'
-ROOM = 16.0                      # Grid.SIZE: a room's side in world units
+from bake.grid import CELL_UNITS as ROOM  # noqa: E402  (FIX.800: the one home; Grid.SIZE: a room's side in world units)
 
 # OverlaySchema's vocabulary of the field `envelope` (ENVELOPE_*); kept the same there.
 PRESETS = ('cavern', 'hall', 'chasm')

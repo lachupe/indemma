@@ -47,7 +47,7 @@ from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_small
 
-LEVEL_HEIGHT = 4.6           # Grid.LEVEL_HEIGHT: a storey's step
+from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a room row's wall letters
 COURSE = "-"                  # FrameGeometry.LETTER: the land's course on the side
 RING = "r"                    # FrameGeometry.LETTER: the side a palisade ring stands on (rings_of())

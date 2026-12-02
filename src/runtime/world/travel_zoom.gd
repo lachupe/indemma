@@ -38,7 +38,7 @@ extends RefCounted
 ## A position that is not known.
 const NOWHERE := Vector3(INF, INF, INF)
 ## A room is this many units across (Grid.SIZE).
-const ROOM: float = 16.0
+const ROOM: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 ## How far back the pace is judged, in milliseconds.
 const WINDOW_MS: int = 4000
 ## Moving steadily: at least this many steps in the window, the last two no more than this apart.

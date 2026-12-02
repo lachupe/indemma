@@ -57,7 +57,7 @@ ANGLE_BROAD = 45.0          # a broad ridge's flank (Fable R4: broad 45-60): a c
 LEAST_ANGLE = {"hill": ANGLE_EARTH, "canyon": ANGLE_SHEER, "fall": ANGLE_SHEER, "cliff": ANGLE_EARTH, "bank": ANGLE_BANK,
                "ridge": ANGLE_BROAD}
 CREST_HALF = 1.0            # units either side of an arete's line held as its knife edge (one fine point: an edge, not a strip)
-UNITS = 16.0                # units a cell
+from bake.grid import CELL_UNITS as UNITS  # noqa: E402  (FIX.800: the one home; units a cell)
 RIM_HOLD = 2.0              # units of a sharp face's rim lip held at the rim past the wall's top (the edge stays an edge)
 FREE, BED, WALL, LIP = 0, 1, 2, 3       # sweep()'s parts of a cross-section
 CORNER_END = 2.0            # units from an end of the shared side within which the corner rule (CORNER_CLEAR) still holds: a point of the grid

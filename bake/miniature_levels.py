@@ -29,7 +29,7 @@ import statistics
 
 STAND_SINK_TOL = 0.05     # a lifted room's stand more than this below its solved plane sinks it under its own land: the stand does not fit
 
-STOREY = 4.6              # Grid.LEVEL_HEIGHT: the client stands a room of storey s at its baked floor + s * STOREY (GroundHeight.stand_height())
+from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: the client stands a room of storey s at its baked floor + s * STOREY (GroundHeight.stand_height()))
 
 LIFT_OFF_LAND = 0.25      # GroundHeight.LIFT_OFF_LAND: a room lifted off its ground by more is not the land under the space
 

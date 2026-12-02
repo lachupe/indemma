@@ -31,7 +31,7 @@ SHEER, KNIFE, BROAD = 84.0, 74.0, 52.0   # face degrees (R4: sheer 84, narrow/kn
 STEP = {'n': (0, 1), 'e': (1, 0), 's': (0, -1), 'w': (-1, 0)}
 OPPOSITE = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e'}
 DIAGONAL = {'northeast': 'ne', 'northwest': 'nw', 'southeast': 'se', 'southwest': 'sw'}
-STOREY = 4.6                             # metres (land_heights.STOREY_FALLBACK_M), for the vantage count
+from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; metres (land_heights.STOREY_FALLBACK_M), for the vantage count)
 PASS_KINDS = ('mountain_pass',)
 GENTLE_KINDS = ('gentle_slope',)         # sd-2 side kinds that say the side slopes gently: a crest never stands a face there
 

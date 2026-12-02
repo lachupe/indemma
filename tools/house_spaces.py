@@ -20,7 +20,7 @@ sys.path[:0] = [ROOT, HERE]
 
 import gem_spec  # noqa: E402
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 PILOT = {"11344", "11230", "11331", "11360", "11394", "11404"}       # wave 0
 WAVES = ("shire", 1, 2, 3)                                                   # THE SCOPE LINE: the waves written besides the pilot; 3 added 2026-11-28 (the user: "land the pads fixes")
 WAVE_DATA = os.path.join(HERE, "place_by_hand", "house_waves.json")  # each building's place, type and seat (tools/house_waves.py, its dry run)

@@ -1073,6 +1073,9 @@ class BakeConstantsOnce(unittest.TestCase):
         self.assertEqual(constant("src/shared/map/height/map_elevation.gd", "GRID_WALK"), grid.STEP_MAX)
         self.assertEqual(constant("src/shared/map/height/map_elevation.gd", "GRID_STEEP"), grid.CLIMB_MAX)
         self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.STEEP_MIN)
+        # FIX.800 step 4: the bake's one home of a storey and a cell, every Python copy imports them
+        self.assertEqual(constant("src/shared/core/grid.gd", "LEVEL_HEIGHT"), grid.LEVEL_HEIGHT)
+        self.assertEqual(constant("src/shared/core/grid.gd", "SIZE"), grid.CELL_UNITS)
 
     def test_no_copies_of_the_constants(self):
         """The bake's Python holds none of the numbers bake/grid.py owns, nor a second `shift`, union-find `root` or water-terrain table."""

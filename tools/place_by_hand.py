@@ -100,7 +100,7 @@ ROOT = store_paths.ROOT
 # The hand layer: data/overlays/spaces.json until FEAT.83's rekey renamed it layout_hand.json (overlay schema 4).
 LAYER = os.environ.get("PLACE_BY_HAND_LAYER") or os.path.join(ROOT, "data", "overlays", "layout_hand.json")
 # A cell is this many room units across (a schema-3 footprint's `at` and `size` are in units, a Portal's in cells).
-UNITS = 16.0
+from bake.grid import CELL_UNITS as UNITS  # noqa: E402  (FIX.800: the one home)
 MAP = store_paths.map_path()
 
 
