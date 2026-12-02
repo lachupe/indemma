@@ -41,6 +41,7 @@ func run() -> void:
 	icon_checks()
 	dark_keep_checks()
 	place_model_checks()
+	in_place_checks()
 	end_test(1 if failed else 0)
 
 func look_checks() -> void:
@@ -65,7 +66,7 @@ func look_checks() -> void:
 		["house", "house", false, false, "eriador", "A Small Barn", "", "barn"],
 		["house", "house", false, false, "anduin", "A Burnt Down House", "", "ruined_house"],
 		["gate", "gate", false, false, "mirkwood", "Orkish Outpost", "", "evil"],
-		["house", "house", false, false, "shire", "A House", "", ""],
+		["house", "house", false, false, "shire", "A House", "", "hobbit_house"],
 		["tower", "tower", false, false, "shire", "Living Room", "", "cottage"],
 		["gate", "gate", false, false, "shire", "The Guard House", "", "cottage"],
 		["house", "house", false, false, "rivendell", "A House", "", "elven_house"],
@@ -119,12 +120,12 @@ func look_checks() -> void:
 	for region: String in ["eriador", "anduin", "rohan", "dunland", "lorien", "misty_mountains", ""]:
 		for name: String in ["A House", "Inside", "Humble Home", "Hunter's Cot", "The Hall"]:
 			check(DoorLook.entrance_model("house", "house", false, false, region, name, "") != "cottage", "%s in %s is no town cottage" % [name, region])
-	# Every look the chooser can give a house has an installed piece to draw it (EntranceModels.pieces_of()).
+	# Every look the chooser can give a house has an installed piece to draw it (DoorLook.pieces_of()).
 	for family: Array in DoorLook.HOUSE_FAMILIES:
-		check(not EntranceModels.pieces_of(str(family[1])).is_empty() or str(family[1]) == "cave_door", "the look %s has a piece" % family[1])
+		check(not DoorLook.pieces_of(str(family[1])).is_empty() or str(family[1]) == "cave_door", "the look %s has a piece" % family[1])
 	for look: String in ["cabin", "dunland_house", "elven_house", "cottage", "ruined_house"]:
-		check(not EntranceModels.pieces_of(look).is_empty(), "the look %s has a piece" % look)
-	check(not "entrance_tudor_cottage" in EntranceModels.pieces_of("cottage"), "the Tudor cottage is never chosen")
+		check(not DoorLook.pieces_of(look).is_empty(), "the look %s has a piece" % look)
+	check(not "entrance_tudor_cottage" in DoorLook.pieces_of("cottage"), "the Tudor cottage is never chosen")
 	# No cottage in a city's street (FEAT.116, ADR 0128): the front way of a house there takes its own shape; out of a city the cottage.
 	var house_facts: Dictionary = {"front_way": true, "icon": "house", "kind": "house", "name": "A House", "region": "eriador"}
 	check(DoorLook.entrance_model_of(house_facts) == "cabin", "a house out of a town and a city: a Mannish cabin, never the town cottage")
@@ -152,34 +153,34 @@ func look_checks() -> void:
 	check(outside.is_empty(), "the evil gate stands in no place that is not evil: %s" % [outside])
 
 func piece_checks() -> void:
-	var ruin: Array[String] = EntranceModels.pieces_of("ruin")
-	var evil: Array[String] = EntranceModels.pieces_of("evil")
-	var tower: Array[String] = EntranceModels.pieces_of("tower")
+	var ruin: Array[String] = DoorLook.pieces_of("ruin")
+	var evil: Array[String] = DoorLook.pieces_of("evil")
+	var tower: Array[String] = DoorLook.pieces_of("tower")
 	# Four since 2026-10-08: the laptop's batch 3 added the carved ruined gate and the ruin's arched stair.
 	# Five since 2026-10-10: the crumbling stone archway.
 	check(ruin == (["entrance_stone_archway", "single_arch_stone_mossy", "single_gate_ruined_carved", "single_ruin_stairs_arched", "stair_passageway_ruin"] as Array[String]), "the ruins: %s" % [ruin])
 	check(evil == (["orc_skull_arch"] as Array[String]), "the evil gate: %s" % [evil])
-	check(EntranceModels.pieces_of("castle").is_empty(), "no castle look: %s" % [EntranceModels.pieces_of("castle")])
+	check(DoorLook.pieces_of("castle").is_empty(), "no castle look: %s" % [DoorLook.pieces_of("castle")])
 	# The user's imports of 2026-10-10: the grey stone watchtower in place of most white towers, the overgrown one for
 	# a ruin, the gatehouses for guardposts, the two-storey cottages for houses, the rock face with a door for a cave.
 	# Two since 2026-10-16: the slim Stonewatch Tower of the user's 2026-10-11 downloads.
 	check(tower == (["entrance_stone_watchtower", "entrance_stonewatch_tower"] as Array[String]), "the towers: %s" % [tower])
-	check(EntranceModels.pieces_of("white_tower") == (["entrance_stone_watchtower"] as Array[String]), "the white tower: %s" % [EntranceModels.pieces_of("white_tower")])
-	check(EntranceModels.pieces_of("ruined_tower") == (["entrance_overgrown_watchtower"] as Array[String]), "the ruined tower: %s" % [EntranceModels.pieces_of("ruined_tower")])
-	check(EntranceModels.pieces_of("guardpost") == (["entrance_gatehouse_door", "entrance_timber_gatehouse"] as Array[String]), "the guardposts: %s" % [EntranceModels.pieces_of("guardpost")])
+	check(DoorLook.pieces_of("white_tower") == (["entrance_stone_watchtower"] as Array[String]), "the white tower: %s" % [DoorLook.pieces_of("white_tower")])
+	check(DoorLook.pieces_of("ruined_tower") == (["entrance_overgrown_watchtower"] as Array[String]), "the ruined tower: %s" % [DoorLook.pieces_of("ruined_tower")])
+	check(DoorLook.pieces_of("guardpost") == (["entrance_gatehouse_door", "entrance_timber_gatehouse"] as Array[String]), "the guardposts: %s" % [DoorLook.pieces_of("guardpost")])
 	# Not the moss cottage, kept for real named places (the user, 2026-10-10).
 	# Six since 2026-10-16: the Medieval, Tudor, residential and gabled timber houses of the user's 2026-10-11 downloads.
-	check(EntranceModels.pieces_of("cottage") == (["entrance_cozy_cottage", "entrance_gabled_timber_house", "entrance_medieval_cottage", "entrance_timbered_house"] as Array[String]), "the town cottages (no Tudor, no bare doorway: the entrance review, 2026-12-02): %s" % [EntranceModels.pieces_of("cottage")])
-	check(EntranceModels.pieces_of("named_house") == (["entrance_cozy_cottage"] as Array[String]), "the moss cottage for named places: %s" % [EntranceModels.pieces_of("named_house")])
-	check(EntranceModels.pieces_of("cave_door") == (["entrance_cave_door"] as Array[String]), "the cave door: %s" % [EntranceModels.pieces_of("cave_door")])
+	check(DoorLook.pieces_of("cottage") == (["entrance_cozy_cottage", "entrance_gabled_timber_house", "entrance_medieval_cottage", "entrance_timbered_house"] as Array[String]), "the town cottages (no Tudor, no bare doorway: the entrance review, 2026-12-02): %s" % [DoorLook.pieces_of("cottage")])
+	check(DoorLook.pieces_of("named_house") == (["entrance_cozy_cottage"] as Array[String]), "the moss cottage for named places: %s" % [DoorLook.pieces_of("named_house")])
+	check(DoorLook.pieces_of("cave_door") == (["entrance_cave_door"] as Array[String]), "the cave door: %s" % [DoorLook.pieces_of("cave_door")])
 	var elsewhere: bool = false
 	for look: String in ["ruin", "tower", "white_tower", "ruined_tower", "guardpost", "cottage", "cave_door"]:
-		elsewhere = elsewhere or "orc_skull_arch" in EntranceModels.pieces_of(look)
+		elsewhere = elsewhere or "orc_skull_arch" in DoorLook.pieces_of(look)
 	check(not elsewhere, "the skull arch is of no other look")
-	for piece: String in ruin + evil + tower + EntranceModels.pieces_of("guardpost") + EntranceModels.pieces_of("cottage") \
-			+ EntranceModels.pieces_of("ruined_tower") + EntranceModels.pieces_of("white_tower") + EntranceModels.pieces_of("cave_door"):
+	for piece: String in ruin + evil + tower + DoorLook.pieces_of("guardpost") + DoorLook.pieces_of("cottage") \
+			+ DoorLook.pieces_of("ruined_tower") + DoorLook.pieces_of("white_tower") + DoorLook.pieces_of("cave_door"):
 		check(ResourceLoader.exists(NatureKit.path_of(piece)), "%s is installed: %s" % [piece, NatureKit.path_of(piece)])
-	check(EntranceModels.pieces_of("nothing").is_empty(), "no look, no piece")
+	check(DoorLook.pieces_of("nothing").is_empty(), "no look, no piece")
 	# The file of the imported pieces is read once and held (NatureKit.IMPORTED): read through load() and held by
 	# nobody it was parsed again at every question, 1.6 ms a time and a dozen times a Meshy prop (2026-10-08).
 	NatureKit.entry_of("entrance_stone_watchtower")
@@ -327,11 +328,11 @@ func dark_tower(size: Vector2, facing: float = 0.0) -> Dictionary:
 
 func dark_keep_checks() -> void:
 	var keep: String = "entrance_dark_keep"
-	check(EntranceModels.pieces_of("dark_keep") == ([keep] as Array[String]) and ResourceLoader.exists(NatureKit.path_of(keep)),
-		"the dark keep is installed, the one piece of its look: %s" % [EntranceModels.pieces_of("dark_keep")])
+	check(DoorLook.pieces_of("dark_keep") == ([keep] as Array[String]) and ResourceLoader.exists(NatureKit.path_of(keep)),
+		"the dark keep is installed, the one piece of its look: %s" % [DoorLook.pieces_of("dark_keep")])
 	var elsewhere: bool = false
 	for look: String in ["ruin", "tower", "evil"]:
-		elsewhere = elsewhere or keep in EntranceModels.pieces_of(look)
+		elsewhere = elsewhere or keep in DoorLook.pieces_of(look)
 	check(not elsewhere, "the dark keep is of no other look")
 	var wide := Vector2(48.0, 48.0)
 	check(DoorLook.dark_keep(dark_tower(wide)), "a dark tower on 3 x 3 cells takes the dark keep (the bake's rule)")
@@ -446,3 +447,29 @@ func place_model_checks() -> void:
 		"With a place's look it is drawn half way into the land's palette: saturation %s" % [shaded.get_shader_parameter("saturation") if shaded != null else "none"])
 	plain.free()
 	toned.free()
+
+## FIX.797 step 3b: a building drawn where it stands takes the one chooser's model (DoorLook.in_place_model()), and in the Shire its words say
+## whether it is a hole or an above-ground hobbit house (the Coordinator for the user, 2026-12-03: "hole, burrow, bank, smial -> smial;
+## house, cottage, inn -> the hobbit house family").
+func in_place_checks() -> void:
+	for case: Array in [["Bag End", "a hobbit hole dug into the hill", "smial"], ["A Burrow", "", "smial"], ["Under the Green Bank", "", "smial"],
+			["A House", "", "hobbit_house"], ["A Hobbit Cottage", "", "hobbit_house"], ["The Green Dragon Inn", "", "hobbit_house"],
+			["The Old Mill", "", "mill"], ["A Barn", "", "barn"], ["A Path", "", ""]]:
+		var got: String = DoorLook.house_look("shire", (str(case[0]) + " " + str(case[1])).to_lower())
+		check(got == str(case[2]), "Shire %s: %s, not %s" % [case[0], case[2], got])
+	check(DoorLook.house_look("eriador", "a hobbit hole") == "smial", "out of the Shire a hobbit's word is still a smial")
+	var houses: Array[String] = DoorLook.pieces_of("hobbit_house")
+	check(not houses.is_empty(), "the hobbit house has installed pieces")
+	for piece: String in houses:
+		check(not piece in DoorLook.pieces_of("smial"), "%s is a house above ground, no hole" % piece)
+	var one: String = DoorLook.in_place_model("house", "eriador", "A Small Farmhouse", "", "mume:1")
+	check(one.begins_with("res://") and ResourceLoader.exists(one), "a building in place takes an installed model: %s" % one)
+	check(DoorLook.in_place_model("house", "eriador", "A Small Farmhouse", "", "mume:1") == one, "one building, one model, every time")
+	check(DoorLook.path_of_piece(DoorLook.pieces_of("farm")[0]).begins_with("res://"), "a piece's file")
+	var farms: Array[String] = []
+	for piece: String in DoorLook.pieces_of("farm"):
+		farms.append(DoorLook.path_of_piece(piece))
+	check(one in farms, "its words name a farm, so a farm's piece: %s" % one)
+	check(DoorLook.in_place_model("house", "eriador", "A Path", "", "mume:1").is_empty(), "words of no building: no model")
+	var tower: String = DoorLook.in_place_model("tower", "eriador", "An Old Watchtower", "", "mume:2")
+	check(tower in DoorLook.pieces_of("tower").map(func(p: String) -> String: return DoorLook.path_of_piece(p)), "a tower in place is a tower: %s" % tower)

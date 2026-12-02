@@ -317,11 +317,48 @@ static func house_inside(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Ar
 static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
 		return ""
-	var path: String = str(overlay.resolve(catalogue, room).get("house_model", ""))
+	var said: Dictionary = overlay.resolve(catalogue, room)
+	var path: String = str(said.get("house_model", ""))
 	if not path.is_empty() and ResourceLoader.exists(path):
 		return path
+	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
+	if not in_place.is_empty():
+		return in_place_model(catalogue, overlay, room, in_place)
 	var one: Array[String] = [room]
 	return hut_model(catalogue, overlay, one)
+
+## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
+## (DoorLook.in_place_model()) for the words and region of all its rooms (in_place_rooms()), seeded by the building's `with`, so every
+## room of it, the game's MapRoof and the bake's pads (settle house_floors, EdgeTable.building_models()) take the same file.
+static func in_place_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, said: Dictionary) -> String:
+	var rooms: Array[String] = in_place_rooms(catalogue, overlay, room, str(said.get("with", "")))
+	var names: PackedStringArray = []
+	var words: PackedStringArray = []
+	for id: String in rooms:
+		names.append(str(catalogue.field(id, "name", "")))
+		words.append(str(catalogue.field(id, "description", "")))
+	return DoorLook.in_place_model(str(said.get("icon", "")), region_around(catalogue, overlay, rooms), " ".join(names), " ".join(words),
+		str(said.get("with", "")))
+
+## The rooms of the building drawn in place that `room` is part of: it and every room a way joins to it whose `house_in_place` names the
+## same building (`with`), sorted. Two buildings side by side stay two.
+static func in_place_rooms(catalogue: MapCatalogue, overlay: MapOverlay, room: String, building: String) -> Array[String]:
+	var found: Dictionary = {room: true}
+	var queue: Array[String] = [room]
+	while not queue.is_empty():
+		var at: String = queue.pop_back()
+		for direction: Variant in TypedRead.dict(catalogue.rooms[at], "exits"):
+			for next: String in catalogue.targets(at, str(direction)):
+				if found.has(next):
+					continue
+				if str(TypedRead.dict(overlay.resolve(catalogue, next), "house_in_place").get("with", "")) == building:
+					found[next] = true
+					queue.append(next)
+	var out: Array[String] = []
+	for id: Variant in found:
+		out.append(str(id))
+	out.sort()
+	return out
 
 ## The regions where a house is ever a hole in a hill: the Shire's. Hobbits belong to the Shire, and a
 ## hut in the Blue Mountains or Dunland whose words mention a hole, a burrow or an earthen floor is a hut.

@@ -24,18 +24,6 @@ const CITY_PIECES: Array[String] = ["town", "village"]
 ## How tall a model of a look stands at the most where its piece names nothing (its `entrance.tallest`), in units.
 const TALLEST: float = 8.0
 
-## The installed pieces that may draw a place of `look` (their `entrance.looks` in data/props/imported_pieces.json), by
-## name.
-static func pieces_of(look: String) -> Array[String]:
-	var found: Array[String] = []
-	var pieces: Dictionary = NatureKit.imported_pieces()
-	for piece: String in pieces:
-		var entrance: Dictionary = (pieces[piece] as Dictionary).get("entrance", {})
-		if look in (entrance.get("looks", []) as Array) and ResourceLoader.exists(NatureKit.path_of(piece)):
-			found.append(piece)
-	found.sort()
-	return found
-
 ## The look a piece was chosen for (its first), and the most it stands tall, in units.
 static func look_of_piece(piece: String) -> String:
 	var looks: Array = (NatureKit.entry_of(piece).get("entrance", {}) as Dictionary).get("looks", [])

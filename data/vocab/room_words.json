@@ -163,7 +163,7 @@
 	"settlements.DUNLAND_LODGE": "(?i)\\b(?:lodge|longhouse|home)\\b",
 	"settlements.TENT": "(?i)\\btents?\\b",
 	"settlements.BRONZE_GATE": "(?i)\\bbronze,?\\s+gates?\\b",
-	"smial.HOLE_WORDS": "\\b(?:hobbit[- ]?holes?|holes?|smials?|burrows?|round (?:door|window)s?|dug into|under the hill|hillside|earthen|tunnel(?:s|led)?)\\b",
+	"smial.HOLE_WORDS": "\\b(?:hobbit[- ]?holes?|holes?|smials?|burrows?|banks?|round (?:door|window)s?|dug into|under the hill|hillside|earthen|tunnel(?:s|led)?)\\b",
 	"smial.HOME_WORDS": "(?i)\\b(?:hobbit[- ]?holes?|smials?)\\b",
 	"smial.HOUSE_WORDS": "\\b(?:sheds?|storage|farm ?house|stone (?:house|cottage|building)|brick|mill|windmill|barn|inn|tavern|taproom|pub|alehouse|bar|beer|ale|store|shop|emporium|counter|goods|hall|tower|mathom|stables?|smithy|forge|workshop|guard ?house|post office|jail)\\b",
 	"space_rules_map.DEATH_FALL": "(?i)\\b(fall\\w*|fell|plummet\\w*|plung\\w*|hurtl\\w*|tumbl\\w*|toppl\\w*|splat|impact|far below|far down|jump\\w*|descent|bottom of|you down|lands? on)\\b",

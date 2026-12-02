@@ -193,31 +193,45 @@ def wave_written(room, held, hand, ours):
     return held is not None and room not in hand and held in ours
 
 
+IN_PLACE_ICON = {"tower": "tower", "temple": "chapel", "crypt": "chapel", "hut": "hut", "tent": "hut", "dugout": "hut", "tree home": "hut"}
+
+
+def in_place_flag(row, key_of):
+    """The `house_in_place` a room of an `in place` row takes (FIX.797 step 3b, OverlaySchema): what the building is read as (`icon`, by the row's
+    kind: IN_PLACE_ICON, else a house) and which building it is (`with`: the overlay key of its first room). Never a model: the game's one chooser
+    picks it (Settlements.building_model(), DoorLook.in_place_model()). None where the first room has no key."""
+    first = min(row["rooms"], key=int)
+    return {"icon": IN_PLACE_ICON.get(row.get("kind", ""), "house"), "with": key_of[first]} if first in key_of else None
+
+
 def place_in_place(layer, rows, key_of, hand, ours):
-    """write_in_place()'s rooms on `layer`: each room of an `in place` row of `rows` takes the row's model where it holds none or the waves' own
-    (wave_written()); a person's model stays. The number of rooms changed: a second run changes none."""
+    """write_in_place()'s rooms on `layer`: each room of an `in place` row of `rows` takes the row's `house_in_place` (in_place_flag()) where it holds no
+    model or the waves' own (wave_written(), which it then loses); a person's model stays and takes no flag. The number of rooms changed: a second run
+    changes none."""
     changed = 0
     for row in rows:
+        flag = in_place_flag(row, key_of)
         for room in row["rooms"]:
             key = key_of.get(room)
-            if key is None:
+            if key is None or flag is None:
                 print("house_spaces: %s has no overlay key, left as it is" % room, file=sys.stderr)
                 continue
             line = layer["rooms"].setdefault(key, {})
             held = line.get("house_model")
-            if (held is None or wave_written(room, held, hand, ours)) and held != row["model"]:
-                line["house_model"] = row["model"]
+            if held is not None and not wave_written(room, held, hand, ours):
+                continue
+            if held is not None or line.get("house_in_place") != flag:
+                line.pop("house_model", None)
+                line["house_in_place"] = flag
                 changed += 1
-            elif not line:
-                del layer["rooms"][key]
     return changed
 
 
 def write_in_place():
-    """Each `in place` building's rooms get its model as their hand `house_model` (MapRoof.named_house_model() stands it over them, the side bake lays no
-    kit wall there): nothing else of the room changes, so no floor moves. A room a hand gave a model keeps it; one the waves gave a model takes the
-    row's model of today (FIX.736, wave_written()). A building that became a place of its own (a proposed instance) loses the model the waves gave its rooms; one whose every way leads into a place (`joins`) is added to that place's
-    hand line. Safe to run again."""
+    """Each `in place` building's rooms get their hand `house_in_place` (in_place_flag(); the game's one chooser picks the model MapRoof stands over
+    them, the side bake lays no kit wall there): nothing else of the room changes, so no floor moves. A room a hand gave a model keeps it; one the waves
+    gave a model loses it for the flag (FIX.736 wave_written(), FIX.797 step 3b). A building that became a place of its own (a proposed instance)
+    loses what the waves gave its rooms; one whose every way leads into a place (`joins`) is added to that place's hand line. Safe to run again."""
     import place_by_hand as hand
     from bake import mapxml, paths, story
     map_path = mapxml.default_map()
@@ -232,8 +246,9 @@ def write_in_place():
     for row in moved_rows():
         for room in row["rooms"]:
             line = layer["rooms"].get(key_of.get(room))
-            if isinstance(line, dict) and wave_written(room, line.get("house_model"), chosen, ours):
-                del line["house_model"]
+            if isinstance(line, dict) and (wave_written(room, line.get("house_model"), chosen, ours) or "house_in_place" in line):
+                line.pop("house_model", None)
+                line.pop("house_in_place", None)
                 changed += 1
                 if not line:
                     del layer["rooms"][key_of[room]]

@@ -874,6 +874,11 @@ const HOUSE_FAMILIES: Array[Array] = [
 ]
 ## The Shire, where a tower or a guard post is a two-storey cottage.
 const SHIRE_REGIONS: Array[String] = ["shire", "buckland"]
+## The Shire's above-ground hobbit house (the pieces of look `hobbit_house`), and the families it stands for there (house_look()).
+const HOBBIT_HOUSE: String = "hobbit_house"
+const SHIRE_HOUSE_LOOKS: Array[String] = ["smial", "inn", "cabin"]
+## The pieces' catalogue (pieces_of()).
+const PIECES_FILE: String = "res://data/props/imported_pieces.json"
 
 ## Whether another way into a place is a fort's gate (FORT_GATE, a gate in a wall): the place is a keep or its name
 ## calls it a castle (entrance_models.CASTLE_WORDS), and the room the way leads into or leaves names the fort or its gate (FORT_DOOR_WORDS).
@@ -919,21 +924,60 @@ static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, r
 ## are the default, and in my opinion they are the worst"): the first family its words name (HOUSE_FAMILIES, in order), "" where it is
 ## no building at all (a road, a lawn, a bridge: its own shape), else by its people: the town's house in a town (TOWN_REGIONS), the
 ## Dunlendings' round house, the Elves' house, the Shire's own shape, a Mannish cabin. The town cottage is never a fallback elsewhere.
+## In the Shire (SHIRE_REGIONS) not every hobbit's house is a hole (the Coordinator for the user, 2026-12-03: "pick by the words (hole,
+## burrow, bank, smial -> smial; house, cottage, inn -> the hobbit house family)"): words of a hole (smial.HOLE_WORDS, the one list
+## Settlements.is_smial() reads) make it a smial; a house, a cottage, an inn or no word of its own the above-ground hobbit house
+## (SHIRE_HOUSE_LOOKS -> "hobbit_house"); a mill, a barn, a farm, a tent keep their families.
 static func house_look(region: String, said: String) -> String:
+	var shire: bool = region in SHIRE_REGIONS
+	if shire and WordLists.rx("smial.HOLE_WORDS").search(said) != null:
+		return "smial"
 	for family: Array in HOUSE_FAMILIES:
 		if _said(str(family[0]), said):
-			return str(family[1])
+			return HOBBIT_HOUSE if shire and str(family[1]) in SHIRE_HOUSE_LOOKS else str(family[1])
 	if _said("entrance_models.NOT_BUILDING_WORDS", said):
 		return ""
+	if shire:
+		return HOBBIT_HOUSE
 	if region in TOWN_REGIONS:
 		return "cottage"
 	if region in DUNLAND_REGIONS:
 		return "dunland_house"
 	if region in WHITE_TOWER_REGIONS:
 		return "elven_house"
-	if region in SHIRE_REGIONS:
-		return ""
 	return "cabin"
+
+## The model a building drawn where it stands takes (a room's hand `house_in_place`, FIX.797 step 3b; Settlements.building_model()): the
+## look its words give it as a way in would take (entrance_model() of `icon`, else house_look(): it is a building by the hand's word), and
+## of that look's installed pieces (pieces_of()) the one `seed` hashes to (the building's least room id: every room of it the same). ""
+## where its words make it no building. The one chooser: tools/house_waves.py picks no model any more.
+static func in_place_model(icon: String, region: String, name: String, words: String, seed: String) -> String:
+	var look: String = entrance_model(icon, "", false, false, region, name, words)
+	if look.is_empty():
+		look = house_look(region, (name + " " + words).to_lower())
+	var pool: Array[String] = pieces_of(look)
+	return path_of_piece(pool[absi(seed.hash()) % pool.size()]) if not pool.is_empty() else ""
+
+## The installed pieces that may draw a place of `look` (their `entrance.looks` in data/props/imported_pieces.json, a `path` that
+## exists), by name: the one pool a way in (the bake's pick, bake/entrance_fronts.py pieces_of(), its mirror) and a building in place
+## (in_place_model()) pick from.
+static func pieces_of(look: String) -> Array[String]:
+	var found: Array[String] = []
+	if look.is_empty():
+		return found
+	var pieces: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES_FILE)), "pieces")
+	var names: Array = pieces.keys()
+	names.sort()
+	for piece: Variant in names:
+		var entry: Dictionary = TypedRead.dict_of(pieces[piece])
+		var path: String = str(entry.get("path", ""))
+		if look in (TypedRead.dict(entry, "entrance").get("looks", []) as Array) and path.begins_with("res://") and ResourceLoader.exists(path):
+			found.append(str(piece))
+	return found
+
+## The res:// file of piece `piece` (its `path` in data/props/imported_pieces.json), "" for none.
+static func path_of_piece(piece: String) -> String:
+	return str(TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES_FILE)), "pieces"), piece).get("path", ""))
 
 static func _said(list: String, text: String) -> bool:
 	return WordLists.rx(list).search(text) != null

@@ -1491,6 +1491,40 @@
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
    "state": "settled"
+  },
+  {
+   "id": "building.in_place_model",
+   "sees": "the model a building drawn where it stands takes (its rooms under one model)",
+   "stage": "6 game",
+   "owner": "src/shared/map/settlements.gd:building_model",
+   "record": "data/overlays/layout_hand.json#rooms.house_in_place",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "src/shared/rooms/edge_table.gd",
+    "src/shared/map/map_overlay.gd:house_models",
+    "bake/steps/bake_facts.gd",
+    "bake/house_pads.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "line\\[\"house_model\"\\]\\s*=",
+     "paths": [
+      "tools/house_spaces.py",
+      "tools/house_waves.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3b: the waves write house_in_place, the game's one chooser (DoorLook.in_place_model()) picks the model"
+    }
+   ],
+   "guards": [
+    "tests/test_house_model_owner.py",
+    "tests/entrance_models_smoke.gd"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd",
+   "ticket": "FIX.797 step 3b",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

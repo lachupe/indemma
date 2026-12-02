@@ -385,6 +385,10 @@ const FIELDS: Dictionary = {
 	# land (GroundWays.end_of()). true, or {"origin", "evidence"}; false or null for none. Read from a room's own entry only.
 	"built_floor": "built_floor",
 	"house_model": "house_model", "house_inside": "flag", "no_exits": "no_exits",   # house_inside: ADR 0093; no_exits: MAPEDIT.888, a wrong way
+	# The room is part of a building drawn where it stands, its model the one chooser's (FIX.797 step 3b, Settlements.building_model()):
+	# {"icon": house | hut | tower | chapel, "with": the overlay key of the building's first room}. The rooms of one building share
+	# `with`, which seeds the pick. tools/house_waves.py writes it for the waves' in-place rows; a hand's `house_model` wins over it.
+	"house_in_place": "house_in_place",
 	# How far the ceiling over the room rises in its middle, in metres, said by hand over what its kind and its words
 	# give (RoomCeiling.outline_of(): 1 to 3): for the hall a colossal statue stands in (indemma-knowledge proposals/statues/
 	# prominent-statues.md, "The huge ones"), which a ceiling at the walls' height would hide from the knees up. The
@@ -1098,6 +1102,9 @@ static func valid_value(kind: String, value: Variant) -> bool:
 		# A model a hand gives the house a room is in, standing over its rooms (MapRoof.named_house_model()).
 		"house_model":
 			return value is String and str(value).begins_with("res://") and str(value).ends_with(".glb") and ResourceLoader.exists(str(value))
+		"house_in_place":
+			return value is Dictionary and str((value as Dictionary).get("icon", "")) in IN_PLACE_ICONS \
+				and not str((value as Dictionary).get("with", "")).is_empty() and (value as Dictionary).size() == 2
 		"built_floor":
 			if value == null or value is bool:
 				return true
@@ -1581,6 +1588,8 @@ const EXACT_HAND_SIDES: Array[String] = ["north", "east", "south", "west"]
 const EXACT_HAND_TALLEST: float = 40.0
 ## The catalogue an exact line's `pieces` name (NatureKit reads the same file at run time).
 const IMPORTED_PIECES: JSON = preload("res://data/props/imported_pieces.json")
+## The icons a building drawn in place is read as (a room's `house_in_place` `icon`; DoorLook.in_place_model()).
+const IN_PLACE_ICONS: Array[String] = ["house", "hut", "tower", "chapel"]
 
 ## "" when `line` is a valid exact hand line, else what is wrong with it.
 static func exact_hand_error(line: Dictionary) -> String:

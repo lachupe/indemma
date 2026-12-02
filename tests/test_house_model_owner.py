@@ -42,18 +42,26 @@ class Owner(unittest.TestCase):
         self.assertFalse(house_spaces.wave_written("1", MINE, set(), OURS), "no wave writes this model")
         self.assertFalse(house_spaces.wave_written("1", None, set(), OURS))
 
-    def test_a_wave_model_follows_its_row_and_a_hand_model_stays(self):
+    def test_a_wave_room_takes_the_flag_never_a_model_and_a_hand_model_stays(self):
+        # FIX.797 step 3b: the waves name no model for a building in place; its rooms say which building they are, the game's chooser picks
         layer = {"rooms": {"k1": {"house_model": OLD}, "k2": {"house_model": OLD}, "k3": {"house_model": MINE}, "k4": {"position": {}}}}
-        rows = [{"rooms": ["1", "2", "3", "4"], "model": NEW}]
+        rows = [{"rooms": ["4", "1", "2", "3"], "kind": "tower", "model": NEW}]
         key_of = {"1": "k1", "2": "k2", "3": "k3", "4": "k4"}
         self.assertEqual(house_spaces.place_in_place(layer, rows, key_of, {"2"}, OURS), 2)
-        self.assertEqual(layer["rooms"]["k1"]["house_model"], NEW)
-        self.assertEqual(layer["rooms"]["k2"]["house_model"], OLD)
-        self.assertEqual(layer["rooms"]["k3"]["house_model"], MINE)
-        self.assertEqual(layer["rooms"]["k4"]["house_model"], NEW)
+        flag = {"icon": "tower", "with": "k1"}
+        self.assertEqual(layer["rooms"]["k1"], {"house_in_place": flag}, "the waves' model gives way to the flag")
+        self.assertEqual(layer["rooms"]["k2"], {"house_model": OLD}, "a spec's model stays, no flag")
+        self.assertEqual(layer["rooms"]["k3"], {"house_model": MINE}, "a person's model stays, no flag")
+        self.assertEqual(layer["rooms"]["k4"], {"position": {}, "house_in_place": flag})
+        self.assertNotIn("house_model", json.dumps([layer["rooms"]["k1"], layer["rooms"]["k4"]]))
         again = copy.deepcopy(layer)
         self.assertEqual(house_spaces.place_in_place(again, rows, key_of, {"2"}, OURS), 0)
         self.assertEqual(again, layer)
+
+    def test_a_flag_names_what_the_building_is_and_which(self):
+        self.assertEqual(house_spaces.in_place_flag({"rooms": ["12", "3"], "kind": "crypt"}, {"3": "k3", "12": "k12"}), {"icon": "chapel", "with": "k3"})
+        self.assertEqual(house_spaces.in_place_flag({"rooms": ["3"], "kind": "farm"}, {"3": "k3"}), {"icon": "house", "with": "k3"})
+        self.assertIsNone(house_spaces.in_place_flag({"rooms": ["3"], "kind": "farm"}, {}))
 
     def test_a_spec_takes_the_place_of_a_wave_model_only(self):
         old = os.path.join(ROOT, house_spaces.wave_models().pop().replace("res://", ""))

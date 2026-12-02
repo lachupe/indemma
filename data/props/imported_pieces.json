@@ -10716,7 +10716,7 @@
 			"what": "a low hobbit house of pale stone under a mossy turf roof, a round orange door between two round windows",
 			"entrance": {
 				"looks": [
-					"smial"
+					"hobbit_house"
 				],
 				"tallest": 5.1
 			}
@@ -10773,7 +10773,7 @@
 			"what": "a small white hobbit cottage under a brown thatch with a chimney, a round door",
 			"entrance": {
 				"looks": [
-					"smial"
+					"hobbit_house"
 				],
 				"tallest": 4.95
 			}
@@ -10830,7 +10830,7 @@
 			"what": "a small low round hobbit house under a grey thatch, a round door between round windows, a path",
 			"entrance": {
 				"looks": [
-					"smial"
+					"hobbit_house"
 				],
 				"tallest": 4.01
 			}

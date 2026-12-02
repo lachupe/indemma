@@ -82,7 +82,7 @@ def installed(record, root=ROOT):
 
 
 def pieces_of(look, recs=None, root=ROOT):
-    """The installed pieces that may draw a place of `look` (EntranceModels.pieces_of()), sorted by name."""
+    """The installed pieces that may draw a place of `look` (DoorLook.pieces_of()), sorted by name."""
     recs = records() if recs is None else recs
     return sorted(p for p, r in recs.items()
                   if look in ((r.get("entrance") or {}).get("looks") or ()) and installed(r, root))
