@@ -39,5 +39,5 @@ Updated: 2026-11-14, ui-tickets session (arch worktree ~/mume/indemma-ui-mono)
 Commit: branch fix/ui-monospace (the interim step only)
 Implemented: HudStyle.MONOSPACE_FACES names the fixed-width faces asked for, first found wins: DejaVu Sans Mono, Liberation Mono, Noto Sans Mono, Menlo, Consolas, Courier New, then the generic monospace; HudStyle.monospace() (room flow and transcript) takes them. No font file shipped: that needs the user licence yes.
 Validation: tests/hud_palette_smoke.gd: the face is fixed width (80 i as wide as 80 W at BODY_SIZE).
-Next action: the user picks a face to bundle (licence yes; DejaVu Sans Mono is free under the Bitstream Vera licence and is the arch face today), then ship it in assets/ui/ and reach HudStyle.embolden() too.
-Blockers / unverified: the bundled face waits on the user licence yes; ThinkPad and desktop not compared.
+Next action: ship DejaVu Sans Mono Regular and Bold (the user chose it 2026-11-29, see Decisions) in assets/ui/ with its LICENSE and provenance; HudStyle.monospace() and embolden() load it first.
+Blockers / unverified: none (the licence yes is given); ThinkPad and desktop not compared.
