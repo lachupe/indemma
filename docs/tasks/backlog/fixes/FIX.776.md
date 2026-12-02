@@ -101,3 +101,8 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+P5 (branch fix/776-editor-discard): the profile editor's Back/Cancel and Escape ask once where the form changed since
+  it opened (remember_form(), form_changed()): the line says "Unsaved changes. Press Discard changes to drop them, or go
+  on editing." and the button reads Discard changes; the second press drops them; an unchanged form goes at once. Not
+  done: "MUME says Orc: [Use MUME's]" for a race or sex that differs from MUME's (new behaviour: after stabilization).
+  Tests: profiles_smoke (discard_checks), avatar_profiles_smoke, account_profiles_smoke, offline_start_smoke.

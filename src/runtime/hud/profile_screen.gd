@@ -501,9 +501,26 @@ func show_picker() -> void:
 	update_picker_buttons()
 	continue_button.grab_focus()
 
+## FIX.776 P5: the form as it opened, and whether Back/Cancel (or Escape) has asked once about dropping changes since.
+var _opened_values: Dictionary = {}
+var _asked_discard: bool = false
+var _back_word: String = ""
+const DISCARD_WORDS: String = "Discard changes"
+const DISCARD_LINE: String = "Unsaved changes. Press Discard changes to drop them, or go on editing."
+
+## Remembers the form as it stands now, once it has been filled for this opening.
+func remember_form() -> void:
+	_opened_values = values()
+	_asked_discard = false
+
+## Whether the form differs from how it opened.
+func form_changed() -> bool:
+	return creation.visible and not _opened_values.is_empty() and values() != _opened_values
+
 func show_creation() -> void:
 	if races == null:
 		return
+	remember_form.call_deferred()
 	for_character = ""
 	back_cancels = false
 	editing_slug = ""
@@ -560,6 +577,18 @@ func show_creation_for(character: String, race_id: String = "", class_id: String
 
 ## Back: the picker, or, for a character's own new profile, away (the play it was for does not go).
 func back() -> void:
+	# Asked once where something changed (FIX.776 P5: Cancel and Escape dropped every change silently).
+	if form_changed() and not _asked_discard:
+		_asked_discard = true
+		_back_word = back_button.text
+		problem.text = DISCARD_LINE
+		HudStyle.tint(problem, &"warning")
+		back_button.text = DISCARD_WORDS
+		return
+	_opened_values = {}
+	if _asked_discard:
+		_asked_discard = false
+		back_button.text = _back_word
 	if not for_character.is_empty() or back_cancels:
 		for_character = ""
 		back_cancels = false
