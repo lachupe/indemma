@@ -330,6 +330,34 @@
    "state": "settled"
   },
   {
+   "id": "way.lid",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it",
+   "stage": "6 game",
+   "owner": "src/shared/map/room_ways.gd:hatch",
+   "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"center\"\\s*:\\s*Vector3\\(",
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/stand_in_openings.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads RoomWays.hatch() in the way's well)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way)",
+   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`)",
+   "state": "settled"
+  },
+  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",

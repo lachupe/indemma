@@ -288,6 +288,19 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	cache[key] = result
 	return result
 
+## Whether the way from `id` to `far` leads into (or out of) a space a hand placed, its two rooms in different frames: its two ends meet
+## only where the room's own rules put it, so neither the shell's rule places it (shell_placed()) nor the shell seats it (bake_ways.gd
+## `keep_spot`, bake/way_records.py shell_spots()).
+static func into_hand_space(layout: MapLayout, id: String, far: String) -> bool:
+	if layout == null or not layout.rooms.has(id) or not layout.rooms.has(far) or layout.frame_of(far) == layout.frame_of(id):
+		return false
+	return hand_space(layout, id) or hand_space(layout, far)
+
+## Whether room `id` stands in a space a hand placed (its record's origin "hand").
+static func hand_space(layout: MapLayout, id: String) -> bool:
+	var frame: StringName = layout.frame_of(id)
+	return frame != MapLayout.WORLD and str(layout.space(frame).get("origin", "")) == "hand"
+
 ## Whether `anchor` was placed by a cave shell room's rule (shell_placed()).
 static func shelled(anchor: Dictionary) -> bool:
 	return bool(anchor.get("shell_rule", false))
@@ -304,6 +317,11 @@ const SHELL_REACH: float = 2.5
 static func shell_placed(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
 		kind: String, over: bool, doorways: Array[bool], cache: Dictionary) -> Dictionary:
 	if not shell_owns(catalogue, id) or layout == null:
+		return {}
+	# Nor a way into a space a hand placed: the hand stood that space where the room's own rules put the way (its words, its side), so
+	# the two ends meet only there (1525 Grave Vault's ladder "up the southern wall" to 1187: the shell's corner stood it in the rock,
+	# away from the trapdoor of the room above; FIX.795 round 3).
+	if into_hand_space(layout, id, far):
 		return {}
 	over = over or shell_stacked(layout, id, far, direction)
 	if direction == "down" and over:

@@ -874,8 +874,12 @@ static func reach(direction: String) -> float:
 	return Grid.LEVEL_HEIGHT - TOP_GAP if direction == "up" else Grid.LEVEL_HEIGHT
 
 ## Where a hatch lies over this way, in its frame: {"center", "size"}, the size its leaf and rails
-## are cut to. Over the top of a way up, just under the floor above; in the floor round a way down.
+## are cut to. Over the top of a way up, just under the floor above; in the floor round a way down; a way over the ground's
+## (GroundWays) at its mouth. The one place a way's lid is put (RoomExits.build_vertical_door() lays it in the way's own frame,
+## the way record's spot and facing; FIX.795 round 3: no spot of its own in the game, facts.json way.lid).
 static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
+	if anchor.has("ground_way"):
+		return {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
 	var size: Vector2 = size_of(anchor)
 	var back: float = size.y / 2.0
 	var kind: String = str(anchor.get("way", ""))
