@@ -151,8 +151,9 @@ GODOT_CODE = {
     "ledges": ("bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
     # the edge bake (tools/edges_bake.sh, borders P1.1): EdgeWays run headless on the map; data/world/edges.json.gz is made by it
     "edges": ("bake/steps/bake_edges.gd",),
-    # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways)
-    "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
+    # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
+    # every way through a side (WaySides) of the edge table
+    "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd", "src/shared/map/way_sides.gd"),
 }
 
 # The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
