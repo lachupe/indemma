@@ -367,9 +367,33 @@ def place_by_rules(direction, kind, near, far, depths, doorways):
 def shell_anchor(direction, kind, near, far, sides, depths=None):
     """The anchor {"at": (east, north) from the room's middle, "size", "facing", "way"} the rules give a way up or down of a shell room (the
     shell stage cuts by it, the census reads it). `sides` the room's open sides; `depths` the sides' depths where they are not shell_depths(sides)
-    (a way up under a room right over it keeps clear of the walls of both: stacked_depths())."""
+    (a way up under a room right over it keeps clear of the walls of both: stacked_depths()). A way to a room beside runs toward it
+    (turned_toward())."""
     kind = OWN_KIND.get(kind, kind) or "stairs"
-    return place_by_rules(direction, kind, near, far, depths or shell_depths(sides), [s in sides for s in range(4)])[1]
+    placed = place_by_rules(direction, kind, near, far, depths or shell_depths(sides), [s in sides for s in range(4)])[1]
+    return turned_toward(direction, placed, near, far)
+
+
+REACH_CELLS = 2.5     # GroundWays.REACH_CELLS: how far apart (in cells, along either axis) two rooms are beside each other
+
+
+def run_toward(direction, anchor, toward):
+    """RoomLayout.run_toward(): how far the way's run (its foot to its head, along its frame's +z) goes along `toward` (east, north)."""
+    foot, head = to_room(direction, anchor, (0.0, 0.0)), to_room(direction, anchor, (0.0, 1.0))
+    return (head[0] - foot[0]) * toward[0] + (head[1] - foot[1]) * toward[1]
+
+
+def turned_toward(direction, anchor, near, far):
+    """RoomLayout.placed_own()'s turn (FIX.292; the user, 2026-10-25: "I think up exits should always try to lead to the room they are connected
+    to"): a way to a room beside (`far` within REACH_CELLS of `near`, integer cells (x, y), not the same cell) that runs away from it is turned
+    half round, the same footprint. The game keeps a baked way as the bake placed it (RoomLayout.baked()), so the bake turns it here (FIX.764:
+    60837 Chasm Trail's way down ran away from 60835)."""
+    if far is None:
+        return anchor
+    toward = (far[0] - near[0], far[1] - near[1])
+    if toward == (0, 0) or max(abs(toward[0]), abs(toward[1])) > REACH_CELLS or run_toward(direction, anchor, toward) >= 0.0:
+        return anchor
+    return dict(anchor, facing=(anchor["facing"] + 180.0) % 360.0)
 
 
 def stacked_depths(depths, above):

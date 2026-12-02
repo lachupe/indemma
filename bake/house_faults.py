@@ -27,6 +27,16 @@ from bake.grid import east_cells, north_cells
 CELL = 16.0
 TOUCH = 0.5          # units: boxes that overlap by no more than this only touch (a model's edge on another's rim)
 KINDS = ("core", "no_model", "double")
+# FIX.785 (the Coordinator's rule, 2026-12-02: "the bake never drops a hand-named model silently; it seats it or fails the check with the
+# reason"): the fronts known to stand no model, each with the ticket that seats it. Any other front with no model fails the release
+# (data/count_bands.json `house_no_model`); a row here that seats again is taken out with its ticket.
+KNOWN_NO_MODEL = {
+    "1151:east": "FIX.785: Shelter's doorstep room's core lies 1.0 from its side, the lake beyond (a map edit)",
+    "972:west": "FIX.785: A Small Hut's doorstep room's core lies 1.0 from its side, water beyond (a map edit)",
+    "5284:north": "FIX.785: the tower's way: another's walk or stand area outside and inside (a map edit)",
+    "7816:east": "FIX.785: a cliff rises in the room's own east strip: no pad without a cut face (a map edit)",
+    "110813:south": "MAPEDIT.1321: the Rundown Entryway's room half a cell bigger (package wood453)",
+}
 
 
 def box_frame(row):

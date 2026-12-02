@@ -147,6 +147,26 @@ static func known_lost() -> Dictionary:
 	var parsed: Variant = JsonFile.read_if_exists(KNOWN_LOST_PATH)
 	return (parsed as Dictionary).get("rooms", {}) if parsed is Dictionary else {}
 
+## The rooms of this map the known list names, map id -> its key on the list. The list holds stable keys (`mume:`
+## server ids, `fp:` fingerprints) and, from before the stable keys, bare map ids; each is read as the layout reads it
+## (SpaceNesting.resolve_key() for a server id, never the map id of the same digits, FIX.593), so a lost place is
+## known whichever way it was written down. Compared by key alone, the 34 bare ids never matched and 15 known lost
+## places of Moria and the Lighthouse read as new (hand_edits_hold_smoke, 2026-12-01).
+static func known_lost_rooms(ops: GeometryOps) -> Dictionary[String, String]:
+	var rooms: Dictionary[String, String] = {}
+	for stored: Variant in known_lost():
+		var key: String = str(stored)
+		var id: String = ""
+		if ops.catalogue.rooms.has(key):
+			id = key
+		elif key.begins_with(OverlayKeys.SERVER_PREFIX):
+			id = SpaceNesting.resolve_key(ops.layout, key)
+		else:
+			id = ops.catalogue.room_of_key(key)
+		if not id.is_empty():
+			rooms[id] = key
+	return rooms
+
 ## One line for a lost hand place: "ROOM (id): why, lost after STEP", the step from GeometryOps.lost_after where the
 ## editor saw it go.
 static func lost_line(ops: GeometryOps, item: Dictionary) -> String:

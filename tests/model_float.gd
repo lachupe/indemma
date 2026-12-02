@@ -24,7 +24,7 @@ static func air(root: LocalSpaceRoot, origin: Vector3i) -> float:
 	# The free rock in a room of water (CaveMouth.WATER, `knob_water`: ModelFooting.knob_on_land() sinks its sill KNOB_SINK under the room's
 	# floor, which is the water's surface) rests on the water: measured against that water level, not the river bed under it (the
 	# coordinator's call, 2026-11-16, at 116953 W and 13448 N). The one exception to the lowest ground.
-	if icon.has_meta(CaveMouth.WATER):
+	if icon.has_meta(CaveMouth.WATER) or icon.has_meta(BuildingFront.ON_WATER):     # (and a house the bake stood over the water, FIX.785)
 		var water: float = ModelFooting.door_floor(root, origin)
 		if not is_nan(water):
 			return lowest - water

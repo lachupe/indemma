@@ -265,8 +265,10 @@ const FIELDS: Dictionary = {
 	# `hand`, `remove`, `place` and `suppress`.
 	"baked_props": "baked_props",
 	# Props a hand added beside whatever else stands in the room. Unlike `add` they replace
-	# nothing; a hand that wants something gone takes it out with `remove`.
-	"hand": "props",
+	# nothing; a hand that wants something gone takes it out with `remove`. A line with an `anchor` is an exact hand item
+	# (ADR 0210, exact_hand_error()); a line without one is a legacy line, read until the freeze rewrites it
+	# (tests/test_hand_lines_legacy.py ratchets their count down).
+	"hand": "hand_props",
 	# Single things taken out of the room by id, whatever put them there: one of the barrels
 	# the words earned, a reader's prop, a seeded accent. `suppress` takes out a whole kind.
 	"remove": "removals",
@@ -924,7 +926,7 @@ static func patch_error(patch: Dictionary) -> String:
 		if not FIELDS.has(key):
 			return "Unknown field '%s'" % key
 		if not valid_value(str(FIELDS[key]), patch[key]):
-			return "Invalid value for '%s'" % key
+			return "Invalid value for '%s'%s" % [key, (": " + hand_error(patch[key])) if str(FIELDS[key]) == "hand_props" else ""]
 	return ""
 
 ## Whether `value` is a Dictionary of compass sides (BOUNDARY_SIDES), each side's word passing `ok`.
@@ -1008,6 +1010,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not valid_prop(entry):
 					return false
 			return true
+		"hand_props":
+			return hand_error(value).is_empty()
 		"baked_props":
 			if not value is Array:
 				return false
@@ -1543,6 +1547,88 @@ static func valid_prop(entry: Variant) -> bool:
 	if placed.has("where") and not placed["where"] is String:
 		return false
 	return valid_placement(placed, PLACED_KEYS)
+
+## A room's `hand` list: "" when every line is a valid legacy line (no `anchor`, valid_prop()) or a valid exact line
+## (exact_hand_error()), else what is wrong with the first that is not.
+static func hand_error(value: Variant) -> String:
+	if not value is Array:
+		return "a hand list is a list"
+	var index: int = -1
+	for entry: Variant in value:
+		index += 1
+		if entry is Dictionary and (entry as Dictionary).has("anchor"):
+			var problem: String = exact_hand_error(entry)
+			if not problem.is_empty():
+				return "hand line %d: %s" % [index, problem]
+		elif not valid_prop(entry):
+			return "hand line %d is not a valid prop" % index
+	return ""
+
+## The exact hand line (ADR 0210; one line per item, every field required, no defaults): the common fields and, per
+## anchor, its own. A line holds these and nothing else (no `n`, `where`, `scale`, `origin`).
+const EXACT_HAND_COMMON: Array[String] = ["prop", "pieces", "anchor", "facing", "height", "tint", "evidence"]
+const EXACT_HAND_ANCHORS: Dictionary = {"wall": ["side", "along", "off", "up"], "floor": ["at"], "ceiling": ["at", "drop"]}
+## The walls an exact wall item hangs on.
+const EXACT_HAND_SIDES: Array[String] = ["north", "east", "south", "west"]
+## The most an exact item's `height`, a wall item's `up` and a ceiling item's `drop` may be, in metres.
+const EXACT_HAND_TALLEST: float = 40.0
+## The catalogue an exact line's `pieces` name (NatureKit reads the same file at run time).
+const IMPORTED_PIECES: JSON = preload("res://data/props/imported_pieces.json")
+
+## "" when `line` is a valid exact hand line, else what is wrong with it.
+static func exact_hand_error(line: Dictionary) -> String:
+	var anchor: Variant = line.get("anchor")
+	if not anchor is String or not EXACT_HAND_ANCHORS.has(anchor):
+		return "anchor must be one of %s" % [EXACT_HAND_ANCHORS.keys()]
+	if line.has("n"):
+		return "an exact line is one item: no `n`"
+	var wanted: Array[String] = EXACT_HAND_COMMON.duplicate()
+	for key: Variant in EXACT_HAND_ANCHORS[anchor]:
+		wanted.append(str(key))
+	for key: String in wanted:
+		if not line.has(key):
+			return "missing `%s`" % key
+	for key: Variant in line:
+		if not str(key) in wanted:
+			return "`%s` is not a field of a %s line" % [key, anchor]
+	if not line["prop"] is String or not RoomProps.kinds().has(RoomProps.kind_of(line["prop"])):
+		return "`prop` names no known kind"
+	var pieces: Variant = line["pieces"]
+	if not pieces is Array or (pieces as Array).is_empty():
+		return "`pieces` is a non-empty list of catalogue keys"
+	var catalogue: Dictionary = (IMPORTED_PIECES.data as Dictionary).get("pieces", {}) if IMPORTED_PIECES.data is Dictionary else {}
+	for piece: Variant in pieces:
+		if not piece is String or not catalogue.has(piece):
+			return "piece %s is not in data/props/imported_pieces.json" % [piece]
+	if not finite_number(line["facing"]) or absf(float(line["facing"])) > 360.0:
+		return "`facing` is degrees, -360..360"
+	if not finite_number(line["height"]) or float(line["height"]) <= 0.0 or float(line["height"]) > EXACT_HAND_TALLEST:
+		return "`height` is metres over 0"
+	var tint: Variant = line["tint"]
+	if not tint is String or not (tint == "none" or (str(tint).length() == 7 and str(tint).begins_with("#") and str(tint).substr(1).is_valid_hex_number() and not str(tint)[1] in ["+", "-"])):
+		return "`tint` is \"none\" or \"#rrggbb\""
+	if not line["evidence"] is String or str(line["evidence"]).strip_edges().is_empty():
+		return "`evidence` is a non-empty text"
+	match str(anchor):
+		"wall":
+			if not line["side"] in EXACT_HAND_SIDES:
+				return "`side` is one of %s" % [EXACT_HAND_SIDES]
+			if not finite_number(line["along"]) or float(line["along"]) < 0.0 or float(line["along"]) > 1.0:
+				return "`along` is 0..1"
+			if not finite_number(line["off"]) or float(line["off"]) < 0.0 or float(line["off"]) > ROOM_HALF * 2.0:
+				return "`off` is metres into the room, 0..%.0f" % (ROOM_HALF * 2.0)
+			if not finite_number(line["up"]) or float(line["up"]) < 0.0 or float(line["up"]) > EXACT_HAND_TALLEST:
+				return "`up` is metres over the floor"
+		_:
+			var at: Variant = line["at"]
+			if not at is Array or (at as Array).size() != 2:
+				return "`at` is [east, north]"
+			for axis: Variant in at:
+				if not finite_number(axis) or absf(float(axis)) > ROOM_HALF:
+					return "`at` lies within %.0f of the room's middle" % ROOM_HALF
+			if anchor == "ceiling" and (not finite_number(line["drop"]) or float(line["drop"]) < 0.0 or float(line["drop"]) > EXACT_HAND_TALLEST):
+				return "`drop` is metres down from the ceiling"
+	return ""
 
 ## What the props bake writes beside a prop's name and where it stands: why (`builder`, `source`, `rule`), what it is made of
 ## and how big (`material`, `make`, `size`, `state`), the word rules' records of the same kind it set aside (`also`) and how

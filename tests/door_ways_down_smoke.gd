@@ -117,6 +117,10 @@ func run() -> void:
 		await process_frame
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
+	# 12926's "darkness" is a hidden trapdoor: a secret not found shows no lid (RoomExits.hidden_hatch(), ADR 0039, MAPEDIT.1239), so the
+	# character has found it, as one who opens it has, before its room is drawn (FIX.764).
+	check(catalogue.discovery != null, "the map keeps what the character found")
+	catalogue.discovery.learn("12926", "down")
 
 	# The Ice Mound's way down, as placed.
 	var down: Dictionary = RoomLayout.placed_ways(catalogue, overlay, "60221").get("down", {})

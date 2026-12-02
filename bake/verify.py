@@ -272,7 +272,12 @@ def verify_house_faults(folder, expect):
         return
     for kind in house_faults.KINDS:
         rows = found[kind]
-        expect.count("house_" + kind, len(rows), "houses on the land, %s: %d %s" % (kind, len(rows), [n for n, _d in rows[:6]]))
+        if kind == "no_model":         # FIX.785: a front with no model fails unless known with its ticket (house_faults.KNOWN_NO_MODEL)
+            for n, d in rows:
+                if n in house_faults.KNOWN_NO_MODEL:
+                    expect.note("house_no_model_known", "KNOWN %s: %s (%s)" % (n, house_faults.KNOWN_NO_MODEL[n], d))
+            rows = [(n, d) for n, d in rows if n not in house_faults.KNOWN_NO_MODEL]
+        expect.count("house_" + kind, len(rows), "houses on the land, %s: %d %s" % (kind, len(rows), ["%s (%s)" % (n, d) for n, d in rows[:6]]))
 
 
 def gem_rim_faults(rows, plates, floors, rims):

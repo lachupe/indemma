@@ -39,6 +39,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	room.set_meta(PropFates.META, fates)
 	room.banned_styles = PropLooks.banned_styles(catalogue.layout.space_of(room.id))
 	var items: Array[Dictionary] = overlay.room_items(catalogue, room.id)
+	# An exact hand item (ADR 0210: a line with an `anchor`) is laid where its line says by lay_exact() and by nothing else: no
+	# spot search, look, amount, culling rule or drop below sees it.
+	var exact: Array[Dictionary] = []
+	var loose: Array[Dictionary] = []
+	for item: Dictionary in items:
+		(exact if PropAnchor.exact(item) else loose).append(item)
+	items = loose
 	var front: Dictionary = waterfront_item(room, items)
 	if not front.is_empty():
 		items.append(front)
@@ -58,7 +65,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if TerrainDressing.words_rock_is_a_top(catalogue, room.id):
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and rock_item(item))
 	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop (Settlements.ring_prop), or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and (Settlements.ring_prop(catalogue, overlay, room.id, str(item["prop"])) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)   # one deck a room (FEAT.120)
-	if items.is_empty():
+	if items.is_empty() and exact.is_empty():
 		return records
 	var taken: Array[Vector3] = PropSlots.occupied(room)
 	# The same without the terrain's scatter: where a kind that `clears` its ground (a hut, TODO Y.13) may stand.
@@ -71,6 +78,19 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	room.add_child(group)
 	var unplaced: Array[String] = []
 	var shared: Array[String] = []
+	var stood: Array = []   # [holder, item] of each that stood: the room's landmark is found among them (PiecePlacer.landmark_of())
+	# The hand's exact items first: their places are final, and whatever the rules place afterwards keeps out of their way.
+	for item: Dictionary in exact:
+		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item)
+		if laid == null:
+			continue
+		var laid_kind: String = RoomProps.kind_of(str(item["prop"]))
+		var footprint: Array[Vector3] = PropSlots.footprints(RoomProps.kinds().get(laid_kind, {}), {"position": laid.position, "yaw": laid.rotation.y})
+		taken.append_array(footprint)
+		firm.append_array(footprint)
+		records.append({"name": item["prop"], "kind": laid_kind, "position": laid.position, "yaw": laid.rotation.y,
+			"place": item["anchor"], "index": -1, "item": item["id"], "origin": item["origin"], "pinned": true, "exact": true})
+		stood.append(PropAmounts.stood(laid, item))
 	# The arranged kinds met so far (arrange()): how many stand, 0 for one the words name in the singular, -1 for one
 	# the words say nothing of.
 	var grouped: Dictionary[String, int] = {}
@@ -102,7 +122,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	# What one thing of the room carries of another (a kind's `carries`, carried()): the gallows its hanged body.
 	var carrying: Dictionary = carried(items)
 	var carried_names: Array[String] = []
-	var stood: Array = []   # [holder, item] of each that stood: the room's landmark is found among them (PiecePlacer.landmark_of())
 	for index: int in order:
 		var item: Dictionary = items[index]
 		var name: String = item["prop"]
@@ -310,6 +329,54 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	group.set_meta("carried", carried_names)
 	group.set_meta("cleared_for_art", cleared_for_art)
 	return records
+
+## Lays one exact hand item (ADR 0210) as its line says and returns its holder, or null where none of its pieces could be
+## drawn (a push_error, never a quiet fate): PropAnchor.resolve()'s place and turn; the line's own `pieces` (each at the
+## offsets the kind gives its piece of that order, no `any` pick, no look); its `tint` on every piece ("none": undyed);
+## scaled so its drawn top stands `height` over its base, its base at the holder's origin. A floor item is stood on the
+## ground under its origin, upright; a wall or ceiling item hangs at its own height. Nothing else moves, shrinks or drops it.
+static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary) -> Node3D:
+	var name: String = str(item["prop"])
+	var kind: String = RoomProps.kind_of(name)
+	var kind_spec: Dictionary = RoomProps.kinds().get(kind, {})
+	var own: Array = kind_spec.get("pieces", [])
+	var pieces: Array = []
+	for index: int in range((item["pieces"] as Array).size()):
+		var piece: Dictionary = {"piece": str(item["pieces"][index])}
+		if index < own.size() and own[index] is Dictionary:
+			for key: String in EXACT_PIECE_KEYS:
+				if (own[index] as Dictionary).has(key):
+					piece[key] = own[index][key]
+		if str(item["tint"]) != "none":
+			piece["tint"] = str(item["tint"])
+		pieces.append(piece)
+	var resolved: Dictionary = PropAnchor.resolve(item, room, catalogue, overlay)
+	if resolved.is_empty():
+		return null
+	var slot: Dictionary = {"position": resolved["position"], "yaw": resolved["yaw"], "side": resolved["side"], "exact": true, "hung": resolved["hung"]}
+	var spec: Dictionary = {"place": str(item["anchor"]), "pieces": pieces, "footprint": float(kind_spec.get("footprint", 0.5))}
+	var holder: Node3D = place(group, spec, "", slot, room)
+	var extent: AABB = extent_of(holder)
+	if extent.size.y <= 0.0:
+		push_error("MapProps: the exact hand item %s of room %s draws nothing (pieces %s)" % [item["id"], room.id if room != null else "", item["pieces"]])
+		group.remove_child(holder)
+		holder.free()
+		return null
+	# Its drawn base at the holder's origin (its pieces moved within its own frame), then scaled to its height.
+	for child: Node in holder.get_children():
+		if child is Node3D:
+			(child as Node3D).position -= Vector3(0.0, extent.position.y, 0.0)
+	holder.set_meta("extent", extent_of(holder))
+	holder.scale = Vector3.ONE * (float(item["height"]) / extent.size.y)
+	mark(holder, kind, name, RoomProps.appearance_of(name), -1, item, float(spec["footprint"]), "")
+	holder.set_meta("pinned", true)
+	holder.set_meta("exact", true)
+	holder.set_meta("anchor", str(item["anchor"]))
+	return holder
+
+## What lay_exact() keeps of the kind's own piece entry of the same order: where the piece stands in the composition and its
+## size there, never which model or look.
+const EXACT_PIECE_KEYS: Array[String] = ["dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred"]
 
 ## The prop kinds that are loose rock, kept off the top of a single boulder or rock (rock_item()).
 const ROCK_KINDS: Array[String] = ["boulder"]
@@ -850,6 +917,11 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		var deck: Placement.Spot = Placement.spot(Callable())
 		deck.level = holder.position.y + float(slot.get("deck_level", 0.0))
 		Placement.place(holder, deck, Placement.Footing.HANG)
+	elif bool(slot.get("exact", false)) and bool(slot.get("hung", false)):
+		# HANG (Placement): an exact hand item on a wall or under the ceiling, at the height its line gives (PropAnchor).
+		var hung_at: Placement.Spot = Placement.spot(Callable())
+		hung_at.level = holder.position.y
+		Placement.place(holder, hung_at, Placement.Footing.HANG)
 	elif slot.has("fresco"):
 		# WALL (Placement): a mural on its wall's face (fresco_slot()), at the slot's own height, not on the ground before it.
 		var on_wall: Placement.Spot = Placement.spot(Callable())
@@ -886,6 +958,9 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	# Whether everything it draws is rock (seat()): a stone beds into a slope further than a thing set down on it. By
 	# the model standing or the piece its kind names: a kind's other models (`any`) are rocks of other packs.
 	var stone: bool = not pieces.is_empty()
+	# What it laid, for whoever reads a drawn room back (the freeze of hand items, ADR 0210): each piece's model and its dye.
+	var laid: Array[String] = []
+	var tint: String = "none"
 	for entry: Variant in pieces:
 		index += 1
 		var piece: Dictionary = (entry as Dictionary).duplicate()
@@ -959,6 +1034,9 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 			var middle: Vector3 = Basis(Vector3.UP, node.rotation.y) * ((node as MeshInstance3D).mesh.get_aabb().get_center() * node.scale)
 			node.position.x = offset.x - middle.x
 			node.position.z = offset.z - middle.z
+		laid.append(laid_name(piece, node, smial != null))
+		if tint == "none" and piece.get("tint") is String:
+			tint = str(piece["tint"])
 		stone = stone and (piece.has("procedural") and str(piece["procedural"]) in STONE_SHAPES
 			or not piece.has("procedural") and not piece.has("town")
 			and (NatureKit.is_rock(str(piece.get("piece", ""))) or NatureKit.is_rock(str((entry as Dictionary).get("piece", "")))))
@@ -966,9 +1044,22 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	var extent: AABB = extent_of(holder)
 	holder.set_meta("extent", extent)
 	holder.set_meta("stone", stone)
+	holder.set_meta("pieces", laid)
+	holder.set_meta("tint", tint)
 	# Small clutter casts no shadow and fades out with distance (PropDetail; the user's decisions, TODO P.1 L2).
 	PropDetail.apply(holder, extent)
 	return holder
+
+## What place() laid for one piece, as its "pieces" meta lists it: the catalogue key of a pack piece, "town:NAME" for a
+## town piece, "procedural:SHAPE" for a built one (a model's stand-in included), "smial" for a smial's.
+static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:
+	if smial:
+		return "smial"
+	if node is MeshInstance3D and piece.has("town") and TownKit.mesh(str(piece["town"])) != null:
+		return "town:%s" % piece["town"]
+	if node is MeshInstance3D and not piece.has("procedural") and piece.has("piece"):
+		return str(piece["piece"])
+	return "procedural:%s" % piece.get("procedural", piece.get("built", ""))
 
 ## The box around everything a prop's pieces draw, in the prop's own frame.
 static func extent_of(holder: Node3D) -> AABB:

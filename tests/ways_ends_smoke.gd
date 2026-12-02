@@ -19,7 +19,8 @@ extends "res://tests/test_support.gd"
 #   - COMPASS: a room's exit along the ground (north, east, south, west) has no generated stairs, ladder or piece
 #     ("SideWay_" nodes): the land is the way (the user, 2026-10-18);
 #   - MOUTH: a way down that the land covers (a surfaced room) is built with a mouth in the land (the Slag Pit 101262), also
-#     where it is a plain entrance of a space (found.json): plain means no portal model, never no way piece;
+#     where it is a plain entrance of a space (found.json): plain means no portal model, never no way piece; and its dark
+#     opening lies on the land, no face of it standing more upright than 45 degrees (FIX.524: 518's mine shaft, a black square);
 #   - SWUM: a way between two rooms of one body of water (one reach, GroundHeight.reach_of()) draws no path or steps: its arrow
 #     alone, one swims (FIX.255); a hand's kind excepted;
 #   - AIR: no ladder stands without a face behind it (8551 Below a Ledge had one off the cliff);
@@ -142,12 +143,15 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 		view.queue_free()
 	check(stray.is_empty(), "no compass exit has a generated piece (%s)" % [stray])
 	# MOUTH: the plain entrances' ways down, and the Slag Pit.
-	var rooms: Array[String] = ["101262", "8551"]
+	# 518 Foothills (FIX.524): a mine shaft on a hill's slope, whose way down the user saw as a black square standing up.
+	var rooms: Array[String] = ["101262", "8551", "518"]
 	for space: StringName in SpaceNesting.space_ids(layout):
 		for entrance: Variant in layout.portals_of(space):
-			if str((entrance as Dictionary).get("by", "")) == "way" and str(entrance["dir"]) == "down" and rooms.size() < 14 and not str(entrance["room"]) in rooms:
+			if str((entrance as Dictionary).get("by", "")) == "way" and str(entrance["dir"]) == "down" and rooms.size() < 15 and not str(entrance["room"]) in rooms:
 				rooms.append(str(entrance["room"]))
 	var buried: Array[String] = []
+	var standing: Array[String] = []
+	var mouths: int = 0
 	for id: String in rooms:
 		if not catalogue.rooms.has(id):
 			continue
@@ -167,8 +171,50 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			var box: AABB = CeilingScript.box_in(piece as MeshInstance3D, view)
 			var land: float = GroundHeight.in_room(view, box.get_center())
 			check(box.position.y > land - 0.6 and box.size.y < 2.0, "101262's mouth stands on the land (from %.2f, land %.2f)" % [box.position.y, land])
+		for mouth: Node in view.find_children("Mouth", "Node3D", true, false):
+			if str(mouth.get_meta(&"way_direction", "")) != "down":
+				continue
+			var dark: MeshInstance3D = (mouth as Node3D).get_node_or_null("Dark") as MeshInstance3D
+			if dark != null and dark.mesh != null:
+				mouths += 1
+				var bad: String = dark_lies_on_land(view, dark)
+				if not bad.is_empty():
+					standing.append("%s: %s" % [id, bad])
 		view.queue_free()
 	check(buried.is_empty(), "every way down into a space keeps a visible piece (%d rooms built, buried: %s)" % [rooms.size(), buried])
+	print("Ways down's dark openings measured: %d, standing or off the land: %s" % [mouths, standing])
+	# FIX.524 (518's mine shaft, the user 2026-11-15: "black squares"): a way down's opening in the land lies on it, never stands up.
+	check(mouths > 0 and standing.is_empty(), "every way down's dark opening lies on the land (%d mouths): %s" % [mouths, standing])
+
+## How far a way down's dark opening may stand off the land under it (the throat's lift, WayBuilder.THROAT_LIFT, or the flat
+## disc of GroundWayBuilder.mouth() a stride across a slope).
+const MOUTH_OFF_LAND: float = 0.6
+
+## "" when the dark `dark` of a way down's mouth lies on the land of room `view`: none of its faces stands more upright than
+## 45 degrees and each corner is within MOUTH_OFF_LAND of the land under it; else what is wrong.
+func dark_lies_on_land(view: MapRoomView, dark: MeshInstance3D) -> String:
+	var into := Transform3D.IDENTITY
+	var walk: Node = dark
+	while walk != null and walk != view:
+		if walk is Node3D:
+			into = (walk as Node3D).transform * into
+		walk = walk.get_parent()
+	var vertices: PackedVector3Array = dark.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var k: int = 0
+	while k + 3 <= vertices.size():
+		var a: Vector3 = into * vertices[k]
+		var b: Vector3 = into * vertices[k + 1]
+		var c: Vector3 = into * vertices[k + 2]
+		var normal: Vector3 = (b - a).cross(c - a)
+		if normal.length() > 0.000001 and absf(normal.normalized().y) < 0.7071:
+			return "a face stands upright at %s" % [a]
+		k += 3
+	for at: Vector3 in vertices:
+		var point: Vector3 = into * at
+		var land: float = GroundHeight.in_room(view, point)
+		if absf(point.y - land) > MOUTH_OFF_LAND:
+			return "a corner %.2f off the land at %s" % [point.y - land, point]
+	return ""
 
 ## STAIRS: each listed stair model laid on its way over the ground, foot on the ground, top at the upper floor ("wood": any
 ## wooden flight, which one by the way's hash among NatureKit.way_pieces("stairs", "wood")).
@@ -208,10 +254,13 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 		var top: float = holder.position.y + box.end.y
 		var standing: float = holder.position.y + GroundWayBuilder.MODEL_BED
 		var placed: bool = holder.has_meta(Placement.META)
-		if not placed or absf(standing - foot.y) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
-			bad.append("%s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, entry[2], placed, standing, foot.y, top, head.y])
+		# The ground the foot was laid on (laid_stair(): Placement.under_ground()): in a cave shell room the shell's own floor
+		# (CaveRoomField.height_in(), FIX.786), which the profile's flat grid does not know (109529: the shell 0.67 at the foot, the grid 0.00).
+		var ground: float = CaveRoomField.height_in(view, Vector3(foot.x, 0.0, foot.z)) if CaveRoomField.of(view) != null else foot.y
+		if not placed or absf(standing - ground) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
+			bad.append("%s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, entry[2], placed, standing, ground, top, head.y])
 		else:
-			print("  stair %s %s %s: foot %.2f on the ground %.2f, top %.2f at the floor %.2f" % [id, entry[1], entry[2], standing, foot.y, top, head.y])
+			print("  stair %s %s %s: foot %.2f on the ground %.2f, top %.2f at the floor %.2f" % [id, entry[1], entry[2], standing, ground, top, head.y])
 		view.queue_free()
 	check(bad.is_empty() and laid > 0, "the stair models of the ways before part E are laid again (%d of %d: %s)" % [laid, STAIRS.size(), bad])
 

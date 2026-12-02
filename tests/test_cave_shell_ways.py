@@ -72,6 +72,16 @@ class Spot(unittest.TestCase):
             box = ways.hole_box(a)
             self.assertLessEqual(max(abs(box[0]), abs(box[1]), abs(box[2]), abs(box[3])), ways.GRID / 2.0, kind)
 
+    def test_a_way_to_a_room_beside_runs_toward_it(self):
+        # FIX.292 and FIX.764: the game keeps a baked way as the bake placed it, so the bake's own rules turn it toward the room it leads to
+        for kind in ways.SIZES:
+            for direction in ("up", "down"):
+                for far in ((11, 10), (9, 10), (10, 11), (10, 9), (12, 11), (8, 9), (11, 11), (9, 11), (11, 9), (9, 9)):
+                    for sides in ((), (0, 1, 2, 3)):
+                        a = ways.shell_anchor(direction, kind, (10, 10), far, sides)
+                        toward = (far[0] - 10, far[1] - 10)
+                        self.assertGreaterEqual(ways.run_toward(direction, a, toward), 0.0, (kind, direction, far, sides, a))
+
     def test_the_census_the_planes_and_the_cut_hold_one_copy_of_the_rules(self):
         import vertical_ways_census as V
         from bake import vertical_ways as R
@@ -252,7 +262,30 @@ class WaysStandLevel(unittest.TestCase):
             f = StoreyField(p, 0)
             a = p.way_spots[("1", direction)]
             b = ways.hole_box(a) if direction == "down" else ways.piece_box("up", a)
-            X, Y = np.meshgrid(np.linspace(r.centre[0] + b[0], r.centre[0] + b[2], 7), np.linspace(r.centre[1] + b[1], r.centre[1] + b[3], 7))
-            ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor
+            grow = 1.0      # a stair's foot lands just past its footprint (109529): level a unit round it too
+            X, Y = np.meshgrid(np.linspace(r.centre[0] + b[0] - grow, r.centre[0] + b[2] + grow, 9),
+                               np.linspace(r.centre[1] + b[1] - grow, r.centre[1] + b[3] + grow, 9))
+            x0, y0, x1, y1 = r.centre[0] + b[0], r.centre[1] + b[1], r.centre[0] + b[2], r.centre[1] + b[3]
+            past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
+            inside = (f(X, Y) < 0.0) & (past <= grow)
+            ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
             self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
             self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))
+
+    def test_the_ground_lies_level_at_every_door_threshold_hidden_too(self):
+        """FIX.764 (ceilings_smoke): a door's leaf stands at its threshold; at a hidden door, no walking line, the ground rose to the
+        wall's foot (1.4 to 2.3 at 34286, 34302, 750). Level from the side in to where the hollow opens and a step past it."""
+        a = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        b = R.Room("2", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": a, "2": b})
+        p.secrets.append(("1", R.STEP["east"], "east", "2"))
+        f = StoreyField(p, 0)
+        (cx, cy), (hx, _hy) = a.centre, a.half
+        box = mesh.thresholds(f)
+        self.assertTrue(box, "a hidden door has a threshold")
+        x0, y0, x1, y1 = box[0]
+        X, Y = np.meshgrid(np.linspace(x0, x1, 9), np.linspace(y0, y1, 5))
+        ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - a.floor
+        self.assertLess(float(np.ptp(ground)), 0.02)
+        self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02)
+        self.assertLess(x0, cx + hx - 2.5, "the threshold reaches in past the side to where the hollow opens")

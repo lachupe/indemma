@@ -81,6 +81,10 @@ static func side_line(layout: MapLayout, room: String, dir: String, along: float
 	return [placed.origin + normal * reach + tangent * along, normal]
 
 ## Stands the icon of `root` (already built from shown_of()) with its model's front on the side line, facing the room, its foot at the
+## The meta of a front's model the bake stood over the water (its row's `on_water`, bake/building_fronts.py mark_on_water(): a house whose
+## words name a boathouse, a mill or a pier house; FIX.785): it rests on the water's surface, which is its doorstep room's floor.
+const ON_WATER: String = "on_water"
+
 ## room's floor (the window's frame `origin`). Returns false, moving nothing, where the root has no room outside on the land.
 static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> bool:
 	var layout: MapLayout = root.catalogue.layout
@@ -92,6 +96,8 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 	var placed: Transform3D = placed_of(ModelFooting.bounds(root.icon), line[0] as Vector3, normal, front)
 	root.icon.transform = root.transform.affine_inverse() * placed
 	root.icon.set_meta(META, front)
+	if bool(front.get("on_water", false)):
+		root.icon.set_meta(ON_WATER, true)     # FIX.785: a boathouse, a mill, a pier house stands over the water at its doorway (the bake's row)
 	return true
 
 ## Where a model whose bounds are `box` (its own frame, its door toward -Z) stands for the bake's row `front` on the side line through `point`

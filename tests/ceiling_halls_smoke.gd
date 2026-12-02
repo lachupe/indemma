@@ -57,6 +57,10 @@ func run() -> void:
 	var plain := MapOverlay.new()
 	plain.set_room_entry("3", {"masonry": "natural"})
 	check(float(RoomCeiling.hall_of(map, risen, "3").get("rise", 0.0)) == 6.0, "the room open onto a risen hall is in it")
+	# Its height, not its span (FIX.764): the hall's vault or dome is as wide as its read rooms, and the joined room runs on from its edge.
+	var read_box: Rect2 = map.layout.rect_of("1").merge(map.layout.rect_of("2"))
+	check((RoomCeiling.hall_of(map, risen, "3")["box"] as Rect2).is_equal_approx(read_box),
+		"a room joined to a hall does not widen it: %s against its read rooms' %s" % [RoomCeiling.hall_of(map, risen, "3")["box"], read_box])
 	var joined_room: Dictionary = RoomCeiling.outline_of(map, risen, "3")
 	var alone: Dictionary = RoomCeiling.outline_of(map, plain, "3")
 	check(float(joined_room["lift"]) + float(joined_room["rise"]) > float(alone["lift"]) + float(alone["rise"]),

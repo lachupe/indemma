@@ -833,7 +833,9 @@ func _shown_items(catalogue: MapCatalogue, id: String, seeded: bool, with_by_pla
 	for item: Dictionary in items:
 		var name: String = item["prop"]
 		var stale: bool = prints.has(item["id"]) and str(prints[item["id"]]) != str(item.get("print", ""))
-		if (item["id"] in removed and not stale) or name in suppressed or RoomProps.kind_of(name) in suppressed:
+		# A hand item always draws (ADR 0210): `remove` and `suppress` take the words' items out, never the hand's own.
+		var hand: bool = item.get("origin") == "hand"
+		if not hand and ((item["id"] in removed and not stale) or name in suppressed or RoomProps.kind_of(name) in suppressed):
 			continue
 		if bool(item.get("by_place", false)) and not with_by_place:
 			continue

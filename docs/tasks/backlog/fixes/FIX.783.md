@@ -39,7 +39,7 @@ F6 changes what "started" means (ADR 0207): the moment proposed is the first rea
 
 ## Handoff / resume
 
-Updated: 2026-12-01 23:30 CET
+Updated: 2026-12-01 21:15 CET
 Commit: branch fix/launcher-mediums (stacked on fix/launcher-hardening, FIX.781)
 Implemented: F6 (the started mark after 180 s of play, PackLoader.STARTED_AFTER_S), F7 (LauncherRun.set_automatic(false) during an automatic run sets installer.hold_back: no further fetch, no switch, AVAILABLE), F8 (automatic off: any change is offered, a removal alone included)
 Validation: launcher_install_smoke 143 checks, launcher_run_smoke 59, launcher_http_smoke 27, all passed; quick gate in the hand-over

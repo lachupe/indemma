@@ -55,8 +55,7 @@ func fetch(remote: String, part: String) -> Error:
 			if want <= 0:
 				into.close()
 				return ERR_CONNECTION_ERROR
-		into.store_buffer(source.get_buffer(want))
-		if into.get_error() != OK:
+		if not into.store_buffer(source.get_buffer(want)) or into.get_error() != OK:
 			into.close()
 			return ERR_FILE_CANT_WRITE
 		copied += want

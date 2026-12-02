@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — Stairs out of caves no longer start on a lip of floor beside the wall.
+
+## 2026-12-02 — Rock doors between caves no longer stand on a hump of floor by the wall.
+
+## 2026-12-02 — A rule now checks that every way down's dark opening lies on the land, never standing up (FIX.524).
+
+## 2026-12-02 — A cave's way up or down to a room beside now runs toward that room (60837 Chasm Trail).
+
+## 2026-12-02 — Hand-placed items can now be written exactly and always draw as written (tests' bookkeeping).
+
+## 2026-12-02 — Hand-placed items can now be written exactly (model, wall/floor/ceiling spot, facing, height in metres, tint) and always draw as written.
+
 ## 2026-12-02 — Entering a Blue Mountains mountain no longer hides it: it opens, lidless, its walls see-through.
 
 ## 2026-12-02 — The miniature walls census no longer reports Moria 37909's cleft as walled across.
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Bake: a way graded across a side no longer cuts into the floor of a room standing between its two rooms (the 97983 rock pillar's dent)
 
 ## 2026-11-30 — The release builder now also makes the Windows native libraries (one DLL each, Qt and the compiler runtime inside), checked to load under Wine.
-
-## 2026-11-30 — A release and a checkout keep their captures, zone-scout records and props-editor saves in the user folder; nothing writes the project's data folder any more.
-
-## 2026-11-30 — Release build: tools/release/build.sh makes a Linux release as separate packs with one manifest; its MMapper core library carries Qt inside and runs on glibc 2.35 or newer.
-
-## 2026-11-30 — Blue Mountains: the guilds' upper floors no longer hide the carved mountains in the great cavern
-
-## 2026-11-30 — Blue Mountains halls: floors by hall kind (ruby hall, homes, shrines, market avenue), Trader's Way's painted sky and Kizdin Crafts' carved ceiling
-
-## 2026-11-30 — The roofs check knows that a house on a levelled house floor has no turf skirt.
-
-## 2026-11-30 — In the Blue Mountains halls the great cavern's darkness hangs high above its carved mountains, and no roof lids hang over the underground avenues.

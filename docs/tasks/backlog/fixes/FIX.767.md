@@ -45,6 +45,20 @@ Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
 
+2026-12-01 22:40, the Release build session (the Coordinator: "Refactor the cause, not per room"), branch
+fix/hand-positions-lost: hand_edits_hold_smoke passes on main's map (11223 checks). Two causes, each fixed at its source:
+- The 23 "the hand placed X" (the feast tables, the Troll Warrens' cauldron/shelf/bed, the Blue Mountains' counters,
+  thrones, fountains, smithies, library shelves): a curator pass suppresses a kind (`table`) and places its own
+  `table:feast` by hand in the same entry; MapOverlay._shown_items dropped the hand's own items with the suppressed
+  kind. Fixed by FIX.774 (fix/hand-items-exact, ADR 0210: a hand item always draws; suppress and remove take only the
+  words' items), which this branch is rebased onto; the same fix was found here independently.
+- The 15 "newly lost" (Top of Lighthouse 1781, Hidden Perch 8193, Moria's Vestibule 38074 and 13 more): known lost
+  places all along. data/lost_places_known.json holds 321 stable keys and 34 bare map ids from before the stable keys;
+  the check compared stable keys only. OpsWhere.known_lost_rooms() reads each stored key as the layout does (server
+  id, fingerprint or map id) and the test and tools/geo_tool.gd lost compare room ids through it. 7 places answered
+  since were taken off the list (the test now names them).
+Validation: hand_edits_hold_smoke passed on fix/hand-positions-lost (before: 24 failed checks; rerun on FIX.774's base); quick gate.
+
 2026-12-01 23:45, the Release build session, branch fix/map-reds-767:
 - orcish_set_smoke: green. The test kept its own copy of the orcish chest's models with "chest", a piece that went
   with FEAT.399's kit retirement; the rule names chest_wooden. The test now reads each kind's orcish models from the
@@ -79,3 +93,8 @@ Blockers / unverified: whether a red needs a bake to show its fix
   (walker.floor_rect()). (2) "a click picks ... -1": the click reached #select and picked the scholar (41), but
   #select sets the selection (TargetState.show(), the card's figure) and leaves the fight's target as it is; the test
   still read targets.selected. Now shown_id().
+2026-12-02 ~04:00, the Release build session, branch fix/rectangles-767:
+- rectangles_smoke: green. Its 7 reds were a list of named room pairs a hand squashed into halves of a cell, gone
+  stale with later map edits (10140 now stands alone in its cell). Replaced by a rule over every room off whole cells
+  (119 on today's map): on each side beside() names exactly the rooms whose rectangles stand across it, found over
+  the whole storey (476 checks). check() now prints its failure (push_error does not reach a test's log).

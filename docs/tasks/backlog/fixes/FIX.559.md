@@ -35,3 +35,11 @@ Updated: 2026-11-19
 Commit: none
 Next action: decide per check (outdated -> delete, regression -> fix)
 Blockers / unverified: none
+
+## Handoff 2026-12-02 (UI track session, the reds triage)
+
+On main today door_words, outdoor_doors and unit_frame pass (a --no-cache run, <storage>/tmp/reds-triage). wall_kits_smoke
+was red on one check that compared the areas' cultures to an exact dictionary ({"the Grey Havens": "elven"}); the Blue
+Mountains became dwarven with the history import, rightly (Ered Luin). The check is now the rule its message states: the
+Grey Havens elven, the Lhun Valley and the Tower Hills not (branch fix/559-wall-kits; tests guard rules, not map state).
+wall_kits_smoke passes, 3283 checks. All four of the ticket's smokes pass: ready to close.

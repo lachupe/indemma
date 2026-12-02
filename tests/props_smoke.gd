@@ -294,6 +294,16 @@ func run() -> void:
 	PropsLayerFixture.lay(overlay, map, ["1"])
 	var suppressed: Array[String] = overlay.room_props(map, "1")
 	check(not "chest" in suppressed and "notice" in suppressed, "suppress removes a kind and keeps the rest")
+	# A hand item always draws (ADR 0210): its kind's `suppress` and a `remove` of its id take only the words' items.
+	overlay.data["rooms"]["1"] = {"suppress": ["chest"], "hand": [{"prop": "chest:iron", "evidence": "test"}]}
+	PropsLayerFixture.lay(overlay, map, ["1"])
+	var hand_ids: Array = []
+	for item: Dictionary in overlay.room_items(map, "1"):
+		if item.get("origin") == "hand":
+			hand_ids.append(item["id"])
+	overlay.data["rooms"]["1"]["remove"] = hand_ids
+	var kept: Array[String] = overlay.room_props(map, "1")
+	check(kept.count("chest:iron") == 1 and not "chest" in kept, "a hand item survives its kind's suppress and a remove of its id")
 	overlay.data["rooms"]["1"] = {"add": ["chest:iron", "throne"]}
 	PropsLayerFixture.lay(overlay, map, ["1"])
 	var added: Array[String] = overlay.room_props(map, "1")
@@ -1648,7 +1658,10 @@ func trees_in(view: MapRoomView, kit: bool) -> int:
 func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -1.0, overhead: bool = false) -> int:
 	var found: int = 0
 	var half: float = Grid.SIZE / 2
-	var ground: float = GroundHeight.in_room(view, Vector3(holder.position.x, 0.0, holder.position.z))
+	# The ground the holder was set on (Placement.view_ground()): a cave shell's own floor, else GroundHeight's (CaveRoomField.height_in()).
+	# GroundHeight alone reads a shell room's flat grid: 116785's lamp, hung 2.70 over the shell's floor rising 1.19 at its north wall,
+	# read as 3.89 over a floor nothing stands on.
+	var ground: float = CaveRoomField.height_in(view, Vector3(holder.position.x, 0.0, holder.position.z))
 	for child: Node in holder.find_children("*", "MeshInstance3D", true, false):
 		var drawn := child as MeshInstance3D
 		if not drawn.has_meta("hung"):
