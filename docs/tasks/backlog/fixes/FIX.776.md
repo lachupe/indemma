@@ -101,3 +101,8 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+L2 (branch fix/776-login-back): "Waiting for MUME…" gives up after 10 s with no answer: the button comes back and the
+  line says "No answer from MUME yet. Press again, or use the terminal." (check_wait()); the pass phrase step's label
+  names the name it is for ("Account pass phrase for <name>"). Not done: a "Different name" way back from the pass
+  phrase step -- what MUME takes at its password prompt to go back to the name is not known here (a live read of
+  MUME's login, or MMapper's login handling, first). Tests: login_dialog_smoke, remember_login_smoke.

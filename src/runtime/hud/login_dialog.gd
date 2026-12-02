@@ -57,6 +57,11 @@ var kind: String = ""
 var serial: int = -1
 ## An answer went out and MUME has not asked or refused since.
 var waiting: bool = false
+## FIX.776 L2: "Waiting for MUME…" gives up after WAIT_GIVE_UP_MS with no answer: the button comes back with a line.
+const WAIT_GIVE_UP_MS: int = 10000
+const NO_ANSWER_WORDS: String = "No answer from MUME yet. Press again, or use the terminal."
+var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var _waiting_since: int = 0
 ## Escape or "Use the terminal" put the window away; it stays away until this login is over.
 var dismissed: bool = false
 ## Another window stands where this one would (the profile screen).
@@ -288,8 +293,18 @@ func press() -> void:
 			say("That did not reach MUME.")
 			return
 	waiting = true
+	_waiting_since = int(clock_ms.call())
 	notice.text = ""
 	refresh()
+
+func _process(_delta: float) -> void:
+	check_wait()
+
+## Gives the button back, with NO_ANSWER_WORDS, once MUME has not answered for WAIT_GIVE_UP_MS.
+func check_wait() -> void:
+	if waiting and int(clock_ms.call()) - _waiting_since >= WAIT_GIVE_UP_MS:
+		waiting = false
+		say(NO_ANSWER_WORDS)
 
 const ECHO_ON_WORDS: String = "MUME has not hidden what is typed, so the pass phrase is not asked for here."
 
@@ -318,6 +333,9 @@ func refresh() -> void:
 	hint.visible = asks_password
 	hint.text = hint_text()
 	field_label.text = password_label(prompt_label.text) if asks_password else "Account or character name"
+	# The name the pass phrase is for, above the field (FIX.776 L2).
+	if asks_password and not name_field.text.strip_edges().is_empty():
+		field_label.text += " for %s" % name_field.text.strip_edges()
 	name_field.editable = asks_name and not waiting
 	password_field.editable = asks_password and not waiting and not echo
 	password_field.placeholder_text = "" if asks_password else "asked for after the name"
