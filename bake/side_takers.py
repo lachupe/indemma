@@ -12,8 +12,15 @@ The rule, one for every taker of this kind:
   spans_on()   the spans (u0, u1) of a side's line a taker stands on: the projection of each box whose wall stands within ACROSS of
                the line (side_checks.ACROSS: how far off its line a closing piece may stand), merged.
   covers()     side_checks.holds_cover(): no open stretch over GAP_MOST outside the spans. Such a line is held whole for its taker; any
-               other is laid by the side pass as its course (the side's own composed record: its words, its closure, its land) with
-               nothing inside the spans (side_small.off_spans()), the spans counting as closed for the gap rule (`wall_extra`).
+               other is laid by the side pass as its course with nothing inside the spans (side_small.off_spans()), the spans counting as
+               closed for the gap rule (`wall_extra`).
+  yard()       the course of such a line: a built line of the side's own family (yard_kind(): its fence, hedge or wall; a wood's hedge, a
+               rock's or a bank's drystone wall), end to end, no loose stretch of another kind in it. Bramble, boulders and a hillside's
+               bushes beside a house read as land one walks through; the Coordinator's reading of the landed pictures, 2026-12-02: 1327
+               "two short fence pieces with the line passable on both sides", 1322 "scattered bushes and a tree". The user: "it will take
+               enough to make it visibly obvious that you cannot pass there".
+The box a front's model is drawn in is the row's own (bake/building_fronts.py fit_models(): the model's fit, decided before the land is
+laid), so the spans are where the house stands, never the larger box it was fitted in.
 """
 from __future__ import annotations
 
@@ -28,6 +35,9 @@ HALF = CELL / 2.0           # side_pieces.PLAN_SHIFT: a lattice corner c stands 
 BACK_IN = 0.25              # building_fronts.BACK_IN: an inside front's back stands this far short of its side line
 NORMAL = {"north": (0.0, 1.0), "south": (0.0, -1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
 ICON = "icon"               # the held reason of a line a frame's icon covers whole (side_pieces.run())
+YARD_KINDS = ("fence", "field_fence", "hedgerow", "drystone_wall", "broken_wall", "ruined_wall")   # built lines: one barrier end to end
+YARD_OF = {"wood": "hedgerow", "rock": "drystone_wall", "bank": "drystone_wall", "front": "drystone_wall"}   # family -> its yard's line
+KEEP_FAMILIES = ("water",)  # a shore, a reed bed, a stream's bed: the water closes the plot as it is
 
 
 def front_box(rect, side, along, width, depth, inside=False):
@@ -105,3 +115,19 @@ def merged(spans):
         else:
             out.append((a, b))
     return out
+
+
+def yard_kind(rec):
+    """The built line that closes the rest of a plot's side (yard()): the side's own blocker where it is one (YARD_KINDS), else its
+    family's (YARD_OF), a drystone wall for any other. Pure."""
+    if rec.get("blocker") in YARD_KINDS:
+        return rec["blocker"]
+    return YARD_OF.get(rec.get("family"), "drystone_wall")
+
+
+def yard(rec):
+    """Composed side record `rec` as the course of a plot's line: its yard_kind() end to end, no secondary stretches (a reed bed, a scatter
+    of rocks or bushes inside the line). A water side keeps its record (KEEP_FAMILIES). Pure."""
+    if rec.get("family") in KEEP_FAMILIES:
+        return rec
+    return dict(rec, blocker=yard_kind(rec), secondary=[], yard=True)

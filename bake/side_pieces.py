@@ -944,6 +944,9 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
                 bodies[key] = body
             counts["coarse_" + body] += 1
         elif "blocker" in rec:     # a room up a tree's side is its canopy at the platform; the drop closes it (bake/side_canopy.py, S3.1)
+            if key in taken and rec["blocker"] != cn.CANOPY and rec.get("by") != "town_edge":
+                rec = sides[key] = st.yard(rec)      # a plot's course: one built line past the model's spans (side_takers.yard())
+                counts["plot_yards"] += 1 if rec.get("yard") else 0
             if rec["blocker"] == cn.CANOPY:     # the platform where the game draws it now (heights.json's stand, which the plan's floors only foresaw)
                 at = cn.platform_of(world, sc.faces_of(world, by_key[key]))
                 rec = dict(rec, platform=round(at[1], 3)) if at else rec

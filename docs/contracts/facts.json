@@ -352,6 +352,34 @@
    "state": "settled"
   },
   {
+   "id": "building.drawn_box",
+   "sees": "where a building front's model stands on the land and how much of it: the box the game draws the house in, the land levelled under it, the stretch of its plot's sides it closes",
+   "stage": "3 bake Python",
+   "owner": "bake/building_fronts.py:fit_models",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "bake/building_fronts.py",
+    "bake/side_takers.py",
+    "src/runtime/world/building_front.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/rooms/portal_icon.gd",
+     "of": "bake/building_fronts.py",
+     "parity": "tests/test_building_fronts.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/test_side_takers.py"
+   ],
+   "drawn_check": "bake/side_pieces.py unproven_holds() and T0 on the spans the rows give (side_takers.boxes_of())",
+   "ticket": "FEAT.271 plot (slice 1: the drawn box); size itself: building.size (FIX.797, phase B)",
+   "state": "settled"
+  },
+  {
    "id": "door.look",
    "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
    "stage": "4 bake Godot steps",

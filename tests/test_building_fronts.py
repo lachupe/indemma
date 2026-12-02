@@ -511,6 +511,41 @@ class NeverDropped(unittest.TestCase):
         self.assertEqual(bf.fronts_of([e])[0]["hand"]["drop"], "the user: no house here")
 
 
+class ModelFit(unittest.TestCase):
+    """The box a front's model is drawn in is decided once, before the land is laid (fit_models()): the row is the house the game draws,
+    and the side pass's spans are where it stands (FEAT.271 plot)."""
+
+    def test_a_model_is_drawn_at_the_largest_fit_of_its_box_and_no_taller_than_its_cap(self):
+        self.assertEqual(bf.model_fit(10.0, 8.0, (5.0, 4.0, 2.0)), (10.0, 4.0))          # across fits first: the depth is the model's
+        self.assertEqual(bf.model_fit(10.0, 8.0, (5.0, 4.0, 8.0)), (5.0, 8.0))           # deep fits first
+        self.assertEqual(bf.model_fit(10.0, 8.0, (5.0, 4.0, 2.0), tallest=4.0), (5.0, 2.0))   # the cap holds it smaller still
+
+    def test_the_games_fit_of_the_fitted_box_draws_the_same_model(self):
+        size = (10.4, 11.1, 8.7)
+        w, d = bf.model_fit(12.0, 12.0, size)
+        again = bf.model_fit(w, d, size)
+        self.assertLessEqual(max(w - again[0], d - again[1]), 0.03, "fitted once, the game's fit draws it again at the row")
+
+    def test_fit_models_cuts_a_hand_models_box_to_its_model_and_leaves_the_rest(self):
+        fronts = [{"key": "a", "room": "1", "piece": "house", "space": "space:s", "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}},
+                  {"key": "b", "room": "2", "piece": "house", "hand": {"width": 10.0, "depth": 8.0}},
+                  {"key": "c", "room": "3", "piece": "house", "space": "space:grown", "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}},
+                  {"key": "d", "room": "4", "piece": "hut", "course": True, "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}}]
+        fronts.append({"key": "e", "room": "5", "piece": "house", "model_file": "res://hole.glb", "hand": {"width": 10.0, "depth": 8.0}})
+        out = bf.fit_models(fronts, caps={"space:grown": None}, measure=lambda path: (5.0, 4.0, 2.0), smials={"res://hole.glb"})
+        self.assertEqual(bf.size_of(out[0]), (10.0, 4.0))
+        for kept in out[1:]:
+            self.assertEqual(bf.size_of(kept), (10.0, 8.0), kept["key"])
+
+    def test_the_hand_models_file_reaches_the_front(self):
+        e = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
+             "portal": {"face": "a", "look": "model", "piece": "house", "by": "front", "model": "res://m.glb", "space": "space:s",
+                        "hand_front": {"width": 10.0, "depth": 8.0}}}
+        self.assertEqual(bf.fronts_of([e])[0]["model_file"], "res://m.glb")
+        e["portal"]["model"] = "built"
+        self.assertNotIn("model_file", bf.fronts_of([e])[0])
+
+
 class OverHouses(unittest.TestCase):
     """A front's seat whose box lies over another house (house_faults.clash(): a miniature's built plate, a pad, an earlier front) is never taken."""
 
