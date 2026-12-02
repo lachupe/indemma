@@ -8,9 +8,10 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "023941435533c7adf69bf1baf27e0b4fd28649014de1a5e2cc522e182af8183f",
+  "digest": "ecbeceecfedca696227150345c443af36f546de65f118ef5a85043769b94431d",
   "files": {
    "bake/room_reading.py": "f22ad06b6efa03d0f1edaa53af4df550d02b2d87427e792080b3a7d4b69ac194",
+   "bake/sky.py": "47e4e1653759f4ec1e4363403ea763c20e97d049d791bc6c02b5856d8496de7c",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/world/readings/ancient-broken-road.jsonl.gz": "441879063da0412e0575b455fe41aa2f5eb90f9801ec1cb489c2c0afb9f47abb",
    "data/world/readings/angmar.jsonl.gz": "cc9b2ebce1b5ff85d0ec31461e605ce1e07495629a03e8e42c58ccabf1e4192e",
@@ -729,7 +730,7 @@
    "data/world/readings/valinor.jsonl.gz": "77d83e6244fd55e592850d96e3bc8ea27bda25735dd0fc679ba886f1e1054c62",
    "data/world/readings/weathertop.jsonl.gz": "b9c20bc60579d40020a2d58cf48449789a831b8209de5f0cf6a7426ca35da71d",
    "map:nazgum-faine-2026-11-25-541dc62a.xml": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
-   "tools/readings_light.py": "fbd5ac5961250509996578f86922fe83b32faaa3596b20be1fb6fcec7e2af38d"
+   "tools/readings_light.py": "f70d361bc1ae867d2a414ed474b6ddd62bc94eee1213359e277f44c351abe44f"
   }
  },
  "regions": {},

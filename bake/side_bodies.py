@@ -20,6 +20,7 @@ import random
 import re
 
 from bake import coarse_bodies as cb
+from bake import sky as room_sky
 
 LAND = ("ridge", "escarpment")      # raised land (surface solve): the pieces are a sparse rock line only, the land closes the side (no T0 filler)
 DRAWN = ("forest", "marsh", "town_wall", "ruin") + LAND
@@ -28,7 +29,7 @@ WALL_BAND = 1.0             # a built run's band: half a width each way
 TOWER_ONE_IN = 3            # of the corners a wall or ruin edge starts at, one in this many carries a tower or stump
 TREE_AREA = 8.0             # a forest's standing trees: one per this many square units of band behind the edge
 LOG_EVERY = 14.0            # a forest's deadfall: one log per this many units of edge
-UNDERGROUND = ("TUNNEL", "CAVERN", "INDOORS", "UNDERWATER")     # a plate room under the ground or the water has no surface side to draw
+UNDER_WATER = ("UNDERWATER",)     # a plate room under the ground (its sky, bake/sky.py) or under the water has no surface side to draw; the water half is room.water's, later
 MAIN = {"ridge": "crag", "escarpment": "boulder_field", "forest": "forest_edge", "marsh": "reed_bed", "town_wall": "town_wall", "ruin": "ruined_wall"}
 WALL_MATERIALS = ("palisade", "hedge", "stone")       # the order that breaks a tie: the user prefers wood unless stone is said
 WALL_MAIN = {"stone": "town_wall", "palisade": "palisade", "hedge": "hedgerow"}     # the piece kind a material's gaps are filled with (T0)
@@ -61,7 +62,7 @@ def geo_of(sp, world, e, body):
     """The frame of a coarse edge: a built run on the side's line, a mass on the closed side (out of face a). The wander is keyed by the body id
     and the world position along the line, so neighbouring edges of a chain carry one curve."""
     a = world["rooms"].get(e["a"]) or (world.get("plates") or {}).get(e["a"])         # a town wall runs round CITY plate rooms the land does not hold
-    if a is None or a.get("terrain") in UNDERGROUND and not e.get("outdoors_a") or e.get("dir_a") not in cb.SIDES:
+    if a is None or (room_sky.covered(room_sky.of_room(a)) or a.get("terrain") in UNDER_WATER) and not e.get("outdoors_a") or e.get("dir_a") not in cb.SIDES:
         return None         # a room under the ground or a roof draws its own walls; one the edge bake calls outdoors (S4 B4) is the land's
     p, q = cb.stretch_of(dict(world["rooms"], **{e["a"]: a}), e)
     n = cb.SIDES[e["dir_a"]]
