@@ -81,3 +81,9 @@ Blockers / unverified: whether a red needs a bake to show its fix
   and kind == fence checks go; a gate leaf hangs in the way.
 - Slice 2 (open): palisade_gate() / palisade_side() yield to the ring for a CITY room whose own side sentence names a wall; the ring's kind as
   shared data the bake writes and the GDScript reads (one source, the coordinator 2026-12-02), so 3933-3935 east show the city wall.
+- Slice 2 state (2026-12-02 ~05:40, WIP on fix/fornost-wall-765, not handed over): city_ring.yield_to_rings() (a side across a stone ring's
+  town room drops its own course) is written but catches nothing at Fornost: the ruins instance's sides (3933-3935 east) name no room across
+  in the edge table (`beside` is filled only for rooms of the same frame: EdgeWays, layout.beside()), and the ruins instance is drawn apart from
+  the town (the user saw only a fence at 3933, REQ-03), so a yield would leave the side empty. What slice 2 needs instead (Fable's fallback):
+  the side DRAWS the city wall itself (the stone wall course) where the map's neighbour across a frame border is a stone-ring town's room;
+  that neighbour from the map grid (MMapper's cells), not the drawn layout. Re-priced to the Coordinator.

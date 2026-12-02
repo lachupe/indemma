@@ -733,6 +733,7 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
     edges, by_key = list(edges) + more, dict({e["key"]: e for e in more}, **by_key)
     rows = plan(world, edges)
     result = {"plan": rows, "laid": [], "flanks": [], "apart": {}, "towns": header_towns(world), "ring_town": (world.get("ring") or {}).get("town") or {}}
+    result["yielded"] = yield_to_rings(world, edges, pieces, counts)
     if not rows:
         return result
     gates = (world.get("ring") or {}).get("gates") or {}
@@ -886,6 +887,34 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
         if key in rows and key in result["laid"] and key not in result["apart"]:
             result["apart"][key] = under
     return result
+
+
+def across_of(e):
+    """The room across edge `e` from its face a: its face b, or the room a way laid by one face names (`across`), or the room beside a closed
+    side with nothing across in this frame (`beside`, a room of another frame on the same line)."""
+    return e.get("b") or e.get("across") or e.get("beside") or ""
+
+
+def yield_to_rings(world, edges, pieces, counts):
+    """FIX.765 slice 2 (decided by Fable 2026-12-02, the user at 3933: "there should be a city wall, not a fence"): both rooms of a town ring's
+    side show one wall. A side of a room that is not the town's, whose room across is a room of a town with a stone ring (towns(): `kind`
+    STONE or RUINED), lays no course of its own (its `enclosure` pieces: a fence, a palisade run, a hedge): the ring on the town's outline is
+    that line's wall, from either room, across a frame's border too (Fornost's ruins 3933-3935 east, an instance since MAPEDIT.1107, stood a
+    fence before the town's wall). The way's own pieces stay. Returns the keys yielded."""
+    ring = world.get("ring") or {}
+    kinds, town = ring.get("kind") or {}, ring.get("town") or {}
+    out = []
+    for e in edges:
+        here, there = e.get("a"), across_of(e)
+        if not here or not there or kinds.get(there) not in (STONE, RUINED) or town.get(here) and town.get(here) == town.get(there):
+            continue
+        own = pieces.get(e["key"])
+        if not own or not any(p.role == "enclosure" for p in own):
+            continue
+        pieces[e["key"]] = [p for p in own if p.role != "enclosure"]
+        out.append(e["key"])
+        counts["ring_courses_yielded"] += 1
+    return out
 
 
 def clear_towers(towers, pieces, counts, why, edges, ring_keys, margin=None, emptied=None):
