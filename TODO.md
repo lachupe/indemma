@@ -10,7 +10,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 ## Verification and editor work first
 
-- [FIX.560](docs/tasks/backlog/fixes/FIX.560.md) A package's forced spec apply lets an older spec overwrite newer hand lines (castle keep, tent camp… (needs-verification, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
@@ -44,12 +43,9 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1246](docs/tasks/backlog/mapedits/MAPEDIT.1246.md) wrong cave used for the entrance - it should be that one cave with two openings (open, P1)
 - [MAPEDIT.1299](docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon, (open, P1)
 - [MAPEDIT.1320](docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not… (open, P1)
-- [MAPEDIT.1322](docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (needs-verification, P1)
-- [MAPEDIT.1323](docs/tasks/backlog/mapedits/MAPEDIT.1323.md) single door in the middle of the field. Read the rooms, there should be a fence or something (needs-verification, P1)
+- [MAPEDIT.1322](docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1)
 - [MAPEDIT.1324](docs/tasks/backlog/mapedits/MAPEDIT.1324.md) Still no walls covering space left and right from this entrance into the cave (open, P1)
 - [MAPEDIT.1325](docs/tasks/backlog/mapedits/MAPEDIT.1325.md) western room needs to block exitns north and south. This is an instance icon, it has to take care of (open, P1)
-- [MAPEDIT.1326](docs/tasks/backlog/mapedits/MAPEDIT.1326.md) Mmmm the small houses do not cover the sides as good as we need it. Add fences or somethng? N and W (needs-verification, P1)
-- [MAPEDIT.1327](docs/tasks/backlog/mapedits/MAPEDIT.1327.md) Look at this, the houses do not cover the sides they are no approachable from at all. The map is not (needs-verification, P1)
 - [MAPEDIT.1328](docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to (open, P1)
 - [MAPEDIT.1329](docs/tasks/backlog/mapedits/MAPEDIT.1329.md) there could be more ruins (open, P1)
 - [MAPEDIT.1330](docs/tasks/backlog/mapedits/MAPEDIT.1330.md) this room must ne higher and actually above previous, its a tower (open, P1)
@@ -74,4 +70,4 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2687 records; blocked=7; done=1330; needs-decision=8; needs-review=6; needs-verification=32; open=1130; parked=17; superseded=157.
+Accounting: 2690 records; blocked=7; done=1355; needs-decision=8; needs-review=6; needs-verification=19; open=1121; parked=17; superseded=157.

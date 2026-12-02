@@ -293,8 +293,15 @@ merged with `MMapper.Char.Followers` where MMapper sends it; paired by label, th
 
 `Collector` examines what the stores have no description of, one queue rebuilt on every change: creatures
 (`examine <target>`, players never), then exits (`look <direction>`, north to down; hidden exits never), then the
-room's objects (`examine <keyword>`), then carried and worn items once the room is done. On by default; Developer ›
-Collect descriptions or `collect on|off|status`; saved as `collect`. A test run starts with it off.
+room's objects (`examine <keyword>`), then carried and worn items once the room is done.
+
+- **Mode and switches** (FEAT.462; owned by `Collector`, saved as `collect` {mode, last, kinds}): Disabled (nothing
+  goes out), Developer (looks whenever the rules below allow), Careful (the default: from the first sign of a fight,
+  `fighting()`, it is Shunned and asks nothing until no fight has been seen for `SHUN_SECONDS` 90 s, then resumes by
+  itself). One switch each for exits, doors (an exit Room.Info names a door for or flags `door`), mobs, and items and
+  objects. Chosen in Game › Examine automatically, or `collect on|off|developer|careful|status` (on is the last mode).
+  The top-bar pill (`CollectorPill`) shows Developer, Careful, Shunned m:ss or Disabled; a click on an active mode gives
+  Disabled, on Disabled the last mode. A test run starts Disabled.
 
 - **When it speaks**: only while driving, echo on, not asleep, nobody fighting (a fight empties the queue), the room
   quiet `settle_ms` 1.5 s, the player silent `player_quiet_ms` 2 s, MUME's pager closed, one look at a time

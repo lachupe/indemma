@@ -59,6 +59,12 @@ Client smokes for the changed HUD/menu parts in quick_gate; the user's look on a
 - "something else?": the gatherers today cover exits (doors among them), mobs, objects in the room and the character's
   items; nothing else is examined. Proposed answer to the user: no other kind for now.
 - Shunned length: 90 s after the last fight line unless the user says otherwise (the user: "1-2 minutes").
+- The top-bar "capture" mark the user clicks today is LiveCapture's ("● capture", records what MUME sends, sends
+  nothing, shown only with the Developer menu on); the collector had no mark. Worker's call (2026-12-02): the collector
+  gets its own pill in the same top row, "examine: Careful" etc., shown to every player; the capture mark is left as
+  it is. Open for the user: merge the two, or rename the capture mark.
+- Menu: Game › Examine automatically (the three modes, then the four switches), for every player; Developer › Collect
+  descriptions is gone. An old settings file's collect on reads as Careful, off as Disabled. A new profile is Careful.
 
 ## Handoff / resume
 
@@ -67,4 +73,10 @@ Commit: none
 Implemented: none
 Validation: none
 Next action: build in a client worktree (one slice); the user's look online
+Commit: branch feat/collector-modes-462
+Implemented: Collector owns mode/last/kinds (set_mode, toggle, set_kind, settings, restore), Careful shunning on
+  fighting() for SHUN_SECONDS 90, doors apart from exits (door_exits), CollectorPill, Game › Examine automatically,
+  `collect on|off|developer|careful`; old enabled/set_enabled/toggled deleted; facts row collector.mode
+Validation: collector_smoke (mode_checks: driven clock), menu_smoke, mob_gatherer_smoke; quick_gate
+Next action: land; the user's look online (pill, menu, a fight in Careful)
 Blockers / unverified: none
