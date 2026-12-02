@@ -41,20 +41,26 @@ collected data in five places. Nothing plays a sound.
    - **recognise**: what the line is: the readers' tags and typed event (Combat.Event, Char.Affects, Char.Level, ...), and
      a message of the shipped catalogue (item 3) with its class (spell, boon, trouble, level, comm, ...) and phase;
    - **the player's rules**: the layers in the order the client language lays them (shipped < presets < Core's includes <
-     Core < Character's includes < Character): `#gag`, `#highlight`, `#show`/`#print`, `#route`, `#sound`, `#action`;
+     Core < Character's includes < Character): `#gag`, `#highlight`, `#substitute`, `#route`, `#sound`, `#action`;
    - **destinations**: the one answer per line: kept out or not; its style; the places it goes (log, transcript, combat,
      comms, group, info, notice, banner, change, alert, frame, status) and its sound; and, for an `#action`, the rule that
      fired with its captures.
    The built-in core runs it in-process; a separate MMapper runs the same library: one behaviour.
-2. **One pattern language, two containers.** The player's surface is the client language (powwow patterns, ADR 0148,
-   0156) plus `$N#` (a number), `&N'` (quoted words), `{a|b}`, a final `$` (end anchor) and `re:`; options `-tag -nottag
-   -when -colour -prio -nocase` before the pattern; verbs `#action #gag #highlight #route #sound #rank`; `#show` stays a
-   command and `#print` is `#show log`; `*` stays literal (MUME prints `*an Orc*`). The engine parses the rule lines itself
-   (the client sends a whole layer as text: one path for the console, the UI and a text editor), and an action's commands
-   are opaque to it. Shipped data are catalogue rows (pattern in the same language, plus rank, route, sound, class
-   columns), compiled to the same stored form: MMapper's 1740 Log rules convert into rows (<N>/<O> need at least one
-   character and whole-line anchors). The Highlights' highlights.txt becomes `#highlight` lines in the player's own files,
-   once (as gags.txt was, ADR 0156).
+2. **One rule record, Mudlet's shape; tt++ patterns, not powwow's** (the user, 2026-12-02: "There is no need to repeat
+   powwow patterns, take a look at mumecockpit or mudlet too"). A rule is a record: name, group path, enabled, order,
+   one or more patterns each of a kind (text, begin of line, exact, `re:` regex with named groups, colour, prompt), and
+   fields: gag, highlight style, substitute, routes, sound, commands. Text patterns are tt++'s, as MUME Cockpit and
+   webcockpit write them: `%1`-`%99`, `%*` `%+` `%?`, `%d` `%w` `%s` `%S`, ranges `%+1..d`, `%!X` not stored, `%i`, `^` `$`,
+   `{regex}`. The console form is tt++'s (`#action {pattern} {commands} {priority}`, `#gag`, `#highlight`, `#substitute`,
+   plus `#route` and `#sound`); the UI edits the same record, groups as a tree (Mudlet). The engine parses the layer text
+   itself (one path for the console, the UI and a text editor), and an action's commands are opaque to it. Every matching
+   action fires (fan-out, as Mudlet and webcockpit; MUME Cockpit's ADR 0115 shows single-fire letting a loose player rule
+   silently beat a shipped one); the line's fields (gag, style, substitute, routes, sound) are decided by layer, then
+   order, and `Lines.Explain` names the winner. Gag, substitute and highlight change the displayed copy only: the
+   Transcript and every typed event see MUME's line. Shipped data are catalogue rows in the same pattern language
+   (plus rank, route, sound, class columns): MMapper's 1740 Log rules convert into rows. The client's powwow rule files
+   (ADR 0156) and the Highlights' highlights.txt convert once into the new form; no powwow parser stays. Later steps,
+   not the first: multi-line AND rules and chains (Mudlet), import of tt++ and Mudlet profiles.
 3. **One catalogue of MUME's messages.** The data collected so far (affects.json, effect_timings.json, message_places.json,
    action_rules.json's outcome lines, data/combat, rules.json's notes, the game-messages census) becomes one catalogue in
    indemma-libs: each message's words, class, phase and its default destinations and sound. The readers keep code only where
@@ -89,24 +95,27 @@ modern UI in mind; the home in indemma-libs so the built-in core and MMapper beh
      prompt split. Deleted: LogRules' own matcher and template form.
   2. The Highlights into the engine (`#highlight`). Deleted: HighlightList, LineRuleList, Indemma's native/gags and its
      GDScript twin, highlights.txt after migration.
-  3. `#gag` and `#action` matching into the engine; the client runs what fired. Deleted: CommandEngine's per-line matching
-     (hear(), gag_of(); PERF.49 goes with it).
+  3. `#gag`, `#action` and `#substitute` matching into the engine; the client runs what fired; the client's rule files
+     convert once from powwow to the tt++ form. Deleted: CommandEngine's per-line matching (hear(), gag_of(); PERF.49 goes
+     with it) and the powwow pattern parser.
   4. Destinations: `#route`, the catalogue's defaults; MessagePlaces folded in. Deleted: message_places.json as a separate
      router, the console's own tab copies.
   5. The catalogue: the collected data united; readers' plain recognition moves to data. Deleted: the duplicate tables.
   6. Sound: the audio bus and the sounds of the catalogue (the sounds are assets: their own request rows).
 - Supersedes: ADR 0001's "MMapper's Log ranking stays for now" and its client-side Highlight engine; ADR 0184's "no sound".
-  ADR 0156 (an action may send; #gag is an action) stands.
+  ADR 0156's powwow patterns (its rule that an action may send stands). ADR 0156's "#gag is an action" gives way to item 5.
 - Open for the user: (a) the shipped defaults for sound (on or off at first start); (b) whether MMapper's own GUI keeps its
   Log window on the same engine (it would, being the same library) or drops it.
-- Price (rough, one session, no worker unless a step is plain): step 1 1.5 days, 2 0.5, 3 1, 4 1, 5 1-2, 6 0.5 plus the sound
-  assets; about 5-7 session days.
+- Price (rough, one session, no worker unless a step is plain): step 1 1.5 days, 2 0.5, 3 1.5, 4 1, 5 1-2, 6 0.5 plus the sound
+  assets; about 5.5-7.5 session days.
 
 ## Alternatives considered
 - Matchers, measured: RE2::Set (does not compile at its default memory budget; 327 lines/s at 256 MB, ids only), a word trie
   with wildcard nodes and a rarest-word index (8-10 us a line: substring patterns and regexes fall to the every-line list),
   PCRE2 JIT on every rule (152 us a line). Hyperscan/Vectorscan: not measured (no captures, no incremental add, a heavy
   build on Windows).
+- Keeping powwow patterns (`$1`, `&1`, ADR 0156): the user, 2026-12-02, no; the two modern clients MUME players use
+  (Mudlet, MUME Cockpit) are the model. Mudlet's Lua bodies in the engine: no; commands stay the client's.
 - The engine in the client (MMapper sends raw lines and typed events only): simpler for UI work, but a separate MMapper
   would lose its ranking; the user chose indemma-libs.
 
@@ -115,4 +124,5 @@ FEAT.456; <storage>/line-engine-1202/study.md; the Fable study and its benchmark
 <storage>/line-engine-1202/fable/ (Hyperscan/Vectorscan not measured: judged unneeded, no captures, no incremental add); ADR 0001, 0148, 0156, 0184, 0212; indemma-libs mumeproto/resources/log/rules.json,
 mumeproto/src/mumeproto/LogRules.h, mumetext/src/mumetext/LineTags.h; src/runtime/hud/command_engine.gd, output_zones.gd,
 src/runtime/session/gags/, src/runtime/session/important_log.gd; data/ui (affects, effect_timings, message_places,
-action_rules), data/audio/sound_catalogue.json.
+action_rules), data/audio/sound_catalogue.json; Mudlet and MUME Cockpit/webcockpit, read from source:
+<storage>/line-engine-1202/modern-clients.md.

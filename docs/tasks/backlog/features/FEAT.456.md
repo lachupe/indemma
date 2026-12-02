@@ -43,6 +43,9 @@ The study and the ADR proposal read by the user.
 - 2026-12-02, the user: the engine lives in indemma-libs (C++), shared by the built-in core and MMapper.
 - ADR 0001 (gags in a client C++ engine; "moving all Line rules into the client is a later step") and ADR 0156 (#gag is an
   #action) are the starting point; the new ADR supersedes what it changes.
+- 2026-12-02, the user: "There is no need to repeat powwow patterns, take a look at mumecockpit or mudlet too. This were
+  two modern and popular solutuons". Read from source (<storage>/line-engine-1202/modern-clients.md): ADR 0213 item 2 now
+  takes Mudlet's rule record and tt++ patterns, fan-out actions, display-copy-only edits.
 
 ## Handoff / resume
 
