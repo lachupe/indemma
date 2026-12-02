@@ -23,6 +23,8 @@ from __future__ import annotations
 import argparse
 import datetime
 import re
+import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -74,7 +76,35 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                 task_index.set_status(root, row, "needs-verification")
             if before(row.get("stage", ""), stage):
                 task_index.set_stage(root, row, stage, note=note)
+        if chosen and stage == "shots":   # FIX.791 step 10: this landing's own tickets wait for pictures, oldest first
+            try:
+                queue_landing([row["id"] for row in chosen], git(root, "rev-parse", head).strip(), day)
+            except Exception as error:  # noqa: BLE001  the queue never fails a landing; the debt line shows what waits
+                print(f"land_stages: the verify queue was not written ({error})", file=sys.stderr)
     return chosen
+
+
+def queue_dir() -> Path:
+    """<storage>/verify-queue (MUME_STORAGE, else storage/ beside the checkout): one file per landing."""
+    storage = os.environ.get("MUME_STORAGE")
+    if not storage:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from bake import paths  # noqa: PLC0415
+        storage = paths.storage()
+    return Path(storage) / "verify-queue"
+
+
+def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None) -> Path | None:
+    """The landing's own `Fixes:` tickets, waiting for pictures (tools/verify_tickets.py capture --queue reads it):
+    {"landed", "day", "ids", "captured": null}; None when it fixed nothing (FIX.791 step 10)."""
+    if not ids:
+        return None
+    folder = folder or queue_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{day}-{sha[:12]}.json"
+    if not path.exists():
+        path.write_text(json.dumps({"landed": sha[:12], "day": day, "ids": sorted(ids), "captured": None}, indent=1) + "\n")
+    return path
 
 
 def main(argv: list[str] | None = None) -> int:
