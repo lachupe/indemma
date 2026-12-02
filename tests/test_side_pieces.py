@@ -357,13 +357,14 @@ class Footing(unittest.TestCase):
         self.assertEqual(list(off), [0])
 
 
-    def test_t1_a_piece_standing_on_its_rooms_floor_is_read_on_that_floor_not_the_land(self):
-        # B5: a small room's side stands level on the floor its plate is drawn at (side_small.floor_of()); T1 reads that floor for its pieces
-        g = flat_ground(10.0)
-        args = (g, np.array([0.0]), np.array([0.0]), np.array([4.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]), np.array([False]), np.zeros(1))
-        self.assertEqual(list(chk.check_footing(*args)[0]), [0], "on the land it hangs 6 under it")
-        self.assertEqual(list(chk.check_footing(*args, np.array([4.0]))[0]), [], "on its floor it stands")
-        self.assertEqual(list(chk.check_footing(*args, np.array([np.nan]))[0]), [0], "a side with no floor: the land")
+    def test_t1_reads_the_support_surface_a_wall_on_a_drawn_floor_stands_and_one_at_a_floor_number_over_the_land_hangs(self):
+        # FIX.792: T1 reads the support surface (bake/support.py), never a level the laying chose: a piece inside a drawn floor's rectangle
+        # stands on that floor; the same piece at that level over open land outside it hangs, and the check says so.
+        from bake import support
+        g = support.Support(flat_ground(1.0), support.drawn_plates({"plates": {"hall": {"f": 4.0, "c": [0.0, 0.0], "part": [16.0, 16.0], "kind": "built"}}}))
+        args = (np.array([4.0]), np.array([1.0]), np.array([1.0]), np.array([0.5]), np.array([False]), np.zeros(1))
+        self.assertEqual(list(chk.check_footing(g, np.array([0.0]), np.array([0.0]), *args)[0]), [], "on its drawn floor it stands")
+        self.assertEqual(list(chk.check_footing(g, np.array([40.0]), np.array([0.0]), *args)[0]), [0], "at the floor's level over the land it hangs 3 up")
 
 
 class Canopy(unittest.TestCase):
