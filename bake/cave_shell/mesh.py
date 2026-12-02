@@ -216,8 +216,8 @@ WAY_LEVEL = 1.5
 
 
 def stands_flat(f, X, Y):
-    """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()),
-    rising to 1 at WAY_LEVEL from it: the share of the ground's roll and rise that shows."""
+    """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()), and
+    over every door's threshold (thresholds()), rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
     from bake.cave_shell import ways
     out = np.ones(X.shape)
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
@@ -228,6 +228,44 @@ def stands_flat(f, X, Y):
         x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]
         past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
         out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))
+    for x0, y0, x1, y1 in thresholds(f):
+        past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
+        out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))
+    return out
+
+
+# FIX.764 (ceilings_smoke): a door's leaf stands on the ground at its threshold. A hidden way is no walking line (field.py
+# secret_lines), so the ground rose to the wall's foot there, 1.4 to 2.3 over the room's floor (34286 west, 34302 south, 750 east:
+# their rock doors, CaveRubble, stood on that hump). Every door of a shell room, hidden or not, has its threshold level: DOOR_HALF along
+# the side either way, from DOOR_OUT past its side in to where the hollow opens (the field's edge on the line in from the side's
+# middle; about 4 units in a one-cell room) and DOOR_IN past it, where the leaf stands.
+DOOR_HALF, DOOR_IN, DOOR_OUT = 1.6, 1.5, 0.6
+
+
+def thresholds(f):
+    """[(x0, y0, x1, y1)] in plan units: the thresholds of the doors of the storey's shell rooms, of the cave's own rock (Place.doors) and
+    hidden (Place.secrets), at the middle of their sides."""
+    from bake.cave_shell.rooms import STEP
+    sides = {tuple(k.split(":", 1)) for k in getattr(f.place, "doors", {})}
+    sides |= {(room, word) for room, _step, word, _other in getattr(f.place, "secrets", [])}
+    out = []
+    for room_id, word in sorted(sides):
+        room = f.place.rooms.get(room_id)
+        if room is None or room.storey != f.storey or word not in STEP:
+            continue
+        (cx, cy), (hx, hy) = room.centre, room.half
+        dx, dy = STEP[word]
+        sx, sy = cx + dx * hx, cy + dy * hy       # the side's middle
+        reach = hx if dx else hy
+        t = np.linspace(0.0, reach, int(reach / 0.25) + 1)
+        inside = f(sx - dx * t, sy - dy * t) < 0.0
+        opens = float(t[np.argmax(inside)]) if inside.any() else reach * 0.5     # where the hollow opens on the line in
+        if dx:
+            xs = sorted((sx - dx * (opens + DOOR_IN), sx + dx * DOOR_OUT))
+            out.append((xs[0], sy - DOOR_HALF, xs[1], sy + DOOR_HALF))
+        else:
+            ys = sorted((sy - dy * (opens + DOOR_IN), sy + dy * DOOR_OUT))
+            out.append((sx - DOOR_HALF, ys[0], sx + DOOR_HALF, ys[1]))
     return out
 
 

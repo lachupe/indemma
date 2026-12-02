@@ -256,3 +256,21 @@ class WaysStandLevel(unittest.TestCase):
             ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor
             self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
             self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))
+
+    def test_the_ground_lies_level_at_every_door_threshold_hidden_too(self):
+        """FIX.764 (ceilings_smoke): a door's leaf stands at its threshold; at a hidden door, no walking line, the ground rose to the
+        wall's foot (1.4 to 2.3 at 34286, 34302, 750). Level from the side in to where the hollow opens and a step past it."""
+        a = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        b = R.Room("2", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": a, "2": b})
+        p.secrets.append(("1", R.STEP["east"], "east", "2"))
+        f = StoreyField(p, 0)
+        (cx, cy), (hx, _hy) = a.centre, a.half
+        box = mesh.thresholds(f)
+        self.assertTrue(box, "a hidden door has a threshold")
+        x0, y0, x1, y1 = box[0]
+        X, Y = np.meshgrid(np.linspace(x0, x1, 9), np.linspace(y0, y1, 5))
+        ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - a.floor
+        self.assertLess(float(np.ptp(ground)), 0.02)
+        self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02)
+        self.assertLess(x0, cx + hx - 2.5, "the threshold reaches in past the side to where the hollow opens")
