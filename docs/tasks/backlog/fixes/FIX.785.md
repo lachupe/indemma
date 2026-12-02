@@ -89,3 +89,12 @@ Slice 1 (2026-12-02, fix/house-seat-1202, Cities session):
 - Counts: before 7 rows with no model (main 925d2c9e6). After: 18265 W should seat (the rule test), the 6 others are known; the package bake's
   verify (houses on the land, no_model) gives the measured count. No other row's seat changes: least_of() is LEAST for every model 4 or more
   deep, so only models shallower than 4 seat differently.
+
+Slice 2 (2026-12-02, fix/house-water-785, on slice 1): the water rule by words. A house front whose house room's words (its name and
+description, the map's) name a boathouse, a mill (a water mill, never a windmill) or a pier house (building_fronts.WATER_HOUSE, mark_on_water())
+takes the usual seats first; where none holds on land and water lies at its doorway, it stands there over the water at its own size, its
+front on the line, no land laid, its row `on_water` (no `no_ground`). The game marks its model BuildingFront.ON_WATER: the float rule
+(tests/model_float.gd) measures it against the water's surface (its doorstep room's floor), as a free rock in the water; rules_build_smoke's
+"on water" check accepts it. 21446:east (Hythe on the Celebrant 21921: "designed to house a variety of slender boats and barges") leaves
+house_faults.KNOWN_NO_MODEL. Rule tests: test_a_house_its_words_stand_over_the_water_stands_there_last, test_the_water_words_and_their_mark.
+After the bake: rules_build_smoke and the release's houses no_model line; a picture of 21446 east.

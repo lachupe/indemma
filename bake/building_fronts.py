@@ -61,6 +61,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import zlib
 
 import numpy as np
@@ -128,6 +129,10 @@ TOWER_PICKS = {
 # people of Men's house has a ruined model (the installed p1 village house, 8 m: two storeys fallen in, the chimney standing); the other peoples' houses keep
 # the game's own look until their models are made. A burned room's front is the burned shell (BURNED_HOUSE).
 HOUSES = ("house", "hut")
+# FIX.785 slice 2 (the Coordinator, 2026-12-02: the water rule reads the front's kind from its words, and nothing else): a house whose own
+# rooms' words name a boathouse, a mill or a pier house stands over the water at its doorway (REQ-49, the user: "We generated a nice elven
+# boathouse and I saw it placed in game. Now it's gone again"): Hythe on the Celebrant 21921, "designed to house a variety of slender boats".
+WATER_HOUSE = re.compile(r"\bboat ?houses?\b|\bto house [^.]{0,40}\bboats\b|\b(?:water ?)?mills?\b|\bpier ?houses?\b", re.I)
 HOUSE_TALL = 7.0
 HOUSE_PICKS = {"mannish": {"ruined": "p1_house_ruined", "": ""}, "dunland": {"ruined": "p1_house_ruined", "": ""},
                "": {"ruined": "p1_house_ruined", "": ""}}
@@ -183,7 +188,7 @@ def fronts_of(edges):
             continue
         seen.add((room, name))
         front = {"key": e.get("key", ""), "room": room, "side": LETTER[name], "dir": name, "piece": "hut" if course else p["piece"],
-                 "look": str(p.get("entrance_model") or "")}
+                 "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
         if course:
             front["course"] = True
         hand = hand_of(e, p.get("hand_front"))
@@ -532,6 +537,14 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         # exit), never a seat on another room's walk, stand area or water; the row says why
         outside = "no free spot at the room's floor along the side (%s); the land draws the way" % outside
         row["by_land"] = True
+    if m.get("on_water") and wet is not None and wet.any():
+        # the last resort of a house its words stand over the water (a boathouse, a mill, a pier house: mark_on_water(), FIX.785 slice 2):
+        # where no seat on land holds and water lies at its doorway, it stands there over the water at its own size, its front on the line;
+        # no land laid under it (the water is its footing; the game measures it against the water's surface, BuildingFront.ON_WATER)
+        row.update(width=round(width, 2), depth=round(depth, 2), on_water=True, outside=outside)
+        if at0:
+            row["along"] = round(at0, 2)
+        return None, row, None
     row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     if not rock_door and not m.get("course"):
         row["no_ground"] = "%s: %s" % (NO_SPOT, row["unlaid"])
@@ -879,6 +892,26 @@ def census(rows):
             "no_ground": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("no_ground"))}
 
 
+def on_water_words(text):
+    """Whether a house's words (its rooms' names and descriptions) name a house that stands over the water (WATER_HOUSE). Pure."""
+    return bool(WATER_HOUSE.search(text or ""))
+
+
+def mark_on_water(fronts, texts=None):
+    """Marks `on_water` the house fronts whose house room's words (`texts` {room: name and description}, else the map's) say it stands over the
+    water (on_water_words()): lay_all() stands such a front's model at its doorway over the water, no land laid (FIX.785 slice 2)."""
+    houses = [f for f in fronts if f.get("piece") in HOUSES and f.get("into")]
+    if not houses:
+        return
+    if texts is None:
+        from bake import mapxml
+        wanted = {f["into"] for f in houses}
+        texts = {m.id: "%s. %s" % (m.name or "", m.desc or "") for m in mapxml.rooms_of(mapxml.default_map()) if m.id in wanted}
+    for f in houses:
+        if on_water_words(texts.get(f["into"], "")):
+            f["on_water"] = True
+
+
 def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say=print):
     """The land stage's pass (bake/mouth_land.py apply(), after the cave mouths): every front on `fine` (in place), held off the mouths'
     laid land, the other portals' door thresholds (`doors`, bake/doors.py) and every point the verify's open-water check reads (bake/open_sides.py
@@ -888,6 +921,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     from bake import entrance_fronts
     numbers = entrance_fronts.numbers()
     fronts = entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of)    # a house's seat is its model's own fit (113777 N)
+    mark_on_water(fronts)
     # the ways the game drew a model at by its own pick (EntranceModels): picked and seated here, the one seat rule (B3 step 2b-2)
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
     fronts += entrance_fronts.extra_fronts(edges, {(f["room"], f["side"]) for f in fronts} | mouth_keys

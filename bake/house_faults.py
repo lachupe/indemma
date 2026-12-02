@@ -31,7 +31,6 @@ KINDS = ("core", "no_model", "double")
 # reason"): the fronts known to stand no model, each with the ticket that seats it. Any other front with no model fails the release
 # (data/count_bands.json `house_no_model`); a row here that seats again is taken out with its ticket.
 KNOWN_NO_MODEL = {
-    "21446:east": "FIX.785 water slice: the elven boathouse (REQ-49) stands over the water: a front whose words say a boathouse",
     "1151:east": "FIX.785: Shelter's doorstep room's core lies 1.0 from its side, the lake beyond (a map edit)",
     "972:west": "FIX.785: A Small Hut's doorstep room's core lies 1.0 from its side, water beyond (a map edit)",
     "5284:north": "FIX.785: the tower's way: another's walk or stand area outside and inside (a map edit)",
