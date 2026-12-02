@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "5236f7b8c618 2026-12-02"
-stage: "shots"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "forced to the user without verifier pictures by the user, 2026-12-02: \"Please, force this.\" (the tickets waiting for a screenshot)"
 ---
 
 # FIX.765 — Map tier: sides and walls reds (town_sides lids and open sides, side_one_drawer 117986, ground_edges a-lonely-hill, ceilings hall crown, fornost gate, great gates terrace)

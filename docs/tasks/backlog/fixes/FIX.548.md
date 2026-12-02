@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "dab29d520c54 2026-12-02"
-stage: "shots"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "forced to the user without verifier pictures by the user, 2026-12-02: \"Please, force this.\" (the tickets waiting for a screenshot)"
 ---
 
 # FIX.548 — Laid cave mouths that look wrong: boxy mound alone on flat land, liner standing proud, boulder in the opening, see-through shell (118575, 118877, 13045, 880, 5300)

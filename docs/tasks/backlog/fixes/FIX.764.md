@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "377bc658d644 2026-12-02"
-stage: "shots"
+stage: "user"
 branch: "fix/plate-101676-764"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "forced to the user without verifier pictures by the user, 2026-12-02: \"Please, force this.\" (the tickets waiting for a screenshot)"
 ---
 
 # FIX.764 — Map tier: ways up and down reds (ways_toward 60837, door_ways_down 12926 trapdoor, height_invariants plate 101676, ceilings door leaves over the floor)

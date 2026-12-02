@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "53b8a620d92dce39c69c9f2ffbc35a38"
 requested_at: "2026-12-01T23:33:20Z"
 landed: "159f2e74f873 2026-12-02"
-stage: "shots"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "forced to the user without verifier pictures by the user, 2026-12-02: \"Please, force this.\" (the tickets waiting for a screenshot)"
 ---
 
 # MAPEDIT.1326 — Mmmm the small houses do not cover the sides as good as we need it. Add fences or somethng? N and W 
