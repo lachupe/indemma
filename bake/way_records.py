@@ -2,7 +2,7 @@
 
 bake/steps/bake_ways.gd writes the file with the game's own rules (WayRules): every end of every way up or down, the place the rules gave it
 ({"schema": 1, "ends": {room: {"up" | "down": end}}}; an end's plain fields `at` [east, north(, up)] in units from the room's middle, `facing`,
-`size`, `way`, `placed_by` and its flags, its `anchor` the rest of the place for the game). The stages after it adjust a spot here and
+`size`, `way`, `placed_by` and its flags, its `place` the rest of the place for the game). The stages after it adjust a spot here and
 nowhere else, and write it back (write()):
 
   take_in()      the planes stage: the records taken into the world folder (a way down the rules stood on a plate is where

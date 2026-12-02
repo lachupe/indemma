@@ -439,7 +439,8 @@
 			"res://src/shared/map/map_catalogue.gd": 1,
 			"res://src/runtime/rooms/map_terrain.gd": 1,
 			"res://src/shared/map/map_presentation.gd": 1,
-			"res://src/shared/map/room_layout.gd": 1
+			"res://src/shared/map/room_layout.gd": 1,
+			"res://src/shared/map/way_rules.gd": 1
 		},
 		"mume_text": {
 			"res://src/runtime/hud/group_calls.gd": 2,
@@ -731,6 +732,7 @@
 			"res://src/shared/map/map_presentation.gd": "EdgeWays (rooms): local_boundary() closes a side with a door by the edge's one look (EdgeWays.look_on(), FEAT.141 package 2: door_look() asked once per edge, T5). Cut by moving EdgeWay/EdgeWays down to world or map, which needs their reads of RoomDoors, BarrierOpening and RoomBorders inverted first (2026-10-29).",
 			"res://src/runtime/rooms/map_terrain.gd": "LocalSpaceRoot (world): less() and GROUND_TUCK for a miniature's ground. Cut by moving the two down (rooms or ground) with LocalSpaceRoot aliasing them; src/runtime/rooms/map_terrain.gd is claimed by RC: Indemma code review (2026-10-02).",
 			"res://src/runtime/rooms/room_ceiling.gd": "MapWindow (world): plan_for() reads the neighbour's built view from the window's views. Cut by a hook through MapRoomView.build() -> RoomCeiling.build() (src/runtime/rooms/map_room_view.gd is claimed by two RC: Indemma code review agents) or by a lower base class for MapWindow (claimed by reach stage 2) (2026-10-02).",
+			"res://src/shared/map/way_rules.gd": "RoomGround (ground): the plate fit (fit_on_plate(), FIX.795) reads the plate the surface bake gives a room and RoomGround's one opening check, as RoomLayout.placed_own() did before the rules moved here; it runs in the bake alone (bake_ways.gd). Cut as room_layout.gd's.",
 			"res://src/shared/map/room_layout.gd": "RoomGround (ground): resolve() clips the stand slots to the plate the surface bake gives a room it owns (R2). Cut by RoomGround moving to a layer the map may read, or by the plates arriving in the layout's own data; ground/ reads the layout, so it cannot sit below it."
 		},
 		"relief_height": {

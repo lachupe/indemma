@@ -10,7 +10,7 @@ extends RefCounted
 # leaves the rest.
 #
 # The "ends" section: {"schema": 1, "ends": {room: {"up" | "down": end}}}; an end's plain fields (at [east, north(, up)], facing, size, way,
-# placed_by, footprint, opening, branch flags) are what the bake's stages read and adjust, its `anchor` (JSON.from_native()) the
+# placed_by, footprint, opening, branch flags) are what the bake's stages read and adjust, its `place` (JSON.from_native()) the
 # rest of the place as the rules made it (a way over the ground's plan, a deck's ladder's reach, the way's words and material); the
 # plain `at`, `facing` and `size` win over the anchor's.
 #
@@ -122,54 +122,54 @@ func anchor_of(id: String, direction: String) -> Dictionary:
 
 ## An end's record as the place the rules made, its plain fields laid over.
 static func decode(record: Dictionary) -> Dictionary:
-	var native: Variant = JSON.to_native(record.get("anchor", {}))
-	var anchor: Dictionary = (native as Dictionary).duplicate() if native is Dictionary else {}
+	var native: Variant = JSON.to_native(record.get("place", {}))
+	var place: Dictionary = (native as Dictionary).duplicate() if native is Dictionary else {}
 	for field: String in PLAIN:
 		if record.has(field):
-			anchor[field] = record[field]
-	var at: Array = anchor.get("at", [])
+			place[field] = record[field]
+	var at: Array = place.get("at", [])
 	var floats: Array = []
 	for value: Variant in at:
 		floats.append(float(value))
-	anchor["at"] = floats
-	if anchor.has("size"):
-		anchor["size"] = [float(anchor["size"][0]), float(anchor["size"][1])]
-	anchor["facing"] = float(anchor.get("facing", 0.0))
+	place["at"] = floats
+	if place.has("size"):
+		place["size"] = [float(place["size"][0]), float(place["size"][1])]
+	place["facing"] = float(place.get("facing", 0.0))
 	if bool(record.get("shell_cut", false)):
-		anchor["shell_cut"] = true
-	return anchor
+		place["shell_cut"] = true
+	return place
 
 ## An end's record from the place the rules made (bake_ways.gd).
-static func encode(direction: String, anchor: Dictionary) -> Dictionary:
-	var at: Array = anchor.get("at", [0.0, 0.0])
-	var record: Dictionary = {"anchor": JSON.from_native(anchor)}
+static func encode(direction: String, place: Dictionary) -> Dictionary:
+	var at: Array = place.get("at", [0.0, 0.0])
+	var record: Dictionary = {"place": JSON.from_native(place)}
 	var plain_at: Array = [snappedf(float(at[0]), 0.01), snappedf(float(at[1]), 0.01)]
 	if at.size() > 2:
 		plain_at.append(snappedf(float(at[2]), 0.01))
 	record["at"] = plain_at
-	record["facing"] = snappedf(fposmod(float(anchor.get("facing", RoomLayout.EXITS[direction]["facing"])), 360.0), 0.01)
-	var size: Vector2 = RoomWays.size_of(anchor)
+	record["facing"] = snappedf(fposmod(float(place.get("facing", RoomLayout.EXITS[direction]["facing"])), 360.0), 0.01)
+	var size: Vector2 = RoomWays.size_of(place)
 	record["size"] = [snappedf(size.x, 0.01), snappedf(size.y, 0.01)]
-	record["way"] = str(anchor.get("way", ""))
-	record["placed_by"] = str(anchor.get("placed_by", ""))
+	record["way"] = str(place.get("way", ""))
+	record["placed_by"] = str(place.get("placed_by", ""))
 	for flag: String in ["fit_plate", "shell_linked", "shell_rule", "spiral"]:
-		if bool(anchor.get(flag, false)):
+		if bool(place.get(flag, false)):
 			record[flag] = true
-	if anchor.has("plate_fit"):
-		record["plate_fit"] = str(anchor["plate_fit"])
-	record["ground"] = anchor.has("ground_way")
-	record["arrow"] = RoomWays.arrow_only(anchor)
-	record["hand"] = bool(anchor.get("by_hand", false))
+	if place.has("plate_fit"):
+		record["plate_fit"] = str(place["plate_fit"])
+	record["ground"] = place.has("ground_way")
+	record["arrow"] = RoomWays.arrow_only(place)
+	record["hand"] = bool(place.get("by_hand", false))
 	# The way's shape, from the game's own geometry, as offsets from its spot (east, north): the bake's stages move a way, never turn it, so
 	# its footprint (RoomLayout.stairwell_rect()), a way down's opening (RoomLayout.hole_rect()) and its arrow's plan point (its mouth,
 	# WayBuilder) follow `at` by adding them (bake/way_records.py finish()). No Python copy of the shapes.
-	if anchor.has("way") and not record["ground"] and not record["arrow"]:
+	if place.has("way") and not record["ground"] and not record["arrow"]:
 		var here := Vector2(float(at[0]), float(at[1]))
-		var footprint: Rect2 = RoomLayout.stairwell_rect(direction, anchor)
+		var footprint: Rect2 = RoomLayout.stairwell_rect(direction, place)
 		record["footprint_off"] = offsets(footprint, here)
 		# The opening it cuts: a way down's hole in the floor, a way up's in the ceiling, RoomWays.OPENING_MARGIN past it (the one margin).
-		record["opening_off"] = offsets((RoomLayout.hole_rect(anchor) if direction == "down" else footprint).grow(RoomWays.OPENING_MARGIN), here)
-		var mouth: Vector3 = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor))
+		record["opening_off"] = offsets((RoomLayout.hole_rect(place) if direction == "down" else footprint).grow(RoomWays.OPENING_MARGIN), here)
+		var mouth: Vector3 = RoomWays.in_room(direction, place, RoomWays.mouth(place))
 		record["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
 	return record
 
