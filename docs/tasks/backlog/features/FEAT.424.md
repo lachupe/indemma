@@ -43,6 +43,12 @@ Wayland and X11; a Windows start.
 
 ## Decisions and evidence
 
+- 2026-12-02, decided by the Release build session (technical, no taste): the brief moment when publish.py has put the
+  new signature but not yet the new manifest is handled in the launcher: a manifest whose signature fails is fetched
+  again with its signature once, after 3 s, before it is refused. No pointer file. A launcher.exe identical to
+  indemma.exe (about 29 MB downloaded twice in a base install) becomes a later fix: a planned file whose sha another
+  planned file has is copied, not fetched.
+
 - 2026-11-30, the user: yes to a launcher with the graphics check and the downloads (this record). ADR with the
   first landing.
 - 2026-11-30, the user: executables and the launcher on GitHub Releases, the data packs on Cloudflare R2. mume3d is a
