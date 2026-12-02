@@ -610,8 +610,8 @@ class Scaled:
     """The land under side `g` as seen from its room-unit side `gv` (virtual()): a point of `gv`'s frame reads the land at the point of `g` it shrinks
     onto, and its height over `z0` (the land at the side's middle) over the scale `s`, so the room-unit side is the real one grown by 1 / `s` about
     its middle in all three directions: what stands there, shrunk back (shrink()), stands on the real land. `ground` is the support surface
-    (bake/support.py, FIX.792): inside a drawn floor's rectangle that floor, so a room drawn on its plate stands level on it with no level of
-    its own here; a floor NUMBER as the ground (B5's `floor`) hung the side over fallen land."""
+    (bake/support.py, FIX.792): the drawn land, which the planes hold at a drawn floor's level over its outline, so a room drawn on its
+    plate stands level on it with no level of its own here; a floor NUMBER as the ground (B5's `floor`) hung the side over fallen land."""
 
     def __init__(self, ground, g, gv, s):
         self.ground, self.g, self.gv, self.s = ground, g, gv, s
@@ -772,7 +772,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         ps = fr.lay_enclosure(P, gv, rng, rv)
     ps = sw.nudge_dry(gv, ps, land, counts)
     ps, _ = P.clear_ways(ps, own, land)
-    ps, _ = P.stand(land, ps)
+    ps, _ = P.stand_across(gv, land, ps, counts)      # FIX.792: a natural piece the ground cannot carry moves across its band before it drops
     ps, _ = P.clear_ways(ps, own, land)
     ps, _ = sw.out_of_water(ps, land)
     ps, left = P.close_side(gv, rng, main, ps, land, own, counts, sw.wet_spans(gv, land) if main not in sw.HAND_WET_KINDS else [], rec.get("by") == "hand")

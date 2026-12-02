@@ -543,7 +543,7 @@ def stand(ground, ps, on_cut=False, fell=None):
     return keep, len(ps) - len(keep)
 
 
-SHIFTS = (0.75, -0.75, 1.5, -1.5)      # across its band, where stand_across() tries a piece the ground under it cannot carry
+SHIFTS = (0.75, -0.75, 1.5, -1.5, 2.5, -2.5, 3.5, -3.5)      # across its band, where stand_across() tries a piece the ground under it cannot carry
 STEP_MOVERS = ROUND_MESHES + ("stone", "tuft", "reed")      # the natural pieces stand_across() moves; a built line's stay on it
 
 
@@ -730,6 +730,17 @@ def off_ways(g, ground, ways, p):
     return p
 
 
+def inside_gap(g, p, a, b):
+    """Filler `p` moved along the line so that its footprint (the larger of its half length and its radius) stays within its gap [a, b] where the
+    gap is that wide: past a gap's end lies a piece that closes, or a way the gap rule exempts, which clear_ways() would drop it from (FIX.792:
+    21902|21915's fence fillers reached 0.3 into a bridge's way and fell, the side's ends left open)."""
+    reach = max(p.ar, p.wr)
+    if b - a >= 2.0 * reach:
+        p.u = min(max(p.u, a + reach), b - reach)
+        p.x, p.y = g.xy(p.u, p.v)
+    return p
+
+
 def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False):
     """T0 on one side: fillers into every gap of 0.9 or more, up to FILL_ROUNDS times. Returns (pieces, widest gap left)."""
     kind = sparse.closer_of(kind)                                           # FIX.496b: a gap is filled with a kind that closes, never reeds
@@ -750,7 +761,7 @@ def close_side(g, rng, kind, ps, ground, ways, counts, extra=(), whole=False):
             step = (b - a) / n
             for i in range(n):
                 uc = a + step * (i + 0.5)
-                piece = off_ways(g, ground, ways, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(g, kind, uc))))
+                piece = off_ways(g, ground, ways, inside_gap(g, make(g, rng, fk, "filler", uc, max(0.35, step + 0.6 * small), sw.dry_v(g, ground, uc, line(g, kind, uc))), a, b))
                 piece.h = max(piece.h, FILL_H)      # FIX.496: a filler closes the gap it is laid in (a scree's or a bank's own pieces stand knee high)
                 add.append(rubble_of(rng, piece) if fk == "ruined_wall" else piece)
         add, _ = clear_ways(add, ways, ground)
@@ -882,7 +893,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
             pieces[key] = sk.lay(sys.modules[__name__], g, rec, ground, index, wall_extra.setdefault(key, []), over_ways, lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w)); counts["kit_left_for_ways"] += not pieces[key]; by_kind[sk.KIT] += len(pieces[key]); by_role.update(p.role for p in pieces[key])
             why.update({} if pieces[key] else {key: "kit_in_way"})      # the room's builders keep a kit wall that would stand in a way (S4b B5)
             continue
-        gnd = ground       # FIX.792: one course on the support surface (bake/support.py): a wall inside a drawn floor's rectangle stands on that floor, a rock on a hillside on the hillside
+        gnd = ground       # FIX.792: one course on the support surface (bake/support.py: the drawn land, which holds a drawn floor): a wall on its room's floor, a rock on a hillside on the hillside
         rng = random.Random(seed_of(key, "pieces"))
         land_closed = fine_land = land_part = False
         near = [w for w in corridors_near(index, *box_of(g)) if not sm.way_unseen(world, by_key.get(key) or {"key": key}, w)]      # B5 gaps: no way of a room not drawn with it (a house's door over its cellar)
@@ -992,6 +1003,10 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         pieces[key] = ps
     ring = city_ring.lay(sys.modules[__name__], world, edges, by_key, geos, pieces, ground, index, city, held, counts, why, wall_extra); sb.lay_lips(sys.modules[__name__], lips, ground, index, counts, pieces, geos, by_kind, by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, by_kind, by_role, index); sk.lay_posts(sys.modules[__name__], sides, geos, ground, index, pieces, by_kind, by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}); cd.lay(sys.modules[__name__], world, edges, ground, index, counts, pieces, geos, by_kind, by_role)       # the lips of ridges and cliffs (bake/ridge_lips.py); the high banks' treads (P1.8)
+    counts["kit_drawn_to_support"] += sk.seat(pieces, ground)     # FIX.792: the one seat of every kit piece, on the support under its own length
+    for key in sorted(pieces):      # FIX.792: no upper course left over a stone a later pass dropped (the ring's, a way's, the water's)
+        pieces[key], fell = ss.unrested(pieces[key])
+        counts["stones_unrested"] += fell
     held.update({k: "model" for k, rec in sides.items() if held.get(rec.get("same_as")) == "model"})     # a twin of a model's side: the model shows its line
     why.update({k: "aloft_unlaid" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in city and sm.up_tree(world, by_key[k])})
     census.mark(sys.modules[__name__], world, by_key, sides, pieces)
@@ -1158,7 +1173,7 @@ def unproven_holds(result, world, edges):
 
 def stands_at_room(ps, rooms, e):
     """Whether any of pieces `ps` (a twin's) closes edge `e`'s first room at its floor (side_checks.stands_at(), `rooms` {id: {floor}}): a wall
-    shared by two floors lays a course at each (side_stand.courses(): 96168 A Watchtower's west at 9.45 and the Road to Isengard's at 11.38), and
+    shared by two floors lays a course at each (side_kits.tiers(): 96168 A Watchtower's west at 9.45 and the Road to Isengard's at 11.38), and
     the upper course stands for the tower's top 96169 at 11.75 over the same line, as the census reads it (side_checks.on_line())."""
     floor = (rooms.get(e["a"]) or {}).get("floor")
     return floor is not None and any(hasattr(p, "z") and bool(chk.stands_at(float(p.z), float(p.h), float(floor), float(getattr(p, "k", 1.0) or 1.0)))

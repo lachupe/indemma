@@ -1,84 +1,27 @@
-"""The support surface (FIX.792): what a thing laid by the bake stands on. One rule: the drawn land everywhere, except inside the rectangle of a
-floor the game DRAWS (a plate of surface.json with a `kind`: a built floor, a dug floor, a deck, a bridge), where it is that floor's level.
+"""The support surface (FIX.792): what a thing laid by the bake stands on. One rule: the drawn land (side_pieces.Ground: height_fine.bin with
+its water and cuts), and nothing else.
 
-A room's floor number is not ground: a land room has a `floor` in heights.json although the land holds it and no plate is drawn there. Courses
-laid at such a number hung over fallen land (45,000 side pieces on 2,671 sides, storage/rootcause-2026-12-02/findings/floating-TICKET.md).
-Everything the bake stands on the ground reads Support.at(); a level as a free number is not a ground.
+No floor is a ground of its own. A room's floor number is no ground: a land room has a `floor` in heights.json although the land holds it, and
+courses laid at such numbers hung over fallen land (45,000 side pieces on 2,671 sides, storage/rootcause-2026-12-02/findings/floating-TICKET.md).
+A built or dug floor (a surface.json plate of kind built, floor) the planes stage holds IN the land over its own outline (surface_plates.plate_sd():
+a built footprint wanders in from its rect), so the land is that floor; read as its rect's level it stood pieces under the land past the outline
+(21813|119475). A deck or a bridge is drawn as a strip along its way (plate_sd(): BRIDGE_HALF across) and its way keeps every piece off it
+(side_pieces.bridges_of(), T9); read as its cell's level it stood 1,052 stones, reeds and thickets up to 5 over the river's banks beside it.
+Everything the bake stands on the ground reads of_folder(); a level as a free number is not a ground.
 
   python3 -m bake.support --world=DIR [--over=0.05]     count the pieces of DIR/side_pieces.bin that hang (hanging(); frame 0, storey 0)
 """
 from __future__ import annotations
 
-import json
 import os
 
 import numpy as np
 
-UNIT = 16.0                 # units of a cell (Grid.SIZE)
-DRAWN_KINDS = ("built", "floor", "deck", "bridge")      # surface.json plates the game draws as a floor of their own; the rest are the land's
-
-
-def drawn_plates(surface_doc):
-    """[(id, x0, x1, y0, y1, level)] of the plates of a surface document (surface.json) the game draws as floors, in units of the world frame."""
-    out = []
-    for pid, p in (surface_doc.get("plates") or {}).items():
-        if p.get("kind") not in DRAWN_KINDS:
-            continue
-        cx, cy = float(p["c"][0]) * UNIT, float(p["c"][1]) * UNIT
-        hw, hh = float((p.get("part") or [UNIT, UNIT])[0]) / 2.0, float((p.get("part") or [UNIT, UNIT])[1]) / 2.0
-        out.append((str(pid), cx - hw, cx + hw, cy - hh, cy + hh, float(p["f"])))
-    return out
-
-
-class Support:
-    """The ground a laid thing stands on: `ground` (side_pieces.Ground: the drawn land, its water and cuts), and inside each drawn plate its level.
-    Reads the rest (water_at, cut_at, closed, ...) from `ground`."""
-
-    def __init__(self, ground, plates):
-        self.ground = ground
-        self.land_of = ground
-        self.plates = list(plates)
-        self._cells = {}
-        for index, (_, x0, x1, y0, y1, _) in enumerate(self.plates):
-            for i in range(int(np.floor(x0 / UNIT)), int(np.floor((x1 - 1e-6) / UNIT)) + 1):
-                for j in range(int(np.floor(y0 / UNIT)), int(np.floor((y1 - 1e-6) / UNIT)) + 1):
-                    self._cells.setdefault((i, j), []).append(index)
-
-    def __getattr__(self, name):
-        return getattr(self.ground, name)
-
-    def plate_at(self, X, Y):
-        """Per point the level of the drawn plate holding it, NaN where none does (the highest where two do)."""
-        X, Y = np.asarray(X, float), np.asarray(Y, float)
-        flat_x, flat_y = X.ravel(), Y.ravel()
-        out = np.full(flat_x.shape, np.nan)
-        if self._cells and flat_x.size:
-            ci, cj = np.floor(flat_x / UNIT).astype(np.int64), np.floor(flat_y / UNIT).astype(np.int64)
-            for n in range(flat_x.size) if flat_x.size < 64 else np.nonzero(_in_cells(ci, cj, self._cells))[0]:
-                for index in self._cells.get((int(ci[n]), int(cj[n])), ()):
-                    _, x0, x1, y0, y1, level = self.plates[index]
-                    if x0 <= flat_x[n] <= x1 and y0 <= flat_y[n] <= y1 and not level <= out[n]:
-                        out[n] = level
-        return out.reshape(X.shape)
-
-    def at(self, X, Y):
-        land = np.asarray(self.ground.at(X, Y), float)
-        plate = self.plate_at(X, Y)
-        return np.where(np.isnan(plate), land, plate)
-
-
-def _in_cells(ci, cj, cells):
-    keys = ci * 1000003 + cj
-    wanted = np.fromiter((i * 1000003 + j for i, j in cells), np.int64, len(cells))
-    return np.isin(keys, wanted)
-
 
 def of_folder(world_dir):
-    """The Support of a bake folder: its land (world.json, height_fine.bin, cuts.bin) and the drawn plates of its surface.json."""
+    """The support of a bake folder: its drawn land (world.json, height_fine.bin, cuts.bin, water_sheet.bin)."""
     from bake import side_pieces as sp
-    ground = sp.ground_of(os.path.join(world_dir, "world.json"), os.path.join(world_dir, "height_fine.bin"))
-    with open(os.path.join(world_dir, "surface.json"), encoding="utf-8") as handle:
-        return Support(ground, drawn_plates(json.load(handle)))
+    return sp.ground_of(os.path.join(world_dir, "world.json"), os.path.join(world_dir, "height_fine.bin"))
 
 
 def pieces_over(world_dir, over=0.05):

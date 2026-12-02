@@ -13,34 +13,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.environ.get("MUME_WORLD_FINE") or os.path.join(ROOT, "data", "world")
 
 
-class Flat:
-    """A made-up land: level `height`."""
-
-    def __init__(self, height):
-        self.height = height
-
-    def at(self, X, Y):
-        return np.full(np.shape(np.asarray(X, float)), self.height)
-
-
 class SupportSurface(unittest.TestCase):
-    def test_the_land_outside_a_drawn_floor_and_the_floor_inside_it(self):
-        plates = support.drawn_plates({"plates": {
-            "built": {"f": 7.0, "c": [1.0, 1.0], "part": [16.0, 16.0], "kind": "built"},
-            "land": {"f": 30.0, "c": [3.0, 3.0], "part": [16.0, 16.0]},             # a land room's solve plane: its floor number is no ground
-        }})
-        s = support.Support(Flat(2.0), plates)
-        X = np.array([16.0, 16.0 + 7.9, 16.0 + 8.5, 48.0])
-        Y = np.array([16.0, 16.0, 16.0, 48.0])
-        self.assertEqual(s.at(X, Y).tolist(), [7.0, 7.0, 2.0, 2.0])
-
-    def test_the_highest_of_two_drawn_floors(self):
-        plates = support.drawn_plates({"plates": {
-            "a": {"f": 4.0, "c": [0.0, 0.0], "part": [16.0, 16.0], "kind": "floor"},
-            "b": {"f": 6.0, "c": [0.25, 0.0], "part": [16.0, 16.0], "kind": "deck"},
-        }})
-        s = support.Support(Flat(0.0), plates)
-        self.assertEqual(s.at(np.array([5.0, -7.0]), np.array([0.0, 0.0])).tolist(), [6.0, 4.0])
+    def test_no_floor_is_a_ground_of_its_own(self):
+        # a built floor the land holds over its outline, a deck drawn as a strip its way keeps clear: reading either's level as ground stood
+        # pieces under the land or over the river's banks (FIX.792); the support is the drawn land, one reading
+        for name in ("Support", "drawn_plates", "plate_at", "DRAWN_KINDS"):
+            self.assertFalse(hasattr(support, name), name)
 
 
 @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")) and os.path.exists(os.path.join(WORLD, "surface.json")),

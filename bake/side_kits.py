@@ -405,6 +405,26 @@ def ground_sides(g, ground, u, half):
     return [out[0], out[1], min(out)]
 
 
+def seat(pieces, ground):
+    """FIX.792, the one seat of every kit piece (a wall's module, a post, a doorway, a parapet, a seam; a full room's side or a small room's, shrunk
+    into the world): its base never over the support (bake/support.py) under its own length, read along its yaw at the footing ring's points as
+    the hanging rule reads it; a piece over it is drawn down to it and as much taller (a built floor's land wanders in from its rect, a step
+    slopes under a lifted wall). `pieces` {key: [Piece]}, after every side is laid (side_pieces.run())."""
+    from bake import side_checks as chk
+    ps = [p for key in sorted(pieces) for p in pieces[key] if p.role.startswith("kit_")]
+    if not ps:
+        return 0
+    x, y, yaw = np.array([p.x for p in ps]), np.array([p.y for p in ps]), np.array([p.yaw for p in ps])
+    t = np.array([max(p.wr, p.r) for p in ps])[:, None] * chk.RING_X[None, :]
+    under = np.asarray(ground.at(x[:, None] + t * np.cos(yaw)[:, None], y[:, None] + t * np.sin(yaw)[:, None]), float).min(axis=1)
+    drawn = 0
+    for p, low in zip(ps, under):
+        if p.z > low:
+            p.h, p.z = p.h + p.z - float(low), round(float(low), 3)
+            drawn += 1
+    return drawn
+
+
 def lifted_in(lows):
     """Where across the line a wall lifted onto the higher floor stands (`lows` as ground_sides(): a's floor, b's, the line's): LIFT_IN inside
     the higher room's side (face a's room at v < 0), on its floor, not over the line's lower ground (FIX.792)."""
@@ -797,13 +817,13 @@ def seams(P, g, ground, looks, face_yaw):
     return out
 
 
-def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, floors=None):
+def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None):
     """One post at each corner of the laid kit sides whose side kit has one (MapRoomView.build_end_posts(): the elven pillar, the dwarven pier, the
     mannish one), once a corner and storey however many sides meet there: the first kit by name of those sides, on the first of them by key.
     Stood by the post's middle on the lowest ground round the corner, squat to POST_TOP, over a drop on each floor as the walls (tiers()); the
     kit's variant of it (a ruin's broken pier) by the corner. Appended to that side's pieces; none where it would stand in an exit's way.
     `scales` {key: scale} (side_small.scale_of()): a corner of a room drawn smaller than its cell has its post at the smallest scale of the sides
-    meeting there, as their walls (FEAT.210). `floors` {key: floor} (side_small.lay()): the post of a side standing on its room's drawn floor stands on that floor, as the walls beside it (B5; T1 reads it there). A low side (a wall top's parapet, FIX.441) has none: a room-high post would stand over it."""
+    meeting there, as their walls (FEAT.210). On the support surface as every piece (bake/support.py, FIX.792). A low side (a wall top's parapet, FIX.441) has none: a room-high post would stand over it."""
     scales = scales or {}
     corners = {}
     for key, ps in pieces.items():
@@ -826,19 +846,14 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
         s = min(min(float(scales.get(k, 1.0)) for _, k, _ in corners[corner]), 1.0)
         width, height, mx, mz = (s * v for v in bounds(file))
         x, y = corner[0] - mx, corner[1] + mz          # its origin, so that its middle stands on the corner (the model's z is the world's -y)
-        if (floors or {}).get(key) is not None:     # B5: the side's walls stand level on its room's floor: its post on the same floor, not the land round the corner
-            lows = [float(floors[key])] * 3
-        else:
-            lows = ground_sides(g, ground, u, width / 2.0)
-            near = [(corner[0] + dx * width / 2.0, corner[1] + dy * width / 2.0) for dx in (-1, 0, 1) for dy in (-1, 0, 1)] + [(x, y)]
-            lows[2] = min(lows[2], float(min(ground.at([p[0] for p in near], [p[1] for p in near]))))
+        lows = ground_sides(g, ground, u, width / 2.0)
+        near = [(corner[0] + dx * width / 2.0, corner[1] + dy * width / 2.0) for dx in (-1, 0, 1) for dy in (-1, 0, 1)] + [(x, y)]
+        lows[2] = min(lows[2], float(min(ground.at([p[0] for p in near], [p[1] for p in near]))))
         built = [rec["faces"]["a"]["built"], rec["faces"]["b"]["built"]]
         posts = []
         for foot, tall, lifted in tiers(lows, min(POST_TOP * s, height), built, False):
             p = piece(P, g, mesh_name(file), "kit_post", u, 0.0, width, tall, 0.0, look_of(rec["faces"]["a"]["look"]), 2, foot, lifted)
             p.x, p.y = x, y
-            if (floors or {}).get(key) is not None:
-                p.floor = float(floors[key])        # the record T1 reads: this post stands on that floor (side_pieces.floors_of())
             posts.append(p)
         if in_ways(P, g, posts, ground, index):
             counts["kit_posts_left_for_ways"] += 1
