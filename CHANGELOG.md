@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — The acceptance page shows the picture you sent beside the picture the fix was passed on
+
+## 2026-12-02 — A ticket that needs your answer now waits as its own state and is never closed as done
+
 ## 2026-12-02 — A landing package keeps both sides of a ticket record's conflict instead of dropping the branch
 
 ## 2026-12-02 — One fact, one writer: a registry of what the player sees and who decides it, held by a test and the hand-over check
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Tickets: one more floating house front noted under FIX.708.
 
 ## 2026-11-30 — Tickets: Ost-in-Edhil rooms west of the lower path drawn as nothing filed.
-
-## 2026-11-30 — Docs: cave-mouth work state noted
-
-## 2026-11-30 — Houses at ways the bake cannot seat keep today's drawing.
