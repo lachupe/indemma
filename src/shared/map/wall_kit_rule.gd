@@ -306,6 +306,11 @@ static func has(kit: String) -> bool:
 static func base(kit: String) -> String:
 	return str((KITS.get(kit, {}) as Dictionary).get("base", ""))
 
+## FIX.793 S1: whether a kit's file is a WHOLE wall (a model carved all round, as deep as the wall: the desolation models' ruined runs), not a
+## panel carved on one face that the bake lays back to back with the other face's. A whole file stands once in a slot, at its own depth.
+static func whole_file(file: String) -> bool:
+	return file.begins_with(DESOLATION)
+
 ## Whether `kit` has a piece of its own for `piece` (a CaveKit piece name).
 static func has_piece(kit: String, piece: String) -> bool:
 	return ((KITS.get(kit, {}) as Dictionary).get("files", {}) as Dictionary).has(piece)

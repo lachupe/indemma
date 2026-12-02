@@ -279,6 +279,23 @@ class Buildings(unittest.TestCase):
         for rule in ("T0", "T1", "T3", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
+    def test_a_whole_wall_stands_once_a_slot(self):
+        # FIX.793 S1 (T1): a kit whose wall is a WHOLE model (WallKitRule.whole_file(): the desolation runs) lays it once a slot, at its full depth,
+        # never mirrored, and the other face lays no panel inside it (An Old Barn 15929 west stood two ruin runs at each of its 4 slots)
+        run = "../props/meshy-desolation-models/Ruin_Wall_Mannish_Run"
+        sk.use({"edges": [], "kit_table": dict(KIT_TABLE, mannish_ruined={"base": "worked", "files": {"wall": run, "wall_detail": run},
+                                                                          "variants": {}, "share": 1.0, "own": [1.0, 1.0, 1.0], "whole": ["wall", "wall_detail"]})})
+        composed, result = self.flat(house_map("mannish_ruined"))
+        walls = [p for p in result["pieces"]["f:east|h:west"] if p.role == "kit_wall"]
+        by_place = {}
+        for p in walls:
+            by_place.setdefault((round(p.x, 3), round(p.y, 3)), []).append(p)
+        self.assertTrue(by_place)
+        for stood in by_place.values():
+            self.assertEqual([p.mesh for p in stood], ["kit:wallkits/" + run], "one whole wall, no panel beside it, no mirrored copy")
+        depth = sk.table(sk.names(walls))["meshes"]["kit:wallkits/" + run]["depth"]
+        self.assertEqual(depth, 1.0, "a whole wall stands at its full depth")
+
     def test_every_closed_kit_side_is_closed_on_both_faces(self):
         for kit, look in (("dwarven", ""), ("", "timber"), ("elven_house", ""), ("", "")):
             composed, result = self.flat(house_map(kit, look))
