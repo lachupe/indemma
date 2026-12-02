@@ -6,9 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/way-reds-764"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "gate"
+branch: "fix/plate-101676-764"
 ---
 
 # FIX.764 — Map tier: ways up and down reds (ways_toward 60837, door_ways_down 12926 trapdoor, height_invariants plate 101676, ceilings door leaves over the floor)
@@ -76,3 +75,14 @@ Blockers / unverified: ways_toward_smoke green only after a bake; 60837's turned
   smoke now has the character find it first (catalogue.discovery.learn()), as one who opens it has. FIX.430 has no open branch; its look
   question (the slab, 2026-11-27 verification) stays FIX.430's.
 - ceilings (a) measured: the shell floor over the room's floor at the leaf's middle: 34286 1.47, 34302 2.32, 750 1.38 (CaveRoomField.floor_at()).
+
+## Findings (fix/plate-101676-764, 2026-12-02)
+
+- Plate 101676 confirmed and its class measured: 9 rectangles in heights.json hold a room on its ground and a room lifted off it (or dug under
+  it) with two floors (101674/101676 0.60, 15690/96013, 18761/18762, 78443/79965, 78448/78449, 110974/110976, 110975/110999, 118091/118094,
+  118092/118093); only 101676 shows in the smoke because in the others the overlap's loser is the lifted room. Cause as found: bake/
+  miniature_levels.py floors only a room on its ground; a lifted room keeps its plane as its floor, though the fine field stamps one floor
+  under one rectangle. FIXED at the source: miniature_levels.one_land() (rects from tools/room_planes.py solve()): a lifted room sharing its
+  rectangle with a room on its ground (or a land room) takes that room's floor and keeps where it stands (its stand, else its plane written
+  as its stand). Rule tests tests/test_miniature_levels.py test_rooms_on_one_rectangle_have_one_land_floor,
+  test_a_lifted_room_on_a_land_rooms_rectangle_takes_its_floor (red before). Needs the release bake to show in height_invariants_smoke.
