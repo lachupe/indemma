@@ -33,7 +33,8 @@ MMapper ctest twice: with the user's config in place and with XDG_CONFIG_HOME po
 ## Handoff / resume
 
 Updated: 2026-12-02 CET (Release build session)
-Commit: MMapper https://github.com/lachupe/MMapper.git fix/test-config-718 2984d7a7 (on indemma e73f5f83; lands by fast-forwarding indemma)
+Commit: none in Indemma (the change is MMapper's; lands by fast-forwarding indemma)
+MMapper: https://github.com/lachupe/MMapper.git fix/test-config-718 2984d7a7ed16b2266e426f475e3205cf72d6446e
 Implemented: tests/CMakeLists.txt gives every registered test XDG_CONFIG_HOME=<build>/tests/test-config, emptied by the setup fixture
   TestConfigReset (FIXTURES_REQUIRED on every test): one place, a test added later gets it too. Whether other tests read getConfig():
   yes (TestGroup, TestMainWindow, and those that save the configuration wrote the user's file); all are covered by the one rule.
