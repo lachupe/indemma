@@ -69,3 +69,8 @@ Slice 4, developer dialogs (branch feat/dev-438-dialogs): the discard confirmati
   button is Restore changes (it already said when the changes are from, and Later keeps them); the props report has a
   Copy button beside OK (the report to the clipboard, said with a flash). Standard file pickers kept. Checks added to
   editor_smoke (parked tier: not run by the gate; the change is wording and one button).
+Slice 5, the check pass (branch feat/check-438-regions): window_region_smoke now holds every window whole inside the
+  free region beside the room panel, not only on the screen, at 1280x800 and 1920x1080 (the review had the shop +68 px
+  and account +118 px over at 1280x800; FIX.739's fit_room() had already closed that, and the check now keeps it). The
+  rest of the review's matrix (the largest UI scale, long text, focus, stale data, paging, errors, a fight while open)
+  is not automated here: it needs live windows with data, left to FIX.776's list and the verify pass.
