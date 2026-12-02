@@ -14,6 +14,7 @@ static func url(name: String) -> String:
 	if text.is_empty():
 		return ""
 	var parsed: Variant = JSON.parse_string(text)
-	if parsed is Dictionary:
-		return str((parsed as Dictionary).get(name, ""))
-	return ""
+	if not parsed is Dictionary:
+		return ""
+	var table: Dictionary = parsed
+	return str(table.get(name, ""))
