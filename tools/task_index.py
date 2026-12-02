@@ -218,13 +218,22 @@ def todo_lines(rows: list[dict], relative: str = "") -> str:
 def compact_list(rows: list[dict], limit: int = 30) -> str:
     """Unfiltered `list`: active P0, then open P1 (up to `limit` lines), then counts of the rest."""
     active = [r for r in rows if r["status"] not in FINAL]
+    # A P1 case a root-cause ticket covers (`covered_by`, 2026-12-02) is that ticket's work: listed apart, so the open P1
+    # count is what nobody owns yet.
+    covered = [r for r in active if r["priority"] == "P1" and r["status"] == "open" and r.get("covered_by")]
     shown = [r for r in active if r["priority"] == "P0"] + \
-            [r for r in active if r["priority"] == "P1" and r["status"] == "open"]
+            [r for r in active if r["priority"] == "P1" and r["status"] == "open" and not r.get("covered_by")]
     lines = [f"{r['id']}\t{r['priority']}\t{r['status']}\t{short_title(r, 70)}" for r in shown[:limit]]
     if len(shown) > limit:
         lines.append(f"... {len(shown) - limit} more P0/open P1; use --priority=P1 --status=open")
-    counts = collections.Counter((r["priority"], r["status"]) for r in active if r not in shown)
-    lines.append(f"{len(shown)} P0/open-P1 of {len(rows)} records; {len(active) - len(shown)} other active, "
+    by_root = collections.defaultdict(list)
+    for r in covered:
+        by_root[str(r["covered_by"])].append(r["id"])
+    if covered:
+        lines.append(f"{len(covered)} open P1 covered by root tickets: " +
+                     "; ".join(f"{root} {', '.join(ids)}" for root, ids in sorted(by_root.items())))
+    counts = collections.Counter((r["priority"], r["status"]) for r in active if r not in shown and r not in covered)
+    lines.append(f"{len(shown)} P0/open-P1 of {len(rows)} records; {len(active) - len(shown) - len(covered)} other active, "
                  f"{len(rows) - len(active)} done/superseded.")
     lines.append("Other active: " + ", ".join(f"{p} {s} {n}" for (p, s), n in sorted(counts.items())))
     lines.append("Filter: --kind --priority --status --title; read one task with `show ID`.")
