@@ -288,16 +288,17 @@ class Spec(unittest.TestCase):
     def test_a_line_states_the_place_and_the_seat_and_nothing_of_the_exits(self):
         _id, line = house_spaces.wave_line(self.ROW)
         self.assertLessEqual(set(line), {"display", "house_model", "front", "icon", "portals", "evidence", "name", "rooms", "house_under", "house_apart"})
-        self.assertEqual(line["portals"]["map:5 north"], {"size": [0.4, 0.7], "at": [1.0, 2.0]})
+        self.assertEqual(line["portals"]["map:5 north"], {"at": [1.0, 2.0]})
 
     def test_a_line_names_no_model_the_chooser_does(self):
         # FIX.797 step 3a: the way-in's model is DoorLook.entrance_model()'s look, picked by the bake; a wave line never names one
         for row in (self.ROW, dict(self.ROW, model="res://assets/props/meshy-houses/Barn.glb"), dict(self.ROW, icon="tower")):
             self.assertNotIn("model", house_spaces.wave_line(row)[1])
 
-    def test_a_way_east_or_west_turns_the_footprint(self):
-        got = house_spaces.wave_line(dict(self.ROW, front="5 east"))[1]
-        self.assertEqual(got["portals"]["map:5 east"]["size"], [0.7, 0.4])
+    def test_a_line_names_no_size_the_near_rule_does(self):
+        # FIX.797 slice 2: a share of a room by kind is gone; bake/building_size.py sizes the model by its plot, storeys and door
+        for front in ("5 north", "5 east"):
+            self.assertNotIn("size", house_spaces.wave_line(dict(self.ROW, front=front))[1]["portals"]["map:" + front])
 
     def test_a_building_of_several_rooms_takes_its_best_way_in(self):
         rooms = {"1": {"terrain": "INDOORS", "exits": []}, "2": {"terrain": "INDOORS", "exits": []},

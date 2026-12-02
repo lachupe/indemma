@@ -767,17 +767,50 @@
   },
   {
    "id": "building.size",
-   "sees": "how big a building is",
-   "stage": "1-3 hand and bake",
-   "owner": "planned: one source (FIX.797 / the houses review)",
-   "record": "",
-   "readers": [],
+   "sees": "how big a building front's model is drawn near: 0.8 of its plot, its storeys' height and its folk's door (ADR 0215 section 1)",
+   "stage": "3 bake Python",
+   "owner": "bake/building_size.py:near_size",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "bake/building_fronts.py:fit_models",
+    "bake/entrance_fronts.py:fit_fronts",
+    "bake/entrance_fronts.py:extra_fronts",
+    "src/runtime/world/building_front.gd:shown_of",
+    "src/runtime/rooms/portal_icon.gd:build_entrance"
+   ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.797",
-   "state": "open"
+   "forbid": [
+    {
+     "pattern": "\"size\":\\s*size_of\\(kind|portal = \\{\"size\"",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 2: no share of a room by kind; 116 rule-written portal sizes migrated"
+    },
+    {
+     "pattern": "^SHARE\\s*=",
+     "paths": [
+      "tools/house_*.py",
+      "bake/building_*.py",
+      "bake/entrance_fronts.py"
+     ],
+     "allow": [],
+     "known": [
+      "tools/house_spaces.py"
+     ],
+     "removed_by": "FIX.797 slice 2 (house_waves' census sizes still read it; it sizes nothing drawn)"
+    }
+   ],
+   "guards": [
+    "tests/test_building_size.py",
+    "tests/test_house_waves.py",
+    "tests/building_front_row_smoke.gd"
+   ],
+   "drawn_check": "tests/building_front_row_smoke.gd (the row's tall reaches the way's piece) and tests/test_building_size.py on the shipped catalogue",
+   "ticket": "FIX.797 slices 2 + 4",
+   "state": "settled"
   },
   {
    "id": "folk.sizes",
