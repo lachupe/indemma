@@ -188,3 +188,4 @@ Validation: none
 Next action: UI Fixes, after FIX.791's current slice: A1+A2 drafts for the user, then steps 1-3.
 Blockers / unverified: decided 2026-12-02: bake/steps/bake_ways.gd is the one writer of data/world/ways.json.gz (FIX.795);
 FIX.794's side ways are a section of it.
+Sweep 2 (2026-12-02, one-writer sweep, storage/one-writer-1202/SWEEP2.md): S3 (is a room water: about 40 hand-written terrain tuples beside the vocab set, registry row room.water) is the water twin of step 5's sky tuples: widen step 5 to the water tuples (same files: cave_shell/rooms.py, readings_sides.py, props_bake.py, land_trench.py); a set that differs on purpose gets a named set in terrain_kinds.json. FIX.796 step 5 (one water body) needs room.water settled first.
