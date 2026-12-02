@@ -276,3 +276,13 @@ First candidates for the fingerprint check (staged by the old id-in-a-message la
 record names their tests can take `prove`; the map edits need step 5's `changed` and pictures.
 Not yet: step 3's rename of `mapedit_MMDD` specs and row sources; step 5 (request pictures kept, `changed:` at capture);
 steps 6-8 and 10.
+
+Step 5a (2026-12-02, UI-track session, branch fix/791-request-pictures, on slice 4): the request picture stays with its
+ticket (the user: "keep the screenshots with the tickets for later use"). Where: keep/finds/request-pictures/<ID>.webp,
+not docs/tasks/evidence as the Solution says: a player's screen may show names and git would carry every picture forever;
+keep/ is the durable home for what cost the user's time (README, ADR 0096) and finds' raw records already live there.
+tools/finds.py accept --write copies it and writes `## Request picture` (`<keep>/finds/...`); `finds.py keep-pictures`
+did the same for 55 tickets filed before whose picture was still in <storage>/request-shots (the 30-day sweep had taken
+older ones). verify_tickets.py judge shows it as "the room BEFORE the fix". Tests: test_finds_pull (two), test_verify_tickets.
+Step 5b (`changed:` at capture, apply refusing an unchanged room) is the next slice: it needs per-room prints taken before
+and after a package (room_fingerprint.gd on the Fixes tickets' rooms), so it touches land_package.sh.

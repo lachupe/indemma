@@ -128,3 +128,7 @@ Superseded in placement by MAPEDIT.1298 (the user: "change of plans"); the castl
 ## Closing note (2026-11-29, Cities Icons)
 
 Superseded by MAPEDIT.1298 (the user: "change of plans"): the castle is the two-cell gem.minhiriath-castle north of 11446, landed s1128l and accepted to the user with 1298.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1297.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -289,7 +289,20 @@ def ticket_brief(row: dict, text: str) -> dict:
     return {"id": row["id"], "kind": row["kind"], "title": row["title"], "stage": row.get("stage", ""),
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
             "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
-            "outcome": outcome, "earlier_failures": len(failed), "path": row["path"]}
+            "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
+            "request_picture": request_picture(text)}
+
+
+def request_picture(text: str) -> str:
+    """The player's picture when asking, kept with the ticket (tools/finds.py, FIX.791 step 5), as a path on this machine;
+    empty when the ticket has none or this machine does not hold keep/."""
+    match = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
+    if not match:
+        return ""
+    sys.path.insert(0, str(ROOT))
+    from bake import paths  # noqa: PLC0415
+    path = Path(paths.keep()) / match[1]
+    return str(path) if path.is_file() else ""
 
 
 def views_for(ident: str, room: str, sides: list[str]) -> list[tuple[str, str]]:
@@ -471,7 +484,10 @@ def judge(out: Path) -> str:
         quoted = "\n".join("> " + line if line else ">" for line in t["words"].splitlines())
         parts.append(f"\n## {t['id']} ({t['kind']}, rooms {', '.join(t['rooms']) or 'none'}, sides "
                      f"{', '.join(t['sides']) or 'none'}{', failed ' + str(t['earlier_failures']) + ' time(s) before' if t['earlier_failures'] else ''})\n\n"
-                     f"{t['title']}\n\nThe user's words:\n\n{quoted}\n\nThe fix's note:\n\n{t['outcome'] or '(none)'}\n\nPictures:\n"
+                     f"{t['title']}\n\nThe user's words:\n\n{quoted}\n\nThe fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
+                     + (f"The player's picture when asking (the room BEFORE the fix: what it shows must have changed as the "
+                        f"words ask): {t['request_picture']}\n\n" if t.get("request_picture") else "")
+                     + "Pictures:\n"
                      + "".join(f"- {p}\n" for p in pics)
                      + (f"Missing or blank pictures (fail unless the others show enough): {', '.join(lost)}\n" if lost else "")
                      + ("No room found: fail with 'needs a room to check' unless the fix needs no look.\n" if not t["rooms"] else ""))

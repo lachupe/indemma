@@ -17,7 +17,7 @@ becomes a ticket by itself (the user, 2026-11-07: "I would like the mapedits to 
    `review` (arrival, install tag, rooms, words).
 2. Assess each: is it a real defect or wish for the map; which category (map edit, bug, model wanted, feature, finds of
    another kind); which goal it serves (docs/plan/goals.md); a duplicate of an open ticket (`task_index.py find "words"`).
-3. Requests from the user's own install: file directly, `accept ID,ID --write` (it reads each picture into the ticket), set
+3. Requests from the user's own install: file directly, `accept ID,ID --write` (it reads each picture into the ticket and keeps the picture for good in keep/finds/request-pictures/<ID>.webp, named under `## Request picture`; FIX.791, the user: "keep the screenshots with the tickets for later use"), set
    priority by skill indemma-prioritize; a model wish goes through skill indemma-request-model.
 4. Requests from anyone else: do not file yet. Make a review table (id, rooms, words, picture, your verdict take/drop and
    why) as a ticket with a `## Cases to check` table, and open it for the user with `tools/accept.py ID` (the page shows

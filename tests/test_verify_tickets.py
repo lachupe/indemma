@@ -114,6 +114,24 @@ class PlanTest(Records):
         self.assertIn("> the tower should be smaller", ticket)
         self.assertIn("MAPEDIT.1/117141-close.png", ticket)
 
+    def test_the_kept_request_picture_is_in_the_brief(self):
+        # FIX.791 step 5: the verifier sets the room after the fix beside the player's picture of it before.
+        from unittest import mock
+        keep = self.root / "keep"
+        (keep / "finds/request-pictures").mkdir(parents=True)
+        (keep / "finds/request-pictures/MAPEDIT.1.webp").write_bytes(b"RIFF....WEBP")
+        path = self.root / self.record("MAPEDIT.1")["path"]
+        path.write_text(path.read_text() + "\n## Request picture\n\n<keep>/finds/request-pictures/MAPEDIT.1.webp (the "
+                        "player's view when asking)\n")
+        with mock.patch.dict("os.environ", {"MUME_KEEP": str(keep)}):
+            from bake import paths
+            with mock.patch.object(paths, "keep", lambda: str(keep)):
+                verify_tickets.plan_capture(["MAPEDIT.1", "FIX.2"], None, self.out, self.root)
+        brief = verify_tickets.judge(self.out)
+        self.assertIn("The player's picture when asking (the room BEFORE the fix", brief)
+        self.assertIn(str(keep / "finds/request-pictures/MAPEDIT.1.webp"), brief)
+        self.assertEqual(brief.count("The player's picture when asking"), 1, "FIX.2 has none")
+
     def test_stage_picks_active_tickets_and_unknown_ids_are_refused(self):
         index = verify_tickets.plan_capture([], "shots", self.out, self.root)
         self.assertEqual(sorted(t["id"] for t in index["tickets"]), ["FIX.2", "MAPEDIT.1"])   # done FIX.3 left out

@@ -175,15 +175,33 @@ class Pictures(unittest.TestCase):
         records = finds.chosen(self.worker, ident, self.root)
         finds.accept(self.worker, records, self.out, False, self.root, shots=self.shots, keep_pictures=True, reader=self.reader)
         self.assertEqual(self.readings, [], "a preview spends nothing on the picture")
-        finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=True, reader=self.reader)
+        kept = Path(self.tmp.name) / "keep-request-pictures"
+        finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=True, reader=self.reader,
+                     kept=kept)
         self.assertEqual(self.readings, [(ident, WEBP)])
         row = task_index.load(self.root)[0]
         ticket = (self.root / row["path"]).read_text()
         self.assertIn("## What the picture shows\n\nView: looking east over the room.", ticket)
         self.assertIn("**A heading of its own**", ticket)
-        self.assertNotIn("request-shots", ticket)
-        self.assertNotIn(".webp", ticket)
+        self.assertNotIn("request-shots", ticket, "the scratch copy is never named")
+        # FIX.791 step 5: the picture stays with its ticket, in keep/, named by the ticket's id.
+        self.assertIn(f"## Request picture\n\n<keep>/finds/request-pictures/{row['id']}.webp", ticket)
+        self.assertEqual((kept / f"{row['id']}.webp").read_bytes(), WEBP)
         self.assertNotIn(1, self.fake.ids())
+
+    def test_tickets_filed_before_get_their_picture_kept_once(self):
+        ident = f"{1:032x}"
+        records = finds.chosen(self.worker, ident, self.root)
+        finds.accept(self.worker, records, self.out, True, self.root, shots=self.shots, keep_pictures=True, reader=self.reader,
+                     kept=Path(self.tmp.name) / "elsewhere")
+        row = task_index.load(self.root)[0]
+        path = self.root / row["path"]
+        path.write_text(path.read_text().split("\n## Request picture")[0])     # as filed before FIX.791
+        kept = Path(self.tmp.name) / "keep-request-pictures"
+        self.assertEqual(finds.keep_filed_pictures(self.root, self.shots, kept), [row["id"]])
+        self.assertEqual((kept / f"{row['id']}.webp").read_bytes(), WEBP)
+        self.assertEqual(path.read_text().count("## Request picture"), 1)
+        self.assertEqual(finds.keep_filed_pictures(self.root, self.shots, kept), [], "a second run changes nothing")
 
     def test_nothing_is_filed_where_a_picture_cannot_be_read(self):
         ident = f"{1:032x}"

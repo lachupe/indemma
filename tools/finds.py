@@ -45,7 +45,11 @@ empty in machine.conf: the Arch desktop), and deletes pictures there older than 
 picture with tools/request_picture_reader.py (a cheap model through tools/claude_batch.py's key and request shape, the
 user's credit) together with the request's words and context, and writes `## What the picture shows` into the ticket;
 then the Worker deletes the request and its picture. A request with a picture is filed only where its picture can be
-read, and nothing is filed when a reading fails. The ticket names no picture file: nothing downstream needs one.
+read, and nothing is filed when a reading fails. FIX.791 step 5 (the user: "keep the screenshots with the tickets for later
+use"): the filed ticket's picture is copied for good to <keep>/finds/request-pictures/<ID>.webp (keep/: it cost the player's
+and the user's time and cannot be remade; never git, a player's screen may show names) and the ticket gets `## Request
+picture` naming it, so the verifier can set the room after the fix beside the room the player asked about.
+`keep-pictures` does the same for tickets filed before, whose picture is still in <storage>/request-shots.
 """
 from __future__ import annotations
 
@@ -198,6 +202,44 @@ def filed(root: Path) -> dict[str, str]:
     return {row["request_id"]: row["id"] for row in task_index.load(root) if row.get("request_id")}
 
 
+def pictures_dir() -> Path:
+    """<keep>/finds/request-pictures: each filed ticket's request picture, kept for good (FIX.791 step 5)."""
+    from bake import paths
+    return Path(paths.keep()) / "finds/request-pictures"
+
+
+PICTURE_SECTION = "## Request picture"
+
+
+def keep_picture(root: Path, row: dict, shot: Path, kept: Path) -> bool:
+    """Copy the request's picture to kept/<ID>.webp (once) and name it in the ticket (once); True when anything changed."""
+    target = kept / f"{row['id']}.webp"
+    changed = False
+    if not target.exists():
+        kept.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_suffix(".part")
+        temporary.write_bytes(shot.read_bytes())
+        temporary.replace(target)
+        changed = True
+    path = root / row["path"]
+    text = path.read_text()
+    if PICTURE_SECTION not in text:
+        path.write_text(text.rstrip("\n") + f"\n\n{PICTURE_SECTION}\n\n<keep>/finds/request-pictures/{row['id']}.webp "
+                        "(the player's view when asking; kept for the verifier and the user, FIX.791)\n")
+        changed = True
+    return changed
+
+
+def keep_filed_pictures(root: Path, shots: Path, kept: Path) -> list[str]:
+    """Every ticket with a `request_id` whose picture is still in `shots`: kept and named (keep_picture)."""
+    done = []
+    for row in task_index.load(root):
+        shot = shot_path(shots, str(row.get("request_id", "")))
+        if row.get("request_id") and shot.is_file() and keep_picture(root, row, shot, kept):
+            done.append(row["id"])
+    return done
+
+
 def has_picture(record: dict) -> bool:
     return record.get("kind") == "request" and int(record.get("picture") or 0) > 0
 
@@ -299,7 +341,7 @@ def read_pictures(worker: Worker, records: list[dict], shots: Path, keep_picture
 
 
 def accept(worker: Worker, records: list[dict], out: Path, write: bool, root: Path = ROOT, shots: Path | None = None,
-           keep_pictures: bool | None = None, reader=None) -> list[tuple[str, str]]:
+           keep_pictures: bool | None = None, reader=None, kept: Path | None = None) -> list[tuple[str, str]]:
     """File the requests as MAPEDIT tickets (or preview them); delete on the Worker only those whose ticket now exists.
     With --write a request's picture is read into its ticket first (read_pictures()); a preview spends nothing on it."""
     bad = {record["id"]: problem(record) for record in records if problem(record)}
@@ -313,6 +355,11 @@ def accept(worker: Worker, records: list[dict], out: Path, write: bool, root: Pa
     if write:
         tickets = filed(root)
         done = [record for record in records if record["id"] in tickets]
+        rows = {row["id"]: row for row in task_index.load(root)}
+        for record in done:   # FIX.791 step 5: the picture stays with its ticket
+            shot = shot_path(shots or shots_dir(), record["id"])
+            if has_picture(record) and shot.is_file():
+                keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
         log(out, done, "filed", **{record["id"]: {"ticket": tickets[record["id"]]} for record in done})
         worker.done([record["id"] for record in done])
     return imported
@@ -330,6 +377,7 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("pull", help="store the finds, clear requests already filed, count what waits")
     sub.add_parser("review", help="list the map requests waiting for review")
+    sub.add_parser("keep-pictures", help="keep the request pictures of tickets filed before, with their tickets")
     accepting = sub.add_parser("accept", help="file reviewed requests as MAPEDIT tickets")
     accepting.add_argument("ids")
     accepting.add_argument("--write", action="store_true", help="file the tickets, not only preview them")
@@ -368,6 +416,10 @@ def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path
             worker = worker or Worker(args.url, admin_token())
             worker.done(done)
             print(f"{len(done)} records marked in {out}")
+        return 0
+    if args.command == "keep-pictures":
+        done = keep_filed_pictures(root, shots_dir(), pictures_dir())
+        print(f"{len(done)} tickets got their request picture kept: {' '.join(done)}" if done else "Nothing to keep.")
         return 0
     worker = worker or Worker(args.url, admin_token())
     if args.command == "pull":
