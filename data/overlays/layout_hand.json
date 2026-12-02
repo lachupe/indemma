@@ -10126,6 +10126,8 @@
 			"rooms": ["fp:772f1256c0e8", "fp:ee3c949c12bf", "fp:4d6a3c099a97"]
 		},
 		"space:a-prison-cell": {
+			"walls": "dungeon",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"display": "instance",
 			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 10966 A Prison Cell is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
 			"front": "mume:12328766 north",
@@ -11907,6 +11909,8 @@
 			"rooms": ["mume:11373058"]
 		},
 		"space:dol-guldur": {
+			"walls": "dungeon",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"add": [
 				"mume:10100901",
 				"mume:11397908",
@@ -18032,6 +18036,8 @@
 			"state": "rejected"
 		},
 		"space:the-dungeons-of-tharbad": {
+			"walls": "dungeon",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"add": [
 				"mume:11595836",
 				"mume:1810617",
@@ -18659,6 +18665,8 @@
 			"rooms": ["mume:12656293", "mume:7201019", "mume:4614520"]
 		},
 		"space:the-troll-caves": {
+			"walls": "dungeon",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"add": [
 				"mume:6168110",
 				"mume:8648222",

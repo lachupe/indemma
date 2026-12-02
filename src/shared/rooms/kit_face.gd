@@ -97,8 +97,11 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var look: String = MaterialRule.wall_look(materials)
 	# FIX.793 S2a (Fable, 2026-12-02): a roofed worked wall with neither kit nor look of its own wears its builders' indoor wall (WallKitRule.indoor_of()),
 	# never the family's fallback pack (the dungeon kit's slabs inside Fornost's inn 3926)
+	# A place that states its walls (its space's `walls` "dungeon": a dungeon, a prison) keeps the dungeon kit; `walls` in the facts says so.
+	var stated: String = ""
 	if roofed and family == "worked" and kit.is_empty() and look.is_empty():
-		var indoor: Array[String] = WallKitRule.indoor_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))))
+		stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", "")) if layout.rooms.has(id) else ""
+		var indoor: Array[String] = WallKitRule.indoor_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))), stated)
 		kit = indoor[0]
 		look = indoor[1]
 	var tint: Color = MaterialRule.wall_tint(materials)
@@ -107,6 +110,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 		"tint": rgb(tint), "palette": str(patch.get("palette", "")), "saturation": float(patch.get("saturation", -1.0))}
 	if town_wall and not roofed_here and cause == "building":
 		face["town"] = true
+	if not stated.is_empty():
+		face["walls"] = stated
 	# A closed "stone" side of a wall top is a low parapet, of the green earth wall's top a low crest, never a room-high wall (FIX.441).
 	if kind == "stone":
 		if MapPresentation.earth_wall_top(catalogue, overlay, id, layout):
