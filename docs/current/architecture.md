@@ -12,7 +12,7 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
 
 | Path | Role |
 |---|---|
-| `project.godot` | Main scene `scenes/world.tscn`; no `[autoload]` section, no addons |
+| `project.godot` | Main scene `scenes/world.tscn`; no `[autoload]` section, no addons in what ships (ADR 0220) |
 | `scenes/world.tscn`, `src/runtime/app/map_explorer.gd` | `MapExplorer`, the composition root (below) |
 | `src/runtime/app/*.gd` | The explorer's controllers: `SessionController`, `OverlayDocument`, `StartupWatch`, `Walker`, `Navigator`, `CameraController`, `InputController`, `MainMenu`, `RoomMenu`, `DiscoveryController`, `ProfilesController`, `StartController`, `LogOffController`, `ZoneController`, `CommandRunner` |
 | `src/runtime/features/contexts.gd` | `Contexts`: the typed contexts handed to features |
