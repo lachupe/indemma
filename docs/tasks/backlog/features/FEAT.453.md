@@ -52,8 +52,12 @@ Order (the proposal's, the user's go):
    CaveShellDraw warns when the arrays are missing or hold fewer slices than the file names (the laptop's flat caves, FIX.777).
    Left for B2: branches through the tube and the webs over rock, as dressing.
 
-7b. (not now): cocoon rooms in tree crowns are silk tubes, not caves: no rock mass, a silk skin, a bough floor, a web veil over the top
-   (Fable's review <storage>/fable-1202-trunk-ways/REPORT.md A4-A5).
+7b. Tree-nest rooms: silk tubes, not caves (AGREED by the user, 2026-12-02: "Agreed"; not now). Design, verbatim: "no rock, a thin silk
+   skin with a torn edge, a floor of boughs with gaps, and a web veil on top that opens over your figure. The 3 trunk rooms keep a solid
+   mass: bark outside, dark heartwood on top. It becomes a step of the cave surfaces work (FEAT.453), not for now, and the six deciders go
+   into the one-owner registry." Source: <storage>/fable-1202-trunk-ways/REPORT.md A3-A5. Price: about 1 working day of one Opus worker
+   (about 1 M tokens), 1 trial bake plus one picture round. State: not now. Registry row: room.hollow (docs/contracts/facts.json), its six
+   deciders listed as known copies, removed_by "FEAT.453 step 7b".
 
 Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and gravel are floors; masonry and brick are the kits.
 
