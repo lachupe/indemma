@@ -26,9 +26,10 @@ out and keeps system and user rules apart). Read from source: <storage>/line-eng
 2. **Rules are records, Mudlet's shape**: name, group (a `#class`), enabled, order, kind-tagged patterns, fields. The
    UI (keys window, rules editor) edits the record as a group tree; the console and a text editor write the tt++ line;
    both are one store, the layer files of ADR 0159.
-3. **One conversion, no second parser**: the shipped files, the presets and every player's files convert once, with a
-   `.bak` (as ADR 0148 did); the powwow parser is deleted with it (AGENTS.md principle 1). The user's own powwow habits
-   (include `aza`) convert with the same tool.
+3. **One conversion, no second parser, no converter kept**: there are no players' files yet, only the shipped files,
+   the presets and the user's own; they are converted once in slice 3 by a throwaway script, checked by the new
+   reader, and the script is not kept (the user, 2026-12-02, on a C++ converter: "What for?"). The powwow parser is
+   deleted in the same landing (AGENTS.md principle 1).
 4. Later, not the first step: importers for a tt++ profile (MUME Cockpit) and a Mudlet XML package.
 5. **Key names are theirs, exactly** (the user, 2026-12-02: "We shall also use exactly the same keys names, at least the
    base"): webcockpit's, which are tt++ veterans' readable names and match Mudlet's: `F5`, `Numpad0`-`Numpad9`,
