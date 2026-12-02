@@ -188,7 +188,9 @@ Slice 4 (feat/release-delta-424, 2026-12-02): zstd downloads and the update serv
   objects and a broken publish's uploads (journal) deleted, read back, lock, 300 MiB per object refused above),
   tools/release/publish_base.py (GitHub draft, dry run by default), services/releases-worker (not deployed).
   Measured on a real Windows build: 4.12 GB -> 2.56 GB (62 %), 240 s at 6 jobs. Notes: <storage>/release-delta/NOTES.md.
-  Nothing uploaded, deployed or released.
+  Nothing uploaded or released by this branch. The Worker was deployed 2026-12-02 by the Release build session (the
+  user's "Yes, create both"): https://indemma-releases.mume3d.workers.dev (version f06d4bb6; /delta/manifest.json 404
+  while the bucket is empty); build.sh's RELEASE_DELTA_URL now defaults to its /delta.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

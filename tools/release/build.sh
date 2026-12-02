@@ -37,10 +37,10 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 source tools/machine.sh
 # Where a release's launcher fetches from (FEAT.424, ADR 0199): the base release on the game repository's own GitHub
-# Releases, the delta on R2. Placeholders until the repositories are renamed (FEAT.441) and the R2 delta exists
-# (FEAT.425): the one place these names are written.
+# Releases, the delta on R2 served by the releases Worker (services/releases-worker, deployed 2026-12-02): the one
+# place these names are written.
 RELEASE_REPOSITORY="${RELEASE_REPOSITORY:-lachupe/indemma}"
-RELEASE_DELTA_URL="${RELEASE_DELTA_URL:-https://mume3d-finds.mume3d.workers.dev/release}"
+RELEASE_DELTA_URL="${RELEASE_DELTA_URL:-https://indemma-releases.mume3d.workers.dev/delta}"
 usage="usage: tools/release/build.sh [--platform=linux|windows] <out_dir> [--previous=<dir>] [--native=<dir>]"
 out="" previous="" native="" platform=linux
 for argument in "$@"; do
