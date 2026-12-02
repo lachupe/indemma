@@ -216,6 +216,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 				floating.append("%s %.1f" % [name, over])
 			if ModelFooting.applies(root_node) and not bool(root_node.record.get("inside", false)) \
 					and maxf(box.size.x, box.size.z) <= ModelFooting.OFF_WATER_LARGEST and ModelFooting.wet_points(layout, box, placed, Vector3i.ZERO) > 0 and not icon.has_meta("off_water") \
+					and not icon.has_meta(BuildingFront.ON_WATER) \
 					and str(icon.get_meta(CaveMouth.MOUTH, "")) != "bank" \
 					and not (icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, root_node.record, root_node.entry, overlay) in CaveMouth.SEATED):
 				wet.append(name)
