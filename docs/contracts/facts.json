@@ -1127,6 +1127,27 @@
    "state": "open"
   },
   {
+   "id": "room.hollow",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web",
+   "stage": "2 found layer",
+   "owner": "",
+   "record": "",
+   "readers": [
+    "data/overlays/readings_skies.json",
+    "data/overlays/readings_places.json",
+    "data/cave_shell_waves.json",
+    "bake/cave_shell/tone.py",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/shared/map/room_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FEAT.453 step 7b (owner to be decided there: one hollow.kind per room, decided once in the bake; six deciders as known copies, removed_by FEAT.453 step 7b: readings_skies sky/up_a_tree (RoomFacts.up_a_tree); readings_places look_sky; cave_shell_waves.json plus terrain TUNNEL; tone.py tree_of_text; room_ways_builder.gd lining_of terrain tuple; room_ways.gd material_for terrain tuple)",
+   "state": "open"
+  },
+  {
    "id": "service.addresses",
    "sees": "where the game sends finds and map requests and where the launcher fetches releases",
    "stage": "shared settings",
