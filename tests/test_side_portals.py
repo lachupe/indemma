@@ -16,6 +16,7 @@ from bake import side_kits as sk
 from bake import side_pieces as sp
 from bake import side_frame as sfr
 from bake import side_portals as portals
+from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_frames as tf
 from tests import test_side_kits as tk
 

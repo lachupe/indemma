@@ -43,7 +43,7 @@ class NoBareFrame(unittest.TestCase):
 
     def test_every_type_the_bake_gives_a_way_is_a_rule_or_lays_nothing(self):
         # a way kind's entrance type that no branch of frame_pieces names lays no guessed posts: only the types with a frame rule do
-        for kind, (etype, _width, _leaf) in sp.sc.ENTRANCES.items():
+        for kind, (etype, _state) in sp.sc.ENTRANCES.items():
             for family, found in families(etype):
                 for piece in found:
                     self.assertIn(etype, ("doorway", "gate", "gateway", "portcullis", "breach", "postern", "gap", "stile", "cleft", "ford",
@@ -183,7 +183,7 @@ class Look(unittest.TestCase):
 
     def test_every_hung_leaf_fits_its_gap_and_its_frame(self):
         flank = {"kind": "town_wall", "units": 2.5}
-        for etype in {t for t, _w, _s in sp.sc.ENTRANCES.values()}:
+        for etype in {t for t, _s in sp.sc.ENTRANCES.values()}:
             for family in ("hedge", "fence", "wood", "wall", "ruin", "front", "rock", "water", "bank", ""):
                 for kind in ("", fr.PALISADE):
                     for state in ("closed", "locked", "none"):

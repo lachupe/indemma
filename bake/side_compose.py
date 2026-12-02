@@ -32,6 +32,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
+from bake import way_records
 from bake import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals, lexicon
 from bake.side_hand import MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
@@ -52,7 +53,6 @@ WAVE = (8.0, 20.0)            # ... over 8-20 units
 SWELL = 40.0
 ENTRANCE_RUN_LEAST = 3.0      # T8: the enclosure runs at least this far each side of the entrance, or to the corner
 JOIN_UNITS = 6.0              # D6: an enclosure runs on into the closed course beside it by this many units
-ALONG_MOST = 2.5              # the entrance's centre moves at most this far off the side's middle
 PLATE_TERRAINS = ("CITY", "BUILDING", "INDOORS", "TUNNEL", "CAVERN")
 WATER = cb.WET_TERRAINS
 SEED_NAMES = {"gate": 3.0, "gateway": 3.2}
@@ -173,12 +173,29 @@ CLOSURE_HINT = {"hedge": "hedgerow", "fence": "fence", "rock": "crag", "stone": 
 TOWN_EDGE_KINDS = {"hedge": ("hedge", "hedgerow"), "fence": ("hedge", "fence"), "low_wall": ("stone", "drystone_wall")}    # S4c C5: a town's stated edge on
                                                                                          # the closure it restyles (MapPresentation.side_style()) -> the bake's kind; a town_wall is the city's
 TOWN_CLOSURE_KINDS = {"hedge": "hedgerow", "fence": "fence"}                             # ... and an open street's outer side the edge bake closes with a hedge or fence
-ENTRANCES = {                                                              # way_kind -> (type, width, state)
-    "door": ("doorway", 1.4, "closed"), "gate": ("gate", 3.0, "closed"), "gateway": ("gateway", 3.2, "none"), "arch": ("archway", 2.8, "none"),
-    "portal": ("portal", 2.4, "closed"), "hidden": ("secret", 1.4, "secret"), "gap": ("gap", 2.6, "none"), "cleft": ("cleft", 2.2, "none"),
-    "stile": ("stile", 1.0, "none"), "ford": ("ford", 3.0, "none"), "open": ("gap", 2.6, "none"),
+# way_kind -> (type, state). The way's WIDTH is not here: it is its window's (FIX.793 S3: the edge step's side rows, WaySides; read from
+# world["way_sides"], set by land_world()), the one size the game's drawer hangs the leaf in.
+ENTRANCES = {
+    "door": ("doorway", "closed"), "gate": ("gate", "closed"), "gateway": ("gateway", "none"), "arch": ("archway", "none"),
+    "portal": ("portal", "closed"), "hidden": ("secret", "secret"), "gap": ("gap", "none"), "cleft": ("cleft", "none"),
+    "stile": ("stile", "none"), "ford": ("ford", "none"), "open": ("gap", "none"),
 }
-ENTRANCE_DEFAULT = ("gap", 2.6, "none")
+ENTRANCE_DEFAULT = ("gap", "none")
+
+
+class NoWindow(ValueError):
+    """FIX.793 S3: a way the side plan opens has no window in the edge table's side rows (WaySides): the plan does not guess a width."""
+
+
+def window_for(world, e, rid):
+    """The window of way `e` on the face of room `rid` (bake/way_records.py window_of() on the edge step's row: the table's key, `edge` for a
+    one-face way); NoWindow where there is none."""
+    key = e.get("edge") or e["key"]
+    row = (world.get("way_sides") or {}).get(key)
+    window = way_records.window_of(row, rid) if row else None
+    if not window:
+        raise NoWindow("FIX.793 S3: way %s has no window on the face of %s in the edge table's side rows (bake the edges again: WaySides)" % (key, rid))
+    return window
 # The user's entrance rules (2026-11-08, storage-notes ENTRANCE-RULES-2026-11-08.md; entrance_rule()):
 #   R1  a way through a hedge, a fence or into a wood is a break in the course, nothing built (a door's leaf gets field-gate posts; side_frame); a field
 #       gate (posts in the course) or a stile only where the way's words name one (the door's names, the side's sentences)
@@ -1037,7 +1054,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         secret = bool((e.get("discovery") or {}).get("secret") or door.get("secret")) and not door.get("described")
         if wk == "hidden" and not secret:
             wk = "door"         # FIX.434: a door hidden from the other face only, laid on this face alone (side_portals.one_face()): a door here
-        etype, width, state = ENTRANCES.get(wk, ENTRANCE_DEFAULT)
+        etype, state = ENTRANCES.get(wk, ENTRANCE_DEFAULT)
+        width = float(window_for(world, e, rid)["width"])         # the window's (its folk's door, WaySides), the size the game hangs the leaf in
         if secret:
             state = "secret"
         elif "NEED_KEY" in flags:
@@ -1059,9 +1077,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if walled != "lay" and (bf.beyond(e, rid) or fc.between_drops(rid, side, drops)):      # or a platform's way between two drops (38005): nothing to run on to
             flank, free = None, True        # a building drawn as a model stands beyond the side (bake/building_fronts.py): the side is its front, no wall
                                             # runs either side of its way (the Dunland camp's hide hut 12858, the user 2026-11-16: "cut off the village like twice")
-        width = round(width * float(door.get("size", 1.0) or 1.0), 2) if wk in ("door", "hidden") else width
-        width = small.front_width(world, e, max(0.8, min(width, 3.2)), length)     # FIX.663: a miniature's front at the full room's width
-        jitter = 0.0 if e["kind"] == "drawn" or etype in ("ford",) + ARCH_TYPES or walled == "lay" else (unit(e["key"], "along") * 2 - 1) * max(0.0, min(ALONG_MOST, (length - width) / 2 - ENTRANCE_RUN_LEAST))
+        width = small.front_width(world, e, width, length)     # FIX.663: a miniature's front at the full room's width
+        # FIX.793 S3: the opening stands at the window, the side's middle where the game's ways leave the room (RectIndex.door_local(), which
+        # the walker walks through too); no shift of its own along the side (the old `jitter`), or the leaf would hang beside the gap.
+        jitter = 0.0
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
         ax, ay = (0.0, 1.0) if side in ("east", "west") else (1.0, 0.0)             # along the side, from p toward q
         at = [round(mx + ax * jitter, 3), round(my + ay * jitter, 3)]
@@ -1170,6 +1189,7 @@ def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
     `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
     from bake.spaces import land_floors
     world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
+    world["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows, WaySides): plan_openings() opens them
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)       # where the table's rooms stand, frames included (side_city.stacked_town())
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)      # the towns'' stated edges: their course (town_courses(), S4c C5)
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)

@@ -20,6 +20,7 @@ from bake import side_water as sw
 from bake import side_small as sm
 from bake import side_kits as sk
 from bake import side_stones as ss
+from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
 def land(fn, west=-2, north=4, wide=8, deep=8, per=8):

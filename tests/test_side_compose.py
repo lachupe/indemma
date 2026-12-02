@@ -10,6 +10,7 @@ from bake import coarse_bodies as cb
 from bake import fall_cliff as fc
 from bake import side_compose as sc
 from bake import spaces
+from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
 def room(x, y, terrain="FIELD", floor=10.0, z=0, text=""):
