@@ -113,7 +113,7 @@ The fix lands on `main` like any change, then the same as 2 with a PATCH version
 - **Patch packs** (the user, 2026-12-02: "If we changed one file of the huge assets pack, create a delta only
   containing this one file?"): the delta holds only the changed entries of a pack, mounted over it. Under review.
 - **Reproducible builds** (FIX.802): until unchanged files come out byte-identical, deltas are refused or too big.
-- **One command per case**: today the steps are separate tools; a `tools/release/release.sh base|update` that runs
+- **One command per case**: today the steps are separate tools; one release script (to write, beside the other tools in tools/release; `base|update`) that runs
   build, merge, sign, compress and the dry runs in order would make a release one command plus the publish step.
 - **Rollback to an older commit**: `promote.py` only moves `release` forward; a re-release of an old commit under a new
   version needs a `--rerelease` path (the tag on the old commit's tree, a new serial).
