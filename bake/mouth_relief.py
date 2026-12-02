@@ -29,9 +29,9 @@ ALONE = "raised alone on flat land"                 # (mouth_land.UNLAID["flat"]
 ALONE_RAISE = 2.5                                   # units over the door's floor a raise stands at its highest to read as a mound (tools/
                                                     # entrance_report.py census()); a crawl opening's low lip under it is no mound
 RAISED_STEP = 0.05                                  # units a point must rise to count as raised (raised_mask())
-HILLS_ON_FLAT = False                               # lay a hillside way on flat land as a knoll (hillside()); off until FEAT.305
-                                                    # (the coordinator, 2026-11-17: the knoll stood 5 x 24 x 20, as massive as the
-                                                    # mound the user rejected; its pocket body and terrace are sized to the opening there)
+HILLS_ON_FLAT = False                               # lay a hillside way on flat land as a knoll (hillside()); off: the knoll
+                                                    # (mouth_land.knoll_lift(), FEAT.305 option 2) failed the pictures of 2026-12-02 (big
+                                                    # trapezoid blocks, straight flanks, a planar face): such a way is the small closed rock
 HILL_SET = ("hillside", "knoll")                    # sites.json entrance `set_into` values that put a way into a hill
 HILL_WORDS = lexicon.pattern("hill", "knoll", "slope")   # ... and the way's own words (mouth_looks() `words`): the lexicon's hill, knoll and hillside forms
 
@@ -100,6 +100,36 @@ def alone_at(m, plate, land, win, box, rise=None):
     jj, ii = np.mgrid[j0:j1, i0:i1]
     out, along, _run = ml.frame(plate, m["side"], east_cells(box, ii), north_cells(box, jj))
     return alone_on_flat(m, plate, np.asarray(land, np.float64) - ml.door_floor(plate), out, along, rise)
+
+
+def low_for_bare(over, out, along, mine=None):
+    """Whether the land at a mouth is too low to hold a bare opening (FIX.548, 118877 E: the square liner proud on flat ground; Fable,
+    2026-12-02): no relief_behind() in the band the mouth faces, outside `mine` (a laid mouth's own footprint and raise: the census). Its
+    measure is FLAT_LAND's 75th percentile (3.0), over the bare opening's top (bake/mouth_sunk.py TOP, 2.7): where the land behind never
+    reaches it, the opening's mound stands on its own, a frame set into nothing. A hillside way there takes the knoll (lay_all()); the
+    census counts the others (tools/entrance_report.py). Pure."""
+    return not relief_behind(over, out, along, mine)
+
+
+def low_at(m, plate, land, win, box):
+    """low_for_bare() of the mouth `m` on the window `win` of the land (`land`: that window of the fine grid, before it is laid)."""
+    from bake import mouth_land as ml
+    from bake.grid import east_cells, north_cells
+    j0, j1, i0, i1 = win
+    jj, ii = np.mgrid[j0:j1, i0:i1]
+    out, along, _run = ml.frame(plate, m["side"], east_cells(box, ii), north_cells(box, jj))
+    return low_for_bare(np.asarray(land, np.float64) - ml.door_floor(plate), out, along)
+
+
+def hill_first(m, plate, land, win, box):
+    """Whether lay_all() decides the mouth `m` before any bare opening or stamp is tried (FIX.548, 118877 E; Fable, 2026-12-02): a raising
+    way the reading sets into a hill (hillside()) on land too low for a bare opening (low_at()); never shut, a hand's site, a water room's
+    or a crawl opening (no bare opening is tried for those: lay_all() asks alone_on_flat() after the lay). Such a way is laid into the
+    knoll with HILLS_ON_FLAT, else it is `unlaid` ALONE, the small closed rock: never a bare liner standing proud on low land."""
+    from bake import mouth_land as ml
+    if m.get("shut") or m.get("hand") or m.get("crawl") or plate.get("water") is not None:
+        return False
+    return bool(m.get("value") in ml.RAISING and hillside(m) and low_at(m, plate, land, win, box))
 
 
 def hillside(m):

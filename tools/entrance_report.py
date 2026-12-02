@@ -256,6 +256,17 @@ def alone_of(over, out, along, mine, raised=None):
     return bool(whole.any() and float(over[whole].max()) >= ALONE_RAISE and mouth_relief.flat_round(over, out, along, whole))
 
 
+LOW_BARE = "bare opening on land too low for it"
+
+
+def low_of(over, out, along, mine, raised=None):
+    """Whether a laid bare opening stands on land too low for it (bake/mouth_relief.py low_for_bare(), the bake's rule before the lay;
+    Fable 2026-12-02, FIX.548's 118877 E): read outside its own footprint `mine` and raise `raised` (mouth_seats.json), the land as it stood."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from bake import mouth_relief
+    return mouth_relief.low_for_bare(over, out, along, mine if raised is None else mine | raised)
+
+
 LEAF_UNLIKE = "shut by a rock slab, its door iron"
 
 
@@ -362,6 +373,10 @@ def census(folder, ways=()):
     cuts = load_cuts(folder)
     names = {v: k for k, v in ml.SIDES.items() if len(k) > 1}
     knob, not_knob = land_knob(closed_rock_installed())
+    from bake import mouth_relief
+    looks = mouth_frames.mouth_looks(world.load("sites.json") if world.exists("sites.json") else None)
+    keys = {"%s:%s" % (m["room"], names[m["side"]]): m["key"] for m in ml.mouths_of(edges, ml.SEATED)}
+    low_hill, low_other = [], []
     kinds, proud, knobs, asked, alone, odd, behind, slabs = {knob: 0, not_knob: 0}, [], [], [], [], [], [], []
     doors = {}       # "room:side" -> the way's own door look (the edge's `door` material and leaf), for leaf_unlike()
     for e in edges:
@@ -392,6 +407,9 @@ def census(folder, ways=()):
         over = fine[j0:j1, i0:i1] - ml.door_floor(plate)
         mine = footprint((seats.get("laid") or {}).get(key), (j0, j1, i0, i1), over.shape)
         raised = footprint(seats["raised"].get(key), (j0, j1, i0, i1), over.shape) if "raised" in seats else None
+        if bare and low_of(over, out, along, mine, raised):
+            (low_hill if mouth_relief.hillside({"look": looks.get(keys.get(key, ""), {})}) else low_other).append(
+                "  %s: %s" % (key, keys.get(key, "")))
         if alone_of(over, out, along, mine, raised):
             alone.append("  %s %s: raised %.1f, seat %s" % (key, model or "bare", float(over[mine | raised if raised is not None else mine].max()), seat))
         if leaf_unlike(frame, doors.get(key)):
@@ -453,8 +471,11 @@ def census(folder, ways=()):
                                                           for c in SET_IN)]
     for c in SET_IN:
         sets += [" %s (%d):" % (c, len(set_in[c]))] + set_in[c] + ([" %s after the fill rule: %s" % (c, " ".join(filled[c]))] if filled[c] else [])
-    return [line + ", cut pieces with no mouth %d; of the laid, raised alone %d, face family unlike the room's others %d, %s %d, %s %d" % (
-        len(heaps), len(alone), len(odd), OPEN_BEHIND, len(behind), LEAF_UNLIKE, len(slabs))] + sets + [" %s (%d):" % (OPEN_BEHIND, len(behind))] + behind + [
+    return [line + ", cut pieces with no mouth %d; of the laid, raised alone %d, face family unlike the room's others %d, %s %d, %s %d, "
+            "%s: hillside %d, other %d" % (len(heaps), len(alone), len(odd), OPEN_BEHIND, len(behind), LEAF_UNLIKE, len(slabs), LOW_BARE,
+                                           len(low_hill), len(low_other))] + sets + [" %s (%d):" % (OPEN_BEHIND, len(behind))] + behind + [
+            " %s, hillside ways: the small closed rock after the next bake (%d):" % (LOW_BARE, len(low_hill))] + low_hill + [
+            " %s, other ways: unchanged (%d):" % (LOW_BARE, len(low_other))] + low_other + [
             " stands proud (%d):" % len(proud)] + proud + [" raised alone (%d):" % len(alone)] + alone + [" %s (%d):" % (LEAF_UNLIKE, len(slabs))] + slabs + [" face family unlike the room's others (%d):" % len(odd)] + odd + \
         [" %s (%d):" % (knob, len(knobs))] + knobs + ([" asked:"] + asked if asked else [])
 
