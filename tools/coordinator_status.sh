@@ -15,4 +15,6 @@ echo "== wait loops older than 3 h (tools/job.sh waiters --stop ends them)"; too
 echo "== pipeline (docs/tasks/pipeline.md as checked out here; gate and package rows are the next package)"
 grep -m 1 '^Counts:' docs/tasks/pipeline.md
 awk '/^## (gate|package|baking) /{show=1; print; next} /^## /{show=0} show && /^- /{print substr($0, 1, 160)}' docs/tasks/pipeline.md
+echo "== pictures (FIX.791 step 10: each landing's own tickets; capture --queue takes the oldest, on the picture machine)"
+python3 tools/verify_tickets.py queue | head -n 10; python3 tools/verify_tickets.py debt
 echo "== channel: tools/channel.sh --as=laptop|desktop new   (your side's file follows from --as; never pick one by hand)"

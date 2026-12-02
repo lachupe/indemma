@@ -234,6 +234,34 @@
    "state": "settled"
   },
   {
+   "id": "side_pieces.read",
+   "sees": "what stands on every side as the bake laid it (side_pieces.bin), as every Python check, census and room print reads it",
+   "stage": "5 world files",
+   "owner": "bake/side_pieces_file.py:read",
+   "record": "data/world/side_pieces.bin",
+   "readers": [
+    "tools/place_walls_census.py",
+    "tools/side_closers_census.py",
+    "tools/asset_list.py",
+    "tools/doors_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\(\"mesh\", \"u1\"\\), \\(\"role\", \"u1\"\\)",
+     "allow": [
+      "bake/side_pieces_file.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.800 (2026-12-02: the four parsers folded into the one reader)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/edge_pieces_once_smoke.gd (the pieces as the game draws them from the file)",
+   "ticket": "FIX.800",
+   "state": "settled"
+  },
+  {
    "id": "room.hand_position",
    "sees": "where a room the user placed by hand stands",
    "stage": "1 hand",
@@ -364,6 +392,25 @@
    "drawn_check": "",
    "ticket": "FIX.794",
    "state": "settled"
+  },
+  {
+   "id": "door.state_key",
+   "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
+   "stage": "6 game",
+   "owner": "src/runtime/features/door_state.gd:key_of",
+   "record": "",
+   "readers": [
+    "src/runtime/features/room_dossier.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/door_state_smoke.gd",
+    "tests/offline_doors_smoke.gd"
+   ],
+   "drawn_check": "tests/doors_smoke.gd (the leaves the game swings from the door's state)",
+   "ticket": "FIX.794: one key scheme for a way's state (RoomKey.memory, `mume:<id>` where MUME gives one); MUME's package id converted once at the session boundary. Today DoorState keys by the bare server id or `map:<id>`, while the knowledge keys by RoomKey.of(PROFILE): two spellings of one room (FIX.800 7b, 2026-12-02)",
+   "state": "open"
   },
   {
    "id": "way.vertical",
@@ -579,13 +626,15 @@
   },
   {
    "id": "roof.numbers",
-   "sees": "a roof's eave, a ceiling's tuck, a palisade's sink",
+   "sees": "a roof's eave over a side and how deep a ring's pieces sink into sloping ground (a ceiling's TUCK is the game's own; the ring's TUCK is another number, equal by chance)",
    "stage": "shared numbers",
    "owner": "src/runtime/rooms/map_roof.gd",
    "record": "",
    "readers": [
-    "src/runtime/rooms/room_ceiling.gd",
-    "src/runtime/rooms/palisade_ring.gd"
+    "bake/city_ring.py",
+    "bake/grid.py",
+    "src/runtime/rooms/palisade_ring.gd",
+    "src/runtime/rooms/room_ceiling.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -596,16 +645,25 @@
       "bake/*/*.py"
      ],
      "allow": [],
-     "known": [
+     "known": [],
+     "removed_by": "FIX.800 step 7a"
+    },
+    {
+     "pattern": "^SINK\\s*=\\s*[0-9]",
+     "paths": [
       "bake/city_ring.py"
      ],
-     "removed_by": "FIX.800 step 7 (TUCK and SINK of bake/city_ring.py too)"
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.800 step 7a"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/test_world_bake.py"
+   ],
    "drawn_check": "",
-   "ticket": "FIX.800 step 7",
-   "state": "open"
+   "ticket": "FIX.800 step 7a (bake/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)",
+   "state": "settled"
   },
   {
    "id": "space.level",

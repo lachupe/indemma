@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-10-31
 
-Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/mapedit_1031_west_lhun.json. The room 'in a tree' is Inside a Tree 553 (east of 554): space:inside-a-tree-of-rowans, an instance entered at 554's east side. The tree model is FEAT.170. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
+Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/hand_20261031_west_lhun.json. The room 'in a tree' is Inside a Tree 553 (east of 554): space:inside-a-tree-of-rowans, an instance entered at 554's east side. The tree model is FEAT.170. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.
 
@@ -98,4 +98,4 @@ Capture rooms: 543, 554
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (medium): fixed/closed by done ticket FIX.531; hand spec on main: mapedit_1031_west_lhun.json
+- the stage note was: likely-fixed sweep 2026-11-27 (medium): fixed/closed by done ticket FIX.531; hand spec on main: hand_20261031_west_lhun.json

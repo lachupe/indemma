@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Forest on a Mountain Slope 111406 is moved to just south of Densely Forested Slope 111405 (598,-74; it stood three cells south). Twisted Mountain Forest 111407 east of it is four cells deep (599,-74 to -77, taking the chasm's old cell), so it meets 111406 west and still Black Brook 111408 south; the layout south of it is unchanged. Spec mapedit_1119_emyn_nu_fuin.json. Undo: drop the two MAPEDIT.1095 lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Forest on a Mountain Slope 111406 is moved to just south of Densely Forested Slope 111405 (598,-74; it stood three cells south). Twisted Mountain Forest 111407 east of it is four cells deep (599,-74 to -77, taking the chasm's old cell), so it meets 111406 west and still Black Brook 111408 south; the layout south of it is unchanged. Spec hand_20261119_emyn_nu_fuin.json. Undo: drop the two MAPEDIT.1095 lines. Visual acceptance: pending.

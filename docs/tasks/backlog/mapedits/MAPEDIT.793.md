@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The hut's way in stands against the west side of End of the Path 8344 (middle 461.19,-56.75, 0.625 across), not a cell away.
-Batch: tools/place_by_hand/mapedit_1115_hut_path.json (spec mapedit-1115-hut-path); undo: put back at [461.0, -57.0] in the portal of space:inside-the-hut. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_hut_path.json (spec hand-20261115-hut-path); undo: put back at [461.0, -57.0] in the portal of space:inside-the-hut. Visual acceptance: pending.

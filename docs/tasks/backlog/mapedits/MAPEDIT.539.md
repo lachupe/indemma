@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (batch B2 2026-11-10, spec `tools/place_by_hand/mapedit_1110_b2_ost_in_edhil.json`, branch mapedit/ost-in-edhil-b2; plan storage-notes/followup/B2-layout-plan.md with the coordinator's changes): space:ost-in-edhil's entry says the way south from Hollin Road 12640 into the Breach in the Crumbling Wall 13264 as one of its ways in (`portals`, look "model": display "portal"), so it is drawn with the town's model and icon, not the rules' muted waymark. No cell moves. The entry was a hand line with no spec; the spec now carries it whole (its model and evidence kept as they were).
+Outcome (batch B2 2026-11-10, spec `tools/place_by_hand/hand_20261110_b2_ost_in_edhil.json`, branch mapedit/ost-in-edhil-b2; plan storage-notes/followup/B2-layout-plan.md with the coordinator's changes): space:ost-in-edhil's entry says the way south from Hollin Road 12640 into the Breach in the Crumbling Wall 13264 as one of its ways in (`portals`, look "model": display "portal"), so it is drawn with the town's model and icon, not the rules' muted waymark. No cell moves. The entry was a hand line with no spec; the spec now carries it whole (its model and evidence kept as they were).
 Undo: drop the `portals` of space:ost-in-edhil from the spec and apply again (or drop `portals` from the space in data/overlays/layout_hand.json).
 Visual acceptance: pending (the user's look after the landing).
 
@@ -97,5 +97,5 @@ Capture rooms: 12640
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1110_b2_ost_in_edhil.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261110_b2_ost_in_edhil.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
 - the branch field was: mapedit/pack-1119

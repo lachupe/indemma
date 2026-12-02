@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Hall of Fire 8056 takes its whole cell (396,-26, storey -1), 1 x 1; its south way still meets 8051.
-Batch: spec tools/place_by_hand/mapedit_1115_rivendell.json (spec mapedit-1115-rivendell); undo: drop its line. Visual acceptance: pending.
+Batch: spec tools/place_by_hand/hand_20261115_rivendell.json (spec hand-20261115-rivendell); undo: drop its line. Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 

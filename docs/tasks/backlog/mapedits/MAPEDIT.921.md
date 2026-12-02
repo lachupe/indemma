@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Outside the South Gate of Tharbad 11602 is one normal cell again, at 212,-198 straight south of Inside the South Gate 11507 (its way north), not FIX.540's three-cell strip (tools/place_by_hand/mapedit_1119_tharbad.json). Undo: drop this line of the spec and apply it (FIX.540's line in mapedit_1115_tharbad.json comes back with --force).
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Outside the South Gate of Tharbad 11602 is one normal cell again, at 212,-198 straight south of Inside the South Gate 11507 (its way north), not FIX.540's three-cell strip (tools/place_by_hand/hand_20261119_tharbad.json). Undo: drop this line of the spec and apply it (FIX.540's line in hand_20261115_tharbad.json comes back with --force).
 Left 2026-11-19: needs code: the fake building east (the two empty cells 213-214,-198 drawn as a closed house) is FIX.565; until it lands the house shows again east of the room. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken

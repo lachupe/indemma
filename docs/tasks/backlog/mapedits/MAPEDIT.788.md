@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Imladris Private Guest Rooms 8046 stand directly one cell south of the Grand Hallway 111247 (395,-28), which is a single cell now.
-Batch: spec tools/place_by_hand/mapedit_1115_rivendell.json (spec mapedit-1115-rivendell); undo: drop its line. Visual acceptance: pending.
+Batch: spec tools/place_by_hand/hand_20261115_rivendell.json (spec hand-20261115-rivendell); undo: drop its line. Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 

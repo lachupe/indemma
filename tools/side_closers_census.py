@@ -86,7 +86,6 @@ CLOSERS = ("pieces", "pieces_other", "twin", "model", "canopy", "shell", "city",
            "bridge", "mouth", "water")
 SIDES = ("west", "north", "east", "south")
 from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
-TILE = 64.0                 # SidePieces.TILE
 CLOSES_BIT = 0x80           # SidePieces.CLOSES_BIT: the piece closes its side
 COVER_MOST, ACROSS = chk.COVER_MOST, chk.ACROSS       # the stage's rule (bake/side_checks.py on_line(), holder_stands())
 from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
@@ -97,8 +96,6 @@ PLATE_EPS = 0.05            # cells: a floor plate's middle off its rectangle's 
 LINEAR = {"wall", "fence", "log", "limb", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean"}   # SideDraw.LINEAR: long along their yaw
 CANOPY = {"crown", "limb"}  # SideDraw.CANOPY_PIECES: a tree room's leaves and limb, laid at its platform (bake/side_canopy.py)
 BUILT_TERRAIN = set(chk.BUILT_TERRAIN)
-RECORD = [("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"), ("h", "<u2"),
-          ("r", "u1"), ("g", "u1"), ("b", "u1"), ("edge", "<u4")]
 
 
 # --- the baked inputs ---------------------------------------------------------------------------------------------------------------------
@@ -114,25 +111,12 @@ def world_dir(given=""):
 def read_pieces(path):
     """(header, columns) of side_pieces.bin: columns {frame, storey, x, y, z, w, h, closes, edge} per piece, x and y in units of the frame
     (SidePieces.piece()), frame an index into the header's `frames` (0 the world)."""
-    with open(path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    elif raw[:1] == b"D":
-        import zlib
-        raw = zlib.decompress(raw[1:])
-    size = int.from_bytes(raw[4:8], "little")
-    head = json.loads(raw[8:8 + size])
-    rec = np.frombuffer(raw[8 + size:8 + size + head["count"] * 21], dtype=np.dtype(RECORD))
+    from bake import side_pieces_file  # noqa: PLC0415  (the file's one reader)
+    head, rec = side_pieces_file.read(path)
     n = len(rec)
-    frame, storey, tx, ty = (np.zeros(n, np.int32) for _ in range(4))
-    for row in head.get("tiles", []):
-        first, count = int(row[2]), int(row[3])
-        tx[first:first + count], ty[first:first + count] = int(row[0]), int(row[1])
-        frame[first:first + count] = int(row[4]) if len(row) > 4 else 0
-        storey[first:first + count] = int(row[5]) if len(row) > 5 else 0
-    cols = {"frame": frame, "storey": storey, "x": tx * TILE + rec["x"] / 65535.0 * TILE, "y": ty * TILE + rec["y"] / 65535.0 * TILE,
+    where = side_pieces_file.placed(head, rec)
+    frame, storey = where["frame"], where["storey"]
+    cols = {"frame": frame, "storey": storey, "x": where["x"], "y": where["y"],
             "z": rec["z"] / 100.0, "w": rec["w"] / 100.0, "h": rec["h"] / 100.0, "closes": (rec["role"] & CLOSES_BIT) != 0,
             "edge": rec["edge"].astype(np.int64), "yaw": rec["yaw"] / 65535.0 * 2.0 * math.pi}
     names = head.get("meshes", [])

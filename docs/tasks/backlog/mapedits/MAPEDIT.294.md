@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-space:the-brockenbores Portal at (176,-68) size 2x1 (was x 176.5), on 2547's north side. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+space:the-brockenbores Portal at (176,-68) size 2x1 (was x 176.5), on 2547's north side. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The tunnel behind Underneath the Forest 106051's hidden door west (space:entrance-to-a-tunnel) is drawn as an instance with a cave mouth: the dark rock entrance model Rock_Entrance_Free_Dark (meshy-entrances, installed) as the space's model, icon cave. Spec mapedit_1119_mirkwood_west.json. Undo: drop the entrance-to-a-tunnel line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The tunnel behind Underneath the Forest 106051's hidden door west (space:entrance-to-a-tunnel) is drawn as an instance with a cave mouth: the dark rock entrance model Rock_Entrance_Free_Dark (meshy-entrances, installed) as the space's model, icon cave. Spec hand_20261119_mirkwood_west.json. Undo: drop the entrance-to-a-tunnel line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: done
 

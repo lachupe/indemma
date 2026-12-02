@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The block of Narrow Passage and the dragon's hoard (12 rooms, 116189-116193, 116210-116216) moved two cells south in the (now Dol Guldur) frame, so Narrow Passage 116189 meets Dirty Tunnel 115333, its way south. With MAPEDIT.996 it is the same instance. Spec mapedit_1119_dol_guldur.json. Undo: drop the 12 MAPEDIT.997 room lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The block of Narrow Passage and the dragon's hoard (12 rooms, 116189-116193, 116210-116216) moved two cells south in the (now Dol Guldur) frame, so Narrow Passage 116189 meets Dirty Tunnel 115333, its way south. With MAPEDIT.996 it is the same instance. Spec hand_20261119_dol_guldur.json. Undo: drop the 12 MAPEDIT.997 room lines. Visual acceptance: pending.

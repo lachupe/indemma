@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 6 of 2026-11-14, branch mapedit/batch6-caves)
 
 The ruined mining village is no instance: the rules' `space:main-street` is rejected by hand (spec
-tools/place_by_hand/mapedit_1114_main_street.json), so Village Entrance 5494 and all rooms to the west (Main Street
+tools/place_by_hand/hand_20261114_main_street.json), so Village Entrance 5494 and all rooms to the west (Main Street
 105091 and 5496, the Sagging Shack 5514 north of it, the Sagging Shack 5497 west with its Smuggler's Hideout 5498
 stacked under it by the rules, L-4) stand in the world on their MMapper cells, beside Country Path 5499 (the hidden
 way east). Every way of them meets (`check`: 0). The found refresh at landing writes the hideout's move (2 entries,

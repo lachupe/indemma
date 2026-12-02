@@ -1,0 +1,47 @@
+{
+ "name": "hand-20261119-mountain-stream",
+ "who": "the coordinator's triage of the user's look, 2026-11-04 (MAPEDIT.322; pack-1119, helper B); the user, 2026-11-20 (MAPEDIT.322 broken: \"Everything here is broken\")",
+ "rooms": [],
+ "spaces": {
+  "space:mountain-stream": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.322 (Mountain Stream 8555 drawn as its own small place, an L-shaped pond with a snowy-roofed hut, while MUME says \"floating in the middle of the mountain stream. On both sides of you, there are big rocky walls which make it impossible for you to enter on any shore. The river flows west\"): the rules' miniature of the seven stream rooms (Mountain River 8552, Mountain Stream 8553, 8554, 8555, Gap in the Mountain 8556, A Landing 8557, An Old Mountain Hut 8558) at A Creaking Bridge 8537 is taken back, so the rooms stand in the world at their MMapper cells (454-458,-38/-39, all empty), where the stream RV.5 (rivers_hand.json) already runs from 8555 to 8556; the hut is only its own room 8558 by the landing. The way down from the bridge 8537 to 8552 stays a long way (8 cells). Undo: drop this line"
+  },
+  "space:an-old-mountain-hut": {
+   "name": "An Old Mountain Hut",
+   "rooms": [
+    "map:8558"
+   ],
+   "display": "instance",
+   "family": "house",
+   "icon": "hut",
+   "kind": "hut",
+   "origin": "hand",
+   "front": "map:8557 east",
+   "portals": {
+    "map:8557 east": {
+     "at": [
+      453.25,
+      -44.0
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"placed below and squeezed in the space freed previously\"): A Landing 8557 moved with the stream from (454,-38) to (453,-44) (tools/place_by_hand/hand_20261128_crack_valley.json); the hut's door with it, still the landing's east half (was at [454.25, -38.0]). Undo: put the at back"
+    }
+   },
+   "evidence": "MAPEDIT.322 (the user, 2026-11-20, at Mountain Stream 8554/8555 with the hut box standing over the gorge: \"Everything here is broken\"; the request: \"a stream in a rocky gorge ... without the hut\"; MUME 8555: \"big rocky walls which make it impossible for you to enter on any shore\", 8557: \"A dangerous looking hut lies to the east ... A very small path leads to it\"): An Old Mountain Hut 8558 (one INDOORS room, \"no windows or other exits except from the broken door\") stood in the world in the inside of the stream's bend (455,-38), its snowy roof and wall pieces over the water of 8554 and 8555 and its building putting a built wall on 8554's west side. It becomes an instance of its one room entered east from A Landing 8557, the hut drawn small in the landing's east half; its cell is the gorge's rock. Undo: drop this line"
+  }
+ },
+ "watch": [
+  8552,
+  8553,
+  8554,
+  8555,
+  8556,
+  8557,
+  8558,
+  8537
+ ]
+}

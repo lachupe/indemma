@@ -79,7 +79,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (2026-11-17, mapedit/batch-875): Inside a Tree's instance (space:inside-a-rotten-tree) is now drawn at 121458's north way by a big hollow trunk, Tree_Trunk_Giant_Chamber.glb, 0.8 cell, its north face flush with the cell edge (spec mapedit_1116_rotten_tree.json). The model is a living tree; a dead decayed tree would need a new model (row text in the batch notes). Undo: drop the portal. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
+Outcome (2026-11-17, mapedit/batch-875): Inside a Tree's instance (space:inside-a-rotten-tree) is now drawn at 121458's north way by a big hollow trunk, Tree_Trunk_Giant_Chamber.glb, 0.8 cell, its north face flush with the cell edge (spec hand_20261116_rotten_tree.json). The model is a living tree; a dead decayed tree would need a new model (row text in the batch notes). Undo: drop the portal. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
 
 ## Acceptance 2026-11-17: broken
 

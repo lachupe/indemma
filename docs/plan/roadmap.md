@@ -7,18 +7,14 @@ checked: 2026-11-29
 Directions in the user's order. Only the user changes the order; skill indemma-roadmap proposes changes with the reason. Each line
 links its plan or ticket; the current goals are in [goals.md](goals.md).
 
-## Now (the current goals, the user, 2026-11-29)
+## Now (the current goals, the user, 2026-12-02)
 
-In order:
-1. Caves, walls and ground: the root-cause blocks B1-B11 (docs/tasks/blocks/BLOCKS.md; landed B1, B2, B5 step 1; next B7, B3,
-   B6, B10, B11, B8, B9, B5 step 2).
-2. Houses (FEAT.271, plan: docs/tasks/houses/plan.md).
-3. Stabilization: the verifier map tier and the named fixmes outside the blocks (the user, 2026-11-21: "after all the world scale topics
-   concentrate on stabilizing and a few other fixmes").
-In parallel:
-- Cities as icons: Fornost, Tharbad, Bree, Rivendell (FEAT.200).
-- Retire the Kenney and Quaternius kits (FEAT.399).
-Also now, once: a prioritization pass over the open tickets (skill indemma-prioritize), since priorities have inflated.
+In order ([goals.md](goals.md) holds the list of unfinished topics):
+1. Stabilize: the root-cause tickets FIX.791-800 (doors, walls, ways, models, terrain, flicker), their tied map edits verified,
+   the acceptance page empty. The blocks B1-B11 (docs/tasks/blocks/BLOCKS.md) are folded into these tickets.
+2. Finish the unfinished topics: caves, walls and miniatures, doors, houses, models, terrain, storey height by culture,
+   cities as icons, the old kits.
+3. Prepare the release: the release builds and launcher per platform, the line engine and client language, the Windows check.
 
 ## Next
 

@@ -83,17 +83,9 @@ def world_dir(given):
 
 
 def read_pieces(path):
-    """(header, records) of side_pieces.bin."""
-    import numpy as np
-    with open(path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    n = struct.unpack_from("<I", raw, 4)[0]
-    head = json.loads(raw[8:8 + n])
-    dtype = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"), ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4")])
-    return head, np.frombuffer(raw, dtype, offset=8 + n)
+    """(header, records) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
+    from bake import side_pieces_file  # noqa: PLC0415
+    return side_pieces_file.read(path)
 
 
 def piece_spans(head, rec):

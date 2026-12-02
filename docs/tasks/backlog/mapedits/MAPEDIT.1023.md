@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: the Old Hobbit Mill (9714, The Wheel Room 9715) an instance drawn as the town kit's watermill (assets/nature/fantasytown/watermill.glb, the one intact mill model), entered from the west. Unsure: the user called that model "not a mill model" at the Ruined Mill (MAPEDIT.837); if it reads wrong here too, a working hobbit mill is a model request. Undo: drop the line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: the Old Hobbit Mill (9714, The Wheel Room 9715) an instance drawn as the town kit's watermill (assets/nature/fantasytown/watermill.glb, the one intact mill model), entered from the west. Unsure: the user called that model "not a mill model" at the Ruined Mill (MAPEDIT.837); if it reads wrong here too, a working hobbit mill is a model request. Undo: drop the line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

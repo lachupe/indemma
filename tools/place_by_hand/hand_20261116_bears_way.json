@@ -1,0 +1,16 @@
+{
+	"name": "hand-20261116-bears-way",
+	"who": "the user, 2026-11-15 (MAPEDIT.839)",
+	"rooms": [],
+	"spaces": {
+		"space:bear-s-way": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.839 (the user, 2026-11-15, at Watering Hole 9570: \"9570 - dont know. The room east could be normal room\"): east of the Watering Hole is Bear's Way 9571, the village's main street (\"The main thoroughfare of this village runs in a straight, east to west, line\"; 9572 west of the well is Bear's Way too and already a plain room); the rules took its 3 roofed (INDOORS) street rooms for a house. Turned down, they are plain rooms of the homestead place (space:homestead-road, which holds them already). Undo: drop this line (spec hand-20261116-bears-way)"
+		}
+	},
+	"watch": [
+		9570,
+		9571,
+		9572
+	]
+}

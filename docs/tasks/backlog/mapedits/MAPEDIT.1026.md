@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: Within the Forest Canopy 103782 and The Top of a Large Tree 103783 a storey and two straight over Dark Trees 103781. Undo: drop the two lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: Within the Forest Canopy 103782 and The Top of a Large Tree 103783 a storey and two straight over Dark Trees 103781. Undo: drop the two lines. Visual acceptance: pending.

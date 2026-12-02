@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Inside a Dark Trunk 106928 is placed a cell south and a cell east in the trunk's frame (space:inside-a-dark-trunk, 521,-89, storey 1), straight south of Inside a Dark Trunk 106925, its way north. Its way east to 106924 stays a cell off. Spec mapedit_1119_mirkwood_west.json. Undo: drop the 106928 line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Inside a Dark Trunk 106928 is placed a cell south and a cell east in the trunk's frame (space:inside-a-dark-trunk, 521,-89, storey 1), straight south of Inside a Dark Trunk 106925, its way north. Its way east to 106924 stays a cell off. Spec hand_20261119_mirkwood_west.json. Undo: drop the 106928 line. Visual acceptance: pending.

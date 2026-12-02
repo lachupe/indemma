@@ -50,7 +50,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): the door west of A Pool beneath the Waterfall 16444 into the cave behind the waterfall (space:in-a-cave-behind-the-waterfall, way 16444 west) stands at the room's floor, which for the pool is its water surface, not on the pool bed (portal field stands: room, spec mapedit-1107-e4-redhorn). The door node did NOT change in the trial: the space's portal node (transform y 40.0469, placed level 0, low -1.7969) is identical before and after; only its meta origin reads hand. `stands: room` acts only in a bake (tools/world_bake.py lays a space at its front portal's outside room's floor; LayoutPlacement floor_by), and the trial does not bake. Unproven until the integrator's bake: the bake must show the door at 16444's water surface (not the pool bed, up to 4 under it). Undo: drop the key from the entry space:in-a-cave-behind-the-waterfall in that spec. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): the door west of A Pool beneath the Waterfall 16444 into the cave behind the waterfall (space:in-a-cave-behind-the-waterfall, way 16444 west) stands at the room's floor, which for the pool is its water surface, not on the pool bed (portal field stands: room, spec hand-20261107-e4-redhorn). The door node did NOT change in the trial: the space's portal node (transform y 40.0469, placed level 0, low -1.7969) is identical before and after; only its meta origin reads hand. `stands: room` acts only in a bake (tools/world_bake.py lays a space at its front portal's outside room's floor; LayoutPlacement floor_by), and the trial does not bake. Unproven until the integrator's bake: the bake must show the door at 16444's water surface (not the pool bed, up to 4 under it). Undo: drop the key from the entry space:in-a-cave-behind-the-waterfall in that spec. Visual acceptance: pending.
 
 Capture rooms: 16444
 
@@ -58,4 +58,4 @@ Capture rooms: 16444
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e4_redhorn.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_e4_redhorn.json

@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Read: one instance either way; the 22 rooms of the Narrow Passage mine (space:narrow-passage, entered west from Under a Stone Bridge 115326) are added to space:dol-guldur (the southern instance Massive Pile of Rubble 116618 reaches through the rubble at 116244) and narrow-passage is turned down; Dol Guldur's main way stays north from Naked Hillside 116022, the mine's way from 115326 is a second way in. The mine keeps its own MMapper offsets in Dol Guldur's frame, some 30 cells north of the grotto (no room there), so the rubble way still does not meet. Spec mapedit_1119_dol_guldur.json. Undo: drop the dol-guldur and narrow-passage lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Read: one instance either way; the 22 rooms of the Narrow Passage mine (space:narrow-passage, entered west from Under a Stone Bridge 115326) are added to space:dol-guldur (the southern instance Massive Pile of Rubble 116618 reaches through the rubble at 116244) and narrow-passage is turned down; Dol Guldur's main way stays north from Naked Hillside 116022, the mine's way from 115326 is a second way in. The mine keeps its own MMapper offsets in Dol Guldur's frame, some 30 cells north of the grotto (no room there), so the rubble way still does not meet. Spec hand_20261119_dol_guldur.json. Undo: drop the dol-guldur and narrow-passage lines. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 
@@ -95,5 +95,5 @@ Capture rooms: 116618
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_dol_guldur.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261119_dol_guldur.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119

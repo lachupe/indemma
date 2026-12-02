@@ -77,13 +77,13 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 6 of 2026-11-14, branch mapedit/batch6-caves)
 
-The Hollow Ridge cave is an instance (`space:a-hollow-ridge`, display instance, spec tools/place_by_hand/mapedit_1114_hollow_ridge.json) holding Cave in the Hillside
+The Hollow Ridge cave is an instance (`space:a-hollow-ridge`, display instance, spec tools/place_by_hand/hand_20261114_hollow_ridge.json) holding Cave in the Hillside
 5400 and E 5401, E N 5402, E E N 5403, E E 5404, E E S 5405 (plus the pool, 694, and the stair, 697/698), entered south
 from A Rocky Gully 5399: the cave-mouth stands inside 5399 against its south side ("To the south is a dark
 cave-mouth"). The stoor village no longer belongs to it (its own instance, 699). The found rules' merge of the cave with
 the village (S-8 "one place found in 2 pieces") is overridden by the hand's room list.
 Undo: drop the hand entry `space:a-hollow-ridge` and its room lines (evidence ending "(tools/place_by_hand.py,
-mapedit-1114-hollow-ridge)"). Visual acceptance: pending.
+hand-20261114-hollow-ridge)"). Visual acceptance: pending.
 
 Follow-up 2026-11-14 (package m1114p4b's gate): the space's stored village reading (it held the village's rooms) made its
 site lay nothing (`lays_nothing` 12 over 11). A hand site row in data/overlays/instances_hand.json (`space:a-hollow-ridge`:

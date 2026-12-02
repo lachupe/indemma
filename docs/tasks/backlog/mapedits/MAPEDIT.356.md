@@ -79,9 +79,9 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Hornet nest drawn as an instance with a hut icon instead of a watchtower stair; a hornet nest model is wanted (model request). Spec tools/place_by_hand/mapedit_1107_greenway.json (batch mapedit-1107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: batch A trial 2026-11-07, Hornet nest drawn as an instance with a hut icon instead of a watchtower stair; a hornet nest model is wanted (model request). Spec tools/place_by_hand/hand_20261107_greenway.json (batch hand-20261107-greenway, trial review storage-notes/mapedit-1107/a/review.html). Undo: drop the line from the spec and re-apply. Visual acceptance: pending the user's look.
 
-Triage 2026-11-07: batch mapedit-1107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).
+Triage 2026-11-07: batch hand-20261107-greenway (docs/tasks/mapedit-batches-2026-11-07.md).
 
 ## Acceptance 2026-11-15: broken
 
@@ -91,7 +91,7 @@ The user's words (tools/accept.py, acc0208b.json):
 
 ## Worker me1115b 2026-11-15 (branch mapedit/me1115b)
 
-The way up the tree is a vertical way: it draws a stair head (here a stone stub with a timber lid, seen at Massive Hornet Nest 120492) and erases the space model (local_space_root.gd configure(): shown.erase("model")), so the `model` of the 11-07 fix never showed; the user saw the watchtower stub. The entry now carries the hand field `stairwell_model` (Hornet_Nest_Massive.glb), as the catacomb entrance does over a way down: the massive nest stands in the tree at the way up. Spec mapedit_1107_greenway.json + layout_hand.json (applied with --force: the entry differed from the spec). Undo: drop stairwell_model from the entry. The inside (121787) is not changed.
+The way up the tree is a vertical way: it draws a stair head (here a stone stub with a timber lid, seen at Massive Hornet Nest 120492) and erases the space model (local_space_root.gd configure(): shown.erase("model")), so the `model` of the 11-07 fix never showed; the user saw the watchtower stub. The entry now carries the hand field `stairwell_model` (Hornet_Nest_Massive.glb), as the catacomb entrance does over a way down: the massive nest stands in the tree at the way up. Spec hand_20261107_greenway.json + layout_hand.json (applied with --force: the entry differed from the spec). Undo: drop stairwell_model from the entry. The inside (121787) is not changed.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

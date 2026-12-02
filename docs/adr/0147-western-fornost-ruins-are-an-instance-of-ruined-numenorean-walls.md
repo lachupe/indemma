@@ -46,4 +46,4 @@ LH.7 is removed. The outside icon and the ruined-wall look are drawn in the next
 (`data/overlays/found.json`) needs a refresh for the four moved rooms.
 
 ## Sources
-MAPEDIT.1107, FIX.370, MAPEDIT.29, MAPEDIT.34, MAPEDIT.329; `tools/place_by_hand/mapedit_1107_fornost_west.json`.
+MAPEDIT.1107, FIX.370, MAPEDIT.29, MAPEDIT.34, MAPEDIT.329; `tools/place_by_hand/hand_mapedit.1107_fornost_west.json`.

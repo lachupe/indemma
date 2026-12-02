@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Village Square 17234 with the General Store 17233, Bakery 17239, the Courtyard of the Waterside Inn 17235 and the Inn's Stables 17238 is one instance (the Waterside Inn 17236 and the Inn's Rooms 17237 are its nested space), entered by the way north from the Fish Market 17242.
-Batch: tools/place_by_hand/mapedit_1115_dwaling.json (spec mapedit-1115-dwaling); undo: drop the two spaces. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_dwaling.json (spec hand-20261115-dwaling); undo: drop the two spaces. Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 

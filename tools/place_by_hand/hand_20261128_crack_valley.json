@@ -1,0 +1,292 @@
+{
+ "name": "hand-20261128-crack-valley",
+ "who": "the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)",
+ "rooms": [
+  {
+   "room": "map:8543",
+   "frame": "",
+   "at": [
+    455.0,
+    -47.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1304 (the user, 2026-11-28, at On the Ridge 8545: \"I'd squeeze this room into the southern to make place for the water and the ridge here\"): On a Steep Slope 8543 keeps the south half of its own cell (455,-47), On the Ridge 8545 squeezed into the north half; 8543 east still meets Pebbled Path 8536 (its way east), north meets 8545. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8545",
+   "frame": "",
+   "at": [
+    455.0,
+    -46.75,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1304 (the user, 2026-11-28: \"I'd squeeze this room into the southern to make place for the water and the ridge here\"): On the Ridge 8545 (\"standing at the end of the ridge. Below, you can see an old bridge ... The only exit is to the south\") from its own cell (455,-46) into the north half of On a Steep Slope 8543's (455,-47), over its one way south; its cell freed for the ridge (MAPEDIT.1307). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8546",
+   "frame": "",
+   "at": [
+    455.0,
+    -46.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1307 (the user, 2026-11-28, at On a Cliff 8546: \"move this room south, also take both northern rooms, squeeze them and move south to their parent room\"): On a Cliff 8546 one cell south, from (455,-45) into the south half of (455,-46) (freed by MAPEDIT.1304 \"for the water and the ridge\"), its north ridge 8549 and 8548 squeezed into the north half of the same cell; west still meets On a Cliff 8550 (MAPEDIT.1308, one south too). The cell it left is the stream's (MAPEDIT.1309/1312). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8549",
+   "frame": "",
+   "at": [
+    455.0,
+    -45.875,
+    0
+   ],
+   "size": [
+    1.0,
+    0.25
+   ],
+   "evidence": "MAPEDIT.1307 (the user, 2026-11-28: \"take both northern rooms, squeeze them and move south to their parent room\"): On a Ridge 8549 (\"This is a narrow ridge. You see the ground far below you on both sides\") from (455,-44) squeezed into the cell of its parent On a Cliff 8546 (455,-46), a quarter-deep strip over 8546 (its way south) and under 8548 (its way north). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8548",
+   "frame": "",
+   "at": [
+    455.0,
+    -45.625,
+    0
+   ],
+   "size": [
+    1.0,
+    0.25
+   ],
+   "evidence": "MAPEDIT.1307 (the user, 2026-11-28: \"take both northern rooms, squeeze them and move south to their parent room\"): On the Edge 8548 (\"This is the end of the ridge ... Below you, a swift mountain stream is pouring out of a gap in the mountain. An extremely steep path is sloping down to the shore\") from (455,-43) squeezed into 8546's cell (455,-46), the ridge's north end, its north side on the stream (8553, 8555; MAPEDIT.1312); its way down (the deathtrap 8547) is left as it was. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8550",
+   "frame": "",
+   "at": [
+    454.0,
+    -46.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1308 (the user, 2026-11-28, at On a Cliff 8550: \"i was wrong about this one in previous ticket, move it 1s\"; correcting MAPEDIT.1306 \"move this room 1west\"): On a Cliff 8550 one cell south, from (454,-45) to (454,-46), beside its east way On a Cliff 8546 (moved south with it, MAPEDIT.1307) and above Dark Valley 8562 west (its way down). MAPEDIT.1306's move west is not made (1308 says it was wrong). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8538",
+   "frame": "",
+   "at": [
+    455.75,
+    -44.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1305/1309/1310 (the user, 2026-11-28, at Foot of a Mountain 8538: \"actually place this room 1n, and the bridge (southern room) too!\"; then at 8539 \"squeeze it into the eastern part of the room, as a shelf\"; then at 8538 \"ok, corrction. This is the room squeezed in with the 8539. On the left or right side. And this place here is where the bridge then comes\"): Foot of a Mountain 8538 one cell north, into the west half of On a Mountain 8539's cell (456,-44); south it meets the bridge 8537 (now in 8538's old cell), north On a Mountain 8540 (its way up). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8539",
+   "frame": "",
+   "at": [
+    456.25,
+    -44.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1309/1310 (the user, 2026-11-28, at On a Mountain 8539: \"oops, i did not notice this room. Lets squeeze it into the eastern part of the room, as a shelf\"; 1310: 8538 \"squeezed in with the 8539. On the left or right side\"): On a Mountain 8539 (\"This seems to be a dead end. You can not go any further south by walking. Your only exit is to the north\") keeps the east half of its own cell (456,-44) as a shelf over the river, Foot of a Mountain 8538 in the west half; north it meets On a Mountain 8540. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8537",
+   "frame": "",
+   "at": [
+    456.0,
+    -45.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1305/1310 (the user, 2026-11-28, at Foot of a Mountain 8538: \"place this room 1n, and the bridge (southern room) too!\"; 1310: \"this place here is where the bridge then comes, 1d from here is where the valley is placed and goes west\"): A Creaking Bridge 8537 one cell north, from (456,-46) into Foot of a Mountain 8538's old cell (456,-45), over the river Mountain River 8552 (its way down) that runs west under it; north it meets 8538, south Pebbled Path 8536 (drawn two cells long up to it). East of it is the mountain's cliff (sides_hand line mapedit-1305-bridge-east-cliff). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8536",
+   "frame": "",
+   "at": [
+    456.0,
+    -46.5,
+    0
+   ],
+   "size": [
+    1.0,
+    2.0
+   ],
+   "evidence": "MAPEDIT.1312 layout (the user, 2026-11-28: \"try to do the rest of the tickets first, then look for better layout for the under the bridge\"): with the bridge 8537 one cell north (MAPEDIT.1305/1310), Pebbled Path 8536 (\"You can hear the sound of babbling water to the north ... continue north towards the sound of water\") is drawn two cells long, its own cell (456,-47) and the bridge's old one (456,-46), so that its way north meets the bridge's south end on the river's south bank; west it meets On a Steep Slope 8543 (its way west, MAPEDIT.1303) and On the Ridge 8545. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8552",
+   "frame": "",
+   "at": [
+    456.0,
+    -45.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): Mountain River 8552 (\"you can clearly see the water pouring out of the big gap on the side of the mountain east of you ... You can leave up back to the bridge, or you can stay in the water of the stream which is moving west\") from (458,-38), eight cells off, into the bridge 8537's cell (456,-45): the river under the bridge (LayoutLand.hand_river_under()), running west to 8553. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8553",
+   "frame": "",
+   "at": [
+    455.0,
+    -45.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"placed below and squeezed in the space freed previously\" and \"goes west\"): Mountain Stream 8553 (\"rocky walls, making it impossible to climb up on any side. The river goes east-west\") from (457,-38) into the cell On a Cliff 8546 left (455,-45) (MAPEDIT.1307), west of the river under the bridge 8552, as wide as it; the ridge end 8548 on its south side. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8554",
+   "frame": "",
+   "at": [
+    454.0,
+    -44.75,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): Mountain Stream 8554 (\"The river makes a sharp bend to the south here\") from (456,-38) into the north half of the cell On a Cliff 8550 left (454,-45) (MAPEDIT.1308), west of 8553. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8555",
+   "frame": "",
+   "at": [
+    454.0,
+    -45.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): Mountain Stream 8555 (\"The river flows west, but it is possible to go back north\") from (456,-39) into the south half of (454,-45), under the bend 8554, On a Cliff 8550 on its south side. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8556",
+   "frame": "",
+   "at": [
+    453.0,
+    -45.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): Gap in the Mountain 8556 (\"Here the river goes underground ... You notice a landing to the north\") from (454,-39) into the empty cell (453,-45) (Below a Ledge 8551's MMapper cell, moved west by MAPEDIT.54), west of 8555, over Dark Valley 8562 (\"you see the water pouring out from a small crack in the side of the cliff\"). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8557",
+   "frame": "",
+   "at": [
+    453.0,
+    -44.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): A Landing 8557 from (454,-38) into the empty cell (453,-44) north of Gap in the Mountain 8556 (its way south); the hut 8558 is still its instance entered east (the portal moved with it in hand_20261119_mountain_stream.json). Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  },
+  {
+   "room": "map:8594",
+   "frame": "space:the-zaugurz-outpost",
+   "at": [
+    450.0,
+    -43.5,
+    1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1311 (the user, 2026-11-28, at On the Edge 8594: \"add this room to the insance 1n\"): On the Edge 8594 (\"In the shadow to the north lies a glacier. You can enter a tunnel inside it through a small hole\") taken from the world (452,-43) into the Zaugurz Outpost instance whose room Bottom of a Crack 8595 is its way north, on 8595's storey just south of it; its one-way climb down to Deep Valley 8582 leaves the instance. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)"
+  }
+ ],
+ "spaces": {
+  "space:the-zaugurz-outpost": {
+   "add": [
+    "map:8594"
+   ],
+   "evidence": "MAPEDIT.1311 (the user, 2026-11-28, at On the Edge 8594: \"add this room to the insance 1n\"): On the Edge 8594 joins the Outpost with Bottom of a Crack 8595 north of it; the crack's portal (8594 north) is inside now and dropped, the Outpost's front portal (High Ledge 8604 east) stated as it was. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json)",
+   "portals": {
+    "map:8604 east": {
+     "at": [
+      449.0,
+      -42.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "watch": [
+  8536,
+  8537,
+  8538,
+  8539,
+  8540,
+  8543,
+  8544,
+  8545,
+  8546,
+  8547,
+  8548,
+  8549,
+  8550,
+  8551,
+  8552,
+  8553,
+  8554,
+  8555,
+  8556,
+  8557,
+  8562,
+  8594,
+  8595,
+  8582,
+  8504,
+  8497
+ ]
+}

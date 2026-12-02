@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Fish Market 17242 (186,-64) and A Landing 17243 (187,-64), east and east east of 108519, stand in the world at their MMapper cells. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+Fish Market 17242 (186,-64) and A Landing 17243 (187,-64), east and east east of 108519, stand in the world at their MMapper cells. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

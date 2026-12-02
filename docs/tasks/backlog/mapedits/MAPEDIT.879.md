@@ -79,4 +79,4 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (2026-11-17, mapedit/batch-875): space:the-waterside-inn (a rule house space nested in the Dwaling instance) is rejected; the inn's rooms 17236 and 17237 stand in the Dwaling frame at their own cells under the inn's model (spec mapedit_1116_dwaling.json). Undo: drop the line. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
+Outcome (2026-11-17, mapedit/batch-875): space:the-waterside-inn (a rule house space nested in the Dwaling instance) is rejected; the inn's rooms 17236 and 17237 stand in the Dwaling frame at their own cells under the inn's model (spec hand_20261116_dwaling.json). Undo: drop the line. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.

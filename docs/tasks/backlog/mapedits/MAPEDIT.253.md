@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Done: the whole zone (26 rooms, incl. By an Old Dwarven Rune Stone 112624) is one instance, display instance, front 110545 down, newly laid out (no hand cells); spec tools/place_by_hand/mapedit_1101_harlond.json. Picture: ~/mume/storage/mapedit-batch/2026-11-01/B/112624-play.png (interior unchanged to look at; the change is the entry type). Undo: drop the line. Visual acceptance: pending.
+Done: the whole zone (26 rooms, incl. By an Old Dwarven Rune Stone 112624) is one instance, display instance, front 110545 down, newly laid out (no hand cells); spec tools/place_by_hand/hand_20261101_harlond.json. Picture: ~/mume/storage/mapedit-batch/2026-11-01/B/112624-play.png (interior unchanged to look at; the change is the entry type). Undo: drop the line. Visual acceptance: pending.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

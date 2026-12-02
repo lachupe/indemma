@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): tools/place_by_hand/mapedit_1110_eregion_village.json: the Underground Sluice 12340 joins space:hidden-village, east of the Flooded Underground Chamber 12339 on its storey. Held back on 2026-11-10 for FIX.442 (vacated cells left as hollows); the user's newer word takes it in: if the bake leaves a hollow at (285,-168), that is FIX.442. Undo: drop map:12340 from the space's rooms and its line, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): tools/place_by_hand/hand_20261110_eregion_village.json: the Underground Sluice 12340 joins space:hidden-village, east of the Flooded Underground Chamber 12339 on its storey. Held back on 2026-11-10 for FIX.442 (vacated cells left as hollows); the user's newer word takes it in: if the bake leaves a hollow at (285,-168), that is FIX.442. Undo: drop map:12340 from the space's rooms and its line, apply again. Visual acceptance: pending.

@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Deep in the Tangle 106813, reached only by the hidden door north of Abundant Undergrowth 106793, is a one-room instance (space:deep-in-the-tangle). Spec mapedit_1119_mirkwood_tangle.json. Undo: drop the deep-in-the-tangle line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Deep in the Tangle 106813, reached only by the hidden door north of Abundant Undergrowth 106793, is a one-room instance (space:deep-in-the-tangle). Spec hand_20261119_mirkwood_tangle.json. Undo: drop the deep-in-the-tangle line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

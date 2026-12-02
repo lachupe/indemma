@@ -1,0 +1,135 @@
+{
+ "name": "hand-20261119-anduin-vales",
+ "who": "the user, 2026-11-19 (pack-1119 list; MAPEDIT.1012, 1013, 1015, 1016)",
+ "rooms": [
+  {
+   "room": "map:9203",
+   "frame": "space:an-ancient-cellar",
+   "at": [
+    489,
+    -69,
+    -2
+   ],
+   "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): Flooded Basement 9203, the cellar's way down, south of and under it, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  {
+   "room": "map:9202",
+   "frame": "space:an-ancient-cellar",
+   "at": [
+    490,
+    -69,
+    -2
+   ],
+   "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): Flooded Escape Route 9202 east of the basement, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  {
+   "room": "map:9201",
+   "frame": "space:an-ancient-cellar",
+   "at": [
+    490,
+    -68,
+    -2
+   ],
+   "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): An Escape Route 9201 north of it, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  {
+   "room": "map:9199",
+   "frame": "space:an-ancient-cellar",
+   "at": [
+    490,
+    -67,
+    -2
+   ],
+   "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): Battered Escape Route 9199 north again, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  {
+   "room": "map:9200",
+   "frame": "space:an-ancient-cellar",
+   "at": [
+    491,
+    -67,
+    -2
+   ],
+   "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): The Storage Chamber 9200 east of it, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  {
+   "room": "map:9198",
+   "frame": "space:an-ancient-cellar",
+   "at": [
+    489,
+    -67,
+    -2
+   ],
+   "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list: \"place all rooms ... below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): Collapsed Escape Route 9198 west of it, one storey under An Ancient Cellar 9204 (storey -1), the way laid out as the user wrote it. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  {
+   "room": "map:9188",
+   "frame": "",
+   "at": [
+    477,
+    -55,
+    0
+   ],
+   "evidence": "MAPEDIT.1013 (the user, 2026-11-19 list, at Ruined Cottage 9188: \"actually this one room may be outside of the instance and placed on a map\"): the Ruined Cottage stands in the world at its map cell (477,-55), north of the Cottage in the Plains 9117 (its way south), out of the orc outpost's instance; its way down into the escape tunnel stays a way into the instance. Pack-1119, 2026-11-19. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:a-flooded-escape-tunnel": {
+   "rooms": [
+    "map:9184",
+    "map:9187",
+    "map:9182",
+    "map:9177",
+    "map:9186",
+    "map:9183",
+    "map:9180",
+    "map:9178",
+    "map:9181",
+    "map:9176",
+    "map:9179",
+    "map:9185"
+   ],
+   "display": "instance",
+   "icon": "tower",
+   "front": "map:9096 east",
+   "portals": {
+    "map:9096 east": {
+     "at": [
+      479.3125,
+      -58.0
+     ],
+     "size": [
+      0.375,
+      0.5
+     ],
+     "facing": 270.0,
+     "icon": "tower",
+     "evidence": "MAPEDIT.1012 (the user, 2026-11-19 list, at Smelly Plains 9096: \"east is a FORTRESS, not a village\"): the way east from Smelly Plains goes into Fortress in the Plains 9180 (\"the entrance hall of a small outpost. The walls are made of large, roughly cut stones\", with Barracks and In a Watchtower behind it), so its way in is a stone tower against the room's east side, facing the plains, not a village. Pack-1119, 2026-11-19. Undo: drop this line"
+    },
+    "map:9188 down": {
+     "look": "none",
+     "evidence": "MAPEDIT.1013 (the user, 2026-11-19 list, at Ruined Cottage 9188: \"actually this one room may be outside of the instance and placed on a map\"): the cottage's way down to Entrance to a Flooded Tunnel 9187, the fortress's escape tunnel, is a side way of the instance with no model of its own. Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.1012 and MAPEDIT.1013 (the user, 2026-11-19 list): the orc outpost (Fortress in the Plains 9180, its barracks, watchtower, animal pit, backdoor and the flooded escape tunnel under it, 12 rooms) is an instance entered east from Smelly Plains 9096, drawn as a tower; Ruined Cottage 9188 leaves it and stands on the map in its own cell north of the Cottage in the Plains 9117, whose way north meets it. The rules' cave look (\"its most common room name\") and the front 9117 north go. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  "space:scorched-mansion": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1015 (the user, 2026-11-19 list, at Scorched Mansion 9169: \"this does not have to be a miniature, it's all one big instance including ES and S and all rooms below\"): the rules' miniature of the mansion's seven rooms is turned down; all of them are already rooms of the hand instance space:the-burned-down-village with the Ruined Yard 9171 east, the Broken Well 9170 south of it and the Bottom of the Well 17931 below, so the whole is one instance. Pack-1119, 2026-11-19. Undo: drop this line"
+  },
+  "space:an-ancient-cellar": {
+   "display": "instance",
+   "evidence": "MAPEDIT.1016 (the user, 2026-11-19 list, at An Ancient Cellar 9204: \"make this place an instance. also place all rooms (east and down and whole that level) below this room, though keep the layout. ie. room down is south and down, the rest follows E N N E W\"): the cellar under Ruins of the Past 8805 (its hidden way down) and the escape route behind it, an instance, not a stair in the land; the rooms behind it one storey under the cellar at their map places. Pack-1119, 2026-11-19. Undo: drop this line"
+  }
+ },
+ "watch": [
+  9096,
+  9117,
+  9180,
+  9188,
+  9204,
+  8805,
+  9169,
+  9171
+ ]
+}

@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: the Muddy Cellar 93650 is a room of space:the-dungeons-of-tharbad (the southern instance; tharbad.json and mapedit_1115_tharbad_dungeon.json). Undo: drop 93650 from that space. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: the Muddy Cellar 93650 is a room of space:the-dungeons-of-tharbad (the southern instance; tharbad.json and hand_20261115_tharbad_dungeon.json). Undo: drop 93650 from that space. Visual acceptance: pending.

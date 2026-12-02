@@ -6,6 +6,9 @@ priority: "P1"
 area: "map/hand-layers"
 renamed_from: []
 owner: "unassigned"
+proven: "fa085d1ebd31 2026-12-02 hand_edits_hold_smoke"
+stage: "user"
+stage_note: "proven 2026-12-02: hand_edits_hold_smoke pass on origin/main fa085d1ebd31"
 ---
 
 # FIX.675 — hand_edits_hold_smoke red on main: bottom-of-the-well anchor 2122 vs 2123, 15 shipped hand positions lost

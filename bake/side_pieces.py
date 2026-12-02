@@ -1213,8 +1213,7 @@ def stands_at_room(ps, rooms, e):
 # =================================================================================================================================
 # the file and the report
 # =================================================================================================================================
-RECORD = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"), ("h", "<u2"), ("rgb", "u1", 3),
-                   ("edge", "<u4")])
+from bake.side_pieces_file import RECORD  # noqa: E402  (the file's one format home, beside its one reader)
 
 
 def encode(result, framed=()):

@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The two rooms squeezed in (531,-85) are swapped: Deep in the Mirkwood Tangle 106086 in the north half, Deep in the Mirkwood Tangle 123140 in the south half (hand lines over the rules' placement). Spec mapedit_1119_mirkwood_west.json. Undo: drop the two MAPEDIT.1059 lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The two rooms squeezed in (531,-85) are swapped: Deep in the Mirkwood Tangle 106086 in the north half, Deep in the Mirkwood Tangle 123140 in the south half (hand lines over the rules' placement). Spec hand_20261119_mirkwood_west.json. Undo: drop the two MAPEDIT.1059 lines. Visual acceptance: pending.

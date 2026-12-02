@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-space:the-old-forest rejected (fields kept, state added): its rooms stand in the world at their MMapper cells (box 165..201 by -142..-77), no new two-rooms-in-a-cell. Caveat: its ways to the High Hay (jump 56) and from 3529's south room (jump 51) are long jumps, as the MMapper has them. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+space:the-old-forest rejected (fields kept, state added): its rooms stand in the world at their MMapper cells (box 165..201 by -142..-77), no new two-rooms-in-a-cell. Caveat: its ways to the High Hay (jump 56) and from 3529's south room (jump 51) are long jumps, as the MMapper has them. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

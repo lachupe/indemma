@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-The black tower in Black Tower on an Isolated Badland 117141 is smaller (0.3125 of a cell a side, was 0.4375) and stands against the room's north side (219,-43.66), still inside the room. Undo: drop the space entry space:ground-floor-of-a-tower from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+The black tower in Black Tower on an Isolated Badland 117141 is smaller (0.3125 of a cell a side, was 0.4375) and stands against the room's north side (219,-43.66), still inside the room. Undo: drop the space entry space:ground-floor-of-a-tower from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 

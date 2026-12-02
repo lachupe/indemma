@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The Blackened Outpost instance is drawn as a walled orc camp (icon town, as the Dol Guldur camp, MAPEDIT.73 G) in its cell (590,-70). Its three ways reach that cell from three sides: west from Burned Valley 111659, east from By a Gate 111503 and north from Ledge above an Outpost 112378. Spec mapedit_1119_emyn_nu_fuin.json (--force over the hand's outpost entry, keeping its display and added rooms). Undo: drop the blackened-outpost line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The Blackened Outpost instance is drawn as a walled orc camp (icon town, as the Dol Guldur camp, MAPEDIT.73 G) in its cell (590,-70). Its three ways reach that cell from three sides: west from Burned Valley 111659, east from By a Gate 111503 and north from Ledge above an Outpost 112378. Spec hand_20261119_emyn_nu_fuin.json (--force over the hand's outpost entry, keeping its display and added rooms). Undo: drop the blackened-outpost line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

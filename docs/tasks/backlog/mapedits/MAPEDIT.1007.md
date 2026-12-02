@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Fault beneath a Canopy 113967 ("a steep, rough and wide slide leads downwards to it") taken out of the Underground Stream cave (space:underground-stream-2, which it joined by its hidden door) and placed in the cell east of Plain Nearing a Fault (487,-136); the cave is entered by that hidden door north. The depression's depth is the rules' height reading. Spec mapedit_1119_dol_guldur.json. Undo: drop the 113967 line and the underground-stream-2 line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Fault beneath a Canopy 113967 ("a steep, rough and wide slide leads downwards to it") taken out of the Underground Stream cave (space:underground-stream-2, which it joined by its hidden door) and placed in the cell east of Plain Nearing a Fault (487,-136); the cave is entered by that hidden door north. The depression's depth is the rules' height reading. Spec hand_20261119_dol_guldur.json. Undo: drop the 113967 line and the underground-stream-2 line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: done
 

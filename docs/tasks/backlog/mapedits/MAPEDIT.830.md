@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Muddy Cellar 93650 stands north of In a Long, Dark Corridor 93648 (230,-186, storey 2) in the dungeons' instance; the way north meets.
-Batch: tools/place_by_hand/mapedit_1115_tharbad_dungeon.json (spec mapedit-1115-tharbad-dungeon); undo: drop its line. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_tharbad_dungeon.json (spec hand-20261115-tharbad-dungeon); undo: drop its line. Visual acceptance: pending.

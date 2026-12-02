@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-14 (%s): the way north out of The Hall of Ancient Tales 3777 into the Cave of History 3776 stood as a loose archway on an edge neither room closed (edge table: doorway_prop loose_arch, both closures none). The hall is stone ("ten times thirty meters in size and made of stone"), so its north side is now the stone wall with the opening, the arch set into it (spec tools/place_by_hand/mapedit_1114_mreq_minas_hall.json, boundaries north stone). The arch kit itself (not Numenorean) is the town's kit for this place; a culture change was not made, as the user's words only ask for the wall. Decided by worker, 2026-11-14. Undo: drop the spec's 3777 line. Visual acceptance: pending.
+Outcome 2026-11-14 (%s): the way north out of The Hall of Ancient Tales 3777 into the Cave of History 3776 stood as a loose archway on an edge neither room closed (edge table: doorway_prop loose_arch, both closures none). The hall is stone ("ten times thirty meters in size and made of stone"), so its north side is now the stone wall with the opening, the arch set into it (spec tools/place_by_hand/hand_20261114_mreq_minas_hall.json, boundaries north stone). The arch kit itself (not Numenorean) is the town's kit for this place; a culture change was not made, as the user's words only ask for the wall. Decided by worker, 2026-11-14. Undo: drop the spec's 3777 line. Visual acceptance: pending.
 
 ## Verification 2026-11-15: failed
 
@@ -103,5 +103,5 @@ Capture rooms: 3777
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_mreq_minas_hall.json; BUT stage_note: verification 2026-11-15: failed, see the
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_mreq_minas_hall.json; BUT stage_note: verification 2026-11-15: failed, see the
 - the branch field was: mapedit/batch-mreq-1114

@@ -86,7 +86,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
-Not a hand edit: the layout already chains the three Stone Staircases U E (MAPEDIT.698 hand lines, mapedit-1114-hollow-ridge). The missing opening in the wall toward a neighbour up or down beside the room is a rule: block B10 (ways up and down) and FEAT.272 S3 ("openings for the exits!"). Left for that track.
+Not a hand edit: the layout already chains the three Stone Staircases U E (MAPEDIT.698 hand lines, hand-20261114-hollow-ridge). The missing opening in the wall toward a neighbour up or down beside the room is a rule: block B10 (ways up and down) and FEAT.272 S3 ("openings for the exits!"). Left for that track.
 
 ## Root cause (2026-12-02)
 

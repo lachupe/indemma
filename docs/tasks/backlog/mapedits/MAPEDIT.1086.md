@@ -84,7 +84,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The hand's two-room stack of Hilly Forests 111885 over Dark Valley 111965 (space:hilly-forests-of-the-emyn-nu-fuin, FIX.52 V) is turned down. Dark Valley in the Hills 111965 is a one-room instance (space:dark-valley-in-the-hills) entered down from 111885, which stands in the world. Spec mapedit_1119_emyn_nu_fuin.json (--force over the outside-towns spec's stack entry). Undo: drop the two lines (the outside-towns stack comes back with its apply). Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The hand's two-room stack of Hilly Forests 111885 over Dark Valley 111965 (space:hilly-forests-of-the-emyn-nu-fuin, FIX.52 V) is turned down. Dark Valley in the Hills 111965 is a one-room instance (space:dark-valley-in-the-hills) entered down from 111885, which stands in the world. Spec hand_20261119_emyn_nu_fuin.json (--force over the outside-towns spec's stack entry). Undo: drop the two lines (the outside-towns stack comes back with its apply). Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

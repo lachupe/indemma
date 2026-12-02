@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-29 (laptop map-edit batch, mapedit/last-bridge-1129): tools/place_by_hand/mapedit_1129_last_bridge.json gives The Guardroom 103155 `no_exits: {down}` (as MAPEDIT.888), taking out the map's UNMAPPED way down. Spec NOT applied in the branch (its 5588 lines are refused, see MAPEDIT.1171); the landing package applies it with --force. Undo: drop the line. Visual acceptance: pending.
+Outcome 2026-11-29 (laptop map-edit batch, mapedit/last-bridge-1129): tools/place_by_hand/hand_20261129_last_bridge.json gives The Guardroom 103155 `no_exits: {down}` (as MAPEDIT.888), taking out the map's UNMAPPED way down. Spec NOT applied in the branch (its 5588 lines are refused, see MAPEDIT.1171); the landing package applies it with --force. Undo: drop the line. Visual acceptance: pending.
 
-Handoff 2026-11-29 (laptop map-edit batch): branch mapedit/last-bridge-1129@4dd1b5f46; apply tools/place_by_hand/mapedit_1129_last_bridge.json with --force in the package; checks: check --drift, apply --dry-run, space_dump --all --against (2 rooms differ, both intended), tests/test_specs_apply.py + test_hand_layers.py OK.
+Handoff 2026-11-29 (laptop map-edit batch): branch mapedit/last-bridge-1129@4dd1b5f46; apply tools/place_by_hand/hand_20261129_last_bridge.json with --force in the package; checks: check --drift, apply --dry-run, space_dump --all --against (2 rooms differ, both intended), tests/test_specs_apply.py + test_hand_layers.py OK.
 Track: FEAT.272 (ways up and down, 2026-11-29)

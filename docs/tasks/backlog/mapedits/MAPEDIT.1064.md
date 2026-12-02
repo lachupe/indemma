@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): At the Bottom of a Ravine 107792 is unsqueezed to a whole cell, half a cell north (543,-75). The ravine room south of it, 107793, takes the whole cell below (543,-76), so their ways north and south and 107793's way south to 107795 still meet. Spec mapedit_1119_mirkwood_west.json (applied with --force: it takes over mapedit64-windswept-hills' lines of these rooms). Undo: drop the MAPEDIT.1064 lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): At the Bottom of a Ravine 107792 is unsqueezed to a whole cell, half a cell north (543,-75). The ravine room south of it, 107793, takes the whole cell below (543,-76), so their ways north and south and 107793's way south to 107795 still meet. Spec hand_20261119_mirkwood_west.json (applied with --force: it takes over mapedit64-windswept-hills' lines of these rooms). Undo: drop the MAPEDIT.1064 lines. Visual acceptance: pending.

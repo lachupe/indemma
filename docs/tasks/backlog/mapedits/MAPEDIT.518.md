@@ -73,4 +73,4 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, the farm village's model is squeezed into the east half of Hills before a Gate 120584 (0.6 wide), west of South Downs 120595, which is a world room. Undo: drop the portal's at and size lines. Spec tools/place_by_hand/mapedit_1107_greenway.json. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, the farm village's model is squeezed into the east half of Hills before a Gate 120584 (0.6 wide), west of South Downs 120595, which is a world room. Undo: drop the portal's at and size lines. Spec tools/place_by_hand/hand_20261107_greenway.json. Visual acceptance: pending the user's look.

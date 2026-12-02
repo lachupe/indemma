@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The orcs' rooms off the Hidden Courtyard (the rule's cave space:escape-passage, 10 rooms: Dirty Guardroom 107217, Barracks 107216, Crude Kitchen 107214, the Rough Tunnel down to the Escape Passage) are an instance drawn as a crude hut. Its main way is north from the courtyard 107213 (the guardroom's door). Spec mapedit_1119_mirkwood_east.json. Undo: drop the escape-passage line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The orcs' rooms off the Hidden Courtyard (the rule's cave space:escape-passage, 10 rooms: Dirty Guardroom 107217, Barracks 107216, Crude Kitchen 107214, the Rough Tunnel down to the Escape Passage) are an instance drawn as a crude hut. Its main way is north from the courtyard 107213 (the guardroom's door). Spec hand_20261119_mirkwood_east.json. Undo: drop the escape-passage line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: done
 

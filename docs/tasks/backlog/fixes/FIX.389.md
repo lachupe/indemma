@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Goal and scope
 
 MAPEDIT.323 (the user, 2026-11-04: "the hobbit houses should NOT be surrounded by the walls"), In a Small Hobbit Hole 2430 (house_model hobbit_small_hole_a, hand boundaries none on all sides). `MapPresentation.boundary()` ends with `if result["door"] and result["kind"] == "none": result["kind"] = "stone"` (map_presentation.gd ~412), so a hand "none" on a side that has a door is ignored: 2430's south (the hidden door to Small Street 2426) keeps the street's stone wall with a gate, a remnant of the yard. `hand_none()` also requires a way-free side (`not result["door"]`). No door_looks value avoids it (door_look() draws the leaf in the wall; "ground" is a mound with a mouth in a wall of its kind). Wanted: a hand `none` on a door side of a room with a `house_model` (a hobbit hole) draws no wall; the model's own round door is the way in (the door's gap/leaf is not cut in a wall).
-Also: `hand_none()` mirrors a statement to the room across, so a hole's "none" took the shop 2429's east wall; interim by hand: 2429 east stated "stone" (spec mapedit_1107_e3_shire). A one-sided statement option would end that.
+Also: `hand_none()` mirrors a statement to the room across, so a hole's "none" took the shop 2429's east wall; interim by hand: 2429 east stated "stone" (spec hand_20261107_e3_shire). A one-sided statement option would end that.
 
 ## Acceptance
 

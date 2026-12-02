@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Became the legend home `space:a-small-garden` (display instance/legendhome, family legend), 3 rooms: 18071 A Small Garden, 18072 Living Room, 18073 A Cozy Bedroom. Front: 1919 Inside the Small Village of Frogmorton, north way, drawn only as a door in that room's side, taking no cell. The garden 18071 is the room entered from the village street, so it is the entrance and part of the home (the rules' space:a-small-garden held the three rooms already). Spec: tools/place_by_hand/mapedit_1101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:a-small-garden` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
+Became the legend home `space:a-small-garden` (display instance/legendhome, family legend), 3 rooms: 18071 A Small Garden, 18072 Living Room, 18073 A Cozy Bedroom. Front: 1919 Inside the Small Village of Frogmorton, north way, drawn only as a door in that room's side, taking no cell. The garden 18071 is the room entered from the village street, so it is the entrance and part of the home (the rules' space:a-small-garden held the three rooms already). Spec: tools/place_by_hand/hand_20261101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:a-small-garden` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

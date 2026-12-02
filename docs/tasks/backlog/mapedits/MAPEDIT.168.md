@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): done as far as the world look: the bridge is no longer a squeezed house miniature (that space is rejected) and stands in the world; the Guardroom 119163 east of it is its own one-room instance (space:the-guardroom-by-the-covered-bridge, front 118836 east), the trial shows it as a door instance 1x1 at 363,-128. The bridge's column (362, with the banks) is Left, see MAPEDIT.167. Undo: drop the two entries of spec mapedit-1107-e4-redhorn for these spaces. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): done as far as the world look: the bridge is no longer a squeezed house miniature (that space is rejected) and stands in the world; the Guardroom 119163 east of it is its own one-room instance (space:the-guardroom-by-the-covered-bridge, front 118836 east), the trial shows it as a door instance 1x1 at 363,-128. The bridge's column (362, with the banks) is Left, see MAPEDIT.167. Undo: drop the two entries of spec hand-20261107-e4-redhorn for these spaces. Visual acceptance: pending.
 
 Capture rooms: 118836
 

@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: the Country Courtyard's place (10358, 10359, 10363, 10362, the Woodman's Hut 10360 and its Crawl Space 22635) an instance, not a miniature. Undo: drop the line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: the Country Courtyard's place (10358, 10359, 10363, 10362, the Woodman's Hut 10360 and its Crawl Space 22635) an instance, not a miniature. Undo: drop the line. Visual acceptance: pending.

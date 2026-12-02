@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): High above the City 11581, Atop the Roof 11582, Upon the Rooftops 11584 and On the Rooftop 11579 stand one east together (214-215,-189/-190, storey 2): now 11581's ways north (11541) and west (11539), 11582's north (11542) and 11579's down (11578) come out at their rooms (tools/place_by_hand/mapedit_1119_tharbad.json). Undo: drop those four lines and apply. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): High above the City 11581, Atop the Roof 11582, Upon the Rooftops 11584 and On the Rooftop 11579 stand one east together (214-215,-189/-190, storey 2): now 11581's ways north (11541) and west (11539), 11582's north (11542) and 11579's down (11578) come out at their rooms (tools/place_by_hand/hand_20261119_tharbad.json). Undo: drop those four lines and apply. Visual acceptance: pending.

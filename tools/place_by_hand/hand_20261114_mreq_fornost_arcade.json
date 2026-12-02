@@ -1,0 +1,27 @@
+{
+ "name": "hand-20261114-mreq-fornost-arcade",
+ "who": "the user, 2026-11-14 (mapedit request 718 at Fornost; batch mreq-1114)",
+ "queries": [
+  {
+   "frame": "space:fornost-erain",
+   "box": [
+    214,
+    -7,
+    218,
+    -3
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:102579",
+   "frame": "space:fornost-erain",
+   "fields": {
+    "boundaries": {
+     "north": "stone"
+    }
+   },
+   "evidence": "MAPEDIT.718 (the user, 2026-11-14, at Arcade of Shops 102579: \"north wall is missing\"): the Arcade of Shops north side, with no way out, closed by the shops stone front (\"Shops are to the left and right though they look all unfinished\"); it stood with no border at all while the south side is stone. Decided by worker, 2026-11-14: stone, as the town other closed sides (MAPEDIT.612). Undo: drop this line"
+  }
+ ]
+}

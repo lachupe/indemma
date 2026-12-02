@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Became the legend home `space:rael-s-alcove` (display instance/legendhome, family legend), 1 room: 114952 Rael's Alcove. Front: 17235 Courtyard of the Waterside Inn, south way, drawn only as a door in that room's side, taking no cell. Spec: tools/place_by_hand/mapedit_1101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:rael-s-alcove` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
+Became the legend home `space:rael-s-alcove` (display instance/legendhome, family legend), 1 room: 114952 Rael's Alcove. Front: 17235 Courtyard of the Waterside Inn, south way, drawn only as a door in that room's side, taking no cell. Spec: tools/place_by_hand/hand_20261101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:rael-s-alcove` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

@@ -1,0 +1,330 @@
+{
+ "name": "hand-20261119-mirkwood-east",
+ "who": "the user, 2026-11-18 (map-edit pack 1119, helper A)",
+ "rooms": [
+  {
+   "room": "map:107264",
+   "frame": "",
+   "at": [
+    569.0,
+    -78.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1069 (the user, 2026-11-18, at Tree-top Vantage 107264: \"place it directly above lower room\"): Tree-top Vantage 107264 a storey over Inside an Oak 107263, its way down (it stood five cells north). Undo: drop this line"
+  },
+  {
+   "room": "map:111802",
+   "frame": "",
+   "at": [
+    578.0,
+    -84.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (the user, 2026-11-18, at Stygian Shadows of an Ominous Forest 111809: \"this whole area, like this line of 5 rooms and rooms all s - like 5x4 level may be placed at least 2n\"): the Stygian rooms, the line of Stygian Shadows 111802 to Shattered Outcrop 111793 and the rooms south of it to Dead-end 112015 (18 rooms, 578-582, -86..-89 as MMapper has them), two cells north, into the cells the Underground Channel left (MAPEDIT.1083); Stygian Shadows beneath a Dark Canopy 111802 (578,-84). Undo: drop this line"
+  },
+  {
+   "room": "map:111785",
+   "frame": "",
+   "at": [
+    579.0,
+    -84.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111785 two cells north (579,-84). Undo: drop this line"
+  },
+  {
+   "room": "map:111809",
+   "frame": "",
+   "at": [
+    580.0,
+    -84.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111809 two cells north (580,-84). Undo: drop this line"
+  },
+  {
+   "room": "map:111793",
+   "frame": "",
+   "at": [
+    581.0,
+    -84.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111793 two cells north (581,-84). Undo: drop this line"
+  },
+  {
+   "room": "map:111787",
+   "frame": "",
+   "at": [
+    578.0,
+    -85.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111787 two cells north (578,-85). Undo: drop this line"
+  },
+  {
+   "room": "map:111784",
+   "frame": "",
+   "at": [
+    579.0,
+    -85.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111784 two cells north (579,-85). Undo: drop this line"
+  },
+  {
+   "room": "map:111768",
+   "frame": "",
+   "at": [
+    581.0,
+    -85.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111768 two cells north (581,-85). Undo: drop this line"
+  },
+  {
+   "room": "map:111767",
+   "frame": "",
+   "at": [
+    582.0,
+    -85.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111767 two cells north (582,-85). Undo: drop this line"
+  },
+  {
+   "room": "map:111786",
+   "frame": "",
+   "at": [
+    578.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111786 two cells north (578,-86). Undo: drop this line"
+  },
+  {
+   "room": "map:111775",
+   "frame": "",
+   "at": [
+    579.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111775 two cells north (579,-86). Undo: drop this line"
+  },
+  {
+   "room": "map:111773",
+   "frame": "",
+   "at": [
+    580.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111773 two cells north (580,-86). Undo: drop this line"
+  },
+  {
+   "room": "map:111769",
+   "frame": "",
+   "at": [
+    581.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111769 two cells north (581,-86). Undo: drop this line"
+  },
+  {
+   "room": "map:111770",
+   "frame": "",
+   "at": [
+    582.0,
+    -86.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111770 two cells north (582,-86). Undo: drop this line"
+  },
+  {
+   "room": "map:111782",
+   "frame": "",
+   "at": [
+    578.0,
+    -87.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111782 two cells north (578,-87). Undo: drop this line"
+  },
+  {
+   "room": "map:111779",
+   "frame": "",
+   "at": [
+    579.0,
+    -87.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111779 two cells north (579,-87). Undo: drop this line"
+  },
+  {
+   "room": "map:111774",
+   "frame": "",
+   "at": [
+    580.0,
+    -87.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111774 two cells north (580,-87). Undo: drop this line"
+  },
+  {
+   "room": "map:111776",
+   "frame": "",
+   "at": [
+    581.0,
+    -87.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 111776 two cells north (581,-87). Undo: drop this line"
+  },
+  {
+   "room": "map:112015",
+   "frame": "",
+   "at": [
+    582.0,
+    -87.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1084 (as above): 112015 two cells north (582,-87). Undo: drop this line"
+  },
+  {
+   "room": "map:111781",
+   "frame": "",
+   "at": [
+    579.0,
+    -87.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1084 (as above): Tree-top Nest 111781 a storey over Stygian Depths 111779, its way down, which moved with the block. Undo: drop this line"
+  },
+  {
+   "room": "map:106127",
+   "frame": "",
+   "at": [
+    527.0,
+    -82.75,
+    0
+   ],
+   "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126: \"this exact room may probably be instead NOT be an instance and be squeezed into its parent room to the north\"): Mirkwood Forest 106127 (the cottage's parent room, its way north) in the north half of its cell, still meeting Mirkwood Forest 106128 north. Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:106126",
+   "frame": "",
+   "at": [
+    527.0,
+    -83.25,
+    0
+   ],
+   "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126: \"this exact room may probably be instead NOT be an instance and be squeezed into its parent room to the north\"): the Decomposed Cottage 106126 squeezed into the south half of 106127's cell (527,-83), a plain room of the forest (\"Two and a half walls ... all that is left of this cottage\"), meeting Deep in the Mirkwood Tangle 106094 east (its hidden door). Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  }
+ ],
+ "spaces": {
+  "space:escape-passage": {
+   "display": "instance",
+   "front": "map:107213 north",
+   "icon": "hut",
+   "portals": {
+    "map:107213 east": {
+     "icon": "hut"
+    }
+   },
+   "evidence": "MAPEDIT.1067 (the user, 2026-11-18, at Hidden Courtyard 107213: \"norther in entrance into instance, not just hallway N\") and MAPEDIT.1068 (there: \"east too. Possibly the best way is to either makle a 2x2 miniature of instance starting with this exact room\"): the orcs' rooms round the Hidden Courtyard (Dirty Guardroom 107217, Barracks 107216, Crude Kitchen 107214 and the Rough Tunnel down to the Escape Passage, 10 rooms, the rule's cave) one instance, drawn as a crude hut; entered north from the courtyard (the guardroom's door), east from it (the kitchen's door) and from Gloomy Forest 107224 down (the escape passage). Read: the courtyard stays a room of the forest, the instance's doors on two of its sides (the first of the user's two ways). Undo: drop this line"
+  },
+  "space:orkish-outpost": {
+   "portals": {
+    "map:112245 east": {
+     "model": "res://assets/props/meshy-entrances/Entrance_Skull_Gate.glb"
+    }
+   },
+   "evidence": "MAPEDIT.1071 (the user, 2026-11-18, at Shrouded Forest 112245: \"east needs one proper icon, ocish camp icon likely\"): the way east from Shrouded Forest 112245 into the orc outpost (its hidden door through the Garbage Pile 112244) drawn as the orcs' skull gate (Entrance_Skull_Gate, meshy-entrances, installed). Undo: drop this line"
+  },
+  "space:decomposed-cottage": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1054 (the user, 2026-11-18, at Decomposed Cottage within Dense Vegetation 106126: \"this exact room may probably be instead NOT be an instance and be squeezed into its parent room to the north\"): the one-room instance of the Decomposed Cottage (MAPEDIT.63 item 2, 2026-10-18) is turned down. Undo: drop this line"
+  },
+  "space:inside-an-oak": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1069 (the user, 2026-11-18, at Tree-top Vantage 107264: \"place it directly above lower room\"): the rule's house of Inside an Oak 107263 and Tree-top Vantage 107264 (not laid out: both stood in the world) is turned down, so the two stay rooms of the forest, the vantage a storey over the oak. Undo: drop this line"
+  },
+  "space:a-captain-s-corner": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1072 (the user, 2026-11-18, at A Captain's Corner 112243: \"both this and lower room -> same instance as 1s\"): the rule's miniature of A Captain's Corner 112243 and the Storage Cave 112482 under it is turned down; the two are rooms of the orc outpost's instance, as At the Outpost's Barracks 112241 south. Undo: drop this line"
+  },
+  "space:fell-stygian-forest": {
+   "name": "A Fell, Stygian Forest",
+   "display": "instance",
+   "icon": "thicket",
+   "rooms": [
+    "map:112489",
+    "map:112490",
+    "map:112497",
+    "map:112505",
+    "map:112626",
+    "map:112007",
+    "map:112613",
+    "map:112501",
+    "map:111992",
+    "map:111989",
+    "map:111990",
+    "map:112001",
+    "map:112000",
+    "map:112012",
+    "map:112009",
+    "map:112010"
+   ],
+   "front": "map:111768 west",
+   "model": "res://assets/props/meshy-openings/Grown_Arch_Dead.glb",
+   "portals": {
+    "map:112015 north": {
+     "icon": "thicket"
+    },
+    "map:111782 north": {
+     "icon": "thicket"
+    },
+    "map:111802 south": {
+     "icon": "thicket"
+    }
+   },
+   "evidence": "MAPEDIT.1074 (the user, 2026-11-18, at Outskirt of a Fell, Stygian Forest 112489: \"make this 3 rooms, this, 1w 1s and instance and place it west of 111768\") MAPEDIT.1075 (at Thorns and Brambles 112505: \"also add this, 1s, 1sw, 1se, 2s to the same instance\") MAPEDIT.1076 (at In the Shadow of a Fell Tree 111992: \"this, 1w, 1wn also to the same instance\") MAPEDIT.1077 (at Tangled Maze 112001: \"this and 1w to the instance too\") MAPEDIT.1078 (at Tangled Maze 112012: \"this, 1e and 1en also to the same instance\") MAPEDIT.1079 (the user, 2026-11-18, at Stygian Depths of Mirkwood 111768: \"1west needs some special instance icon\") MAPEDIT.1080 (at Dead-end in a Stygian Wood 112015: \"here one instance entrance north\") MAPEDIT.1081 (at Dead-end in a Stygian Wood 111782: \"here one instance entrance north\") MAPEDIT.1082 (at Stygian Shadows beneath a Dark Canopy 111802: \"here one instance entrance south\"): the fell forest maze (16 rooms: 112489, 112490, 112497; 112505, 112626, 112007, 112613, 112501; 111992, 111989, 111990; 112001, 112000; 112012, 112009, 112010) one instance whose main way is west from Stygian Depths 111768, drawn as a dead grown arch (Grown_Arch_Dead, meshy-openings, installed: the special icon), with a thicket mouth at the three ways the user named: north from Dead-end 112015, north from Dead-end 111782, south from Stygian Shadows 111802. Undo: drop this line"
+  },
+  "space:underground-channel": {
+   "name": "Underground Channel",
+   "display": "instance",
+   "icon": "cave",
+   "rooms": [
+    "map:111790",
+    "map:111789",
+    "map:111788",
+    "map:111791"
+   ],
+   "front": "map:111792 south",
+   "evidence": "MAPEDIT.1083 (the user, 2026-11-18, at Underground Channel 111790: \"this, 1s, 1sw, 1se as instance\"): Underground Channel 111790, Fork in a Channel 111789 (1s), Underground Channel 111788 (1sw) and 111791 (1se) one instance, entered south from Steep Slope above the Old Forest Road 111792 (and down from 111785, 111793 and the fell forest). Undo: drop this line"
+  }
+ },
+ "watch": [
+  107213,
+  107217,
+  107214,
+  107224,
+  107263,
+  112245,
+  112243,
+  112241,
+  112489,
+  111792,
+  111766
+ ]
+}

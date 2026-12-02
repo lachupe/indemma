@@ -13,7 +13,7 @@ owner: "unassigned"
 
 Request: MAPEDIT.165 (the user: 15549 to its place below the bridge). Found by batch e4-redhorn.
 Rooms: 66719, 15549, the bridge, space:savage-garden patch; new arrows at An Overgrown Stone Well 77054 (west) and Overgrown Castle Yard 77055 (east) (the Ruined Stable group).
-Finding: spec tools/place_by_hand/mapedit_1107_e4_redhorn_165.json.held (kept out of batch e4) moves 66719 out of space:savage-garden: the river runs under the deck and found refresh holds, but the Savage Garden patch refits and 2 arrows appear (trials 20261107-231656, 20261107-234859). Every arrow is a defect, so the spec stays out until the refit keeps those two ways.
+Finding: spec tools/place_by_hand/hand_20261107_e4_redhorn_165.json.held (kept out of batch e4) moves 66719 out of space:savage-garden: the river runs under the deck and found refresh holds, but the Savage Garden patch refits and 2 arrows appear (trials 20261107-231656, 20261107-234859). Every arrow is a defect, so the spec stays out until the refit keeps those two ways.
 Goal: moving 66719 leaves the patch's other rooms where they are (no refit, arrows stay 0 there), or a hand fix places 77054/77055.
 
 ## Acceptance
@@ -44,4 +44,4 @@ Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
-Held 2026-11-08 (map-edit coordinator): the spec for this move is kept as tools/place_by_hand/mapedit_1107_e4_redhorn_165.json.held, so landing does not apply it (it adds 2 arrows at 77054/77055). Rename it back to .json once this fix lets the room move without new arrows.
+Held 2026-11-08 (map-edit coordinator): the spec for this move is kept as tools/place_by_hand/hand_20261107_e4_redhorn_165.json.held, so landing does not apply it (it adds 2 arrows at 77054/77055). Rename it back to .json once this fix lets the room move without new arrows.
