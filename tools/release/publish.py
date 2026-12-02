@@ -19,7 +19,8 @@ One publish at a time: a lock file (<storage>/release-delta/publish.lock) is hel
 The bucket is reached through R2's S3 API with rclone (multipart for big objects). The credentials come from an env file
 OUTSIDE every git tree (default <keep>/release-signing/r2.env, mode 600; a path inside a repository is refused):
 R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY (a token scoped to the releases bucket, Object Read & Write)
-and R2_BUCKET. They go to rclone through its environment only, and every line this tool prints has their values blanked.
+and R2_BUCKET (default indemma-releases). They reach rclone through its environment only (a remote built on the
+fly, never a config file on disk), and every line this tool prints has their values blanked.
 --target names another rclone destination instead (a local folder in the tests; never the real bucket there).
 """
 import argparse
@@ -44,7 +45,8 @@ SIGNATURE = MANIFEST + sign.SUFFIX
 ENV_IN_KEEP = os.path.join("release-signing", "r2.env")
 REMOTE = "indemmar2"
 PREFIX = "delta"
-NEEDED = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+NEEDED = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY")
+BUCKET = "indemma-releases"  # R2_BUCKET when the file names none (made 2026-12-02 with the user's go)
 
 
 class Refused(SystemExit):
@@ -73,13 +75,14 @@ def read_env(path):
     missing = [key for key in NEEDED if not values.get(key)]
     if missing:
         raise Refused(f"publish.py: {path} lacks {', '.join(missing)}")
+    values.setdefault("R2_BUCKET", BUCKET)
     if os.stat(path).st_mode & 0o077:
         print(f"publish.py: note: {path} can be read by others (chmod 600)", file=sys.stderr)
     return values
 
 
 def rclone_env(values):
-    """rclone's environment for the R2 remote: the S3 settings, nothing written to a config file."""
+    """rclone's environment for the R2 remote, built on the fly: the S3 settings, never written to a config file."""
     name = REMOTE.upper()
     return {f"RCLONE_CONFIG_{name}_TYPE": "s3", f"RCLONE_CONFIG_{name}_PROVIDER": "Cloudflare",
             f"RCLONE_CONFIG_{name}_ACCESS_KEY_ID": values["R2_ACCESS_KEY_ID"],
