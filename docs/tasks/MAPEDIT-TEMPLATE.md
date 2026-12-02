@@ -14,6 +14,7 @@ processing it; expand into a separate design only when the change needs one.
 ## Edit and acceptance
 
 Batch / shared handoff: <IDs or link; owner/worktree>
+Fact and owner: <the hand row this edit writes and the tool that owns it, e.g. room.hand_position: tools/place_by_hand.py>
 Map identity: <when relevant>
 Authoring frame / displayed frame: <when relevant>
 Edit / owned layer entries: <before → after; reason/evidence>
