@@ -334,8 +334,9 @@ func likely(id: String, patch: Dictionary) -> void:
 	# What the kits read cold before for a room of this area (KitMisses), behind the rest, never pinned.
 	for file: String in misses.files_of(_catalogue.field(id, "area", "")):
 		want(file, true)
-	var kit: String = str(patch.get("wall_kit", ""))
 	var family: String = str(patch.get("masonry", CaveRule.default_family(terrain)))
+	# The kit its walls wear (KitFace.room_kit(), the one owner): its builders' indoor kit too, where it says none.
+	var kit: String = str(KitFace.room_kit(_catalogue, _overlay, id, patch, family)["kit"])
 	if not kit.is_empty() or CaveRule.applies_to(terrain):
 		var key: String = kit + "|" + family
 		if not _wall_files.has(key):

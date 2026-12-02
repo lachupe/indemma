@@ -83,27 +83,18 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 		if not (kind == "stone" or kind == "rock" and MapPresentation.is_indoor(catalogue, overlay, id)) or not CaveRule.available(family):
 			return {}
 		cause = "building" if built else "stone"
-	var roofed: bool = WallKitRule.roofed(terrain, patch) or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN
+	var wears: Dictionary = room_kit(catalogue, overlay, id, patch, family)
+	var roofed: bool = bool(wears["roofed"])
 	# No kit wall in the open world (the user, 2026-11-25; 15279 Mountain Trail by the Redhorn: "walls of kit all twisted on the western
 	# side"): no room of the world grid has a cave kit face, whatever its roof. Its closed side is the land's own (its boundary's rock lip or
 	# face where its words or terrain say rock, its course elsewhere, a fall's chasm: 15252 at the Redhorn's foot); a cave is an instance the
 	# shell draws (tools/world_caves_spec.py), a cellar or a hollow trunk its building's or model's.
 	if cause == "cave" and layout.frame_of(id) == MapLayout.WORLD:
 		return {}
-	var kit: String = str(patch.get("wall_kit", ""))
-	if roofed:
-		kit = WallKitRule.under_roof(kit)
+	var kit: String = str(wears["kit"])
+	var look: String = str(wears["look"])
+	var stated: String = str(wears["walls"])
 	var materials: Variant = patch.get("materials")
-	var look: String = MaterialRule.wall_look(materials)
-	# FIX.793 S2a (Fable, 2026-12-02): a roofed worked wall with neither kit nor look of its own wears its builders' indoor wall (WallKitRule.indoor_of()),
-	# never the family's fallback pack (the dungeon kit's slabs inside Fornost's inn 3926)
-	# A place that states its walls (its space's `walls` "dungeon": a dungeon, a prison) keeps the dungeon kit; `walls` in the facts says so.
-	var stated: String = ""
-	if roofed and family == "worked" and kit.is_empty() and look.is_empty():
-		stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", "")) if layout.rooms.has(id) else ""
-		var indoor: Array[String] = WallKitRule.indoor_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))), stated)
-		kit = indoor[0]
-		look = indoor[1]
 	var tint: Color = MaterialRule.wall_tint(materials)
 	var face: Dictionary = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", false)),
 		"plain": kit.is_empty() and look.is_empty() and tint == Color.WHITE, "built": built, "kit": kit, "roofed": roofed, "look": look,
@@ -145,6 +136,30 @@ static func roofed_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		if catalogue.rooms.has(str(other)) and Settlements.walled_building(catalogue, overlay, str(other)):
 			return true
 	return false
+
+## FIX.793 S2a, the one owner of what a room's walls wear (the user, 2026-12-02: "we do the same things at multiple places"): its
+## `kit` (its patch's `wall_kit`, the roofed one under a roof or rock), its `look` (MaterialRule.wall_look()), whether it is `roofed`
+## (WallKitRule.roofed() or the sky rule) and, where a roofed room of masonry `family` "worked" says neither kit nor look, its builders'
+## indoor wall (WallKitRule.indoor_of()), the dungeon kit only where its space states `walls` "dungeon" (`walls`: what was stated).
+## KitFace.of() (the bake's faces), MapRoomView (its wall rock), RoomMaterials (the kit across a side), KitWarmer and LegendHouse read it here.
+static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary, family: String) -> Dictionary:
+	var terrain: String = str(catalogue.field(id, "terrain", "FIELD"))
+	var roofed: bool = WallKitRule.roofed(terrain, patch) or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN
+	var kit: String = str(patch.get("wall_kit", ""))
+	if roofed:
+		kit = WallKitRule.under_roof(kit)
+	var materials: Variant = patch.get("materials")
+	var look: String = MaterialRule.wall_look(materials)
+	# FIX.793 S2a (Fable, 2026-12-02): never the family's fallback pack (the dungeon kit's slabs inside Fornost's inn 3926).
+	var stated: String = ""
+	if roofed and family == "worked" and kit.is_empty() and look.is_empty():
+		var layout: MapLayout = catalogue.layout
+		if layout != null and layout.rooms.has(id):
+			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
+		var indoor: Array[String] = WallKitRule.indoor_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))), stated)
+		kit = indoor[0]
+		look = indoor[1]
+	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated}
 
 ## The edge bake's fields of edge record `record` (EdgeTable's dict of an EdgeWay): `outdoors_a`/`outdoors_b` where that face's room is
 ## outdoors() (S4 B4), `eased` where the ground eases across the side; `kit_a` and `kit_b`, each face's of() where it has facts, on a closed or void edge and on a way through the side (WALLED_KINDS: an opening's doorway in a kit wall, sub-step C,
