@@ -83,7 +83,10 @@ var _failures: int = 0
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
 ## Whether the console already said that requests could not be sent; said again only after a send succeeds.
-var _told_waiting: bool = false
+## What this told the log, oldest first (its smoke reads it).
+var said: PackedStringArray = []
+## The reason the log last heard for a failed send; empty once sending works (FEAT.464).
+var _told_reason: String = ""
 
 func _init() -> void:
 	dialog.choose = set_joined
@@ -181,6 +184,7 @@ func settle_offer() -> void:
 		held.clear()
 
 func tell(text: String) -> void:
+	said.append(text)
 	if ctx != null:
 		ctx.ui.tell(text)
 
@@ -465,20 +469,20 @@ func send_picture(path: String) -> void:
 	if _http.request_raw(url, headers, HTTPClient.METHOD_PUT, bytes) != OK:
 		_busy = ""
 		batch.clear()
-		back_off()
+		back_off("the picture could not be sent from this computer")
 
 func _post(kind: String, path: String, body: Dictionary, headers: PackedStringArray) -> void:
 	headers.append("content-type: application/json")
 	_busy = kind
 	if _http.request(base_url.path_join(path), headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
 		_busy = ""
-		back_off()
+		back_off("the request could not be started on this computer")
 
 func _on_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	var kind: String = _busy
 	_busy = ""
 	if result != HTTPRequest.RESULT_SUCCESS:
-		back_off()
+		back_off(connection_problem(result))
 		return
 	var answer: Variant = JSON.parse_string(body.get_string_from_utf8())
 	if kind == "register":
@@ -490,7 +494,7 @@ func _on_completed(result: int, code: int, _headers: PackedStringArray, body: Pa
 
 func took_registration(code: int, answer: Variant) -> void:
 	if code != 200 or not answer is Dictionary:
-		back_off()
+		back_off(server_problem(code))
 		return
 	install_id = str(answer.get("install_id", ""))
 	token = str(answer.get("token", ""))
@@ -504,10 +508,10 @@ func took_records(code: int, answer: Variant) -> void:
 		install_id = ""
 		token = ""
 		save_config()
-		back_off()
+		back_off("")
 		return
 	if not answer is Dictionary or not (code == 200 or code == 429):
-		back_off()
+		back_off(server_problem(code))
 		return
 	var done: Array = (answer as Dictionary).get("accepted", []) + (answer as Dictionary).get("duplicate", [])
 	var refused: Dictionary = {}
@@ -534,10 +538,9 @@ func took_records(code: int, answer: Variant) -> void:
 				DirAccess.rename_absolute(picture, rejected_folder.path_join(id + PICTURE_SUFFIX))
 	batch.clear()
 	if code == 429:
-		back_off()
+		back_off(server_problem(code))
 		return
-	_failures = 0
-	_told_waiting = false
+	sending_works()
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
@@ -557,7 +560,7 @@ func took_picture(code: int) -> void:
 			install_id = ""
 			token = ""
 			save_config()
-			back_off()
+			back_off("")
 			return
 		404:
 			DirAccess.remove_absolute(path)
@@ -568,15 +571,81 @@ func took_picture(code: int) -> void:
 			DirAccess.rename_absolute(path, rejected_folder.path_join(id + PICTURE_SUFFIX))
 			tell("picture of mapedit request %s refused by the project's server (HTTP %d)." % [id, code])
 		_:
-			back_off()
+			back_off(server_problem(code))
 			return
-	_failures = 0
+	sending_works()
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
-func back_off() -> void:
+## Waits longer before the next try. `reason` says why the send failed (empty for a step that is not a failure the
+## player needs to hear of: a token the server no longer knows, which registers anew). The log hears it once per run of
+## failures, and again when the reason changes, with what waits in the outbox (FEAT.464).
+func back_off(reason: String) -> void:
 	wait = BACKOFF[mini(_failures, BACKOFF.size() - 1)]
 	_failures += 1
-	if not batch_requests.is_empty() and not _told_waiting:
-		_told_waiting = true
-		tell("mapedit request(s) not sent yet (no answer from the Indemma project); they wait and are sent later, also after a restart.")
+	if reason.is_empty() or reason == _told_reason:
+		return
+	var counts: Vector2i = waiting_counts()
+	if counts == Vector2i.ZERO:
+		return
+	_told_reason = reason
+	tell("not sent to the Indemma project yet: %s. Waiting in the outbox: %s; tried again in %d minute(s), also after a restart."
+		% [reason, waiting_words(counts), maxi(1, roundi(wait / 60.0))])
+
+
+## A send went through: after failures the log says so, with what still waits.
+func sending_works() -> void:
+	if not _told_reason.is_empty():
+		var counts: Vector2i = waiting_counts()
+		var left: String = "" if counts == Vector2i.ZERO else "; still to send: " + waiting_words(counts)
+		tell("the Indemma project answers again%s." % left)
+	_told_reason = ""
+	_failures = 0
+
+
+## The map requests (x) and the finds (y) waiting in the outbox.
+func waiting_counts() -> Vector2i:
+	var counts := Vector2i.ZERO
+	for path: String in outbox():
+		var record: Variant = JsonFile.read(path)
+		var kind: String = ""
+		if record is Dictionary:
+			var fields: Dictionary = record
+			kind = str(fields.get("kind", ""))
+		if kind == "request":
+			counts.x += 1
+		else:
+			counts.y += 1
+	return counts
+
+
+static func waiting_words(counts: Vector2i) -> String:
+	var parts: PackedStringArray = []
+	if counts.x > 0:
+		parts.append("%d map request(s)" % counts.x)
+	if counts.y > 0:
+		parts.append("%d find(s)" % counts.y)
+	return " and ".join(parts)
+
+
+## Why a request did not reach the server (HTTPRequest's result), in the player's words.
+static func connection_problem(result: int) -> String:
+	match result:
+		HTTPRequest.RESULT_CANT_RESOLVE:
+			return "the project's address cannot be found (offline, or the address changed)"
+		HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_CONNECTION_ERROR:
+			return "no connection to the project's server (offline?)"
+		HTTPRequest.RESULT_TIMEOUT:
+			return "the project's server did not answer in time"
+		HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
+			return "the secure connection to the project's server failed"
+	return "the connection failed (code %d)" % result
+
+
+## Why the server's answer was not taken, in the player's words.
+static func server_problem(code: int) -> String:
+	if code == 429:
+		return "the project's server is busy (too many records at once)"
+	if code >= 500:
+		return "the project's server had an error (HTTP %d)" % code
+	return "the project's server answered HTTP %d" % code
