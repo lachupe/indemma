@@ -64,3 +64,7 @@ Blockers / unverified: whether a red needs a bake to show its fix
   no palisade gate. A design question (which stands there), put to Fable through the Coordinator. Still red.
 - ground_edges a-lonely-hill (7268 N, 7267 S, 7270 W): a rule space's footprint against the open land's rooms: block B4, not towns.
 - side_one_drawer 117986:north: Release's (fix/gem-sides-held-775).
+- 2026-12-02 gate (fix/town-reds-765): with the crash gone, ceilings_smoke runs to its checks and shows reds the crash hid (red on main too,
+  unseen): DoorLeaf off the floor 0.07-0.35 at 34286, 34302, 750, 112155 ("every wall piece stands on the floor"); hall crowns at 37246
+  (13 rooms crowned, the crown wanted over the middle alone) and 9242 (no hall rooms found); 112064's dark ceiling not built; Round 1 room 67
+  shows no ceiling looking up. Not towns: for the Coordinator to route. The one crash left (a room with no ceiling node) now reads as a red.
