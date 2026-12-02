@@ -677,7 +677,10 @@ func joined(id: String, terrain: String, description: String, position: Array, e
 ## A ceiling mesh's triangles in its own frame, filed by the square unit of floor they lie over, so a ray only meets the few that could be in its way.
 var _probes: Dictionary = {}
 
+## A ceiling with no mesh (built empty) has nothing to meet: no faces (FIX.765: the 718 script errors that hid the hall checks).
 func probe_of(mesh: Mesh) -> Dictionary:
+	if mesh == null:
+		return {"faces": PackedVector3Array(), "buckets": {}}
 	var key: int = mesh.get_instance_id()
 	if _probes.has(key):
 		return _probes[key]

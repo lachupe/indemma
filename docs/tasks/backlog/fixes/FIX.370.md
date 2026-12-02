@@ -1,7 +1,7 @@
 ---
 id: "FIX.370"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -52,3 +52,9 @@ The user's words (tools/accept.py, 2026-11-27-0018.json):
 > Not sure about size, but fornost west zone is still broken, should be an instance
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/batch-d gone (2026-12-01); back to the open pool.
+
+2026-12-02 (Cities session): fixed by two landings, nothing left to code. (1) The clamp: CliffSide.land_scale() is minf(scale, 1.0), no
+0.25 floor (src/runtime/ground/cliff_side.gd); the side pieces of a miniature are the bake's at its scale. (2) The user's 2026-11-27 words
+("fornost west zone is still broken, should be an instance"): MAPEDIT.1107 made space:a-space-in-fornost-1 (52 rooms, 3933..3985, 116756)
+an instance of its own (layout_hand.json, its evidence quotes this ticket), judged at the user's acceptance. To verify: the ruins entered
+from 3902 west draw at full size.

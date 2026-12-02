@@ -61,11 +61,16 @@ func run() -> void:
 	check(str(MapPresentation.boundary(cat, ov, "3933", east)["kind"]) == "fence" and str(MapPresentation.boundary(cat, ov, "3902", west)["kind"]) == "fence",
 		"The gate's side is the palisade from either room")
 	check(Settlements.palisade_gate(cat, ov, "3933", north) == 0, "No gate on a side with no palisade")
-	app.navigator.confirm_room("3933", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
-	for i: int in range(10):
-		await process_frame
-	var view: MapRoomView = app.window.view_of("3933")
-	check(view != null and view.find_children("GateTower*", "MeshInstance3D", true, false).size() == 2,
-		"3933: the gate stands between two towers")
+	# The gate between the ruins (3933, an instance of its own since MAPEDIT.1107) and the town (3902): whichever of the two rooms draws it,
+	# it stands between two towers (FIX.765).
+	var towers: Dictionary = {}
+	for id: String in ["3933", "3902"]:
+		app.navigator.confirm_room(id, true)
+		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		for i: int in range(10):
+			await process_frame
+		var view: MapRoomView = app.window.view_of(id)
+		towers[id] = view.find_children("GateTower*", "MeshInstance3D", true, false).size() if view != null else -1
+	print("Gate towers by room: %s" % towers)
+	check(towers.values().has(2), "3933 east / 3902 west: the gate stands between two towers (%s)" % towers)
 	end_test(1 if failed else 0)
