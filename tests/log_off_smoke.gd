@@ -127,9 +127,14 @@ func run() -> void:
 		"elsewhere: Disconnect from MUME or Quit and drop equipment, named for their outcomes (FEAT.436)")
 	check(dialog.text.text.contains("can still be attacked") and dialog.drop_button.get_index() < dialog.cancel_button.get_index()
 		and dialog.cancel_button.has_focus(), "Disconnect says the character stays and can be attacked; Cancel is the default, right of it (FIX.772 LO1)")
+	var now: Array[int] = [100000]
+	dialog.clock_ms = func() -> int: return now[0]
 	dialog.quit_button.pressed.emit()
 	await settle()
 	check(dialog.step == "quit1" and "drops all your equipment" in dialog.text.text, "Quit warns first: '%s'" % dialog.text.text)
+	dialog.quit_button.pressed.emit()
+	check(dialog.step == "quit1" and dialog.cancel_button.has_focus(), "a second press at once does nothing, and Cancel has the keyboard (FIX.776 LO2)")
+	now[0] += 500
 	check(typed().is_empty(), "and sends nothing yet")
 	dialog.quit_button.pressed.emit()
 	await settle()
@@ -140,9 +145,9 @@ func run() -> void:
 	quiet()
 	log_off.open()
 	await settle()
-	dialog.quit_button.pressed.emit()
-	dialog.quit_button.pressed.emit()
-	dialog.quit_button.pressed.emit()
+	for press: int in 3:
+		now[0] += 500
+		dialog.quit_button.pressed.emit()
 	await settle()
 	check(typed() == ["quit"] and not dialog.visible, "confirmed twice: `quit` goes: %s" % [link.sent])
 

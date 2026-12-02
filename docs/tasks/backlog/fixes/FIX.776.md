@@ -101,6 +101,9 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+LO2 (branch fix/776-quit-double): a press of the quit button within 400 ms of a quit step does nothing (QUIT_GUARD_MS),
+  so a double click no longer goes through both confirmations; each step gives the keyboard to Cancel. The words
+  already say where things go ("drops all your equipment where you stand"). Tests: log_off_smoke.
 L2 (branch fix/776-login-back): "Waiting for MUME…" gives up after 10 s with no answer: the button comes back and the
   line says "No answer from MUME yet. Press again, or use the terminal." (check_wait()); the pass phrase step's label
   names the name it is for ("Account pass phrase for <name>"). Not done: a "Different name" way back from the pass
