@@ -530,7 +530,7 @@ def census(folder, ways=()):
             "%s: hillside %d, other %d" % (len(heaps), len(alone), len(odd), OPEN_BEHIND, len(behind), LEAF_UNLIKE, len(slabs), LOW_BARE,
                                            len(low_hill), len(low_other))] + sets + [" %s (%d):" % (OPEN_BEHIND, len(behind))] + behind + [
             " %s (%d):" % (HAND_PLACED, len(placed))] + placed + [
-            " %s, hillside ways: the knoll after the next bake (%d):" % (LOW_BARE, len(low_hill))] + low_hill + [
+            " %s, hillside ways: the small closed rock after the next bake (%d):" % (LOW_BARE, len(low_hill))] + low_hill + [
             " %s, other ways: unchanged (%d):" % (LOW_BARE, len(low_other))] + low_other + [
             " stands proud (%d):" % len(proud)] + proud + [" raised alone (%d):" % len(alone)] + alone + [" %s (%d):" % (LEAF_UNLIKE, len(slabs))] + slabs + [" face family unlike the room's others (%d):" % len(odd)] + odd + \
         [" %s (%d):" % (knob, len(knobs))] + knobs + ([" asked:"] + asked if asked else [])

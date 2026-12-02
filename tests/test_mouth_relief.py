@@ -290,9 +290,28 @@ class HillsOff(unittest.TestCase):
         finally:
             mr.HILLS_ON_FLAT = was
 
-    def test_the_switch_is_on(self):
-        """FEAT.305: the knoll is small (Hill), so a hillside way on flat land is laid into it."""
-        self.assertTrue(mr.HILLS_ON_FLAT)
+    def test_the_switch_is_off(self):
+        """FEAT.305: the knoll failed the pictures of 2026-12-02 (big trapezoid blocks); hillside ways on flat land are the closed rock."""
+        self.assertFalse(mr.HILLS_ON_FLAT)
+
+    def test_a_hillside_way_on_land_too_low_for_a_bare_opening_is_the_closed_rock(self):
+        """FIX.548's 118877 E (Fable, 2026-12-02, the knoll's fallback): land past the side 1.8 over the floor is no flat round, but too low
+        for a bare opening (low_for_bare()): a hillside way there is `unlaid` ALONE, the small closed rock, before any bare liner is tried;
+        another way there keeps its bare opening (counted by the census, never changed)."""
+        was, mr.HILLS_ON_FLAT = mr.HILLS_ON_FLAT, False
+        try:
+            ex, ny = grid()
+            land = np.where(ny > 5.5, 16.8, 15.0)
+            out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+            self.assertFalse(mr.flat_round(land - 15.0, out, along))
+            self.assertTrue(mr.low_for_bare(land - 15.0, out, along))
+            row, laid, fine, before = lay_all("outcrop", land, look={"set_into": "hillside"})
+            self.assertEqual((row.get("unlaid"), laid, row.get("bare"), row.get("hill")), (mr.ALONE, 0, None, None), row)
+            self.assertTrue(np.array_equal(fine, before), "nothing laid")
+            row, laid, _fine, _before = lay_all("outcrop", land, look={"set_into": "ground", "words": "a small cave"})
+            self.assertEqual((laid, row.get("bare")), (1, True), row)
+        finally:
+            mr.HILLS_ON_FLAT = was
 
 
 class Capped(unittest.TestCase):

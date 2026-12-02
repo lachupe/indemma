@@ -97,11 +97,24 @@ Map-wide count on main's shipped world (925d2c9e6), ways that change:
 5.3 x 14 x 14, front at the floor; a neighbour's cone holds the knoll's front 4 units at 4.6 (a short level shelf beside the opening:
 watch for it in the pictures).
 
+## Knoll rejected by pictures 2026-12-02; Fable's fallback taken
+
+The trial pictures (<storage>/caves/mouth-305/sheet.png; the Coordinator and the verifier agree): 880 S, 1967 S, 21624 N, 111814 E and
+111412 W came out as big trapezoid blocks (straight sloped flanks, a flat planar face, hard edges, larger than the old mound): the
+user's "still too massive" and against "nothing natural on a straight line". 118877 E read better than the proud square liner but still
+as a terraced box cut. The BEFORE pictures of the small closed rock read well (a rounded rock with a dark mouth among grass).
+Fallback as Fable decided ("if it still reads boxy or massive, fall back to the small closed rock, never liner styling"), on
+fix/mouth-hills-305: HILLS_ON_FLAT = False again (knoll_lift() stays behind it); a hillside way on land too low for a bare opening
+(mouth_relief.hill_first(): the one definition low_for_bare(), shared with the census) is `unlaid` "raised alone on flat land", the
+small closed rock, before any bare opening is tried: 118877 E and the 6 others the census lists (106051 W, 106433 W, 2034 S, 2547 N,
+7285 E, 99965 E). The 4 other low bare openings stay as they are (counted). Rule test:
+tests/test_mouth_relief.py HillsOff.test_a_hillside_way_on_land_too_low_for_a_bare_opening_is_the_closed_rock.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 CET
-Commit: fix/mouth-hills-305 (option 2, HILLS_ON_FLAT = True)
-Implemented: knoll_lift() for hills, the switch on
-Validation: unit tests (mouth, entrance, bare suites) green on the test machine; read-only lays above
-Next action: trial bake (coordinator) and pictures of 118877 E, 880 S, 13045 S, 12836 S and a sample of the other knolls
-Blockers / unverified: pictures; map-wide effect
+Commit: fix/mouth-hills-305 (the knoll off again; low hillside ways the closed rock)
+Implemented: knoll_lift() behind HILLS_ON_FLAT = False; hill_first() -> the closed rock; census count of low bare openings
+Validation: unit tests green on the test machine; trial pictures rejected the knoll (above)
+Next action: re-picture 118877 E (now the closed rock); a smaller, rock-like hill would be a new design (option 3 or a rock formation)
+Blockers / unverified: pictures of the closed rock at 118877 E and the 6 others

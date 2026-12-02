@@ -29,9 +29,9 @@ ALONE = "raised alone on flat land"                 # (mouth_land.UNLAID["flat"]
 ALONE_RAISE = 2.5                                   # units over the door's floor a raise stands at its highest to read as a mound (tools/
                                                     # entrance_report.py census()); a crawl opening's low lip under it is no mound
 RAISED_STEP = 0.05                                  # units a point must rise to count as raised (raised_mask())
-HILLS_ON_FLAT = True                                # lay a hillside way on flat land as a knoll (hillside()); FEAT.305 option 2: the
-                                                    # knoll is mouth_land.knoll_lift(), sized to the opening (was 5 x 24 x 20, off
-                                                    # from 2026-11-17 to 2026-12-02 as massive as the mound the user rejected)
+HILLS_ON_FLAT = False                               # lay a hillside way on flat land as a knoll (hillside()); off: the knoll
+                                                    # (mouth_land.knoll_lift(), FEAT.305 option 2) failed the pictures of 2026-12-02 (big
+                                                    # trapezoid blocks, straight flanks, a planar face): such a way is the small closed rock
 HILL_SET = ("hillside", "knoll")                    # sites.json entrance `set_into` values that put a way into a hill
 HILL_WORDS = lexicon.pattern("hill", "knoll", "slope")   # ... and the way's own words (mouth_looks() `words`): the lexicon's hill, knoll and hillside forms
 
@@ -122,13 +122,14 @@ def low_at(m, plate, land, win, box):
 
 
 def hill_first(m, plate, land, win, box):
-    """Whether lay_all() lays the mouth `m` straight into the knoll, before any bare opening or stamp (FEAT.305; Fable, 2026-12-02): a
-    raising way the reading sets into a hill (hillside()), on land too low for a bare opening (low_at()), with HILLS_ON_FLAT; never shut,
-    a hand's site, a water room's or a crawl opening (no bare opening is tried for those: lay_all() asks alone_on_flat() after the lay)."""
+    """Whether lay_all() decides the mouth `m` before any bare opening or stamp is tried (FIX.548, 118877 E; Fable, 2026-12-02): a raising
+    way the reading sets into a hill (hillside()) on land too low for a bare opening (low_at()); never shut, a hand's site, a water room's
+    or a crawl opening (no bare opening is tried for those: lay_all() asks alone_on_flat() after the lay). Such a way is laid into the
+    knoll with HILLS_ON_FLAT, else it is `unlaid` ALONE, the small closed rock: never a bare liner standing proud on low land."""
     from bake import mouth_land as ml
     if m.get("shut") or m.get("hand") or m.get("crawl") or plate.get("water") is not None:
         return False
-    return bool(HILLS_ON_FLAT and m.get("value") in ml.RAISING and hillside(m) and low_at(m, plate, land, win, box))
+    return bool(m.get("value") in ml.RAISING and hillside(m) and low_at(m, plate, land, win, box))
 
 
 def hillside(m):
