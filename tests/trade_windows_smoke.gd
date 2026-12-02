@@ -551,6 +551,16 @@ func bare_explorer() -> void:
 	check(trophies.visible and not inn.visible, "Escape closes the top window first")
 	await key(KEY_ESCAPE)
 	check(not trophies.visible and not feature.any_open(), "and then the next")
+	# FIX.772 K1: an open window leaves the letters their play keys; only a search being typed in keeps them.
+	var probe := LetterProbe.new()
+	root.add_child(probe)
+	root.move_child(probe, 0) # the last to hear an unhandled key: it hears it only if no window took it
+	feature.open_inn("the innkeeper")
+	await settle(2)
+	await key(KEY_Q)
+	check(probe.heard.has(KEY_Q), "with a window open and nothing typed in, a letter goes on to its play key")
+	feature.close_all()
+	probe.queue_free()
 
 	# -- The stubs and the link going away --
 	var viewed: Array = []
@@ -562,6 +572,14 @@ func bare_explorer() -> void:
 	check(not trade.supported and trade.lists.is_empty() and trade.teachers.is_empty(), "the link going away forgets it all")
 	app.queue_free()
 	await settle(2)
+
+## Hears the keys no one before it took.
+class LetterProbe extends Node:
+	var heard: Array[int] = []
+	func _unhandled_key_input(event: InputEvent) -> void:
+		var pressed := event as InputEventKey
+		if pressed != null and pressed.pressed:
+			heard.append(pressed.keycode)
 
 ## The typed contexts the explorer's add_feature() would give, over the bare explorer's members;
 ## what the tests change later (remote_echo, the position, the body's room) is read through it.

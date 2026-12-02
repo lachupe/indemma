@@ -75,3 +75,7 @@ L1 (branch fix/772-login-words): the pass phrase step's line follows the state: 
   as before; Remember me on with a separate MMapper, it says MMapper keeps the login with it in its settings and the
   system keychain; with the built-in core, kept only in memory while the game runs (hint_text()). Tests:
   remember_login_smoke (both lines), login_dialog_smoke.
+K1 (branch fix/772-service-keys): an open shop, guild, inn or Trophies window no longer takes the letters: they keep
+  their play keys (in a fight too); only while one of the windows' search fields is typed in (typing()) do they stay
+  with it. Escape still closes the window opened last. The let-through list of a few letters' actions is gone with the
+  rule it patched. Tests: trade_windows_smoke (a letter goes on to its play key with the inn open).
