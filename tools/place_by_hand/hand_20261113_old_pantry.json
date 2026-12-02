@@ -1,0 +1,37 @@
+{
+	"name": "hand-20261113-old-pantry",
+	"who": "the user, 2026-11-13 and 2026-11-17 (mapedit batch 1113: MAPEDIT.576; pack-1119: MAPEDIT.577)",
+	"queries": [],
+	"rooms": [],
+	"spaces": {
+		"space:old-pantry": {
+			"rooms": [
+				"map:13463",
+				"map:105039"
+			],
+			"display": "instance",
+			"front": "map:13453 down",
+			"name": "Old Pantry",
+			"icon": "cave",
+			"evidence": "MAPEDIT.576 (the user, 2026-11-13, at Caved-in Corridor 105039: \"this is an instance, including rooms n u etc\"): the cellar under the ruined halfling village, the Old Pantry (13463, \"the old cellar ... a rottened staircase\") north of the Caved-in Corridor and the corridor itself (105039, \"a rubble-slide has sealed the corridor off to the south\"), one instance entered by the way down from Ancient Settlement 13453 (13463's way up, a door); the corridor's south door to the river 13448 is a way out of the instance. The room up from the pantry, Ancient Settlement 13453, is a street room of the village and stays in the world (question in the ticket). Undo: drop this line (spec hand-20261113-old-pantry)",
+			"portals": {
+				"map:13448 north": {
+					"at": [
+						331.0,
+						-185.6
+					],
+					"size": [
+						0.25,
+						0.25
+					],
+					"evidence": "MAPEDIT.577 (the user, 2026-11-17, at Wooden Landing 13452: \"underneeth it place the smallest possible entrance. Right now the cave entrance sits right on top of the dock\"; 2026-11-14: \"room below landing has an entrance into this solid ground beneath it. As rocky entrance or something\"): the river's hidden door north into the Caved-in Corridor 105039 (\"A rubble-slide has sealed the corridor off to the south\"; 13448: \"it's possible to manoeuvre a vessel under the landing\") is the instance's second way, drawn as the smallest cave mouth (a quarter cell) in the bank under the landing deck, at its north edge by Ancient Settlement 13453 (331,-185.6), not on the deck. Undo: drop this line"
+				}
+			}
+		}
+	},
+	"watch": [
+		13453,
+		13448,
+		13452
+	]
+}

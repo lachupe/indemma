@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): partly. The rule's house miniature of the Covered Bridge 118836 and the Guardroom 119163 (squeezed into the north bank's cell) is rejected, so the bridge rooms 118835/118836 stand in the world at MMapper's cells (363,-129 and 363,-128), one column east of the banks. Left: moving them to the banks' column (362: 118836 at 362,-127.75, 118835 at 362,-128.25, size 1x0.5) was written and trialled but any hand move of 118835 makes found_refresh.sh refuse ('moves are not read back from the stored form (refused: under)', its bank fact on 118834, found.json banks) and the arrows at 118835/118836/118837 stay (4 before, 4 after). Track: found refresh tolerating a hand-moved deck (code), then the 2 lines. Undo: drop the entry space:covered-bridge-over-loseithel from spec mapedit-1107-e4-redhorn. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): partly. The rule's house miniature of the Covered Bridge 118836 and the Guardroom 119163 (squeezed into the north bank's cell) is rejected, so the bridge rooms 118835/118836 stand in the world at MMapper's cells (363,-129 and 363,-128), one column east of the banks. Left: moving them to the banks' column (362: 118836 at 362,-127.75, 118835 at 362,-128.25, size 1x0.5) was written and trialled but any hand move of 118835 makes found_refresh.sh refuse ('moves are not read back from the stored form (refused: under)', its bank fact on 118834, found.json banks) and the arrows at 118835/118836/118837 stay (4 before, 4 after). Track: found refresh tolerating a hand-moved deck (code), then the 2 lines. Undo: drop the entry space:covered-bridge-over-loseithel from spec hand-20261107-e4-redhorn. Visual acceptance: pending.
 Follow-up 2026-11-08: found_refresh refusing any hand move of 118835 ('refused: under') is filed as FIX.390.
 
 Capture rooms: 118837
@@ -86,4 +86,4 @@ Capture rooms: 118837
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e4_redhorn.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_e4_redhorn.json

@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114): Crypts of a Citadel 4599, the Crypts 4600 east of it and Deep inside the Crypts 4601 are moved together one cell east and one north inside the cellar instance (4599 235,-82; 4600 236,-82; 4601 236,-81; spec tools/place_by_hand/mapedit_1114_mreq_citadel_crypts.json); the cellar 4598 (234,-82) now stands right west of 4599, where its east way leads. Undo: drop the spec's three lines. Visual acceptance: pending.
+Outcome 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114): Crypts of a Citadel 4599, the Crypts 4600 east of it and Deep inside the Crypts 4601 are moved together one cell east and one north inside the cellar instance (4599 235,-82; 4600 236,-82; 4601 236,-81; spec tools/place_by_hand/hand_20261114_mreq_citadel_crypts.json); the cellar 4598 (234,-82) now stands right west of 4599, where its east way leads. Undo: drop the spec's three lines. Visual acceptance: pending.
 
 ## Verification 2026-11-15: failed
 
@@ -103,5 +103,5 @@ Capture rooms: 4599
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_mreq_citadel_crypts.json; BUT stage_note: verification 2026-11-15: failed, see
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_mreq_citadel_crypts.json; BUT stage_note: verification 2026-11-15: failed, see
 - the branch field was: mapedit/batch-mreq-1114

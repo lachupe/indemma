@@ -75,7 +75,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): Ancient Gardens 102570's west side (no way out) is closed by a low garden wall (boundaries west stone, side kind low_wall; spec tools/place_by_hand/mapedit_1114_fornost_ruins.json); it had no border at all (an outdoor side with no exit is closed only by a statement). Decided by Fable, 2026-11-14: the garden a low wall, the rubble lot the town's stone wall, the ruins a ruined wall. Undo: drop the spec's 102570 line. Visual acceptance: pending.
+Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): Ancient Gardens 102570's west side (no way out) is closed by a low garden wall (boundaries west stone, side kind low_wall; spec tools/place_by_hand/hand_20261114_fornost_ruins.json); it had no border at all (an outdoor side with no exit is closed only by a statement). Decided by Fable, 2026-11-14: the garden a low wall, the rubble lot the town's stone wall, the ruins a ruined wall. Undo: drop the spec's 102570 line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 
@@ -85,7 +85,7 @@ The user's words (tools/accept.py, 2026-11-14-1722.json):
 
 ## Outcome (redo) 2026-11-14 (branch mapedit/accept-redo-arch)
 
-Ancient Gardens 102570's west side (no way out) is closed by the town's own stone wall, as the rubble lot 102593 beside it, not the low garden wall: the spec line's `side_kinds` west low_wall is dropped, `boundaries` west stone kept (tools/place_by_hand/mapedit_1114_fornost_ruins.json, spec mapedit-1114-fornost-ruins). The user's words overturn the earlier Fable call for the garden. Drawing only: no land, heights or water change. Undo: put the side_kinds west low_wall back in the spec's 102570 line and apply it again. Visual acceptance: pending (the package bake).
+Ancient Gardens 102570's west side (no way out) is closed by the town's own stone wall, as the rubble lot 102593 beside it, not the low garden wall: the spec line's `side_kinds` west low_wall is dropped, `boundaries` west stone kept (tools/place_by_hand/hand_20261114_fornost_ruins.json, spec hand-20261114-fornost-ruins). The user's words overturn the earlier Fable call for the garden. Drawing only: no land, heights or water change. Undo: put the side_kinds west low_wall back in the spec's 102570 line and apply it again. Visual acceptance: pending (the package bake).
 
 ## Verification 2026-11-15: failed
 

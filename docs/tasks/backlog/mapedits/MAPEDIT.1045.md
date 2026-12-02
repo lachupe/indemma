@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The hidden path (Inside the Vegetation 108738, Hidden Path 104784; space:hidden-path-2, the rule's miniature) is now an instance between its two hidden doors: north from Copse of Dried Bushes 104781 and south from Tangled Bushes 104782, which are neighbours. One cave-mouth icon stands on the side between them (511,-79.5). Spec mapedit_1119_mirkwood_west.json. Undo: drop the hidden-path-2 line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The hidden path (Inside the Vegetation 108738, Hidden Path 104784; space:hidden-path-2, the rule's miniature) is now an instance between its two hidden doors: north from Copse of Dried Bushes 104781 and south from Tangled Bushes 104782, which are neighbours. One cave-mouth icon stands on the side between them (511,-79.5). Spec hand_20261119_mirkwood_west.json. Undo: drop the hidden-path-2 line. Visual acceptance: pending.

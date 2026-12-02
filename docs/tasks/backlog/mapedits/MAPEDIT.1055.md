@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Bend around a Massive Trunk 112317 is placed a cell east (523,-92), beside Webs among the Trees 106512, its way east. Its way up to Pocket of Air 112318 is no longer stacked and is drawn as a way beside. Spec mapedit_1119_mirkwood_west.json. Undo: drop the 112317 line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Bend around a Massive Trunk 112317 is placed a cell east (523,-92), beside Webs among the Trees 106512, its way east. Its way up to Pocket of Air 112318 is no longer stacked and is drawn as a way beside. Spec hand_20261119_mirkwood_west.json. Undo: drop the 112317 line. Visual acceptance: pending.

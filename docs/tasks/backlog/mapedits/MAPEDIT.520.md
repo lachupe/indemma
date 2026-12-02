@@ -73,4 +73,4 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, the two frontage cottages east of Greenway 120504 (reading "some decrepit buildings") are suppressed in the room (suppress house). Undo: drop the room line. Spec tools/place_by_hand/mapedit_1107_greenway.json. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, the two frontage cottages east of Greenway 120504 (reading "some decrepit buildings") are suppressed in the room (suppress house). Undo: drop the room line. Spec tools/place_by_hand/hand_20261107_greenway.json. Visual acceptance: pending the user's look.

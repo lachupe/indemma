@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:abandoned-hovel (hidden until now) is an instance entered east from Bend in the Path 17900, drawn as a small hut (0.375) against the Bend's east side. Spec tools/place_by_hand/mapedit_1119_lower_pass.json (applied --force over the layout batch's entry). Undo: drop the space entry, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:abandoned-hovel (hidden until now) is an instance entered east from Bend in the Path 17900, drawn as a small hut (0.375) against the Bend's east side. Spec tools/place_by_hand/hand_20261119_lower_pass.json (applied --force over the layout batch's entry). Undo: drop the space entry, apply again. Visual acceptance: pending.

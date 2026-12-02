@@ -1,0 +1,31 @@
+{
+ "name": "hand-20261116-ruined-mill",
+ "who": "the user, 2026-11-15 (MAPEDIT.837; batch mapedit-1116)",
+ "rooms": [],
+ "spaces": {
+  "space:ruined-mill": {
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:16946 east",
+   "portals": {
+    "map:16946 east": {
+     "at": [
+      439.5,
+      -173.0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ],
+     "evidence": "MAPEDIT.837 (the user, 2026-11-15, at Dry Streambed 16947: \"west of it is a mill and could use our mill model. It could also sit at the border of its two entrance rooms.\"): the Ruined Mill (Ruined Mill 17178, Mill Basement 17177, Inside the Den 17176, 17179 above) is entered from By an Old Mill 16946 (east, the ground floor; \"the stony walls of an old watermill still stand here\") and from Dry Streambed 16947 (west, into the basement); the watermill model (assets/nature/fantasytown/watermill.glb) stands on the border of the two rooms (439.5,-173), a cell across. The model since 2026-11-17 (the user of the town-kit watermill: \"A great ruine entrance btw, but not a mill model\"): Watermill_Ruined_Stone (Meshy, from the user's picture: fieldstone walls, half-fallen roof, the doorway to the upper floor at the high bank, the broken wheel and the basement opening down in the dry channel), 14 m long. Undo: drop this line (spec hand-20261116-ruined-mill)"
+    },
+    "map:16947 west": {
+     "look": "none",
+     "evidence": "MAPEDIT.837 (the user, 2026-11-15): the streambed's way west into the basement is the mill's second entrance, no model of its own. Undo: drop this line (spec hand-20261116-ruined-mill)"
+    }
+   },
+   "evidence": "MAPEDIT.837 (the user, 2026-11-15, at Dry Streambed 16947: \"west of it is a mill and could use our mill model. It could also sit at the border of its two entrance rooms.\"): the mill drawn as the watermill model on the border of 16946 and 16947. Undo: drop this line (spec hand-20261116-ruined-mill)",
+   "model": "res://assets/props/meshy-icons/Watermill_Ruined_Stone.glb"
+  }
+ }
+}

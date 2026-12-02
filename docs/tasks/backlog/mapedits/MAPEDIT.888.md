@@ -79,4 +79,4 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (2026-11-17, mapedit/batch-875): New hand field `no_exits` {direction: evidence} (LayoutPipeline.drop_no_exits(), read in OverlaySchema; test tests/no_exits_smoke.gd): 97501's UNMAPPED way down is taken out of the room before anything reads it (spec mapedit_1116_east_bridge.json). Undo: drop the line. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
+Outcome (2026-11-17, mapedit/batch-875): New hand field `no_exits` {direction: evidence} (LayoutPipeline.drop_no_exits(), read in OverlaySchema; test tests/no_exits_smoke.gd): 97501's UNMAPPED way down is taken out of the room before anything reads it (spec hand_20261116_east_bridge.json). Undo: drop the line. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.

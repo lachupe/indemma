@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The rule's miniature of A Captain's Corner 112243 and the Storage Cave 112482 under it (space:a-captain-s-corner) is turned down. Both are now rooms of the orc outpost's instance, as At the Outpost's Barracks 112241 south of them is. Spec mapedit_1119_mirkwood_east.json. Undo: drop the a-captain-s-corner line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The rule's miniature of A Captain's Corner 112243 and the Storage Cave 112482 under it (space:a-captain-s-corner) is turned down. Both are now rooms of the orc outpost's instance, as At the Outpost's Barracks 112241 south of them is. Spec hand_20261119_mirkwood_east.json. Undo: drop the a-captain-s-corner line. Visual acceptance: pending.

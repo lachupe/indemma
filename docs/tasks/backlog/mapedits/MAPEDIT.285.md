@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Deeds, Writs and Records 110143 is a world room now, squeezed into the east half of the Mayor's Office's cell (134,-88). Its old cell one north, (135,-88), is the Pawn Shop 110144, so 290's squeeze answers this. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+Deeds, Writs and Records 110143 is a world room now, squeezed into the east half of the Mayor's Office's cell (134,-88). Its old cell one north, (135,-88), is the Pawn Shop 110144, so 290's squeeze answers this. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

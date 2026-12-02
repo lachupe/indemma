@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The rules' miniature space:cosy-farmhouse-2 is turned down; Cosy Farmhouse 120950 and the Farmhouse Kitchen 120951 are rooms of the instance east of them.
-Batch: tools/place_by_hand/mapedit_1115_cosy_farmhouse.json (spec mapedit-1115-cosy-farmhouse); undo: drop the rejection. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_cosy_farmhouse.json (spec hand-20261115-cosy-farmhouse); undo: drop the rejection. Visual acceptance: pending.

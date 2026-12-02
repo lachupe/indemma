@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: A Deep Hole 103784 an instance of one room (space:a-deep-hole), down from Mirky Shadows 9831. Undo: drop the lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: A Deep Hole 103784 an instance of one room (space:a-deep-hole), down from Mirky Shadows 9831. Undo: drop the lines. Visual acceptance: pending.

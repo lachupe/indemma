@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): The Tunnel (110064) right over The Tunnel 17496 (north half of (184,-132) a storey up). Its way up to the Hatch (110062, left where 336 put it) no longer stands under it: one way that does not meet. Undo: drop the line. Visual acceptance: pending.
 Open: the Hatch in the Tunnel (110062, where MAPEDIT.336 put it at (186,-130,0) in the Catacombs, with In the Well north of it) no longer stands over The Tunnel 110064 (now (184,-131.75,0)): 110064's way up does not meet (tools/place_by_hand.py check). Moving the Hatch and the Well a storey up over it would put the Well over its own way up to the Sacrifice Hall (17481, storey 0), so it is left for the user's call.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (mapedit_1107_barrows.json); its open Hatch/Well question needs the user. Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (hand_20261107_barrows.json); its open Hatch/Well question needs the user. Not staged.
 
 Capture rooms: 110064 17496
 

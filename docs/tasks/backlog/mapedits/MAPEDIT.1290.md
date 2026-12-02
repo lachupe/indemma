@@ -122,9 +122,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-29, laptop map-edit batch)
 
-Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. The room inside a room was the rules' house of Worn Stairs 13408 (west, south, west of 13404), a little building drawn in the cave; the house space:worn-stairs is rejected, 13408 is a plain hall room. Undo: drop the space:worn-stairs line. Visual acceptance: pending.
+Branch mapedit/misty-west-1129, spec tools/place_by_hand/hand_20261129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. The room inside a room was the rules' house of Worn Stairs 13408 (west, south, west of 13404), a little building drawn in the cave; the house space:worn-stairs is rejected, 13408 is a plain hall room. Undo: drop the space:worn-stairs line. Visual acceptance: pending.
 
-Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/hand_20261129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
 
 ## Acceptance 2026-12-01: broken
 

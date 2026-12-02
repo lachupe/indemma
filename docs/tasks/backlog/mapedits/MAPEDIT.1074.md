@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): New instance space:fell-stygian-forest (A Fell, Stygian Forest), whose main way is west from Stygian Depths 111768. It holds 112489, 1w 112490 and 1s 112497, together with the rooms of MAPEDIT.1075-1078 (16 in all). Spec mapedit_1119_mirkwood_east.json. Undo: drop the fell-stygian-forest line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): New instance space:fell-stygian-forest (A Fell, Stygian Forest), whose main way is west from Stygian Depths 111768. It holds 112489, 1w 112490 and 1s 112497, together with the rooms of MAPEDIT.1075-1078 (16 in all). Spec hand_20261119_mirkwood_east.json. Undo: drop the fell-stygian-forest line. Visual acceptance: pending.

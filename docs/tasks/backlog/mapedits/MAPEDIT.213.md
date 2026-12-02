@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-10-31
 
-Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/mapedit_1031_east_lhun.json. space:small-cave-3 drawn as an instance. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
+Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/hand_20261031_east_lhun.json. space:small-cave-3 drawn as an instance. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): Old Ruins 102571's north, east and south sides (only its way west and the hatch down) are closed by the house's ruined wall (boundaries stone, side kind ruin_wall; "Old ruins of a house stand in this rocky lot. The base still seems to be intact"; spec mapedit_1114_fornost_ruins.json). Decided by Fable, 2026-11-14: ruin_wall for the ruins. Undo: drop the spec's 102571 line. Visual acceptance: pending.
+Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): Old Ruins 102571's north, east and south sides (only its way west and the hatch down) are closed by the house's ruined wall (boundaries stone, side kind ruin_wall; "Old ruins of a house stand in this rocky lot. The base still seems to be intact"; spec hand_20261114_fornost_ruins.json). Decided by Fable, 2026-11-14: ruin_wall for the ruins. Undo: drop the spec's 102571 line. Visual acceptance: pending.

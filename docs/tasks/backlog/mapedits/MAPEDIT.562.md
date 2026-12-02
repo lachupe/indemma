@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance (FIX.522, 2026-11-14, after the user's "THIS IS NOT A TOWER. ITS JUST A GATE"): the hand tower is gone (space:savage-garden's entry dropped from tools/place_by_hand/mapedit_1110_broken_road_b5.json and data/overlays/layout_hand.json); Before the Gates 15759 north is the rule's gate front, a gate in a wall: its culture's (mannish) stone arch on the room's north side line (bake/building_fronts.py GATE_PICKS), and where no front is seated the gate icon's own dressed-stone wall with the kit's arch and leaf, never the two white towers, which no gate anywhere draws now (FIX.522's contract, count 0). Needs the package bake. Undo: revert FIX.522's commit (the spec's entry back, re-apply with tools/place_by_hand.py apply). Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance (FIX.522, 2026-11-14, after the user's "THIS IS NOT A TOWER. ITS JUST A GATE"): the hand tower is gone (space:savage-garden's entry dropped from tools/place_by_hand/hand_20261110_broken_road_b5.json and data/overlays/layout_hand.json); Before the Gates 15759 north is the rule's gate front, a gate in a wall: its culture's (mannish) stone arch on the room's north side line (bake/building_fronts.py GATE_PICKS), and where no front is seated the gate icon's own dressed-stone wall with the kit's arch and leaf, never the two white towers, which no gate anywhere draws now (FIX.522's contract, count 0). Needs the package bake. Undo: revert FIX.522's commit (the spec's entry back, re-apply with tools/place_by_hand.py apply). Visual acceptance: pending the user's look.
 
 ## Acceptance 2026-11-14: broken
 
@@ -139,5 +139,5 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1117_castle.json; BUT stage_note: verification 2026-11-22: failed, see the record
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261117_castle.json; BUT stage_note: verification 2026-11-22: failed, see the record
 - the branch field was: feat/gems-global@02d8a0112

@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: An Animal Paddock 101802 and Inside a Large Farmhouse 101803 (whose way down leads to no mapped room) an instance, not a miniature, drawn on the border between A Pasture near a Farmhouse 101771 and Overgrown Fields 104517. Undo: drop the line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: An Animal Paddock 101802 and Inside a Large Farmhouse 101803 (whose way down leads to no mapped room) an instance, not a miniature, drawn on the border between A Pasture near a Farmhouse 101771 and Overgrown Fields 104517. Undo: drop the line. Visual acceptance: pending.

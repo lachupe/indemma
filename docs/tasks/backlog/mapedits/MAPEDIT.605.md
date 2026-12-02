@@ -77,4 +77,4 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 1 Fornost, branch mapedit/batch1-fornost)
 
-Fixed. The Sleeping Room 3865 is a normal room, out of the rules' miniature space:the-corridor (rejected, MAPEDIT.609), at 220,-13, one cell east of the Soldiers Quarters, its way west (it was drawn a cell off and its way jumped two cells). Spec tools/place_by_hand/fornost_mapedit_1114.json. Undo: drop its line and the rejection. Visual acceptance: pending (no captures taken; the preview bake checked the hand lines hold).
+Fixed. The Sleeping Room 3865 is a normal room, out of the rules' miniature space:the-corridor (rejected, MAPEDIT.609), at 220,-13, one cell east of the Soldiers Quarters, its way west (it was drawn a cell off and its way jumped two cells). Spec tools/place_by_hand/fornost_hand_20261114.json. Undo: drop its line and the rejection. Visual acceptance: pending (no captures taken; the preview bake checked the hand lines hold).

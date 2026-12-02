@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the rules' miniature space:scorched-mansion is rejected by hand: its seven rooms are already rooms of the hand instance space:the-burned-down-village with the Ruined Yard 9171, the Broken Well 9170 and the Bottom of the Well 17931, so the whole is one instance. Spec tools/place_by_hand/mapedit_1119_anduin_vales.json. Undo: drop the rejection, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the rules' miniature space:scorched-mansion is rejected by hand: its seven rooms are already rooms of the hand instance space:the-burned-down-village with the Ruined Yard 9171, the Broken Well 9170 and the Bottom of the Well 17931, so the whole is one instance. Spec tools/place_by_hand/hand_20261119_anduin_vales.json. Undo: drop the rejection, apply again. Visual acceptance: pending.

@@ -1,0 +1,54 @@
+{
+ "name": "hand-20261111-mirdain",
+ "who": "the user, 2026-11-11",
+ "queries": [
+  {
+   "frame": "space:ost-in-edhil",
+   "box": [
+    283.0,
+    -195.0,
+    296.0,
+    -186.0
+   ]
+  }
+ ],
+ "rooms": [],
+ "spaces": {
+  "space:house-of-mirdain": {
+   "name": "House of Mirdain",
+   "rooms": [
+    "map:13334",
+    "map:13335",
+    "map:13336",
+    "map:13337",
+    "map:13338",
+    "map:13339",
+    "map:13340",
+    "map:13341",
+    "map:13342",
+    "map:13343",
+    "map:13344",
+    "map:13345",
+    "map:13346",
+    "map:13347",
+    "map:13348",
+    "map:13349",
+    "map:13350",
+    "map:13353",
+    "map:13354",
+    "map:13355",
+    "map:13356",
+    "map:13357",
+    "map:13358"
+   ],
+   "display": "instance",
+   "front": "map:13351 north",
+   "evidence": "MAPEDIT.564 (the user at the Threshold to the House of Mirdain 13350, 2026-11-11: \"starting from this room, the rest should be its own instance\"; request 1e0738bc42e4ac1457cdb62d824399e0, its cut-short copy c33ba698d5e1af4dc7a25dc610d17d05 is MAPEDIT.563): the House of Mirdain, the halls reached from the Threshold 13350 (23 rooms: 13334-13350 and 13353-13358, the rooms the Threshold's ways lead to inside Ost-in-Edhil's halls, not the shaft 13351/13352 nor the water works and the west quarter beyond 13357's way down), is its own instance, entered by the hidden door north of Toppled Stacks 13351; this reverses batch B2's choice (MAPEDIT.537 left it a jump in the city). Its layout follows the exits (MAPEDIT.541's rule: the halls' own cells, the instance one level below the town, visible); no room has a level exit inside it. Undo: drop this entry (spec hand-20261111-mirdain)"
+  }
+ },
+ "watch": [
+  13350,
+  13351,
+  13357
+ ]
+}

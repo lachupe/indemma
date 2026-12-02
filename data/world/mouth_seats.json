@@ -3320,7 +3320,7 @@
 			"culture": "",
 			"state": "",
 			"fill_most": 3.1,
-			"cut_most": 0.06,
+			"cut_most": 0.2,
 			"laid": true
 		},
 		"101635:east": {
@@ -3828,7 +3828,7 @@
 			"depth": 5.0,
 			"culture": "",
 			"state": "",
-			"fill_most": 0.0,
+			"fill_most": 0.03,
 			"cut_most": 4.06,
 			"laid": true
 		},
@@ -4573,7 +4573,7 @@
 			"culture": "",
 			"state": "",
 			"fill_most": 0.4,
-			"cut_most": 0.02,
+			"cut_most": 0.04,
 			"laid": true
 		},
 		"116566:south": {

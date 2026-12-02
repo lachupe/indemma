@@ -286,9 +286,12 @@ for b in "${branches[@]}"; do
   # Conflicts a script resolves: props.json.gz (main's kept, the bake makes it again) and the hand layers (tools/hand_merge.py:
   # both sides' entries, refused when one entry changed differently); git rerere replays a resolution made once by hand.
   mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
-  resolved=1 views=0
+  resolved=1 views=0 facts=0
   for f in "${conflicted[@]}"; do
     case "$f" in
+      # The registry merges by row and the architecture page is regenerated from it, once, after this loop (tools/facts.py
+      # merge; FIX.800: w1202 dropped two branches that each added a row).
+      docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
       data/overlays/props.json.gz) git checkout -q --ours "$f" && git add "$f" || resolved=0 ;;
       docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
       data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
@@ -300,6 +303,10 @@ for b in "${branches[@]}"; do
          else resolved=0; fi ;;
     esac
   done
+  if (( resolved && facts )); then
+    python3 tools/facts.py merge >> "$log_dir/merge.log" 2>&1 \
+      && git add docs/contracts/facts.json docs/architecture/where-things-are-decided.md || resolved=0
+  fi
   if (( resolved && views )) && [[ -z "$(git diff --name-only --diff-filter=U)" ]]; then
     python3 tools/task_index.py rebuild >> "$log_dir/merge.log" 2>&1 && git add TODO.md docs/tasks/pipeline.md || resolved=0
   fi
@@ -336,21 +343,15 @@ tools/sync_checkout.sh "--from=$before" > "$log_dir/sync.log" 2>&1 || fail "sync
 [[ ! -f tools/hand_ids.py ]] || python3 tools/hand_ids.py check > "$log_dir/hand_ids.log" 2>&1 || fail "an id twice (hand_ids.log)"
 
 phase=specs
-# 4. The package's hand specs, the owners' order first: only those whose content changed (a spec a merge re-touched, or
-# reformatted, 89 -> 89.0, is not applied again), each with --force, which takes only older work (FIX.560: an older spec
+# 4. The package's hand specs, the owners' order first: only those whose content changed (a spec a merge re-touched,
+# reformatted, 89 -> 89.0, or renamed, is not applied again), each with --force, which takes only older work (FIX.560: an older spec
 # re-applied gave the castle keep's line back to 11-07); the lines it keeps are named in the step.
-mapfile -t changed < <(git diff --name-only "$before"...HEAD -- ':(glob)tools/place_by_hand/*.json')
-really=()
-for s in "${changed[@]}"; do
-  [[ -f "$s" ]] || continue
-  # A data file kept beside the specs (house_waves.json: `about` and `rows`) is no map edit: a spec has a `name`.
-  python3 -c 'import json, sys; sys.exit("name" not in json.load(open(sys.argv[1])))' "$s" \
-    || { step "$s is no hand spec (no name): not applied"; continue; }
-  git show "$before:$s" > "$log_dir/spec-before.json" 2>/dev/null \
-    && python3 -c 'import json, sys; sys.exit(json.load(open(sys.argv[1])) != json.load(open(sys.argv[2])))' "$log_dir/spec-before.json" "$s" \
-    && { step "spec $s unchanged in content: not applied"; continue; }
-  really+=("$s")
-done
+# The one decider of which specs changed: tools/place_by_hand.py changed (a data file beside the specs is none; a spec
+# reformatted, or renamed with only the renamed specs' names different, is unchanged: rs791 re-applied 127 renamed specs).
+python3 tools/place_by_hand.py changed "$before" HEAD > "$log_dir/specs-changed.txt" 2>> "$log_dir/apply.log" \
+  || fail "which specs changed (place_by_hand.py changed, apply.log)"
+mapfile -t really < "$log_dir/specs-changed.txt"
+step "specs changed in content: ${#really[@]}"
 specs=()
 for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
   [[ -n "$s" && " ${really[*]} " == *" tools/place_by_hand/$s "* ]] && specs+=("tools/place_by_hand/$s"); done < "$order"; done

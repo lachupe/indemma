@@ -86,7 +86,7 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
-Changed: hand line `way_models {"up": "stair_flight_weathered"}` on Castle Yard 5047 (spec tools/place_by_hand/mapedit_1201_place_exits.json): its way up to On the Castle Walls 5046 stands stacked over the yard and is drawn by the weathered stone flight with broken edges. The words' tags (crack, broken) already name that model, but pick_model() drops it for a storey-high flight by steepness; the rule half belongs to FEAT.272 S2 (look from the words).
+Changed: hand line `way_models {"up": "stair_flight_weathered"}` on Castle Yard 5047 (spec tools/place_by_hand/hand_20261201_place_exits.json): its way up to On the Castle Walls 5046 stands stacked over the yard and is drawn by the weathered stone flight with broken edges. The words' tags (crack, broken) already name that model, but pick_model() drops it for a storey-high flight by steepness; the rule half belongs to FEAT.272 S2 (look from the words).
 
 ## Root cause (2026-12-02)
 

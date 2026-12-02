@@ -234,6 +234,22 @@ round it), 1247 (6169, wall with an opening and no door), 1250 (117079, east bro
 - MAPEDIT.642 (117954): the cavern's sides are closed rock in today's data; "north fully accessible" (11-14) is not
   reproducible from data. Needs one fresh picture; the way is a slope portal: up-down.
 
+## One key for a way's state (FIX.800 7b, 2026-12-02)
+
+DoorState keys the session's door state by MUME's bare room id (`12345`, else `map:<id>`: DoorState.key_of()), while the
+player's knowledge ("found") keys rooms by RoomKey.of(PROFILE) (`mume:<id>`, else `local:<id>`): two spellings of one room,
+so anything joining "open" and "found" must convert. FIX.800 step 7b measured this and moved the fix here, because a call
+swap would change every comparison against MUME's id. When the way record takes over a way's state, use one key scheme
+for it (RoomKey.memory: `mume:<id>` where MUME gives one) and convert MUME's package id once, at the session boundary.
+Registry row `door.state_key` (docs/contracts/facts.json) lists it as open until then. The state is session-only (not
+saved), so no stored data moves.
+## The user's words on the goal (2026-12-02)
+
+"The cover of the secret should go away as soon as its discovered." So the test of FIX.794 is what the player sees: a secret
+way is drawn as the wall (its cover) until the character has discovered it; from the moment it is discovered, the cover is
+gone and the way shows (a door where MUME has one, its leaf swung by open or shut). "Discovered" is the player's knowledge
+(`found`), keyed the same way as the way's state (section "One key for a way's state").
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)

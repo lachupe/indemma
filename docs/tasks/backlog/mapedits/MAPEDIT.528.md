@@ -79,7 +79,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Updated: 2026-11-10 CET
 Commit: branch mapedit/tharbad-eregion-1109 (see the hand-over)
-Implemented: tools/place_by_hand/mapedit_1109_tharbad_eregion.json: space:a-dark-plunge, one room 119686, display instance, front 95761 north (MAPEDIT.447: the room it is entered from); the room's old world position line (spec mapedit-1107-greyflood) removed and dropped from that spec. Undo: drop the space and the room's local line (spec mapedit-1109-tharbad-eregion); restore the greyflood line.
+Implemented: tools/place_by_hand/hand_20261109_tharbad_eregion.json: space:a-dark-plunge, one room 119686, display instance, front 95761 north (MAPEDIT.447: the room it is entered from); the room's old world position line (spec hand-20261107-greyflood) removed and dropped from that spec. Undo: drop the space and the room's local line (spec hand-20261109-tharbad-eregion); restore the greyflood line.
 Validation: place_by_hand check; hand_edits_hold_smoke; see the hand-over
 Next action: user looks at it in game
 Blockers / unverified: which room is the way in is my pick (95761 north; 12189 south and 95761 south lead there too); the portal stays the layout's default size
@@ -92,7 +92,7 @@ The redo is blocked on FIX.442 (vacated cells become plain land); redo in one ba
 
 Note (2026-11-10, P2.2 vacate worker): A Dark Plunge's emptied hedge is not the vacated-cells class (12139 south faces the river room 99343); the instance's door model at the debris pile under the causeway moves the land under the bridge. Redo with another front or wait for a water-bank FIX; see FIX.442's handoff.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already an instance on main (space:a-dark-plunge, mapedit_1113_dark_plunge.json). Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already an instance on main (space:a-dark-plunge, hand_20261113_dark_plunge.json). Not staged.
 
 Capture rooms: 119686
 
@@ -100,4 +100,4 @@ Capture rooms: 119686
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: already on main per space:a-dark-plunge, mapedit_1113_dark_plunge.json; pictures to confirm
+- the stage note was: already on main per space:a-dark-plunge, hand_20261113_dark_plunge.json; pictures to confirm

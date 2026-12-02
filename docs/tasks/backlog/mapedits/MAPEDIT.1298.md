@@ -122,7 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Work 2026-11-28 (Cities Icons session, branch feat/minhiriath-cabin-trunk)
 
-11446, 11451 and 11450 leave space:the-entrance-hall-3 (spec mapedit_1116_castle_gate.json, line replaced whole); space:old-guardpost accepted again (the small tower south of the road); the castle's way in is 11446 north; the icon gem.minhiriath-castle (own branch after this one lands, since its rooms need the bake first) on (231..232,-174): grey-castle kit wall 6 m, gatehouse south over 11446, round tower NE, keep back-east (castle_keep_grey 0.4); the whole-castle model is no longer drawn. ADR 0158. To check live: size and the keep's facing.
+11446, 11451 and 11450 leave space:the-entrance-hall-3 (spec hand_20261116_castle_gate.json, line replaced whole); space:old-guardpost accepted again (the small tower south of the road); the castle's way in is 11446 north; the icon gem.minhiriath-castle (own branch after this one lands, since its rooms need the bake first) on (231..232,-174): grey-castle kit wall 6 m, gatehouse south over 11446, round tower NE, keep back-east (castle_keep_grey 0.4); the whole-castle model is no longer drawn. ADR 0158. To check live: size and the keep's facing.
 
 ## Verdict on the s1128l pictures (2026-11-29, Cities Icons; storage/tmp/shots-s1128l)
 
@@ -139,7 +139,7 @@ PASS, to the user. Looking south from At the Outer Castlegate 11446 (cities/1144
 ## Work 2026-11-30 (castle island east, worker on feat/minhiriath-castle-move-1130)
 
 The user (2026-11-30): "Why is the forest patch and the castle NOT moved east, close to the entrance". The whole island
-moves (+4,+4) beside the castle wall rooms 11426/11427, spec `tools/place_by_hand/mapedit_1298_castle_island_east.json`:
+moves (+4,+4) beside the castle wall rooms 11426/11427, spec `tools/place_by_hand/hand_mapedit.1298_castle_island_east.json`:
 At the Outer Castlegate 11446 (231,-175 -> 235,-171), Old Guardpost 11451 and Atop the Tower 11450 (231..232,-176 ->
 235..236,-172), At the Old Well 99279 (230,-175 -> 234,-171), Forest Border 99278 (230,-174 -> 234,-170), Deep in the
 Forest 99265..99270 (229..230,-173..-171 -> 233..234,-169..-167). The castle icon gem.minhiriath-castle now stands on

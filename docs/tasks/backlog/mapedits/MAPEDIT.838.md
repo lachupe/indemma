@@ -50,5 +50,5 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_savage_garden.json: space:ruins-of-a-keep (11 rooms, 5 storeys) and space:a-ruined-stable turned down; their rooms are rooms of the Savage Garden instance. Undo: drop the spec's lines.
+Edit: tools/place_by_hand/hand_20261116_savage_garden.json: space:ruins-of-a-keep (11 rooms, 5 storeys) and space:a-ruined-stable turned down; their rooms are rooms of the Savage Garden instance. Undo: drop the spec's lines.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

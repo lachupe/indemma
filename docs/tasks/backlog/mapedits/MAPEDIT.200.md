@@ -112,7 +112,7 @@ Not done in the 2026-10-31 batch: why Amon Othar 728 draws a second down exit (t
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): Amon Othar 728 keeps one way down, the ruined entrance, moved to the level hilltop north-east of the middle inside the ring; the slab of the ring's centre (baked stone_blocks, labelled tombstone, which read as a second hatch) moved to the ring's west side; the 12 stones unchanged (spec mapedit_1107_e1_blue_mountains.json, 728 line). The after capture shows the ruin on the flat and the slab apart. Whether it still floats at close range was not looked at beyond the review capture. Undo: drop the 728 line. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): Amon Othar 728 keeps one way down, the ruined entrance, moved to the level hilltop north-east of the middle inside the ring; the slab of the ring's centre (baked stone_blocks, labelled tombstone, which read as a second hatch) moved to the ring's west side; the 12 stones unchanged (spec hand_20261107_e1_blue_mountains.json, 728 line). The after capture shows the ruin on the flat and the slab apart. Whether it still floats at close range was not looked at beyond the review capture. Undo: drop the 728 line. Visual acceptance: pending.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
@@ -122,4 +122,4 @@ Capture rooms: 727, 728
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e1_blue_mountains.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_e1_blue_mountains.json

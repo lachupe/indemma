@@ -50,7 +50,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_mountain_stream.json: the rules' miniature of the seven stream rooms (8552-8558) at A Creaking Bridge 8537 is rejected, so they stand in the world at their MMapper cells, where the hand stream RV.5 already runs from 8555 to 8556; the hut is only its own room 8558 by the landing. Known: the way down from the bridge 8537 to Mountain River 8552 is 8 cells long (an arrow; nothing nearer is free). Found refresh needed. Undo: drop the spec's line and apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_mountain_stream.json: the rules' miniature of the seven stream rooms (8552-8558) at A Creaking Bridge 8537 is rejected, so they stand in the world at their MMapper cells, where the hand stream RV.5 already runs from 8555 to 8556; the hut is only its own room 8558 by the landing. Known: the way down from the bridge 8537 to Mountain River 8552 is 8 cells long (an arrow; nothing nearer is free). Found refresh needed. Undo: drop the spec's line and apply again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 
@@ -69,7 +69,7 @@ naming MAPEDIT.322. (1) The north-south break: 8554's floor came out of the heig
 over 8555 (94.4), so 8554 was a pond held up in a pit with a 16-unit fall south ("Missing: water south"). HS.692-694
 (heights_hand.json, `at`) state 8553 99, 8554 97.5, 8555 96; the stream now falls gently 8552 100.1 -> 99 -> 97.5 -> 96
 -> RV.5 (a short cascade in the gap) -> 8556 93.1. (2) The hut: An Old Mountain Hut 8558 (one INDOORS room) stood in
-the world at (455,-38), inside the stream's bend, its roofed box over the water. Spec mapedit-1119-mountain-stream now
+the world at (455,-38), inside the stream's bend, its roofed box over the water. Spec hand-20261119-mountain-stream now
 makes it an instance entered east from A Landing 8557, the hut drawn small in the landing's east half (portal at
 454.25,-38, 0.5 cell). (3) The plank/stone side pieces: 8554 west was a built wall (side table water/built, the hut
 beside it); 8556 south/west were banks. Hand side line mapedit-322-mountain-stream-gorge (sides_hand.json) makes every

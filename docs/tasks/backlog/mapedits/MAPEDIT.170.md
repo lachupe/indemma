@@ -1,12 +1,11 @@
 ---
 id: "MAPEDIT.170"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.170"
 owner: "unassigned"
-blocked_on: "user"
 ---
 
 # MAPEDIT.170 — Rivendell instance: rooms placed along their exits, no stacked tiles
@@ -60,3 +59,7 @@ Its last outcome said "not edited: the record has only its title", yet it was cl
 ## Question for the user
 
 - Filed 2026-10-29 with only its title ("Rivendell instance: rooms placed along their exits, no stacked tiles"), no words and no rooms. Which rooms of the Rivendell instance stand wrong, and is it still wanted after the later Rivendell edits?
+
+## Closed 2026-12-02
+
+The user: "Not sure, close the ticket." Filed 2026-10-29 with a title only and no rooms; the later Rivendell edits stand.

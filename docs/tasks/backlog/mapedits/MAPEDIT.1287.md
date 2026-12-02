@@ -83,9 +83,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-29, laptop map-edit batch)
 
-Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. Inside the Hall instance the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it, 17 rooms) moved one east and two south on storey -1, so Obsidian Room 13414 is one cell west and one storey over Dank Passageway 13415 (its way down). Undo: drop the 17 local lines of MAPEDIT.1287. Visual acceptance: pending.
+Branch mapedit/misty-west-1129, spec tools/place_by_hand/hand_20261129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. Inside the Hall instance the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it, 17 rooms) moved one east and two south on storey -1, so Obsidian Room 13414 is one cell west and one storey over Dank Passageway 13415 (its way down). Undo: drop the 17 local lines of MAPEDIT.1287. Visual acceptance: pending.
 
-Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/hand_20261129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
 
 ## Verification 2026-11-30: failed
 

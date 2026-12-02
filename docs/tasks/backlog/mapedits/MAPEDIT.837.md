@@ -50,7 +50,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_ruined_mill.json: space:ruined-mill front 16946 east, the mill on the border of its two entrance rooms 16946 By an Old Mill and 16947 Dry Streambed, at (439.5,-173), model assets/nature/fantasytown/watermill.glb (the only watermill); 16947 west draws no piece. Doubtful: the kit's colours may be brighter than the muted look.
+Edit: tools/place_by_hand/hand_20261116_ruined_mill.json: space:ruined-mill front 16946 east, the mill on the border of its two entrance rooms 16946 By an Old Mill and 16947 Dry Streambed, at (439.5,-173), model assets/nature/fantasytown/watermill.glb (the only watermill); 16947 west draws no piece. Doubtful: the kit's colours may be brighter than the muted look.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.
 
 ## Acceptance 2026-11-17: broken

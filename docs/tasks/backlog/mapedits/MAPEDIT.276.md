@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Became the legend home `space:gware-s-retreat-home` (display instance/legendhome, family legend), 3 rooms: 17531 Gware's Retreat, 17532 A Cozy Bedroom, 17533 A Horse Corral. Front: 2101 Grassy Hilltop, north way, drawn only as a door in that room's side, taking no cell. The Horse Corral 17533 is a dead end only reached through the retreat, so it is part of the home. Spec: tools/place_by_hand/mapedit_1101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:gware-s-retreat-home` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
+Became the legend home `space:gware-s-retreat-home` (display instance/legendhome, family legend), 3 rooms: 17531 Gware's Retreat, 17532 A Cozy Bedroom, 17533 A Horse Corral. Front: 2101 Grassy Hilltop, north way, drawn only as a door in that room's side, taking no cell. The Horse Corral 17533 is a dead end only reached through the retreat, so it is part of the home. Spec: tools/place_by_hand/hand_20261101_legend_homes.json (applied to data/overlays/layout_hand.json). Undo: drop the `space:gware-s-retreat-home` entry from the spec and apply again (or drop it from the layer). Visual acceptance: pending the user's review.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

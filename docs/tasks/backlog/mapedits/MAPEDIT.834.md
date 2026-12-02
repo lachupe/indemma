@@ -50,5 +50,5 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_dark_chapel.json: space:a-dark-forest-chapel an instance with icon `chapel` (model assets/props/meshy-mapedits/Dark_Chapel.glb), front 103769 south, its way-in piece at the room's south side (place and size as the Dark Chapel at 4668, space:the-dark-hall). Undo: drop the spec's line and apply.
+Edit: tools/place_by_hand/hand_20261116_dark_chapel.json: space:a-dark-forest-chapel an instance with icon `chapel` (model assets/props/meshy-mapedits/Dark_Chapel.glb), front 103769 south, its way-in piece at the room's south side (place and size as the Dark Chapel at 4668, space:the-dark-hall). Undo: drop the spec's line and apply.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The gatehouse prop urgent_town_gatehouse_mannish is taken out of Outside the North Gate 11215 (the gate is the room south of it).
-Batch: tools/place_by_hand/mapedit_1115_tharbad.json; undo: put back the prop line in the room's `hand`. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_tharbad.json; undo: put back the prop line in the room's `hand`. Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 
@@ -102,5 +102,5 @@ Capture rooms: 11215
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record
 - the branch field was: fix/town-gates

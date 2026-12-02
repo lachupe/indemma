@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): Hunter's Guild 115621 stands one cell south (398,-27, east of The Courtyard 8010, its way west now meets) as a room of Rivendell; the rules' miniature space:hunter-s-guild is turned down and the rooms up (Magica's Relaxation Room 96871, gazebo 96872, balcony 96873, bedroom 96874) are the legend home space:magica-s-home, entered by the guild's way up; Paisa's Lodge 115014 stands under the guild (storey -3).
-Batch: spec tools/place_by_hand/mapedit_1115_rivendell.json (spec mapedit-1115-rivendell); undo: drop the guild's line, the `rejected` state of space:hunter-s-guild and the home. Visual acceptance: pending.
+Batch: spec tools/place_by_hand/hand_20261115_rivendell.json (spec hand-20261115-rivendell); undo: drop the guild's line, the `rejected` state of space:hunter-s-guild and the home. Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 
@@ -118,5 +118,5 @@ Capture rooms: 115621
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_rivendell.json; BUT stage_note: verification 2026-11-16: failed, see the recor
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261115_rivendell.json; BUT stage_note: verification 2026-11-16: failed, see the recor
 - the branch field was: mapedit/batch-1115@17695259f

@@ -1,0 +1,47 @@
+{
+ "name": "hand-20261114-mreq-citadel-crypts",
+ "who": "the user, 2026-11-14 (mapedit request 725 at the Cellar of a Citadel; batch mreq-1114)",
+ "queries": [
+  {
+   "frame": "space:cellar-of-a-citadel",
+   "box": [
+    233,
+    -85,
+    237,
+    -80
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:4599",
+   "frame": "space:cellar-of-a-citadel",
+   "at": [
+    235.0,
+    -82.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Crypts of a Citadel 4599, one cell east and one north (234,-83 to 235,-82), so the cellar 4598 stands right west of it where its east way leads. Undo: drop this line"
+  },
+  {
+   "room": "map:4600",
+   "frame": "space:cellar-of-a-citadel",
+   "at": [
+    236.0,
+    -82.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): the Crypts 4600 east of 4599, moved with it one cell east and one north (235,-83 to 236,-82). Undo: drop this line"
+  },
+  {
+   "room": "map:4601",
+   "frame": "space:cellar-of-a-citadel",
+   "at": [
+    236.0,
+    -81.0,
+    0.0
+   ],
+   "evidence": "MAPEDIT.725 (the user, 2026-11-14, at Crypts of a Citadel 4599: \"move this room E N, together with rooms E and E N of it\"): Deep inside the Crypts 4601, east and north of 4599, moved with it one cell east and one north (235,-82 to 236,-81). Undo: drop this line"
+  }
+ ]
+}

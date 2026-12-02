@@ -78,7 +78,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 6 of 2026-11-14, branch mapedit/batch6-caves)
 
 The three Stone Staircases 5424, 5425, 5426 ("this and all rooms down") are rooms of the cave's instance up
-(`space:a-hollow-ridge`), laid as a stair (698), spec tools/place_by_hand/mapedit_1114_hollow_ridge.json. Not done here: "why is there open walls to the west and
+(`space:a-hollow-ridge`), laid as a stair (698), spec tools/place_by_hand/hand_20261114_hollow_ridge.json. Not done here: "why is there open walls to the west and
 south?" is the class of FIX.496 (a side drawn open where the room has no exit); these rooms have no exit N E W S but
 5426's west way, so their sides close once FIX.496 lands.
 Undo: take map:5424-5426 out of the instance's rooms and drop their lines. Visual acceptance: pending.

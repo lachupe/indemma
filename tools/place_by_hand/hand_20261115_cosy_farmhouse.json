@@ -1,0 +1,11 @@
+{
+ "name": "hand-20261115-cosy-farmhouse",
+ "who": "the user, 2026-11-14/15 (mapedit requests 812 at Cosy Farmhouse; batch mapedit-1115)",
+ "rooms": [],
+ "spaces": {
+  "space:cosy-farmhouse-2": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.812 (the user, 2026-11-14, at Cosy Farmhouse 120950: \"undo the miniature make this and souther room part of the instance to the east\"): the rules' miniature space:cosy-farmhouse-2 (Cosy Farmhouse 120950 and Farmhouse Kitchen 120951) is turned down; both rooms are rooms of the instance space:cosy-farmhouse east of them (the Small Garden, the Dusty Barn, the Farmhouse and the Kitchen), at their cells beside the garden. Undo: drop this line"
+  }
+ }
+}

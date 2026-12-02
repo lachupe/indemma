@@ -38,4 +38,4 @@ third. Refines [0151](0151-a-hand-model-row-is-authoritative.md): the hand row i
 this rule.
 
 ## Sources
-MAPEDIT.1298, MAPEDIT.1299, MAPEDIT.1300; data/overlays/gems_hand.json; tools/place_by_hand/mapedit_1115_tree_trunk.json.
+MAPEDIT.1298, MAPEDIT.1299, MAPEDIT.1300; data/overlays/gems_hand.json; tools/place_by_hand/hand_20261115_tree_trunk.json.

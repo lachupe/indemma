@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-The Mathom-house 17700 is a world room, a half-deep strip at (134,-86.25) size 1x0.5, north of 1880. Reading: half a room = half the depth. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+The Mathom-house 17700 is a world room, a half-deep strip at (134,-86.25) size 1x0.5, north of 1880. Reading: half a room = half the depth. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

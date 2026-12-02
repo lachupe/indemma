@@ -79,7 +79,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch mapedit-1107-tharbad (branch mapedit/1107-tharbad, 2026-11-07): spec mapedit_1107_tharbad_sewers.json: 11636 at 230,-189 and 74858 at 229,-189, storey 2, beside Before the Double Doors. Undo: drop the line from its spec. Visual acceptance: needs-verification (the user's look).
+Outcome / batch / undo / visual acceptance: batch mapedit-1107-tharbad (branch mapedit/1107-tharbad, 2026-11-07): spec hand_20261107_tharbad_sewers.json: 11636 at 230,-189 and 74858 at 229,-189, storey 2, beside Before the Double Doors. Undo: drop the line from its spec. Visual acceptance: needs-verification (the user's look).
 
 Triage 2026-11-07: batch mapedit-1107-tharbad (docs/tasks/mapedit-batches-2026-11-07.md).
 

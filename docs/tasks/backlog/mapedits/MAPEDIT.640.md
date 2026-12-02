@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-The Crude Shelter's way in is drawn as a house (the rules' cottage for a house icon outside the Elven lands and the Shire, timber) instead of a hut: "Recently felled logs line the inner walls". No log-shelter model exists; if the cottage does not read as a house of logs, a model is the next step (a row for docs/model-requests.md). Undo: drop the icon of space:crude-shelter from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+The Crude Shelter's way in is drawn as a house (the rules' cottage for a house icon outside the Elven lands and the Shire, timber) instead of a hut: "Recently felled logs line the inner walls". No log-shelter model exists; if the cottage does not read as a house of logs, a model is the next step (a row for docs/model-requests.md). Undo: drop the icon of space:crude-shelter from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 

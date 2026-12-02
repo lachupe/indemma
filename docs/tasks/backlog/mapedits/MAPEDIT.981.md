@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the second way into the ruined keep, from A Hidden Trail 17932 east, draws no house (portal look none on space:ruins-of-a-keep). Spec tools/place_by_hand/mapedit_1119_hidden_trail.json. Undo: drop the space entry, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the second way into the ruined keep, from A Hidden Trail 17932 east, draws no house (portal look none on space:ruins-of-a-keep). Spec tools/place_by_hand/hand_20261119_hidden_trail.json. Undo: drop the space entry, apply again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 
@@ -95,5 +95,5 @@ Capture rooms: 17932
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_hidden_trail.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261119_hidden_trail.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco
 - the branch field was: mapedit/pack-1119

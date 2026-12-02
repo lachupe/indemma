@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: the farm (Farmyard 104579, Wooden Barn 104629, Farm House 104627 with its Musty Cellar 104628, Open Space 104580, the Basketmaker's House 104625 and Bedroom 104626) one instance (space:farmyard; the rules' two houses rejected), its way in drawn in the empty cell (498,-79) that its three ways in touch (Compost Pit 104576, Pasture and Fields 104573, Trail near a Village 104581). Undo: drop the lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: the farm (Farmyard 104579, Wooden Barn 104629, Farm House 104627 with its Musty Cellar 104628, Open Space 104580, the Basketmaker's House 104625 and Bedroom 104626) one instance (space:farmyard; the rules' two houses rejected), its way in drawn in the empty cell (498,-79) that its three ways in touch (Compost Pit 104576, Pasture and Fields 104573, Trail near a Village 104581). Undo: drop the lines. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Entangled Cavern 113941 a one-room instance (space:entangled-cavern), entered west from Dark Sinkhole 113942 (and by its hidden way up to 113938); its cell is free, and Jagged Fault 113966 is two cells deep (488,-137 and 488,-136) so the Fault beneath a Canopy west of it meets it while it still meets Jagged Fault 113965 east. Spec mapedit_1119_dol_guldur.json. Undo: drop the entangled-cavern line and the 113966 line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Entangled Cavern 113941 a one-room instance (space:entangled-cavern), entered west from Dark Sinkhole 113942 (and by its hidden way up to 113938); its cell is free, and Jagged Fault 113966 is two cells deep (488,-137 and 488,-136) so the Fault beneath a Canopy west of it meets it while it still meets Jagged Fault 113965 east. Spec hand_20261119_dol_guldur.json. Undo: drop the entangled-cavern line and the 113966 line. Visual acceptance: pending.

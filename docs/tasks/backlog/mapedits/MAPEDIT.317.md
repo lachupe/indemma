@@ -85,7 +85,7 @@ The culvert 99390 and Thorny Cavern 99388 (the only cavern rooms; nothing furthe
 `space:thorny-cavern`, front `map:5213 north`: the door is drawn on 5213's north side, in the south half of the road
 room 5158's cell (Portal at 280,-75.25, size 1x0.5), going down; 99384's down way is a side door (`look: none`).
 HS.111-113 (data/overlays/heights_hand.json): the road rooms 5158, 5157, 5159 stand above 5213, 5212, 97467 by at least
-4 (storey false). Spec: tools/place_by_hand/mapedit_1101_east_road.json. The space entry and the two room `local` lines were written
+4 (storey false). Spec: tools/place_by_hand/hand_20261101_east_road.json. The space entry and the two room `local` lines were written
 by hand with write_layer() (the arrow:A039 position lines stay; the layer refused them), no `--force` of a space.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

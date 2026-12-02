@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The roof in the air was the rules' house of the Hunter's Guild miniature (the courtyard's east way); that miniature is turned down (MAPEDIT.774), so no house stands there any more.
-Batch: spec tools/place_by_hand/mapedit_1115_rivendell.json (spec mapedit-1115-rivendell). Visual acceptance: pending.
+Batch: spec tools/place_by_hand/hand_20261115_rivendell.json (spec hand-20261115-rivendell). Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 

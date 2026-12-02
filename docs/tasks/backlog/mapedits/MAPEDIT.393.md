@@ -91,4 +91,4 @@ The user's words (tools/accept.py, acc0208b.json):
 
 > Just not done, still an instance
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds since the acceptance, no edit: space:deep-in-the-thorns (Dense Brush 12023) is turned down by hand (state rejected, tools/place_by_hand/mapedit_1115_trivial.json, written after the 2026-11-15 acceptance); its rooms stand in the world. Undo: drop the state field of that entry. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds since the acceptance, no edit: space:deep-in-the-thorns (Dense Brush 12023) is turned down by hand (state rejected, tools/place_by_hand/hand_20261115_trivial.json, written after the 2026-11-15 acceptance); its rooms stand in the world. Undo: drop the state field of that entry. Visual acceptance: pending.

@@ -90,6 +90,6 @@ Note: layout: the swamp becomes an instance
 
 Branch mapedit/emyn-swamp, same spec: space:emyn-foul-swamp, an 11-room instance entered by 112095 down, leaving one-way west to 112138. Undo: drop the space line.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already an instance on main (space:emyn-foul-swamp, mapedit_1123_emyn_swamp.json). Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already an instance on main (space:emyn-foul-swamp, hand_20261123_emyn_swamp.json). Not staged.
 
 Capture rooms: 112352 112095

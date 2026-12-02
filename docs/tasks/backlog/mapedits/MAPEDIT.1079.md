@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The fell forest instance's main way, west from Stygian Depths 111768, is drawn as a dead grown arch (model Grown_Arch_Dead, meshy-openings, installed) as its special icon; the instance's icon is thicket. Spec mapedit_1119_mirkwood_east.json. Undo: drop the fell-stygian-forest line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The fell forest instance's main way, west from Stygian Depths 111768, is drawn as a dead grown arch (model Grown_Arch_Dead, meshy-openings, installed) as its special icon; the instance's icon is thicket. Spec hand_20261119_mirkwood_east.json. Undo: drop the fell-stygian-forest line. Visual acceptance: pending.

@@ -75,11 +75,11 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): the climb is each room's own `elevation` in the Rat's Nest miniature (height statements cannot reach these rooms): Disused Cellar 113714 0, Underground Tunnel 113715 +0.8, 113716 +1.6, Collapsed Tunnel 113717 +2.4, and Storage Cellar 113711 0, so W W S always lead up a bit and the east way from 113717 into 113711 drops 2.4 (read back by geo query: the five values are applied, origin hand). Left: how the bake and the drawn ways take the steps (path, steps or a ladder at the drop) is seen only after a bake. Spec: mapedit_1107_e2_harlond.json (`fields` elevation). Undo: drop those five lines. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): the climb is each room's own `elevation` in the Rat's Nest miniature (height statements cannot reach these rooms): Disused Cellar 113714 0, Underground Tunnel 113715 +0.8, 113716 +1.6, Collapsed Tunnel 113717 +2.4, and Storage Cellar 113711 0, so W W S always lead up a bit and the east way from 113717 into 113711 drops 2.4 (read back by geo query: the five values are applied, origin hand). Left: how the bake and the drawn ways take the steps (path, steps or a ladder at the drop) is seen only after a bake. Spec: hand_20261107_e2_harlond.json (`fields` elevation). Undo: drop those five lines. Visual acceptance: pending.
 
 ## Batch 2026-10-31
 
-Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/mapedit_1031_tower_hills.json. HS.95-98: the tunnel climbs 113714-113717 in steps of 0.8, and 113717 at least 2 over 113711 (the jump down); show after the next bake. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
+Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/hand_20261031_tower_hills.json. HS.95-98: the tunnel climbs 113714-113717 in steps of 0.8, and 113717 at least 2 over 113711 (the jump down); show after the next bake. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
 
 Correction: HS.95-98 taken out again: the tunnel rooms are rooms of the rat-s-nest miniature, which the bake gives no floors (the gate read them as nan), so height statements cannot raise them. The climbs need the miniature's own storeys or layout instead. Open.
 
@@ -87,7 +87,7 @@ Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Moved out of the pack: done 2026-11-07 (mapedit_1107_e2_harlond.json, the tunnel rooms' own `elevation` steps 0, 0.8, 1.6, 2.4 and the drop into 113711); waits for a bake's look, nothing left to hand-edit.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Moved out of the pack: done 2026-11-07 (hand_20261107_e2_harlond.json, the tunnel rooms' own `elevation` steps 0, 0.8, 1.6, 2.4 and the drop into 113711); waits for a bake's look, nothing left to hand-edit.
 
 ## Acceptance 2026-11-20: broken
 
@@ -105,5 +105,5 @@ Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_e2_harlond.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_e2_harlond.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119

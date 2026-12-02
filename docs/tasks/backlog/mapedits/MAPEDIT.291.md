@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-space:inside-a-small-hobbit-hole Portal at (144,-88) size 1x1 (was centred 143.5, 2x1), one north of 2263; written by hand into layout_hand.json because the spec tool refuses an entry with older evidence. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+space:inside-a-small-hobbit-hole Portal at (144,-88) size 1x1 (was centred 143.5, 2x1), one north of 2263; written by hand into layout_hand.json because the spec tool refuses an entry with older evidence. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

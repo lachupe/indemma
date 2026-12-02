@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): Dark Stream 118959 and its four neighbours (Subterranean River 119147, Freezing Torrent 118958, Swirling Pool 119150, Noisy Grotto 119151: all DARK, 'to an underground chamber') now belong to the Troll Caves instance with the rest of the cave (space:the-troll-caves, 5 rooms added); the trial shows them in that space at storeys -4/-3, the capture shows the stream and pool as a cave room group, the found refresh holds. Needs --force (the entry is restated; its 194-room list is kept). Undo: drop the entry space:the-troll-caves from spec mapedit-1107-e4-redhorn (the 5 rooms go back to the world). Visual acceptance: pending.
+Outcome 2026-11-07 (batch e4-redhorn, branch mapedit/1107-e4-redhorn): Dark Stream 118959 and its four neighbours (Subterranean River 119147, Freezing Torrent 118958, Swirling Pool 119150, Noisy Grotto 119151: all DARK, 'to an underground chamber') now belong to the Troll Caves instance with the rest of the cave (space:the-troll-caves, 5 rooms added); the trial shows them in that space at storeys -4/-3, the capture shows the stream and pool as a cave room group, the found refresh holds. Needs --force (the entry is restated; its 194-room list is kept). Undo: drop the entry space:the-troll-caves from spec hand-20261107-e4-redhorn (the 5 rooms go back to the world). Visual acceptance: pending.
 
 Capture rooms: 118959

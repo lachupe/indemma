@@ -34,7 +34,7 @@
 				1.0,
 				1.0
 			],
-			"evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): Animal's Court back in its own MMapper cell 218,-11 at one cell; the Exercise Yard south of it now stands in 218,-12 (spec fornost-mapedit-1114), so the court no longer grows south over that cell to meet it. Was: TODO 2.1b, grown one row south over the empty 218,-12 to meet the yard at 218,-13. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)"
+			"evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): Animal's Court back in its own MMapper cell 218,-11 at one cell; the Exercise Yard south of it now stands in 218,-12 (spec fornost-hand-20261114), so the court no longer grows south over that cell to meet it. Was: TODO 2.1b, grown one row south over the empty 218,-12 to meet the yard at 218,-13. Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)"
 		},
 		{
 			"room": "map:3897",
@@ -436,7 +436,7 @@
 				"map:17860"
 			],
 			"display": "group",
-			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase by the gate of Fornost and the rooms up from it (17855-17860: the stair, the gate towers, Above the Gate, the Holy Chapel) are no miniature any more: a group (drawn as plain rooms of Fornost Erain), each room's line in spec fornost-mapedit-1114, one cell north of where the miniature stood, each upper room a storey over the room it is up from. Was: FIX.52 V, a miniature at full size (the lifted-house recipe). Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)",
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase by the gate of Fornost and the rooms up from it (17855-17860: the stair, the gate towers, Above the Gate, the Holy Chapel) are no miniature any more: a group (drawn as plain rooms of Fornost Erain), each room's line in spec fornost-hand-20261114, one cell north of where the miniature stood, each upper room a storey over the room it is up from. Was: FIX.52 V, a miniature at full size (the lifted-house recipe). Undo: put back the line as it stands at origin/main 6c7597a19 (spec fornost)",
 			"front": "map:3864 west",
 			"portals": {
 				"map:3864 west": {

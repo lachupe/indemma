@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Old Tower Street 11545 is one long room, two cells (209.5-211.5), reaching the Northwest Corner of the Wall 11546; the gap cell and its false house are gone.
-Batch: tools/place_by_hand/mapedit_1115_tharbad.json; undo: drop its line. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_tharbad.json; undo: drop its line. Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 
@@ -96,5 +96,5 @@ Pictures:
 - <storage>/ticket-shots/1116-m1115at/MAPEDIT.825/11545-overview.png
 - <storage>/ticket-shots/1116-m1115at/MAPEDIT.825/11545-close.png
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the hand part holds: The Old Tower Street 11545 is one room two cells long (209.5-211.5) to the Northwest Corner 11546 (mapedit_1115_tharbad.json); nothing new written. Undo: none.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the hand part holds: The Old Tower Street 11545 is one room two cells long (209.5-211.5) to the Northwest Corner 11546 (hand_20261115_tharbad.json); nothing new written. Undo: none.
 Left 2026-11-19: needs code: the box house the verifier saw west of it is drawn by the town frame's empty-cell houses, not by hand data (FIX.565). Visual acceptance: pending.

@@ -79,7 +79,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Superseded by MAPEDIT.268 (later, decisive word: "this whole place should be an instance ... Entrances are this room, room 1582 and room 1962"). The pair is now a part of the Elven Village instance (space:elven-village-2), not squeezed into normal world rooms; the rule house space:a-wooden-house is rejected.
 
-Undo: drop the spec's lines (spec `tools/place_by_hand/mapedit_1101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
+Undo: drop the spec's lines (spec `tools/place_by_hand/hand_20261101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 
