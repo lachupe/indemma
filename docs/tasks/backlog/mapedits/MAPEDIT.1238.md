@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1238"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "64fdbb1819fae5894eb6b8306232f26b"
 requested_at: "2026-11-26T00:01:22Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1238 — there should be water and some morass

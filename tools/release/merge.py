@@ -8,7 +8,8 @@ Each platform's build (tools/release/build.sh) writes its own manifest; the base
 as its `engine-<platform>` entry (an older "engine" entry is named after its manifest's platform) and every other pack
 once: a pack must be the same (version, size, sha256) in every input, else nothing is written. No two files may share
 one flat name with different bytes (sources are flat). Its `platform` is "" (all); its release is the first input's
-unless --release names one. Sign it afterwards (tools/release/sign.py sign MERGED.json).
+unless --release names one. Its serial (signed with it: launchers refuse a lower serial than the newest they installed)
+is the highest input's unless --serial names one; its kind is "base". Sign it afterwards (tools/release/sign.py sign MERGED.json).
 """
 import argparse
 import json
@@ -21,7 +22,7 @@ import packer  # noqa: E402
 SAME = ("version", "bytes", "sha256")
 
 
-def merge(manifests, release=None):
+def merge(manifests, release=None, serial=None):
     """The merged manifest of `manifests` (dicts); SystemExit naming what does not fit."""
     if not manifests:
         raise SystemExit("merge.py: no manifests")
@@ -50,8 +51,12 @@ def merge(manifests, release=None):
     clashes = packer.flat_clashes(entries)
     if clashes:
         raise SystemExit(f"merge.py: files of one flat name with different bytes: {', '.join(clashes)}")
-    return {"schema": manifests[0].get("schema", 1), "release": release or manifests[0]["release"], "platform": "",
-            "packs": entries}
+    if serial is None:
+        serial = max(int(m.get("serial", 0)) for m in manifests)
+    if serial <= 0:
+        raise SystemExit("merge.py: no serial (the platforms' manifests predate it; give --serial)")
+    return {"schema": manifests[0].get("schema", 1), "release": release or manifests[0]["release"], "kind": "base",
+            "serial": serial, "platform": "", "packs": entries}
 
 
 def main(argv):
@@ -59,12 +64,13 @@ def main(argv):
     parser.add_argument("manifests", nargs="+")
     parser.add_argument("--out", required=True)
     parser.add_argument("--release")
+    parser.add_argument("--serial", type=int)
     args = parser.parse_args(argv)
     loaded = []
     for path in args.manifests:
         with open(path) as handle:
             loaded.append(json.load(handle))
-    merged = merge(loaded, args.release)
+    merged = merge(loaded, args.release, args.serial)
     with open(args.out, "w") as handle:
         json.dump(merged, handle, indent="\t")
         handle.write("\n")

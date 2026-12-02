@@ -6,9 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "user"
 branch: "fix/tool-guards-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 ---
 
 # FIX.758 — godot_slot admits Godots by count x GODOT_SLOT_GB; capture Godots grow to ~7 GB; 2026-12-01 four parallel captures OOM-wedged arch 80 min

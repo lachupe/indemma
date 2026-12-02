@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1259"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c94bf83719291c4e718b767eda33ba31"
 requested_at: "2026-11-28T00:25:01Z"
-stage: "user"
-branch: "mapedit/troll-caves-1129@f8cf87f2d"
-stage_note: "verified by shots 2026-11-30: Troll Home 118892 is less drawn out to the north and joins the cavern around it."
 ---
 
 # MAPEDIT.1259 — this room does not have to be that expanded to the north. could be just a normal room

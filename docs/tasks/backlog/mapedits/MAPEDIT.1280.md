@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1280"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "ceefeaf21f5fc8bdf400e1da1e97f617"
 requested_at: "2026-11-28T00:55:51Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1280 — there we need to start drawing a bridge to the east, but the bridge is crumbled

@@ -267,6 +267,20 @@ func split_scrollback() -> void:
 		check(shown_text(console.live).contains("The newest line of the %s." % tab), "%s: a new line lands in the live part" % tab)
 		check(is_equal_approx(bar.value, held), "%s: the history stays where it was read: %s, %s" % [tab, bar.value, held])
 		check(console.transcript.size.y > console.live.size.y, "%s: the history has the larger share: %s over %s" % [tab, console.transcript.size.y, console.live.size.y])
+		# FEAT.437 slice 6: the reading bar says how far behind, and Return to live goes back to the newest line.
+		console.update_reading_bar()
+		check(console.reading_bar.visible and console.reading_state.text.ends_with("behind") and console.return_live.visible,
+			"%s: reading back shows the reading bar, how far behind and Return to live: %s" % [tab, console.reading_state.text])
+		check(console.lines_behind() > 0, "%s: the reading stands lines behind: %d" % [tab, console.lines_behind()])
+		console.return_live.pressed.emit()
+		await settle(2)
+		check(not console.split and console.at_end(), "%s: Return to live closes the split at the newest line" % tab)
+		console.update_reading_bar()
+		check(console.reading_bar.visible == console.expanded, "%s: the bar stays only while opened up" % tab)
+		if console.expanded:
+			check(console.reading_state.text == "Live" and not console.return_live.visible, "%s: opened up at the end says Live: %s" % [tab, console.reading_state.text])
+		await key(KEY_PAGEUP, true)
+		await settle(2)
 		for step: int in 12:
 			if not console.split:
 				break

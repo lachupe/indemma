@@ -16,7 +16,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 ## Map edits and presentation checks
 
 - [MAPEDIT.415](docs/tasks/backlog/mapedits/MAPEDIT.415.md) this should be a hill! and western room should have a "drawn on its western side (open, P1)
-- [MAPEDIT.619](docs/tasks/backlog/mapedits/MAPEDIT.619.md) we need battlement models or room handlers. There should be smallish walls and embrasures or this te (open, P1)
 - [MAPEDIT.753](docs/tasks/backlog/mapedits/MAPEDIT.753.md) There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed (open, P1)
 - [MAPEDIT.770](docs/tasks/backlog/mapedits/MAPEDIT.770.md) south exit here is blocked (open, P1)
 - [MAPEDIT.840](docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its place is right (open, P1)
@@ -25,11 +24,9 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.959](docs/tasks/backlog/mapedits/MAPEDIT.959.md) this room has mountain spike to the north. remove it. it even covers the exit n (open, P1)
 - [MAPEDIT.1096](docs/tasks/backlog/mapedits/MAPEDIT.1096.md) barricade to the west (open, P1)
 - [MAPEDIT.1100](docs/tasks/backlog/mapedits/MAPEDIT.1100.md) place this room, where it belongs, 1D of the bridge above. and the rest to the west into an instance (open, P1)
-- [MAPEDIT.1107](docs/tasks/backlog/mapedits/MAPEDIT.1107.md) i guess i got to give up. The miniature is not working. Move everything into either fornost instance (open, P1)
 - [MAPEDIT.1134](docs/tasks/backlog/mapedits/MAPEDIT.1134.md) when going east from this room it somehow make a full path south then east then north. If this is an (open, P1)
 - [MAPEDIT.1139](docs/tasks/backlog/mapedits/MAPEDIT.1139.md) this room may be place normally and scaled ok. as it is (open, P1)
 - [MAPEDIT.1140](docs/tasks/backlog/mapedits/MAPEDIT.1140.md) this whole block, like all rooms east, south etc including this one, may be placed further north. Ju (open, P1)
-- [MAPEDIT.1172](docs/tasks/backlog/mapedits/MAPEDIT.1172.md) this two rooms are perfect for adding and trying out battlements (open, P1)
 - [MAPEDIT.1179](docs/tasks/backlog/mapedits/MAPEDIT.1179.md) there is a strange jump between lower room and this room. This is one place, one instance. The conne (open, P1)
 - [MAPEDIT.1185](docs/tasks/backlog/mapedits/MAPEDIT.1185.md) this specific hut needs a better model. It used to be a main entrance to the chapel. We might actual (open, P1)
 - [MAPEDIT.1196](docs/tasks/backlog/mapedits/MAPEDIT.1196.md) add this room to the western instance (open, P1)
@@ -41,14 +38,9 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1240](docs/tasks/backlog/mapedits/MAPEDIT.1240.md) i end up standing in the boulder here, on the edge, but still (open, P1)
 - [MAPEDIT.1244](docs/tasks/backlog/mapedits/MAPEDIT.1244.md) the door of the southern model stands like 1m in front of the house (open, P1)
 - [MAPEDIT.1246](docs/tasks/backlog/mapedits/MAPEDIT.1246.md) wrong cave used for the entrance - it should be that one cave with two openings (open, P1)
-- [MAPEDIT.1255](docs/tasks/backlog/mapedits/MAPEDIT.1255.md) i thought the fix already landed? exit north leads to a miniature room, which stands on a greed pad (open, P1)
-- [MAPEDIT.1258](docs/tasks/backlog/mapedits/MAPEDIT.1258.md) why is there something like a slab to the east? the exit should be more or less free (open, P1)
-- [MAPEDIT.1284](docs/tasks/backlog/mapedits/MAPEDIT.1284.md) the entrance to the east (on the screen) should be lower, and smaller. Its lower border also does no (open, P1)
-- [MAPEDIT.1298](docs/tasks/backlog/mapedits/MAPEDIT.1298.md) and change of plans. take this room, room 1s and 1s one up. Take them out of the instance and align (open, P1)
 - [MAPEDIT.1299](docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon, (open, P1)
-- [MAPEDIT.1300](docs/tasks/backlog/mapedits/MAPEDIT.1300.md) when i leave this trunk instance (going east from the instance), i end up in the trunk icon. I would (open, P1)
 - [MAPEDIT.1320](docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not… (open, P1)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2618 records; blocked=7; done=1164; needs-decision=9; needs-review=6; needs-verification=57; open=1206; parked=15; superseded=154.
+Accounting: 2626 records; blocked=7; done=1321; needs-decision=9; needs-review=6; needs-verification=35; open=1079; parked=15; superseded=154.

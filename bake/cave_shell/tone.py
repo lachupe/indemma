@@ -86,11 +86,25 @@ def at(f, px, py):
 # RockMass.STONE_MAPS); "" is the land's own rock. Each point carries the two surfaces that weigh most round it and how much of the
 # first shows (layers_at()).
 LAYERS = ("", "ice", "hewn", "earth", "mud")
-# Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109).
-# The file has four (OVERLAYS); organic (roots, slime, fungus) and mineral (ore, crystal) come with their surfaces.
-OVERLAYS = ("wet", "moss", "organic", "mineral")
+# Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109);
+# step 6 (the user, 2026-12-01: "Do you plan to add moss, fungus etc, may be some stain and dirt on the floors?"): organic (fungus,
+# mould, slime, filth) and mineral (crystal, salt, ore, flowstone) by the words, and dirt on every floor (dirt_of(), layers_at()).
+OVERLAYS = ("wet", "moss", "organic", "mineral", "dirt")
 OVERLAY_WORDS = {"wet": r"\b(wet|damp\w*|dripping|drips?|slick|glisten\w*|trickl\w+|water-worn|moist)\b",
                  "moss": r"\b(moss\w*|lichen\w*)\b"}
+# organic and mineral count in any sentence of the room's words, not only one that names its rock: "the stench of rotting refuse".
+STAIN_WORDS = {"organic": r"\b(fung(?:us|i|al)|mou?ld(?:y|ering)?|mildew\w*|slim(?:e|y)|ooz\w*|guano|droppings|dung|excrement|filth\w*|"
+                          r"refuse|offal|rott(?:ing|en)|decay\w*|putrid|fetid|foul|stench|reek\w*|mushrooms?|toadstools?)\b",
+               "mineral": r"\b(crystal\w*|quartz|salt(?:s|y|petre)?|nitre|ores?|veins?|calcite|flowstone|mineral\w*|glitter\w*|"
+                          r"sparkl\w*|glint\w*|encrust\w*|crust(?:ed|s)?)\b"}
+# Dirt on a floor (dirt_of()): the plain cave's, more in a lair or a hold of big folk, less in a hall cut and kept, none on ice.
+DIRT = 0.35
+DIRT_LAIR = 0.3
+DIRT_KEPT = -0.2
+LAIR_WORDS = re.compile(r"\b(lairs?|dens?|nests?|warrens?|holds?|burrows?|pits?)\b", re.I)
+# How the overlays lie on a point (layers_at()): a patch of them every few units (STAIN_PATCH), the floor's dirt and stains gathered
+# away from the walking lines and room middles, toward the walls (field.clearance()), worn off where feet go.
+STAIN_PATCH = 2.3
 
 
 def surface_of(room):
@@ -145,8 +159,24 @@ def ground_of_text(name, desc):
 
 def overlays_of_text(text):
     """{overlay: amount 0..1} a room's text gives its rock: a word counts in a sentence that names the rock (ROCK), as the tones."""
-    sentences = [s for s in re.split(r"[.!?]+", " ".join((text or "").lower().split())) if ROCK.search(s)]
-    return {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
+    every = re.split(r"[.!?]+", " ".join((text or "").lower().split()))
+    sentences = [s for s in every if ROCK.search(s)]
+    out = {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
+    out.update({name: 1.0 for name, words in STAIN_WORDS.items() if any(re.search(words, s) for s in every)})
+    return out
+
+
+def dirt_of(room):
+    """How dirty a room's floor is, 0..1, before where on it (layers_at()): DIRT, more in a lair or a big folk's hold, less where hands cut
+    and keep it, none on ice."""
+    if room.stone == "ice":
+        return 0.0
+    dirt = DIRT
+    if getattr(room, "folk", "") or LAIR_WORDS.search(room.name or ""):
+        dirt += DIRT_LAIR
+    if room.owner == "finished":
+        dirt += DIRT_KEPT
+    return float(np.clip(dirt, 0.0, 1.0))
 
 
 def tint_of(room, frame_rock):
@@ -168,6 +198,30 @@ def _linear(html):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
+def stain_shape(f, px, py, floor):
+    """(len(OVERLAYS), n) how much of each overlay's amount shows at plan points: never even, as paint is. Patches every STAIN_PATCH
+    units; on a floor the dirt and the stains gather toward the walls and wear off along the walking lines and in the rooms' middles
+    (field.clearance(): 0 there, 1 toward the walls), and the wet seeps out from the walls' feet; on a wall the patches alone, no dirt."""
+    from bake.noise import value_noise
+    patch = value_noise(px / STAIN_PATCH + 11.3, py / STAIN_PATCH + 4.7)
+    fine = value_noise(px / (STAIN_PATCH * 0.37) + 2.1, py / (STAIN_PATCH * 0.37) + 7.9)
+    spots = np.clip((0.65 * patch + 0.35 * fine - 0.38) * 3.0, 0.0, 1.0)     # stains in patches, bare between
+    out = np.ones((len(OVERLAYS),) + px.shape)
+    out[OVERLAYS.index("mineral")] = spots
+    if floor:
+        away = f.clearance(px, py)
+        out[OVERLAYS.index("wet")] = 0.55 + 0.45 * away
+        out[OVERLAYS.index("moss")] = spots * (0.2 + 0.8 * away)
+        out[OVERLAYS.index("organic")] = spots * (0.3 + 0.7 * away)
+        out[OVERLAYS.index("mineral")] = spots * 0.5
+        out[OVERLAYS.index("dirt")] = np.clip((0.45 + 0.75 * away) * (0.6 + 0.8 * patch), 0.0, 1.0)
+    else:
+        out[OVERLAYS.index("moss")] = 0.35 + 0.65 * spots
+        out[OVERLAYS.index("organic")] = spots
+        out[OVERLAYS.index("dirt")] = 0.0
+    return out
+
+
 def layers_at(f, px, py, floor=False):
     """(n, 3 + len(OVERLAYS)) bytes at plan points: the layer (LAYERS index) that weighs most, the next, how much of the first shows (255 all
     of it), then each overlay's amount; a floor's points take the rooms' floor surfaces. Rooms weigh as their tones do (weights())."""
@@ -180,7 +234,8 @@ def layers_at(f, px, py, floor=False):
         per[LAYERS.index(pick(r))] += w
         total += w
         for k, name in enumerate(OVERLAYS):
-            over[k] += w * getattr(r, "overlays", {}).get(name, 0.0)
+            over[k] += w * (dirt_of(r) if name == "dirt" else getattr(r, "overlays", {}).get(name, 0.0))
+    over = over * stain_shape(f, px, py, floor)
     order = np.argsort(-per, axis=0, kind="stable")
     a, b = order[0], order[1]
     wa = np.take_along_axis(per, a[None], 0)[0]

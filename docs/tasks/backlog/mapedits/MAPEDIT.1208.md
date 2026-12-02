@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1208"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "24c03a37c7efd8e5a036282f74d9cb83"
 requested_at: "2026-11-25T23:08:52Z"
-stage: "shots"
-branch: "mapedit/batch3-1130@893c32aa8"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1208 — west should be blocked. And there is some sort of ravine, which is missing

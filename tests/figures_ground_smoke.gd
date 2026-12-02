@@ -73,7 +73,8 @@ func run() -> void:
 			sum[at] = maxf(float(sum[at]), absf(off))
 		by_room[row["room"]] = sum
 		for fault: String in row.get("place", PackedStringArray()):
-			check(not fault.begins_with("size") and fault != "stairwell", "%s in %s (%s) stands %s" % [row["who"], row["room"], row["view"], fault])
+			check(not fault.begins_with("size") and fault != "stairwell", "%s in %s (%s) stands %s%s, at %s" % [row["who"], row["room"],
+				row["view"], fault, " walking" if bool(row.get("walking", false)) else " at rest", row.get("feet", row.get("at", "?"))])
 		# A figure walking a straight line between two grounded places over the land (R2: a room the surface owns has no flat plate)
 		# stands off its curves by up to WALK_ON_LAND; the walk is drawn by the figure's own line, not the land's.
 		var limit: float = WALK_ON_LAND if bool(row.get("walking", false)) else Probe.THRESHOLD

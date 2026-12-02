@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "53189fc27ccc69f35d584f823f27453c"
 requested_at: "2026-11-26T22:19:28Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1247 — no walls in this room and also wall to the north with an opening and no door. I ALSO can see some st
@@ -114,3 +114,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Verified 2026-11-28 failed twice (b5a8b8831): 6169 W/E/S walls now stand but the north wall keeps a doorless gap and a grey plate over the outdoor town wall and gate. Owner: cities (town walls). Table: docs/tasks/triage-stale-1130.md.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still broken. Assign fable to see what the fuck is happening here

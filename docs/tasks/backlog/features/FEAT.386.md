@@ -1,13 +1,11 @@
 ---
 id: "FEAT.386"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "ui/menu"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: a6d5dde49 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.386 — Settings and Developer menu cleanup: Rules, Load map XML, Demo studio, Save the mob database, Overlay submenu

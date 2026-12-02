@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "69080fc3a052435194af9ba45fe907b9"
 requested_at: "2026-11-28T00:52:32Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1278 — there is no exit west. Its a lake
@@ -123,3 +123,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. Hand side line mapedit-1278-shadowy-lake-west (sides_hand.json): Shadowy Lake 14640 west closed by brambles (thorns, as its north and east from the same words), against the tributary 14637. Undo: delete the line. Visual acceptance: pending.
 
 Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still, there is an exit!

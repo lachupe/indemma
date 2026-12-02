@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1281"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a7a25b0139ac56289045deccbcbec788"
 requested_at: "2026-11-28T00:57:11Z"
-stage: "shots"
-branch: "mapedit/rework-1130@43b159d8d"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1281 — squeeze this room in, to the western side. This room keep HIGH position, eastern room DROPS into the

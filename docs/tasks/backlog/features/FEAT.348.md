@@ -6,8 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 7fbf57eff (2026-11-21) names it; nothing reopened it (ticket cleanup 2026-12-01)"
+stage: "user"
+stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
 ---
 
 # FEAT.348 — Sockets step 2a: exit table, turn auto, gem draft tool (no bake change)

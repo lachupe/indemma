@@ -72,6 +72,34 @@ host ships an executable to every player at the next start; it is cheap now and 
   updates are automatic or not. "Never backwards" holds: nothing is fetched or switched then, not even a newer base
   while its delta does not answer. With nothing installed, and for a download that breaks mid-way, the one automatic
   retry and Retry stay.
+- **No older release, signed or not** (the launcher review 2026-12-01, `storage/launcher-review-1201/findings.md` F1;
+  the user, 20:50: "Fix launcher right now"). Every published manifest carries a signed `serial` (a whole number that
+  only grows: packer.py's build time in seconds, or `--serial`; merge.py takes the highest input's) and its `kind`
+  (`base` or `delta`). The installed manifest keeps `newest`, the highest serial the install ever took; Go back keeps it.
+  A remote release whose serial is below it is not installed: the launcher stays on the installed release and says so
+  (a replay of an older signed release, an older delta of the same base, or the base alone while a newer delta is
+  installed and the delta host answers 404). A base of kind delta is refused, a delta of kind base ignored. A new
+  delta must be published with a higher serial than the base; a new base retires the delta (its serial is higher).
+- **A switch that cannot finish is undone** (F2): when a move, a move aside, a removal or the manifest write fails
+  (on Windows a file the running game or a virus scan holds), the journal's done steps are renamed back last first and
+  the journal deleted: the install is whole on the release it was (Offline start and Go back work), the verified files
+  wait in `.update/` for Retry. Only when a step cannot be put back does the journal stay for the next start.
+- **File names** (F14): a manifest's file may not end a piece in a dot or space, name `.update*` or `.previous` in any
+  case, nor the launcher's own `launcher.cfg`, `launcher-settings.cfg`, `packs/manifest.json`.
+- **Not under a running game** (F3): the game writes `.game-running` (its process id and executable name) beside the
+  install while it runs; no switch and no Go back runs while that process lives under that name ("close the game,
+  then Retry"). A mark left by a crash does not count. The lock likewise counts only while a launcher holds it (F4).
+- **Go back lasts until the game has run 3 minutes on the new release** (F6; was: until its packs loaded), so a
+  release that crashes at login or draws a broken world can still be gone back from.
+- **Unticking "Update automatically" holds an automatic update back at once** (F7): no further file, no switch; the
+  update is then offered (AVAILABLE). With it off, nothing is switched without a click, a removal alone included (F8).
+  An up-to-date start writes nothing (F9).
+- **A base without its manifest or its signature, a whole install there, is "not reachable"** (F10): mid-publish
+  the player plays the install; a present but wrong signature stays a failure. Publish the signature with the
+  manifest (draft first, signature last, then the release). One deadline covers a manifest read: every redirect hop
+  and its body (F11).
+- Off Windows the launcher runs `sync` before the manifest names the switched files (F5). On Windows a power cut
+  right after a switch is not covered yet (FIX.782).
 
 ## Sources
 FEAT.424 (Decisions, slice 3); the review `storage/reviews/2026-12-01/launcher.md` (findings 1-14); ADR 0177, 0179,

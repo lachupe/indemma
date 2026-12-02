@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1254"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "314a1c641122f15b29b4599786bb9dc1"
 requested_at: "2026-11-28T00:15:11Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1254 — this and upper rooms should be an instance. Also, again, this room draws NO WALLS

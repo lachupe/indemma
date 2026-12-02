@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1088"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a87c4dad09e07680323d9d198ee6df54"
 requested_at: "2026-11-19T01:23:20Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_emyn_nu_fuin.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco"
 ---
 
 # MAPEDIT.1088 — yes, this whole zone is an instance.

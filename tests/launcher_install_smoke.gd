@@ -12,7 +12,10 @@ extends "res://tests/test_support.gd"
 # part of another release is deleted, an unsigned or badly signed manifest is refused, a delta that cannot be read
 # while a delta is installed changes nothing, files in place are adopted, too little disk is said, a second launcher
 # is refused, a switch that cannot finish stops, a switch broken half way is finished by the next start, and Go back
-# returns to the release before. The installed manifest is one PackLoader plans from. No map.
+# returns to the release before. Rollback protection: a release whose signed serial is below the newest installed
+# (an older signed release served again, or the base alone while a newer delta is installed) is not installed, Go back
+# keeps the newest, and a manifest of the wrong kind is refused; a switch that cannot finish is undone (the install
+# whole on the release it was, the journal gone). The installed manifest is one PackLoader plans from. No map.
 #
 #   ./run.sh --headless --script tests/launcher_install_smoke.gd
 
@@ -34,6 +37,8 @@ func run() -> void:
 	await refuses_what_is_not_signed()
 	await adopts_and_locks()
 	await goes_back()
+	await refuses_older_releases()
+	await guards_and_holds()
 	print("launcher_install_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "passed"])
 	end_test(1 if failed else 0)
 
@@ -42,10 +47,15 @@ func entry(name: String, version: String, file: String, bytes: int = 4, sha: Str
 	return {"name": name, "version": version, "file": file, "format": 1, "bytes": bytes, "sha256": sha}
 
 
-func manifest(packs: Array[Dictionary], release: String, base: String = "") -> ReleaseManifest:
+func manifest(packs: Array[Dictionary], release: String, base: String = "", serial: int = 0, kind: String = ""
+		) -> ReleaseManifest:
 	var data: Dictionary = {"schema": 1, "release": release, "platform": PLATFORM, "packs": packs}
 	if not base.is_empty():
 		data["base"] = base
+	if serial > 0:
+		data["serial"] = serial
+	if not kind.is_empty():
+		data["kind"] = kind
 	return ReleaseManifest.parse(JSON.stringify(data))
 
 
@@ -106,7 +116,8 @@ func plans() -> void:
 	check(not LauncherPlan.make(null, unsummed, null, PLATFORM, false, nothing).problems.is_empty(),
 		"an entry without its size and sha256 cannot be installed")
 	for bad: String in ["../outside.pck", "packs/../../x", "/etc/x", "packs\\x.pck", "C:x.pck", ".update/x",
-			".previous/x", ".update-x/y"]:
+			".previous/x", ".update-x/y", ".Update/x", ".PREVIOUS/x", ".previous./x", "packs./x.pck", "packs/x.pck ",
+			"packs//x.pck", "launcher.cfg", "Launcher-Settings.cfg", "packs/Manifest.json"]:
 		var hostile: ReleaseManifest = manifest([engine_entry(), entry("props", "props-1", bad)], "r1")
 		var refused: LauncherPlan = LauncherPlan.make(null, hostile, null, PLATFORM, false, nothing)
 		check("unsafe" in "; ".join(refused.problems), "the path %s is a problem of the plan: %s" % [bad,
@@ -129,6 +140,46 @@ func plans() -> void:
 	var newer: ReleaseManifest = manifest([entry("props", "props-3", "packs/props.pck", 5, "p3")], "r3", "r1")
 	check(not LauncherPlan.make(ReleaseManifest.parse(JSON.stringify(held_data)), base_release(), newer, PLATFORM,
 		false, all_there).held, "a newer one is not")
+	serials(all_there)
+
+
+## Rollback protection in the plan: the signed serial against the newest the install took.
+func serials(all_there: Callable) -> void:
+	var packs: Array[Dictionary] = [engine_entry(), entry("code", "code-1", "indemma.pck")]
+	var base_10: ReleaseManifest = manifest(packs, "r1", "", 10, "base")
+	var on_delta: LauncherPlan = LauncherPlan.make(null, base_10, manifest([entry("code", "code-2", "indemma.pck")], "r2",
+		"r1", 20, "delta"), PLATFORM, false, all_there)
+	check_eq([on_delta.manifest["serial"], on_delta.manifest["newest"]], [20, 20],
+		"the installed manifest keeps the release's serial and the newest")
+	var installed := ReleaseManifest.parse(JSON.stringify(on_delta.manifest))
+	var base_alone: LauncherPlan = LauncherPlan.make(installed, base_10, null, PLATFORM, false, all_there)
+	check(base_alone.older and base_alone.held and base_alone.fetches.is_empty() and base_alone.removed.is_empty(),
+		"the base alone, older than the installed delta (its delta 'not there'), is not installed")
+	check("older than the newest" in "; ".join(base_alone.notes), "and said: %s" % "; ".join(base_alone.notes))
+	var replay: LauncherPlan = LauncherPlan.make(installed, base_10, manifest([entry("code", "code-15", "indemma.pck")],
+		"r1.5", "r1", 15, "delta"), PLATFORM, false, all_there)
+	check(replay.older and replay.fetches.is_empty(), "an older delta of the same base is not installed")
+	var unsigned_age: LauncherPlan = LauncherPlan.make(installed, manifest(packs, "r0"), null, PLATFORM, false, all_there)
+	check(unsigned_age.older, "a manifest made before the serial counts as serial 0")
+	var same: LauncherPlan = LauncherPlan.make(installed, base_10, manifest([entry("code", "code-2", "indemma.pck")],
+		"r2", "r1", 20, "delta"), PLATFORM, false, all_there)
+	check(not same.older, "the same serial is the same release (a repair may run)")
+	var went_back: Dictionary = on_delta.manifest.duplicate(true)
+	went_back["serial"] = 10
+	went_back["newest"] = 20
+	var after_back: LauncherPlan = LauncherPlan.make(ReleaseManifest.parse(JSON.stringify(went_back)), base_10,
+		manifest([entry("code", "code-15", "indemma.pck")], "r1.5", "r1", 15, "delta"), PLATFORM, false, all_there)
+	check(after_back.older, "after Go back the newest still counts: a release between is not installed")
+	var newer: LauncherPlan = LauncherPlan.make(installed, manifest(packs, "r3", "", 30, "base"), null, PLATFORM, false,
+		all_there)
+	check(not newer.older and newer.manifest["newest"] == 30, "a newer base is installed")
+	var swapped: LauncherPlan = LauncherPlan.make(null, manifest(packs, "r2", "r1", 20, "delta"), null, PLATFORM, false,
+		all_there)
+	check("of kind delta" in "; ".join(swapped.problems), "a delta's manifest served as the base is refused")
+	var base_as_delta: LauncherPlan = LauncherPlan.make(null, base_10, manifest(packs, "r3", "r1", 30, "base"),
+		PLATFORM, false, all_there)
+	check(str(base_as_delta.manifest["release"]) == "r1" and "of kind base" in "; ".join(base_as_delta.notes),
+		"a base's manifest served as the delta is ignored")
 
 
 func reads_urls() -> void:
@@ -148,7 +199,7 @@ func reads_urls() -> void:
 ## executable, "code" the code pack, the rest packs. `lie_about` names a pack whose file does not match its sha256;
 ## `signed_with` another key signs it (null: unsigned).
 func write_release(folder: String, release: String, base: String, files: Dictionary, lie_about: String = "",
-		sign: bool = true, signed_with: CryptoKey = null) -> void:
+		sign: bool = true, signed_with: CryptoKey = null, serial: int = 0) -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	var packs: Array[Dictionary] = []
 	for name: String in files:
@@ -164,6 +215,9 @@ func write_release(folder: String, release: String, base: String, files: Diction
 	var data: Dictionary = {"schema": 1, "release": release, "platform": PLATFORM, "packs": packs}
 	if not base.is_empty():
 		data["base"] = base
+	if serial > 0:
+		data["serial"] = serial
+		data["kind"] = "delta" if not base.is_empty() else "base"
 	write_manifest(folder, JSON.stringify(data), sign, signed_with)
 
 
@@ -290,13 +344,14 @@ func installs_end_to_end() -> void:
 
 	await stops_a_switch_that_cannot_finish(install, base, d5)
 	finishes_a_broken_switch(install)
+	undoes_a_switch_that_cannot_finish(install)
 
 
 func stops_a_switch_that_cannot_finish(install: String, base: String, delta: String) -> void:
 	write(install.path_join(".update/packs/playdata.pck.new"), "playdata six")
 	DirAccess.make_dir_recursive_absolute(install.path_join("packs/blocked/held"))
 	write(install.path_join(".update/switch.json"), JSON.stringify({"moves": [{"from": ".update/packs/playdata.pck.new",
-		"to": "packs/blocked", "keep": ""}], "remove": [], "manifest": {}}))
+		"to": "packs/blocked", "keep": ""}], "remove": [], "manifest": {"release": "r-blocked"}}))
 	var stopped: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base),
 		LauncherFolderSource.new(delta), PLATFORM, false)
 	check(not stopped.ok and stopped.fetched.is_empty() and "Close the game" in "; ".join(stopped.refused),
@@ -364,15 +419,147 @@ func adopts_and_locks() -> void:
 	check_eq(Array(result.fetched), ["packs/playdata.pck", "packs/props.pck"], "only the rest is fetched")
 	check(not result.plan.restart, "an engine in place restarts nothing")
 
-	write(install.path_join(".update/lock"), "1")
-	var locked: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base), null,
-		PLATFORM, false)
+	var other: int = OS.create_process("sleep", ["120"])
+	write(install.path_join(".update/lock"), str(other))
+	var second: LauncherInstaller = installer_of(install)
+	second.launcher_name = "sleep"
+	var locked: LauncherInstaller.Result = await second.install(LauncherFolderSource.new(base), null, PLATFORM, false)
 	check(not locked.ok and "another launcher" in "; ".join(locked.refused), "a second launcher is refused: %s"
 		% "; ".join(locked.refused))
+	var not_a_launcher: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base),
+		null, PLATFORM, false)
+	check(not_a_launcher.ok, "a lock whose number now belongs to another program is taken (F4): %s"
+		% "; ".join(not_a_launcher.refused))
+	OS.kill(other)
 	write(install.path_join(".update/lock"), "999999999")
 	var stale: LauncherInstaller.Result = await installer_of(install).install(LauncherFolderSource.new(base), null,
 		PLATFORM, false)
 	check(stale.ok, "a lock whose launcher is gone is taken: %s" % "; ".join(stale.refused))
+
+
+## Two moves, the first done and the second blocked: the first is put back, the journal goes, the install is whole.
+func undoes_a_switch_that_cannot_finish(install: String) -> void:
+	var props_before: String = installed_text(install, "packs/props.pck")
+	write(install.path_join(".update/packs/props.pck.six"), "props six")
+	write(install.path_join(".update/packs/playdata.pck.six"), "playdata six")
+	DirAccess.make_dir_recursive_absolute(install.path_join("packs/blocked/held"))
+	var manifest_now: Variant = JSON.parse_string(installed_text(install, ReleaseManifest.PATH))
+	var data: Dictionary = manifest_now
+	data["release"] = "r6"
+	write(install.path_join(".update/switch.json"), JSON.stringify({"moves": [
+		{"from": ".update/packs/props.pck.six", "to": "packs/props.pck", "keep": ".previous/packs/props.pck"},
+		{"from": ".update/packs/playdata.pck.six", "to": "packs/blocked", "keep": ""}], "remove": [], "manifest": data}))
+	var said: String = installer_of(install).finish_switch()
+	check("Nothing changed" in said and "Close the game" in said, "a switch that cannot finish is undone: %s" % said)
+	check_eq(installed_text(install, "packs/props.pck"), props_before, "the move already done is put back")
+	check_eq(installed_text(install, ".update/packs/props.pck.six"), "props six", "its file waits in .update/ for Retry")
+	check_eq(ReleaseManifest.read(install).release, "r5", "the manifest still names the release it was")
+	check(not FileAccess.file_exists(install.path_join(".update/switch.json")), "and the journal is gone (whole again)")
+	for path: String in [".update/packs/props.pck.six", ".update/packs/playdata.pck.six", "packs/blocked/held",
+			"packs/blocked"]:
+		DirAccess.remove_absolute(install.path_join(path))
+
+
+## An older signed release served again is not installed; Go back keeps the newest (the 2026-12-01 review, F1).
+func refuses_older_releases() -> void:
+	var install: String = test_path("launcher-older")
+	var base: String = releases.path_join("s-base")
+	write_release(base, "s1", "", {"engine": "engine s", "code": "code s1", "props": "props s1"}, "", true, null, 10)
+	var delta: String = releases.path_join("s-delta")
+	write_release(delta, "s2", "s1", {"props": "props s2"}, "", true, null, 20)
+	var installer: LauncherInstaller = installer_of(install)
+	await installer.install(LauncherFolderSource.new(base), null, PLATFORM, false)
+	var first: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base),
+		LauncherFolderSource.new(delta), PLATFORM, false)
+	check(first.ok and ReleaseManifest.read(install).newest == 20, "the base, then its delta install; newest 20: %s"
+		% "; ".join(first.refused))
+	var no_delta: String = releases.path_join("s-empty")
+	DirAccess.make_dir_recursive_absolute(no_delta)
+	var gone: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base),
+		LauncherFolderSource.new(no_delta), PLATFORM, false)
+	check(gone.ok and gone.fetched.is_empty() and gone.plan.older, "the delta 'not there' does not take the install back")
+	check_eq(installed_text(install, "packs/props.pck"), "props s2", "the delta's pack stays")
+	var old_delta: String = releases.path_join("s-delta-old")
+	write_release(old_delta, "s1.5", "s1", {"props": "props s1.5"}, "", true, null, 15)
+	var replay: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base),
+		LauncherFolderSource.new(old_delta), PLATFORM, false)
+	check(replay.ok and replay.fetched.is_empty() and ReleaseManifest.read(install).release == "s2",
+		"an older signed delta served again is not installed")
+	check_eq(installer.go_back(), "", "Go back goes through")
+	var back: ReleaseManifest = ReleaseManifest.read(install)
+	check(back.release == "s1" and back.newest == 20, "Go back keeps the newest (20): %s %d" % [back.release, back.newest])
+	var between: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base),
+		LauncherFolderSource.new(old_delta), PLATFORM, false)
+	check(between.ok and between.fetched.is_empty() and ReleaseManifest.read(install).release == "s1",
+		"and after it a release below the newest is not installed either")
+
+
+## The 2026-12-01 review's mediums: an up-to-date start writes nothing (F9), a base without its manifest plays the install
+## (F10), an unusable journal is dropped (F13), a removal is not switched with automatic off (F8), unticking
+## "Update automatically" mid-download holds the update back (F7), no switch under a running game (F3).
+func guards_and_holds() -> void:
+	var base: String = releases.path_join("r1")
+	var install: String = test_path("launcher-mediums")
+	var installer: LauncherInstaller = installer_of(install)
+	check((await installer.install(LauncherFolderSource.new(base), null, PLATFORM, false)).ok, "r1 installs")
+	var data: Dictionary = JSON.parse_string(installed_text(install, ReleaseManifest.PATH))
+	data["marker"] = 1
+	write(install.path_join(ReleaseManifest.PATH), JSON.stringify(data))
+	var same: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(base), null, PLATFORM, false)
+	check(same.ok and "marker" in installed_text(install, ReleaseManifest.PATH),
+		"an up-to-date start writes no manifest (F9)")
+	check(not FileAccess.file_exists(install.path_join(".update/switch.json")), "nor a journal")
+
+	var empty: String = releases.path_join("m-empty")
+	DirAccess.make_dir_recursive_absolute(empty)
+	var mid_publish: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(empty), null, PLATFORM,
+		false, true, true)
+	check(not mid_publish.ok and mid_publish.unreachable, "a base without its manifest, a whole install there, is "
+		+ "'unreachable' (play the install, F10): %s" % "; ".join(mid_publish.refused))
+
+	write(install.path_join(".update/switch.json"), JSON.stringify({"moves": [], "remove": [], "manifest": {}}))
+	check_eq(installer.finish_switch(), "", "a journal without a release in its manifest is dropped (F13)")
+	check_eq(ReleaseManifest.read(install).release, "r1", "and nothing is written over the installed manifest")
+	write(install.path_join(".update/switch.json"), JSON.stringify({"moves": [{"from": "../x", "to": "packs/x.pck"}],
+		"remove": [], "manifest": {"release": "r9"}}))
+	check_eq(installer.finish_switch(), "", "a journal with a path out of the install is dropped")
+	check(not FileAccess.file_exists(install.path_join(".update/switch.json")), "its file gone")
+
+	var dropping: String = releases.path_join("m-drop")
+	write_release(dropping, "r1", "", {"engine": "engine one", "code": "code one", "playdata": "playdata one"})
+	var offered: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(dropping), null, PLATFORM,
+		false, false)
+	check(offered.pending and offered.plan.fetches.is_empty(), "with automatic off, a removal alone is offered (F8)")
+	check(FileAccess.file_exists(install.path_join("packs/props.pck")), "and nothing is switched")
+
+	var two: String = releases.path_join("m-two")
+	write_release(two, "r2", "", {"engine": "engine one", "code": "code one", "playdata": "playdata two",
+		"props": "props two"})
+	var untick: Callable = func(_index: int, _fetch: LauncherPlan.Fetch, _part: String) -> void: installer.hold_back = true
+	installer.fetching.connect(untick)
+	var held: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM, false)
+	installer.fetching.disconnect(untick)
+	check(held.pending and held.fetched.size() == 1, "unticked during the first download: that one finishes, no more "
+		+ "(F7): %d fetched" % held.fetched.size())
+	check_eq(ReleaseManifest.read(install).release, "r1", "and nothing is switched")
+	installer.hold_back = false
+
+	var game: int = OS.create_process("sleep", ["120"])
+	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nsleep\n" % game)
+	var under_game: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM,
+		false)
+	check(not under_game.ok and "game is running" in "; ".join(under_game.refused),
+		"no switch while the game runs (F3): %s" % "; ".join(under_game.refused))
+	check_eq(ReleaseManifest.read(install).release, "r1", "the install stays")
+	check("game is running" in installer.go_back() or installer.previous_release().is_empty(),
+		"nor a Go back")
+	write(install.path_join(LauncherInstaller.GAME_MARK), "%d\nindemma.x86_64\n" % game)
+	var crashed: LauncherInstaller.Result = await installer.install(LauncherFolderSource.new(two), null, PLATFORM, false)
+	check(crashed.ok and ReleaseManifest.read(install).release == "r2",
+		"a mark whose number is another program's (the game crashed) does not count: %s" % "; ".join(crashed.refused))
+	OS.kill(game)
+	check(LauncherInstaller.process_named(OS.get_process_id(), OS.get_executable_path().get_file()),
+		"this process is named as its executable")
 
 
 func goes_back() -> void:
