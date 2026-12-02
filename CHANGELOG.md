@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — A gate's fence and a town's fence stand as tall as the fence along the side (2 m, the user's MAPEDIT.901), from one table
+
+## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)
+
+## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)
+
+## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)
+
+## 2026-12-02 — Secret doors get one drawer whose cover goes the moment the way is found (not yet used in rooms)
+
+## 2026-12-02 — The bake writes one record per way through a side (window, leaf, cover, frame, states), the one source the game's door drawer will read
+
 ## 2026-12-02 — A way up in a cave now ends at the floor above wherever the cave's floor rises under it.
 
 ## 2026-12-02 — A ladder into a hand-placed space (the Grave Vault's, the Barracks') stands where its words put it again, its trapdoor with it.
@@ -285,15 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Windows and dialogs use larger text (18 titles, 14 text, 13 controls) and 28 px buttons; the in-play HUD keeps its small text. A window taller than the screen scrolls its body. The shop shows Buy N with the total beside the count, and Log off says Rent and log off.
 
 ## 2026-11-30 — Recorded the user's choice for Rivendell: a deeper gorge, with higher rims and a lower Bruinen, so the falls and rapids drop far more.
-
-## 2026-11-30 — Windows now fit beside the room info at 1280x800 even with a wide room panel; the shop, Keys and aliases and the account view narrow and reflow. Windows that narrow get a size button at the top right: small fits beside the room info, large may cover it (small by default in the game online, large offline and before login).
-
-## 2026-11-30 — Added the asset census (tools/asset_census.py): for every store file, whether the game can need it and why, with a report of what a release could leave out.
-
-## 2026-11-30 — Filed FEAT.442, an illustrated newcomer guide shown while the first start prepares its shaders.
-
-## 2026-11-30 — The project is officially named Indemma (logo in tengwar); recorded how the store splits and how releases update.
-
-## 2026-11-30 — Filed FIX.740: a landing that cannot bring the user's checkout along must say so loudly.
-
-## 2026-11-30 — Changed: one more code folder (the app) is strictly typed (no behaviour change).
