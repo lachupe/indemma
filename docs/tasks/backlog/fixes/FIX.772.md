@@ -83,3 +83,6 @@ G1 (branch fix/772-guild-count): picking a row sets Practise [N] to one (was all
   every session); more than one session asks first on the button itself ("Spend N sessions? Press again"), a changed
   count drops the question; the separate Practise once button is gone (Practise [N] at one is it). The per-row
   Practise buttons stay as the row's quick once. Tests: trade_windows_smoke (count 1, the ask, once at one press).
+LO1 (branch fix/772-logoff-words): where there is no inn, the words say Disconnect from MUME leaves the character in
+  the game where it stands, where it can still be attacked; Disconnect stands left of Cancel, never where a primary
+  does, and Cancel has the keyboard (the default). Tests: log_off_smoke, window_frame_smoke.
