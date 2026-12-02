@@ -179,6 +179,9 @@ phase=fetch
 cd "$here" && git fetch -q origin || fail "fetch"
 if (( resume )) && [[ ! -d "$wt" ]]; then fail "resume: no landing worktree $wt"; fi
 if [[ ! -d "$wt" ]]; then
+  # FIX.789: no new landing worktree (4-7 GB) and so no bake under the disk floor (DISK_FLOOR_GB, machine.conf).
+  source "$here/tools/lib/disk_floor.sh"
+  disk_floor_ok "$here" "package $name (its landing worktree)" || fail "disk floor: under DISK_FLOOR_GB free"
   git worktree add -q -B "land/$name" "$wt" origin/main && (cd "$wt" && tools/worktree_setup.sh > "$log_dir/setup.log" 2>&1) || fail "landing worktree"
 fi
 cd "$wt" || fail "landing worktree"

@@ -197,7 +197,7 @@ ADR_INDEX = """# ADRs
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/adr_index.py")
 
     def setUp(self):
@@ -378,6 +378,45 @@ class LandShTest(LandBase):
         text = self.origin_changelog()
         self.assertIn("One (T.3)", text)
         self.assertIn("Two (T.4)", text)
+
+
+class LandFromSha(LandBase):
+    """FIX.789: `land.sh --sha=SHA --name=NAME` from the shared checkout makes its landing worktree only once it is first in
+    the queue and the disk floor holds, lands, and removes the worktree (2026-12-01: queued landings each held a 4-7 GB
+    worktree while they waited, and the disk filled)."""
+
+    def made(self, name):
+        return Path(self.main.parent, f"{self.main.name}-{name}-landing")
+
+    def branch_sha(self):
+        wt = self.worktree("s")
+        self.commit(wt, "from sha\n\nChangelog: From a sha (T.9)", sha_dot_txt="s")
+        return git(wt, "rev-parse", "HEAD").stdout.strip()
+
+    def test_lands_from_the_shared_checkout_and_removes_its_worktree(self):
+        sha = self.branch_sha()
+        done = self.land(self.main, f"--sha={sha}", "--name=x1", "--gate", DISK_FREE_GB="500")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("From a sha (T.9)", self.origin_changelog())
+        self.assertFalse(self.made("x1").exists(), "the landing worktree is removed once landed")
+
+    def test_under_the_disk_floor_no_worktree_is_made(self):
+        sha = self.branch_sha()
+        done = self.land(self.main, f"--sha={sha}", "--name=x2", "--gate", DISK_FREE_GB="5", DISK_FLOOR_GB="40")
+        self.assertEqual(done.returncode, 6, done.stdout + done.stderr)
+        self.assertIn("DISK FLOOR", done.stderr)
+        self.assertFalse(self.made("x2").exists())
+
+    def test_no_worktree_while_it_waits_in_the_queue(self):
+        sha = self.branch_sha()
+        lock = self.main / ".git/landing-queue.lock"
+        holder = subprocess.Popen(["flock", str(lock), "sleep", "20"])
+        self.addCleanup(holder.kill)
+        time.sleep(0.5)
+        done = self.land(self.main, f"--sha={sha}", "--name=x3", "--gate", "--queue-wait=0", DISK_FREE_GB="500")
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("no worktree made yet", done.stdout)
+        self.assertFalse(self.made("x3").exists(), "nothing made while another landing holds the queue")
 
 
 class MainMovedByABakeInput(LandBase):

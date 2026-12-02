@@ -87,6 +87,10 @@ than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots.
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
 Batched by default: a starting package takes every waiting line of the queue into itself (one bake), and
 `tools/landing_queue.py add NAME BRANCH...` puts branches into the line that already waits; `--alone` keeps a package apart.
+`add` starts the queue when no package runs (FIX.789; `--no-start` only queues; `landing_queue.py start` starts it later).
+To land one branch at a SHA, run `tools/land.sh --sha=SHA --name=NAME --session=... --gate` from the shared checkout: it makes
+its worktree only once it is first in the queue, never one per waiting landing. Under `DISK_FLOOR_GB` free (machine.conf,
+default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
 The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
 file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
 **Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about half a minute)
