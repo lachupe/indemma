@@ -8,6 +8,8 @@ the map-wide pass of FIX.52. Nothing of it runs at load time: what it writes are
     tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json] [--dry-run] [--force]
     tools/place_by_hand.py check tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json]
     tools/place_by_hand.py check --drift [SPEC]      # every spec of tools/place_by_hand/ (or SPEC): where it and the layer disagree
+    tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS [--carry] [--dry-run]   # tools/hand_move.py: a move
+                                                     # carries the river points, portals and rows tied to the room
 
 The layer is overlay schema 4 (FEAT.83, src/shared/map/space_schema.gd): a room's line in the world is its `position`, in a
 space its `local` ({"space": the space's id, "at", "was"}), a size made in a space says `"in": "local"`; a space names
@@ -970,6 +972,9 @@ def drift_all(overlay, only=None):
 
 
 def main(arguments):
+    if arguments and arguments[0] == "move":  # a move carries what is tied to the room (FIX.791 step 8)
+        import hand_move  # noqa: PLC0415
+        sys.exit(hand_move.main(arguments[1:]))
     if len(arguments) < 1 or arguments[0] not in ("apply", "check"):
         sys.exit(__doc__)
     flags = [argument for argument in arguments[1:] if argument.startswith("--")]
