@@ -27,6 +27,7 @@ way down each had to be found and moved by hand.
 """
 from __future__ import annotations
 
+import copy
 import glob
 import json
 import os
@@ -34,7 +35,11 @@ import re
 import sys
 from dataclasses import dataclass, field
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for bake/
+from bake import hand_layers  # noqa: E402  (the one reader of the hand layers, BAKE.8)
+from bake import paths as store_paths  # noqa: E402
+
+ROOT = store_paths.ROOT
 OVERLAYS = ("data", "overlays")
 SPECS = ("tools", "place_by_hand")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -93,6 +98,16 @@ def load(root: str, *parts: str):
         return json.load(handle)
 
 
+def hand(root: str, name: str) -> dict:
+    """A hand layer (bake/hand_layers.py LAYERS name) of the checkout at `root`, read by its one reader; a copy, as
+    the reader caches what it returns."""
+    return copy.deepcopy(hand_layers.read(layer_path(root, name)))
+
+
+def layer_path(root: str, name: str) -> str:
+    return os.path.join(root, *OVERLAYS, hand_layers.LAYERS[name][0])
+
+
 def spec_files(root: str) -> list[str]:
     return sorted(glob.glob(os.path.join(root, *SPECS, "*.json")))
 
@@ -145,14 +160,14 @@ def ties(root: str, rooms: list[Room], keys: dict[str, str]) -> list[Tie]:
     moving_keys = {room.key for room in rooms}
     out: list[Tie] = []
 
-    rivers = load(root, *OVERLAYS, "rivers_hand.json")
+    rivers = hand(root, "rivers")
     for course in rivers.get("courses", []):
         hit = [index for index, point in enumerate(course.get("points", [])) if inside(point, boxes)]
         if hit:
             out.append(Tie("shift", "rivers_hand.json %s" % course.get("id"),
                            "%d of its points in the old cell" % len(hit), [(course["points"], index) for index in hit]))
 
-    layer = load(root, *OVERLAYS, "layout_hand.json")
+    layer = hand(root, "layout")
     for space_id, space in sorted(layer.get("spaces", {}).items()):
         for portal_key, portal in sorted((space.get("portals") or {}).items()):
             at = portal.get("at")
@@ -160,7 +175,7 @@ def ties(root: str, rooms: list[Room], keys: dict[str, str]) -> list[Tie]:
                 out.append(Tie("shift", "layout_hand.json %s portal %s" % (space_id, portal_key), "at %s" % at,
                                [(portal, "at")]))
 
-    readings = load(root, *OVERLAYS, "readings.json").get("rooms", {})
+    readings = hand(root, "readings").get("rooms", {})
     for key in sorted(moving_keys):
         for name, row in sorted((readings.get(key) or {}).items()):
             if isinstance(row, dict) and "side" in row:
@@ -186,7 +201,7 @@ def ties(root: str, rooms: list[Room], keys: dict[str, str]) -> list[Tie]:
         if named:
             out.append(Tie("hand", "sides_hand.json %s" % name, ", ".join(named)))
 
-    land = load(root, *OVERLAYS, "land_hand.json")
+    land = hand(root, "land")
     for section, rows in sorted(land.items()):
         if section == "open_water_sides" and isinstance(rows, dict):
             for room_id, sides in sorted(rows.items()):
@@ -207,7 +222,7 @@ def ties(root: str, rooms: list[Room], keys: dict[str, str]) -> list[Tie]:
                 kind = "hand" if section in LAND_SIDED else "travels"
                 out.append(Tie(kind, "land_hand.json %s %s" % (section, row.get("id")), section))
 
-    for row in load(root, *OVERLAYS, "heights_hand.json").get("statements", []):
+    for row in hand(root, "heights").get("statements", []):
         if {str(value) for value in row.get("rooms", [])} & ids:
             out.append(Tie("travels", "heights_hand.json %s" % row.get("id"), row.get("kind", "")))
     return out
@@ -221,22 +236,22 @@ def carry(root: str, found: list[Tie], vector, portal_keys: dict[str, str]) -> l
     """Shift every shift tie by the vector, in the overlay files and in the specs that state the same portal. The
     files written. `portal_keys`: overlay key -> map id, to find a portal in a spec (where it is said as map:<id>)."""
     written = []
-    if any(tie.where.startswith("rivers_hand.json") for tie in found if tie.kind == "shift"):
-        rivers = load(root, *OVERLAYS, "rivers_hand.json")
+    if any(tie.where.startswith(hand_layers.LAYERS["rivers"][0]) for tie in found if tie.kind == "shift"):
+        rivers = hand(root, "rivers")
         by_id = {course.get("id"): course for course in rivers.get("courses", [])}
         for tie in found:
-            if tie.kind == "shift" and tie.where.startswith("rivers_hand.json"):
+            if tie.kind == "shift" and tie.where.startswith(hand_layers.LAYERS["rivers"][0]):
                 course = by_id[tie.where.split(" ", 1)[1]]
                 for _, index in tie.points:
                     course["points"][index] = shifted(course["points"][index], vector)
-        path = os.path.join(root, *OVERLAYS, "rivers_hand.json")
+        path = layer_path(root, "rivers")
         with open(path, "w") as handle:
             handle.write(json.dumps(rivers, indent="\t", ensure_ascii=False) + "\n")
         written.append(path)
     portals = [tie for tie in found if tie.kind == "shift" and " portal " in tie.where]
     if portals:
         import place_by_hand  # noqa: PLC0415
-        place_by_hand.LAYER = os.path.join(root, *OVERLAYS, "layout_hand.json")
+        place_by_hand.LAYER = layer_path(root, "layout")
         layer = place_by_hand.load_layer()
         moves = []
         for tie in portals:
@@ -344,7 +359,7 @@ def main(arguments: list[str]) -> int:
         sys.exit(__doc__)
     ids = [place_by_hand.room_id(names[0])] + [place_by_hand.room_id(value) for value in flags.get("block", "").split(",") if value]
     keys = place_by_hand.stable_keys(ids)
-    layer = load(ROOT, *OVERLAYS, "layout_hand.json")
+    layer = hand(ROOT, "layout")
     rooms = []
     for room_id in ids:
         lines = [(path, line) for path, line in spec_lines(ROOT, room_id)
