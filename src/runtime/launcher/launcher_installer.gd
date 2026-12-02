@@ -95,6 +95,9 @@ var root: String = ""
 var current_plan: LauncherPlan = null
 ## One line per step, for the launcher's log and window.
 var said: PackedStringArray = []
+## How long to wait before reading a manifest and its signature again when they do not match (tests set 0).
+var signature_retry_s: float = 3.0
+
 ## The keys the manifests' signatures are checked with: the trusted list compiled in (tests set their own).
 var keys: Array[CryptoKey] = LauncherSignature.release_keys()
 ## () -> int: free bytes on the install's disk, -1 when unknown.
@@ -180,7 +183,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 		# Mid-publish (the manifest not up yet) is not a broken install: with a whole install, play it (F10).
 		_unreached = _unreached or whole_install
 	else:
-		var why: String = await _signature_problem(base, base_reply.body)
+		var why: String = await _signature_problem(base, base_reply)
 		if why.is_empty():
 			base_manifest = ReleaseManifest.parse(base_reply.body.get_string_from_utf8(), base.describe())
 		else:
@@ -204,7 +207,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 				else:
 					_say("note: " + unread)
 			_:
-				var why: String = await _signature_problem(delta, reply.body)
+				var why: String = await _signature_problem(delta, reply)
 				if not why.is_empty():
 					problems.append("the delta: " + why)
 				else:
@@ -333,22 +336,37 @@ func game_running() -> String:
 	return "the game is running from this folder (process %d): close it, then Retry to install the update" % pid
 
 
-## Why `body` (a manifest from `source`) is not to be trusted; "" when its signature is good.
-func _signature_problem(source: LauncherSource, body: PackedByteArray) -> String:
+## Why `manifest` (read from `source`) is not to be trusted; "" when its signature is good. A signature that does not
+## match is read again once with the manifest, after `signature_retry_s`: tools/release/publish.py puts the new
+## signature a moment before the new manifest, and a launcher reading in between holds a pair that does not match
+## (FEAT.424, decided 2026-12-02). When the second pair is good, `manifest.body` becomes the manifest read then.
+func _signature_problem(source: LauncherSource, manifest: LauncherSource.Reply) -> String:
 	if keys.is_empty():
 		return "this launcher holds no release key"
-	var reply: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX,
-		SIGNATURE_CAP)
-	if reply.found == LauncherSource.Found.MISSING:
-		_unsigned = true
-		return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST, LauncherSignature.SUFFIX]
-	if reply.found == LauncherSource.Found.FAILED:
-		_broke = true
-		_unreached = true
-		return "its signature cannot be read (%s)" % reply.why
-	if not LauncherSignature.verify(body, reply.body, keys):
-		return "%s: the manifest's signature is not good: refused" % source.describe()
-	return ""
+	for attempt: int in 2:
+		var reply: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX,
+			SIGNATURE_CAP)
+		if reply.found == LauncherSource.Found.MISSING:
+			_unsigned = true
+			return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST,
+				LauncherSignature.SUFFIX]
+		if reply.found == LauncherSource.Found.FAILED:
+			_broke = true
+			_unreached = true
+			return "its signature cannot be read (%s)" % reply.why
+		if LauncherSignature.verify(manifest.body, reply.body, keys):
+			return ""
+		if attempt == 1:
+			break
+		_say("note: %s: the manifest's signature does not match; reading both again" % source.describe())
+		var until: int = Time.get_ticks_msec() + int(signature_retry_s * 1000.0)
+		while Time.get_ticks_msec() < until:
+			await LauncherSource.next_frame()
+		var again: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST)
+		if again.found != LauncherSource.Found.THERE:
+			break
+		manifest.body = again.body
+	return "%s: the manifest's signature is not good: refused" % source.describe()
 
 
 ## Why the disk cannot take the plan's downloads, or "". A plain file needs about twice what is still to come; a file

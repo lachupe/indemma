@@ -81,6 +81,7 @@ func release(build: String, flat: String, name: String, serial: int, files: Dict
 func installer_of(install: String) -> LauncherInstaller:
 	var made := LauncherInstaller.new(install)
 	made.keys = [key]
+	made.signature_retry_s = 0.0
 	return made
 
 
