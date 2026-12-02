@@ -8,9 +8,9 @@ extends RefCounted
 ## screen. The caves since became the shell's dark rock, its 0.012 dark sheets and a lantern pool; the constant stayed, and it was the
 ## brightest large area of every cave picture (MAPEDIT.1251 at 97368, REQ-64 at 61: "some light still comes in in the far distance";
 ## the grey behind MAPEDIT.1257, 1261, REQ-33, REQ-69). The fog by depth paints far rock towards that colour, so a dark far wall was
-## drawn lighter with distance and the band kept its distance from the eye. Now the backdrop is DERIVED from the darkest rock the
-## shell is drawn in, lit by the underground fill alone (what MapLighting.flat_light() reads of the environment), and is a share
-## under it: fog under rock only ever darkens (tests/lighting_smoke.gd, "dark:").
+## drawn lighter with distance and the band kept its distance from the eye. Now the backdrop is derived (derived(), held to it by
+## lighting_smoke) from the darkest rock the shell is drawn in, lit by the underground fill alone (what MapLighting.flat_light()
+## reads of the environment), and is a share under it: fog under rock only ever darkens (tests/lighting_smoke.gd, "dark:").
 
 ## The darkest rock a cave shell is drawn in: a frame's `rock` (data/cave_shell_pilot.json; the shell's default, CaveShellFile.look_of(),
 ## is 6a6058, lighter). A frame given darker rock lowers this with it.
@@ -34,6 +34,13 @@ const UNSEEN_SHARE: float = 0.28
 const LANTERN: float = 0.6
 const LANTERN_FALLOFF: float = 0.55
 
+## What is behind the rooms under rock and under a roof, and the haze the far walls fade into: derived(BACKDROP_SHARE).
+const BACKDROP: Color = Color(0.0433, 0.0407, 0.0432)
+## The void down a shaft seen from over it: derived(BACKDROP_SHARE * VOID_SHARE).
+const VOID: Color = Color(0.0303, 0.0285, 0.0303)
+## A ceiling lost in darkness: derived(BACKDROP_SHARE * UNSEEN_SHARE).
+const UNSEEN: Color = Color(0.0121, 0.0114, 0.0121)
+
 ## `albedo` (sRGB) lit by an ambient fill of `strength` in `colour` (sRGB), as the screen shows it (sRGB): the renderer lights a
 ## surface's albedo by the ambient light in linear light, as flat_light() takes it (colour turned linear times its strength).
 static func lit(albedo: Color, colour: Color, strength: float) -> Color:
@@ -45,18 +52,9 @@ static func lit(albedo: Color, colour: Color, strength: float) -> Color:
 static func darkest_lit() -> Color:
 	return lit(DARKEST_ROCK, FILL_COLOR, FILL)
 
-## What is behind the rooms under rock and under a roof, and the haze the far walls fade into: a share under the darkest lit rock.
-static func backdrop() -> Color:
-	return _share(BACKDROP_SHARE)
-
-## The void down a shaft seen from over it.
-static func void_dark() -> Color:
-	return _share(BACKDROP_SHARE * VOID_SHARE)
-
-## A ceiling lost in darkness.
-static func unseen() -> Color:
-	return _share(BACKDROP_SHARE * UNSEEN_SHARE)
-
-static func _share(share: float) -> Color:
+## `share` of the darkest lit rock: what BACKDROP, VOID and UNSEEN are written as (MapLighting.SKIES is a constant, so they are
+## constants too; lighting_smoke's `dark:` checks hold each to its derivation, so a change of the rock, the fill or a share that
+## leaves them behind is red).
+static func derived(share: float) -> Color:
 	var rock: Color = darkest_lit()
 	return Color(rock.r * share, rock.g * share, rock.b * share)

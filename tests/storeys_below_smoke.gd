@@ -184,7 +184,7 @@ func run() -> void:
 	check(((app.lighting.target(RoomSky.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color).v < 0.08,
 		"and what stands behind the rooms is near black, darker than the rock")
 	# Through the character's eyes the storeys overhead are drawn too, and the room under the shaft has no ceiling.
-	window.set_eyes(true)
+	app.camera_controller.set_first_person(true)
 	await settle_scene()
 	check(drawn() == all, "Through the eyes, from the bottom, the storeys overhead are drawn too: %s" % [drawn()])
 	window.roofing.set_ceilings(true)
@@ -200,7 +200,7 @@ func run() -> void:
 			hung.append(id)
 	check(hung.is_empty(), "No room overhead shows a ceiling from under its floor: %s" % [hung])
 	window.roofing.set_ceilings(false)
-	window.set_eyes(false)
+	app.camera_controller.set_first_person(false)
 	await settle_scene()
 	check(drawn() == names("s-", ["B1", "B2", "B3", "B4"]), "and with the map's camera again the bottom alone: %s" % [drawn()])
 	await go("s-T2")
@@ -221,7 +221,7 @@ func run() -> void:
 	# Without the word: a storey alone, as before.
 	await go("c-T1")
 	check(not app.lighting.over_void and ((app.lighting.target(RoomSky.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color)
-		.v >= CaveLight.backdrop().v - 0.001, "In the cave without the word the backdrop is no darker than the rock's, as before")
+		.v >= CaveLight.BACKDROP.v - 0.001, "In the cave without the word the backdrop is no darker than the rock's, as before")
 	check(window.active_frame == &"cave" and drawn() == names("c-", ["T1", "T2"]), "On the cave's top its storey is drawn alone: %s" % [drawn()])
 	check(window.lowest_storey == layout.storey_of("c-T1") and window.surround.level == layout.storey_of("c-T1")
 		and window.drawn_storey == layout.storey_of("c-T1"), "kept, drawn and surrounded as its own storey")

@@ -64,48 +64,39 @@ signal settings_changed
 ## already brighter than this world.
 ##
 ## `zenith` and `horizon` are the dome's own colours. Under a roof or rock there is no dome,
-## and they are the backdrop's.
-static var SKIES: Dictionary = made_skies()
-
-## The skies, their dark parts read from CaveLight (FIX.796): under a roof and under rock the backdrop, the dome's colours and the
-## haze are CaveLight.backdrop(), derived from the darkest rock under the fill, never a number of their own.
-static func made_skies() -> Dictionary:
-	var dark: Color = CaveLight.backdrop()
-	var made: Dictionary = {
-		RoomSky.OPEN: {
-			"sun": 0.74, "sun_color": Color(0.99, 0.95, 0.85),
-			"ambient": 0.62, "ambient_color": Color(0.60, 0.64, 0.70),
-			"background": Color(0.19, 0.23, 0.25), "fog": 0.0, "fog_color": Color(0.22, 0.26, 0.28),
-			"lantern": 0.0, "darkness": 0.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 1.0,
-			"zenith": SkyModel.DAY_ZENITH, "horizon": SkyModel.DAY_HORIZON,
-		},
-		# A shop or a hall: daylight through a door and a window, and a hearth for the rest.
-		# Dimmer than outside and warmer, not dark -- somebody lives here. Behind it the same dark as under rock: a roof is
-		# no lighter behind than rock (in an instance the open sky's colours past its doors, target()).
-		RoomSky.ROOFED: {
-			"sun": 0.18, "sun_color": Color(0.99, 0.95, 0.85),
-			"ambient": 0.38, "ambient_color": Color(0.54, 0.51, 0.46),
-			"background": dark, "fog": 0.005, "fog_color": dark,
-			"lantern": 1.6, "darkness": 0.55, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.25,
-			"zenith": dark, "horizon": dark,
-		},
-		# Rock overhead. No sun, and no light that can be pointed at: the room is lit by a soft
-		# grey fill (CaveLight.FILL), enough to read the whole of it, and what the character carries
-		# (CaveLight.LANTERN) warms the middle. Whatever is behind the rooms -- the backdrop, and the haze
-		# the far walls fade into -- is CaveLight.backdrop(), under the darkest lit rock, so the far
-		# end of a hall only ever goes darker (MAPEDIT.1251, REQ-64).
-		RoomSky.UNDERGROUND: {
-			"sun": 0.0, "sun_color": Color(0.99, 0.95, 0.85),
-			"ambient": CaveLight.FILL, "ambient_color": CaveLight.FILL_COLOR,
-			"background": dark, "fog": 0.006, "fog_color": dark,
-			"lantern": CaveLight.LANTERN, "darkness": 1.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.0,
-			"zenith": dark, "horizon": dark,
-		},
-	}
-	for sky: String in made:
-		(made[sky] as Dictionary).make_read_only()
-	made.make_read_only()
-	return made
+## and they are the backdrop's. Their dark parts read from CaveLight (FIX.796): under a roof and under rock the backdrop, the dome's colours and the haze are
+## CaveLight.BACKDROP, derived from the darkest rock under the fill, never a number of their own.
+const SKIES: Dictionary = {
+	RoomSky.OPEN: {
+		"sun": 0.74, "sun_color": Color(0.99, 0.95, 0.85),
+		"ambient": 0.62, "ambient_color": Color(0.60, 0.64, 0.70),
+		"background": Color(0.19, 0.23, 0.25), "fog": 0.0, "fog_color": Color(0.22, 0.26, 0.28),
+		"lantern": 0.0, "darkness": 0.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 1.0,
+		"zenith": SkyModel.DAY_ZENITH, "horizon": SkyModel.DAY_HORIZON,
+	},
+	# A shop or a hall: daylight through a door and a window, and a hearth for the rest.
+	# Dimmer than outside and warmer, not dark -- somebody lives here. Behind it the same dark as under rock: a roof is
+	# no lighter behind than rock (in an instance the open sky's colours past its doors, target()).
+	RoomSky.ROOFED: {
+		"sun": 0.18, "sun_color": Color(0.99, 0.95, 0.85),
+		"ambient": 0.38, "ambient_color": Color(0.54, 0.51, 0.46),
+		"background": CaveLight.BACKDROP, "fog": 0.005, "fog_color": CaveLight.BACKDROP,
+		"lantern": 1.6, "darkness": 0.55, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.25,
+		"zenith": CaveLight.BACKDROP, "horizon": CaveLight.BACKDROP,
+	},
+	# Rock overhead. No sun, and no light that can be pointed at: the room is lit by a soft
+	# grey fill (CaveLight.FILL), enough to read the whole of it, and what the character carries
+	# (CaveLight.LANTERN) warms the middle. Whatever is behind the rooms -- the backdrop, and the haze
+	# the far walls fade into -- is CaveLight.BACKDROP, under the darkest lit rock, so the far
+	# end of a hall only ever goes darker (MAPEDIT.1251, REQ-64).
+	RoomSky.UNDERGROUND: {
+		"sun": 0.0, "sun_color": Color(0.99, 0.95, 0.85),
+		"ambient": CaveLight.FILL, "ambient_color": CaveLight.FILL_COLOR,
+		"background": CaveLight.BACKDROP, "fog": 0.006, "fog_color": CaveLight.BACKDROP,
+		"lantern": CaveLight.LANTERN, "darkness": 1.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.0,
+		"zenith": CaveLight.BACKDROP, "horizon": CaveLight.BACKDROP,
+	},
+}
 
 ## How much of the open sky a room under rock takes at a cave's mouth (mouth_share()), and one room
 ## further in; and how much of the sun's strength outside comes in as fill through the mouth, since the
@@ -288,7 +279,7 @@ const INSTANCE_FOG_BEGIN: float = 2.5
 const INSTANCE_FOG_DEPTH: float = 12.0
 ## Whether the character is in a space that shows what lies below (Storeys.below_shown(): a shaft seen down its void).
 ## Set by enter(). There what stands behind the rooms is no rock but the void (the picture of 2026-10-08: "the shaft is
-## a flat dark area, no depth"). The backdrop and the fog are CaveLight.void_dark(), under the rock's backdrop, and the fog by depth begins nearer and closes sooner (VOID_FOG_BEGIN,
+## a flat dark area, no depth"). The backdrop and the fog are CaveLight.VOID, under the rock's backdrop, and the fog by depth begins nearer and closes sooner (VOID_FOG_BEGIN,
 ## VOID_FOG_DEPTH against INSTANCE_FOG_BEGIN, INSTANCE_FOG_DEPTH), so that each level down the shaft is darker than
 ## the one over it and the bottom is nearly lost.
 var over_void: bool = false
@@ -597,13 +588,13 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				# sky's horizon: the sky seen through the mouth is the dome's, not the flat backdrop -- a dark
 				# band over the land outside, seen in first person.
 				var seen: float = clampf(mouth * 2.0, 0.0, 1.0)
-				lit["fog_color"] = CaveLight.backdrop().lerp(open_now["horizon"] as Color, seen)
+				lit["fog_color"] = CaveLight.BACKDROP.lerp(open_now["horizon"] as Color, seen)
 				lit["exposure"] = maxf(float(lit["exposure"]), float(open_now["exposure"]) * seen)
 			elif over_void:
 				# A shaft seen down its void (over_void): behind the rooms the void, not rock.
 				lit = lit.duplicate()
 				for key: String in ["background", "zenith", "horizon", "fog_color"]:
-					lit[key] = CaveLight.void_dark()
+					lit[key] = CaveLight.VOID
 			return lit
 		RoomSky.ROOFED:
 			var roof: Dictionary = (SKIES[RoomSky.ROOFED] as Dictionary).duplicate()

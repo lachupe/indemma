@@ -142,7 +142,7 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 ## space that shows what lies below. A room over a building covers it in place of a lid only on a storey up to this
 ## (MapBuildings.on_level(), MAPEDIT.33).
 func top_storey() -> int:
-	if window.eyes and window.catalogue != null and window.catalogue.rooms.has(window.current) \
+	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.rooms.has(window.current) \
 			and Storeys.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
 		return maxi(window.horizon.level, Storeys.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
 	return window.horizon.level
@@ -487,4 +487,4 @@ static func show_ceilings(window: MapWindow, roof: MapRoof, inside: bool) -> voi
 	for id: String in roof.rooms:
 		var view: MapRoomView = window.views.get(id) as MapRoomView if window != null else null
 		if view != null:
-			view.set_ceiling(window.ceilings_on() and inside and not roof.house_inside)     # the model is its ceiling (ADR 0093)
+			view.set_ceiling(window.ceilings_shown() and inside and not roof.house_inside)     # the model is its ceiling (ADR 0093)

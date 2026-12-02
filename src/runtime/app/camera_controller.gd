@@ -212,6 +212,16 @@ var _pose_unsaved: float = 0.0
 ## How long a tilt or a zoom stands before it is saved: a drag writes once, when it is over.
 const POSE_SAVE_AFTER: float = 1.5
 
+## What the camera is, for what is drawn (ViewRegime), told to the window: the one place it is decided. The eyes in first person;
+## otherwise the map camera's tilt and its distance from what it looks at say whether it looks down on the rooms or across them.
+func follow_regime() -> void:
+	var window: MapWindow = ports.map.window()
+	if window == null:
+		return
+	var rig: OrbitRig = ports.body.rig
+	var distance: float = rig.camera.global_position.distance_to(rig.look_point()) if rig.camera.is_inside_tree() else INF
+	window.set_view_regime(ViewRegime.of(ports.body.first_person(), rig.pitch, distance))
+
 ## The mode shown.
 func mode() -> StringName:
 	return ports.body.view_mode()
@@ -559,6 +569,7 @@ var _bounds_for: String = ""
 ## the combat camera's closest, eased out to the base afterwards and then snapped back in.
 func pace_zoom(delta: float) -> void:
 	keep_view(delta)
+	follow_regime()
 	third_keys.walker = walker
 	third_keys.frame(delta)
 	keep_overview()
@@ -668,10 +679,8 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.map.window().transparent_walls = false
 		# As far as the eyes see, the distant map beyond (MapWindow.EYES_REACH); and then the ceilings, over the
 		# rooms that are left: set first, they were built over the whole window only for most of it to go (75-85 ms
-		# against 23-37, the review of 2026-09-30). Those near the body at once, the rest over the next frames
-		# (WindowRoofs.set_ceilings()): all at once were still 57-63 ms in Bree.
-		ports.map.window().set_eyes(true)
-		ports.map.window().show_ceilings(true, true)
+		# against 23-37, the review of 2026-09-30). MapWindow.set_view_regime() keeps that order.
+		follow_regime()
 		ports.body.rig.set_process_unhandled_input(false)
 		ports.body.fps.enable(ports.body.ghost if ports.body_view.peeking else ports.body.actor, ports.body.rig.yaw)
 		ride_in(ports.body.ghost if ports.body_view.peeking else ports.body.actor)
@@ -710,8 +719,7 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.body.rig.set_process_unhandled_input(true)
 		ports.body.rig.update_camera()
 		ports.map.window().transparent_walls = _walls_before_fps
-		ports.map.window().show_ceilings(false)
-		ports.map.window().set_eyes(false)
+		follow_regime()
 		ports.body.actor.set_first_person(false)
 		ports.body.ghost.set_first_person(false)
 		ports.ui.hud.crosshair.visible = false

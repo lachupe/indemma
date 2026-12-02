@@ -724,6 +724,15 @@ func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 ## the surround's ground and the frame's land were sunlit past a hall's end. Under a roof the outside is lit where a way leads out
 ## to the open sky, and deep under rock it is not.
 func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	for written: Array in [[CaveLight.BACKDROP, CaveLight.BACKDROP_SHARE, "backdrop"],
+			[CaveLight.VOID, CaveLight.BACKDROP_SHARE * CaveLight.VOID_SHARE, "void"],
+			[CaveLight.UNSEEN, CaveLight.BACKDROP_SHARE * CaveLight.UNSEEN_SHARE, "unseen ceiling"]]:
+		var want: Color = CaveLight.derived(float(written[1]))
+		var got: Color = written[0]
+		check(absf(got.r - want.r) < 0.001 and absf(got.g - want.g) < 0.001 and absf(got.b - want.b) < 0.001,
+			"dark: the %s is its derivation from the darkest rock under the fill: %s, derived %s" % [written[2], got, want])
+	check(CaveLight.VOID.get_luminance() < CaveLight.BACKDROP.get_luminance() and CaveLight.UNSEEN.get_luminance() < CaveLight.VOID.get_luminance(),
+		"dark: the void is darker than the backdrop, an unseen ceiling darker still")
 	for sky: String in [RoomSky.ROOFED, RoomSky.UNDERGROUND]:
 		var made: Dictionary = MapLighting.SKIES[sky]
 		var rock: float = CaveLight.lit(CaveLight.DARKEST_ROCK, made["ambient_color"], float(made["ambient"])).get_luminance()
