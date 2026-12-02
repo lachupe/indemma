@@ -420,7 +420,18 @@
    "record": "data/world/edges.json.gz",
    "readers": [],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?DOOR_SWING\\b",
+     "allow": [
+      "src/runtime/rooms/room_doors.gd"
+     ],
+     "known": [
+      "src/runtime/rooms/inlay_door.gd"
+     ],
+     "removed_by": "FIX.794 (InlayDoor reads RoomDoors' swing)"
+    }
+   ],
    "guards": [],
    "drawn_check": "",
    "ticket": "FIX.794",
@@ -702,6 +713,32 @@
      "pattern": "^\\s*(const\\s+)?(DOOR_MOST|DOOR_LEAST|HOUSE_TALLEST)\\s*(:\\s*\\w+\\s*)?=\\s*[\\d.]",
      "known": [],
      "removed_by": "ADR 0215 slice 1 (SmialModel and side_small read the file)"
+    },
+    {
+     "pattern": "\\b4\\.15\\b",
+     "paths": [
+      "bake/*.py",
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "bake/folk.py",
+      "src/shared/core/folk_size.gd",
+      "src/shared/core/grid.gd",
+      "bake/grid.py",
+      "src/runtime/rooms/wall_pieces.gd"
+     ],
+     "known": [
+      "bake/coarse_bodies.py",
+      "bake/side_kits.py",
+      "src/runtime/rooms/map_roof.gd",
+      "src/runtime/rooms/portal_icon.gd",
+      "src/runtime/rooms/prop_wall_art.gd",
+      "src/runtime/rooms/room_build.gd",
+      "src/runtime/rooms/smial.gd",
+      "src/runtime/rooms/smial_model.gd",
+      "src/shared/map/wall_kit_rule.gd"
+     ],
+     "removed_by": "FIX.800 step 4 (the wall module's one home)"
     }
    ],
    "guards": [
@@ -927,6 +964,340 @@
    "state": "open"
   },
   {
+   "id": "door.size",
+   "sees": "how tall and wide a doorway, its lintel and its leaf are, per people (S1)",
+   "stage": "4 bake Godot steps",
+   "owner": "data/folk_sizes.json",
+   "record": "data/world/edges.json.gz doors[face].opening",
+   "readers": [
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "src/runtime/rooms/room_doors.gd",
+    "src/runtime/rooms/growth_doorway.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
+     "allow": [],
+     "known": [
+      "bake/side_frame.py",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/growth_doorway.gd",
+      "src/runtime/rooms/map_room_view.gd",
+      "src/runtime/rooms/portal_icon.gd"
+     ],
+     "removed_by": "FIX.794 (the opening size in the way record); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9; per-people sizes: a new ticket once the record carries them"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.794",
+   "state": "open"
+  },
+  {
+   "id": "figure.size",
+   "sees": "how tall a mob or player figure is drawn, by its kind, race and size words (S2)",
+   "stage": "game runtime",
+   "owner": "src/runtime/data/creature_catalogue.gd:size_of",
+   "record": "data/creature_catalogue.json (size_words, height), data/races.json",
+   "readers": [
+    "src/runtime/world/room_mobs.gd",
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/figure_pick.gd",
+    "src/runtime/bodies/social_billboard.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "SIZE_WORDS\\s*(:[^=]*)?=\\s*\\{",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [
+      "src/runtime/world/room_mobs.gd"
+     ],
+     "removed_by": "FIX.800 step 9 (the catalogue-null fallback of size_factor() and its table)"
+    },
+    {
+     "pattern": "(FIGURE_HEIGHT|DEFAULT_HEIGHT)\\s*(:\\s*\\w+)?\\s*=\\s*1\\.[78]",
+     "allow": [
+      "src/runtime/bodies/entity_view.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/hud/equipment_doll.gd",
+      "src/runtime/world/room_occupants.gd"
+     ],
+     "removed_by": "FIX.805 (EntityView.HEIGHT the one person height; picking reads the drawn AABB)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.805",
+   "state": "open"
+  },
+  {
+   "id": "room.water",
+   "sees": "whether a room is water, and which kind: still, deep, wadeable, under (S3)",
+   "stage": "1-2 hand and found layer",
+   "owner": "data/vocab/terrain_kinds.json",
+   "record": "data/vocab/terrain_kinds.json (water, water_and_under, water_still, open_water, water_deep_and_under)",
+   "readers": [
+    "bake/vocab.py",
+    "src/shared/core/vocab.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\\[(]\\s*[\\\"'](WATER|SHALLOW|RAPIDS|UNDERWATER)[\\\"']\\s*,\\s*[\\\"'](WATER|SHALLOW|RAPIDS|UNDERWATER)",
+     "allow": [
+      "src/shared/map/sky_rule.gd",
+      "src/runtime/rooms/room_hedges.gd",
+      "src/shared/map/one_way_kind.gd",
+      "src/runtime/world/water_reaches.gd",
+      "src/runtime/map/flee_risk.gd",
+      "src/shared/map/height/ground_height.gd",
+      "src/shared/map/room_ways.gd"
+     ],
+     "known": [
+      "bake/cave_shell/rooms.py",
+      "bake/city_ring.py",
+      "bake/coarse_bodies.py",
+      "bake/cover_stage.py",
+      "bake/instance_rules.py",
+      "bake/readings_sides.py",
+      "bake/room_floors.py",
+      "src/runtime/rooms/prop_land.gd",
+      "src/runtime/rooms/prop_slots.gd",
+      "src/runtime/world/place_cover.gd",
+      "src/shared/map/map_layout.gd",
+      "src/shared/map/path_rules.gd",
+      "src/shared/map/side_water.gd",
+      "src/shared/map/space_entries.gd",
+      "src/shared/map/water_flow.gd",
+      "src/shared/rooms/door_look.gd",
+      "src/shared/rooms/edge_rules.gd",
+      "tools/arrow_census.py",
+      "tools/frame_census.gd",
+      "tools/land_looks.py",
+      "tools/land_trench.py",
+      "tools/proofreading_rules.py",
+      "tools/readings_dryrun_heights.py",
+      "tools/readings_land.py",
+      "tools/readings_stats.py",
+      "tools/rim_rocks_census.gd",
+      "tools/walk_depth.py"
+     ],
+     "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.800 step 5",
+   "state": "open"
+  },
+  {
+   "id": "label.screen_size",
+   "sees": "how many pixels a word, icon or marker takes at a distance and zoom (S4; S10's exit words range, room_exits.gd and far_ways.gd, belongs here)",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/label_kinds.gd:pixels_per_unit",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/nameplate.gd",
+    "src/runtime/bodies/steady_label.gd",
+    "src/runtime/bodies/readable_size.gd",
+    "src/runtime/bodies/social_billboard.gd",
+    "src/runtime/bodies/cast_ring.gd",
+    "src/runtime/bodies/ground_items_view.gd",
+    "src/runtime/world/place_label_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "tan\\(deg_to_rad\\(\\w+\\.fov\\)",
+     "allow": [
+      "src/runtime/bodies/label_kinds.gd",
+      "src/runtime/world/camera_rig.gd",
+      "src/runtime/world/wall_fade.gd"
+     ],
+     "known": [
+      "src/runtime/bodies/cast_ring.gd",
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/bodies/nameplate.gd",
+      "src/runtime/bodies/readable_size.gd",
+      "src/runtime/bodies/social_billboard.gd",
+      "src/runtime/bodies/steady_label.gd",
+      "tools/animlab/lab.gd"
+     ],
+     "removed_by": "FIX.809 (one projection helper)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.809",
+   "state": "open"
+  },
+  {
+   "id": "figure.spot",
+   "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_floor.gd:clear_floor",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_mobs.gd",
+    "src/runtime/features/notable_mobs.gd",
+    "src/shared/map/room_layout.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "const (BAND_PIECE_HEIGHT|BAND_PIECE_RADIUS|BAND_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN)\\b",
+     "allow": [
+      "src/runtime/features/notable_mobs.gd",
+      "src/runtime/world/room_occupants.gd"
+     ],
+     "known": [
+      "src/runtime/world/room_mobs.gd"
+     ],
+     "removed_by": "FIX.806 (RoomMobs uses the live placer's floor rule and keeper_spot)"
+    },
+    {
+     "pattern": "func taken_in\\(",
+     "allow": [
+      "src/runtime/features/notable_mobs.gd"
+     ],
+     "known": [
+      "src/runtime/world/room_mobs.gd"
+     ],
+     "removed_by": "FIX.806"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.806",
+   "state": "open"
+  },
+  {
+   "id": "sight.in_the_way",
+   "sees": "what between the camera and the figure is cleared, and how wide (S7)",
+   "stage": "game runtime",
+   "owner": "src/runtime/ground/sight_cone.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/world/sight_clear.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/chamber.gd",
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "const (AT_EYE|BODY_MID|MIDDLE)\\s*:\\s*float",
+     "allow": [
+      "src/runtime/ground/sight_cone.gd"
+     ],
+     "known": [
+      "src/runtime/rooms/model_sight.gd",
+      "src/runtime/world/sight_clear.gd"
+     ],
+     "removed_by": "FIX.808 (one cone; a deliberate difference becomes a named class in SightCone)"
+    }
+   ],
+   "guards": [
+    "tests/landscape_view_rules_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.808",
+   "state": "open"
+  },
+  {
+   "id": "room.deck",
+   "sees": "whether a room is a deck over water and its deck's height (S8)",
+   "stage": "2 found layer",
+   "owner": "src/shared/map/map_presentation.gd:waterfront_deck",
+   "record": "data/overlays/readings_place.json; data/overlays/readings.json; shipped to the bake as `decks` (planned, bake/steps/bake_facts.gd)",
+   "readers": [
+    "bake/water_bake.py",
+    "bake/dock_water.py",
+    "bake/frame_land.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "DOCK_WORDS",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [
+      "bake/dock_water.py",
+      "bake/frame_land.py",
+      "bake/water_bake.py",
+      "bake/water_verdict.py"
+     ],
+     "removed_by": "FIX.807 (the bake reads the shipped decks, not the name regex)"
+    },
+    {
+     "pattern": "DECK_OVER_WATER\\s*=",
+     "paths": [
+      "bake/*.py",
+      "src/shared/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/land_codecs.gd"
+     ],
+     "known": [
+      "bake/land_codecs.py"
+     ],
+     "removed_by": "FIX.807 (land_codecs.py may stay if a parity test holds it)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.807",
+   "state": "open"
+  },
+  {
+   "id": "tree.size",
+   "sees": "how tall a tree is drawn, by where it grows: room, wood, side band, lone (S9)",
+   "stage": "game runtime",
+   "owner": "planned: one table per growth class beside NatureKit's catalogue",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/terrain_dressing.gd",
+    "src/runtime/rooms/canopy_wood.gd",
+    "src/runtime/rooms/band_growth.gd",
+    "src/runtime/rooms/side_dressing.gd",
+    "src/runtime/rooms/feature_dressing.gd",
+    "bake/side_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "const (MAX_TREE_HEIGHT|LONE_TALL|BAND_TREES|BAND_TALLEST)\\b|\\\"(lone_tree|forest_edge)\\\":\\s*\\(",
+     "allow": [],
+     "known": [
+      "bake/canyon_dress.py",
+      "bake/side_compose.py",
+      "bake/side_pieces.py",
+      "src/runtime/rooms/band_growth.gd",
+      "src/runtime/rooms/canopy_wood.gd",
+      "src/runtime/rooms/terrain_dressing.gd",
+      "tools/feature_catalogue.py"
+     ],
+     "removed_by": "FIX.810 (a step of FIX.798: the size half of its tree tables)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FIX.810; FIX.798",
+   "state": "open"
+  },
+  {
    "id": "room.masonry",
    "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), and the cut kit that dresses it",
    "stage": "overlay resolve",
@@ -995,5 +1366,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 24
+ "unchecked_ceiling": 32
 }

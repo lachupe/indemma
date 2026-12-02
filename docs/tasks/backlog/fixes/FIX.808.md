@@ -1,0 +1,76 @@
+---
+id: "FIX.808"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.808 — What clears between the camera and the figure: one sight rule, not five tests
+## Goal and scope
+
+One fact, one writer. The player sees the fact below; more than one code path decides it today, and the drift counts show each side being fixed alone when something breaks (the user, 2026-12-02: "I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks.").
+
+Done looks like: one owner (named below), every copy deleted or calling it, and a forbid test in docs/contracts/facts.json that fails when a copy comes back.
+
+From the one-writer sweep 2, 2026-12-02; registry row sight.in_the_way (state open, copies listed as `known`). Source: storage/one-writer-1202/SWEEP2.md, finding S7.
+
+Fact and owner: sight.in_the_way (new row in docs/contracts/facts.json; `python3 tools/facts.py who sight.in_the_way`)
+
+## Sweep finding S7 (copied from SWEEP2.md)
+
+- Fact (player): when his figure is behind something, what fades or vanishes (a roof, a tree's leaves, a bush, a wall, a
+  way-in model, the land) and how much of it; and what stays and hides him.
+- Candidate owner: src/runtime/ground/sight_cone.gd SightCone ("the one test of it (FIX.672)") with one figure-middle and one
+  cone per view, its shader twin in palette.gdshaderinc; every other test reads it.
+- Copies (each a different geometry and a different figure point):
+  - src/runtime/ground/sight_cone.gd:14-18 RADIUS 6.0 at the figure, AT_EYE 0.15, CORE 0.6: lids (MapRoof.blocks(),
+    map_roof.gd:1428) and leaves (palette_canopy.gdshader foliage_amount(), "this rule written out; change one, change the other").
+  - src/runtime/world/sight_clear.gd:17-23 MIDDLE 0.85, RADIUS 1.6, AT_EYE 0.15, CORE 0.75, SPARE 0.35, a tilt switch: every
+    palette-drawn opaque thing (palette.gdshaderinc sight_cleared(), "the shader's rule written out ... change one, change the other").
+  - src/runtime/rooms/model_sight.gd:10 BODY_MID 0.9 (aimed at, not 0.85) + src/runtime/rooms/portal_icon.gd:111,1564 blocks():
+    the model's box with MARGIN 0.3 then its triangles: way-in and building models.
+  - src/runtime/rooms/chamber.gd:103 fades(): walls by the side's plane (camera and figure on opposite sides) and screen share
+    FADE_SHARE 0.055 of FADE_HEIGHT 3.2; driven by src/runtime/world/wall_fade.gd.
+  - src/runtime/world/world_terrain.gd:198-286 the land's own sight marks/texture ("The land is not palette-drawn: it has its
+    own cut", sight_clear.gd:9).
+  - (MapWindow.ceilings_on() as a camera test: AUDIT F5, FIX.796 step 2; not repeated.)
+- Effect: a bush (SightClear, 1.6 wide, aimed at 0.85) and a tree crown over it (SightCone, 6 wide) clear different holes round
+  the same figure; a tower model clears only when its triangles cross the line to 0.9. The user's 2026-11-27 words on the cone
+  ("NOT remove the things behind the player figure and on the sides") were applied to SightCone only.
+- Drift: sight_cone.gd 0 lone / sight_clear.gd 8 lone / 2 together (SightCone is newer; SightClear kept moving alone).
+- Proposed row: {"id": "sight.in_the_way", "sees": "what between the camera and the figure is cleared, and how wide",
+  "owner": "src/runtime/ground/sight_cone.gd (+ its shader twin, held by tests/landscape_view_rules_smoke.gd)", "readers":
+  ["src/runtime/rooms/map_roof.gd", "src/runtime/world/sight_clear.gd", "src/runtime/rooms/portal_icon.gd",
+  "src/runtime/rooms/chamber.gd", "src/runtime/world/world_terrain.gd"], "forbid": [{"pattern":
+  "const (AT_EYE|BODY_MID|MIDDLE)\\s*:\\s*float", "allow": ["src/runtime/ground/sight_cone.gd"], "known":
+  ["src/runtime/world/sight_clear.gd", "src/runtime/rooms/model_sight.gd"]}]}. A deliberate difference (walls by plane) becomes a
+  named class in SightCone, not a second rule.
+
+## Acceptance
+
+- The owner above is the only place that decides the fact; the copies listed are deleted or read it.
+- The forbid pattern of row sight.in_the_way has an empty `known` list and passes.
+- A drawn check (a test that reads what is drawn) for the fact is named in the row's `drawn_check`.
+- Rooms the player sees: pictures of the rooms named above before and after, read by the picture verifier.
+
+## Validation
+
+Named: `python3 tools/facts.py check`, tests/test_fact_owners.py, plus the guards the owner file already has; quick_gate; a picture check on the rooms that show the fact. NO SLOT is incomplete, never a pass.
+
+## Decisions and evidence
+
+- Who deletes: new ticket (camera/see-through; no FIX.79x). FIX.796 step 2 only removes the ceilings' camera test.
+
+Proposed fix: one owner, the copies deleted, the forbid test above. Evidence: storage/one-writer-1202/SWEEP2.md (S7); main at fdebc2276.
+
+## Handoff / resume
+
+Updated: 2026-12-02 (CET)
+Commit: none (filed from the one-writer sweep 2)
+Implemented: nothing yet; the registry row sight.in_the_way lists the copies.
+Validation: none
+Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
+Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.
