@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — A way up in a cave now ends at the floor above wherever the cave's floor rises under it.
+
+## 2026-12-02 — A ladder into a hand-placed space (the Grave Vault's, the Barracks') stands where its words put it again, its trapdoor with it.
+
+## 2026-12-02 — Ways up and down are placed once by the bake, so a hole and its stair or ladder are always in the same place.
+
 ## 2026-12-02 — Hand map edits are named by their day as 2026MMDD, so a batch's day can no longer pass for a ticket number
 
 ## 2026-12-02 — The tools and the game now agree on which hand rows are valid, checked on shared rows
@@ -291,9 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Filed FIX.740: a landing that cannot bring the user's checkout along must say so loudly.
 
 ## 2026-11-30 — Changed: one more code folder (the app) is strictly typed (no behaviour change).
-
-## 2026-11-30 — The Zone cards' paintings and the area music are now part of the game's own files (a store pack), so a release shows the paintings without MMapper's folder.
-
-## 2026-11-30 — Added: the dialogs review (docs/reviews) and its nine tickets (FIX.739, FEAT.431-438).
-
-## 2026-11-30 — Changed: a trouble's card opens beside its row in the column, covering no other row.
