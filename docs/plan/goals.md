@@ -28,7 +28,7 @@ Each joins the root-cause ticket that removes its cause; a topic closes when its
 |---|---|---|---|
 | Caves | ways up and down steps 3-7 (beside pairs under rock, supports, openings on land, arrival, the census as the gate); flicker and torn lids; light | FIX.795, FIX.796 steps 3-4 | Caves |
 | Walls and miniatures | one owner per stretch of side (S3), the closed-side check for mouths and frames; miniatures' walls and ground | FIX.793 S3, FIX.799, blocks B6/B7 folded into FIX.793 | Cities |
-| Doors | a door opens and its wall goes with it; one key for a way's state | FIX.794 (bake side: Cities; the game's one leaf drawer: Caves) | Cities, Caves |
+| Doors | the cover of a secret way goes away as soon as it is discovered (the user, 2026-12-02); a door drawn where the map has one, its leaf swung by its state; one key for "discovered" and "open" | FIX.794 (bake side: Cities; the game's one leaf drawer: Caves) | Cities, Caves |
 | Houses | the house sides (landed, denser version queued); bigger houses up close with the door cap (the user's picture call); the five fronts with no house (18265 W, 21446 E, 5284 N, 7816 E, 972 W) | FEAT.271, MAPEDIT.1322-1327, FIX.793 T4 | Blue Mountains |
 | Models | a building's model chosen by its words and the hand, not a hash; hand models drawn; FEAT.393's design | FIX.797 (visible part first: steps 4+3, then 5+7) | Blue Mountains |
 | Terrain and land | heights against the words (summits, flat hills, Bree hill), hand heights held, cliffs drawn | FIX.798 steps 4+5, then 2+3 | UI Fixes |

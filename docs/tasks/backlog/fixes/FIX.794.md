@@ -234,6 +234,13 @@ round it), 1247 (6169, wall with an opening and no door), 1250 (117079, east bro
 - MAPEDIT.642 (117954): the cavern's sides are closed rock in today's data; "north fully accessible" (11-14) is not
   reproducible from data. Needs one fresh picture; the way is a slope portal: up-down.
 
+## The user's words on the goal (2026-12-02)
+
+"The cover of the secret should go away as soon as its discovered." So the test of FIX.794 is what the player sees: a secret
+way is drawn as the wall (its cover) until the character has discovered it; from the moment it is discovered, the cover is
+gone and the way shows (a door where MUME has one, its leaf swung by open or shut). "Discovered" is the player's knowledge
+(`found`), keyed the same way as the way's state (section "One key for a way's state").
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
