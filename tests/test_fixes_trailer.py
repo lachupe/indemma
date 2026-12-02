@@ -23,6 +23,25 @@ def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
+
+# FIX.791 step 10: a landing queues its tickets for pictures under <storage>/verify-queue; these tests land fixture commits,
+# so storage is a scratch folder (subprocesses inherit it), never the machine's own.
+_STORAGE = None
+
+
+def setUpModule():
+    global _STORAGE
+    import os as _os
+    import tempfile as _tempfile
+    _STORAGE = _tempfile.TemporaryDirectory()
+    _os.environ["MUME_STORAGE"] = _STORAGE.name
+
+
+def tearDownModule():
+    import os as _os
+    _os.environ.pop("MUME_STORAGE", None)
+    _STORAGE.cleanup()
+
 class FixesTrailerTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()

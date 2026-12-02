@@ -22,6 +22,25 @@ import verify_tickets  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
 
+
+# FIX.791 step 10: a landing queues its tickets for pictures under <storage>/verify-queue; these tests land fixture commits,
+# so storage is a scratch folder (subprocesses inherit it), never the machine's own.
+_STORAGE = None
+
+
+def setUpModule():
+    global _STORAGE
+    import os as _os
+    import tempfile as _tempfile
+    _STORAGE = _tempfile.TemporaryDirectory()
+    _os.environ["MUME_STORAGE"] = _STORAGE.name
+
+
+def tearDownModule():
+    import os as _os
+    _os.environ.pop("MUME_STORAGE", None)
+    _STORAGE.cleanup()
+
 class TheRepositorysRecords(unittest.TestCase):
     def test_no_record_past_landing_without_evidence(self):
         found = task_index.evidence_problems(task_index.load(ROOT), ROOT)
