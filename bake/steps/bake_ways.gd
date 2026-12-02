@@ -7,7 +7,10 @@ extends SceneTree
 # every end of every way up or down, the place the rules gave it; the world bake's Python stages then fit a way down on its final
 # plate and seat a cave's way in its hollow through bake/way_records.py, and the game reads the result.
 #
-#   ./run.sh --headless --script bake/steps/bake_ways.gd -- --map=MAP.xml --out=FILE.json.gz [--shell-rooms=FILE.json]
+#   ./run.sh --headless --script bake/steps/bake_ways.gd -- --map=MAP.xml --out=FILE.json.gz --edges=EDGES.json.gz [--shell-rooms=FILE.json]
+#
+# --edges: this bake's edge table (bake/steps/bake_edges.gd); the "sides" section (FIX.794: every way through a side, WaySides) is made
+# from it. Without it, BakeFolder's edges.json.gz; none there: exit 1 (a file without its sides would leave the game's doors undrawn).
 #
 # --shell-rooms: the rooms the cave shell draws (python3 -m bake.way_records shell-rooms, on this bake's edge table); without it, those
 # of BakeFolder's cave_shell.bin.
@@ -42,7 +45,11 @@ func run() -> void:
 		return
 	var counts: Dictionary = {}
 	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
-	var text: String = JSON.stringify({"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends}, "", false)
+	var sides: Variant = _sides(laid.catalogue.layout, counts)
+	if sides == null:
+		quit(1)
+		return
+	var text: String = JSON.stringify({"schema": WayRecords.SCHEMA, "tool": "bake/steps/bake_ways.gd", "ends": ends, "sides": sides}, "", false)
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var written := FileAccess.open(out, FileAccess.WRITE)
 	if written == null:
@@ -56,8 +63,29 @@ func run() -> void:
 	var by: PackedStringArray = []
 	for key: Variant in keys:
 		by.append("%s %d" % [key, counts[key]])
-	print("bake_ways: %d rooms' ways (%s) -> %s (%.1f s)" % [ends.size(), ", ".join(by), out, (Time.get_ticks_msec() - started) / 1000.0])
+	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), ((sides as Dictionary)["rows"] as Dictionary).size(), ", ".join(by), out, (Time.get_ticks_msec() - started) / 1000.0])
 	quit(0)
+
+## The "sides" section (FIX.794 step 1): {"schema", "rows": {edge key: row}} of every way through a side, WaySides.rows() of the edge
+## table --edges names (BakeFolder's when not given); null, said, where there is none. `counts` gets the rows by kind ("side " first).
+static func _sides(layout: MapLayout, counts: Dictionary) -> Variant:
+	var path: String = BakeLoad.argument("edges")
+	if path.is_empty():
+		path = BakeFolder.named("edges.json.gz")
+	if not FileAccess.file_exists(path):
+		push_error("bake_ways: no edge table at %s (--edges=)" % path)
+		return null
+	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
+	var table: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if path.ends_with(".gz") \
+			else bytes.get_string_from_utf8())
+	if not table is Dictionary or not (table as Dictionary).get("edges") is Array:
+		push_error("bake_ways: %s is no edge table" % path)
+		return null
+	var kinds: Dictionary = {}
+	var rows: Dictionary = WaySides.rows(layout, (table as Dictionary)["edges"], kinds)
+	for kind: Variant in kinds:
+		counts["side " + str(kind)] = kinds[kind]
+	return {"schema": WaySides.SCHEMA, "rows": rows}
 
 ## {room: {"up" | "down": record}} of every room with a way up or down: the ways its exits show, placed together as its view asks for
 ## them, and each other way it has (a hidden one, a space's entrance asked for alone) as a caller asking for it alone gets it.

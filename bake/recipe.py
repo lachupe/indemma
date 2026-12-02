@@ -104,10 +104,11 @@ def ledges(map, land, out):
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out]
 
 
-def ways(map, land, out, shell):
-    """The way records planned on stage 1's land (FIX.795: bake/steps/bake_ways.gd), the cave shell's rooms as `shell` names them."""
+def ways(map, land, out, shell, edges):
+    """The way records planned on stage 1's land (FIX.795: bake/steps/bake_ways.gd), the cave shell's rooms as `shell` names them; the ways
+    through a side (FIX.794, the "sides" section) of this bake's edge table `edges`."""
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
-            "--shell-rooms=%s" % shell]
+            "--shell-rooms=%s" % shell, "--edges=%s" % edges]
 
 
 def main(argv=None):
@@ -126,7 +127,7 @@ def main(argv=None):
     for name in ("map", "land", "out"):
         three.add_argument("--" + name)
     four = sub.add_parser("ways")
-    for name in ("map", "land", "out", "shell"):
+    for name in ("map", "land", "out", "shell", "edges"):
         four.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
@@ -139,7 +140,7 @@ def main(argv=None):
         for name, line in inputs(a.map, a.work, a.facts_out):
             print("%s\t%s" % (name, " ".join(shlex.quote(word) for word in line)))
     elif a.what == "ways":
-        print("\n".join(ways(a.map, a.land, a.out, a.shell)))
+        print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges)))
     else:
         print("\n".join(ledges(a.map, a.land, a.out)))
     return 0

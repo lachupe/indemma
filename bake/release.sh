@@ -184,7 +184,7 @@ if (( probe )); then
       pledges=("ledges=$probed/ledges.json")
       # FIX.795: the way records on that land too (their own Godot step), the cave shell's rooms from the probe's edge table
       python3 -m bake.way_records shell-rooms "--edges=$probed/edges.json.gz" "--map=$map" "--out=$probed/shell_rooms.json" > "$probed/step6w.log" 2>&1 \
-        && mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pk/land" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json") \
+        && mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pk/land" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" "--edges=$probed/edges.json.gz") \
         && nice -n "$NICE" "${ways_command[@]}" >> "$probed/step6w.log" 2>&1 \
         || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step6w.log" | sed 's/^/      /' >&2; exit 1; }
       pledges+=("ways=$probed/ways.json.gz")
@@ -336,7 +336,7 @@ step 6 "ledge courses on that land" "${ledge_command[@]}"
 # cave shell seats them (bake/way_records.py), into the world's ways.json.gz
 ways="$work/ways.json.gz" shell_rooms="$work/shell_rooms.json"
 step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$work/edges.json.gz" "--map=$map" "--out=$shell_rooms"
-mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$ways" "--shell=$shell_rooms")
+mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$ways" "--shell=$shell_rooms" "--edges=$work/edges.json.gz")
 step 6 "way records on that land" "${ways_command[@]}"
 if (( run && from <= 7 )) && [[ "$start1" != skip ]]; then   # a rerun from 8 has no stage-1 run to name
   landrun="$(run_of "$work/step5.log")"

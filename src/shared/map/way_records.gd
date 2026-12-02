@@ -69,6 +69,11 @@ static func of(catalogue: Object) -> WayRecords:
 		catalogue.set_meta(&"way_records", read())
 	return catalogue.get_meta(&"way_records") as WayRecords
 
+## The ways through a side of `catalogue`'s map (FIX.794, the "sides" section): edge key -> row (WaySides), SHARED, read only. The game's
+## one drawer of a way's leaf, cover and frame reads them here.
+static func sides(catalogue: Object) -> Dictionary:
+	return of(catalogue).side_rows
+
 ## Drops the records kept on `catalogue` (a bake step that wrote them anew).
 static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(&"way_records"):
@@ -89,6 +94,8 @@ static func read(named: String = "") -> WayRecords:
 		push_warning("WayRecords: %s is not a way records file of schema %d" % [named, SCHEMA])
 		return file
 	file.rooms = (doc as Dictionary).get("ends", {})
+	var sides: Variant = (doc as Dictionary).get("sides", {})
+	file.side_rows = (sides as Dictionary).get("rows", {}) if sides is Dictionary else {}
 	file.found = true
 	return file
 
@@ -100,6 +107,8 @@ var path: String = ""
 var found: bool = false
 ## room -> {"up" | "down" -> the end's record}
 var rooms: Dictionary = {}
+## edge key -> the way through a side's row ("sides" section, FIX.794: WaySides, bake/steps/bake_ways.gd)
+var side_rows: Dictionary = {}
 var _anchors: Dictionary = {}
 var _lock := Mutex.new()
 
