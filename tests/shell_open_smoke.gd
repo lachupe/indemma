@@ -23,15 +23,16 @@ func run() -> void:
 			mesh.mesh.surface_set_material(0, plain)
 		shell.add_child(mesh)
 		meshes.append(mesh)
-	WindowRoofs.open_shell(shell, true, 7.5)
+	WindowRoofs.open_shell(shell, true, 4.1)
 	check(shell.visible, "an opened shell stays drawn")
 	var faded := meshes[0].material_override as ShaderMaterial
 	check(faded != null and faded.shader == Palette.FADE_SHADER, "a palette mesh of an opened shell wears its faded twin, its own stone colours")
 	check(faded != null and float(faded.get_shader_parameter("opacity")) < 1.0, "an opened shell's walls are see-through")
 	check(float(meshes[0].get_instance_shader_parameter("cut_y")) == 7.5, "an opened shell is cut above the floor's lid height")
+	check(is_equal_approx(float(meshes[0].get_instance_shader_parameter("cut_below")), 4.15), "an opened shell's base over the floor is cut away")
 	check(meshes[1].material_override is BaseMaterial3D and (meshes[1].material_override as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED,
 		"a plain mesh of an opened shell is see-through")
-	WindowRoofs.open_shell(shell, true, 11.0)
+	WindowRoofs.open_shell(shell, true, 7.6)
 	check(float(meshes[0].get_instance_shader_parameter("cut_y")) == 11.0, "the cut follows the character's floor")
 	WindowRoofs.open_shell(shell, false, 0.0)
 	check(meshes[0].material_override == painted and meshes[1].material_override == null, "a closed shell has its own materials back")

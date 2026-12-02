@@ -15,10 +15,12 @@ uniform float opacity : hint_range(0.0, 1.0) = 0.24;
 // Over this height (world metres) nothing is drawn: an opened mountain's lid over the character (WindowRoofs.open_shell());
 // far above anything else.
 instance uniform float cut_y = 1.0e6;
+// Under this height nothing is drawn: an opened mountain's base over the hall's floor; far below anything else.
+instance uniform float cut_below = -1.0e6;
 
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	if (world.y > cut_y) {
+	if (world.y > cut_y || world.y < cut_below) {
 		discard;
 	}
 	vec4 albedo = palette_albedo(UV);

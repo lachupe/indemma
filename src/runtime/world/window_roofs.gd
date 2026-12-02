@@ -374,17 +374,20 @@ func update_shells(eye: Vector3) -> void:
 			open_shell(shell, false, 0.0)
 	var floor_y: float = current.global_position.y if current != null else eye.y
 	for shell: Node3D in hidden:
-		open_shell(shell, true, floor_y + LID_OVER)
+		open_shell(shell, true, floor_y)
 	hidden_shells = hidden
 
 ## How far over the character's floor an opened shell is cut (its lid gone above): over a body's head and a hall's door.
 const LID_OVER: float = 3.4
 ## How much of an opened shell's walls shows.
-const SHELL_ALPHA: float = 0.35
+const SHELL_ALPHA: float = 0.6
+## How far over the character's floor an opened shell's base is cut away (the user, 2026-12-02: "yes, 60% and drop the base"):
+## its ground plate lay over the hall's floor as a faint film.
+const BASE_UNDER: float = 0.05
 ## Opens a shell (open: each mesh drawn in its own material's see-through twin, Chamber.translucent_copy() as a faded
 ## wall's, cut above `cut_y` by palette_fade's instance uniform) or closes it again (its own materials back, kept as meta
 ## "shell_own").
-static func open_shell(shell: Node3D, open: bool, cut_y: float) -> void:
+static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not open:
@@ -400,7 +403,8 @@ static func open_shell(shell: Node3D, open: bool, cut_y: float) -> void:
 			mesh.set_meta("shell_open", true)
 			mesh.material_override = Palette.faded(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
 				else MaterialLibrary.see_through(own, SHELL_ALPHA)
-		mesh.set_instance_shader_parameter(&"cut_y", cut_y)
+		mesh.set_instance_shader_parameter(&"cut_y", floor_y + LID_OVER)
+		mesh.set_instance_shader_parameter(&"cut_below", floor_y + BASE_UNDER)
 
 ## The props of a room that enclose its middle from the floor to over a body's head and stand SHELL_TALL or more: the
 ## room is inside them. Found once a view (its meta "shells").
