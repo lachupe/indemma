@@ -1103,17 +1103,23 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
                 stands.append((mask, float(np.median(fine[d0:d1, c0:c1])), str(oid) == str(m["room"])))
         before = fine[j0:j1, i0:i1].copy()
         part_ = None if canyon is None else canyon_sunk(canyon[j0:j1, i0:i1], fine[j0:j1, i0:i1], door_floor(plate))
-        if banked:
+        hill = not banked and mouth_relief.hill_first(m, plate, before, win, box)
+        if hill:        # FEAT.305, Fable 2026-12-02: a hillside way on land too low for a bare opening: the knoll, nothing else tried
+            new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
+                                            roof[j0:j1, i0:i1], part_, others)
+            row["hill"] = True
+        elif banked:
             new, bits, row, footprint = lay_bank(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, w_, roof[j0:j1, i0:i1], part_)
         else:
             new, bits, row, footprint = lay(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, band, parts, roof[j0:j1, i0:i1],
                                             part_, others)
         rise = mouth_relief.rise_of(new, before, door_floor(plate)) if new is not None else 0.0
-        flat = new is not None and "unlaid" not in row and m["value"] in RAISING and not shut and mouth_relief.alone_at(m, plate, before, win, box, rise)
-        if mouth_relief.HILLS_ON_FLAT and m["value"] in RAISING and not shut and mouth_relief.hillside(m) \
+        flat = not hill and new is not None and "unlaid" not in row and m["value"] in RAISING and not shut and \
+            mouth_relief.alone_at(m, plate, before, win, box, rise)
+        if not hill and mouth_relief.HILLS_ON_FLAT and m["value"] in RAISING and not shut and mouth_relief.hillside(m) \
                 and (flat or (band and row.get("unlaid") == UNLAID["tear"])):
-            # MAPEDIT.574: the words say a hill: on flat land, or where a lip on the side line would tear it (12836 S), a small rounded
-            # natural hill (a hump, no lip, its own E21 range) instead
+            # MAPEDIT.574: the words say a hill: alone on flat land (a crawl opening's; the others were laid so first: hill_first()), or
+            # where a lip on the side line would tear it (12836 S), a small rounded natural hill (a hump, no lip, its own E21 range) instead
             new, bits, row, footprint = lay(dict(m, value="hump", hill=True), plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, False, parts,
                                             roof[j0:j1, i0:i1], part_, others)
             row["hill"] = True

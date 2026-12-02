@@ -106,3 +106,24 @@ Verdict c (failed verification, still open): Mouth pipeline landed (1e0eca0a0, 8
 - 118877 E is laid by the bake as a bare opening (its land not "alone on flat land"); the knoll does not touch it. Its portal box is
   the bare opening's look: left open (FEAT.305's record asks whether a hillside way on such low land takes the knoll instead).
 - 118575's blocky frame (p1_natural_rock_arch) is the frame model's own shape, not changed here.
+
+## Fable 2026-12-02: hillside ways on land too low for a bare opening (Fable's decision, not the user's)
+
+> 2026-12-02, Fable (user away): a way the reading sets into a hillside (mouth_relief.hillside()) takes FEAT.305's knoll wherever its
+> land is too low for a bare opening, decided before the bare lay, one definition in mouth_relief.py shared with the census. 118877 E:
+> knoll 5.3 x 14 x 12 in place of the proud square liner. Only hillside ways; other bare openings unchanged, counted. Same branch and
+> trial as FEAT.305, 118877 E in the pictures; fallback if it still reads boxy or massive: the small closed rock. Liner-only restyle
+> refused (a frame set into nothing fails FIX.548's acceptance).
+
+Built on fix/mouth-hills-305 (2026-12-02): "too low" is mouth_relief.low_for_bare() (no relief_behind() in the band the mouth faces:
+FLAT_LAND's 75th percentile 3.0, over the bare opening's top 2.7), asked by lay_all() before any lay (hill_first(): hillside, not shut, no
+hand's site, no water room, no crawl opening) and by tools/entrance_report.py --census (low_of(), outside the laid footprint and raise).
+Map-wide count on main's shipped world (925d2c9e6), ways that change:
+- bare opening -> knoll (this rule): 7 (106051 W, 106433 W, 118877 E, 2034 S, 2547 N, 7285 E, 99965 E); other bare openings on land
+  too low, unchanged and counted: 4 (116953 W, 120256 E, 6057 N, 7972 N).
+- small closed rock -> knoll (HILLS_ON_FLAT): up to 29 hillside ways now unlaid "raised alone on flat land" (among them 13045 S, 880 S),
+  and up to 5 "would tear the land" (12836 S lays; 114131 W, 118212 N, 119025 W, 8301 N untried read-only).
+- Total up to 41 (over 25: picture a sample besides 118877 E, 880 S, 13045 S, 12836 S).
+118877 E read-only (its own bare mound taken down to the land round it, an estimate of the land before it): bare 3.1 x 18 x 16 -> knoll
+5.3 x 14 x 14, front at the floor; a neighbour's cone holds the knoll's front 4 units at 4.6 (a short level shelf beside the opening:
+watch for it in the pictures).

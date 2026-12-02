@@ -214,6 +214,34 @@ class Hill(unittest.TestCase):
                 self.assertLessEqual(float(step[both].max()), ml.KNOLL_STEEP + 0.1, "no straight side behind the face: " + key)
             self.assertLess(float((over[up] > 0.9 * over.max()).mean()), 0.2, "a crown, no level top: " + key)
 
+    def test_a_hillside_way_on_land_too_low_for_a_bare_opening_takes_the_knoll_first(self):
+        """FIX.548's 118877 E (Fable, 2026-12-02): land past the side 1.8 over the floor is no flat round (its median over FLAT_LAND's 1.5),
+        so the bare opening was laid and stood proud with nothing behind it; with no relief behind the side (low_for_bare()) a hillside
+        way is laid straight into the knoll. Another way there keeps its bare opening (counted by the census, never changed)."""
+        _ex, ny = grid()
+        land = np.where(ny > 5.5, 16.8, 15.0)
+        out, along = (ny - 5.5) * ml.CELL, (_ex - 5.0) * ml.CELL
+        self.assertFalse(mr.flat_round(land - 15.0, out, along))
+        self.assertTrue(mr.low_for_bare(land - 15.0, out, along))
+        row, laid, _fine, _before = lay_all("outcrop", land, look={"set_into": "hillside"})
+        self.assertEqual((laid, row.get("hill"), row.get("bare")), (1, True, None), row)
+        row, laid, _fine, _before = lay_all("outcrop", land, look={"set_into": "ground", "words": "a small cave"})
+        self.assertEqual((laid, row.get("hill"), row.get("bare")), (1, None, True), row)
+
+    def test_low_for_bare_is_the_relief_behind_rule_and_the_census_reads_it(self):
+        ex, ny = grid()
+        out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+        flat = np.zeros(SHAPE)
+        bank = np.where((out > 4.0) & (np.abs(along) <= 6.0), mr.FLAT_LAND[1] + 0.5, 0.0)
+        self.assertTrue(mr.low_for_bare(flat, out, along))
+        self.assertFalse(mr.low_for_bare(bank, out, along), "a bank behind the side holds the opening")
+        mine = (out > 2.0) & (out < 6.0) & (np.abs(along) < 3.0)
+        raised = (out > 2.0) & (out < 12.0) & (np.abs(along) < 6.0)
+        own = np.where(raised, 3.0, 0.0)            # the opening's own mound is no relief to hold it
+        self.assertTrue(entrance_report.low_of(own, out, along, mine, raised))
+        self.assertEqual(entrance_report.low_of(own, out, along, mine, raised), mr.low_for_bare(own, out, along, mine | raised))
+        self.assertFalse(entrance_report.low_of(np.maximum(own, bank * (out > 12.0)), out, along, mine, raised))
+
     def test_only_this_ways_hill_words_make_a_hill(self):
         """The reading's `set_into` decides; the way's words only where it set the way into nothing (118841 E: a cottage's door "close by
         the base of a boulder-covered hill" is no hillside cave)."""
