@@ -37,6 +37,7 @@ import re
 
 from land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
 from bake import canyon_gorge, lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake import sky as room_sky  # noqa: E402
 from bake.grid import STEEP_MIN  # noqa: E402
 
 CANYON_FORMS = lexicon.CANYON_FORMS
@@ -47,7 +48,6 @@ RIM_LANDFORMS = ('cliff_top', 'trench_rim')
 NOT_BED = RIM_LANDFORMS + ('ledge',)            # on the rim or on the wall, never the bed
 # the rock family of the room's faces (land_world.rock(): lc-3 `rock`) that is earth, not rock: a brook's banks, a canyon's earth walls
 EARTH_ROCKS = ('clay', 'earth_bank', 'peat')
-INDOOR_TERRAINS = ('INDOORS', 'TUNNEL', 'CAVERN')
 WATER_TERRAINS = ('WATER', 'RAPIDS', 'UNDERWATER', 'SHALLOW')
 STEP = {'n': (0, 1), 'e': (1, 0), 's': (0, -1), 'w': (-1, 0)}
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
@@ -93,7 +93,7 @@ def _form(facts, room):
 def _outdoor(room):
     if room.reading:
         return is_outdoor(room)
-    return room.terrain not in INDOOR_TERRAINS
+    return not room_sky.covered(room_sky.of_room({'sky': room.sky, 'terrain': room.terrain or ''}))
 
 
 def _deathtrap(room):

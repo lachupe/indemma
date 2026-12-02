@@ -1,7 +1,0 @@
-{
- "what": "tools/dressing_census.gd's other_share per complex (FIX.537, ComplexRule): the share of a complex's walled rooms that are NOT in the complex's dressing (the natural rock by their own words or type, or left to their own words). A share, not a count, so that a map edit adding rooms does not move it. Only falls: lower it when a complex's stragglers are fixed; never raise it (a rise means a change let single rooms switch dressing again). A complex with no line of its own is held under default_max.",
- "other_share_max": {
-  "the Blue Mountains": 0.105
- },
- "default_max": 0.25
-}

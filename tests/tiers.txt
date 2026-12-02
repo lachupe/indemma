@@ -345,6 +345,7 @@ plain_roof_smoke fast
 # terrain_smoke: 388-600+ s under load (24,000 checks), 2026-10-04.
 terrain_smoke map timeout=1200
 room_materials_smoke fast
+masonry_rule_smoke fast
 wall_kits_smoke fast
 timber_doorway_smoke fast
 # Every GDScript file loads (parses and compiles): the quick gate's one Godot (tools/quick_gate.sh, 2026-10-07).
@@ -704,7 +705,7 @@ cave_shell_file_smoke fast
 keys_capture_smoke fast
 request_picture_smoke fast
 complex_rule_smoke fast
-dressing_ratchet_smoke map
+dressing_rule_smoke map
 chest_looks_smoke fast
 map_doors_smoke fast
 editor_kind_search_smoke fast
@@ -734,6 +735,11 @@ shell_open_smoke fast
 exact_hand_smoke fast
 way_records_smoke fast
 hand_parity_smoke fast
+way_object_smoke fast
+sky_parity_smoke fast
 folk_sizes_smoke fast
 way_sides_smoke fast
 building_front_row_smoke fast
+tt_language_smoke fast
+launcher_chunks_smoke fast
+course_heights_smoke fast

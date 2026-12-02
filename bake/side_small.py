@@ -518,7 +518,7 @@ def own_rows(rows, e, course):
 
 
 def twin_unseen(storeys, e, twin):
-    """The rooms of edge `e` with which no room of its twin edge `twin` is drawn (side_miniature.drawn_with(), `storeys` its storeys_of()):
+    """The rooms of edge `e` with which no room of its twin edge `twin` is drawn (side_miniature.drawn_with(), `storeys` its recorded_storeys()):
     a cellar drawn on its house's rectangle (6169 A Storage Cellar under 6168 A Cozy Bedroom) sees none of the house's walls on its line, and
     the house none of the cellar's."""
     from bake import side_miniature
@@ -544,7 +544,7 @@ def untwinned(sides, by_key, over, rooms=None, storeys=None):
     room's floor): the twin is under a model (under_model(): never laid) while their own room is not (Fornost Erain 3857's east, the twin of
     116181's west under the cottage model at 3856), or the twin's rooms stand more than FLOOR_AGREE under their room (below(), `rooms` {id:
     {floor}}: a tower's top 117951 over its inside 117950, whose walls stand at the inside's floor; not a room in the open air, aired(): the
-    land's), or the twin's rooms are not drawn with their room (twin_unseen(), `storeys` side_miniature.storeys_of(): another storey of one
+    land's), or the twin's rooms are not drawn with their room (twin_unseen(), `storeys` side_miniature.recorded_storeys(): another storey of one
     miniature). Only a side with a course or wall to lay (`blocker`): a reason's stays the twin."""
     rooms = rooms or {}
     return {k: {x: v for x, v in rec.items() if x != "same_as"} for k, rec in sides.items() if rec.get("same_as") and k in by_key and "blocker" in rec

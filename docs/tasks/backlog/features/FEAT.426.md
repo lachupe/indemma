@@ -38,6 +38,22 @@ native.sh's own checks (NEEDED, GLIBC); otool -L on macOS; the Windows load chec
 
 - 2026-11-30, the user asked how best to build static Qt for three platforms; this is the recommendation sent. ADR
   0182 holds Linux; its macOS and registry lines with this landing.
+- 2026-12-02: lachupe/indemma is public, so Mac runners are free. The user, asked whether to build macOS now, untested,
+  queued behind the first Linux/Windows release: "Yes, i am worried about the c++ libs and static qt though".
+  So the macOS work starts with a probe, not the release job: a workflow_dispatch job on macos-14 that (1) builds
+  static Qt Core universal (arm64;x86_64) and caches it, (2) builds libmume_core and the GDExtension against it,
+  (3) checks otool -L (system frameworks only), lipo -archs (both halves), exported symbols (no Qt symbols leak:
+  -fvisibility=hidden, an exported-symbols list), (4) loads the GDExtension in a headless Godot on the runner and runs
+  the core smokes (arm64 natively, x86_64 under Rosetta). Every failure is written down as found.
+  (5) The user, 2026-12-02: "I'll get someone with mac hardware, no worries. Just thought a quick test if the launcher
+  starts and applocation starts wouldn't hurt". So the probe also exports the app bundle and on the runner: starts the
+  launcher headless against a local test server (install and switch, as the Wine runs did), then starts the game
+  headless for a few seconds (--quit-after); best effort, a windowed start with a screencapture picture (the runner may
+  have no Metal: a failure there is noted, not a blocker). Real-screen testing: a person with a Mac (the user finds one). The probe's price
+  and result go to the user before the release job is built.
+  Known risks to look at first: Apple clang vs GCC-isms; libc++ availability against the deployment target
+  (std::format, std::filesystem); Qt Core's static frameworks (CoreFoundation, Foundation, IOKit, Security); Qt
+  symbols clashing with Godot's own; ad-hoc signing of the arm64 dylib.
 
 ## Handoff / resume
 
@@ -45,5 +61,6 @@ Updated: 2026-11-30 CET
 Commit: none
 Implemented: the plan (this record)
 Validation: none
-Next action: push the Linux and Windows builder images to the registry with FEAT.425; macOS when someone can test
+Next action: Linux and Windows builder images are in the registry (2026-12-02). macOS: the probe above, after the first
+Linux/Windows release (R2, FIX.760, the first tag)
 Blockers / unverified: none

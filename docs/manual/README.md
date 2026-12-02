@@ -28,6 +28,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 | a library or release checkout; put a model into the release, reserve or retire it (`assets.py`) | [store-and-machine.md](store-and-machine.md#the-library-and-the-release-set-assetspy) |
 | machine settings, Godot slots, `run.sh` flags, frame probes | [store-and-machine.md](store-and-machine.md) |
 | a short fps/GPU measurement (`perf_quick.sh`), a Tracy capture, gdlint in the gate | [profiling.md](profiling.md) |
+| ship to players: base release, update, bug fix, rollback, major release; where the launcher fetches | [releasing.md](releasing.md) |
 | test online with the user's character; take live UI pictures | [live-play.md](live-play.md) |
 | curate a zone's rooms: hand props, looks, kinds, murals, floors (recipes and lessons) | [curate-rooms.md](curate-rooms.md) |
 

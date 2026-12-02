@@ -481,35 +481,32 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 		room_patch if room_patch != null else {},
 	]:
 		merge_patch(result, patch)
-	# What the readings say the room's walls are made of, or who built it (TODO Y.21, MaterialRule.masonry_of()), sets its masonry over the
-	# region's and the terrain's ("the culture overrides the region's masonry"); a room's own `masonry` wins, walls its words say uncut over all.
-	if room_patch != null and (room_patch as Dictionary).has("materials") and not (room_patch as Dictionary).has("masonry"):
-		var family: String = MaterialRule.masonry_of(room_patch["materials"],
-			CaveRule.applies_to(terrain) or (region_patch is Dictionary and (region_patch as Dictionary).has("masonry")))
-		if not family.is_empty():
-			result["masonry"] = family
-	MaterialRule.lay_uncut(result, catalogue.field(id, "description", "") if catalogue.rooms.has(id) else "")
+	# A room's masonry has one owner (MasonryRule.of(), FIX.803): the layers' masonry, the readings', the uncut words, the complex's
+	# verdict and the cut rock, in that order, asked once here; nothing else writes `masonry`, `hewn` or the cut kit.
+	var merged_masonry: String = str(result.get("masonry", ""))
+	var before_lay: Variant = result.get("materials")
+	var description: String = catalogue.field(id, "description", "") if catalogue.rooms.has(id) else ""
+	var stated: String = str((room_patch as Dictionary).get("masonry", "")) if room_patch is Dictionary else ""
 	# A complex's room wears the complex's dressing or the natural rock, over what its own reading alone would give (ComplexRule).
 	var natural_room: bool = false
+	var found: Dictionary = {}
 	if not complex.is_empty():
-		ComplexRule.lay(result, complex, ComplexRule.verdict(complex, terrain, str(catalogue.rooms[id].get("name", "")),
-			catalogue.field(id, "description", ""), result.get("materials"),
-			str((room_patch as Dictionary).get("masonry", "")) if room_patch is Dictionary else "",
-			str((room_patch as Dictionary).get("culture", "")) if room_patch is Dictionary else ""))
-		natural_room = str((result["dressing"] as Dictionary)["wears"]) == ComplexRule.NATURAL
-	# Rock cut by hand (`masonry: hewn`, OverlaySchema.MASONRY): a culture with a hewn kit of its own wears it on its
-	# base (the orcs' hacked pieces, WallKitRule.MASONRY_KITS); anyone else's is the place's natural rock, drawn cut
-	# (`hewn`: MapRoomView's straight walls, RoomCeiling.CUT, no stalagmites).
-	var cut_kit: String = ""
-	if str(result.get("masonry", "")) == "hewn":
-		var by: Variant = result.get("materials")
-		var builders: String = WallKitRule.culture_of(by, of_area if not of_area.is_empty() else str(result.get("culture", "")))
-		# Only a kit made for cut rock (MASONRY_KITS): a culture's dressed kit is `built`, not `hewn` (the dwarves' galleries
-		# have none yet and take the plain cut look).
-		cut_kit = str((WallKitRule.MASONRY_KITS.get(str(WallKitRule.CULTURE_KITS.get(builders, "")), {}) as Dictionary).get("worked", ""))
-		result["masonry"] = "worked" if not cut_kit.is_empty() else "natural"
+		found = ComplexRule.verdict(complex, terrain, str(catalogue.rooms[id].get("name", "")), description, result.get("materials"),
+			stated, str((room_patch as Dictionary).get("culture", "")) if room_patch is Dictionary else "")
+		ComplexRule.lay(result, complex, found)
+		natural_room = str(found["wears"]) == ComplexRule.NATURAL
+	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
+		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, result.get("materials"), description,
+		CaveRule.applies_to(terrain) or (region_patch is Dictionary and (region_patch as Dictionary).has("masonry")), found, complex,
+		of_area, str(result.get("culture", "")))
+	if str(masonry["masonry"]).is_empty():
+		result.erase("masonry")
+	else:
+		result["masonry"] = masonry["masonry"]
+	if bool(masonry["hewn"]):
 		# Cut rock either way: its roof is the cut one and nothing stands on its floor, whichever pieces its walls are.
 		result["hewn"] = true
+	var cut_kit: String = str(masonry["cut_kit"])
 	# A street of earth or sand lays its ground in that colour and its roads as a dirt road's, where the room itself
 	# states neither; under a roof (a shop the map calls CITY) the floor is the building's, not the street's.
 	if not street.is_empty() and not WallKitRule.roofed(terrain, result):

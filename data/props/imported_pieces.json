@@ -1573,10 +1573,9 @@
 			"item": 2,
 			"what": "half-timbered cottage, black beams on white plaster, an ochre thatch or tile roof (Meshy: \"Tudor Cottage\"); Bree-like",
 			"entrance": {
-				"looks": [
-					"cottage"
-				],
-				"tallest": 8.0
+				"looks": [],
+				"tallest": 8.0,
+				"retired": "the user, 2026-12-02 (entrance review, agreed): never chosen; the file stays"
 			}
 		},
 		"entrance_rock_free": {
@@ -4064,7 +4063,13 @@
 			"centre": true,
 			"kit": "singles-2026-10-08",
 			"item": 14,
-			"what": "huge dead split trunk, a dark hollow opening at its foot, a few bare boughs; a landmark tree"
+			"what": "huge dead split trunk, a dark hollow opening at its foot, a few bare boughs; a landmark tree",
+			"entrance": {
+				"looks": [
+					"tree"
+				],
+				"tallest": 6.0
+			}
 		},
 		"single_tree_poplar_face": {
 			"path": "res://assets/props/meshy-singles/Single_Tree_Poplar_Face.glb",
@@ -4142,10 +4147,9 @@
 			"item": 3,
 			"what": "small stone doorway under a pitched shingle roof, a studded plank door in a round stone arch, a lantern either side (Meshy: \"Medieval Gatehouse Do...\"); the door is the front (+Z)",
 			"entrance": {
-				"looks": [
-					"cottage"
-				],
-				"tallest": 4.0
+				"looks": [],
+				"tallest": 4.0,
+				"folded": "reads as entrance_gatehouse_door (a roofed door with lanterns): that one piece chooses (entrance review, agreed 2026-12-02)"
 			}
 		},
 		"single_signboard_posts": {
@@ -6243,7 +6247,13 @@
 			"centre": true,
 			"kit": "next-batch",
 			"item": 1,
-			"what": "a Dunlending round house: squat circular hut about 7 m across and 4.5 m tall with a deep conical thatch roof"
+			"what": "a Dunlending round house: squat circular hut about 7 m across and 4.5 m tall with a deep conical thatch roof",
+			"entrance": {
+				"looks": [
+					"dunland_house"
+				],
+				"tallest": 4.5
+			}
 		},
 		"next_farm_court_wall_gate": {
 			"path": "res://assets/props/meshy-next/Farm_Court_Wall_Gate.glb",
@@ -6484,7 +6494,13 @@
 			"centre": true,
 			"kit": "mapedits-b-batch",
 			"item": 2,
-			"what": "a wayside stable hamlet: tall two-storey wooden stables, keeper's house with stone chimney, post-and-rail paddock fence, trough, hay cart, about 18 m wide"
+			"what": "a wayside stable hamlet: tall two-storey wooden stables, keeper's house with stone chimney, post-and-rail paddock fence, trough, hay cart, about 18 m wide",
+			"entrance": {
+				"looks": [
+					"barn"
+				],
+				"tallest": 6.5
+			}
 		},
 		"mapedits_b_stone_circle_tomb_entrance": {
 			"path": "res://assets/props/meshy-mapedits-b/Stone_Circle_Tomb_Entrance.glb",
@@ -6504,7 +6520,13 @@
 			"centre": true,
 			"kit": "mapedits-b-batch",
 			"item": 3,
-			"what": "the lower trunk of a huge ancient living tree, 6 m across and 8 m tall, with a rounded opening 1.4 m wide into the heart of the tree"
+			"what": "the lower trunk of a huge ancient living tree, 6 m across and 8 m tall, with a rounded opening 1.4 m wide into the heart of the tree",
+			"entrance": {
+				"looks": [
+					"tree"
+				],
+				"tallest": 8.0
+			}
 		},
 		"mapedits_b_village_small_stone_riverside": {
 			"path": "res://assets/props/meshy-mapedits-b/Village_Small_Stone_Riverside.glb",
@@ -6634,7 +6656,13 @@
 			"centre": true,
 			"kit": "instances",
 			"item": 4,
-			"what": "Hollow broken old trunk with a wild bee colony: a cleft showing honeycomb, honey stains, a small bee entrance hole with bees, flared roots on a round earth base; about 4.2 across the roots, 4.0 tall"
+			"what": "Hollow broken old trunk with a wild bee colony: a cleft showing honeycomb, honey stains, a small bee entrance hole with bees, flared roots on a round earth base; about 4.2 across the roots, 4.0 tall",
+			"entrance": {
+				"looks": [
+					"tree"
+				],
+				"tallest": 4.0
+			}
 		},
 		"instance_dunland_hide_tent": {
 			"path": "res://assets/props/meshy-instances/Tent_Dunland_Hide.glb",
@@ -6897,7 +6925,13 @@
 			"centre": true,
 			"kit": "mapedit-models-1115",
 			"item": 7,
-			"what": "a lean-to shelter of leaning logs against a living tree with a small herb garden, about 4.5 m"
+			"what": "a lean-to shelter of leaning logs against a living tree with a small herb garden, about 4.5 m",
+			"entrance": {
+				"looks": [
+					"shelter"
+				],
+				"tallest": 2.3
+			}
 		},
 		"mapedit_models_stoor_village_valley": {
 			"path": "res://assets/props/meshy-mapedit-models/Stoor_Village_Valley.glb",
@@ -7364,7 +7398,13 @@
 			"centre": true,
 			"kit": "icons-1117",
 			"item": 4,
-			"what": "a small white elven boathouse, 8 m wide: a white plank floor on stone pylons over the water with two boat slots and two moored boats, white stone walls at the back and one side, a vaulted grey wooden roof on posts, a plank door in the back wall, a strip of bank with reeds"
+			"what": "a small white elven boathouse, 8 m wide: a white plank floor on stone pylons over the water with two boat slots and two moored boats, white stone walls at the back and one side, a vaulted grey wooden roof on posts, a plank door in the back wall, a strip of bank with reeds",
+			"entrance": {
+				"looks": [
+					"boathouse"
+				],
+				"tallest": 4.45
+			}
 		},
 		"town_rivendell_house": {
 			"path": "res://assets/town/meshy-elven/Rivendell_House.glb",
@@ -9112,7 +9152,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 1,
-			"what": "an old Mannish watermill of stone and dark timber under a shingle roof, its oak wheel on one gable end, a door in its long wall"
+			"what": "an old Mannish watermill of stone and dark timber under a shingle roof, its oak wheel on one gable end, a door in its long wall",
+			"entrance": {
+				"looks": [
+					"mill"
+				],
+				"tallest": 9.86
+			}
 		},
 		"houses_small_cabin": {
 			"path": "res://assets/props/meshy-houses/Small_Cabin.glb",
@@ -9163,7 +9209,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 2,
-			"what": "a small weathered plank cabin under ragged thatch with a stone chimney, a plank door and a shuttered window"
+			"what": "a small weathered plank cabin under ragged thatch with a stone chimney, a plank door and a shuttered window",
+			"entrance": {
+				"looks": [
+					"cabin"
+				],
+				"tallest": 5.52
+			}
 		},
 		"houses_cosy_hut": {
 			"path": "res://assets/props/meshy-houses/Cosy_Hut.glb",
@@ -9214,7 +9266,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 3,
-			"what": "a cosy white-plastered cottage under deep thatch with a stone chimney, a wooden door between two shuttered windows (smoke ribbon and shutter smear removed)"
+			"what": "a cosy white-plastered cottage under deep thatch with a stone chimney, a wooden door between two shuttered windows (smoke ribbon and shutter smear removed)",
+			"entrance": {
+				"looks": [
+					"cabin"
+				],
+				"tallest": 6.2
+			}
 		},
 		"houses_boat_house": {
 			"path": "res://assets/props/meshy-houses/Boat_House.glb",
@@ -9265,7 +9323,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 4,
-			"what": "a weathered timber boathouse under a plank roof, a framed plank door in its long wall and a broken jetty on its south end"
+			"what": "a weathered timber boathouse under a plank roof, a framed plank door in its long wall and a broken jetty on its south end",
+			"entrance": {
+				"looks": [
+					"boathouse"
+				],
+				"tallest": 5.66
+			}
 		},
 		"houses_barn": {
 			"path": "res://assets/props/meshy-houses/Barn.glb",
@@ -9326,7 +9390,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 5,
-			"what": "a neat timber barn under thatch on a fieldstone footing, double doors in its gable end"
+			"what": "a neat timber barn under thatch on a fieldstone footing, double doors in its gable end",
+			"entrance": {
+				"looks": [
+					"barn"
+				],
+				"tallest": 5.22
+			}
 		},
 		"houses_farmhouse": {
 			"path": "res://assets/props/meshy-houses/Farmhouse.glb",
@@ -9377,7 +9447,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 6,
-			"what": "the thatched long house, its door cut into a leaf for the Small Farmhouse"
+			"what": "the thatched long house, its door cut into a leaf for the Small Farmhouse",
+			"entrance": {
+				"looks": [
+					"farm"
+				],
+				"tallest": 5.67
+			}
 		},
 		"m1123_tower_mill_rundown": {
 			"path": "res://assets/props/meshy-models-1123/Tower_Mill_Rundown_Leaves.glb",
@@ -9690,7 +9766,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 10,
-			"what": "a Mannish village house, stone below and timber frame above, a plank door"
+			"what": "a Mannish village house, stone below and timber frame above, a plank door",
+			"entrance": {
+				"looks": [
+					"inn"
+				],
+				"tallest": 11.1
+			}
 		},
 		"houses_timbered_house": {
 			"path": "res://assets/props/meshy-houses/Timbered_House.glb",
@@ -9741,7 +9823,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 11,
-			"what": "a timbered Mannish house on stone, an arched plank door"
+			"what": "a timbered Mannish house on stone, an arched plank door",
+			"entrance": {
+				"looks": [
+					"inn"
+				],
+				"tallest": 10.21
+			}
 		},
 		"houses_house_ruined": {
 			"path": "res://assets/props/meshy-houses/House_Ruined.glb",
@@ -9792,7 +9880,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 12,
-			"what": "a ruined brick house, two storeys fallen in, its chimney standing, a shut door"
+			"what": "a ruined brick house, two storeys fallen in, its chimney standing, a shut door",
+			"entrance": {
+				"looks": [
+					"ruined_house"
+				],
+				"tallest": 10.42
+			}
 		},
 		"houses_dark_chapel": {
 			"path": "res://assets/props/meshy-houses/Dark_Chapel.glb",
@@ -9894,7 +9988,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 15,
-			"what": "a small plank shed on a fieldstone footing, its one door in a long wall (the other closed with the wall's own planks), a window in each gable"
+			"what": "a small plank shed on a fieldstone footing, its one door in a long wall (the other closed with the wall's own planks), a window in each gable",
+			"entrance": {
+				"looks": [
+					"shelter"
+				],
+				"tallest": 6.05
+			}
 		},
 		"houses_ruined_cabin": {
 			"path": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
@@ -9945,7 +10045,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 15,
-			"what": "an abandoned log and plank cabin, its ridge sagging and half its roof fallen in, a battered plank door"
+			"what": "an abandoned log and plank cabin, its ridge sagging and half its roof fallen in, a battered plank door",
+			"entrance": {
+				"looks": [
+					"ruined_house"
+				],
+				"tallest": 4.87
+			}
 		},
 		"houses_ruined_stone_cottage": {
 			"path": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
@@ -9996,7 +10102,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 16,
-			"what": "a roofless fieldstone cottage, walls broken, a few rafters left, an old plank door"
+			"what": "a roofless fieldstone cottage, walls broken, a few rafters left, an old plank door",
+			"entrance": {
+				"looks": [
+					"ruined_house"
+				],
+				"tallest": 5.52
+			}
 		},
 		"houses_treehouse": {
 			"path": "res://assets/props/meshy-houses/Treehouse.glb",
@@ -10108,7 +10220,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 18,
-			"what": "a huge red timber barn under old shingles on a fieldstone foot, wide double doors in its gable, a hay-loft hatch above"
+			"what": "a huge red timber barn under old shingles on a fieldstone foot, wide double doors in its gable, a hay-loft hatch above",
+			"entrance": {
+				"looks": [
+					"barn"
+				],
+				"tallest": 7.55
+			}
 		},
 		"houses_hobbit_long_burrow": {
 			"path": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
@@ -10210,7 +10328,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 20,
-			"what": "a large ridge tent of patched canvas and hide on oak poles, one door flap (the far end's flap stays shut)"
+			"what": "a large ridge tent of patched canvas and hide on oak poles, one door flap (the far end's flap stays shut)",
+			"entrance": {
+				"looks": [
+					"tent"
+				],
+				"tallest": 4.56
+			}
 		},
 		"houses_orc_log_house": {
 			"path": "res://assets/props/meshy-houses/Orc_Log_House.glb",
@@ -10312,7 +10436,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 22,
-			"what": "a broad turfed smial with two whitewashed wings, a round blue door in its recessed middle, two chimneys"
+			"what": "a broad turfed smial with two whitewashed wings, a round blue door in its recessed middle, two chimneys",
+			"entrance": {
+				"looks": [
+					"smial"
+				],
+				"tallest": 3.53
+			}
 		},
 		"houses_hobbit_hole": {
 			"path": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
@@ -10363,7 +10493,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 23,
-			"what": "a small turfed hobbit hole, a round olive door in a front of old stone and timber, one round window, a stubby chimney"
+			"what": "a small turfed hobbit hole, a round olive door in a front of old stone and timber, one round window, a stubby chimney",
+			"entrance": {
+				"looks": [
+					"smial"
+				],
+				"tallest": 3.43
+			}
 		},
 		"houses_hobbit_overgrown": {
 			"path": "res://assets/props/meshy-houses/Hobbit_Overgrown.glb",
@@ -10577,7 +10713,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 26,
-			"what": "a low hobbit house of pale stone under a mossy turf roof, a round orange door between two round windows"
+			"what": "a low hobbit house of pale stone under a mossy turf roof, a round orange door between two round windows",
+			"entrance": {
+				"looks": [
+					"smial"
+				],
+				"tallest": 5.1
+			}
 		},
 		"houses_hobbit_thatched_cottage": {
 			"path": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
@@ -10628,7 +10770,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 28,
-			"what": "a small white hobbit cottage under a brown thatch with a chimney, a round door"
+			"what": "a small white hobbit cottage under a brown thatch with a chimney, a round door",
+			"entrance": {
+				"looks": [
+					"smial"
+				],
+				"tallest": 4.95
+			}
 		},
 		"houses_hobbit_low_thatch": {
 			"path": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
@@ -10679,7 +10827,13 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 29,
-			"what": "a small low round hobbit house under a grey thatch, a round door between round windows, a path"
+			"what": "a small low round hobbit house under a grey thatch, a round door between round windows, a path",
+			"entrance": {
+				"looks": [
+					"smial"
+				],
+				"tallest": 4.01
+			}
 		},
 		"cave_column_massive": {
 			"path": "res://assets/props/meshy-cave-formations/Cave_Column_Massive.glb",
@@ -11632,19 +11786,239 @@
 			"what": "a stone-inlay dwarf lord with ruby eyes, Felak Uzbadul (FEAT.285 M6)",
 			"picture": "dwarven/murals/bm-uzbadul-gem-lord"
 		},
-		"houses_elven_cottage": {"path": "res://assets/props/meshy-houses/Elven_Cottage.glb", "width": 12.0, "depth": 10.91, "height": 8.17, "gem": {"size": [12.0, 10.91], "floor": 0.0, "sink": 0.0, "doors": [{"bearing": 90, "at": -1.66, "width": 1.22, "height": 2.0, "sill": 0.55, "size": "small", "leaf": "single", "name": "the way in"}], "measured": "2026-11-23, the front elevation (tools/house_models.py)", "leaves": {"source": "keep/meshy/elven-cottage-t25-30k/model.glb", "openings": {"type door": {"kind": "from_wall", "nodes": [{"node": "leaf_door_type", "opening": "leaf_door_type", "hinge": [1.05, 0.55, 3.4656], "turn": -80.0}]}}}}, "centre": true, "kit": "houses-1123", "item": 29, "what": "an elven cottage of white carved stone and pale wood posts under curved grey slate eaves, vines on its walls, a pointed double door"},
-		"houses_elven_house": {"path": "res://assets/props/meshy-houses/Elven_House.glb", "width": 8.8, "depth": 6.63, "height": 9.0, "gem": {"size": [8.8, 6.63], "floor": 0.0, "sink": 0.0, "doors": [{"bearing": 90, "at": 1.66, "width": 1.37, "height": 1.93, "sill": 0.57, "size": "small", "leaf": "single", "name": "the way in"}], "measured": "2026-11-23, the front elevation (tools/house_models.py)", "leaves": {"source": "keep/meshy/elven-house-t25-30k/model.glb", "openings": {"type door": {"kind": "from_wall", "nodes": [{"node": "leaf_door_type", "opening": "leaf_door_type", "hinge": [-2.345, 0.57, 1.163], "turn": -80.0}]}}}}, "centre": true, "kit": "houses-1123", "item": 30, "what": "a two-storey elven house of white stone and pale wood under steep grey slate with upswept gables, a dormer, ivy, a pointed double door under a porch"},
-		"trw_digging_tools": {"path": "res://assets/props/meshy-troll-warrens/Troll_Digging_Tools.glb", "width": 0.9497, "depth": 0.8711, "height": 0.3213, "centre": true, "kit": "troll-warrens", "item": 4, "what": "a heap of troll-sized digging tools, broken and whole: mattock, maul, snapped pick, iron bar (109483 \"Excavation tools, both broken and functional, have been piled on the floor\")"},
-		"trw_hanging_roots": {"path": "res://assets/props/meshy-troll-warrens/Troll_Hanging_Roots.glb", "width": 0.8999, "depth": 0.8027, "height": 0.9531, "centre": true, "kit": "troll-warrens", "item": 10, "what": "tree roots dangling from a packed-earth ceiling (6883 \"a few intrepid tree roots dangle from the ceiling\"; 6846 \"Roots stick out from all directions\")"},
-		"trw_petrified_troll": {"path": "res://assets/props/meshy-troll-warrens/Petrified_Troll.glb", "width": 0.9575, "depth": 0.8599, "height": 0.8945, "centre": true, "kit": "troll-warrens", "item": 12, "what": "a troll turned to stone mid-stride, cracked and mossy (119213 troll-shaped pillars; 115319 \"hundreds of troll statues\")"},
-		"trw_refuse_mound": {"path": "res://assets/props/meshy-troll-warrens/Troll_Refuse_Mound.glb", "width": 0.9546, "depth": 0.8848, "height": 0.4932, "centre": true, "kit": "troll-warrens", "item": 2, "what": "a tall mound of troll refuse: bones, hides, splintered wood, smashed pots (109485 \"some are heaped nearly to the ceiling\"; 109482 \"Large piles of refuse\"; 6869 Refuse Room)"},
-		"trw_skull_niche": {"path": "res://assets/props/meshy-troll-warrens/Troll_Skull_Niche.glb", "width": 0.9688, "depth": 0.1499, "height": 0.958, "centre": true, "kit": "troll-warrens", "item": 11, "what": "skulls of men, orcs and beasts pushed into cracks of a cave wall (6909 \"Skulls decorate the walls\")"},
-		"trw_slab_stair": {"path": "res://assets/props/meshy-troll-warrens/Troll_Slab_Stair.glb", "width": 0.9575, "depth": 0.748, "height": 0.7119, "centre": true, "kit": "troll-warrens", "item": 5, "what": "a crude troll-built stair of wedged stone slabs of every size (109443 \"a series of stone slabs of various shapes and sizes\"; 6914 \"Assorted rocks have been thrown together to make a rough stairway\")"},
-		"trw_sleeping_pile": {"path": "res://assets/props/meshy-troll-warrens/Troll_Sleeping_Pile.glb", "width": 0.9536, "depth": 0.9536, "height": 0.2114, "centre": true, "kit": "troll-warrens", "item": 1, "what": "a troll's sleeping pile of straw, leaves and matted furs, trodden flat (109530 \"Crude sleeping piles of straw and fur\"; 6886 \"crude beds of leaves\"; 6872 \"matted straw in one corner\")"},
-		"trw_timber_supports": {"path": "res://assets/props/meshy-troll-warrens/Troll_Timber_Supports.glb", "width": 0.9609, "depth": 0.4106, "height": 0.7036, "centre": true, "kit": "troll-warrens", "item": 3, "what": "crude troll ceiling shoring: two barely trimmed trunks and a wedged cross-beam (6858 \"Crude wooden supports hold up a massive ceiling of hard dirt and roots\")"},
-		"trw_troll_cauldron_goo": {"path": "res://assets/props/meshy-troll-warrens/Troll_Cauldron_Goo.glb", "width": 0.8477, "depth": 0.7974, "height": 0.7388, "centre": true, "kit": "troll-warrens", "item": 7, "what": "a huge black iron cauldron on stones over logs, goo spilled round it (6860 \"A large cauldron bubbles ... The floor is covered in a thick layer of some goo\")"},
-		"trw_troll_hoard": {"path": "res://assets/props/meshy-troll-warrens/Troll_Hoard.glb", "width": 0.9663, "depth": 0.8877, "height": 0.3193, "centre": true, "kit": "troll-warrens", "item": 8, "what": "a troll's hoard: chests, mail, helmets, shields, a stone club (Troll's Treasure Heap 120209, Hoard 119210, Treasure Cave 116263, King's Private Hoard 38203)"},
-		"trw_troll_stone_bed": {"path": "res://assets/props/meshy-troll-warrens/Troll_Stone_Bed.glb", "width": 0.959, "depth": 0.6099, "height": 0.292, "centre": true, "kit": "troll-warrens", "item": 9, "what": "a troll's stone bed: a raised slab heaped with furs (Enormous Troll Home 118894 stone slabs \"a couple of feet high\")"},
-		"trw_troll_stone_shelves": {"path": "res://assets/props/meshy-troll-warrens/Troll_Stone_Shelves.glb", "width": 0.9688, "depth": 0.4731, "height": 0.9551, "centre": true, "kit": "troll-warrens", "item": 6, "what": "crude troll shelves: stone slabs on stacked rocks crammed with pots, sacks, bones (6860 \"Crude shelves cover the walls, all kinds of things crammed into them\"; 6821 \"broken stone shelves\")"}
+		"houses_elven_cottage": {
+			"path": "res://assets/props/meshy-houses/Elven_Cottage.glb",
+			"width": 12.0,
+			"depth": 10.91,
+			"height": 8.17,
+			"gem": {
+				"size": [
+					12.0,
+					10.91
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"doors": [
+					{
+						"bearing": 90,
+						"at": -1.66,
+						"width": 1.22,
+						"height": 2.0,
+						"sill": 0.55,
+						"size": "small",
+						"leaf": "single",
+						"name": "the way in"
+					}
+				],
+				"measured": "2026-11-23, the front elevation (tools/house_models.py)",
+				"leaves": {
+					"source": "keep/meshy/elven-cottage-t25-30k/model.glb",
+					"openings": {
+						"type door": {
+							"kind": "from_wall",
+							"nodes": [
+								{
+									"node": "leaf_door_type",
+									"opening": "leaf_door_type",
+									"hinge": [
+										1.05,
+										0.55,
+										3.4656
+									],
+									"turn": -80.0
+								}
+							]
+						}
+					}
+				}
+			},
+			"centre": true,
+			"kit": "houses-1123",
+			"item": 29,
+			"what": "an elven cottage of white carved stone and pale wood posts under curved grey slate eaves, vines on its walls, a pointed double door",
+			"entrance": {
+				"looks": [
+					"elven_house"
+				],
+				"tallest": 8.17
+			}
+		},
+		"houses_elven_house": {
+			"path": "res://assets/props/meshy-houses/Elven_House.glb",
+			"width": 8.8,
+			"depth": 6.63,
+			"height": 9.0,
+			"gem": {
+				"size": [
+					8.8,
+					6.63
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"doors": [
+					{
+						"bearing": 90,
+						"at": 1.66,
+						"width": 1.37,
+						"height": 1.93,
+						"sill": 0.57,
+						"size": "small",
+						"leaf": "single",
+						"name": "the way in"
+					}
+				],
+				"measured": "2026-11-23, the front elevation (tools/house_models.py)",
+				"leaves": {
+					"source": "keep/meshy/elven-house-t25-30k/model.glb",
+					"openings": {
+						"type door": {
+							"kind": "from_wall",
+							"nodes": [
+								{
+									"node": "leaf_door_type",
+									"opening": "leaf_door_type",
+									"hinge": [
+										-2.345,
+										0.57,
+										1.163
+									],
+									"turn": -80.0
+								}
+							]
+						}
+					}
+				}
+			},
+			"centre": true,
+			"kit": "houses-1123",
+			"item": 30,
+			"what": "a two-storey elven house of white stone and pale wood under steep grey slate with upswept gables, a dormer, ivy, a pointed double door under a porch",
+			"entrance": {
+				"looks": [
+					"elven_house"
+				],
+				"tallest": 9.0
+			}
+		},
+		"trw_digging_tools": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Digging_Tools.glb",
+			"width": 0.9497,
+			"depth": 0.8711,
+			"height": 0.3213,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 4,
+			"what": "a heap of troll-sized digging tools, broken and whole: mattock, maul, snapped pick, iron bar (109483 \"Excavation tools, both broken and functional, have been piled on the floor\")"
+		},
+		"trw_hanging_roots": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Hanging_Roots.glb",
+			"width": 0.8999,
+			"depth": 0.8027,
+			"height": 0.9531,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 10,
+			"what": "tree roots dangling from a packed-earth ceiling (6883 \"a few intrepid tree roots dangle from the ceiling\"; 6846 \"Roots stick out from all directions\")"
+		},
+		"trw_petrified_troll": {
+			"path": "res://assets/props/meshy-troll-warrens/Petrified_Troll.glb",
+			"width": 0.9575,
+			"depth": 0.8599,
+			"height": 0.8945,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 12,
+			"what": "a troll turned to stone mid-stride, cracked and mossy (119213 troll-shaped pillars; 115319 \"hundreds of troll statues\")"
+		},
+		"trw_refuse_mound": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Refuse_Mound.glb",
+			"width": 0.9546,
+			"depth": 0.8848,
+			"height": 0.4932,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 2,
+			"what": "a tall mound of troll refuse: bones, hides, splintered wood, smashed pots (109485 \"some are heaped nearly to the ceiling\"; 109482 \"Large piles of refuse\"; 6869 Refuse Room)"
+		},
+		"trw_skull_niche": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Skull_Niche.glb",
+			"width": 0.9688,
+			"depth": 0.1499,
+			"height": 0.958,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 11,
+			"what": "skulls of men, orcs and beasts pushed into cracks of a cave wall (6909 \"Skulls decorate the walls\")"
+		},
+		"trw_slab_stair": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Slab_Stair.glb",
+			"width": 0.9575,
+			"depth": 0.748,
+			"height": 0.7119,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 5,
+			"what": "a crude troll-built stair of wedged stone slabs of every size (109443 \"a series of stone slabs of various shapes and sizes\"; 6914 \"Assorted rocks have been thrown together to make a rough stairway\")"
+		},
+		"trw_sleeping_pile": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Sleeping_Pile.glb",
+			"width": 0.9536,
+			"depth": 0.9536,
+			"height": 0.2114,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 1,
+			"what": "a troll's sleeping pile of straw, leaves and matted furs, trodden flat (109530 \"Crude sleeping piles of straw and fur\"; 6886 \"crude beds of leaves\"; 6872 \"matted straw in one corner\")"
+		},
+		"trw_timber_supports": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Timber_Supports.glb",
+			"width": 0.9609,
+			"depth": 0.4106,
+			"height": 0.7036,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 3,
+			"what": "crude troll ceiling shoring: two barely trimmed trunks and a wedged cross-beam (6858 \"Crude wooden supports hold up a massive ceiling of hard dirt and roots\")"
+		},
+		"trw_troll_cauldron_goo": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Cauldron_Goo.glb",
+			"width": 0.8477,
+			"depth": 0.7974,
+			"height": 0.7388,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 7,
+			"what": "a huge black iron cauldron on stones over logs, goo spilled round it (6860 \"A large cauldron bubbles ... The floor is covered in a thick layer of some goo\")"
+		},
+		"trw_troll_hoard": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Hoard.glb",
+			"width": 0.9663,
+			"depth": 0.8877,
+			"height": 0.3193,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 8,
+			"what": "a troll's hoard: chests, mail, helmets, shields, a stone club (Troll's Treasure Heap 120209, Hoard 119210, Treasure Cave 116263, King's Private Hoard 38203)"
+		},
+		"trw_troll_stone_bed": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Stone_Bed.glb",
+			"width": 0.959,
+			"depth": 0.6099,
+			"height": 0.292,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 9,
+			"what": "a troll's stone bed: a raised slab heaped with furs (Enormous Troll Home 118894 stone slabs \"a couple of feet high\")"
+		},
+		"trw_troll_stone_shelves": {
+			"path": "res://assets/props/meshy-troll-warrens/Troll_Stone_Shelves.glb",
+			"width": 0.9688,
+			"depth": 0.4731,
+			"height": 0.9551,
+			"centre": true,
+			"kit": "troll-warrens",
+			"item": 6,
+			"what": "crude troll shelves: stone slabs on stacked rocks crammed with pots, sacks, bones (6860 \"Crude shelves cover the walls, all kinds of things crammed into them\"; 6821 \"broken stone shelves\")"
+		}
 	}
 }

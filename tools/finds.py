@@ -69,10 +69,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import mapedit_inbox  # noqa: E402
 import request_picture_reader  # noqa: E402
+import service_addresses  # noqa: E402
 import task_index  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 
-DEFAULT_URL = "https://mume3d-finds.mume3d.workers.dev"
+DEFAULT_URL = service_addresses.address("uploads")
 TOKEN_FILE = Path(store_paths.user_config("finds-admin-token"))
 PAGE = 500
 DONE_BATCH = 100

@@ -5,7 +5,7 @@
   "Sea edges (FIX.69(a)): `side_kinds` sea_edge with `boundaries` none, a land room's side onto open water from the reading's water beside it, the room's words of the sea on that side, or a waterfront's water side.",
   "Finer kinds (Y.10): `side_kinds` cliff, crag, scree, ruin_wall, thorns, wood_edge, brush, fence, bank beside the coarse `boundaries` kind of the same side (cliff/crag/scree rock, ruin_wall stone, the rest hedge), with `height` low or high and `along` (a part of the side) only where the words say so; a cliff where the words say cliff, a crag word a cliff too; a bank (a soft earthen rise, no rock, no drop) where they say slope or bank. A door in open country its name or words call a gate, wicket or fence: `side_kinds` fence or hedge with `gate` true and `boundaries` hedge, on both rooms of the door.",
   "Sides per kind: hedge 1273, rock 2292, sea_edge 71, stone 100.",
-  "Finer kinds: cliff 1871, wood_edge 450, thorns 391, scree 139, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
+  "Finer kinds: cliff 1868, wood_edge 450, thorns 391, scree 132, bank 76, brush 75, fence 66, fence with a gate 59, ruin_wall 5, hedge with a gate 2."
  ],
  "areas": {},
  "regions": {},
@@ -169,13 +169,7 @@
    "boundaries": {
     "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heavy pile of rocks and boulders\"",
-   "side_kinds": {
-    "north": {
-     "evidence": "rubble (stated) \"heavy pile of rocks and boulders\"",
-     "kind": "scree"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heavy pile of rocks and boulders\""
   },
   "fp:e06a769d6870": {
    "boundaries": {
@@ -2306,13 +2300,7 @@
    "boundaries": {
     "east": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief cliff east, carved mountain face: carved cliff surface on the western\"",
-   "side_kinds": {
-    "east": {
-     "evidence": "cliff (stated) \"relief cliff east, carved mountain face: carved cliff surface on the western\"",
-     "kind": "cliff"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief cliff east, carved mountain face: carved cliff surface on the western\""
   },
   "mume:10763142": {
    "boundaries": {
@@ -4523,13 +4511,7 @@
    "boundaries": {
     "east": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief cliff east: craggy mountain surface to the east\"",
-   "side_kinds": {
-    "east": {
-     "evidence": "cliff (stated) \"relief cliff east: craggy mountain surface to the east\"",
-     "kind": "cliff"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief cliff east: craggy mountain surface to the east\""
   },
   "mume:11709303": {
    "boundaries": {
@@ -10190,13 +10172,7 @@
    "boundaries": {
     "east": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rock (stated) \"The ceiling slopes down to the east\"",
-   "side_kinds": {
-    "east": {
-     "evidence": "rock (stated) \"The ceiling slopes down to the east\"",
-     "kind": "scree"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rock (stated) \"The ceiling slopes down to the east\""
   },
   "mume:13991451": {
    "boundaries": {
@@ -12950,14 +12926,7 @@
    "boundaries": {
     "south": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (stated) \"relief drop an opening in the south wall high above: Fifty feet or so above you\"",
-   "side_kinds": {
-    "south": {
-     "evidence": "cliff (stated) \"relief drop an opening in the south wall high above: Fifty feet or so above you\"",
-     "height": "high",
-     "kind": "cliff"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (stated) \"relief drop an opening in the south wall high above: Fifty feet or so above you\""
   },
   "mume:15277502": {
    "boundaries": {
@@ -14411,13 +14380,7 @@
    "boundaries": {
     "west": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west rubble (stated) \"Boulders and rocks have fallen\"",
-   "side_kinds": {
-    "west": {
-     "evidence": "rubble (stated) \"Boulders and rocks have fallen\"",
-     "kind": "scree"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west rubble (stated) \"Boulders and rocks have fallen\""
   },
   "mume:160301": {
    "boundaries": {
@@ -15334,13 +15297,7 @@
    "boundaries": {
     "east": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rubble (stated) \"to collapse after a few meters\"",
-   "side_kinds": {
-    "east": {
-     "evidence": "rubble (stated) \"to collapse after a few meters\"",
-     "kind": "scree"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rubble (stated) \"to collapse after a few meters\""
   },
   "mume:16374094": {
    "boundaries": {
@@ -17851,7 +17808,14 @@
    "boundaries": {
     "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"relief cliff sheer, north side: sheer cliff providing no handholds\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"relief cliff sheer, north side: sheer cliff providing no handholds\"",
+   "side_kinds": {
+    "north": {
+     "evidence": "cliff (stated) \"relief cliff sheer, north side: sheer cliff providing no handholds\"",
+     "height": "high",
+     "kind": "cliff"
+    }
+   }
   },
   "mume:2409209": {
    "boundaries": {
@@ -19731,13 +19695,7 @@
    "boundaries": {
     "east": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief drop large pit to the east: is a large pit\"",
-   "side_kinds": {
-    "east": {
-     "evidence": "cliff (stated) \"relief drop large pit to the east: is a large pit\"",
-     "kind": "cliff"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief drop large pit to the east: is a large pit\""
   },
   "mume:3113790": {
    "boundaries": {
@@ -20798,19 +20756,7 @@
     "east": "rock",
     "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"sheer sides of the Misty\" | north rock from north cliff (stated) \"relief drop sheer drop north into the valley: which lies several thousand\"",
-   "side_kinds": {
-    "east": {
-     "evidence": "cliff (stated) \"sheer sides of the Misty\"",
-     "height": "high",
-     "kind": "cliff"
-    },
-    "north": {
-     "evidence": "cliff (stated) \"relief drop sheer drop north into the valley: which lies several thousand\"",
-     "height": "high",
-     "kind": "cliff"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"sheer sides of the Misty\" | north rock from north cliff (stated) \"relief drop sheer drop north into the valley: which lies several thousand\""
   },
   "mume:3582918": {
    "boundaries": {
@@ -26600,13 +26546,7 @@
    "boundaries": {
     "south": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south rubble (implied) \"hit harder rock and changed\"",
-   "side_kinds": {
-    "south": {
-     "evidence": "rubble (implied) \"hit harder rock and changed\"",
-     "kind": "scree"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south rubble (implied) \"hit harder rock and changed\""
   },
   "mume:5958961": {
    "boundaries": {
@@ -28677,7 +28617,13 @@
    "boundaries": {
     "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"relief cliff north: pushing you down the northern side\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"relief cliff north: pushing you down the northern side\"",
+   "side_kinds": {
+    "north": {
+     "evidence": "cliff (stated) \"relief cliff north: pushing you down the northern side\"",
+     "kind": "cliff"
+    }
+   }
   },
   "mume:6760303": {
    "boundaries": {
@@ -33905,7 +33851,13 @@
    "boundaries": {
     "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"relief cliff north: pushing you down the northern side\""
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (stated) \"relief cliff north: pushing you down the northern side\"",
+   "side_kinds": {
+    "north": {
+     "evidence": "cliff (stated) \"relief cliff north: pushing you down the northern side\"",
+     "kind": "cliff"
+    }
+   }
   },
   "mume:8931163": {
    "boundaries": {
@@ -36619,17 +36571,7 @@
     "east": "rock",
     "north": "rock"
    },
-   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rock (stated) \"free space above the water\" | north rock from north rock (stated) \"free space above the water\"",
-   "side_kinds": {
-    "east": {
-     "evidence": "rock (stated) \"free space above the water\"",
-     "kind": "scree"
-    },
-    "north": {
-     "evidence": "rock (stated) \"free space above the water\"",
-     "kind": "scree"
-    }
-   }
+   "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rock (stated) \"free space above the water\" | north rock from north rock (stated) \"free space above the water\""
   },
   "mume:9971456": {
    "boundaries": {
