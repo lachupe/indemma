@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "user"
 stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
+proven: "2ee3a12a30ec 2026-12-02 side_draw_smoke"
 ---
 
 # FIX.633 — side_draw_smoke red on main: Invalid access to 'fields' in is_deathtrap
