@@ -215,6 +215,8 @@ func _on_secrets(_id: String, _direction: String) -> void:
 
 ## Draws the way as the followed state holds it now.
 func refresh() -> void:
+	if label == null and _catalogue != null and is_found() and room_view() != null:
+		labelled(room_view())
 	draw_state(held_open or is_open(), is_found())
 
 ## Draws every way of `view` open (`open`) whatever the game says, or as the game says again: the capture console's "#doors open|shut".
@@ -311,6 +313,9 @@ func labelled(view: MapRoomView) -> void:
 	if side < 0 or side >= view.door_entries.size():
 		return
 	var entry: Dictionary = view.door_entries[side]
+	if entry.is_empty() and _catalogue != null and is_found():
+		# A secret the room was built without (unfound: no entry then) and the finder has found since: the map's entry for it now.
+		entry = MapPresentation.door_entry(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side)
 	if entry.is_empty() or int(entry.get("shown_face", 0)) != 0:
 		return
 	var text: String = MapPresentation.door_label(entry)

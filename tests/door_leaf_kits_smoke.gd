@@ -22,6 +22,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/door_leaf_kits_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const WayFixture = preload("res://tests/way_fixture.gd")
 const EAST: int = 2
 
 var failed: bool = false
@@ -161,13 +162,17 @@ func now_box(leaf: MeshInstance3D) -> AABB:
 func near(a: Vector3, b: Vector3, within: float = 0.01) -> bool:
 	return absf(a.x - b.x) <= within and absf(a.y - b.y) <= within and absf(a.z - b.z) <= within
 
-## The leaves hung in the side's wall group: DoorLeaf and the pair's left.
-func leaves_of(view: MapRoomView, side: int) -> Array[MeshInstance3D]:
-	return WayLid.door_leaves(view, Grid.SIDES[side])
+## The leaves hung in the way's leaf (FIX.794: WayObject's WayLeaf holds what WayLooks hung): every mesh with a Door.
+func leaves_of(way: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for found: Node in way.find_children("*", "MeshInstance3D", true, false):
+		if Door.of(found) != null:
+			out.append(found as MeshInstance3D)
+	return out
 
-## Takes the leaves out of a side, so a stand-in can be hung in their place.
-func unhang(view: MapRoomView, side: int) -> void:
-	for leaf: MeshInstance3D in leaves_of(view, side):
+## Takes the leaves out of a way's leaf node, so a stand-in can be hung in their place.
+func unhang(way: Node) -> void:
+	for leaf: MeshInstance3D in leaves_of(way):
 		leaf.get_parent().remove_child(leaf)
 		leaf.free()
 
@@ -179,29 +184,40 @@ func check_leaves() -> void:
 	var street: MapRoomView = build_view(map, overlay, "20")
 	check(hall.wall_kit == "dwarven", "The hall wears the dwarven kit: %s" % hall.wall_kit)
 
-	# The dwarven doorway hangs the kit's own leaf, filling its opening (FIX.261; until 2026-10-08 the shared leaf, stretched).
-	var shared: Array[MeshInstance3D] = leaves_of(hall, EAST)
-	check(shared.size() == 1 and shared[0].mesh in [CaveKit.kit_leaf("dwarven"), CaveKit.kit_leaf("dwarven", "door")] and shared[0].name == "DoorLeaf",
-		"A dwarven doorway hangs one leaf, the kit's own: %d" % shared.size())
-	if shared.size() != 1:
-		return
-	# The arch round the leaf is the bake's (SideDraw, FEAT.67): this made-up map has no bake, so the opening is the kit's own
-	# measure (CaveKit.clear_of()), and how the hung leaf fills a drawn arch is not measured here (2026-11-11).
+	# The dwarven doorway's leaf is the kit's own, filling its opening (FIX.261; until 2026-10-08 the shared leaf, stretched). The row
+	# says "kit" at the opening's size; WayObject draws it by its look (WayLooks), the kit's leaf model, not a plain board.
 	var clear: Vector3 = CaveKit.clear_of("gate", "dwarven")
 	check(near(clear, Vector3(0.72, 2.75, 0.7), 0.001), "The dwarven opening is 1.44 x 2.75: %s" % clear)
+	var doors := WayFixture.FakeDoors.new()
+	root.add_child(doors)
+	var row: Dictionary = WayFixture.row_of(hall, EAST, "2", {"kind": "kit", "material": "stone"}, false, 2.0 * clear.x, clear.y)
+	var way: WayObject = WayFixture.hang(hall, map, doors, row, overlay)
+	check(way.shown == WayObject.LEAF, "A shut dwarven door shows its leaf: %s" % way.shown)
+	var shared: Array[MeshInstance3D] = leaves_of(way)
+	check(shared.size() == 1 and shared[0].mesh in [CaveKit.kit_leaf("dwarven"), CaveKit.kit_leaf("dwarven", "door")],
+		"A dwarven doorway hangs one leaf, the kit's own, drawn by its look and not as a plain board: %d" % shared.size())
+	check(WayFixture.pieces(way).size() == shared.size() and not WayFixture.pieces(way).is_empty(), "and nothing else stands in the window")
+	doors.open(doors.key_of(map, "1"), "east", true)
+	check(way.shown == WayObject.NOTHING and WayFixture.pieces(way).is_empty(), "open, the window holds nothing")
+	doors.open(doors.key_of(map, "1"), "east", false)
+	check(way.shown == WayObject.LEAF and leaves_of(way).size() == 1, "and shut again, the leaf")
+	check(WayFixture.looked(way), "drawn by its look (a hung kit leaf), not the plain board")
+	if shared.size() != 1:
+		return
+	shared = leaves_of(way)
 	check(warnings.said.is_empty(), "and its leaf was hung without a warning: %s" % [warnings.said])
 
 	var turn: Transform3D = Door.of(shared[0]).frame
 	var surface: Node3D = shared[0].get_parent()
 
 	# A single leaf of the true dwarven size, a stand-in for the model to come.
-	unhang(hall, EAST)
+	unhang(way)
 	var dwarven := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
 	var box := BoxMesh.new()
 	box.size = Vector3(1.38, 2.69, 0.25)
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, box)
-	var single: Array[MeshInstance3D] = leaves_of(hall, EAST)
-	check(single.size() == 1 and single[0].name == "DoorLeaf", "A single leaf is one DoorLeaf: %d" % single.size())
+	var single: Array[MeshInstance3D] = leaves_of(way)
+	check(single.size() == 1, "A single leaf is one leaf: %d" % single.size())
 	if single.size() == 1:
 		var shut: AABB = shut_box(single[0])
 		check(absf(shut.size.x - 2.0 * clear.x) < 0.01 and absf(shut.size.y - clear.y) < 0.01, "filling the opening %.2f x %.2f: %s" % [2.0 * clear.x, clear.y, shut.size])
@@ -212,13 +228,13 @@ func check_leaves() -> void:
 	check(warnings.said.is_empty(), "A leaf that fits is hung without a warning: %s" % [warnings.said])
 
 	# A pair of elven leaves, in an opening of the elven archway's measure (1.70 wide, apex 3.6).
-	unhang(hall, EAST)
+	unhang(way)
 	var elven := WallKitRule.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
 	var half := BoxMesh.new()
 	half.size = Vector3(0.82, 3.6, 0.12)
 	var archway := Vector3(0.85, 3.6, 0.7)
 	WayLid.hang_own_leaf(hall, surface, turn, false, archway, elven, half)
-	var two: Array[MeshInstance3D] = leaves_of(hall, EAST)
+	var two: Array[MeshInstance3D] = leaves_of(way)
 	check(two.size() == 2, "A pair is two leaves: %d" % two.size())
 	if two.size() == 2:
 		var right: MeshInstance3D = two[0] if two[0].name == "DoorLeaf" else two[1]
@@ -237,12 +253,12 @@ func check_leaves() -> void:
 	check(warnings.said.is_empty(), "A pair that fits is hung without a warning: %s" % [warnings.said])
 
 	# A leaf too big for its opening: fitted to it on each axis, as every leaf is.
-	unhang(hall, EAST)
+	unhang(way)
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
 	var too_big := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(3.0, 3.6, 0.8), "pair": false})
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, too_big, big)
-	var fitted: Array[MeshInstance3D] = leaves_of(hall, EAST)
+	var fitted: Array[MeshInstance3D] = leaves_of(way)
 	check(fitted.size() == 1, "The big leaf is hung")
 	if fitted.size() == 1:
 		var shut: AABB = shut_box(fitted[0])
@@ -250,29 +266,40 @@ func check_leaves() -> void:
 		check(absf(shut.get_center().x) < 0.01, "in the middle of the opening: %s" % shut)
 	check(warnings.said.is_empty(), "without a warning: %s" % [warnings.said])
 	# A model that is not the size its entry says is warned of.
-	unhang(hall, EAST)
+	unhang(way)
 	var wrong := BoxMesh.new()
 	wrong.size = Vector3(1.0, 2.0, 0.2)
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, wrong)
 	check(warnings.said.size() == 1 and warnings.said[0].contains("entry says"), "A model not of its entry's size is warned of: %s" % [warnings.said])
+
+	# The other kinds of leaf the rows name each draw their look (WayLooks), not the plain board: a pair of the town's timber gate,
+	# a slab, a thicket and a boulder, each one WayObject's WayLeaf holding pieces of the look and sized by its row.
+	for kind: Array in [["pair", "timber"], ["timber_gate", "timber"], ["slab", "stone"], ["thicket", "growth"], ["boulder", "rock"], ["plank", "timber"]]:
+		var other: Dictionary = WayFixture.row_of(street, EAST, "21", {"kind": kind[0], "material": kind[1]}, false, 1.6, 2.4)
+		var drawn: WayObject = WayFixture.hang(street, map, doors, other, overlay)
+		check(drawn.shown == WayObject.LEAF, "A shut %s door shows a leaf: %s" % [kind[0], drawn.shown])
+		check(not WayFixture.pieces(drawn).is_empty(), "A %s leaf has its pieces" % kind[0])
+		if kind[0] in ["slab", "thicket", "boulder"]:
+			check(WayFixture.looked(drawn), "A %s leaf draws its look's pieces, not a plain board (%d pieces)" % [kind[0], WayFixture.pieces(drawn).size()])
+		drawn.get_parent().remove_child(drawn)
+		drawn.free()
 	for view: MapRoomView in [hall, street]:
 		view.queue_free()
+	doors.queue_free()
 
-## Opens the leaves into the room and away from it, and shuts them.
+## Turns the leaves open into the room and shuts them (the leaves' own swing, WayLid.turn_leaf(): the way's window empties at once
+## when it opens, so a hung leaf's swing is only what hatches and gates use).
 func check_swing(view: MapRoomView, leaves: Array[MeshInstance3D], what: String) -> void:
 	var shut: Array[float] = []
 	for leaf: MeshInstance3D in leaves:
 		shut.append(now_box(leaf).get_center().z)
-	check(WayLid.set_door_open(view, "east", true, false) and WayLid.door_open(view, "east"), "%s opens" % what)
+	for leaf: MeshInstance3D in leaves:
+		WayLid.turn_leaf(view, Door.of(leaf).open_angle, leaf)
 	for i: int in range(leaves.size()):
 		var open: AABB = now_box(leaves[i])
 		check(Door.of(leaves[i]).angle > 1.0 and open.get_center().z < shut[i] - 0.2, "%s swings into the room: %.2f from %.2f" % [what, open.get_center().z, shut[i]])
-	WayLid.set_door_open(view, "east", false, false)
-	check(WayLid.set_door_open(view, "east", true, false, true), "%s opens away" % what)
-	for i: int in range(leaves.size()):
-		var open: AABB = now_box(leaves[i])
-		check(open.get_center().z > shut[i] + 0.2, "%s swings away from the room: %.2f from %.2f" % [what, open.get_center().z, shut[i]])
-	WayLid.set_door_open(view, "east", false, false)
+	for leaf: MeshInstance3D in leaves:
+		WayLid.turn_leaf(view, 0.0, leaf)
 	for i: int in range(leaves.size()):
 		check(absf(now_box(leaves[i]).get_center().z - shut[i]) < 0.01, "%s shuts again" % what)
 
@@ -284,7 +311,11 @@ func check_furniture() -> void:
 	var map: MapCatalogue = build_map()
 	var overlay: MapOverlay = build_overlay()
 	map.layout.apply_spaces({}, null, {})
-	var heights: Dictionary = {"table": [0.85, 0.62], "chair": [0.95, 0.7], "chest": [0.75, 0.55], "bench": [0.9, 0.66]}
+	# The chest's height is its rule's (data/props/rules.json), not a number kept here.
+	var chest: Dictionary = (RoomProps.kinds()["chest"] as Dictionary)
+	var chest_men: float = float(((chest.get("pieces", [{}]) as Array)[0] as Dictionary).get("height", 0.75))
+	var chest_dwarf: float = float((chest.get("appearances", {}).get("dwarven", {}) as Dictionary).get("height", chest_men * 0.735))
+	var heights: Dictionary = {"table": [0.85, 0.62], "chair": [0.95, 0.7], "chest": [chest_men, chest_dwarf], "bench": [0.9, 0.66]}
 	var beds: Array[float] = []
 	var placed: int = 0
 	for row: Array in [["23", 0, ""], ["24", 0, ""], ["3", 1, "dwarven"], ["4", 1, "dwarven"]]:

@@ -8,6 +8,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/door_words_smoke.gd
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const WayFixture = preload("res://tests/way_fixture.gd")
 const EAST: int = 2
 
 var failed: bool = false
@@ -38,11 +39,14 @@ func built(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:
 func arched(view: MapRoomView) -> bool:
 	return view.wall_groups[EAST].get_node_or_null("DoorArch") != null
 
-func leaves(view: MapRoomView) -> Array:
-	return view.find_children("DoorLeaf*", "MeshInstance3D", true, false)
+## The way WayObject draws on the east side of room `id` from the door record the rooms' words give (the bake writes the row from the same
+## record, FIX.794), hung in `view`, following `doors` and the map's finds.
+func hung(map: MapCatalogue, overlay: MapOverlay, view: MapRoomView, id: String, doors: Node) -> WayObject:
+	var door: Dictionary = EdgeWays.door_on(map, overlay, id, EAST)
+	return WayFixture.hang(view, map, doors, WayFixture.row_of_door(view, EAST, str(int(id) + 1), door), overlay)
 
-func made_meta(view: MapRoomView) -> String:
-	for leaf: Node in leaves(view):
+func made_meta(way: WayObject) -> String:
+	for leaf: Node in WayFixture.pieces(way):
 		if leaf.has_meta("made"):
 			return str(leaf.get_meta("made"))
 	return ""
@@ -64,25 +68,34 @@ func run() -> void:
 	overlay.set_room_entry(handed, {"door_looks": {"east": "rock"}})
 	map.layout.apply_spaces({}, null, {})
 
+	var doors := WayFixture.FakeDoors.new()
+	root.add_child(doors)
+	for id: String in [curtain, slab, bars, silent, hedge, cave, timber]:
+		map.rooms[id]["server_id"] = id
+		map.rooms[str(int(id) + 1)]["server_id"] = str(int(id) + 1)
 	# (A) words in built rooms
 	check(EdgeWays.look_on(map, overlay, curtain, EAST) == "cloth", "A curtain in the words: cloth look, got '%s'" % EdgeWays.look_on(map, overlay, curtain, EAST))
 	var view: MapRoomView = built(map, overlay, curtain)
-	check(made_meta(view) == "cloth", "indoors the curtain is a hanging leaf (%s)" % made_meta(view))
+	var way: WayObject = hung(map, overlay, view, curtain, doors)
+	check(way.shown == WayObject.LEAF and made_meta(way) == "cloth", "indoors the curtain is a hanging leaf (%s, %s)" % [way.shown, made_meta(way)])
 	check(not arched(view), "with no arched frame")
+	doors.open(curtain, "east", true)
+	check(way.shown == WayObject.NOTHING, "and open, nothing hangs")
 	view.free()
 
 	check(EdgeWays.look_on(map, overlay, slab, EAST) == "rock", "A slab of rock in a cavern's words: rock look")
 	view = built(map, overlay, slab)
 	check(view.boundary_styles[EAST] == "rock", "its side stays the cavern's rock, no masonry (%s)" % view.boundary_styles[EAST])
-	check(made_meta(view) == "rock", "and its leaf is rock (%s)" % made_meta(view))
+	way = hung(map, overlay, view, slab, doors)
+	check(way.shown == WayObject.LEAF and made_meta(way) == "rock", "and its leaf is rock (%s)" % made_meta(way))
 	view.free()
 
 	check(EdgeWays.look_on(map, overlay, bars, EAST) == "barred", "Iron bars in the words: barred look")
 	view = built(map, overlay, bars)
-	var bars_mesh: Mesh = null
+	way = hung(map, overlay, view, bars, doors)
 	if WayLid.bars_leaf() != null:
-		bars_mesh = CaveKit.loaded("look/leaf/%s" % WayLid.bars_leaf().path.get_file(), WayLid.bars_leaf().path)
-		check(bars_mesh != null and leaves(view).any(func(leaf: Node) -> bool: return (leaf as MeshInstance3D).mesh == bars_mesh), "hangs the barred leaf")
+		var bars_mesh: Mesh = CaveKit.loaded("look/leaf/%s" % WayLid.bars_leaf().path.get_file(), WayLid.bars_leaf().path)
+		check(bars_mesh != null and WayFixture.pieces(way).any(func(leaf: MeshInstance3D) -> bool: return leaf.mesh == bars_mesh), "hangs the barred leaf")
 	check(overlay.opening_on(map, bars, "east").is_empty() and RoomProps.derive(map, bars).filter(func(item: Dictionary) -> bool: return RoomProps.kind_of(str(item.get("name", item.get("prop", "")))) in RoomProps.DOORWAY_KINDS).is_empty(),
 		"and draws no portcullis prop")
 	view.free()
@@ -91,26 +104,38 @@ func run() -> void:
 	check(EdgeWays.look_on(map, overlay, other_side, EAST) == "", "Words of another side say nothing of this one")
 	check(EdgeWays.look_on(map, overlay, handed, EAST) == "rock", "A hand's door_looks beats everything")
 
-	# (B) secrets
+	# (B) secrets: the cover stands until the way is found, then the door is the surround's, as a natural door and never a built frame
+	# (the user, 2026-11-08). The look is the record's (the words' and the surround's), the row's leaf.
 	view = built(map, overlay, silent)
 	# FIX.512 (decided by Fable, 2026-11-14; the user on 5096 and 5098: "why do we have this strange default stone slab standing
 	# everywhere as default?"): a nameless secret in a built wall hangs as the wall's own door once shown, no flush slab; HIDDEN
-	# decides discovery only (FaceCover stands the kit's wall over it while Discovery has not shown it).
-	check(leaves(view).size() == 1 and made_meta(view) != "wall" and str(EdgeWays.door_on(map, overlay, silent, EAST).get("leaf", "")) != "slab",
-		"A hidden door nothing names in a built wall hangs as the wall's door, no flush slab (%s, %s)" % [made_meta(view), EdgeWays.door_on(map, overlay, silent, EAST).get("leaf", "")])
+	# decides discovery only (WayObject stands the kit's wall over it while Discovery has not shown it).
+	way = hung(map, overlay, view, silent, doors)
+	check(way.shown == WayObject.COVER, "A hidden door stands covered until found (%s)" % way.shown)
+	map.discovery.learn(silent, "east")
+	check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null, "and found, shows a leaf and no cover (%s)" % way.shown)
+	check(not WayFixture.pieces(way).is_empty() and made_meta(way) != "wall" and str(EdgeWays.door_on(map, overlay, silent, EAST).get("leaf", "")) != "slab",
+		"A hidden door nothing names in a built wall hangs as the wall's door, no flush slab (%s, %s)" % [made_meta(way), EdgeWays.door_on(map, overlay, silent, EAST).get("leaf", "")])
 	check(not arched(view), "silent hidden in indoors: no arch")
 	view.free()
 	view = built(map, overlay, hedge)
-	check(made_meta(view).begins_with("growth") and not arched(view), "A hidden door in a hedge is growth with no arch (%s)" % made_meta(view))
+	way = hung(map, overlay, view, hedge, doors)
+	map.discovery.learn(hedge, "east")
+	check(way.shown == WayObject.LEAF and made_meta(way).begins_with("growth") and not arched(view), "A hidden door in a hedge is growth with no arch (%s)" % made_meta(way))
 	view.free()
 	check(EdgeWays.look_on(map, overlay, cave, EAST) == "rock", "A hidden door nothing names in cave rock is rock")
 	view = built(map, overlay, cave)
-	check(made_meta(view) == "rock", "a rock leaf in the cave's own rock, not a dressed arch")
+	way = hung(map, overlay, view, cave, doors)
+	map.discovery.learn(cave, "east")
+	check(way.shown == WayObject.LEAF and made_meta(way) == "rock", "a rock leaf in the cave's own rock, not a dressed arch (%s)" % made_meta(way))
 	check(view.boundary_styles[EAST] == "rock", "on a side of rock (%s)" % view.boundary_styles[EAST])
 	view.free()
 	view = built(map, overlay, timber)
-	check(not arched(view) and leaves(view).size() == 1 and made_meta(view) != "wall",
-		"A hidden door in a timber wall is the wall's door, no flush slab and no stone arch (%s)" % made_meta(view))
+	way = hung(map, overlay, view, timber, doors)
+	map.discovery.learn(timber, "east")
+	check(not arched(view) and way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty() and made_meta(way) != "wall",
+		"A hidden door in a timber wall is the wall's door, no flush slab and no stone arch (%s)" % made_meta(way))
 	view.free()
+	doors.queue_free()
 	print("Door words smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
