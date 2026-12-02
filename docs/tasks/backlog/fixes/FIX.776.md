@@ -135,3 +135,8 @@ P4 (branch fix/776-body-pose): the body row reads "Body 2 of 5" (the model's fil
   buttons are toggles in one group, the pose shown pressed, by a click and by the slow cycle alike (show_pose()). Not
   done: the narrow "Pose: Stand < >" stepper (layout, held with the wording items). Tests: profile_creation_smoke,
   profiles_smoke, avatar_profiles_smoke, window_frame_smoke.
+O1, behaviour part (branch fix/776-offline-empty): the offline list's column header is hidden while there is no
+  profile (the empty line alone). Held with the wording items: the Role column's words and Discovery as words.
+  Tests: offline_start_smoke, window_frame_smoke, window_fit_smoke, start_screen_smoke.
+FIX.776 left after this: wording and layout only (S1-S3, L3, P2, P6, P7, I1, A4, A5, SK1, R2, C1, C2, the rest of O1,
+  P4's narrow stepper, R1's pinned-elsewhere line, P5's "Use MUME's"): held until after the review (stabilization).
