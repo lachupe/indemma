@@ -6,8 +6,6 @@ priority: "P2"
 area: "hud/settings"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: a6d5dde49 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.367 — Client language 2: keys and settings windows laid out on the one bindings list
@@ -70,3 +68,9 @@ hud_palette_smoke, window_frame_smoke, window_region_smoke, architecture_smoke; 
 hand-over). Off-screen captures (tools/hud_capture.gd --settings) in storage/settings-windows/.
 Next action: land with FEAT.386; the user's look at the windows.
 Blockers / unverified: no live look; the user may want the foot closed as shipped.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: a6d5dde49 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)

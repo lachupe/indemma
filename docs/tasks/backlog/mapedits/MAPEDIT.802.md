@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c94b622a24b4c53721d09149378e71c4"
 requested_at: "2026-11-15T00:08:14Z"
-stage: "shots"
-branch: "mapedit/802-trail@0e48835ba"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.802 — should also be a trail here, says joining the paths in the room name
@@ -107,3 +104,11 @@ Outcome / batch / undo / visual acceptance: pending.
 - world_bake --verify on the preview: ok. The map tier ran 19 of 145 tests before the job's two-hour limit (the machine shared with
   three other previews); its 10 reds (instance_cache, local_spaces, placement_contract, found_equivalence, float, catacomb_entrance,
   bridge_deck_crowd, wall_foot_courses, ground_build, town_sides) are all red in today's m799 and entpos previews as well: not this change.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/802-trail@0e48835ba
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

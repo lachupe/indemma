@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6b96e9f2ec81c9e19f884b083cc607bf"
 requested_at: "2026-11-13T20:50:44Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.661 — where is the HILL the room name literally states?
@@ -84,3 +82,9 @@ Partly fixed (heights); the class put back. A Large Tree on Top of a Hill 4925 s
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

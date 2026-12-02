@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "bc597e927a7e3d8077e9577cd124fd5f"
 requested_at: "2026-11-16T21:09:51Z"
-stage: "shots"
-branch: "fix/view-fade"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 0b3f770de: Acceptance 2026-11-17-2237 applied: 6 done, MAPEDIT.877 broken; BUT stage_note: accepta"
 ---
 
 # MAPEDIT.877 — probably double. The room is completelly covered by trees, which do not fade away.
@@ -91,3 +88,10 @@ The user's words (tools/accept.py, 2026-11-17-2237.json):
 > Just wrote a follow up ticket as well. Fading works. But why are there trees in the first place?
 
 Capture rooms: 8343
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): main commit 0b3f770de: Acceptance 2026-11-17-2237 applied: 6 done, MAPEDIT.877 broken; BUT stage_note: accepta
+- the branch field was: fix/view-fade

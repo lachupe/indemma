@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "2d8c2289615db59dc851778b8a97949b"
 requested_at: "2026-11-13T19:18:13Z"
-stage: "shots"
-branch: "fix/miniature-walls"
-stage_note: "likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.610; BUT stage_note: verification 2026-11-22: failed, see the record"
 ---
 
 # MAPEDIT.611 — or actually dont squeeze it into southern room. There is enough space. Question is though, why the w
@@ -107,3 +104,10 @@ Pictures:
 - <storage>/tmp/shots-ef78-b2/MAPEDIT.611/3915-close.png
 
 Capture rooms: 3915
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.610; BUT stage_note: verification 2026-11-22: failed, see the record
+- the branch field was: fix/miniature-walls

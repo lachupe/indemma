@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 930dc4d65; main commit 0a0df0bb6: FIX.347: keeper spot and ico"
 ---
 
 # FIX.347 — The Crown of Arnor Inn: the innkeeper stands on the bulletin board, labels merge and a click on him opens the ground stack
@@ -171,3 +169,9 @@ Pictures:
 - <storage>/ticket-shots/2026-11-26-0419/FIX.347/3926-play-south.png
 - <storage>/ticket-shots/2026-11-26-0419/FIX.347/3926-overview.png
 - <storage>/ticket-shots/2026-11-26-0419/FIX.347/3926-close.png
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 930dc4d65; main commit 0a0df0bb6: FIX.347: keeper spot and ico

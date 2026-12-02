@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "76bc5f2ea9fd8efa89b72d9cfdda9b01"
 requested_at: "2026-11-07T01:57:01Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.469 — also, the below the bridge type of room, the bridge has to get transparent
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): height statement HS.164: On the Great Causeway (12132) at least 5 units over Under the Causeway (99350); with the deck more than a figure over the room, LayoutLand.deck_over() makes it fade while the body is under it. After the next bake. Undo: drop HS.164. Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

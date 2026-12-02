@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/window-states-433"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.433 — Shared window states: pending, error, empty and selected, with a receipt beside the action
@@ -75,3 +72,11 @@ waits while one is pending. docs/current/ui-style.md "Action states and the rece
 Validation: action_receipt_smoke, loot_dialog_smoke, trade_windows_smoke, inventory_actions_smoke pass; quick_gate.
 Next action: land; then FEAT.434. The guild, skills and trophies windows still report on the status line only.
 Blockers / unverified: no live MUME run (the receipts' words against real refusals); no picture taken.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/window-states-433
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

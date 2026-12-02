@@ -1,7 +1,7 @@
 ---
 id: "FIX.140"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.140"
@@ -9,8 +9,6 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1325-1327"
-stage: "shots"
-stage_note: "landed on main: 0d0aaf1d6 (2026-10-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.140 Direct innkeeper and Huor clicks do not offer their actions immediately
@@ -38,3 +36,9 @@ The following is dated source material; the triage above and current decisions/c
 - **FIX.140 Direct innkeeper and Huor clicks do not offer their actions immediately** *user report, live play,
   2026-10-11*. Clicking the innkeeper should immediately offer rent options; clicking Huor should immediately
   offer practice (“prac”) options.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 0d0aaf1d6 (2026-10-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "df2bad1b1ed00cbbb836051147ebd9f9"
 requested_at: "2026-11-13T20:43:33Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.652 — room desck literally state - CLIFF NORTH. Drawn fact claims - DRAWN CLIFF NORTH. Where the FUCK IS I
@@ -84,3 +82,9 @@ Partly fixed (heights); the rest put back. HS.658: Top of Scarp 4312, north of N
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/cave-ice-stretch-777"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.777 — Cave ice is stretched and streaked, with hard seams across walls and floor (ABR glacier ice cave 119321)
@@ -49,3 +46,11 @@ its grain 2.7 times as contrasty: the relief march stepped and smeared on it wit
 Validation: shader_compile_smoke on Forward+ (xvfb); pictures of the ice cave before and after from the laptop.
 Next action: the laptop's pictures of 119321/119320 on this branch; if the faceted seams stay, they are the shell's geometry (FIX.778's wall section)
 Blockers / unverified: no picture yet
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/cave-ice-stretch-777
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

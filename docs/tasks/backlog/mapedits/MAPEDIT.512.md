@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9a7dce89473c0b7cde544d5f9c74a7fa"
 requested_at: "2026-11-07T17:46:22Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json"
 ---
 
 # MAPEDIT.512 — place this room right below upper room. Also this whole place is NOT a legendhome. I mean all rooms 
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): Under the Barrel (17502) right under the Ventilation Room, (184,-132,-2). The legend's home: the follow-up's model entrance (e4343b533) makes the Catacombs an instance (the shipped layer still had the door look). Undo: drop the line. Visual acceptance: pending.
 
 Capture rooms: 17502
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json

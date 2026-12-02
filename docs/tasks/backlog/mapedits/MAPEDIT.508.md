@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "940a4cbbc5db993744178d830d1b4eb3"
 requested_at: "2026-11-07T17:44:04Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json"
 ---
 
 # MAPEDIT.508 — why is upper room then also not right above this one?
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): The Ventilation Shaft (17500) right over the Ventilation Room, south half of (184,-132) a storey up. Undo: drop the line. Visual acceptance: pending.
 
 Capture rooms: 17493
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json

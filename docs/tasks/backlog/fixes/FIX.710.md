@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Cities Icons session"
-stage: "shots"
-branch: "feat/rivendell-house-kit@f86f5f9de"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.710 — A squeezed house's lid floats over its walls: the lid keeps the row's eave height while its scaled walls stand lower
@@ -59,3 +56,11 @@ Not mine and failing before the change on adra.xml: buildings_smoke (Post Office
 Next action: take the capture when no package runs; the coordinator's look. Side effect to judge: the lid over the lower rooms
 comes off separately from the taller part's when the character stands inside only one of them.
 Blockers / unverified: the captures.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/rivendell-house-kit@f86f5f9de
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

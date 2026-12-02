@@ -6,8 +6,6 @@ priority: "P2"
 area: "ui/view"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 7c0a5edc4 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.385 — Room grid: three modes, off / full / soft (soft only over playable rooms, fainter)
@@ -60,3 +58,9 @@ hud_smoke on arch; off-screen pictures on arch (storage/tmp/grid-shots, grid-sho
 full vs soft; quick_gate at landing.
 Next action: the user judges the softness.
 Blockers / unverified: in Bree (a miniature) the land under the town draws no grid in either mode, only the room guides.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 7c0a5edc4 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)

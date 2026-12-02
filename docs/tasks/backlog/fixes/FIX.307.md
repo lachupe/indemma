@@ -6,8 +6,6 @@ priority: "P2"
 area: "bake/warp"
 legacy_id: "FIX.307"
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): main commit 41983879d: Release bake 2026-10-29a: FIX.307 warp at the icon, the gates fix (HS.; fixed/closed by"
 ---
 
 # FIX.307 — The warp anchors a place drawn as an instance at its icon, not at its rooms' MMapper cells (Rivendell, Tharbad)
@@ -155,3 +153,9 @@ instance (Rivendell, Tharbad, Ost-in-Edhil, the Grey Havens, Hobbiton, Bywater, 
 not at its rooms' MMapper box.
 
 Capture rooms: 8037, 11540, 11259
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (medium): main commit 41983879d: Release bake 2026-10-29a: FIX.307 warp at the icon, the gates fix (HS.; fixed/closed by

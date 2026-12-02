@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dd0796efe506a048acf4370451d025e4"
 requested_at: "2026-11-15T01:02:39Z"
-stage: "shots"
-branch: "fix/town-gates"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record"
 ---
 
 # MAPEDIT.827 — remove this stupid black gate like thing. The gate is the whole room to the south
@@ -100,3 +97,10 @@ Pictures:
 - <storage>/ticket-shots/1116-m1115at/MAPEDIT.827/11215-close.png
 
 Capture rooms: 11215
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_tharbad.json; BUT stage_note: verification 2026-11-16: failed, see the record
+- the branch field was: fix/town-gates

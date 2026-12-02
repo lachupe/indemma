@@ -1,13 +1,11 @@
 ---
 id: "FEAT.220"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "ui/layout"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: eb1da1a90 (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.220 — Layout: the shader-loading screen at the bottom, character creation and selection a little higher
@@ -42,3 +40,9 @@ startup-monitor and account smokes pass. Captures in storage/ui-1109/{before,aft
 Next action: the user's look in play, or a verifier pass
 Blockers / unverified: the online character select (AccountScreen) was lifted but not captured; online during login the
 transcript (bottom left) and the loading panel (bottom centre) may stand near each other at the smallest size.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: eb1da1a90 (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)

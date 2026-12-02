@@ -22,7 +22,7 @@ class Handover(unittest.TestCase):
                     "GIT_COMMITTER_EMAIL": "t@t", "MUME_GATE_STORAGE": str(self.tmp / "store")}
         self.repo = self.tmp / "repo"
         (self.repo / "tools").mkdir(parents=True)
-        for name in ("handover_check.py", "gate_results.py", "uid_check.py"):
+        for name in ("handover_check.py", "gate_results.py", "uid_check.py", "merge_task_views.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
         (self.repo / "tools/store.sh").write_text("#!/bin/sh\nexit ${STORE_CODE:-0}\n")
         (self.repo / "tools/store.sh").chmod(0o755)
@@ -153,6 +153,21 @@ class Handover(unittest.TestCase):
         self.git("checkout", "-q", "main")
         (self.repo / "TODO.md").write_text("main's view\n")
         self.commit("main's view")
+        self.git("push", "-q", "origin", "main")
+        self.git("checkout", "-q", "feat/x")
+        code, said = self.check()
+        self.assertEqual(code, 0, said)
+
+    def test_a_ticket_record_conflict_is_no_refusal(self):
+        record = self.repo / "docs" / "tasks" / "backlog" / "fixes" / "FIX.1.md"
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("---\nid: FIX.1\n---\nthe branch's note\n")
+        self.commit("the branch's ticket block")
+        self.record()
+        self.git("checkout", "-q", "main")
+        record.parent.mkdir(parents=True, exist_ok=True)
+        record.write_text("---\nid: FIX.1\n---\nmain's note\n")
+        self.commit("main's ticket block")
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feat/x")
         code, said = self.check()

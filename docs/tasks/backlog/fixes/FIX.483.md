@@ -6,8 +6,6 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.734,MAPEDIT.804"
 ---
 
 # FIX.483 — Grey slab door retired as a default way-in: too big, wrong material, does not open (12780, 13351, 12998, 12864); way-in from door name and both rooms' words
@@ -60,3 +58,9 @@ Request 95fa851232aa7e1f0dee6c58c7ab50f6, 2026-11-14T16:10:11Z, viewing room 509
 Extra evidence room for the slab class (not in the list above): 5098. Outcome: pending when merged.
 
 Capture rooms: 12780, 13351, 12998
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.734,MAPEDIT.804

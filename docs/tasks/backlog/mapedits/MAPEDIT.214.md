@@ -8,7 +8,6 @@ renamed_from: []
 owner: "FIX.293"
 request_id: "1b00a7c8d8476b5a8b1d52eefb9ba325"
 requested_at: "2026-10-31T13:38:52Z"
-stage: "shots"
 ---
 
 # MAPEDIT.214 — for some reason this bridge is flaking all the time when the camera is moved, or character moves. Lo
@@ -87,3 +86,9 @@ and worn walk lay at one height (the flaking); fixed for every deck look, and th
 once landed; needs the user's look (two angles).
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): staged shots: FIX.525 (the trunk bridge's bark and walk at one height, 902 named in it) is done on main; judge the bridge from two angles.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: (none)

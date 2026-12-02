@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 branch: "fix/reds-a@2bcd7fbde"
 stage_note: "verified by shots 2026-11-25: a data note added in races.json parked_unused; no look"
+verified_before: "2026-12-02"
 ---
 
 # FIX.610 — Parked Farmer.glb lost its last mobs to Tripo bodies without a parked_unused reason (profiles_smoke red)

@@ -131,3 +131,7 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1315.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

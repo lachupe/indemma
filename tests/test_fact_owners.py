@@ -1,0 +1,164 @@
+"""One fact, one writer (FIX.800, ADR 0212): the registry docs/contracts/facts.json holds the tree (tools/facts.py).
+
+A new copy of an owned fact, a stale `known` line, a mirror without its parity test, an owner that no longer exists or
+a file that says it copies a rule and is no registered mirror is red. Rules any tree satisfies; no map state."""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import facts  # noqa: E402
+
+
+class TheTree(unittest.TestCase):
+    def test_the_registry_holds_the_tree(self):
+        self.assertEqual(facts.problems(ROOT), [])
+
+    def test_the_architecture_page_shows_the_registry(self):
+        with open(os.path.join(ROOT, facts.MAP_PAGE), encoding="utf-8") as handle:
+            text = handle.read()
+        self.assertEqual(text, facts.page_with_table(text, facts.load(ROOT)),
+                         "run tools/facts.py table --write")
+
+
+def row(**fields):
+    base = {"id": "grid.numbers", "sees": "a storey's height", "stage": "shared numbers", "owner": "src/grid.gd:LEVEL",
+            "state": "settled", "ticket": "FIX.800", "readers": [], "mirrors": [], "forbid": [], "guards": [],
+            "drawn_check": ""}
+    base.update(fields)
+    return base
+
+
+class Fixture(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp(prefix="fact_owners_")
+        self.addCleanup(shutil.rmtree, self.root)
+        self.put("src/grid.gd", "const LEVEL: float = 4.6\n")
+        self.put("bake/frame.py", "STOREY = 4.6  # Grid.LEVEL\n")
+        self.put("bake/keys.py", "def key_of(room):\n    return room\n")
+        self.put("src/room_key.gd", "static func of(room):\n\treturn room\n")
+        self.put("tests/test_keys.py", "")
+        self.storey = {"pattern": r"^\s*(const\s+)?[A-Z_]*(STOREY|LEVEL)\b[^=\n]*=\s*4\.6\b", "allow": ["src/grid.gd"],
+                       "known": ["bake/frame.py"], "removed_by": "FIX.800 step 4"}
+
+    def put(self, rel, text):
+        path = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as handle:
+            handle.write(text)
+
+    def registry(self, *rows, phrases=None):
+        data = {"rows": list(rows), "unchecked_ceiling": len(rows)}
+        if phrases:
+            data["mirror_phrases"] = phrases
+        return data
+
+    def test_the_copies_standing_today_are_green(self):
+        self.assertEqual(facts.problems(self.root, self.registry(row(forbid=[self.storey]))), [])
+
+    def test_a_new_copy_is_red_naming_the_owner(self):
+        self.put("tools/census.py", "STOREY = 4.6\n")
+        found = facts.problems(self.root, self.registry(row(forbid=[self.storey])))
+        self.assertEqual(len(found), 1)
+        self.assertIn("tools/census.py copies it", found[0])
+        self.assertIn("src/grid.gd:LEVEL", found[0])
+
+    def test_a_known_copy_deleted_must_leave_the_list(self):
+        self.put("bake/frame.py", "from bake.grid import LEVEL_HEIGHT\n")
+        found = facts.problems(self.root, self.registry(row(forbid=[self.storey])))
+        self.assertEqual(found, ["grid.numbers: bake/frame.py is listed as a known copy but holds none any more: "
+                                 "take it off `known`"])
+
+    def test_a_mirror_needs_its_parity_test(self):
+        mirror = {"file": "bake/keys.py", "of": "src/room_key.gd", "parity": ""}
+        found = facts.problems(self.root, self.registry(row(id="room.key", mirrors=[mirror])))
+        self.assertTrue(any("has no parity test" in line for line in found))
+        mirror["parity"] = "tests/test_keys.py"
+        self.assertEqual(facts.problems(self.root, self.registry(row(id="room.key", mirrors=[mirror]))), [])
+
+    def test_an_owner_renamed_away_is_red(self):
+        found = facts.problems(self.root, self.registry(row(owner="src/room_key.gd:key_for")))
+        self.assertEqual(len(found), 1)
+        self.assertIn("names key_for, which the file no longer has", found[0])
+
+    def test_a_planned_owner_only_on_an_open_row(self):
+        self.assertEqual(len(facts.problems(self.root, self.registry(row(owner="planned: bake/support.py")))), 1)
+        self.assertEqual(facts.problems(self.root, self.registry(row(owner="planned: bake/support.py", state="open"))), [])
+
+    def test_a_file_that_says_it_copies_a_rule_is_registered_or_red(self):
+        self.put("bake/street.py", "# the same rule as MaterialRule.street_floor()\n")
+        phrases = {"pattern": r"same rule as [A-Z][A-Za-z]+\.", "known": []}
+        found = facts.problems(self.root, self.registry(row(), phrases=phrases))
+        self.assertEqual(len(found), 1)
+        self.assertIn("bake/street.py says it copies a rule", found[0])
+
+    def test_the_unchecked_ceiling_only_falls(self):
+        data = self.registry(row(), row(id="room.key"))
+        data["unchecked_ceiling"] = 1
+        self.assertTrue(any("over the ceiling" in line for line in facts.problems(self.root, data)))
+
+
+DIFF_ONE_SIDE = """diff --git a/bake/keys.py b/bake/keys.py
+--- a/bake/keys.py
++++ b/bake/keys.py
+@@ -2 +2 @@
+-    return room
++    return room.strip()
+"""
+
+DIFF_COPY_PATCHED = """diff --git a/bake/frame.py b/bake/frame.py
+--- a/bake/frame.py
++++ b/bake/frame.py
+@@ -1 +1 @@
+-STOREY = 4.5  # Grid.LEVEL
++STOREY = 4.6  # Grid.LEVEL
+"""
+
+
+class Handover(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.data = self.registry(
+            row(id="room.key", mirrors=[{"file": "bake/keys.py", "of": "src/room_key.gd", "parity": "tests/test_keys.py"}]),
+            row(forbid=[self.storey]))
+
+    def test_one_side_of_a_mirror_changed_alone_is_refused(self):
+        found = facts.refusals(self.data, DIFF_ONE_SIDE, "Keys: strip\n", self.root)
+        self.assertEqual(len(found), 1)
+        self.assertIn("bake/keys.py changed and src/room_key.gd did not", found[0])
+
+    def test_a_mirror_checked_line_lets_it_through(self):
+        self.assertEqual(facts.refusals(self.data, DIFF_ONE_SIDE,
+                                        "Keys: strip\n\nMirror-checked: room.key: a log line only\n", self.root), [])
+
+    def test_a_known_copy_patched_is_refused_naming_the_owner(self):
+        found = facts.refusals(self.data, DIFF_COPY_PATCHED, "frame: storey\n", self.root)
+        self.assertEqual(len(found), 1)
+        self.assertIn("the owner is src/grid.gd:LEVEL", found[0])
+
+    def test_a_duplicate_touched_line_lets_it_through(self):
+        self.assertEqual(facts.refusals(self.data, DIFF_COPY_PATCHED,
+                                        "x\n\nDuplicate-touched: grid.numbers: step 4 deletes it next\n", self.root), [])
+
+    def test_a_known_copy_deleted_is_no_refusal(self):
+        self.put("bake/frame.py", "from bake.grid import LEVEL_HEIGHT\n")
+        deleted = DIFF_COPY_PATCHED.replace("+STOREY = 4.6  # Grid.LEVEL", "+from bake.grid import LEVEL_HEIGHT")
+        self.assertEqual(facts.refusals(self.data, deleted, "frame: import the storey\n", self.root), [])
+
+    def test_a_known_file_changed_elsewhere_is_no_refusal(self):
+        other = DIFF_COPY_PATCHED.replace("-STOREY = 4.5  # Grid.LEVEL\n+STOREY = 4.6  # Grid.LEVEL", "+def unrelated():")
+        self.assertEqual(facts.refusals(self.data, other, "x\n", self.root), [])
+
+
+class Registry(unittest.TestCase):
+    def test_the_registry_is_json_with_rows(self):
+        with open(os.path.join(ROOT, facts.REGISTRY), encoding="utf-8") as handle:
+            self.assertTrue(json.load(handle)["rows"])
+
+
+if __name__ == "__main__":
+    unittest.main()

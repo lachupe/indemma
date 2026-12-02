@@ -12,6 +12,8 @@ Runs: the coordinator's own session; never delegated ([agent workflow, "Fresh ag
 
 Commands and traps: docs/manual/found-and-bake.md; landing a package: docs/manual/landing.md and docs/COORDINATOR.md.
 
+Owners (ADR 0212): a new bake stage is a writer; it adds its row to docs/contracts/facts.json and gets one architecture review before it lands. A record that takes over a rule deletes the game's old rule in the same landing; no fallback "for a bake before it" (decision 6).
+
 1. Workers: no bake, no `preview_bake.sh`, no `release.sh`, never write `found.json`. Say "NEEDS BAKE" in the hand-over (handover_check prints it) and let the coordinator's package bake.
 2. Does a branch need a bake: `bake/stale.py` (the one freshness planner; land.sh asks it). Tools, tests and docs land without one.
 3. found.json has one writer: `tools/found_refresh.sh --map=$(tools/store_paths.py map) --dry-run`, then without it; exit 1 lists unexplained entries and leaves the file untouched. Never hand-merge found.json: take either side and refresh.

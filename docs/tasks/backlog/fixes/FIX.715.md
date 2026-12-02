@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: d23e4714d (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.715 — Exit openings are not plain black and fit their opening
@@ -68,3 +66,9 @@ Implemented: nothing; ticket filed from the track plan docs/plan/tracks-messages
 Validation: none (text only)
 Next action: Capture what draws the black square/oval markers, then the shared include and the client half (hole lining, cave funnel, portal icon); side markers follow.
 Blockers / unverified: none
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: d23e4714d (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "54adb2c6833748701f76d5cfbc990add"
 requested_at: "2026-11-07T17:44:50Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json"
 ---
 
 # MAPEDIT.510 — and squeeze this room into the souther one
@@ -82,3 +80,9 @@ Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): Th
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (mapedit_1107_barrows.json). Not staged.
 
 Capture rooms: 17496
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json

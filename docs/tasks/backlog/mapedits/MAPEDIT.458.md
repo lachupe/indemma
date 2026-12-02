@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ef60e3a5e7b1ed823f19f06a72e51e70"
 requested_at: "2026-11-07T01:12:53Z"
-stage: "shots"
-stage_note: "already on main per sides_hand mapedit458-rolling-plains-south; pictures to confirm"
 ---
 
 # MAPEDIT.458 — no exits south !
@@ -85,3 +83,9 @@ Look 2026-11-22 (o458): the south of 11424 is a cut sandstone cliff and a tree l
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): already on main: closed side line mapedit458-rolling-plains-south (sides_hand.json, batch mapedit-1107-b) closes the south of 11425, 11424, 11423; no new edit.
 Capture rooms: 11424 11425 11423
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main per sides_hand mapedit458-rolling-plains-south; pictures to confirm

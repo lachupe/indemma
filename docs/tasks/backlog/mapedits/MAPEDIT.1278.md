@@ -129,3 +129,7 @@ Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_han
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Still, there is an exit!
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1278.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

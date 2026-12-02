@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "aa65a967e6933e749ac35b7b8265d5e0"
 requested_at: "2026-11-13T20:43:48Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.653 — bottom of the SCARP TO THE NORTH
@@ -84,3 +82,9 @@ Partly fixed (heights); the rest put back. HS.659: Top of Scarp 4311, north of N
 ## Root cause (2026-12-02)
 
 Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

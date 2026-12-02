@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fb712fea7a14c525a8e979fee544df78"
 requested_at: "2026-11-16T21:01:09Z"
-stage: "shots"
-stage_note: "triage 2026-11-30: The record's own look 2026-11-22 (walls worker, main 52f6d13ec, off-screen): '96845's north side is a white wall with its door', fixed by earlier land"
 ---
 
 # MAPEDIT.857 — northern wall is missing
@@ -90,3 +88,9 @@ Already fixed on main by earlier landings: 96845's north side is a white wall wi
 ## Triage 2026-11-30
 
 Verdict a (fixed by another branch): The record's own look 2026-11-22 (walls worker, main 52f6d13ec, off-screen): '96845's north side is a white wall with its door', fixed by earlier landings; no commit named, no later verification. Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-11-30: The record's own look 2026-11-22 (walls worker, main 52f6d13ec, off-screen): '96845's north side is a white wall with its door', fixed by earlier land

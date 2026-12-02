@@ -119,3 +119,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-29 laptop batch): what differs from rooms E and N needs a look at the drawn room; the likely cause is its reading's materials (earth floor, timber roof, readings_materials) unlike its neighbours, and a materials override's look cannot be checked without a bake. Left open.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1288.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

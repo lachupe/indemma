@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.260"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: e903d4322 (2026-10-23) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.260 — Release bake loses the Gulf of Lhun's sea: a fresh sea_mask drops 104381, 104383, 110683
@@ -70,3 +68,9 @@ code writes its own (917551), and the Gulf of Lhun rooms 104381, 104383 and 1106
 `waterfront_smoke` go red on the next release. Not caused by terrain/ledges-pits. Earlier trial suites missed it (they
 swapped only the heights). Owner: mume-00 (bake). The user, 2026-10-22: the release bake for ledges, pits and the
 sea mask waits for this fix, one bake for the batch; until then main ships 0 ledges and the 10-18 sea mask.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: e903d4322 (2026-10-23) names it; nothing reopened it (ticket cleanup 2026-12-01)

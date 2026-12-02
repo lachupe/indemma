@@ -6,9 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/instance-ground@77697f00b"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.504 — Instance rooms under a higher storey: the frame land's cut covers their floor with flat soil (116948, 116951); the land never stands over a drawn room's floor
@@ -44,3 +41,11 @@ Implemented: FrameLand.drawn_heights() = the cut + under_floors(); InstanceSurro
 Validation: tools/quick_gate.sh (plain) PASSED on 77697f00b on arch (5 Godot tests: frame_land_made_up_smoke 36 checks; instance_floors_smoke: 165 frames, 5034 rooms, 109 covered without the fix, 0 with it, and 0 floorless; 40 python modules), test_file_sizes OK; handover_check refused only because origin/main moved 37 commits during the 1.5 h slot wait (and the store check that follows). After captures on the branch, headless, no bake: ~/mume/storage/instance-ground-2026-11-14/after/ (arch): 116948 and 116951 show their own dark tunnel floor with its rubble rim.
 Next action: the coordinator packages fix/instance-ground (client-only, no bake)
 Blockers / unverified: the user's look in the game
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/instance-ground@77697f00b
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

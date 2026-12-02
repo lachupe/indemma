@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "89ab1af72ba621935c40f0d062b7db70"
 requested_at: "2026-11-12T22:40:04Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.594 — east is a slope, looks very much walkable, but it shouldb not be
@@ -84,3 +82,9 @@ words name a cliff, thorns, thistles, a ditch or an old wall, and rooms drawn as
 samples of RC1, the blocker/hills redo (FEAT.226 round 7, branch feat/226-hills-r7 c3d54388b, coded, NOT baked or landed;
 plan storage-notes/blockers/blocker-looks-plan-2026-11-12.md). Owner: that track, not a mapedit batch. Do not hand-fix these rooms;
 verify each one against its words after feat/226-hills-r7 lands, and only what it leaves wrong becomes a hand fix.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — A landing package keeps both sides of a ticket record's conflict instead of dropping the branch
+
+## 2026-12-02 — One fact, one writer: a registry of what the player sees and who decides it, held by a test and the hand-over check
+
+## 2026-12-02 — A ticket whose rooms a landing did not change can no longer pass its picture check (FIX.791)
+
+## 2026-12-02 — Each map request's screenshot is kept with its ticket and shown to the verifier as the room before the fix (FIX.791)
+
+## 2026-12-02 — 280 tickets the sweeps had staged without evidence are back in the pool; test tickets are proven by their tests on main (FIX.791)
+
 ## 2026-12-02 — Caves are no longer lit from behind: the far end of a hall goes dark instead of grey, the open sky no longer lights the land past it deep underground, and in third person a cave shows its walls and ceiling, cut away between the camera and the figure.
 
 ## 2026-12-02 — A lifted room sharing its rectangle with a room on the ground now has that room's land under it, so its floor plate matches the ground.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Docs: cave-mouth work state noted
 
 ## 2026-11-30 — Houses at ways the bake cannot seat keep today's drawing.
-
-## 2026-11-30 — Shut cave doors and root curtains now cover the whole opening they close.
-
-## 2026-11-30 — Houses at ways the bake cannot seat keep today's drawing instead of vanishing.
-
-## 2026-11-30 — A hidden rock door in a cave opening no longer shows a thin black slit at its foot.
-
-## 2026-11-30 — MMapper (the mapper) now reads MUME's text lines from the shared mume3d-libs library, the same copy the game's built-in core uses.
-
-## 2026-11-30 — Changed: three more code folders are strictly typed (no behaviour change).

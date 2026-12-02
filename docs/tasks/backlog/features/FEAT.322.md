@@ -6,9 +6,6 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/battlements-322"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.322 — Battlements and tower tops: wall-walk and tower-top pieces from the room's words
@@ -253,3 +250,11 @@ Next action: the coordinator's bake, then the look at 5633/5634/116945. Next sli
 crown and corner piers m1123_battlement_crown/corner_numenorean), the timber breastwork, the rooms outside frames (6563), the floor under
 a walk (step 4), retiring the game's wall_top()/parapet_make()/LowWallRun parapet path.
 Blockers / unverified: nothing seen drawn; the runs' facing (merlons' front) and their butt joints (no corner piers yet).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/battlements-322
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

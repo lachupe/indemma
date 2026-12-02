@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/ui-434"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.434 — Inventory and character sheet laid out by task (dialogs review page 4)
@@ -84,3 +81,11 @@ Next action: land; then FEAT.435.
 Blockers / unverified: no picture taken (--windows, --sheet captures are the verifier's); room recipients still live in the
 Room drawer beside give mode (the chooser's Give to… is offered only offline, as before); the review's single list toolbar
 was already one row (search, type, sort, view, stack), left as it was.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/ui-434
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
