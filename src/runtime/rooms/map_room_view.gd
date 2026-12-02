@@ -1473,14 +1473,10 @@ static func split_run(pieces: Array[Dictionary], from: float, to: float, rooms: 
 		pieces.append({"from": from + step * k, "to": from + step * (k + 1) if k < count - 1 else to, "rooms": rooms,
 			"way": false, "open": false, "closed": closed})
 
-## The box frame built where the wall is not kit stone: posts this far either side of the
-## middle, this wide, standing this tall under a lintel.
+## The box frame built where the wall is not kit stone: posts this far either side of the middle, this wide (RoomBorders
+## leaves room for them; FIX.794 slice 2 takes the doorway's size from the side record instead).
 const DOOR_POST: float = 1.25
 const DOOR_POST_WIDTH: float = 0.32
-const DOOR_POST_DEPTH: float = 0.24
-const DOOR_FRAME_HEIGHT: float = 2.4
-## Room left between a leaf and the opening it swings through.
-const DOOR_CLEARANCE: float = 0.03
 
 ## The gap a wall of boxes leaves for a doorway (build_side()): this far either side of its middle, under a lintel
 ## at this height, in a wall this tall and this thick.

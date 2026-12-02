@@ -359,29 +359,32 @@ func check_mouths(map: MapCatalogue, overlay: MapOverlay) -> String:
 	check(MapPresentation.boundary(map, overlay, "40", 2)["kind"] == "rock", "and a mouth with no door is a wall of rock")
 	return "a cave's mouth, a wall of rock (the bake lays its rock and hole)"
 
-## The box frame a wall without the packs gets: the leaf fits inside the posts and under the lintel.
+## A box doorway's leaf hung in a gap of the side record's size (the plain door of tests/fixtures/way_sides_rows.json: its leaf.size, the
+## one home of a door's size, FIX.794): the leaf fills the gap and stands as tall as the record says, and opens into the room.
 func check_box_doorway(view: MapRoomView) -> String:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/way_sides_rows.json"))
+	var size: Array = doc["rows"]["1:east|2:west"]["leaf"]["size"]
+	var gap: float = float(size[0])
+	var tall: float = float(size[1])
 	var frame := Node3D.new()
 	view.add_child(frame)
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[1])), view.normals[1] * Grid.SIZE / 2.0)
-	RoomDoors.build_box_doorway(view, frame, turn, false)
+	RoomDoors.build_box_doorway(view, frame, turn, false, false, gap, tall)
 	var leaf := frame.get_node_or_null("DoorLeaf") as MeshInstance3D
 	check(leaf != null, "The box doorway has a leaf")
 	if leaf == null:
 		return "box missing"
-	var leaf_box: AABB = side_bounds(view, 1, leaf, leaf.transform)
-	var half: float = MapRoomView.DOOR_POST - MapRoomView.DOOR_POST_WIDTH / 2.0
-	check(leaf_box.position.x >= -half - 0.01 and leaf_box.end.x <= half + 0.01, "The box leaf fits inside the posts: %s" % leaf_box)
-	check(absf(leaf_box.position.y) < 0.02 and leaf_box.end.y <= MapRoomView.DOOR_FRAME_HEIGHT - 0.1 + 0.01, "and under the lintel")
-	check(leaf_box.size.x >= 2.0 * half - 0.1 and leaf_box.position.z >= -MapRoomView.DOOR_POST_DEPTH / 2.0 - 0.01
-		and leaf_box.end.z <= MapRoomView.DOOR_POST_DEPTH / 2.0 + 0.01, "and is hung shut, filling the frame: %s" % leaf_box)
+	var shut: AABB = side_bounds(view, 1, leaf, leaf.transform)
+	var half: float = gap * 0.5
+	check(shut.position.x >= -half - 0.01 and shut.end.x <= half + 0.01 and shut.size.x >= gap - 0.1, "The box leaf fills the record's gap: %s" % shut)
+	check(absf(shut.position.y) < 0.02 and absf(shut.end.y - tall) < 0.01, "and stands as tall as the record's leaf: %s" % shut)
 	RoomDoors.turn_leaf(view, RoomDoors.DOOR_SWING, leaf)
-	leaf_box = side_bounds(view, 1, leaf, leaf.transform)
-	check(leaf_box.position.x >= -half - 0.01 and leaf_box.end.x <= half + 0.01, "Open, the box leaf keeps inside the posts: %s" % leaf_box)
-	check(leaf_box.end.z <= -MapRoomView.DOOR_POST_DEPTH / 2.0 + 0.05, "and swings in front of the frame")
+	var open: AABB = side_bounds(view, 1, leaf, leaf.transform)
+	check(open.position.x >= -half - 0.01 and open.end.x <= half + 0.01, "Open, the box leaf keeps inside the gap: %s" % open)
+	check(open.end.z <= shut.end.z + 0.05, "and swings into the room")
 	view.remove_child(frame)
 	frame.free()
-	return "box %.2fx%.2f leaf between posts %.2f apart" % [maxf(leaf_box.size.x, leaf_box.size.z), leaf_box.size.y, 2.0 * half]
+	return "box %.2fx%.2f leaf in a gap of %.2f" % [maxf(open.size.x, open.size.z), open.size.y, gap]
 
 ## The colours a secret box doorway is built in, built apart in `view` and taken down again: its frame's
 ## (the posts and the lintel, which share one) and its leaf's.
