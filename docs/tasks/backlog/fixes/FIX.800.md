@@ -202,3 +202,11 @@ tests/test_sky_parity.py, tests/sky_parity_smoke.gd). Tools rewired, B: props_ba
 sky + ON_WATER), props_contents, readings_instances_group, readings_cloud/find_candidates. Left for 5b, because each regenerates
 a layer with a digest: readings_light, readings_materials. Also left for 5b: the bake's B copies (readings_sides, side_bodies,
 cave_shell/rooms, land_trench). 5c: the game's.
+
+### Slice 5c (2026-12-02, chore/sky-game-800)
+
+SkyRule.terrain_sky() is the one answer by terrain: found_tool.gd calls it, bake/sky.py mirrors it, and the parity smoke holds the
+two together. The game's sky copies, B: WallKitRule.roofed(), RoomProps.applies() and CaveMouth.stands_outdoors() know only a
+terrain, so they ask terrain_sky(), with the same answer as before. KitWarmer asks roofed() with the room's patch. PathRules.under_cover()
+asks the room's sky (RoomSky), plus UNDERWATER: the 147 INDOORS/TUNNEL/CAVERN rooms the rule opens are no longer under cover there.
+SpaceRulesFinds asks terrain_sky() plus UNDERWATER. Still known: room_props BUILT, which is a C question (terrain.class).

@@ -308,7 +308,6 @@ const STATE_KITS: Dictionary = {"defiled": {"dwarven": "dwarven_defiled"},
 	"abandoned": {"dwarven": "dwarven_ruined"}, "neglected": {"dwarven": "dwarven_ruined"}}
 
 ## The terrains with a roof or rock over them whatever else is said (MMapper's own): a first cut of "roofed".
-const COVERED_TERRAINS: Array[String] = ["INDOORS", "TUNNEL", "CAVERN"]
 
 static func has(kit: String) -> bool:
 	return KITS.has(kit)
@@ -523,7 +522,7 @@ static func roofed(terrain: String, patch: Dictionary) -> bool:
 		return str(patch["look_sky"]) != "open"
 	if patch.has("sky"):
 		return str(patch["sky"]) != "open"
-	return terrain in COVERED_TERRAINS or bool(patch.get("building", false))
+	return SkyRule.terrain_sky(terrain) != SkyRule.OPEN or bool(patch.get("building", false))
 
 ## The kit a room wearing `kit` wears under a roof or rock: the roofed kit of its culture where it has one.
 static func under_roof(kit: String) -> String:

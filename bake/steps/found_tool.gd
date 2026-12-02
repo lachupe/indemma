@@ -554,17 +554,9 @@ func skies() -> Dictionary:
 	var result: Dictionary = {}
 	for id: String in catalogue.rooms:
 		var said: String = reader.sky_name(id)
-		if not said.is_empty() and said != terrain_sky(catalogue.field(id, "terrain", "")):
+		if not said.is_empty() and said != SkyRule.terrain_sky(catalogue.field(id, "terrain", "")):
 			result[key(id)] = said
 	return result
-
-## The sky a terrain alone gives: rock over a tunnel or a cavern, a roof over INDOORS, the open sky over the rest.
-static func terrain_sky(terrain: String) -> String:
-	if terrain in SkyRule.CAVE_TERRAIN:
-		return SkyRule.UNDERGROUND
-	if terrain == "INDOORS":
-		return SkyRule.ROOFED
-	return SkyRule.OPEN
 
 ## Step 2: what each way up or down is, by its words, door, flags and terrain (L-16's kind; never the hand's, which
 ## a load lays over it), by room key and direction.
