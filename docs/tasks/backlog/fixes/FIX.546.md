@@ -6,9 +6,9 @@ priority: "P2"
 area: "bake/sides"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "fixing"
 branch: "fix/green-banks-546"
-stage_note: "likely-fixed sweep 2026-11-27 (low): fixed/closed by done ticket MAPEDIT.902; BUT stage_note: acceptance 2026-11-20: broken, see the record"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.546 — Green banks as default room separators between open rooms
@@ -110,3 +110,13 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Still saw some,. reported one
 
 Capture rooms: 1058, 1041, 10160
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> No earth bank shows around the pond at 1058, but the overview has a hard rectangular ring of dark trees west of the lake. It reads as a drawn room outline, the same kind of default separator the user complained about.
+
+Look at: The dark tree rectangle west of room 1058's lake; rooms 1041 and 10160, which were not pictured.
+
+Pictures:

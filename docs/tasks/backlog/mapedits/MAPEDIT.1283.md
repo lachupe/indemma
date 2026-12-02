@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1283"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "8ddf78e2c3899d0209ff8d9de94b9be6"
 requested_at: "2026-11-28T00:59:12Z"
-stage: "shots"
-branch: "mapedit/rework-1130@43b159d8d"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1283 — squeeze this room into 14677, take northern part, make sure the door is properly between the rooms

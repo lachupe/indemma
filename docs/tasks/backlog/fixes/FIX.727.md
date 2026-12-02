@@ -1,13 +1,13 @@
 ---
 id: "FIX.727"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.727 — Two doors into a roofed place with no wall and no doorway piece on their side: 17396 E, 9083 N (entrance_report, on main)
@@ -29,3 +29,13 @@ python3 tools/entrance_report.py <world>; a look at 17396 and 9083.
 ## Decisions and evidence
 
 Found by the laptop's B9 trial notes, 2026-11-30.
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: both shots of 17396 are near-black top-down views full of mist; no door, wall or doorway piece on the east side can be made out, and 9083 has no picture.
+
+Look at: an eye-level, lit view of 17396 east and 9083 north: does each door stand in a wall course or a doorway piece; and tools/entrance_report.py no longer listing them
+
+Pictures:

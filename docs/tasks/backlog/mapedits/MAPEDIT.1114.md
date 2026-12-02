@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "abe0b505067e129cded67086aef1703a"
 requested_at: "2026-11-20T00:17:54Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1114 — a bit too many storys in that building east here
@@ -82,3 +82,10 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Yeah, nothing changed. literaly. FABLE THIS PROBLEM. Somehow we cannot assign a single building without issues!
+> And the building must be in THIS room, not the eastern one

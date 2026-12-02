@@ -1,13 +1,13 @@
 ---
 id: "FIX.726"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.726 — 113239 S: its closed side is keyed on 113238's line 3 cells away (a one-way far jump), so no wall stands at the room
@@ -29,3 +29,13 @@ python3 tools/side_closers_census.py on a baked world; a look at 113239.
 ## Decisions and evidence
 
 Block B5 (docs/tasks/blocks/BLOCKS.md).
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the room with the body has a wall on all four sides, the south wall included, with a room right below it, so the side looks closed at the room; but the ground round it carries large dark jagged shapes and orange step lines, and the pictures do not say which room is 113238 or where the far jump's line stood.
+
+Look at: rooms 113239 and 113238: confirm the south wall stands on 113239's own line and nothing stands on the line 3 cells away; check the dark jagged ground round the rooms
+
+Pictures:

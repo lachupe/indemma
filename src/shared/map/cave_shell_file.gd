@@ -10,15 +10,17 @@ extends RefCounted
 
 const NAME: String = "cave_shell.bin"
 const HEADER: int = 8
-const MAGIC: String = "CSH6"
+const MAGIC: String = "CSH7"
 ## The file before FEAT.453: its points carry no surfaces (POINT_BYTES_OLD), so the shell draws the land's rock everywhere until rebaked.
 const MAGIC_OLD: String = "CSH5"
 ## Bytes a point (bake/cave_shell/packing.py POINT_BYTES): position 6, normal 2, tone 3, surfaces LAYER_BYTES.
-const POINT_BYTES: int = 18
+const POINT_BYTES: int = 19
 const POINT_BYTES_OLD: int = 11
-const LAYER_BYTES: int = 7
+const LAYER_BYTES: int = 8
+## Bytes a point by the file's magic (packing.py POINT_BYTES_OF): CSH6 had four overlays (no dirt), CSH5 no surfaces; each still reads.
+const POINT_BYTES_OF: Dictionary[String, int] = {MAGIC: POINT_BYTES, "CSH6": 18, MAGIC_OLD: POINT_BYTES_OLD}
 ## A batch's surfaces, in its mesh's CUSTOM0 (the layer that weighs most, the next, how much of the first shows, wet) and CUSTOM1 (moss,
-## organic, mineral, 0): four bytes each, which the shell's shader reads as 0..1 (cave_shell_top.gdshader).
+## organic, mineral, dirt): four bytes each, which the shell's shader reads as 0..1 (cave_shell_top.gdshader).
 const LAYER_FORMAT: int = (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 const TONE_STEPS: float = 128.0
 const QUANTUM: float = 64.0
@@ -67,10 +69,10 @@ static func read(named: String = "") -> CaveShellFile:
 		return file
 	var handle: FileAccess = FileAccess.open(named, FileAccess.READ)
 	var magic: String = handle.get_buffer(4).get_string_from_ascii() if handle != null and handle.get_length() >= HEADER else ""
-	if magic != MAGIC and magic != MAGIC_OLD:
+	if not POINT_BYTES_OF.has(magic):
 		push_warning("CaveShellFile: %s is not a shell file" % named)
 		return file
-	file.point_bytes = POINT_BYTES if magic == MAGIC else POINT_BYTES_OLD
+	file.point_bytes = POINT_BYTES_OF[magic]
 	var length: int = handle.get_32()
 	var header: Variant = JSON.parse_string(handle.get_buffer(length).get_string_from_utf8())
 	if not header is Dictionary:
@@ -241,8 +243,8 @@ static func decode_tile(raw: PackedByteArray, file: CaveShellFile = null) -> Arr
 		arrays[Mesh.ARRAY_VERTEX] = positions(raw, at + 21, points, Vector3i(raw.decode_s32(at + 9), raw.decode_s32(at + 13), raw.decode_s32(at + 17)))
 		arrays[Mesh.ARRAY_NORMAL] = normals(raw, at + 21 + points * 6, points)
 		arrays[Mesh.ARRAY_COLOR] = tones(raw, at + 21 + points * 8, points)
-		if size == POINT_BYTES:
-			var surfaces: Array[PackedByteArray] = layer_bytes(raw, at + 21 + points * 11, points)
+		if size > POINT_BYTES_OLD:
+			var surfaces: Array[PackedByteArray] = layer_bytes(raw, at + 21 + points * 11, points, size - POINT_BYTES_OLD)
 			arrays[Mesh.ARRAY_CUSTOM0] = surfaces[0]
 			arrays[Mesh.ARRAY_CUSTOM1] = surfaces[1]
 		var index: PackedInt32Array = indices(raw, at + 21 + points * size, count, points)
@@ -314,8 +316,9 @@ static func tones(raw: PackedByteArray, at: int, points: int) -> PackedColorArra
 		out[k] = Color(r / TONE_STEPS, g / TONE_STEPS, b / TONE_STEPS)
 	return out
 
-## The surfaces of a batch's points: LAYER_BYTES planes, each steps from the point before, as [CUSTOM0, CUSTOM1] of four bytes a point.
-static func layer_bytes(raw: PackedByteArray, at: int, points: int) -> Array[PackedByteArray]:
+## The surfaces of a batch's points: `planes` planes (LAYER_BYTES; 7 in a CSH6 file, its dirt 0), each steps from the point before, as
+## [CUSTOM0, CUSTOM1] of four bytes a point.
+static func layer_bytes(raw: PackedByteArray, at: int, points: int, planes: int = LAYER_BYTES) -> Array[PackedByteArray]:
 	var first := PackedByteArray()
 	var second := PackedByteArray()
 	first.resize(points * 4)
@@ -323,7 +326,7 @@ static func layer_bytes(raw: PackedByteArray, at: int, points: int) -> Array[Pac
 	var run: PackedInt32Array = PackedInt32Array()
 	run.resize(LAYER_BYTES)
 	for k: int in range(points):
-		for c: int in range(LAYER_BYTES):
+		for c: int in range(planes):
 			run[c] = (run[c] + raw[at + points * c + k]) & 0xFF
 		first[k * 4] = run[0]
 		first[k * 4 + 1] = run[1]
@@ -332,6 +335,7 @@ static func layer_bytes(raw: PackedByteArray, at: int, points: int) -> Array[Pac
 		second[k * 4] = run[4]
 		second[k * 4 + 1] = run[5]
 		second[k * 4 + 2] = run[6]
+		second[k * 4 + 3] = run[7]
 	return [first, second]
 
 ## The indices of a batch: low bytes then high bytes, steps from the index before. Empty where one names a point past `points`.

@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1160"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "04ef85598698397136b0e6d5c3110345"
 requested_at: "2026-11-23T00:14:41Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1160 — this should be the dip in the forest, not a high point

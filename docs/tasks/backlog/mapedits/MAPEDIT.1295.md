@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1295"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e7c7ec2805b560a23175608fe4fcdfc0"
 requested_at: "2026-11-28T11:15:43Z"
-stage: "user"
-branch: "mapedit/troll-caves-1129@f8cf87f2d"
-stage_note: "verified by shots 2026-11-30: Collapsed Arcade 119146 now stands next to the room east; the two halls read as one built hall."
 ---
 
 # MAPEDIT.1295 — move this room east, next to the actual eastern room

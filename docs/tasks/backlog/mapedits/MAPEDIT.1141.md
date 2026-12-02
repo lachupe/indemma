@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1141"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "39cc8afbd33043a4eb18d6adc618a059"
 requested_at: "2026-11-20T01:19:59Z"
-stage: "shots"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1141 — this room is broken, it got to be about as high as N and S rooms.

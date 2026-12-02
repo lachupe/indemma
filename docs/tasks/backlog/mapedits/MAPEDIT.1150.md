@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c00f6d05a42775786f34625723d70d7f"
 requested_at: "2026-11-20T15:00:36Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1150 — hidden cellar has no walls. miniature issue?
@@ -87,3 +87,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Category: E. Indoor rooms (route: map-edit batch, interiors)
 Note: no walls in the cellar; possibly a miniature fault
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Now it's sinking the player in some grey mass. Make lower room an instance then. this room actually

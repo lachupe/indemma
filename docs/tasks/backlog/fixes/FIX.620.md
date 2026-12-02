@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit 1193ba903"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.620 — Flicker: two surfaces drawn on one place (A3)
@@ -110,3 +110,13 @@ under a deck's end rests under its underside; the census counts a miniature's te
 | 17767 | upper storey over 5994 (tower) | Stand in 17767 and in 5994 below it: does any floor or the stair lining flicker? |
 | 762 | tree-top over 619 | Stand in 762 and in 619: any flicker of the floor or the land under the tree? |
 | 12591 | storey over 12590 | Stand in 12591 and 12590: any flicker at the floor or the way between them? |
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: flicker can't be seen in still pictures, and the handoff says nothing is fixed and the census found no fight at 1135. The field at 1135 itself looks normal.
+
+Look at: Live or moving view of 1135, 1196 and 116166 for flicker; the flicker census output.
+
+Pictures:

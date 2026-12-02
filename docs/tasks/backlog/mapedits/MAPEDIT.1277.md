@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1277"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "28c080260f2cb11a2ff8ab6d4a59987a"
 requested_at: "2026-11-28T00:51:44Z"
-stage: "shots"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1277 — move the rooms 1U and 1uw of this room to the actual S and SE of this room.

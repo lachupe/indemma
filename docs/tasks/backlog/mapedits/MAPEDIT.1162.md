@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f999f62de9310dfe4872a2748c7ce7f7"
 requested_at: "2026-11-23T00:16:07Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none
@@ -93,3 +93,9 @@ Note: cover: dense, nearly impassable undergrowth
 Partly met by branch fix/cover-accents: 112121 now keeps its read `thicket` (whole) and `thorns` (patches) on the ground, which shows from the play camera. At eye level the room looks almost the same, so it does not yet read as dense, nearly impassable undergrowth. Keep this ticket open for standing undergrowth.
 
 Not staged (2026-11-30 laptop batch, mapedit/ridges-hills-1130): standing undergrowth ("dense and nearly impassable") needs a new standing vegetation kind or a cover rule; the ground accents thicket and thorns are already read (fix/cover-accents). No hand lever for it: vegetation track.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Yeah, only on the sides, does not really cover

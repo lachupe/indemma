@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1268"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "480286669cb01054f88145a584e36f34"
 requested_at: "2026-11-28T00:37:01Z"
-stage: "shots"
-branch: "mapedit/rework-1130@43b159d8d"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1268 — this 3 rooms, move them next (up of) the actual room 1d. This all should still be one instance, righ

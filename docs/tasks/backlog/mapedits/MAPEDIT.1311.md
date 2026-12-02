@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1311"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "78e635a8d69387c0bf2b4f80cc43b44e"
 requested_at: "2026-11-28T12:03:49Z"
-stage: "shots"
-branch: "mapedit/crack-valley-1128"
-stage_note: "landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1311 — add this room to the insance 1n

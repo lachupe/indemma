@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1011"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "acb546b10ecdc930701a785f6b994eb7"
 requested_at: "2026-11-18T23:27:17Z"
-stage: "shots"
-branch: "mapedit/land-rest-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1011 — the exit west here is completelly broken. it takes a full everest climb to get westr

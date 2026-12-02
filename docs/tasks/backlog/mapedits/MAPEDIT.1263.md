@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "befb16b1d65eef873d57b039b2f359bc"
 requested_at: "2026-11-28T00:29:10Z"
-stage: "user"
+stage: "fixing"
 branch: "mapedit/troll-caves-1129@f8cf87f2d"
-stage_note: "verified by shots 2026-11-30: Dark, Cramped Cavern 119261 moved 1 west into the cave run; no gap to the tunnel south."
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1263 — this room should be 1w, then the exit down may be a slope or stair going D E
@@ -90,3 +90,9 @@ Branch mapedit/troll-caves-1129, spec tools/place_by_hand/mapedit_1129_troll_cav
 
 Handoff (2026-11-29): mapedit/troll-caves-1129@f8cf87f2d, spec tools/place_by_hand/mapedit_1129_troll_caves.json, applied by the integrator with --force (takes 2026-11-24 abr-troll-caverns lines); space_dump --all over the spec's lines --against the base moves only the 11 batch rooms (0 stale, 0 warnings, no clash); tests/test_specs_apply.py and tests/test_hand_layers.py OK; waits for the coordinator's landing bake.
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Room moved, but the slope is missing

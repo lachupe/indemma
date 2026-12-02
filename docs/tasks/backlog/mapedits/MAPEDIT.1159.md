@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d319c3c8cbf85d4a4156c9104a3825a1"
 requested_at: "2026-11-23T00:13:31Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1159 — room name say this is a peak, forested. I see none of this
@@ -93,3 +93,9 @@ Note: land reading: a forested peak
 Branch mapedit/emyn-terrain: 112047 at 28.8, now the local top over 112044 (26.8), 112089 and 112090. Undo: delete its height statement.
 
 Not staged (2026-11-30 laptop batch, mapedit/ridges-hills-1130): the height part is already on main (HS.756, held in the bake of 2026-11-29: 112047 at 28.8, the local top over 112044 at 24.0). "Forested" is not met: the room is MOUNTAINS, its cover reads bare rock with bushes and no tree stands on it; there is no hand layer for trees on a room, so standing trees on a mountain peak need the vegetation track (a rule or a hand-trees lever), not a map edit. Left open.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still, none of this. No forest. equal to the rooms 1n and 1w in height

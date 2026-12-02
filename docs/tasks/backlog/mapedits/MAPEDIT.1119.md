@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "97d97b452f14a6eac7a10a0b2ffa7655"
 requested_at: "2026-11-20T00:21:14Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1119 — move this room 1 more south and the eastern room next to it ON THIS SIDE
@@ -84,3 +84,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): not specced: 'ON THIS SIDE' for the eastern room is unclear and its cell (457,-53) is taken by the Bottom of the Waterfall; needs the user. Not staged.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> NOPE. FABLE THIS PROBLEM. The room 8469 is STILL ONE THE NORTHERN SIDE. Literally MOVE IT one WEST OF 8467. I don't get what is so complicated. FABLE THIS

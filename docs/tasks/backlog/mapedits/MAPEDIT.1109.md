@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1109"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9b5c8cf697204b14ee3ff5556e1a8713"
 requested_at: "2026-11-20T00:08:50Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1109 — the southern room may be leveled and instead presented in an instance

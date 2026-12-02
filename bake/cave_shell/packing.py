@@ -19,14 +19,13 @@ TONE_STEPS = 128.0     # a tone's byte for 1.0
 DEPTH_STEPS, FLOOR_STEPS = 8.0, 64.0   # a room field's steps a unit
 SCALE_STEPS = 128.0    # a formation's scale and stretch: steps of 1.0
 LEVEL = 12
-MAGIC = b"CSH6"        # CSH6: the points carry their surfaces (LAYER_BYTES); CSH5 had none
-LAYER_BYTES = 7        # tone.layers_at(): a, b, share of a, and the four overlays
+MAGIC = b"CSH7"        # CSH7: the points carry their surfaces and five overlays (LAYER_BYTES); CSH6 had four, CSH5 no surfaces
+LAYER_BYTES = 8        # tone.layers_at(): a, b, share of a, and the five overlays (tone.OVERLAYS)
 POINT_BYTES = 6 + 2 + 3 + LAYER_BYTES
-OLD_MAGIC = b"CSH5"     # still read whole (the game reads it too), with points of OLD_POINT_BYTES
-OLD_POINT_BYTES = 6 + 2 + 3
+POINT_BYTES_OF = {MAGIC: POINT_BYTES, b"CSH6": 6 + 2 + 3 + 7, b"CSH5": 6 + 2 + 3}     # every file still read whole, as the game reads them
 FLOOR_BATCHES = (0, 5)  # the floor and the bed under water: they take the rooms' floor surfaces
 # Which batch a part is drawn in. 3 and 4 are seen only from inside, the others from the map camera too.
-BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "bed": 5}
+BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "lid": 4, "bed": 5}     # lid: a way's lining's far end (ways.lining())
 
 
 def octahedral(n):

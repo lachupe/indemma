@@ -492,7 +492,7 @@ func check_named_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	said.append(check_box_slab())
 	said.append(await check_cloth_door())
 	said.append(await check_furniture_door())
-	said.append(await check_lids())
+	said.append(await check_lids(map))
 	said.append(await check_unfound_named(map, overlay))
 	return "doors by name: " + ", ".join(said)
 
@@ -607,9 +607,14 @@ func check_furniture_door() -> String:
 	RoomDoors.set_door_open(view, "east", false, false)
 	return "a bookcase %.2fx%.2f on a turning wall" % [shelf.size.x, shelf.size.y]
 
-## Ways down closed by what their names say: a sarcophagus, roots and a carpet for lids, with no rails.
-func check_lids() -> String:
+## Ways down closed by what their names say: a sarcophagus, roots and a carpet for lids, with no rails. They are secret
+## ways, which draw no lid until found (RoomExits.hidden_hatch(), ADR 0039, MAPEDIT.1239), so found first (check_unfound_named() starts afresh).
+func check_lids(map: MapCatalogue) -> String:
 	var said: PackedStringArray = []
+	var rooms: Array[String] = ["100", "110", "120"]
+	for id: String in rooms:
+		map.discovery.learn(id, "down")
+	app.window.rebuild_rooms(rooms)
 	for pair: Array in [["100", "furniture"], ["110", "growth"], ["120", "cloth"]]:
 		if pair[1] != "cloth" and not NatureKit.available():
 			continue
@@ -676,7 +681,7 @@ func flagged(map: MapCatalogue, id: String, direction: String, target: String, n
 func add_flagged_doors(map: MapCatalogue) -> void:
 	for pair: Array in [["130", "131", 12, "HILLS"], ["132", "133", 13, "FOREST"], ["140", "141", 14, "INDOORS"],
 			["150", "151", 15, "INDOORS"], ["160", "161", 16, "INDOORS"], ["170", "171", 17, "INDOORS"],
-			["180", "181", 18, "INDOORS"]]:
+			["180", "181", 18, "INDOORS"], ["190", "191", 19, "INDOORS"]]:
 		add_room(map, pair[0], Vector3i(0, pair[2], 0), pair[3])
 		add_room(map, pair[1], Vector3i(1, pair[2], 0), pair[3])
 	flagged(map, "130", "east", "131", "", ["CLIMB"], [])
@@ -692,6 +697,9 @@ func add_flagged_doors(map: MapCatalogue) -> void:
 	# The statuary door of A Great Hall (34276 south, to the Small Alcove): hidden and named from 180, unnamed back.
 	flagged(map, "180", "east", "181", "statuary", ["DOOR", "NO_MATCH"], ["HIDDEN"])
 	flagged(map, "181", "west", "180", "", ["DOOR"], [])
+	# A door the map hides from both rooms (no NO_MATCH), which a hand's `one_sided_doors` makes a secret from 190 only (MAPEDIT.600).
+	flagged(map, "190", "east", "191", "", ["DOOR"], ["HIDDEN"])
+	flagged(map, "191", "west", "190", "", ["DOOR"], ["HIDDEN"])
 
 func check_flagged_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	var said: PackedStringArray = []
@@ -704,6 +712,14 @@ func check_flagged_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	check(MapPresentation.one_sided_face(map, "160", 2) == 2 and MapPresentation.one_sided_face(map, "161", 0) == 1
 		and MapPresentation.one_sided_face(map, "150", 2) == 0 and MapPresentation.one_sided_face(map, "10", 2) == 0,
 		"A hidden door on an unmatched exit, an ordinary door back, is a door on the far room's face only")
+	# FIX.775: the hand's word is read once (MapPresentation.hand_face_secret()), by the client's face and by the edge bake's per-face secret.
+	overlay.set_room_entry("190", {"one_sided_doors": {"east": "test: a secret from 190 only"}})
+	var ways := EdgeWays.new(map, overlay)
+	check(MapPresentation.hand_face_secret(map, overlay, "190", 2) == 1 and MapPresentation.hand_face_secret(map, overlay, "191", 0) == -1
+		and MapPresentation.one_sided_face(map, "190", 2, overlay) == 2 and MapPresentation.one_sided_face(map, "191", 0, overlay) == 1
+		and ways.face_secret("190", "east") and not ways.face_secret("191", "west"),
+		"A door the map hides from both rooms and a hand's one_sided_doors names from one is a secret from that face only, for the client and the edge bake")
+	overlay.set_room_entry("190", {})
 	check(str(MapPresentation.boundary(map, overlay, "130", 2)["kind"]) == "none", "A climb between hills stands in no wall")
 	said.append(await check_scramble("130", "rock"))
 	said.append(await check_scramble("132", "roots"))

@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1192"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d105a90852db0b0a6378cb5f99b539d3"
 requested_at: "2026-11-25T22:41:16Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1192 — same ridge as south passes the road here, but the road passes through a NARROW cleft. all missing

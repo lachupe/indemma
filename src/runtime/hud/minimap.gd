@@ -70,6 +70,9 @@ extends Control
 signal room_menu_requested(id: String, at: Vector2)
 ## A left press on a room while the host takes the presses (take_presses): Space held, to escape towards it.
 signal room_pressed(id: String)
+## The large map's frame (FEAT.437): Find a room… was pressed, and its Close.
+signal find_requested
+signal close_requested
 ## Whether a left press on a room is the host's rather than the start of a drag; never, when not given.
 var take_presses: Callable
 
@@ -162,6 +165,16 @@ var centre: String = ""
 var body: String = ""
 ## Opened up large (M), with squares `large_cell` pixels across: the HUD sets both, and the size.
 var large: bool = false
+## The large map's frame (FEAT.437; the dialogs review, page 7: "a restrained frame with location, Find, recenter and a
+## clear exit; legend and view settings in one corner"): a strip along its top with the room looked at and its zone,
+## Find a room…, Recenter while the map is dragged off the room, Map ▾ (the right-click menu's View and Map sections:
+## the camera presets, Go through, Discovery mode) and Close. Shown only while the map is large; the corner map has none.
+var frame := HBoxContainer.new()
+var frame_place := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
+var find_button := Button.new()
+var recentre_button := Button.new()
+var map_button := Button.new()
+var close_button := Button.new()
 var large_cell: float = 0.0
 ## Which way the eyes look, as a compass bearing in radians clockwise from north, while the view is
 ## the character's own; NAN otherwise, and no arrow is drawn.
@@ -286,6 +299,73 @@ func _init() -> void:
 	add_child(_cache)
 	add_child(_cached)
 	add_child(_marks)
+	build_frame()
+
+## The large map's frame (see `frame`).
+func build_frame() -> void:
+	frame.name = "Frame"
+	frame.visible = false
+	frame.mouse_filter = Control.MOUSE_FILTER_PASS
+	frame.add_theme_constant_override("separation", 6)
+	var ground := PanelContainer.new()
+	ground.name = "FrameGround"
+	ground.mouse_filter = Control.MOUSE_FILTER_PASS
+	HudStyle.window_ground(ground, 6.0)
+	frame_place.name = "Place"
+	frame_place.clip_text = true
+	frame_place.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	frame_place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame_place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(frame_place)
+	for part: Array in [[find_button, "Find", "Find a room…", func() -> void: find_requested.emit()],
+			[recentre_button, "Recentre", "Recenter", recentre],
+			[map_button, "MapMenu", "Map ▾", open_frame_menu]]:
+		var button: Button = part[0]
+		button.name = str(part[1])
+		HudStyle.bare_button(button, str(part[2]), HudStyle.SMALL_SIZE)
+		HudStyle.hit_floor(button)
+		button.focus_mode = Control.FOCUS_NONE
+		button.pressed.connect(part[3] as Callable)
+		frame.add_child(button)
+	close_button.name = "Close"
+	HudStyle.close_button(close_button)
+	close_button.focus_mode = Control.FOCUS_NONE
+	close_button.pressed.connect(func() -> void: close_requested.emit())
+	frame.add_child(close_button)
+	ground.add_child(frame)
+	add_child(ground)
+
+## The frame's ground (the strip's panel), which holds the frame.
+func frame_ground() -> PanelContainer:
+	return frame.get_parent() as PanelContainer
+
+## Map ▾: the right-click menu's View and Map sections, under the button (no room: the menu shows only those).
+func open_frame_menu() -> void:
+	room_menu_requested.emit("", map_button.get_global_transform_with_canvas() * Vector2(0.0, map_button.size.y))
+
+## The frame's words and buttons for the map now: the room looked at and its zone, Recenter only while dragged off it.
+func update_frame() -> void:
+	var ground: PanelContainer = frame_ground()
+	if ground == null:
+		return
+	ground.visible = large
+	frame.visible = large
+	if not large:
+		return
+	frame_place.text = place_words(centre)
+	recentre_button.visible = pan != Vector2.ZERO
+	ground.position = Vector2.ZERO
+	ground.size = Vector2(size.x, 0.0)
+	ground.reset_size()
+	ground.size.x = size.x
+
+## "The Prancing Pony · Bree": the room's name and its zone, "" for none.
+func place_words(id: String) -> String:
+	if catalogue == null or id.is_empty() or not catalogue.rooms.has(id):
+		return ""
+	var named: String = str((catalogue.rooms[id] as Dictionary).get("name", ""))
+	var zone: String = str(catalogue.field(id, "area")).strip_edges()
+	return named if zone.is_empty() else "%s · %s" % [named, zone]
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED and not _placing:
@@ -575,6 +655,7 @@ func focus() -> Vector2:
 ## it, the rest hidden, and the farthest let go once more than TILES_KEPT times those in sight are
 ## kept. A new size of the map's own square lets every tile go. The marks are drawn again every time.
 func place_tiles() -> void:
+	update_frame()
 	_marks.queue_redraw()
 	mark_stale()
 	var pixels := Vector2i(maxi(1, ceili(size.x)), maxi(1, ceili(size.y)))

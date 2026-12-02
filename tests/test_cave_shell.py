@@ -266,6 +266,39 @@ class Rules(unittest.TestCase):
         self.assertGreater(wet[0], 240)
         self.assertLess(wet[1], 15)
 
+    def test_stain_words_count_in_any_sentence(self):
+        """Step 6 (the user, 2026-12-01: "moss, fungus etc, may be some stain and dirt on the floors"): fungus, slime and filth are organic,
+        crystal, salt and ore mineral, wherever the words say so; the rock need not be named."""
+        self.assertEqual(tone.overlays_of_text("The stench of rotting refuse fills the air."), {"organic": 1.0})
+        self.assertEqual(tone.overlays_of_text("Crystals glitter in the light of your torch."), {"mineral": 1.0})
+        self.assertEqual(tone.overlays_of_text("A narrow passage leads north."), {})
+
+    def test_floors_are_dirtiest_at_the_walls_feet_and_never_on_ice(self):
+        """Dirt on every floor, gathered toward the walls and worn off in the middle where feet go; none on walls or ice; a lair dirtier."""
+        def dirt(r, floor=True, at=0.0):
+            """The mean dirt over a strip a fraction `at` of the way out to the room's side (0 its middle)."""
+            g = StoreyField(place([r]), 0)
+            (cx, cy), (hx, hy) = r.centre, r.half
+            py = cy + np.linspace(-0.4, 0.4, 61) * hy
+            px = np.full(py.shape, cx + at * hx)
+            return float(tone.layers_at(g, np.concatenate([px, 2 * cx - px]), np.concatenate([py, py]), floor)[:, 3 + tone.OVERLAYS.index("dirt")].mean())
+        plain = room(1, 10, 10)
+        self.assertGreater(dirt(plain, at=0.9), dirt(plain) + 20, "more at the walls' feet than in the middle")
+        self.assertGreater(dirt(plain), 0, "and some everywhere")
+        self.assertEqual(dirt(plain, floor=False, at=0.9), 0.0, "no dirt on the walls")
+        self.assertEqual(dirt(room(1, 10, 10, stone="ice"), at=0.9), 0.0, "none on ice")
+        self.assertGreater(dirt(room(1, 10, 10, name="Lair of the Wolves"), at=0.9), dirt(plain, at=0.9), "a lair is dirtier")
+
+    def test_stains_lie_in_patches_not_like_paint(self):
+        g = StoreyField(place([room(1, 10, 10, overlays={"organic": 1.0, "mineral": 1.0})]), 0)
+        (cx, cy), (hx, hy) = g.members[0].centre, g.members[0].half
+        px, py = np.meshgrid(cx + np.linspace(-hx, hx, 40), cy + np.linspace(-hy, hy, 40))
+        walls = tone.layers_at(g, px.ravel(), py.ravel())
+        for name in ("organic", "mineral"):
+            amount = walls[:, 3 + tone.OVERLAYS.index(name)]
+            self.assertGreater((amount > 200).mean(), 0.05, name)
+            self.assertGreater((amount < 30).mean(), 0.15, name + ": bare between")
+
     def test_a_rooms_tint_turns_the_frames_rock_into_its_own(self):
         """An ice room in a frame of rock is drawn ice-blue, and a rock room in an ice frame the land's rock (FEAT.453)."""
         self.assertEqual(tone.tint_of(room(1, 0, 0), "6a6058"), (1.0, 1.0, 1.0))

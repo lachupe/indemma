@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4c2c8d3203402ab1fa78fde60953c04c"
 requested_at: "2026-11-20T00:52:51Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1129 — one thing. Icon for this place is 4 storey cottage. It's really almost never fitting where you place
@@ -86,3 +86,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Class
 
 Linked 2026-11-21 (coordinator): icon wrong kind or size (special objects): the class is FEAT.287; fixed with it.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Not solved, fresh screenshot, fable list.
