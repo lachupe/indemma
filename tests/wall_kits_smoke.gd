@@ -70,16 +70,16 @@ func check_rule() -> void:
 		["elven", "", "worked", true, "", "elven_house"],
 		["elven", "defiled", "worked", false, "", "elven"],
 		# A ruin takes its kit's ruined variant (FEAT.318 step 2, de69b11b4 and 41feb546f; the row "elven ruined roofed -> elven_house" of
-		# the design before them removed by FIX.587): the elven street's and house's, the Numenorean street's (its house no kit), the Men's.
+		# the design before them removed by FIX.587): the elven street's and house's, the Numenorean street's and house's (FIX.793 S2a: a roofed Numenorean room wears its own kit), the Men's.
 		["elven", "ruined", "worked", false, "", "elven_ruined"],
 		["elven", "ruined", "worked", true, "", "elven_house_ruined"],
-		["numenorean", "ruined", "worked", false, "", "numenorean_ruined"], ["numenorean", "ruined", "worked", true, "", ""],
+		["numenorean", "ruined", "worked", false, "", "numenorean_ruined"], ["numenorean", "ruined", "worked", true, "", "numenorean_ruined"],
 		["mannish", "ruined", "worked", false, "", "mannish_ruined"], ["mannish", "worn", "worked", false, "", "mannish"],
 		["elven", "", "natural", false, "", ""],
 		["elven", "", "worked", false, MaterialRule.TIMBER, ""],
 		["elven", "", "worked", true, MaterialRule.EARTH, ""],
 		["silvan", "", "worked", false, "", ""],
-		["numenorean", "", "worked", false, "", "numenorean"], ["numenorean", "", "worked", true, "", ""],
+		["numenorean", "", "worked", false, "", "numenorean"], ["numenorean", "", "worked", true, "", "numenorean"],
 		["mannish", "", "worked", false, "", "mannish"], ["mannish", "", "worked", true, "", "mannish"], ["dunlending", "", "worked", false, "", "mannish"],
 		["mannish", "", "worked", false, MaterialRule.TIMBER, ""], ["hobbit", "", "worked", false, "", ""],
 		["orcish", "defiled", "worked", true, "", ""],
@@ -128,6 +128,13 @@ func check_rule() -> void:
 		var other: String = WallKitRule.side_kit(pair[2], pair[3], pair[0], pair[1])
 		check(one == pair[4] and other == one, "side_kit(%s) is \"%s\" from one room and \"%s\" from the other, wanted \"%s\"" % [
 			pair.slice(0, 4), one, other, pair[4]])
+	# FIX.793 S2a: a roofed room with no walls of its own wears its builders' indoor wall; the dungeon kit ("") only where its place states it.
+	check(WallKitRule.indoor_of("hobbit") == (["", "timber"] as Array[String]) and WallKitRule.indoor_of("") == ([WallKitRule.under_roof(
+		WallKitRule.INDOOR_KIT), ""] as Array[String]) and not WallKitRule.indoor_of("numenorean")[0].is_empty(),
+		"An unsaid indoor wall is its builders' (timber for hobbits), else the mannish kit; never the dungeon kit")
+	check(WallKitRule.indoor_of("numenorean", "dungeon") == (["", ""] as Array[String]), "A place stated a dungeon keeps the dungeon kit")
+	check(OverlaySchema.space_error({"walls": "dungeon"}).is_empty() and not OverlaySchema.space_error({"walls": "cellarish"}).is_empty(),
+		"A space's walls are a field of a closed vocabulary")
 
 ## Every kit: its folder, its files, its base; told from the families.
 func check_registry() -> void:

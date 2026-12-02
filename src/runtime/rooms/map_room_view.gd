@@ -255,11 +255,11 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	kit_saturation = float(colours[1])
 	masonry = str(patch.get("masonry", CaveRule.default_family(terrain)))
 	hewn = bool(patch.get("hewn", false))
-	# Under a roof or rock by the sky rule too (a shop the map calls CITY): the roofed kit of its builders.
-	walls_roofed = WallKitRule.roofed(terrain, patch) or sky != RoomSky.OPEN
-	wall_kit = str(patch.get("wall_kit", ""))
-	if walls_roofed:
-		wall_kit = WallKitRule.under_roof(wall_kit)
+	# Under a roof or rock by the sky rule too (a shop the map calls CITY): the roofed kit of its builders, else their indoor wall, as the
+	# bake's faces wear it (KitFace.room_kit(), the one owner: its wall rock and its doorways the same kit as its walls).
+	var wears: Dictionary = KitFace.room_kit(catalogue, overlay, id, patch, masonry)
+	walls_roofed = bool(wears["roofed"])
+	wall_kit = str(wears["kit"])
 	culture = WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", "")))
 	var said_of_room: Variant = patch.get("materials")
 	things_culture = "orcish" if said_of_room is Dictionary and str((said_of_room as Dictionary).get("state", "")) == "defiled" \
