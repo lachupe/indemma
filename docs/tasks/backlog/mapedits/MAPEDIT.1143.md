@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1143"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d328558d39be6a29a1026b852799834d"
 requested_at: "2026-11-20T01:22:15Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1143 — north is still missing a wall

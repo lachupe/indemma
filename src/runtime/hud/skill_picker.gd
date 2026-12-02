@@ -21,6 +21,11 @@ extends PopupPanel
 # by `#slot N =command` (CommandRunner). The line's "asks" field (decision 6) marks the cell as asking for input: a
 # label such as `tell:` makes a click open the Prompted field under it, and the typed text runs as $0, $1 ...; it holds
 # for the Set line and for an alias put in from the list alike. Empty: the click sends the line as it stands.
+#
+# FEAT.437 slice 7: titled for its slot ("Slot 6: a skill, a spell or a command"); a search line over everything
+# (search()) keeps only the pictures and aliases whose name holds the words; the Command line stands under the list, and
+# the foot -- Clear slot at the left, apart from the picks, Cancel at the right -- is always on screen, the list alone
+# scrolling between them.
 
 signal picked(entry_name: String)
 signal emptied
@@ -48,6 +53,8 @@ const GUILD_OF_PROFILE: Dictionary = {"mage": "mage", "healer": "cleric", "warri
 const DIM: float = 0.45
 const COMMAND_WORDS: String = "Command"
 const ALIASES_WORDS: String = "Your aliases"
+const CLEAR_WORDS: String = "Clear slot"
+const SEARCH_WORDS: String = "Search skills, spells and aliases"
 const LABEL_LETTERS: int = InputProfile.LABEL_LETTERS
 
 ## The ids left out: an earlier draft of a picture kept beside its successor.
@@ -61,6 +68,8 @@ var mine: PackedStringArray = []
 var scroll := ScrollContainer.new()
 var heading := Label.new()
 var empty_button := Button.new()
+var cancel_button := Button.new()
+var search_field := LineEdit.new()
 ## The command line of the picker: the label and the command to put in the cell, and its button.
 var label_field := LineEdit.new()
 var command_field := LineEdit.new()
@@ -77,17 +86,34 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	add_child(column)
-	heading.text = "Pick a skill, a spell or a command"
-	HudStyle.framed_button(empty_button, "Empty this slot", HudStyle.SMALL_SIZE)
-	empty_button.pressed.connect(func() -> void:
+	heading.text = "A skill, a spell or a command"
+	empty_button.name = "ClearSlot"
+	HudStyle.window_button(empty_button, CLEAR_WORDS, &"danger", func() -> void:
 		emptied.emit()
 		hide())
-	# The window frame (FEAT.234): the title, "Empty this slot" as a head action, the "×".
-	column.add_child(HudStyle.window_head(heading, hide, [empty_button] as Array[Control]))
+	cancel_button.name = "Cancel"
+	HudStyle.window_button(cancel_button, "Cancel", &"", hide)
+	# The window frame (FEAT.234): the title and the "×".
+	column.add_child(HudStyle.window_head(heading, hide))
+	search_field.name = "Search"
+	search_field.placeholder_text = SEARCH_WORDS
+	search_field.clear_button_enabled = true
+	search_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	search_field.text_changed.connect(search)
+	column.add_child(search_field)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
+	sections.add_theme_constant_override("separation", 4)
+	scroll.add_child(sections)
 	var command_line := HBoxContainer.new()
 	command_line.name = "CommandLine"
 	command_line.add_theme_constant_override("separation", 6)
-	command_line.add_child(HudStyle.label(COMMAND_WORDS, HudStyle.SMALL_SIZE, HudStyle.TITLE))
+	var command_words := Label.new()
+	command_words.text = COMMAND_WORDS
+	command_words.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.tint(command_words, &"title")
+	command_line.add_child(command_words)
 	label_field.placeholder_text = "label"
 	label_field.max_length = LABEL_LETTERS
 	label_field.custom_minimum_size.x = 90.0
@@ -110,11 +136,37 @@ func _init() -> void:
 	set_button.pressed.connect(set_command)
 	command_line.add_child(set_button)
 	column.add_child(command_line)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(scroll)
-	sections.add_theme_constant_override("separation", 4)
-	scroll.add_child(sections)
+	column.add_child(HudStyle.window_foot([cancel_button] as Array[Button], [empty_button] as Array[Button]))
+
+## Keeps only the pictures and aliases whose name holds every word of `text` (case ignored), and each heading over
+## anything kept; empty shows all.
+func search(text: String) -> void:
+	var words: PackedStringArray = text.to_lower().split(" ", false)
+	for child: Node in sections.get_children():
+		if child == alias_section:
+			var any_alias: bool = false
+			for button: Node in alias_section.find_children("Alias_*", "Button", true, false):
+				var kept: bool = matches((button as Button).text, words)
+				(button as Button).visible = kept
+				any_alias = any_alias or kept
+			alias_section.visible = any_alias
+		elif child is GridContainer:
+			var any_cell: bool = false
+			for cell: Node in child.get_children():
+				var kept: bool = matches(str(cell.get_meta(&"entry", "")), words)
+				(cell as Control).visible = kept
+				any_cell = any_cell or kept
+			(child as Control).visible = any_cell
+			var at: int = child.get_index()
+			if at > 0 and sections.get_child(at - 1) is Label:
+				(sections.get_child(at - 1) as Label).visible = any_cell
+
+static func matches(named: String, words: PackedStringArray) -> bool:
+	var lower: String = named.to_lower()
+	for word: String in words:
+		if not lower.contains(word):
+			return false
+	return true
 
 
 ## The Set button: the line typed becomes the cell's command; nothing without a line.
@@ -219,6 +271,7 @@ func fill(library: HudIcons, own: PackedStringArray = [], guild: String = "", pa
 
 func make_cell(id: String, entry_name: String) -> Control:
 	var cell := VBoxContainer.new()
+	cell.set_meta(&"entry", entry_name)
 	cell.add_theme_constant_override("separation", 1)
 	var button := Button.new()
 	button.name = entry_name.capitalize().replace(" ", "")
@@ -240,13 +293,16 @@ func make_cell(id: String, entry_name: String) -> Control:
 	cell.add_child(words)
 	return cell
 
-## Opens the picker in the middle of the window, as tall as it allows; `filled` says whether "Empty this slot" stands.
+## Opens the picker in the middle of the window, as tall as it allows; `filled` says whether Clear slot stands. The
+## search starts empty; the list alone takes what height is left over the head, search, Command line and foot.
 func open_for(slot_number: int, filled: bool, viewport_size: Vector2) -> void:
-	heading.text = "Pick a skill, a spell or a command for cell %d" % slot_number if slot_number > 0 else "Pick a skill, a spell or a command"
+	heading.text = "Slot %d: a skill, a spell or a command" % slot_number if slot_number > 0 else "A skill, a spell or a command"
 	empty_button.visible = filled
+	search_field.text = ""
+	search("")
 	var width: float = COLUMNS * (ICON + 14.0 + 6.0) + 40.0
 	var height: float = minf(viewport_size.y * 0.75, 720.0)
-	scroll.custom_minimum_size = Vector2(width - 20.0, height - 60.0)
+	scroll.custom_minimum_size = Vector2(width - 20.0, maxf(height - 150.0, 120.0))
 	reset_size()
 	var at: Vector2 = (viewport_size - Vector2(width, height)) * 0.5
 	popup(Rect2i(Vector2i(at.max(Vector2.ZERO)), Vector2i(int(width), int(height))))

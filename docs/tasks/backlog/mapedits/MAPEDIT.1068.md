@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1068"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "a40367e985a9190d9304e902dec2a39b"
 requested_at: "2026-11-19T01:01:26Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_mirkwood_east.json; BUT stage_note: acceptance 2026-11-20: broken, see the rec"
 ---
 
 # MAPEDIT.1068 — east too. Possibly the best way is to either makle a 2x2 miniature of instance starting with this ex

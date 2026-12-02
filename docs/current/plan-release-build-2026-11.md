@@ -228,6 +228,20 @@ first build about 10 minutes at JOBS=4 on arch; the three DLLs then take under t
 - The `.gdextension` files name `res://native/bin/<name>.dll` for windows.x86_64; a checkout has no Windows build.
 - Still open (R5b): the Windows export and its packs, and a start on a real Windows machine.
 
+### R5b results (2026-12-01, the Release build session)
+
+`tools/release/build.sh --platform=windows` on fix/launcher-leftovers (0e49b9910) in 320 s: indemma.exe, indemma.pck,
+the three DLLs, launcher.exe/.pck/.cfg, override.cfg, 17 packs, 3.9 GB; the manifest signed (openssl verifies it), kind
+base, a serial, 19 entries, its engine `engine-windows.x86_64`. Under Wine 11 in a throwaway prefix:
+- headless (`--headless --quit-after 900`): exit 0; "packs: release 2026.12.01-1; code, playdata, world; 14 asset packs;
+  0 from updates"; the three native libraries loaded (band_body, the native highlights engine, the embedded MMapper
+  core); the world built.
+- on a virtual screen (xvfb, `--rendering-driver opengl3`, Mesa llvmpipe): the start screen and its shader step (140
+  shaders), then with `-- --no-profile` the room Kizdin Crafts drawn whole (figure, carvings, torches, minimap, HUD) at
+  19 fps on software graphics. Pictures: ~/mume/storage/tmp/release-win-1201/win-room2.png, win-shot-60.png.
+- Still open: a start on a real Windows machine (the user's), D3D12/Vulkan there; the launcher.exe's install and its
+  renames on Windows (ADR 0207's own check).
+
 ## The user's answers (2026-11-29, through the Coordinator; ADRs 0177-0179)
 
 1. Friends and testers first, by a private link. The licence check and the GPL source offer come before any public

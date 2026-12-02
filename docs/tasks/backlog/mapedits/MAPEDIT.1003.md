@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1003"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4df6ed030fc79638b760ac4161f7ef4a"
 requested_at: "2026-11-18T22:31:36Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_dol_guldur.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.1003 — this one too

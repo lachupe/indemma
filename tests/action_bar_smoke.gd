@@ -320,7 +320,20 @@ func run() -> void:
 	# The picker.
 	skills.open_picker(skills.first_free())
 	var picker: SkillPicker = skills.picker
-	check(picker != null and picker.alias_names == PackedStringArray(["f"]), "the picker lists the player's aliases: %s" % [picker.alias_names])
+	check(picker != null and "f" in picker.alias_names, "the picker lists the player's aliases (the defaults beside them): %s" % [picker.alias_names])
+	# FEAT.437 slice 7: titled for its slot, searchable, Clear slot apart in the foot.
+	check(picker.heading.text.begins_with("Slot "), "the picker is titled for its slot: %s" % picker.heading.text)
+	check(picker.empty_button.get_parent().name == "WindowFoot" and picker.empty_button.get_index() < picker.cancel_button.get_index(),
+		"Clear slot stands in the foot, left of Cancel, apart from the picks")
+	picker.search_field.text = "kic"
+	picker.search("kic")
+	var shown: PackedStringArray = []
+	for cell: Node in picker.sections.find_children("*", "VBoxContainer", true, false):
+		if cell.has_meta(&"entry") and (cell as Control).visible:
+			shown.append(str(cell.get_meta(&"entry")))
+	check(shown == PackedStringArray(["kick"]) and not picker.alias_section.visible, "the search keeps only what matches: %s" % [shown])
+	picker.search("")
+	check(picker.alias_section.visible, "an empty search shows everything again")
 	picker.label_field.text = "Hail"
 	picker.command_field.text = "say hail"
 	picker.set_command()

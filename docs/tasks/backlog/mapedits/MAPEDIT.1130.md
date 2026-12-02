@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ced9f100e21d066f6c2f430808c33ce2"
 requested_at: "2026-11-20T00:53:42Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1130 — we had a ticket and started working on the actual midieval signs and billboards and posts. We shall 
@@ -82,3 +82,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> I do not understand. How can you place this ticket into the solved list. All, absolutely all signs in the whole game use the modern turned square symbol. No sign of the midieval signs. Fable list

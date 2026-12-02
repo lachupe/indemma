@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1115"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "46797181e88da9e13acdd07a4e185f07"
 requested_at: "2026-11-20T00:18:32Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1115 — and the building takes too little place in the room. You do not understand that you stand at the ent
