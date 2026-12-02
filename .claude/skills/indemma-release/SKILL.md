@@ -1,0 +1,38 @@
+---
+name: indemma-release
+description: >-
+  Ship Indemma to players: choose the main commit, promote it to the release branch with a v tag, build both platforms,
+  sign, then publish a base release on GitHub (a major, vX.0.0) or a delta on R2 (an update or bug fix, vX.Y.Z), check
+  it, and roll back by re-releasing. Use for "make a release", "ship an update", "publish a bug fix", "new base",
+  "major release", "roll back the release", "what is released", "delta", "promote", or when handing the release job to
+  someone new.
+---
+
+# Release
+
+Runs: this session, on the test machine (the build, the signing key and the Cloudflare login are there).
+
+The model, the six cases (first release, update, another update, bug fix, rollback, major) and every command:
+[docs/manual/releasing.md](../../../docs/manual/releasing.md). Decisions: ADR 0193, 0207, 0217.
+
+1. **Which case.** New MAJOR (a new base on GitHub Releases) when the delta would pass half the base or the 5 GB
+   budget, a pack is dropped, or the user calls a major; otherwise a delta (MINOR for an update, PATCH for a fix).
+   Read the current base and delta: the newest GitHub release (`gh release list --repo lachupe/indemma`) and the
+   delta manifest (`curl -s https://releases.indemma.workers.dev/delta/manifest.json`).
+2. **The commit.** A `main` commit with a recorded map-tier result (`tools/gate_results.py`); its reds named or fixed.
+   Ask the user before any release that players will get: the version, what is in it, the reds.
+3. **Promote** (the integrator only): `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..]` dry run, then
+   `--apply`. The tag starts the GitHub workflow (native libraries into a draft).
+4. **Build** both platforms on the test machine, between landing packages (one export Godot each; check
+   `tools/coordinator_status.sh`): `tools/release/build.sh --platform=P <storage>/releases/vX.Y.Z/P`, with
+   `--previous=<storage>/releases/<base>/P` for a delta; then `merge.py` and `sign.py sign`. Keep the folders: they
+   are the next release's `--previous`.
+5. **Publish**, dry run first, the `--apply` only after the user's go:
+   - base: `publish_base.py --manifest .. --dir .. --dir .. --tag vX.0.0 --apply`; the USER publishes the draft;
+   - delta: `delta.py --base .. --new .. --chunks .. --out ..`, then `publish.py DELTA --apply`.
+6. **Check** as a player: a launcher from the previous release in an empty or old install folder updates to the new
+   one (Linux; Windows under Wine off-screen); the game starts. Say what was published, where, and its version.
+7. **Rollback**: never take the delta down to roll back (launchers keep the higher serial). Re-release the last good
+   content as a new version (case 5 of the manual). One player: the launcher's Go back.
+8. **Never**: a signing key in a repository, log or message; `--apply` without the user's go; a release from a branch
+   other than `release`; a delta built without `--previous` of its base.
