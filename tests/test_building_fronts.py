@@ -439,6 +439,7 @@ class Fronts(unittest.TestCase):
         self.assertEqual(bf.lean_of(dict(m, piece="tower"), plate, rooms_at, exits), 0, "a tower stands where it is")
         self.assertEqual(bf.lean_of({"piece": "hut", "side": "e", "room": "r"}, plate, {(95, -52): "n"}, set()), 1, "an east front: north is higher")
         self.assertEqual(bf.along_of(dict(m, lean=1), 8.0, 10.0), 3.0, "against the end, the model within the side")
+        self.assertEqual(bf.along_of(dict(m, lean=1), 8.0, 12.0), 0.0, "a model 11 units or wider stays in the middle")
         self.assertEqual(bf.along_of(dict(m, lean=1, hand={"along": -2.0}), 8.0, 10.0), -2.0, "a hand's along wins")
 
     def test_no_front_takes_its_kinds_size_past_the_hand(self):

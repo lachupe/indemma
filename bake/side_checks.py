@@ -210,6 +210,7 @@ def entrance_off(uc, width, length, ent, rooms, cell):
 # its line, in the room's frame and storey, at the room's floor, and is shown to a body in that room; an unproven hold is laid instead.
 
 HOLDERS = ("model", "twin")     # the held reasons that name another drawer of the side (all other reasons state why nothing stands: a fall, open)
+SPAN_HOLDERS = ("icon", "gem")  # T4: the held reasons whose drawer is a model on the land, proven by the spans it stands on (holds_cover(); bake/side_takers.py)
 TAKEN_OFF = ("building", "storey", "portal")    # side_small.model_rooms() kinds whose model the client takes off with the body inside (MapRoof.take_off())
 COVER_MOST = 0.6            # share of a side's length its closers cover, at least, for the side to read closed
 ACROSS = 2.5                # units off the side's line a closing piece may stand (a course set in, a wall's thickness)
@@ -242,15 +243,19 @@ def storey_drawn(body, other):
     return other == body if body < 0 else 0 <= other <= body
 
 
-def holder_stands(reason, room, kind=None, twin_laid=False, shown_to=None, share=None, air=False, beside=False, drawn=True):
+def holder_stands(reason, room, kind=None, twin_laid=False, shown_to=None, share=None, air=False, beside=False, drawn=True, spans=None, length=None):
     """Whether side hold `reason` (the header's `held`) is proven for a body in room `room`:
     - for a room in the open air (`air`, open_air(): a battlement, a yard, a ledge by a kiln) any hold: its side is the land's, no wall of its own;
     - "model": the model is shown to that body (model_shown(`kind`, the room's model_rooms() kind, `beside`));
     - "twin": the twin's pieces are laid (`twin_laid`), shown to that body (`shown_to`: the twin's `inside_only` rooms, None for every body),
       their room is drawn with that body (`drawn`, storey_drawn(): a cellar drawn on its house's rectangle, 6169 under 6168, shows none of the
       house's walls) and, where measured (`share`, on_line()'s cover of the room's own line at its floor), cover COVER_MOST of the side;
+    - "icon", "gem" (SPAN_HOLDERS): a model on the land, proven by the `spans` (u0, u1) it stands on along the line of `length` units
+      (holds_cover()); open air proves nothing for them (T4, FIX.793);
     - any other reason names no other drawer: True (a fall's air, an open way, the land: their own checks).
     An unproven hold is no closer: the stage lays the side (side_small.under_model(), side_pieces.run()), T0 fails one left unlaid."""
+    if reason in SPAN_HOLDERS:
+        return spans is not None and length is not None and holds_cover(spans, length)
     if reason == "model":
         return model_shown(kind, beside) or bool(air)
     if reason == "twin":
@@ -287,6 +292,21 @@ def stands_at(z, h, floor, scale=1.0):
     one band of B5's "at the room's floor": on_line() (the census, the share a side's closers cover) and T0's twin (side_pieces.unproven_holds())."""
     k = min(1.0, max(scale, 0.05))
     return (z <= floor + BELOW * k) & (z + h >= floor + OVER * k)
+
+
+def holds_cover(spans, length, ways=()):
+    """T4 (FIX.793, "a hold names its taker"; Fable's houses review, 2026-12-02): whether the spans (u0, u1) its taker stands on along a held
+    line of `length` units, with its `ways` (u0, u1: the corridors that cross it), leave no open stretch longer than GAP_MOST: the line reads
+    closed where no way passes. The one check of a hold that names a drawer: a frame's icon and a gem (bake/side_takers.py) now, the mouths'
+    and frame_left's to join it. Open air proves nothing here: a model on a field covers what it covers. Pure."""
+    if length <= 0.0:
+        return True
+    at = 0.0
+    for a, b in merge([(max(a, 0.0), min(b, length)) for a, b in list(spans) + list(ways) if b > 0.0 and a < length]):
+        if a - at > GAP_MOST:
+            return False
+        at = max(at, b)
+    return length - at <= GAP_MOST
 
 
 def covered(spans, lo, hi):

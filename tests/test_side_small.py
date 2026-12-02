@@ -326,13 +326,27 @@ class LegendHouse(unittest.TestCase):
 
 
 class ModelReach(unittest.TestCase):
-    """Decision 9 (batch D4b, MAPEDIT.1144/1145, decided by Fable 2026-11-26): a building model's room's side is the model's (held "model") only
-    where the model's DRAWN footprint, after its fit scale, reaches the side's line within a unit; else the side is laid from its words."""
+    """Decision 9 (batch D4b, MAPEDIT.1144/1145, decided by Fable 2026-11-26), by spans (Fable's houses review, 2026-12-02): a building model's
+    room's side is the model's (held "model") only where the model's DRAWN footprint, after its fit scale, closes the line (its spans within
+    ACROSS, side_checks.holds_cover()); else the side is laid from its words, nothing over the model's spans."""
 
     SIZE = (7.9, 4.5, 7.39)      # a round house: held to a kit house's height, smaller than three rooms
 
     def world(self, rooms, paths):
         return {"rooms": {r: {"rect": rect} for r, rect in rooms.items()}, "model_paths": paths}
+
+    def line(self, rect, side):
+        from bake.side_pieces import Geo
+        w, s, e, n = (v * 16.0 - 8.0 for v in rect)
+        course = {"wave": 10.0, "swell": 20.0, "phase": 0.0, "amp": 0.0}
+        ends = {"north": ((w, n), (e, n), (0.0, 1.0)), "south": ((w, s), (e, s), (0.0, -1.0)), "east": ((e, s), (e, n), (1.0, 0.0)),
+                "west": ((w, s), (w, n), (-1.0, 0.0))}[side]
+        return Geo("x", ends[0], ends[1], ends[2], -1.0, 1.0, course)
+
+    def covered(self, boxes, rooms, room, side):
+        from bake import side_checks as chk
+        g = self.line(rooms[room], side)
+        return chk.holds_cover(sm.model_spans(boxes, {"a": room, "dir_a": side, "key": room + ":" + side + "|"}, g), g.L)
 
     def test_a_round_house_in_the_middle_of_its_rooms_leaves_the_far_side_to_its_words(self):
         sm._BOUNDS["res://round.glb"] = self.SIZE
@@ -340,29 +354,34 @@ class ModelReach(unittest.TestCase):
         edges = [{"key": "hall:north|store:south", "a": "hall", "b": "store", "dir_a": "north", "dir_b": "south", "kind": "opening", "exit_a": True},
                  {"key": "corral:east|store:west", "a": "corral", "b": "store", "dir_a": "east", "dir_b": "west", "kind": "opening", "exit_a": True}]
         over = {r: "building" for r in rooms}
-        reach = sm.model_reach(self.world(rooms, {r: "res://round.glb" for r in rooms}), over, edges)
-        self.assertFalse(reach[("corral", "north")])          # a cell from the drawn house: the corral's own north
-        self.assertTrue(reach[("corral", "east")])            # its side on the house: under the drawn model
+        boxes = sm.model_boxes(self.world(rooms, {r: "res://round.glb" for r in rooms}), over, edges)
+        self.assertFalse(self.covered(boxes, rooms, "corral", "north"))          # a cell from the drawn house: the corral's own north
+        east = self.line(rooms["corral"], "east")       # its side on the house: the drawn model stands on the first 7.3 units, the rest is laid
+        spans = sm.model_spans(boxes, {"a": "corral", "dir_a": "east", "key": "corral:east|"}, east)
+        self.assertEqual(len(spans), 1)
+        self.assertAlmostEqual(spans[0][0], 0.0)
+        self.assertAlmostEqual(spans[0][1], 7.33, places=2)
+        self.assertFalse(self.covered(boxes, rooms, "corral", "east"))
         north = {"a": "corral", "dir_a": "north", "key": "corral:north|"}
         unreached = set()
-        self.assertFalse(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over, reach=reach, unreached=unreached))
+        self.assertFalse(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over, reach={("corral", "north"): False}, unreached=unreached))
         self.assertEqual(unreached, {"corral:north|"})            # listed in the header's `model_unreached`
         self.assertTrue(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over))            # no footprint known: held as before
-        east = {"a": "corral", "b": "store", "dir_a": "east", "dir_b": "west", "key": "corral:east|store:west"}
-        self.assertTrue(sm.under_model(east, {"blocker": "palisade", "by": "place"}, over, reach=reach))
 
     def test_rooms_no_way_joins_are_two_buildings_each_under_its_own_model(self):
         sm._BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)        # a hut that fills its cell (scale 2.0: 16 units)
         rooms = {"a": (0.0, 0.0, 1.0, 1.0), "b": (0.0, 1.0, 1.0, 2.0)}
         edges = [{"key": "a:north|b:south", "a": "a", "b": "b", "dir_a": "north", "dir_b": "south", "kind": "closed"}]
-        reach = sm.model_reach(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)
-        self.assertTrue(all(reach[(r, s)] for r in rooms for s in ("west", "north", "east", "south")))
+        boxes = sm.model_boxes(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)
+        self.assertTrue(all(self.covered(boxes, rooms, r, s) for r in rooms for s in ("west", "north", "east", "south")))
 
     def test_the_footprint_is_held_to_a_kit_houses_height(self):
         w, s, e, n = sm.drawn_footprint([(0.0, 0.0, 1.0, 1.0)], (8.0, 8.35, 8.0))     # scale 1: 8 units in the middle of 16
         self.assertAlmostEqual(e - w, 8.0)
-        self.assertFalse(sm.side_reached((0.0, 0.0, 1.0, 1.0), "north", (w, s, e, n)))
-        self.assertTrue(sm.side_reached((0.0, 0.0, 1.0, 1.0), "north", (w, s, e, 15.2)))
+
+    def test_no_reach_constant_is_left(self):
+        # the old decision 9 held a whole line where the footprint came within REACH of it; the span rule replaced it (one rule for every holder)
+        self.assertFalse(hasattr(sm, "REACH") or hasattr(sm, "side_reached") or hasattr(sm, "model_reach"))
 
 
 if __name__ == "__main__":

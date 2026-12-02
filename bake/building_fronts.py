@@ -129,6 +129,7 @@ TOWER_PICKS = {
 # people of Men's house has a ruined model (the installed p1 village house, 8 m: two storeys fallen in, the chimney standing); the other peoples' houses keep
 # the game's own look until their models are made. A burned room's front is the burned shell (BURNED_HOUSE).
 HOUSES = ("house", "hut")
+LEAN_UNDER = 11.0                         # units: a house this wide or wider stands in the middle of its side (along_of()); a narrower one leans
 # FIX.785 slice 2 (the Coordinator, 2026-12-02: the water rule reads the front's kind from its words, and nothing else): a house whose own
 # rooms' words name a boathouse, a mill or a pier house stands over the water at its doorway (REQ-49, the user: "We generated a nice elven
 # boathouse and I saw it placed in game. Now it's gone again"): Hythe on the Celebrant 21921, "designed to house a variety of slender boats".
@@ -251,11 +252,13 @@ def size_of(m):
 
 def along_of(m, run, width):
     """Units along the side a front `m` stands off its middle: the hand's `along` (fronts_of() `hand`), kept within the side's half
-    length `run` for a footprint `width` across; where no hand said, against the end its plot is closed at (`lean`, lean_of(): -1 the
-    lower end, 1 the higher, 0 the middle). Pure."""
+    length `run` for a footprint `width` across; where no hand said, a model narrower than LEAN_UNDER against the end its plot is closed at
+    (`lean`, lean_of(): -1 the lower end, 1 the higher, 0 the middle); a wider one stays in the middle, its walls within ACROSS of both
+    flanks already (Fable's houses review, 2026-12-02). Pure."""
     room = max(run - width / 2.0, 0.0)
     hand = m.get("hand") or {}
-    said = float(hand["along"]) if "along" in hand else float(m.get("lean", 0)) * room
+    lean = float(m.get("lean", 0)) if width < LEAN_UNDER else 0.0
+    said = float(hand["along"]) if "along" in hand else lean * room
     return float(min(max(said, -room), room))
 
 
