@@ -418,8 +418,54 @@ def mound_lift(u, v, top, crag, key, half, clear=None):
     return height, (height > -40.0).astype(np.float64)
 
 
+KNOLL_RIM = 1.0                                     # units of the knoll's crest beside a frame's edge (its sides under the land) ...
+KNOLL_MIDDLE = 0.5                                  # ... its middle this many units behind the pocket's front (a round hill the opening is
+                                                    # cut into, not a ridge along the face) ...
+KNOLL_CROWN = 0.6                                   # ... and how much its middle stands over the walls' top (no level top)
+KNOLL_STEEP = 1.4                                   # units a unit the knoll's flanks and back fall at their steepest (the cosine's middle,
+                                                    # about 54 degrees; its mean about 42): the grade that sizes its skirt
+KNOLL_FACE = 0.5                                    # the share of that skirt before the face (beside the frame): the opening's own face
+KNOLL_WARP = 0.2                                    # how much the skirt's run lengthens by a noise round the outline (never a circle)
+
+
+def knoll_skirt(full):
+    """Units over which a knoll's crest `full` units over the floor falls to the floor at KNOLL_STEEP (a cosine's steepest is pi/2 its mean):
+    the least run a natural grade needs (knoll_lift())."""
+    return math.pi / 2.0 * float(full) / KNOLL_STEEP
+
+
+def knoll_lift(u, v, top, crag, key, half):
+    """The small natural hill a hillside way is set into on flat land (FEAT.305, option 2; MAPEDIT.574, the user on 12836 S: "There got to
+    be a hill, at least small one"; on 118877 E: "still too massive"), over points `u` (units before the pocket's front, behind it negative)
+    and `v` (across): (height over the floor, weight 1). Its crest is round about a middle KNOLL_MIDDLE behind the pocket's front, just wide
+    enough to hold the pocket's walls (POCKET_DEPTH and one row behind, the frame's `half` and KNOLL_RIM either side, the flank rows at
+    least) at `top` (the walls' height: the frame's own top under the land)
+    and `crag` more, its middle KNOLL_CROWN higher; outside it the land falls along the ray from its middle by a cosine over knoll_skirt()
+    (each direction lengthened by its own KNOLL_WARP noise: no circle, no straight side), before the face over KNOLL_FACE of that (the
+    opening's own face), and on below the floor at KNOLL_STEEP (the land round it built up, never cut; a hollow beside is not filled
+    wide). No stamp under it, no terrace face over
+    it: the whole hill. Pure."""
+    sa, sb = seed_of(key)
+    wa = max(float(half) + KNOLL_RIM, POCKET_HALF + ALONG_STEP)        # the flank rows (regions(): a row beside the pocket) and the frame
+    back = POCKET_DEPTH + ALONG_STEP                                  # the pocket and its back row, behind the front
+    radius = math.hypot(wa, max(KNOLL_MIDDLE, back - KNOLL_MIDDLE)) + EDGE     # the round crest that holds them
+    du = u + KNOLL_MIDDLE
+    ray = np.hypot(du, v)
+    r = ray / radius
+    outside = np.maximum(ray - radius, 0.0)                            # units outside the crest along the ray from its middle
+    full = float(top) + 2.0 * TOLERANCE
+    angle = np.arctan2(v, du)
+    warp = 1.0 + KNOLL_WARP * value_noise(np.cos(angle) * 1.7 + sa, np.sin(angle) * 1.7 + sb)
+    run = knoll_skirt(full) * warp * np.where(u > 0.0, KNOLL_FACE, 1.0)
+    t = np.clip(outside / run, 0.0, 1.0)
+    crest = full + KNOLL_CROWN * np.clip(1.0 - r ** 2, 0.0, 1.0) + crag * value_noise(u / 3.0 + sb + 5.0, v / 3.0 + sa)
+    height = np.where(r <= 1.0, crest, full * 0.5 * (1.0 + np.cos(np.pi * t)))
+    height = np.where(t >= 1.0, -KNOLL_STEEP * np.maximum(outside - run, 0.0), height)
+    return height, np.ones(np.shape(height))
+
+
 def pocket(land, ex, ny, seat, facing, floor, reach, keep=None, least=None, most=None, top=BAND_HEIGHT, key="", crag=0.0, earth=False,
-           half=POCKET_HALF, snug=None, mound=False):
+           half=POCKET_HALF, snug=None, mound=False, knoll=False):
     """The pocket the game's inset fills, cut at a terrace's back (E13): (new land, wall, area), `wall` a field positive in the walls and
     negative in the pocket and before it (its crossings are the cuts), `area` the points it set (its footprint). `seat`: (x, y) in cells, the middle of the pocket's front line, which
     IS the seat; `facing`: (dx, dy) out of the face toward the open side; `floor`: the door's floor; `reach`: units before the front over
@@ -428,7 +474,8 @@ def pocket(land, ex, ny, seat, facing, floor, reach, keep=None, least=None, most
     round outline seeded by `key`, `crag` on its top, an `earth` knoll's skirt wider) is raised there first, easing into the land round it;
     then inside (POCKET_WIDTH across, POCKET_DEPTH deep behind the front) and over the threshold before it (the opening's whole width, not
     only the middle line; `half`: the frame's half width where wider) the land is cut to the floor; the body never stands before the
-    frame's width (its skirt reached 4.2 units into the room, a ridge 2.5 high before 2783 W's opening); `snug`: body_lift()'s. `keep`
+    frame's width (its skirt reached 4.2 units into the room, a ridge 2.5 high before 2783 W's opening); `snug`: body_lift()'s; `knoll`: a
+    hillside way's small hill (knoll_lift()) in place of the body. `keep`
     never touched; `least`, `most` as terrace(). Pure."""
     fx, fy = facing
     norm = math.hypot(fx, fy) or 1.0
@@ -447,7 +494,9 @@ def pocket(land, ex, ny, seat, facing, floor, reach, keep=None, least=None, most
     near = (av <= POCKET_HALF + POCKET_RIM) & (u > -(POCKET_DEPTH + FACE_DEPTH))
     wall = np.where(near, wall, -1.0)     # the cuts: the pocket's walls and the face's front beside the opening, never the body's own outline
     floor = np.broadcast_to(np.asarray(floor, np.float64), land.shape)
-    if mound:       # a bare opening: one mound, its slope limited (mound_lift())
+    if knoll:       # a hillside way's small hill on flat land (knoll_lift())
+        height, weight = knoll_lift(u, v, top, crag, key, half)
+    elif mound:     # a bare opening: one mound, its slope limited (mound_lift())
         height, weight = mound_lift(u, v, top, crag, key, half)
     else:
         height, weight = body_lift(u, v, top, crag, key, earth, snug)
@@ -773,7 +822,8 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
         target, phi, row["unstamped"] = hd, np.full(hd.shape, -1.0), True        # nothing raised: cut into the land as it stands
     if bare and mouth_sunk.wet_near(plate, (parts or {}).get("water"), out, along, run):
         return None, None, dict(row, unlaid=mouth_sunk.WET), None
-    target, phi = (hd, np.full(hd.shape, -1.0)) if bare else (target, phi)     # bare: no stamp; its body is the rise (pocket())
+    hill = bool(m.get("hill"))
+    target, phi = (hd, np.full(hd.shape, -1.0)) if bare or hill else (target, phi)     # bare, a hill: no stamp; its body is the rise (pocket())
     depth = BAND_DEPTH if band else HELD if value == "rock_face" else CENTRE.get(value, 9.0) + 8.0
     wgt = smoothstep(0.0, float(EASE), dist_points(keep, EASE + 1))
     wgt = np.where(stand_any, 0.0, wgt)
@@ -808,6 +858,9 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
     width = 2.0 * min(MOUTH_HALF, run * 0.45)
     framed = mouth_frames.planned_half(m, band) if framed is None else framed     # the frame's: the terrace before it level over it
     narrowest = max(TERRACE_LEAST, framed + TERRACE_MARGIN)
+    if hill:        # FEAT.305: a hill's terrace is sized to its opening, its walls stand at its frame's own top (knoll_lift())
+        width = min(width, 2.0 * narrowest)
+        top = max(top, float(fitted["top"]) + mouth_frames.UNDER_LAND) if fitted and fitted.get("top") is not None else top
     if value in ROCK and not band:
         foot = rock_foot(out, along, hd - base, foot, top)     # rock already standing just behind the foot: the pocket is cut into it (7645 N)
     up_most, down_most = rim_most(value, band, crawl)
@@ -843,7 +896,8 @@ def lay_once(m, plate, h, win, box, keep, stands, walks=None, band=False, parts=
                              mouth_sunk.TOP + TOLERANCE if bare else FACE_LEAST, narrowest=narrowest)
         p_new, wall, area = pocket(t_new, ex, ny, seat_xy, (-sx, -sy), base, reach, held, least, most, mouth_sunk.TOP if bare else
                                    top if step is None else min(top, step), m["key"], mouth_sunk.CRAG if bare else crag, value == "hump", framed,
-                                   (framed, BODY_DEPTH + (mouth_frames.fill_of(out, along, seat) or POCKET_DEPTH) - POCKET_DEPTH) if snug and not bare else None, bare)
+                                   (framed, BODY_DEPTH + (mouth_frames.fill_of(out, along, seat) or POCKET_DEPTH) - POCKET_DEPTH) if snug and not bare else None, bare,
+                                   hill)
         wall = mouth_sunk.cuts(out, along, seat, wall) if bare else wall
         p_new = under_roof(p_new, roof, ~held)      # (after the cut: its walls' margin under a deck and the cap too)
         p_new = p_new if cap is None else np.minimum(p_new, np.maximum(hd, base + cap))     # nothing raised over the cap (FIX.548)

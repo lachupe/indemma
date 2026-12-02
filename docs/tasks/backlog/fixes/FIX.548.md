@@ -98,3 +98,11 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Mouth pipeline landed (1e0eca0a0, 8e8854fe3, a3cc54b43, c4a07aadf); verification 2026-11-28 (e15a03106) mixed/failed: 118877 E still a square liner proud on flat ground, 118575's frame still blocky. Owner: caves (cave mouths). Table: docs/tasks/triage-stale-1130.md.
+
+## Note 2026-12-02 (FEAT.305's worker, fix/mouth-hills-305)
+
+- 13045 S and 880 S (unlaid "raised alone on flat land", the small closed rock) are hillside ways: with FEAT.305's knoll on
+  (HILLS_ON_FLAT) they are laid into a small rounded knoll (13045 S 4.6 x 16 x 12, 880 S 5.4 x 18 x 16; FEAT.305's record).
+- 118877 E is laid by the bake as a bare opening (its land not "alone on flat land"); the knoll does not touch it. Its portal box is
+  the bare opening's look: left open (FEAT.305's record asks whether a hillside way on such low land takes the knoll instead).
+- 118575's blocky frame (p1_natural_rock_arch) is the frame model's own shape, not changed here.

@@ -1,4 +1,5 @@
 """FIX.548: no cave mouth raises a mound alone on flat land (bake/mouth_relief.py, asked by bake/mouth_land.py lay_all()); made-up land."""
+import math
 import os
 import sys
 import unittest
@@ -183,6 +184,36 @@ class Hill(unittest.TestCase):
                 doc = {"laid": {"100:north": runs("footprint")}, "stood": {"100:north": runs("stood")} if row.get("stood") else {}}
                 self.assertEqual(mouth_rims([m], doc, fine, {"100": PLATE}), [], "E21: the rim within rim_most('hump')")
 
+    def test_a_hill_on_flat_land_is_a_small_rounded_knoll(self):
+        """FEAT.305 option 2 (the user on 118877 E: "still too massive"; FEAT.224: "a hump"): the knoll is only the hill the opening needs:
+        its walls at the frame's own top, a crown over them and nothing higher; behind the opening's face no side steeper than a natural
+        grade (KNOLL_STEEP) and no level top; its footprint no wider or deeper than that grade needs, clearly smaller than the 24 x 20 of
+        the stamp and body it replaces (the hump stamp is gone: lay_once() raises no stamp for a hill)."""
+        ex, ny = grid()
+        out, along = (ny - 5.5) * ml.CELL, (ex - 5.0) * ml.CELL
+        frame = mr.hill_frame({})
+        top = float(frame["top"]) + mouth_frames.UNDER_LAND
+        for key in ("100:north|7:south", "13045:south|17827:north", "880:south|881:north"):
+            row, laid, fine, before = lay_all("outcrop", np.full(SHAPE, 15.0), look={"set_into": "hillside"}, key=key)
+            self.assertEqual((laid, row.get("hill")), (1, True), row)
+            over = fine.astype(np.float64) - 15.0
+            up = over > 0.05
+            self.assertLessEqual(float(over.max()), top + 2.0 * ml.TOLERANCE + ml.KNOLL_CROWN + ml.CRAG["hump"] + ml.TOLERANCE, key)
+            self.assertGreaterEqual(float(over.max()), mouth_frames.UNDER_LAND + float(frame["top"]) - ml.TOLERANCE, "the frame's top")
+            width, depth = float(np.ptp(along[up])), float(np.ptp(out[up]))
+            skirt = ml.knoll_skirt(top + 2.0 * ml.TOLERANCE) * (1.0 + ml.KNOLL_WARP)
+            crest = math.hypot(max(float(frame["half"]) + ml.KNOLL_RIM, ml.POCKET_HALF + ml.ALONG_STEP), ml.KNOLL_MIDDLE)
+            self.assertLessEqual(width, 2.0 * (crest + skirt) + ml.ALONG_STEP, key)
+            self.assertLess(width, 22.0, "clearly narrower than 24: " + key)
+            self.assertLess(depth, 16.0, "clearly shallower than 20: " + key)
+            seat = float(row["seat"][0])
+            behind = out > seat + ml.POCKET_DEPTH + ml.ALONG_STEP           # behind the walls' rows: the knoll's own flanks and back
+            for axis in (0, 1):
+                step = np.abs(np.diff(over, axis=axis)) / ml.CELL * 8.0     # units a unit between neighbouring points (2 units apart)
+                both = np.take(behind, range(1, SHAPE[axis]), axis) & np.take(behind, range(SHAPE[axis] - 1), axis)
+                self.assertLessEqual(float(step[both].max()), ml.KNOLL_STEEP + 0.1, "no straight side behind the face: " + key)
+            self.assertLess(float((over[up] > 0.9 * over.max()).mean()), 0.2, "a crown, no level top: " + key)
+
     def test_only_this_ways_hill_words_make_a_hill(self):
         """The reading's `set_into` decides; the way's words only where it set the way into nothing (118841 E: a cottage's door "close by
         the base of a boulder-covered hill" is no hillside cave)."""
@@ -231,8 +262,9 @@ class HillsOff(unittest.TestCase):
         finally:
             mr.HILLS_ON_FLAT = was
 
-    def test_the_switch_is_off_in_this_branch(self):
-        self.assertFalse(mr.HILLS_ON_FLAT)
+    def test_the_switch_is_on(self):
+        """FEAT.305: the knoll is small (Hill), so a hillside way on flat land is laid into it."""
+        self.assertTrue(mr.HILLS_ON_FLAT)
 
 
 class Capped(unittest.TestCase):
