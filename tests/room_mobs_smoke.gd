@@ -202,30 +202,32 @@ func check_view(view: MapRoomView, label: String) -> int:
 		var at: Vector3 = holder.position
 		var radius: float = float(holder.get_meta("radius", 0.4))
 		var keeper_at_counter: bool = str(holder.get_meta("role", "")) == "keeper" and not RoomMobs.counters_in(view).is_empty()
-		if absf(at.y - GroundHeight.in_room(view, at)) > 0.001:
+		# The one ground under the point (GroundHeight.in_room(): a cave shell's own floor where the room draws one).
+		var floor_here: float = GroundHeight.in_room(view, at)
+		if absf(at.y - floor_here) > 0.001:
 			bad += 1
-			push_error("%s: mob %d does not stand on the ground: %.3f for %.3f" % [label, index, at.y, GroundHeight.in_room(view, at)])
+			print("FAILED CHECK: " + "%s: mob %d does not stand on the ground: %.3f for %.3f" % [label, index, at.y, floor_here])
 		for circle: Vector3 in prints[index]:
 			if absf(circle.x) > half or absf(circle.z) > half:
 				bad += 1
-				push_error("%s: mob %d stands outside its room's box at %s" % [label, index, circle])
+				print("FAILED CHECK: " + "%s: mob %d stands outside its room's box at %s" % [label, index, circle])
 			if RoomExits.in_stairwell(view, circle, 0.25):
 				bad += 1
-				push_error("%s: mob %d stands in a way up or down at %s" % [label, index, circle])
+				print("FAILED CHECK: " + "%s: mob %d stands in a way up or down at %s" % [label, index, circle])
 			if keeper_at_counter:
 				continue
 			if absf(circle.x) + radius > half - RoomMobs.WALL_MARGIN + 0.01 or absf(circle.z) + radius > half - RoomMobs.WALL_MARGIN + 0.01:
 				bad += 1
-				push_error("%s: mob %d stands in the wall margin at %s" % [label, index, circle])
+				print("FAILED CHECK: " + "%s: mob %d stands in the wall margin at %s" % [label, index, circle])
 			if not PropSlots.unoccupied(circle, radius, props):
 				bad += 1
-				push_error("%s: mob %d stands in a prop or a piece along a side at %s" % [label, index, circle])
+				print("FAILED CHECK: " + "%s: mob %d stands in a prop or a piece along a side at %s" % [label, index, circle])
 			for other: int in range(index):
 				for theirs: Vector3 in prints[other]:
 					var gap: float = Vector2(circle.x - theirs.x, circle.z - theirs.z).length()
 					if gap < radius + float(holders[other].get_meta("radius", 0.4)) - 0.001:
 						bad += 1
-						push_error("%s: mobs %d and %d stand in each other, %.2f apart" % [label, other, index, gap])
+						print("FAILED CHECK: " + "%s: mobs %d and %d stand in each other, %.2f apart" % [label, other, index, gap])
 	checks_run += 1
 	if bad > 0:
 		failed = true

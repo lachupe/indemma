@@ -244,7 +244,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	if not arrow.is_empty():
 		# Flat on the floor on the way's line, its tip out through the side; further in where an edge is drawn there.
 		var at: Vector3 = point - normal * (1.3 if edged else 0.0)
-		at.y = CaveRoomField.height_in(view, Vector3(at.x, 0.0, at.z)) + 0.06
+		at.y = GroundHeight.in_room(view, Vector3(at.x, 0.0, at.z)) + 0.06
 		OneWayMark.stand(marks, arrow, at, normal)
 	if not edged:
 		return
@@ -253,7 +253,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	# height to read goes down. (The ladder that lay on the floor of a climb is a road sign now: stand_signs().)
 	var ink := MaterialLibrary.standard(mark_color(manner), Chamber.PLAIN_ROUGHNESS, MaterialLibrary.UNSHADED)
 	var edge_at: Vector3 = center - normal * 0.2 + normal * (0.75 if manner.begins_with("climb") else 0.0)
-	edge_at.y = CaveRoomField.height_in(view, Vector3(edge_at.x, 0.0, edge_at.z)) + 0.045
+	edge_at.y = GroundHeight.in_room(view, Vector3(edge_at.x, 0.0, edge_at.z)) + 0.045
 	var downhill: float = -1.0 if way == "up" else 1.0
 	mark_piece(marks, shapes.box(Vector3(1.9, 0.035, 0.09)), edge_at, ink, turn)
 	if "fall" in manner or not way.is_empty():
@@ -356,7 +356,7 @@ static func stand_death_post(view: MapRoomView, marks: Node3D, direction: String
 	at = on_floor(view, at)
 	var post: Node3D = death_post((view.id + ":" + direction).hash())
 	post.name = POST_NAME
-	post.position = at + Vector3.UP * CaveRoomField.height_in(view, at)
+	post.position = at + Vector3.UP * GroundHeight.in_room(view, at)
 	# Its front, the skull's face, is its +Z (RoomObjectView): turned to the room, or to the mouth of a way up or down.
 	post.rotation.y = atan2(inward.x, inward.z)
 	marks.add_child(post)
@@ -375,7 +375,7 @@ static func on_floor(view: MapRoomView, at: Vector3) -> Vector3:
 	var stand: float = layout.ground.stand_height(view.id) - RectIndex.room_transform(layout, view.id, layout.frame_of(view.id)).origin.y
 	var spot: Vector3 = at
 	for step: int in range(8):
-		if CaveRoomField.height_in(view, spot) >= stand - POST_DROP:
+		if GroundHeight.in_room(view, spot) >= stand - POST_DROP:
 			return spot
 		spot = spot.lerp(Vector3(0.0, spot.y, 0.0), 0.3)
 	return spot
@@ -437,7 +437,7 @@ static func stand_signs(view: MapRoomView, marks: Node3D, direction: String, poi
 		var road: Node3D = SignKit.warning_sign(signs[i], (view.id + ":" + direction + ":" + signs[i]).hash())
 		road.name = SIGN_PREFIX + signs[i]
 		road.set_meta("sign", signs[i])
-		road.position = at + Vector3.UP * CaveRoomField.height_in(view, at)
+		road.position = at + Vector3.UP * GroundHeight.in_room(view, at)
 		# Its front (+Z), the diamond's face, to the room.
 		road.rotation.y = atan2(inward.x, inward.z)
 		marks.add_child(road)
@@ -543,7 +543,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		# anchor height over a slope (13612's rock pile hung 1.1 over the land beside the catacomb, the user, 2026-11-05: "why is the
 		# boulder floating?").
 		var lid: Vector3 = place["center"]
-		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return CaveRoomField.height_in(view, at * Vector3(1, 0, 1)))
+		Placement.lay_point(hatch, Vector3(lid.x, 0.0, lid.z), func(at: Vector3) -> float: return GroundHeight.in_room(view, at * Vector3(1, 0, 1)))
 	var secret: bool = MapPresentation.secret_door(entry)
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]

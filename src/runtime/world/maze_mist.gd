@@ -398,7 +398,7 @@ func draw_sides(window: MapWindow, entries: Array[Dictionary], mesh: ArrayMesh) 
 			var share: float = lerpf(-past, 1.0 + past, float(step) / PIECES)
 			var local: Vector3 = normal * half + along * lerpf(-half, half, share)
 			var on_side: Vector3 = normal * half + along * lerpf(-half, half, clampf(share, 0.0, 1.0))
-			var ground: float = CaveRoomField.height_in(view, on_side) * scale if view != null else 0.0
+			var ground: float = GroundHeight.in_room(view, on_side) * scale if view != null else 0.0
 			var edge: Vector3 = place * local + Vector3.UP * ground
 			# Wandering by where the point stands, so a side is drawn the same from either room.
 			var wobble: Vector3 = wobble_at(edge)

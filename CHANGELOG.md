@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — A lifted room sharing its rectangle with a room on the ground now has that room's land under it, so its floor plate matches the ground.
+
+## 2026-12-02 — No grassy bank strip along the side under a small closed cave rock
+
+## 2026-12-02 — The cave west of Underneath the Forest shows its own dark rock entrance, smaller, with no flat patch before it
+
+## 2026-12-02 — The cave west of Underneath the Forest shows the small closed rock instead of a see-through arch
+
+## 2026-12-02 — A cave the room text sets into a hillside on land too low for an opening shows the small closed rock instead of a liner standing on flat ground
+
+## 2026-12-02 — A cave the room text sets into a hillside stands in a small knoll where the land is too low for a bare opening
+
+## 2026-12-02 — Caves set into a hillside on flat land stand in a small round knoll instead of the closed rock
+
 ## 2026-12-02 — The 81 map requests of 2026-12-01 are tickets now: map edits as map edits, bugs on their root-cause fixes
 
 ## 2026-12-02 — Six map requests about houses and icons that leave closed sides open are now tickets under the walls fix
@@ -283,17 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Changed: three more code folders are strictly typed (no behaviour change).
 
 ## 2026-11-30 — Filed FIX.736: 24 rooms keep an old house model because write_in_place() never replaces one.
-
-## 2026-11-30 — The Windows release build starts under Wine with its native libraries (band bodies, highlights, the built-in MMapper core) and ships no Qt or MinGW runtime DLL.
-
-## 2026-11-30 — The game's built-in MMapper core is now built from the shared mume3d-libs repository; its Godot wrapper is named mumecore_godot.
-
-## 2026-11-30 — Changed: the release manifest and pack loader read their numbers and lists with strict types (no behaviour change).
-
-## 2026-11-30 — Changed: two more code folders are strictly typed (no behaviour change).
-
-## 2026-11-30 — Changed: strict typing will also cover the tests, after the game's code.
-
-## 2026-11-30 — Filed FIX.735, a ragged lip over a way down cut in the land (518 mine shaft), split from FIX.715.
-
-## 2026-11-30 — Agents resume a failed landing package after a fix instead of baking it again, and a context reload now rereads the role's own rules and checks the rules a session carried over.

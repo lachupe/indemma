@@ -1211,8 +1211,15 @@ func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 ## The ground of the footprint where it has cells of its own, in the parent's units: one floor a
 ## cell in its room outside's terrain, with a road across it towards each side where a road leads over
 ## into the space. None inside the room outside, nor in a frame with a FrameLand: that is its ground, as the world's land (MAPEDIT.766).
+## Whether the footprint of the space `record` lays its own flat ground at its way in (build_ground()). Never a cave's: its mouth stands
+## in the world's land the bake laid or left (CaveMouth.build_cave(): the laid frame, or the closed rock on the land as it is), and a flat
+## plate there lay as a dark rectangle with straight edges on the grass before the rock (FIX.548, 106051 W, re-picture 2026-12-02).
+## A miniature's ground (its rooms drawn in place) is not its way in: it keeps it.
+static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
+	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
+
 func build_ground() -> void:
-	if bool(record.get("inside", true)) or outside_room().is_empty() or not catalogue.discovery.space_drawn(catalogue, space) \
+	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not catalogue.discovery.space_drawn(catalogue, space) \
 			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(StringName(record["parent"]))):
 		return
 	var layout: MapLayout = catalogue.layout
