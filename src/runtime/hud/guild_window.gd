@@ -61,7 +61,8 @@ var rows_box := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 ## The note in place of the rows while there are none; made by rebuild() when it is shown.
 var empty_note: Label = null
-var once_button := small_button("Practise once")
+## Practise [N] asks before spending more than one session (FIX.772 G1): the N it asks about, 0 when not asking.
+var asking_times: int = 0
 ## How many practices Practise [N] asks for: typed in, so it takes the keyboard as a search field does.
 var count_field := SpinBox.new()
 var many_button := small_button("Practise 1", HudStyle.SMALL_SIZE, &"primary")
@@ -110,9 +111,6 @@ func _init() -> void:
 	left.add_child(sessions)
 	left.add_child(picked)
 	actions.add_child(left)
-	once_button.name = "PractiseOnce"
-	once_button.pressed.connect(func() -> void: practise(chosen, 1))
-	actions.add_child(once_button)
 	count_field.name = "PractiseCount"
 	count_field.min_value = 1
 	count_field.max_value = MOST_TIMES
@@ -120,10 +118,12 @@ func _init() -> void:
 	count_field.rounded = true
 	count_field.custom_minimum_size = Vector2(56, 0)
 	count_field.get_line_edit().add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	count_field.value_changed.connect(func(_value: float) -> void: name_many())
+	count_field.value_changed.connect(func(_value: float) -> void:
+		asking_times = 0
+		name_many())
 	actions.add_child(count_field)
 	many_button.name = "PractiseMany"
-	many_button.pressed.connect(func() -> void: practise(chosen, int(count_field.value)))
+	many_button.pressed.connect(press_many)
 	actions.add_child(many_button)
 	add_footer()
 
@@ -337,8 +337,9 @@ func choose(name_of: String) -> void:
 	chosen = name_of
 	for key: String in row_controls:
 		(row_controls[key]["pick"] as Button).button_pressed = key == name_of.to_lower()
-	var left: int = practices_left(chosen_row())
-	count_field.set_value_no_signal(clampi(left, 1, MOST_TIMES) if left > 0 else 1)
+	# One session to begin with (FIX.772 G1: the count was all that was left, so one click spent them all).
+	count_field.set_value_no_signal(1)
+	asking_times = 0
 	name_many()
 	show_picked()
 	update_buttons()
@@ -364,9 +365,24 @@ func practices_left(row: Dictionary) -> int:
 		return of_teacher
 	return mini(of_row, of_teacher) if of_teacher >= 0 else of_row
 
-## Practise [N]'s words follow the number field.
+## Practise [N]'s words follow the number field; while it asks, they say what a second press spends.
 func name_many() -> void:
-	many_button.text = "Practise %d" % int(count_field.value)
+	var times: int = int(count_field.value)
+	if asking_times > 0:
+		many_button.text = "Spend %d sessions? Press again" % asking_times
+	else:
+		many_button.text = "Practise once" if times == 1 else "Practise %d" % times
+
+## Practise [N]: once at a press; more than once only at a second press, the first one asking.
+func press_many() -> void:
+	var times: int = int(count_field.value)
+	if times > 1 and asking_times != times:
+		asking_times = times
+		name_many()
+		return
+	asking_times = 0
+	name_many()
+	practise(chosen, times)
 
 ## The chosen row's figures under the sessions left, and its difficulty and advice on the details line when narrow.
 func show_picked() -> void:
@@ -425,7 +441,6 @@ func update_buttons() -> void:
 		if bool(button.get_meta("done", false)):
 			button.visible = false
 	var ok: bool = not chosen.is_empty() and not row_finished(chosen)
-	for button: Button in [once_button, many_button]:
-		enable(button, "guild.practise", ok)
+	enable(many_button, "guild.practise", ok)
 	count_field.visible = many_button.visible
 	count_field.editable = not many_button.disabled

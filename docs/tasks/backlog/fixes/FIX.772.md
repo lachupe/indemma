@@ -79,3 +79,7 @@ K1 (branch fix/772-service-keys): an open shop, guild, inn or Trophies window no
   their play keys (in a fight too); only while one of the windows' search fields is typed in (typing()) do they stay
   with it. Escape still closes the window opened last. The let-through list of a few letters' actions is gone with the
   rule it patched. Tests: trade_windows_smoke (a letter goes on to its play key with the inn open).
+G1 (branch fix/772-guild-count): picking a row sets Practise [N] to one (was all that was left, so one click spent
+  every session); more than one session asks first on the button itself ("Spend N sessions? Press again"), a changed
+  count drops the question; the separate Practise once button is gone (Practise [N] at one is it). The per-row
+  Practise buttons stay as the row's quick once. Tests: trade_windows_smoke (count 1, the ask, once at one press).

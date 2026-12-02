@@ -429,13 +429,17 @@ func bare_explorer() -> void:
 		"used/most and knowledge")
 	check(guild.picked.text == "Pick a skill or spell to practise." and guild.many_button.disabled, "nothing chosen, nothing to practise")
 	guild.choose("Block door")
-	# FEAT.435: what is left first, then Practise once or Practise [N], N what is left of the row.
-	check(guild.picked.text == "Block door: 8 of 11 sessions, 3 more now" and guild.many_button.text == "Practise 3",
-		"the chosen row's sessions, and N is what is left of it: %s / %s" % [guild.picked.text, guild.many_button.text])
-	check(guild.many_button.get_index() > guild.once_button.get_index() and guild.many_button.get_meta(HudStyle.ROLE, &"") == &"primary"
-		and guild.sessions.get_parent().get_index() < guild.once_button.get_index(), "the sessions left, then Practise once, then Practise N, the primary")
+	# FIX.772 G1: what is left first, then Practise [N] with N at one to begin with (it was all that was left).
+	check(guild.picked.text == "Block door: 8 of 11 sessions, 3 more now" and guild.many_button.text == "Practise once",
+		"the chosen row's sessions, and the count starts at one: %s / %s" % [guild.picked.text, guild.many_button.text])
+	check(guild.many_button.get_meta(HudStyle.ROLE, &"") == &"primary" and guild.sessions.get_parent().get_index() < guild.many_button.get_index(),
+		"the sessions left, then Practise [N], the primary")
 	guild.count_field.value = 2
 	check(guild.many_button.text == "Practise 2", "N follows the field")
+	var before_ask: int = requests().size()
+	guild.many_button.pressed.emit()
+	check(requests().size() == before_ask and guild.many_button.text.begins_with("Spend 2 sessions?"),
+		"more than one session asks first: %s" % guild.many_button.text)
 	guild.many_button.pressed.emit()
 	asked = last_request()
 	check(asked.get("action") == "guild.practise" and asked.get("name") == "Block door" and int(asked.get("times", 0)) == 2,
@@ -449,8 +453,9 @@ func bare_explorer() -> void:
 	feed("MMapper.Guild.Practised", {"refused": "You have to stand in order to practice anything."})
 	check(guild.words.text.contains("You have to stand"), "a refusal goes to the status line")
 	finish("stopped", {"reason": "refused"})
-	guild.once_button.pressed.emit()
-	check(last_request().get("times") == 1, "Practise once")
+	guild.count_field.value = 1
+	guild.many_button.pressed.emit()
+	check(last_request().get("times") == 1, "Practise once goes at one press")
 	finish()
 	# Narrow (FEAT.435): the name and knowledge stay, difficulty and advice fold into the chosen row's details line.
 	guild.fit_room(Vector2(560, 700))
