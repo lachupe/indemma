@@ -56,9 +56,13 @@ KIT_TABLE = {
 
 
 def stone(cause="stone", kit="", look="", built=None, roofed=False):
-    """A dressed stone face (KitFace.of(): `cause` building or stone) of worked stone."""
-    return {"cause": cause, "family": "worked", "plain": not kit and not look, "built": cause == "building" if built is None else built, "kit": kit,
+    """A dressed stone face (KitFace.of(): `cause` building or stone) of worked stone. With neither kit nor look it is a stated dungeon's
+    (`walls` "dungeon", FIX.793 S2b): KitFace.room_kit() gives every other worked face a kit or a look, and the bake lays no fallback."""
+    face = {"cause": cause, "family": "worked", "plain": not kit and not look, "built": cause == "building" if built is None else built, "kit": kit,
             "face_kit": kit, "roofed": roofed, "look": look, "tint": [1.0, 1.0, 1.0], "palette": "", "saturation": -1.0, "hewn": False}
+    if not kit and not look:
+        face["walls"] = "dungeon"
+    return face
 
 
 def house_map(kit="dwarven", look=""):
@@ -245,6 +249,29 @@ class UnderRock(unittest.TestCase):
             self.assertEqual(files, {sk.WALLKITS + "elven_house/wall-plain"})
         finally:
             sk.use({"edges": []})
+
+
+class NoFallbackKit(unittest.TestCase):
+    """T2 (FIX.793 S2b): a worked face's file is its kit's, its look's or a stated dungeon's; one with none stops the bake (no dungeon kit by
+    default). Natural rock keeps the cave kit, its own."""
+    PLAIN = ["", -1.0, "", [1.0, 1.0, 1.0]]
+
+    def test_a_worked_face_with_no_kit_look_or_stated_dungeon_stops_the_bake(self):
+        with self.assertRaises(sk.NoKit):
+            sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": ""}, "a:east|", "a", 0)
+
+    def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon"}, "k", "a", 0).startswith(sk.DUNGEON_PACK + "/"))
+        self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.CAVE_PACK + "/"))
+
+    def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
+        world, edges = house_map(kit="", look="timber")
+        lone = next(e for e in edges if e["key"] == "h:north|")
+        lone = dict(lone)
+        lone.pop("outside_kit", None)
+        rec = sk.record({"rooms": world, "underground": ()}, lone)
+        self.assertEqual(rec["faces"]["b"]["look"][2], "timber")
+        self.assertTrue(sk.file_of("worked", sk.WALL, rec["faces"]["b"], lone["key"], "b", 0).startswith(sk.LOOK + "timber/"))
 
 
 class Buildings(unittest.TestCase):

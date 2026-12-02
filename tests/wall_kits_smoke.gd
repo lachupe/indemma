@@ -129,10 +129,13 @@ func check_rule() -> void:
 		check(one == pair[4] and other == one, "side_kit(%s) is \"%s\" from one room and \"%s\" from the other, wanted \"%s\"" % [
 			pair.slice(0, 4), one, other, pair[4]])
 	# FIX.793 S2a: a roofed room with no walls of its own wears its builders' indoor wall; the dungeon kit ("") only where its place states it.
-	check(WallKitRule.indoor_of("hobbit") == (["", "timber"] as Array[String]) and WallKitRule.indoor_of("") == ([WallKitRule.under_roof(
-		WallKitRule.INDOOR_KIT), ""] as Array[String]) and not WallKitRule.indoor_of("numenorean")[0].is_empty(),
+	check(WallKitRule.built_of("hobbit", true) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", true) == ([WallKitRule.under_roof(
+		WallKitRule.INDOOR_KIT), ""] as Array[String]) and not WallKitRule.built_of("numenorean", true)[0].is_empty(),
 		"An unsaid indoor wall is its builders' (timber for hobbits), else the mannish kit; never the dungeon kit")
-	check(WallKitRule.indoor_of("numenorean", "dungeon") == (["", ""] as Array[String]), "A place stated a dungeon keeps the dungeon kit")
+	# FIX.793 S2b: the same under the open sky, the kit unroofed.
+	check(WallKitRule.built_of("silvan", false) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", false) == ([WallKitRule.INDOOR_KIT, ""]
+		as Array[String]), "An unsaid open-air wall is its builders' too (timber for silvan elves), else the mannish kit unroofed")
+	check(WallKitRule.built_of("numenorean", true, "dungeon") == (["", ""] as Array[String]), "A place stated a dungeon keeps the dungeon kit")
 	check(OverlaySchema.space_error({"walls": "dungeon"}).is_empty() and not OverlaySchema.space_error({"walls": "cellarish"}).is_empty(),
 		"A space's walls are a field of a closed vocabulary")
 

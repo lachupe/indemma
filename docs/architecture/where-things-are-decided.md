@@ -55,6 +55,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | what a closed side is: cliff, slope, wall (`side.letter`) | 3 bake Python | `bake/closed_sides.py` | none | settled (FIX.798) |
 | what stands on each side of a room (ADR 0041) (`side.what_stands`) | 3 bake Python | `bake/side_compose.py` | none | settled (FIX.793 S3 (one stretch owner per side)) |
 | which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest (`side.taker_spans`) | 3 bake Python | `bake/side_takers.py:spans_on` | none | settled (FEAT.271 plot; FIX.793 T4 (holds_cover(); mouths: FIX.799)) |
+| what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793) (`wall.wears`) | 4 bake Godot steps | `src/shared/rooms/kit_face.gd:room_kit` | none | settled (FIX.793) |
 | how a door looks (ADR 0042; the game decides only open or shut) (`door.look`) | 4 bake Godot steps | `src/shared/rooms/door_look.gd` | none | settled (FIX.794) |
 | where a way up or down stands: its spot, opening, arrow and arrival (`way.vertical`) | 4 bake Godot steps | `bake/vertical_ways.py` | 5 | open (FIX.795: the owner moves to bake/steps/bake_ways.gd, the one writer of ways.json.gz) |
 | a way through a side: its window, leaf and state (`way.side`) | 4 bake Godot steps | `planned: bake/steps/bake_ways.gd (section `sides`, decided 2026-12-02)` | none | open (FIX.794 (the stretch table of FIX.793 reads the window)) |
