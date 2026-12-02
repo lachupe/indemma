@@ -52,6 +52,9 @@ Order (the proposal's, the user's go):
    CaveShellDraw warns when the arrays are missing or hold fewer slices than the file names (the laptop's flat caves, FIX.777).
    Left for B2: branches through the tube and the webs over rock, as dressing.
 
+7b. (not now): cocoon rooms in tree crowns are silk tubes, not caves: no rock mass, a silk skin, a bough floor, a web veil over the top
+   (Fable's review <storage>/fable-1202-trunk-ways/REPORT.md A4-A5).
+
 Textures: CC0 sets like Ice001 and Rock050 (ambientCG); no Meshy spend. Sand and gravel are floors; masonry and brick are the kits.
 
 ## Acceptance
