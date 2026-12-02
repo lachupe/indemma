@@ -1,7 +1,7 @@
 ---
 id: "FEAT.433"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "shots"
 branch: "feat/window-states-433"
 stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+landed: "aed458f61 2026-12-01"
 ---
 
 # FEAT.433 — Shared window states: pending, error, empty and selected, with a receipt beside the action
@@ -75,3 +76,11 @@ waits while one is pending. docs/current/ui-style.md "Action states and the rece
 Validation: action_receipt_smoke, loot_dialog_smoke, trade_windows_smoke, inventory_actions_smoke pass; quick_gate.
 Next action: land; then FEAT.434. The guild, skills and trophies windows still report on the status line only.
 Blockers / unverified: no live MUME run (the receipts' words against real refusals); no picture taken.
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Loot, give, shop and inn: a receipt beside the button shows what happened; the buttons wait while one is pending.
+
+Still open: the guild, skills and trophies windows report on the status line only (FEAT.434).
