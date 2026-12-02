@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "UI Fixes (arch)"
 stage: "user"
-stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
+stage_note: "verified 2026-12-02: hud_lower_right_smoke passes on main (25 checks), fix landed with fix/main-reds-1201 (UI Fixes)"
 ---
 
 # FIX.750 — hud_lower_right_smoke red on main: the notices check still reads the effects as one row (stale since ADR 0191's column)
