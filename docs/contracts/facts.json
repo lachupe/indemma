@@ -1041,38 +1041,6 @@
    "state": "open"
   },
   {
-   "id": "course.height",
-   "sees": "how tall a fence, palisade, hedge or low wall stands along a side and beside its gate (S5; MAPEDIT.901)",
-   "stage": "3 bake python steps",
-   "owner": "bake/side_pieces.py",
-   "record": "data/world/side_pieces.bin (piece heights); data/world/edges.json.gz doors[face] course height for the gate",
-   "readers": [
-    "src/runtime/rooms/fence_doors.gd",
-    "src/runtime/rooms/room_borders.gd",
-    "src/runtime/rooms/model_set.gd",
-    "bake/side_bodies.py"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "(FENCE_HEIGHT|PALISADE_HEIGHT|PALISADE_H|HEDGE_H|WALL_TALL)\\s*(:[^=]*)?:?=",
-     "allow": [
-      "bake/side_pieces.py"
-     ],
-     "known": [
-      "bake/side_bodies.py",
-      "src/runtime/rooms/model_set.gd",
-      "src/runtime/rooms/room_doors.gd"
-     ],
-     "removed_by": "FIX.794 (the gate's fence reads the course height from the record); FIX.793 (room_borders.fence_run, one course per closed stretch)"
-    }
-   ],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.794; FIX.793",
-   "state": "open"
-  },
-  {
    "id": "figure.spot",
    "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
    "stage": "game runtime",
@@ -1261,5 +1229,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 33
+ "unchecked_ceiling": 32
 }
