@@ -72,13 +72,13 @@ CITY = "CITY"
 OUT = 2.2                                           # units: the ring's line out of the outline: clear of a building's eaves (MapRoof.EAVE 1.3) by half its own thickness and a hand more; at 1.0 a roof swallowed it
                                                     # Every town alike: Fornost's own wider line (GAP 6.0, 2026-11-17, the user 2026-11-16: "Wider gap from houses")
                                                     # is gone; the user, 2026-11-22 (MAPEDIT.602, 611): "I guess bring the wall back closer, likely everywhere"
-TUCK = 0.12                                                     # share of a gatehouse's width each flank wall runs into its side (lay_side())
+TUCK = 0.12                                                     # share of a gatehouse's width each flank wall runs into its side (lay_side()); its own number, not RoomCeiling.TUCK (equal by chance)
 INWARD_MOST = 1.5                                   # units a run stops short of a corner the ring turns inwards at, at the most (the run it meets closes the rest)
-SINK = 0.25                                         # a module's foot under the lowest ground on its line
+from bake.grid import RING_SINK as SINK  # noqa: E402  a module's foot under the lowest ground on its line (PalisadeRing.SINK, one home: FIX.800)
 GATE_EDGE = 0.1                                     # units a stone ring's gate keeps its flank modules off the way's corridor (lay_side(), FIX.765)
 SLOT = 4.0                                          # a module's length (LowWallRun.PIECES: 4.0)
 MODULE_OVERLAP = 1.08                               # each module this much longer than its slot: at 1.02 the models' bevelled ends left a see-through slit (MAPEDIT.602)
-EAVE = 1.3                                          # units a roofed neighbour's eaves reach over a side (MapRoof.EAVE): a gate tower keeps clear of them
+from bake.grid import ROOF_EAVE as EAVE  # noqa: E402  units a roofed neighbour's eaves reach over a side (MapRoof.EAVE): a gate tower keeps clear of them
 GATE = {STONE: 7.0, RUINED: 7.0, PALISADE: 5.9}     # the clear width a gate leaves in the ring (the gate model's own width)
 # file, length, height, thickness (LowWallRun.PIECES town_wall and palisade; the urgent batch's ruin run)
 MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), PALISADE: ("props/meshy-urgent/Palisade_Run_Village", 4.0, 2.4, 0.44),

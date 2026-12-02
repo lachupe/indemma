@@ -579,13 +579,15 @@
   },
   {
    "id": "roof.numbers",
-   "sees": "a roof's eave, a ceiling's tuck, a palisade's sink",
+   "sees": "a roof's eave over a side and how deep a ring's pieces sink into sloping ground (a ceiling's TUCK is the game's own; the ring's TUCK is another number, equal by chance)",
    "stage": "shared numbers",
    "owner": "src/runtime/rooms/map_roof.gd",
    "record": "",
    "readers": [
-    "src/runtime/rooms/room_ceiling.gd",
-    "src/runtime/rooms/palisade_ring.gd"
+    "bake/city_ring.py",
+    "bake/grid.py",
+    "src/runtime/rooms/palisade_ring.gd",
+    "src/runtime/rooms/room_ceiling.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -596,16 +598,25 @@
       "bake/*/*.py"
      ],
      "allow": [],
-     "known": [
+     "known": [],
+     "removed_by": "FIX.800 step 7a"
+    },
+    {
+     "pattern": "^SINK\\s*=\\s*[0-9]",
+     "paths": [
       "bake/city_ring.py"
      ],
-     "removed_by": "FIX.800 step 7 (TUCK and SINK of bake/city_ring.py too)"
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.800 step 7a"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/test_world_bake.py"
+   ],
    "drawn_check": "",
-   "ticket": "FIX.800 step 7",
-   "state": "open"
+   "ticket": "FIX.800 step 7a (bake/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)",
+   "state": "settled"
   },
   {
    "id": "space.level",
