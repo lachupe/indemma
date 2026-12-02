@@ -825,6 +825,37 @@
    "drawn_check": "",
    "ticket": "FIX.800 step 9",
    "state": "open"
+  },
+  {
+   "id": "service.addresses",
+   "sees": "where the game sends finds and map requests and where the launcher fetches releases",
+   "stage": "shared settings",
+   "owner": "data/services.json",
+   "record": "",
+   "readers": [
+    "src/shared/core/service_addresses.gd",
+    "tools/service_addresses.py",
+    "src/runtime/features/finds_share.gd",
+    "tools/finds.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "https://[^\"' ]*\\.workers\\.dev",
+     "allow": [
+      "tools/rename_repos.py"
+     ],
+     "known": [],
+     "removed_by": "the service-addresses branch"
+    }
+   ],
+   "guards": [
+    "tests/test_service_addresses.py",
+    "tests/test_fact_owners.py"
+   ],
+   "drawn_check": "tests/test_service_addresses.py",
+   "ticket": "FEAT.424",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

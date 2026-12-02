@@ -36,7 +36,7 @@ The manifests do not hold addresses. They name files, versions, sizes, sums and 
 ```
 [source]
 base="https://github.com/lachupe/indemma/releases/latest/download"
-delta="https://indemma-releases.mume3d.workers.dev/delta"
+delta="https://releases.indemma.workers.dev/delta"
 ```
 
 So: publishing a new GitHub release (not a draft) moves every launcher to it as the base; replacing the delta on R2
