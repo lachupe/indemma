@@ -338,6 +338,25 @@
    "state": "settled"
   },
   {
+   "id": "door.state_key",
+   "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
+   "stage": "6 game",
+   "owner": "src/runtime/features/door_state.gd:key_of",
+   "record": "",
+   "readers": [
+    "src/runtime/features/room_dossier.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/door_state_smoke.gd",
+    "tests/offline_doors_smoke.gd"
+   ],
+   "drawn_check": "tests/doors_smoke.gd (the leaves the game swings from the door's state)",
+   "ticket": "FIX.794: one key scheme for a way's state (RoomKey.memory, `mume:<id>` where MUME gives one); MUME's package id converted once at the session boundary. Today DoorState keys by the bare server id or `map:<id>`, while the knowledge keys by RoomKey.of(PROFILE): two spellings of one room (FIX.800 7b, 2026-12-02)",
+   "state": "open"
+  },
+  {
    "id": "way.vertical",
    "sees": "where a way up or down stands: its spot, opening, arrow and arrival",
    "stage": "4 bake Godot steps",
