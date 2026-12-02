@@ -17,6 +17,14 @@ extends "res://tests/test_support.gd"
 const PLAYER_TREE: PackedStringArray = [
 	"Game › Settings…",
 	"Game › Keys and mouse…",
+	# FEAT.462: the collector's mode, one of three, and its switches, for every player (was Developer › Collect descriptions).
+	"Game › Examine automatically › Disabled",
+	"Game › Examine automatically › Developer",
+	"Game › Examine automatically › Careful",
+	"Game › Examine automatically › Examine exits automatically",
+	"Game › Examine automatically › Examine doors automatically",
+	"Game › Examine automatically › Examine mobs automatically",
+	"Game › Examine automatically › Examine items and objects automatically",
 	# FEAT.281: the data collection program, in place of Settings › Data and logs › Share map requests.
 	"Game › Data collection program…",
 	# FEAT.463: the guide's page on map requests, beside the program.
@@ -169,7 +177,6 @@ const DEVELOPER_TREE: PackedStringArray = [
 	"Developer › Sky › Ground › Frozen water",
 	"Developer › Sky › Ground › Wet ground",
 	"Developer › Mobs",
-	"Developer › Collect descriptions",
 	"Developer › Offline doors stop steps",
 	"Developer › Demo studio…",
 ]
@@ -263,6 +270,8 @@ const MOVES: Array = [
 	["Game › Lightning flashes › ", "Settings › Comfort › Lightning flashes › "],
 	["Game › Ground mist › ", "Settings › Comfort › Ground mist › "],
 	["Game › Key hints › ", "Settings › Interface › Key hints › "],
+	# FEAT.462: the collector's switch is its mode, in the game menu.
+	["Developer › Collect descriptions", "Game › Examine automatically › Careful"],
 	["Game › Capture everything MUME sends", "Settings › Data and logs › Capture everything MUME sends"],
 	["Game › Mobs where they belong", "Settings › Data and logs › Mobs where they belong"],
 	["Game › Open session logs", "Settings › Data and logs › Open session logs"],
@@ -467,7 +476,7 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
-	check(texts == wanted and texts.size() == 6, "it holds Settings…, Keys and mouse…, Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s" % [texts])
+	check(texts == wanted and texts.size() == 7, "it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s" % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)

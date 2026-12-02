@@ -1491,6 +1491,34 @@
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
    "state": "settled"
+  },
+  {
+   "id": "collector.mode",
+   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
+   "stage": "6 game",
+   "owner": "src/runtime/features/collector.gd:set_mode",
+   "record": "map-loader.json collect {mode, last, kinds}",
+   "readers": [
+    "src/runtime/hud/collector_pill.gd",
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "collector\\.(enabled|set_enabled)\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.462"
+    }
+   ],
+   "guards": [
+    "tests/collector_smoke.gd"
+   ],
+   "drawn_check": "tests/collector_smoke.gd (the pill's words and its click, mode_checks())",
+   "ticket": "FEAT.462",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

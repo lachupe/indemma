@@ -179,13 +179,15 @@ func setup_link() -> void:
 	# What the mob database did by itself, in the full stream (the user: "I need a log entry for stuff the automatic examination is doing").
 	mob_db.noted.connect(func(text: String) -> void: console.write_notice(text))
 	collector.bind_contexts(ports)
-	# On by default; a test run keeps no state and never speaks to MUME on its own.
-	collector.enabled = ports.persist()
+	# Careful by default (the explorer's settings restore the player's choice); a test run keeps no state and never
+	# speaks to MUME on its own.
+	if not ports.persist():
+		collector.restore(false)
 	collector.load_stores(ports.persist())
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)
-	collector.toggled.connect(func(_on: bool) -> void: ports.ui.remember_settings())
+	collector.mode_changed.connect(func(_mode: String) -> void: ports.ui.remember_settings())
 	collector.update_status()
 	# The zone scouting (docs/current/map-knowledge.md, "Zone scouting"): records MMapper's packages, sends nothing.
 	ports.ui.add_node(scout)
@@ -857,15 +859,19 @@ func toggle_link() -> void:
 	else:
 		ports.session.link_now().close()
 
-## Says in the transcript what switching collecting on or off means, since it speaks to MUME on
-## the player's behalf.
-func collecting_changed(on: bool) -> void:
-	if on:
-		console.write_notice("Collecting: exits, objects, carried items and creatures with no description yet will be "
-			+ "looked at, one at a time, only while this client drives the session and nobody is fighting. F8 or "
-			+ "`#collect off` stops it.")
-	else:
-		console.write_notice("Collecting stopped: %d looks sent." % collector.sent)
+## Says in the transcript what the collector's mode means, since it speaks to MUME on the player's behalf.
+func collecting_changed(mode: String) -> void:
+	match mode:
+		Collector.DEVELOPER:
+			console.write_notice("Collecting (Developer): exits, doors, objects, carried items and creatures with no "
+				+ "description yet will be looked at, one at a time, whenever this client drives the session and nobody is "
+				+ "fighting. A click on its mark at the top or `#collect off` stops it.")
+		Collector.CAREFUL:
+			console.write_notice("Collecting (Careful): as Developer, but it stops at the first sign of a fight and waits "
+				+ "%d s after the last before it looks again. A click on its mark at the top or `#collect off` stops it."
+				% Collector.SHUN_SECONDS)
+		_:
+			console.write_notice("Collecting stopped: %d looks sent." % collector.sent)
 
 ## A line typed on the command line and sent with Enter. While MUME has echo off it is a pass phrase: it goes
 ## to MUME and nowhere else (CommandSink.send_login()). No command of the explorer's own is looked for in it -- one that
@@ -913,8 +919,8 @@ func scouting(args: String) -> void:
 	var said: String = scout.command("scouting " + args)
 	if not said.is_empty():
 		console.write_notice(said, "#7f956a")
-	if scout.active() and not was_active and collector.enabled:
-		collector.set_enabled(false)
+	if scout.active() and not was_active and collector.active():
+		collector.set_mode(Collector.DISABLED)
 		console.write_notice("The collector is off while scouting: it looks by itself, and MUME's rules forbid scripts that act on what they perceive. `#collect on` turns it on again.", "#c4a000")
 
 ## The directions the command line takes as a step with no session attached, as MUME has them: the

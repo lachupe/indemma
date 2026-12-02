@@ -155,7 +155,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   character's over everyone's. `#include` alone lists the files in effect, lowest first.
 - Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **Alt+R** reply,
   **Alt+N** narrate, **Alt+G** set the target, **Alt+O** set the door, **Alt+P** wimpy.
-- `socials on|quiet|off` and `collect on|off|status` are the client's own.
+- `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
 **Keys and aliases** (game menu › Keys and mouse…, Settings › Keys and aliases, or **Ctrl+Shift+Esc**, which always
 works) has a tab each for Bindings, Aliases, Variables, Actions, Gags and Buttons: a table of what is in effect and where

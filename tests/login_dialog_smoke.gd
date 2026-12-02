@@ -304,11 +304,11 @@ func run() -> void:
 	var typed_found: Array[String] = sinks(TYPED_SECRET)
 	check(typed_found.is_empty(), "it is not echoed, kept, captured or held anywhere: %s" % [typed_found])
 	# A pass phrase that reads as one of the explorer's own commands still goes to MUME, and runs nothing here.
-	var collecting: bool = app.collector.enabled
+	var collecting: bool = app.collector.active()
 	var before: int = console.lines_of("main").size()
 	type_line("collect on")
 	await settle()
-	check(link.sent.back() == "collect on" and app.collector.enabled == collecting and console.lines_of("main").size() == before,
+	check(link.sent.back() == "collect on" and app.collector.active() == collecting and console.lines_of("main").size() == before,
 		"with echo off a line is no command of the explorer's: sent, not run, not echoed")
 	check(not noted.has("collect on") and not console.history_of("main").has("collect on"), "nor kept or captured")
 	# What was half typed when MUME echoes again does not become readable.
