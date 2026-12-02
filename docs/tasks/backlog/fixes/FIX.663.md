@@ -92,3 +92,15 @@ The user, 2026-11-27: "pick one, I will check later" (the coordinator picked wid
 | 1616 | Grey Havens street, west | The gate west into the Elven Village window 1699 is now about the street's door width (2.4 units, was 0.8); the miniature's low wall stands on both sides. |
 
 Capture rooms: 3176, 1616
+
+## Slice 2026-12-02 (B6 miniatures session)
+
+- Moria 37909 south closed_across_way was a census false positive: the census put room a's offset about room b's middle. Fixed in
+  fix/census-way-offset-663 @ e1876edaf (closed_across_way 94 -> 93, unnamed 1 -> 0).
+- Rushey 3176 south door_bare_side: a town street side beyond the River Inn's front drawn as nothing: B5 / FIX.530 (routed to Cities).
+- Hobbiton 2433 south and white-square 2463 east: not a missing wall of their own. Each bare stretch is an edge of ANOTHER
+  overlapping Hobbiton miniature's room on the same line (2422's held west side, hobbitonsquare 2423's way west into 123196, 2429-2431's
+  north faces). Which miniature owns a shared line is a design question, with a Fable adviser via the Coordinator.
+- PARKED, not to land: fix/land-rests-663 @ 09420e124 (side_frames.rests() for in-place miniature rooms in the land pass). Dry run
+  (storage/tmp/b6-rests): door_bare_side 110562 and 14425 close, but T0 fails on rest:east/14427#0 (held twin, unseen) and
+  overlap_sides rises 9 -> 14. Finding: storage/rootcause-2026-12-02/findings/bm-rests-land-pass.md.
