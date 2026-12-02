@@ -352,6 +352,39 @@
    "state": "settled"
   },
   {
+   "id": "wall.wears",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793)",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/rooms/kit_face.gd:room_kit",
+   "record": "data/world/edges.json.gz",
+   "readers": [
+    "bake/side_kits.py",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_materials.gd",
+    "src/runtime/world/kit_warmer.gd",
+    "src/runtime/rooms/legend_house.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "return \"%s/%s\" % \\(PACKS\\[family\\], module\\)",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S2b"
+    }
+   ],
+   "guards": [
+    "tests/test_side_kits.py",
+    "tests/wall_kits_smoke.gd"
+   ],
+   "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
+   "ticket": "FIX.793",
+   "state": "settled"
+  },
+  {
    "id": "building.drawn_box",
    "sees": "where a building front's model stands on the land and how much of it: the box the game draws the house in, the land levelled under it, the stretch of its plot's sides it closes",
    "stage": "3 bake Python",
