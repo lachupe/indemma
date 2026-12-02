@@ -2,7 +2,7 @@ class_name FenceDoors
 extends RefCounted
 
 ## Doors built in the country as fences and palisades (the record's leaf "field_gate" or "palisade_gate"), their gates and a palisade gate's towers:
-## split out of RoomDoors, whose door look picks them; their sizes and timber stay RoomDoors' (GATE_HALF, FENCE_HEIGHT ...).
+## split out of RoomDoors, whose door look picks them; their sizes and timber stay RoomDoors' (GATE_HALF ...); the fence's height is CourseHeights' (data/course_heights.json, the bake's too).
 
 ## A door built in the country (the record's leaf "field_gate" or "palisade_gate"): a post-and-rail fence of timber across the whole side, each post
 ## stood on the ground where it is and the rails running from post top to post top, so that the fence follows the
@@ -21,7 +21,7 @@ extends RefCounted
 static func build_fence_doorway(view: MapRoomView, surface: Node3D, turn: Transform3D, side: int, secret: bool, name: String,
 		ring: bool = false, baked_frame: bool = false, gap: float = NAN, tall: float = NAN) -> void:
 	var palisade: bool = ring or name.to_lower().contains("palisade") or name.to_lower().contains("stockade")
-	var height: float = RoomDoors.PALISADE_HEIGHT if palisade else RoomDoors.FENCE_HEIGHT
+	var height: float = CourseHeights.of("palisade") if palisade else CourseHeights.of("fence")
 	var timber: ShaderMaterial = Palette.shade(null, RoomDoors.GATE_TIMBER, 1.0, 0.0, Palette.DETAIL_NONE)
 	var half_side: float = Grid.SIZE * 0.5
 	var rng := RandomNumberGenerator.new()
@@ -67,7 +67,7 @@ static func build_fence_doorway(view: MapRoomView, surface: Node3D, turn: Transf
 		post.transform = turn * Transform3D(Basis(), Vector3(x, RoomDoors.ground_at(view, surface, turn, Vector3(x, 0.0, 0.0)) + (height + 0.55) * 0.5 - 0.25, 0.0))
 	var gate := MeshInstance3D.new()
 	gate.name = "DoorLeaf"
-	var leaf_height: float = minf(height, RoomDoors.FENCE_HEIGHT + 0.2) - 0.1 if is_nan(tall) else tall
+	var leaf_height: float = minf(height, CourseHeights.of("fence") + 0.2) - 0.1 if is_nan(tall) else tall
 	var piece: String = leaf_piece(palisade, name)
 	var model: Mesh = leaf_model(piece, 2.0 * gate_half - 0.06, height - 0.1 if palisade and is_nan(tall) else leaf_height)
 	if model != null:

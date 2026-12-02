@@ -19,6 +19,7 @@ import math
 import random
 import re
 
+from bake import course_heights
 from bake import coarse_bodies as cb
 
 LAND = ("ridge", "escarpment")      # raised land (surface solve): the pieces are a sparse rock line only, the land closes the side (no T0 filler)
@@ -40,7 +41,7 @@ WALL_WORDS = {
 }
 BARE_STONE = re.compile(r"\b(stone)\b")           # the bare word counts in the side's own sentences only
 GARDEN = re.compile(r"\b(low|little|small|crumbl\w*|broken|borken|ruined|lawns?|gardens?|yards?|houses?|cottages?|courtyards?|fields?|pastures?)\b")
-PALISADE_H = 2.6
+PALISADE_H = course_heights.height_of("palisade")   # data/course_heights.json (course.height)
 HEDGE_H = 2.2
 
 

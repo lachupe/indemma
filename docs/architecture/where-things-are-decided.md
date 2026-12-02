@@ -72,6 +72,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground (`building.front_row`) | 3 bake Python | `bake/building_fronts.py:written` | none | settled (MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2) |
 | how big a building is (`building.size`) | 1-3 hand and bake | `planned: one source (FIX.797 / the houses review)` | none | open (FIX.797) |
 | how tall a storey and a door are for each people: a hobbit's door, a man's storey, a troll hold's hollows (`folk.sizes`) | shared data | `data/folk_sizes.json` | 9 | settled (FEAT.271 (Fable's size design, slice 1); FEAT.455 (the troll row)) |
+| how tall a fence or a palisade stands along a side and beside its gate (MAPEDIT.901) (`course.height`) | shared data | `data/course_heights.json` | none | settled (FIX.794 sweep S5 (SWEEP2.md); MAPEDIT.901) |
 | a miniature's storeys and ground cells (`miniature.storeys`) | 4 bake Godot steps | `bake/steps/bake_answer.gd` | none | settled (FIX.800 step 7) |
 | the look of a street's floor (`street.look`) | 4 bake Godot steps | `src/shared/map/material_rule.gd:street_floor` | none | settled (FIX.800 step 7) |
 | which textures a room's floor kind takes (`floor.textures`) | shared rule | `data/floor_kinds.json` | none | settled (FIX.800 step 7) |
