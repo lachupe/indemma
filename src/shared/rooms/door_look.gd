@@ -856,8 +856,19 @@ const OWN_SHAPE_KINDS: Array[String] = ["barrow", "cave", "mine"]
 const EVIL_REGIONS: Array[String] = ["angmar", "dol_guldur", "goblin_caves", "isengard", "mordor"]
 ## The Elves' regions: a tower the white castle tower, an arch the Elven one.
 const WHITE_TOWER_REGIONS: Array[String] = ["grey_havens", "lindon", "rivendell", "lorien", "valinor"]
-## Where a house keeps its own shape and is no two-storey cottage.
-const COTTAGE_NOT_REGIONS: Array[String] = ["grey_havens", "lindon", "rivendell", "lorien", "valinor", "shire"]
+## The icons of a house: a ruin of one is a ruined house, not an arch (house_look()).
+const HOUSE_ICONS: Array[String] = ["house", "hut"]
+## Where a house with no word of its own is a town's house (the two-storey timber pieces, look `cottage`).
+const TOWN_REGIONS: Array[String] = ["bree"]
+## The Dunlendings' land: a house with no word of its own is their round house.
+const DUNLAND_REGIONS: Array[String] = ["dunland"]
+## A house's family by its words, first match wins: [word list, look] (house_look(); the looks' pieces: imported_pieces.json entrance.looks).
+const HOUSE_FAMILIES: Array[Array] = [
+	["entrance_models.SMIAL_WORDS", "smial"], ["entrance_models.CAVE_WORDS", "cave_door"], ["entrance_models.TENT_WORDS", "tent"],
+	["entrance_models.TREE_WORDS", "tree"], ["entrance_models.MILL_WORDS", "mill"], ["entrance_models.BOATHOUSE_WORDS", "boathouse"],
+	["entrance_models.FARM_WORDS", "farm"], ["entrance_models.BARN_WORDS", "barn"], ["entrance_models.INN_WORDS", "inn"],
+	["entrance_models.SHELTER_WORDS", "shelter"], ["entrance_models.CABIN_WORDS", "cabin"],
+]
 ## The Shire, where a tower or a guard post is a two-storey cottage.
 const SHIRE_REGIONS: Array[String] = ["shire", "buckland"]
 
@@ -880,7 +891,7 @@ static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, r
 	if evil or kind == "dark tower" or region in EVIL_REGIONS or _said("entrance_models.EVIL_WORDS", said):
 		return "evil" if icon in ENTRANCE_ICONS["evil"] else ""
 	if _said("entrance_models.RUIN_WORDS", said) and icon in ENTRANCE_ICONS["ruin"]:
-		return "ruin"
+		return "ruined_house" if icon in HOUSE_ICONS else "ruin"
 	if icon in ENTRANCE_ICONS["dwarf_portal"] and _said("entrance_models.DWARF_WORDS", said):
 		return "dwarf_portal"
 	if icon in ENTRANCE_ICONS["arch_natural"] and _said("entrance_models.ARCH_WORDS", said):
@@ -897,9 +908,29 @@ static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, r
 		if _said("entrance_models.RUIN_WORDS", said):
 			return "ruined_tower"
 		return "white_tower" if region in WHITE_TOWER_REGIONS or _said("entrance_models.WHITE_TOWER_WORDS", name.to_lower()) else "tower"
-	if icon in ENTRANCE_ICONS["cottage"] and not region in COTTAGE_NOT_REGIONS and not _said("entrance_models.NOT_COTTAGE_WORDS", name.to_lower()):
-		return "cottage"
+	if icon in ENTRANCE_ICONS["cottage"]:
+		return house_look(region, said)
 	return ""
+
+## The look of a house a place's words and region give it (the entrance review the user agreed, 2026-12-02: "The cottages for some reason
+## are the default, and in my opinion they are the worst"): the first family its words name (HOUSE_FAMILIES, in order), "" where it is
+## no building at all (a road, a lawn, a bridge: its own shape), else by its people: the town's house in a town (TOWN_REGIONS), the
+## Dunlendings' round house, the Elves' house, the Shire's own shape, a Mannish cabin. The town cottage is never a fallback elsewhere.
+static func house_look(region: String, said: String) -> String:
+	for family: Array in HOUSE_FAMILIES:
+		if _said(str(family[0]), said):
+			return str(family[1])
+	if _said("entrance_models.NOT_BUILDING_WORDS", said):
+		return ""
+	if region in TOWN_REGIONS:
+		return "cottage"
+	if region in DUNLAND_REGIONS:
+		return "dunland_house"
+	if region in WHITE_TOWER_REGIONS:
+		return "elven_house"
+	if region in SHIRE_REGIONS:
+		return ""
+	return "cabin"
 
 static func _said(list: String, text: String) -> bool:
 	return WordLists.rx(list).search(text) != null
