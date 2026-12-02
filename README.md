@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/brand/indemma-tengwar.png" alt="Indemma, written in tengwar" width="360"></p>
+<p align="center"><img src="docs/brand/indemma-tengwar-round.png" alt="Indemma, written in tengwar" width="200"></p>
 
 # Indemma
 
