@@ -101,3 +101,7 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+E1 (branch fix/776-examine-stack): stacked (narrow), the examine card's actions stand right under the condition lines
+  (the condition, its bar, the Consider verdict), before the facts and prose, not last; every action's hint, the special
+  Consider and Give too, goes through KeyHints (Alt), no tooltip. Kept as a column, not a flow. Tests:
+  examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke, thing_card_smoke.
