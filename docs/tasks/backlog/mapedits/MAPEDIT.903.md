@@ -139,3 +139,10 @@ lower Bruinen only as far as the Ford would lower the river under the falls by a
   great fall at 7135 to 6969 becomes about 8 high. The Ford lies about 4 down between steep banks, as in the book: the road runs
   down to the ford and climbs the far bank.
 - The rims and moors round the vale rise as land, tapering to nothing about six cells out.
+
+2026-12-02 (package hand774 failed at the release verify: "the hand's statements hold ... 483 held, 9 not", HS.972-977 at -0.3711, want 2.80):
+the water bake's lake rule (water_bake.lake_bodies()) joined the Bruinen's meanders (15575-15609, stated 2.8) with the reach under its next fall
+(15610-15617, 15667..., -0.37) into one lake at its lowest floor: their spread, 6.6 on main, fell to 3.2 under LAKE_SPREAD 4.0, and the lake rule,
+unlike the river rule, did not keep the hand's held floors (FIX.308's HELD_SHORT). Fixed at the source: a block of water is no lake where its
+lowest floor lies more than HELD_SHORT under a floor the hand holds and no hand names it a lake (tests/test_water_bake.py HeldFloorsStayUp).
+Read on the failed world kept at <storage>/store-kept/20261202-012619-before-pull/ (water.json reaches 2269 and 2477, step 2269 -> 2477 join).
