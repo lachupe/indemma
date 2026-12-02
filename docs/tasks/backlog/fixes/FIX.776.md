@@ -119,3 +119,8 @@ SH1 (branch fix/776-shop-sell): a carried row shows one of the two: Offer until 
   beside the offered money, so a sale is made knowing its price; the buy total is in warning past the purse. Not
   changed: the purse's age stays the mark it has (" ·" aging, "(stale)"). Tests: shop_window_smoke, inventory_actions_smoke,
   trade_windows_smoke, architecture_smoke.
+R1 (branch fix/776-room-copy): with the Developer menu off Copy is a plain button (as text) that says "Copied"; the
+  menu of formats, JSON in it, shows only with the Developer menu on (no menu of one live item and a greyed one); the
+  pinned button reads Unpin (the title says "(pinned)"). Not done: the dim "Pinned: not the room you are in. [Show
+  current room]" line -- the window does not know the room the player stands in; left for the medium list. Tests:
+  developer_words_smoke, room_card_smoke, room_window_interaction_smoke, window_frame_smoke.
