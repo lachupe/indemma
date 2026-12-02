@@ -1,0 +1,104 @@
+{
+ "name": "hand-20261107-e1-blue-mountains",
+ "who": "the user, 2026-10-31 and 2026-11-06 (MAPEDIT.199, 200, 205; e1 worker 2026-11-07)",
+ "queries": [],
+ "rooms": [
+  {
+   "room": "map:667",
+   "frame": "",
+   "was": [
+    47.0,
+    -47.0,
+    0.0
+   ],
+   "fields": {
+    "place": {
+     "exit:down": {
+      "at": [
+       1.5,
+       -4.0
+      ]
+     }
+    }
+   },
+   "evidence": "MAPEDIT.199 (the user, 2026-10-31, at On a Bridge 667: \"now that the bridge is narrower some UP and DOWN exits do not match anymore. This plank exit needs to be on the bridge body.\"): the way down (the hidden door \"plank\" to Under a Bridge 764) stood beside the deck, on the bank at its west edge, since the deck was narrowed to 7 of the room's 16 (FEAT.124, RoomWays.DECK_WIDTH); a hand's place for it puts its ladder on the deck body, 1.5 east of the room's middle and 4 south of it (the deck runs north-south, \"bridge@north\" in readings.json; the middle is the player's spot). Undo: drop this line"
+  },
+  {
+   "room": "map:764",
+   "frame": "",
+   "was": [
+    47.0,
+    -47.0,
+    0.0
+   ],
+   "fields": {
+    "place": {
+     "exit:up": {
+      "at": [
+       1.5,
+       -4.0
+      ]
+     }
+    }
+   },
+   "evidence": "MAPEDIT.199 (the user, 2026-10-31: \"This plank exit needs to be on the bridge body\"; verifier 2026-11-07: the way up of Under a Bridge 764, also labelled plank, still stood on the west bank beside the deck): 764 (the river cell under the deck) has its way up (the ladder) at the same spot as 667's way down, 1.5 east and 4 south of the middle, so the two ends of the one ladder stand over each other as at Ice Mound 60221 and Crypt Entrance 60222. Undo: drop this line Not a storey of its own: a first trial put 764 at storey -1, which broke its sides to the water (a new ochre exit line across the river), so only the place is stated."
+  },
+  {
+   "room": "map:110131",
+   "frame": "",
+   "was": [
+    75.0,
+    -46.0,
+    0.0
+   ],
+   "fields": {
+    "hand": [
+     {
+      "prop": "bridge@east",
+      "origin": "hand",
+      "evidence": "MAPEDIT.205 (the user, 2026-10-31, at Plank 110131: \"plank in this case is a bridge. this room is a bridge room\"): Plank's words: \"You can hear water running through below the plank. Some light from the torches ... sneaks into the darkness below to uncover a deserted cavern\"; its ways run west (Mine Shaft 864) and east (Deep inside the Caves 110132), so the one plank over the cavern is a bridge room: a span prop running east-west (a prop that spans makes a room a bridge, MapOverlay.is_span(), PathRules.is_bridge()). Undo: drop this prop"
+     }
+    ]
+   },
+   "evidence": "MAPEDIT.205 (the user, 2026-10-31, at Plank 110131: \"plank in this case is a bridge. this room is a bridge room\"): the room's line carries the span prop (a hand's `hand` item, as the openings render put props in rooms); the room stays where it is. Undo: drop this line"
+  },
+  {
+   "room": "map:728",
+   "frame": "",
+   "was": [
+    49.0,
+    -44.0,
+    0.0
+   ],
+   "fields": {
+    "place": {
+     "exit:down": {
+      "at": [
+       3.0,
+       2.0
+      ]
+     },
+     "baked:stone_blocks#0": {
+      "at": [
+       -2.8,
+       -1.0
+      ]
+     }
+    }
+   },
+   "evidence": "MAPEDIT.200 (the user, 2026-10-31, at Amon Othar 728: \"the room south of 727 (the hilltop inside the hedgerow) has TWO down exits drawn. (1) The old ruins entrance: it fits well, but it still floats, so ground it. (2) The circle of stones, also drawn as a down exit. Only one down exit should exist. Keep the ruins as the down exit. The stone circle is scenery ... and should stay as a monument, not an exit marker\"): 728 has one way down (to A Steep Staircase 730, the catacomb entrance model of space:a-steep-staircase); the ruined entrance moves from the hill's edge (where it stood out over falling land, the user's \"floats\") to the level top of the hill, north-east of the middle and inside the ring of stones (the same fix as Ruin on the Decaying Road 113998: \"Move them by hand\"); the massive slab of the ring's centre (the baked stone_blocks, labelled \"tombstone\", a dark block that read as a second hatch beside the ruin) stands on the west side of the ring, away from the ruin, the 12 stones round the middle unchanged. Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  667,
+  764,
+  110131,
+  864,
+  110132,
+  728,
+  730,
+  86,
+  85
+ ]
+}

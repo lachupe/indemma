@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Underground Channel 111790, 1s Fork in a Channel 111789, 1sw 111788 and 1se 111791 are one instance (space:underground-channel, icon cave), entered south from Steep Slope above the Old Forest Road 111792 (and down from 111785, 111793 and the fell forest). Spec mapedit_1119_mirkwood_east.json. Undo: drop the underground-channel line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Underground Channel 111790, 1s Fork in a Channel 111789, 1sw 111788 and 1se 111791 are one instance (space:underground-channel, icon cave), entered south from Steep Slope above the Old Forest Road 111792 (and down from 111785, 111793 and the fell forest). Spec hand_20261119_mirkwood_east.json. Undo: drop the underground-channel line. Visual acceptance: pending.

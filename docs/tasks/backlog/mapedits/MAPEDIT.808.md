@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Fishing Supplies Store 17246 and the Living Quarters 17245 are one instance, entered by the way south from the Fish Market 17242.
-Batch: tools/place_by_hand/mapedit_1115_dwaling.json; undo: drop the space. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_dwaling.json; undo: drop the space. Visual acceptance: pending.
 
 ## Verification 2026-11-16: failed
 
@@ -116,5 +116,5 @@ Capture rooms: 17246
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_dwaling.json; BUT stage_note: verification 2026-11-16: failed, see the record
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261115_dwaling.json; BUT stage_note: verification 2026-11-16: failed, see the record
 - the branch field was: mapedit/batch-1115@17695259f

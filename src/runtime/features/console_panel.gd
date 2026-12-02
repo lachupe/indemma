@@ -194,7 +194,7 @@ func _init() -> void:
 	live.install_effect(HighlightPulse.new())
 
 func _ready() -> void:
-	var monospace: SystemFont = HudStyle.monospace()
+	var monospace: Font = HudStyle.monospace()
 	# In Log mode the lines stand on the HUD's corner ground behind them (HudCorners), opened up (the reader) on a dense
 	# one (ground_style()); the command row darker under a thin line (input_style()).
 	ground_style()
@@ -300,7 +300,7 @@ func _ready() -> void:
 		label.selection_enabled = true
 		label.focus_mode = Control.FOCUS_NONE
 		label.add_theme_font_override("normal_font", monospace)
-		label.add_theme_font_override("bold_font", monospace)
+		label.add_theme_font_override("bold_font", HudStyle.monospace(true))
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		HudStyle.shadowed(label)
 		label.size_flags_vertical = Control.SIZE_EXPAND_FILL

@@ -385,6 +385,34 @@
    "state": "settled"
   },
   {
+   "id": "building.drawn_box",
+   "sees": "where a building front's model stands on the land and how much of it: the box the game draws the house in, the land levelled under it, the stretch of its plot's sides it closes",
+   "stage": "3 bake Python",
+   "owner": "bake/building_fronts.py:fit_models",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "bake/building_fronts.py",
+    "bake/side_takers.py",
+    "src/runtime/world/building_front.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/runtime/rooms/portal_icon.gd",
+     "of": "bake/building_fronts.py",
+     "parity": "tests/test_building_fronts.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/test_side_takers.py"
+   ],
+   "drawn_check": "bake/side_pieces.py unproven_holds() and T0 on the spans the rows give (side_takers.boxes_of())",
+   "ticket": "FEAT.271 plot (slice 1: the drawn box); size itself: building.size (FIX.797, phase B)",
+   "state": "settled"
+  },
+  {
    "id": "door.look",
    "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
    "stage": "4 bake Godot steps",
@@ -397,6 +425,25 @@
    "drawn_check": "",
    "ticket": "FIX.794",
    "state": "settled"
+  },
+  {
+   "id": "door.state_key",
+   "sees": "which room a door's open or shut state belongs to, and how it joins what the player has found there",
+   "stage": "6 game",
+   "owner": "src/runtime/features/door_state.gd:key_of",
+   "record": "",
+   "readers": [
+    "src/runtime/features/room_dossier.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/door_state_smoke.gd",
+    "tests/offline_doors_smoke.gd"
+   ],
+   "drawn_check": "tests/doors_smoke.gd (the leaves the game swings from the door's state)",
+   "ticket": "FIX.794: one key scheme for a way's state (RoomKey.memory, `mume:<id>` where MUME gives one); MUME's package id converted once at the session boundary. Today DoorState keys by the bare server id or `map:<id>`, while the knowledge keys by RoomKey.of(PROFILE): two spellings of one room (FIX.800 7b, 2026-12-02)",
+   "state": "open"
   },
   {
    "id": "way.vertical",
@@ -580,6 +627,41 @@
    "state": "open"
   },
   {
+   "id": "folk.sizes",
+   "sees": "how tall a storey and a door are for each people: a hobbit's door, a man's storey, a troll hold's hollows",
+   "stage": "shared data",
+   "owner": "data/folk_sizes.json",
+   "record": "data/folk_sizes.json",
+   "readers": [
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "bake/cave_shell/rooms.py",
+    "bake/side_small.py",
+    "src/runtime/rooms/smial_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "FOLK_SIZE\\s*=\\s*\\{",
+     "known": [],
+     "removed_by": "ADR 0215 slice 1 (cave_shell's table moved into the file)"
+    },
+    {
+     "pattern": "^\\s*(const\\s+)?(DOOR_MOST|DOOR_LEAST|HOUSE_TALLEST)\\s*(:\\s*\\w+\\s*)?=\\s*[\\d.]",
+     "known": [],
+     "removed_by": "ADR 0215 slice 1 (SmialModel and side_small read the file)"
+    }
+   ],
+   "guards": [
+    "tests/test_folk_sizes.py",
+    "tests/folk_sizes_smoke.gd",
+    "tests/portal_icons_smoke.gd"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd: a hobbit's house placed in the game has its door within the hobbit row (FolkSize.door_least(SmialModel.HOBBIT)..door_most())",
+   "ticket": "FEAT.271 (Fable's size design, slice 1); FEAT.455 (the troll row)",
+   "state": "settled"
+  },
+  {
    "id": "miniature.storeys",
    "sees": "a miniature's storeys and ground cells",
    "stage": "4 bake Godot steps",
@@ -662,13 +744,15 @@
   },
   {
    "id": "roof.numbers",
-   "sees": "a roof's eave, a ceiling's tuck, a palisade's sink",
+   "sees": "a roof's eave over a side and how deep a ring's pieces sink into sloping ground (a ceiling's TUCK is the game's own; the ring's TUCK is another number, equal by chance)",
    "stage": "shared numbers",
    "owner": "src/runtime/rooms/map_roof.gd",
    "record": "",
    "readers": [
-    "src/runtime/rooms/room_ceiling.gd",
-    "src/runtime/rooms/palisade_ring.gd"
+    "bake/city_ring.py",
+    "bake/grid.py",
+    "src/runtime/rooms/palisade_ring.gd",
+    "src/runtime/rooms/room_ceiling.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -679,16 +763,25 @@
       "bake/*/*.py"
      ],
      "allow": [],
-     "known": [
+     "known": [],
+     "removed_by": "FIX.800 step 7a"
+    },
+    {
+     "pattern": "^SINK\\s*=\\s*[0-9]",
+     "paths": [
       "bake/city_ring.py"
      ],
-     "removed_by": "FIX.800 step 7 (TUCK and SINK of bake/city_ring.py too)"
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.800 step 7a"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/test_world_bake.py"
+   ],
    "drawn_check": "",
-   "ticket": "FIX.800 step 7",
-   "state": "open"
+   "ticket": "FIX.800 step 7a (bake/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)",
+   "state": "settled"
   },
   {
    "id": "space.level",

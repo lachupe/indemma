@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Ruins 12403 and the Ash-filled Courtyard 12404 are one hand instance space:ruins-under-the-bluff, its mark (a ruined village, Ruined_Village_Mannish model, 0.7 a side) on the line between Heath-covered Land 12216 and Brush 12193 (274,-168.5), both ways into the one mark. Spec tools/place_by_hand/mapedit_1119_bluff_ruins.json. Undo: drop the space entry, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Ruins 12403 and the Ash-filled Courtyard 12404 are one hand instance space:ruins-under-the-bluff, its mark (a ruined village, Ruined_Village_Mannish model, 0.7 a side) on the line between Heath-covered Land 12216 and Brush 12193 (274,-168.5), both ways into the one mark. Spec tools/place_by_hand/hand_20261119_bluff_ruins.json. Undo: drop the space entry, apply again. Visual acceptance: pending.

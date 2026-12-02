@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): Inside a Tree 121459 and Hole in a Tree 121460 are one instance with the Hole in the cell north of the tree (209,-113); it was drawn seven cells west.
-Batch: tools/place_by_hand/mapedit_1115_inside_a_tree.json (spec mapedit-1115-inside-a-tree); undo: drop its line. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_inside_a_tree.json (spec hand-20261115-inside-a-tree); undo: drop its line. Visual acceptance: pending.

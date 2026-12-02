@@ -48,8 +48,8 @@
   "tools/blender/smob_mithnaur_clips.py": 1,
   "tools/blender/tripo_quadruped_retarget.py": 2,
   "tools/bush_lineup.gd": 1,
-  "tools/place_by_hand/mapedit_1116_ruined_mill.json": 1,
-  "tools/place_by_hand/mapedit_1119_beorn_lands.json": 1,
+  "tools/place_by_hand/hand_20261116_ruined_mill.json": 1,
+  "tools/place_by_hand/hand_20261119_beorn_lands.json": 1,
   "tools/weapon_lineup.gd": 1
  }
 }

@@ -79,7 +79,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Sandstone Hill 103480 moved one cell east to (96,-92), under Grassy Plain 10585684 (96,-91), so its north and south ways meet. Grasslands 176228 (103479) held that cell and moved one east to (97,-92). Trade-off: 103480's west way to Grasslands 103481 (94,-92) now skips one cell (jump 2).
 
-Undo: drop the spec's lines (spec `tools/place_by_hand/mapedit_1101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
+Undo: drop the spec's lines (spec `tools/place_by_hand/hand_20261101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

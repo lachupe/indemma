@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:a-flooded-escape-tunnel (the orc outpost: Fortress in the Plains 9180, barracks, watchtower, the flooded escape tunnel) is a hand instance entered east from Smelly Plains 9096, drawn as a tower against 9096's east side (portal 479.3125,-58, 0.375 x 0.5), not a village or the rules' cave. Spec tools/place_by_hand/mapedit_1119_anduin_vales.json. Undo: drop the space entry from the spec and apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): space:a-flooded-escape-tunnel (the orc outpost: Fortress in the Plains 9180, barracks, watchtower, the flooded escape tunnel) is a hand instance entered east from Smelly Plains 9096, drawn as a tower against 9096's east side (portal 479.3125,-58, 0.375 x 0.5), not a village or the rules' cave. Spec tools/place_by_hand/hand_20261119_anduin_vales.json. Undo: drop the space entry from the spec and apply again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

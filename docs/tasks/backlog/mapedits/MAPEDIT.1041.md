@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: Bear Trap 9573 squeezed into the east half of Chieftain's Home 9568's cell (its way west), the home in the west half. Undo: drop the two lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: Bear Trap 9573 squeezed into the east half of Chieftain's Home 9568's cell (its way west), the home in the west half. Undo: drop the two lines. Visual acceptance: pending.

@@ -1,0 +1,449 @@
+{
+ "name": "hand-20261129-misty-west",
+ "who": "the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)",
+ "rooms": [
+  {
+   "room": "map:14676",
+   "frame": "",
+   "at": [
+    346.75,
+    -169.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1281 (the user, 2026-11-28, at A Very Deep Crevice 14676: \"squeeze this room in, to the western side. This room keep HIGH position, eastern room DROPS into the crevice. Lets place this room at the tiny bit of the broken bridge to the west\"): the ledge (\"perched on a tiny ledge in a deep crevice ... Some fifty yards below you lies the bottom of the crevice\") keeps the west half of its cell (347,-169), against By the Crevice 14688 west (\"once spanned a stone bridge ... only the remnants of its ends remain\"); At the Bottom of the Crevice 14678 takes the east half, far below (HS.781). North it still meets In the Tree 14631 (MAPEDIT.1276); its climb east to Edge of a Mountain 14632 crosses the crevice. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:14678",
+   "frame": "",
+   "at": [
+    347.25,
+    -169.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1281/1282 (the user, 2026-11-28: \"eastern room DROPS into the crevice\"; at At the Bottom of the Crevice 14678: \"this and southern rooms need to be squeezed into rooms 14676 space and be dropped in height. This and southen rooms are crevicve\"): the crevice's floor from MMapper's (347,-172) into the east half of A Very Deep Crevice 14676's cell (347,-169), under the ledge (its way up), dropped by HS.781; south it meets Down a Steep Slope 14679 (MAPEDIT.1283). Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:14677",
+   "frame": "",
+   "at": [
+    347.0,
+    -170.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1283 (the user, 2026-11-28, at Down a Steep Slope 14679: \"squeeze this room into 14677, take northern part, make sure the door is properly between the rooms\"): A Small Knoll 14677 keeps the south half of its cell (347,-170); its north side is the door to 14679 in the north half; east 14633, west 14682 and south 14680 still meet it. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:14679",
+   "frame": "",
+   "at": [
+    347.0,
+    -169.75,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1283 (the user, 2026-11-28: \"squeeze this room into 14677, take northern part, make sure the door is properly between the rooms\"; MAPEDIT.1282: \"This and southen rooms are crevicve\", dropped): Down a Steep Slope 14679 (\"The sides of the mountains rise up to the east and west, cleverly hiding this path\") from MMapper's (347,-173) into the north half of A Small Knoll 14677's cell (347,-170): its south side is the door to 14677, its north side meets the crevice's floor 14678; dropped between them by HS.782. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:14631",
+   "frame": "",
+   "at": [
+    347.0,
+    -168.0,
+    1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1276 (the user, 2026-11-28, at In the Tree 14631: \"this room should be 1w, exactly above parent room\"): In the Tree 14631 one cell west, from (348,-168) to (347,-168), a storey over A Mountain Ridge 14702 (\"You notice a tall tree on the southern edge of the ridge\"; its way up); south it meets the ledge A Very Deep Crevice 14676 (west half of (347,-169), MAPEDIT.1281). Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:14672",
+   "frame": "",
+   "at": [
+    351.0,
+    -170.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1277 (the user, 2026-11-28, at Misty Mountains 14645: \"move the rooms 1U and 1uw of this room to the actual S and SE of this room\"): Out on a Ledge 14672 (1 up, 1 west) from (350,-167) to the cell south of 14645 (351,-170); the Dwarven Tomb 14644 MMapper drew there is inside the Old Guarding Cave instance. The ledge is put south and the peak south-east (not the other way round) so the ledge's one way, east, still meets High Mountain Peak 14673. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:14673",
+   "frame": "",
+   "at": [
+    352.0,
+    -170.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1277 (the user, 2026-11-28, at Misty Mountains 14645: \"move the rooms 1U and 1uw of this room to the actual S and SE of this room\"): High Mountain Peak 14673 (14645's way up; \"the southern river in the valley below originates from here\") from (351,-167) to the cell south-east of 14645 (352,-170), east of Out on a Ledge 14672 (its way west). Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:14674",
+   "frame": "",
+   "at": [
+    351.0,
+    -172.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1279 (the user, 2026-11-28, at In the Shadowy Lake 14674: \"this room is below the room W, and east of it is an instance with stones as entrance\"): the underwater room from (352,-172) to a storey under Shadowy Lake 14640 (351,-172), its way up; the Strange Cave instance (its front 14674 east, hidden stones in the readings) stays east of it. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:118836",
+   "frame": "",
+   "at": [
+    362.0,
+    -127.75,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "over": true,
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1265 (the user, 2026-11-28, at Covered Bridge over Loseithel 118836: \"why is this bridge still not placed where it belongs?on the banks of the river, where the exits N an S, to the bridge are\"): the bridge's north room from MMapper's (363,-128) into the north half of the river cell (362,-128) between its banks, over Under a Covered Bridge 118832 (`over`: \"The bridge above is covering some of the sky here\"); north it meets Hilly Bank of a River 118837, south the bridge's other room 118835, east the Guardroom instance's door. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:118835",
+   "frame": "",
+   "at": [
+    362.0,
+    -128.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "over": true,
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1265 (the user, 2026-11-28: \"on the banks of the river, where the exits N an S, to the bridge are\"): the bridge's south room from MMapper's (363,-129) into the south half of the river cell (362,-128), over Under a Covered Bridge 118832; south it meets On the Bank of a River 118834 (\"A bridge has been constructed to the north crossing the river in a narrow spot\"). Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13421",
+   "frame": "",
+   "at": [
+    334.0,
+    -167.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1286 (the user, 2026-11-28, at Shadowed Path 13421: \"Take this and western rooms out of the instance and place them next to eastern room, where they belong. W N becomes entrasnce to the instance, one instance for all rooms starting N\"): Shadowed Path 13421 out of the Hall of Celebration instance, in the world west of Shadowed Path 13423 (335,-167), its way east (the hidden way through the brushwood). Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13420",
+   "frame": "",
+   "at": [
+    333.0,
+    -167.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1286 (the user, 2026-11-28: \"Take this and western rooms out of the instance and place them next to eastern room\"): Before a Stone House 13420 (\"Abruptly the trail ends here. You are standing before a simple stone dwelling\") out of the instance, in the world west of Shadowed Path 13421 at (333,-167); its way north into A Crude Stone Shelter 13419 is the instance's way in. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13398",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    331.0,
+    -160.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Ruined Kitchen 13398 moves with the Obsidian Room line, one cell east and two south in the instance, from local (330,-158) to (331,-160), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13399",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    332.0,
+    -160.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13399 moves with the Obsidian Room line, one cell east and two south in the instance, from local (331,-158) to (332,-160), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13400",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -160.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13400 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-158) to (333,-160), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13401",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -161.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13401 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-159) to (333,-161), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13402",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    332.0,
+    -161.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Hall of Celebration 13402 moves with the Obsidian Room line, one cell east and two south in the instance, from local (331,-159) to (332,-161), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13403",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    334.0,
+    -161.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Throne Room 13403 moves with the Obsidian Room line, one cell east and two south in the instance, from local (333,-159) to (334,-161), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13404",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    332.0,
+    -162.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Living Quarters 13404 moves with the Obsidian Room line, one cell east and two south in the instance, from local (331,-160) to (332,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13405",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -162.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Burned Workshop 13405 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-160) to (333,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13406",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    331.0,
+    -162.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Damp Cavern 13406 moves with the Obsidian Room line, one cell east and two south in the instance, from local (330,-160) to (331,-162), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13407",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    331.0,
+    -163.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Damp Passageway 13407 moves with the Obsidian Room line, one cell east and two south in the instance, from local (330,-161) to (331,-163), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13408",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    330.0,
+    -163.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Worn Stairs 13408 moves with the Obsidian Room line, one cell east and two south in the instance, from local (329,-161) to (330,-163), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13409",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -159.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Wet Corridor 13409 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-157) to (333,-159), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13410",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -158.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Entrance of the Friendship Hall 13410 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-156) to (333,-158), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13411",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -157.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Friendship Hall 13411 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-155) to (333,-157), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13412",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -156.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Friendship Hall 13412 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-154) to (333,-156), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13413",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -155.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Obsidian Room 13413 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-153) to (333,-155), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  {
+   "room": "map:13414",
+   "frame": "space:hall-of-celebration",
+   "at": [
+    333.0,
+    -154.0,
+    -1
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Obsidian Room 13414 from local (332,-152) to (333,-154), a storey over Dank Passageway 13415 (334,-154, its way down) and one cell west of it; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west)"
+  }
+ ],
+ "spaces": {
+  "space:hall-of-celebration": {
+   "remove": [
+    "map:13421",
+    "map:13420"
+   ],
+   "front": "map:13420 north",
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1286 (the user, 2026-11-28, at Shadowed Path 13421: \"Take this and western rooms out of the instance and place them next to eastern room, where they belong. W N becomes entrasnce to the instance, one instance for all rooms starting N\"): Shadowed Path 13421 and Before a Stone House 13420 leave the Hall of Celebration instance for the world beside 13423; the instance, A Crude Stone Shelter 13419 and every room past it, is entered by 13420 north. Undo: drop this line (spec hand-20261129-misty-west)"
+  },
+  "space:worn-stairs": {
+   "state": "rejected",
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1290 (the user, 2026-11-28, at Living Quarters 13404: \"this room in the room w s w is strange. why do we have it?\"): the rules' house of Worn Stairs 13408 (west, south, west of 13404; \"a building of 1 roofed room on a street\") drew a little house inside the Hall of Celebration cave; Worn Stairs is a passage room of the hall like its neighbours, so the house is rejected and 13408 is a plain room of the instance. Undo: drop this line (spec hand-20261129-misty-west)"
+  }
+ },
+ "watch": [
+  14688,
+  14632,
+  14702,
+  14633,
+  14682,
+  14680,
+  14645,
+  14646,
+  14640,
+  14675,
+  118832,
+  118834,
+  118837,
+  119163,
+  13423,
+  13419,
+  13125,
+  14644,
+  14643
+ ]
+}

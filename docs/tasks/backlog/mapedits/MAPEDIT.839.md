@@ -50,5 +50,5 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Looked first: Bear's Way 9571 is the village's main street ("The main thoroughfare of this village"), roofed (INDOORS) street rooms the rules took for a house. Edit: tools/place_by_hand/mapedit_1116_bears_way.json: space:bear-s-way turned down; its rooms are plain rooms of space:homestead-road. Undo: drop the spec's line.
+Looked first: Bear's Way 9571 is the village's main street ("The main thoroughfare of this village"), roofed (INDOORS) street rooms the rules took for a house. Edit: tools/place_by_hand/hand_20261116_bears_way.json: space:bear-s-way turned down; its rooms are plain rooms of space:homestead-road. Undo: drop the spec's line.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

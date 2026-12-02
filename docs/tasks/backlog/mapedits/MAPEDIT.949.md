@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the Farmhands' Quarters 121626 stays in the same farm instance (space:large-farmhouse, with the farmhouse, kitchen, loft, the Large Farm and the barn); its door east from Rocky Slope 110312 goes into the same farmstead mark at (220,-89), drawn once (look none), not a second icon. Spec tools/place_by_hand/mapedit_1119_large_farm.json. Undo: drop the `map:110312 east` portal, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the Farmhands' Quarters 121626 stays in the same farm instance (space:large-farmhouse, with the farmhouse, kitchen, loft, the Large Farm and the barn); its door east from Rocky Slope 110312 goes into the same farmstead mark at (220,-89), drawn once (look none), not a second icon. Spec tools/place_by_hand/hand_20261119_large_farm.json. Undo: drop the `map:110312 east` portal, apply again. Visual acceptance: pending.

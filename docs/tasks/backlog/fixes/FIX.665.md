@@ -26,7 +26,7 @@ Not caused by the s1126b or s1126c landings: the land (height_fine.bin) at both 
 s1126c's. entrances_smoke is a map-tier test and had no run on record before 2026-11-26, so the start is older and unknown.
 
 **12861 south: a real fault, the hut stands in the land up to its roof** (capture: the brown hut roof inside the camp's palisade, no
-walls). The hand (MAPEDIT.944/947, tools/place_by_hand/mapedit_1119_dunland_track.json) puts the hut inside the track's own cell against
+walls). The hand (MAPEDIT.944/947, tools/place_by_hand/hand_20261119_dunland_track.json) puts the hut inside the track's own cell against
 its south side (at (317, -179.3125), 0.375 a side) and the camp's village icon in the cell south of it (317, -180). Three readers disagree:
 - The layout stands the space inside 12861 (`footprint_by` "inside", front_fit (317, -179.28) 0.4375: the cell across is the camp's),
   but not by the hand: `LayoutPlacement.stated_fit()` reads `SpaceSchema.front_said()`, which needs the record entry's `front` key or a

@@ -53,7 +53,7 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the Dunland village miniature space:a-space-in-dunland-1 (eight rooms with the Chieftain's Lodge 13763, Secret Cache 13764 and the Wooden Bridge 13767) is drawn as an instance (display instance), so no land shows through the lodge. Spec tools/place_by_hand/mapedit_1119_dunland_lodge.json (applied --force over the arrows batch's display; members unchanged). Undo: drop the entry, apply again, and put the arrows entry's display miniature back. Left 2026-11-19: needs code: the bridge standing over its stream inside an instance needs the instance's own water (FEAT.231). Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the Dunland village miniature space:a-space-in-dunland-1 (eight rooms with the Chieftain's Lodge 13763, Secret Cache 13764 and the Wooden Bridge 13767) is drawn as an instance (display instance), so no land shows through the lodge. Spec tools/place_by_hand/hand_20261119_dunland_lodge.json (applied --force over the arrows batch's display; members unchanged). Undo: drop the entry, apply again, and put the arrows entry's display miniature back. Left 2026-11-19: needs code: the bridge standing over its stream inside an instance needs the instance's own water (FEAT.231). Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

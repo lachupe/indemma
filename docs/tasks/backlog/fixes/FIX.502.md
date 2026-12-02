@@ -41,7 +41,7 @@ Found by the map-edit batch 2 worker (2026-11-14, Road to Fornost, branch `maped
 flag "opens into a building") taking 5 rooms (mume:10427186, mume:14598429, mume:16474715, mume:2635586, mume:321824)
 when the only edit was `space:old-druid-s-house`'s display changed to instance (at 202,-73, far from the keep); the
 same split came from crude-shelter, the tower space and wide-cavern edited together. Fixed for now by hand: the rule
-space rejected and its rooms in dark-entryway's `add` (`tools/place_by_hand/mapedit_1114_fornost_road.json`). Once this
+space rejected and its rooms in dark-entryway's `add` (`tools/place_by_hand/hand_20261114_fornost_road.json`). Once this
 fix lands, that pin may be taken out (keep its evidence until the refresh shows it is not needed).
 
 ## Handoff / resume

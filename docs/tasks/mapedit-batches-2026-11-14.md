@@ -28,7 +28,7 @@ FIX tickets; their MAPEDITs close with the fix.
    621, 623, 628, 629, 631, 632, 633, 634, 635, 637, 638, 639, 640, 642, 643, 644. Repeated pattern: the object the words
    name is the neighbouring room (635 "the mill is the room to the west"; 632 hut already in the east room; 634 farm, not a
    tower icon).
-   State 2026-11-14 (arch worker, branch mapedit/batch2-fornost-road): 19 fixed (spec mapedit_1114_fornost_road.json,
+   State 2026-11-14 (arch worker, branch mapedit/batch2-fornost-road): 19 fixed (spec hand_20261114_fornost_road.json,
    HS.666, two fissure sites, one rock side line, the camp of mapedit28 an instance); 619 (battlement model) and 638 (woods
    density, a look rule) back open. The spec takes over arrow census A052 (116924/116937): apply it after arrows.json.
 3. **Midgewaters scarp: heights misread.** 646–653, 655, 661, 662, 663, 664, 665, 666, 667. The user: the scarp/plateau is

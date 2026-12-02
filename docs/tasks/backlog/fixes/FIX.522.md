@@ -17,7 +17,7 @@ a keep, a camp, the way into a complex) is a gate in a wall, everywhere; no towe
 
 Owned paths: src/runtime/rooms/portal_icon.gd (the gate's own shape), src/shared/rooms/door_look.gd (the entrance looks),
 bake/building_fronts.py (the gate front's model), data/props/imported_pieces.json and data/props/meshy_kits/entrances.json (the castle
-set's looks), tools/place_by_hand/mapedit_1110_broken_road_b5.json and data/overlays/layout_hand.json (15759's hand tower).
+set's looks), tools/place_by_hand/hand_20261110_broken_road_b5.json and data/overlays/layout_hand.json (15759's hand tower).
 
 ## Acceptance
 

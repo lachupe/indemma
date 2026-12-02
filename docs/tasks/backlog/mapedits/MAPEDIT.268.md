@@ -79,7 +79,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 The whole place, 30 rooms (the Elven Hunting Camp 1582-1590 with the Smoking Chamber, the Elven Village 1591-1605 with the Guards' Room block and the Wooden House, 1956-1960, Abandoned Hut 1962, Stairs 116627) is ONE instance, space:elven-village-2, laid out by its own exits. Ways in: the front Hidden Path 1597 north to 1594 (this room), Portals Entrance to the Elven Hunting Camp 1581 north to Fireplace 1582 and Road to the Grey Havens 1845 north to Abandoned Hut 1962. Read: 1582's camp is taken to belong to the place because the Common Tent 1587 joins it to the village. Rejected rule spaces: guards-room, a-wooden-house, council-room, the-laughing-elf, storage-tent. Supersedes MAPEDIT.265-267.
 
-Undo: drop the spec's lines (spec `tools/place_by_hand/mapedit_1101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
+Undo: drop the spec's lines (spec `tools/place_by_hand/hand_20261101_shire_west.json`, applied to data/overlays/layout_hand.json) and apply again. Visual acceptance: pending the user's look (capture in storage/mapedit-batch/2026-11-01/C1/).
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.
 

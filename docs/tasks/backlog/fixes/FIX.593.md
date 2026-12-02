@@ -50,8 +50,8 @@ No single landing: seven causes, each found from the layers' history (fix/593-ha
 3. Forced spec applies in packages dropped older hand fields the spec did not state (keep_dropped() put back only the
    descriptive fields under --force): m1114p4c (58e88fa0e) took the catacomb `stairwell_model` from 4574's cellar,
    pack-1119 took space:a-space-in-dunland-1's `front` (entered from nowhere). place_by_hand.py now puts back every field
-   a spec does not state, forced or not; the two specs state them again (mapedit_1114_ruined_castles,
-   mapedit_1119_dunland_lodge), and the Chieftain's Lodge rules' miniature inside the village is turned down (MAPEDIT.324).
+   a spec does not state, forced or not; the two specs state them again (hand_20261114_ruined_castles,
+   hand_20261119_dunland_lodge), and the Chieftain's Lodge rules' miniature inside the village is turned down (MAPEDIT.324).
 4. A spec's new space left the older hand lines of its rooms in their old frame: MAPEDIT.854's Rivendell legend homes
    (be3ec8de2) left 8 rooms' places made in Rivendell / the Northern Entrance (FIX.52, MAPEDIT.72). place_by_hand.py
    now takes those dead lines out when a spec's spaces take the rooms (probe `dead`), and guard() checks the spaces'
@@ -60,7 +60,7 @@ No single landing: seven causes, each found from the layers' history (fix/593-ha
    lost. A seed line in a frame turned down is answered by the turning down (RoomPositions.seed_answered()).
 6. FIX.592 (6d439cfc2) split the tunnel off the bushes; the hand line keyed space:dense-tangled-bushes kept the tunnel's
    instance and removed all ten bush rooms ("no rooms"). Re-keyed (user's intent kept): the instance is
-   space:dead-end-in-a-narrowing-tunnel, the bushes' rules space is turned down (spec mapedit_1114_fornost_road).
+   space:dead-end-in-a-narrowing-tunnel, the bushes' rules space is turned down (spec hand_20261114_fornost_road).
 7. The Razed Village's front draws nothing (MAPEDIT.1018) but still claimed the Small Village's cell: a way in drawn as
    nothing takes no footprint cells.
 
@@ -90,8 +90,8 @@ footprint warning, cause 7; the icon itself not). Each stays for its own picture
 
 Updated: 2026-11-21 CET
 Commit: fix/593-hand-holds
-Implemented: causes 1-8 above; specs re-applied (mapedit854, mapedit_1114_ruined_castles, mapedit_1114_fornost_road,
-mapedit_1119_dunland_lodge); found.json refreshed (tools/found_refresh.sh)
+Implemented: causes 1-8 above; specs re-applied (mapedit854, hand_20261114_ruined_castles, hand_20261114_fornost_road,
+hand_20261119_dunland_lodge); found.json refreshed (tools/found_refresh.sh)
 Validation: hand_edits_hold, hand_lines_fresh, found_fresh, found_equivalence, big_places, local_spaces green (quick_gate);
 catacomb_entrance red only on 101155's land (FIX.596)
 Next action: verify the pictures of MAPEDIT.1012, 324, 996, 1017 and 4574's catacomb

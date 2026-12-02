@@ -1,0 +1,60 @@
+{
+ "name": "hand-20261119-large-farm",
+ "who": "the user, 2026-11-19 (pack-1119 list; MAPEDIT.948, 949)",
+ "rooms": [],
+ "spaces": {
+  "space:large-farmhouse": {
+   "rooms": [
+    "mume:15029078",
+    "mume:4307822",
+    "map:121575",
+    "map:121548",
+    "map:121703",
+    "map:121626",
+    "map:110311",
+    "map:110385"
+   ],
+   "display": "instance",
+   "icon": "village",
+   "family": "village",
+   "model": "res://assets/props/meshy-mapedits/Farmstead_Mannish.glb",
+   "front": "map:110310 south",
+   "evidence": "MAPEDIT.948 (the user, 2026-11-19 list, at Large Farm 110311: \"add this two to the instance south and place the icon properly in the world. it should get a farm icon though. field, two houses or so\") and MAPEDIT.949 (at Farmhands' Quarters 121626: \"Add this compound to the same instance. Even though they are not quite connected, they ar ethe same\"): the Large Farm 110311 and its Spacious Barn 110385 east of it join the farmhouse's instance (the farmhouse, kitchen, loft, the farmhands' quarters and the two rooms behind); the whole farm is one instance entered south from Rocky Valley 110310, drawn as a farmstead (the Farmstead_Mannish model, as the Cosy Farmhouse, MAPEDIT.375), its second way the quarters' door east from Rocky Slope 110312. Pack-1119, 2026-11-19. Undo: drop this line",
+   "portals": {
+    "map:110310 south": {
+     "at": [
+      220.0,
+      -89.0
+     ],
+     "size": [
+      0.9,
+      0.9
+     ],
+     "facing": 0.0,
+     "icon": "village",
+     "evidence": "MAPEDIT.948 (the user, 2026-11-19 list: \"place the icon properly in the world. it should get a farm icon though. field, two houses or so\"): the farmstead stands in the free cell (220,-89) south of Rocky Valley 110310 (the farm's way in, its way south) and east of Rocky Slope 110312 (the farmhands' door, its way east), 0.9 a side, facing the valley; the Large Farm's own cell is left to the instance. Pack-1119, 2026-11-19. Undo: drop this line"
+    },
+    "map:110312 east": {
+     "at": [
+      220.0,
+      -89.0
+     ],
+     "size": [
+      0.9,
+      0.9
+     ],
+     "look": "none",
+     "evidence": "MAPEDIT.949 (the user, 2026-11-19 list: \"Add this compound to the same instance\"): the farmhands' quarters' door east from Rocky Slope 110312 goes into the same farmstead mark (one icon, not two). Pack-1119, 2026-11-19. Undo: drop this line"
+    }
+   }
+  }
+ },
+ "watch": [
+  110310,
+  110311,
+  110385,
+  121548,
+  121626,
+  110312
+ ]
+}

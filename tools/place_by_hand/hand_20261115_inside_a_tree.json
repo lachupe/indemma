@@ -1,0 +1,17 @@
+{
+ "name": "hand-20261115-inside-a-tree",
+ "who": "the user, 2026-11-14/15 (mapedit requests 811 at Inside a Tree; batch mapedit-1115)",
+ "rooms": [
+  {
+   "room": "map:121460",
+   "frame": "space:inside-a-rotten-tree",
+   "evidence": "MAPEDIT.811 (the user, 2026-11-14, at Inside a Tree 121459: \"make it ONE instance, this room and room 1n\"): the instance space:inside-a-rotten-tree (MAPEDIT.365) held both rooms but drew Hole in a Tree 121460 at its MMapper cell, seven cells west of Inside a Tree 121459, so the way north did not meet; the Hole stands in the cell north of Inside a Tree, one instance of two joined rooms. Undo: drop this line",
+   "at": [
+    209,
+    -113,
+    0
+   ]
+  }
+ ],
+ "spaces": {}
+}

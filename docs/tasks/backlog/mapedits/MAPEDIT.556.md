@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (batch B4 2026-11-10, spec `tools/place_by_hand/mapedit_1110_rocks_b4.json`, branch mapedit/rocks-b4): the three Path Along a Ridge rooms are a storey up from Holly Covered Hills 14872 and run west from there: 15009 at (348,-152, storey 1), 15008 at (347,-152, 1) and 15007 at (346,-152, 1). MMapper had drawn them on the hills' storey, two cells north.
+Outcome (batch B4 2026-11-10, spec `tools/place_by_hand/hand_20261110_rocks_b4.json`, branch mapedit/rocks-b4): the three Path Along a Ridge rooms are a storey up from Holly Covered Hills 14872 and run west from there: 15009 at (348,-152, storey 1), 15008 at (347,-152, 1) and 15007 at (346,-152, 1). MMapper had drawn them on the hills' storey, two cells north.
 Choice (by the user's layout rule, "visible and with diagonal connectors"): the ridge stands one cell north of 14872 rather than straight over it. That keeps 14872 open to the sky, and the way up is a diagonal connector. The cells under and on the ridge were free.
 Ways that do not meet (by design): 14872 up to 15009 (diagonal); 15007 down to Rocky Hills 14865 at (345,-155), a long way down as before.
 Undo: drop the lines of map:15007, 15008 and 15009 from the spec and apply again, or take them out of data/overlays/layout_hand.json.

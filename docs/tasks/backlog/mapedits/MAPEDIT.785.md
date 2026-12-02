@@ -80,4 +80,4 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The Meeting of the Trails 8036 is one cell (389,-28, storey -2); its way east to the Entrance 8037 now leaves a gap of two cells (an arrow until the row is re-laid).
-Batch: spec tools/place_by_hand/mapedit_1115_rivendell.json (spec mapedit-1115-rivendell); undo: drop its line. Visual acceptance: pending.
+Batch: spec tools/place_by_hand/hand_20261115_rivendell.json (spec hand-20261115-rivendell); undo: drop its line. Visual acceptance: pending.

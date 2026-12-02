@@ -1,5 +1,5 @@
 # 0085 — Every free-standing building is an outside model plus a separate inside, sized by its kind
-Status: accepted
+Status: accepted; item 3 superseded by 0215
 Date: 2026-11-23   Decided by: the user
 Tags: houses, models, instances   Tickets: FEAT.271, FEAT.297
 

@@ -75,7 +75,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): the free-standing archway on the open side between First Hall of Moria 34062 (west) and 34063 is gone: it came from 34063's words "the roof soars high above, supported by lofty arches", arches that hold the roof, not a doorway; the kind archway is suppressed in 34063 (spec tools/place_by_hand/mapedit_1114_moria_hall.json). Decided by Fable, 2026-11-14: take the archway out; walls round it would close the hall's passage west. Undo: drop the spec's line. Visual acceptance: pending.
+Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): the free-standing archway on the open side between First Hall of Moria 34062 (west) and 34063 is gone: it came from 34063's words "the roof soars high above, supported by lofty arches", arches that hold the roof, not a doorway; the kind archway is suppressed in 34063 (spec tools/place_by_hand/hand_20261114_moria_hall.json). Decided by Fable, 2026-11-14: take the archway out; walls round it would close the hall's passage west. Undo: drop the spec's line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 
@@ -90,4 +90,4 @@ Capture rooms: 34062
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_moria_hall.json; BUT stage_note: acceptance 2026-11-14: broken, see the record
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_moria_hall.json; BUT stage_note: acceptance 2026-11-14: broken, see the record

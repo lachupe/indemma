@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The way south from Stygian Shadows beneath a Dark Canopy 111802 into the fell forest instance has a thicket mouth (portal icon thicket). Spec mapedit_1119_mirkwood_east.json. Undo: drop the fell-stygian-forest line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The way south from Stygian Shadows beneath a Dark Canopy 111802 into the fell forest instance has a thicket mouth (portal icon thicket). Spec hand_20261119_mirkwood_east.json. Undo: drop the fell-stygian-forest line. Visual acceptance: pending.

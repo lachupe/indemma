@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): The Crypt (17503) right under Under the Barrel (184,-132,-3), The Catacombs by the Broken Door (17504) south of it, and The Catacombs (17518) one west with it so they still meet. Undo: drop the lines. Visual acceptance: pending.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (mapedit_1107_barrows.json). Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (hand_20261107_barrows.json). Not staged.
 
 Capture rooms: 17503 17504
 
@@ -85,4 +85,4 @@ Capture rooms: 17503 17504
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_barrows.json

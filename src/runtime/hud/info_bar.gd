@@ -91,14 +91,13 @@ const FRIEND_REASONS: PackedStringArray = ["group", "follower", "your mount", "m
 const SYMBOLS: Dictionary[String, String] = {"City": "⌂", "lit": "☼", "dark": "◐", "sunlit": "☀", "no sun": "☾"}
 ## The type of the room's flow: the transcript's monospace. HUD v1 round 4 (the user, 2026-10-11: "Improve fonts
 ## handling in the room info dialog. Room name and exits should stand out a bit."): the name two sizes up and bold
-## (NAME_WEIGHT), the exits line a size up in the title colour, the prose (who is here) as it was, and the doors' line
+## (the face's Bold cut), the exits line a size up in the title colour, the prose (who is here) as it was, and the doors' line
 ## and the number, Copy and Details quieter: smaller and dim.
 ## FEAT.26 (the user, 2026-10-13: "room content get -1 reduction of font"): everything under the name one size
 ## smaller than round 4 had it -- the description and the lists 11 → 10, the exits 13 → 12, the doors 11 → 10 --
 ## and the name as it was.
 const PROSE_SIZE: int = HudStyle.TINY_SIZE
 const NAME_SIZE: int = HudStyle.TITLE_SIZE
-const NAME_WEIGHT: int = 700
 const EXITS_SIZE: int = HudStyle.BODY_SIZE
 const DOORS_SIZE: int = HudStyle.TINY_SIZE
 ## How many monospace characters of the room's prose the card fits at its default width (FEAT.27): the width is
@@ -210,8 +209,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mono: Font = HudStyle.monospace()
-	var bold_mono: SystemFont = HudStyle.monospace()
-	bold_mono.font_weight = NAME_WEIGHT
+	var bold_mono: Font = HudStyle.monospace(true)
 	column.add_theme_constant_override("separation", LINE_GAP)
 	add_child(column)
 	# The name and its symbols.

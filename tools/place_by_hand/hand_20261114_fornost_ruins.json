@@ -1,0 +1,64 @@
+{
+ "name": "hand-20261114-fornost-ruins",
+ "who": "the user, 2026-11-13 (mapedit requests 612-614 at Fornost; batch 9 of 2026-11-14)",
+ "queries": [
+  {
+   "frame": "space:fornost-erain",
+   "box": [
+    214,
+    -6,
+    217,
+    -3
+   ]
+  }
+ ],
+ "rooms": [
+  {
+   "room": "map:102570",
+   "frame": "space:fornost-erain",
+   "fields": {
+    "boundaries": {
+     "west": "stone"
+    }
+   },
+   "evidence": "MAPEDIT.614 (the user, 2026-11-13, at Ancient Gardens 102570: \"western wall missing\"; redo, the user, 2026-11-14: \"It is there, but it is a wrong wall, i would say. The low stones wall was used, while everywhere else big house or city walls are used\"): Ancient Gardens' west side, with no way out, is closed by the town's own stone wall, as the rubble lot 102593 beside it (\"To the south and west start cobblestone streets\"), not a low garden wall; it stood with no border at all. Undo: drop this line"
+  },
+  {
+   "room": "map:102593",
+   "frame": "space:fornost-erain",
+   "fields": {
+    "boundaries": {
+     "south": "stone",
+     "west": "stone"
+    }
+   },
+   "evidence": "MAPEDIT.612 (the user, 2026-11-13, at Pile of Rubble 102593: \"also missing walls, south and west\"): Pile of Rubble's south and west sides, with no way out, closed by the town's stone wall; they stood with no border at all. Decided by Fable, 2026-11-14: the garden a low wall, the rubble lot the town's stone wall, the ruins of the house a ruined wall. Undo: drop this line"
+  },
+  {
+   "room": "map:102571",
+   "frame": "space:fornost-erain",
+   "fields": {
+    "boundaries": {
+     "north": "stone",
+     "east": "stone",
+     "south": "stone"
+    },
+    "side_kinds": {
+     "north": {
+      "kind": "ruin_wall",
+      "evidence": "MAPEDIT.613 (the user, 2026-11-13, at Old Ruins 102571: \"walls missing, N E S\"): Old Ruins' north, east and south sides, with no way out, closed by the house's ruined wall (\"Old ruins of a house stand in this rocky lot. The base still seems to be intact\"); they stood with no border at all (south only a short stone stretch). Decided by Fable, 2026-11-14: the garden a low wall, the rubble lot the town's stone wall, the ruins of the house a ruined wall. Undo: drop this side"
+     },
+     "east": {
+      "kind": "ruin_wall",
+      "evidence": "MAPEDIT.613 (the user, 2026-11-13, at Old Ruins 102571: \"walls missing, N E S\"): Old Ruins' north, east and south sides, with no way out, closed by the house's ruined wall (\"Old ruins of a house stand in this rocky lot. The base still seems to be intact\"); they stood with no border at all (south only a short stone stretch). Decided by Fable, 2026-11-14: the garden a low wall, the rubble lot the town's stone wall, the ruins of the house a ruined wall. Undo: drop this side"
+     },
+     "south": {
+      "kind": "ruin_wall",
+      "evidence": "MAPEDIT.613 (the user, 2026-11-13, at Old Ruins 102571: \"walls missing, N E S\"): Old Ruins' north, east and south sides, with no way out, closed by the house's ruined wall (\"Old ruins of a house stand in this rocky lot. The base still seems to be intact\"); they stood with no border at all (south only a short stone stretch). Decided by Fable, 2026-11-14: the garden a low wall, the rubble lot the town's stone wall, the ruins of the house a ruined wall. Undo: drop this side"
+     }
+    }
+   },
+   "evidence": "MAPEDIT.613 (the user, 2026-11-13, at Old Ruins 102571: \"walls missing, N E S\"): Old Ruins' north, east and south sides, with no way out, closed by the house's ruined wall (\"Old ruins of a house stand in this rocky lot. The base still seems to be intact\"); they stood with no border at all (south only a short stone stretch). Decided by Fable, 2026-11-14: the garden a low wall, the rubble lot the town's stone wall, the ruins of the house a ruined wall. Undo: drop this line"
+  }
+ ]
+}

@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Goal and scope
 
 Verifier red on 3892be7b1: hand_edits_hold_smoke "newly lost: Elven Village (1699): frame_undefined [mume:8358962]". The landing of
-feat/67-block4 (a3a4dfde9) re-applied the spec mapedit-1101-legend-homes. tools/place_by_hand.py strip_own() first takes out what
+feat/67-block4 (a3a4dfde9) re-applied the spec hand-20261101-legend-homes. tools/place_by_hand.py strip_own() first takes out what
 an earlier apply of the spec wrote: every space whose evidence ENDS with the spec's tag. space:elven-village was made by the
 grey-havens spec and amended by the legend homes, so its evidence ended with the legend homes' tag, and it was deleted.
 

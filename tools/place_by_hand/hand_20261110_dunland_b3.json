@@ -1,0 +1,112 @@
+{
+	"name": "hand-20261110-dunland-b3",
+	"who": "the user, 2026-11-09 (mapedit requests 549, 550, 551; batch B3 of 2026-11-10)",
+	"queries": [
+		{
+			"frame": "space:dunlending-hut",
+			"box": [
+				336,
+				-189,
+				343,
+				-184
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:13232",
+			"frame": "space:dunlending-hut",
+			"at": [
+				340.0,
+				-186.0,
+				0.0
+			],
+			"was": [
+				341.0,
+				-186.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.549 (\"move this and following rooms (S and E) one west\"; the user, 2026-11-09, at the Central Hearth 13232): the hearth one cell west, against the Village Circle 13230 it is east of (MMapper left an empty cell between them). Undo: drop this line (spec hand-20261110-dunland-b3)"
+		},
+		{
+			"room": "map:13393",
+			"frame": "space:dunlending-hut",
+			"at": [
+				340.0,
+				-187.0,
+				0.0
+			],
+			"was": [
+				341.0,
+				-187.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.549 (\"move this and following rooms (S and E) one west\"; the user, 2026-11-09): the Dunlending Hut 13393 south of the Central Hearth 13232 one cell west with it, still south of it. Undo: drop this line (spec hand-20261110-dunland-b3)"
+		},
+		{
+			"room": "map:13233",
+			"frame": "space:dunlending-hut",
+			"at": [
+				341.0,
+				-186.0,
+				0.0
+			],
+			"was": [
+				342.0,
+				-186.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.549 (\"move this and following rooms (S and E) one west\"; the user, 2026-11-09): the Chieftain's Quarters 13233 east of the Central Hearth 13232 one cell west with it, still east of it; its way north to the Storage Hut 13234 meets it in the squeezed cell (MAPEDIT.551). Undo: drop this line (spec hand-20261110-dunland-b3)"
+		},
+		{
+			"room": "map:13235",
+			"frame": "space:dunlending-hut",
+			"at": [
+				340.75,
+				-185.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				341.0,
+				-185.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.551 (\"i assume we need to squeeze this and eastern room together\"; the user, 2026-11-09, at the Private Corral 13235): the corral and the Storage Hut 13234 east of it share one cell, the corral its west half, east of the Animal Pen 13236 it is east of, so the hut's way south meets the Chieftain's Quarters 13233 moved one west (MAPEDIT.549). Undo: drop this line (spec hand-20261110-dunland-b3)"
+		},
+		{
+			"room": "map:13234",
+			"frame": "space:dunlending-hut",
+			"at": [
+				341.25,
+				-185.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"was": [
+				342.0,
+				-185.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.551 (\"i assume we need to squeeze this and eastern room together\"; the user, 2026-11-09): the Storage Hut 13234 the east half of the Private Corral's cell, east of the corral and straight north of the Chieftain's Quarters 13233 it is north of (MAPEDIT.549 moved the quarters one west). Undo: drop this line (spec hand-20261110-dunland-b3)"
+		}
+	],
+	"spaces": {
+		"space:chieftain-s-quarters": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.550 (\"this does not need to be a subinstance, all 3 rooms\"; the user, 2026-11-09, at the Chieftain's Quarters 13233): the rules' house of the Chieftain's Quarters 13233, the Storage Hut 13234 and the Private Corral 13235 is turned down, so the three rooms are rooms of the village instance space:dunlending-hut itself; this replaces the hand entry of FEAT.202 that drew it as an instance of its own with the Dunland_Chiefs_Hall model. Undo: drop this entry and put back FEAT.202's (display instance, model res://assets/props/meshy-next/Dunland_Chiefs_Hall.glb, model_height 5.0) (spec hand-20261110-dunland-b3)"
+		}
+	},
+	"watch": [
+		13228,
+		13230,
+		13236,
+		12998
+	]
+}

@@ -198,7 +198,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-10-31
 
-Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/mapedit_1031_east_lhun.json. space:old-outpost rejected: its seven rooms world rooms at MMapper's layout, 1310 on Secret Way 1322's cell, 1314/1315 one more east; space:secret-way: 1322 an instance entered west from 943, the way in drawn on the rock (943 door_looks west inlay); HS.93/94: 1310 at least 3 over 943 and 1.5 over 1311 (the hill). Heights show after the next bake. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
+Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/hand_20261031_east_lhun.json. space:old-outpost rejected: its seven rooms world rooms at MMapper's layout, 1310 on Secret Way 1322's cell, 1314/1315 one more east; space:secret-way: 1322 an instance entered west from 943, the way in drawn on the rock (943 door_looks west inlay); HS.93/94: 1310 at least 3 over 943 and 1.5 over 1311 (the hill). Heights show after the next bake. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
 
 Correction: the hill's height statements (1310 at least 3 over 943 and 1.5 over 1311) are NOT in the branch: the quick gate checks hand statements against the baked world, so they wait for the next bake. Their text: storage/mapedit-batch/2026-10-31/held-heights.json. Until then 1310 stands at the trail's level.
 
@@ -240,7 +240,7 @@ beside it is the plaque of 1310's words ("A plaque hangs on the old ruined wall"
 1310's words put the way down at the north: "North is the highest point on the hills and in the face of the rock
 entry way is hewn leading down into darkness." A hand place now stands it at the middle of the north side, 4.5 north
 of the room's middle, facing 180 as the default way down (data/overlays/layout_hand.json mume:7646365 `place`
-exit:down; the same line in tools/place_by_hand/mapedit_1031_east_lhun.json, written by hand: the tool's apply needs
+exit:down; the same line in tools/place_by_hand/hand_20261031_east_lhun.json, written by hand: the tool's apply needs
 a Godot probe, and runs were off). Undo: drop the `place` field of mume:7646365 and the spec's second map:1310 entry.
 
 Left (not in this slice): the way's kind is still a climb read from the words (edges.json `way` climb, rock), so it

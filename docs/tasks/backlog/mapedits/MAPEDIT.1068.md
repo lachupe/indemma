@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1067: the courtyard's east door (into Crude Kitchen 107214) is the instance's second way in (a hut icon), and Gloomy Forest 107224's way down (the escape passage) is a third. Read: the first of the user's two options; the courtyard stays a forest room and no 2x2 miniature is made. Spec mapedit_1119_mirkwood_east.json. Undo: drop the escape-passage line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1067: the courtyard's east door (into Crude Kitchen 107214) is the instance's second way in (a hut icon), and Gloomy Forest 107224's way down (the escape passage) is a third. Read: the first of the user's two options; the courtyard stays a forest room and no 2x2 miniature is made. Spec hand_20261119_mirkwood_east.json. Undo: drop the escape-passage line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

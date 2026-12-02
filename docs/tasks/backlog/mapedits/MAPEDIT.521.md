@@ -73,4 +73,4 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, the small village model now stands inside Secluded Hills 120663's south half (1.2 by 0.7 cells), clear of Sloping Hills 120455. Undo: drop the portal's at and size lines. Spec tools/place_by_hand/mapedit_1107_greenway.json. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, the small village model now stands inside Secluded Hills 120663's south half (1.2 by 0.7 cells), clear of Sloping Hills 120455. Undo: drop the portal's at and size lines. Spec tools/place_by_hand/hand_20261107_greenway.json. Visual acceptance: pending the user's look.

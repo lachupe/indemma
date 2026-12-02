@@ -1,0 +1,814 @@
+{
+	"name": "hand-20261101-east-road",
+	"who": "the user, 2026-11-01 (mapedit batch 2026-11-01, group D)",
+	"queries": [
+		{
+			"frame": "",
+			"box": [
+				240,
+				-90,
+				262,
+				-60
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:110149",
+			"frame": "",
+			"at": [
+				251.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				251.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Old Tree Trunks 110149 one north (251,-83) to (251,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:114790",
+			"frame": "",
+			"at": [
+				249.0,
+				-78.0,
+				0.0
+			],
+			"was": [
+				249.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Path 114790 one north (249,-79) to (249,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:114797",
+			"frame": "",
+			"at": [
+				248.0,
+				-78.0,
+				0.0
+			],
+			"was": [
+				248.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Path 114797 one north (248,-79) to (248,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:116520",
+			"frame": "",
+			"at": [
+				250.0,
+				-79.0,
+				0.0
+			],
+			"was": [
+				250.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Bend in the Road 116520 one north (250,-80) to (250,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:116536",
+			"frame": "",
+			"at": [
+				249.0,
+				-79.0,
+				0.0
+			],
+			"was": [
+				249.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 116536 one north (249,-80) to (249,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:116550",
+			"frame": "",
+			"at": [
+				249.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				249.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Bend in the Road 116550 one north (249,-81) to (249,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3433",
+			"frame": "",
+			"at": [
+				244.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3433 one north (244,-81) to (244,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3434",
+			"frame": "",
+			"at": [
+				245.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				245.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3434 one north (245,-81) to (245,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3435",
+			"frame": "",
+			"at": [
+				246.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				246.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3435 one north (246,-81) to (246,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3436",
+			"frame": "",
+			"at": [
+				247.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				247.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3436 one north (247,-81) to (247,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3437",
+			"frame": "",
+			"at": [
+				248.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				248.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3437 one north (248,-81) to (248,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3441",
+			"frame": "",
+			"at": [
+				250.0,
+				-78.0,
+				0.0
+			],
+			"was": [
+				250.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3441 one north (250,-79) to (250,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3442",
+			"frame": "",
+			"at": [
+				251.0,
+				-78.0,
+				0.0
+			],
+			"was": [
+				251.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3442 one north (251,-79) to (251,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3443",
+			"frame": "",
+			"at": [
+				252.0,
+				-78.0,
+				0.0
+			],
+			"was": [
+				252.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3443 one north (252,-79) to (252,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:3449",
+			"frame": "",
+			"at": [
+				252.0,
+				-77.0,
+				0.0
+			],
+			"was": [
+				252.0,
+				-78.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Small Trail 3449 one north (252,-78) to (252,-77), in the block south-west of 3443 from 3433 and 4602 to 3443; carried along because the cell north of it is the block's (the High Forest rooms above the High Path, the Small Trail above 3443): without it they would share a cell; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4602",
+			"frame": "",
+			"at": [
+				243.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				243.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): In Front of a Big Cliff 4602 one north (243,-81) to (243,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4603",
+			"frame": "",
+			"at": [
+				243.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				243.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4603 one north (243,-82) to (243,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4604",
+			"frame": "",
+			"at": [
+				243.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				243.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4604 one north (243,-83) to (243,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4605",
+			"frame": "",
+			"at": [
+				244.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4605 one north (244,-82) to (244,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4606",
+			"frame": "",
+			"at": [
+				244.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				244.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4606 one north (244,-83) to (244,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4607",
+			"frame": "",
+			"at": [
+				245.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				245.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4607 one north (245,-82) to (245,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4608",
+			"frame": "",
+			"at": [
+				245.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				245.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 4608 one north (245,-83) to (245,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4609",
+			"frame": "",
+			"at": [
+				246.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				246.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path around the Cliff 4609 one north (246,-83) to (246,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4611",
+			"frame": "",
+			"at": [
+				247.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				247.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Steep Path 4611 one north (247,-82) to (247,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4612",
+			"frame": "",
+			"at": [
+				247.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				247.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path around the Cliff 4612 one north (247,-83) to (247,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4613",
+			"frame": "",
+			"at": [
+				248.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				248.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path around the Cliff 4613 one north (248,-83) to (248,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4614",
+			"frame": "",
+			"at": [
+				248.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				248.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Steep Path 4614 one north (248,-82) to (248,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4615",
+			"frame": "",
+			"at": [
+				249.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				249.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Cliff 4615 one north (249,-82) to (249,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4616",
+			"frame": "",
+			"at": [
+				250.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				250.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Path among the Bushes 4616 one north (250,-82) to (250,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4617",
+			"frame": "",
+			"at": [
+				250.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				250.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Small Glade 4617 one north (250,-81) to (250,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4618",
+			"frame": "",
+			"at": [
+				250.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				250.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Path among the Bushes 4618 one north (250,-83) to (250,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4620",
+			"frame": "",
+			"at": [
+				251.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				251.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Path among the Bushes 4620 one north (251,-82) to (251,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4621",
+			"frame": "",
+			"at": [
+				251.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				251.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): On a Plateau 4621 one north (251,-81) to (251,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4622",
+			"frame": "",
+			"at": [
+				252.0,
+				-80.0,
+				0.0
+			],
+			"was": [
+				252.0,
+				-81.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path Going Down 4622 one north (252,-81) to (252,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4623",
+			"frame": "",
+			"at": [
+				252.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				252.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Bend in the Path 4623 one north (252,-82) to (252,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4624",
+			"frame": "",
+			"at": [
+				252.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				252.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): On the Trunks 4624 one north (252,-83) to (252,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4625",
+			"frame": "",
+			"at": [
+				249.0,
+				-82.0,
+				0.0
+			],
+			"was": [
+				249.0,
+				-83.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path around the Cliff 4625 one north (249,-83) to (249,-82), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4626",
+			"frame": "",
+			"at": [
+				251.0,
+				-79.0,
+				0.0
+			],
+			"was": [
+				251.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): On a Plateau 4626 one north (251,-80) to (251,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4627",
+			"frame": "",
+			"at": [
+				252.0,
+				-79.0,
+				0.0
+			],
+			"was": [
+				252.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): A Path Going Down 4627 one north (252,-80) to (252,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4631",
+			"frame": "",
+			"at": [
+				248.0,
+				-79.0,
+				0.0
+			],
+			"was": [
+				248.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Lower Forest 4631 one north (248,-80) to (248,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4632",
+			"frame": "",
+			"at": [
+				247.0,
+				-79.0,
+				0.0
+			],
+			"was": [
+				247.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Lower Forest 4632 one north (247,-80) to (247,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4633",
+			"frame": "",
+			"at": [
+				246.0,
+				-79.0,
+				0.0
+			],
+			"was": [
+				246.0,
+				-80.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Lower Forest 4633 one north (246,-80) to (246,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4634",
+			"frame": "",
+			"at": [
+				246.0,
+				-78.0,
+				0.0
+			],
+			"was": [
+				246.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Path 4634 one north (246,-79) to (246,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4635",
+			"frame": "",
+			"at": [
+				247.0,
+				-78.0,
+				0.0
+			],
+			"was": [
+				247.0,
+				-79.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Path 4635 one north (247,-79) to (247,-78), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4636",
+			"frame": "",
+			"at": [
+				247.0,
+				-77.0,
+				0.0
+			],
+			"was": [
+				247.0,
+				-78.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, \"User layout for 314/316\"): The High Forest 4636 has its whole cell (247,-77) back; the Small Waterfall 4637 stands in its own cell one north. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:4637",
+			"frame": "",
+			"at": [
+				247.0,
+				-76.0,
+				0.0
+			],
+			"was": [
+				247.0,
+				-77.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, \"User layout for 314/316\"): The Small Waterfall 4637 has its own whole cell (247,-76), one north of 4636 (the row was free); its way down into space:the-dark-hall stays (a side door). Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:5376",
+			"frame": "",
+			"at": [
+				248.0,
+				-77.0,
+				0.0
+			],
+			"was": [
+				248.0,
+				-78.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Forest 5376 one north (248,-78) to (248,-77), in the block south-west of 3443 from 3433 and 4602 to 3443; carried along because the cell north of it is the block's (the High Forest rooms above the High Path, the Small Trail above 3443): without it they would share a cell; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:5377",
+			"frame": "",
+			"at": [
+				249.0,
+				-77.0,
+				0.0
+			],
+			"was": [
+				249.0,
+				-78.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The High Forest 5377 one north (249,-78) to (249,-77), in the block south-west of 3443 from 3433 and 4602 to 3443; carried along because the cell north of it is the block's (the High Forest rooms above the High Path, the Small Trail above 3443): without it they would share a cell; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:99414",
+			"frame": "",
+			"at": [
+				246.0,
+				-81.0,
+				0.0
+			],
+			"was": [
+				246.0,
+				-82.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Gentle Slope 99414 one north (246,-82) to (246,-81), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road)"
+		},
+		{
+			"room": "map:17760",
+			"frame": "",
+			"at": [
+				249.0,
+				-65.75,
+				0
+			],
+			"was": [
+				252.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"): Before an Abandoned Tower 17760 stays in its cell (249,-66), the north half, 17765 in the south half. Undo: drop this line (spec hand-20261101-east-road)",
+			"size": [
+				1.0,
+				0.5
+			]
+		},
+		{
+			"room": "map:17763",
+			"frame": "",
+			"at": [
+				250.0,
+				-65.75,
+				0
+			],
+			"was": [
+				253.0,
+				-63.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"): On a Ridge 17763 stays in its cell (250,-66), the north half, 17764 in the south half. Undo: drop this line (spec hand-20261101-east-road)",
+			"size": [
+				1.0,
+				0.5
+			]
+		}
+	],
+	"spaces": {},
+	"watch": [
+		5380,
+		17756,
+		17757,
+		17758,
+		17759,
+		17760,
+		17763,
+		17764,
+		17765,
+		4735,
+		3431,
+		3432,
+		3433,
+		4602,
+		3443,
+		3444,
+		3449,
+		3450,
+		5213,
+		5158,
+		99384
+	]
+}

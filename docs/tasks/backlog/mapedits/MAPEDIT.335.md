@@ -79,7 +79,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome 2026-11-07 (batch mapedit-1107-barrows-greyflood, branch mapedit/1107-greyflood): the Catacombs is an instance now (shaft in the hill), not a legendhome: spec mapedit_1107_barrows.json. Undo: drop the line in its spec. Visual acceptance: pending.
+Outcome 2026-11-07 (batch mapedit-1107-barrows-greyflood, branch mapedit/1107-greyflood): the Catacombs is an instance now (shaft in the hill), not a legendhome: spec hand_20261107_barrows.json. Undo: drop the line in its spec. Visual acceptance: pending.
 
 ## Related
 

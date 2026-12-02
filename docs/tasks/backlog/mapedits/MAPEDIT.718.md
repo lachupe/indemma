@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114): the Arcade of Shops 102579 north side (no way out, no border at all; the south side is stone) is closed by the shops' stone front (spec tools/place_by_hand/mapedit_1114_mreq_fornost_arcade.json, boundaries north stone). Decided by worker, 2026-11-14: stone, as the other closed sides of Fornost's lots (MAPEDIT.612). Undo: drop the spec's 102579 line. Visual acceptance: pending.
+Outcome 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114): the Arcade of Shops 102579 north side (no way out, no border at all; the south side is stone) is closed by the shops' stone front (spec tools/place_by_hand/hand_20261114_mreq_fornost_arcade.json, boundaries north stone). Decided by worker, 2026-11-14: stone, as the other closed sides of Fornost's lots (MAPEDIT.612). Undo: drop the spec's 102579 line. Visual acceptance: pending.

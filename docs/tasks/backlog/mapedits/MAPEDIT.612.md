@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): Pile of Rubble 102593's south and west sides (no way out) are closed by the town's stone wall (boundaries stone; spec mapedit_1114_fornost_ruins.json); they had no border at all. Decided by Fable, 2026-11-14: stone for the rubble lot. Undo: drop the spec's 102593 line. Visual acceptance: pending.
+Outcome 2026-11-14 (batch 7-9, branch mapedit/batch7-9): Pile of Rubble 102593's south and west sides (no way out) are closed by the town's stone wall (boundaries stone; spec hand_20261114_fornost_ruins.json); they had no border at all. Decided by Fable, 2026-11-14: stone for the rubble lot. Undo: drop the spec's 102593 line. Visual acceptance: pending.

@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-13 (batch 1113)
 
-Outcome 2026-11-13 (batch 1113, branch mapedit/batch-1113): The cellar under the ruined halfling village is an instance (space:old-pantry): the Old Pantry (13463) and the Caved-in Corridor (105039), entered by the way down from Ancient Settlement 13453 (a stairwell portal beside it, in the world at (330.93,-184.89)), tools/place_by_hand/mapedit_1113_old_pantry.json. space_dump: both rooms now in the space (they stood in the world at (334,-183) and (334,-184), three cells east of their entrance), 0 stale. Undo: drop the `space:old-pantry` line from layout_hand.json. Visual acceptance: pending (no preview bake or captures made; the lead batches the bake).
+Outcome 2026-11-13 (batch 1113, branch mapedit/batch-1113): The cellar under the ruined halfling village is an instance (space:old-pantry): the Old Pantry (13463) and the Caved-in Corridor (105039), entered by the way down from Ancient Settlement 13453 (a stairwell portal beside it, in the world at (330.93,-184.89)), tools/place_by_hand/hand_20261113_old_pantry.json. space_dump: both rooms now in the space (they stood in the world at (334,-183) and (334,-184), three cells east of their entrance), 0 stale. Undo: drop the `space:old-pantry` line from layout_hand.json. Visual acceptance: pending (no preview bake or captures made; the lead batches the bake).
 
 ## Open questions
 

@@ -1,0 +1,191 @@
+{
+ "name": "hand-20261119-emyn-nu-fuin",
+ "who": "the user, 2026-11-18 (map-edit pack 1119, helper A)",
+ "rooms": [
+  {
+   "room": "map:111454",
+   "frame": "",
+   "at": [
+    584.0,
+    -69.75,
+    0
+   ],
+   "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455: \"this room may be place next to eastern room\"): Entrance to a Broad Valley 111454 (a twin of 112237, the same name and ways) in the north half of 112237's cell (584,-70), so its ways west to Rugged Forest 111458 and east to Looming Oaks 111455 meet (they stood six cells north). Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:111455",
+   "frame": "",
+   "at": [
+    585.0,
+    -69.75,
+    0
+   ],
+   "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455: \"this room may be place next to eastern room\"): Looming Oaks 111455 in the north half of the cell of its twin Looming Oaks 112341 (585,-70), beside its eastern room Looming Oaks 111456 (its way east). Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:112237",
+   "frame": "",
+   "at": [
+    584.0,
+    -70.25,
+    0
+   ],
+   "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455: \"this room may be place next to eastern room\"): Entrance to a Broad Valley 112237 in the south half of its cell, still meeting Undulating Forest 111453 south and Rugged Forest 111458 west. Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:112341",
+   "frame": "",
+   "at": [
+    585.0,
+    -70.25,
+    0
+   ],
+   "evidence": "MAPEDIT.1085 (the user, 2026-11-18, at Looming Oaks 111455: \"this room may be place next to eastern room\"): Looming Oaks 112341 in the south half of its cell, still meeting 112237 west and 111456 east. Undo: drop this line",
+   "size": [
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "room": "map:112026",
+   "frame": "",
+   "at": [
+    599.75,
+    -75.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1094 (the user, 2026-11-18, at Bottom of a Chasm 112026: \"actually, combine this room and the room 1e, squeeze into one and place in the room of 112027\"): Bottom of a Chasm 112026 the west half of 112027's cell (600,-75). Undo: drop this line",
+   "size": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "room": "map:112027",
+   "frame": "",
+   "at": [
+    600.25,
+    -75.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1094 (the user, 2026-11-18, at Bottom of a Chasm 112026: \"actually, combine this room and the room 1e, squeeze into one and place in the room of 112027\"): Bottom of a Chasm 112027 the east half of its own cell. Undo: drop this line",
+   "size": [
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "room": "map:111406",
+   "frame": "",
+   "at": [
+    598.0,
+    -74.0,
+    0
+   ],
+   "evidence": "MAPEDIT.1095 (the user, 2026-11-18, at Densely Forested Slope 111405: \"the rooms 1s fit well, when just moved in place, 1s of this room and fuerther following the layout\"): Forest on a Mountain Slope 111406 just south of Densely Forested Slope 111405, its way north (it stood three cells south). Undo: drop this line"
+  },
+  {
+   "room": "map:111407",
+   "frame": "",
+   "at": [
+    599.0,
+    -75.5,
+    0
+   ],
+   "evidence": "MAPEDIT.1095 (the user, 2026-11-18, at Densely Forested Slope 111405: \"the rooms 1s fit well, when just moved in place, 1s of this room and fuerther following the layout\"): Twisted Mountain Forest 111407 east of it and four cells deep (599,-74 to -77, the cells the chasm left included), so it meets 111406 west and still Black Brook 111408 south. Undo: drop this line",
+   "size": [
+    1.0,
+    4.0
+   ]
+  }
+ ],
+ "spaces": {
+  "space:hilly-forests-of-the-emyn-nu-fuin": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.1086 (the user, 2026-11-18, at Dark Valley in the Hills 111965: \"instance\"): the hand's two-room stack of the Hilly Forests 111885 over Dark Valley 111965 (FIX.52 V, 2026-10-04) is turned down: Hilly Forests stands in the world at its cell and Dark Valley is an instance (space:dark-valley-in-the-hills). Undo: drop this line"
+  },
+  "space:dark-valley-in-the-hills": {
+   "name": "Dark Valley in the Hills",
+   "display": "instance",
+   "rooms": [
+    "map:111965"
+   ],
+   "front": "map:111885 down",
+   "evidence": "MAPEDIT.1086 (the user, 2026-11-18, at Dark Valley in the Hills 111965: \"instance\"): Dark Valley in the Hills 111965 a one-room instance entered down from Hilly Forests of the Emyn-nu-Fuin 111885. Undo: drop this line"
+  },
+  "space:dark-cave": {
+   "display": "instance",
+   "evidence": "MAPEDIT.1087 (at Underground Cavern 111942: \"part of the same instance to the west\") and MAPEDIT.1088 (at Black Granite Cavern 112316: \"yes, this whole zone is an instance.\"): the dark cave under Dangerous Woods 111913 (29 rooms, Underground Cavern 111942 to Black Granite Cavern 112316 and the caves west of it) one instance (it was drawn as the rule's miniature at its shaft). Undo: drop this line"
+  },
+  "space:blackened-outpost": {
+   "display": "instance",
+   "icon": "town",
+   "add": [
+    "mume:16586302",
+    "mume:6011701",
+    "mume:2665528",
+    "mume:11459050",
+    "mume:16359843",
+    "mume:10281734",
+    "mume:4592632",
+    "mume:696171",
+    "mume:3221776",
+    "mume:14407312",
+    "mume:7233118",
+    "mume:5065170",
+    "mume:14533718"
+   ],
+   "evidence": "MAPEDIT.1089 (the user, 2026-11-18, at Burned Valley 111659: \"west needs to be a proper entrance\") and MAPEDIT.1090 (at Ledge above an Outpost 112378: \"north needs to be a proper instance\"): the Blackened Outpost instance (the hand's, kept: its 13 added rooms) drawn as a walled orc camp (icon town, as the camp of Dol Guldur, MAPEDIT.73 G) in its cell (590,-70), which its three ways reach from three sides: east from By a Gate 111503, west from Burned Valley 111659 and north from Ledge above an Outpost 112378. Undo: drop this line"
+  },
+  "space:roughly-hewn-tunnel": {
+   "name": "Roughly-hewn Tunnel",
+   "display": "instance",
+   "icon": "cave",
+   "front": "map:111713 south",
+   "rooms": [
+    "map:111725",
+    "map:111730",
+    "map:111726",
+    "map:111731",
+    "map:111727",
+    "map:111728",
+    "map:111729",
+    "map:112333",
+    "map:112332",
+    "map:111838",
+    "map:111839",
+    "map:112338",
+    "map:111732"
+   ],
+   "evidence": "MAPEDIT.1091 (the user, 2026-11-18, at Well-Stocked Armoury 111725: \"this room and further E and S - instance\") and MAPEDIT.1092 (at Damp Cave 111838: \"up until this room\"): the orcs' caves under the Blackened Outpost (Well-Stocked Armoury 111725 and the rooms east and south of it, the Roughly-hewn Tunnel, up to Damp Cave 111838 and Collapsed Dead-end 111839; 13 rooms) an instance of their own inside the outpost's, entered south from Blackened Outpost 111713 (the armoury) and north from it (Damp Cave's door). Undo: drop this line"
+  }
+ },
+ "watch": [
+  111453,
+  111456,
+  111458,
+  111885,
+  111942,
+  112316,
+  111659,
+  112378,
+  111503,
+  111713,
+  111405,
+  111408,
+  111687,
+  111683
+ ]
+}

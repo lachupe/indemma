@@ -1,0 +1,12 @@
+{
+ "name": "hand-20261116-east-bridge",
+ "who": "the user, 2026-11-16 (MAPEDIT.888 at East of the Bridge)",
+ "rooms": [
+  {
+   "room": "map:97501",
+   "frame": "",
+   "fields": {"no_exits": {"down": "MAPEDIT.888, the user 2026-11-16: \"actually override - there is NO exit down here. This is a result of broken mapping.\""}},
+   "evidence": "MAPEDIT.888 (the user, 2026-11-16, at East of the Bridge 97501: \"actually override - there is NO exit down here. This is a result of broken mapping.\"): the map lists a way down to an UNMAPPED room, drawn as a stair hole marked NOT MAPPED on the East Road; the hand takes the way out (no_exits, LayoutPipeline.drop_no_exits()). Undo: drop this line"
+  }
+ ]
+}

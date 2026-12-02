@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Mayor's Office 2217 (133.75,-88, 0.5x1) and 110143 (134.25,-88, 0.5x1) share cell (134,-88) in the world; the Cupboard 2219 went to (134,-89). The Michel Delving space did not fully dissolve: the six tunnel rooms remain an instance. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+Mayor's Office 2217 (133.75,-88, 0.5x1) and 110143 (134.25,-88, 0.5x1) share cell (134,-88) in the world; the Cupboard 2219 went to (134,-89). The Michel Delving space did not fully dissolve: the six tunnel rooms remain an instance. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 ## Status 2026-11-02 (ThinkPad worker, branch mapedit/thinkpad-1102)
 

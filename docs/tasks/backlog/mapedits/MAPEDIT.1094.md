@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The two Bottoms of a Chasm are squeezed into 112027's cell (600,-75): 112026 the west half, 112027 the east half. 112026's old cell is free for Twisted Mountain Forest (MAPEDIT.1095). Spec mapedit_1119_emyn_nu_fuin.json. Undo: drop the two MAPEDIT.1094 lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The two Bottoms of a Chasm are squeezed into 112027's cell (600,-75): 112026 the west half, 112027 the east half. 112026's old cell is free for Twisted Mountain Forest (MAPEDIT.1095). Spec hand_20261119_emyn_nu_fuin.json. Undo: drop the two MAPEDIT.1094 lines. Visual acceptance: pending.

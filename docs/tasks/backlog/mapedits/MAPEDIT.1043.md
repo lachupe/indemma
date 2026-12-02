@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/mapedit_1119_beorn_lands.json: the Wooden Farmhouse 104743 and the Well-kept Barn 104742 an instance, not a miniature, drawn on the border between Farmed Fields 104711 and Bend in the Dusty Path 104714. Undo: drop the line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Spec tools/place_by_hand/hand_20261119_beorn_lands.json: the Wooden Farmhouse 104743 and the Well-kept Barn 104742 an instance, not a miniature, drawn on the border between Farmed Fields 104711 and Bend in the Dusty Path 104714. Undo: drop the line. Visual acceptance: pending.

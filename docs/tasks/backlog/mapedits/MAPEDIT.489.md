@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: An Ascending Passage 11674 is a full cell (1 x 1) at 229,-188 storey 1 of the sewers (mapedit_1107_tharbad_sewers.json, MAPEDIT.489 line). Undo: drop that line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds, no edit: An Ascending Passage 11674 is a full cell (1 x 1) at 229,-188 storey 1 of the sewers (hand_20261107_tharbad_sewers.json, MAPEDIT.489 line). Undo: drop that line. Visual acceptance: pending.

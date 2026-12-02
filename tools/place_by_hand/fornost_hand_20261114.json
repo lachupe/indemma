@@ -1,0 +1,303 @@
+{
+	"name": "fornost-hand-20261114",
+	"who": "the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)",
+	"queries": [
+		{
+			"frame": "space:fornost-erain",
+			"box": [
+				196.0,
+				-24.0,
+				240.0,
+				14.0
+			]
+		},
+		{
+			"frame": "space:minas-brethil",
+			"box": [
+				224.0,
+				-10.0,
+				236.0,
+				0.0
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:3856",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.0,
+				-12.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): the Exercise Yard one cell north, 218,-12 (MMapper's empty cell), south of Animal's Court (3857, 218,-11) its way north, west of the Entrance Hall (116181) its way east, and east of By the Gate (3854) with no way: a wall (MAPEDIT.603); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:116181",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.0,
+				-12.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13, at Arvedui's Memoir Chamber 119654: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): the Entrance Hall the south half of 219,-12, Arvedui's Memoir Chamber (119654) its way north in the north half; east of the Exercise Yard, north of the Soldiers Quarters (3864); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:119654",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.0,
+				-11.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): Arvedui's Memoir Chamber squeezed in with its southern room, the north half of 219,-12 over the Entrance Hall (116181); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3872",
+			"frame": "space:fornost-erain",
+			"at": [
+				220.0,
+				-12.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): The Corridor 3872 (MMapper 220,-13) the south half of 220,-12, the Scout Trainer's Room (3928, \"room 1e\") its way north in the north half; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3928",
+			"frame": "space:fornost-erain",
+			"at": [
+				220.0,
+				-11.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): the Scout Trainer's Room (\"room 1e\") squeezed in with its southern room, the north half of 220,-12 over The Corridor 3872; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3871",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.0,
+				-12.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): The Corridor 3871 (MMapper 221,-13) the south half of 221,-12, the City Planning Office (18861, \"room 2e\") its way north in the north half, 3866 its way south below; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:18861",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.0,
+				-11.75,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): the City Planning Office (\"room 2e\") squeezed in with its southern room, the north half of 221,-12 over The Corridor 3871; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3870",
+			"frame": "space:fornost-erain",
+			"at": [
+				222.0,
+				-12.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): The Commandant's Office (MMapper 222,-13), east of The Corridor 3871, moved with its row one cell north to 222,-12, a full cell; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3863",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.0,
+				-13.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase one cell north, 218,-13 (the Exercise Yard's old cell), west of the Soldiers Quarters (3864) its way east; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3864",
+			"frame": "space:fornost-erain",
+			"at": [
+				219.0,
+				-13.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.608 (the user, 2026-11-13, at The Soldiers Quarters 3864: \"this room may be normal size, eastern room also, normal and 1e.\"): the Soldiers Quarters a normal room, one cell north with the stair (MAPEDIT.607) to 219,-13, east of The Staircase, south of the Entrance Hall (116181) its way north, so neither way jumps any more; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3865",
+			"frame": "space:fornost-erain",
+			"at": [
+				220.0,
+				-13.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.605/608 (the user, 2026-11-13, at the Sleeping Room 3865: \"make this normal room, not miniature.\"; at the Soldiers Quarters: \"this room may be normal size, eastern room also, normal and 1e.\"): the Sleeping Room a normal room 1e of the Soldiers Quarters, 220,-13, its way west; it was a member of the rules' miniature space:the-corridor, drawn a cell off and jumping two cells; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3866",
+			"frame": "space:fornost-erain",
+			"at": [
+				221.0,
+				-13.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.609 (the user, 2026-11-13: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"): room 3866 (MMapper 221,-14), south of The Corridor 3871 its way north, moved with the south row one cell north to 221,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:17855",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.0,
+				-13.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase 17855 a storey over The Staircase 3863 it is up from, 218,-13; MMapper drew it at 220,-15; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:17856",
+			"frame": "space:fornost-erain",
+			"at": [
+				218.0,
+				-13.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17856 a storey over the stair 17855 it is up from, 218,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:17857",
+			"frame": "space:fornost-erain",
+			"at": [
+				217.0,
+				-13.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Above the Gate of Fornost 17857 west of the stair 17855 on its storey, 217,-13: over Under the Wall, between the Gates (3855) at the gate itself; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:17858",
+			"frame": "space:fornost-erain",
+			"at": [
+				216.0,
+				-13.0,
+				1.0
+			],
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): A Holy Chapel 17858 west of Above the Gate on its storey, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:17859",
+			"frame": "space:fornost-erain",
+			"at": [
+				216.0,
+				-13.0,
+				2.0
+			],
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): A Dimly-lit Sanctuary 17859 a storey over the Holy Chapel it is up from, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:17860",
+			"frame": "space:fornost-erain",
+			"at": [
+				216.0,
+				-13.0,
+				3.0
+			],
+			"evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17860 a storey over the Sanctuary it is up from, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3769",
+			"frame": "space:minas-brethil",
+			"at": [
+				229.0,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "MAPEDIT.601 (the user, 2026-11-13, at the Courtyard 3769 in Minas Brethil: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Courtyard the middle half of 229,-5, 1N of its southern room Inside the Gates; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3768",
+			"frame": "space:minas-brethil",
+			"at": [
+				228.625,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.25,
+				1.0
+			],
+			"evidence": "MAPEDIT.601 (the user, 2026-11-13: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Guard Barracks, the Courtyard's western room, squeezed in: the west quarter of 229,-5, its way east to the Courtyard; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3770",
+			"frame": "space:minas-brethil",
+			"at": [
+				229.375,
+				-5.0,
+				0.0
+			],
+			"size": [
+				0.25,
+				1.0
+			],
+			"evidence": "MAPEDIT.601 (the user, 2026-11-13: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"): the Stables, the Courtyard's eastern room, squeezed in: the east quarter of 229,-5, its way west to the Courtyard; the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
+		},
+		{
+			"room": "map:3773",
+			"frame": "space:minas-brethil",
+			"at": [
+				229.0,
+				-4.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.601/600 (the user, 2026-11-13: \"make this, eastern and western rooms a miniature or squeezed in. and then place this whole rooms where they belong, 1N of southern room\"; at The Grand Hall of Red 3773: \"is this rooms only exit south secret from both sides?\"): The Grand Hall of Red, north of the Courtyard its only way (a hidden door both sides in MMapper), moved with the Courtyard to the free cell 229,-4 between the Quarters (3783) and The Hall of Ancient Tales (3777); the Courtyard row squeezed into the one free cell 229,-5 between the War Room (3767, 228,-5) and The Ancient Hallway (3771, 230,-5), straight north of Inside the Gates (3764, 229,-6), its way south; MMapper drew the row four cells east, so the way jumped five cells. Undo: drop this line (spec fornost-hand-20261114)"
+		}
+	],
+	"spaces": {
+		"space:the-corridor": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.609/605 (the user, 2026-11-13, at Arvedui's Memoir Chamber 119654: \"to enable all other tickets, this, room 1e and room 2e should be squeezed into the southern rooms\"; at the Sleeping Room 3865: \"make this normal room, not miniature.\"): the rules' keep miniature The Corridor (9 rooms of the castle by the gate, drawn at two thirds in 219..221,-13..-12) turned down: its rooms are full rooms of Fornost Erain, each with its line in this spec. Undo: drop this entry (spec fornost-hand-20261114)"
+		}
+	},
+	"watch": [
+		3853,
+		3854,
+		3855,
+		3857,
+		3858,
+		3851,
+		3882,
+		3883,
+		3764,
+		3767,
+		3771,
+		3777,
+		3783
+	]
+}
