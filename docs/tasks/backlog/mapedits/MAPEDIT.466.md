@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a67b0c131c03df2e290113e5475f4d73"
 requested_at: "2026-11-07T01:54:59Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.466 — this room is BELOW the bridge
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): height statements HS.161/162: The Great Causeway (12139) and the Ruined Bridge (12138) at least 5 units over the rooms under them in their cells (95762, 95761), so the room is below the deck and the deck fades over the body. After the next bake. Undo: drop the statements. Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

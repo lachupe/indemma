@@ -1,13 +1,11 @@
 ---
 id: "FEAT.187"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "live"
-stage_note: "landed on main: 91cc1315b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.187 — Object verbs from MUME's help: put, drop, wear, eat, light, pour, give, pull/push and the rest, on things in the room and in the inventory (right-click menu, thing card)
@@ -75,3 +73,10 @@ Not documented in the help, so tried once and MUME's answer recorded here, or th
 Updated: 2026-11-12 (ThinkPad UI-9 worker)
 Implemented: the documented room verbs above; nothing sent without a click.
 Next action: the morning live try; then lever learning from the replies.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 91cc1315b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+- its live check is still to do: landed on main: 91cc1315b (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

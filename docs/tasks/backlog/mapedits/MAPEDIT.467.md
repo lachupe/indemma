@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "92de5d97929727cb4ff20d253b92a280"
 requested_at: "2026-11-07T01:55:06Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.467 — this room is BELOW the bridge
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): height statement HS.163: On the Great Causeway (12133) at least 5 units over Under the Causeway (95760). After the next bake. Undo: drop HS.163. Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

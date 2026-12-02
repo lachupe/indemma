@@ -11,6 +11,7 @@ source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8
 source_lines: "2587-2592"
 stage: "user"
 stage_note: "verified by shots 2026-11-22: Code on main: Inventory.ground_target() builds the numbered target (inventory.gd:664-690), Butcher is a corpse verb (subject_verbs.gd:78); inventory_smoke check"
+verified_before: "2026-12-02"
 ---
 
 # FIX.29 Butchering the second corpse from the inventory

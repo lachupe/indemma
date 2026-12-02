@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/375-sky"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.375 — Sky look: scattering model, shaded clouds, horizon haze, sun and moon glow (ideas from Sky3D and Skydome)
@@ -59,3 +56,11 @@ Implemented: scattering-shaped sky, horizon band, limb-darkened sun, wide moon g
 Validation: weather_smoke green on arch; gate below.
 Next action: Coordinator lands (no bake needed: shader and runtime script only).
 Blockers / unverified: not seen on the Compatibility (web) renderer itself; the shader uses only GLES3 functions.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/375-sky
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

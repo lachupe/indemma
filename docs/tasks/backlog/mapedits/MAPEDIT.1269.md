@@ -128,3 +128,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Absolutely the same model same place
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1269.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

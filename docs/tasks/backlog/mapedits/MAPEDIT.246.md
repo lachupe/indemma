@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "adfef22492aabf86e795ce6aff8d84ac"
 requested_at: "2026-10-31T22:54:39Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.246 — why are there rocks to the west, blocking the passage to the actual grey havens? Also, i guess the b
@@ -84,3 +82,9 @@ Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): nothing w
 Not geometry: routed to FEAT.169 (no rocks on ways); the three-way bridge is a question for the user. See docs/tasks/mapedit-batch-2026-11-01/README.md.
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

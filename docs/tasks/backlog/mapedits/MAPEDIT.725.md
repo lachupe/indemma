@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ba5df548b2a5adec6cde3d99dc29fc9c"
 requested_at: "2026-11-14T15:55:17Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_mreq_citadel_crypts.json; BUT stage_note: verification 2026-11-15: failed, see"
 ---
 
 # MAPEDIT.725 — move this room E N, together with rooms E and E N of it
@@ -101,3 +98,10 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955b/MAPEDIT.725/4599-close.png
 
 Capture rooms: 4599
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_mreq_citadel_crypts.json; BUT stage_note: verification 2026-11-15: failed, see
+- the branch field was: mapedit/batch-mreq-1114

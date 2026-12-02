@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f2db2fdca4cd8f281f01f3f3d0e6ec5a"
 requested_at: "2026-11-13T20:24:34Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_fornost_road.json"
 ---
 
 # MAPEDIT.642 — this room is actually a cavern. Description suggest it might be placed for example 1 east or 1 north
@@ -92,3 +90,9 @@ The user's words (tools/accept.py, 2026-11-14-1722.json):
 Not mine: the user's complaint is that the exit north is still fully accessible (open side/door, waits for the door worker and m1115j). Left in fixing.
 
 Capture rooms: 117954
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_fornost_road.json

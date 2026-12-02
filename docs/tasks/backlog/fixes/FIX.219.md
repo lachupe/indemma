@@ -8,6 +8,7 @@ legacy_id: "FIX.219"
 owner: "unassigned"
 stage: "user"
 stage_note: "verified by shots 2026-11-22: MMapper db/frontend-protocol-impl carries the join of wrapped lines (e5c546f6) with infoWrappedTest (TestCharLines.cpp:410) holding the user's two lines."
+verified_before: "2026-12-02"
 ---
 
 # FIX.219 — Info sheet loses sentences MUME wraps over two lines

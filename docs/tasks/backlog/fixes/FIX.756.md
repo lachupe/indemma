@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 branch: "fix/stabilize-1201"
 stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
+proven: "2ee3a12a30ec 2026-12-02 session_lifecycle_smoke,session_readers_smoke"
 ---
 
 # FIX.756 — Session smokes red on main: SessionGate (FIX.714) not in the readers' OUTSIDE list nor the listeners' recorded order

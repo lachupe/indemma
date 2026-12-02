@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/cave-way-shafts-779"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.779 — Grey gap at a corner of the cave ceiling (Troll Warrens lair 6858)
@@ -46,3 +43,11 @@ Validation: tests/test_cave_shell_ways.py (rounded, wandering edge; lining faces
 Warrens, Dunland and the glacier ice cave: 0 file faults (<storage>/caves/dry779). Pictures after the package's bake.
 Next action: pictures of 6858 (ceiling corner) and 6860 (stairs down) after the bake
 Blockers / unverified: no picture yet
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/cave-way-shafts-779
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

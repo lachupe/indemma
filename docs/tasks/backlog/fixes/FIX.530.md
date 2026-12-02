@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/city-walls@85e4c99c4"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit e0c7b085f: FIX.530: a town closes its own sides; an archway is an opening with it; BUT stage_note:"
 ---
 
 # FIX.530 — Towns stand open: a street side with no exit has no wall, an archway stands with no wall
@@ -141,3 +138,10 @@ line, sides with no one-face edge): 84 sides with a remainder over 1 unit; the l
 Design (not started; price about 3 h, an edge-bake change: one bake, a before/after census of what the 84 sides then draw): EdgeWays gives a
 side's uncovered remainder a one-face closed edge of its own ("room:side|" with its stretch), so the side bake composes it as any closed side
 (a town's side: side_houses' rule; the land: its course). Asked the Coordinator whether to take it under stabilization.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): main commit e0c7b085f: FIX.530: a town closes its own sides; an archway is an opening with it; BUT stage_note:
+- the branch field was: fix/city-walls@85e4c99c4

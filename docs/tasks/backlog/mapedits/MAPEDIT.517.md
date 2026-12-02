@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a8a369b9d13306dd5f6171553a1b8e3d"
 requested_at: "2026-11-07T17:49:03Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 4fd965d67: FEAT.206: a waterfall down a room's own closed side (from MAPEDIT.517)"
 ---
 
 # MAPEDIT.517 — waterfall is missing!
@@ -83,3 +81,9 @@ Follow-up: FEAT.206 (a waterfall down a room's own closed side).
 Capture rooms: 17396
 
 See also (ticket cleanup 2026-12-01): MAPEDIT.312 (it says waterfall, but where?). Same room, related ask: the verifier judges them together.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): main commit 4fd965d67: FEAT.206: a waterfall down a room's own closed side (from MAPEDIT.517)

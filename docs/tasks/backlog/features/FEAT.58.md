@@ -1,13 +1,11 @@
 ---
 id: "FEAT.58"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.58"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 9c7daf50f (2026-10-17) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.58 — Details dialog: right-click a figure to examine it, with health, equipment stats, peek and actions
@@ -151,3 +149,9 @@ Step 3 (decisions 8 and 9) done on branch `feat58-doll-mounts-2026-10-17` (2026-
 - Not verified: the doll's look in the dialog on screen (size, the figure's body for creatures such as a horse model in
   the doll's stage), and MUME's replies to lead/ride (MMapper reads none of them; nothing in the client depends on them).
 
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 9c7daf50f (2026-10-17) names it; nothing reopened it (ticket cleanup 2026-12-01)

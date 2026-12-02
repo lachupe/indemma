@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "12661a4a83435e01caee4e79b7986144"
 requested_at: "2026-11-29T14:57:04Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1318 — take a look at the wall to the north. It consists of two walls. souther, this rooms ruined wall and 
@@ -129,3 +127,13 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1318.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

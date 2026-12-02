@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0beec186343113b7ac2cc6d7019b8f29"
 requested_at: "2026-11-14T23:42:15Z"
-stage: "shots"
-branch: "mapedit/batch-1115@17695259f"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_rivendell.json; BUT stage_note: verification 2026-11-16: failed, see the recor"
 ---
 
 # MAPEDIT.774 — this room has to be one south, and my not be part of any miniature, Exit one up is a legendhome part
@@ -116,3 +113,10 @@ Pictures:
 - <storage>/ticket-shots/1116-m1115aw-b/MAPEDIT.774/115621-close.png
 
 Capture rooms: 115621
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1115_rivendell.json; BUT stage_note: verification 2026-11-16: failed, see the recor
+- the branch field was: mapedit/batch-1115@17695259f

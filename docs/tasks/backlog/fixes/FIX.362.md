@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit e7004536b: Close FEAT.133 (bake review): BAKE.5 and BAKE.10 done on main; leftove"
 ---
 
 # FIX.362 — Hollows beside water fill to the water surface, not its bed (pits)
@@ -55,3 +53,9 @@ Next action: write the rule in pits.fill() and its test
 Blockers / unverified: none
 
 Capture rooms: 12158, 12531, 12532
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): main commit e7004536b: Close FEAT.133 (bake review): BAKE.5 and BAKE.10 done on main; leftove

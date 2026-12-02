@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "3506dbf4fbe62fb5180983fce316427a"
 requested_at: "2026-11-07T17:15:07Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.476 — north room, the instance, does not need walls. I would actually remove the cottage house and replace
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Triage 2026-11-14 (arch): a model: row `building:tharbad-chiefs-mansion` in docs/model-requests.md (the Inner Yard 11567-11572 drawn from outside as one mansion through the white archway, its own walls the yard's bounds, no walls west, north and east). The walls go with the model (FEAT.178 models track). Stays open.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4c5861a8960417d960afdfb74d915ad5"
 requested_at: "2026-11-07T01:52:13Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greyflood.json"
 ---
 
 # MAPEDIT.443 — should be instance and one exit d
@@ -96,3 +94,9 @@ The user's words (tools/accept.py, acc0208b.json):
 ## Round 2 2026-11-15 (worker me1115a): left open. Capture of the Hollow 12495 (preview bake of this branch): the tree interior is drawn as a plank-walled pen with a 'tree' door standing alone on open ground, no tree around it, so the outside reads empty. The fix is a model of the huge hollow tree as the Hollow's outside (and the Lair below it as its instance), not a data edit; waits for the tree model (FEAT.170, building:silvan-talan-flet).
 
 Capture rooms: 12495
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greyflood.json

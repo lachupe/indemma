@@ -6,8 +6,6 @@ priority: "P2"
 area: "rooms/12917"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit ea7b20319; BUT stage_note: acceptance 2026-11-27: broken, see"
 ---
 
 # FIX.429 — The Rests of Argonbar 12917 is broken: murals flicker, columns too massive, floating opening walls and a plank door outside, the hut off its ground
@@ -70,3 +68,9 @@ The user's words (tools/accept.py, 2026-11-27-0018.json):
 > There is nothing at all to the west now, no entrance, no cave, no hill
 
 Capture rooms: 12917
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit ea7b20319; BUT stage_note: acceptance 2026-11-27: broken, see

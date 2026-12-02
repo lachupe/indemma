@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "63bd3c6245236cb66bb140e5b04118c8"
 requested_at: "2026-11-07T17:10:47Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greyflood.json"
 ---
 
 # MAPEDIT.471 — If not yet handled, a few issues here. Durins chimney passes the room, exit east should be a miniatu
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): By the Neglected Cottage (12077) and On an Overgrown Pathway (99313) plain rooms in the two halves of the free cell (250,-167), no miniature (the 398 miniature's window front was the lowered wall with the gap over the barn's door); the Small Cottage (12079, 12080) its own miniature in the cell east, (251,-167), entered from 12077 east. The chimney part: FIX.374. Undo: drop the lines in mapedit_1107_greyflood.json. Visual acceptance: pending.
 
 Capture rooms: 12077
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greyflood.json

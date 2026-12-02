@@ -1,13 +1,11 @@
 ---
 id: "FIX.357"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "camera"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 127309fd4 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.357 — Camera keep-out reading cost near mountains since FIX.344
@@ -67,3 +65,9 @@ Validation: camera_keep_out_smoke green with the sweep's read bound, camera_keep
 Next action: the user's look at the camera at 8223 and 15261 zoomed out
 Blockers / unverified: the look on a real screen
 Proposed TODO / changelog text: the Changelog trailer of 16193d998
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 127309fd4 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

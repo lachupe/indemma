@@ -125,3 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. Both Covered Bridge rooms moved into the river cell between the banks (362,-128): 118836 the north half, 118835 the south half, both `over` Under a Covered Bridge 118832; north meets 118837, south 118834; the Guardroom portal is now in the freed cell east (363,-128). Watch the landing's found refresh (the 1107 batch noted a refusal for such a move). Undo: drop the 118835/118836 lines. Visual acceptance: pending.
 
 Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1265.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "afef8e4cf4f0225c458075617e86c43f"
 requested_at: "2026-11-18T22:23:59Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.999 — ok, i got it. to the east is actually a literal rockspire, we need to replace the model
@@ -105,3 +103,9 @@ Verdict c (failed verification, still open): Rockspire model placed (outcome 202
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

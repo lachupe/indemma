@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "55eecd3c6bbd2153fa52dd2bf932e183"
 requested_at: "2026-10-31T14:38:47Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1031_tower_hills.json; BUT stage_note: acceptance 2026-11-20: broken, see the recor"
 ---
 
 # MAPEDIT.232 — the exit north there does not look passable at all
@@ -99,3 +96,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 Look 2026-11-22 (o232): a real exit north out of a ravine; a height and path question (heights_hand HS.683), not a wall. Not in this branch. Pictures: ../storage/tmp/walls/before1..3 (arch).
 
 Capture rooms: 113179
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1031_tower_hills.json; BUT stage_note: acceptance 2026-11-20: broken, see the recor
+- the branch field was: mapedit/pack-1119

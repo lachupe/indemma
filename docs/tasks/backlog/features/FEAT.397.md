@@ -6,8 +6,6 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: f626ecfe2 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.397 — Chest models from the item pictures, matched to the room lines by their words
@@ -97,3 +95,9 @@ Blockers / unverified: facing seen in a picture; sizes (heights 0.55 / 0.55 / 0.
 | An old and rickety wooden chest stands in a forgotten corner. | chest_rickety |
 | There are five wooden crates here. | chest_crate |
 | There are two wooden crates here. | chest_crate |
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: f626ecfe2 (2026-11-28) names it; nothing reopened it (ticket cleanup 2026-12-01)

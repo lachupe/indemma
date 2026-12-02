@@ -6,8 +6,6 @@ priority: "P2"
 area: "review/bake"
 legacy_id: "FEAT.164"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 932432377 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.164 — BAKE.5 verdict 1 — bridges' arches and held decks: computed once by the bake on the final land, read by the client
@@ -63,3 +61,9 @@ floor is the room's heights.json floor, the old rule sampled the land at the rec
 trial (no verdict) arches none. room_fingerprint --kit (and --around the three bridges) 0 of 3005 / 2817 rooms differ;
 space_dump --all 0 differences (the fingerprint does not see BridgeArch's bend). Python deck_held() on the shipped settle
 input holds the same 3 of 34 bridges as MapLayout.deck_held() did.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 932432377 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

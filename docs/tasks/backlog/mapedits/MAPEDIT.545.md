@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b166ea7727a1a086bb7cc13712e8edb4"
 requested_at: "2026-11-09T23:00:59Z"
-stage: "shots"
-stage_note: "already on main, evidence in the record (map-edit worker 2026-12-01)"
 ---
 
 # MAPEDIT.545 — this room is broken, needs to be a proper pier or dock, not a square watery room
@@ -86,3 +84,9 @@ Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): main already does it
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main, evidence in the record (map-edit worker 2026-12-01)

@@ -346,7 +346,7 @@ def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
         found += [(r["path"], f"{r['id']}: {what}") for what in mmapper_problems(body)]
         if "stage" in r and r["stage"] not in STAGES:
             found.append((r["path"], f"{r['id']} has the unknown stage {r['stage']!r}; one of {', '.join(STAGES)}"))
-        for field in ("branch", "stage_note", "landed"):
+        for field in ("branch", "stage_note", "landed", "proven", "verified_before"):
             if field in r and not isinstance(r[field], str):
                 found.append((r["path"], f"{r['id']}: `{field}` must be a string"))
     return found
@@ -359,7 +359,9 @@ def evidence_problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, st
     for r in rows:
         if r["status"] in FINAL:
             continue
-        if r.get("stage") in LANDED_STAGES:
+        if r.get("stage") == "user" and r.get("verified_before") == VERIFIED_BEFORE:
+            pass
+        elif r.get("stage") in LANDED_STAGES:
             problem = landed_problem(root, r)
             if problem:
                 found.append((r["path"], f"{r['id']} is at stage {r['stage']} but {problem} (FIX.791)"))
@@ -435,6 +437,29 @@ class StageRefused(ValueError):
 LANDED_STAGES = ("shots", "live", "user")
 SWEEP_NOTE = re.compile(r"^\s*(triage|likely[- ]?fixed)|names it|already on main", re.I)
 LANDED_FIELD = re.compile(r"^([0-9a-f]{7,40}) (\d{4}-\d\d-\d\d)$")
+# `proven: "<sha> <day> <test>[,<test>]"`: the tests the record itself names passed on main at <sha>, written only by
+# tools/verify_tickets.py prove; it stands for `landed:` and for pictures, never for a map edit (a room needs its pictures).
+PROVEN_FIELD = re.compile(r"^([0-9a-f]{7,40}) (\d{4}-\d\d-\d\d) (\S+)$")
+
+
+def is_ancestor(root: Path, sha: str, ref: str = "HEAD") -> bool | None:
+    """Whether `sha` is an ancestor of `ref`; None outside a git checkout (a test's scratch folder: only the form counts)."""
+    inside = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-inside-work-tree"], capture_output=True, text=True)
+    if inside.returncode != 0:
+        return None
+    return subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", sha, ref], capture_output=True).returncode == 0
+
+
+# The 12 tickets the user's page held as picture-verified when FIX.791 landed keep stage user under this one-time marker
+# (the coordinator's decision, 2026-12-02, under the user's rule that only verified tickets reach the page): written once
+# by tools/unstage_sweeps.py, by no other tool, and accepted at stage user only.
+VERIFIED_BEFORE = "2026-12-02"
+
+
+def proven(root: Path, row: dict, ref: str = "HEAD") -> bool:
+    """The record carries a test proof (verify_tickets.py prove) on an ancestor of `ref`, and is no map edit."""
+    match = PROVEN_FIELD.match(str(row.get("proven", "")))
+    return bool(match) and row.get("kind") != "mapedit" and is_ancestor(root, match[1], ref) is not False
 
 
 def landed_problem(root: Path, row: dict, ref: str = "HEAD") -> str | None:
@@ -442,27 +467,29 @@ def landed_problem(root: Path, row: dict, ref: str = "HEAD") -> str | None:
     Outside a git checkout (a test's scratch folder) only the form is checked."""
     value = row.get("landed")
     if not value:
-        return "has no `landed:` (only a landed commit's `Fixes:` trailer sets it: tools/land_stages.py)"
+        if proven(root, row, ref):
+            return None
+        return ("has no `landed:` (only a landed commit's `Fixes:` trailer sets it: tools/land_stages.py) nor a test proof"
+                " (`proven:`, tools/verify_tickets.py prove)")
     match = LANDED_FIELD.match(str(value))
     if not match:
         return f"`landed: {value}` is not `<sha> <day>`"
-    inside = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-inside-work-tree"], capture_output=True, text=True)
-    if inside.returncode != 0:
-        return None
-    ancestor = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", match[1], ref], capture_output=True)
-    return None if ancestor.returncode == 0 else f"`landed: {value}` names no ancestor of {ref}"
+    return None if is_ancestor(root, match[1], ref) is not False else f"`landed: {value}` names no ancestor of {ref}"
 
 
 def stage_refusal(root: Path, row: dict, stage: str, note: str | None, pictures: list[str] | None) -> str | None:
     """Why `stage` may not be set on the record (None when it may): FIX.791's gate."""
     if note and SWEEP_NOTE.search(note):
         return f"the note {note[:60]!r} is a sweep's word (triage, likely-fixed, names it, already on main): no evidence"
+    if stage == "user" and row.get("verified_before") == VERIFIED_BEFORE:
+        return None
     if stage in LANDED_STAGES:
         problem = landed_problem(root, row)
         if problem:
             return f"stage {stage} {problem}"
-    if stage == "user" and not pictures:
-        return "stage user only from tools/verify_tickets.py apply: a pass verdict with its pictures"
+    if stage == "user" and not pictures and not proven(root, row):
+        return ("stage user only from tools/verify_tickets.py apply (a pass verdict with its pictures) or, for a ticket"
+                " that is no map edit, prove (its named tests pass on main)")
     return None
 
 
@@ -486,14 +513,18 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
 
 
+def set_field(root: Path, row: dict, field: str, value: str) -> None:
+    path = root / row["path"]
+    head, front, rest = path.read_text().split("---", 2)
+    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != field]
+    lines.append(f"{field}: {json.dumps(value)}")
+    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+
+
 def set_landed(root: Path, row: dict, value: str) -> None:
     """Write `landed: "<sha> <day>"`, the evidence that a landed commit's `Fixes:` trailer names this record (FIX.791).
     Only tools/land_stages.py writes it; `stage none` keeps it (a landing happened even when the stage is taken back)."""
-    path = root / row["path"]
-    head, front, rest = path.read_text().split("---", 2)
-    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != "landed"]
-    lines.append(f"landed: {json.dumps(value)}")
-    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    set_field(root, row, "landed", value)
 
 
 def assign(root: Path, row: dict, number: int) -> str:

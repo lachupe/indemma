@@ -1,13 +1,11 @@
 ---
 id: "FIX.190"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.190"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.190 — Closing the game takes about 10-13 s with a frozen window (quit-time drains and joins)
@@ -367,3 +365,10 @@ Fixed:
 Regression: `tests/io_queue_smoke.gd` (g).
 Unverified: the real quit during a cache save (a live window); the warm-up line on a start out of sight.
 Next action: the user quits, starts twice with the window in view: the warm-up says "from the caches".
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

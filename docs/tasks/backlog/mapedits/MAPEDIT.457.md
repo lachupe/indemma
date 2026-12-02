@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "dfb27cba9a38df381342da3417e96691"
 requested_at: "2026-11-07T01:06:44Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.457 — exit west looks totally walkable
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): closed side line mapedit457-small-hill-west (cliff) in data/overlays/sides_hand.json: Small Hill's west, the drop to the Greyflood its words name. Drawn after the next bake. Undo: drop the line. Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

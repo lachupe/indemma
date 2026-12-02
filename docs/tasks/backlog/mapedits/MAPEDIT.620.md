@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "75c9054d42c86c7eca88cd33b94b1181"
 requested_at: "2026-11-13T19:33:21Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_fornost_road.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco"
 ---
 
 # MAPEDIT.620 — place some sort of entrance with crack type entrance in the NORTH WEST corner of the room. Keep the 
@@ -105,3 +102,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > OW. north west is not as in a ROOM north west of this one. There, north of thje bridge, it should be a CASTLE. In this listeral room, norther western corner should have a small entrance to the dungeon. Open cave.
 
 Capture rooms: 116953
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_fornost_road.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco
+- the branch field was: mapedit/pack-1119

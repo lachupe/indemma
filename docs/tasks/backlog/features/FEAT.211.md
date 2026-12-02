@@ -6,8 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 709a0b5c0 (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.211 — 92 open ways between two open-land stone faces get no kit record from side_compose, so the client still draws them
@@ -67,3 +65,9 @@ Implemented: side_kits.way_in(): a Portal's way in from the open land into built
 Validation: side Python tests, quick gate; scratch side pass failures 0; five smokes with the scratch bin; census; captures
 Next action: land with the bake
 Blockers / unverified: none
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 709a0b5c0 (2026-11-09) names it; nothing reopened it (ticket cleanup 2026-12-01)

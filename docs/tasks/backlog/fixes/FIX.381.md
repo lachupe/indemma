@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 3ac971af3 (2026-11-07) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.381 — Sides: no bake mouth recess or frame where an openings model stands
@@ -53,3 +51,9 @@ Blockers / unverified: none
 ## Note 2026-11-17 (ticket housekeeping)
 
 Possibly superseded by FEAT.224's decision of 2026-11-11 to drop the runtime model path: to confirm before closing. Status unchanged.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 3ac971af3 (2026-11-07) names it; nothing reopened it (ticket cleanup 2026-12-01)
