@@ -63,7 +63,9 @@ func run() -> void:
 	var by: PackedStringArray = []
 	for key: Variant in keys:
 		by.append("%s %d" % [key, counts[key]])
-	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), ((sides as Dictionary)["rows"] as Dictionary).size(), ", ".join(by), out, (Time.get_ticks_msec() - started) / 1000.0])
+	var side_rows: int = ((sides as Dictionary)["rows"] as Dictionary).size()
+	print("bake_ways: %d rooms' ways, %d side ways (%s) -> %s (%.1f s)" % [ends.size(), side_rows, ", ".join(by), out,
+		(Time.get_ticks_msec() - started) / 1000.0])
 	quit(0)
 
 ## The "sides" section (FIX.794 step 1): {"schema", "rows": {edge key: row}} of every way through a side, WaySides.rows() of the edge
