@@ -1,0 +1,68 @@
+---
+id: "FIX.785"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.785 — A house with no seat gets no model: the bake drops a hand-named house model silently (7 rows: 21446 the elven boathouse, 972, 1151, 18265, 5284, 7816, 110813)
+## Goal and scope
+
+The user (REQ-49, relayed by the Coordinator 2026-12-02): "We generated a nice elven boathouse and I saw it placed in game. Now it's gone
+again. WTF. FABLE THIS TOO". Found in the FIX.659 pictures (972 west: no hut at all) the same night.
+
+bake/building_fronts.py seats a house front by one rule (ADR 0163): outside its doorway, slid along the side, else "inside, against the wall",
+else the row's `no_ground` and NO model (FIX.659's last resort). On main 925d2c9e6 seven rows of 289 stand no model (mouth_seats.json):
+
+| row | piece | size | why (the row's `no_ground`, after "no spot outside ...: ") |
+|---|---|---|---|
+| 21446:east | house (the elven boathouse, REQ-49) | 10 x 8 | outside: another's land (water); inside: water under the model |
+| 18265:west | house (hand 3.85 x 2.1) | | inside: no footprint (2.1 deep is under LEAST 4.0) |
+| 5284:north | tower (hand 8 x 8) | | both: another's land (a walk, a door or a stand area) |
+| 7816:east | hut (hand 7.2 x 6.62) | | both: it would make a cliff of its own (14.0 / 12.4 down) |
+| 1151:east | house (Shelter, hand 10.4 x 10.38) | | inside: the room's core lies 1.0 from its side |
+| 972:west | hut (A Small Hut) | 7.2 x 5.63 | inside: the room's core lies 1.0 from its side |
+| 110813:south | hut (Rundown Entryway) | 7 x 6 | inside: another's land (MAPEDIT.1321 gives the room half a cell more) |
+
+The user sees a house he saw before vanish with no word anywhere: the class is "the bake drops a front's model silently".
+
+## Acceptance
+
+- One rule at the source (the Coordinator, 2026-12-02): the bake never drops a house front's model silently. It seats it, or the bake's
+  check fails naming the row and its reason (a release with a dropped front does not land).
+- How it seats the seven is a design call (Fable, through the Coordinator): see "Question for the user".
+
+## Question for the user
+
+Decided by Fable while the user is away (the user: "For decisions contact fable"). Options, recommended first:
+(a) Seat in order: outside, slid, inside against the wall, then inside at smaller shares down to the piece's own least size, then a seat
+    in the room's middle with the room's walks laid round it; a front whose kind belongs on water (a boathouse, a mill, a pier house: its
+    words) takes water under it. What still finds none fails the bake's check with its reason.
+(b) Only fail the check (no new seats): every such row becomes a map edit or a smaller hand size before the release lands.
+
+- <Behavior or invariant distinguishing success.>
+- <Compatibility requirement when relevant.>
+
+## Validation
+
+<Named development check; quick-gate invocation; broader verifier/visual/live
+follow-up if required. NO SLOT is incomplete, never a pass.>
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>
