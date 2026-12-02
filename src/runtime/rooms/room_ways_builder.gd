@@ -295,7 +295,7 @@ static func view_ground(view: MapRoomView) -> Callable:
 	return func(at: Vector2) -> float:
 		if not view.ground_facts.has_relief():
 			return NAN
-		return CaveRoomField.height_in(view, RoomGroundFrame.from_ground(view, Vector3(at.x, 0.0, at.y)))
+		return GroundHeight.in_room(view, RoomGroundFrame.from_ground(view, Vector3(at.x, 0.0, at.y)))
 
 ## How far the way `direction` of `view` was set down into the ground from its anchor's height (build(), sunk()); the
 ## lid over it follows (RoomExits.build_vertical_door()). The view's meta, with the direction (the bake-hashed ExitLines reads it).
@@ -319,7 +319,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	var fit: float = least
 	var shift := Vector2(0.0, front)
 	var tall: float = HEAD_TALLEST; var found: bool = false
-	var ground_of: Callable = func(at: Vector3) -> float: return CaveRoomField.height_in(view, RoomWays.in_room(direction, anchor, at))
+	var ground_of: Callable = func(at: Vector3) -> float: return GroundHeight.in_room(view, RoomWays.in_room(direction, anchor, at))
 	while tall > box.size.y * least and not found:
 		var trial: float = tall / maxf(box.size.y, 0.001)
 		var wide: float = box.size.x * trial
@@ -340,7 +340,7 @@ static func head_model(view: MapRoomView, piece: String, direction: String, anch
 	node.mesh = mesh
 	node.basis = Basis(Vector3.UP, PI) * Basis.from_scale(Vector3.ONE * fit)
 	var middle := Vector3(shift.x, 0.0, shift.y + box.size.z * fit * 0.5)
-	var ground: float = CaveRoomField.height_in(view, RoomWays.in_room(direction, anchor, middle))
+	var ground: float = GroundHeight.in_room(view, RoomWays.in_room(direction, anchor, middle))
 	node.position = Vector3(shift.x + box.get_center().x * fit, ground - box.position.y * fit - HEAD_SINK, shift.y + box.end.z * fit)
 	WayModel.seat_head(node, box, piece, ground_of, HEAD_SINK)
 	node.set_meta("head_scale", fit)

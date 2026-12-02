@@ -80,12 +80,6 @@ static func attach(view: Node, field: CaveRoomField) -> void:
 static func of(room: Node) -> CaveRoomField:
 	return room.get_meta(META) as CaveRoomField if room != null and room.has_meta(META) else null
 
-## The ground under `local` in `room`: a shell's own floor, else what GroundHeight says. Outside GroundHeight, which the bake's steps run:
-## a shell is the game's drawing, and the bake's outputs do not depend on it.
-static func height_in(room: Node, local: Vector3) -> float:
-	var field: CaveRoomField = of(room)
-	return field.floor_at(local.x, local.z) if field != null else GroundHeight.in_room(room, local)
-
 ## Whether something `radius` round at `point` would stand in the rock of a room with a field.
 static func in_rock(room: Node, point: Vector3, radius: float) -> bool:
 	var field: CaveRoomField = of(room)

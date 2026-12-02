@@ -10,7 +10,7 @@ const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
 
 ## Ground height at a point of the side being built: where it stands in the room (`segment`).
 static func ground_here(view: MapRoomView, point: Vector3) -> float:
-	return CaveRoomField.height_in(view, view.segment * point)
+	return GroundHeight.in_room(view, view.segment * point)
 
 ## The basis the room's Ground is drawn at in the view's own frame (`ground`): a mild miniature's scale east and north
 ## (ReliefScale, `relief` under 1) turned back, so that Ground is at the land's scale; the view's own for any other room.
