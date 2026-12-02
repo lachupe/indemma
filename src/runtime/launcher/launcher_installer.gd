@@ -738,6 +738,9 @@ func hash_of(path: String, file_named: String) -> String:
 		chunks += 1
 		if chunks % HASH_CHUNKS_PER_FRAME == 0:
 			await LauncherSource.next_frame()
+	# Closed here, not when the paused function's frame is freed: Windows refuses to rename an open file, and the caller
+	# renames this one at once (FIX.760: every file hashed over several frames was refused under Wine).
+	file.close()
 	return context.finish().hex_encode()
 
 
