@@ -239,7 +239,7 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 		"barred":
 			by["leaf"] = "a door of bars (look barred)"
 			return {"leaf": "iron_gate"}
-	by["leaf"] = "no kit wall, nothing natural: a plain plank door between posts (RoomDoors.build_box_doorway())"
+	by["leaf"] = "no kit wall, nothing natural: a plain plank door between posts (WayObject.leaf_node())"
 	return {"leaf": "plank"}
 
 ## The leaf in a kit wall's doorway arch (RoomDoors.hang_arch_leaf()): a plug boulder of a vast place, cut branches, a clump of growth

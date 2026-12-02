@@ -150,7 +150,7 @@ static func window_transform(face_row: Dictionary) -> Transform3D:
 ## (A frame on an open way stands on the lower of the two faces' floors; WayObject draws no frame yet.)
 func stand_on(ground: Callable) -> void:
 	var height: float = float(ground.call(position)) if ground.is_valid() else NAN
-	position.y = height if is_finite(height) else 0.0
+	position = Vector3(position.x, height if is_finite(height) else 0.0, position.z)
 
 ## What fills face `f`'s window of `row`, given the way's state from either room: `open` (MUME says the door is open, or the way has no
 ## door) and `found` (either face's room has found it).

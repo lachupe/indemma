@@ -624,12 +624,28 @@
     "src/shared/map/way_records.gd:sides"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*(\\b(FaceCover|DoorLeafDispatch|FenceDoors|GrowthDoorway|InlayDoor|CaveRubble|BurrowDoor|DoorSlab)\\.|\\bRoomDoors\\.(build_doorway|build_box_doorway|hang_\\w+|dress_\\w+)\\(|\\bRoomHedges\\.build_gate\\(|\\.name\\s*=\\s*\"(DoorLeaf|DoorLeafB|DoorLeafPair|DoorFrame)\")",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/way_lid.gd",
+      "src/runtime/rooms/gem_ring_gate.gd",
+      "src/runtime/rooms/room_exits.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.794 step 2"
+    }
+   ],
    "guards": [
-    "tests/way_object_smoke.gd"
+    "tests/way_object_smoke.gd",
+    "tests/way_object_rows_smoke.gd"
    ],
    "drawn_check": "tests/way_object_smoke.gd (meshes and colliders in the window by state, from both faces; a find clears the cover at once)",
-   "ticket": "FIX.794 step 2 slice 1 (WayObject against a fixture; the row's writer is way.side, Cities'). Slice 2 deletes the old drawers: RoomDoors' leaves, FaceCover, EntranceModels' leaf parts, FenceDoors",
+   "ticket": "FIX.794 step 2: WayObject is the one drawer of a side way's leaf and cover; the old drawers (RoomDoors' leaves, FaceCover, DoorLeafDispatch, FenceDoors' gates, GrowthDoorway, InlayDoor, CaveRubble, BurrowDoor, DoorSlab, RoomHedges.build_gate, DoorArch's swap) deleted in slice 2c. Allowed: a way end's lid and a model's own leaves (WayLid, GemRingGate, RoomExits' hatch)",
    "state": "open"
   },
   {
@@ -717,8 +733,7 @@
    "readers": [
     "src/runtime/world/building_front.gd",
     "src/runtime/rooms/room_exits.gd",
-    "src/runtime/rooms/cave_mouth.gd",
-    "src/runtime/rooms/inlay_door.gd"
+    "src/runtime/rooms/cave_mouth.gd"
    ],
    "game_reads": [
     "along",
