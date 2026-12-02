@@ -279,12 +279,11 @@ def hand_caps(path=None):
     except OSError:
         return {}
     out = {}
-    for sid, sp in spaces.items():
-        key = sid if sid.startswith("space:") else "space:" + sid
+    for sid, sp in spaces.items():         # keyed as the edge table's portal `space` is (the layer's own id)
         if float(sp.get("model_scale", 1.0)) != 1.0:
-            out[key] = None
+            out[sid] = None
         elif "model_height" in sp:
-            out[key] = float(sp["model_height"])
+            out[sid] = float(sp["model_height"])
     return out
 
 
