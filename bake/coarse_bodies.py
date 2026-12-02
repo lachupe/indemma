@@ -34,7 +34,7 @@ from collections import Counter, defaultdict
 from bake import desolation, drawn_sides, landform_field
 from bake import vocab
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 # compass: side name -> (dx, dy) of the cell across, y north; toward = the angle ridge_areas() takes (0 east, 90 north)
 SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOWARD = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}

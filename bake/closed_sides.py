@@ -53,7 +53,7 @@ OVERLAYS = os.path.join(os.path.dirname(HERE), "data", "overlays")
 LAYERS = ("readings_sides.json", "readings.json", "layout_hand.json")      # MapOverlay.DEFAULTS' layers with side_kinds, lowest first
 
 # The numbers the client keeps for its look (src/runtime/ground/cliff_side.gd; tests/test_closed_sides.py keeps them equal)
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 HALF = CELL / 2.0
 CLIFF_ALONG = (-6.0, -3.0, 0.0, 3.0, 6.0)
 CLIFF_POINTS = 4

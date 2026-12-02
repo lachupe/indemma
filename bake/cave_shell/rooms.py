@@ -16,7 +16,7 @@ from dataclasses import dataclass, field, replace
 from bake.cave_shell import space, tone, ways
 from bake.mapxml import default_map, read_map
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 
 
 @dataclass(frozen=True)

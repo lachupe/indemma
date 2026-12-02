@@ -86,7 +86,7 @@ SWEEP_FILES = ('docs/tasks/sockets/map-sweep.md', 'origin/docs/map-sweep:docs/ta
                'origin/docs/prominence:docs/tasks/sockets/prominence.md')
 PROMINENCE = ('docs/tasks/sockets/prominence.md', 'origin/docs/prominence:docs/tasks/sockets/prominence.md')
 USER_NOTES = os.path.join(STUDIES, 'user-notes.json')
-CELL = 16.0                 # metres a cell (the design note 4.2)
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; metres a cell (the design note 4.2))
 APRON = 0.5                 # metres each side
 FILL_MIN = 0.9              # the footprint's least share of the bed's room, per axis (rule 7)
 FILL_MAX = 1.02

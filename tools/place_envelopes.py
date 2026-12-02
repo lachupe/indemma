@@ -33,6 +33,7 @@ import argparse
 import collections
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -46,7 +47,7 @@ BRIEFS = os.path.join(ROOT, 'data', 'world', 'special_places_briefs.jsonl')
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'places_envelopes.json')
 MAP = store_paths.map_path()
 NOTE = 'envelope (tools/place_envelopes.py, FEAT.29)'
-ROOM = 16.0                      # Grid.SIZE: a room's side in world units
+from bake.grid import CELL_UNITS as ROOM  # noqa: E402  (FIX.800: the one home; Grid.SIZE: a room's side in world units)
 
 # OverlaySchema's vocabulary of the field `envelope` (ENVELOPE_*); kept the same there.
 PRESETS = ('cavern', 'hall', 'chasm')
@@ -245,7 +246,8 @@ def valid_side(side, entry):
         if part == 'edge':
             continue
         if part == 'recesses':
-            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= RECESSES_MOST:
+            # a whole number, as OverlaySchema reads it (JSON's 2.0 is 2; FIX.800 step 6 found this copy refusing it)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value != int(value) or not 0 <= value <= RECESSES_MOST:
                 return 'side %s recesses %r' % (side, value)
         elif part == 'door':
             if value not in DOORS:

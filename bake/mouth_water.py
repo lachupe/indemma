@@ -22,7 +22,7 @@ import os
 
 import numpy as np
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 BANK_STEP = 1.0                                     # units between the seats tried along the side and out from it
 UNDER = "under"                                     # mouth_land.UNLAID's keys of the exclusions
 FALLS = "falls"

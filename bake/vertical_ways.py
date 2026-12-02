@@ -34,7 +34,7 @@ HOLE_STEP = 0.1
 OPENING_R = HOLE_REACH + HOLE_MARGIN     # the radius of the disc a way down's opening needs on its plate
 BEARINGS = 32
 STUB_RADIUS = 6.0
-GRID = 16.0           # Grid.SIZE: units a cell
+from bake.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
 
 # --- RoomWays and RoomLayout, mirrored ---------------------------------------------------------------------------------------------
 SIZES = {"ladder": (1.4, 1.3), "rope": (1.2, 1.4), "rope_ladder": (1.4, 1.2), "trapdoor": (1.6, 1.4), "climb": (2.2, 1.3), "hole": (2.0, 2.0),

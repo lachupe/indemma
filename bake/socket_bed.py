@@ -41,7 +41,7 @@ from bake.common import PROJECT
 from bake.surface_recipe import CLASS_OF
 
 UP_WAY = 2.0            # units: a way up from a room stands this over it (surface_io.UP_WAY, planes_faces.STEP_DEFAULT)
-CELL = 16.0             # units a cell
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; units a cell)
 BORDER = 0.5            # units: the bed's apron round the gem's footprint, each side
 ROUND = 1.0             # units: the bed's corners rounded by this (no square corner cut into the land)
 MOUNTAIN_SHARE = 0.8    # the most of its cells a gem takes in the mountains (the user, 2026-11-15)

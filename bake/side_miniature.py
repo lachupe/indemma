@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 import os
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 MINI_KINDS = ("miniature", "portal")             # the table's frame kinds that are miniatures
 NATURAL_ICONS = ("", "cave", "shaft", "stair", "thicket", "waymark")     # a portal whose icons are all these is a cave's mouth, no built miniature
 MARGIN = 3.0            # units: a side's line this near the footprint stands on it (the census's OFF_LINE: a side's band reaches about this far)
@@ -92,7 +92,7 @@ def load(world, table, overlays_dir, found=None):
     return world
 
 
-LEVEL_HEIGHT = 4.6      # Grid.LEVEL_HEIGHT: a storey, at the room's scale
+from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey, at the room's scale)
 OPEN_FAMILY = "perch"   # an open space (MapLayout.in_open_space()): its rooms stand off each other's level on the land, all on one storey
 STEP_CLEAN = 0.15       # a lift off the entrance's within this share of a storey of a whole storey is that storey; else unknown
 

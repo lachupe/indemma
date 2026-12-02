@@ -76,7 +76,7 @@ from bake import grid
 from bake.water_verdict import DOCK_WORDS
 
 SCHEMA = 3                   # 2: the storey plane (FEAT.231, the land cut at the storey shown); 3: the kind SHELL and the shells (FIX.652)
-LEVEL_HEIGHT = 4.6           # Grid.LEVEL_HEIGHT: a storey's step
+from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 PER = grid.FINE              # points a cell, as side_frames.flat_ground() and height_fine
 SPREAD = 2 * PER             # points a room's floor reaches past its rectangle (side_frames.SPREAD)
 TERRACE = PER // 2           # points of land a storey's drop takes past the spread

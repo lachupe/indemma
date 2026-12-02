@@ -246,7 +246,7 @@ def refusals(registry: dict, diff: str, messages: str, root: str = ROOT) -> list
                     out.append("%s: %s is a copy of %s and this branch changes it: the owner is %s. Fix it there and "
                                "delete this copy (%s), or say why in a commit line `Duplicate-touched: %s: <reason>`"
                                % (row["id"], rel, row["sees"], row["owner"], forbid.get("removed_by", row["ticket"]), row["id"]))
-    return out
+    return list(dict.fromkeys(out))  # two mirrors in one file refuse once
 
 
 def main(argv: list[str] | None = None) -> int:

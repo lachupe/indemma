@@ -36,7 +36,7 @@ const BASE: float = -0.35
 ## The relief's grid, in rooms: a sample every other room is fine enough for ridges hundreds of
 ## units away, and keeps a range under the budget's few thousand triangles.
 const RELIEF_STEP: int = 2
-const ROOM: float = 16.0
+const ROOM: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 ## Colours: the tiles' own, so a range continues the ground it stands on; stone for the ruins.
 const MOUNTAIN_COLOR: Color = Color("80827e")
 const STONE_COLOR: Color = Color("807d78")

@@ -32,7 +32,7 @@ import house_models  # noqa: E402
 import house_spaces  # noqa: E402
 from bake import town_houses  # noqa: E402
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled
 PAD = 2.0                       # building_fronts SIDE_PAD, BACK_PAD: the land laid reaches this far round the model
 SLIDES = (0.0, -1.0, 1.0, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0)      # units along the side

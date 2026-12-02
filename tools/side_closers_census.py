@@ -85,11 +85,11 @@ FALLS = ("fall_air", "drop")   # the header's held reasons of a fall's open air 
 CLOSERS = ("pieces", "pieces_other", "twin", "model", "canopy", "shell", "city", "interface", "land", "face", "flush", "open_floor", "stated_open",
            "bridge", "mouth", "water")
 SIDES = ("west", "north", "east", "south")
-CELL = 16.0                 # Grid.SIZE: units a cell
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
 TILE = 64.0                 # SidePieces.TILE
 CLOSES_BIT = 0x80           # SidePieces.CLOSES_BIT: the piece closes its side
 COVER_MOST, ACROSS = chk.COVER_MOST, chk.ACROSS       # the stage's rule (bake/side_checks.py on_line(), holder_stands())
-STOREY = 4.6                # Grid.LEVEL_HEIGHT
+from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
 STACK_SHARE = 0.8           # share of the smaller rectangle another covers to be drawn on it
 STACK_FLOOR = 2.3           # floors closer than this (half a storey) are one floor
 LINE_EPS = 0.02             # cells: two rectangles' sides on one line

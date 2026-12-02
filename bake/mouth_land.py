@@ -53,12 +53,12 @@ RAISING = ("rock_face", "outcrop", "fissure", "hump")
 ROCK = ("rock_face", "outcrop", "fissure")          # the values that are rock (cut faces, rock paint); a hump is earth
 BANK = "bank"                                       # an opening in a water room's shore: no stamp, a terrace at the water's level (lay_bank())
 SEATED = RAISING + (BANK,)                          # the values this stage seats (mouth_seats.json; CaveMouth.SEATED)
-LEVEL_HEIGHT = 4.6                                  # src/shared/*/grid.gd LEVEL_HEIGHT
+from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; src/shared/*/grid.gd LEVEL_HEIGHT)
 RISE = LEVEL_HEIGHT * 0.66                          # units: the land behind the way stands this far over the floor (CaveMouth.RISE)
 LIP = 1.0                                           # units: the land just past the room's edge stands at most this over its floor
 TOLERANCE = 0.1                                     # units: the land is stored in half floats
 
-CELL = 16.0                                         # units to a cell
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; units to a cell)
 FOOT_MID = 3.4                                      # units past the side where the foot line stands on average ...
 FOOT_SHARE = 0.4                                    # ... wandering by this share of face_line's meander (3.5 units): 2.0 to 4.8 past
 FOOT_LEAST = 1.8                                    # units: nothing is raised nearer the side (the front stays at the floor)
