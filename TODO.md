@@ -41,6 +41,12 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1246](docs/tasks/backlog/mapedits/MAPEDIT.1246.md) wrong cave used for the entrance - it should be that one cave with two openings (open, P1)
 - [MAPEDIT.1299](docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon, (open, P1)
 - [MAPEDIT.1320](docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not… (open, P1)
+- [MAPEDIT.1322](docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1)
+- [MAPEDIT.1323](docs/tasks/backlog/mapedits/MAPEDIT.1323.md) single door in the middle of the field. Read the rooms, there should be a fence or something (open, P1)
+- [MAPEDIT.1324](docs/tasks/backlog/mapedits/MAPEDIT.1324.md) Still no walls covering space left and right from this entrance into the cave (open, P1)
+- [MAPEDIT.1325](docs/tasks/backlog/mapedits/MAPEDIT.1325.md) western room needs to block exitns north and south. This is an instance icon, it has to take care of (open, P1)
+- [MAPEDIT.1326](docs/tasks/backlog/mapedits/MAPEDIT.1326.md) Mmmm the small houses do not cover the sides as good as we need it. Add fences or somethng? N and W (open, P1)
+- [MAPEDIT.1327](docs/tasks/backlog/mapedits/MAPEDIT.1327.md) Look at this, the houses do not cover the sides they are no approachable from at all. The map is not (open, P1)
 - [MAPEDIT.1328](docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to (open, P1)
 - [MAPEDIT.1329](docs/tasks/backlog/mapedits/MAPEDIT.1329.md) there could be more ruins (open, P1)
 - [MAPEDIT.1330](docs/tasks/backlog/mapedits/MAPEDIT.1330.md) this room must ne higher and actually above previous, its a tower (open, P1)
@@ -65,14 +71,4 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2664 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=35; open=1103; parked=17; superseded=154.
-- [MAPEDIT.1322](docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1)
-- [MAPEDIT.1323](docs/tasks/backlog/mapedits/MAPEDIT.1323.md) single door in the middle of the field. Read the rooms, there should be a fence or something (open, P1)
-- [MAPEDIT.1324](docs/tasks/backlog/mapedits/MAPEDIT.1324.md) Still no walls covering space left and right from this entrance into the cave (open, P1)
-- [MAPEDIT.1325](docs/tasks/backlog/mapedits/MAPEDIT.1325.md) western room needs to block exitns north and south. This is an instance icon, it has to take care of (open, P1)
-- [MAPEDIT.1326](docs/tasks/backlog/mapedits/MAPEDIT.1326.md) Mmmm the small houses do not cover the sides as good as we need it. Add fences or somethng? N and W (open, P1)
-- [MAPEDIT.1327](docs/tasks/backlog/mapedits/MAPEDIT.1327.md) Look at this, the houses do not cover the sides they are no approachable from at all. The map is not (open, P1)
-
-More: `python3 tools/task_index.py list --priority=P1`.
-
-Accounting: 2649 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=36; open=1087; parked=17; superseded=154.
+Accounting: 2670 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=36; open=1108; parked=17; superseded=154.
