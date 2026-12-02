@@ -504,6 +504,39 @@
    "state": "settled"
   },
   {
+   "id": "way.height",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey",
+   "stage": "6 game",
+   "owner": "src/shared/map/room_ways.gd:reach_of",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/cave_shell_ways.gd",
+    "src/runtime/rooms/room_ceiling.gd",
+    "src/runtime/rooms/room_exits.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "RoomWays\\.reach\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 round 4 (a way's height is RoomWays.reach_of() less the floor it stands on, RoomWays.FLOOR_RISE, set once by CaveShellWays.on_floor(); CaveShellWays.seat()'s own floor read deleted)"
+    }
+   ],
+   "guards": [
+    "tests/stairs_smoke.gd"
+   ],
+   "drawn_check": "tests/stairs_smoke.gd (a way up reaches one storey, measured on the built pieces)",
+   "ticket": "FIX.795 round 4 (a way's height on a cave shell's floor; the land's sunk() height stays RoomWaysBuilder.way_floor(), next slice)",
+   "state": "settled"
+  },
+  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
