@@ -746,7 +746,7 @@ def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
     sides, runs, reasons, kits = {}, {}, Counter(), Counter()
-    edges = side_miniature.unbodied(world, [dict(e, kind="closed", void=True) if e.get("kind") == "void" else e for e in edges])      # FEAT.216: a miniature's own side is its room's, no land body's; §1: a VOID edge (no destination) is the closed composition
+    edges = side_miniature.land_edges(world, [dict(e, kind="closed", void=True) if e.get("kind") == "void" else e for e in edges])      # FEAT.216: a miniature's own side is its room's, no land body's; §1: a VOID edge (no destination) is the closed composition
 
     def reason(e, code):
         sides[e["key"]] = {"reason": code}

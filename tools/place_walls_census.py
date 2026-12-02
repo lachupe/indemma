@@ -534,7 +534,10 @@ def is_opening(p):
 
 
 def faces_of(key):
-    """The rooms of an edge key ('a:north|b:south', 'a:north|'): the key's faces, the ring keys' none."""
+    """The rooms of an edge key ('a:north|b:south', 'a:north|'): the key's faces, a room's own rest its room ('rest:north/a#0',
+    side_frames.rest_key()), the ring keys' none."""
+    if key.startswith("rest:"):
+        return [key.partition("/")[2].partition("#")[0]]
     return [f.split(":")[0] for f in key.split("|") if ":" in f and not key.startswith("ring:")]
 
 

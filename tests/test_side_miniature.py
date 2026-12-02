@@ -107,13 +107,50 @@ class Held(unittest.TestCase):
         self.assertEqual(smi.on_footprint({}, [(0.0, 0.0)], 1.0), 0.0)
 
 
+class Rests(unittest.TestCase):
+    """FIX.663 (white-square 2463 east, road-to-the-hill 2433 south): a land miniature room's side met by a shorter room across has an edge on the
+    stretch the two share and nothing on the rest; the land pass lays that rest as the room's own wall, side_frames.rests(), as the frames do."""
+
+    def test_every_miniature_side_met_by_a_shorter_neighbour_is_covered_whole(self):
+        long_room = [0.6, 0.6, 0.6, 0.3, 0, 0.3]        # 0.6 wide: its south side runs x 1.1 .. 1.7
+        short_room = [0.6, 0.3, 0.3, 0.3, 0, 0.3]       # under its west half only: x 1.1 .. 1.4
+        rooms = {"w": room(0, 1)}
+        table_world = {"big": long_room, "low": short_room}
+        for rid, row in table_world.items():
+            rooms[rid] = cb.drawn_at(room(1, 1), row)
+        found = {"bake": {"spaces": {"space:m": {"display": "miniature", "family": "patch", "rooms": list(table_world), "footprint": [[1, 1, 0]]}},
+                          "realised": dict(table_world)}}
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        smi.load(world, {"frames": {}, "world": dict(table_world)}, "", found)
+        way = dict(closed("big", "south", "low", "north"), kind="open")
+        edges = smi.land_edges(world, [way])
+        self.assertEqual(smi.land_edges(world, edges), edges, "laid once: a second pass adds no rest")
+        for rid in ("big", "low"):
+            for side in cb.SIDES:
+                ons = [e for e in edges if (e.get("a"), e.get("dir_a")) == (rid, side) or (e.get("b"), e.get("dir_b")) == (rid, side)]
+                if not ons:
+                    continue        # a side with no way: the room's own closed side, laid as any (not this rule's)
+                (p, q) = sorted(cb.corners_of(world["rooms"][rid], side))
+                k = 1 if side in ("north", "south") else 0
+                spans = sorted((min(a[1 - k], b[1 - k]), max(a[1 - k], b[1 - k])) for a, b in (cb.stretch_of(world["rooms"], e) for e in ons))
+                at = p[1 - k]
+                for lo, hi in spans:
+                    self.assertLessEqual(lo - at, 1e-6, "%s %s: bare from %.3f to %.3f" % (rid, side, at, lo))
+                    at = max(at, hi)
+                self.assertGreaterEqual(at, q[1 - k] - 1e-6, "%s %s: bare from %.3f to its end" % (rid, side, at))
+        rest = [e for e in edges if e["key"].startswith("rest:south/big")]
+        self.assertEqual(len(rest), 1)
+        self.assertEqual(rest[0]["kind"], "closed")
+
+
 class OwnSides(unittest.TestCase):
     def test_a_miniature_rooms_side_is_its_own_no_land_bodys(self):
         """The band of rock spikes across Fornost (MAPEDIT.615, FIX.370): a ridge's mark on a miniature room's side laid it at full size on the
         cell's line through the footprint; the mark is dropped, the side is the room's own, at its scale. A land room's body keeps its mark."""
         world = seated()
         own, land = closed("m0", "west", coarse="ridge:x"), closed("w", "west", coarse="ridge:x")
-        out = smi.unbodied(world, [own, land])
+        out = smi.land_edges(world, [own, land])
         self.assertNotIn("coarse", out[0])
         self.assertEqual(out[1]["coarse"], "ridge:x")
         self.assertEqual(sm.scale_of(world, out[0]), 0.3)

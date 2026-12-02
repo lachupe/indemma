@@ -8,7 +8,7 @@ takes on the land, storey 0), the one footprint the client's ground (LayoutLand.
 
 The rules, one function each, read by the side pass (bake/side_compose.py compose(), bake/side_pieces.run()) and the census alike:
   own_side()   an edge with a face that is a room of an in-place miniature is the miniature's own side: laid at the room's scale on its own
-               rectangle (bake/side_small.py), never as a land body's mass on the cell's line (unbodied() drops a LINE_BODIES mark of such
+               rectangle (bake/side_small.py), never as a land body's mass on the cell's line (land_edges() drops a LINE_BODIES mark of such
                an edge): the band of rock spikes across Fornost (3952 north, MAPEDIT.615; 3973, FIX.370) was the ridge and escarpment
                bodies' sides of its rooms, laid at full size on the cell lines through its footprint. Its words, closure and a hand's line
                (bake/side_hand.py hand_of(): side_compose reads them for every room it composes, the frames' storeys too, side_frames.py)
@@ -25,6 +25,7 @@ The rules, one function each, read by the side pass (bake/side_compose.py compos
 from __future__ import annotations
 
 import json
+from collections import defaultdict
 import os
 
 CELL = 16.0
@@ -145,9 +146,14 @@ def own_side(world, e):
     return next((rooms[r] for r in faces(e) if r in rooms), "")
 
 
-def unbodied(world, edges):
-    """`edges` with no land body's mark (BODY_MARKS) on a miniature's own side (own_side()): such a side is composed and laid as the room's own,
-    at its scale on its rectangle. The edge table keeps the mark; every reader of the side pass's edges sees it dropped."""
+def land_edges(world, edges):
+    """The side pass's edges of the land as the miniatures' own sides read them, every reader's one path (side_compose.compose(),
+    side_pieces.run() and their verify):
+    - no land body's mark (BODY_MARKS) on a miniature's own side (own_side()): such a side is composed and laid as the room's own, at its
+      scale on its rectangle. The edge table keeps the mark; every reader of the side pass's edges sees it dropped;
+    - the rest of an in-place miniature room's side past the stretches its ways share, as the room's own wall: side_frames.rests(), the
+      frames' one rest maker (FIX.417), keyed "rest:<side>/<room>#i" (FIX.663: white-square 2463 east's 20 units and road-to-the-hill
+      2433 south's last 5 carried nothing beside their doors, the land pass having no rests). Laid once: a rest already among `edges` stays."""
     if not world.get("mini_rooms"):
         return edges
     out = []
@@ -155,6 +161,52 @@ def unbodied(world, edges):
         if str(e.get("coarse") or "").split(":")[0] in BODY_MARKS and own_side(world, e):
             e = {k: v for k, v in e.items() if k not in ("coarse", "coarse_why")}
         out.append(e)
+    return out + rests_of(world, out)
+
+
+def rests_of(world, edges):
+    """The rests (side_frames.rests()) of the in-place miniatures' rooms drawn on their own rectangles, each deck of them, not on a city's side."""
+    from bake import side_frames          # side_frames reads side_compose, which reads this module
+    from bake import side_city
+    from bake import coarse_bodies as cb
+    rooms = world.get("rooms") or {}
+    here = {r: rooms[r] for r in world.get("mini_rooms") or {} if r in rooms and "rect" in rooms[r]}
+    if not here:
+        return []
+    seen = {e["key"] for e in edges}
+    mine = [e for e in edges if any(r in here for r in faces(e))]
+    city = frozenset(side_city.own_keys(world, edges))
+    rects = {r: room["rect"] for r, room in here.items()}
+    made = [rest for deck in sorted({int(room.get("deck", 0)) for room in here.values()}) for rest in side_frames.rests(here, rects, mine, deck, city)]
+    if not made:
+        return []
+    # rests() reads the stretches of its rooms' own edges; on the land a line also carries edges of rooms that are not the miniature's (a
+    # land room's lone face, another miniature's): their stretch is theirs, the rest stops short of it (14427 east: a twin of such an edge,
+    # held and unseen, T0).
+    taken = defaultdict(list)          # (fixed coordinate index, value, level) -> [(lo, hi)]
+    lines = {(1 if r["dir_a"] in ("north", "south") else 0, round(r["stretch"][0][1 if r["dir_a"] in ("north", "south") else 0], 4)) for r in made}
+    for e in edges:
+        if e.get("dir_a") not in cb.SIDES or e.get("a") not in rooms or any(r in here for r in faces(e)):
+            continue
+        st = cb.stretch_of(rooms, e)
+        if st is None:
+            continue
+        (p, q), k = st, 1 if e["dir_a"] in ("north", "south") else 0
+        if (k, round(p[k], 4)) in lines:
+            taken[(k, round(p[k], 4), cb.level_of(rooms, e))].append((p[1 - k], q[1 - k]))
+    out = []
+    for rest in made:
+        k = 1 if rest["dir_a"] in ("north", "south") else 0
+        (p, q) = sorted(tuple(c) for c in rest["stretch"])
+        left = [(p[1 - k], q[1 - k])]
+        for lo, hi in taken.get((k, round(p[k], 4), cb.level_of(rooms, rest)), ()):
+            left = [part for a, b in left for part in ((a, min(b, lo)), (max(a, hi), b)) if part[1] - part[0] > side_frames.REST_LEAST]
+        for i, (lo, hi) in enumerate(left):
+            st = [[lo, p[1]], [hi, p[1]]] if k == 1 else [[p[0], lo], [p[0], hi]]
+            one = dict(rest, stretch=st, key=rest["key"] if len(left) == 1 and (lo, hi) == (p[1 - k], q[1 - k]) else "%s.%d" % (rest["key"], i))
+            if one["key"] not in seen:
+                seen.add(one["key"])
+                out.append(one)
     return out
 
 

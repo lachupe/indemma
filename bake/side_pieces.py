@@ -748,7 +748,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     `lips`: surface.json's `lips` (bake/ridge_lips.py): tall crags along the step under a ridge's or cliff's crest, each lip a pseudo side "lip:<id>"."""
     sides, runs = dict(doc["sides"]), doc.get("runs") or {}
     fallen.load(sys.modules[__name__], world, edges)                      # FEAT.318: fallen fences, ruin courses by the record (never the words)
-    edges = side_miniature.unbodied(world, [dict(e, kind="closed") if e.get("kind") == "void" else e for e in edges])      # FEAT.216: a miniature's own side at its rooms' scale
+    edges = side_miniature.land_edges(world, [dict(e, kind="closed") if e.get("kind") == "void" else e for e in edges])      # FEAT.216: a miniature's own side at its rooms' scale
     by_key = {e["key"]: e for e in edges}
     touch = sc.forest_touch(world, edges) if flat else set()
     geos, ways, index, counts = {}, {}, {}, Counter()
@@ -1224,7 +1224,7 @@ def extras(map_path, out_dir, overlays_dir):
     world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)      # every room where the game draws it in the world (FIX.411)
     world["plates"] = sc.load_plates(map_path, world)
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)      # the town miniatures' cells, the gems that draw their own sides (FEAT.287)
-    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
+    edges = side_miniature.land_edges(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
         doc = json.load(handle)
     ground = ground_of(os.path.join(out_dir, "world.json"), os.path.join(out_dir, "height_fine.bin"))
@@ -1277,7 +1277,7 @@ def main(argv=None):
     world["plates"] = sc.load_plates(args.map, world)
     side_miniature.load(world, table, args.overlays); sc_city.footprints(world, args.world)
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}       # FIX.442: the cells the spaces' rooms left
-    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1, FEAT.216 (extras())
+    edges = side_miniature.land_edges(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1, FEAT.216 (extras())
     if args.sides:
         with open(args.sides, encoding="utf-8") as handle:
             doc = json.load(handle)
