@@ -313,7 +313,8 @@ def record(world, e):
         kit = ruined_of(world, e.get(k), str(f.get("face_kit", f.get("kit", "")) or ""))
         faces[k] = {"look": [str(f.get("palette") or ""), f.get("saturation", -1.0), str(f.get("look") or ""), list(f.get("tint") or [1.0, 1.0, 1.0])],
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
-                    "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or "")}
+                    "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
+                    "family": str(f.get("family") or "")}
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
@@ -325,7 +326,8 @@ def record(world, e):
         outside = e.get("outside_kit") if "outside_kit" in e else a["kit"]
         # FIX.793 S2b: a wall with no kit outside is its room's look outside too (a timber wall is timber from the land), never the dungeon kit.
         faces["b"] = {"look": [a["look"][0], a["look"][1], "" if outside else a["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
-                      "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"], "walls": a["walls"]}
+                      "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"], "walls": a["walls"],
+                      "family": a["family"]}
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     return {"blocker": KIT, "family": family, "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
@@ -646,11 +648,12 @@ class NoKit(ValueError):
 
 
 def own_module(family, module, face, key, side):
-    """FIX.793 S2b: the family's own module, only where it is the face's answer: natural rock's (the cave kit); a kit's slot it has no piece of
+    """FIX.793 S2b: the family's own module, only where it is the face's answer: natural rock's (the cave kit, the face's own family too where the
+    side is laid worked); a kit's slot it has no piece of
     (the kit's own stand-in: WallKitRule.KITS, "every other slot falls back to the base piece"); or the dungeon kit where the face's place states
     `walls` "dungeon" (OverlaySchema.SPACE_WALLS). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]`
     default for it is gone."""
-    if family == "natural":
+    if family == "natural" or face.get("family") == "natural":      # a rock face of a side the edge lays worked (a house cut into a cave: 15000|15001)
         return "%s/%s" % (CAVE_PACK, module)
     if face.get("kit") or face.get("walls") == "dungeon":
         return "%s/%s" % (DUNGEON_PACK, module)

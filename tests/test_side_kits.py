@@ -263,6 +263,8 @@ class NoFallbackKit(unittest.TestCase):
     def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
         self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon"}, "k", "a", 0).startswith(sk.DUNGEON_PACK + "/"))
         self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.CAVE_PACK + "/"))
+        # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the dungeon kit
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural"}, "k", "b", 0).startswith(sk.CAVE_PACK + "/"))
 
     def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
         world, edges = house_map(kit="", look="timber")
