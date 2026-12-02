@@ -148,6 +148,7 @@ def shell_spots(doc, rooms, hidden):
             a["linked"] = bool(end.get("shell_linked"))
             a["seat_only"] = not shelled
             a["far"] = end.get("far", "")
+            a["seated"] = bool(end.get("keep_spot"))      # a way into a space a hand placed: its ends meet where the rules put them
             out[(k, d)] = a
     return out
 

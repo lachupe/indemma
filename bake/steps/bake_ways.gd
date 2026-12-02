@@ -87,9 +87,22 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 				continue
 			own[direction] = WayRecords.encode(direction, anchor)
 			own[direction]["room_name"] = str(catalogue.rooms[id].get("name", ""))
-			own[direction]["far"] = RoomWays.far_end(catalogue, id, direction)
+			var far: String = RoomWays.far_end(catalogue, id, direction)
+			own[direction]["far"] = far
+			# A way into a space a hand placed (its frame stands where the hand put it, so the two ends meet only where the rules put
+			# them): the cave shell does not seat it off that spot (bake/way_records.py shell_spots()).
+			if hand_space(catalogue.layout, id) or hand_space(catalogue.layout, far):
+				if catalogue.layout.rooms.has(far) and catalogue.layout.frame_of(far) != catalogue.layout.frame_of(id):
+					own[direction]["keep_spot"] = true
 			var by: String = str(anchor.get("placed_by", ""))
 			counts[by] = int(counts.get(by, 0)) + 1
 		if not own.is_empty():
 			result[id] = own
 	return result
+
+## Whether room `id` stands in a space a hand placed (its record's origin "hand").
+static func hand_space(layout: MapLayout, id: String) -> bool:
+	if id.is_empty() or not layout.rooms.has(id):
+		return false
+	var frame: StringName = layout.frame_of(id)
+	return frame != MapLayout.WORLD and str(layout.space(frame).get("origin", "")) == "hand"

@@ -126,11 +126,7 @@ def spot_ways(place, doc, hidden):
         return
     from bake import way_records as records
     place.way_spots = records.shell_spots(doc, [k for k, r in place.rooms.items() if r.shell], hidden)
-    # A way up into another frame (a space entered from the room over it) meets that frame's way down where the layout seats the space by
-    # the two: it is not moved off it (seat_ups() skips a way already seated).
-    for (k, d), a in place.way_spots.items():
-        if d == "up" and a.get("far") and a["far"] not in place.rooms:
-            a["seated"] = True
+
 
 
 @dataclass
