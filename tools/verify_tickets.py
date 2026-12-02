@@ -6,7 +6,8 @@
     python3 tools/verify_tickets.py page  [--out=DIR]                                   # OUT/review.html from the evidence
 
 Buckets (docs/tasks/review/README.md, "Approving in bulk"):
-  machine  the record's own proof is a test, a parse or a number and it is landed on main; a script can close it
+  machine  the record's own proof is a test, a parse or a number and it carries `landed:` (a Fixes: trailer landed it,
+           FIX.791); a script can close it
            (still `needs-eye` when its text says only a look or the live game decides)
   picture  a place on the map: needs a picture and the user's tick; rooms come from the request's own context
   play     HUD, keys, combat, settings: the user plays it (a short walk list)
@@ -52,16 +53,15 @@ def git(*args: str) -> str:
     return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True).stdout
 
 
-def landings(ids: set[str]) -> dict[str, dict]:
-    """Per record id: the first and last commit on HEAD whose message names it (the landing, in the changelog's words)."""
+def landings(rows: list[dict]) -> dict[str, dict]:
+    """Per record id: its landing, read from the record's `landed: "<sha> <day>"` (FIX.791: written only by the landing,
+    from a commit's `Fixes:` trailer). No commit message or file name is read for ticket ids: a filing, verdict or
+    triage commit that names an id is no landing."""
     found: dict[str, dict] = {}
-    log = git("log", "--format=%x01%h%x02%cs%x02%B", "HEAD")
-    for entry in log.split("\x01")[1:]:
-        sha, day, body = entry.split("\x02", 2)
-        for ident in set(re.findall(r"\b((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b", body)) & ids:
-            row = found.setdefault(ident, {"commits": 0, "last": sha, "last_day": day})
-            row["commits"] += 1
-            row["first"], row["first_day"] = sha, day  # log runs newest first, so the last one seen is the oldest
+    for row in rows:
+        match = task_index.LANDED_FIELD.match(str(row.get("landed", "")))
+        if match:
+            found[row["id"]] = {"last": match[1], "last_day": match[2]}
     return found
 
 
@@ -105,8 +105,7 @@ def bucket(row: dict, text: str) -> str:
 
 def scan(status: str) -> list[dict]:
     rows = [r for r in task_index.load() if r["status"] == status]
-    ids = {r["id"] for r in rows}
-    lands = landings(ids)
+    lands = landings(rows)
     out = []
     for r in rows:
         text = (ROOT / r["path"]).read_text()
@@ -149,9 +148,9 @@ def check(rows: list[dict], python_tests: bool, smokes: dict[str, dict] | None =
     cache: dict[str, dict] = {}
     smokes = smokes or {}
     for row in rows:
-        checks = [{"check": "landed on HEAD", "ok": bool(row["landing"]),
-                   "note": (f"{row['landing']['commits']} commit(s), last {row['landing']['last']} {row['landing']['last_day']}"
-                            if row["landing"] else "no commit message names it")}]
+        checks = [{"check": "landed (Fixes: trailer)", "ok": bool(row["landing"]),
+                   "note": (f"landed {row['landing']['last']} {row['landing']['last_day']}"
+                            if row["landing"] else "no `landed:`: no landed commit's Fixes: trailer names it")}]
         for name in row["tests"]:
             if name.endswith(".py") and python_tests:
                 cache.setdefault(name, run_python_test(name))
