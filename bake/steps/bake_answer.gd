@@ -168,6 +168,16 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 				"storey": layout.storey_in_space(room)}
 		if layout.storey_of(room) == 0 and LayoutLand.land_rooms(layout, layout.space_of(room)):
 			land_rooms[room] = {"space": str(layout.space_of(room)), "lift": snappedf(layout.ground.band_lift(room), 0.001)}
+	# FIX.800 step 7: what each CITY room's street is laid in, as the game lays it (MaterialRule.street_floor(), the one rule, read with
+	# the overlay's own patches as MapOverlay.resolve() reads them; "" the paving): bake/road_surfaces.py reads this, never a copy of the rule.
+	var streets: Dictionary = {}
+	var patches: Dictionary = laid.overlay.data if laid.overlay != null else {}
+	for room: String in map.rooms:
+		var terrain: String = PlaceFloor.terrain_of(map, room)
+		if terrain != "CITY":
+			continue
+		streets[room] = MaterialRule.street_floor(terrain, TypedRead.dict(patches, "areas").get(map.field(room, "area", "")),
+			TypedRead.dict(patches, "rooms").get(room))
 	# FEAT.67 P2.2 S3.1: the rooms drawn up a tree in the world's frame (RoomFacts.canopy_of(), the one rule, FIX.411), sorted: the bake lays
 	# their sides as a canopy at the platform (bake/side_canopy.py), the client draws nothing of its own there.
 	var aloft: Array[String] = []
@@ -177,7 +187,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 	aloft.sort()
 	return {"schema": 1, "map": map_path.get_file(), "rooms": map.rooms.size(), "held": held,
 		"spaces": spaces, "positions": positions, "rects": rects, "realised": realised, "land_rooms": land_rooms,
-		"levels": levels, "paths": paths_of(layout), "aloft": aloft}
+		"levels": levels, "paths": paths_of(layout), "aloft": aloft, "streets": streets}
 
 ## A Portal's look in the bake's old words for an entrance's `display` (until FEAT.83 step 4): the front's as its space
 ## was drawn when the Portals were listed -- "miniature" for a window, "legendhome" for a legend's home's door, "hidden"

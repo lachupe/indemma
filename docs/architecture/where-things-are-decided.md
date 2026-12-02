@@ -69,9 +69,9 @@ with no row has no owner: add the row in the same branch as the code that decide
 | a way-in model: its piece, size and seat (`wayin.model`) | 3 bake Python | `bake/entrance_fronts.py` | none | open (FIX.797 (the game picks nothing)) |
 | how big a building is (`building.size`) | 1-3 hand and bake | `planned: one source (FIX.797 / the houses review)` | none | open (FIX.797) |
 | how tall a storey and a door are for each people: a hobbit's door, a man's storey, a troll hold's hollows (`folk.sizes`) | shared data | `data/folk_sizes.json` | none | settled (FEAT.271 (Fable's size design, slice 1); FEAT.455 (the troll row)) |
-| a miniature's storeys and ground cells (`miniature.storeys`) | 4 bake Godot steps | `bake/steps/bake_answer.gd` | 1 | open (FIX.800 step 7) |
-| the look of a street's floor (`street.look`) | 4 bake Godot steps | `src/shared/map/material_rule.gd:street_floor` | 1 | open (FIX.800 step 7) |
-| which textures a room's floor kind takes (`floor.textures`) | shared rule | `data/floor_kinds.json` | 1 | open (FIX.800 step 7) |
+| a miniature's storeys and ground cells (`miniature.storeys`) | 4 bake Godot steps | `bake/steps/bake_answer.gd` | none | settled (FIX.800 step 7) |
+| the look of a street's floor (`street.look`) | 4 bake Godot steps | `src/shared/map/material_rule.gd:street_floor` | none | settled (FIX.800 step 7) |
+| which textures a room's floor kind takes (`floor.textures`) | shared rule | `data/floor_kinds.json` | none | settled (FIX.800 step 7) |
 | a roof's eave over a side and how deep a ring's pieces sink into sloping ground (a ceiling's TUCK is the game's own; the ring's TUCK is another number, equal by chance) (`roof.numbers`) | shared numbers | `src/runtime/rooms/map_roof.gd` | none | settled (FIX.800 step 7a (bake/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)) |
 | how high a space or a lifted room stands (`space.level`) | 2-4 | `src/shared/map/height/space_elevation.gd` | none | open (FIX.792 (bake/miniature_levels.py is a copy)) |
 | a room's rectangle and cell, as the bake's Python reads them (`room.rect_python`) | 3 bake Python | `bake/rect_points.py:rect_of` | 8 | open (FIX.798 step 4) |
