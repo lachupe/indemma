@@ -228,3 +228,13 @@ check", skill indemma-gate-and-hand-over step 4. Tests: tests/test_fixes_trailer
 a date-named spec land nothing; a subject naming an id sets nothing; several trailers, newest wins; a branch field lands
 nothing), test_landing (land.sh end to end), test_verify_tickets. Not yet: handover_check's room-proof refusal of
 `Fixes: MAPEDIT.n` with none of n's rooms changed (a later slice: it needs the room fingerprint per ticket).
+
+Slice 2 (2026-12-02, UI-track session, branch fix/791-stage-gate, on slice 1): Solution step 2. tools/task_index.py
+`set_stage` refuses (StageRefused) `shots`, `live` and `user` without `landed:` of the form `<sha> <day>` naming an
+ancestor of HEAD; `user` also needs the verdict's pictures (only `verify_tickets.py apply` passes them; a refused pass is
+listed, not applied); a note in a sweep's words (triage, likely-fixed, names it, already on main) is refused at any stage.
+`check` (land.sh runs it as `--landing`) fails a record whose pipeline fields the branch MOVED (stage, stage_note,
+landed differ from origin/main) to those stages without `landed:`, so a worker appending an outcome to a sweep-staged
+record is not stopped; `--strict` lists all of them (523 lines today) until slice 4 unstages them. Tests: test_task_index PipelineStageTest (five new), test_accept and
+test_verify_tickets fixtures carry `landed:`. NOTE for the coordinator: records at `shots` from before this landing have
+no `landed:`, so `verify_tickets.py apply` refuses their pass until slice 4 sorts them (re-landed by evidence or unstaged).

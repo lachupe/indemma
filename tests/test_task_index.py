@@ -373,13 +373,90 @@ class PipelineStageTest(unittest.TestCase):
         self.assertEqual(list(task_index.STAGES), ["fixing", "gate", "package", "baking", "shots", "live", "user"])
         self.assertNotIn("blocked", task_index.STAGES)
 
+    def land(self, ident, value="abc1234 2026-12-02"):
+        task_index.set_landed(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), value)
+
     def test_set_several_ids_then_clear(self):
-        self.tool("stage", "FIX.1", "FIX.2", "shots")
-        self.assertEqual(self.stages(), {"FIX.1": "shots", "FIX.2": "shots", "FIX.3": None, "FIX.4": None})
+        self.tool("stage", "FIX.1", "FIX.2", "package")
+        self.assertEqual(self.stages(), {"FIX.1": "package", "FIX.2": "package", "FIX.3": None, "FIX.4": None})
         self.tool("stage", "FIX.1", "none")
         record = (self.root / "docs/tasks/backlog/fixes/FIX.1.md").read_text()
         self.assertNotIn("stage", record.split("---", 2)[1])
-        self.assertEqual(self.stages()["FIX.2"], "shots")
+        self.assertEqual(self.stages()["FIX.2"], "package")
+
+    def test_landed_stages_need_the_landed_field(self):
+        # FIX.791: on 2026-12-01 three sweeps wrote 281 records into `shots` without any landing.
+        for stage in ("shots", "live", "user"):
+            ran = self.tool("stage", "FIX.1", stage, check=False)
+            self.assertEqual(ran.returncode, 1, ran.stdout)
+            self.assertIn("has no `landed:`", ran.stderr)
+        self.assertIsNone(self.stages()["FIX.1"])
+        self.land("FIX.1")
+        self.tool("stage", "FIX.1", "shots")
+        self.assertEqual(self.stages()["FIX.1"], "shots")
+        self.land("FIX.2", "not a sha")
+        self.assertIn("is not `<sha> <day>`", self.tool("stage", "FIX.2", "shots", check=False).stderr)
+
+    def test_user_only_with_a_verdicts_pictures(self):
+        self.land("FIX.1")
+        ran = self.tool("stage", "FIX.1", "user", check=False)
+        self.assertEqual(ran.returncode, 1)
+        self.assertIn("only from tools/verify_tickets.py apply", ran.stderr)
+        row = task_index.load(self.root)[0]
+        task_index.set_stage(self.root, row, "user", pictures=["<storage>/shots/FIX.1/1-close.png"])
+        self.assertEqual(self.stages()["FIX.1"], "user")
+
+    def test_a_sweeps_note_is_refused_at_any_stage(self):
+        for note in ("triage 2026-12-01: a landing or hand spec names it", "likely-fixed sweep 2026-11-27",
+                     "landed on main: 5dfbb7d85 names it", "already on main"):
+            ran = self.tool("stage", "FIX.1", "fixing", f"--note={note}", check=False)
+            self.assertEqual(ran.returncode, 1, note)
+            self.assertIn("sweep's word", ran.stderr)
+        self.tool("stage", "FIX.1", "fixing", "--note=acceptance 2026-12-01: broken, see the record")
+
+    def test_check_refuses_a_landed_stage_without_landed(self):
+        path = self.root / "docs/tasks/backlog/fixes/FIX.2.md"
+        path.write_text(path.read_text().replace('owner: "unassigned"\n', 'owner: "unassigned"\nstage: "shots"\n'))
+        ran = self.tool("check", "--strict", check=False)
+        self.assertNotEqual(ran.returncode, 0)
+        self.assertIn("FIX.2 is at stage shots but has no `landed:`", ran.stderr)
+        self.land("FIX.2")
+        self.assertEqual(self.tool("check", "--strict", check=False).stderr.count("FIX.2"), 0)
+
+    def test_check_binds_the_evidence_rule_to_records_the_branch_moved(self):
+        # A sweep-staged record (shots, no landed) on main: appending an outcome passes, moving one to shots does not.
+        path = self.root / "docs/tasks/backlog/fixes/FIX.2.md"
+        path.write_text(path.read_text().replace('owner: "unassigned"\n', 'owner: "unassigned"\nstage: "shots"\n'))
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        for key, value in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            subprocess.run(["git", "-C", str(self.root), "config", key, value], check=True)
+        self.tool("rebuild")
+        subprocess.run(["git", "-C", str(self.root), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-qm", "main"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+        with path.open("a") as file:
+            file.write("\n## Outcome\n\nA worker's note.\n")
+        ran = self.tool("check", check=False)
+        self.assertEqual(ran.returncode, 0, ran.stderr)
+        self.assertIn("older rule violations", ran.stdout)
+        other = self.root / "docs/tasks/backlog/fixes/FIX.3.md"
+        other.write_text(other.read_text().replace('owner: "unassigned"\n', 'owner: "unassigned"\nstage: "shots"\n'))
+        ran = self.tool("check", check=False)
+        self.assertNotEqual(ran.returncode, 0)
+        self.assertIn("FIX.3 is at stage shots", ran.stderr)
+        self.assertNotIn("FIX.2", ran.stderr)
+
+    def test_landed_must_name_an_ancestor_inside_a_checkout(self):
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        for key, value in (("user.email", "t@example.invalid"), ("user.name", "t")):
+            subprocess.run(["git", "-C", str(self.root), "config", key, value], check=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "-A"], check=True)
+        subprocess.run(["git", "-C", str(self.root), "commit", "-qm", "records"], check=True)
+        head = subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
+        self.land("FIX.1", "0123456789ab 2026-12-02")    # no such commit
+        self.assertIn("names no ancestor of HEAD", self.tool("stage", "FIX.1", "shots", check=False).stderr)
+        self.land("FIX.1", f"{head[:12]} 2026-12-02")
+        self.tool("stage", "FIX.1", "shots")
 
     def test_branch_and_note_are_written_and_note_follows_its_stage(self):
         self.tool("stage", "FIX.1", "gate", "--branch=fix/a@abc1234", "--note=waits for a slot")
@@ -406,10 +483,11 @@ class PipelineStageTest(unittest.TestCase):
         self.assertIn("unknown stage", ran.stderr)
 
     def test_view_orders_by_stage_not_by_id_and_skips_finished_records(self):
-        self.tool("stage", "FIX.1", "user", "--note=look at the gate")
+        self.land("FIX.1")
+        self.tool("stage", "FIX.1", "live", "--note=look at the gate")
         self.tool("stage", "FIX.2", "fixing")
         self.tool("stage", "FIX.3", "gate", "--branch=fix/c@1234567")
-        self.tool("stage", "FIX.4", "live")  # done: shows no stage
+        self.tool("stage", "FIX.4", "package")  # done: shows no stage
         view = task_index.pipeline_view(task_index.load(self.root))
         self.assertIn("Generated by tools/task_index.py", view)
         order = [view.index(f"## {name}") for name in task_index.STAGES]
