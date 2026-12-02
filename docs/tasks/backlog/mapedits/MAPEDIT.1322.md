@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1322"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 request_id: "971eef0a15f1ffbfc7636a631d7922e6"
 requested_at: "2026-12-01T20:32:07Z"
 landed: "159f2e74f873 2026-12-02"
-stage: "shots"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "fixing"
+stage_note: "acceptance 2026-12-02: broken, see the record"
 ---
 
 # MAPEDIT.1322 — there is no exit north
@@ -129,3 +129,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.793 (one owner per stretch; T4 "a hold names its taker"): the side is held by a miniature, house model, gem or instance icon that does not span it, and nothing closes the rest. Fix it there, not per room; close this map edit when that ticket's verification on this room passes. Filed 2026-12-02 from the root-cause folder (storage/rootcause-2026-12-02, the doors analyst's REQ list).
+
+## Acceptance 2026-12-02: broken
+
+The user's words (tools/accept.py, 2026-12-02-2339.json):
+
+> Nothing change, the exit to the north still looks completelly open. Let fable TAKE this ticket and FIX this ticket.

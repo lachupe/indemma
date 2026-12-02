@@ -1,15 +1,12 @@
 ---
 id: "FEAT.305"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "dab29d520c54 2026-12-02"
-stage: "shots"
-branch: "fix/mouth-hills-305"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.305 — A small natural hill for caves the words set into a hillside (MAPEDIT.574): pocket body and terrace sized to the opening, not 24 x 20

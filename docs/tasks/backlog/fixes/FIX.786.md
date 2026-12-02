@@ -1,15 +1,15 @@
 ---
 id: "FIX.786"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/cave-lamp-116785"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 landed: "98c0493d2325 2026-12-02"
+stage: "fixing"
+branch: "fix/cave-lamp-116785"
+stage_note: "acceptance 2026-12-02: broken, see the record"
 ---
 
 # FIX.786 — props_smoke red on main: a lamp hung in a cave room read against the flat grid, not the shell's floor it stands on (116785)
@@ -51,3 +51,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/cave-lamp-116785
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Acceptance 2026-12-02: broken
+
+The user's words (tools/accept.py, 2026-12-02-2339.json):
+
+> I do not see a lamp
