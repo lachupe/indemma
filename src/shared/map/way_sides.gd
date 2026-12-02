@@ -2,9 +2,10 @@ class_name WaySides
 extends RefCounted
 
 # The ways through a side (FIX.794 step 1): the "sides" section of data/world/ways.json.gz, one row per edge with an exit on either face,
-# decided here ONCE and written by bake/steps/bake_ways.gd (the one writer of ways.json.gz, beside FIX.795's "ends"). The game's one
+# decided here ONCE, in the edge step (bake/steps/bake_edges.gd: edges.json.gz "sides", where the side plans of both bake stages read the
+# windows), and carried unchanged by bake/steps/bake_ways.gd (the one writer of ways.json.gz, beside FIX.795's "ends") for the game: its one
 # drawer of a way's leaf, cover and frame (WayObject, the Caves session's) reads the rows through WayRecords.sides(); the bake's side
-# stage reads the window and lays no closing piece in it (FIX.793 S3).
+# stage keeps every window open (FIX.793 S3).
 #
 # The user (2026-12-02): "The cover of the secret should go away as soon as its discovered." So a secret face's row carries its
 # `cover` (what fills the window while the way is unknown) and nothing else decides it: the game keys "found" and "open" alike per face,

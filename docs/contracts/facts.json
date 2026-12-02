@@ -569,12 +569,22 @@
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/map/way_sides.gd:rows",
-   "record": "data/world/ways.json.gz#sides",
+   "record": "data/world/edges.json.gz#sides (decided once in bake/steps/bake_edges.gd; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
    "readers": [
-    "src/shared/map/way_records.gd:sides"
+    "src/shared/map/way_records.gd:sides",
+    "bake/way_records.py:sides",
+    "bake/steps/bake_ways.gd:_sides"
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "WaySides\\.rows\\(",
+     "allow": [
+      "bake/steps/bake_edges.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.793 S3: one decider, the edge step; bake_ways.gd carries its rows (the Coordinator, 2026-12-02)"
+    },
     {
      "pattern": "^ENTRANCES\\s*=|const (DOOR_FRAME_HEIGHT|DOOR_HEIGHT)\\s*:",
      "paths": [
@@ -591,7 +601,8 @@
     }
    ],
    "guards": [
-    "tests/way_sides_smoke.gd"
+    "tests/way_sides_smoke.gd",
+    "tests/test_way_sides_carried.py"
    ],
    "drawn_check": "",
    "ticket": "FIX.794 step 1 (writer); step 2 WayObject reads it; FIX.793 S3 the stretch table reads the window",
