@@ -83,7 +83,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				surface.set_color(Color(heat, heat, heat, 1.0))
 				var at := Vector3(-half + Grid.SIZE * corner.x / GRID, 0.0, -half + Grid.SIZE * corner.y / GRID)
 				# On the floor as it is drawn: a pool between rooms on other heights has a floor that runs to theirs.
-				at.y = level + (0.0 if spanned else CaveRoomField.height_in(view, at))
+				at.y = level + (0.0 if spanned else GroundHeight.in_room(view, at))
 				surface.add_vertex(at)
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHEET
@@ -97,7 +97,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if not view.has_node(GLOW):
 		var light := OmniLight3D.new()
 		light.name = GLOW
-		light.position = Vector3(0.0, level + GLOW_HEIGHT + (0.0 if spanned else CaveRoomField.height_in(view, Vector3.ZERO)), 0.0)
+		light.position = Vector3(0.0, level + GLOW_HEIGHT + (0.0 if spanned else GroundHeight.in_room(view, Vector3.ZERO)), 0.0)
 		light.light_color = GLOW_COLOR
 		light.omni_range = GLOW_RANGE
 		light.omni_attenuation = 1.1

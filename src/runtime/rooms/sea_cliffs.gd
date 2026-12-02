@@ -95,7 +95,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 		var along: float = -Grid.SIZE * 0.5 + c * STEP
 		var edge: Vector3 = normal * (Grid.SIZE * 0.5 - TUCK) + tangent * along
 		var spot: Vector2 = origin + Vector2(edge.x, edge.z)
-		var top: float = CaveRoomField.height_in(view, edge)
+		var top: float = GroundHeight.in_room(view, edge)
 		# A ragged lip: the floor's edge standing up a little here and there, by a quick field.
 		var lip: float = LIP * clampf(RoomHedges.hedge_noise(spot * 0.7 + Vector2(3.1, -7.7)) * 0.9 + 0.3, 0.0, 1.0)
 		# How far the face juts out, by a slow field and a quick one, more lower down.
@@ -216,7 +216,7 @@ static func edge_rocks(view: MapRoomView, holder: Node3D, side: int, key: String
 			var native: Vector3 = mesh.get_aabb().size.max(Vector3.ONE * 0.01)
 			node.scale = Vector3.ONE * (size / maxf(native.x, native.z))
 			node.rotation = Vector3(rng.randf_range(-0.15, 0.15), rng.randf_range(0.0, TAU), rng.randf_range(-0.15, 0.15))
-			node.position = at + Vector3.UP * (CaveRoomField.height_in(view, at) - size * 0.2)
+			node.position = at + Vector3.UP * (GroundHeight.in_room(view, at) - size * 0.2)
 			node.material_override = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), tone_of(white, true), true)
 			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			holder.add_child(node, true)

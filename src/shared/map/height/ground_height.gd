@@ -1068,7 +1068,14 @@ const SWUM_TERRAINS: Array[String] = ["WATER", "RAPIDS"]
 ## Once the floor's mesh has its surface, read off the grid it was laid on (grid_height(), the mesh's own points, the
 ## lines its holes add included); before that, while a worker makes its arrays, as that grid will read
 ## (deferred_height(), from the arguments the worker has), so a room built in steps stands on what it will be laid on.
+##
+## The one ground under a point of a room, for placing, walking and tests alike: a cave shell's own floor where the room draws one
+## (CaveRoomField, attached by the game's drawing only, so the bake's steps never see one), else the floor or land below.
+## GroundHeight.in_room() was a second query beside this one; tests read this one while placement read that (FIX.792).
 static func in_room(room: Node, local: Vector3) -> float:
+	var field: CaveRoomField = CaveRoomField.of(room)
+	if field != null:
+		return field.floor_at(local.x, local.z)
 	var drawn: float = drawn_in_room(room, local)
 	var swum: float = swum_level(room, local)
 	return maxf(drawn, swum) if not is_nan(swum) else drawn
