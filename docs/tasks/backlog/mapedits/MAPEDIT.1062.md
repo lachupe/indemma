@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1062"
 kind: "mapedit"
-status: "done"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Not done: Primeval Forest 106078's west side holds its hidden door to Dreary Woods 123119 (the ancient trees), so tools/side_kinds.py takes no hand line there (a line covers closed sides only).
 
 Left 2026-11-19: needs code: the rest of a side that has a door is drawn open; it should be closed with the side's kind beside the doorway. That is the open-sides track, FIX.375. Visual acceptance: pending.
+
+## Reopened 2026-12-02 (FIX.791 step 7)
+
+Its last outcome said "Not done: ...", yet it was closed as done. A ticket that was not done stays open.

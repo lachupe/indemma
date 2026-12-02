@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.794"
 kind: "mapedit"
-status: "done"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9e4ceb17e8443bd567ad6ee3cfac05d8"
 requested_at: "2026-11-14T23:59:02Z"
+superseded_by: "MAPEDIT.1119"
 ---
 
 # MAPEDIT.794 — this room last too little area, it should have a better coverage and placement for the char
@@ -88,3 +89,7 @@ Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Left 2026-11-19: not done in 
 ## Root cause (2026-12-02)
 
 Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-02 by MAPEDIT.1119
+
+The same ask (8469 Above a Waterfall one west of 8467). It was left 'not done' in pack-1119; MAPEDIT.794 was then closed as done although nothing was done (FIX.791). MAPEDIT.1119 carries it, landed 926753752.

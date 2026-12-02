@@ -577,6 +577,9 @@ def apply(results_file: Path, root: Path = task_index.ROOT) -> list[str]:
         section = acceptance_section(day, verdict, comment, results_file.name) if comment else ""
         if section and section in path.read_text():
             continue  # this result was applied before
+        if record.get(task_index.BLOCKED_FIELD) == "user":
+            changes.append(f"{ident}: {verdict} REFUSED: blocked_on: user (answer its question first, then unblock)")
+            continue
         if verdict == "done":
             if record["status"] != "done":
                 task_index.set_status(root, record, "done")

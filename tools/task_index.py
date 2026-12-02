@@ -417,7 +417,11 @@ def find(rows: list[dict], text: str, root: Path = ROOT) -> list[dict]:
 
 
 def set_status(root: Path, row: dict, status: str) -> None:
-    """Write the frontmatter status; a finished record (done, superseded, needs-verification) loses its owner."""
+    """Write the frontmatter status; a finished record (done, superseded, needs-verification) loses its owner. StageRefused
+    for `done` while the record waits on the user (`blocked_on: user`, FIX.791 step 7)."""
+    if status == "done" and row.get(BLOCKED_FIELD) == "user":
+        raise StageRefused(f"{row['id']}: blocked_on: user (it waits for the user's answer under `## Question for the user`);"
+                           " it cannot be done until the answer is in (task_index.py unblock)")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = front.split("\n")
@@ -435,6 +439,11 @@ class StageRefused(ValueError):
 
 # FIX.791: the stages past landing need evidence a tool wrote, never a note a person or a sweep wrote.
 LANDED_STAGES = ("shots", "live", "user")
+# FIX.791 step 7: a ticket a worker cannot do without the user waits as a state, not as a sentence ("not done, needs the
+# user") that a sweep reads as an outcome: `blocked_on: user` plus a `## Question for the user` section (the page shows it).
+# While it stands no stage is set and the status is never done (on 2026-12-01 MAPEDIT.794 was closed as done with "not done").
+BLOCKED_FIELD = "blocked_on"
+QUESTION_HEADING = "## Question for the user"
 SWEEP_NOTE = re.compile(r"^\s*(triage|likely[- ]?fixed)|names it|already on main", re.I)
 LANDED_FIELD = re.compile(r"^([0-9a-f]{7,40}) (\d{4}-\d\d-\d\d)$")
 # `proven: "<sha> <day> <test>[,<test>]"`: the tests the record itself names passed on main at <sha>, written only by
@@ -479,6 +488,8 @@ def landed_problem(root: Path, row: dict, ref: str = "HEAD") -> str | None:
 
 def stage_refusal(root: Path, row: dict, stage: str, note: str | None, pictures: list[str] | None) -> str | None:
     """Why `stage` may not be set on the record (None when it may): FIX.791's gate."""
+    if row.get(BLOCKED_FIELD) == "user":
+        return "blocked_on: user (it waits for the user's answer); no stage until task_index.py unblock"
     if note and SWEEP_NOTE.search(note):
         return f"the note {note[:60]!r} is a sweep's word (triage, likely-fixed, names it, already on main): no evidence"
     if stage == "user" and row.get("verified_before") == VERIFIED_BEFORE:
@@ -521,6 +532,45 @@ def set_field(root: Path, row: dict, field: str, value: str) -> None:
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
 
 
+def block(root: Path, row: dict, question: str) -> None:
+    """The ticket waits on the user: `blocked_on: user`, its stage cleared, the question under `## Question for the user`
+    (appended to the section when there is one). The acceptance page shows the question (tools/accept.py)."""
+    if not question.strip():
+        raise ValueError("block needs the question for the user")
+    set_stage(root, row, "none")
+    set_field(root, row, BLOCKED_FIELD, "user")
+    path = root / row["path"]
+    text = path.read_text()
+    bullet = "- " + " ".join(question.split()) + "\n"
+    if QUESTION_HEADING in text:
+        start = text.index(QUESTION_HEADING)
+        end = text.find("\n## ", start + len(QUESTION_HEADING))
+        end = len(text) if end < 0 else end + 1
+        section = text[start:end].rstrip("\n") + "\n" + bullet + "\n"
+        text = text[:start] + section + text[end:]
+    else:
+        text = text.rstrip("\n") + f"\n\n{QUESTION_HEADING}\n\n" + bullet
+    path.write_text(text)
+
+
+def unblock(root: Path, row: dict) -> None:
+    """The user answered: `blocked_on` goes (the answer is written by tools/accept.py apply, or by hand beside the question)."""
+    path = root / row["path"]
+    head, front, rest = path.read_text().split("---", 2)
+    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != BLOCKED_FIELD]
+    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+
+
+def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:
+    """The record is closed as superseded by `by` (a newer ticket carries its ask): status superseded, `superseded_by: ID`,
+    no stage, and a section saying why. Never "done": it was not done (FIX.791 step 6)."""
+    set_stage(root, row, "none")
+    set_status(root, row, "superseded")
+    set_field(root, row, "superseded_by", by)
+    path = root / row["path"]
+    path.write_text(path.read_text().rstrip("\n") + f"\n\n## Superseded {day} by {by}\n\n{' '.join(why.split())}\n")
+
+
 def set_landed(root: Path, row: dict, value: str) -> None:
     """Write `landed: "<sha> <day>"`, the evidence that a landed commit's `Fixes:` trailer names this record (FIX.791).
     Only tools/land_stages.py writes it; `stage none` keeps it (a landing happened even when the stage is taken back)."""
@@ -560,12 +610,14 @@ def assign(root: Path, row: dict, number: int) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("list", "show", "find", "new", "assign", "set", "stage", "rebuild", "check"))
+    parser.add_argument("command", choices=("list", "show", "find", "new", "assign", "set", "stage", "block", "unblock",
+                                             "rebuild", "check"))
     parser.add_argument("id", nargs="?", help="a task ID (show, assign, set) or the text to find")
     parser.add_argument("value", nargs="?", help="set: the new status")
     parser.add_argument("more", nargs="*", help="stage: further IDs, then the stage as the last word")
     parser.add_argument("--branch", help="stage: name@sha of the branch carrying the work")
     parser.add_argument("--note", help="stage: one line, why or what it waits on")
+    parser.add_argument("--question", help="block: the question for the user (written under `## Question for the user`)")
     parser.add_argument("--kind", choices=tuple(PREFIXES))
     parser.add_argument("--status", choices=sorted(STATUSES))
     parser.add_argument("--priority", choices=("P0", "P1", "P2", "P3"))
@@ -620,8 +672,21 @@ def main() -> None:
         matched = [r for r in rows if r["id"] == args.id]
         if len(matched) != 1 or args.value not in STATUSES:
             parser.error("set ID STATUS: one existing ID and one of " + ", ".join(sorted(STATUSES)))
-        set_status(ROOT, matched[0], args.value)
+        try:
+            set_status(ROOT, matched[0], args.value)
+        except StageRefused as error:
+            parser.exit(1, f"refused: {error}\n")
         print(f"{args.id}: {args.value}")
+    elif args.command in ("block", "unblock"):
+        matched = [r for r in rows if r["id"] == args.id]
+        if len(matched) != 1 or (args.command == "block" and not (args.question or "").strip()):
+            parser.error("block ID --question=TEXT | unblock ID: one existing ID")
+        if args.command == "block":
+            block(ROOT, matched[0], args.question)
+        else:
+            unblock(ROOT, matched[0])
+        write_indexes(load(), ROOT, todo=args.rebuild or on_main())
+        print(f"{args.id}: {'blocked on the user' if args.command == 'block' else 'unblocked'}")
     elif args.command == "stage":
         words = [w for w in (args.id, args.value, *args.more) if w]
         ids, stage = words[:-1], (words[-1] if words else "")
