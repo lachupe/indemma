@@ -78,7 +78,7 @@ func check_vocabulary() -> void:
 			continue
 		var word: String = value
 		if name.begins_with("SUBSCRIBE_"):
-			if not modules.has(word.get_slice(" ", 0)) or word.get_slice(" ", 1) != "1":
+			if not (modules.has(word.get_slice(" ", 0)) or proposed.has(word.get_slice(" ", 0))) or word.get_slice(" ", 1) != "1":
 				missing.append("%s (module \"%s\")" % [name, word])
 		elif name.begins_with("COMBAT_KIND_"):
 			kind_constants[word] = true
@@ -93,7 +93,7 @@ func check_vocabulary() -> void:
 	for word: String in kinds:
 		check(kind_constants.has(word), "CombatKindEnum \"%s\" has a Protocol.COMBAT_KIND_ constant" % word)
 	for word: String in proposed:
-		check(not packages.has(word), "%s is listed proposed but MMapper has it now: delete the line" % word)
+		check(not packages.has(word) and not modules.has(word), "%s is listed proposed but MMapper has it now: delete the line" % word)
 		check(not str(proposed[word]).is_empty(), "%s is proposed with a reason" % word)
 
 ## The X-macro tables of a sibling MMapper checkout (read only), found by walking up from the project; the vocabulary
@@ -163,13 +163,13 @@ func check_room_id_of() -> void:
 
 ## The subscriptions, as MumeLink wrote them out before package 1.5, in its order; and "MMapper.Input 1" after them
 ## since 2026-10-02, for the answer to a quiet command (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"); "MMapper.Log 1" since 2026-10-10, for the
-## prioritised Log (the spec's section 37).
+## prioritised Log (the spec's section 37); "MMapper.Link 1" since 2026-12-03, for MUME's round trip (FEAT.466).
 func check_modules() -> void:
 	var before: PackedStringArray = ["Char 1", "Comm.Channel 1", "Event 1", "Group 1", "Room 1", "Room.Chars 1",
 		"Room.Known 1", "MMapper.Map 1", "MMapper.Session 1", "MMapper.Terminal 1", "MMapper.Time 1",
 		"MMapper.Weather 1", "MMapper.Combat 1", "MMapper.Room 1", "MMapper.Char 1", "MMapper.Xml 1",
 		"MMapper.Shop 1", "MMapper.Guild 1", "MMapper.Inn 1", "MMapper.Trade 1", "MMapper.View 1",
-		"MMapper.Account 1", "MMapper.Input 1", "MMapper.Log 1"]
+		"MMapper.Account 1", "MMapper.Input 1", "MMapper.Log 1", "MMapper.Link 1"]
 	check(MumeLink.MODULES == before, "MumeLink subscribes to the same %d modules in the same order" % before.size())
 
 ## A package name that arrives as a String still reaches its signal through the constants.

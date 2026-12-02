@@ -3049,6 +3049,22 @@ There should be **no renderer-specific package** such as `Godot.*`.
 
 ---
 
+### MMapper.Input.Ping and MMapper.Link.Ping: MUME's own round trip (FEAT.466)
+
+The module `MMapper.Link` (subscribe `MMapper.Link 1` in Core.Supports.Set; without it no answer arrives). The frontend
+asks for one timing of MUME's GMCP `Core.Ping` (MUME's help `gmcp_core`): it sends `MMapper.Input.Ping` `{}` (the payload
+is ignored; any frontend may send it, driving or observing; Indemma: every 5 s while connected). MMapper sends
+`Core.Ping <avg>` to MUME (avg: its running average in ms, omitted before the first), times MUME's answer and sends
+`MMapper.Link.Ping` `{"rttMs": <integer>}`, or `{"lost": true}` when none came in 8 s or MUME reconnected with one out.
+
+- An event: not replayed to a frontend that connects later.
+- With no MUME connection, or before GMCP is on, nothing is sent and nothing is published; a request while a Core.Ping
+  is already out answers nothing (the one out answers). A frontend does not wait for an answer.
+- MUME's `Core.Ping` answer is never forwarded to the player's own client, which did not ask.
+- The embedded core (MumeCore) times out on its `tick()`.
+- An MMapper without the feature ignores the request; the frontend then shows its own ICMP round trip instead (Indemma's
+  LinkQuality).
+
 ## 15. FrontendHub inside MMapper
 
 > **As built (note added 2026-09-29).** Sections 15 to 19 are the original design and plan, kept

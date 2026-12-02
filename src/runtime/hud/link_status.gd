@@ -21,12 +21,13 @@ extends HBoxContainer
 #
 #     ● MUME connecting             dim
 #     ● MUME disconnected           brick
-#     ● Connected 28ms and 3%       ping's average and the loss over the last minute (LinkQuality), always both;
-#                                   moss under 150 ms and 2 %, warm up to 300 ms or 10 %, brick beyond; before the
-#                                   first sample just "Connected"
-#     ● Connected · ping blocked    ping missing or not permitted here: said so, never 100 % loss
+#     ● Connected 28ms and 3%       MUME's answer to Core.Ping and the ICMP loss over the last minute (LinkQuality,
+#                                   FEAT.466); moss under 150 ms and 2 %, warm up to 300 ms or 10 %, brick beyond;
+#                                   before the first sample just "Connected"
+#     ● Connected 28ms              loss n/a: the system does not allow ping (the tooltip says so)
 #
-# The tooltip has the quality line ("ping 28 ms ±3 (min 25, max 32) · loss 3% · mume.org (TLS)") with either side; with a
+# The tooltip has the quality line ("MUME 28 ms ±3 (min 25, max 32) · network 26 ms · loss 3% · mume.org (TLS)") with
+# either side; with a
 # separate MMapper the words stay MMapper's and the quality is only in the tooltip. The quality is LinkQuality's (the
 # fact link.quality); this mark only shows it, and tells it when the link to MUME is up (show_state()).
 #
@@ -65,7 +66,7 @@ var side: String = "MMapper":
 	set(value):
 		side = value
 		refresh()
-## The link to MUME's quality (FEAT.465): its one owner, which pings only while the link to MUME is up.
+## The link to MUME's quality (FEAT.465, FEAT.466): its one owner, which measures only while the link to MUME is up.
 var quality := LinkQuality.new()
 
 func _init() -> void:
@@ -130,13 +131,11 @@ func reading() -> Array:
 		return ["MUME connecting", &"text_dim"] if embedded() else [side + " connected", &"text_dim"]
 	var said: String = str(ROLE_WORDS.get(role, role.capitalize()))
 	var ink: StringName = &"good" if role == "driving" else &"warning"
-	if embedded():
-		if quality.blocked():
-			said += " · ping blocked"
-		elif quality.measured():
-			said += " " + quality.short()
-			if role == "driving":
-				ink = quality.band()
+	var measured: String = quality.short()
+	if embedded() and not measured.is_empty():
+		said += " " + measured
+		if role == "driving":
+			ink = quality.band()
 	if not away.is_empty():
 		said += " · " + away
 	return [said, ink]

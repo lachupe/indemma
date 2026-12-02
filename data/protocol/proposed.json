@@ -1,1 +1,5 @@
-{}
+{
+ "MMapper.Input.Ping": "FEAT.466: the frontend asks MMapper to send GMCP Core.Ping to MUME; MMapper's side is branch feat/core-ping of the fork and indemma-libs, not in its vocabulary yet",
+ "MMapper.Link.Ping": "FEAT.466: MMapper's timed answer to MMapper.Input.Ping ({rttMs} or {lost}); MMapper's side is branch feat/core-ping of the fork and indemma-libs, not in its vocabulary yet",
+ "MMapper.Link": "FEAT.466: the module of MMapper.Link.Ping, subscribed as \"MMapper.Link 1\"; MMapper's side is branch feat/core-ping of the fork (and indemma-libs feat/core-ping), not in its vocabulary yet"
+}

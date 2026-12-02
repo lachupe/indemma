@@ -205,6 +205,8 @@ func setup_link() -> void:
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: on_group_changed())
 	group.group_reset.connect(on_group_changed)
 	hud.group.watch(group, PackageRouter.of(ports.session.link_now()))
+	# The link mark's quality (FEAT.466): MMapper.Link.Ping in, MMapper.Input.Ping out, the ICMP probe on a real link.
+	hud.link.quality.listen(ports.session.link_now())
 	# Follow and protect (TODO 12.9): a frame's menu, the figure's (RoomMenu.add_figure_items()) and the two keys send their one command through here; who leads is fed to the minimap.
 	hud.group.send = sink.send
 	group.following.changed.connect(feed_minimap)

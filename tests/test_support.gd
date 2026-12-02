@@ -65,14 +65,6 @@ var _started_msec: int = Time.get_ticks_msec()
 ## The engine meta the shared runner (tests/shared_runner.gd) is under while it runs tests; absent when a test runs
 ## alone.
 const RUNNER_META: StringName = &"indemma_shared_runner"
-## No test runs the system's ping to MUME (FEAT.465, LinkQuality.NO_PING_ENV): set as the test is made, before any
-## _initialize() of its own.
-var _no_ping: bool = _keep_ping_off()
-
-func _keep_ping_off() -> bool:
-	OS.set_environment("INDEMMA_NO_PING", "1")
-	return true
-
 ## Counts SCRIPT ERRORs, from any thread, while the test runs.
 class ScriptErrors extends Logger:
 	var count: int = 0

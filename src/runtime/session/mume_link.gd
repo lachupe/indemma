@@ -90,6 +90,8 @@ const MODULES: PackedStringArray = [
 	Protocol.SUBSCRIBE_MMAPPER_INPUT,
 	# The prioritised Log (the spec's section 37): the ranked lines and the rules; src/runtime/session/important_log.gd reads them.
 	Protocol.SUBSCRIBE_MMAPPER_LOG,
+	# MUME's answer to Core.Ping, timed by MMapper (FEAT.466): MMapper.Link.Ping; src/runtime/session/link_quality.gd reads it.
+	Protocol.SUBSCRIBE_MMAPPER_LINK,
 ]
 
 var url: String = DEFAULT_URL

@@ -29,7 +29,14 @@ set(WITH_STANDALONE OFF CACHE BOOL "" FORCE)
 set(INDEMMA_LIBS_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${INDEMMA_LIBS_DIR}" indemma-libs EXCLUDE_FROM_ALL)
 
-add_library(mumecore_godot SHARED src/register_types.cpp src/mumecore_godot_node.cpp src/tt_language.cpp)
+add_library(mumecore_godot SHARED src/register_types.cpp src/mumecore_godot_node.cpp src/tt_language.cpp
+    src/icmp_probe.cpp src/icmp_echo.cpp)
+# IcmpProbe (FEAT.466): its own thread; Windows' ICMP echo is iphlpapi's, its address lookup ws2_32's.
+find_package(Threads REQUIRED)
+target_link_libraries(mumecore_godot PRIVATE Threads::Threads)
+if(WIN32)
+    target_link_libraries(mumecore_godot PRIVATE iphlpapi ws2_32)
+endif()
 # mumeproto: the client language's reader (TtScript, TtKeys; ADR 0214), TtLanguage's.
 target_link_libraries(mumecore_godot PRIVATE godot-cpp mumecore mumeproto)
 target_compile_options(mumecore_godot PRIVATE -O2)

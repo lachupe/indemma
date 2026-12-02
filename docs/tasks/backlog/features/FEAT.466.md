@@ -53,6 +53,12 @@ native test (Linux), and under Wine for the Windows path.
 
 - 2026-12-03: Core.Ping for the number shown (it is MUME's own answer over the game connection); ICMP only for loss,
   since TCP hides loss as delay.
+- 2026-12-03 (the coordinator's review): where the ICMP socket is refused (EACCES/EPERM: ping_group_range not covering the
+  user; macOS rules) the probe falls back quietly: state "not_allowed", loss n/a, never an error; tested in
+  link_quality_smoke (fake probe) and natively in icmp_probe_smoke through `IcmpProbe.refuse_for_test()`, which takes the
+  same C++ path as a refused socket.
+- 2026-12-03 (worker): the probe echoes once a second and keeps 60 (a minute; 12 echoes would give loss in 8 % steps);
+  it is made only for a real link (not OfflineLink), which replaces INDEMMA_NO_PING: tests and tools send no echo.
 
 ## Handoff / resume
 

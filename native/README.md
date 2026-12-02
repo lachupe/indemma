@@ -177,3 +177,21 @@ text pattern carries its PCRE2 `regex` for Godot's RegEx and the `group_args` ea
 (webcockpit's key name, "" for a click or an unknown key) and `check_verb(name)` ("" where an Indemma verb may take the
 name, else why not). Stateless; any thread. It needs an indemma-libs checkout with the reader (mumeproto `Tt*`).
 `tests/tt_language_smoke.gd` (fast) calls it through `ClassDB.class_call_static` and skips where the class is missing.
+
+# The ICMP probe (FEAT.466)
+
+`IcmpProbe` (`native/mumecore_godot/src/icmp_probe.h`, in `libmumecore_godot.so` / `mumecore_godot.dll`) measures the link to
+MUME's packet loss for `LinkQuality` (src/runtime/session/link_quality.gd): `start(host, interval_ms)`, `stop()`,
+`take_results()` (`{rtt_ms}` or `{lost: true}`), `state()` (`ok`, `not_allowed`, `unresolved`), `refuse_for_test(on)`.
+A worker thread sends one echo per interval and waits up to 2 s for it; no program runs and no third-party library is
+used (`icmp_echo.cpp`):
+
+- Linux and macOS: an ICMP datagram socket (`SOCK_DGRAM`, `IPPROTO_ICMP`, unprivileged). Linux allows it to the groups in
+  `net.ipv4.ping_group_range` (systemd distributions open it to all); outside them the socket is refused (EACCES/EPERM)
+  and the state is `not_allowed`: the mark shows no loss and the tooltip says "loss n/a: this system does not allow
+  ping". Never an error.
+- Windows: `IcmpSendEcho2`/`Icmp6SendEcho2` (iphlpapi; the CMake links iphlpapi and ws2_32 for WIN32) with an event, waited
+  in slices; `stop()` waits out an echo already sent (at most 2 s).
+- Checks: `tests/icmp_probe_smoke.gd` (127.0.0.1, a forced refusal, a host with no address; skipped without the library).
+  `tests/link_quality_smoke.gd` uses a fake with the same methods. The probe is made only for a real link (not
+  `OfflineLink`), so tests and tools send no echo.

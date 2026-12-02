@@ -1,66 +1,90 @@
 class_name LinkQuality
 extends Node
 
-# The link to MUME's quality (FEAT.465; the user, 2026-12-02: "ping, packetloss std dev - what is usually printed as
-# link quality ... i'd add packetloss always to the text. Connected 28ms and 3%"): the one owner of the fact
+# The link to MUME's quality (FEAT.465, FEAT.466; the user, 2026-12-02: "ping, packetloss std dev - what is usually
+# printed as link quality ... i'd add packetloss always to the text. Connected 28ms and 3%"; 2026-12-03: "Are there no
+# available statically linkable ping libraries? C++?" ... "Ok, do it this way then"): the one owner of the fact
 # "link.quality" (docs/contracts/facts.json). LinkStatus only shows it.
 #
-# While the link to MUME is connected (live, which LinkStatus sets from the one reading of the link, FIX.471), every
-# INTERVAL seconds it runs the system's own ping once to MUME's host, without blocking the game (OS.execute_with_pipe,
-# not blocking; the pipe is read as the frames go), and keeps the last WINDOW samples (about a minute): the average,
-# the standard deviation, min, max and the loss. Never while not connected, and nothing goes to MUME's game port:
-# ping is ICMP to the host.
+# Two sources, both only while the link to MUME is connected (live, which LinkStatus sets from the one reading of the
+# link, FIX.471):
 #
-# A sample is a reply (its milliseconds), lost, or blocked: ping missing, not permitted, the host unreachable or not
-# found (parse()). When every sample is blocked the reading is "blocked", never 100% loss.
+#   - MUME's own answer: every INTERVAL seconds it sends MMapper.Input.Ping {}; MMapper sends GMCP Core.Ping to MUME and
+#     answers MMapper.Link.Ping {"rttMs": n} or {"lost": true} (the protocol spec; MMapper keeps MUME's answer from the
+#     player's own client). The last WINDOW answers give the number shown, its jitter, min and max.
+#   - The network: IcmpProbe (native/mumecore_godot, its own thread; an ICMP echo every PROBE_INTERVAL_MS to MUME's host)
+#     gives the loss over the last PROBE_WINDOW echoes, and its round trip. Where the system does not allow ICMP
+#     ("not_allowed"), the host is not found ("unresolved") or the extension is not built, loss is n/a.
 #
-# The tests never ping: test_support sets NO_PING_ENV, and tests/link_quality_smoke.gd swaps `launch`.
+# Until MMapper answers (an older MMapper without Core.Ping never does) the number shown is the probe's round trip, so
+# the mark still reads "Connected 28ms and 3%"; with loss n/a "Connected 28ms".
+#
+# Nothing here runs a program or blocks a frame. The probe is made only for a real link: listen() with a MumeLink that
+# is not the OfflineLink stand-in sets make_probe; tests and tools never send an echo unless they hand in a probe.
 
 ## Something new was measured, or the samples were forgotten.
 signal changed
 
-## Seconds between two pings.
+## Seconds between two MMapper.Input.Ping.
 const INTERVAL: float = 5.0
-## Samples kept: about a minute at INTERVAL.
+## MUME's answers kept: about a minute at INTERVAL.
 const WINDOW: int = 12
-## A ping still running after this many seconds is stopped and counted lost.
-const TIMEOUT: float = 8.0
-## A sample that is not a reply.
+## Milliseconds between two ICMP echoes, and the echoes kept: a minute.
+const PROBE_INTERVAL_MS: int = 1000
+const PROBE_WINDOW: int = 60
+## A sample without a reply.
 const LOST: float = -1.0
-const BLOCKED: float = -2.0
-## The environment variable that keeps the real ping from running (the test runs).
-const NO_PING_ENV: String = "INDEMMA_NO_PING"
-## The words of an output that says ping cannot reach the host at all (lowercase): not a lost reply.
-const BLOCKED_WORDS: PackedStringArray = ["not permitted", "permission denied", "unreachable", "unknown host",
-	"name or service not known", "could not find host", "temporary failure in name resolution", "general failure",
-	"transmit failed", "not found", "no such", "cannot resolve", "operation not supported"]
+## The native probe's class (native/mumecore_godot/src/icmp_probe.h).
+const PROBE_CLASS: StringName = &"IcmpProbe"
+## The probe's states, and "missing" where there is no probe.
+const PROBE_OK: String = "ok"
+const PROBE_NOT_ALLOWED: String = "not_allowed"
+const PROBE_UNRESOLVED: String = "unresolved"
+const PROBE_MISSING: String = "missing"
 
 ## MUME's host, and how the game's own connection goes there ("TLS", "plain", or "" where unknown: an external MMapper).
 var host: String = CoreTransport.DEFAULT_HOST
 var secure: String = ""
-## Whether the link to MUME is connected: only then a ping runs.
+## Whether the link to MUME is connected: only then anything is measured.
 var live: bool = false:
 	set(value):
 		if value == live:
 			return
 		live = value
-		_stop()
-		samples.clear()
-		_wait = 0.0
-		changed.emit()
-## The last WINDOW samples, oldest first: milliseconds, LOST or BLOCKED.
-var samples: Array[float] = []
-## Starts one ping (start_ping); a test swaps it for a counter.
-var launch: Callable = start_ping
+		_restart()
+## MUME's answers to Core.Ping, oldest first: milliseconds or LOST.
+var pings: Array[float] = []
+## The ICMP echoes, oldest first: milliseconds or LOST.
+var network: Array[float] = []
+## Makes the probe: an object with start(host, interval_ms), stop(), take_results() and state() (IcmpProbe, or a test's).
+## Empty: no probe.
+var make_probe: Callable = Callable()
+## The probe while live.
+var probe: Object = null
 
+var _link: MumeLink = null
 var _wait: float = 0.0
-var _pid: int = -1
-var _pipes: Array[FileAccess] = []
-var _out: String = ""
-var _ran: float = 0.0
+var _probe_state: String = PROBE_MISSING
 
 func _init() -> void:
 	name = "LinkQuality"
+
+## Reads MMapper.Link.Ping from `link` and asks it for Core.Ping; a real link (not the OfflineLink stand-in) gets the native
+## probe.
+func listen(link: MumeLink) -> void:
+	if _link == link:
+		return
+	if _link != null:
+		PackageRouter.of(_link).off(receive)
+	_link = link
+	if link == null:
+		return
+	PackageRouter.of(link).on(Protocol.MMAPPER_LINK_PING, receive)
+	make_probe = Callable() if link is OfflineLink else native_probe
+
+## The native probe, or null where the extension is not loaded.
+static func native_probe() -> Object:
+	return ClassDB.instantiate(PROBE_CLASS) as Object if ClassDB.class_exists(PROBE_CLASS) else null
 
 ## The host for a transport: the built-in core's own MUME address, else MUME's (an external MMapper's is not known here).
 func aim(transport: LinkTransport) -> void:
@@ -71,208 +95,182 @@ func aim(transport: LinkTransport) -> void:
 		return
 	host = to_host
 	secure = to_secure
-	samples.clear()
+	_restart()
+
+## Everything forgotten; while live the probe starts again and Core.Ping is asked at once.
+func _restart() -> void:
+	_stop_probe()
+	pings.clear()
+	network.clear()
+	_wait = 0.0
+	if live and make_probe.is_valid():
+		probe = make_probe.call()
+		if probe != null:
+			probe.call(&"start", host, PROBE_INTERVAL_MS)
+	_probe_state = str(probe.call(&"state")) if probe != null else PROBE_MISSING
 	changed.emit()
+
+func _stop_probe() -> void:
+	if probe != null:
+		probe.call(&"stop")
+	probe = null
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_stop_probe()
 
 func _process(delta: float) -> void:
 	tick(delta)
 
-## The clock: a running ping is read, and while live a new one starts every INTERVAL.
+## The clock: the probe's results are read, and while live Core.Ping is asked every INTERVAL.
 func tick(delta: float) -> void:
-	if _pid >= 0:
-		_poll(delta)
-		return
 	if not live:
 		return
+	read_probe()
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = INTERVAL
-		launch.call()
+		if _link != null:
+			_link.send_package(Protocol.MMAPPER_INPUT_PING, {})
 
-## The system's ping, once, to `host`; a ping that cannot start is a blocked sample.
-func start_ping() -> void:
-	if OS.get_environment(NO_PING_ENV) == "1":
+## The probe's new echoes and its state.
+func read_probe() -> void:
+	if probe == null:
 		return
-	var command: Array = command_for(OS.get_name(), host)
-	var started: Dictionary = OS.execute_with_pipe(str(command[0]), command[1], false)
-	if started.is_empty():
-		take(BLOCKED)
+	var moved: bool = false
+	for result: Variant in probe.call(&"take_results"):
+		var sample: Dictionary = result if result is Dictionary else {}
+		_keep(network, LOST if bool(sample.get("lost", false)) else maxf(float(sample.get("rtt_ms", 0.0)), 0.0), PROBE_WINDOW)
+		moved = true
+	var state: String = str(probe.call(&"state"))
+	if state != _probe_state:
+		_probe_state = state
+		moved = true
+	if moved:
+		changed.emit()
+
+## MMapper.Link.Ping: MUME's answer to Core.Ping, {"rttMs": n} or {"lost": true}.
+func receive(_package: String, payload: Variant) -> void:
+	if not live:
 		return
-	_pid = int(started.get("pid", -1))
-	_pipes = [started.get("stdio") as FileAccess, started.get("stderr") as FileAccess]
-	_out = ""
-	_ran = 0.0
+	var fields: Dictionary = payload if payload is Dictionary else {}
+	if bool(fields.get("lost", false)):
+		take(LOST)
+	elif fields.has("rttMs"):
+		take(maxf(float(fields["rttMs"]), 0.0))
 
-## The command for one ping on this system: [program, arguments].
-static func command_for(system: String, to_host: String) -> Array:
-	if system == "Windows":
-		return ["ping", PackedStringArray(["-n", "1", "-w", "2000", to_host])]
-	if system == "macOS":
-		# macOS's -W is in milliseconds; -t is the whole run's limit in seconds.
-		return ["ping", PackedStringArray(["-c", "1", "-t", "2", to_host])]
-	return ["ping", PackedStringArray(["-c", "1", "-W", "2", to_host])]
-
-func _poll(delta: float) -> void:
-	_ran += delta
-	_drain()
-	if OS.is_process_running(_pid):
-		if _ran > TIMEOUT:
-			OS.kill(_pid)
-			_stop()
-			take(LOST)
-		return
-	_drain()
-	var output: String = _out
-	_stop()
-	if live:
-		take(parse(output))
-
-func _drain() -> void:
-	for pipe: FileAccess in _pipes:
-		if pipe == null:
-			continue
-		var chunk: PackedByteArray = pipe.get_buffer(4096)
-		while not chunk.is_empty():
-			_out += chunk.get_string_from_utf8()
-			chunk = pipe.get_buffer(4096)
-
-func _stop() -> void:
-	if _pid >= 0 and OS.is_process_running(_pid):
-		OS.kill(_pid)
-	_pid = -1
-	for pipe: FileAccess in _pipes:
-		if pipe != null:
-			pipe.close()
-	_pipes.clear()
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_PREDELETE:
-		_stop()
-
-## One ping's output as a sample: the reply's milliseconds, LOST or BLOCKED. Linux, macOS and Windows, localised too
-## ("time=24.5 ms", "Zeit=28ms", "temps=28 ms", "time<1ms"): the first number after "=" or "<" before "ms". No reply
-## and the loss said 100%: lost; anything else (nothing at all, ping missing, not permitted, unreachable): blocked.
-static func parse(output: String) -> float:
-	var ms: float = reply_ms(output)
-	if ms >= 0.0:
-		return ms
-	var lower: String = output.to_lower()
-	for word: String in BLOCKED_WORDS:
-		if lower.contains(word):
-			return BLOCKED
-	return LOST if lower.contains("100%") else BLOCKED
-
-## The first reply time in an output: a number right after "=" or "<" (spaces allowed) and right before "ms"; -1 with
-## none. ("time 0ms" in Linux's summary has no "=", and Windows's "Average = 28ms" comes after the reply line.)
-static func reply_ms(output: String) -> float:
-	var at: int = output.find("ms")
-	while at >= 0:
-		var end: int = at
-		while end > 0 and output[end - 1] == " ":
-			end -= 1
-		var start: int = end
-		while start > 0 and (output[start - 1].is_valid_int() or output[start - 1] in [".", ","]):
-			start -= 1
-		var number: String = output.substr(start, end - start).replace(",", ".")
-		var before: int = start
-		while before > 0 and output[before - 1] == " ":
-			before -= 1
-		if number.is_valid_float() and before > 0 and output[before - 1] in ["=", "<"]:
-			return maxf(float(number), 0.0)
-		at = output.find("ms", at + 2)
-	return -1.0
-
-## One sample in; the oldest beyond WINDOW goes.
+## One of MUME's answers in; the oldest beyond WINDOW goes.
 func take(sample: float) -> void:
-	samples.append(sample)
-	while samples.size() > WINDOW:
-		samples.pop_front()
+	_keep(pings, sample, WINDOW)
 	changed.emit()
 
-## The replies' milliseconds.
-func replies() -> Array[float]:
+static func _keep(samples: Array[float], sample: float, window: int) -> void:
+	samples.append(sample)
+	while samples.size() > window:
+		samples.pop_front()
+
+## The probe's state: "ok", "not_allowed", "unresolved", or "missing" with no probe.
+func probe_state() -> String:
+	return _probe_state
+
+## Whether the loss is known: the probe runs and has echoed.
+func loss_known() -> bool:
+	return _probe_state == PROBE_OK and not network.is_empty()
+
+## The share of echoes without a reply, in percent.
+func loss() -> float:
+	return 0.0 if network.is_empty() else 100.0 * float(network.size() - replies(network).size()) / float(network.size())
+
+## Whether anything was measured.
+func measured() -> bool:
+	return not pings.is_empty() or not network.is_empty()
+
+## The samples the number shown comes from: MUME's answers once MMapper gave one, else the network's.
+func shown() -> Array[float]:
+	return pings if not pings.is_empty() else network
+
+## The replies' milliseconds of `samples`.
+static func replies(samples: Array[float]) -> Array[float]:
 	var out: Array[float] = []
 	for sample: float in samples:
 		if sample >= 0.0:
 			out.append(sample)
 	return out
 
-## Whether there is a sample at all.
-func measured() -> bool:
-	return not samples.is_empty()
-
-## Whether every sample says ping cannot reach the host here.
-func blocked() -> bool:
-	if samples.is_empty():
-		return false
-	for sample: float in samples:
-		if sample != BLOCKED:
-			return false
-	return true
-
-## The share of samples without a reply, in percent.
-func loss() -> float:
-	return 0.0 if samples.is_empty() else 100.0 * float(samples.size() - replies().size()) / float(samples.size())
-
-## The average reply, in milliseconds (0 with none).
-func average() -> float:
-	var got: Array[float] = replies()
-	if got.is_empty():
+static func average(values: Array[float]) -> float:
+	if values.is_empty():
 		return 0.0
 	var total: float = 0.0
-	for ms: float in got:
+	for ms: float in values:
 		total += ms
-	return total / float(got.size())
+	return total / float(values.size())
 
-## The replies' standard deviation (the jitter), in milliseconds.
-func deviation() -> float:
-	var got: Array[float] = replies()
-	if got.size() < 2:
+## The standard deviation (the jitter).
+static func deviation(values: Array[float]) -> float:
+	if values.size() < 2:
 		return 0.0
-	var mean: float = average()
+	var mean: float = average(values)
 	var total: float = 0.0
-	for ms: float in got:
+	for ms: float in values:
 		total += (ms - mean) * (ms - mean)
-	return sqrt(total / float(got.size()))
+	return sqrt(total / float(values.size()))
 
-func fastest() -> float:
-	var got: Array[float] = replies()
-	return got.min() if not got.is_empty() else 0.0
+## "28 ms ±3 (min 25, max 32)".
+static func spread(values: Array[float]) -> String:
+	return "%d ms ±%d (min %d, max %d)" % [roundi(average(values)), roundi(deviation(values)), roundi(values.min()),
+		roundi(values.max())]
 
-func slowest() -> float:
-	var got: Array[float] = replies()
-	return got.max() if not got.is_empty() else 0.0
-
-## The short words for the mark: "28ms and 3%"; "" before the first sample or when blocked.
+## The short words for the mark: "28ms and 3%", "28ms" with loss n/a; "" before the first sample.
 func short() -> String:
-	if not measured() or blocked():
+	var source: Array[float] = shown()
+	if source.is_empty():
 		return ""
-	if replies().is_empty():
-		return "no reply and 100%"
-	return "%dms and %d%%" % [roundi(average()), roundi(loss())]
+	var got: Array[float] = replies(source)
+	var said: String = "no reply" if got.is_empty() else "%dms" % roundi(average(got))
+	return said + (" and %d%%" % roundi(loss()) if loss_known() else "")
 
-## The colour band: &"good" under 150 ms and 2 % loss, &"warning" up to 300 ms or 10 %, &"danger" beyond.
+## The colour band: &"good" under 150 ms and 2 % loss, &"warning" up to 300 ms or 10 %, &"danger" beyond (loss n/a
+## counts as none).
 func band() -> StringName:
-	if replies().is_empty():
+	var got: Array[float] = replies(shown())
+	if got.is_empty():
 		return &"danger"
-	var ms: float = average()
-	var lost: float = loss()
+	var ms: float = average(got)
+	var lost: float = loss() if loss_known() else 0.0
 	if ms < 150.0 and lost < 2.0:
 		return &"good"
 	if ms <= 300.0 and lost <= 10.0:
 		return &"warning"
 	return &"danger"
 
-## The tooltip's line: "ping 28 ms ±3 (min 25, max 32) · loss 3% · mume.org (TLS)"; "" while not live.
+## Why loss is n/a, "" where it is not.
+func loss_missing() -> String:
+	match _probe_state:
+		PROBE_NOT_ALLOWED:
+			return "loss n/a: this system does not allow ping"
+		PROBE_UNRESOLVED:
+			return "loss n/a: %s not found" % host
+		PROBE_MISSING:
+			return "loss n/a: no ping probe in this build"
+	return ""
+
+## The tooltip's line: "MUME 28 ms ±3 (min 25, max 32) · network 26 ms · loss 3% · mume.org (TLS)"; "" while not live.
 func line() -> String:
 	if not live:
 		return ""
-	var where: String = host + (" (%s)" % secure if not secure.is_empty() else "")
+	var parts: PackedStringArray = []
+	if not pings.is_empty():
+		var mume: Array[float] = replies(pings)
+		parts.append("MUME " + spread(mume) if not mume.is_empty() else "MUME: no answer")
+	var net: Array[float] = replies(network)
+	if not net.is_empty():
+		parts.append("network " + (spread(net) if pings.is_empty() else "%d ms" % roundi(average(net))))
 	if not measured():
-		return "ping: measuring · " + where
-	if blocked():
-		return "ping blocked or missing here · " + where
-	if replies().is_empty():
-		return "ping: no reply · loss 100% · " + where
-	return "ping %d ms ±%d (min %d, max %d) · loss %d%% · %s" % [roundi(average()), roundi(deviation()),
-		roundi(fastest()), roundi(slowest()), roundi(loss()), where]
+		parts.append("measuring")
+	var why: String = loss_missing()
+	if not why.is_empty():
+		parts.append(why)
+	elif not network.is_empty():
+		parts.append("loss %d%%" % roundi(loss()))
+	parts.append(host + (" (%s)" % secure if not secure.is_empty() else ""))
+	return " · ".join(parts)

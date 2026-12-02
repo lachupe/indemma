@@ -111,12 +111,20 @@ const MMAPPER_INN_OFFER: String = "MMapper.Inn.Offer"
 
 ## Sent, not received: one line of player input.
 const MMAPPER_INPUT_COMMAND: String = "MMapper.Input.Command"
+## Sent, not received: ask MMapper to time MUME's own answer to GMCP Core.Ping, {} (FEAT.466; LinkQuality, every few seconds
+## while connected). MMapper sends `Core.Ping <its average>` unless one is already out, and keeps MUME's answer from the
+## player's own client.
+const MMAPPER_INPUT_PING: String = "MMapper.Input.Ping"
 ## Sent: one read-only command MMapper sends to MUME itself, keeping the reply out of the terminal: {id, text}
 ## (the spec's section 36; QuietRead). Only where MMapper.Session.State has `quiet` >= 1.
 const MMAPPER_INPUT_QUIET: String = "MMapper.Input.Quiet"
 ## The one answer to an MMapper.Input.Quiet, when it is over: {id, text, status (done, refused, failed, stopped),
 ## reason, lines, paged, complete}. The packages MMapper's readers make of the reply come before it.
 const MMAPPER_INPUT_REPLY: String = "MMapper.Input.Reply"
+
+## MUME's answer to the Core.Ping an MMapper.Input.Ping asked for, timed by MMapper: {"rttMs": n}, or {"lost": true} when
+## none came in 8 s (FEAT.466; LinkQuality).
+const MMAPPER_LINK_PING: String = "MMapper.Link.Ping"
 
 ## The prioritised Log (the spec's section 37; ImportantLog). Only where MMapper.Session.State has `log` >= 1.
 ## A line MMapper ranked 1-10, an event: {seq, text (ANSI), plain, priority, route (log|screen), tags, about, rule}.
@@ -213,6 +221,8 @@ const SUBSCRIBE_MMAPPER_ACCOUNT: String = "MMapper.Account 1"
 const SUBSCRIBE_MMAPPER_INPUT: String = "MMapper.Input 1"
 ## The prioritised Log (the spec's section 37): MMapper.Log.Line, Rules, RuleSaved and Explained.
 const SUBSCRIBE_MMAPPER_LOG: String = "MMapper.Log 1"
+## MUME's own round trip (FEAT.466): MMapper.Link.Ping, the answer to MMapper.Input.Ping; without it none arrives.
+const SUBSCRIBE_MMAPPER_LINK: String = "MMapper.Link 1"
 
 # -- Wire words: the strings MMapper's enums go out as (src/frontend/protocol_vocab.json, "enums" and "xml_tags"). --
 # tests/protocol_smoke.gd holds each to the vocabulary file; a word MMapper renames fails there, not in play.
