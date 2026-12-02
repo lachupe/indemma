@@ -1,7 +1,7 @@
 # FEAT.424/425: the Worker that serves the release delta from R2 to the launcher (plan: GET/HEAD /delta/<key>, ranges).
 # Separate from the finds Worker (its own deploys, limits and failures). Deployed by hand only, with the user's go:
 # `npx wrangler r2 bucket create indemma-releases` once, then `npx wrangler deploy` here. Uploads never pass through it
-# (tools/release/publish.py writes the bucket through R2's S3 API).
+# (tools/release/publish.py writes the bucket with `wrangler r2 object put --remote`).
 name = "indemma-releases"
 main = "src/index.js"
 compatibility_date = "2026-10-01"

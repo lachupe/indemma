@@ -177,6 +177,18 @@ Blockers / unverified: TLS against GitHub and R2 untested (the local check spoke
   INDEMMA_LAUNCHER_LOOPBACK_HTTP); Windows (FIX.760: renaming the running launcher and pack, tasklist for the lock, the
   working folder); macOS install root open (FEAT.426); the repository and R2 names are placeholders (FEAT.441,
   FEAT.425); the spare private key must also be copied offline by the user.
+Slice 4 (feat/release-delta-424, 2026-12-02): zstd downloads and the update service's tools (plan steps 2, 3 and the
+  code of 4-5). tools/release/compress.py (64 MiB standalone zstd frames, level 19, window 2^26 = the chunk; names
+  `<file>.<sha12 of the whole file>.zst.<n>` so a name never stands for other bytes; build.sh runs it before signing),
+  the launcher fetching chunk by chunk (ReleaseManifest chunks, LauncherPlan checks and counts them, the installer
+  resumes per chunk, unpacks in memory, cuts a half-added tail, free space = chunks to come + unpacked bytes),
+  tools/release/delta.py (signed delta + upload list; refusals), tools/release/publish.py (R2 through wrangler
+  `r2 object put|get|delete --remote` with the Cloudflare login already on the release machine, no other key (the
+  user, 2026-12-02, "We have a key from before, right?": the wrangler login); dry run by default, manifest last, old
+  objects and a broken publish's uploads (journal) deleted, read back, lock, 300 MiB per object refused above),
+  tools/release/publish_base.py (GitHub draft, dry run by default), services/releases-worker (not deployed).
+  Measured on a real Windows build: 4.12 GB -> 2.56 GB (62 %), 240 s at 6 jobs. Notes: <storage>/release-delta/NOTES.md.
+  Nothing uploaded, deployed or released.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

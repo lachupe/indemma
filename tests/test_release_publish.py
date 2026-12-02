@@ -1,7 +1,8 @@
-"""FEAT.424 slice 4: tools/release/publish.py puts a delta into the bucket's delta/ (here a local folder through
-rclone's local backend, never the real bucket): dry run changes nothing; --apply uploads the chunks, the signature and
-the manifest last, deletes the old delta's objects and reads back; a bad signature, a credentials file inside a
-repository and a second publish at once are refused; secrets never show in a message.
+"""FEAT.424 slice 4: tools/release/publish.py puts a delta into the bucket's delta/ (here a stand-in for wrangler over a
+local folder, never the real bucket): dry run changes nothing; --apply uploads the chunks, the signature and the
+manifest last, deletes the old delta's objects and those a broken publish left (its journal) and reads back; a bad
+signature, an object over wrangler's 300 MiB and a second publish at once are refused. tools/release/publish_base.py
+stages a base release as a GitHub draft.
 
     python3 -m unittest tests.test_release_publish        (or tests/run_all.sh python_unittests)
 """
@@ -24,13 +25,39 @@ import sign  # noqa: E402
 import test_release_delta as fake  # noqa: E402
 
 
-@unittest.skipUnless(shutil.which("rclone") and shutil.which("zstd") and shutil.which("openssl"), "no rclone/zstd")
+# A stand-in for `wrangler r2 object put|get|delete <bucket>/<key> [--file=PATH] --remote` over a local folder (its
+# first argument), answering as wrangler does for a key that is not there.
+FAKE_WRANGLER = """
+import os, shutil, sys
+root, _r2, _object, op, path = sys.argv[1:6]
+rest = sys.argv[6:]
+assert "--remote" in rest
+target = os.path.join(root, path)
+file = next((a.split("=", 1)[1] for a in rest if a.startswith("--file=")), None)
+if op == "put":
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    shutil.copyfile(file, target)
+elif not os.path.isfile(target):
+    print("ERROR The specified key does not exist.", file=sys.stderr)
+    sys.exit(1)
+elif op == "get":
+    shutil.copyfile(target, file)
+elif op == "delete":
+    os.unlink(target)
+"""
+
+
+@unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
 class PublishTest(fake.FakeReleases, unittest.TestCase):
     def setUp(self):
         super().setUp()
-        self.bucket = os.path.join(self.tmp, "bucket", "delta")
-        self.remote = publish.Remote(self.bucket)
-        self.lock = os.path.join(self.tmp, "publish.lock")
+        self.root = os.path.join(self.tmp, "r2")
+        script = os.path.join(self.tmp, "fake_wrangler.py")
+        with open(script, "w") as handle:
+            handle.write(FAKE_WRANGLER)
+        self.bucket = publish.Bucket("indemma-releases", [sys.executable, script, self.root])
+        self.held = os.path.join(self.root, "indemma-releases", "delta")
+        self.state = os.path.join(self.tmp, "state")
 
     def delta_of(self, name, changes, serial):
         folder, manifest = self.new(changes, serial=serial, name=name)
@@ -40,59 +67,78 @@ class PublishTest(fake.FakeReleases, unittest.TestCase):
         return out, made
 
     def publish(self, folder, apply=True):
-        return publish.publish(folder, self.remote, apply=apply, pem=self.pem, lock_path=self.lock,
+        return publish.publish(folder, self.bucket, apply=apply, pem=self.pem, state=self.state,
                                say=lambda _line: None)
+
+    def objects(self):
+        return set(os.listdir(self.held)) if os.path.isdir(self.held) else set()
 
     def test_dry_run_changes_nothing_and_apply_publishes_then_replaces(self):
         out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         uploads, _ = self.publish(out, apply=False)
         self.assertEqual(len(uploads), 3)
-        self.assertFalse(os.path.exists(self.bucket))
+        self.assertEqual(self.objects(), set())
         self.publish(out)
-        held = set(os.listdir(self.bucket))
-        self.assertEqual(held, {publish.MANIFEST, publish.SIGNATURE} | {c["file"] for c in delta.chunks_of(made["packs"])})
+        self.assertEqual(self.objects(),
+                         {publish.MANIFEST, publish.SIGNATURE} | {c["file"] for c in delta.chunks_of(made["packs"])})
         # the next delta (cumulative over the same base): world changed again, props too; r2's chunks go
         out3, made3 = self.delta_of("r3", {"world": ("world-3", b"V" * 3000), "props": ("props-3", b"q" * 500)}, 300)
         uploads, deletes = self.publish(out3)
         self.assertEqual(sorted(deletes), sorted(c["file"] for c in delta.chunks_of(made["packs"])))
-        self.assertEqual(set(os.listdir(self.bucket)),
+        self.assertEqual(self.objects(),
                          {publish.MANIFEST, publish.SIGNATURE} | {c["file"] for c in delta.chunks_of(made3["packs"])})
-        self.assertEqual(publish.check_local(out3, self.pem)["release"], "r3")
-        uploads, deletes = self.publish(out3)  # again: nothing to do
-        self.assertEqual((uploads, deletes), ([], []))
+        self.assertEqual((self.publish(out3)), ([], []))  # again: nothing to do
 
-    def test_a_bad_signature_is_refused_before_anything_is_sent(self):
-        out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+    def test_uploads_of_a_publish_that_broke_before_its_switch_are_deleted_next_time(self):
+        out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
+        journal = os.path.join(self.state, "publish-journal.json")
+        put = self.bucket.put
+        calls = []
+
+        def breaks_on_the_second(local, name):
+            calls.append(name)
+            if len(calls) == 2:
+                raise publish.Refused("the connection broke")
+            put(local, name)
+
+        self.bucket.put = breaks_on_the_second
+        with self.assertRaises(publish.Refused):
+            self.publish(out)
+        self.assertEqual(sorted(publish.read_journal(journal)), sorted(calls))
+        self.assertNotIn(publish.MANIFEST, self.objects())  # never switched
+        self.bucket.put = put
+        put(os.path.join(out, made["packs"][0]["chunks"][0]["file"]), "orphan.zst.0")
+        publish.write_journal(journal, publish.read_journal(journal) + ["orphan.zst.0"])
+        self.publish(out)
+        self.assertNotIn("orphan.zst.0", self.objects())
+        self.assertEqual(publish.read_journal(journal), [])
+
+    def test_a_bad_signature_or_an_object_over_the_upload_limit_is_refused_before_anything_is_sent(self):
+        out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         with open(os.path.join(out, publish.MANIFEST), "a") as handle:
             handle.write(" ")
         with self.assertRaisesRegex(publish.Refused, "signature"):
             self.publish(out)
-        self.assertFalse(os.path.exists(self.bucket))
+        self.assertEqual(self.objects(), set())
+        big = os.path.join(self.tmp, "big")
+        with open(big, "wb") as handle:
+            handle.truncate(publish.UPLOAD_LIMIT + 1)
+        with self.assertRaisesRegex(publish.Refused, "300 MiB"):
+            self.bucket.put(big, "big.zst.0")
 
     def test_a_second_publish_at_once_is_refused(self):
         out, _ = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
-        held = publish.lock(self.lock)
+        held = publish.lock(os.path.join(self.state, "publish.lock"))
         try:
             with self.assertRaisesRegex(publish.Refused, "another publish"):
                 self.publish(out)
         finally:
             held.close()
 
-    def test_credentials_inside_a_repository_are_refused_and_never_shown(self):
-        with self.assertRaisesRegex(publish.Refused, "inside the repository"):
-            publish.read_env(os.path.join(ROOT, "tools", "release", "r2.env"))
-        env = os.path.join(self.tmp, "r2.env")
-        with open(env, "w") as handle:
-            handle.write("R2_ACCOUNT_ID=acct\nR2_ACCESS_KEY_ID=KEYID123\nexport R2_SECRET_ACCESS_KEY='s3cr3t'\n"
-                         "R2_BUCKET=indemma-releases\n")
-        os.chmod(env, 0o600)
-        values = publish.read_env(env)
-        self.assertEqual(values["R2_SECRET_ACCESS_KEY"], "s3cr3t")
-        remote = publish.Remote("nowhere-remote:x", publish.rclone_env(values), values.values())
-        with self.assertRaises(publish.Refused) as caught:
-            remote.run("lsjson", "nowhere-remote-s3cr3t-KEYID123:x")
-        self.assertNotIn("s3cr3t", str(caught.exception.code))
-        self.assertNotIn("KEYID123", str(caught.exception.code))
+    def test_the_real_command_is_wrangler_on_the_remote_bucket(self):
+        bucket = publish.Bucket()
+        self.assertEqual(bucket.command[-1], "wrangler")
+        self.assertEqual(bucket.path("manifest.json"), "indemma-releases/delta/manifest.json")
 
 
 @unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
