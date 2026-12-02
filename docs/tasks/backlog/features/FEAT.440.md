@@ -94,15 +94,42 @@ The census report reviewed by the user before any file leaves the release set; p
   indemma-store, ...), so the split lands in the new store repositories rather than rewriting indemma-store. Closed list kept
   as NOTICE.md: EmacEArt, Kevin Iglesias, the Quaternius bestiary (`redistribution_allowed: false`, set 2026-11-30 for the
   last two). ME-GIS (no licence) and ME-DEM (uncertain source) feed the world pack: the user asks the ME-GIS authors first.
+- Landed (2026-11-30, SHAs of the archived lachupe/mume3d history): steps 1 to 3 as 08a12e8a1 (the coordinator first
+  added 8 elven house files to the release lists, b5858ebb3): the census in the gate, release checkouts by default
+  (`tools/store.sh pull --library` for model makers), `tools/assets.py` (find, request, install, add, reserve, retire,
+  release; ADR 0197), the troll kit reserved for the warrens reshaping. Step 4's first part too: the packer reads the
+  release set (`store_check.release_set_files()`); the base/delta packs and zstd stay with the Release session.
+- Fix after the landing (2026-12-01): six Kenney kit textures (`assets/nature/<kit>/Textures/colormap.png`, 80 models)
+  were missing from the release, as the census followed a model's textures only in its own folder; the user's play run on
+  arch logged "Resource file not found". Added back, and the census now follows a model's images[].uri
+  (`model_image_uris()`, tests ModelImages). Verified on arch: the six present, the next game log has none of the errors.
+- After the landing (2026-12-01, the laptop baker session for this track, L-1201g; SHAs of the mume3d history): the
+  release-checkout leftover rule (a pull takes away or parks library files the release set does not hold; package s1201a
+  had failed on 390 of them), bd07eab99; the asset-split review's fixes (findings 1, 2, 4: the census and .import, a stale
+  asset list, a half-pulled library pruning on push; and the small findings), 09252ad6f.
+- Going public postponed by the user (2026-12-01 ~11:45): "Clean up the tickets, orga and assets mess first". The
+  coordinator's GO for steps 6 to 8 that night was followed by a hold until the user answers the Fable review's decisions
+  (storage/reviews/fable-gsd-2026-12-01.md). Measured 2026-12-02: `tools/assets.py release` shows 1,448 MB released
+  with no provenance row; store.sh has no public or closed target yet.
+- ME-DEM is the only heightmap (the bake's `arda_dem()`); ME-GIS gives vector layers only (coast, rivers, lakes, forest,
+  marsh, roads), no heights. Letters drafted for the user (2026-11-30): a GitHub issue on andrewheiss/ME-GIS and one on
+  bburns/Arda (the 10k and 32k DEM's licence; the makers monks, Redrobes, jvangeld); no email addresses are in our copies.
+  The user sends them. The 32k DEM POC is FEAT.443.
 - Later, one at a time to the user (the coordinator asks): `~/mume/assets` (legacy; three tools still default to it:
   install-town-pack.sh, fetch_openmoji.sh, blender/normalise_weapon.py; its copy is in keep/asset-library);
   `~/mume/generated_images` (295 MB, read by nothing) into keep/; the store's `bake-inputs/` and `packs/mumedb`.
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: none
-Implemented: step 1, tools/asset_census.py (build, why, unused) and tests/test_asset_census.py; the inventory and target page docs/current/asset-stores.md (2026-11-30, Asset reshaping session)
-Validation: none
-Next action: land step 2 (ADR 0196) and step 3 (tools/assets.py, ADR 0197); then the user's Q1-Q3; then the release-store layout and manifest to the Release session for FEAT.424
-Blockers / unverified: none
+Updated: 2026-12-02 CET
+Commit: none open (steps 1 to 3 landed 2026-11-30; the texture fix 2026-12-01)
+Implemented: steps 1 to 3 (census, release/library split with release checkouts, tools/assets.py lifecycle; ADR 0193,
+0196, 0197, 0198); the packer reads the release set; the leftover rule and the review fixes
+Validation: quick gate at each landing. 2026-12-02 on main f763d4f84 (the user's release checkout): census check RED,
+44 problems: 43 meshy-rustic *_Image_1.jpg flagged as used only by the stem_* name rule (the models embed Image_0 and name
+no Image_1), and 272 local leftovers the checkout has not pulled away yet
+Next action: first make the census check green on main (decide the rustic Image_1 files: release them, or narrow the
+stem_* rule to files the model names; then tools/store.sh pull --local in ~/mume/mume3d); then step 6, the licence pass (1,448 MB without a provenance row), when the user lifts the hold on going public
+(ADR 0198); until then watch release checkouts for a missing file (`tools/assets.py add PATH`, or `tools/asset_census.py check --add-missing`)
+Blockers / unverified: the user's go for steps 6 to 9 (going public postponed 2026-12-01); the ME-GIS and ME-DEM permissions (the user's letters) for any
+public world pack
