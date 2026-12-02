@@ -1,5 +1,5 @@
 # FEAT.125 stage 2: the Worker that gathers players' map requests and finds (README.md has the user's setup steps).
-name = "mume3d-finds"
+name = "uploads"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
@@ -24,7 +24,7 @@ MAX_PER_DAY = "300"            # and per day
 MAX_REGISTER_PER_DAY = "20"    # new installs per address and day
 MAX_INSTALLS_PER_DAY = "200"   # new installs per day, all addresses together
 MAX_RECORDS_PER_DAY = "5000"   # records accepted per day, all installs together
-MAX_PICTURE_BYTES = "8589934592"  # stored pictures, all together (8 GB); past it a picture is refused (507), its record is not
+MAX_PICTURE_BYTES = "5368709120"  # stored pictures, all together (5 GB; the user, 2026-12-02: "Set the max pocture size to like 5gb"); past it a picture is refused (507), its record is not
 MAX_PICTURES_PER_DAY = "1000"  # pictures accepted per day, all installs together; refused the same way
 
 # Secrets, set by hand with `wrangler secret put` (never in this file):
