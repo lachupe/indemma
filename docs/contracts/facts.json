@@ -546,7 +546,7 @@
     "tests/folk_sizes_smoke.gd",
     "tests/portal_icons_smoke.gd"
    ],
-   "drawn_check": "tests/portal_icons_smoke.gd: a hobbit's house placed in the game has its door within the hobbit row (SmialModel.door_least()..door_most())",
+   "drawn_check": "tests/portal_icons_smoke.gd: a hobbit's house placed in the game has its door within the hobbit row (FolkSize.door_least(SmialModel.HOBBIT)..door_most())",
    "ticket": "FEAT.271 (Fable's size design, slice 1); FEAT.455 (the troll row)",
    "state": "settled"
   },

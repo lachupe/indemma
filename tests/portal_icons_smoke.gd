@@ -336,7 +336,7 @@ func hobbit_hole_models() -> void:
 		check(placed["out"] == Vector3.FORWARD and facing.is_equal_approx(Vector3.FORWARD) and absf(door.x - ground.get_center().x) < 0.01
 			and door.z >= ground.position.y - 0.01 and door.z < ground.get_center().y,
 			"its round door faces -Z in the middle of its front: %s, facing %s" % [door, facing])
-		check(float(placed["door_height"]) >= SmialModel.door_least() and float(placed["door_height"]) <= SmialModel.door_most(),
+		check(float(placed["door_height"]) >= FolkSize.door_least(SmialModel.HOBBIT) and float(placed["door_height"]) <= FolkSize.door_most(SmialModel.HOBBIT),
 			"and is a door's size: %.2f" % float(placed["door_height"]))
 	# Variety that stays put: the same place, the same model; places vary.
 	var chosen: Dictionary[String, int] = {}

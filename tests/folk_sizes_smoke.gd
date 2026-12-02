@@ -20,7 +20,7 @@ func run() -> void:
 	for word: String in (doc.get("words", {}) as Dictionary):
 		check(not FolkSize.row_of(word).is_empty() and FolkSize.folk_of(word) == str(doc["words"][word]), "the word %s reads its row" % word)
 	check(FolkSize.row_of("no such people") == FolkSize.row_of(""), "an unknown folk reads the default row")
-	check(is_equal_approx(SmialModel.door_most(), FolkSize.door_most("hobbit")), "a hobbit's house reads the hobbit row")
+	check(SmialModel.HOBBIT == FolkSize.folk_of(SmialModel.HOBBIT), "a hobbit's house reads the hobbit row")
 	check(FolkSize.door_most("troll") > FolkSize.door_most("mannish") and FolkSize.door_most("mannish") > FolkSize.door_most("dwarven"),
 		"a troll's door stands over a man's, a man's over a dwarf's")
 	end_test(1 if failed else 0)
