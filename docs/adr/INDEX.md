@@ -142,7 +142,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0076 — Old country roads use round fieldstones; cut flagstones stay for places that ask](0076-round-fieldstone-country-roads.md) · accepted · roads, land-cover, art
 - [0211 — A room's words outrank its name for land and growth](0211-a-room-s-words-outrank-its-name-for-land-and-growth.md) · accepted · land-cover, readings, growth
 - [0212 — A fact the player sees has one writer; the registry names it](0212-a-fact-the-player-sees-has-one-writer-the-registry-names-it.md) · accepted · architecture, bake, tests, process
-- [0213 — One line engine: every MUME line is recognised, ruled and routed once, in indemma-libs](0213-one-line-engine-recognise-the-player-s-rules-destinations.md) · proposed · log, ui, input, architecture, audio
+- [0213 — One line engine: every MUME line is recognised, ruled and routed once, in indemma-libs](0213-one-line-engine-recognise-the-player-s-rules-destinations.md) · accepted · log, ui, input, architecture, audio
 - [0214 — Client language takes tt++ syntax and Mudlet's rule shape](0214-client-language-takes-tt-syntax-and-mudlet-s-rule-shape.md) · accepted · input, ui, log
 
 ## Places: entrances, instances, caves and doors

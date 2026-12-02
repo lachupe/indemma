@@ -1,5 +1,5 @@
 # 0213 — One line engine: every MUME line is recognised, ruled and routed once, in indemma-libs
-Status: proposed
+Status: accepted (the user, 2026-12-02: "Otherwise - agree", with the answers below)
 Date: 2026-12-02   Decided by: the user (the home, 2026-12-02); the rest proposed by the Release build session, for the user to accept
 Tags: log, ui, input, architecture, audio   Tickets: FEAT.456, PERF.49
 
@@ -19,6 +19,17 @@ Tags: log, ui, input, architecture, audio   Tickets: FEAT.456, PERF.49
 
 Asked where the engine lives (2026-12-02), the user chose: "Study; engine in indemma-libs (Recommended)": one C++ engine in the
 text library, shared by the built-in core and a separate MMapper; the client language's rule files feed it.
+
+The user's answers to the proposal (2026-12-02):
+> How do we handle system stuff? Built-ins? Allow multiple actions triggering? How to avoid cycles or loops?
+> Is it a smart idea to link sound notifications to this system? What was the plan of the actual sounds system proposal?
+> We shall also use exactly the same keys names, at least the base.
+> We should be careful and consistent with our additions to the commands.
+> Otherwise - agree
+
+> I guess it makes sense to first create the language handler (all in C++?) And then migrate all of the line engines and
+> highlights to it. Though with careful consideration which lines go in and which dont. There was a lot of spam and
+> duplications and stuff like "Bashes you" vs "Bashed someone". as two separate lines, which is not always necessary
 
 ## Context
 The study (FEAT.456; <storage>/line-engine-1202/study.md) found five pattern forms reading the same lines: mumetext's C++ readers,
@@ -76,12 +87,33 @@ collected data in five places. Nothing plays a sound.
    banner, change, alert; state: frame, status; audio), with exclusivity groups, so the engine itself keeps "nothing shown
    twice" (ADR 0184). The Transcript is not a sink: it always has every line. `#gag` is `#route =-log`; a declarative
    `#route PATTERN=SINK TEXT` replaces the shipped `#action ...=#show ...` lines.
-6. **Sound is a destination.** `#sound NAME` and the catalogue's defaults name sounds of data/audio/sound_catalogue.json; a
-   level gained, a spell landing or failing may sound. This supersedes ADR 0184's "no sound"; the rest of 0184 (one place
-   table, nothing shown twice, a continuing message updates in place) becomes the catalogue's default destinations.
+6. **Sound: the line engine names, the sound engine plays** (the user asked whether linking sound here is wise). FEAT.454
+   owns sound: its SoundEngine, buses, priorities and data/audio/sound_catalogue.json, and its NotifySounds plays most
+   notices from typed events (Combat.Event, Char.Level, affects), never from text. The line engine adds only two things:
+   a catalogue message's class (level, spell up, spell down, ...) as an event NotifySounds may map to a sound id in
+   sound_catalogue.json (the one table of which sound plays), and a player's own `#sound {pattern} {id}` rule. No
+   sound defaults in the line catalogue. Sound at first start is FEAT.454's setting. This supersedes ADR 0184's "no
+   sound"; the rest of 0184 becomes the catalogue's default destinations.
 7. **One writer each** (ADR 0212): rows in docs/contracts/facts.json for "what a MUME line is" (the engine's recognise),
    "whether and how a line is shown, where and with what sound" (the engine's destinations) and "the player's line rules"
    (the client language's files), with every copy it replaces named and deleted by its step.
+
+8. **Built-ins, many actions, no loops.**
+   - Built-ins: the readers (combat, affects, prompt, room) are C++ recognisers, not rules, and no player rule can
+     switch them off; a gag hides the shown copy only. Shipped rules (catalogue rows, routes, highlights) are a
+     read-only layer, never written into a player's file (webcockpit's system store); a player switches a shipped
+     class off or routes it elsewhere with their own rule, and `Lines.Explain` says which won.
+   - Every matching action fires, in layer then file order (Mudlet, webcockpit); the line's fields (gag, style,
+     substitute, routes, sound) take the first winner by layer, then priority, then order.
+   - Loops cannot form: (1) only MUME's lines are matched; the client's own output (`#showme`, echoes, an action's
+     printed text) never re-enters the matcher; (2) an alias expands at most 16 deep and an action's commands are run
+     once per line; (3) a rule that fires more than 20 times in one second is switched off and named in the Info tab;
+     (4) an action's sends to MUME are capped per second (a spam guard that also keeps within MUME's rules); (5) step
+     budgets on the matcher (item 1).
+9. **The order of work** (the user): the language handler first, in C++ (ADR 0214), then the Log rules, the highlights
+   and the client's actions and gags move onto it. Each step decides which lines go in: the catalogue holds one message
+   per meaning with its roles (who did it, to whom: "X bashes you" and "You bashed X" are one message `bash` with actor
+   and target), not one row per wording; spam and duplicates are merged or dropped in the catalogue audit (step 5).
 
 ## Why
 The user's words: one central library for removing, categorizing, routing and highlighting, the data united, with the
@@ -101,11 +133,11 @@ modern UI in mind; the home in indemma-libs so the built-in core and MMapper beh
   4. Destinations: `#route`, the catalogue's defaults; MessagePlaces folded in. Deleted: message_places.json as a separate
      router, the console's own tab copies.
   5. The catalogue: the collected data united; readers' plain recognition moves to data. Deleted: the duplicate tables.
-  6. Sound: the audio bus and the sounds of the catalogue (the sounds are assets: their own request rows).
+  6. Sound: NotifySounds (FEAT.454) maps the catalogue's classes to sound ids; `#sound` rules.
 - Supersedes: ADR 0001's "MMapper's Log ranking stays for now" and its client-side Highlight engine; ADR 0184's "no sound".
   ADR 0156's powwow patterns (its rule that an action may send stands). ADR 0156's "#gag is an action" gives way to item 5.
-- Open for the user: (a) the shipped defaults for sound (on or off at first start); (b) whether MMapper's own GUI keeps its
-  Log window on the same engine (it would, being the same library) or drops it.
+- Sound at first start: FEAT.454's question. MMapper's own GUI keeps its Log window on the same engine (it is the same
+  library); dropping it is a later call.
 - Price (rough, one session, no worker unless a step is plain): step 1 1.5 days, 2 0.5, 3 1.5, 4 1, 5 1-2, 6 0.5 plus the sound
   assets; about 5.5-7.5 session days.
 

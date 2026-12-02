@@ -30,6 +30,20 @@ out and keeps system and user rules apart). Read from source: <storage>/line-eng
    `.bak` (as ADR 0148 did); the powwow parser is deleted with it (AGENTS.md principle 1). The user's own powwow habits
    (include `aza`) convert with the same tool.
 4. Later, not the first step: importers for a tt++ profile (MUME Cockpit) and a Mudlet XML package.
+5. **Key names are theirs, exactly** (the user, 2026-12-02: "We shall also use exactly the same keys names, at least the
+   base"): webcockpit's, which are tt++ veterans' readable names and match Mudlet's: `F5`, `Numpad0`-`Numpad9`,
+   `NumpadAdd`, `Ctrl+Shift+A`, `Alt+Left`; tt++'s escape forms (`\eOp`, `\e[15~`) are read and kept as written. Our
+   `Keypad 8` becomes `Numpad8` in the one conversion. Mouse clicks keep our names (neither client has them).
+6. **Our commands are careful and consistent** (the user: "We should be careful and consistent with our additions to the
+   commands"). A verb tt++ has keeps tt++'s name, arguments and meaning; where Mudlet has the thing and tt++ not, its
+   name follows Mudlet; an Indemma verb exists only where neither has one (`#route`, `#sound`, `#window`, `#target`,
+   ...), takes the same brace form, and never reuses a tt++ name for another meaning. All verbs live in the one
+   registry of ADR 0148 with their help page; a contract test lists the tt++ verbs we implement and refuses an Indemma
+   verb named like a tt++ one.
+7. **The handler is C++** (the user: "first create the language handler (all in C++?)"): the tt++ reader (braces, `;`,
+   `%N`, `$var`, the rule lines and their records) is one C++ parser in indemma-libs, used by the line engine and, through
+   the GDExtension, by the client. What a command does in the game (aliases' expansion into sends, `#window`, `#target`)
+   stays in the client's command registry: it drives Godot's UI and MUME's sends, which the library does not see.
 
 ## Why
 The user's words: the modern clients MUME players know are the model, and the user converts their own files.
@@ -37,8 +51,8 @@ The user's words: the modern clients MUME players know are the model, and the us
 ## Consequences
 - Supersedes ADR 0148's file syntax (`#bind KEY=CMD`; its rule that every input runs a command stands), ADR 0156's
   powwow patterns and ADR 0213 item 2's console form (now this ADR's).
-- Price: parser and conversion tool 1 session day; keys window, help pages and docs 0.5; about 1.5 days, one session, no
-  worker. It lands before ADR 0213's step 3, so the engine parses one language once.
+- Price: the C++ parser with its tests 1 day; the conversion tool and the GDExtension binding 0.5; keys window, help pages
+  and docs 0.5; about 2 session days, one session, no worker. It is the first step of ADR 0213 (its item 9).
 
 ## Sources
 <storage>/line-engine-1202/modern-clients.md; ADR 0148, 0156, 0159, 0213; docs/current/hud-and-input.md;

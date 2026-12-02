@@ -43,5 +43,5 @@ Updated: 2026-12-02 CET
 Commit: feat/line-engine (the ADR and this record)
 Implemented: nothing yet
 Validation: none
-Next action: build after the user says which goes first (this or FEAT.456 step 1)
+Next action: the C++ tt++ parser in indemma-libs (mumeproto), first (the user, 2026-12-02: "first create the language handler"); ADR 0214 items 5-7
 Blockers / unverified: none
