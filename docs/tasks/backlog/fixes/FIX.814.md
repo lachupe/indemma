@@ -35,7 +35,7 @@ another gate runs.
 ## Decisions and evidence
 
 - 2026-12-02, Cities: alone, 195 s on fix/doors-sides-794 and 228 s on main plus fix/fence-height-s5 (one gate beside it).
-  Gate logs: <storage>/tmp/indemma-gate-1061002 and indemma-gate-1705043 ("test_bake_stale.py timed out after 300 s").
+  Gate logs: indemma-gate-1061002 and indemma-gate-1705043 in the storage scratch folder ("test_bake_stale.py timed out after 300 s").
   The same branch passed every test but gdlint in an earlier gate (indemma-gate-3978148), when the machine was quieter.
 - Priority P1 and owner by the Coordinator (2026-12-02).
 
