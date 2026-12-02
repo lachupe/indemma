@@ -142,11 +142,28 @@ After each slice's package bake, the records first (the scratch census in walls.
 - S5: 116335 hewn walls show stone grain; 12338 earth walls not blocky; 14961 one stone with rime; 4725's stair in stone.
 - The user's look is owed on S1, S2 and S4 (first visible changes).
 
+## The user on houses, miniatures and instance icons (2026-12-02)
+
+> The was a ticket, wither pulled or not - about new houses being small and actually placed correctly, but the issue being
+> that the houses do not control their surrounding exits. There is a cottage, or new small house and a miniature. When you
+> enter it, the walls are drawn. When you leave, the hosluse appears. Neat mechanic. But the house as the map states, should
+> block S, E exits, for example. And right now there is just the house standing in the open. Exits are fully free. Thisbis
+> bothering me as a new gap in design
+
+So: a side the map closes (no exit) beside a house, a miniature or an instance icon is closed in the world; where the model
+does not span it, the room owns the rest of the stretch and closes it (a fence, hedge or wall by the place). MAPEDIT.1322-1327.
+
 ## Covers
 
 | Item | Room | What | Slice |
 |---|---|---|---|
 | REQ-05 | 3978 | an iron gate with a plain fence beside it: the side course at a gate | added 2026-12-02 |
+| MAPEDIT.1322 | 116659 | no exit north, the side stands open | T4 + remainder |
+| MAPEDIT.1323 | 10236 | a door alone in the field, no fence beside it (held miniature) | T4 + remainder |
+| MAPEDIT.1324 | 13420 | no walls left and right of the cave entrance (held miniature) | T4 + remainder |
+| MAPEDIT.1325 | 13143 | an instance icon must close N and S | T4 + remainder |
+| MAPEDIT.1326 | 112685 | small houses leave N and W open | T4 + remainder |
+| MAPEDIT.1327 | 112717 | houses do not close the sides with no exit | T4 + remainder |
 | REQ-09 | 15929 An Old Barn | double walls in the miniature | S1 (+S2 outer face, S3 model shell) |
 | MAPEDIT.1317 | 3926 The Crown of Arnor Inn | dungeon walls inside the city | S2 |
 | REQ-67 | 116335 An Old Grave Chamber | quadruple walls, the opened exit still shut | S3, S4a (leaf with class B) |

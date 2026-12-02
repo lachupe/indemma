@@ -66,3 +66,13 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 More: `python3 tools/task_index.py list --priority=P1`.
 
 Accounting: 2664 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=35; open=1103; parked=17; superseded=154.
+- [MAPEDIT.1322](docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1)
+- [MAPEDIT.1323](docs/tasks/backlog/mapedits/MAPEDIT.1323.md) single door in the middle of the field. Read the rooms, there should be a fence or something (open, P1)
+- [MAPEDIT.1324](docs/tasks/backlog/mapedits/MAPEDIT.1324.md) Still no walls covering space left and right from this entrance into the cave (open, P1)
+- [MAPEDIT.1325](docs/tasks/backlog/mapedits/MAPEDIT.1325.md) western room needs to block exitns north and south. This is an instance icon, it has to take care of (open, P1)
+- [MAPEDIT.1326](docs/tasks/backlog/mapedits/MAPEDIT.1326.md) Mmmm the small houses do not cover the sides as good as we need it. Add fences or somethng? N and W (open, P1)
+- [MAPEDIT.1327](docs/tasks/backlog/mapedits/MAPEDIT.1327.md) Look at this, the houses do not cover the sides they are no approachable from at all. The map is not (open, P1)
+
+More: `python3 tools/task_index.py list --priority=P1`.
+
+Accounting: 2649 records; blocked=7; done=1334; needs-decision=8; needs-review=6; needs-verification=36; open=1087; parked=17; superseded=154.
