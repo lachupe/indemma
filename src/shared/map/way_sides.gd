@@ -92,7 +92,7 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 		"leaf": leaf_of(door, portal, size, scale, by, disagree),
 		"frame": frame_of(e, portal, by, disagree),
 		"states": ["open", "closed"] if not door.is_empty() else ["open"],
-		"drawer": drawer_of(portal, by),
+		"drawer": drawer_of(layout, e, portal, by),
 		"by": by,
 	}
 	if not disagree.is_empty():
@@ -205,12 +205,29 @@ static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree
 		disagree.append({"field": "frame", "lost": str((lost["frame"] as Dictionary)["kind"]), "by": str(lost["by"])})
 	return named[0]["frame"]
 
-static func drawer_of(portal: Dictionary, by: Dictionary) -> String:
+## Who draws the way's leaf, cover and frame: "model:<id>" where a model carries its own doors (WayObject draws nothing there), else
+## "way_object". The model drawers (Caves, 2026-12-03): a portal's entrance model ("model:<space>"); a free-standing house drawn as a model
+## (SpaceNesting.house_model(): HouseDoor hangs the model's own leaves, "model:<space>"); a kit doorway that carries its own doors
+## (WallKitRule.hangs_leaf() false: DoorArch swaps the doorway's shut and open meshes, "model:kit:<kit>").
+static func drawer_of(layout: MapLayout, e: Dictionary, portal: Dictionary, by: Dictionary) -> String:
 	var model: String = str(portal.get("entrance_model", "")) if not portal.is_empty() else ""
 	if model.is_empty() and not portal.is_empty():
 		model = str(portal.get("model", ""))
 	if not model.is_empty():
 		by["drawer"] = "the portal's entrance model draws leaf, cover and frame"
 		return "model:" + str(portal.get("space", ""))
+	for f: String in ["a", "b"]:
+		var id: String = str(e.get(f, ""))
+		if id.is_empty() or not layout.rooms.has(id):
+			continue
+		var space: StringName = layout.space_of(id)
+		if space != &"" and SpaceNesting.house_model(layout, space):
+			by["drawer"] = "SpaceNesting.house_model(): the house model's own leaves (HouseDoor)"
+			return "model:" + str(space)
+	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}
+	var kit: String = str(doorway.get("kit", ""))
+	if str(doorway.get("piece", "")).begins_with("gate") and not kit.is_empty() and not WallKitRule.hangs_leaf(kit):
+		by["drawer"] = "WallKitRule.hangs_leaf() false: the kit's doorway carries its own doors (DoorArch)"
+		return "model:kit:" + kit
 	by["drawer"] = "WayObject"
 	return "way_object"
