@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — A package whose gate is red because of one branch drops that branch and lands the rest (FIX.791)
+
+## 2026-12-02 — A release that never lands can no longer push main's world out of the store (FIX.791)
+
+## 2026-12-02 — The acceptance page opens only verified tickets; no tool reads "landed" from commit messages (FIX.791)
+
+## 2026-12-02 — Ticket stages past landing need a landing's evidence; sweep notes are refused (FIX.791)
+
+## 2026-12-02 — Landings mark a ticket landed only when a commit's `Fixes:` trailer names it (FIX.791)
+
 ## 2026-12-02 — Stairs out of caves no longer start on a lip of floor beside the wall.
 
 ## 2026-12-02 — Rock doors between caves no longer stand on a hump of floor by the wall.
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Recorded where the MMapper libraries live (mume3d-libs) and the release hosting (GitHub Releases and Cloudflare R2).
 
 ## 2026-11-30 — Houses drawn inside a village or a town no longer stand on a green square: the ground round each takes the street or yard it opens onto.
-
-## 2026-11-30 — The data collection question is asked once, after the game has finished starting.
-
-## 2026-11-30 — The data collection question no longer opens while the game is still starting; on a first start it froze the game.
-
-## 2026-11-30 — Planned the release launcher (graphics check, downloads and updates), a three-platform release pipeline and static Qt for macOS; the MUME text readers now live in their own library.
-
-## 2026-11-30 — Bake: a way graded across a side no longer cuts into the floor of a room standing between its two rooms (the 97983 rock pillar's dent)
-
-## 2026-11-30 — The release builder now also makes the Windows native libraries (one DLL each, Qt and the compiler runtime inside), checked to load under Wine.
