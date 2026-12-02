@@ -185,7 +185,7 @@ func cover_node() -> Node3D:
 	node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
 	return node
 
-## The leaf, shut in the window: its file where the row names one (assets/<file>.glb), else built from its kind and material. Hung on its
+## The leaf, shut in the window, as large as the row's leaf.size: its file where the row names one (assets/<file>.glb), else built from its kind and material. Hung on its
 ## pivot post (seen from face a; mirrored from face b), in the middle of the window's depth. Solid unless it is a hanging or growth.
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
@@ -198,8 +198,11 @@ func leaf_node() -> Node3D:
 	node.set_meta("pivot", pivot if face == "a" else ("right" if pivot == "left" else "left"))
 	node.set_meta("hinge", str(leaf.get("hinge", "a")))
 	var colour: Color = MATERIAL_COLOURS.get(str(leaf.get("material", "")), PLAIN_COLOUR)
-	var middle := Vector3(0.0, size.y * 0.5, size.z * 0.5)
-	var board := Vector3(size.x, size.y, LEAF_DEPTH)
+	# The leaf's size is the row's (leaf.size, which the bake decided with the folk's door, data/folk_sizes.json), never a constant
+	# here; the window's where a row has none.
+	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
+	var board := Vector3(float(said[0]), float(said[1]), LEAF_DEPTH) if said.size() == 2 else Vector3(size.x, size.y, LEAF_DEPTH)
+	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	if mesh != null:

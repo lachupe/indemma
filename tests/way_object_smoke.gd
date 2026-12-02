@@ -63,6 +63,11 @@ func run() -> void:
 					else:
 						check(way.shown == WayObject.LEAF and have.x > 0, "%s: the leaf (%s)" % [said, have])
 						check((have.y > 0) != (str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES), "%s: a solid leaf has a collider, a hanging none" % said)
+						if not str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES:
+							var leaf_box: AABB = bounds(way)
+							var want: Array = row["leaf"]["size"]
+							check(absf(leaf_box.size.x - float(want[0])) < 0.05 and absf(leaf_box.size.y - float(want[1])) < 0.01,
+									"%s: the leaf is as large as the row's leaf.size %s (%s)" % [said, want, leaf_box.size])
 	# Finding from the other room clears the cover at once, on the same node; opening clears the window.
 	var catalogue := MapCatalogue.new()
 	catalogue.rooms["3"] = {"server_id": "S3"}
