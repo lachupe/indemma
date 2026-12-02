@@ -37,9 +37,11 @@ static func batch(points: int, index: Array[int], size: int = CaveShellFile.POIN
 	body.resize(points * size)
 	for k: int in range(points):
 		body[k] = 1   # x steps
-	if size == CaveShellFile.POINT_BYTES:
+	if size > CaveShellFile.POINT_BYTES_OLD:
 		body[points * 11] = 2      # the first point's layer a, steps after it 0: every point's
 		body[points * 13] = 255    # and its share of it
+	if size == CaveShellFile.POINT_BYTES:
+		body[points * 18] = 90     # and its dirt (CSH7's eighth plane)
 	out.append_array(body)
 	var low := PackedByteArray()
 	var high := PackedByteArray()
@@ -110,6 +112,8 @@ func run() -> void:
 	check(first.size() == 12 and first[0] == 2 and first[4] == 2 and first[2] == 255 and first[10] == 255,
 		"each point's surfaces are four bytes in CUSTOM0: its layer, the next, its share (FEAT.453)")
 	check_eq((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray).size(), 12, "and four in CUSTOM1: the overlays")
+	check((arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[3] == 90 and (arrays[Mesh.ARRAY_CUSTOM1] as PackedByteArray)[11] == 90,
+		"the dirt is CUSTOM1's fourth (step 6)")
 	var mesh := ArrayMesh.new()
 	CaveShellFile.add_batch(mesh, arrays)
 	check(mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM0 != 0, "a batch's surfaces go into its mesh")
@@ -118,6 +122,12 @@ func run() -> void:
 	var old: CaveShellFile = CaveShellFile.read(old_path)
 	var old_batches: Array = old.batches_of(old.frames["space:a"]["storeys"]["0"]["0,0"])
 	check(old_batches.size() == 1 and old_batches[0][1][Mesh.ARRAY_CUSTOM0] == null, "a file before FEAT.453 still reads, with no surfaces")
+	DirAccess.remove_absolute(old_path)
+	write(old_path, shell_file(batch(3, [0, 1, 2], CaveShellFile.POINT_BYTES_OF["CSH6"]), fields_of(7, 3, 3), "CSH6"))
+	var six: CaveShellFile = CaveShellFile.read(old_path)
+	var six_batches: Array = six.batches_of(six.frames["space:a"]["storeys"]["0"]["0,0"])
+	check(six_batches.size() == 1 and (six_batches[0][1][Mesh.ARRAY_CUSTOM0] as PackedByteArray)[0] == 2
+		and (six_batches[0][1][Mesh.ARRAY_CUSTOM1] as PackedByteArray)[3] == 0, "a CSH6 file still reads, its surfaces whole and no dirt")
 	DirAccess.remove_absolute(old_path)
 	# The surfaces' texture arrays: a slice for each surface the file names, in its order; a file naming a surface they lack gets none.
 	var stones: Dictionary = CaveShellDraw.stone_arrays(CaveShellDraw.CAVE_STONE_LAYERS)

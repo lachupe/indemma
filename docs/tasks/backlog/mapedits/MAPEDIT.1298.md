@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1298"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "597bf18fa1228de71434d5e7f23af939"
 requested_at: "2026-11-28T11:35:29Z"
-stage: "shots"
-branch: "fix/guardpost-and-116725"
-stage_note: "landed on main: aa0722fe4 (2026-11-29) names it; branch fix/guardpost-and-116725 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.1298 — and change of plans. take this room, room 1s and 1s one up. Take them out of the instance and align 

@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1029"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "adc233d3076be173b4cb09564f50a5ab"
 requested_at: "2026-11-18T23:54:51Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_beorn_lands.json; BUT stage_note: acceptance 2026-11-20: broken, see the recor"
 ---
 
 # MAPEDIT.1029 — or if you manage, this one is also outside, the house is in the middle between this and room 2w

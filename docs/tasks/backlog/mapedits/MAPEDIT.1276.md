@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1276"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "5339a7184e4e0135262be7148047d35e"
 requested_at: "2026-11-28T00:48:47Z"
-stage: "user"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "verified by shots 2026-11-30: In the Tree 14631 now stands as a ring over its parent's cell, not 1 east on a slab."
 ---
 
 # MAPEDIT.1276 — this room should be 1w, exactly above parent room

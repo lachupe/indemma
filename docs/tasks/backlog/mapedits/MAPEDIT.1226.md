@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1226"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "23eca53bfe246e3b48cf0388c59631fd"
 requested_at: "2026-11-25T23:46:49Z"
-stage: "shots"
-branch: "mapedit/batch3-1130@893c32aa8"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1226 — surrounding you on the northernm southern eastern are HIGH cliffs. Where?

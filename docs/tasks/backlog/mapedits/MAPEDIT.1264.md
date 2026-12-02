@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1264"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9d448556af6e224a168c190de5ff80d5"
 requested_at: "2026-11-28T00:30:53Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1264 — openings everywhere in the walls, but in this case this room is most likely also a cavern, so it wil

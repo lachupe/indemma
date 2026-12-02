@@ -16,6 +16,10 @@ extends PanelContainer
 #   |           |
 #   +-----------+  The folk are slow to speak ...
 #   Painting: Freyja
+#
+# FEAT.437 slice 8: where the room beside the panel cannot hold the painting at its least height beside the text, the
+# card stacks (stacked): the painting, its credit under it, over the text, both a column wide; the Zone's name stays
+# first in both.
 
 signal closed
 
@@ -38,7 +42,9 @@ const MARGIN := Vector2(12.0, 56.0)
 var zone: String = ""
 var title := HudStyle.label("", HudStyle.TITLE_SIZE, HudStyle.TITLE)
 var close_button := Button.new()
-var body := HBoxContainer.new()
+var body := BoxContainer.new()
+## Whether the painting stands over the text (a narrow room beside the panel) rather than at its left.
+var stacked: bool = false
 var painting_column := VBoxContainer.new()
 var picture := TextureRect.new()
 var credit := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
@@ -118,9 +124,22 @@ func show_zone(book: ZoneBook, key: String) -> void:
 		paragraphs.add_child(line)
 	visible = true
 
+## Side by side or the painting over the text.
+func stack(on: bool) -> void:
+	stacked = on
+	body.vertical = on
+	painting_column.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if on else Control.SIZE_FILL
+
+## Stacked: the painting at most a column wide and half the `height` there is, the text taking the rest.
+func fit_stacked(height: float) -> void:
+	var tall: float = minf(TEXT_WIDTH / maxf(aspect, 0.1), height * 0.5)
+	picture.custom_minimum_size = Vector2(tall * aspect, tall)
+	scroll.custom_minimum_size.y = maxf(height - tall - credit_height() - COLUMN_GAP, 120.0)
+
 ## The painting `height` tall at its own shape, and the text column as tall as the painting with its credit, so the
 ## two columns start and end level.
 func fit_painting(height: float) -> void:
+	stack(false)
 	var tall: float = clampf(height, PAINTING_LEAST, PAINTING_MOST)
 	picture.custom_minimum_size = Vector2(tall * aspect, tall)
 	scroll.custom_minimum_size.y = tall + credit_height() if painting_column.visible else TEXT_ONLY_HEIGHT
@@ -130,6 +149,9 @@ func credit_height() -> float:
 
 ## The card's size as fitted now.
 func extent() -> Vector2:
+	if stacked:
+		return Vector2(TEXT_WIDTH, picture.custom_minimum_size.y + credit_height() + COLUMN_GAP
+			+ scroll.custom_minimum_size.y) + FRAME
 	var columns: float = TEXT_WIDTH + (picture.custom_minimum_size.x + COLUMN_GAP if painting_column.visible else 0.0)
 	return Vector2(columns, scroll.custom_minimum_size.y) + FRAME
 
@@ -153,8 +175,14 @@ func place_beside(panel: Rect2, screen: Vector2) -> void:
 	if painting_column.visible:
 		# As wide as the room beside the panel lets: the painting's width is what gives way.
 		var widest: float = (room_wide - FRAME.x - TEXT_WIDTH - COLUMN_GAP) / maxf(aspect, 0.1)
-		height = minf(height, widest)
-	fit_painting(height)
+		if widest < PAINTING_LEAST:
+			fit_painting(height)
+			stack(true)
+			fit_stacked(height + credit_height())
+		else:
+			fit_painting(minf(height, widest))
+	else:
+		fit_painting(height)
 	var wanted: Vector2 = extent()
 	var at: Vector2 = MARGIN
 	if panel.has_area():

@@ -6,8 +6,8 @@ priority: "P2"
 area: "bake/pits"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 76e778bbb: CHANGELOG: FIX.550 filed: an unsaid closed hollow near High Ledge 8604"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.550 — High Ledge 8604: an unsaid closed hollow 5.7 deep after the trivial-1115 map edits
@@ -46,3 +46,13 @@ Next action: find which of the six edits makes the hollow (bake/pits.py on a bak
 Blockers / unverified: whether the hollow still forms on today's main is not known.
 
 Capture rooms: 8604, 1115
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the 8604 pictures show a snowy ridge with no visible deep hollow, but a 5.7 deep pit at one point can't be judged from these views, and the handoff says nothing was implemented. An olive smooth landform sticks out through the rock in the overview.
+
+Look at: bake/verify.py verify_pits on main's bake near (448.5, -41.25); the olive patch above 8604. 1115 is the trivial-1115 branch date, not a room.
+
+Pictures:

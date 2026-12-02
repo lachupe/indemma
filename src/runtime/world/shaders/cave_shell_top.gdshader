@@ -40,6 +40,14 @@ const float WET_DARK = 0.72;
 const float WET_ROUGH = 0.38;
 // Moss: its colour (linear), on faces turned up and in the picture's hollows.
 const vec3 MOSS = vec3(0.075, 0.105, 0.035);
+// Step 6 (the user, 2026-12-01: "moss, fungus etc, may be some stain and dirt on the floors"), all linear and broken by the world's noise
+// (STAIN_SCALE), never even as paint. Organic: slime dark and a little glossy, fungus pale in its clumps. Mineral: a pale crust, run
+// down the walls in streaks. Dirt: the floor's grime, gathered in the picture's hollows, rougher and flatter.
+const vec3 SLIME = vec3(0.030, 0.036, 0.016);
+const vec3 FUNGUS = vec3(0.30, 0.25, 0.17);
+const vec3 CRUST = vec3(0.42, 0.40, 0.35);
+const vec3 DIRT = vec3(0.075, 0.058, 0.040);
+const float STAIN_SCALE = 0.9;
 
 // How many world units one picture covers: the land's MS_ROCK_TILE (a room is 16).
 const float ROCK_TILE = 13.0;
@@ -169,6 +177,23 @@ void fragment() {
 		float moss = surface_overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
 		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
 		wet *= 1.0 - moss;
+		float n = detail_noise(rock_world * STAIN_SCALE);
+		float hollow = 1.0 - read.a;
+		// Dirt: in the picture's hollows first, and over all of it where the floor is dirtiest.
+		float dirt = surface_dirt * smoothstep(0.25, 0.75, 0.55 * hollow + 0.45 * n + 0.35 * surface_dirt);
+		albedo = mix(albedo, DIRT * (0.8 + 0.4 * light), dirt * 0.8);
+		// Organic: slime runs in the hollows; fungus stands in clumps on the crests between.
+		float organic = surface_overlays.z;
+		float slime = organic * smoothstep(0.5, 0.8, 0.6 * hollow + 0.5 * n);
+		float fungus = organic * smoothstep(0.72, 0.9, detail_noise(rock_world * STAIN_SCALE * 3.1) + 0.3 * read.a - 0.15);
+		albedo = mix(albedo, SLIME, slime * 0.85);
+		albedo = mix(albedo, FUNGUS * (0.8 + 0.4 * light), fungus * 0.8);
+		// Mineral: streaks run down a wall (stretched up the world's y), a crust lies on what faces up.
+		float streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
+		float crust = surface_overlays.w * smoothstep(0.55, 0.8, mix(streak, n, clamp(bent.y, 0.0, 1.0)) + 0.2 * read.a);
+		albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
+		wet = max(wet * (1.0 - dirt * 0.5), slime * 0.7);
+		bent = normalize(mix(bent, rock_normal, dirt * 0.6));
 		NORMAL = normalize((VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 	}
 	albedo *= mix(1.0, WET_DARK, wet);

@@ -6,8 +6,8 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 8908ff4da: FIX.369: an open river end is no closed side (no bank, no face)"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.369 — River ends walled at the edge of the mapped rooms: a closed bank raised across every river running out of the map
@@ -67,3 +67,13 @@ the Waterfall (8195/8196). Order: a pilot on the River Lhun (one course, its fit
 big rivers. Pools and waterfall places keep their banks.
 
 Capture rooms: 104303
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: at 104303 no tall bank wall is visible across the water's north end, but the water sheet stops in a hard edge against the dark land water paint to the north-east instead of running on, and the note says the fix is record only, not built.
+
+Look at: 104303 water end to the north-east: does the river run on as water past the room's side, or end in a cut against the land paint; check other river ends (River Lhun, Brandywine) for a bank wall.
+
+Pictures:

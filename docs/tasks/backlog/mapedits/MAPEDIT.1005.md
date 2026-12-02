@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0bb29a953856e9b73168ec617e9bed62"
 requested_at: "2026-11-18T22:42:17Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1005 — this cave to the east could be a bit bigger
@@ -82,3 +82,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> The entrance to the cave - the cave itself is quite small. Just scale it up a bit

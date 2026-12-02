@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1201"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "464a1578a045dd9102bdc50350c252bb"
 requested_at: "2026-11-25T22:51:34Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1201 — erm. The cave has no exit, i mean no opening to the east. There is no door or something

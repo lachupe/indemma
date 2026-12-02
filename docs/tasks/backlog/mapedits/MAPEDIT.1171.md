@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1171"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "027bea7e81dda69529a769336d4786eb"
 requested_at: "2026-11-25T22:19:02Z"
-stage: "user"
-branch: "mapedit/last-bridge-1129@4dd1b5f46"
-stage_note: "verified by shots 2026-11-30: Ruined Tower 5588 is now a normal-sized room inside the tower block (orbit before/after)."
 ---
 
 # MAPEDIT.1171 — i think there is no need to make this room this huge. Make it normal sized

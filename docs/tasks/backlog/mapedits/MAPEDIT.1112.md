@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1112"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "779fefc2946404346f9b55335bab540a"
 requested_at: "2026-11-20T00:13:11Z"
-stage: "shots"
-branch: "mapedit/land-300-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1112 — something is off with eastern room and this icon. When leaving the castle and going into THIS room, 

@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1206"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "ea47357c387cfd7436485ba7651426bc"
 requested_at: "2026-11-25T23:03:39Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1206 — there is no tunnel to the south, south is the lake

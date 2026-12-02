@@ -6,9 +6,9 @@ priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "cities-icons"
-stage: "shots"
+stage: "fixing"
 branch: "fix/sentry-box-93651"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1320 — 93651 Inside a Small Stone Building (the sentry box on the Road to Tharbad): Stonewatch_Tower, not a timbered house
@@ -43,3 +43,9 @@ FIX.736); tests/test_house_model_owner.py; asset_census check 0 problems (Stonew
 Found refresh: not needed.
 Visual acceptance: not inspected; the user asks to see it on the acceptance page after the landing bake. Needs a bake.
 Status / next action / blockers: on the branch; next the coordinator's package and bake, then the acceptance page.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Yeah, you can watch out of this building, but this tower is too tall, too shallow and tiny, while standing exactly in the middle of the room, We need something not as high thicker and with obvious entrance from the west
