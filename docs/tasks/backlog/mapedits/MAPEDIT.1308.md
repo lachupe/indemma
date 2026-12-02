@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome (2026-11-28)
 
 Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done. On a Cliff 8550 is one cell south, at (454,-46), beside 8546 (its way east). Undo: drop the 8550 line.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1308.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

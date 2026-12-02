@@ -74,6 +74,12 @@ It prints the running package, the landing queue, the last packages' last lines,
   and archive the session (the user, 2026-10-21). Keep it while it is the parent of a working session, or while follow-up
   tickets it filed have no other owner (2026-11-07: 36 Dunland models were left without an owner).
 
+- Every PLEASE LAND carries an **Owner:** block (ADR 0212; skill indemma-gate-and-hand-over step 9). Read it for every
+  branch that touches a row of docs/contracts/facts.json; a branch that adds a new fact, bake stage or mirror gets one
+  architecture review (Opus; Fable for long-reaching ones) against ADR 0212 and
+  [where things are decided](architecture/where-things-are-decided.md) before it lands (the user asked for these
+  reviews, 2026-12-02). A branch that patches one writer and leaves another standing goes back to its session.
+
 ## 6. Ratchets and refusals
 
 - A ratchet number is never set on a branch from an old preview. When a ceiling must move, ask the user once, with the

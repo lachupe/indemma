@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 26159349d (2026-11-22) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.621 — Harsh snow stripes on icon roofs above the snow line
@@ -42,3 +40,9 @@ Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
 Cause: palette.gdshaderinc dusting(), roof branch (detail thatch/shingles/slate: MapRoof roofs and PortalIcon hut/house roofs) laid a near-white coat with a hard noise edge (0.2 wide) over a very dark covering. Fixed: edge 0.65 wide, coat 85% at most. Class: every thatch/shingle/slate roof in a snowy room (icons: 355 house + 62 hut sites). Shader only, no bake. Pictures: scratchpad before_sheet.png / after_sheet.png (17900 east).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 26159349d (2026-11-22) names it; nothing reopened it (ticket cleanup 2026-12-01)

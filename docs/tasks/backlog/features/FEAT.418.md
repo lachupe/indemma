@@ -6,9 +6,6 @@ priority: "P2"
 area: "release"
 renamed_from: []
 owner: "Release build"
-stage: "shots"
-branch: "feat/release-windows-r5b"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.418 — Release build for Linux, Windows and macOS with an update-ready data split
@@ -102,3 +99,11 @@ screen draws the start screen and a room (Kizdin Crafts) on Mesa's software Open
 docs/current/plan-release-build-2026-11.md "R5b results". Next: the user's start on real Windows (the build folder
 ~/mume/storage/tmp/release-win-1201/out, 3.9 GB, can be copied as it is); macOS needs a Mac or CI (FEAT.425).
 
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/release-windows-r5b
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

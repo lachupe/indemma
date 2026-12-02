@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "be25ac25e47c2b7a3d4de6141c925ae6"
 requested_at: "2026-11-07T01:56:18Z"
-stage: "shots"
-stage_note: "done on main, see the worker note 2026-12-01"
 ---
 
 # MAPEDIT.468 — this room need to be where its parent rooms are
@@ -84,3 +82,9 @@ Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): no chang
 ## Worker 2026-12-01 (branch mapedit/land-200-200-1201)
 
 Done already (outcome 2026-11-07, checked again on today's edges.json): Glanduin River 12365 stands at its MMapper cell, its exits north 12379, south 12366 and west 12364 all open and level. Nothing to move; staged shots for the picture.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done on main, see the worker note 2026-12-01

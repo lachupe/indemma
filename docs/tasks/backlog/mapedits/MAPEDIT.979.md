@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "8303e8ecb5f44ec2f69ed3b39498ed2f"
 requested_at: "2026-11-17T22:24:00Z"
-stage: "shots"
-stage_note: "closed on main per the walls worker look 2026-11-22 (o979); pictures to confirm"
 ---
 
 # MAPEDIT.979 — north is not blocked
@@ -104,3 +102,9 @@ Look 2026-11-22 (o979): north is a cliff drop with rocks; reads closed. Pictures
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): no edit: the walls worker's look of 2026-11-22 (o979) found the north a cliff drop with rocks, reading closed on main.
 Capture rooms: 14517
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: closed on main per the walls worker look 2026-11-22 (o979); pictures to confirm

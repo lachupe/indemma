@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9db85218bbb5ff1227d756cc52c6d80d"
 requested_at: "2026-11-18T21:44:53Z"
-stage: "shots"
-branch: "mapedit/land-300-1201"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.991 — the exit south needs to be quite a bit gentler, needs a ledge or something
@@ -85,3 +82,11 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): the way stated gentler: data/overlays/land_hand.json walk LW.2, the way between The Redhorn Pass 15267 and 15268 (about 4.4 higher on the last bake) walked at grade 0.3, a long gentle path instead of a step (bake/hand.py walk_grades(), as LW.1 of MAPEDIT.1303). Needs a bake.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: mapedit/land-300-1201
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

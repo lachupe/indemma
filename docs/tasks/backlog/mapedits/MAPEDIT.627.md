@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d9ae9ce5d6af670517be442f8a592628"
 requested_at: "2026-11-13T19:38:53Z"
-stage: "shots"
-stage_note: "done on main, evidence in the record (worker 2026-12-01)"
 ---
 
 # MAPEDIT.627 — north looks like an opening, should be solid side, with no opening
@@ -100,3 +98,9 @@ Verdict c (failed verification, still open): No commit; acceptance 2026-11-14 tw
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Done on main as far as the words go: both broken acceptances (2026-11-14: "more rocks or better wall is needed"; "the stones to the west are ONLY rendered, when you are like max zoomed in") came before FIX.505 (landed 2026-11-15, 3a54f5570: every piece that closes a side is drawn at every distance the sides are drawn at), and the walls look of 2026-11-22 found 117223 north a continuous dry-stone wall with rocks that reads closed. Abandoned Ranch 117223 has ways south and east only. Staged shots: look at 117223 north (and the stones west) near and zoomed out.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done on main, evidence in the record (worker 2026-12-01)

@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "46baa05ca1f9d96185f8af57268788ae"
 requested_at: "2026-11-07T01:00:10Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greyflood.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.392 — east is small village, needs some proper handling
@@ -110,3 +107,10 @@ Capture rooms: 11995
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greyflood.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the branch field was: mapedit/pack-1119

@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d82a163f5111c31a6175cc68c6092764"
 requested_at: "2026-11-14T16:18:19Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_stone_staircase.json; BUT stage_note: acceptance 2026-11-20: broken, see the r"
 ---
 
 # MAPEDIT.743 — the entrance to the instance west is stonegate. Also the current entrance is placed like 2 storey to
@@ -99,3 +96,10 @@ Capture rooms: 5426
 ## Root cause (2026-12-02)
 
 Covered by FIX.792, FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_stone_staircase.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
+- the branch field was: mapedit/pack-1119

@@ -1,13 +1,11 @@
 ---
 id: "FEAT.42"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "gameplay/group"
 legacy_id: "FEAT.42"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.42 — Group tell button, and a group button beside a player who raises a hand
@@ -102,3 +100,10 @@ Validation: quick_gate PASSED 8/8 at e1d4cf44a (live_capture, last_teller, group
 Next action: coordinator lands claude/tells-groups-logs (and MMapper claude/hand-raised for 42/44)
 Blockers / unverified: Look and placement in the running game; matching a figure whose Room.Chars name differs from the line's first word.
 Proposed TODO / changelog text: FEAT.42 Group asks: G (or a small gtell button under the group frames) opens the field for a group tell (MUME's `tell group`), and when a player in the room raises a hand a small 'group' button appears beside them; one click groups them, nothing is automatic. Reason: the user's Powwow review, instead of auto-grouping. MMapper now reads the raised hand (MMapper.Room.HandRaised). Remaining check: see both buttons in live play.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

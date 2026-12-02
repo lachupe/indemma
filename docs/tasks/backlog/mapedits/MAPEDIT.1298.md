@@ -149,3 +149,7 @@ space:old-guardpost moved with their rooms. Inner buildings of the icon (install
 (fornost_barracks_roofless) and the Castle Stables (stand-in: urgent_village_house_timber_mannish) stand in it, the way
 from the gate to the keep door left open. To check live: the island beside the wall, the forest's north way to 11368, the
 yard.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1298.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

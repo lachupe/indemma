@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: b37be4c27 (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.732 — Dark grey boxes float over 110560's yard: leftover hole boxes (MapWindow.build_mass) of rooms the world draws off their cell
@@ -88,3 +86,9 @@ Validation: tests/moved_room_no_trace_smoke.gd (fails on the old rule, passes no
 Next action: coordinator picture check of 110560 eyes 180 after landing (no bake needed: client only); floating_piece_edges
 is a separate class (walls laid at a frame storey's height), to be ticketed or taken next
 Blockers / unverified: no engine picture taken (client change only)
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: b37be4c27 (2026-11-30) names it; nothing reopened it (ticket cleanup 2026-12-01)

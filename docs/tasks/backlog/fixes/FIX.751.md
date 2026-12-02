@@ -8,6 +8,7 @@ renamed_from: []
 owner: "UI Fixes (arch)"
 stage: "user"
 stage_note: "no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)"
+proven: "2ee3a12a30ec 2026-12-02 auto_gate_smoke,hud_lower_right_smoke,input_routing_smoke,log_off_smoke,quiet_looks_smoke"
 ---
 
 # FIX.751 — quiet_looks_smoke red on main: its automatic commands wait on FIX.714's quiet gate that the smoke never lets pass

@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.580 — Ost-in-Edhil: filler buildings in every empty cell of the 3x3 block west of 13303 Cobblestone Street
@@ -47,3 +45,9 @@ Skipped 2026-11-13 (batch 1113, no edit made).
 ## Open questions
 
 - The hand layer has no way to put a building in a cell without a room: props and house models hang on a room (`hand` props, `house_model`), and the rules' houses come from spaces of rooms. A filler house in an empty cell of the 3x3 block west of 13303 needs a new kind of overlay entry (a roomless `filler` building: cell, model, culture, provenance) and its reader in the layout/bake, which is code, not a hand line: it is the FEAT.278 mechanism. Question for the lead: do FEAT.278's hand-filler entry type first (then these nine cells are data), or accept a one-off using a room-less prop list at the cell? The model is clear: ruined elven stone, the scale of the drawn houses (the Ost-in-Edhil ruin houses of assets/town/meshy-elven).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

@@ -1,13 +1,11 @@
 ---
 id: "FIX.730"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "release"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.730 — Release build on Wayland (Hyprland, Intel): the restart into the Mobile renderer freezes before its first frame
@@ -72,3 +70,10 @@ Implemented: the data collection question waits until the start has begun and se
 Validation: finds_share_smoke; quick gate
 Next action: the laptop: a fresh install on the R4 path with no install.cfg: no wait, one question, after the world is drawn
 Blockers / unverified: why an open AcceptDialog holds the start (the question moves to the launcher, FEAT.424)
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

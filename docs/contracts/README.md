@@ -24,6 +24,10 @@ explain accepted intent. [TODO](../../TODO.md) holds pending work.
 | Layers, folder split and shared infrastructure | [Layer map](../../tests/architecture_layers.txt), [allowlist](../../tests/architecture_allowlist.json), [ratchet](../../tests/architecture_smoke.gd), [folder split](../../tests/test_folder_split.py) (`bake/`, `src/shared/`, `src/runtime/`), [path mover](../../tools/move_paths.py), [Contexts](../../src/runtime/features/contexts.gd) | [Architecture: layers](../current/architecture.md#layers); `architecture_smoke`, `test_folder_split`, `test_godot_reach_ratchet` |
 | Renderer/material/asset interpretation | [Renderer decisions](../renderer-choice.md), [MaterialLibrary](../../src/runtime/render/material_library.gd), [colour-space helpers](../../src/runtime/world/shaders/colour_space.gdshaderinc), [asset provenance](../../data/asset-provenance.json) | [Setup](../setup.md), [visual checks](../current/testing-and-tools.md#visual-checks); `lighting_smoke`, `shader_warmup_smoke`, affected asset checks |
 
+**Facts and their owners** (FIX.800, ADR 0212): every fact the player sees has one owner, listed in
+[facts.json](facts.json) and shown in [where things are decided](../architecture/where-things-are-decided.md);
+`tools/facts.py who FILE|WORD` answers who owns a thing, `tests/test_fact_owners.py` holds the tree to it.
+
 Named checks describe the existing verification surface, not a command to run them
 all. Follow [agent workflow](../agent-workflow.md) and the assigned quick gate;
 broad map/performance tiers belong to the verifier. A golden records an accepted

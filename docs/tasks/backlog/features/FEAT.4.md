@@ -9,8 +9,6 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "975-1006"
-stage: "shots"
-stage_note: "landed on main: 0679224b7 (2026-10-08) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.4 Forlond's own town outside at its North Gate
@@ -73,3 +71,9 @@ The following is dated source material; the triage above and current decisions/c
   inside that entry's `outsides` item. Until the bake fits the coast the town stands in the sea at the gate room's
   level. Unchecked: Discovery mode (a side door is hidden as any, not looked at), the editor's fields (none for
   `outsides`), the large map's icons (a side door has none).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 0679224b7 (2026-10-08) names it; nothing reopened it (ticket cleanup 2026-12-01)

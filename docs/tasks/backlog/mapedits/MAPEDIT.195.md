@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "ab3a3e5a2496492a9ceb10bc0181f9fb"
 requested_at: "2026-10-31T12:18:22Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): fixed/closed by done ticket FIX.531; hand spec on main: mapedit_1031_west_lhun.json"
 ---
 
 # MAPEDIT.195 — Room 554 may be an instance: its room name says 'in a tree'. Give it a proper model as an instance e
@@ -95,3 +93,9 @@ Model request: `building:silvan-talan-flet` (requested, P2; FEAT.170) in docs/mo
 ## Round 2 2026-11-15 (worker me1115a): no placement change. The user's three points (no tree drawn, a hut, standing in the middle) are the instance's way-in model and its position (the entrance worker's scope) plus the tree model (FEAT.170); the room itself is placed as asked (space:inside-a-tree-of-rowans, 553 at 40,-53, way in at 554's east edge). Left in fixing for that worker.
 
 Capture rooms: 543, 554
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (medium): fixed/closed by done ticket FIX.531; hand spec on main: mapedit_1031_west_lhun.json

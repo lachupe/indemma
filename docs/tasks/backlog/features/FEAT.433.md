@@ -74,6 +74,14 @@ Validation: action_receipt_smoke, loot_dialog_smoke, trade_windows_smoke, invent
 Next action: land; then FEAT.434. The guild, skills and trophies windows still report on the status line only.
 Blockers / unverified: no live MUME run (the receipts' words against real refusals); no picture taken.
 
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/window-states-433
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
 ## Try this (the user)
 
 Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.

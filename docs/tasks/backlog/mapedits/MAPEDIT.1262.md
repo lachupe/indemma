@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Not staged (2026-11-29 laptop batch): Long Slope 118904 stands stacked over Lofty Cavern 118902 (a 2 x 2 cavern whose words give it a ceiling "so high it cannot be seen"); the knee-deep floor and the down arrow in the stone look like the grown cavern's rock reaching into the room above, which needs a code or rule fix and a bake to check, not a move. Left open.
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1262.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

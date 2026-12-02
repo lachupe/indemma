@@ -6,9 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "mapedit/833-debris-pile@2ba8878eb"
-stage_note: "landed on main: fd47a1e5a (2026-11-15) names it; branch mapedit/833-debris-pile gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.833 — Debris Pile 95761 under the causeway: remove the earth spikes that block its east and west connections (keep the north and south earth walls); the causeway columns now stand
@@ -50,3 +47,10 @@ Status / next action / blockers: fixing; needs the small bake change named above
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fd47a1e5a (2026-11-15) names it; branch mapedit/833-debris-pile gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/833-debris-pile@2ba8878eb

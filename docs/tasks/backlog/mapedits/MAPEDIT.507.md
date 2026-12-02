@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "259af55ebe61ff5b7ad2258c0a72f505"
 requested_at: "2026-11-07T17:43:19Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json"
 ---
 
 # MAPEDIT.507 — why is this room not on the same level as room to the west and not rendered?
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): The Ventilation Room (17493) on the storey of the Tunnel Intersection (17492, west of it), the south half of (184,-132) in the Catacombs. Undo: drop the line. Visual acceptance: pending.
 
 Capture rooms: 17493
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_barrows.json

@@ -214,3 +214,22 @@ def stack_walls(sp, g, ps):
             out.extend(made)
             below = made or below
     return ps + out
+
+
+def unrested(ps):
+    """FIX.792: the stacked stones of `ps` (stack_walls()'s upper courses: a block lifted off the ground) that rest on no stone left under them, after
+    a pass dropped what held them (clear_ways() keeps a lifted piece and drops the base it stood on; out_of_water() a middle course). A stone
+    rests on a kept piece whose footprint overlaps its own and whose top is within support.STACK_GAP of its base (bake/support.py's rule), bottom
+    up. Returns (kept, dropped)."""
+    from bake import support
+    upper = sorted((p for p in ps if p.mesh == "block" and p.lift > 0), key=lambda p: p.z)
+    if not upper:
+        return ps, 0
+    gone, held = set(), [p for p in ps if not (p.mesh == "block" and p.lift > 0)]
+    for p in upper:
+        if any(math.hypot(b.x - p.x, b.y - p.y) < b.wr + p.wr and b.z + b.h >= p.z - support.STACK_GAP and b.z < p.z - support.SLACK for b in held):
+            held.append(p)
+        else:
+            gone.add(id(p))
+    return [p for p in ps if id(p) not in gone], len(gone)
+

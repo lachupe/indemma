@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "320ee4680ede62a106a10ecb737b4601"
 requested_at: "2026-10-31T12:22:04Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.197 — add waterfalls N and W. THis is maps start or beginning of the river. It should flow from above. Als
@@ -86,3 +84,9 @@ Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator
 Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): mountains west instead of the valley: LH.40-44 and RH.10-12 as MAPEDIT.162/177 (shown after the next release bake). Left: the waterfalls on the north and west of The Nan Duin 258 (water track BAKE.5: a waterfall needs a drawn drop and a course upstream; readings_water.json has only the east one with 259) and whether the valley to the west is gone (needs the bake). Visual acceptance: pending.
 
 Outcome 2026-11-07 round 2 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains, after the verifier): Undo: drop LH.40-44 from data/overlays/land_hand.json and RH.10-12 from rock_hand.json (the mountains west). The waterfalls N and W of 258 are Left (water track BAKE.5). Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

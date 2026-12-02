@@ -6,8 +6,6 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: e17f76eda (2026-11-08) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.412 — Worn paths through hedge and wood gaps painted on the land (entrance rule R1)
@@ -42,3 +40,9 @@ Implemented: nothing
 Validation: none
 Next action: pick a land-paint route (ground shader or decal)
 Blockers / unverified: none
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: e17f76eda (2026-11-08) names it; nothing reopened it (ticket cleanup 2026-12-01)

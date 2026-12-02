@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1cc6312804d988d863294094da7c4120"
 requested_at: "2026-10-31T22:49:22Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.237 — the boat prop here should be in the water, not on the pier
@@ -84,3 +82,9 @@ Not geometry: routed to FEAT.175 (boats in the water). See docs/tasks/mapedit-ba
 Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.175.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: boats in the water are FEAT.175 (a prop kind and its water placement).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

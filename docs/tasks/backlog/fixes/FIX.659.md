@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "user"
 stage_note: "verified by shots 2026-12-02: 1151 east no model on the water; 109989 trunk on its deck, no gap; 972 west no hut (no_ground row, which the acceptance allows); the missing houses are a separa"
+verified_before: "2026-12-02"
 ---
 
 # FIX.659 — House models of FEAT.271 step 3 on water or in the air: Shelter 1152 and A Small Hut 973 on water, Hideout inside a Tree 109988 floats 0.7 (rules_build_smoke)

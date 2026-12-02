@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/ground-mechanics"
-stage_note: "likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit cb454836d; main commit 50132d0a4: FIX.618: stage note for fixe"
 ---
 
 # FIX.618 — Ground peaks: planes solve mechanism faults (A9)
@@ -180,3 +177,10 @@ The ground mechanisms now run as block B7 of docs/tasks/blocks/BLOCKS.md (its St
   every room's stand area held in straight_faces.wander_off() (3291: a face nudged a point into a core that fills its cell, 9.6 over the
   floor) and no cut through a floor (bake/floor_cuts.py).
 - HS.716 stays (fault (b), the summit's tilt: not a doorway or stand matter).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit cb454836d; main commit 50132d0a4: FIX.618: stage note for fixe
+- the branch field was: fix/ground-mechanics
