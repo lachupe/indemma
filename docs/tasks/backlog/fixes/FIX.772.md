@@ -86,3 +86,8 @@ G1 (branch fix/772-guild-count): picking a row sets Practise [N] to one (was all
 LO1 (branch fix/772-logoff-words): where there is no inn, the words say Disconnect from MUME leaves the character in
   the game where it stands, where it can still be attacked; Disconnect stands left of Cancel, never where a primary
   does, and Cancel has the keyboard (the default). Tests: log_off_smoke, window_frame_smoke.
+A1 (branch fix/772-account-keys): the character select preselects on a first list the character played last (the
+  last profile's MUME character, ProfilesController.last_played_character()) where it is listed and not in the game,
+  else the only one that can be played; a selection whose character leaves the list is dropped, not replaced. Enter
+  plays the selected character, Up and Down choose a row, as the offline and profile lists do. Tests:
+  account_select_smoke (Down), account_screen_smoke, account_profiles_smoke, account_pager_smoke.

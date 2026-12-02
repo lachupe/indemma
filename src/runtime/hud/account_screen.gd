@@ -148,6 +148,8 @@ var create_problem := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 ## The rows, by character name, and the one a click selected ("" none): Play under the rows plays it.
 var row_panels: Dictionary[String, PanelContainer] = {}
 var selected: String = ""
+## The character played last, () -> String ("" for none): preselected when the list comes (FIX.772 A1).
+var last_played: Callable = Callable()
 var play_selected := Button.new()
 ## Info beside Play (FIX.61), and the panel MUME's reply fills; the character asked about ("" none).
 var info_selected := Button.new()
@@ -484,8 +486,9 @@ func build_rows() -> void:
 		if entry is Dictionary:
 			rows.add_child(build_row(entry))
 	# The selection outlives a new list where its character is still in it.
+	# A first list preselects (FIX.772 A1); a selection whose character left the list is dropped, not replaced.
 	if not row_panels.has(selected):
-		selected = ""
+		selected = preselected() if selected.is_empty() else ""
 	show_selection()
 	empty_label.visible = listed.is_empty()
 	if chars.has("chars") and listed.is_empty():
@@ -561,6 +564,28 @@ func on_row_input(character: String, row: Control, event: InputEvent) -> void:
 	if click.double_click and not bool(row.get_meta("playing", false)):
 		play_character(character)
 	row.accept_event()
+
+## The row to begin with (FIX.772 A1): the character played last where it is listed and not in the game, else the only
+## one that can be played, else none.
+func preselected() -> String:
+	var last: String = str(last_played.call()) if last_played.is_valid() else ""
+	for character: String in row_panels:
+		if character.to_lower() == last.to_lower() and not last.is_empty() and not bool(row_panels[character].get_meta("playing", false)):
+			return character
+	var free: Array[String] = []
+	for character: String in row_panels:
+		if not bool(row_panels[character].get_meta("playing", false)):
+			free.append(character)
+	return free[0] if free.size() == 1 else ""
+
+## Up and Down move the selection along the rows.
+func select_step(step: int) -> void:
+	var order: Array[String] = []
+	order.assign(row_panels.keys())
+	if order.is_empty():
+		return
+	var at: int = order.find(selected)
+	select(order[clampi(at + step, 0, order.size() - 1)] if at >= 0 else order[0 if step > 0 else order.size() - 1])
 
 func select(character: String) -> void:
 	selected = character if row_panels.has(character) else ""
@@ -869,6 +894,16 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
+		return
+	# FIX.772 A1: Enter plays the selected character, Up and Down choose, as in the offline and profile lists.
+	if (key.keycode == KEY_ENTER or key.keycode == KEY_KP_ENTER) and not create_row.visible:
+		if not play_selected.disabled:
+			play_character(selected)
+		get_viewport().set_input_as_handled()
+		return
+	if (key.keycode == KEY_UP or key.keycode == KEY_DOWN) and not create_row.visible:
+		select_step(-1 if key.keycode == KEY_UP else 1)
+		get_viewport().set_input_as_handled()
 		return
 	if key.keycode == KEY_ESCAPE:
 		if create_row.visible:
