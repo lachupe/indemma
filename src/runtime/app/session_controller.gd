@@ -1035,7 +1035,7 @@ func on_link_state(state: String) -> void:
 	console.set_link_state(state if ports.session.link_now().last_error.is_empty() else "%s · %s" % [state, ports.session.link_now().last_error])
 	# The compact line in the upper right corner (LinkStatus, HUD v1 round 3): MUME's state and the role come with
 	# MMapper.Session.State, so until then only the link is known.
-	hud.link.side = LinkStatus.side_of(ports.session.link_now().current_transport())
+	hud.link.use(ports.session.link_now().current_transport())
 	hud.link.show_state(state, "", "", "", ports.session.link_now().last_error)
 	if state == "connected":
 		_minimum_said = false

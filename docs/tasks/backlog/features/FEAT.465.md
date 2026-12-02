@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "feat/link-quality-465"
 ---
 
 # FEAT.465 — Link mark: with the built-in MMapper show MUME's link quality (ping, loss, jitter) instead of MMapper's states
@@ -47,8 +49,12 @@ A smoke feeding canned ping outputs (Linux and Windows formats, a lost reply, bl
 ## Handoff / resume
 
 Updated: 2026-12-02 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: build after FEAT.463 (a client slice)
-Blockers / unverified: none
+Commit: branch feat/link-quality-465
+Implemented: LinkQuality (src/runtime/session/link_quality.gd, the fact link.quality): the system ping every 5 s while
+the link to MUME is connected (OS.execute_with_pipe, not blocking), 12 samples, avg/std dev/min/max/loss, blocked when
+every sample says ping cannot reach the host. LinkStatus.use(transport) aims it; with the built-in core the mark reads
+"MUME connecting", "MUME disconnected", "Connected 28ms and 3%", "Connected · ping blocked"; the tooltip has the quality
+line with either side. Tests never ping (test_support sets INDEMMA_NO_PING).
+Validation: tests/link_quality_smoke.gd (fast); the pipe tried by hand against localhost and an unknown host.
+Next action: land; a look at the mark in a live session with the built-in core
+Blockers / unverified: not seen live against MUME; Windows and macOS ping run only from their documented formats

@@ -1491,6 +1491,24 @@
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
    "state": "settled"
+  },
+  {
+   "id": "link.quality",
+   "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/link_quality.gd:LinkQuality",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/link_status.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/link_quality_smoke.gd"
+   ],
+   "drawn_check": "tests/link_quality_smoke.gd (the mark's words, colour band and tooltip, built-in core and separate MMapper)",
+   "ticket": "FEAT.465",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
