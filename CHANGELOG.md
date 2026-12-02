@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — The acceptance round has its own skill; a room's description now outranks its name for land cover
+
 ## 2026-12-02 — A package whose gate is red because of one branch drops that branch and lands the rest (FIX.791)
 
 ## 2026-12-02 — A release that never lands can no longer push main's world out of the store (FIX.791)
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Dark grey boxes no longer float where a moved room or a miniature's street used to stand (Grey Havens yard by 110560).
 
 ## 2026-11-30 — Recorded where the MMapper libraries live (mume3d-libs) and the release hosting (GitHub Releases and Cloudflare R2).
-
-## 2026-11-30 — Houses drawn inside a village or a town no longer stand on a green square: the ground round each takes the street or yard it opens onto.
