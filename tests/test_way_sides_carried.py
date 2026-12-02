@@ -27,6 +27,17 @@ def section(name):
     return doc.get("sides") if isinstance(doc, dict) else None
 
 
+def gem_drawn(decided, carried):
+    """Whether `carried` differs from `decided` only by the one change take_in() may write: a way_object row given to a ringed gem
+    (bake/way_records.py ring_gates(): drawer "model:gem:<space>" and by.drawer, socket_bed.gates_of()'s answer)."""
+    if decided.get("drawer") != "way_object" or not str(carried.get("drawer", "")).startswith(way_records.GEM_DRAWER):
+        return False
+    if (carried.get("by") or {}).get("drawer") != way_records.GEM_BY:
+        return False
+    strip = lambda r: {k: ({x: y for x, y in v.items() if x != "drawer"} if k == "by" else v) for k, v in r.items() if k != "drawer"}  # noqa: E731
+    return strip(decided) == strip(carried)
+
+
 class Carried(unittest.TestCase):
     def test_the_game_reads_the_rows_the_edge_step_decided(self):
         decided, carried = section("edges.json.gz"), section("ways.json.gz")
@@ -35,8 +46,22 @@ class Carried(unittest.TestCase):
         self.assertEqual(decided.get("schema"), carried.get("schema"))
         a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})
         self.assertEqual(sorted(a), sorted(b), "the same edges have a row in both files")
-        drifted = [key for key in a if a[key] != b[key]]
+        drifted = [key for key in a if a[key] != b[key] and not gem_drawn(a[key], b[key])]
         self.assertEqual(drifted, [], "rows changed between the edge step and the ways file: %s" % drifted[:5])
+
+    def test_take_in_writes_only_a_ring_gates_drawer(self):
+        # the Coordinator, 2026-12-03: socket_bed.gates_of() owns "a ring gate stands on this way"; take_in() writes only that answer
+        row = {"drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "open", "faces": {
+            "a": {"room": "1", "frame": "world"}, "b": {"room": "2", "frame": "space:g"}}}
+        other = {"drawer": "model:space:h", "faces": {"a": {"room": "1", "frame": "world"}, "b": {"room": "3", "frame": "space:g"}}}
+        doc = {"sides": {"schema": 1, "rows": {"1:south|2:north": json.loads(json.dumps(row)), "1:east|3:west": json.loads(json.dumps(other))}}}
+        ring = [{"space": "space:g", "enclosure": {"kind": "palisade", "gates": [{"side": "north", "offset": 0.0, "room": "1"}]}},
+                {"space": "space:g", "enclosure": {"kind": "hedge", "gates": [{"room": "1"}]}}]
+        self.assertEqual(way_records.ring_gates(doc, ring), 1)
+        got = doc["sides"]["rows"]["1:south|2:north"]
+        self.assertEqual(got["drawer"], way_records.GEM_DRAWER + "space:g")
+        self.assertTrue(gem_drawn(row, got), "only drawer and by.drawer changed")
+        self.assertEqual(doc["sides"]["rows"]["1:east|3:west"], other, "a model's way stays its model's")
 
     def test_the_reader_takes_the_section(self):
         row = {"key": "1:north|3:south", "faces": {"a": {"room": "1", "window": {"at": [0.0, 8.0], "width": 1.2}}}}
