@@ -3,7 +3,7 @@ extends RefCounted
 # A cave entered by a way UP out of a river (FIX.636; the placement decided by Fable, 2026-11-25): its mouth stands on the river room's bank
 # side, never at the way's anchor in the stream, where the head of a stair or the rim of a shaft (FIX.518) stood as a dark box in the water
 # (12721 River Glanduin up 13237 Cave in the Cliff, 4745 Green River up 19029). The bake decides the side and the sill (bake/instance_rules.py
-# bank_of(), mouth_seats.json `banks`; a world baked before: the same rule on the map); the game draws the row: the knob, a rock with its dark
+# bank_of(), mouth_seats.json `banks`; a world without the row is refused, bank_of()); the game draws the row: the knob, a rock with its dark
 # opening (CaveMouth.build_knob(), as FIX.635's mouth from water), at the bank's foot, in the water, raised by the sill on wet rock, with
 # footholds up to it; the room's own way up draws nothing in the stream (WayBuilder). No stair, rope or ladder. A seat cut into the cliff's
 # face (Fable's point 2 where the side draws a face) is the land stage's, not laid yet. Every way DOWN keeps FIX.518, and so does a way up from land or one a hand gave an icon. No word parsing here: the rules
@@ -13,13 +13,6 @@ extends RefCounted
 const SILL: StringName = &"bank_sill"
 ## mouth_seats.json's table of the bake's bank sides, by "room:up" (bake/mouth_water.py up_banks()).
 const BANKS: String = "banks"
-## A world baked before the bake decided (no `banks` row): the same rule on the map alone (bake/instance_rules.py bank_of() (b), (c)): the land
-## beside by how high it stands over the water (other land 1, water or nothing 0), and the bank's height by that rank (BANK_HEIGHT, the same).
-const RANK := {"MOUNTAINS": 3, "HILLS": 2}
-const BANK_HEIGHT: Array[float] = [1.0, 3.04, 4.6]
-const SILL_MOST: float = 2.0
-## The sides tried, in the bake's order (north, east, south, west: ties go to the first), as Grid.OFFSETS' indices.
-const ORDER: Array[int] = [1, 2, 3, 0]
 ## The meta of the knob's depth (build()): ModelFooting.bank_to_shore() keeps the bank out of all of it.
 const DEEP: StringName = &"bank_deep"
 ## Footholds: none under this sill (Fable's point 3), else two, three from FOOTHOLDS_THREE up; each about FOOTHOLD_WIDE across, FOOTHOLD_OUT apart.
@@ -49,31 +42,26 @@ static func applies(map: MapCatalogue, record: Dictionary, entry: Dictionary) ->
 	var room: String = str(entry.get("room", ""))
 	return map.rooms.has(room) and map.layout.terrain_of(room) in Vocab.terrain("water")
 
-## {"side": Grid.OFFSETS' index, "sill": units} of the mouth of the way `entry` (applies()): the bake's row, else the map's rule; {} where every
-## side has an exit (never a mouth on a side with one: the stairwell's drawing stays).
-static func bank_of(map: MapCatalogue, entry: Dictionary) -> Dictionary:
+## {"side": Grid.OFFSETS' index, "sill": units} of the mouth of the way `entry` (applies()): the bake's row; {} where the bake gave none
+## (every side has an exit: never a mouth on a side with one, the stairwell's drawing stays) or where the world has no `banks` table at all
+## (refused with one error, nothing drawn in its place).
+static func bank_of(_map: MapCatalogue, entry: Dictionary) -> Dictionary:
 	var room: String = str(entry.get("room", ""))
 	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
-	var baked: Variant = ((seats as Dictionary).get(BANKS, {}) as Dictionary).get(room + ":up") if seats is Dictionary else null
+	if not (seats is Dictionary and (seats as Dictionary).get(BANKS) is Dictionary):
+		_refuse_old_world()
+		return {}
+	var baked: Variant = ((seats as Dictionary)[BANKS] as Dictionary).get(room + ":up")
 	if baked is Dictionary and CaveMouth.SIDES.has(str((baked as Dictionary).get("side", ""))):
 		return {"side": CaveMouth.SIDES.find(str(baked["side"])), "sill": float((baked as Dictionary).get("sill", 0.0))}
-	var exits: Dictionary = map.exits_of(room)
-	var best: int = -1
-	var rank: int = -1
-	for side: int in ORDER:
-		if exits.has(CaveMouth.SIDES[side]):
-			continue
-		var here: int = 0
-		for other: Variant in map.layout.beside(room, side):
-			var terrain: String = map.layout.terrain_of(str(other))
-			if not terrain in Vocab.terrain("water"):
-				here = maxi(here, int(RANK.get(terrain, 1)))
-		if here > rank:
-			best = side
-			rank = here
-	if best < 0:
-		return {}
-	return {"side": best, "sill": snappedf(minf(SILL_MOST, BANK_HEIGHT[maxi(rank, 1) - 1] / 3.0), 0.01)}
+	return {}
+
+static var _refused: bool = false
+
+static func _refuse_old_world() -> void:
+	if not _refused:
+		_refused = true
+		push_error("BankMouth: %s has no `%s` table (FIX.636 added it): rebake it; no bank mouth is drawn" % [CaveMouth.SEATS, BANKS])
 
 ## The way the mouth of the space `id` (`record`, entered by `entry`) stands at, as a Portal of a side door (MapLayout.side_portal()'s fields,
 ## LocalSpaceRoot.configure_portal() draws it) on its bank side, with its SILL; {} where it is no cave entered up out of a river.

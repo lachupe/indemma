@@ -74,5 +74,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | a roof's eave over a side and how deep a ring's pieces sink into sloping ground (a ceiling's TUCK is the game's own; the ring's TUCK is another number, equal by chance) (`roof.numbers`) | shared numbers | `src/runtime/rooms/map_roof.gd` | none | settled (FIX.800 step 7a (bake/grid.py ROOF_EAVE, RING_SINK, tied to map_roof.gd and palisade_ring.gd)) |
 | how high a space or a lifted room stands (`space.level`) | 2-4 | `src/shared/map/height/space_elevation.gd` | none | open (FIX.792 (bake/miniature_levels.py is a copy)) |
 | a room's rectangle and cell, as the bake's Python reads them (`room.rect_python`) | 3 bake Python | `bake/rect_points.py:rect_of` | 7 | open (FIX.798 step 4) |
-| a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6) (`world.no_fallback`) | 6 game | `planned: each world file's schema check refuses an older world (FIX.800 step 9)` | 4 | open (FIX.800 step 9) |
+| a thing drawn from its baked record, never from the game's old rule for an older world (ADR decision 6) (`world.no_fallback`) | 6 game | `planned: each world file's schema check refuses an older world (FIX.800 step 9)` | none | open (FIX.800 step 9) |
 <!-- end of the facts table -->

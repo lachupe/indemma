@@ -213,7 +213,7 @@ func check_closing_unhidden(node: Node3D, closing: int) -> void:
 	check(hidden == 0, "no closing piece has a hide distance (%d)" % hidden)
 
 func check_incremental_discovery() -> void:
-	var header := {"schema": 1, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],
+	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock"], "roles": ["core"], "edges": ["a:north", "b:north", "c:north"],
 		"count": 3, "tiles": [[0, 0, 0, 2], [1, 0, 2, 1]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
@@ -293,7 +293,7 @@ func check_lips() -> void:
 		"the pseudo sides are kept out of the edge table's exclusion")
 	check(SidePieces.rooms_of("9:north|7:south") == PackedStringArray(["9", "7"]) and SidePieces.rooms_of("9:north") == PackedStringArray(["9", ""]), "a plain key and one without a bar read")
 	var header := {"schema": 1, "meshes": ["tree", "rock"], "roles": ["core", "hero"], "edges": ["lip:ridge:1.2/4411#0", "lonely", "5:north|6:south", "7:north|8:south", "9:north|10:south"],
-		"city": ["7:north|8:south"], "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
+		"inside_only": {}, "city": ["7:north|8:south"], "interface": ["9:north|10:south"], "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
 	raw.append_array("SIDP".to_ascii_buffer())
@@ -378,7 +378,7 @@ func check_kits() -> void:
 		"kit:cavekit/template-wall:m": {"path": "res://assets/cavekit/template-wall.glb", "width": 4.0, "height": 4.05, "depth": 0.5, "mirror": true},
 		"kit:cavekit/template-detail": {"path": "res://assets/cavekit/template-detail.glb", "width": 2.64, "height": 4.35, "depth": 0.0, "mirror": false}},
 		"looks": [["afab98", 0.2]]}
-	var header := {"schema": 1, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
+	var header := {"schema": 1, "inside_only": {}, "meshes": ["rock", "kit:cavekit/template-wall", "kit:cavekit/template-wall:m", "kit:cavekit/template-detail"],
 		"roles": ["core", "kit_wall", "kit_seam"], "edges": ["1:east|2:west"], "kits": kits, "count": 3, "tiles": [[0, 0, 0, 3]]}
 	var text: PackedByteArray = JSON.stringify(header).to_utf8_buffer()
 	var raw := PackedByteArray()
