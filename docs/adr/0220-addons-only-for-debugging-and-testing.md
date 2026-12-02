@@ -13,7 +13,7 @@ and "Why?")
 "Godot 4.7.2 (typed GDScript, Compatibility renderer, no addons)" stood in the project's first instructions file (2026-09-29) and was
 copied into AGENTS.md, docs/current/architecture.md and the release plan. No reason was ever recorded. A session asked whether a Godot
 MCP would help: most of its features (scene editing) do not fit a world built in code, but asking a running game read-only questions
-would replace many one-off probe scripts, each of which loads the whole map.
+would replace many one-off probe and capture runs, each of which loads the whole map.
 
 ## Decision
 1. Nothing the game runs or ships is an addon: no `addons/` code in a release, no autoload or runtime system from a third party.
@@ -22,7 +22,7 @@ would replace many one-off probe scripts, each of which loads the whole map.
    - no test, bake or gate needs the editor for it, so everything still runs headless;
    - any Godot it starts goes through `tools/godot_slot.sh`.
    Its reason is recorded in its ticket.
-3. A tool decides nothing about the world: it reads, or it drives the game's own code. A fact the player sees keeps its one owner
+3. A tool decides nothing about the world: it reads, or it drives the game's own code (rooms, camera, pictures). A fact the player sees keeps its one owner
    (ADR 0212).
 
 ## Why
@@ -32,7 +32,8 @@ would replace many one-off probe scripts, each of which loads the whole map.
 
 ## Consequences
 - AGENTS.md's "no addons" becomes this rule.
-- FEAT.460 (a read-only debug channel into a running game) is the first such tool.
+- FEAT.460 (one capture session that drives the game: rooms, camera, pictures, and questions about who decided what) is the first
+  such tool.
 - A general Godot MCP is not adopted: its scene editing has nothing to edit here, and it would start Godots outside the slots.
 
 ## Sources

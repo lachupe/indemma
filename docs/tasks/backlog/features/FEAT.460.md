@@ -2,41 +2,50 @@
 id: "FEAT.460"
 kind: "feature"
 status: "open"
-priority: "P3"
+priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 ---
 
-# FEAT.460 — A read-only debug channel: ask a running game what a room holds and who decided it
+# FEAT.460 — One capture session drives the game: go to a room, set the camera, take pictures, and answer who decided what
 ## Goal and scope
 
-The user, 2026-12-02: "If that would help you to debug OR TEST - absolutely!" (ADR 0220, after "Would godot mcp be useful for you
-and development?").
+The user, 2026-12-02: "If that would help you to debug OR TEST - absolutely!" (ADR 0220), then: "Actually why only read only debug
+channel? Tou could use this channel to setup camera, move to room number, take screenshots and close tickets!"
 
-Today a session that asks "why does this house stand here", "which rule chose this wall" or "what does room 21446 hold" writes a probe
-script and runs it headless, and each run loads the whole map again. Instead, a game started through `tools/godot_slot.sh` (headless or
-off-screen), with a flag, answers read-only questions over a local port: a room's built nodes, a node's record (its side piece, front
-row, way record), and the registry owner (docs/contracts/facts.json) of the fact it draws. One small client in tools/ asks and prints
-JSON, for sessions and tests.
+Most of the channel exists: the capture console (FEAT.355, tools/capture_console.gd, tools/lib/capture_console.gd) boots the game
+off-screen once and takes commands from an inbox (`--capture-inbox=DIR`, NNN.cmd / NNN.reply): go to a room, camera, #shot.
+verify_tickets.py capture runs on it. Missing:
+1. Questions in the same inbox: a room's built nodes, a node's record (side piece, front row, way record) and the registry owner
+   (docs/contracts/facts.json) of the fact it draws, as JSON replies.
+2. One open session: the coordinator keeps one capture Godot (through tools/godot_slot.sh, one at a time, never during a package)
+   open between packages; sessions and the verifier send retakes and questions to it instead of booting a Godot per run.
+   `tools/capture_session.py start|ask|shot|stop` (name to settle) is the one client.
+3. One driver: the one-off capture scripts in tools/ (hud, sky, login, keeper spot, room card ... about 20 *_capture.gd) become
+   command scripts for the console, or are deleted; a registry row `capture.driver` with a forbid on new SceneTree capture runners.
+4. Tickets: the pictures feed `verify_tickets.py judge` and `apply` as today; a ticket still reaches the user only through a
+   verifier's pass, and closes only by the user's Done on the acceptance page (AGENTS.md "Integrate").
 
-Out of scope: editing anything; a general Godot MCP or an editor plugin (ADR 0220: scene editing has nothing to edit here); shipping
-it: the channel is left out of every release.
+Out of scope: changing the world through the channel (map edits stay records); shipping it (ADR 0220: never in a release).
 
 ## Acceptance
 
-- `tools/ask_game.py ROOM` (name to settle) answers from a running game in well under a map load, for any room.
-- Off by default; on only by the flag; bound to 127.0.0.1; never in a release pack (a release check).
-- Read-only: a test shows no request changes the world.
+- A retake of one room's views from an open session in seconds, not a map load.
+- Questions answered as JSON for any room, checked against the baked records by a smoke.
+- verify_tickets capture and the coordinator's picture slot use the open session.
+- No *_capture.gd boots its own world any more (the forbid at 0).
 
 ## Validation
 
-A smoke that starts the game with the flag, asks three rooms and checks the answers against the baked records.
+A smoke that opens a session, asks three rooms, takes two views and checks the replies; capture_diff.py on a view taken by the old
+runner and by the session.
 
 ## Decisions and evidence
 
 - ADR 0220 (tools that help debug or test may be added; nothing the game ships is an addon).
-- Price: about one session day, after the current goals (docs/plan/goals.md).
+- Priority P1: pictures are the step that limits how many landed fixes reach the user each night (goal 1, docs/plan/goals.md).
+- Price: about one session day for 1, 2 and 4; the move of the one-off scripts (3) a second day, as its own slice.
 
 ## Handoff / resume
 
