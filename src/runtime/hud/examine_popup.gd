@@ -604,7 +604,7 @@ func build_actions() -> void:
 		button.name = str(verb["id"])
 		button.text = str(verb["text"])
 		button.disabled = not bool(verb["enabled"])
-		button.tooltip_text = str(verb.get("hint", ""))
+		KeyHints.set_hint(button, str(verb.get("hint", "")))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(button)
@@ -621,7 +621,7 @@ func special_button(id: String, text: String, hint: String, press: Callable) -> 
 	button.name = id
 	button.text = text
 	button.disabled = not examine_allowed
-	button.tooltip_text = hint
+	KeyHints.set_hint(button, hint)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(button)
@@ -640,8 +640,10 @@ func stack(narrow: bool) -> void:
 	if actions.get_parent() != null:
 		actions.get_parent().remove_child(actions)
 	if narrow:
+		# FIX.776 E1: stacked, the actions stand right under the condition lines (the condition, its bar and the
+		# Consider verdict), before the facts and the prose, not last.
 		column.add_child(actions)
-		column.move_child(actions, foot.get_index())
+		column.move_child(actions, consider_line.get_index() + 1)
 		actions.custom_minimum_size = Vector2.ZERO
 	else:
 		body.add_child(actions)

@@ -130,6 +130,11 @@ func run() -> void:
 			check(on_screen.encloses(rect),
 				"%s at %s stands on the screen: %s (wants %s, region %s)" % [window.name, screen, rect,
 				window.get_combined_minimum_size(), hud.windows.region(window.get_combined_minimum_size())])
+			# FEAT.438 slice 5 (the review: a minimum size let the shop and account overflow the free region at 1280x800):
+			# whole inside the free region beside the room panel, not only on the screen.
+			var free: Rect2 = hud.windows.region(rect.size)
+			check(free.grow(1.0).encloses(rect),
+				"%s at %s stands inside the free region: %s (region %s)" % [window.name, screen, rect, free])
 			window.hide()
 			var host: Node = window.get_parent()
 			host.remove_child(window)

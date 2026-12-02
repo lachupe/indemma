@@ -39,8 +39,6 @@ const PURSE_KEYS: PackedStringArray = ["gold", "silver", "copper"]
 var _purse_doubted: bool = false
 
 const PAYING_DEALS: PackedStringArray = ["buy", "sell", "mend", "resize"]
-## The letters' actions a window lets through to their own features.
-const LET_THROUGH: Array[String] = ["#window inventory", "#window sheet", "#window map", "#view first", "#view next", "#view prev", "#view high", "#view third"]
 ## How often an open shop redraws its receipts' countdowns and the purse, in seconds.
 const REDRAW_S: float = 1.0
 
@@ -481,8 +479,8 @@ func _process(delta: float) -> void:
 		shop.update_receipts()
 		shop.update_purse()
 
-## While a window is open Escape closes the one opened last, and the letters do not
-## walk; the keypad still does, since a fight does not wait.
+## While a window is open Escape closes the one opened last. The letters keep their play keys (FIX.772 K1: the windows
+## took every A-Z hotkey while open, in a fight too); only while a search field here is typed in do they stay with it.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo or not any_open():
@@ -494,7 +492,5 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				break
 		get_viewport().set_input_as_handled()
 		return
-	if InputBindings.normal(bindings.command_for(InputBindings.PLAY, key)) in LET_THROUGH:
-		return
-	if DialogStack.swallows_letters(key):
+	if typing() and DialogStack.swallows_letters(key):
 		get_viewport().set_input_as_handled()

@@ -1060,6 +1060,12 @@ func setup_ui() -> void:
 	camera_controller.look.looking_changed.connect(hud.crosshair.set_active)
 	main_menu.build_menu()
 	props_report.title = "Props in this room"
+	# FEAT.438 slice 4: Copy stands beside OK, so the report reaches a ticket or a note without selecting it by hand.
+	props_report.add_button("Copy", false, &"copy")
+	props_report.custom_action.connect(func(action: StringName) -> void:
+		if action == &"copy":
+			DisplayServer.clipboard_set(props_report.dialog_text)
+			flash("The props report is copied."))
 	add_child(props_report)
 	for picker: FileDialog in [map_picker, overlay_picker, save_picker]:
 		picker.access = FileDialog.ACCESS_FILESYSTEM

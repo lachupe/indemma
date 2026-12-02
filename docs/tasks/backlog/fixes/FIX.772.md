@@ -63,3 +63,34 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+X2 decided (the user, 2026-12-02, asked "Play now anyway: … should it offer it for a character in danger?"): "This
+  might be a good idea. If we can make sure that controls and/or transcript works". So: yes, Play now anyway, on the
+  condition that the commands (the command line and the movement keys) and the transcript work while the world is
+  still loading; to be built with the Play hold (ADR 0209), with a test that sends a command and reads MUME's reply
+  before the world is up.
+P1 (branch fix/772-profile-delete): "Move X aside?" keeps the profile it named (asked_slug) and moves that one aside,
+  whatever is selected by then; selecting another profile closes the question; while it asks the keyboard is on Keep it,
+  so Enter keeps the profile instead of Continuing. Tests: profiles_smoke (move_aside_checks).
+L1 (branch fix/772-login-words): the pass phrase step's line follows the state: unticked, "not shown, kept or logged"
+  as before; Remember me on with a separate MMapper, it says MMapper keeps the login with it in its settings and the
+  system keychain; with the built-in core, kept only in memory while the game runs (hint_text()). Tests:
+  remember_login_smoke (both lines), login_dialog_smoke.
+K1 (branch fix/772-service-keys): an open shop, guild, inn or Trophies window no longer takes the letters: they keep
+  their play keys (in a fight too); only while one of the windows' search fields is typed in (typing()) do they stay
+  with it. Escape still closes the window opened last. The let-through list of a few letters' actions is gone with the
+  rule it patched. Tests: trade_windows_smoke (a letter goes on to its play key with the inn open).
+G1 (branch fix/772-guild-count): picking a row sets Practise [N] to one (was all that was left, so one click spent
+  every session); more than one session asks first on the button itself ("Spend N sessions? Press again"), a changed
+  count drops the question; the separate Practise once button is gone (Practise [N] at one is it). The per-row
+  Practise buttons stay as the row's quick once. Tests: trade_windows_smoke (count 1, the ask, once at one press).
+LO1 (branch fix/772-logoff-words): where there is no inn, the words say Disconnect from MUME leaves the character in
+  the game where it stands, where it can still be attacked; Disconnect stands left of Cancel, never where a primary
+  does, and Cancel has the keyboard (the default). Tests: log_off_smoke, window_frame_smoke.
+A1 (branch fix/772-account-keys): the character select preselects on a first list the character played last (the
+  last profile's MUME character, ProfilesController.last_played_character()) where it is listed and not in the game,
+  else the only one that can be played; a selection whose character leaves the list is dropped, not replaced. Enter
+  plays the selected character, Up and Down choose a row, as the offline and profile lists do. Tests:
+  account_select_smoke (Down), account_screen_smoke, account_profiles_smoke, account_pager_smoke.
+P3 (branch fix/772-create-reason): why Create (or Save) is greyed now stands in the creation view's foot, right next to
+  Back and Create, always in sight, instead of at the bottom of the scroll under the 320x440 stage. Tests:
+  profiles_smoke (the line in the foot, left of the buttons), window_frame_smoke.

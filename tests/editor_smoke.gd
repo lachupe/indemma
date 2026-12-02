@@ -452,6 +452,8 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	var ran: Array[bool] = [false]
 	editor.confirm_discard(func() -> void: ran[0] = true, "test")
 	check(not ran[0] and editor.discard_dialog.visible, "Unsaved changes are asked about first")
+	check(editor.discard_dialog.ok_button_text == "Discard and test" and editor.discard_dialog.dialog_text.contains("Discard them and test"),
+		"the confirmation names the action, on its button too (FEAT.438): %s" % editor.discard_dialog.ok_button_text)
 	editor._on_discard_confirmed()
 	editor.discard_dialog.hide()
 	check(ran[0] and not editor.dirty, "and discarded only when that is confirmed")
@@ -575,6 +577,8 @@ func check_recovery(editor: OverlayEditor, overlay: MapOverlay, user_file: Strin
 	app.document.load_overlay(user_file)
 	check(not (app.overlay.room_entry("4").get("place", {}) as Dictionary).has(chest), "Opening the file again has only what was saved")
 	check(editor.recovery_dialog.visible, "and offers the unsaved changes back")
+	check(editor.recovery_dialog.get_ok_button().text == "Restore changes" and editor.recovery_dialog.dialog_text.contains(" from "),
+		"the recovery says when the changes are from, with Restore changes and Later")
 	editor.recovery_dialog.hide()
 	check(editor.restore_recovery() and editor.dirty
 		and OverlayIO.same((app.overlay.room_entry("4").get("place", {}) as Dictionary).get(chest, {}).get("at", []), [-3.0, 2.0]),

@@ -6,6 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "shots"
+branch: "fix/stairs-lift-725"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.725 — stairs_smoke red on main: ways up in tunnels and caverns reach about 5, not a storey (105740, 105370, 100835)
@@ -37,9 +40,16 @@ FIX.177 (done) was an older red on 100835 (its slope down: no way built). The ot
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: docs only (branch fix/opening-dark-518)
-Implemented: nothing
-Validation: red on main as above
-Next action: find where the three ways' bottoms take their half-unit lift (the cave floor under rock?), owner to be set
-Blockers / unverified: none
+Updated: 2026-12-02 CET
+Commit: fix/stairs-lift-725
+Implemented: the cause, measured on main 925d2c9e6 (stairs_smoke still red for the three): the game sets a way on the drawn ground
+over its footprint (RoomWaysBuilder.way_floor(), sunk() for ways up on fine ground) and keeps its full storey height; the cave shell's
+ground rose there to meet the wall (mesh.floor_field(): FOOT_RISE and the roll), as a way up stands against a wall, so each way stood
+0.4 to 0.7 over its storey. Fix at the source: mesh.stands_flat() lays the ground level over the footprint of every way up and down of
+the storey, hidden ones too (100835's way up is hidden in the bake's way_spots, a tree once found), rising again over WAY_LEVEL 1.5.
+After, the ground over each of the three ways' footprints: 0.03 (FLOOR_OVER) everywhere. Rule test:
+test_cave_shell_ways.WaysStandLevel (0.18 of rise without the fix).
+Validation: cave shell tests; stairs_smoke after the package bake.
+Next action: land with a bake; stairs_smoke on the landed world.
+Blockers / unverified: 100835's "outside its footprint" (the tree's box past its footprint by 0.08 on one side) may be the tree's own
+lean, not the lift: see stairs_smoke after the bake.

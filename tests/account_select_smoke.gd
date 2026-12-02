@@ -95,6 +95,10 @@ func run() -> void:
 	await settle()
 	check(str(screen.get("selected")).is_empty() and (screen.get("play_selected") as Button).disabled,
 		"and drops it when the character is no longer listed")
+	# FIX.772 A1: Up and Down choose a row, Enter plays it.
+	screen.call("select_step", 1)
+	var chosen: String = str(screen.get("selected"))
+	check(not chosen.is_empty(), "Down chooses a row: %s" % chosen)
 
 	# -- The wheel is not the row's --
 	var row: Control = (screen.get("row_panels") as Dictionary)["Idwar"]

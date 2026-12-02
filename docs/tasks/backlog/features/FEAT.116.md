@@ -1,14 +1,11 @@
 ---
 id: "FEAT.116"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 legacy_id: "FEAT.116"
 owner: "unassigned"
-stage: "user"
-branch: "fix/houses-a3@ca1566492"
-stage_note: "verified by shots 2026-11-27: 11506: Tharbad's yard has a plain room-scale house shape, no small three-gabled cottage. 117656 and 117619: the narrow dark town house is gone (Fable: nothing u"
 ---
 
 # FEAT.116 — Town houses at the right scale: drop the small cottages from cities; new house models sized for our rooms
