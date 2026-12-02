@@ -19,23 +19,10 @@
     {
      "pattern": "^\\s*[A-Z_]*(STOREY|LEVEL_HEIGHT|LEVEL)\\b[^=\\n]*=\\s*4\\.6\\b",
      "allow": [
+      "bake/grid.py",
       "src/shared/core/grid.gd"
      ],
-     "known": [
-      "bake/cave_shell/mesh.py",
-      "bake/entrance_fronts.py",
-      "bake/frame_land.py",
-      "bake/miniature_levels.py",
-      "bake/mouth_land.py",
-      "bake/side_frames.py",
-      "bake/side_miniature.py",
-      "bake/story.py",
-      "tools/land_crest.py",
-      "tools/place_readings_apply.py",
-      "tools/reading_targets.py",
-      "tools/side_closers_census.py",
-      "tools/ways_census.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 4"
     },
     {
@@ -43,36 +30,7 @@
      "allow": [
       "bake/grid.py"
      ],
-     "known": [
-      "bake/abrupt_face.py",
-      "bake/cave_shell/rooms.py",
-      "bake/closed_sides.py",
-      "bake/coarse_bodies.py",
-      "bake/house_faults.py",
-      "bake/house_pads.py",
-      "bake/mouth_land.py",
-      "bake/mouth_water.py",
-      "bake/side_city.py",
-      "bake/side_miniature.py",
-      "bake/side_small.py",
-      "bake/socket_bed.py",
-      "bake/socket_fit.py",
-      "bake/vertical_ways.py",
-      "src/runtime/rooms/surface_index.gd",
-      "src/runtime/world/horizon_view.gd",
-      "src/runtime/world/travel_zoom.gd",
-      "src/shared/map/space_schema.gd",
-      "tools/gem_shots.py",
-      "tools/gem_study.py",
-      "tools/house_spaces.py",
-      "tools/house_waves.py",
-      "tools/place_by_hand.py",
-      "tools/place_envelopes.py",
-      "tools/place_walls_census.py",
-      "tools/side_closers_census.py",
-      "tools/two_surfaces_census.py",
-      "tools/walk_depth.py"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 4"
     }
    ],
@@ -218,13 +176,46 @@
      "file": "bake/hand_layers.py:gem_fault",
      "of": "src/shared/map/gem_schema.gd",
      "parity": "tests/test_gems.py"
+    },
+    {
+     "file": "bake/hand_layers.py:hedge_open_ok",
+     "of": "src/shared/map/gem_schema.gd",
+     "parity": "tests/test_hand_parity.py"
+    },
+    {
+     "file": "bake/hand_layers.py:part_ok",
+     "of": "src/shared/map/gem_schema.gd",
+     "parity": "tests/test_hand_parity.py"
+    },
+    {
+     "file": "bake/curtain_walls.py:fault",
+     "of": "src/shared/map/gem_schema.gd",
+     "parity": "tests/test_hand_parity.py"
+    },
+    {
+     "file": "bake/socket_fit.py:ditch_fault",
+     "of": "src/shared/map/gem_schema.gd",
+     "parity": "tests/test_hand_parity.py"
+    },
+    {
+     "file": "tools/place_envelopes.py:valid_envelope",
+     "of": "src/shared/map/overlay_schema.gd",
+     "parity": "tests/test_hand_parity.py"
+    },
+    {
+     "file": "tools/place_envelopes.py:valid_side",
+     "of": "src/shared/map/overlay_schema.gd",
+     "parity": "tests/test_hand_parity.py"
     }
    ],
    "forbid": [],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.800 step 6 (socket_fit, curtain_walls, place_envelopes: parity fixtures)",
-   "state": "open"
+   "guards": [
+    "tests/gems_schema_smoke.gd",
+    "tests/hand_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/hand_parity_smoke.gd (the game's own answer on the shared rows)",
+   "ticket": "FIX.800 step 6 (hints_fault and exits_fault are held through gem_fault's rows in tests/test_gems.py)",
+   "state": "settled"
   },
   {
    "id": "hand.read",
@@ -256,6 +247,24 @@
    ],
    "drawn_check": "tests/hand_edits_hold_smoke.gd",
    "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "river.course_points",
+   "sees": "where a river's course runs (the hand's course points)",
+   "stage": "1 hand",
+   "owner": "tools/hand_move.py:act",
+   "record": "data/overlays/rivers_hand.json#courses",
+   "readers": [
+    "bake/hand_layers.py:read"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_hand_move.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.791 step 8 (a move carries or keeps each point; otherwise only a hand edits the file)",
    "state": "settled"
   },
   {
@@ -648,12 +657,10 @@
    "bake/cave_shell/checks.py",
    "bake/cave_shell/packing.py",
    "bake/cave_shell/step.py",
-   "bake/curtain_walls.py",
    "bake/hand.py",
    "bake/held_over_drops.py",
    "bake/landform_field.py",
    "bake/mouth_setin.py",
-   "bake/socket_fit.py",
    "bake/story.py",
    "bake/verify.py",
    "tools/arrow_census.py",
@@ -662,7 +669,6 @@
    "tools/entrance_report.py",
    "tools/pandora_spaces.py",
    "tools/pandora_spaces_show.py",
-   "tools/place_envelopes.py",
    "tools/place_reading.py",
    "tools/proofreading_rules.py",
    "tools/readings_cloud/propose_heights.py",
