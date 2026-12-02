@@ -93,8 +93,19 @@ func show_elsewhere(why: String = "") -> void:
 	show_buttons([drop_button, quit_button, cancel_button])
 	visible = true
 
-## Quit, asked twice: the warning, then once more.
+## How long after a quit step the quit button does nothing (FIX.776 LO2: the button keeps its place, so a double click
+## went through both confirmations), in milliseconds; and the clock it is read on (a test sets its own).
+const QUIT_GUARD_MS: int = 400
+var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
+var _quit_step_at: int = -QUIT_GUARD_MS
+
+## Quit, asked twice: the warning, then once more. A press within QUIT_GUARD_MS of the last step is ignored, and each
+## step gives the keyboard to Cancel.
 func press_quit() -> void:
+	var now: int = int(clock_ms.call())
+	if now - _quit_step_at < QUIT_GUARD_MS:
+		return
+	_quit_step_at = now
 	match step:
 		"elsewhere":
 			step = "quit1"
@@ -103,15 +114,22 @@ func press_quit() -> void:
 			detail.text = ""
 			quit_button.text = QUIT_SECOND
 			show_buttons([quit_button, cancel_button])
+			focus_cancel()
 		"quit1":
 			step = "quit2"
 			text.text = QUIT_AGAIN
 			quit_button.text = QUIT_LAST
 			show_buttons([quit_button, cancel_button])
+			focus_cancel()
 		"quit2":
 			step = ""
 			visible = false
 			quit_confirmed.emit()
+
+func focus_cancel() -> void:
+	cancel_button.focus_mode = Control.FOCUS_ALL
+	if cancel_button.is_inside_tree():
+		cancel_button.grab_focus()
 
 func show_buttons(shown: Array[Button]) -> void:
 	for button: Button in [rent_button, drop_button, quit_button, cancel_button]:

@@ -101,3 +101,6 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+LO2 (branch fix/776-quit-double): a press of the quit button within 400 ms of a quit step does nothing (QUIT_GUARD_MS),
+  so a double click no longer goes through both confirmations; each step gives the keyboard to Cancel. The words
+  already say where things go ("drops all your equipment where you stand"). Tests: log_off_smoke.

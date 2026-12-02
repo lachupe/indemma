@@ -63,3 +63,6 @@ Implemented: nothing
 Validation: none
 Next action: P1, P3, G1, K1, L1, A1, LO1 as one or two branches; X1 after a live look; X2 with the user
 Blockers / unverified: every finding read from code, none run
+X2 PARKED (the coordinator, 2026-12-02, under the user's "100% stabilization only" after the morning review): Play now
+  anyway is new behaviour; it waits until after stabilization, then is built with the Play hold (ADR 0209) on the
+  user's condition that commands and the transcript work while the world loads.
