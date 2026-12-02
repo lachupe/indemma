@@ -115,8 +115,10 @@ class Sides(unittest.TestCase):
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
         line = 0.5 * sp.CELL
 
-        def stand(ground, ps):         # nothing stands on the side's own band: only the land well past the line holds a piece
+        def stand(ground, ps, on_cut=False, fell=None):         # nothing stands on the side's own band: only the land well past the line holds a piece
             kept = [p for p in ps if p.y >= line + 3.0]
+            if fell is not None:
+                fell.extend(p for p in ps if p.y < line + 3.0)
             return kept, len(ps) - len(kept)
         with mock.patch.object(sp, "stand", stand), mock.patch.object(sp, "close_side", lambda g, rng, main, ps, *a: (ps, 0.0)):
             return sp.run(world, edges, doc, flat_ground(), (), ())
