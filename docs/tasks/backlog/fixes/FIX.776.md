@@ -101,3 +101,8 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+R1 (branch fix/776-room-copy): with the Developer menu off Copy is a plain button (as text) that says "Copied"; the
+  menu of formats, JSON in it, shows only with the Developer menu on (no menu of one live item and a greyed one); the
+  pinned button reads Unpin (the title says "(pinned)"). Not done: the dim "Pinned: not the room you are in. [Show
+  current room]" line -- the window does not know the room the player stands in; left for the medium list. Tests:
+  developer_words_smoke, room_card_smoke, room_window_interaction_smoke, window_frame_smoke.

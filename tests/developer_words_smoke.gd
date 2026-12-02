@@ -68,8 +68,10 @@ func run() -> void:
 		check(not off.contains(word.to_lower()), "Developer off: room details does not show '%s'" % word)
 	check(off.contains("97016") and off.contains("a dusty trail") and off.contains("a hobbit"),
 		"Developer off: the map id, the exit's room and who is here stay: %s" % off.c_escape())
-	check(not window.offers_json() and window.copy_button.is_visible_in_tree() and window.pin_button.is_visible_in_tree(),
-		"Developer off: Pin and the Copy menu, no JSON in it")
+	check(not window.offers_json() and window.copy_plain.is_visible_in_tree() and not window.copy_button.is_visible_in_tree()
+		and window.pin_button.is_visible_in_tree(), "Developer off: Pin and a plain Copy, no menu and no JSON (FIX.776 R1)")
+	window.copy_plain.pressed.emit()
+	check(window.copy_plain.text == "Copied", "Copy says it copied")
 	check(first_words(window).contains("A trail winds through the dust."), "it opens on the description: %s" % first_words(window).c_escape())
 	check(window.groups.get_child_count() > 1 and shown_words(window.groups.get_child(1) as Control).to_upper().contains("EXITS"),
 		"the exits come right after the description (FEAT.437)")
