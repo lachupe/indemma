@@ -3572,7 +3572,7 @@
 			"culture": "",
 			"state": "",
 			"fill_most": 0.23,
-			"cut_most": 0.02,
+			"cut_most": 0.01,
 			"laid": true
 		},
 		"107213:east": {
@@ -4570,7 +4570,7 @@
 			"depth": 3.58,
 			"culture": "",
 			"state": "",
-			"fill_most": 0.42,
+			"fill_most": 0.4,
 			"cut_most": 0.0,
 			"laid": true
 		},

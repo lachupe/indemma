@@ -293,7 +293,7 @@ func update_bridge() -> void:
 ## hid the deck and whoever stood on it. In first person (`eyes`) it stays on, overhead. Looked for only among the
 ## room's bridge props (MapProps names a prop's holder by its kind), a handful of nodes.
 func update_cover() -> void:
-	var view: MapRoomView = window.views.get(window.current) as MapRoomView if not window.eyes else null
+	var view: MapRoomView = window.views.get(window.current) as MapRoomView if window.view_regime() != ViewRegime.EYES else null
 	var holder: Node = view.get_node_or_null("Props/bridge") if view != null else null
 	var roof: Node3D = holder.find_child(ObjectBridges.COVER_NODE, true, false) as Node3D if holder != null else null
 	# An open watch platform's roof on its corner posts comes off the same way (WatchPlatform).

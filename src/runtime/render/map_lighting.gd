@@ -64,7 +64,8 @@ signal settings_changed
 ## already brighter than this world.
 ##
 ## `zenith` and `horizon` are the dome's own colours. Under a roof or rock there is no dome,
-## and they are the backdrop's.
+## and they are the backdrop's. Their dark parts read from CaveLight (FIX.796): under a roof and under rock the backdrop, the dome's colours and the haze are
+## CaveLight.BACKDROP, derived from the darkest rock under the fill, never a number of their own.
 const SKIES: Dictionary = {
 	RoomSky.OPEN: {
 		"sun": 0.74, "sun_color": Color(0.99, 0.95, 0.85),
@@ -74,47 +75,28 @@ const SKIES: Dictionary = {
 		"zenith": SkyModel.DAY_ZENITH, "horizon": SkyModel.DAY_HORIZON,
 	},
 	# A shop or a hall: daylight through a door and a window, and a hearth for the rest.
-	# Dimmer than outside and warmer, not dark -- somebody lives here.
+	# Dimmer than outside and warmer, not dark -- somebody lives here. Behind it the same dark as under rock: a roof is
+	# no lighter behind than rock (in an instance the open sky's colours past its doors, target()).
 	RoomSky.ROOFED: {
 		"sun": 0.18, "sun_color": Color(0.99, 0.95, 0.85),
 		"ambient": 0.38, "ambient_color": Color(0.54, 0.51, 0.46),
-		"background": ROOFED_BACKDROP, "fog": 0.005, "fog_color": ROOFED_BACKDROP,
+		"background": CaveLight.BACKDROP, "fog": 0.005, "fog_color": CaveLight.BACKDROP,
 		"lantern": 1.6, "darkness": 0.55, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.25,
-		"zenith": ROOFED_BACKDROP, "horizon": ROOFED_BACKDROP,
+		"zenith": CaveLight.BACKDROP, "horizon": CaveLight.BACKDROP,
 	},
 	# Rock overhead. No sun, and no light that can be pointed at: the room is lit by a soft
-	# grey fill, enough to read the whole of it, and what the character carries only warms
-	# the middle a little. It used to be a cold trace of fill (0.16) with a bright pool round
-	# the character and one lamp per room, which made every room a spotlight in a black map.
-	# Whatever is behind the rooms -- the backdrop, and the haze the far walls fade into -- is
-	# the rock's own tone; see ROCK_BACKDROP.
+	# grey fill (CaveLight.FILL), enough to read the whole of it, and what the character carries
+	# (CaveLight.LANTERN) warms the middle. Whatever is behind the rooms -- the backdrop, and the haze
+	# the far walls fade into -- is CaveLight.BACKDROP, under the darkest lit rock, so the far
+	# end of a hall only ever goes darker (MAPEDIT.1251, REQ-64).
 	RoomSky.UNDERGROUND: {
 		"sun": 0.0, "sun_color": Color(0.99, 0.95, 0.85),
-		"ambient": 0.55, "ambient_color": Color(0.47, 0.48, 0.52),
-		"background": ROCK_BACKDROP, "fog": 0.006, "fog_color": ROCK_BACKDROP,
-		"lantern": 0.6, "darkness": 1.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.0,
-		"zenith": ROCK_BACKDROP, "horizon": ROCK_BACKDROP,
+		"ambient": CaveLight.FILL, "ambient_color": CaveLight.FILL_COLOR,
+		"background": CaveLight.BACKDROP, "fog": 0.006, "fog_color": CaveLight.BACKDROP,
+		"lantern": CaveLight.LANTERN, "darkness": 1.0, "mist": 0.0, "murk": 0.0, "tint": Color(1.0, 1.0, 1.0), "exposure": 0.0,
+		"zenith": CaveLight.BACKDROP, "horizon": CaveLight.BACKDROP,
 	},
 }
-
-## What is behind the rooms under rock: the backdrop wherever no wall or ceiling stands, and
-## the haze the far walls fade into.
-##
-## It was near black (0.02), with a haze of 0.05, from when the fill underground was a cold
-## trace. Once the fill became bright enough to read the whole room by, the lit walls and
-## ceilings came out at about (0.18, 0.16, 0.14) on screen and the backdrop stayed black, so
-## a room without a ceiling of its own, a doorway, or a gap between the lids opened onto a
-## void -- the sky reads black, as a player looking up in the dwarves' city put it, and
-## lightens as soon as they step under an open one. It is now a dark, muted rock, a shade
-## below the ceilings (about 0.14 on screen), so nothing behind a room reads as a hole and
-## the walls still stand out against it. The step to and from the open sky eases as every
-## other part of the light does, over RESPONSE.
-const ROCK_BACKDROP: Color = Color(0.14, 0.13, 0.12)
-## What is behind the rooms under a roof: the rock's backdrop (TODO 5.2). It was a near black of 0.09,
-## the old underground one's kin, with a haze of 0.12, so whatever showed behind a house -- past a
-## door, between the lids, over the land in the distance -- was darker than under rock, where it is a
-## dark, muted stone. One backdrop for both: a roof is no darker behind than rock.
-const ROOFED_BACKDROP: Color = ROCK_BACKDROP
 
 ## How much of the open sky a room under rock takes at a cave's mouth (mouth_share()), and one room
 ## further in; and how much of the sun's strength outside comes in as fill through the mouth, since the
@@ -184,7 +166,7 @@ const LANTERN_RANGE: float = 26.0
 ## follows the distant map's darkness, which is 1 under rock, about half under a roof and 0
 ## outside.
 const LANTERN_FALLOFF_OPEN: float = 1.4
-const LANTERN_FALLOFF_ROCK: float = 0.55
+const LANTERN_FALLOFF_ROCK: float = CaveLight.LANTERN_FALLOFF
 
 ## Room lamps (MapRoomView.build_lamp) are lit only near the character, full within
 ## LAMP_NEAR of them and gone by LAMP_FAR, at every zoom.
@@ -287,19 +269,20 @@ const INSTANCE_HAZE: float = 0.0025
 ## opening is seen from the anchor (InstanceSurround): the sky is the open sky's, a share of the day comes
 ## in, and the fog stands as far off as the land seen is.
 var looking_out: bool = false
+## Whether the world outside is seen from the character's room (sees_outside(), set by enter()), and how much of the outside lights it
+## gets now, eased as the rest of the light is: 0 deep under rock, where the surround and the frame's land in view are lit as the cave.
+var outside_seen: bool = true
+var _outside_share: float = 1.0
 const LOOKOUT_FOG_BEGIN: float = 30.0
 const LOOKOUT_FOG_DEPTH: float = 170.0
 const INSTANCE_FOG_BEGIN: float = 2.5
 const INSTANCE_FOG_DEPTH: float = 12.0
 ## Whether the character is in a space that shows what lies below (Storeys.below_shown(): a shaft seen down its void).
-## Set by enter(). There what stands behind the rooms is no rock but the void: ROCK_BACKDROP, a shade under the lit
-## walls so that "nothing behind a room reads as a hole", made the void of the chasm of Unqalome a flat floor LIGHTER
-## than the rock round it (the picture of 2026-10-08: "the shaft is a flat dark area, no depth"). The backdrop and the
-## fog are VOID_BACKDROP, near black, and the fog by depth begins nearer and closes sooner (VOID_FOG_BEGIN,
+## Set by enter(). There what stands behind the rooms is no rock but the void (the picture of 2026-10-08: "the shaft is
+## a flat dark area, no depth"). The backdrop and the fog are CaveLight.VOID, under the rock's backdrop, and the fog by depth begins nearer and closes sooner (VOID_FOG_BEGIN,
 ## VOID_FOG_DEPTH against INSTANCE_FOG_BEGIN, INSTANCE_FOG_DEPTH), so that each level down the shaft is darker than
 ## the one over it and the bottom is nearly lost.
 var over_void: bool = false
-const VOID_BACKDROP: Color = Color(0.03, 0.03, 0.036)
 const VOID_FOG_BEGIN: float = 2.5
 const VOID_FOG_DEPTH: float = 12.0
 ## The dark of the void lies BELOW the body: a fog by height, from VOID_FOG_UNDER under the floor the body stands on
@@ -495,6 +478,7 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 	in_instance = catalogue.layout != null and catalogue.rooms.has(id) and catalogue.layout.frame_of(id) != MapLayout.WORLD
 	mouth = mouth_share(catalogue, overlay, id) if wanted == RoomSky.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
+	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, overlay, id)
 	# Over a void too on a storey of Durin's Chimney (ChimneyLevels, MAPEDIT.22): its shaft is open under the level.
 	over_void = in_instance and (Storeys.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
@@ -523,6 +507,21 @@ static func mouth_share(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 				return NEAR_MOUTH_SHARE
 	return 0.0
 
+## Whether the world outside an instance is seen from where the character stands, lit as the open sky lights it (apply_outside()):
+## under the open sky; at or one room in from a cave's mouth (`share` > 0); in a look-out; or under a roof with a way out to a room
+## under the open sky (a house's door). Deep under rock, nothing (FIX.796: the hall's far end was sunlit, "as if there would be sun
+## coming in", MAPEDIT.1251 at 97368, REQ-64 at 61).
+static func sees_outside(wanted: String, share: float, looks_out: bool, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	if wanted == RoomSky.OPEN or share > 0.0 or looks_out:
+		return true
+	if wanted != RoomSky.ROOFED or catalogue == null or not catalogue.rooms.has(id):
+		return false
+	for direction: String in _WAYS:
+		for other: String in catalogue.targets(id, direction):
+			if other != id and catalogue.rooms.has(other) and RoomSky.look_sky_of(catalogue, overlay, other) == RoomSky.OPEN:
+				return true
+	return false
+
 ## How many of a room's sides are a cave's mouth with no door.
 static func open_mouths(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
 	if not CaveRule.applies_to(catalogue.field(id, "terrain", "")):
@@ -544,6 +543,7 @@ func snap(wanted: String) -> void:
 	_under = 0.0 if sky == RoomSky.OPEN else 1.0
 	current = target(sky, outdoor()).duplicate()
 	_outside_sun = outside_sun(outdoor(), current)
+	_outside_share = 1.0 if outside_seen else 0.0
 	_lamp_weight = 1.0
 	apply()
 
@@ -588,13 +588,13 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 				# sky's horizon: the sky seen through the mouth is the dome's, not the flat backdrop -- a dark
 				# band over the land outside, seen in first person.
 				var seen: float = clampf(mouth * 2.0, 0.0, 1.0)
-				lit["fog_color"] = (ROCK_BACKDROP as Color).lerp(open_now["horizon"] as Color, seen)
+				lit["fog_color"] = CaveLight.BACKDROP.lerp(open_now["horizon"] as Color, seen)
 				lit["exposure"] = maxf(float(lit["exposure"]), float(open_now["exposure"]) * seen)
 			elif over_void:
 				# A shaft seen down its void (over_void): behind the rooms the void, not rock.
 				lit = lit.duplicate()
 				for key: String in ["background", "zenith", "horizon", "fog_color"]:
-					lit[key] = VOID_BACKDROP
+					lit[key] = CaveLight.VOID
 			return lit
 		RoomSky.ROOFED:
 			var roof: Dictionary = (SKIES[RoomSky.ROOFED] as Dictionary).duplicate()
@@ -700,6 +700,7 @@ func advance(delta: float) -> void:
 	_daylight_color = (open_now["sun_color"] as Color).lerp(open_now["ambient_color"] as Color, 0.35)
 	_under = lerpf(_under, 0.0 if sky == RoomSky.OPEN else 1.0, weight)
 	_outside_sun = lerpf(_outside_sun, outside_sun(open_now, wanted), weight)
+	_outside_share = lerpf(_outside_share, 1.0 if outside_seen else 0.0, weight)
 	for key: String in wanted:
 		if not current.has(key):
 			current[key] = wanted[key]
@@ -791,7 +792,7 @@ func _state() -> PackedFloat64Array:
 		eye = snappedf(maxf(eye_distance, FOG_EYE), 1.0)
 	# The sun's way as its shadows are cast (_sun_aim), which moves in steps: the light's own turning between them
 	# applies nothing.
-	var out := PackedFloat64Array([eye, flash, _outside_sun, _sun_aim.x, _sun_aim.y, _sun_aim.z,
+	var out := PackedFloat64Array([eye, flash, _outside_sun, _outside_share, _sun_aim.x, _sun_aim.y, _sun_aim.z,
 		default_vector.x, default_vector.y, default_vector.z, RenderPath.sun_gain(), hours["daylight"], hours["warmth"],
 		hours["moon"], mix["cloud"], mix["rain"], mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"]])
 	for key: String in current:
@@ -1492,8 +1493,10 @@ func apply_sky(burst: float) -> void:
 	dome.update(_last_delta, state)
 
 ## In an instance, the ground outside lit as the open sky lights it (OUTSIDE_LAYER): the sun's strength
-## and the fill it lacks under the character's own sky. Nothing outside an instance, and nothing where the
-## character stands under the open sky, whose light is already that.
+## and the fill it lacks under the character's own sky. Nothing outside an instance, nothing where the
+## character stands under the open sky, whose light is already that, and nothing where the outside is not
+## seen (outside_seen, eased as _outside_share): deep under rock the surround's ground, the frame's land and
+## water stood sunlit past a hall's end (FIX.796).
 func apply_outside(split: bool, outside: float, rock: float) -> void:
 	var extra_sun: float = 0.0
 	var extra_fill: float = 0.0
@@ -1504,6 +1507,8 @@ func apply_outside(split: bool, outside: float, rock: float) -> void:
 		# Less, too: at night the open sky gives less than a house's hearth does, and the ground outside its door
 		# was lit as the room was; a light taking away (light_negative) darkens it to the night's.
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
+		extra_sun *= _outside_share
+		extra_fill *= _outside_share
 	# Shown at no strength where they give nothing (apply()).
 	open_sun_light.light_energy = extra_sun if extra_sun > 0.01 else 0.0
 	open_fill_light.light_energy = absf(extra_fill) if absf(extra_fill) > 0.01 else 0.0

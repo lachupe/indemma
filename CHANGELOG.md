@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — Caves are no longer lit from behind: the far end of a hall goes dark instead of grey, the open sky no longer lights the land past it deep underground, and in third person a cave shows its walls and ceiling, cut away between the camera and the figure.
+
 ## 2026-12-02 — A lifted room sharing its rectangle with a room on the ground now has that room's land under it, so its floor plate matches the ground.
 
 ## 2026-12-02 — No grassy bank strip along the side under a small closed cave rock
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — MMapper (the mapper) now reads MUME's text lines from the shared mume3d-libs library, the same copy the game's built-in core uses.
 
 ## 2026-11-30 — Changed: three more code folders are strictly typed (no behaviour change).
-
-## 2026-11-30 — Filed FIX.736: 24 rooms keep an old house model because write_in_place() never replaces one.
