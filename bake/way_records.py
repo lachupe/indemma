@@ -54,6 +54,32 @@ def write(path, doc):
     os.replace(tmp, path)
 
 
+def sides(doc):
+    """{edge key: row} of the "sides" section of `doc` (FIX.794: every way through a side, WaySides' rows() in bake/steps/bake_edges.gd, carried
+    into ways.json.gz by bake/steps/bake_ways.gd); {} where it has none. The rows are read here, never decided: the windows the side stage keeps open (FIX.793 S3)."""
+    section = doc.get("sides") if isinstance(doc, dict) else None
+    return section.get("rows", {}) if isinstance(section, dict) else {}
+
+
+def window_of(row, room):
+    """The window of side row `row` on the face of `room` ({"at": [east, north], "width", "height", "depth"} in that room's own frame), None
+    where `room` has no face of it."""
+    for face in (row.get("faces") or {}).values():
+        if str(face.get("room")) == str(room):
+            return face.get("window")
+    return None
+
+
+def read_sides(path):
+    """The "sides" rows of a file that holds them: edges.json.gz (the edge step decides them, WaySides' rows()) or ways.json.gz (bake_ways.gd
+    carries them for the game)."""
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        doc = json.load(handle)
+    if not isinstance(doc, dict) or doc.get("schema") != SCHEMA or not isinstance(doc.get("sides"), dict):
+        raise ValueError("%s: no sides section of schema %d" % (path, SCHEMA))
+    return sides(doc)
+
+
 def ends(doc):
     """[(room, direction, end)] of every end, in the rooms' order."""
     return [(k, d, e) for k, room in sorted(doc["ends"].items()) for d, e in sorted(room.items())]

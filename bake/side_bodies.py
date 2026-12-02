@@ -402,7 +402,7 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
     """{edge key: [along, width, type, mesh, look(, along_b)]} of every entrance side_pieces framed (FEAT.67 P2.2 S2: SideDraw draws the frame, the
     client hangs only the leaf there): `along` the gap's middle from the middle of the key's first room's side in units (east along a north or south
     side, north along a west or east one), as side_compose planned it (side_compose.along_of()); `along_b` the second room's, only where it differs
-    (a room wider than a cell met on part of its side, FIX.417). None where a secret's course runs whole (side_frame.runs_whole(), FIX.512); type "model" under a way-in model (the model is the frame and holds its
+    (a room wider than a cell met on part of its side, FIX.417). Every way has its row, a secret's too (FIX.793 S3); type "model" under a way-in model (the model is the frame and holds its
     own leaf: the client hangs none; `models`: a local frame's own, model_of()); `mesh` the kit's piece in a way through a kit wall
     (side_kits.door_mesh(), S3.3 C: the room hangs the leaf in it), "" for the land's frame; `look` the entrance's {frame, leaf, material,
     leaf_size} (FEAT.217, side_frame.header_look(): the client hangs that leaf at that size; leaf_size [] for the leaf's own). `courses`: the keys
@@ -412,7 +412,7 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
     for key in pieces:
         rec = sides.get(key) or {}
         ent = rec.get("entrance")
-        if ent and not fr.runs_whole(rec):           # FIX.512: a secret's row too, but where its wall runs whole (a leaf of the wall)
+        if ent:           # every way, a secret's too (FIX.793 S3: no wall runs whole over a way)
             along = {f.get("room"): f["along"] for f in (ent.get("faces") or {}).values() if "along" in f}
             ka, kb = (half.split(":")[0] for half in (key.split("|") + [""])[:2])
             row = [round(float(along.get(ka, ent.get("along", 0.0))), 3), round(float(ent["width"]), 3), "model" if model_of(key, models) and key not in courses else ent["type"],

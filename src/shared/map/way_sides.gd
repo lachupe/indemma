@@ -2,9 +2,10 @@ class_name WaySides
 extends RefCounted
 
 # The ways through a side (FIX.794 step 1): the "sides" section of data/world/ways.json.gz, one row per edge with an exit on either face,
-# decided here ONCE and written by bake/steps/bake_ways.gd (the one writer of ways.json.gz, beside FIX.795's "ends"). The game's one
+# decided here ONCE, in the edge step (bake/steps/bake_edges.gd: edges.json.gz "sides", where the side plans of both bake stages read the
+# windows), and carried unchanged by bake/steps/bake_ways.gd (the one writer of ways.json.gz, beside FIX.795's "ends") for the game: its one
 # drawer of a way's leaf, cover and frame (WayObject, the Caves session's) reads the rows through WayRecords.sides(); the bake's side
-# stage reads the window and lays no closing piece in it (FIX.793 S3).
+# stage keeps every window open (FIX.793 S3).
 #
 # The user (2026-12-02): "The cover of the secret should go away as soon as its discovered." So a secret face's row carries its
 # `cover` (what fills the window while the way is unknown) and nothing else decides it: the game keys "found" and "open" alike per face,
@@ -35,9 +36,9 @@ const SCHEMA: int = 1
 const KINDS: Dictionary = {"door": "door", "hidden": "door", "gate": "gate", "gateway": "arch", "arch": "arch", "portal": "portal",
 		"ford": "ford", "cleft": "cleft"}
 
-## The window of each kind: [width, height] in units. ONE table for every drawer and the side stage (FIX.794; the old copies are the
-## facts registry's way.side row's known list, deleted with FIX.793 S3 and WayObject).
-const WINDOWS: Dictionary = {"door": [1.4, 2.4], "gate": [3.0, 3.2], "arch": [2.8, 3.4], "portal": [2.4, 3.2], "mouth": [2.6, 3.0],
+## The window of each kind but a door: [width, height] in units. ONE table for every drawer and the side stage (FIX.794; the old copies
+## are the facts registry's way.side row's known list, deleted with FIX.793 S3 and WayObject). A door's is its folk's (door_window()).
+const WINDOWS: Dictionary = {"gate": [3.0, 3.2], "arch": [2.8, 3.4], "portal": [2.4, 3.2], "mouth": [2.6, 3.0],
 		"ford": [3.0, 3.0], "cleft": [2.2, 3.0], "open": [2.6, 3.0]}
 
 ## The wall's thickness a window passes through, by the face's wall family: worked stone, natural rock; 0 where nothing stands.
@@ -73,7 +74,7 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 	var by: Dictionary = {}
 	var disagree: Array = []
 	var kind: String = kind_of(e, by)
-	var size: Array = WINDOWS[kind]
+	var size: Array = door_window(e, door) if kind == "door" else WINDOWS[kind]
 	var scale: float = float(door.get("size", 1.0)) if not door.is_empty() else 1.0
 	var faces: Dictionary = {}
 	for f: String in ["a", "b"]:
@@ -81,7 +82,8 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 		if id.is_empty() or str(e.get("dir_" + f, "")) not in Grid.SIDES:
 			continue
 		faces[f] = face_of(layout, e, f, id, door, size, scale)
-	by["window"] = "WaySides.WINDOWS[kind] x the door's size; at: RectIndex.door_local(); depth: WaySides.DEPTHS of the face's family"
+	by["window"] = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
+			+ " x the door's size; at: RectIndex.door_local(); depth: WaySides.DEPTHS of the face's family"
 	by["cover"] = "KitFace.room_kit() of a secret face (edges.json.gz kit_a / kit_b), MapPresentation.secret_door() (discovery)"
 	var made: Dictionary = {
 		"key": str(e.get("key", "")),
@@ -96,6 +98,21 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 	if not disagree.is_empty():
 		made["disagree"] = disagree
 	return made
+
+## A door's window, [width, height]: the least door of the folk who built the face it hangs on (data/folk_sizes.json door_wide, door_tall,
+## folk.sizes: a man's 1.2 x 2.2, a hobbit's 1.0 x 1.6, a troll's 2.5 x 3.9). Sweep S1: no door size of its own here.
+static func door_window(e: Dictionary, door: Dictionary) -> Array:
+	var folk: String = folk_of(e, door)
+	return [FolkSize.door_narrowest(folk), FolkSize.door_least(folk)]
+
+## The folk whose door it is: the kit word of the face the door hangs on (its `face`, else a), as FolkSize reads it ("numenorean" is
+## dunedain, "elven_house" elven); "" (the file's default row) where the face has no kit or the word names no folk.
+static func folk_of(e: Dictionary, door: Dictionary) -> String:
+	var f: String = str(door.get("face", "a")) if door.get("face") in ["a", "b"] else "a"
+	var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
+	var word: String = str(wear.get("kit", ""))
+	var folk: String = FolkSize.folk_of(word)
+	return folk if not folk.is_empty() else FolkSize.folk_of(word.get_slice("_", 0))
 
 static func kind_of(e: Dictionary, by: Dictionary) -> String:
 	var way: String = str(e.get("way_kind", "")) if e.get("way_kind") != null else ""

@@ -12,10 +12,10 @@ Classes (a way counted once per face, a room and a direction):
   a_secret_slab    a door with no name on either face shown as a slab flush with its wall (the wall reads unbroken over a way out): only a name of a
                    piece of the wall (wall, panel, slab ...) makes a slab (decided by Fable, 2026-11-14; the user on 5096 and 5098: "why do we have
                    this strange default stone slab standing everywhere as default?", "research why we have walls covering exits")
-  a_wall_and_door  a door hung on a way's face (opening, drawn) whose wall the bake lays whole over it (no entrance row): a kit wall under any
-                   leaf but a piece of the wall (slab, furniture, cloth, a rock face's inlay), a land course under a built door (plank, gate,
-                   bars ...). The user, 2026-11-14: "the door being still covered by the wall -- there is both wall and door" (bake/side_frame.py
-                   whole_of(); counted where side_pieces.bin is present)
+  a_wall_and_door  a door hung on a way's face (opening, drawn) whose side the bake laid with no entrance row: its wall closes the way. The
+                   user, 2026-11-14: "the door being still covered by the wall -- there is both wall and door"; since FIX.793 S3 the bake
+                   lays no wall over any way (the game draws a secret's cover), so every one is a fault (counted where side_pieces.bin is
+                   present)
   a_door_no_leaf   a DOOR exit on a side (one to no room of the map too: MUME's UNMAPPED) whose face has no door record with a leaf: the room
                    builds its doorway and hangs nothing ("DoorLeafDispatch: ... has no baked leaf", the user's log on 64fe0cedb)
   a_read_lid       the same over a way up or down: a grate or a gate the words name, drawn as a plank lid (no lid of bars yet)
@@ -92,17 +92,12 @@ STACK_MESHES = {"block", "wall"}
 CLOSE_H, GAP_MOST = 1.0, 0.9          # bake/side_checks.py: a closing piece's height, the widest walkable gap
 
 
-## bake/side_frame.py WALL_LEAVES and DOOR_LEAVES: a secret's kit wall runs whole only over a leaf of the wall, a land course over anything but a
-## built door (whole_of()).
-WALL_LEAVES = {"slab", "furniture", "cloth", "inlay", "rockdoor"}
-DOOR_LEAVES = {"plank", "pair", "field_gate", "palisade_gate", "timber_gate", "iron_gate", "portcullis", "kit"}
 KIT_ROLES = {"kit_wall", "kit_seam", "kit_post", "kit_door", "kit_mouth"}
 
 
 def walled_doors(pieces_path: str, table: dict) -> dict:
     """{face: why} of the faces with a door hung where the bake laid the wall whole (a_wall_and_door): the edge has pieces in side_pieces.bin and
-    no entrance row, and the face's leaf (or the leaf it shows found) is a door there: anything but WALL_LEAVES in a kit wall, DOOR_LEAVES in a
-    land course."""
+    no entrance row, and the face has a door with a leaf (FIX.793 S3: no wall is laid over a way, whatever its leaf)."""
     head, rec = records(pieces_path)
     import numpy as np
     roles = np.array(head["roles"])[rec["role"] & 0x7F]      # | 0x80: the piece closes its side (the header's "record")
@@ -120,17 +115,10 @@ def walled_doors(pieces_path: str, table: dict) -> dict:
             door = (table.get("doors") or {}).get(face)
             if not e.get(k) or door is None or e.get("dir_" + k) not in SIDES:
                 continue
-            hung = hung_on_whole(door, i in kit)
+            hung = sorted({str(door.get("leaf") or "none")} - {"", "none"})
             if hung:
                 faces[face] = "%s wall laid whole, leaf %s" % ("kit" if i in kit else "land", "/".join(hung))
     return faces
-
-
-def hung_on_whole(door: dict, kit: bool) -> list:
-    """The leaf of door record `door` where it is a door on a wall laid whole (the leaf the bake keys the whole wall on, whole_of()): in a kit wall
-    (`kit`) any but WALL_LEAVES, in a land course DOOR_LEAVES. [] where it is none."""
-    leaves = {str(door.get("leaf") or "none")} - {"", "none"}
-    return sorted(leaves - WALL_LEAVES if kit else leaves & DOOR_LEAVES)
 
 
 def records(pieces_path: str):
