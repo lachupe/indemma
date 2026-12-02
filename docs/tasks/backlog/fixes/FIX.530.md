@@ -124,3 +124,20 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955/FIX.530/203-close.png
 
 Capture rooms: 11507, 11535, 11547
+
+## 2026-12-02 (Cities session): Rushey 3176 south, routed from Blue Mountains (FIX.663), and its class
+
+Rushey's In Front of the River Inn 3176 (drawn 0.5 x 0.333 of a cell at (179, -88.5)) has the River Inn 18106 drawn INSIDE its rectangle on
+its south line (0.109 x 0.146 at (179.25, -88.5)). The edge table has one edge on that line, 3176:south|18106:north (a Portal's way in), its
+stretch the overlap of the two rectangles (side_pieces' geo, coarse_bodies.stretch_of()): the inn's kit walls cover 2.26-5.74 of the 8-unit
+line and the rest of the line has NO edge at all, so no drawer ever lays it (the words: "Flanked by several Hobbit-houses, the River Inn lies
+directly to the south").
+
+The class: a room side covered only in part by the rooms across it, the rest carried by no edge. Census on the release world of 2026-12-02
+(<storage>/release-keep/20261202-021924.1Ydw/land/edges.json.gz: per room side, the union of its two-face edges' overlaps against its own
+line, sides with no one-face edge): 84 sides with a remainder over 1 unit; the largest 111407 W 48, 107779 E 32, 107786 W 32, 111407 E 32,
+8536 W 24, 2463 E 20 (Hobbiton's patch), ...; 3176 S 4.
+
+Design (not started; price about 3 h, an edge-bake change: one bake, a before/after census of what the 84 sides then draw): EdgeWays gives a
+side's uncovered remainder a one-face closed edge of its own ("room:side|" with its stretch), so the side bake composes it as any closed side
+(a town's side: side_houses' rule; the land: its course). Asked the Coordinator whether to take it under stabilization.
