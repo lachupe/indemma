@@ -431,9 +431,14 @@ func build_preview() -> void:
 	pose_row.add_theme_constant_override("h_separation", 4)
 	pose_row.add_theme_constant_override("v_separation", 4)
 	pose_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	# FIX.776 P4: the poses are toggles in one group, the one shown pressed (show_pose(), the cycle too).
+	var poses_group := ButtonGroup.new()
 	for word: String in POSES:
 		var button := Button.new()
 		button.name = word
+		button.toggle_mode = true
+		button.button_group = poses_group
+		button.button_pressed = word == preview_pose
 		HudStyle.window_button(button, word, &"", pose_clicked.bind(word))
 		button.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 		HudStyle.keep_keys_away(button)
@@ -869,7 +874,9 @@ func show_body() -> void:
 		body_label.text = "No body installed"
 		clear_preview()
 	else:
-		body_label.text = "%s  %d/%d" % [bodies[body_index].get_file().get_basename().replace("_", " "), body_index + 1, bodies.size()]
+		# FIX.776 P4: "Body 2 of 5", not a model's file name (the file stays in the tooltip, for whoever needs it).
+		body_label.text = "Body %d of %d" % [body_index + 1, bodies.size()]
+		body_label.tooltip_text = bodies[body_index].get_file()
 		update_preview()
 	follow_body_avatar()
 	validate()
@@ -1028,6 +1035,10 @@ func update_preview() -> void:
 ## held and let go. A figure whose body has no clip for it keeps what it shows.
 func show_pose(word: String) -> void:
 	preview_pose = word
+	# Pressed without a press's signal, so the group is set by hand: the shown pose alone pressed.
+	for one: Node in pose_row.get_children():
+		if one is Button:
+			(one as Button).set_pressed_no_signal(one.name == word)
 	var figure: EntityView = preview_body
 	if figure == null:
 		return

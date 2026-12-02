@@ -131,3 +131,7 @@ E1 (branch fix/776-examine-stack): stacked (narrow), the examine card's actions 
   (the condition, its bar, the Consider verdict), before the facts and prose, not last; every action's hint, the special
   Consider and Give too, goes through KeyHints (Alt), no tooltip. Kept as a column, not a flow. Tests:
   examine_popup_smoke, examine_marks_smoke, lockpick_examine_smoke, thing_card_smoke.
+P4 (branch fix/776-body-pose): the body row reads "Body 2 of 5" (the model's file only in its tooltip); the pose
+  buttons are toggles in one group, the pose shown pressed, by a click and by the slow cycle alike (show_pose()). Not
+  done: the narrow "Pose: Stand < >" stepper (layout, held with the wording items). Tests: profile_creation_smoke,
+  profiles_smoke, avatar_profiles_smoke, window_frame_smoke.
