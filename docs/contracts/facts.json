@@ -709,6 +709,15 @@
       "tools/house_waves.py"
      ],
      "removed_by": "FIX.797 step 3 (one chooser for a building's model)"
+    },
+    {
+     "pattern": "line\\[\"model\"\\]\\s*=|\"model\":\\s*MODELS\\[",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3a: the waves name no way-in model; the chooser's look, picked by the bake, draws it (111 rule rows migrated)"
     }
    ],
    "guards": [

@@ -287,8 +287,13 @@ class Spec(unittest.TestCase):
 
     def test_a_line_states_the_place_and_the_seat_and_nothing_of_the_exits(self):
         _id, line = house_spaces.wave_line(self.ROW)
-        self.assertLessEqual(set(line), {"display", "house_model", "front", "icon", "model", "portals", "evidence", "name", "rooms", "house_under", "house_apart"})
+        self.assertLessEqual(set(line), {"display", "house_model", "front", "icon", "portals", "evidence", "name", "rooms", "house_under", "house_apart"})
         self.assertEqual(line["portals"]["map:5 north"], {"size": [0.4, 0.7], "at": [1.0, 2.0]})
+
+    def test_a_line_names_no_model_the_chooser_does(self):
+        # FIX.797 step 3a: the way-in's model is DoorLook.entrance_model()'s look, picked by the bake; a wave line never names one
+        for row in (self.ROW, dict(self.ROW, model="res://assets/props/meshy-houses/Barn.glb"), dict(self.ROW, icon="tower")):
+            self.assertNotIn("model", house_spaces.wave_line(row)[1])
 
     def test_a_way_east_or_west_turns_the_footprint(self):
         got = house_spaces.wave_line(dict(self.ROW, front="5 east"))[1]
@@ -394,6 +399,20 @@ class AlreadyAModel(unittest.TestCase):
 
     def test_without_the_hand_layer_the_old_answer_stands(self):
         self.assertIsNone(w.wave_of(self.row("space:plain")))
+
+
+class OneChooser(unittest.TestCase):
+    """FIX.797 step 3a: a way-in's model has one chooser (DoorLook.entrance_model(), facts.json wayin.look). A hand line the waves' rule
+    wrote (its evidence names the FEAT.271 wave or pilot rule) names no model; a person's line (a MAPEDIT, the user's words) may."""
+
+    def test_no_rule_written_space_line_names_a_model(self):
+        import json
+        import re
+        rule = re.compile(r"^FEAT\.271 (wave \S+, by rule|pilot)")
+        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+        named = sorted(sid for sid, line in spaces.items() if line.get("model") and rule.match(str(line.get("evidence", ""))))
+        self.assertEqual(named, [], "the waves' rule names these way-in models; the chooser must")
 
 
 if __name__ == "__main__":
