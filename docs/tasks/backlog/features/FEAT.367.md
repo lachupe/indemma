@@ -6,8 +6,6 @@ priority: "P2"
 area: "hud/settings"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: a6d5dde49 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 landed: "aed458f61 2026-12-01"
 ---
 
