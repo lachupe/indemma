@@ -19,7 +19,10 @@ Fails (exit 1, every failed check named) unless:
      a NEEDS BAKE branch's red in a test main does not have yet (its file is on the branch, not on origin/main) is the
      branch's own expected red, named in the line, never "beyond main's" (FIX.728);
   6. every script this branch adds or renames (*.gd, *.gdshader) has its .uid committed (tools/uid_check.py);
-  7. this branch holds no file claim (tools/claim.sh --release).
+  7. this branch holds no file claim (tools/claim.sh --release);
+  8. one fact, one writer (FIX.800, ADR 0212, tools/facts.py refusals()): the branch changes no side of a registered
+     mirror alone (else a commit line `Mirror-checked: <fact id>: <why>`), and patches no `known` copy of an owned fact
+     instead of deleting it (else `Duplicate-touched: <fact id>: <reason>`); either refusal names the owner.
 Says, without failing: the other unlanded branches this one contains (they land together or not at all), and the checks
 that wait for the package's bake (the gate's NEEDS BAKE: tools/quick_gate.sh).
 On success prints the paste-ready line for docs/tasks/thinkpad-queue/TASK.md, under "Done": branch, SHA, gate line, reds
@@ -176,6 +179,16 @@ def check_claims(root: Path) -> str | None:
     return f"{branch} still holds file claims: tools/claim.sh --release" if claim.is_file() else None
 
 
+def check_facts(root: Path) -> str | None:
+    if not (root / "docs" / "contracts" / "facts.json").is_file():
+        return None  # a tree with no registry (a test's fixture repo) has no owners to hold
+    import facts  # noqa: PLC0415
+    base = git("merge-base", "origin/main", "HEAD", root=root)
+    found = facts.refusals(facts.load(str(root)), git("diff", "-U0", base, "HEAD", root=root),
+                           git("log", "--format=%B", f"{base}..HEAD", root=root), str(root))
+    return "; ".join(found) if found else None
+
+
 def done_line(root: Path, record: dict, what: str, left: str, notes: list[str] | None = None) -> str:
     branch = git("rev-parse", "--abbrev-ref", "HEAD", root=root)
     sha = git("rev-parse", "HEAD", root=root)
@@ -196,7 +209,7 @@ def main() -> int:
     root = Path(args.root)
     gate_fault, record = check_gate(root)
     main_fault, main_note = check_main_merged(root, args.max_behind, not args.no_fetch, args.max_behind_clean)
-    faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root)) if f]
+    faults = [f for f in (check_clean(root), main_fault, check_store(root), check_import(root), gate_fault, check_uids(root), check_claims(root), check_facts(root)) if f]
     notes = [main_note] if main_note else []
     if record.get("bake_reds") or record.get("needs_bake"):
         waiting = ", ".join(record.get("bake_reds") or []) or "none red"
