@@ -101,3 +101,7 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+SH1 (branch fix/776-shop-sell): a carried row shows one of the two: Offer until the keeper's price is known, then Sell
+  beside the offered money, so a sale is made knowing its price; the buy total is in warning past the purse. Not
+  changed: the purse's age stays the mark it has (" ·" aging, "(stale)"). Tests: shop_window_smoke, inventory_actions_smoke,
+  trade_windows_smoke, architecture_smoke.
