@@ -33,6 +33,7 @@ import argparse
 import collections
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -245,7 +246,8 @@ def valid_side(side, entry):
         if part == 'edge':
             continue
         if part == 'recesses':
-            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= RECESSES_MOST:
+            # a whole number, as OverlaySchema reads it (JSON's 2.0 is 2; FIX.800 step 6 found this copy refusing it)
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value != int(value) or not 0 <= value <= RECESSES_MOST:
                 return 'side %s recesses %r' % (side, value)
         elif part == 'door':
             if value not in DOORS:
