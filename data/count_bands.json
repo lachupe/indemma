@@ -70,7 +70,7 @@
   "house_core": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 0,
                  "why": "house fronts whose model box stands in their front room's walkable core (bake/house_faults.py; s1128g: 9944 W's shed at the player's feet): fails on any (ADR 0163: every house stands outside its doorway; inside against the wall only as the last resort, clear of the core)"},
   "house_no_model": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 0,
-                     "why": "house fronts the game draws no model at (no ground under it, FIX.659; no spot outside its doorway nor against the wall inside, ADR 0163), other than those known with their ticket (bake/house_faults.py KNOWN_NO_MODEL): fails on any (FIX.785, the Coordinator 2026-12-02: the bake never drops a model silently; REQ-49's elven boathouse vanished with no word)"},
+                     "why": "house fronts the game draws no model at (no ground under it, FIX.659; no spot outside its doorway nor against the wall inside, ADR 0163), other than a hand's `drop`: fails on any; the seat moves a model it finds no place for (ADR 0216, the user 2026-12-02: \"We should never drop hand crafted models, unless hand-dropped\") (FIX.785, the Coordinator 2026-12-02: the bake never drops a model silently; REQ-49's elven boathouse vanished with no word)"},
   "house_double": {"base": 0, "basis": "limit", "side": "most", "warn": 0, "fail": 0,
                    "why": "a second drawer of one house: two fronts into one space, or a front's box over another house's ground (bake/house_faults.py): fails on any (ADR 0163: \"One house, both doors\")"},
   "water_reaches": {"base": 3297, "basis": "landed", "side": "least", "warn": "10%", "fail": 2497,

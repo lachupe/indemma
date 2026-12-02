@@ -646,6 +646,44 @@
    "state": "open"
   },
   {
+   "id": "building.front_row",
+   "sees": "which of a building front's facts reach the game: where its model stands (along, width, depth, inside, back, gap), whether it stands over the water, its model and height, a second door's `with`, no ground",
+   "stage": "3 bake Python",
+   "owner": "bake/building_fronts.py:written",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "src/runtime/world/building_front.gd",
+    "src/runtime/rooms/room_exits.gd",
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/runtime/rooms/inlay_door.gd"
+   ],
+   "game_reads": [
+    "along",
+    "back",
+    "depth",
+    "gap",
+    "gate",
+    "inside",
+    "laid",
+    "model",
+    "no_ground",
+    "on_water",
+    "piece",
+    "tall",
+    "width",
+    "with"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/building_front_row_smoke.gd"
+   ],
+   "drawn_check": "bake/verify.py house faults: a hand-modelled front the game draws nothing at fails unless KNOWN_NO_MODEL (house_faults.faults() no_model)",
+   "ticket": "MAPEDIT.1122 (21446 E, the elven boathouse); FIX.785 slice 2",
+   "state": "settled"
+  },
+  {
    "id": "building.size",
    "sees": "how big a building is",
    "stage": "1-3 hand and bake",

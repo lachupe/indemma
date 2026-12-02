@@ -234,3 +234,10 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-70, request dbdede51c5e55b3a5f5d7d8ae894a0fc, 2026-12-01 22:24, room Dark, Cramped Cavern (119261): "nice opening down ..."; picture <keep>/finds/request-pictures/dbdede51c5e55b3a5f5d7d8ae894a0fc.webp.
 - REQ-74, request d09a279d1c0deb157eab54bb755dccbc, 2026-12-01 22:34, room Shadowy Lake (14640): "Exit down is not designated. At least an arrow down should be pointing here"; picture <keep>/finds/request-pictures/d09a279d1c0deb157eab54bb755dccbc.webp.
 - REQ-82, request 1079f41023c977bc8387ff3fa70a82e1, 2026-12-01 22:48, room Pebbled Path (8536): "When doing such a long room, place the players in the same zone when they arrive. right now the players end up everywhere across the place"; picture <keep>/finds/request-pictures/1079f41023c977bc8387ff3fa70a82e1.webp.
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.795"`); its proof checks each one's acceptance:
+
+- FIX.725: stairs_smoke red on main: ways up in tunnels and caverns reach about 5, not a storey (105740, 105370, 100835)
+- FIX.780: Cave way-down openings drawn as flat dark straight-edged rectangles on the floor (Troll Warrens hall 6860)

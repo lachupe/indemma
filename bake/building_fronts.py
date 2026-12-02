@@ -157,7 +157,7 @@ NORMAL = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 # `depth` its model's size in units (only where both are under a cell; a cell or more is a footprint the place stands in: decided by Fable,
 # 2026-11-14). Each wins over the rule's. A hand's `inside` (its middle in the room) is no key: every front stands outside its doorway
 # (the user, 2026-11-28, ADR 0163: "Same rule as the rest"); fronts_of() refuses a hand that still says it (hand_of()).
-HAND_KEYS = ("along", "width", "depth")
+HAND_KEYS = ("along", "width", "depth", "drop")    # `drop`: the user's words dropping the front's model (ADR 0216: the only way one goes)
 OLD_KEYS = ("inside",)                   # a hand's keys of the old inside seat: refused (hand_of())
 # A front its site's reading sets into a cliff (sites.json entrance `set_into`; 115363 E: "a huge steel gate in the spire's western wall",
 # off a bridge over a canyon) is cut into that rock: the land behind and beside its footprint is the cliff its words name and may stand a
@@ -508,7 +508,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     last resort stands it inside against the wall, clear of the room's walkable core `core` (bool on the window, rim_seat()). `wet`: the
     window's water (bool, or None): no seat takes a point of it under the model's box (it is `held`); a seat whose box the game would
     read hanging more than AIR_KEEP over the land laid is not taken either. Where no seat is left on dry, laid land anywhere along the side,
-    the row says why in `no_ground` (NO_SPOT, ground_of()) and the game stands no model there (BuildingFront.no_ground()). `house_doors`: the
+    the model is never dropped (ADR 0216): it is MOVED to its doorway at the least share (SHRINK) of its size, no land laid, the row's
+    `moved` saying why (NO_SPOT); only a hand's `drop` stands no model. `house_doors`: the
     window's held land the model box may stand on all the same (bool, or None): the thresholds of the other doors into its house (lay_all()),
     never moved. `houses`: house_faults.house_rects() and the boxes of the fronts laid before: no seat (at any spot, share or gap, inside too) puts
     the model's box over one (house_faults.clash(), the verify's `double`); the next spot is tried, else the front is unlaid."""
@@ -649,9 +650,18 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         if at0:
             row["along"] = round(at0, 2)
         return None, row, None
-    row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     if not rock_door and not m.get("course"):
-        row["no_ground"] = "%s: %s" % (NO_SPOT, row["unlaid"])
+        # never dropped (ADR 0216, the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"): where no seat
+        # holds outside, inside or over the water, the model is MOVED to its doorway at the least share of its size (its own proportions),
+        # its front on the line, no land laid under it; the row says so (`moved`) and the land stage's report names it (census())
+        w, d = width * SHRINK[-1], depth * SHRINK[-1]
+        row.update(width=round(w, 2), depth=round(d, 2), moved="%s: %s" % (NO_SPOT, outside), outside=outside, unlaid=outside)
+        if at0:
+            row["along"] = round(at0, 2)
+        if wet is not None and wet.any():
+            row["on_water"] = True          # water at its doorway: it rests on the water's surface, never sunk on the bed (21446 E)
+        return None, row, None
+    row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     return None, row, None
 
 
@@ -835,6 +845,12 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(dict(m, along=0.0, width=GATE_SIZE[0], depth=GATE_SIZE[1], gate=gate, tall=GATE_TALL, culture=culture, state=state,
                              unlaid="a city's gate stands on the city's own land"))
             continue
+        said_drop = (m.get("hand") or {}).get("drop")
+        if said_drop:                       # the only way a front's model goes: the user's own words (ADR 0216)
+            w, d = size_of(m)
+            rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="dropped by hand: %s" % said_drop, dropped=str(said_drop),
+                             no_ground="dropped by hand: %s" % said_drop))
+            continue
         plate = plates.get(m["room"])
         if plate is None or "c" not in plate or "f" not in plate:
             w, d = size_of(m)
@@ -945,18 +961,31 @@ def one_house(fronts):
     return out
 
 
+# The keys of a front row that stay in the bake (write() leaves them out): its way's own identity (written as the row's name), what the
+# bake read to lay it, and the laid runs (written to `laid`). Every OTHER key reaches the game. The one owner of which keys reach it
+# (facts.json `building.front_row`): a whitelist of the written ones dropped `on_water`, so the boathouse of 21446 E stood on the river
+# bed under the water (FIX.785 slice 2 never reached the game; MAPEDIT.1122, the user 2026-12-01: "Now it's gone again").
+INTERNAL = frozenset(("key", "room", "side", "dir", "look", "into", "space", "by", "lean", "only", "size", "model_file", "footprint",
+                      "unlaid", "by_land"))
+
+
+def written(row):
+    """The record of front row `row` as the SEATS file holds it: every key but INTERNAL, `laid` (whether land was laid) and `why` (the
+    reason it was not). Pure."""
+    entry = {k: v for k, v in row.items() if k not in INTERNAL}
+    entry["laid"] = "footprint" in row
+    if "unlaid" in row:
+        entry["why"] = row["unlaid"]
+    return entry
+
+
 def write(doc, rows):
-    """The fronts into the SEATS document `doc` (in place): `buildings` by "room:side name", and each laid footprint into `laid`."""
+    """The fronts into the SEATS document `doc` (in place): `buildings` by "room:side name" (written()), and each laid footprint into `laid`."""
     names = vocab.names(4)
     out = {}
     for r in rows:
         name = "%s:%s" % (r["room"], names[r["side"]])
-        entry = {k: r[k] for k in ("piece", "along", "slid", "width", "depth", "gap", "model", "gate", "tall", "culture", "state", "fill_most", "cut_most",
-                                   "hand", "set_into", "face", "no_ground", "course", "with", "steps", "inside", "back", "outside")
-                 if k in r}
-        entry["laid"] = "footprint" in r
-        if "unlaid" in r:
-            entry["why"] = r["unlaid"]
+        entry = written(r)
         out[name] = entry
         if r.get("footprint"):
             doc.setdefault("laid", {})[name] = " ".join("%d:%d-%d" % tuple(t) for t in r["footprint"])
@@ -986,7 +1015,8 @@ def hand_ignored(row, hand):
 
 
 def census(rows):
-    """{fronts, laid, unlaid, by_piece, hand, hand_ignored, no_ground, leaned, shrunk}: the census line. `leaned`: the houses stood against
+    """{fronts, laid, unlaid, by_piece, hand, hand_ignored, no_ground, moved, leaned, shrunk}: the census line. `moved`: every front no
+    seat held, stood at its doorway at its least share and named with the reason (ADR 0216). `leaned`: the houses stood against
     their plot's closed flank (lean_of()); `shrunk`: the laid houses the land made smaller than their hand's size (seat()'s SHRINK on a
     slope: the steep plots the 0.8 houses of FEAT.271's plot step do not fit, the user, 2026-12-02)."""
     by = {}
@@ -996,6 +1026,7 @@ def census(rows):
             "by_piece": dict(sorted(by.items())), "hand": sum(1 for r in rows if r.get("hand")),
             "hand_ignored": sum(1 for r in rows if hand_ignored(r, r.get("hand"))),
             "no_ground": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("no_ground")),
+            "moved": sorted("%s:%s (%s)" % (r["room"], r["side"], r["moved"]) for r in rows if r.get("moved")),
             "leaned": sum(1 for r in rows if r.get("lean")),
             "shrunk": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("piece") in HOUSES and r.get("footprint")
                              and "width" in (r.get("hand") or {}) and float(r["width"]) < float(r["hand"]["width"]) - 0.01)}
