@@ -667,9 +667,12 @@
    "id": "floor.textures",
    "sees": "which textures a room's floor kind takes",
    "stage": "shared rule",
-   "owner": "src/shared/map/material_rule.gd",
-   "record": "",
-   "readers": [],
+   "owner": "data/floor_kinds.json",
+   "record": "data/floor_kinds.json",
+   "readers": [
+    "src/shared/map/material_rule.gd",
+    "bake/room_floors.py"
+   ],
    "mirrors": [],
    "forbid": [
     {
@@ -681,13 +684,19 @@
       "bake/manifest.py"
      ],
      "known": [
-      "bake/road_surfaces.py",
-      "bake/room_floors.py"
+      "bake/road_surfaces.py"
      ],
      "removed_by": "FIX.800 step 7 (a bake step ships the table)"
+    },
+    {
+     "pattern": "FLOOR_KINDS\\s*(:\\s*\\w+\\s*)?=\\s*\\{",
+     "known": [],
+     "removed_by": "FIX.800 step 7 (a): the table is data/floor_kinds.json"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/test_room_floors.py"
+   ],
    "drawn_check": "",
    "ticket": "FIX.800 step 7",
    "state": "open"

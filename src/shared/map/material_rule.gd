@@ -63,12 +63,13 @@ const KIND_TINTS: Dictionary = {
 ## Elven stone where the words give no colour: pale and smooth (archive: readings-proposals/materials.md (git tag docs-archive-2026-10-21), Y.17).
 const CULTURE_TINTS: Dictionary = {"elven": Color(1.06, 1.06, 1.04)}
 
-## The floor kinds terrain.gdshader draws over a floor laid as paving (its `floor_kind`; RoomFloors.kind_of(); bake/room_floors.py
-## reads this table for the floors it may lay): 0 is today's paving, which
-## flagstones are, and a carpet's floor too (its rug is a prop). Rushes are earth tinted straw (the user: "rushes as a
-## floor tint").
-const FLOOR_KINDS: Dictionary = {"planks": 1, "earth": 2, "rushes": 3, "cobbles": 4, "tiles": 5, "marble": 6, "rock": 7,
-	"sand": 8, "broken": 9}
+## The floor kinds terrain.gdshader draws over a floor laid as paving: res://data/floor_kinds.json, the one table (facts.json
+## floor.textures; bake/room_floors.py reads the same file for the floors it may lay).
+const FLOOR_KINDS_PATH: String = "res://data/floor_kinds.json"
+
+## The `floor_kind` (the shader parameter) of `floor` (0, the paving, for any other), from FLOOR_KINDS_PATH.
+static func texture_kind(floor: String) -> int:
+	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)
 
 ## The masonry `materials` gives a room, or "" where it gives none: its walls' family first (the stone they are said to
 ## be), then its builders' (CULTURE_MASONRY). MapOverlay.resolve() lays it over the region's and the terrain's, under a

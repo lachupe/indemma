@@ -18,4 +18,4 @@ static func of(id: String) -> String:
 
 ## The shader's `floor_kind` of a floor name: 0 for the paving (flagstones) and for a name the shader has no kind for.
 static func kind_of(floor: String) -> int:
-	return int(MaterialRule.FLOOR_KINDS.get(floor, 0))
+	return MaterialRule.texture_kind(floor)
