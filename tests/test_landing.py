@@ -197,7 +197,7 @@ ADR_INDEX = """# ADRs
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/adr_index.py")
 
     def setUp(self):
@@ -343,6 +343,38 @@ class LandShTest(LandBase):
         self.assertIn("# from f", smoke)
         self.assertIn("# from g", smoke)
         self.assertNotIn("<<<<<<<", smoke)
+
+    def test_ticket_blocks_both_branches_appended_are_merged(self):
+        """FIX.789 follow-up: two slice branches each append a block to one ticket's Handoff; the second lands with both."""
+        a, b = self.worktree("ta"), self.worktree("tb")
+        for wt in (a, b):
+            write_record(wt, "FIX.9", "Two slices")
+        git(a, "add", "-A"); git(a, "commit", "-qm", "FIX.9 record")
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        git(b, "fetch", "-q", "origin"); git(b, "reset", "-q", "--hard", "origin/main")
+        a2, b2 = self.worktree("ta2"), b
+        record = Path("docs/tasks/backlog/fixes/FIX.9.md")
+        for wt, block in ((a2, "Slice 4 (branch ta2)."), (b2, "Slice 5 (branch tb).")):
+            path = wt / record
+            path.write_text(path.read_text().rstrip("\n") + "\n" + block + "\n")
+            git(wt, "commit", "-qam", f"FIX.9 {block}")
+        self.assertEqual(self.land(a2, "--gate").returncode, 0)
+        done = self.land(b2, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        landed = git(self.scratch.origin, "show", f"main:{record}").stdout
+        self.assertIn("Slice 4 (branch ta2).", landed)
+        self.assertIn("Slice 5 (branch tb).", landed)
+        self.assertNotIn("<<<<<<<", landed)
+        self.assertIn("ticket records merged", done.stdout, "the two blocks did meet in a conflict")
+
+    def test_a_conflict_outside_tickets_still_stops(self):
+        a, b = self.worktree("oa"), self.worktree("ob")
+        for wt, word in ((a, "one"), (b, "two")):
+            (wt / "shared.txt").write_text(word + "\n")
+            git(wt, "add", "-A"); git(wt, "commit", "-qm", word)
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        done = self.land(b, "--gate")
+        self.assertEqual(done.returncode, 3, done.stdout + done.stderr)
 
     def test_adr_index_conflict_is_merged(self):
         a, b = self.worktree("p"), self.worktree("q")

@@ -416,7 +416,8 @@ take_lock() {
 # A merge conflicting in generated task views (TODO.md; the old committed index.json and category READMEs, which a branch
 # that touched them meets as modify/delete since AGT.1) is finished by dropping them: TODO.md is rebuilt right after
 # (rebuild_todo), the others are no longer committed. tests/architecture_allowlist.json and architecture_smoke.gd are merged
-# by tools/merge_allowlist.py (counts three-way, the lower of two changes; both blocks of the smoke test kept). CHANGELOG.md
+# by tools/merge_allowlist.py (counts three-way, the lower of two changes; both blocks of the smoke test kept); ticket records
+# (docs/tasks/**/*.md) by tools/merge_ticket_blocks.py (both sides' blocks, main's front matter). CHANGELOG.md
 # never conflicts (the branch does not edit it). Any other conflict stays for the session.
 finish_conflicted_merge() {
   local git_dir path unmerged; git_dir="$(git rev-parse --git-dir)"
@@ -431,6 +432,14 @@ finish_conflicted_merge() {
         fi ;;
     esac
   done < <(git diff --name-only --diff-filter=U)
+  # Ticket records (FIX.789 follow-up): two branches appending their blocks to one Handoff, or both touching a front-matter
+  # field. The body keeps both sides' blocks (the branch's, then main's); the front matter takes main's (tools/merge_ticket_blocks.py).
+  local tickets=()
+  mapfile -t tickets < <(git diff --name-only --diff-filter=U | grep -E '^docs/tasks/.+\.md$' | grep -v -x -E 'docs/tasks/pipeline\.md|docs/tasks/backlog/[^/]+/README\.md')
+  if (( ${#tickets[@]} )); then
+    python3 tools/merge_ticket_blocks.py "${tickets[@]}" && git add -- "${tickets[@]}" \
+      && note "ticket records merged, both sides' blocks kept (tools/merge_ticket_blocks.py): ${tickets[*]}"
+  fi
   if git diff --name-only --diff-filter=U | grep -q -x -E 'tests/architecture_(allowlist\.json|smoke\.gd)'; then
     python3 tools/merge_allowlist.py \
       && git add -- tests/architecture_allowlist.json tests/architecture_smoke.gd && note "architecture allowlist merged by tools/merge_allowlist.py"

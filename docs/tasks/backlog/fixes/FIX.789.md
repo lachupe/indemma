@@ -50,3 +50,9 @@ Implemented: see Acceptance
 Validation: test_landing (30), test_landing_queue (7), test_godot_slot, test_machine, test_package_locks, test_package_status pass
 Next action: land; switch land-generic.sh to `land.sh --sha= --name=`
 Blockers / unverified: the retry loop of land-generic.sh (merge main, keep all blocks, land again) is not in land.sh
+Follow-up (branch fix/land-ticket-merge, on top of fix/landing-queue-disk; the coordinator, 2026-12-02: "move the retry
+  into land.sh"): land.sh's finish_conflicted_merge resolves conflicts in ticket records (docs/tasks/**/*.md but
+  pipeline.md and the category READMEs) with tools/merge_ticket_blocks.py: both sides' blocks kept in the body (the
+  branch's, then main's), main's side in the front matter, an unclosed conflict left as it was; the landing goes on.
+  Any other conflict still exits 3. With it, <storage>/tmp/land-generic.sh can retire for `land.sh --sha= --name=`.
+  Tests: test_merge_ticket_blocks (3), test_landing (two slices' blocks land together; a conflict outside tickets stops).
