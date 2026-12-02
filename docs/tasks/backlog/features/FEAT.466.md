@@ -1,0 +1,64 @@
+---
+id: "FEAT.466"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "Release build"
+---
+
+# FEAT.466 — Link quality from GMCP Core.Ping (through MMapper) and a native ICMP probe for loss; the system ping removed
+## Goal and scope
+
+Follows FEAT.465 (the link mark "Connected 28ms and 3%"). The user, 2026-12-02/03 (exact words):
+> Please, study mume documentation, there is internal link or ping command or gmcp message
+> Are there no available statically linkable ping libraries? C++?
+> Ok, do it this way then
+
+MUME's help (keep/mume-help gmcp_core): the client sends `Core.Ping` (optional body: its average ping, e.g.
+`Core.Ping 120`), the server answers `Core.Ping` (no body). MUME's `link` command (help: link, ping, lag, netlag) shows
+its round-trip estimate and the connection's TCP options as game text.
+
+- **Ping and jitter: GMCP Core.Ping**, sent by MMapper (our fork) on the frontend's request, timed by MMapper, answered
+  to the frontend as a package. Contract (both sides build to it):
+  - frontend -> MMapper: `MMapper.Input.Ping` `{}`; MMapper sends `Core.Ping <avg>` to MUME (avg: its running average,
+    omitted before the first) unless one is already out;
+  - MMapper -> frontend: `MMapper.Link.Ping` `{"rttMs": <number>}` on MUME's answer, or `{"lost": true}` after 8 s;
+  - MUME's Core.Ping answer is never forwarded to the player's own client (it did not ask).
+- **Packet loss: a native ICMP probe** in the GDExtension (native/mumecore_godot): Windows IcmpSendEcho2 (iphlpapi),
+  Linux and macOS an ICMP datagram socket (unprivileged "ping sockets"; Linux needs net.ipv4.ping_group_range to
+  include the user, the default on systemd distributions); on its own thread, never blocking the game; probe results
+  read each frame. Where ICMP is not allowed: loss "n/a" (the mark: "Connected 28ms", the tooltip says why).
+- **Removed:** FEAT.465's system ping (OS.execute_with_pipe of ping, the output parser, INDEMMA_NO_PING): one way only.
+- The mark's text stays "Connected 28ms and 3%" (the user: "i'd add packetloss always to the text"); the tooltip
+  gives MUME's Core.Ping ms ± jitter, ICMP rtt, loss, host and TLS.
+
+Fact and owner: link.quality (FEAT.465's row): owner LinkQuality, now fed by the MMapper.Link.Ping package and the
+native probe.
+
+## Acceptance
+
+- With MUME connected (embedded or an external MMapper of our fork), ping comes from Core.Ping; loss from ICMP or n/a.
+- No external program runs; nothing blocks a frame.
+- The player's own client never sees a Core.Ping it did not send.
+
+## Validation
+
+MMapper: a test that a frontend Ping sends Core.Ping and the answer becomes MMapper.Link.Ping, and is not forwarded to
+the user side. Indemma: link_quality_smoke with fed packages and a fake probe; the native probe against 127.0.0.1 in a
+native test (Linux), and under Wine for the Windows path.
+
+## Decisions and evidence
+
+- 2026-12-03: Core.Ping for the number shown (it is MUME's own answer over the game connection); ICMP only for loss,
+  since TCP hides loss as delay.
+
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: MMapper fork slice (Core.Ping relay) and Indemma slice (native probe, LinkQuality switch) in parallel
+Blockers / unverified: the MMapper slice lands before the Indemma slice can show Core.Ping live
