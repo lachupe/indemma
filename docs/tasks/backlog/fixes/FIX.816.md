@@ -2,7 +2,7 @@
 id: "FIX.816"
 kind: "fix"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -53,3 +53,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+### Slice 1: one wall under the rock (2026-12-03, fix/hewn-816, UI Fixes)
+
+Step 1: 35's two walls are one drawer's, not two (not FIX.793's class). data/world/side_pieces.bin: every side of 35 is an edge
+with nobody across (`35:<dir>|`), laid by bake/side_kits.py as 4 slots x 2 faces of `wallkits/hewn/wall`, back to back on the line,
+the second the outer face of a wall with nobody across. Each face is the model at FACE_DEPTH (0.5 of its depth): the hewn
+module is 2.1 deep, so a 2.1 m wall of two bevelled blocks, which the overhead camera shows as a tan inner wall and a grey rim.
+Approved by the coordinator 2026-12-03: under the rock (side_frames' `underground`) a wall with nobody across lays one block,
+the room's own; its outer face is marked `rock_behind` and lays no module and no spur. Test: tests/test_side_kits.py RockBehind
+(fails without the change). Changes every underground room's walls at a side with nobody across: NEEDS BAKE and a look.
