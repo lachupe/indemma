@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "97d97b452f14a6eac7a10a0b2ffa7655"
 requested_at: "2026-11-20T00:21:14Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+stage: "gate"
+branch: "mapedit/1119-move-8469"
+stage_note: "moved by hand spec; needs the package bake"
 ---
 
 # MAPEDIT.1119 — move this room 1 more south and the eastern room next to it ON THIS SIDE
@@ -94,3 +95,18 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.791 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Answer 2026-12-02
+
+The user, on "the move is tied to river RV.1 and a waterfall": "It is not. The river has to flow north of it. This room
+actually blocked the river with its mass. The waterfall is also down there and stays where it is. Just move it!"
+
+## Outcome 2026-12-02 (branch mapedit/1119-move-8469)
+
+tools/place_by_hand/mapedit74_waterfall.json (the spec that owns both lines): Above a Waterfall 8469 from 457,-52 (north of
+8467) to 456,-53, one west of Bottom of the Waterfall 8467 on its row; A Sparkling Spring 8470 from 456,-52 to 455,-53, so it
+stays exactly one west of 8469 (the user 2026-10-19) and is "1 more south" (this request, made at 8470). The old cell north
+of 8467 is left to the river. River RV.1 and the waterfall readings are not touched (the user: "stays where it is").
+`place_by_hand.py check`: the same 10 pre-existing instance-front notes as before the move, none new.
+Look at after the bake: 8467's waterfall still stands on its north side (its reading names 8469 as the top across the
+south side of 8469; if the fall is gone, its top reading moves to the river cell, not to 8469).
