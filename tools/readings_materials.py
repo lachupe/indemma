@@ -55,6 +55,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import room_reading as rr  # noqa: E402
+from bake import sky as room_sky  # noqa: E402
 from bake import overlay_layer  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 
@@ -71,7 +72,6 @@ STONE_WALLS = {'dressed_stone': 'worked', 'rough_stone': 'worked', 'hewn_rock': 
 CULTURES = ('dwarven', 'numenorean', 'elven', 'silvan', 'mannish', 'dunlending', 'hobbit', 'orcish', 'trollish')
 STATES = ('ruined', 'forgotten', 'abandoned', 'neglected', 'worn', 'defiled')
 QUOTED = ('stated', 'implied')
-COVERED = {'INDOORS', 'CAVERN', 'TUNNEL'}
 CAVES = {'CAVERN', 'TUNNEL'}
 NOT_IN_CAVES = {'timber', 'wattle', 'hide', 'living_wood'}
 BUILT_FLOORS = {'flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'rushes', 'carpet', 'broken'}
@@ -251,7 +251,7 @@ def floor_kind(text, cave=False):
 
 def has_walls(room, reading):
     """MMapper's terrain first (a hard fact), then the reading's indoors and sky."""
-    if room['terrain'] in COVERED:
+    if room_sky.covered(room_sky.of_room(room)):
         return True
     v = reading.get('verdicts') or {}
     indoors, sky = v.get('indoors'), v.get('sky')
@@ -995,7 +995,7 @@ def places_of(mm, index, rooms):
 # change to any of them (a reading, the map, this tool or its words) is caught until the tool is run again. On 2026-11-26 it was run on
 # a machine whose world pack still held the old readings of 420 rooms read again for the new map, and four tool changes landed after
 # it without a run: 848 rooms drifted unseen.
-INPUT_FILES = ('tools/readings_materials.py', 'bake/room_reading.py', 'data/vocab/dwarven_floor_words.json', 'data/vocab/roof_words.json',
+INPUT_FILES = ('tools/readings_materials.py', 'bake/room_reading.py', 'bake/sky.py', 'data/vocab/dwarven_floor_words.json', 'data/vocab/roof_words.json',
                'data/overlays/regions.json', 'data/overlays/readings_places.json')
 
 
@@ -1028,7 +1028,7 @@ def main():
     ap.add_argument('--report', default='', help='also write the report to this JSON file')
     ap.add_argument('--dry-run', action='store_true', help='print the report only')
     a = ap.parse_args()
-    mm = rr.load(a.map)
+    mm = room_sky.stamp(rr.load(a.map))
     _, index = rr.by_key(mm)
     regions = json.load(open(REGIONS, encoding='utf-8'))
     masonry = {name: str(p['masonry']) for name, p in regions.get('regions', {}).items()

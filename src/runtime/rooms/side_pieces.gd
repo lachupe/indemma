@@ -79,7 +79,7 @@ var entrances: Dictionary = {}
 var tower_ways: Dictionary = {}
 ## The kit walls laid under a building model (the header's "inside_only", bake/side_frames.py inside_only(), MAPEDIT.971): edge key -> the
 ## building's rooms; SideKitDraw shows them only while the body stands in one of those rooms, when the model is taken off (MapRoof.take_off()).
-## Empty for a bin baked before it.
+## Read as the header gives it; a header without the key is refused (read()).
 var inside_only: Dictionary = {}
 ## Tiles by (tx, ty): Vector2i(first record, count), the world's (frame 0, storey 0).
 var tiles: Dictionary[Vector2i, Vector2i] = {}
@@ -420,6 +420,10 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		reason = "unknown header or schema"
 		return false
 	var header: Dictionary = head
+	if not header.get("inside_only") is Dictionary:
+		reason = "the header has no `inside_only` table (MAPEDIT.971 added it): rebake it"
+		push_error("SidePieces: " + reason)
+		return false
 	meshes = PackedStringArray(header.get("meshes", []))
 	roles = PackedStringArray(header.get("roles", []))
 	edges = PackedStringArray(header.get("edges", []))

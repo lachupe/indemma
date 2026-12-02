@@ -103,6 +103,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0206 — The Fable adviser role of ADR 0160 stands; an older "no Fable" note is void](0206-the-fable-adviser-role-of-adr-0160-stands.md) · accepted · process, agents
 - [0207 — The launcher writes the install folder; its manifests are signed](0207-the-launcher-writes-the-install-folder.md) · accepted · release, architecture, security
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
+- [0217 — Releases come from the release branch and v tags; main builds nothing](0217-releases-come-from-the-release-branch-and-v-tags-main-builds-nothing.md) · accepted · release, tooling
 
 ## Land, layout and sides
 
@@ -144,6 +145,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0212 — A fact the player sees has one writer; the registry names it](0212-a-fact-the-player-sees-has-one-writer-the-registry-names-it.md) · accepted · architecture, bake, tests, process
 - [0215 — A building is drawn as large as its plot and its people allow; far off it shrinks as the trees do](0215-a-building-is-drawn-as-large-as-its-plot-and-its-people-allow.md) · accepted · houses, models, distance, folk
 - [0216 — A hand-chosen model is never dropped by a rule; the seat moves it, only a hand drops it](0216-a-hand-chosen-model-is-never-dropped-by-a-rule.md) · accepted · houses, models, bake, verify
+- [0220 — No addons in what the game runs or ships; a tool that helps debug or test may be added](0220-addons-only-for-debugging-and-testing.md) · accepted · tools, verify, release
 
 ## Places: entrances, instances, caves and doors
 
@@ -217,6 +219,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0163 — A house stands outside its doorway; inside its room only against the wall, clear of the core](0163-house-fronts-stand-outside.md) · accepted · houses, placement
 - [0208 — The Kenney and Quaternius kits are retired; their seven animals stay only as clip sources](0208-the-kenney-and-quaternius-kits-are-retired-their-seven-animals-stay-on.md) · accepted · models, kits, animation, assets
 - [0210 — Hand items are exact and never dropped; wall lights and banners by a wall-bay rule](0210-hand-items-are-exact-and-never-dropped.md) · accepted · props, placement, hand
+- [0218 — A proven cave is dressed as a cave, in a stone-cutting complex as cut rock; no share limit](0218-a-proven-cave-is-dressed-as-a-cave-in-a-stone-cutting-complex-as-cut-r.md) · accepted · kits, walls, caves, blue-mountains, tests
 
 ## Look, view and interface
 
@@ -261,11 +264,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208
 - **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216
-- **blue-mountains**: 0087, 0089, 0104, 0157, 0166
+- **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
 - **canyons**: 0054, 0168
-- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185
+- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
@@ -298,7 +301,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
-- **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208
+- **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200
@@ -328,7 +331,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
-- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209
+- **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
@@ -345,12 +348,13 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **start-up**: 0209
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198
 - **studies**: 0204
-- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212
-- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198
+- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218
+- **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217
+- **tools**: 0220
 - **tripo**: 0112
 - **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209
 - **verifier**: 0025
-- **verify**: 0216
-- **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166
+- **verify**: 0216, 0220
+- **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218
 - **water**: 0033, 0050, 0099, 0108, 0171
 - **ways**: 0185

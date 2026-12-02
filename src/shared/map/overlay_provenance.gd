@@ -35,7 +35,7 @@ const STAGES: Array[String] = ["terrain default", "region", "derived", "room"]
 
 ## Why resolve() set a key by a rule of its own, by the key.
 const RULE_WHY: Dictionary[String, String] = {
-	"masonry": "resolve() rule: the readings' materials or a hewn kit set the masonry (MaterialRule.masonry_of, WallKitRule)",
+	"masonry": "resolve() rule: one owner, MasonryRule.of(): the readings, the uncut words, the complex's verdict and the cut rock (FIX.803)",
 	"hewn": "resolve() rule: masonry `hewn` is cut rock (WallKitRule.MASONRY_KITS)",
 	"culture": "resolve() rule: the area's own culture lies over the region's (MapOverlay.area_culture)",
 	"dressing": "resolve() rule: one dressing per complex, the room's verdict and why (ComplexRule.verdict)",

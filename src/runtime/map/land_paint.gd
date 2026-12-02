@@ -19,7 +19,7 @@ extends RefCounted
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 var paint: Image = null
-## paint_ways.bin over the same points as `paint`, or null (an older bake: the shader reads g's distance alone).
+## paint_ways.bin over the same points as `paint`; set with it (a paint without its ways is refused, take()).
 var ways: Image = null
 ## The paint's first point in the fine grid of the box (x east, y south).
 var paint_origin := Vector2i.ZERO
@@ -82,6 +82,9 @@ func take(surface: WorldSurfaceScript) -> void:
 						note(str(read_ways["reason"]))
 					else:
 						ways = read_ways["image"]
+				if ways == null:
+					paint = null
+					push_error("LandPaint: %s has no usable paint_ways.bin (the bake that wrote the paint did not write its ways): rebake it; the land is drawn without paint" % folder)
 	load_ms = Time.get_ticks_msec() - started
 
 func forget() -> void:
@@ -104,19 +107,17 @@ func follow(ground: GroundHeight, surface: WorldSurfaceScript) -> bool:
 	_near_point = first
 	var points: int = NearWindow.NEAR_CELLS * per
 	# With the ways' offsets the window is two side by side, the paint's and the ways' (land_paint.gdshaderinc, paint_ways_on).
-	var wide: int = points * 2 if ways != null else points
+	var wide: int = points * 2
 	if near_image == null:
 		near_image = Image.create(wide, points, false, Image.FORMAT_RGBA8)
 	near_image.fill(Color(0, 1, 0, 0))
-	if ways != null:
-		near_image.fill_rect(Rect2i(points, 0, points, points), Color(1, 1, 0, 0))
+	near_image.fill_rect(Rect2i(points, 0, points, points), Color(1, 1, 0, 0))
 	var window := Rect2i(first, Vector2i(points, points))
 	var held := Rect2i(paint_origin, paint.get_size())
 	var both: Rect2i = window.intersection(held)
 	if both.size.x > 0 and both.size.y > 0:
 		near_image.blit_rect(paint, Rect2i(both.position - paint_origin, both.size), both.position - first)
-		if ways != null:
-			near_image.blit_rect(ways, Rect2i(both.position - paint_origin, both.size), both.position - first + Vector2i(points, 0))
+		near_image.blit_rect(ways, Rect2i(both.position - paint_origin, both.size), both.position - first + Vector2i(points, 0))
 	if near_texture == null:
 		near_texture = ImageTexture.create_from_image(near_image)
 	else:
@@ -128,4 +129,4 @@ func follow(ground: GroundHeight, surface: WorldSurfaceScript) -> bool:
 func bind(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("world_paint", near_texture)
 	material.set_shader_parameter("paint_on", near_texture != null)
-	material.set_shader_parameter("paint_ways_on", near_texture != null and ways != null)
+	material.set_shader_parameter("paint_ways_on", near_texture != null)

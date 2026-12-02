@@ -74,6 +74,7 @@ from bake import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake import landform_facts as lf  # noqa: E402  (relief cliff rows as blocked sides)
 from bake import overlay_layer  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
+from bake import sky as room_sky  # noqa: E402
 from bake import vocab  # noqa: E402
 from bake import words as word_lists  # noqa: E402
 
@@ -137,8 +138,8 @@ HIGH_WORDS = re.compile(r'\b(?:tall|high|towering|sheer|great|huge|massive|lofty
 # A side the words limit to a part of it ("the western half", "the east end", "the north-west corner").
 ALONG_WORDS = re.compile(r'\b(north|south|east|west)(?:ern)?(?:[- ](north|south|east|west)(?:ern)?)?\s+'
                          r'(half|end|part|corner|side of the (?:north|south|east|west))\b', re.I)
-# Under rock or a roof a side is the cave's or the building's wall: no finer kind there (no band is drawn indoors).
-ENCLOSED_TERRAIN = ('TUNNEL', 'CAVERN', 'INDOORS', 'UNDERWATER')
+# Under rock or a roof (the room's sky, bake/sky.py) a side is the cave's or the building's wall: no finer kind there (no band is drawn indoors).
+WATER_ENCLOSED = ('UNDERWATER',)   # under the water: no band either (the water question, room.water, its own row after FIX.800 step 5)
 # Hedge-and-gate (the user, 2026-10-04): a door in open country its name or words call a gate, a wicket or a fence.
 GATE_NAME = re.compile(r'gate|wicket|fence', re.I)
 GATE_WORDS = re.compile(r'\b(?:gates?|gateway|wicket|fence[sd]?|fencegate)\b', re.I)
@@ -190,8 +191,7 @@ SIDE_WORD = {'n': r'north(?!\s*-?\s*(?:east|west))', 's': r'south(?!\s*-?\s*(?:e
 # drop, the land vanishing or ending abruptly). Not a cliff seen from its foot ("waterfalls dance down the cliff walls").
 CLIFF_NAME = re.compile(r'\bcliffs?\b', re.I)
 CLIFF_TOP = re.compile(r'\b(?:below|beneath|base|drop\w*|vanish\w*|ends? abruptly|above)\b', re.I)
-# Under a roof or rock the water's edge is the cave's or the building's to draw: no sea edge from any source.
-UNDER_ROOF = ('INDOORS', 'TUNNEL', 'CAVERN')
+# Under a roof or rock (the room's sky, bake/sky.py) the water's edge is the cave's or the building's to draw: no sea edge from any source.
 # The sea's hand list (the user, 2026-10-04): every room whose sides open on the sea, and how. data/overlays/
 # sea_sides_hand.json, {"rooms": {"<map room id>": {"treatment": "open_sea"|"sea_cliff", "sides": [...] (default every
 # side without a way), "through_way": bool, "evidence": "..."}}}. open_sea: open water, no rock, hedge or band;
@@ -387,7 +387,7 @@ def sea_edges(mm, keys, readings, waterfronts, hand, at_index, ways, census):
     def offer(i, d, why, through_way=False):
         key = keys[i]
         side = SIDE_NAME[d]
-        if mm[i].get('terrain', '') in WATER_TERRAIN + UNDER_ROOF:
+        if mm[i].get('terrain', '') in WATER_TERRAIN or room_sky.covered(room_sky.of_room(mm[i])):
             return
         if (i, d) in ways and not through_way:
             census['sea edge: a way through that side, not applied'] += 1
@@ -498,7 +498,7 @@ def plan(mm, keys, readings, hand, waterfronts=None):
             # The finer kind (Y.10) only where a band is drawn: not under rock or a roof; a palisade or a fence in a town
             # stays the town's (FIX.57).
             fine = want if want in FINE_COARSE else ''
-            if fine and (terrain in ENCLOSED_TERRAIN or mm[i]['at'][2] < 0):
+            if fine and (room_sky.covered(room_sky.of_room(mm[i])) or terrain in WATER_ENCLOSED or mm[i]['at'][2] < 0):
                 census['finer kind under rock or a roof: coarse kind only'] += 1
                 fine = ''
             if fine == 'fence' and terrain in TOWN_TERRAIN:
@@ -695,7 +695,7 @@ def build(map_path, readings_path=rr.READINGS):
     but this generated layer itself (the hand sides), the waterfronts and the baked land (`world_dir`'s height.bin, default
     data/world). The land moves with every bake: the bake's side-kinds stage builds it on its own land (side_kinds.stage()), and the
     shipped layer is built again after a release bake (tests/test_readings_sides.py checks it is what this builds)."""
-    mm = rd.load_drawn(map_path)
+    mm = room_sky.stamp(rd.load_drawn(map_path))
     keys, _ = rr.by_key(mm)
     readings = rr.stored_readings([readings_path])
     overlays = os.path.join(rr.ROOT, 'data', 'overlays')

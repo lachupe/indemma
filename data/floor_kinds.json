@@ -1,0 +1,4 @@
+{
+	"about": "The floor kinds terrain.gdshader draws over a floor laid as paving (its `floor_kind`): 0 is the paving, which flagstones are, and a carpet's floor too (its rug is a prop). Rushes are earth tinted straw (the user: \"rushes as a floor tint\"). The one home of the table (facts.json floor.textures, FIX.800 step 7): MaterialRule.texture_kind() in the game, bake/room_floors.py game_tables() in the bake.",
+	"kinds": {"planks": 1, "earth": 2, "rushes": 3, "cobbles": 4, "tiles": 5, "marble": 6, "rock": 7, "sand": 8, "broken": 9}
+}

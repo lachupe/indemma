@@ -1,0 +1,95 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# WayObject (FIX.794 step 2), the game's one drawer of a way's leaf, cover and frame, on made-up rows (tests/fixtures/way_sides_rows.json):
+# a plain door, a secret door with its cover, a pair, a cloth, an open arch, and a row a model draws. Rules any map satisfies: open, nothing
+# with a mesh or a collider is in the window, from either face; unknown (the face secret, the way found by neither room), the cover fills
+# the window across and up; found or not secret and shut, the leaf; a model's row gets no WayObject. The user (2026-12-02): "The cover of
+# the secret should go away as soon as its discovered": finding from either room clears it at once, the same node, no room built again.
+#
+#   ./run.sh --headless --script tests/way_object_smoke.gd
+
+class FakeDoors extends Node:
+	signal changed
+	var opened: Dictionary = {}
+	func key_of(catalogue: MapCatalogue, id: String) -> String:
+		return str(catalogue.rooms[id].get("server_id", ""))
+	func is_open(key: String, direction: String) -> bool:
+		return opened.has(key + ":" + direction)
+
+func _initialize() -> void: call_deferred("run")
+
+func parts(node: Node) -> Vector2i:
+	return Vector2i(node.find_children("*", "MeshInstance3D", true, false).size(), node.find_children("*", "CollisionShape3D", true, false).size())
+
+func bounds(way: Node3D) -> AABB:
+	var box := AABB()
+	var first: bool = true
+	for found: Node in way.find_children("*", "MeshInstance3D", true, false):
+		var m := found as MeshInstance3D
+		var local: AABB = way.global_transform.affine_inverse() * m.global_transform * m.get_aabb()
+		box = local if first else box.merge(local)
+		first = false
+	return box
+
+func run() -> void:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/way_sides_rows.json"))
+	var rows: Dictionary = (doc as Dictionary)["rows"]
+	var holder := Node3D.new()
+	root.add_child(holder)
+	for key: String in rows:
+		var row: Dictionary = rows[key]
+		for f: String in ["a", "b"]:
+			var way: WayObject = WayObject.make(row, f)
+			if str(row["drawer"]) != WayObject.DRAWER or not (row["faces"] as Dictionary).has(f):
+				check(way == null, "%s %s: a model's row or a missing face gets no WayObject" % [key, f])
+				continue
+			holder.add_child(way)
+			var face: Dictionary = row["faces"][f]
+			var size: Vector3 = way.window_size()
+			for open: bool in [false, true]:
+				for found: bool in [false, true]:
+					way.draw_state(open, found)
+					var have: Vector2i = parts(way)
+					var said: String = "%s %s open=%s found=%s" % [key, f, open, found]
+					if open or not "closed" in (row["states"] as Array):
+						check(have == Vector2i.ZERO, "%s: nothing in the window (%s)" % [said, have])
+					elif bool(face["secret"]) and not found:
+						check(way.shown == WayObject.COVER and have.x > 0 and have.y > 0, "%s: the cover, solid (%s)" % [said, have])
+						var box: AABB = bounds(way)
+						check(box.position.x <= -size.x * 0.5 + 0.01 and box.end.x >= size.x * 0.5 - 0.01 and box.position.y <= 0.01
+								and box.end.y >= size.y - 0.01, "%s: the cover fills the window (%s)" % [said, box])
+						check(box.position.z >= -0.01, "%s: the cover stands in the wall, not in the room (%s)" % [said, box])
+					elif str(row["leaf"]["kind"]) == "none":
+						check(have == Vector2i.ZERO, "%s: no leaf, nothing" % said)
+					else:
+						check(way.shown == WayObject.LEAF and have.x > 0, "%s: the leaf (%s)" % [said, have])
+						check((have.y > 0) != (str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES), "%s: a solid leaf has a collider, a hanging none" % said)
+						if not str(row["leaf"]["kind"]) in WayObject.SOFT_LEAVES:
+							var leaf_box: AABB = bounds(way)
+							var want: Array = row["leaf"]["size"]
+							check(absf(leaf_box.size.x - float(want[0])) < 0.05 and absf(leaf_box.size.y - float(want[1])) < 0.01,
+									"%s: the leaf is as large as the row's leaf.size %s (%s)" % [said, want, leaf_box.size])
+	# Finding from the other room clears the cover at once, on the same node; opening clears the window.
+	var catalogue := MapCatalogue.new()
+	catalogue.rooms["3"] = {"server_id": "S3"}
+	catalogue.rooms["4"] = {"server_id": "S4"}
+	var doors := FakeDoors.new()
+	holder.add_child(doors)
+	var secret: WayObject = WayObject.make(rows["3:north|4:south"], "a")
+	holder.add_child(secret)
+	secret.follow(catalogue, doors, catalogue.discovery)
+	check(secret.shown == WayObject.COVER, "unknown: the cover stands")
+	var made: int = secret.made
+	catalogue.discovery.learn("4", "south")
+	check(secret.shown == WayObject.LEAF and secret.made == made + 1 and is_instance_valid(secret), "found from the other room: the leaf, at once, same node")
+	check(secret.find_child(WayObject.COVER_NODE, true, false) == null, "no cover left once found")
+	doors.opened["S4:south"] = true
+	doors.changed.emit()
+	check(secret.shown == WayObject.NOTHING and parts(secret) == Vector2i.ZERO, "opened from the other room: nothing in the window")
+	catalogue.discovery.configure(catalogue, {}, true)
+	doors.opened.clear()
+	doors.changed.emit()
+	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
+	holder.free()
+	end_test(0)

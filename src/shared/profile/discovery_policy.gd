@@ -18,6 +18,10 @@ extends RefCounted
 # mode on again shows exactly what was discovered, with or without it.
 
 var enabled: bool = false
+## The secret exits found changed: one learnt (learn(), `id` and `direction`), or all read again (configure(), both "").
+## WayObject follows it, so a secret's cover goes the moment it is found, without the room built again (FIX.794).
+signal secrets_changed(id: String, direction: String)
+
 ## Whether the room panel and the exits list name a hidden door only once the character has found it
 ## (exit_said()) while the mode is on; with it off every exit is named. The profile's "Secrets in room info early" off
 ## (DiscoveryOptions, Settings > Discovery).
@@ -102,6 +106,7 @@ func configure(map: MapCatalogue, knowledge: Dictionary, on: bool) -> void:
 	changes.clear()
 	map_revision += 1
 	configured_at = map_revision
+	secrets_changed.emit("", "")
 
 ## The map id a knowledge key names in this map, or "" where it names none: "mume:<id>" by MUME's id,
 ## "local:<id>" by the MUME id a live visit gave it, else by the map's own id.
@@ -133,6 +138,7 @@ func learn(id: String, direction: String) -> bool:
 	found[direction] = true
 	secrets[id] = found
 	_exits.erase(id)
+	secrets_changed.emit(id, direction)
 	if enabled:
 		map_revision += 1
 		changes.append([map_revision, "learn", id])

@@ -41,9 +41,12 @@ def _rooms(name):
         return json.load(handle)
 
 
-def look_of(room, own, materials, area):
-    """The street look of a CITY room (bake/road_surfaces.street_look(), MaterialRule.street_floor()'s mirror)."""
-    return road_surfaces.street_look(own, materials, area)
+STREETS = road_surfaces.recorded_streets()     # found.json's bake.streets (MaterialRule.street_floor(), shipped by the found refresh)
+
+
+def look_of(room_id, materials):
+    """The street look of a CITY room: its recorded street (bake/road_surfaces.recorded_streets()), its people's stone where paved."""
+    return road_surfaces.street_surface(STREETS.get(str(room_id), "flags"), materials)
 
 
 def neighbours(mm, i):
@@ -62,8 +65,7 @@ def census(mm, keys, regions, materials):
     look = {}
     for i in city:
         key = keys.get(i, '')
-        look[i] = look_of(mm[i], hand.get(key, {}), (mats.get(key) or {}).get('materials') or {},
-                          areas.get(mm[i].get('area', ''), {}) or {})
+        look[i] = look_of(i, (mats.get(key) or {}).get('materials') or {})
     joined = collections.defaultdict(set)
     for i in city:
         for t in neighbours(mm, i):

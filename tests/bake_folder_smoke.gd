@@ -129,6 +129,7 @@ static func write_bake(dir: String) -> void:
 	store(dir.path_join("faces.bin"), filled(hw, hd, Image.FORMAT_RG8, Color8(4, 36, 0)))
 	store(dir.path_join("cover.bin"), filled(WIDE * CoverCodecs.TEXELS_PER_CELL, DEEP, Image.FORMAT_RGBA8, Color8(1, 1, 255, 0)))
 	store(dir.path_join("paint.bin"), filled(fw, fd, Image.FORMAT_RGBA8, Color8(33, 0, 0, 0)))
+	store(dir.path_join("paint_ways.bin"), filled(fw, fd, Image.FORMAT_RGBA8, Color8(128, 128, 0, 0)))
 	store(dir.path_join("paint_classes.bin"), filled(hw, hd, Image.FORMAT_RGBA8, Color8(44, 0, 0, 0)))
 	store(dir.path_join("water.bin"), PackedInt32Array([0, 0, fw, 1]).to_byte_array())
 	store_json(dir.path_join("water.json"), {"reaches": [{"id": 1, "level": LEVEL, "flow": [0.0, 0.0]}], "rooms": {"1": 1}, "steps": []})
@@ -152,4 +153,5 @@ static func write_bake(dir: String) -> void:
 			"water": {"file": "water.json", "runs": "water.bin", "runs_count": 1},
 			"paint": {"written": true, "cells": [0, 0, WIDE - 1, DEEP - 1],
 				"points": {"file": "paint.bin", "width": fw, "height": fd},
+				"ways": {"file": "paint_ways.bin", "width": fw, "height": fd},
 				"classes": {"file": "paint_classes.bin", "width": hw, "height": hd}}}})

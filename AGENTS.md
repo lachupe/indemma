@@ -62,7 +62,9 @@ The user's rules, with the reason; each came from a day that went wrong.
 
 ## Boundaries
 
-- Godot 4.7.2, typed GDScript, no addons (C++ GDExtension only for optimization); Forward+, Mobile, Compatibility.
+- Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization); Forward+, Mobile, Compatibility. No addons in what the
+  game runs or ships; a tool that helps debug or test may be added if it never ships and needs no editor for any test
+  ([ADR 0220](docs/adr/0220-addons-only-for-debugging-and-testing.md)).
   MUME parsing lives in sibling MMapper and arrives as `MMapper.*` packages
   ([spec](docs/specs/mmapper_frontend_protocol_spec.md)); read its `AGENTS.md` before editing it.
 - MMapper owns the integer grid and room graph; float coordinates and local spaces live here. Authored changes are
