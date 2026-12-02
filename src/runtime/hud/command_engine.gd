@@ -911,30 +911,43 @@ func _shown_action(layer: InputProfile, key: String) -> Dictionary:
 	action["key"] = key
 	return action
 
-## The layer holding the action named `word` (a label, a pattern, a Gag's pattern), Character first: [layer, key], or
-## [] for none. `gag`: only Gags; otherwise only the actions that are no Gag.
-func _find_action(word: String, gag: bool, layer: InputProfile = null) -> Array:
+## The one lookup of an action or a Gag by `word` (a label, a pattern, a Gag's pattern; FIX.801), the way #gag and #action
+## list them (effective_actions(): every layer): [the profile a change goes into, key, the layer it is read from], or []
+## for none. The player's own profiles first (Character, then Core: there they are changed in place); then the read-only
+## layers, top-most first (the Character's include files, the Core's, the shipped ones), whose action a change copies into
+## the profile above them. `layer` (#ungag -char / -core): that profile alone. `gag`: only Gags; otherwise only the
+## actions that are no Gag. #ungag, set_action_on() (#action +/-label, the Log settings' switches) and #action >label read
+## it; before, #gag listed an include file's or a shipped Gag that #ungag and the switches could not find.
+func _locate(word: String, gag: bool, layer: InputProfile = null) -> Array:
 	var keys: PackedStringArray = [">" + word.trim_prefix(">"), ("gag " if gag else "") + word]
 	for from: InputProfile in ([layer] if layer != null else [character, core]):
 		for key: String in keys:
 			if from.actions.has(key) and bool(from.actions[key].get("gag", false)) == gag:
-				return [from, key]
+				return [from, key, from]
+	if layer != null:
+		return []
+	var read_only: Array[InputProfile] = []
+	read_only.append_array(shipped)
+	read_only.append_array(core_included)
+	read_only.append_array(character_included)
+	for at: int in range(read_only.size() - 1, -1, -1):
+		var from: InputProfile = read_only[at]
+		for key: String in keys:
+			if from.actions.has(key) and bool(from.actions[key].get("gag", false)) == gag:
+				var into: InputProfile = character if from.under == character.name and not character.character.is_empty() else core
+				return [into, key, from]
 	return []
 
-## The action labelled `label` in an include file, top-most first, copied into the profile that includes it: [that
-## profile, key], or [] for none.
-func _included_action(label: String, gag: bool) -> Array:
-	var key: String = ">" + label.trim_prefix(">")
-	var included: Array[InputProfile] = []
-	included.append_array(core_included)
-	included.append_array(character_included)
-	for at: int in range(included.size() - 1, -1, -1):
-		var layer: InputProfile = included[at]
-		if layer.actions.has(key) and bool(layer.actions[key].get("gag", false)) == gag:
-			var into: InputProfile = character if layer.under == character.name and not character.character.is_empty() else core
-			into.actions[key] = layer.actions[key].duplicate()
-			return [into, key]
-	return []
+## The read-only layer (an include file, a shipped one) that also holds `key`, top-most first; null for none.
+func _read_only_holder(key: String) -> InputProfile:
+	var read_only: Array[InputProfile] = []
+	read_only.append_array(shipped)
+	read_only.append_array(core_included)
+	read_only.append_array(character_included)
+	for at: int in range(read_only.size() - 1, -1, -1):
+		if read_only[at].actions.has(key):
+			return read_only[at]
+	return null
 
 func _action(args: String) -> void:
 	var picked: Array = _layer_option(args)
@@ -956,8 +969,8 @@ func _action(args: String) -> void:
 		# `#action >label` alone: that action shown.
 		var head: Array = InputProfile.label_of(text)
 		if text.begins_with(">") and str(head[1]).is_empty():
-			var found: Array = _find_action(str(head[0]["label"]), false)
-			said.emit(InputProfile.action_line(found[0].actions[found[1]]) if not found.is_empty() else "No action %s." % head[0]["label"], false)
+			var found: Array = _locate(str(head[0]["label"]), false)
+			said.emit(InputProfile.action_line(found[2].actions[found[1]]) if not found.is_empty() else "No action %s." % head[0]["label"], false)
 			return
 		_fail(str(action["error"]) + ".")
 		return
@@ -1003,25 +1016,39 @@ func _unaction(args: String, gag: bool) -> void:
 			return
 		var chosen: Dictionary = listed[number - 1]
 		word = str(chosen["label"]) if not str(chosen["label"]).is_empty() else str(chosen["pattern"])
-	var found: Array = _find_action(word, gag, picked[0])
+	var found: Array = _locate(word, gag, picked[0])
 	if found.is_empty():
 		_fail("%s: no %s %s." % [name, "Gag" if gag else "action", word])
 		return
 	var layer: InputProfile = found[0]
-	layer.actions.erase(found[1])
-	said.emit("%s %s removed (%s)." % ["Gag" if gag else "Action", word, layer.name], false)
+	var key: String = found[1]
+	var what: String = "Gag" if gag else "Action"
+	if found[2] != layer:
+		# read only where it stands (an include file, a shipped one): switched off in the profile above it instead
+		layer.actions[key] = (found[2] as InputProfile).actions[key].duplicate()
+		layer.actions[key]["on"] = false
+		_tripped.erase(key)
+		said.emit("%s %s is in %s, which is read only: switched off in %s (%s +%s switches it on again)." % [
+			what, word, (found[2] as InputProfile).name, layer.name, "#gag" if gag else "#action", word], false)
+		changed.emit("actions", layer)
+		return
+	layer.actions.erase(key)
+	var under: InputProfile = _read_only_holder(key)
+	said.emit("%s %s removed (%s)%s." % [what, word, layer.name,
+		"; the one in %s applies again" % under.name if under != null else ""], false)
 	changed.emit("actions", layer)
 
-## Switches the action labelled `label` on or off in the layer that holds it (Character first); false where none is.
-## An action of an include file (read only) is copied into the profile that includes it, switched there (FEAT.394).
+## Switches the action or Gag named `label` (a label, a pattern) on or off where _locate() finds it (Character first);
+## false where none is. One of an include file or a shipped layer (read only) is copied into the profile above it and
+## switched there (FEAT.394, FIX.801).
 func set_action_on(label: String, on: bool) -> bool:
 	for gag: bool in [false, true]:
-		var found: Array = _find_action(label, gag)
-		if found.is_empty():
-			found = _included_action(label, gag)
+		var found: Array = _locate(label, gag)
 		if found.is_empty():
 			continue
 		var layer: InputProfile = found[0]
+		if found[2] != layer:       # read only where it stands: copied into the profile above it, switched there
+			layer.actions[found[1]] = (found[2] as InputProfile).actions[found[1]].duplicate()
 		layer.actions[found[1]]["on"] = on
 		_tripped.erase(str(found[1]))
 		said.emit("%s %s %s (%s)." % ["Gag" if gag else "Action", label, "on" if on else "off", layer.name], false)
