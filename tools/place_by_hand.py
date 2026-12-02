@@ -971,7 +971,71 @@ def drift_all(overlay, only=None):
     return total
 
 
+def spec_text(text, renames):
+    """A spec's JSON with every renamed spec's old name said as its new one (a rename is no change of content)."""
+    for old, new in sorted(renames.items(), key=lambda pair: -len(pair[0])):
+        text = re.sub(r"(?<![\w.-])%s(?![\w-])" % re.escape(old), new, text)
+    return json.loads(text)
+
+
+def changed_specs(base, head="HEAD", root=ROOT):
+    """The hand specs a landing applies: those whose content changed between base and head (tools/land_package.sh step 4,
+    the one place that decides it). A data file beside the specs (no `name`) is none; a spec reformatted (89 -> 89.0) or
+    renamed, whose content differs only by the renamed specs' names (FIX.791 step 3: 127 specs renamed at once, rs791
+    re-applied them all and older specs took newer work), is not changed. Rename pairs come from git's rename detection."""
+    def git(*args):
+        return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, check=True).stdout
+    renames, moved = {}, {}
+    # -M20%: a short spec whose name and evidence changed is still found as renamed; a wrong pairing only makes a spec
+    # count as changed (applied, as before), never the reverse
+    for line in git("diff", "--name-status", "-M20%", "%s...%s" % (base, head), "--", "tools/place_by_hand/").splitlines():
+        parts = line.split("\t")
+        if parts[0].startswith("R") and len(parts) == 3:
+            old, new = parts[1], parts[2]
+            moved[new] = old
+            for o, n in ((os.path.basename(old), os.path.basename(new)),):
+                renames[o] = n
+                for ext in (".json.held", ".json"):
+                    if o.endswith(ext) and n.endswith(ext):
+                        renames[o[:-len(ext)]] = n[:-len(ext)]
+    for new, old in moved.items():
+        try:
+            before = json.loads(git("show", "%s:%s" % (base, old)))
+            after = json.loads(git("show", "%s:%s" % (head, new)))
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+        if isinstance(before, dict) and isinstance(after, dict) and before.get("name") and after.get("name"):
+            renames[str(before["name"])] = str(after["name"])
+    out = []
+    for path in git("diff", "--name-only", "%s...%s" % (base, head), "--", "tools/place_by_hand/*.json").splitlines():
+        full = os.path.join(root, path)
+        if not os.path.isfile(full):
+            continue
+        try:
+            with open(full, encoding="utf-8") as handle:
+                now = json.load(handle)
+        except ValueError:
+            out.append(path)
+            continue
+        if not isinstance(now, dict) or "name" not in now:
+            continue  # a data file kept beside the specs (house_waves.json), no map edit
+        try:
+            was = spec_text(git("show", "%s:%s" % (base, moved.get(path, path))), renames)
+        except subprocess.CalledProcessError:
+            out.append(path)  # a new spec
+            continue
+        if was != now:
+            out.append(path)
+    return out
+
+
 def main(arguments):
+    if arguments and arguments[0] == "changed":  # the specs a landing applies (tools/land_package.sh step 4)
+        if len(arguments) < 2:
+            sys.exit("place_by_hand.py changed BASE [HEAD]")
+        for path in changed_specs(arguments[1], arguments[2] if len(arguments) > 2 else "HEAD"):
+            print(path)
+        return
     if arguments and arguments[0] == "move":  # a move carries what is tied to the room (FIX.791 step 8)
         import hand_move  # noqa: PLC0415
         sys.exit(hand_move.main(arguments[1:]))
