@@ -617,15 +617,10 @@ class Ways(unittest.TestCase):
         self.assertTrue(all(hi <= g.L / 2.0 - 1.0 or lo >= g.L / 2.0 + 1.0 for lo, hi in spans))    # the middle stays open
         self.assertEqual(result["entrances"][self.KEY][3], "")
 
-    def test_a_secret_runs_whole_only_under_a_leaf_of_the_wall(self):
-        for leaf in ("slab", "furniture", "cloth"):
-            composed, result = self.flat(way_map(secret=True, leaf=leaf))
-            ps = result["pieces"][self.KEY]
-            self.assertFalse([p for p in ps if p.role in ("kit_door", "kit_mouth")], leaf)       # D4: a piece of the wall, flush with it
-            self.assertEqual(len([p for p in ps if p.role == "kit_wall"]), 8, leaf)
-            self.assertNotIn(self.KEY, result["entrances"], leaf)
-        # FIX.512 (the user, 2026-11-14: "there is both wall and door"): any door leaf hangs in the kit's doorway, secret or not
-        for leaf in ("kit", "plank", "portcullis", "boulder"):
+    def test_a_secret_keeps_its_doorway_whatever_its_leaf(self):
+        # FIX.793 S3 (the user, 2026-12-02: "The cover of the secret should go away as soon as its discovered"): the bake lays no wall over a
+        # way; a secret's doorway stands like any door's, its row too, and the game draws the cover in it until found (WayObject, FIX.794)
+        for leaf in ("slab", "furniture", "cloth", "kit", "plank", "portcullis", "boulder"):
             composed, result = self.flat(way_map(secret=True, leaf=leaf))
             ps = result["pieces"][self.KEY]
             self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1, leaf)

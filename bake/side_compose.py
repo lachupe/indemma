@@ -1114,7 +1114,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                                               "run": {"left": left, "right": right, "to_corner": not free}, "joins": joins},
                "frame": frame, "entrance": {"type": etype, "width": width, "at": at, "along": round(jitter, 3), "profile": profile, "state": state,
                             "ornament": orn[0] if orn else "", "faces": face},
-               "secret": secret, "whole": fr.whole_of(secret, door, kit=False), "plate": plate_pair(world, e)}
+               "secret": secret, "plate": plate_pair(world, e)}
         if flank:
             rec["enclosure"]["flank"] = flank
         if e.get("through"):

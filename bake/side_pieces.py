@@ -489,14 +489,12 @@ def entrance_gap(g, rec):
 
 
 def corridor_of(g, rec, e=None):
-    """The exit's way as a record ({"to": the room it leads into, from edge `e`}), or None for a secret whose wall or course runs whole over it
-    (closed until found, side_frame.runs_whole()). A plate's entrance the bake lays (a frame's room, a way out of a frame laid on its face alone,
+    """The exit's way as a record ({"to": the room it leads into, from edge `e`}): every way, a secret's too (FIX.793 S3: no wall runs whole
+    over a way; the game draws its cover). A plate's entrance the bake lays (a frame's room, a way out of a frame laid on its face alone,
     side_portals) and a secret whose doorway or leaf shows (FIX.512: `whole` false) are ways like any (batch D4, FIX.597, decision 2): with no
     corridor a frame's ring ran across the door (Fornost 3893 north: ring:town modules over its doorway) and T0 filled the gap; the land pass
     leaves a plate's way laid apart before it asks (run())."""
     ent = rec["entrance"]
-    if fr.runs_whole(rec):
-        return None
     uc, w = entrance_gap(g, rec)
     cx, cy = g.xy(uc, 0.0)
     return {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(w, chk.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": w, "to": str((e or {}).get("across") or (e or {}).get("b") or "")}
@@ -1019,8 +1017,6 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
                 continue
             if not land_closed:
                 held.update({key: "wall"} if beside else {}); why.update({} if beside else {key: "emptied"})
-        elif not ps and not land_closed and "enclosure" in rec and fr.runs_whole(rec) and sb.land_closes(sys.modules[__name__], g, ground) and sb.face_shown(g, ground):    # a secret's run (whole, D4) every piece of which fell on the land's cut face (9020 west into the ridge): that face is its wall
-            land_closed = True
         if land_closed and not ps:          # MAPEDIT.523: the land closes it; it is the land's where a cut face shows it, else no foot rock stood (P1.8)
             landed.update({key} if sb.face_shown(g, ground) else ())
             held.update({key: "wall"} if beside and not sb.face_shown(g, ground) else {})        # the town wall beside it took its foot rocks: the wall shows it
