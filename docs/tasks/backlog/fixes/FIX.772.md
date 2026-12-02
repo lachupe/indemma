@@ -71,3 +71,7 @@ X2 decided (the user, 2026-12-02, asked "Play now anyway: … should it offer it
 P1 (branch fix/772-profile-delete): "Move X aside?" keeps the profile it named (asked_slug) and moves that one aside,
   whatever is selected by then; selecting another profile closes the question; while it asks the keyboard is on Keep it,
   so Enter keeps the profile instead of Continuing. Tests: profiles_smoke (move_aside_checks).
+L1 (branch fix/772-login-words): the pass phrase step's line follows the state: unticked, "not shown, kept or logged"
+  as before; Remember me on with a separate MMapper, it says MMapper keeps the login with it in its settings and the
+  system keychain; with the built-in core, kept only in memory while the game runs (hint_text()). Tests:
+  remember_login_smoke (both lines), login_dialog_smoke.
