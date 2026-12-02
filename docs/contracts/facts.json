@@ -57,7 +57,6 @@
       "bake/side_small.py",
       "bake/socket_bed.py",
       "bake/socket_fit.py",
-      "bake/vertical_ways.py",
       "src/runtime/rooms/surface_index.gd",
       "src/runtime/world/horizon_view.gd",
       "src/runtime/world/travel_zoom.gd",
@@ -304,28 +303,31 @@
    "id": "way.vertical",
    "sees": "where a way up or down stands: its spot, opening, arrow and arrival",
    "stage": "4 bake Godot steps",
-   "owner": "bake/vertical_ways.py",
+   "owner": "bake/steps/bake_ways.gd",
    "record": "data/world/ways.json.gz",
-   "readers": [],
+   "readers": [
+    "src/shared/map/way_records.gd",
+    "bake/way_records.py"
+   ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
-     "allow": [],
-     "known": [
-      "bake/cave_shell/ways.py",
-      "bake/vertical_ways.py",
-      "src/runtime/rooms/room_ceiling.gd",
-      "src/runtime/world/cave_shell_draw.gd",
+     "allow": [
       "src/shared/ground/room_ground.gd"
      ],
-     "removed_by": "FIX.795 steps 1-2 (one opening polygon in the record)"
+     "known": [],
+     "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin RoomWays.OPENING_MARGIN)"
     }
    ],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.795: the owner moves to bake/steps/bake_ways.gd, the one writer of ways.json.gz",
-   "state": "open"
+   "guards": [
+    "tests/test_way_records_contract.py",
+    "tests/way_records_smoke.gd",
+    "tests/opening_record_smoke.gd"
+   ],
+   "drawn_check": "tools/vertical_ways_census.py (reads the records)",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); steps 3-6 open",
+   "state": "settled"
   },
   {
    "id": "way.side",
@@ -592,7 +594,6 @@
      ],
      "allow": [],
      "known": [
-      "bake/cave_shell/rooms.py",
       "bake/ctx.py",
       "tools/place_walls_census.py",
       "tools/river_ends.py"
@@ -624,7 +625,6 @@
       "src/runtime/map/land_paint.gd",
       "src/runtime/rooms/bank_mouth.gd",
       "src/runtime/rooms/side_pieces.gd",
-      "src/shared/ground/room_ground.gd",
       "src/shared/map/world_surface.gd"
      ],
      "removed_by": "FIX.800 step 9"

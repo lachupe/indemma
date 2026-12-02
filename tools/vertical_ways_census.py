@@ -37,7 +37,7 @@ CLASSES = ("opening_off_plate", "arrow_buried", "piece_into_neighbour")
 
 from bake import way_records  # noqa: E402
 
-GRID = way_records.GRID
+from bake.grid import CELL_UNITS as GRID  # noqa: E402
 
 # --- the census's own measures ----------------------------------------------------------------------------------------------------------
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
