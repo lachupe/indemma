@@ -71,7 +71,7 @@ func report(when: String) -> void:
 	say("[%s] current %s frame %s storey %d space %s" % [when, home, str(layout.frame_of(home)),
 		layout.storey_of(home), str(layout.space_of(home))])
 	say("[%s] window: radius %d eyes %s ceilings %s storey_reach %d reach_for %d views %d pending %d" % [when,
-		window.radius, str(window.eyes), str(window.roofing.ceilings), window.storey_reach(home),
+		window.radius, str(window.view_regime()), str(window.roofing.ceilings), window.storey_reach(home),
 		window.reach_for(home), window.views.size(), window.pending.size()])
 	say("[%s] sky of %s: %s / look %s" % [when, home, RoomSky.sky_of(catalogue, app.overlay, home),
 		RoomSky.look_sky_of(catalogue, app.overlay, home)])

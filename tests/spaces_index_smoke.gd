@@ -317,7 +317,7 @@ func first_person_checks(window: MapWindow, start: String) -> void:
 	check(bool(app.navigator.request_room(start, true)), "Back at %s" % start)
 	window.build_all_pending()
 	var at: int = Time.get_ticks_usec()
-	window.set_eyes(true)
+	window.set_view_regime(ViewRegime.EYES)
 	var eyes_ms: float = ms_since(at)
 	if "--eager" in OS.get_cmdline_user_args():
 		# The toggle as it was: every ceiling of the window in its frame.

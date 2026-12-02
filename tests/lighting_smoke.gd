@@ -717,6 +717,51 @@ func gloom_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOv
 	overlay.data["rooms"].erase("3")
 	lighting.enter(catalogue, overlay, "1", true)
 
+## dark: the rule of the dark (FIX.796 step 1), on every sky and in and out of an instance. Under a roof and under rock the
+## background and the haze are not above the luminance of the place's darkest rock under that sky's own fill: what is behind a
+## room or at the end of a hall is never lighter than the rock in front of it (MAPEDIT.1251, REQ-64, the grey of MAPEDIT.1257,
+## REQ-33). Under rock with no cave's mouth every light from the sky that lights the outside (OUTSIDE_LAYER) is at nothing:
+## the surround's ground and the frame's land were sunlit past a hall's end. Under a roof the outside is lit where a way leads out
+## to the open sky, and deep under rock it is not.
+func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	for written: Array in [[CaveLight.BACKDROP, CaveLight.BACKDROP_SHARE, "backdrop"],
+			[CaveLight.VOID, CaveLight.BACKDROP_SHARE * CaveLight.VOID_SHARE, "void"],
+			[CaveLight.UNSEEN, CaveLight.BACKDROP_SHARE * CaveLight.UNSEEN_SHARE, "unseen ceiling"]]:
+		var want: Color = CaveLight.derived(float(written[1]))
+		var got: Color = written[0]
+		check(absf(got.r - want.r) < 0.001 and absf(got.g - want.g) < 0.001 and absf(got.b - want.b) < 0.001,
+			"dark: the %s is its derivation from the darkest rock under the fill: %s, derived %s" % [written[2], got, want])
+	check(CaveLight.VOID.get_luminance() < CaveLight.BACKDROP.get_luminance() and CaveLight.UNSEEN.get_luminance() < CaveLight.VOID.get_luminance(),
+		"dark: the void is darker than the backdrop, an unseen ceiling darker still")
+	for sky: String in [RoomSky.ROOFED, RoomSky.UNDERGROUND]:
+		var made: Dictionary = MapLighting.SKIES[sky]
+		var rock: float = CaveLight.lit(CaveLight.DARKEST_ROCK, made["ambient_color"], float(made["ambient"])).get_luminance()
+		for key: String in ["background", "fog_color", "zenith", "horizon"]:
+			check((made[key] as Color).get_luminance() <= rock + 0.0001,
+				"dark: %s's %s is no lighter than its darkest rock under its fill: %.3f against %.3f" % [sky, key, (made[key] as Color).get_luminance(), rock])
+	var deep: float = CaveLight.lit(CaveLight.DARKEST_ROCK, CaveLight.FILL_COLOR, CaveLight.FILL).get_luminance()
+	for instance: bool in [false, true]:
+		lighting.enter(catalogue, overlay, "4", true)
+		lighting.in_instance = instance
+		lighting.snap(lighting.sky)
+		var said: String = "in an instance" if instance else "in the world"
+		check(lighting.environment.background_color.get_luminance() <= deep + 0.0001
+			and lighting.environment.fog_light_color.get_luminance() <= deep + 0.0001,
+			"dark: under rock %s the backdrop and the haze are no lighter than the rock: %s, %s" % [said, lighting.environment.background_color, lighting.environment.fog_light_color])
+		var lit_outside: Array[String] = []
+		for found: Node in lighting.find_children("*", "DirectionalLight3D", true, false):
+			var light := found as DirectionalLight3D
+			if light.light_cull_mask & RenderLayers.OUTSIDE_LAYER and light.light_energy > 0.0:
+				lit_outside.append("%s %.2f" % [light.name, light.light_energy])
+		check(lit_outside.is_empty(), "dark: under rock with no mouth %s nothing lights the outside: %s" % [said, lit_outside])
+	check(not MapLighting.sees_outside(RoomSky.UNDERGROUND, 0.0, false, catalogue, overlay, "4"), "dark: deep under rock the outside is not seen")
+	check(MapLighting.sees_outside(RoomSky.UNDERGROUND, MapLighting.MOUTH_SHARE, false, catalogue, overlay, "4"), "dark: at a cave's mouth it is")
+	check(not MapLighting.sees_outside(RoomSky.ROOFED, 0.0, false, catalogue, overlay, "3"), "dark: nor from a shop with no way out to the open sky")
+	catalogue.index_room(linked("20", "INDOORS", "A counter and shelves of goods.", "NO_SUNDEATH", [40, 0, 0], {"east": "21"}))
+	catalogue.index_room(room("21", "FIELD", "A meadow under the sky.", "SUNDEATH", [42, 0, 0]))
+	check(MapLighting.sees_outside(RoomSky.ROOFED, 0.0, false, catalogue, overlay, "20"), "dark: but from a house with a door out to it")
+	lighting.in_instance = false
+
 func dark_sight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	lighting.enter(catalogue, overlay, "4", true)
 	var ambient: float = lighting.environment.ambient_light_energy
@@ -733,25 +778,19 @@ func dark_sight_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	lighting.set_dark_sight("")
 	check(lighting.dark_sight == 0.0, "and no race none")
 
-## sky: under rock nothing behind the rooms reads as a black void. The backdrop and the haze
-## are a dark, muted rock close to what the fill makes of the walls, the view pulled back
-## still returns to the open-sky look, and a step from rock to the open sky eases over many
-## frames instead of arriving at once.
+## sky: under rock the backdrop and the haze are the dark's own (CaveLight, FIX.796): never lighter than the darkest rock as
+## the fill shows it, so far rock only ever goes darker, yet not a flat black; the view pulled back still returns to the
+## open-sky look, and a step from rock to the open sky eases over many frames instead of arriving at once.
 func backdrop_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	lighting.frame(20.0)
 	lighting.enter(catalogue, overlay, "4", true)
 	var backdrop: Color = lighting.dome.values["ground_color"]
 	check(float(lighting.dome.values["presence"]) == 0.0, "sky: no dome under rock")
-	check(backdrop.get_luminance() >= 0.1, "sky: the backdrop under rock is not black: %s" % backdrop)
-	check(lighting.environment.fog_light_color.get_luminance() >= 0.1,
-		"sky: nor is the haze the far walls fade into: %s" % lighting.environment.fog_light_color)
-	# The fill as the eye has it on a wall of middling albedo: the backdrop sits a shade below
-	# that, and is as grey as the fill is, give or take the rock's warmth.
-	var fill: Color = lighting.environment.ambient_light_color * lighting.environment.ambient_light_energy
-	var share: float = backdrop.get_luminance() / fill.get_luminance()
-	check(share >= 0.35 and share <= 0.8, "sky: the backdrop is close to the rock fill's tone: %.2f of it" % share)
+	check(backdrop.get_luminance() > 0.0, "sky: the backdrop under rock is not a flat black: %s" % backdrop)
 	check(maxf(backdrop.r, maxf(backdrop.g, backdrop.b)) - minf(backdrop.r, minf(backdrop.g, backdrop.b)) < 0.05,
 		"sky: and muted, not coloured: %s" % backdrop)
+	dark_checks(lighting, catalogue, overlay)
+	lighting.enter(catalogue, overlay, "4", true)
 	for key: String in ["zenith", "horizon", "fog_color"]:
 		var other: Color = MapLighting.SKIES[RoomSky.UNDERGROUND][key]
 		check(absf(other.get_luminance() - backdrop.get_luminance()) < 0.03, "sky: the underground %s matches the backdrop" % key)

@@ -19,8 +19,6 @@ RUNTIME = ROOT / "src" / "runtime"
 OWN = {RUNTIME / "render" / "opening_dark.gd"}
 # Unlit near-black fills that are no opening, each with its reason.
 NOT_AN_OPENING = {
-    # the cave shell's rock the map would not build yet under Discovery mode: a void, not a way in (FEAT.212)
-    ("src/runtime/world/cave_shell_draw.gd", "UNSEEN"),
     # Durin's Chimney's plate far down its shaft, under the level: "dark only" by design (MAPEDIT.22), never seen as an opening
     ("src/runtime/world/chimney_shaft.gd", "Color.BLACK"),
 }
