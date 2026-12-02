@@ -124,3 +124,6 @@ R1 (branch fix/776-room-copy): with the Developer menu off Copy is a plain butto
   pinned button reads Unpin (the title says "(pinned)"). Not done: the dim "Pinned: not the room you are in. [Show
   current room]" line -- the window does not know the room the player stands in; left for the medium list. Tests:
   developer_words_smoke, room_card_smoke, room_window_interaction_smoke, window_frame_smoke.
+T1 (branch fix/776-card-primary): the card's lead verb is lit (primary, on a row of its own) only when it is a keeper's
+  role's or a container's verb (Look in, Open, Get from…); where the first verb is plain Examine it leads unlit, in a
+  row with the other verbs, no break forced. Tests: thing_card_smoke, keeper_card_smoke, hover_card_smoke, examine_popup_smoke.

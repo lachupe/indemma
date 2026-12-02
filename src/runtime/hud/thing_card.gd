@@ -823,14 +823,19 @@ func fill() -> void:
 	if visible:
 		resize()
 
-## The verb the card leads with: the first of the first row that may be pressed now, as the rows order them; -1 for none.
+## The verb the card leads with, lit: the first of the first row that may be pressed now, where it is a keeper's role's or a
+## container's (Look in, Open, Get from); -1 for none, Examine included.
 func lead_verb() -> int:
 	var ordered: Array = SubjectVerbs.rows(verbs)
 	if ordered.is_empty():
 		return -1
 	for one: Dictionary in ordered[0]:
 		if bool(one.get("enabled", false)) and one.get("kind") != SubjectVerbs.MARK:
-			return verbs.find(one)
+			# FIX.776 T1: lit only for a keeper's role or a container's verb; plain Examine leads unlit, with no row of
+			# its own.
+			if bool(one.get("role", false)) or SubjectVerbs.CONTAINER.has(StringName(one.get("id", &""))) and one.get("id") != &"examine":
+				return verbs.find(one)
+			return -1
 	return -1
 
 ## How wide a verb's button is: its word in the small type with the button's margins. Measured, since a button
