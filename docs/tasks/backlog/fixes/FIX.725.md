@@ -6,8 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "shots"
 branch: "fix/stairs-lift-725"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.725 — stairs_smoke red on main: ways up in tunnels and caverns reach about 5, not a storey (105740, 105370, 100835)

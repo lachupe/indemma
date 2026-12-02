@@ -6,8 +6,9 @@ priority: "P1"
 area: "bake/mouths"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+stage: "shots"
 branch: "fix/mouth-hand-front-555"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.555 — A cave mouth a hand placed elsewhere in the room: the bake lays its pocket at the side's middle, not at the hand place (5706 west)
