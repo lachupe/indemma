@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""After a landing: the tickets the landed branches carry go to the pipeline stage `shots` (screenshot verification).
+"""After a landing: the tickets the landed commits FIX go to the pipeline stage `shots` (screenshot verification).
 
     python3 tools/land_stages.py --base=REV [--head=HEAD] [--stage=shots] [--dry-run]
 
 land.sh runs it under the lock, after the gate passed and beside the CHANGELOG entry, with --base the main it merged
-(so base..head are the landed branches' commits). A ticket is landed when
-  - its record's `branch` field (name@sha, set by `task_index.py stage --branch`) names a branch merged in base..head
-    (a merge commit's "Merge (remote-tracking) branch 'origin/NAME'") or the branch being landed, or a sha in base..head;
-  - or a commit message in base..head names its id (subject, body or trailers: MAPEDIT.623, FIX.509).
-Of those, the active ones that are fixed (status needs-verification) or were in a landing stage (gate, package, baking)
-move to the stage; their status is not changed. Done, superseded and open-without-a-landing-stage records are left.
-A move only goes forward in task_index.STAGES: a record already at the stage or past it (live, user: the user's page) stays,
-so a landing that names a ticket on the user's page does not take it back to the screenshot check (FIX.585).
-Prints one line `ID path` per moved record (nothing when none), so the caller can stage the paths.
+(so base..head are the landed commits). FIX.791: the ONE source of "landed" is a `Fixes:` trailer in a landed commit,
+
+    Fixes: MAPEDIT.1119, MAPEDIT.795
+
+(the last paragraph of the message, like `Changelog:`; several ids by commas or spaces, several trailers allowed). A ticket
+named only in a subject or a body, a branch field or a file name is NOT landed: an intake, verdict, acceptance or triage
+commit carries no `Fixes:` and so can never land a ticket (on 2026-12-01, 32 tickets reached the user's page as "landed"
+because the commit that FILED them, or a spec named by a date, matched their number).
+
+Each active record a trailer names gets `landed: "<sha> <day>"` (the commit carrying the trailer, an ancestor of main once
+pushed; the latest landing wins) and, when it has not reached the stage yet, the stage (task_index.STAGES order: a record
+already at or past it, live or user, keeps its stage, FIX.585). An open record becomes needs-verification. Done and
+superseded records are left. Prints one line `ID path` per changed record (nothing when none), so the caller can stage them.
 """
 from __future__ import annotations
 
@@ -27,35 +31,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import task_index  # noqa: E402
 
 IDS = re.compile(r"(?<![\w.-])((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b")
-MERGED = re.compile(r"^Merge (?:remote-tracking )?branch '(?:origin/)?([^']+)'", re.M)
-LANDING_STAGES = {"gate", "package", "baking"}
 
 
 def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
-def landed_facts(root: Path, base: str, head: str) -> tuple[set[str], set[str], set[str]]:
-    """(ids named in the commit messages, branch names merged, commit shas) of base..head."""
-    log = git(root, "log", "--format=%x01%H%x02%B", f"{base}..{head}")
-    ids, branches, shas = set(), set(), set()
+def fixes(root: Path, base: str, head: str = "HEAD") -> dict[str, str]:
+    """Per ticket id: the newest commit of base..head whose `Fixes:` trailer names it (git's own trailer parsing)."""
+    log = git(root, "log", "--format=%x01%H%x02%(trailers:key=Fixes,valueonly,unfold)", f"{base}..{head}")
+    found: dict[str, str] = {}
     for entry in log.split("\x01")[1:]:
-        sha, body = entry.split("\x02", 1)
-        shas.add(sha)
-        ids |= set(IDS.findall(body))
-        branches |= set(MERGED.findall(body))
-    current = subprocess.run(["git", "-C", str(root), "symbolic-ref", "--short", "-q", "HEAD"],
-                             capture_output=True, text=True).stdout.strip()
-    if current:
-        branches.add(current)
-    return ids, branches, shas
-
-
-def branch_landed(field: str, branches: set[str], shas: set[str]) -> bool:
-    name, _, sha = str(field or "").partition("@")
-    if name and name.removeprefix("origin/") in branches:
-        return True
-    return len(sha) >= 7 and any(s.startswith(sha) for s in shas)
+        sha, values = entry.split("\x02", 1)
+        for ident in IDS.findall(values):
+            found.setdefault(ident, sha)  # the log runs newest first
+    return found
 
 
 def before(current: str, stage: str) -> bool:
@@ -64,28 +54,26 @@ def before(current: str, stage: str) -> bool:
     return not current or current not in order or order.index(current) < order.index(stage)
 
 
-def landed(rows: list[dict], ids: set[str], branches: set[str], shas: set[str], stage: str = "shots") -> list[dict]:
-    """The records to move: named or carried by a landed branch, active, fixed or in a landing stage, and before `stage`."""
-    out = []
-    for row in rows:
-        if row["status"] in task_index.FINAL or not before(row.get("stage", ""), stage):
-            continue
-        if row["id"] not in ids and not branch_landed(row.get("branch", ""), branches, shas):
-            continue
-        if row["status"] == "needs-verification" or row.get("stage") in LANDING_STAGES:
-            out.append(row)
-    return out
+def landed(rows: list[dict], fixed: dict[str, str]) -> list[dict]:
+    """The records a `Fixes:` trailer names that are still active."""
+    return [row for row in rows if row["id"] in fixed and row["status"] not in task_index.FINAL]
 
 
-def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: bool = False) -> list[dict]:
+def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: bool = False,
+         day: str | None = None) -> list[dict]:
     rows = task_index.load(root)
-    ids, branches, shas = landed_facts(root, base, head)
-    chosen = landed(rows, ids, branches, shas, stage)
+    fixed = fixes(root, base, head)
+    chosen = landed(rows, fixed)
     if not dry:
-        day = datetime.date.today().isoformat()
+        day = day or datetime.date.today().isoformat()
         note = f"landed {day}; next: tools/verify_tickets.py capture --stage={stage}, a verifier's verdicts, apply"
         for row in chosen:
-            task_index.set_stage(root, row, stage, note=note)
+            task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
+            row = next(r for r in task_index.load(root) if r["id"] == row["id"])
+            if row["status"] == "open":
+                task_index.set_status(root, row, "needs-verification")
+            if before(row.get("stage", ""), stage):
+                task_index.set_stage(root, row, stage, note=note)
     return chosen
 
 

@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: flicker, block B8 (listed there). No hand line draws a second surface: the room's only hand line is MAPEDIT.808's instance (landed 2026-11-16, after this request of 11-15), so the store is no longer drawn in the town where it flickered; the B8 session should confirm it inside the instance.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

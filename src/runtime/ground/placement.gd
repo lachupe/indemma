@@ -369,7 +369,7 @@ static func view_ground(view: Node) -> Callable:
 		var kept_ground: GroundHeight = land["ground"]
 		var placed: Transform3D = land["placed"]
 		return land_through(kept_ground, Vector3i.ZERO, placed)
-	return func(local: Vector3) -> float: return CaveRoomField.height_in(view, local)
+	return func(local: Vector3) -> float: return GroundHeight.in_room(view, local)
 
 ## view_ground() for a node under `parent`, a descendant of `view` (a holder of props, a group of pieces): the view's ground read
 ## through the transforms between them.

@@ -83,3 +83,7 @@ Triage 2026-11-14 (arch): Put back: the woods' density and a forest path through
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Changed (rule, runtime, no bake): a forest room named dense or thick (a whole word: Dense Woods, Dense Forest, Thick Forest; about 180 forest rooms) is now a deep wood, 14-16 trees close-spaced, instead of an ordinary 9-12 (data/render/forest_density.json `deep_words`, ForestStand.kind_of(), tests/active_area_smoke.gd). A wood's edge stays light. FEAT.303 (2026-11-16) already plants trees over the whole room with a path to each exit. The "forest path of like 7x7 rooms" part is the look of the 13 Dense Woods rooms; judge it with the denser planting. Undo: drop `deep_words` from data/render/forest_density.json.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

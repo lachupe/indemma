@@ -301,7 +301,7 @@ func refresh() -> void:
 				spawned += 1
 				record["moved_from"] = prop.transform
 				var spot: Vector3 = moved["position"]
-				var world: Vector3 = view.to_global(spot + Vector3.UP * CaveRoomField.height_in(view, spot))
+				var world: Vector3 = view.to_global(spot + Vector3.UP * GroundHeight.in_room(view, spot))
 				prop.position = (prop.get_parent() as Node3D).to_local(world)
 				prop.rotation.y = float(moved["yaw"])
 				prop.set_meta("stood_for_view", [record["moved_from"], prop.transform])
@@ -314,7 +314,7 @@ func refresh() -> void:
 				var slot: Dictionary = loot_slot(view, taken, spawned)
 				spawned += 1
 				at = view.to_global(Vector3(slot["position"].x, 0.0, slot["position"].z)
-					+ Vector3.UP * CaveRoomField.height_in(view, slot["position"]))
+					+ Vector3.UP * GroundHeight.in_room(view, slot["position"]))
 				yaw = float(slot["yaw"])
 				taken.append(Vector3(slot["position"].x, slot["position"].z, STAND_RADIUS))
 			else:
@@ -322,7 +322,7 @@ func refresh() -> void:
 				# there: the floor's own places keep clear of a corpse as the crowd's do.
 				var lie: Vector3 = view.to_local(Vector3(corpse["place"]))
 				lie.y = 0.0
-				at = view.to_global(lie + Vector3.UP * CaveRoomField.height_in(view, lie))
+				at = view.to_global(lie + Vector3.UP * GroundHeight.in_room(view, lie))
 				yaw = float(corpse.get("yaw", 0.0))
 				used_places.append(Vector3(corpse["place"]))
 				taken.append(Vector3(lie.x, lie.z, STAND_RADIUS))

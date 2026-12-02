@@ -606,6 +606,16 @@ def solid_under_rock(row, file, under_rock):
     return file
 
 
+def whole_file(file):
+    """FIX.793 S1: whether `file` (under assets/, no extension) is a wall kit's WHOLE wall (the kit table's `whole` pieces, KitFace.table() from
+    WallKitRule.whole_file(): a model carved all round, the desolation models' ruined runs), laid once a slot at its full depth, never a face's
+    panel laid back to back with the other face's (An Old Barn 15929 west stood two ruin runs at each slot, each mirrored at random)."""
+    if not file.startswith(WALLKITS):
+        return False
+    own = file[len(WALLKITS):]
+    return any(own == (row.get("files") or {}).get(piece) for row in TABLE.values() for piece in row.get("whole") or ())
+
+
 def file_of(family, module, face, key, side, i):
     """The file a face's module is built of (RoomMaterials.dress_walls()): its walls' look's piece where it has one (dress_piece(): WallPieces), else
     its wall kit's piece where the kit stands in for `family` (dress_in_kit(): a broken wall one of the kit's variants by the kit's share, else its
@@ -649,14 +659,19 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     for i, (u, slot, along) in enumerate(slots):
         lows = ground_sides(g, ground, u, SEGMENT / 2.0)
         tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (PACKS[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
+        chosen = []
         for k, face in enumerate(("a", "b")):
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and fam == "natural") and rng.random() < DETAIL_SHARE else slot
-            file = file_of(fam, module, faces[face], g.key, face, i)
+            chosen.append((k, face, rng, module, file_of(fam, module, faces[face], g.key, face, i)))
+        whole = [c for c in chosen if whole_file(c[4])]
+        # FIX.793 S1: a whole wall (whole_file(): a model carved all round, as deep as the wall) is the wall of both faces: it stands alone,
+        # once a slot, and the other face lays no panel inside it (An Old Barn 15929 west stood two ruin runs at each slot)
+        for k, face, rng, module, file in (whole[:1] or chosen):
             width, height = bounds(file)[:2]
             fit = along / (SEGMENT if slot == WALL else GAP_STEP)       # the slot's length over the module's own (gapped_slots())
             stretch = rng.uniform(1.03, 1.07) if natural else 1.02
-            mirror = rng.random() < 0.5
+            mirror = rng.random() < 0.5 and not whole_file(file)       # (a whole wall is one model: never a mirrored copy)
             rise = rng.uniform(1.0, 1.08) if natural and module == WALL else 1.0
             lean = rng.uniform(-0.025, 0.025) if natural else 0.0
             shade = rng.randrange(SHADES) if natural else 1 + rng.randrange(3)
@@ -908,6 +923,7 @@ def table(kit_meshes):
         width, height = bounds(file)[:2]
         across = 0.0 if file.endswith("/" + SPUR) or file.endswith("/corner") or "/corner-" in file else FACE_DEPTH
         across = 1.0 if file.rsplit("/", 1)[1].startswith("gate") else across        # a way's piece: single, carved on both faces, its full depth
+        across = 1.0 if whole_file(file) else across                                   # FIX.793 S1: a whole wall, once a slot, its full depth
         facts = {"path": "" if file.startswith(LOOK) else ROOT % file, "width": width, "height": height, "depth": across, "mirror": mirror == "m"}
         if file.startswith(LOOK):
             facts["look"], facts["piece"] = file.split("/")[1:3]

@@ -129,3 +129,7 @@ Outcome / batch / undo / visual acceptance: pending.
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > still like 3 trees
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

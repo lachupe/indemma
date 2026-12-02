@@ -6,6 +6,7 @@ bake batches of packages"; five one- to three-branch packages had each paid a 30
     tools/landing_queue.py show
     tools/landing_queue.py absorb [--have=BRANCH]...        (tools/land_package.sh calls it as a package starts)
     tools/landing_queue.py start                           start the first line when no package runs
+    tools/landing_queue.py resume NAME                     first in the queue: `--resume NAME` (tools/land_package.sh, FIX.791 9c)
 
 `add` starts the queue too (FIX.789: a line added after a package had ended sat idle until started by hand): when no package
 runs (tools/godot_slot.sh --package-status), the first line leaves the queue and tools/land_package.sh starts with it,
@@ -18,6 +19,8 @@ tools/land_package.sh. Batching is the default, in both places a line could stay
   files (`changelog F`) and spec orders (`order F`), which the starting package merges with its own: so a package started by
   hand, and the queue's first line when its turn comes, carry everything that waits, with one bake.
 `--alone` is for a package that must not share a bake (a risky branch one wants to be able to drop by itself).
+`resume NAME` puts the line `--resume NAME` FIRST: a failed package that dropped its red branches goes on before anything
+else, alone (absorb never takes it, add never batches into it); land_package.sh calls it with --no-start, as it ends.
 Exit 0; 2 for usage."""
 from __future__ import annotations
 
@@ -39,6 +42,8 @@ def default_queue() -> Path:
 
 def parse(line: str) -> dict:
     words = line.split()
+    if words[0] == "--resume" and len(words) > 1:
+        return {"name": words[1], "resume": True, "alone": True, "options": [], "branches": []}
     entry = {"name": words[0], "alone": False, "options": [], "branches": []}
     for word in words[1:]:
         if word == "--alone":
@@ -51,6 +56,8 @@ def parse(line: str) -> dict:
 
 
 def text(entry: dict) -> str:
+    if entry.get("resume"):
+        return f"--resume {entry['name']}"
     return " ".join([entry["name"], *(["--alone"] if entry["alone"] else []), *entry["options"], *entry["branches"]])
 
 
@@ -82,7 +89,7 @@ def main() -> int:
             args.remove(word)
     no_start = "--no-start" in args
     args = [word for word in args if word != "--no-start"]
-    if not args or args[0] not in ("add", "show", "absorb", "start"):
+    if not args or args[0] not in ("add", "show", "absorb", "start", "resume"):
         print(__doc__, file=sys.stderr)
         return 2
     queue = queue or default_queue()
@@ -108,6 +115,15 @@ def main() -> int:
                 print(f"landing_queue: {len(waiting)} lines wait; the next package takes all of them as one "
                       f"({sum(len(e['branches']) for e in waiting)} branches, one bake)")
             return 0
+        if command == "resume":
+            if len(rest) != 1 or rest[0].startswith("-"):
+                print("landing_queue: resume NAME", file=sys.stderr)
+                return 2
+            entries = [e for e in entries if not (e.get("resume") and e["name"] == rest[0])]
+            entries.insert(0, parse(f"--resume {rest[0]}"))
+            print(f"landing_queue: first in the queue: --resume {rest[0]}")
+            if not no_start and not package_running():
+                starting = entries.pop(0)
         if command == "add":
             if len(rest) < 2:
                 print("landing_queue: add NAME BRANCH...", file=sys.stderr)

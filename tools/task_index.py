@@ -346,10 +346,44 @@ def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
         found += [(r["path"], f"{r['id']}: {what}") for what in mmapper_problems(body)]
         if "stage" in r and r["stage"] not in STAGES:
             found.append((r["path"], f"{r['id']} has the unknown stage {r['stage']!r}; one of {', '.join(STAGES)}"))
-        for field in ("branch", "stage_note"):
+        for field in ("branch", "stage_note", "landed"):
             if field in r and not isinstance(r[field], str):
                 found.append((r["path"], f"{r['id']}: `{field}` must be a string"))
     return found
+
+
+def evidence_problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
+    """(path, what) for every active record at a landed stage without a landing's evidence, or with a sweep's note
+    (FIX.791)."""
+    found = []
+    for r in rows:
+        if r["status"] in FINAL:
+            continue
+        if r.get("stage") in LANDED_STAGES:
+            problem = landed_problem(root, r)
+            if problem:
+                found.append((r["path"], f"{r['id']} is at stage {r['stage']} but {problem} (FIX.791)"))
+        if SWEEP_NOTE.search(str(r.get("stage_note", ""))):
+            found.append((r["path"], f"{r['id']}: its stage_note is a sweep's word, no evidence (FIX.791)"))
+    return found
+
+
+def stage_moved(root: Path, paths: set[str], base: str = "origin/main") -> set[str]:
+    """Of `paths`, the records whose pipeline fields (stage, stage_note, landed) differ from `base`'s: the ones this
+    branch MOVED, so the evidence rule binds them and not a record it only appended an outcome to."""
+    fields = (*STAGE_FIELDS, "landed")
+
+    def pipeline(text: str) -> list[str]:
+        front = text.split("---", 2)[1] if text.startswith("---\n") else ""
+        return sorted(l for l in front.splitlines() if l.split(":", 1)[0] in fields)
+
+    moved = set()
+    for path in paths:
+        now = root / path
+        before = git_out(root, "show", f"{base}:{path}")
+        if now.is_file() and pipeline(now.read_text()) != pipeline(before.stdout if before.returncode == 0 else ""):
+            moved.add(path)
+    return moved
 
 
 # AGT.12: the second repository's commit is named in one field, `MMapper: <url> <branch> <sha>` (a URL, never a machine-local
@@ -393,9 +427,55 @@ def set_status(root: Path, row: dict, status: str) -> None:
     path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
 
 
-def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note: str | None = None) -> None:
+class StageRefused(ValueError):
+    """A stage move without the evidence a tool wrote (FIX.791)."""
+
+
+# FIX.791: the stages past landing need evidence a tool wrote, never a note a person or a sweep wrote.
+LANDED_STAGES = ("shots", "live", "user")
+SWEEP_NOTE = re.compile(r"^\s*(triage|likely[- ]?fixed)|names it|already on main", re.I)
+LANDED_FIELD = re.compile(r"^([0-9a-f]{7,40}) (\d{4}-\d\d-\d\d)$")
+
+
+def landed_problem(root: Path, row: dict, ref: str = "HEAD") -> str | None:
+    """Why the record's `landed:` is no evidence (None when it is): missing, malformed, or naming no ancestor of `ref`.
+    Outside a git checkout (a test's scratch folder) only the form is checked."""
+    value = row.get("landed")
+    if not value:
+        return "has no `landed:` (only a landed commit's `Fixes:` trailer sets it: tools/land_stages.py)"
+    match = LANDED_FIELD.match(str(value))
+    if not match:
+        return f"`landed: {value}` is not `<sha> <day>`"
+    inside = subprocess.run(["git", "-C", str(root), "rev-parse", "--is-inside-work-tree"], capture_output=True, text=True)
+    if inside.returncode != 0:
+        return None
+    ancestor = subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", match[1], ref], capture_output=True)
+    return None if ancestor.returncode == 0 else f"`landed: {value}` names no ancestor of {ref}"
+
+
+def stage_refusal(root: Path, row: dict, stage: str, note: str | None, pictures: list[str] | None) -> str | None:
+    """Why `stage` may not be set on the record (None when it may): FIX.791's gate."""
+    if note and SWEEP_NOTE.search(note):
+        return f"the note {note[:60]!r} is a sweep's word (triage, likely-fixed, names it, already on main): no evidence"
+    if stage in LANDED_STAGES:
+        problem = landed_problem(root, row)
+        if problem:
+            return f"stage {stage} {problem}"
+    if stage == "user" and not pictures:
+        return "stage user only from tools/verify_tickets.py apply: a pass verdict with its pictures"
+    return None
+
+
+def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note: str | None = None,
+              pictures: list[str] | None = None) -> None:
     """Write the pipeline fields. `none` clears all three. Otherwise `branch` is kept unless given; the note belongs to
-    the stage it explains, so it is replaced (and dropped when none is given)."""
+    the stage it explains, so it is replaced (and dropped when none is given). StageRefused (nothing written) when the
+    move lacks its evidence: shots, live and user need `landed:` naming an ancestor of HEAD, user also the verdict's
+    pictures; a sweep's note is refused at any stage (FIX.791)."""
+    if stage != "none":
+        refusal = stage_refusal(root, row, stage, note, pictures)
+        if refusal:
+            raise StageRefused(f"{row['id']}: {refusal}")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in STAGE_FIELDS]
@@ -403,6 +483,16 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
         branch = branch if branch is not None else row.get("branch")
         fields = {"stage": stage, "branch": branch or None, "stage_note": " ".join(note.split()) if note else None}
         lines += [f"{k}: {json.dumps(v)}" for k, v in fields.items() if v]
+    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+
+
+def set_landed(root: Path, row: dict, value: str) -> None:
+    """Write `landed: "<sha> <day>"`, the evidence that a landed commit's `Fixes:` trailer names this record (FIX.791).
+    Only tools/land_stages.py writes it; `stage none` keeps it (a landing happened even when the stage is taken back)."""
+    path = root / row["path"]
+    head, front, rest = path.read_text().split("---", 2)
+    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != "landed"]
+    lines.append(f"landed: {json.dumps(value)}")
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
 
 
@@ -507,10 +597,16 @@ def main() -> None:
         by_id = {r["id"]: r for r in rows}
         if not ids or (stage != "none" and stage not in STAGES) or any(i not in by_id for i in ids):
             parser.error("stage ID [ID...] VALUE: existing IDs, then one of " + ", ".join(STAGES) + " or none")
+        refused = []
         for ident in ids:
-            set_stage(ROOT, by_id[ident], stage, args.branch, args.note)
-            print(f"{ident}: stage {stage}")
+            try:
+                set_stage(ROOT, by_id[ident], stage, args.branch, args.note)
+                print(f"{ident}: stage {stage}")
+            except StageRefused as error:
+                refused.append(str(error))
         write_indexes(load(), ROOT, todo=args.rebuild or on_main())
+        if refused:
+            parser.exit(1, "refused (FIX.791: a stage moves only on evidence a tool wrote):\n" + "\n".join(refused) + "\n")
     elif args.command == "find":
         if not args.id:
             parser.error("find requires the text to look for")
@@ -530,6 +626,12 @@ def main() -> None:
         changed = None if args.strict else changed_records(ROOT)
         found = problems(rows, ROOT)
         broken = [(p, w) for p, w in found if changed is None or p in changed]
+        # FIX.791: the evidence rule binds a record this branch moved (269 sweep-staged ones wait for slice 4's unstaging;
+        # --strict lists them all).
+        moved = None if changed is None else stage_moved(ROOT, changed)
+        evidence = evidence_problems(rows, ROOT)
+        found += evidence
+        broken += [(p, w) for p, w in evidence if moved is None or p in moved]
         old = len(found) - len(broken)
         if args.landing:
             broken += [(r["path"], f"{r['id']} is provisional: run `task_index.py assign {r['id']}` before landing")

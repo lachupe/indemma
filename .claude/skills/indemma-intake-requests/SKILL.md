@@ -24,3 +24,33 @@ becomes a ticket by itself (the user, 2026-11-07: "I would like the mapedits to 
    each case's room; the pictures are in the storage `request-shots/` folder), or a picture page when the user is remote.
    The user's verdicts decide: take → `accept --write`; drop → `reject ID --reason="..."`.
 5. Group the filed map edits by place for the batches (mapedit-process step 3); tell the coordinator the new ticket ids.
+
+## Nothing stays on the Worker (2026-12-02)
+
+On 2026-12-01 the user's 87 requests were pulled, copied into a study folder as REQ-00..86 and analysed by eight Fable
+reviewers, but never filed: the next morning all 87 still waited on the Worker, `review` showed them as "new", and the
+user's own words (the open sides of small houses) were found in no ticket. The user: "make sure the skill responsible for
+pulling them knows how and does it too".
+
+- A pull ends with every request filed (`accept --write`) or rejected (`reject --reason=`), in the same session. "Hold"
+  means filed and parked (a stage note, a `## Question for the user`), never left on the Worker. The only exception is
+  step 4's review of requests NOT from the user's install, and then only until the user's verdict.
+- A study, root-cause run or review that uses requests files them FIRST and works from the ticket ids. A copy of the
+  requests in a storage folder is never a substitute for the tickets (the pictures are kept only through the ticket).
+- When a later analysis names a class ticket for them (a FIX that covers a whole cause), append to each filed map edit a
+  `## Root cause (DATE)` section naming that FIX, and add the map edit to the FIX's `## Covers` table.
+- Before saying "nothing new", run `review` and check each waiting id: `filed()` already skips the filed ones, so anything
+  `review` lists is unfiled, however old. Report the count of waiting requests and their oldest date, never only "new ones".
+- **Map edit or bug.** `accept --write` files a MAPEDIT: only for a change to this place (move, size, house, model,
+  height, a side here). A request that reports a defect of the drawing ("flying", "double walls", "door opens but the wall
+  stays", "tearing", "arrival in the corner") is a bug: put it on a FIX, never a MAPEDIT (the user, 2026-12-02: "some are
+  actually bugs, so mapedit is wrong"). If a FIX already covers the class, add the request to that FIX (a `## Covers` row
+  plus the words verbatim, its id, room and `<keep>/finds/request-pictures/<request id>.webp`, the picture copied there from
+  the request-shots folder); else `task_index.py new --kind=fix` with the same. A request with both (a bug and a place
+  wish) gets both: the bug on the FIX, the wish as a MAPEDIT pointing at the FIX.
+- **Removing from the Worker** (the user: "If the tickets have either mapedit OR fix ticket filed, then they may be
+  removed"): `accept --write` removes what it files; a request held by a FIX goes with `reject ID --reason="held by FIX.n"`
+  only after the FIX record with its words and the kept picture is committed.
+- Praise or a remark with no change asked: `reject ID --reason="no change asked: ..."` (it is logged, not lost).
+- Large batches: `accept` reads each picture with a small model (about $0.001 a picture); run it as a job
+  (`tools/job.sh start intake-MMDD -- python3 tools/finds.py accept IDS --write`) when there are more than about 20.

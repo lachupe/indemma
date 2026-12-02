@@ -88,3 +88,7 @@ Triage 2026-11-07: batch mapedit-1107-barrows-greyflood (docs/tasks/mapedit-batc
 Triage 2026-11-07 (map-edit coordinator): another track's: model request FEAT.178.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

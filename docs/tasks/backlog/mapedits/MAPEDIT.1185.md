@@ -89,3 +89,7 @@ Left open (taste and a model). (The question is under `## Question for the user`
 ## Question for the user
 
 Should 5704's hut be replaced by one tower-and-chapel model standing on Among the Ruins 5705 with the ways west and south, and which installed temple or chapel model should it be?
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

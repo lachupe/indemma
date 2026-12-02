@@ -82,3 +82,7 @@ Triage 2026-11-14 (arch): put back. Decided by Fable, 2026-11-14: the gate 30% s
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): skipped: needs one hand edit of space:moria's `portals` in data/overlays/layout_hand.json (the gate 11.0 -> 7.7, sink 0.71 -> 0.48, decided by Fable 2026-11-14) which no spec owns, and tests/great_gates_smoke.gd pins size 11; not a place_by_hand spec line.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

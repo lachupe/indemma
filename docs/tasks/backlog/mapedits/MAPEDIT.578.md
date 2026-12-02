@@ -99,3 +99,7 @@ Cause of "still flat": HS.642/643 were `set_in` statements, which bake/side_fact
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): HS.642/643 redone at twice the height (outcome 2026-11-15, preview only); never re-accepted, and the cave entrance standing alone on foothills (13911) is an open question. Unproven. Owner: other: heights; entrance placement open question. Table: docs/tasks/triage-stale-1130.md.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

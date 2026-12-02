@@ -98,3 +98,7 @@ Checked on main 2026-12-01 (Blue Mountains session): 97368's west side is open w
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > It is literally still at exact same position with no walls whatsoever. Fable the problem - why can't you just ADD walls to a PROPER dwarven archway or doorway. This one is generic, basic and all over the map
+
+## Root cause (2026-12-02)
+
+Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

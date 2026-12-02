@@ -271,6 +271,8 @@ const KNOB_FREE_GROW: float = 1.35
 ## frame free at the side line, its hole and its black seen from behind (the user, 2026-11-16, 12836 from the south: "has a hole from
 ## the back"; MAPEDIT.574: "current entrance is not supposed to be used without something behind it. Its full transparent").
 const FREE_FRAMES: Array[String] = ["rock_entrance_free"]
+## The icon's meta: the mouth model a hand gave the place (PortalIcon.build(), MouthFrame.mouth_model_id()), drawn as its knob (knob_frame()).
+const HAND_MOUTH: StringName = &"hand_mouth"
 
 ## Whether the room outside of `way` is drawn in a place's own frame (no land of the world under it): its knob is the whole rock (KNOB_FREE).
 static func stands_free(catalogue: MapCatalogue, way: Dictionary) -> bool:
@@ -281,7 +283,23 @@ static func stands_free(catalogue: MapCatalogue, way: Dictionary) -> bool:
 ## scaled alike every way to stand within KNOB_MOST (on the world's land: the user's small boulder with a very little black entrance) or
 ## KNOB_FREE (`free`: a room of a drawn place); else one of KNOB_FRAMES whose row and file are there, scaled alike across and up and
 ## squeezed to the depth; {} where none is installed.
-static func knob_frame(seed: int, free: bool = false) -> Dictionary:
+## `hand`: the mouth model a hand gave the place (HAND_MOUTH; MAPEDIT.1049, the user of 106051 W's dark rock entrance: "nice. could be a
+## bit smaller"): that model whatever the seed, in its own colours, at its own size at most and within KNOB_FREE (smaller than the
+## footprint it stood raw over), turned and seated as any knob: facing the room, its closed back behind its opening.
+static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dictionary:
+	var own: Dictionary = MouthFrame.row_of(hand) if not hand.is_empty() else {}
+	if not own.is_empty() and ResourceLoader.exists(str(own.get("path", ""))):
+		var box: Dictionary = own.get("bounds", {})
+		var dims := Vector3.ONE
+		for axis: int in range(3):
+			var reach: Array = box.get(["x", "y", "z"][axis], [0.0, 1.0])
+			dims[axis] = maxf(float(reach[1]) - float(reach[0]), 0.01)
+		var s: float = minf(minf(KNOB_FREE.x / dims.x, KNOB_FREE.y / dims.y), 1.0)
+		var shut: bool = hand in FREE_FRAMES or not bool((own.get("opening", {}) as Dictionary).get("through", true))
+		var mine: Dictionary = {"model": hand, "scale": [s, s, s if shut else minf(s, KNOB_FREE.z / dims.z)], MouthFrame.OWN_COLOUR: true}
+		if shut:
+			mine["leaf"] = MouthFrame.LEAF_SLAB
+		return mine
 	var pool: Array[String] = []
 	for ids: Array[String] in [FREE_FRAMES, KNOB_FRAMES] as Array[Array]:
 		for id: String in ids:
@@ -317,7 +335,7 @@ static func build_knob(icon: PortalIcon, look: Dictionary, leaf: String, free: b
 	# types of entrances or cave mouths, but i think like one or two are used ... make sure there is more variation"), small enough to
 	# stand at the side line; the plain opening between two rocks under its slabs, in a heap of boulders, where none is installed.
 	# In the country's own rock, as the boulders along the rooms' sides are (the first knob stood dark charcoal in pale country, 12836 S).
-	var frame: Dictionary = knob_frame(hash(icon.look_seed()), free)
+	var frame: Dictionary = knob_frame(hash(icon.look_seed()), free, str(icon.get_meta(HAND_MOUTH, "")))
 	# in the place's rock (the region's, MouthFrame.tone_of()), as a laid frame is: never the country's green or a fixed grey
 	var tone: Color = MouthFrame.tone_of({"room": str(icon.way_in().get("room", ""))}, true, icon.catalogue_of(), icon.overlay_of())
 	if not frame.is_empty() and MouthFrame.build(icon, frame, tone, leaf):

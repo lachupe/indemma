@@ -1,0 +1,118 @@
+---
+id: "MAPEDIT.1342"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "79fcc15fe831818972d9b2548692f6ed"
+requested_at: "2026-12-01T21:59:00Z"
+---
+
+# MAPEDIT.1342 — a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "111518",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "111518"
+  },
+  "created_at": "2026-12-01T21:59:00Z",
+  "description": "a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 180622,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 358.6,
+      "looking_down_degrees": 35.5,
+      "position": [
+        9054.33,
+        58.34,
+        598.53
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "79fcc15fe831818972d9b2548692f6ed",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          592,
+          -69
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          592,
+          -69,
+          4.06589651107788
+        ]
+      },
+      "key": "mume:6742471",
+      "map_id": "111518",
+      "mmapper_cell": [
+        611,
+        -78,
+        0
+      ],
+      "name": "Precarious Overhang"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "a0b46cc0",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-01T21:59:07.898Z"
+  }
+}
+```
+
+## What the picture shows
+
+1. **View:** The camera looks almost straight north (heading 358.6°) and tilts down about 35.5°. It stands high, with a field of view of 40°, and looks over the ground ahead. The player marker, a small figure with a cyan ring, sits near the bottom centre of the frame. The viewed room is 111518, "Precarious Overhang", but the marker's exact room is not certain from the picture.
+
+2. **What is drawn:**
+   - **Ground:** Dusty tan and grey-green earth, with darker mottled patches across the lower middle. Pale dirt paths run through it, one heading north-south through the centre and others running east-west.
+   - **Mounds and hills:** Grey-green humps rise across the middle and left, with a larger conical mound near centre. Hills also slope down toward the right.
+   - **Cliffs:** A tall grey cliff face runs along the top of the frame, north of the player, with boulders along its lip at top right.
+   - **Vegetation:** Dark green trees line the far north edge and the upper right. Olive shrubs sit centre-right and centre-left.
+   - **Rocks:** Grey and reddish-brown boulders are scattered throughout, many near the centre.
+   - **Water:** A pale, bluish patch shows at upper right among the trees, possibly a stream or pool.
+   - **Bottom-left:** A fenced compound with a wooden gate or palisade, several tents or shelters, and a small structure.
+
+3. **What looks wrong against the request:** The request asks for a rugged slab of rock jutting north and hanging above a charred valley. Nothing in the frame hangs overhead. The only tall rock is the cliff face in the distance to the north, which sits ahead of the camera, not above it. The dark patches at lower centre could be the "charred valley", but they show no burn marks clearly.
+   - **Also seen:** No gaps, floating pieces or grey slabs are obvious. The compound's fence edges look slightly jagged.
+
+4. **Likely target:** The request most likely points at room 111518, "Precarious Overhang". The north cliff face is the best candidate for the "slab", but this is a guess. I am not sure whether "above me" means the camera or the player. The camera sits well above ground and looks down, so nothing overhead is in frame.
+
+_Read at intake on 2026-12-02 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.

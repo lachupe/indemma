@@ -47,13 +47,17 @@ def lifted_off(entry):
     return offset > LIFT_OFF_LAND or (dug(entry) and offset < -LIFT_OFF_LAND)
 
 
-def miniature_levels(levels, planes, land_rooms=(), steps=None):
+def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
     """(floors, space_levels, stands): `levels` the answer's {"rooms": {room: {"space", "offset"}}, "spaces": {space: {"by", "front"}}},
     `planes` {room: (floor, gx, gy)} of the global plane solve. floors: {room: floor} for every room on its space's ground (offset within
     LIFT_OFF_LAND) -- the caller sets the room's plane flat at it; space_levels: {space: level}; stands: {room: level + offset} for every
     room but a land room and one whose stand sinks below its plane (STAND_SINK_TOL) and is not dug(), the floor the room stands at (heights.json `stand`). A land room is in neither (its own floor stands).
     `steps` {room: its step}: a stepped terrace's rooms (surface_plates.terrace_steps(), ADR 0180, a miniature on a slope) stand that much over
-    or under their space's level, and the space's level is read with it taken off."""
+    or under their space's level, and the space's level is read with it taken off.
+    `rects` {room: its rectangle}: rooms laid on ONE rectangle have one land under them (the fine field stamps one floor there): a room
+    lifted off its ground (or whose stand does not fit) that shares its rectangle with a room on its ground (floored here, or a land room)
+    takes that room's floor as its own and stands where it stood (its stand, else its plane) -- FIX.764: 101676 A Crude Watchtower kept its
+    plane 0.6 under its partner's floor (101674), so its plate read off the field."""
     rooms, spaces = (levels or {}).get("rooms") or {}, (levels or {}).get("spaces") or {}
     steps = steps or {}
     members = {}
@@ -104,7 +108,26 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None):
             elif stand < planes[room][0] - STAND_SINK_TOL and not dug(rooms[room]):
                 continue            # lifted by its offset yet the space's level puts it under its own land: it keeps its plane
             stands[room] = stand
+    one_land(rooms, planes, land_set, rects or {}, floors, stands)
     return floors, space_levels, stands
+
+
+def one_land(rooms, planes, land_set, rects, floors, stands):
+    """In place: the rooms of the answer's levels laid on one rectangle get one land floor, the floor of the one on its ground (`floors`, or
+    a land room's plane); a lifted room among them keeps where it stands (its stand, else its plane, written as its stand)."""
+    on_rect = {}
+    for room in sorted(set(rooms) & set(planes) & set(rects), key=int):
+        on_rect.setdefault(tuple(rects[room]), []).append(room)
+    for mates in on_rect.values():
+        ground = [floors[m] if m in floors else planes[m][0] for m in mates if m in floors or m in land_set]
+        if not ground:
+            continue
+        land = ground[0]
+        for room in mates:
+            if room in floors or room in land_set:
+                continue
+            stands.setdefault(room, round(planes[room][0], 4))
+            floors[room] = land
 
 
 def off_storey_rows(realised, levels, ground_at, held=(), under=None):

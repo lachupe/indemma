@@ -101,3 +101,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Rockspire model placed (outcome 2026-11-19, 8de6e5185); verified 2026-11-27 failed: east of 115363 still shows a doored tower/gate monolith, not a rock spire. Owner: other: special-place models (Dol Guldur). Table: docs/tasks/triage-stale-1130.md.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

@@ -82,3 +82,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): needs the user: the captures of 15279 (Mountain Trail) show rock walls and a grey slab floating over the trail's east side, no walls hanging on the west; which element is meant?
+
+## Root cause (2026-12-02)
+
+Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

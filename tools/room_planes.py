@@ -724,7 +724,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     clock.lap("solve")
     floors, space_levels, stands = miniature_levels.miniature_levels(inputs.get("levels"), planes,
                                                                      set(inputs.get("land_rooms") or ()) | set(inputs.get("water_of_the_land") or ()),
-                                                                     {i: p["step"] for i, p in plates.items() if p.get("step")})     # (ADR 0180: a stepped terrace)
+                                                                     {i: p["step"] for i, p in plates.items() if p.get("step")},     # (ADR 0180: a stepped terrace)
+                                                                     rects={i: rooms[i]["rect"] for i in ids})          # (FIX.764: one land under one rectangle)
     clock.lap("miniature_levels")
     # the land outside slopes down to a space levelled away from it like any other join: a second solve, warm from the first, with every free
     # room of a space on its ground held at its level (flat, a heavy row each), so the free rooms beside re-solve around it. Held (built,

@@ -88,3 +88,7 @@ Triage 2026-11-07 (map-edit coordinator): covered by FIX.376 (open); stays open 
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open: block B7 (land heights, the planes solve) via FIX.376 (hill-named rooms on flat land), for the Caves session. Boulder-covered Hilltops 120256 has ways N, S, E, W; the hill east is the relief rule's.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

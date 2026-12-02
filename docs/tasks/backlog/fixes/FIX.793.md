@@ -1,0 +1,223 @@
+---
+id: "FIX.793"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.793 — One course per closed stretch, one material resolver (double walls, dungeon kit, bare remainders; root cause 2026-12-02)
+- kind: fix
+- priority: P1 (proposal). The class reaches 773 edges with two keys on one line, 215 edges with doubled whole-wall models, 4,563 edges wearing the
+  fallback dungeon kit, 84 sides with a bare remainder, and three tickets the user failed twice.
+- size: L (5 slices, each lands alone through a package bake; S1 and S2 are small and can land first)
+- evidence and running notes: `<storage>/rootcause-2026-12-02/findings/walls.md` (measured on the release world of 2026-12-02, main 2ee3a12a3,
+  read only; nothing was run in Godot, so the pictures' pieces are matched to records, not re-seen)
+
+## Problem
+
+A closed side is laid by whoever holds its EDGE KEY, and several layers can each hold a key, or part of one, on the same line. Nothing owns a
+STRETCH of a line. So one stretch gets two courses, four, or none.
+
+1. **Two faces always** (`bake/side_kits.py modules()`, the loop `for k, face in enumerate(("a", "b"))`, with `table()` giving every file depth
+   `FACE_DEPTH` 0.5). Right for a panel carved on one face. A kit whose wall is a whole model is laid twice back to back, each mirrored at random:
+   `mannish_ruined.files.wall = Ruin_Wall_Mannish_Run` (`src/shared/map/wall_kit_rule.gd:254`). An Old Barn 15929 west: 4 positions, two ruin
+   runs at each. Map-wide 728 positions, 215 edges, 80 rooms (also `Ruin_Wall_Numenorean_Run`).
+2. **Two keys on one line** (twins, a house's rooms under one model, abutting miniatures, a room drawn inside another's rectangle). Each key gets
+   its own pair. 1,234 positions carry kit walls of two or three keys (773 edges): `18761:north|` + `18762:north|`, `18106:east|` + `18107:east|`
+   (Rushey's River Inn), `110974:north|110975:south` + `110976:north|` + `110999:south|`. Positions with 4, 6, 8, 10, 12 kit walls: 1,714, 122, 32, 10, 2.
+3. **A hold with no taker.** The header of side_pieces.bin has ten "not me" lists (`held` with reasons miniature 311, mouth 148, bridge 124,
+   fall_air 96, twin 66, gem 31, drop 30, model 16; `city` 104; `interface` 86; `land` 78; `over_ways` 86; `twin_ways` 10; `inside_only` 957).
+   None names who lays the stretch instead. Hobbiton 2463 east and 2433 south, Rushey 3176 south and 81 more sides have a bare remainder
+   (cities-uncovered-side-remainders.md, bm-rests-land-pass.md); `side_frames.rests()` takes any edge on the line for a wall, also one that
+   lays nothing (fable-decision-one-course-per-stretch.md); a side across a frame border knows no room across (cities-cross-frame-neighbours.md).
+   Castle Yard 5047 north is `interface`: nothing there.
+4. **A way's opening is not a stretch either.** A secret door's kit wall is laid whole by the bake (`side_frame.runs_whole()`) and the runtime
+   hangs its own leaf on it; opening moves the leaf and the whole wall stays (116335 north, "pillars"). A way of another storey is listed over a
+   wall (`over_ways`, 6169 north) and its own drawer still draws a doorway there.
+5. **A face with no kit takes the dungeon kit** (`side_kits.py file_of()`, last line `PACKS[family]`). Fornost's inn 3926: `3887:north|3926:south`
+   and `3926:east|102616:west` are all `dungeonkit/template-wall`, the dark slabs with pillars of the user's picture. 29,608 such pieces on 4,563
+   edges; 3,728 on the open world, 1,160 in Fornost, 556 in Tharbad, 242 in Bree, 228 on Hobbiton Hill.
+6. **A built place's room under the sky is closed by growth.** `side_kits.decide()` gives no kit to an INDOORS room under the open sky and FIX.530's
+   town wall reaches CITY rooms only, so Castle Yard 5047 west is 29 thicket pieces and its east a drystone field wall.
+7. **Five material paths** draw a wall-like surface, each fixed alone: wall-kit GLB pictures, `WallPieces` looks with `Palette` detail, the cave
+   shell's stone arrays, `WayMaterial`, and the fallback pack. `assets/wallkits/hewn/wall_Image_0.jpg` is near one colour (grey stdev 7.6 of 255);
+   the "hewn stone" fix a35b7c2d0 changed the cave shell's rock, which does not draw 116335.
+
+## Why it was possible
+
+- The unit of ownership is the edge key. A key is one room's side (or a pair's shared part), not a place on a line; two rooms on one rectangle
+  have two keys for the same metres, and a long side met by a shorter neighbour has no key for the rest.
+- Every exception was added as a stand-down ("held", "city", "interface", "over") in the layer that found it. A stand-down is a promise that
+  another layer lays the stretch; no code checks the promise.
+- `tests/side_one_drawer_smoke.gd` counts drawer KINDS on a side (SideDraw, the room's nodes, the edge layer). Two courses that are both
+  SideDraw's count as one drawer. `tools/place_walls_census.py` asks "does some piece close the side", so a double wall passes and a wall on
+  the wrong owner passes.
+- The kit table says nothing about a file's shape (panel or whole wall), and `file_of()` has a silent default.
+- "Which wall" is asked of the room's MMapper terrain (CITY, INDOORS, under the sky), not of the place the room belongs to.
+
+## Why it was hard to fix
+
+- Each fix patched the layer where the symptom showed: FIX.417 (rests in frames), FIX.530 (a town closes its own sides), FIX.532 (a wall under
+  another room's way), FIX.616 (buildings), MAPEDIT.774/779 (outer face kit, one branch in `record()`), MAPEDIT.985 (tiers), FIX.663 (rests on the
+  land pass: closed two sides, added a T0 failure, raised overlap_sides 9 to 14, parked). The next layer still laid its own.
+- MAPEDIT.1247 (6169): failed verification twice on 11-28 (first "unchanged", then "W/E/S walls now stand, north keeps a doorless gap"), was sent to
+  "cities" on 11-30, and was swept to `shots` on 12-01 by the commit that recorded its failure. The fault is two storeys of one house on one line;
+  the wall rules that were patched are not where it is.
+- MAPEDIT.1256 (116335): the fix went to the cave shell; the room is drawn by the hewn kit. MAPEDIT.1317 (3926) was never worked: staged by a name match.
+- MAPEDIT.1138 (112026): closed with a hand "cliff" side line; the land made a strip on the line with nothing behind it ("paper thin").
+- The checks pass on the wrong thing (above), so every one of these landed green.
+
+## Solution
+
+One contract: **every closed stretch of every side has exactly one course; a way's opening has none; a hold is a hand-over with a named taker.**
+(Fable's decision of 2026-12-02 for Hobbiton, made general.)
+
+1. **S1, kit file shape (small, first).** `WallKitRule` / the edge bake's `kit_table` states per file `shape: panel | whole`. `side_kits.modules()`
+   lays one piece a slot for a `whole` file (full depth, no second face, no random mirror of a second copy); `table()` takes its depth from the
+   shape. The DESOLATION runs and the palisade run are `whole`. Delete nothing else yet. Test T1.
+2. **S2, one kit resolver, no fallback pack (small to medium).** New `bake/side_kit_of.py kit_of(world, room, side)`: the face's own kit or look;
+   else the kit of the face across; else its place's (the frame's or town's culture kit, the same source `Settlements`/`KitFace` use); else the
+   building model's kit. `record()` and `file_of()` call it; the `PACKS[family]` default in `file_of()` and the `outside_kit`/`across` special case in
+   `record()` are deleted; a worked face with no answer stops the bake with the edge named. The dungeon kit stays only where a place states it.
+   Test T2.
+3. **S3, the stretch table (the core, large).** New `bake/side_stretches.py`, run once after the edge table and before any side layer:
+   - input: the edge table, `frames`, `world`, `models`, the realised rects, the map's grid neighbours (so a side across a frame border knows the
+     room across: FIX.790's direction, from MMapper's cells, not the drawn layout);
+   - output per (frame, storey, line): disjoint stretches `[lo, hi]`, each with `owner` (one edge key, or `model:<room>`, `shell:<frame>`,
+     `ring:<town>`, `land`, `bridge`, `mouth`) and `state` (`closed`, `way:<key>`, `open`), written into side_pieces.bin's header as `stretches`;
+   - rules, in order: a way's opening is `way` for its own key and for every other key on that line and storey; back to back, the room across owns
+     a stretch where it lays its own course; where it lays nothing (open lone face, held side, drawn way without a course) the closed room owns
+     its whole stretch; an uncovered remainder is its room's own (a one-face closed stretch: Cities' design); twins and rooms under one model share
+     ONE owner (the lower room id, or the model for the outside); a stretch under a building or town model's footprint is the model's outside and
+     the room's kit inside; a cave shell's rooms' stretches are the shell's.
+   - `side_frames.rests()`, the land pass's hold (`side_pieces.py` l.775-837, `side_miniature.HELD`), `side_kits.lay()`'s `over`/`twin` handling,
+     `side_small`'s twin hold, `side_city.interface_keys()` and `city_ring` ask `stretches.owner()` and lay only what they own. The header lists
+     `held`, `city`, `interface`, `land`, `over_ways`, `twin_ways`, `inside_only` are then written FROM the table (same names, for the client),
+     and the code that decided them in each layer is deleted.
+   - the client: `SidePieces.drawer_of()` and the six stand-down predicates read the one table; a closed stretch with no pieces and no named
+     taker is a bake failure, not a client fallback.
+   Tests T3, T4.
+4. **S4, ways and built places (medium).** (a) A way's stretch is owned by its door: the bake lays no wall piece in a secret's opening; the
+   door's leaf is the closed state (the kit's whole-wall leaf), so open means open. Agree the leaf with the doors ticket (class B); this ticket
+   only removes the wall under it. (b) A closed stretch of a room that belongs to a built place (a frame or town with a culture kit: a castle, a
+   ruin, a fort) takes that place's wall through S2's resolver, also under the open sky; growth and field walls are for rooms of the open land.
+   (c) `interface` no longer means "nothing": the table names the taker or it is a failure.
+5. **S5, one surface resolver for wall-like surfaces (medium).** `MaterialRule.surface_of(place, room, what)` returns the stone/timber/earth set
+   (albedo, grain, normal) used by wall kits' recolour, `WallPieces` looks, the cave shell's stone and `WayMaterial`. The hewn kit takes the
+   shell's hewn stone (Rock050) instead of its flat picture; earth and timber looks take real pictures at a stated texel density; no drawer has a
+   plain-colour default. A place of few rooms takes one stone (majority of its rooms' words), a room's own words add an overlay (rime, soot), not
+   another rock. Tests T5.
+
+Deleted when done: `PACKS[family]` default; `record()`'s outside special case; per-layer hold logic named in S3; `tests/place_walls_ratchet.json`'s
+`twin` buckets (they become 0 by rule).
+
+## Contract tests
+
+- **T1 no doubled whole wall.** In side_pieces.bin: no two closing pieces of one frame and storey whose footprints overlap by more than a third,
+  unless both are `panel` files of one edge facing opposite ways. (Today: fails on 728 positions.)
+- **T2 no fallback kit.** No `kit_wall` piece whose kit is not the answer of `kit_of()` for its face; no `dungeonkit/*` in a place that states
+  another kit. A forbid-the-old-way check: `PACKS[` is not read in `file_of()`.
+- **T3 exactly one course a stretch.** For every (frame, storey, line) the table's stretches are disjoint and cover every room side on it; every
+  `closed` stretch has closing pieces of exactly one owner along its whole length (widest gap under the T0 limit) or a named non-piece owner
+  (model, shell, land, bridge) that exists there; no closing piece stands in a `way` stretch. (Today: 1,234 multi-key positions, 84 remainders.)
+- **T4 a hold names its taker.** Every key in `held`/`interface`/`city`/`land` maps to stretches whose owner is another existing drawer. Replaces
+  the kind count in `tests/side_one_drawer_smoke.gd` (a) with pieces' owners.
+- **T5 no plain surface.** Every material a wall-like drawer returns comes from `surface_of()` and has an albedo picture whose grey stdev is over
+  a floor (the flat hewn picture fails today); a forbid check that no wall or way builder makes `StandardMaterial3D.new()` with a bare colour.
+- All are rules any correct map satisfies; none records today's counts. `tools/place_walls_census.py` gains `--stretches` and prints the
+  before/after list of every changed side for the landing.
+
+## Verification on the user's rooms
+
+After each slice's package bake, the records first (the scratch census in walls.md), then off-screen pictures of the WHOLE room, one capture at a time:
+- S1: 15929 An Old Barn: one ruin wall a side. 4725 Fallen Inn north.
+- S2: 3926 The Crown of Arnor Inn and its neighbours 3887, 3921, 102616: Numenorean on both faces, no dark slab. 12338, 6169 outer faces.
+- S3: Hobbiton 2463 east, 2433 south, 2422 west; Rushey 3176 south and 18106/18107; 18761/18762; the 84 remainders' list; Fornost 3933 (REQ-03).
+  No census class rises, no new T0 failure.
+- S4: 116335 north: search, open, walk through; nothing stands in the way. 5047 Castle Yard: west and east in the castle's wall, north closed round
+  the gate. 6169 north: whole wall, no doorway of the storey above.
+- S5: 116335 hewn walls show stone grain; 12338 earth walls not blocky; 14961 one stone with rime; 4725's stair in stone.
+- The user's look is owed on S1, S2 and S4 (first visible changes).
+
+## The user on houses, miniatures and instance icons (2026-12-02)
+
+> The was a ticket, wither pulled or not - about new houses being small and actually placed correctly, but the issue being
+> that the houses do not control their surrounding exits. There is a cottage, or new small house and a miniature. When you
+> enter it, the walls are drawn. When you leave, the hosluse appears. Neat mechanic. But the house as the map states, should
+> block S, E exits, for example. And right now there is just the house standing in the open. Exits are fully free. Thisbis
+> bothering me as a new gap in design
+
+So: a side the map closes (no exit) beside a house, a miniature or an instance icon is closed in the world; where the model
+does not span it, the room owns the rest of the stretch and closes it (a fence, hedge or wall by the place). MAPEDIT.1322-1327.
+
+## Covers
+
+| Item | Room | What | Slice |
+|---|---|---|---|
+| REQ-05 | 3978 | an iron gate with a plain fence beside it: the side course at a gate | added 2026-12-02 |
+| MAPEDIT.1322 | 116659 | no exit north, the side stands open | T4 + remainder |
+| MAPEDIT.1323 | 10236 | a door alone in the field, no fence beside it (held miniature) | T4 + remainder |
+| MAPEDIT.1324 | 13420 | no walls left and right of the cave entrance (held miniature) | T4 + remainder |
+| MAPEDIT.1325 | 13143 | an instance icon must close N and S | T4 + remainder |
+| MAPEDIT.1326 | 112685 | small houses leave N and W open | T4 + remainder |
+| MAPEDIT.1327 | 112717 | houses do not close the sides with no exit | T4 + remainder |
+| REQ-09 | 15929 An Old Barn | double walls in the miniature | S1 (+S2 outer face, S3 model shell) |
+| MAPEDIT.1317 | 3926 The Crown of Arnor Inn | dungeon walls inside the city | S2 |
+| REQ-67 | 116335 An Old Grave Chamber | quadruple walls, the opened exit still shut | S3, S4a (leaf with class B) |
+| MAPEDIT.1256 | 116335 | hewn stone one flat colour | S5 |
+| MAPEDIT.1247 | 6169 A Storage Cellar | walls, the doorless gap north, rooms seen up and north | S3, S4 (storeys with class D) |
+| REQ-40 | 5047 Castle Yard | bushes and field wall in a castle, the open north | S4b, S4c |
+| REQ-42 | 5049 Before the Castle Gate | the old wall beside the castle model | S3 (model owns its footprint); cause not settled, see walls.md F7 |
+| REQ-68 | 118892 Troll Home | columns inside the rock walls | S3 (props ask the stretch owner; the shell's surface) |
+| REQ-47 | 12338 Dwellings in a Hidden Village | pixelated wall texture | S5 (+S2 outer face) |
+| REQ-18 | 14961 Rimy Cave | one cave in two materials | S5 |
+| REQ-46 | 4725 Fallen Inn | plain grey staircase | S5 (the stair itself with class D) |
+| MAPEDIT.1318 | (see record) | "the wall to the north ... consists of two walls" | S3 (by title; check the room) |
+| FIX.663 | Hobbiton 2463, 2433 | rests on the land pass (parked branch fix/land-rests-663) | S3 replaces it |
+| FIX.790 / REQ-03 | Fornost 3933 | a side across a frame border knows no room across | S3 input |
+| FIX.530 (open part) | Rushey 3176 south | a town street's uncovered remainder | S3 |
+| MAPEDIT.1319 | a-stone-farmhouse/a-wooden-barn, the two large tents | overlapping miniatures (census counts rects, not cells) | S3 census; the two true overlaps stay map edits |
+| MAPEDIT.1150, 900, 972, 974, 840, 1242, 323 | (see records) | "no walls" in a cellar, a room, a miniature; "only an arch" | S3 by title: check each against the stretch table before assigning |
+| MAPEDIT.1217 | (see record) | "one column here has no proper texture" | S5 by title |
+
+The last three rows were found by title in the open backlog and not traced; the coordinator should confirm each on the table's output.
+
+## Not this class
+
+- MAPEDIT.1138 (112026) and REQ-53 (112027), Bottom of a Chasm: the "paper thin" wall is land, a hand cliff line (`mapedit1137-1138-chasm-walls`,
+  sides_hand.json) raised as a strip with nothing behind it. The user's ask (raise the neighbours, a connector space, lower walls) is the heights
+  class (G). This ticket only adds the check that a cliff course has ground behind it.
+- REQ-35 (8537) A Creaking Bridge: both sides are held `bridge` and no wall piece is wrong; the gorge's cliffs and the deck's seating are
+  terrain and bridges (A/G/D).
+- REQ-43 (5049): the castle model's floor colour against the land: models and materials of the model (F), not a wall.
+- REQ-40's wish for Numenorean ruin walls in particular is a new request for the castle's kit; S4b gives the place's wall, the kit choice is data.
+- The door half of REQ-67 (what the leaf of the "pillars" secret is and how it opens) belongs to exits and doors (B).
+- The storey half of MAPEDIT.1247 (a cellar standing at storey 0 under its house) belongs to up/down ways and storeys (D).
+
+## Handoff / resume
+
+Updated: 2026-12-02 (coordinator)
+Commit: none (filed from the root-cause run; analyst notes storage/rootcause-2026-12-02/findings/walls.md)
+Implemented: nothing yet; this record is the analyst's ticket as written.
+Validation: none yet
+Next action: the coordinator assigns a session; the Covers map edits point here.
+Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
+
+The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
+ticket (the user, 2026-12-02: "If the tickets have either mapedit OR fix ticket filed, then they may be removed"). The picture of
+each is kept at <keep>/finds/request-pictures/<request id>.webp.
+
+- REQ-05, request 54dfc7fff1e4ae72e65c42f198a7f8de, 2026-12-01 20:35, room Entrance to the Burial Grounds (3978): "such an irongate looks weird with just a fence next to it"; picture <keep>/finds/request-pictures/54dfc7fff1e4ae72e65c42f198a7f8de.webp. New to this ticket: an iron gate with a plain fence beside it: the side course at a gate.
+- REQ-09, request e15803eac2c2ab63cc319f4c1816ffed, 2026-12-01 20:42, room An Old Barn (15929): "double walls in the miniature, hehe. FABLE IT!"; picture <keep>/finds/request-pictures/e15803eac2c2ab63cc319f4c1816ffed.webp.
+- REQ-18, request 9e406d9044df48739ef3f5965cf7a3de, 2026-12-01 21:02, room Rimy Cave (14961): "this cave consists of different materials - not quite normal, is it?"; picture <keep>/finds/request-pictures/9e406d9044df48739ef3f5965cf7a3de.webp.
+- REQ-40, request cfa23f1ed536e42c301cefbefeacdf40, 2026-12-01 21:34, room Castle Yard (5047): "walls loom from all sides. Replace this bushes and strange side-wall with proper numenorean ruin walls at least. Also north should be without opening around the gate"; picture <keep>/finds/request-pictures/cfa23f1ed536e42c301cefbefeacdf40.webp.
+- REQ-42, request 51087d2a39f3b01a9a19a9dd5d57f515, 2026-12-01 21:36, room Before the Castle Gate (5049): "and there. The old wall was not cleanly removed, i guess"; picture <keep>/finds/request-pictures/51087d2a39f3b01a9a19a9dd5d57f515.webp.
+- REQ-46, request cfb5f365e6d2bc422a07ea31ba706045, 2026-12-01 21:39, room Fallen Inn (4725): "this staircase up - wtf is that? Where is the texture? It's just plain gray"; picture <keep>/finds/request-pictures/cfb5f365e6d2bc422a07ea31ba706045.webp.
+- REQ-47, request 6df15fc75811adb6f3284ff911a10c16, 2026-12-01 21:41, room Dwellings in a Hidden Village (12338): "Something is wrong wioth the walls texture. its heavilly pixelated"; picture <keep>/finds/request-pictures/6df15fc75811adb6f3284ff911a10c16.webp.
+- REQ-67, request b37e93378c46673ab796f44b93bf4900, 2026-12-01 22:21, room An Old Grave Chamber (116335): "Double walls.  or actually quadrupple of walls. one double wall opens but the second set of double walls stays standing and the exit is still shut"; picture <keep>/finds/request-pictures/b37e93378c46673ab796f44b93bf4900.webp.
+- REQ-68, request fec4fb2dcd695288ff52be43ff48639c, 2026-12-01 22:22, room Troll Home (118892): "columns are in the rock walls"; picture <keep>/finds/request-pictures/fec4fb2dcd695288ff52be43ff48639c.webp.

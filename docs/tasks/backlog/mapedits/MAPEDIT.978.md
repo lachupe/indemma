@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Track: FEAT.272 (ways up and down, 2026-11-29)
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): block B10 (ways up and down: the plate and its hole; BLOCKS.md names this very plate, 14532) and B8 (flicker). Not coded here; left open for the Caves session.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795, FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

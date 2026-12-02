@@ -88,3 +88,7 @@ Outcome 2026-11-07 round 2 (batch e1-blue-mountains, branch mapedit/1107-e1-blue
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
 Capture rooms: 667
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

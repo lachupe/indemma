@@ -97,3 +97,7 @@ are the ones meant and how low ("half", "level with the forest", "leave").
 | 5719 | (beside 5703) | The land north, over the tunnels: lower these? |
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): left open as before, waiting on the user's answer on the acceptance page: which hills (the High Ridge 5716, the slope 5721, or the land north over the tunnels 5719) and how low.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

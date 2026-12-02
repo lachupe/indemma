@@ -75,6 +75,7 @@ OUT = 2.2                                           # units: the ring's line out
 TUCK = 0.12                                                     # share of a gatehouse's width each flank wall runs into its side (lay_side())
 INWARD_MOST = 1.5                                   # units a run stops short of a corner the ring turns inwards at, at the most (the run it meets closes the rest)
 SINK = 0.25                                         # a module's foot under the lowest ground on its line
+GATE_EDGE = 0.1                                     # units a stone ring's gate keeps its flank modules off the way's corridor (lay_side(), FIX.765)
 SLOT = 4.0                                          # a module's length (LowWallRun.PIECES: 4.0)
 MODULE_OVERLAP = 1.08                               # each module this much longer than its slot: at 1.02 the models' bevelled ends left a see-through slit (MAPEDIT.602)
 EAVE = 1.3                                          # units a roofed neighbour's eaves reach over a side (MapRoof.EAVE): a gate tower keeps clear of them
@@ -384,7 +385,9 @@ def plan(world, edges):
             # a way into a place of the town entered apart (a house, a cellar): no gate of the ring, but the ring stands on the side (its way's
             # corridor kept clear, clear()); before 2026-11-16 the side had no ring at all and Fornost's north stood open (the user: "holes")
             kind = kinds[here]
-            ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact))
+            # a way through the ring is its gate in a whole wall, never a breach (FIX.765, decided by Fable 2026-12-02 at Fornost's 3902 west:
+            # "a DOOR way through a town ring is the ring's gate, never a ruin_breach")
+            ruined = kind == STONE and bool(RUIN_SAID.search(text_of(fact))) and not RUIN_DENIED.search(text_of(fact)) and e.get("kind") not in WAY_KINDS
             out[e["key"]] = {"room": here, "side": side, "kind": kind, "why": why, "gate": e.get("kind") in WAY_KINDS, "into": bool(into), "ruined": ruined,
                              "roofed": bool((kit or {}).get("roofed")), "out": sign}
             if into:
@@ -539,10 +542,20 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
     reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
     lo, hi = -ends[0] * reach[0] * k, g.L + ends[1] * reach[1] * k      # outwards: to the corner of the two lines; inwards: into the body of the run it meets
     spans, pieces = [(lo, hi)], []
-    if row["gate"] and not row.get("into"):                     # a way into a place entered apart: the ring runs whole, clear() keeps its way
+    if row["gate"] and (not row.get("into") or kind in (STONE, RUINED)):     # a way into a place entered apart: a palisade ring runs whole, clear() keeps its way;
+        # a stone ring stands its gate in a whole wall there too (FIX.765, Fable 2026-12-02: Fornost's 3902 west into the ruins' instance): the
+        # corridor's clear() took two whole modules out (102572 N: a hole 7.7 wide beside a way 2.9 wide)
         own = [w for w in ways if w["key"] == e["key"]]       # (FIX.541's shots: Tharbad 11493's hole plugged by the dungeon's way-in model)
         at = own[0]["u"] if own and "u" in own[0] else g.L / 2.0
         wide = (float((gate_model or {}).get("width") or 0.0) or GATE[kind]) * k
+        if not gate_model and kind in (STONE, RUINED):
+            # FIX.765 (Fable, 2026-12-02: the gate in a whole wall): a stone ring's gate with no gate model is as wide as its way (its own
+            # corridor's width, else the clear way), the wall run up to its frame (a gatehouse, below, widens it again); at GATE wide its flanks
+            # left the way's run bare (T8) once the side's own course stood down under the ring (Fornost 102572 N, 3851 W, 108503 E)
+            # (the clear way at least, and the reach a module's overlap (MODULE_OVERLAP) and a hand take past its slot, each side: the flanks
+            # stand clear of the way's corridor, T3, and run to its frame, T8)
+            way = max(float(own[0].get("w") or 0.0) if own else 0.0, chk.CLEAR_WAY * k)
+            wide = min(wide, way + 2.0 * (SLOT * k * (MODULE_OVERLAP - 1.0) / 2.0 + GATE_EDGE * k))
         room = not gate_model and kind in (STONE, RUINED) and not row["ruined"] and not row.get("into") and not row.get("no_tower") \
             and bool(GATEHOUSE_KEPT & ({row["room"]} | set(chain)))       # FIX.540, the user 2026-11-17: the gatehouse only where it works (Tharbad north)      # a way into a place entered apart: the gap alone, no gatehouse (FIX.541)
         if room and g.L > GATE_ROOM[0] * cb.CELL * k + 1e-6:     # the outer gate room is a street along the wall, wider than the gatehouse (Tharbad's
@@ -832,6 +845,11 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
                                                                   # the side's main piece one of the course's: a field edge's rocks with a few mounds is no hedge (Bree 117619 N, m1115bb)
             continue
         from bake import side_houses
+        if row["gate"] and row["kind"] in (STONE, RUINED) and (ps or tw):      # a palisade ring's gate keeps the side's own run (the Dunlending camps)
+            # FIX.765 (Fable, 2026-12-02): the ring's gate is the side's wall: the side's own course of its words (a ruin course with its breach,
+            # 3902 west) does not stand under it; the way's own pieces (its entrance, frame and leaf) stay
+            pieces[key] = [p for p in pieces.get(key) or () if p.role != "enclosure"]
+            counts["ring_gate_courses_yielded"] += 1
         if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
                 or any(side_houses.is_row_piece(p) for p in pieces.get(key) or ()):      # FEAT.271 1b: a town side's row of houses stays, the ring behind its backs
             if ps or tw:                                     # a way's ring (its flanks and its gate, beside whatever draws the way itself) and the ring behind a building's own wall

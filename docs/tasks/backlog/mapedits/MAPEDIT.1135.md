@@ -86,3 +86,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Linked 2026-11-21 (coordinator): flickering: the class is FIX.571; fixed with it.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: flicker, block B8 (docs/tasks/blocks/BLOCKS.md, listed there); no hand line in 107788 Windswept Hills draws a second surface.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

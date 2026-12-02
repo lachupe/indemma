@@ -188,8 +188,11 @@ python3 tools/task_index.py check                              # "Task indexes c
 ## Screenshot check
 
 **For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) moves every ticket a landed
-commit message or merged branch names (`tools/land_stages.py`: fixed, or in gate/package/baking) to stage `shots`, in one
-commit beside the CHANGELOG entry. After each package the coordinator runs:
+commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and writes `landed: "<sha> <day>"` into its record,
+in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
+branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
+A fix commit carries it in its last paragraph, like `Changelog:` (`Fixes: MAPEDIT.1119, MAPEDIT.795`); name only the tickets
+the branch really changed, never one it left. After each package the coordinator runs:
 
 ```
 python3 tools/verify_tickets.py capture --stage=shots          # or IDS...; --plan-only; --local (this machine's Godot)
@@ -206,7 +209,7 @@ that waits for a running package. DIR (default `<storage>/ticket-shots/DATE-HHMM
 The verifier Reads every picture and writes `{"ID": {"verdict": "pass"|"fail", "reason": "...", "look_at": "..."}}`: pass
 only when the room matches the user's words; unsure is a fail with what to look at. `apply` refuses the whole file on an
 unknown id or verdict and changes nothing the second time; a fail appends `## Verification DATE: failed` with the reason and
-the picture paths. Only `user` tickets reach `tools/accept.py` (`--unchecked` names others on purpose).
+the picture paths. Only `user` tickets reach `tools/accept.py`; there is no switch to force others (FIX.791), it prints the counts instead.
 
 ## Coordinator rules and lessons
 
@@ -215,6 +218,9 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 - **The batch loop and its recovery are skill indemma-run-batch** (the one statement; ADR 0140 one builder; the user,
   2026-11-14: "collect a few changes and land them at once", 2026-12-01: "solo warrior"). A red package is fixed on the
   branch and resumed (skill indemma-run-batch step 6); a branch is dropped only when it cannot be fixed within the hour.
+  One exception the package makes itself (FIX.791 9c): a gate red that only some branches reach (tools/package_culprit.py:
+  the branch that edits the red test, else those whose change picks it) drops those branches, merges land/NAME again with
+  the rest and queues `--resume NAME` first (tools/landing_queue.py resume); the dropped branches go back to their sessions.
 - **Trial look before landing** (the coordinator's call, ADR 0140), only when the user wants to see a change before it
   lands: topic mode above, run by the coordinator on the test machine or delegated to the edit machine over the channel
   (the edit machine's trial bakes are looks, never releases). It follows the user's 11-16 rule ("run bake, take pictures
@@ -224,7 +230,10 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
   the user asks.
 - **Pipeline stages** (`tools/task_index.py stage ID... STAGE`, view [pipeline](../tasks/pipeline.md)): `fixing` → `gate`
   → `package` → `baking` → `shots` → `live` → `user`; the user's OK sets done. Workers set fixing and gate, the
-  coordinator package and baking; the landing itself sets shots.
+  coordinator package and baking; the landing itself sets shots. FIX.791: `shots`, `live` and `user` need `landed:` (written
+  only by the landing, from a `Fixes:` trailer) naming an ancestor of HEAD; `user` comes only from `verify_tickets.py apply`
+  (a pass with its pictures); a note in a sweep's words (triage, likely-fixed, names it, already on main) is refused at any
+  stage; `task_index.py check` fails a record at those stages without `landed:`.
 - **No ticket reaches the user unchecked** (the user, 2026-11-14: "shitload of broken stuff after the checking of done
   tickets"; "add checking if the fix really works"): after each package `tools/verify_tickets.py capture --stage=shots`,
   a verifier agent judges every picture (see "Screenshot check"). Never mark a map edit verified from a green gate.

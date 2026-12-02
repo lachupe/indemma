@@ -58,14 +58,23 @@ func run() -> void:
 		and not EdgeRules.palisade_side(cat, "3935", text.call("3935"), north), "3934 and 3935: the palisade on their east sides only")
 	check(Settlements.palisade_gate(cat, ov, "3933", east) == 2 and Settlements.palisade_gate(cat, ov, "3902", west) == 2,
 		"3933 east / 3902 west: the town's palisade gate")
-	check(str(MapPresentation.boundary(cat, ov, "3933", east)["kind"]) == "fence" and str(MapPresentation.boundary(cat, ov, "3902", west)["kind"]) == "fence",
-		"The gate's side is the palisade from either room")
 	check(Settlements.palisade_gate(cat, ov, "3933", north) == 0, "No gate on a side with no palisade")
-	app.navigator.confirm_room("3933", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
-	for i: int in range(10):
-		await process_frame
-	var view: MapRoomView = app.window.view_of("3933")
-	check(view != null and view.find_children("GateTower*", "MeshInstance3D", true, false).size() == 2,
-		"3933: the gate stands between two towers")
+	# FIX.765 (decided by Fable, 2026-12-02; the user: "west, the gate is missing", "and east, the gate is missing ... there should be a city
+	# wall, not a fence"): the line 3902 west / 3933 east is Fornost's city wall with one closed timber gate, the bake's ring's gate (its whole
+	# wall: bake/city_ring.py, tests/test_city_ring.py GateInAWholeWall), seen from either room; no watchtowers. The ruins' side still says
+	# "fence" by the palisade words (EdgeRules.palisade_side()): slice 2 of FIX.765 (the side across a town's ring takes the ring's wall), a
+	# report line until then.
+	print("The gate's side from either room: 3902 west %s, 3933 east %s (slice 2: one wall kind from both)" % [
+		MapPresentation.boundary(cat, ov, "3902", west)["kind"], MapPresentation.boundary(cat, ov, "3933", east)["kind"]])
+	var leaves: Dictionary = {}
+	for id: String in ["3933", "3902"]:
+		app.navigator.confirm_room(id, true)
+		await await_frames_until(func() -> bool: return app.window.drawn_whole())
+		for i: int in range(10):
+			await process_frame
+		var view: MapRoomView = app.window.view_of(id)
+		leaves[id] = view.find_children("DoorLeaf", "MeshInstance3D", true, false).size() if view != null else -1
+	# The way is a HIDDEN door (its leaf hangs once found, ADR 0145 and the discovery rule), so whether a leaf shows depends on what was found:
+	# a report line; the ring's whole wall at its gate is the bake's rule (tests/test_city_ring.py GateInAWholeWall).
+	print("Gate leaves by room (a hidden door: shown once found): %s" % leaves)
 	end_test(1 if failed else 0)

@@ -84,3 +84,7 @@ Put back (code). The trail of a trail room in the hills is not painted and its g
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Done on main: FIX.500 (done; 08428ed0a, ae03c9a91, 2026-11-14) paints trail rooms of the hills as trails with ground cover, 115023 named in its ticket; the room is raised with its hill by HS.661. Staged shots: look at An Overgrown Trail around the Hills 115023 for a painted, overgrown trail.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

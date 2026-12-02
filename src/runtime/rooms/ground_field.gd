@@ -103,7 +103,7 @@ func surface(x: float, z: float, y_hint: float, water: bool = true) -> Dictionar
 			# A room the land holds is stood on the land under the point (GroundHeight.in_room(): the land it kept), not
 			# on its level: where the land slopes across the room, figures off its middle floated or sank (BUGHUNT 1.2).
 			var on: Vector3 = room.global_transform.affine_inverse() * point
-			ground = (room.global_transform * Vector3(on.x, CaveRoomField.height_in(room, on), on.z)).y
+			ground = (room.global_transform * Vector3(on.x, GroundHeight.in_room(room, on), on.z)).y
 		elif room != null:
 			# A bridge's own view is walked at its deck, arched where its banks cannot rise (BridgeArch).
 			ground = room.global_position.y + floor_offset(room) + (GroundHeight.deck_lift(room, point) if room.bridge else 0.0)
@@ -699,7 +699,7 @@ func level_room(point: Vector3) -> MapRoomView:
 		# as a bank 3.4 over the river's level (Bend in the River, 7721) was more than half a storey off the level, and a
 		# figure standing on it found no room and swam on the bank's top.
 		if view.surfaced and not view.bridge:
-			off = minf(off, absf(view.global_position.y + CaveRoomField.height_in(view, view.to_local(point)) - point.y))
+			off = minf(off, absf(view.global_position.y + GroundHeight.in_room(view, view.to_local(point)) - point.y))
 		if view.bridge and view.has_meta(GroundHeight.DECK_ARCH):
 			# An arched deck (BridgeArch) is stood on anywhere from its level up to the arch there.
 			var lift: float = GroundHeight.deck_lift(view, point)

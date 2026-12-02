@@ -126,3 +126,7 @@ Track: FEAT.272 (ways up and down, 2026-11-29)
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Its half hidden below the bridge and also IN STONE
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

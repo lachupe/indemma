@@ -144,3 +144,7 @@ Pictures:
 - <storage>/tmp/shots-4b17-b4/MAPEDIT.934/2733-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/ground-3 gone (2026-12-01); back to the open pool.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

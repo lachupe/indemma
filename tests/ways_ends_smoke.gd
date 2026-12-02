@@ -254,9 +254,9 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 		var top: float = holder.position.y + box.end.y
 		var standing: float = holder.position.y + GroundWayBuilder.MODEL_BED
 		var placed: bool = holder.has_meta(Placement.META)
-		# The ground the foot was laid on (laid_stair(): Placement.under_ground()): in a cave shell room the shell's own floor
-		# (CaveRoomField.height_in(), FIX.786), which the profile's flat grid does not know (109529: the shell 0.67 at the foot, the grid 0.00).
-		var ground: float = CaveRoomField.height_in(view, Vector3(foot.x, 0.0, foot.z)) if CaveRoomField.of(view) != null else foot.y
+		# The ground drawn at the foot, the one query (GroundHeight.in_room() through the holder's place): a cave shell's floor rolls over
+		# the way's profile (109529 0.67 over it), and the stair stands on what is drawn, not on the profile.
+		var ground: float = float(Placement.under_ground(view, holder.get_parent() as Node3D).call(Vector3(foot.x, 0.0, foot.z)))
 		if not placed or absf(standing - ground) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
 			bad.append("%s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, entry[2], placed, standing, ground, top, head.y])
 		else:

@@ -86,3 +86,7 @@ Left out, needs a design call. The house (space:entranceway-inside-a-farmhouse, 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
 Capture rooms: 108301
+
+## Root cause (2026-12-02)
+
+Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

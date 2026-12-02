@@ -92,3 +92,7 @@ The user's words (tools/accept.py, 2026-11-14-1722.json):
 The 6.0 `above` had sunk Depositioned Plains 117145 to 2.81 under its neighbours (about 4.5), a pit whose west wall blocked, and the east face took the words' 10.0 over the hut. HS.666 is now a `set_in` on 117145's east side (5.0, a hand face) and HS.673 shares 117144/117145/117146 one level. Preview bake: 117145 and 117144 both 5.11, 117131 10.12 (5.0 over); the capture shows the hut on the edge, no slab wall, a rock face to the north-west. Undo: restore the `above` 6.0 form of HS.666, drop HS.673. Visual: preview capture, user's look pending.
 
 Capture rooms: 117145
+
+## Root cause (2026-12-02)
+
+Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

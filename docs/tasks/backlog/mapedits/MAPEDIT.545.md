@@ -82,3 +82,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Re-owned to P2.2 as FIX.444 (stated floor planks is read by no stage). Source: storage-notes/reviews/fable-bugs-mapedits-bake-2026-11-11.md finding 8.
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): main already does it: A Disused Dock 13144 is baked as a planked dock over the water (data/world/water.json `docks`: deck floor 5.03 over the reach's level 4.53, water room 13145; room_floors.json `planks`; surface.json plate kind `deck`), no longer a square watery room. Staged shots for the verifier's look on the whole room.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

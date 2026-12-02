@@ -191,3 +191,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): No commit; verified 2026-11-27 failed: 543 still a hut on a long flat green strip, no steep drop or monolith wall with cave entrance, no hill hints at 554/555 (FIX.560, FEAT.272, FEAT.285 related). Owner: BM (Blue Mountains). Table: docs/tasks/triage-stale-1130.md.
+
+## Root cause (2026-12-02)
+
+Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.

@@ -42,26 +42,26 @@ class Records(unittest.TestCase):
 
 
 class LandStagesTest(unittest.TestCase):
-    def test_named_or_branch_carried_and_fixed_or_in_a_landing_stage(self):
-        rows = [{"id": "FIX.1", "status": "needs-verification"},                       # named, fixed: moves
-                {"id": "FIX.2", "status": "open"},                                     # named, open, no stage: stays
-                {"id": "FIX.3", "status": "open", "stage": "package", "branch": "fix/three@abcdef1"},  # merged branch
-                {"id": "FIX.4", "status": "needs-verification", "branch": "fix/four@1234567"},   # its sha landed
-                {"id": "FIX.5", "status": "done"},                                     # named but done: stays
-                {"id": "FIX.6", "status": "needs-verification", "branch": "fix/six@7654321"}]    # not landed: stays
-        chosen = land_stages.landed(rows, {"FIX.1", "FIX.2", "FIX.5"}, {"fix/three"}, {"1234567890abcdef"})
-        self.assertEqual([r["id"] for r in chosen], ["FIX.1", "FIX.3", "FIX.4"])
+    def test_active_records_a_trailer_names(self):
+        rows = [{"id": "FIX.1", "status": "needs-verification"},   # named: moves
+                {"id": "FIX.2", "status": "open"},                 # named, open: moves (becomes needs-verification)
+                {"id": "FIX.5", "status": "done"},                 # named but done: stays
+                {"id": "FIX.6", "status": "needs-verification"}]   # not named: stays
+        chosen = land_stages.landed(rows, {"FIX.1": "a" * 40, "FIX.2": "b" * 40, "FIX.5": "c" * 40})
+        self.assertEqual([r["id"] for r in chosen], ["FIX.1", "FIX.2"])
 
     def test_a_landing_never_moves_a_record_backwards(self):
-        # FIX.585: a docs landing named FEAT.294-296 (stage user) and FIX.553 (user) and took them back to shots.
-        rows = [{"id": "FIX.1", "status": "needs-verification", "stage": "user"},     # on the user's page: stays
-                {"id": "FIX.2", "status": "needs-verification", "stage": "live"},     # past shots: stays
-                {"id": "FIX.3", "status": "needs-verification", "stage": "shots"},    # already there: stays
-                {"id": "FIX.4", "status": "needs-verification", "stage": "fixing"},   # before shots: moves
-                {"id": "FIX.5", "status": "open", "stage": "baking"}]                 # landing stage: moves
-        ids = {"FIX.1", "FIX.2", "FIX.3", "FIX.4", "FIX.5"}
-        self.assertEqual([r["id"] for r in land_stages.landed(rows, ids, set(), set())], ["FIX.4", "FIX.5"])
-        self.assertEqual([r["id"] for r in land_stages.landed(rows, ids, set(), set(), "user")], ["FIX.2", "FIX.3", "FIX.4", "FIX.5"])
+        # FIX.585: a landing that names a ticket at stage user or live does not take it back to shots.
+        self.assertFalse(land_stages.before("user", "shots"))
+        self.assertFalse(land_stages.before("live", "shots"))
+        self.assertFalse(land_stages.before("shots", "shots"))
+        self.assertTrue(land_stages.before("fixing", "shots"))
+        self.assertTrue(land_stages.before("", "shots"))
+
+    def test_landings_come_from_the_landed_field_only(self):
+        # FIX.791: the old landings() read commit messages, so the commit that filed a ticket "landed" it.
+        rows = [{"id": "FIX.1", "landed": "abc1234def56 2026-12-02"}, {"id": "FIX.2"}, {"id": "FIX.3", "landed": "x y"}]
+        self.assertEqual(verify_tickets.landings(rows), {"FIX.1": {"last": "abc1234def56", "last_day": "2026-12-02"}})
 
     def test_ids_are_whole_ids_only(self):
         self.assertEqual(land_stages.IDS.findall("MAPEDIT.712-725 and FIX.509, not XFIX.1 or a.FIX.2"),

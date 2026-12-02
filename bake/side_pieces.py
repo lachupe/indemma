@@ -807,6 +807,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     city = own | interface | gems; seated = side_miniature.held_keys(world, edges); deck = sm.deck_sides(bridges, edges) - city      # a bridge's sides along its deck: the bridge's parapet, drawn by its prop (side_small.deck_sides())
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()      # unreached: decision 9's model sides laid from their words; held: a side another drawer shows (K2: a twin's pieces, a town wall); inside: a building model's kit walls, seen from inside only
     over = world.get("over") or sm.model_rooms(world, edges)      # the rooms a model stands over (the whole table's: table_rooms()): no wall or course of their own
+    knobs = world.get("mouth_knobs") or set()      # the ways drawn as the small closed rock (side_small.mouth_knobs_of()): held "mouth" too
     mouth_laid, trimmed, entered = world.get("mouth_laid") or {}, {}, {}      # the cave mouths' footprints (mouth_seats.json `laid`, read once by the caller): held "mouth"; trimmed: a mouth's own face laid past its footprint only, {key: the spans of its line in it} (E21 rule 2); entered: such a face's planned record, its entrance row's (FIX.597)
     sides.update(sm.untwinned(sides, by_key, over, world.get("rooms"), world.get("mini_storeys")))        # a room beside it, whose twin side that was, lays its own (3857's wall by 116181 under its cottage)
     for key, rec in list(sides.items()):
@@ -851,7 +852,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
         if spans is not None:       # E21 rule 2: a mouth's own face held over its footprint only; past it its course (no frame, no doorway)
             entered[key] = rec      # FIX.597: its header row stays (type "model": the model holds the door), or the client read the door's face as a secret's whole wall
             sides[key] = rec = {k: v for k, v in rec.items() if k != "entrance"}; trimmed[key] = spans; counts["mouth_sides_trimmed"] += 1
-        if e and mouth_laid and not rec.get("same_as") and key not in trimmed and sm.under_mouth(e, mouth_laid, sm.mouth_ends(world, e), ground.west, ground.north):
+        if e and (mouth_laid or knobs) and not rec.get("same_as") and key not in trimmed and sm.under_mouth(e, mouth_laid, sm.mouth_ends(world, e), ground.west, ground.north, knobs):
             held[key] = "mouth"; counts["mouth_sides"] += 1; continue      # FEAT.224 E12: the mouth's land (its lip on the side line) is that side's rock
         if not e or rec.get("same_as") or not ("blocker" in rec or "entrance" in rec or body or key in trimmed) or (rec.get("plate") and "blocker" in rec):
             held.update({key: sh.OPEN} if rec.get("reason") == sh.OPEN else {}); continue      # FEAT.271 1b: a town side the bake leaves open: no old builder's wall there
@@ -1134,7 +1135,7 @@ def verify(result, world, edges, doc, ground):
         if rec.get("secret") or ent.get("state") == "secret" or rec.get("blocker") == cn.CANOPY:
             continue        # (a tree room's canopy: its gap is cn.lay()'s, nothing stands on the ground to run)
         if e["key"] in ((result.get("ring") or {}).get("tower_sides") or ()) or ((rec.get("enclosure") or {}).get("run") or {}).get("to_corner") is False: continue      # FIX.540: a gate tower over the way is its enclosure; a free way has none (a model front, a free arch)
-        ps_e = result["pieces"].get(e["key"], [])
+        ps_e = result["pieces"].get(e["key"], []) + result["pieces"].get(((result.get("ring") or {}).get("apart") or {}).get(e["key"], ""), [])      # FIX.765: a ring's gate on the side: its flanks are the way's run
         spans = blocking_spans([p for p in ps_e if p.role != "frame"], sm.scale_of(world, e))
         land = sm.land_closed(sys.modules[__name__], world, e, g, ground)      # FEAT.210: a small room's on its room-unit side, as laid
         u0, u1 = uc - w / 2, uc + w / 2
@@ -1259,7 +1260,7 @@ def extras(map_path, out_dir, overlays_dir):
     ground = support.of_folder(out_dir)      # FIX.792: what every piece stands on, the drawn land or a drawn floor inside its rectangle
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}      # on_flat()'s candidates (S4 B1)
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
-    world["course_faces"] = sm.course_faces_of(out_dir)
+    world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(out_dir), sm.mouth_knobs_of(out_dir)
     flat = flat_of(out_dir, edges)
     from bake import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
@@ -1319,7 +1320,7 @@ def main(argv=None):
     ground = support.of_folder(args.world)      # FIX.792: what every piece stands on, the drawn land or a drawn floor inside its rectangle
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(args.world), sm.building_laid_of(args.world)
-    world["course_faces"] = sm.course_faces_of(args.world)
+    world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(args.world), sm.mouth_knobs_of(args.world)
     flat = flat_of(args.world, edges)
     from bake import side_frames as sf
     sf.table_rooms(world, table, args.map, args.overlays)
