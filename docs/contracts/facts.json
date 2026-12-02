@@ -92,9 +92,34 @@
    "owner": "src/shared/map/room_sky.gd:sky_of",
    "record": "data/overlays/found.json#skies",
    "readers": [
-    "src/shared/map/sky_rule.gd"
+    "bake/coarse_bodies.py",
+    "bake/readings_sides.py",
+    "bake/side_bodies.py",
+    "bake/sky.py",
+    "bake/steps/found_tool.gd",
+    "src/runtime/rooms/cave_mouth.gd",
+    "src/runtime/world/kit_warmer.gd",
+    "src/shared/map/path_rules.gd",
+    "src/shared/map/room_props.gd",
+    "src/shared/map/sky_rule.gd",
+    "src/shared/map/space_rules_finds.gd",
+    "src/shared/map/wall_kit_rule.gd",
+    "tools/land_trench.py",
+    "tools/land_world.py",
+    "tools/props_bake.py",
+    "tools/props_contents.py",
+    "tools/readings_cloud/find_candidates.py",
+    "tools/readings_instances_group.py",
+    "tools/readings_light.py",
+    "tools/readings_materials.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/sky.py",
+     "of": "src/shared/map/sky_rule.gd",
+     "parity": "tests/test_sky_parity.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "^\\s*(const\\s+)?[A-Z_]+\\s*(:[^=]*)?=\\s*[\\(\\{\\[](?=.*INDOORS)(?=.*(TUNNEL|CAVERN))",
@@ -107,36 +132,24 @@
       "bake/cover_stage.py",
       "bake/readings_sides.py",
       "bake/settle.py",
-      "bake/side_bodies.py",
       "bake/side_checks.py",
       "bake/side_compose.py",
       "bake/side_facts.py",
       "bake/story.py",
       "bake/surface_io.py",
       "bake/surface_plates.py",
-      "src/runtime/rooms/cave_mouth.gd",
       "src/runtime/rooms/map_room_view.gd",
-      "src/runtime/world/kit_warmer.gd",
       "src/shared/ground/ground_edges.gd",
       "src/shared/ground/ground_model.gd",
       "src/shared/map/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
       "src/shared/map/map_layout.gd",
-      "src/shared/map/path_rules.gd",
       "src/shared/map/room_props.gd",
       "src/shared/map/space_entries.gd",
-      "src/shared/map/space_rules_finds.gd",
-      "src/shared/map/wall_kit_rule.gd",
       "tools/kit_census.gd",
-      "tools/land_trench.py",
       "tools/mm2_xml.py",
       "tools/place_culture.py",
-      "tools/props_bake.py",
       "tools/props_flag_sets.py",
-      "tools/readings_cloud/find_candidates.py",
-      "tools/readings_instances_group.py",
-      "tools/readings_light.py",
-      "tools/readings_materials.py",
       "tools/room_notes.py",
       "tools/separator_audit.py"
      ],
@@ -144,10 +157,12 @@
     }
    ],
    "guards": [
-    "tests/look_sky_smoke.gd"
+    "tests/look_sky_smoke.gd",
+    "tests/sky_parity_smoke.gd",
+    "tests/test_sky_parity.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.800",
+   "ticket": "FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)",
    "state": "settled"
   },
   {

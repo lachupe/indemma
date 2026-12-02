@@ -237,15 +237,14 @@ static func undrawn(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 
 ## The terrains whose sides are walls (a room indoors, a tunnel, a cavern): a way with no setting value there is a doorway in the wall; a
 ## city street is open ground (9559 S into Faine's lair, the coordinator 2026-11-16: the land and city ones take the closed rock).
-const WALLED_TERRAINS: Array[String] = ["INDOORS", "TUNNEL", "CAVERN"]
 
-## Whether the room outside of `way` is open land (not WALLED_TERRAINS, not water): a cave's way there with no setting value stands free.
+## Whether the room outside of `way` is open land (its terrain's sky open, SkyRule.terrain_sky(); not water): a cave's way there with no setting value stands free.
 static func stands_outdoors(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var room: String = str(way.get("room", ""))
 	if catalogue == null or not catalogue.rooms.has(room):
 		return false
 	var terrain: String = catalogue.layout.terrain_of(room)
-	return not terrain in WALLED_TERRAINS and not terrain in RoomWays.WATER_TERRAINS
+	return SkyRule.terrain_sky(terrain) == SkyRule.OPEN and not terrain in RoomWays.WATER_TERRAINS
 
 ## How wide and tall the rock behind a knob's opening stands, and how far behind the opening its middle lies.
 const KNOB_ROCK := Vector2(3.8, 3.0)
