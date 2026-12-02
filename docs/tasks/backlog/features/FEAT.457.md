@@ -45,3 +45,13 @@ Implemented: nothing yet
 Validation: none
 Next action: the C++ tt++ parser in indemma-libs (mumeproto), first (the user, 2026-12-02: "first create the language handler"); ADR 0214 items 5-7
 Blockers / unverified: none
+
+Slice 1 (2026-12-02, a worker of the Release build session): the tt++ reader in indemma-libs mumeproto, branch
+feat/ttpp-reader-457 @ 3c1e18fa374f (lachupe/indemma-libs, pushed, not merged): TtPattern (the pattern compiler: every
+tt++ wildcard, ranges, %!, %i, anchors, {regex}; segments with capture slots, the required literal for the prefilter),
+TtRegex (the {regex} parts and a reference match), TtKeys (webcockpit's key names, tt++ escapes, the old `Keypad 8`),
+TtScript (a lossless document; rule records of #action #alias #gag #highlight #substitute #variable #macro #class and
+#un..., #route #sound; diagnostics with line numbers; checkIndemmaVerbName for the client's registry). Tests: 17 in
+TestTtScript; all 29 indemma-libs tests pass (checked by the session). Notes: <storage>/feat457/NOTES.md.
+Open for the user: how a single rule is written switched off (tt++ has no flag); `Alt+ArrowLeft` (webcockpit's) or
+`Alt+Left` as the written arrow name. Next: the GDExtension binding and the powwow -> tt++ converter (with .bak).
