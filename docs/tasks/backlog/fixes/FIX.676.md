@@ -6,9 +6,9 @@ priority: "P1"
 area: "water/land"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "user"
 branch: "fix/sea-mask-test@8a11b5082"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
 ---
 
 # FIX.676 — sea_colour_smoke: the sea beside the Lhun's rooms read through the rooms, Arda's coast accepted (red on main)

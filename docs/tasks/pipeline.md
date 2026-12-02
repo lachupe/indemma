@@ -4,6 +4,7 @@
 
 Counts: fixing 85, gate 1, package 0, baking 0, shots 269, live 7, user 24 (386 in flight).
 Counts: fixing 2, gate 1, package 1, baking 0, shots 502, live 7, user 36 (549 in flight).
+Counts: fixing 87, gate 1, package 0, baking 0, shots 268, live 7, user 38 (401 in flight).
 
 ## fixing (85) — a worker is on it
 
@@ -106,6 +107,7 @@ Counts: fixing 2, gate 1, package 1, baking 0, shots 502, live 7, user 36 (549 i
 none
 
 ## shots (269) — landed, waiting for off-screen screenshot verification
+## shots (268) — landed, waiting for off-screen screenshot verification
 
 - [PERF.48](../../docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-r… (open, P0) — perf/bake-speed-c0 — landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.322](../../docs/tasks/backlog/features/FEAT.322.md) Battlements and tower tops: wall-walk and tower-top pieces from the r… (open, P1) — feat/battlements-322 — landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -125,10 +127,8 @@ none
 - [FIX.596](../../docs/tasks/backlog/fixes/FIX.596.md) Verifier red: Ground and heights disagree: room_ground() against reso… (open, P1) — fix/596-ground@33afff7f5 — likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit a89afb1e8; main commit ad8a1638a: FIX.596: hand fixes for the
 - [FIX.618](../../docs/tasks/backlog/fixes/FIX.618.md) Ground peaks: planes solve mechanism faults (A9) (open, P1) — fix/ground-mechanics — likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit cb454836d; main commit 50132d0a4: FIX.618: stage note for fixe
 - [FIX.629](../../docs/tasks/backlog/fixes/FIX.629.md) White boxes and a floating platform near Weathertop (4724 Cobblestone… (open, P1) — no branch — landed on main: a1b34fb9d (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)
-- [FIX.642](../../docs/tasks/backlog/fixes/FIX.642.md) buildings_smoke red on main: the stair model in 106593 reaches 0.48 i… (open, P1) — no branch — landed on main: a1c5119dd (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)
 - [FIX.663](../../docs/tasks/backlog/fixes/FIX.663.md) Miniature wall remainders after batch D4b: Rushey 3176 kit wall acros… (open, P1) — fix/round-2@13ff9e161 — likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit 13ff9e161
 - [FIX.666](../../docs/tasks/backlog/fixes/FIX.666.md) Small-room courses laid along a multi-cell run, far past their own si… (open, P1) — fix/batch-f@068f6d60a — likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit d58d7f0b8; main commit b9bbb1a3f: MAPEDIT.615: Fornost 3952's
-- [FIX.676](../../docs/tasks/backlog/fixes/FIX.676.md) sea_colour_smoke: the sea beside the Lhun's rooms read through the ro… (open, P1) — fix/sea-mask-test@8a11b5082 — landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.710](../../docs/tasks/backlog/fixes/FIX.710.md) A squeezed house's lid floats over its walls: the lid keeps the row's… (open, P1) — feat/rivendell-house-kit@f86f5f9de — landed 2026-11-29; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.725](../../docs/tasks/backlog/fixes/FIX.725.md) stairs_smoke red on main: ways up in tunnels and caverns reach about… (open, P1) — fix/stairs-lift-725 — landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.736](../../docs/tasks/backlog/fixes/FIX.736.md) Layout hand house models never take the newer model house_waves gives… (open, P1) — fix/sentry-box-93651 — landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -388,6 +388,7 @@ none
 - [FEAT.195](../../docs/tasks/backlog/features/FEAT.195.md) An idle character is pulled into the void: show a detached state, and… (needs-verification, P3) — no branch — landed on main: 482cab2b9 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
 
 ## user (24) — waiting for the user's own check
+## user (38) — waiting for the user's own check
 
 - [FIX.560](../../docs/tasks/backlog/fixes/FIX.560.md) A package's forced spec apply lets an older spec overwrite newer hand… (needs-verification, P0) — main@8aab442da — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
@@ -397,6 +398,14 @@ none
 - [FIX.659](../../docs/tasks/backlog/fixes/FIX.659.md) House models of FEAT.271 step 3 on water or in the air: Shelter 1152… (open, P1) — no branch — verified by shots 2026-12-02: 1151 east no model on the water; 109989 trunk on its deck, no gap; 972 west no hut (no_ground row, which the acceptance allows); the missing houses are a separa
 - [FIX.665](../../docs/tasks/backlog/fixes/FIX.665.md) Doors under the land: the 12861 hut stood beyond its side in the camp… (open, P1) — fix/batch-f@97cd5e8a5 — verified by shots 2026-12-02: 7488 west: the waymark stone stands upright on the hilltop, base on the ground; 104711: the barn stands clear of the crop field; 12861 passed 11-27 (laptop pict
 - [FIX.750](../../docs/tasks/backlog/fixes/FIX.750.md) hud_lower_right_smoke red on main: the notices check still reads the… (open, P1) — no branch — verified 2026-12-02: hud_lower_right_smoke passes on main (25 checks), fix landed with fix/main-reds-1201 (UI Fixes)
+- [FIX.554](../../docs/tasks/backlog/fixes/FIX.554.md) side_draw_smoke red on main: 7 forest trees 'visibility range, no con… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.633](../../docs/tasks/backlog/fixes/FIX.633.md) side_draw_smoke red on main: Invalid access to 'fields' in is_deathtr… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.642](../../docs/tasks/backlog/fixes/FIX.642.md) buildings_smoke red on main: the stair model in 106593 reaches 0.48 i… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.647](../../docs/tasks/backlog/fixes/FIX.647.md) A Small Water Cave: its stairwell head drawn standing in the Green Ri… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.648](../../docs/tasks/backlog/fixes/FIX.648.md) Entranceway (space:entranceway-home): its portal model floats 1.1 ove… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.651](../../docs/tasks/backlog/fixes/FIX.651.md) Bree: the displaced rule's 191 rooms not as the smoke expects for a w… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.676](../../docs/tasks/backlog/fixes/FIX.676.md) sea_colour_smoke: the sea beside the Lhun's rooms read through the ro… (open, P1) — fix/sea-mask-test@8a11b5082 — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.750](../../docs/tasks/backlog/fixes/FIX.750.md) hud_lower_right_smoke red on main: the notices check still reads the… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FIX.751](../../docs/tasks/backlog/fixes/FIX.751.md) quiet_looks_smoke red on main: its automatic commands wait on FIX.714… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FIX.756](../../docs/tasks/backlog/fixes/FIX.756.md) Session smokes red on main: SessionGate (FIX.714) not in the readers'… (needs-verification, P1) — fix/stabilize-1201 — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FIX.757](../../docs/tasks/backlog/fixes/FIX.757.md) badges_smoke red on main: it still expects the mood pill's one-click… (needs-verification, P1) — fix/stabilize-1201 — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
