@@ -106,8 +106,8 @@ SLACK = 0.05                # the most a piece's base stands over what holds it 
 
 def hanging(world_dir, over=SLACK):
     """(counted, hanging indices, columns, air): the pieces of DIR/side_pieces.bin of the world frame's storey 0, not a canopy, that stand neither on
-    the support (pieces_over(): within `over` of it under all of their footprint) nor on a piece of their side that does, under their middle with its
-    top within STACK_GAP of their base (a wall's upper course on its lower one). Nothing hangs: the one rule the files can be held to without the
+    the support (pieces_over(): within `over` of it under all of their footprint) nor on a piece of their side that does, their footprints
+    overlapping and its top within STACK_GAP of their base (a wall's upper course on its lower one, a block over the joint of two). Nothing hangs: the one rule the files can be held to without the
     bake's own records (FIX.792; tests/test_pieces_on_support.py)."""
     counted, bad, c, air = pieces_over(world_dir, over)
     keep = np.nonzero((c["frame"] == 0) & (c["storey"] == 0) & ~c["canopy"])[0]
@@ -119,7 +119,7 @@ def hanging(world_dir, over=SLACK):
     for i in bad:
         lo, hi = np.searchsorted(edges, c["edge"][i], "left"), np.searchsorted(edges, c["edge"][i], "right")
         js = order[lo:hi]
-        near = np.hypot(c["x"][js] - c["x"][i], c["y"][js] - c["y"][i]) <= c["w"][js] / 2.0 + over
+        near = np.hypot(c["x"][js] - c["x"][i], c["y"][js] - c["y"][i]) < (c["w"][js] + c["w"][i]) / 2.0      # footprints overlap: a block over the joint of two below (a bond)
         top = c["z"][js] + c["h"][js]
         under[i] = js[(js != i) & near & (top >= c["z"][i] - STACK_GAP) & (c["z"][js] < c["z"][i] - over)]
     changed = True
