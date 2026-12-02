@@ -14,8 +14,9 @@
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
 #      tools/worktree_setup.sh, then reused, so that data/world's outputs stay and the bake's stage 2 starts where it can)
 #      goes to a fresh branch land/NAME on origin/main;
-#   2. each origin/BRANCH is merged. Conflicts in props.json.gz (main's kept) and the hand layers (tools/hand_merge.py) and
-#      those git rerere replays are resolved by script; any other conflict DROPS that branch (named in the log);
+#   2. each origin/BRANCH is merged. Conflicts in props.json.gz (main's kept), the hand layers (tools/hand_merge.py), ticket
+#      records and task views (tools/merge_task_views.py) and those git rerere replays are resolved by script; any other
+#      conflict DROPS that branch (named in the log);
 #   3. tools/sync_checkout.sh brings the store and the import along; tools/hand_ids.py check (no id twice);
 #   4. the hand specs whose content the package changed (tools/place_by_hand/*.json) are applied with --force (which takes
 #      only older work, FIX.560), those of --spec-order's list first (one file name per line, the owners' order), and the
@@ -257,8 +258,8 @@ for b in "${branches[@]}"; do
       data/overlays/props.json.gz) git checkout -q --ours "$f" && git add "$f" || resolved=0 ;;
       docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
       data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
-      # Generated task views: either side, rebuilt below. A ticket record whose only conflict is its stage/branch/stage_note
-      # lines against a status change: the further status wins (tools/merge_task_views.py). Anything else stays a drop.
+      # Generated task views: either side, rebuilt below. A ticket record keeps both sides (tools/merge_task_views.py record:
+      # frontmatter keys of both, status/stage from the further status, main's evidence; body both, main's first; FIX.791).
       *) if python3 tools/merge_task_views.py is-view "$f"; then git checkout -q --ours "$f" && git add "$f" && views=1 || resolved=0
          elif python3 tools/merge_task_views.py record "$f" >> "$log_dir/merge.log" 2>&1; then git add "$f" && views=1
          elif [[ -z "$(git rerere remaining -- "$f" 2>/dev/null)" ]] && ! grep -qE '^(<<<<<<<|>>>>>>>) ' "$f"; then git add "$f"

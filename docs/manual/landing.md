@@ -80,8 +80,9 @@ with a hand edit lands through `land_package.sh` (it refreshes found.json, as th
 one run, under `tools/godot_slot.sh --package` (packages first: bakes and imports from outside wait, `bake/release.sh` refuses trials, so does `tools/preview_bake.sh`; plain tests and gates run beside it in the free slots, `GODOT_SLOT_PACKAGE_RESERVE` (2) kept for the package): one
 reused landing worktree, the branches merged (a conflicting one dropped and named), the specs applied, the found layer
 refreshed, the preflight, then `land.sh --gate --bake`. A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, the category
-READMEs) or only in a ticket record's `status`/`stage`/`branch`/`stage_note` lines does not drop a branch: the views are rebuilt
-(`task_index.py rebuild`), the record keeps the further status (`tools/merge_task_views.py`); any other conflict still drops it.
+READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
+(`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
+main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
 While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs older
 than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.

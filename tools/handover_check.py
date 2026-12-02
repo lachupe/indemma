@@ -56,9 +56,11 @@ def check_clean(root: Path) -> str | None:
 
 
 def scripted(path: str) -> bool:
-    """A conflict tools/land_package.sh resolves by itself."""
-    return (path in ("TODO.md", "docs/tasks/pipeline.md", "data/overlays/props.json.gz")
-            or (path.startswith("docs/tasks/backlog/") and path.endswith("/README.md"))
+    """A conflict tools/land_package.sh resolves by itself: task views and ticket records by tools/merge_task_views.py (the one
+    rule of what a landing merges by script for them), props.json.gz, the hand layers."""
+    import merge_task_views  # noqa: PLC0415
+    return (merge_task_views.is_view(path) or merge_task_views.is_record(path)
+            or path == "data/overlays/props.json.gz"
             or (path.startswith("data/overlays/") and path.endswith("_hand.json")))
 
 
