@@ -1,0 +1,59 @@
+---
+id: "FIX.790"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.790 — Sides across a frame border know no room across: a frame's side facing another frame's room draws its own course blind (Fornost ruins 3933-3935 east: a fence where the town's wall stands)
+## Goal and scope
+
+The class (the Coordinator, 2026-12-02): a side of a room in one frame (an instance, a miniature) whose map neighbour across it is a room of
+another frame knows no room across in the edge table. EdgeWays fills a one-face side's `beside` from layout.beside() (rooms of the same drawn
+frame) only, so the side bake composes such a side blind: its own words or closure, nothing of what stands across.
+
+Found at Fornost (FIX.765 slice 2, decided by Fable 2026-12-02 from the user's words at 3933: "there should be a city wall, not a fence"):
+the ruins (space:a-space-in-fornost-1, an instance since MAPEDIT.1107) stand their palisade-word fence on 3933-3935 east, across from
+Fornost's town (3902 Gate in the Palisade, 3903 Guardhouse, 18841 Abandoned Building), whose stone ring stands on the town's side. The ruins
+are drawn apart from the town, so the ring is not seen from inside them: the ruins' side must draw the wall itself.
+
+WIP: fix/fornost-wall-765 @ d6423e2e3 (city_ring.yield_to_rings(): a side across a stone ring's town room drops its own course; it catches
+0 sides, for the reason above, and a yield alone would leave the ruins' side empty).
+
+Design (priced 2-3 h): (1) the map's neighbour across a frame border, from MMapper's grid cells (the catalogue's own positions, not the drawn
+layout), as the edge's `across_map` (or `beside` where no drawn room touches); (2) in the side stage, a side whose map neighbour across is a
+room of a stone-ring town (city_ring.towns() `kind`, the one source) takes the stone wall course (the town wall's look) in place of its own
+fence or palisade course; (3) a rule test, and a census of every side that changes before landing (the Coordinator: nothing beyond Fornost
+moves unnoticed).
+
+## Acceptance
+
+- From 3933, 3934 and 3935 looking east: the city wall (stone), the gate in it at 3933; no fence. Seen also from the town side (FIX.765 slice 1).
+- Every one-face side across a frame border names its map neighbour; the census of changed sides is in the hand-over.
+
+- <Behavior or invariant distinguishing success.>
+- <Compatibility requirement when relevant.>
+
+## Validation
+
+<Named development check; quick-gate invocation; broader verifier/visual/live
+follow-up if required. NO SLOT is incomplete, never a pass.>
+
+## Decisions and evidence
+
+<Conclusions needed to continue; links to research/logs, not pasted transcripts.
+Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+
+## Handoff / resume
+
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>
