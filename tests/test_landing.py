@@ -271,17 +271,20 @@ class LandShTest(LandBase):
 
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
-        write_record(wt, "FIX.2", "Named in a commit", status="needs-verification")
+        # FIX.791: only a `Fixes:` trailer lands a ticket; an id in the subject or body (FIX.4, FIX.3) lands nothing.
+        write_record(wt, "FIX.2", "Fixed by a trailer", status="open")
         write_record(wt, "FIX.3", "Fixed but not landed here", status="needs-verification")
-        write_record(wt, "FIX.4", "Named but still open", status="open")
-        git(wt, "add", "-A"); git(wt, "commit", "-qm", "records")
-        self.commit(wt, "Fix the bridge (FIX.2), FIX.4 is next\n\nChangelog: Bridge fixed (FIX.2)", bridge_dot_txt="x")
+        write_record(wt, "FIX.4", "Named in the subject only", status="needs-verification")
+        git(wt, "add", "-A"); git(wt, "commit", "-qm", "records FIX.3")
+        self.commit(wt, "Fix the bridge, FIX.4 is next\n\nChangelog: Bridge fixed (FIX.2)\nFixes: FIX.2", bridge_dot_txt="x")
         done = self.land(wt, "--gate")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         def front(ident):
             return git(self.scratch.origin, "show", f"main:docs/tasks/backlog/fixes/{ident}.md").stdout.split("---")[1]
         self.assertIn('stage: "shots"', front("FIX.2"))
         self.assertIn('status: "needs-verification"', front("FIX.2"))
+        self.assertRegex(front("FIX.2"), r'landed: "[0-9a-f]{12} \d{4}-\d\d-\d\d"')
+        self.assertNotIn("landed:", front("FIX.4"))
         self.assertNotIn("stage:", front("FIX.3"))
         self.assertNotIn("stage:", front("FIX.4"))
         self.assertIn("Pipeline: landed tickets to shots (FIX.2)", git(self.scratch.origin, "log", "--format=%s", "main").stdout)

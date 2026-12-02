@@ -188,8 +188,11 @@ python3 tools/task_index.py check                              # "Task indexes c
 ## Screenshot check
 
 **For**: no ticket reaches the user's page unchecked. The landing (land.sh, so land_package.sh) moves every ticket a landed
-commit message or merged branch names (`tools/land_stages.py`: fixed, or in gate/package/baking) to stage `shots`, in one
-commit beside the CHANGELOG entry. After each package the coordinator runs:
+commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and writes `landed: "<sha> <day>"` into its record,
+in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
+branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
+A fix commit carries it in its last paragraph, like `Changelog:` (`Fixes: MAPEDIT.1119, MAPEDIT.795`); name only the tickets
+the branch really changed, never one it left. After each package the coordinator runs:
 
 ```
 python3 tools/verify_tickets.py capture --stage=shots          # or IDS...; --plan-only; --local (this machine's Godot)

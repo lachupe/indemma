@@ -346,7 +346,7 @@ def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
         found += [(r["path"], f"{r['id']}: {what}") for what in mmapper_problems(body)]
         if "stage" in r and r["stage"] not in STAGES:
             found.append((r["path"], f"{r['id']} has the unknown stage {r['stage']!r}; one of {', '.join(STAGES)}"))
-        for field in ("branch", "stage_note"):
+        for field in ("branch", "stage_note", "landed"):
             if field in r and not isinstance(r[field], str):
                 found.append((r["path"], f"{r['id']}: `{field}` must be a string"))
     return found
@@ -403,6 +403,16 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
         branch = branch if branch is not None else row.get("branch")
         fields = {"stage": stage, "branch": branch or None, "stage_note": " ".join(note.split()) if note else None}
         lines += [f"{k}: {json.dumps(v)}" for k, v in fields.items() if v]
+    path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+
+
+def set_landed(root: Path, row: dict, value: str) -> None:
+    """Write `landed: "<sha> <day>"`, the evidence that a landed commit's `Fixes:` trailer names this record (FIX.791).
+    Only tools/land_stages.py writes it; `stage none` keeps it (a landing happened even when the stage is taken back)."""
+    path = root / row["path"]
+    head, front, rest = path.read_text().split("---", 2)
+    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != "landed"]
+    lines.append(f"landed: {json.dumps(value)}")
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
 
 

@@ -219,3 +219,12 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+
+Slice 1 (2026-12-02, UI-track session, branch fix/791-fixes-trailer): Solution step 1, first half. A `Fixes:` trailer in a
+landed commit is the only source of "landed": tools/land_stages.py reads the trailers of base..head (git's own trailer
+parsing) and writes `landed: "<sha> <day>"` (task_index.set_landed) and stage `shots` (never backwards, FIX.585); an open
+record becomes needs-verification. The id-in-message and branch-field routes are deleted. Docs: landing.md "Screenshot
+check", skill indemma-gate-and-hand-over step 4. Tests: tests/test_fixes_trailer.py (the filing commit, a failed verdict and
+a date-named spec land nothing; a subject naming an id sets nothing; several trailers, newest wins; a branch field lands
+nothing), test_landing (land.sh end to end), test_verify_tickets. Not yet: handover_check's room-proof refusal of
+`Fixes: MAPEDIT.n` with none of n's rooms changed (a later slice: it needs the room fingerprint per ticket).

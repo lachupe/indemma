@@ -32,8 +32,8 @@
 # (tools/sync_checkout.sh: store pull, native libraries, import); runs the gate or tests; takes the push lock (the last merge
 # check and the push only); if main moved meanwhile, merges again, with another round unless only text (*.md, docs/) or only
 # files this branch does not touch moved (and then, when not only text, bake/stale.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
-# leaves none; moves the landed tickets to the pipeline stage `shots` (tools/land_stages.py, one more commit, taken back with
-# the entry); pushes fast-forward only; brings the shared checkout's main along with tools/sync_checkout.sh; with
+# leaves none; moves the tickets the landed commits' `Fixes:` trailers name to the pipeline stage `shots` with `landed: <sha>
+# <day>` (tools/land_stages.py, one more commit, taken back with the entry; FIX.791: the trailer is the only source of "landed"); pushes fast-forward only; brings the shared checkout's main along with tools/sync_checkout.sh; with
 # `--cleanup` removes this worktree and branch when the branch reached main.
 #
 # CHANGELOG.md is written here, never by the branch (a branch that edits it is refused, exit 5): the entry is the file named
@@ -344,8 +344,8 @@ add_changelog() {
   git add CHANGELOG.md && git -c user.email="${LAND_EMAIL:-lachupe@gmail.com}" commit -q -m "CHANGELOG: $(head -1 <<< "$titles")" \
     && note "CHANGELOG entry written: $(head -1 <<< "$titles")"
 }
-# The landed tickets go to the pipeline stage `shots` (tools/land_stages.py: the records whose branch field or id a landed
-# commit names, fixed or in a landing stage), in one commit beside the CHANGELOG entry and taken back with it. Never stops a
+# The landed tickets go to the pipeline stage `shots` (tools/land_stages.py: the records a landed commit's `Fixes:` trailer
+# names get `landed: <sha> <day>`; a subject or body naming an id lands nothing, FIX.791), in one commit beside the CHANGELOG entry and taken back with it. Never stops a
 # landing: a failure is noted and the records are left as they were.
 stage_landed() {
   local moved
