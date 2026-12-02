@@ -58,6 +58,7 @@ func run() -> void:
 		and not EdgeRules.palisade_side(cat, "3935", text.call("3935"), north), "3934 and 3935: the palisade on their east sides only")
 	check(Settlements.palisade_gate(cat, ov, "3933", east) == 2 and Settlements.palisade_gate(cat, ov, "3902", west) == 2,
 		"3933 east / 3902 west: the town's palisade gate")
+	check(Settlements.palisade_gate(cat, ov, "3933", north) == 0, "No gate on a side with no palisade")
 	# FIX.765 (decided by Fable, 2026-12-02; the user: "west, the gate is missing", "and east, the gate is missing ... there should be a city
 	# wall, not a fence"): the line 3902 west / 3933 east is Fornost's city wall with one closed timber gate, the bake's ring's gate (its whole
 	# wall: bake/city_ring.py, tests/test_city_ring.py GateInAWholeWall), seen from either room; no watchtowers. The ruins' side still says

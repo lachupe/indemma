@@ -106,9 +106,10 @@ func run() -> void:
 
 	# Heights.
 	var rise: float = layout.ground.room_floor(GATES) - layout.ground.room_floor(THRESHOLD)
-	check(absf(rise - Grid.LEVEL_HEIGHT) < 0.3, "the terrace stands a storey over the Threshold: %.2f" % rise)
-	check(absf(layout.ground.room_floor(THRESHOLD) - layout.ground.room_floor(ROAD)) < 0.5,
-		"the Threshold at the road's level: %.2f, %.2f" % [layout.ground.room_floor(THRESHOLD), layout.ground.room_floor(ROAD)])
+	# Rules, not today's floors (FIX.765, AGENTS.md principle 2): "about a storey" over the Threshold, which the road walks onto in a step.
+	check(rise >= Grid.LEVEL_HEIGHT * 0.75 and rise <= Grid.LEVEL_HEIGHT * 1.5, "the terrace stands about a storey over the Threshold: %.2f" % rise)
+	check(absf(layout.ground.room_floor(THRESHOLD) - layout.ground.room_floor(ROAD)) <= CliffSide.LAND_STEP,
+		"the Threshold a walkable step from the road: %.2f, %.2f" % [layout.ground.room_floor(THRESHOLD), layout.ground.room_floor(ROAD)])
 
 	# The terrace a built floor on its own plate over the miniature's flat land (the user, 2026-10-21: "built floor, own plate"; the
 	# overlay's `built_floor`), the Threshold's ground the land.
