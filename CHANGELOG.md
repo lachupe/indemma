@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — The 81 map requests of 2026-12-01 are tickets now: map edits as map edits, bugs on their root-cause fixes
+
 ## 2026-12-02 — Six map requests about houses and icons that leave closed sides open are now tickets under the walls fix
 
 ## 2026-12-02 — The Waterfall Path: the river runs north of every room of the path and falls beside Above a Waterfall
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Filed FIX.735, a ragged lip over a way down cut in the land (518 mine shaft), split from FIX.715.
 
 ## 2026-11-30 — Agents resume a failed landing package after a fix instead of baking it again, and a context reload now rereads the role's own rules and checks the rules a session carried over.
-
-## 2026-11-30 — Cave mouths and holes show shades and a way going deeper in their dark, with a soft ragged border into the stone round them.
