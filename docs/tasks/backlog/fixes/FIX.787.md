@@ -43,14 +43,15 @@ remain (not this ticket). `tools/quick_gate.sh ceilings_smoke`.
   No code fault; the smoke still asked RoomCeiling for them. The rounds now check that a shell's room shows no ceiling of its own and
   build the round again with the shells withheld (what the game draws without a bake) for RoomCeiling's rules: 9242 6 of 16 crowned,
   112064's dark passes. Whether the shell's dark over 112064 looks right needs the bake (tests/test_cave_shell.py holds the shell's rule).
-- Not fixed, seen on main too: about 716 SCRIPT ERRORs from buildings_and_neighbours() (ceilings_smoke.gd probe_of(): a ceiling with a
-  null mesh in the fixture, survey_ceilings() at its line 445 call); they fail the test on their own. A follow-up.
+- **716 SCRIPT ERRORs** (main too; probe_of() on a null mesh, from Round 1 Kizdin Crafts): a room of a vast place under its dark has a
+  ceiling node with no mesh (RoomCeiling.build(), "envelope_dark": the place's canopy is what hangs over it). The surveys read every
+  ceiling's mesh; they now look overhead only where the room draws a ceiling of its own (drawn_ceiling()).
 
 ## Handoff / resume
 
 Updated: 2026-12-02 (local)
 Commit: see branch fix/hall-crowns-764
 Implemented: hall box kept to its read rooms; shell rounds in ceilings_smoke.
-Validation: ceiling_halls_smoke ok (13 checks); ceilings_smoke: 37246/9242/112064 ceiling reds gone, door-leaf reds and fixture SCRIPT ERRORs remain (main's).
-Next action: land; then a ticket for the null-mesh ceiling in buildings_and_neighbours().
+Validation: ceiling_halls_smoke ok (14 checks); ceilings_smoke: the three ceiling reds and the SCRIPT ERRORs gone; the door-leaf reds remain (fix/door-threshold-764).
+Next action: land.
 Blockers / unverified: the shell's own dark over 112064 shows only in a bake.
