@@ -1,29 +1,35 @@
 #!/usr/bin/env python3
-"""A hand move carries what is tied to the room (FIX.791 step 8): `tools/place_by_hand.py move` runs this.
+"""A hand move decides, tie by tie, what moves with the room (FIX.791 step 8): `tools/place_by_hand.py move` runs this.
 
-    tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence="the user's words" [--carry] [--dry-run] [--spec=FILE]
-    tools/place_by_hand.py move ROOM --by=DX,DY[,DZ] ...
-    tools/place_by_hand.py move ROOM --block=ROOM2,ROOM3 --by=DX,DY ...   # several rooms by one vector
+    tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence="the user's words" --dry-run       # list the ties, with ids
+    tools/place_by_hand.py move ROOM --to=X,Y --evidence=... --carry=ID,... --keep=ID,... --drop=ID,...
+    tools/place_by_hand.py move ROOM --by=DX,DY[,DZ] ... ; --block=ROOM2,ROOM3 moves several rooms by one vector
+    --carry=all: every tie that can be carried moves with the room; --spec=FILE: the spec whose line to move
 
-ROOM is a map id (8469 or map:8469). The room's line is the spec line of tools/place_by_hand/ that states it in the
-world's frame (`"room": "map:ID"`, frame ""); a room no spec places needs --spec=FILE and its world line already in the
-layer. Before writing, every hand row tied to the room's old cell or key is listed:
+ROOM is a map id (8469 or map:8469). The room's line is the live spec line of tools/place_by_hand/ that states it in the
+world's frame (the spec whose tag the layer's position carries). Every hand row tied to the room's old cell or to the
+room is listed with an id, and each must be decided; while any is undecided the move is refused, naming them (exit 1).
+There is no default either way: the user, 2026-12-02, "this might not always be desired".
 
-- shift: absolute points inside the old cell: rivers_hand.json course points, a space's portal `at` (layout_hand.json
-  and every spec stating it);
-- by hand: rows whose meaning is a side or a place in the cell, which no vector can carry: readings.json rows of the
-  room with a `side` (a waterfall), and of the rooms whose cells touched the old one, on the side facing it;
-  sides_hand.json lines naming the room's sides; land_hand.json rows with sides or a direction (rock_edges, ridges,
-  open_water_sides) and summits and horns standing in the cell;
-- travels: rows that name the room and mean the same wherever it stands (heights_hand.json statements, land_hand.json
-  lakes, walks, not_canyon, not_crest...).
+    id                       what                                                 can be
+    river:RV.1#3             point 3 of a rivers_hand.json course inside the cell  carry (shifts by the vector), keep, drop
+    portal:<space>[/<key>]   a layout_hand.json portal `at` inside the cell        carry, keep, drop (layer and specs)
+    side:<room>.<N|E|S|W>    a sides_hand.json side of the room or of a neighbour  carry, keep, drop (tools/side_kinds.py)
+                             whose side faced the old cell
+    reading:<room>.<field>   a readings.json row with a `side` (a waterfall) of    carry, keep (drop by hand: the file has
+                             the room or of a neighbour facing the old cell        no writer tool)
+    land:<id>                a land_hand.json row naming the room (lakes, walks,   carry, keep (summits and horns in the
+                             ridges, rock edges, open water sides) or standing     cell: keep only; shift them by hand)
+                             in the cell (summits, horns)
+    heights:<id>             a heights_hand.json statement naming the room         carry, keep
 
-Without --carry a move with any shift or by-hand row is refused, naming each (exit 1). With --carry the shift rows move
-by the room's vector and the by-hand rows are printed to be checked after the apply; then the spec line's `at` is
-written (its evidence gains the move and the old place) and the spec is applied (place_by_hand apply: a room left lost
-or in a clash puts the layer back). Half-cell moves are plain float positions. On 2026-12-01 MAPEDIT.1119's room had
-been "moved" twice on the page and never touched; when it was moved, the river, the waterfall reading and the hidden
-way down each had to be found and moved by hand.
+carry: the row moves with the room (a point or portal shifts by the vector; a row keyed by the room keeps naming it);
+keep: the row stays where it is; drop: the row is removed. A side or a reading is not rewritten by carry: it says the
+same side of the same room, which may now face something else. The room's spec line gets the new `at` and an evidence
+naming the move, the old place and every choice ("carried: ...; kept: ...; dropped: ..."), then the spec is applied
+(place_by_hand apply: a room left lost or in a clash puts the layer back). Half-cell moves are plain float positions.
+On 2026-12-01 MAPEDIT.1119's room had been "moved" twice on the page and never touched; when it was moved, the river,
+the waterfall reading and the hidden way down each had to be found and moved by hand.
 """
 from __future__ import annotations
 
@@ -42,18 +48,21 @@ from bake import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 OVERLAYS = ("data", "overlays")
 SPECS = ("tools", "place_by_hand")
-OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
-# land_hand.json sections whose rows name rooms and mean a side or a direction (by hand) or nothing of place (travel).
-LAND_SIDED = ("rock_edges", "ridges")
+# land_hand.json sections whose rows stand at a point (`at`), not on a room.
 LAND_PLACED = ("summits", "horns")
+
+
+CHOICES = ("carry", "keep", "drop")
+LETTER = {"north": "N", "east": "E", "south": "S", "west": "W"}
 
 
 @dataclass
 class Tie:
-    kind: str  # shift | hand | travels
+    id: str  # what the mover names it by (river:RV.1#3, portal:under-the-waterfall, side:8467.W, ...)
     where: str  # file and row, as a person finds it
     text: str = ""
-    points: list = field(default_factory=list)  # (container, index) of the [x, y] to shift, for shift ties
+    can: tuple = ("carry", "keep")  # the choices this tie allows
+    ref: tuple = ()  # what carry or drop changes: (course id, index) | (space id, portal key) | (line name, side)
 
 
 @dataclass
@@ -153,35 +162,45 @@ def owns(layer: dict, key: str, spec_name: str) -> bool:
 
 
 def ties(root: str, rooms: list[Room], keys: dict[str, str]) -> list[Tie]:
-    """Every hand row tied to the moving rooms' old cells or keys. `keys`: map id -> overlay key, for every room a row
-    may name (the moving rooms and their neighbours)."""
+    """Every hand row tied to the moving rooms' old cells or to the rooms, each with its id. `keys`: map id -> overlay
+    key, for every room a row may name (the moving rooms and their neighbours)."""
     boxes = [cell_box(room) for room in rooms]
     ids = {room.id for room in rooms}
-    moving_keys = {room.key for room in rooms}
     out: list[Tie] = []
+    every = ("carry", "keep", "drop")
 
-    rivers = hand(root, "rivers")
-    for course in rivers.get("courses", []):
-        hit = [index for index, point in enumerate(course.get("points", [])) if inside(point, boxes)]
-        if hit:
-            out.append(Tie("shift", "rivers_hand.json %s" % course.get("id"),
-                           "%d of its points in the old cell" % len(hit), [(course["points"], index) for index in hit]))
+    for course in hand(root, "rivers").get("courses", []):
+        for index, point in enumerate(course.get("points", [])):
+            if inside(point, boxes):
+                out.append(Tie("river:%s#%d" % (course.get("id"), index), "rivers_hand.json %s" % course.get("id"),
+                               "point %d %s in the old cell" % (index, point), every, (course.get("id"), index)))
 
     layer = hand(root, "layout")
     for space_id, space in sorted(layer.get("spaces", {}).items()):
-        for portal_key, portal in sorted((space.get("portals") or {}).items()):
+        portals = space.get("portals") or {}
+        for portal_key, portal in sorted(portals.items()):
             at = portal.get("at")
             if isinstance(at, list) and inside(at, boxes):
-                out.append(Tie("shift", "layout_hand.json %s portal %s" % (space_id, portal_key), "at %s" % at,
-                               [(portal, "at")]))
+                short = space_id.split(":", 1)[-1]
+                ident = "portal:%s" % short if len(portals) == 1 else "portal:%s/%s" % (short, portal_key)
+                out.append(Tie(ident, "layout_hand.json %s portal %s" % (space_id, portal_key), "at %s" % at, every,
+                               (space_id, portal_key)))
 
     readings = hand(root, "readings").get("rooms", {})
-    for key in sorted(moving_keys):
-        for name, row in sorted((readings.get(key) or {}).items()):
+    sides_lines = load(root, *OVERLAYS, "sides_hand.json").get("lines", {})
+    for room in rooms:
+        for name, row in sorted((readings.get(room.key) or {}).items()):
             if isinstance(row, dict) and "side" in row:
-                out.append(Tie("hand", "readings.json %s %s" % (key, name), "side %s" % row["side"]))
-    for other_id, at, size, name in world_lines(root):
-        if other_id in ids or other_id not in keys or not owns(layer, keys[other_id], name):
+                out.append(Tie("reading:%s.%s" % (room.id, name), "readings.json %s %s" % (room.key, name),
+                               "side %s" % row["side"]))
+    for name, line in sorted(sides_lines.items()):
+        for side in line.get("sides", []):
+            room_id, _, direction = side.partition(" ")
+            if room_id in ids:
+                out.append(Tie("side:%s.%s" % (room_id, LETTER.get(direction, direction)), "sides_hand.json %s" % name,
+                               side, every, (name, side)))
+    for other_id, at, size, spec_name in world_lines(root):
+        if other_id in ids or other_id not in keys or not owns(layer, keys[other_id], spec_name):
             continue
         box = cell_box(Room(other_id, keys[other_id], list(at), list(size)))
         for moving in boxes:
@@ -190,41 +209,37 @@ def ties(root: str, rooms: list[Room], keys: dict[str, str]) -> list[Tie]:
                 continue
             for name, row in sorted((readings.get(keys[other_id]) or {}).items()):
                 if isinstance(row, dict) and row.get("side") == side:
-                    out.append(Tie("hand", "readings.json %s %s (map:%s, beside the old cell)" % (keys[other_id], name, other_id),
+                    out.append(Tie("reading:%s.%s" % (other_id, name),
+                                   "readings.json %s %s (map:%s, beside the old cell)" % (keys[other_id], name, other_id),
                                    "side %s faces the old cell" % side))
-            for name, line in sorted(load(root, *OVERLAYS, "sides_hand.json").get("lines", {}).items()):
-                if "%s %s" % (other_id, side) in line.get("sides", []):
-                    out.append(Tie("hand", "sides_hand.json %s" % name, "%s %s faces the old cell" % (other_id, side)))
+            for name, line in sorted(sides_lines.items()):
+                said = "%s %s" % (other_id, side)
+                if said in line.get("sides", []):
+                    out.append(Tie("side:%s.%s" % (other_id, LETTER[side]), "sides_hand.json %s" % name,
+                                   "%s faces the old cell" % said, every, (name, said)))
 
-    for name, line in sorted(load(root, *OVERLAYS, "sides_hand.json").get("lines", {}).items()):
-        named = [side for side in line.get("sides", []) if side.split(" ")[0] in ids]
-        if named:
-            out.append(Tie("hand", "sides_hand.json %s" % name, ", ".join(named)))
-
-    land = hand(root, "land")
-    for section, rows in sorted(land.items()):
+    for section, rows in sorted(hand(root, "land").items()):
         if section == "open_water_sides" and isinstance(rows, dict):
             for room_id, sides in sorted(rows.items()):
                 if room_id in ids:
-                    out.append(Tie("hand", "land_hand.json open_water_sides %s" % room_id, ", ".join(sides)))
+                    out.append(Tie("land:open_water_sides.%s" % room_id, "land_hand.json open_water_sides %s" % room_id,
+                                   ", ".join(sides)))
             continue
-        if not isinstance(rows, list):
-            continue
-        for row in rows:
+        for row in rows if isinstance(rows, list) else []:
             if not isinstance(row, dict):
                 continue
             if section in LAND_PLACED:
                 if isinstance(row.get("at"), list) and inside(row["at"], boxes):
-                    out.append(Tie("hand", "land_hand.json %s %s" % (section, row.get("id")), "at %s in the old cell" % row["at"]))
+                    out.append(Tie("land:%s" % row.get("id"), "land_hand.json %s %s" % (section, row.get("id")),
+                                   "at %s in the old cell" % row["at"], ("keep",)))
                 continue
             named = {str(row.get("room", ""))} | {str(value) for value in row.get("rooms", []) + row.get("shore", [])}
             if named & ids:
-                kind = "hand" if section in LAND_SIDED else "travels"
-                out.append(Tie(kind, "land_hand.json %s %s" % (section, row.get("id")), section))
+                out.append(Tie("land:%s" % row.get("id"), "land_hand.json %s %s" % (section, row.get("id")), section))
 
     for row in hand(root, "heights").get("statements", []):
         if {str(value) for value in row.get("rooms", [])} & ids:
-            out.append(Tie("travels", "heights_hand.json %s" % row.get("id"), row.get("kind", "")))
+            out.append(Tie("heights:%s" % row.get("id"), "heights_hand.json %s" % row.get("id"), row.get("kind", "")))
     return out
 
 
@@ -232,33 +247,43 @@ def shifted(point, vector):
     return [round(point[0] + vector[0], 4), round(point[1] + vector[1], 4)] + list(point[2:])
 
 
-def carry(root: str, found: list[Tie], vector, portal_keys: dict[str, str]) -> list[str]:
-    """Shift every shift tie by the vector, in the overlay files and in the specs that state the same portal. The
-    files written. `portal_keys`: overlay key -> map id, to find a portal in a spec (where it is said as map:<id>)."""
+def act(root: str, found: list[Tie], choices: dict[str, str], vector, evidence: str,
+        portal_keys: dict[str, str]) -> list[str]:
+    """Carry and drop what the choices say: river points and portals shift or go, sides go (tools/side_kinds.py, their
+    one writer). The files written. `portal_keys`: overlay key -> map id, to find a portal in a spec (said as map:<id>)."""
     written = []
-    if any(tie.where.startswith(hand_layers.LAYERS["rivers"][0]) for tie in found if tie.kind == "shift"):
+    rivers_tied = [tie for tie in found if tie.id.startswith("river:") and choices[tie.id] != "keep"]
+    if rivers_tied:
         rivers = hand(root, "rivers")
         by_id = {course.get("id"): course for course in rivers.get("courses", [])}
-        for tie in found:
-            if tie.kind == "shift" and tie.where.startswith(hand_layers.LAYERS["rivers"][0]):
-                course = by_id[tie.where.split(" ", 1)[1]]
-                for _, index in tie.points:
-                    course["points"][index] = shifted(course["points"][index], vector)
+        for tie in sorted(rivers_tied, key=lambda tie: -tie.ref[1]):
+            points = by_id[tie.ref[0]]["points"]
+            if choices[tie.id] == "carry":
+                points[tie.ref[1]] = shifted(points[tie.ref[1]], vector)
+            else:
+                del points[tie.ref[1]]
+        short = [course for course in by_id.values() if len(course.get("points", [])) < 2]
+        if short:
+            sys.exit("REFUSED: dropping leaves %s with fewer than two points" % ", ".join(c.get("id") for c in short))
         path = layer_path(root, "rivers")
         with open(path, "w") as handle:
             handle.write(json.dumps(rivers, indent="\t", ensure_ascii=False) + "\n")
         written.append(path)
-    portals = [tie for tie in found if tie.kind == "shift" and " portal " in tie.where]
+    portals = [tie for tie in found if tie.id.startswith("portal:") and choices[tie.id] != "keep"]
     if portals:
         import place_by_hand  # noqa: PLC0415
         place_by_hand.LAYER = layer_path(root, "layout")
         layer = place_by_hand.load_layer()
         moves = []
         for tie in portals:
-            space_id, portal_key = re.match(r"layout_hand\.json (\S+) portal (.+)$", tie.where).groups()
-            portal = layer["spaces"][space_id]["portals"][portal_key]
-            moves.append((portal_key, list(portal["at"])))
-            portal["at"] = shifted(portal["at"], vector)
+            space_id, portal_key = tie.ref
+            space = layer["spaces"][space_id]
+            was = list(space["portals"][portal_key]["at"])
+            moves.append((portal_key, was, choices[tie.id]))
+            if choices[tie.id] == "carry":
+                space["portals"][portal_key]["at"] = shifted(was, vector)
+            else:
+                del space["portals"][portal_key]
         place_by_hand.write_layer(layer)
         written.append(place_by_hand.LAYER)
         for path in spec_files(root):
@@ -267,14 +292,23 @@ def carry(root: str, found: list[Tie], vector, portal_keys: dict[str, str]) -> l
             spec = json.loads(text)
             changed = False
             for space in (spec.get("spaces") or {}).values() if isinstance(spec, dict) else []:
-                for said, portal in (space.get("portals") or {}).items():
-                    for portal_key, was in moves:
+                for said, portal in list((space.get("portals") or {}).items()):
+                    for portal_key, was, choice in moves:
                         if spec_key(said, portal_keys) == portal_key and portal.get("at") == was:
-                            portal["at"] = shifted(was, vector)
+                            if choice == "carry":
+                                portal["at"] = shifted(was, vector)
+                            else:
+                                del space["portals"][said]
                             changed = True
             if changed:
                 write_spec(path, text, spec)
                 written.append(path)
+    sides = [tie.ref[1] for tie in found if tie.id.startswith("side:") and choices[tie.id] == "drop"]
+    if sides:
+        import side_kinds  # noqa: PLC0415
+        path = os.path.join(root, *OVERLAYS, "sides_hand.json")
+        side_kinds.drop_sides(path, set(sides), evidence)
+        written.append(path)
     return written
 
 
@@ -290,7 +324,7 @@ def write_spec(path: str, text: str, spec: dict) -> None:
         handle.write(json.dumps(spec, indent=indent, ensure_ascii=False) + "\n")
 
 
-def move_line(path: str, room: Room, to: list, evidence: str) -> None:
+def move_line(path: str, room: Room, to: list, evidence: str, chosen: str = "") -> None:
     """The spec line's `at` to the new middle; its evidence gains the move and the old place."""
     with open(path) as handle:
         text = handle.read()
@@ -299,16 +333,51 @@ def move_line(path: str, room: Room, to: list, evidence: str) -> None:
         if isinstance(entry, dict) and entry.get("room") == "map:" + room.id and not entry.get("frame"):
             was = list(entry["at"])
             entry["at"] = [float(value) for value in to]
-            entry["evidence"] = "%s MOVED %s (was %s, tools/place_by_hand.py move)." % (
-                entry.get("evidence", "").rstrip(), evidence.strip(), was)
+            entry["evidence"] = "%s MOVED %s (was %s, tools/place_by_hand.py move%s)." % (
+                entry.get("evidence", "").rstrip(), evidence.strip(), was, "; " + chosen if chosen else "")
     write_spec(path, text, spec)
 
 
-def report(found: list[Tie]) -> str:
-    order = {"shift": 0, "hand": 1, "travels": 2}
-    label = {"shift": "shift", "hand": "BY HAND", "travels": "travels"}
-    return "\n".join("  %-8s %s: %s" % (label[tie.kind], tie.where, tie.text)
-                     for tie in sorted(found, key=lambda tie: (order[tie.kind], tie.where)))
+def report(found: list[Tie], choices: dict[str, str] | None = None) -> str:
+    choices = choices or {}
+    return "\n".join("  %-34s %-6s %s: %s   [%s]" % (tie.id, choices.get(tie.id, "?"), tie.where, tie.text, "|".join(tie.can))
+                     for tie in found)
+
+
+def decide(found: list[Tie], carry: str = "", keep: str = "", drop: str = "") -> tuple[dict[str, str], list[str]]:
+    """The mover's choice per tie id, and the problems: an id named twice or unknown, a choice the tie does not allow,
+    a tie left undecided. `carry` may be "all": every tie that can be carried and is not kept or dropped."""
+    ids = {tie.id: tie for tie in found}
+    choices: dict[str, str] = {}
+    problems = []
+    for choice, said in (("keep", keep), ("drop", drop), ("carry", carry)):
+        for ident in [value.strip() for value in said.split(",") if value.strip()]:
+            if choice == "carry" and ident == "all":
+                for tie in found:
+                    if tie.id not in choices and "carry" in tie.can:
+                        choices[tie.id] = "carry"
+                continue
+            if ident not in ids:
+                problems.append("%s: no such tie" % ident)
+            elif ident in choices and choices[ident] != choice:
+                problems.append("%s: named for both %s and %s" % (ident, choices[ident], choice))
+            elif choice not in ids[ident].can:
+                problems.append("%s: cannot %s (%s)" % (ident, choice, "|".join(ids[ident].can)))
+            else:
+                choices[ident] = choice
+    undecided = [tie.id for tie in found if tie.id not in choices]
+    if undecided:
+        problems.append("undecided: %s (say --carry, --keep or --drop for each)" % ", ".join(undecided))
+    return choices, problems
+
+
+def chosen_text(choices: dict[str, str]) -> str:
+    parts = []
+    for choice, word in (("carry", "carried"), ("keep", "kept"), ("drop", "dropped")):
+        named = sorted(ident for ident, value in choices.items() if value == choice)
+        if named:
+            parts.append("%s: %s" % (word, ", ".join(named)))
+    return "; ".join(parts)
 
 
 def vector_of(rooms: list[Room], to: list | None, by: list | None) -> list[float]:
@@ -319,29 +388,30 @@ def vector_of(rooms: list[Room], to: list | None, by: list | None) -> list[float
     return [float(full[index]) - float((first + [0.0])[index]) for index in range(3)]
 
 
-def move(root: str, rooms: list[Room], vector, evidence: str, keys: dict[str, str], carry_ties: bool,
+def move(root: str, rooms: list[Room], vector, evidence: str, keys: dict[str, str], decisions: dict[str, str],
          dry_run: bool, out=print) -> tuple[int, list[Tie]]:
-    """List the ties; refuse (1) without --carry when any must shift or be read by hand; else carry and rewrite the
-    rooms' spec lines (the caller applies the specs). (exit code, ties)."""
+    """List the ties; refuse (1) while any is undecided or a choice does not fit; else carry and drop as decided and
+    rewrite the rooms' spec lines (the caller applies the specs). `decisions`: {"carry": "ID,..|all", "keep": .., "drop": ..}.
+    (exit code, ties)."""
     found = ties(root, rooms, keys)
+    choices, problems = decide(found, **decisions)
     out("tied to %s (moving by %s):" % (", ".join("map:" + room.id for room in rooms), vector))
-    out(report(found) or "  nothing")
-    blocking = [tie for tie in found if tie.kind in ("shift", "hand")]
+    out(report(found, choices) or "  nothing")
     if dry_run:
         return 0, found
-    if blocking and not carry_ties:
-        out("REFUSED: %d tied row(s) above would stay where the room was; move with --carry (shift rows move with it, "
-            "BY HAND rows are listed to be checked) or change them first" % len(blocking))
+    if problems:
+        out("REFUSED: " + "; ".join(problems))
         return 1, found
-    for path in carry(root, found, vector, {key: id for id, key in keys.items()}):
-        out("carried: %s" % os.path.relpath(path, root))
+    for path in act(root, found, choices, vector, evidence, {key: id for id, key in keys.items()}):
+        out("wrote: %s" % os.path.relpath(path, root))
+    chosen = chosen_text(choices)
     for room in rooms:
         to = [room.at[index] + vector[index] for index in range(2)] + [(room.at + [0.0])[2] + vector[2]]
-        move_line(room.spec, room, to, evidence)
+        move_line(room.spec, room, to, evidence, chosen)
         out("moved map:%s %s -> %s in %s" % (room.id, room.at, to, os.path.relpath(room.spec, root)))
-    hand = [tie for tie in found if tie.kind == "hand"]
-    if hand:
-        out("CHECK BY HAND after the apply (a side or a place no vector carries):\n" + report(hand))
+    sided = [tie for tie in found if tie.id.split(":")[0] in ("side", "reading") and choices[tie.id] != "drop"]
+    if sided:
+        out("LOOK after the apply: these say a side of a room that now faces something else:\n" + report(sided, choices))
     return 0, found
 
 
@@ -378,7 +448,8 @@ def main(arguments: list[str]) -> int:
             if any(facing(box, cell_box(Room(other, "", list(at), list(size)))) for box in boxes)} - set(ids)
     keys.update(place_by_hand.stable_keys(sorted(near, key=int)))
     vector = vector_of(rooms, numbers(flags["to"]) if "to" in flags else None, numbers(flags["by"]) if "by" in flags else None)
-    code, _ = move(ROOT, rooms, vector, flags["evidence"], keys, "carry" in flags, "dry-run" in flags)
+    decisions = {choice: flags.get(choice, "") for choice in CHOICES}
+    code, _ = move(ROOT, rooms, vector, flags["evidence"], keys, decisions, "dry-run" in flags)
     if code or "dry-run" in flags:
         return code
     for path in sorted({room.spec for room in rooms}):
@@ -389,7 +460,7 @@ def main(arguments: list[str]) -> int:
             place_by_hand.apply(spec, overlay, False)
         finally:
             os.unlink(overlay)
-    print("applied; run tools/place_by_hand.py check on the spec, and look at the BY HAND rows above")
+    print("applied; run tools/place_by_hand.py check on the spec, and look at the rows listed above")
     return 0
 
 

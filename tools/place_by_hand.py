@@ -8,8 +8,8 @@ the map-wide pass of FIX.52. Nothing of it runs at load time: what it writes are
     tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json] [--dry-run] [--force]
     tools/place_by_hand.py check tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json]
     tools/place_by_hand.py check --drift [SPEC]      # every spec of tools/place_by_hand/ (or SPEC): where it and the layer disagree
-    tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS [--carry] [--dry-run]   # tools/hand_move.py: a move
-                                                     # carries the river points, portals and rows tied to the room
+    tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS --carry=ID,..|all --keep=ID,.. --drop=ID,.. [--dry-run]
+                                                     # tools/hand_move.py: each tie to the room decided, or refused
 
 The layer is overlay schema 4 (FEAT.83, src/shared/map/space_schema.gd): a room's line in the world is its `position`, in a
 space its `local` ({"space": the space's id, "at", "was"}), a size made in a space says `"in": "local"`; a space names

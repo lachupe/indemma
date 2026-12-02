@@ -605,6 +605,37 @@ def add_line(path, name, kind, sides, evidence):
         f.write('\n')
 
 
+def remove_line(path, name):
+    """Take the hand line `name` out of the layer at `path` (the one writer of sides_hand.json, beside add_line())."""
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    data.get('lines', {}).pop(name, None)
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+
+
+def drop_sides(path, sides, evidence):
+    """Take `sides` ("<map room id> <direction>") out of the hand lines at `path`, through add_line() and remove_line(): a line
+    left with no side goes, one that keeps others is written again with what left it in its evidence (tools/hand_move.py --drop,
+    FIX.791). The names of the lines changed."""
+    with open(path, encoding='utf-8') as f:
+        lines = json.load(f).get('lines', {})
+    changed = []
+    for name, line in list(lines.items()):
+        gone = [side for side in line.get('sides', []) if side in sides]
+        if not gone:
+            continue
+        changed.append(name)
+        kept = [side for side in line['sides'] if side not in sides]
+        if kept:
+            add_line(path, name, line['kind'], kept,
+                     '%s Dropped %s: %s' % (line.get('evidence', '').rstrip(), ', '.join(gone), evidence))
+        else:
+            remove_line(path, name)
+    return changed
+
+
 def plan(mm, keys, words, drawn, land=None, water=({}, {}, None), hand=None):
     """The table's rooms and the report: every closed side of every OUTDOOR room, one kind per edge."""
     at_index = collections.defaultdict(list)
