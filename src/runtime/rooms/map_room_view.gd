@@ -884,12 +884,16 @@ func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
 func build_vertical_exit(direction: String) -> void:
 	var well := Node3D.new()
 	well.name = "Ascent" if direction == "up" else "Descent"
-	var anchor: Dictionary = anchors["exit:" + direction]
+	var ground: Node3D = RoomGroundFrame.ground_node(self)
+	# The floor it stands on, once, on its anchor (a cave shell's floor, FEAT.212; FIX.795 round 4): every reader of its height
+	# (RoomWays.reach_of(), its pieces, its lid, the ceiling) reads it there.
+	var anchor: Dictionary = CaveShellWays.on_floor(self, ground, anchors["exit:" + direction], direction)
+	anchors["exit:" + direction] = anchor
 	well.position = RoomLayout.point(anchor)
 	well.rotation.y = RoomLayout.exit_turn(direction, anchor)
 	# On the ground, at the land's scale (`ground`): the way meets the floor, the face it climbs and the room it leads
 	# to where they are drawn, and its anchor is a place of the ground's frame (MapWindow.in_ground()).
-	RoomGroundFrame.ground_node(self).add_child(well)
+	ground.add_child(well)
 	var stairs := Node3D.new()
 	stairs.name = "Pieces"
 	stairs.position = -RoomLayout.exit_pivot(direction)
@@ -899,7 +903,7 @@ func build_vertical_exit(direction: String) -> void:
 	# the one builder (WayBuilder), which says where its arrow stands.
 	var arrow: Label3D = way_arrow(direction)
 	arrow.position = WayBuilder.build(self, well, stairs, direction, anchor)
-	stairs.add_child(arrow); CaveShellWays.seat(self, RoomGroundFrame.ground_node(self), well, direction)   # FEAT.212: on the shell's own floor
+	stairs.add_child(arrow); CaveShellWays.seat(well, anchor)   # FEAT.212: on the shell's own floor
 
 ## Whether room `other` is laid out on the map this room is built from (WayBuilder: a way down to a room far below).
 func laid_out(other: String) -> bool:

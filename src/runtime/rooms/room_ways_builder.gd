@@ -717,7 +717,7 @@ class Mesher:
 	## Whether the ledge's rock keeps the normals its faces have (lit()): under rock, where the light is what the
 	## character carries, at its own height, and no sun from above.
 	var own_normals: bool = false
-	## How far the way goes up or down: see RoomWays.reach().
+	## How far the way goes up or down: see RoomWays.reach_of().
 	var height: float = Grid.LEVEL_HEIGHT
 
 	## The normal a face of the ledge's rock is lit by: RoomWaysBuilder.lit_normal() under the sky, which leans it up

@@ -715,12 +715,21 @@ static func beside_bridge(catalogue: MapCatalogue, river: String, bridge: String
 			return true
 	return false
 
-## How far a way reaches, up or down: a `reach` on the place wins (a way over the ground's rise, GroundWays, or a hand's
-## `place` for the way, RoomLayout.by_hand()), else a whole storey (reach()).
+## How far a way reaches, up or down, from the floor it stands on: a `reach` on the place wins (a way over the ground's rise,
+## GroundWays, or a hand's `place` for the way, RoomLayout.by_hand()), else a whole storey (reach()); less the rise of the floor
+## it was stood on (FLOOR_RISE: a cave shell's floor, CaveShellWays.on_floor()), so that it still ends where it ends (top_of()).
+## The ONE reader of a way's height (facts.json way.height): its pieces, its lid (hatch()), the ceiling's opening and the tests.
 static func reach_of(anchor: Dictionary, direction: String) -> float:
-	if anchor.has("reach"):
-		return maxf(float(anchor["reach"]), 0.3)
-	return reach(direction)
+	var whole: float = maxf(float(anchor["reach"]), 0.3) if anchor.has("reach") else reach(direction)
+	return maxf(whole - float(anchor.get(FLOOR_RISE, 0.0)), 0.3)
+
+## How high the top of a way up stands over its room's own floor (or how far down a way down goes): the floor it stands on and its reach
+## (reach_of()), the same wherever that floor rose.
+static func top_of(anchor: Dictionary, direction: String) -> float:
+	return float(anchor.get(FLOOR_RISE, 0.0)) + reach_of(anchor, direction)
+
+## The anchor key of how far over its room's own floor a way stands (FIX.795 round 4): set once, by CaveShellWays.on_floor().
+const FLOOR_RISE: String = "floor_rise"
 
 ## The way a climber faces on a way, in its frame, going up it or down it alike (review 2026-10-18 E13, 7854 Misty Mountains: "Up movement
 ## is animated with the backwards movement then"): the ladder, the rope, the rock. A way over the ground (GroundWays) faces its face,
@@ -884,7 +893,7 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 	var back: float = size.y / 2.0
 	var kind: String = str(anchor.get("way", ""))
 	if direction == "up":
-		var top: float = reach(direction) - 0.25
+		var top: float = reach_of(anchor, direction) - 0.25
 		match kind:
 			"winding":
 				return {"center": Vector3(0.0, top, -0.9), "size": Vector2(1.2, 1.0)}

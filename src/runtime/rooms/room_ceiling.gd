@@ -270,7 +270,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	# A way up on a side, to a raised room beside this one (MapElevation), opens the ceiling only where
 	# it climbs past it: a ramp half a storey up a cave stays under the rock.
 	if "up" in view.vertical_exits and view.anchors.has("exit:up") \
-			and RoomWays.reach_of(view.anchors["exit:up"], "up") > edge - 0.4:
+			and RoomWays.top_of(view.anchors["exit:up"], "up") > edge - 0.4:
 		room_hole = opening_for(RoomLayout.stairwell_rect("up", view.anchors["exit:up"]))
 	# Per side, how far down the ceiling has to be carried to meet a wall lower than its edge,
 	# or -1 where it meets the wall already or there is no wall to meet. See add_skirts().
