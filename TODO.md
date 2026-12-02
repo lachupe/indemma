@@ -11,6 +11,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 ## Verification and editor work first
 
 - [FIX.560](docs/tasks/backlog/fixes/FIX.560.md) A package's forced spec apply lets an older spec overwrite newer hand lines (castle keep, tent camp… (needs-verification, P0)
+- [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 
 ## Map edits and presentation checks
@@ -43,4 +44,4 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2635 records; blocked=7; done=1333; needs-decision=8; needs-review=6; needs-verification=34; open=1076; parked=17; superseded=154.
+Accounting: 2643 records; blocked=7; done=1333; needs-decision=8; needs-review=6; needs-verification=35; open=1083; parked=17; superseded=154.
