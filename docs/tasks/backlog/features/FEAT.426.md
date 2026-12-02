@@ -44,7 +44,12 @@ native.sh's own checks (NEEDED, GLIBC); otool -L on macOS; the Windows load chec
   static Qt Core universal (arm64;x86_64) and caches it, (2) builds libmume_core and the GDExtension against it,
   (3) checks otool -L (system frameworks only), lipo -archs (both halves), exported symbols (no Qt symbols leak:
   -fvisibility=hidden, an exported-symbols list), (4) loads the GDExtension in a headless Godot on the runner and runs
-  the core smokes (arm64 natively, x86_64 under Rosetta). Every failure is written down as found. The probe's price
+  the core smokes (arm64 natively, x86_64 under Rosetta). Every failure is written down as found.
+  (5) The user, 2026-12-02: "I'll get someone with mac hardware, no worries. Just thought a quick test if the launcher
+  starts and applocation starts wouldn't hurt". So the probe also exports the app bundle and on the runner: starts the
+  launcher headless against a local test server (install and switch, as the Wine runs did), then starts the game
+  headless for a few seconds (--quit-after); best effort, a windowed start with a screencapture picture (the runner may
+  have no Metal: a failure there is noted, not a blocker). Real-screen testing: a person with a Mac (the user finds one). The probe's price
   and result go to the user before the release job is built.
   Known risks to look at first: Apple clang vs GCC-isms; libc++ availability against the deployment target
   (std::format, std::filesystem); Qt Core's static frameworks (CoreFoundation, Foundation, IOKit, Security); Qt
