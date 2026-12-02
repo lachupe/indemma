@@ -123,6 +123,11 @@ var waits: Dictionary[String, String] = {}
 var _played: String = ""
 ## Create character's own step (FEAT.436): the list's parts hide while it shows.
 var creating: bool = false
+## FIX.776 A3: the list's page (everything under the head down to the list's foot) and the Create page are shown one at
+## a time; the Create page's problem stands under its field and its buttons in a foot of its own.
+var list_page := VBoxContainer.new()
+var list_foot: HBoxContainer
+var create_foot: HBoxContainer
 var create_title := HudStyle.text("Create a character", HudStyle.SMALL_SIZE, &"title")
 
 var title := HudStyle.text("Characters", HudStyle.WINDOW_SIZE, &"title")
@@ -272,21 +277,38 @@ func _init() -> void:
 	create_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	create_field.text_submitted.connect(func(_text: String) -> void: create_character())
 	create_field.text_changed.connect(func(_text: String) -> void: check_name())
+	create_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	create_row.add_child(create_field)
 	HudStyle.window_button(create_cancel, "Cancel", &"", hide_create)
-	create_row.add_child(create_cancel)
 	HudStyle.window_button(create_go, "Create character", &"primary", create_character)
-	create_row.add_child(create_go)
 	column.add_child(create_row)
 	# One foot action, Play [name] (FEAT.436); Refresh in its place while playing.
 	play_selected.name = "PlaySelected"
 	HudStyle.window_button(play_selected, "Play", &"primary", play_selection)
 	HudStyle.window_button(create_button, "Create character…", &"", show_create)
 	HudStyle.window_button(refresh_account, "Refresh", &"", send_account)
-	column.add_child(HudStyle.window_foot([refresh_account, play_selected] as Array[Button]))
+	list_foot = HudStyle.window_foot([refresh_account, play_selected] as Array[Button])
+	column.add_child(list_foot)
 	create_problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	create_problem.visible = false
 	column.add_child(create_problem)
+	column.move_child(create_problem, create_row.get_index() + 1)
+	create_foot = HudStyle.window_foot([create_cancel, create_go] as Array[Button])
+	create_foot.name = "CreateFoot"
+	create_foot.visible = false
+	column.add_child(create_foot)
+	# The list's page: every part between the head and the Create title, moved into one box shown or hidden whole.
+	list_page.name = "ListPage"
+	list_page.add_theme_constant_override("separation", column.get_theme_constant("separation"))
+	var parts: Array[Node] = []
+	for at: int in range(1, create_title.get_index()):
+		# MUME's notice stays on both pages: a name MUME refuses is said there while Create shows.
+		if column.get_child(at) != notice:
+			parts.append(column.get_child(at))
+	column.add_child(list_page)
+	column.move_child(list_page, 1)
+	for part: Node in parts:
+		part.reparent(list_page, false)
 	build_sorts()
 
 ## Listens to MMapper's packages on `router` and speaks through `sender`, (text: String) -> bool.
@@ -396,8 +418,9 @@ func update_visible() -> void:
 	var show: bool = (game in MENU_WORDS or viewing) and not dismissed and not held
 	for part: Control in [sort_row, info_selected, play_selected, create_button]:
 		part.visible = not viewing and not creating
-	for part: Control in [header.get_parent(), rows_scroll, details_panel]:
-		part.visible = not creating
+	list_page.visible = not creating
+	list_foot.visible = not creating
+	create_foot.visible = creating
 	refresh_account.visible = viewing
 	viewing_line.visible = viewing
 	viewing_line.text = viewing_words()

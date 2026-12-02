@@ -101,3 +101,8 @@ Implemented: nothing
 Validation: none
 Next action: take each with the next slice touching its window, or in bundles by window after FIX.772
 Blockers / unverified: every finding read from code, none run
+A3 (branch fix/776-create-step): the character select shows one page at a time -- the list's page (everything from the
+  account line to the info panel, in one box: list_page) or Create's -- so no list part is left over while Create
+  shows; MUME's notice stays on both pages; Create's problem stands right under its field and its Cancel and Create
+  in a foot of their own (create_foot, through window_foot). Tests: account_screen_smoke, the other account smokes,
+  window_frame_smoke.
