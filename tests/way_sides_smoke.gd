@@ -43,6 +43,11 @@ func run() -> void:
 	check(float(sizes["trollish"]["height"]) > float(sizes["mannish"]["height"]) and float(sizes["hobbit"]["height"]) < float(sizes["mannish"]["height"]),
 		"A troll's door stands taller than a man's, a hobbit's lower: %s" % [sizes])
 	check(is_equal_approx(float(sizes["numenorean"]["height"]), FolkSize.door_least("dunedain")), "A Numenorean kit's door is the Dunedain's")
+	# A room that wears a look and no kit (a hobbit's timber, a troll's rough rock: WallKitRule.built_of()) is sized by its culture.
+	var smial: Dictionary = secret.duplicate(true)
+	smial["kit_a"] = {"kit": "", "look": "timber", "family": "worked", "culture": "hobbit"}
+	check(is_equal_approx(float(WaySides.row(layout, smial)["faces"]["a"]["window"]["height"]), FolkSize.door_least("hobbit")),
+		"A hobbit's room with no kit has a hobbit's door")
 	var told: Dictionary = secret.duplicate(true)
 	told["door"]["described"] = true
 	var open_row: Dictionary = WaySides.row(layout, told)
