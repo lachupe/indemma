@@ -355,6 +355,11 @@
      "pattern": "\\b(side_reached|model_reach)\\b",
      "known": [],
      "removed_by": "FEAT.271 plot phase A (decision 9 by spans)"
+    },
+    {
+     "pattern": "\\bgem_box\\(",
+     "known": [],
+     "removed_by": "MAPEDIT.1322 (a gem's taker is what it stands: its model, ring and parts, never its socket's rectangle)"
     }
    ],
    "guards": [
