@@ -93,8 +93,8 @@
 				"map:8469 down": {
 					"look": "none",
 					"at": [
-						457.0,
-						-52.4
+						456.4,
+						-53.0
 					],
 					"size": [
 						0.3,
@@ -102,7 +102,7 @@
 					]
 				}
 			},
-			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"Preferably with a waterfall below\"): Under the Waterfall 8468 (INDOORS) an instance entered by Above a Waterfall 8469's way down, hidden behind the falling water: no Portal drawn, the fall's dark opening behind its curtain the only hint (as MAPEDIT.25's Rushing Torrent behind the Glanduin's falls). Undo: drop this entry"
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"Preferably with a waterfall below\"): Under the Waterfall 8468 (INDOORS) an instance entered by Above a Waterfall 8469's way down, hidden behind the falling water: no Portal drawn, the fall's dark opening behind its curtain the only hint (as MAPEDIT.25's Rushing Torrent behind the Glanduin's falls). Undo: drop this entry MAPEDIT.1119 (2026-12-02): 8469 moved one west of 8467, so the hidden way down sits behind the fall on 8469's east side (456.4,-53.0), as it sat behind the old south-side fall at 457,-52.4."
 		},
 		"space:tunnel-through-a-mountain": {
 			"name": "Tunnel through a Mountain",

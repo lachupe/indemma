@@ -18978,13 +18978,13 @@
 		},
 		"space:under-the-waterfall": {
 			"display": "instance",
-			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"Preferably with a waterfall below\"): Under the Waterfall 8468 (INDOORS) an instance entered by Above a Waterfall 8469's way down, hidden behind the falling water: no Portal drawn, the fall's dark opening behind its curtain the only hint (as MAPEDIT.25's Rushing Torrent behind the Glanduin's falls). Undo: drop this entry (the user, 2026-10-25 (MAPEDIT.74: \"It's okay, but it seems there is more space to the north now\")) (tools/place_by_hand.py, mapedit74-waterfall)",
+			"evidence": "MAPEDIT.74 (the user, 2026-10-25: \"Preferably with a waterfall below\"): Under the Waterfall 8468 (INDOORS) an instance entered by Above a Waterfall 8469's way down, hidden behind the falling water: no Portal drawn, the fall's dark opening behind its curtain the only hint (as MAPEDIT.25's Rushing Torrent behind the Glanduin's falls). Undo: drop this entry (the user, 2026-10-25 (MAPEDIT.74: \"It's okay, but it seems there is more space to the north now\")) (tools/place_by_hand.py, mapedit74-waterfall); MAPEDIT.74 (the user, 2026-10-25: \"Preferably with a waterfall below\"): Under the Waterfall 8468 (INDOORS) an instance entered by Above a Waterfall 8469's way down, hidden behind the falling water: no Portal drawn, the fall's dark opening behind its curtain the only hint (as MAPEDIT.25's Rushing Torrent behind the Glanduin's falls). Undo: drop this entry MAPEDIT.1119 (2026-12-02): 8469 moved one west of 8467, so the hidden way down sits behind the fall on 8469's east side (456.4,-53.0), as it sat behind the old south-side fall at 457,-52.4. (the user, 2026-10-25 (MAPEDIT.74: \"It's okay, but it seems there is more space to the north now\")) (tools/place_by_hand.py, mapedit74-waterfall)",
 			"front": "mume:14209402 down",
 			"kind": "cave",
 			"name": "Under the Waterfall",
 			"number": 1446,
 			"origin": "hand",
-			"portals": {"mume:14209402 down": {"at": [457.0, -52.4], "look": "none", "size": [0.3, 0.3]}},
+			"portals": {"mume:14209402 down": {"at": [456.4, -53.0], "look": "none", "size": [0.3, 0.3]}},
 			"rooms": ["mume:13560506"]
 		},
 		"space:underground-cave": {

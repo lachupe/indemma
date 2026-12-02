@@ -23,7 +23,7 @@
 				],
 				[
 					455.0,
-					-52.3
+					-52.25
 				],
 				[
 					456.1,
@@ -42,20 +42,20 @@
 					-52.95
 				],
 				[
-					457.75,
-					-52.7
+					457.6,
+					-52.55
 				],
 				[
-					458.5,
-					-52.5
+					458.0,
+					-52.25
 				],
 				[
 					459.5,
-					-52.4
+					-52.25
 				],
 				[
 					460.5,
-					-52.3
+					-52.25
 				],
 				[
 					461.5,
@@ -63,7 +63,7 @@
 				]
 			],
 			"width": 0.5,
-			"reason": "the river below the Sparkling Spring 8470 and the Waterfall 8469, 8467 (MAPEDIT.52): the spring, the water above the waterfall and the pool under it lie in the cells the instance of 8466, 8464, 8467, 8469, 8470, 8471 leaves; it flows down the land east along their former row (the land falls 77, 66, 64, 62, 58, 56, 47, 38 over cells 454 to 461) to the river that runs at 466,-55 (classes: water 200 at 465-469, -55..-56); review 22 (the user, 2026-10-17): the course now starts at the outflow of the lake 8487-8489 (452.5,-51.5), which is raised as high as its neighbours allow (land_hand.json LK.1), and falls east as a canyon: its bed the running minimum of the lake's level and the land less 7, a half width of 1.6 units, walls rising 1.4 a unit MAPEDIT.75 (the user, 2026-10-19: \"RV.1 sinks into the rock at the foot of the High Pass wall and the spring at 8433 is where it comes out\"): the course no longer runs south-east over the High Pass trail (8345, 8295/8296) to the water at 466,-55; it ends at 461.5,-52.25 under the wall north of the trail, where it sinks; was [[460.5, -52.25], [462.0, -53.0], [464.0, -54.5], [465.5, -55.3]]. MAPEDIT.74 (the user, 2026-10-25: \"8469 and 8470 probably can also be added to the world, right in proper spots. Preferably with a waterfall below\"): 8466, 8464, 8467, 8463, 8469 and 8470 stand in the world again in rows -53 and -52; the course passes A Sparkling Spring 8470 and Above a Waterfall 8469, falls south over their side into the pool of Bottom of the Waterfall 8467 (readings.json waterfall 8469 top, 8467 foot), and runs on east along the north of 8466 and 8464 to where it sinks; was [[452.5, -51.5], [453.0, -52.0], [453.75, -52.25], [455.0, -52.25], [457.0, -52.25], [460.5, -52.25], [461.5, -52.25]].",
+			"reason": "the river below the Sparkling Spring 8470 and the Waterfall 8469, 8467 (MAPEDIT.52): the spring, the water above the waterfall and the pool under it lie in the cells the instance of 8466, 8464, 8467, 8469, 8470, 8471 leaves; it flows down the land east along their former row (the land falls 77, 66, 64, 62, 58, 56, 47, 38 over cells 454 to 461) to the river that runs at 466,-55 (classes: water 200 at 465-469, -55..-56); review 22 (the user, 2026-10-17): the course now starts at the outflow of the lake 8487-8489 (452.5,-51.5), which is raised as high as its neighbours allow (land_hand.json LK.1), and falls east as a canyon: its bed the running minimum of the lake's level and the land less 7, a half width of 1.6 units, walls rising 1.4 a unit MAPEDIT.75 (the user, 2026-10-19: \"RV.1 sinks into the rock at the foot of the High Pass wall and the spring at 8433 is where it comes out\"): the course no longer runs south-east over the High Pass trail (8345, 8295/8296) to the water at 466,-55; it ends at 461.5,-52.25 under the wall north of the trail, where it sinks; was [[460.5, -52.25], [462.0, -53.0], [464.0, -54.5], [465.5, -55.3]]. MAPEDIT.74 (the user, 2026-10-25: \"8469 and 8470 probably can also be added to the world, right in proper spots. Preferably with a waterfall below\"): 8466, 8464, 8467, 8463, 8469 and 8470 stand in the world again in rows -53 and -52; the course passes A Sparkling Spring 8470 and Above a Waterfall 8469, falls south over their side into the pool of Bottom of the Waterfall 8467 (readings.json waterfall 8469 top, 8467 foot), and runs on east along the north of 8466 and 8464 to where it sinks; was [[452.5, -51.5], [453.0, -52.0], [453.75, -52.25], [455.0, -52.25], [457.0, -52.25], [460.5, -52.25], [461.5, -52.25]]. MAPEDIT.1119 (the user, 2026-12-02: \"The river has to flow north of it ... Check if any other rooms of this same path ... all are on the southern part of the river\"): Above a Waterfall 8469 moved one west of 8467, freeing the cells north of 8470, 8469 and 8467; past the pool of 8467 the course keeps to the north row (y -52.25, its bank on the line between the rows) so Perilous Path 8466 and On the Side of a Mountain 8464 stay wholly south of it; the point north of A Sparkling Spring 8470 from -52.3 to -52.25, so its bank stays off 8470; it passes the south half of A Deep Valley 8463; was [[457.75, -52.7], [458.5, -52.5], [459.5, -52.4], [460.5, -52.3], [461.5, -52.25]].",
 			"author": "the user, 2026-10-17 (\"And below all those rooms, there should be a river flowing! like below 8470\"), the course chosen by the land and the rooms' words by the step-4 integrator",
 			"made": "2026-10-17",
 			"request": "MAPEDIT.52",

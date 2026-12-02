@@ -108,5 +108,17 @@ tools/place_by_hand/mapedit74_waterfall.json (the spec that owns both lines): Ab
 stays exactly one west of 8469 (the user 2026-10-19) and is "1 more south" (this request, made at 8470). The old cell north
 of 8467 is left to the river. River RV.1 and the waterfall readings are not touched (the user: "stays where it is").
 `place_by_hand.py check`: the same 10 pre-existing instance-front notes as before the move, none new.
-Look at after the bake: 8467's waterfall still stands on its north side (its reading names 8469 as the top across the
-south side of 8469; if the fall is gone, its top reading moves to the river cell, not to 8469).
+Second pass the same day (the user: "Check if any other rooms of this same path (west, room below, west south etc) ... all are on
+the southern part of the river ... the river ... still flows from west to east with no issues or closures and ... a waterfall in
+the close vicinity of the moved room"):
+- Every room of the path stands wholly south of RV.1: 8470 (455,-53), 8469 (456,-53), 8466, 8464 and the trail below (8274 and
+  8275-8280); 8471 and 8468 are instances, their ways in on 8470's south side and inside 8469. 8467 holds the pool the river
+  falls into (by design). Before this pass the course cut 0.3 of a cell into Perilous Path 8466 and its bank touched 8464 and
+  8470: rivers_hand.json RV.1 now keeps y -52.25 past the pool (its bank on the line between the rows) and -52.25 north of 8470.
+- RV.1 runs west to east (every point east of the one before), from the lake 8487's outflow to where it sinks at 461.5. Main's
+  bake stops its water at about x 456.7, where 8469 stood in its way: to see after the package bake (data/world/water.json, the
+  RV.1 pieces reach 461.5).
+- The waterfall: readings.json now has the fall across 8469's east side into 8467 (top east, foot west) and Under the Waterfall's
+  hidden way down moved with 8469 (456.4,-53.0, behind the fall). tests/waterfalls_smoke.gd --census on this branch: "fall 8469
+  (Above a Waterfall) -> 8467: drop 14.16".
+Look at after the bake: the fall between 8469 and 8467, and the river unbroken north of 8470-8464.
