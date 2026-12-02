@@ -193,6 +193,6 @@
 	"entrance_models.FARM_WORDS": "(?i)\\b(?:farm\\w*|homestead|croft)\\b",
 	"entrance_models.BARN_WORDS": "(?i)\\b(?:barns?|stables?|stalls?|hay|paddock|byres?|granary|crop)\\b",
 	"entrance_models.INN_WORDS": "(?i)\\b(?:inns?|tavern|pub|alehouse|hall|mansion|manor|guildhall)\\b",
-	"entrance_models.CABIN_WORDS": "(?i)\\b(?:lodge|cabin|huts?|cot|cottage|woodm[ae]n\\w*|woodsm[ae]n\\w*|hunter\\w*|trapper\\w*|herder\\w*|goatherd\\w*|bee-?keeper\\w*|homes?|abode|dwelling|house)\\b",
+	"entrance_models.CABIN_WORDS": "(?i)\\b(?:lodge|cabin|huts?|cot|cottage|woodm[ae]n\\w*|woodsm[ae]n\\w*|hunter\\w*|trapper\\w*|herder\\w*|goatherd\\w*|bee-?keeper\\w*)\\b",
 	"entrance_models.SHELTER_WORDS": "(?i)\\b(?:shelter|sheds?|shacks?|hovels?|kennels?|sty|sties|lean-?to|outhouse|store|storage|storeroom|warehouse|hideout|hideaway|armou?ry|workshop|smithy|forge|butchery)\\b"
 }

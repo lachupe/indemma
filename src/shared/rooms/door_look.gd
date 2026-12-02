@@ -818,7 +818,8 @@ static func entrance_model_of(facts: Dictionary) -> String:
 		var chosen: String = entrance_model(icon, kind, dark, evil, region, name, words)
 		# No small cottage stands in a city's street (FEAT.116, ADR 0128; the verifier, 2026-11-26: a three-gabled cottage in Tharbad's yard
 		# by 11565): the icon's own house shape, at the footprint's size, stands instead (PortalIcon.build_house()).
-		return "" if chosen == "cottage" and bool(facts.get("city", false)) else chosen
+		# nor a house the words name no family for (house_look()'s fallback by people): the city draws its own houses
+		return "" if chosen in CITY_OWN_SHAPE and bool(facts.get("city", false)) else chosen
 	if not icon.is_empty() and fort_gate(kind, name, inside, outside):
 		return "evil" if entrance_model("gate", "keep", dark, evil, region, name, words) == "evil" else FORT_GATE
 	return ""
@@ -858,6 +859,8 @@ const EVIL_REGIONS: Array[String] = ["angmar", "dol_guldur", "goblin_caves", "is
 const WHITE_TOWER_REGIONS: Array[String] = ["grey_havens", "lindon", "rivendell", "lorien", "valinor"]
 ## The icons of a house: a ruin of one is a ruined house, not an arch (house_look()).
 const HOUSE_ICONS: Array[String] = ["house", "hut"]
+## The fallback looks a house in a city's street does not take (ADR 0128): it keeps its own shape (PortalIcon.build_house()).
+const CITY_OWN_SHAPE: Array[String] = ["cottage", "cabin"]
 ## Where a house with no word of its own is a town's house (the two-storey timber pieces, look `cottage`).
 const TOWN_REGIONS: Array[String] = ["bree"]
 ## The Dunlendings' land: a house with no word of its own is their round house.
