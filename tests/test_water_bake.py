@@ -721,6 +721,23 @@ class HeldFloorsStayUp(unittest.TestCase):
         self.assertAlmostEqual(level["1"], 10.27, places=2)
 
 
+    def test_a_block_of_water_is_no_lake_under_a_held_floor(self):
+        """MAPEDIT.903: a 2x2 block of river rooms held at 2.8 beside water at -0.37 (a spread under LAKE_SPREAD) was one lake at its lowest
+        floor; the hand's floors stay, as the river's rule keeps them. A lake the hand names stays a lake."""
+        cells = {"1": (0, 0), "2": (1, 0), "3": (0, 1), "4": (1, 1), "5": (2, 0), "6": (2, 1)}
+        rooms = {i: {"terrain": "WATER", "name": "Entrenched Meander", "rect": (x, y, 1, 1), "cx": x + 0.5, "cy": y + 0.5} for i, (x, y) in cells.items()}
+        floor = {"1": 2.8, "2": 2.8, "3": 2.8, "4": 2.8, "5": -0.37, "6": -0.37}
+        links = [("1", "2"), ("1", "3"), ("2", "4"), ("3", "4"), ("2", "5"), ("4", "6"), ("5", "6")]
+        reaches, reach_of = wb.room_reaches(rooms, dict(floor), links, set(), [])
+        self.assertAlmostEqual(reaches[reach_of["1"]]["level"], -0.37, places=1, msg="without the hand: one lake at its lowest floor")
+        reaches, reach_of = wb.room_reaches(rooms, dict(floor), links, set(), [], held={"1", "2", "3", "4"})
+        level = {i: reaches[k]["level"] for i, k in reach_of.items()}
+        for i in ("1", "2", "3", "4"):
+            self.assertAlmostEqual(level[i], 2.8, places=1, msg="%s keeps the hand's floor" % i)
+        reaches, reach_of = wb.room_reaches(rooms, dict(floor), links, set(cells), [], held={"1", "2", "3", "4"})
+        self.assertEqual(reaches[reach_of["1"]]["kind"], "lake", "a lake the hand names stays one")
+
+
 class CourseDropsWhereItWouldOverflow(unittest.TestCase):
     """A hand course's water (water_bake.course_stretches()) stands no more than DROP_MOST over the lowest ground across it: where the ground
     falls away under a stretch the water drops (the user, 2026-11-03: "Rivers must be dropped, where they overflow", not banks raised

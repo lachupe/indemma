@@ -293,10 +293,13 @@ def _walk_profile(P, from_hi, hi, lo, rec):
     return out
 
 
-def lake_bodies(rooms, floor, links, hand):
+def lake_bodies(rooms, floor, links, hand, held=None):
     """The lakes: the hand's (`hand`, a set of rooms), 2x2 blocks of water, a room of water alone (a pond), joined side by side into one flat body
-    each, unless its floors spread more than LAKE_SPREAD and its words name no lake (a wide river down a slope: a river's rooms). Returns
-    [(members sorted, kind "lake" or "shallow")]; a body's level is its lowest floor (room_reaches())."""
+    each, unless its floors spread more than LAKE_SPREAD and its words name no lake (a wide river down a slope: a river's rooms), or its lowest
+    floor lies more than HELD_SHORT under a floor the hand holds (`held`) and no hand names it a lake: a river's rooms then too, which the river
+    rule keeps at the hand's floors (FIX.308; MAPEDIT.903: Rivendell's Bruinen stated at 2.8 above its next fall spread 3.2 with the reach
+    under it, and the block's lake took the stated rooms down to -0.37). Returns [(members sorted, kind "lake" or "shallow")]; a body's level
+    is its lowest floor (room_reaches())."""
     ids = sorted(rooms, key=int)
     nbrs = collections.defaultdict(set)
     for a, b in links:
@@ -326,6 +329,8 @@ def lake_bodies(rooms, floor, links, hand):
         f = [floor[i] for i in m]
         named = any(LAKE_NAMES.search(rooms[i].get("name", "")) for i in m) or any(i in hand for i in m)
         if len(m) > 1 and max(f) - min(f) > LAKE_SPREAD and not named:
+            continue
+        if not any(i in hand for i in m) and any(floor[i] - min(f) > HELD_SHORT for i in m if i in (held or ())):
             continue
         out.append((m, "shallow" if all(rooms[i]["terrain"] == "SHALLOW" for i in m) else "lake"))
     return out
@@ -389,7 +394,7 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
     Returns (reaches [{level, rooms, kind ("shallow_lake" for a lake of shallows), course, flow, sea (the sea's water)}], reach_of)."""
     ids = sorted(rooms, key=int)
     reaches, reach_of = [], {}
-    for m, kind in lake_bodies(rooms, floor, links, hand):
+    for m, kind in lake_bodies(rooms, floor, links, hand, held):
         reaches.append({"level": float(f16(min(floor[i] for i in m))), "rooms": m, "kind": "shallow_lake" if kind == "shallow" else "lake",
                         "course": None, "flow": np.zeros(2)})
         for i in m:
