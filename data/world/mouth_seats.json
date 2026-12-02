@@ -529,20 +529,16 @@
 			3.6,
 			0.0
 		],
+		"7079:south": [
+			3.7,
+			0.0
+		],
 		"71268:west": [
 			-1.5,
 			0.0
 		],
 		"7255:east": [
 			2.9,
-			0.0
-		],
-		"7285:east": [
-			1.8,
-			0.0
-		],
-		"7325:south": [
-			0.0,
 			0.0
 		],
 		"738:west": [
@@ -676,10 +672,6 @@
 		"98938:south": [
 			1.0,
 			2.0
-		],
-		"99965:east": [
-			3.7,
-			0.0
 		]
 	},
 	"band": [
@@ -774,7 +766,6 @@
 		"6326:north",
 		"6455:north",
 		"6556:south",
-		"7325:south",
 		"7498:north",
 		"7535:north",
 		"8107:north",
@@ -855,6 +846,7 @@
 		"110468:east": "2119:3353-3354 2120:3350-3351 2120:3353-3354 2121:3350-3354 2122:3349-3354 2123:3349-3354 2124:3349-3354 2125:3350-3354 2126:3350-3354 2127:3353-3354 2128:3353-3354",
 		"110495:south": "2181:3425-3429 2182:3424-3430 2183:3424-3432 2184:3424-3432 2185:3423-3433 2186:3423-3432",
 		"110553:east": "2159:3352-3354 2160:3351-3354 2161:3351-3354 2161:3355-3356 2162:3350-3354 2163:3349-3354 2164:3349-3354 2165:3349-3354 2166:3350-3354 2167:3351-3352 2167:3353-3354 2168:3353-3354",
+		"110813:south": "2707:6052-6053 2708:6050-6055 2709:6049-6055 2710:6049-6055 2711:6049-6055",
 		"110944:west": "2497:6559-6560 2498:6558-6560 2499:6558-6560 2500:6557-6560 2501:6557-6560 2502:6557-6560 2503:6557-6560 2504:6559-6561",
 		"11111:north": "2596:4528-4536 2597:4528-4536 2598:4527-4536 2599:4527-4537 2600:4527-4529 2600:4530-4533 2600:4534-4538",
 		"11111:south": "2607:4531-4536 2608:4528-4536 2609:4528-4536 2610:4528-4535 2611:4529-4534 2612:4529-4534 2613:4529-4535 2614:4529-4535",
@@ -1017,6 +1009,7 @@
 		"13667:south": "2981:5488-5493 2982:5488-5496 2983:5488-5496 2984:5488-5496 2985:5489-5497",
 		"13688:east": "3032:5542-5544 3032:5548-5550 3033:5542-5551 3034:5542-5551 3035:5541-5548 3036:5541-5548 3037:5541-5548 3038:5541-5548 3039:5543-5544",
 		"13696:west": "3057:5516-5520 3058:5516-5520 3059:5516-5521 3060:5516-5521 3061:5516-5521 3062:5516-5521",
+		"13774:north": "3072:5445-5447 3073:5446-5447",
 		"13879:east": "3088:5400-5403 3089:5399-5404 3090:5399-5404 3091:5399-5404 3092:5399-5404 3093:5399-5404 3094:5400-5404 3095:5400-5404",
 		"13935:south": "3135:5423-5424 3135:5426-5432 3136:5424-5433 3137:5424-5431 3138:5424-5431 3139:5424-5431 3140:5425-5431 3141:5425-5431 3142:5425-5431",
 		"1393:east": "2096:3415-3416 2097:3416-3420 2098:3416-3420 2099:3415-3419 2100:3415-3419 2101:3418-3420 2102:3418-3419",
@@ -1073,6 +1066,7 @@
 		"18170:east": "3480:5471-5475 3481:5471-5479 3482:5472-5479 3483:5471-5479 3484:5471-5479 3485:5471-5479 3486:5472-5479 3487:5471-5476",
 		"18258:east": "3456:5600-5602 3457:5600-5603 3458:5599-5603 3459:5599-5603 3460:5599-5603 3461:5599-5602 3462:5599-5602 3463:5600-5602 3464:5599-5601",
 		"18258:north": "3453:5598-5600 3454:5592-5600 3455:5592-5600 3456:5592-5597",
+		"18265:west": "3458:5584-5586 3459:5584-5587 3460:5584-5586 3461:5584-5586",
 		"18384:north": "3346:5555-5557 3347:5553-5560 3348:5553-5561 3349:5552-5561 3350:5552-5562 3351:5552-5562 3352:5553-5561 3353:5553-5560 3354:5555-5559",
 		"18463:west": "3319:5548-5550 3320:5546-5554 3321:5546-5554 3322:5546-5554 3323:5546-5555 3324:5546-5555 3325:5546-5555 3326:5546-5555 3327:5546-5547 3327:5549-5555",
 		"18518:north": "3256:5616-5623 3257:5616-5619 3257:5622-5624 3258:5616-5624 3259:5616-5624 3260:5616-5619 3260:5620-5624 3261:5616-5619 3261:5621-5624 3262:5616-5618 3262:5622-5624 3263:5616-5617 3263:5623-5624 3264:5616-5617 3265:5616-5617 3265:5623-5624 3266:5622-5624",
@@ -1159,15 +1153,14 @@
 		"648:south": "1863:3248-3250 1863:3253-3257 1864:3249-3258 1865:3249-3258 1866:3249-3257 1867:3249-3257 1868:3250-3258",
 		"6556:south": "2045:5659-5661 2045:5662-5663 2046:5657-5664 2047:5657-5664 2048:5657-5663 2049:5655-5665",
 		"6777:west": "1982:5837-5840 1983:5839-5841 1984:5836-5840 1985:5835-5842 1986:5835-5842 1987:5834-5843 1988:5835-5843 1989:5834-5843 1990:5834-5843 1991:5833-5839 1991:5842-5843 1992:5834-5838",
+		"7079:south": "2013:6025-6028 2014:6024-6030 2015:6023-6031 2016:6022-6032 2017:6022-6032 2018:6022-6032 2019:6023-6032 2020:6024-6031 2021:6026-6030",
 		"71268:west": "1965:6646-6647 1966:6645-6649 1967:6644-6650 1968:6643-6651 1969:6643-6652 1970:6643-6651 1971:6643-6650 1972:6643-6646 1972:6647-6650 1973:6643-6646 1973:6647-6650 1974:6643-6646 1974:6647-6650 1975:6643-6650 1976:6645-6650 1977:6646-6649",
 		"7255:east": "2064:6174-6180 2065:6174-6180 2066:6174-6180 2067:6174-6181 2068:6174-6181 2069:6173-6180 2070:6174-6179 2071:6174-6179",
-		"7285:east": "2062:6086-6088 2063:6086-6091 2064:6085-6093 2065:6085-6093 2066:6086-6094 2067:6085-6094 2068:6085-6094 2069:6086-6093 2070:6086-6092 2071:6086-6091",
-		"7325:south": "2085:6003-6007 2086:6000-6008 2087:6000-6008 2088:6000-6008 2089:5999-6009 2090:5999-6004",
 		"7333:east": "2088:6039-6042 2088:6043-6045 2089:6040-6047 2090:6040-6047 2091:6039-6047 2092:6039-6047 2093:6040-6047 2094:6040-6047 2095:6040-6043",
 		"7366:south": "2023:6095-6100 2023:6103-6104 2024:6095-6105 2025:6095-6104 2026:6095-6104 2027:6096-6104 2028:6096-6103",
 		"738:west": "1872:3213-3216 1873:3211-3219 1874:3211-3218 1875:3211-3219 1876:3211-3218 1877:3211-3218 1878:3211-3217 1879:3214-3217",
 		"7436:south": "1981:6178-6184 1982:6177-6185 1983:6177-6185 1984:6177-6185 1985:6177-6186 1986:6177-6183 1986:6184-6186 1987:6177-6186 1988:6177-6185",
-		"7498:north": "2093:5971-5975 2094:5967-5977 2095:5969-5975 2096:5969-5975 2097:5969-5976 2098:5971-5973",
+		"7498:north": "2094:5967-5977 2095:5969-5975 2096:5969-5975 2097:5969-5976 2098:5971-5973",
 		"7535:north": "1918:6039-6049 1919:6040-6048 1920:6040-6048 1921:6040-6048 1922:6042-6045",
 		"7630:north": "1876:6177-6179 1876:6180-6183 1877:6176-6184 1878:6176-6184 1879:6176-6184 1880:6176-6184 1881:6178-6184 1882:6180-6181",
 		"7642:north": "1867:6257-6264 1868:6256-6264 1869:6256-6264 1870:6256-6264 1871:6256-6264 1872:6256-6261 1872:6263-6265",
@@ -1226,8 +1219,7 @@
 		"99025:north": "2044:4305-4310 2045:4305-4311 2046:4305-4312 2047:4304-4312 2048:4303-4306 2048:4307-4311",
 		"9904:north": "1765:6953-6954 1766:6952-6960 1767:6952-6960 1768:6952-6958 1768:6959-6961",
 		"99313:north": "2777:4881-4883 2777:4885-4887 2778:4881-4887 2779:4881-4887 2780:4880-4887 2781:4880-4887 2782:4880-4887 2783:4881-4888 2784:4882-4886",
-		"9944:west": "1880:6942-6943 1881:6942-6945 1882:6942-6944 1883:6942-6945 1884:6942-6945 1885:6942-6944 1886:6942-6945",
-		"99965:east": "2079:6097-6099 2080:6094-6101 2081:6093-6102 2082:6093-6102 2083:6093-6102 2084:6093-6102 2085:6094-6102 2086:6094-6102 2087:6096-6101 2088:6097-6100"
+		"9944:west": "1880:6942-6943 1881:6942-6945 1882:6942-6944 1883:6942-6945 1884:6942-6945 1885:6942-6944 1886:6942-6945"
 	},
 	"canyon": {
 		"101888:east": {
@@ -1525,10 +1517,9 @@
 		"6777:west": "1991:5842-5843",
 		"71268:west": "1972:6647-6648 1973:6647-6648 1974:6647-6648",
 		"7255:east": "2071:6174-6179",
-		"7325:south": "2089:6006-6007 2089:6008-6009",
 		"738:west": "1879:3216-3217",
 		"7436:south": "1981:6183-6184 1982:6184-6185 1983:6184-6185 1984:6184-6185",
-		"7498:north": "2094:5967-5968",
+		"7498:north": "2094:5967-5977 2097:5975-5976",
 		"7535:north": "1918:6039-6049 1919:6040-6041 1920:6047-6048 1921:6040-6041",
 		"7630:north": "1876:6177-6179 1876:6180-6183 1877:6176-6184 1878:6176-6177 1878:6183-6184 1879:6176-6177 1879:6183-6184 1880:6183-6184",
 		"7933:north": "1800:6272-6273",
@@ -1690,13 +1681,12 @@
 		"6455:north": "2056:5649-5656 2056:5666-5671 2057:5649-5656 2057:5665-5671 2058:5649-5651 2058:5654-5656 2058:5665-5671 2059:5649-5651 2059:5654-5656 2059:5664-5667 2060:5649-5651 2060:5654-5667 2061:5649-5651 2061:5654-5666 2062:5649-5650 2062:5653-5666 2062:5669-5671 2063:5649-5650 2063:5653-5666 2063:5669-5671 2064:5654-5659 2064:5661-5666 2064:5669-5671 2065:5662-5663 2066:5662-5663",
 		"6556:south": "2046:5658-5662 2047:5658-5662",
 		"6777:west": "1982:5837-5840 1983:5839-5841 1984:5836-5840 1985:5835-5841 1986:5835-5841 1987:5834-5839 1988:5835-5838 1989:5834-5840 1990:5834-5840 1991:5833-5839 1992:5834-5838",
+		"7079:south": "2015:6023-6027 2015:6029-6031 2016:6022-6027 2016:6029-6032 2017:6022-6027 2017:6029-6032 2018:6022-6032 2019:6023-6032 2020:6024-6031 2021:6026-6030",
 		"71268:west": "1965:6646-6647 1966:6645-6649 1967:6644-6650 1968:6643-6651 1969:6643-6651 1970:6643-6649 1971:6643-6648 1972:6643-6646 1973:6643-6646 1973:6648-6649 1974:6643-6646 1974:6648-6650 1975:6643-6650 1976:6645-6650 1977:6646-6649",
 		"7255:east": "2057:6176-6179 2057:6182-6184 2058:6182-6183 2064:6177-6180 2065:6177-6180 2066:6177-6180 2067:6174-6175 2067:6178-6181 2068:6178-6181 2069:6177-6181 2070:6177-6181",
-		"7285:east": "2062:6086-6088 2063:6086-6091 2064:6086-6093 2065:6087-6093 2066:6087-6094 2067:6089-6094 2068:6089-6094 2069:6087-6093 2070:6087-6092 2071:6087-6091",
-		"7325:south": "2087:5993-5996 2087:6001-6002 2087:6006-6007 2088:5993-5994 2088:6000-6008 2088:6014-6015 2089:5999-6006 2089:6007-6008 2090:5999-6004 2094:6014-6015 2095:5993-5994 2095:6009-6015",
 		"738:west": "1872:3213-3216 1873:3211-3217 1874:3211-3217 1875:3211-3214 1876:3211-3214 1877:3211-3217 1878:3211-3217 1879:3214-3216",
 		"7436:south": "1984:6177-6178 1985:6177-6186 1986:6176-6186 1987:6176-6186 1988:6176-6186 1989:6175-6186 1990:6174-6186 1991:6174-6186 1992:6175-6182 1992:6184-6185 1993:6179-6180 1994:6179-6181",
-		"7498:north": "2088:5982-5983 2093:5971-5975 2094:5968-5977 2095:5969-5975 2096:5967-5968 2096:5970-5971 2096:5973-5974",
+		"7498:north": "2095:5969-5975 2096:5967-5968 2096:5970-5971 2096:5973-5974",
 		"7535:north": "1919:6041-6048 1920:6040-6041",
 		"7630:north": "1880:6178-6182 1881:6178-6183",
 		"7933:north": "1786:6277-6283 1794:6275-6277 1795:6273-6279 1795:6283-6286 1796:6273-6279 1796:6282-6286 1797:6273-6279 1797:6282-6286 1798:6273-6275 1798:6277-6279 1798:6282-6286 1799:6273-6275 1799:6277-6279 1799:6282-6286 1800:6274-6275 1800:6277-6279 1800:6284-6285",
@@ -1726,8 +1716,7 @@
 		"97582:east": "2768:6519-6523 2769:6520-6521 2770:6518-6521 2771:6518-6521 2772:6518-6521 2773:6518-6521 2774:6518-6522 2775:6520-6523 2776:6521-6523",
 		"98212:south": "2791:6552-6553 2792:6552-6560 2793:6551-6561 2794:6552-6557",
 		"98277:south": "2742:6561-6566 2743:6561-6566 2744:6560-6568 2745:6559-6562 2745:6563-6564 2745:6567-6569",
-		"98938:south": "2600:6579-6580 2600:6582-6585 2601:6578-6586 2602:6584-6586",
-		"99965:east": "2079:6097-6099 2080:6096-6101 2081:6095-6102 2082:6095-6102 2083:6098-6102 2084:6098-6102 2085:6095-6102 2086:6095-6102 2087:6096-6101 2088:6097-6100"
+		"98938:south": "2600:6579-6580 2600:6582-6585 2601:6578-6586 2602:6584-6586"
 	},
 	"unlaid": {
 		"10139:south": "raised alone on flat land",
@@ -1848,9 +1837,10 @@
 		"6923:north": "the room has no plate on the land",
 		"6923:west": "the room has no plate on the land",
 		"693:east": "raised alone on flat land",
-		"7079:south": "raised alone on flat land",
 		"7270:north": "raised alone on flat land",
+		"7285:east": "raised alone on flat land",
 		"7315:north": "the room has no plate on the land",
+		"7325:south": "raised alone on flat land",
 		"7349:south": "under a bridge",
 		"7645:north": "raised alone on flat land",
 		"780:west": "raised alone on flat land",
@@ -1869,6 +1859,7 @@
 		"9601:west": "raised alone on flat land",
 		"96294:north": "would tear the land",
 		"9904:south": "raised alone on flat land",
+		"99965:east": "raised alone on flat land",
 		"99973:west": "the room has no plate on the land"
 	},
 	"tilted": [
@@ -1884,7 +1875,6 @@
 		"14265:east",
 		"15158:north",
 		"6057:north",
-		"7285:east",
 		"7630:north",
 		"7972:north",
 		"8100:east",
@@ -3036,6 +3026,14 @@
 			"open": true,
 			"leaf": "next_cave_door_rockslab"
 		},
+		"7079:south": {
+			"bare": [
+				5.0,
+				2.4
+			],
+			"open": true,
+			"leaf": "next_cave_door_rockslab"
+		},
 		"71268:west": {
 			"model": "way_cave_mouth_narrow",
 			"scale": [
@@ -3046,23 +3044,6 @@
 			"leaf": "next_cave_door_rockslab"
 		},
 		"7255:east": {
-			"model": "p1_natural_rock_arch",
-			"scale": [
-				1.091,
-				0.88,
-				1.091
-			],
-			"leaf": "next_cave_door_rockslab"
-		},
-		"7285:east": {
-			"bare": [
-				5.0,
-				2.4
-			],
-			"open": true,
-			"leaf": "next_cave_door_rockslab"
-		},
-		"7325:south": {
 			"model": "p1_natural_rock_arch",
 			"scale": [
 				1.091,
@@ -3356,14 +3337,6 @@
 				0.88,
 				1.091
 			],
-			"leaf": "next_cave_door_rockslab"
-		},
-		"99965:east": {
-			"bare": [
-				5.0,
-				2.4
-			],
-			"open": true,
 			"leaf": "next_cave_door_rockslab"
 		}
 	},
@@ -3919,13 +3892,16 @@
 		"110813:south": {
 			"piece": "hut",
 			"along": 0.0,
-			"width": 7.0,
-			"depth": 6.0,
+			"width": 6.12,
+			"depth": 5.25,
 			"culture": "mannish",
 			"state": "abandoned",
-			"no_ground": "no spot outside its doorway along the side: another's land under it (a walk, water or a stand area); nor inside against the wall: another's land under it (a walk, a door or a stand area)",
-			"laid": false,
-			"why": "another's land under it (a walk, water or a stand area); nor inside against the wall: another's land under it (a walk, a door or a stand area)"
+			"fill_most": 0.8,
+			"cut_most": 0.06,
+			"inside": true,
+			"back": 2.25,
+			"outside": "another's land under it (a walk, water or a stand area)",
+			"laid": true
 		},
 		"110944:west": {
 			"piece": "house",
@@ -4640,9 +4616,9 @@
 				"depth": 10.38,
 				"width": 10.4
 			},
-			"no_ground": "no spot outside its doorway along the side: another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4 deep fits between",
+			"no_ground": "no spot outside its doorway along the side: another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4.0 deep fits between",
 			"laid": false,
-			"why": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4 deep fits between"
+			"why": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4.0 deep fits between"
 		},
 		"115237:south": {
 			"piece": "gate",
@@ -5549,6 +5525,21 @@
 			},
 			"laid": true
 		},
+		"13774:north": {
+			"piece": "house",
+			"along": 3.0,
+			"slid": 3.0,
+			"width": 3.85,
+			"depth": 2.1,
+			"culture": "",
+			"state": "",
+			"fill_most": 0.0,
+			"cut_most": 1.43,
+			"inside": true,
+			"back": 0.25,
+			"outside": "another's land under it (a walk, water or a stand area)",
+			"laid": true
+		},
 		"13879:east": {
 			"piece": "hut",
 			"along": 0.0,
@@ -6062,13 +6053,16 @@
 			"depth": 2.1,
 			"culture": "rohan",
 			"state": "worn",
+			"fill_most": 0.5,
+			"cut_most": 0.0,
 			"hand": {
 				"width": 3.85,
 				"depth": 2.1
 			},
-			"no_ground": "no spot outside its doorway along the side: another's land under it (a walk, water or a stand area); nor inside against the wall: no footprint",
-			"laid": false,
-			"why": "another's land under it (a walk, water or a stand area); nor inside against the wall: no footprint"
+			"inside": true,
+			"back": 2.25,
+			"outside": "another's land under it (a walk, water or a stand area)",
+			"laid": true
 		},
 		"1838:east": {
 			"piece": "tower",
@@ -6371,9 +6365,8 @@
 			"depth": 8.0,
 			"culture": "elven",
 			"state": "intact",
-			"no_ground": "no spot outside its doorway along the side: another's land under it (a walk, water or a stand area); nor inside against the wall: water under the model",
-			"laid": false,
-			"why": "another's land under it (a walk, water or a stand area); nor inside against the wall: water under the model"
+			"outside": "another's land under it (a walk, water or a stand area); nor inside against the wall: water under the model",
+			"laid": false
 		},
 		"2148:south": {
 			"piece": "chapel",
@@ -7022,7 +7015,7 @@
 			"depth": 2.1,
 			"culture": "",
 			"state": "",
-			"fill_most": 0.38,
+			"fill_most": 0.34,
 			"cut_most": 0.0,
 			"laid": true
 		},
@@ -7049,8 +7042,8 @@
 			"tall": 7.0,
 			"culture": "mannish",
 			"state": "",
-			"fill_most": 0.57,
-			"cut_most": 0.0,
+			"fill_most": 0.98,
+			"cut_most": 0.32,
 			"hand": {
 				"depth": 11.2,
 				"width": 6.43
@@ -7064,8 +7057,8 @@
 			"depth": 8.7,
 			"culture": "orc",
 			"state": "",
-			"fill_most": 1.2,
-			"cut_most": 1.26,
+			"fill_most": 1.19,
+			"cut_most": 1.25,
 			"hand": {
 				"along": -1.0,
 				"depth": 8.7,
@@ -7390,9 +7383,9 @@
 				"depth": 5.63,
 				"width": 7.2
 			},
-			"no_ground": "no spot outside its doorway along the side: another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4 deep fits between",
+			"no_ground": "no spot outside its doorway along the side: another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4.0 deep fits between",
 			"laid": false,
-			"why": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4 deep fits between"
+			"why": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4.0 deep fits between"
 		},
 		"97492:south": {
 			"piece": "gate",
@@ -7684,14 +7677,13 @@
 		"117669:north": "the room has no plate on the land",
 		"117670:north": "the room has no plate on the land",
 		"117928:east": "the room has no plate on the land",
-		"118083:south": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 0.4 from its side: no house 4 deep fits between",
+		"118083:south": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 0.4 from its side: no house 4.0 deep fits between",
 		"119052:east": "the room has no plate on the land",
 		"119060:west": "the room has no plate on the land",
 		"120782:east": "the room has no plate on the land",
-		"13774:north": "another's land under it (a walk, water or a stand area); nor inside against the wall: no footprint",
 		"14018:north": "another's land under it (a walk, water or a stand area); nor inside against the wall: water under the model",
 		"14400:north": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 14409",
-		"14425:west": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4 deep fits between",
+		"14425:west": "another's land under it (a walk, water or a stand area); nor inside against the wall: the room's core lies 1.0 from its side: no house 4.0 deep fits between",
 		"1608:west": "the room has no plate on the land",
 		"16292:west": "another's land under it (a walk, water or a stand area); nor inside against the wall: water under the model",
 		"1645:south": "the room has no plate on the land",
