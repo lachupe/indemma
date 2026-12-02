@@ -516,7 +516,7 @@ static func empty() -> Dictionary:
 ##   model_rim  with footing "cut": the height of the top of the model's own banks over its bottom, a share of its
 ##              height (0..1)
 ##   walls      what its rooms' indoor walls are for, where their words state no wall of their own (SPACE_WALLS, FIX.793 S2a):
-##              "dungeon", a dungeon, prison, crypt or cellar, drawn in the dungeon kit (WallKitRule.indoor_of()); unsaid, its
+##              "dungeon", a dungeon, prison, crypt or cellar, drawn in the dungeon kit (WallKitRule.built_of()); unsaid, its
 ##              builders' indoor wall
 ##   kind       what kind of place it is (SPACE_KINDS, S-15): a hand's word over the rules' (the Last Bridge Fortress, a keep); "wreck", a ship's
 ##              wreck lying on a sea bed (ShipModel.wreck_pieces(), MAPEDIT.6)

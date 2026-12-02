@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.797"
 ---
 
 # FIX.526 — The Moria-gate stone used as every rock-wall way in; set high on the slope with nothing beyond (113001 Rocky Deadend)
@@ -63,3 +64,9 @@ Implemented: nothing
 Validation: none
 Next action: find what picks the Moria-gate stone for "inlay west: boulder stone" and count its rooms
 Blockers / unverified: the source
+
+## Covered by FIX.797 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.797, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.797's proof must cover: when FIX.797 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

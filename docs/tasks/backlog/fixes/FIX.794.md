@@ -277,3 +277,9 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-62, request 07f4b7ee7c92bb0b456c838a38e7204a, 2026-12-01 22:11, room A Hidden Tunnel (101110): "Exit norht is half covered with walls. door opens, but the wall doesnt."; picture <keep>/finds/request-pictures/07f4b7ee7c92bb0b456c838a38e7204a.webp.
 - REQ-79, request 49aec538768a3bef6ac0bd1626b95132, 2026-12-01 22:42, room End of Animal Track (13189): "This entrance lacks a door"; picture <keep>/finds/request-pictures/49aec538768a3bef6ac0bd1626b95132.webp.
 - REQ-86, request f3e5ca718eaa9fb895d2058bb33b0661, 2026-12-01 23:38, room Dark Dry Cave (8438): "The cave has no opening to the south. there is a clean exit without a doorleaf or so, but nothing"; picture <keep>/finds/request-pictures/f3e5ca718eaa9fb895d2058bb33b0661.webp.
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.794"`); its proof checks each one's acceptance:
+
+- FIX.512: Doors and exits: census of every way, every class fixed at its source

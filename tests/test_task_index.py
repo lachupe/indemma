@@ -31,6 +31,14 @@ class CompactListTest(unittest.TestCase):
         self.assertIn("2 P0/open-P1 of 5 records", text)
         self.assertIn("P2 open 1", text)
 
+    def test_covered_p1_listed_apart(self):
+        covered = dict(row("FIX.7"), covered_by="FIX.794")
+        rows = [row("FIX.1"), covered, row("FIX.3", "P2")]
+        text = task_index.compact_list(rows)
+        self.assertNotIn("FIX.7\t", text)
+        self.assertIn("1 open P1 covered by root tickets: FIX.794 FIX.7", text)
+        self.assertIn("1 P0/open-P1 of 3 records; 1 other active", text)
+
     def test_limit_adds_a_pointer(self):
         rows = [row(f"FIX.{n}") for n in range(1, 8)]
         lines = task_index.compact_list(rows, limit=3).splitlines()

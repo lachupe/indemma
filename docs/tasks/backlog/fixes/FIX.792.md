@@ -200,3 +200,9 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-61, request ba029f6b953b278ba7d34a029229437c, 2026-12-01 22:10, room On a Rocky Hilltop (5925): "What are this flying round things? pointing mouse at them states a boulder"; picture <keep>/finds/request-pictures/ba029f6b953b278ba7d34a029229437c.webp.
 - REQ-65, request 8405e673061d5d74f6cd5a8f7bc6b7f7, 2026-12-01 22:18, room Hidden Camp (15690): "WTF is this flying wall? How does it happen? Why?"; picture <keep>/finds/request-pictures/8405e673061d5d74f6cd5a8f7bc6b7f7.webp.
 - REQ-71, request d5d929b138e336f36bcb7cf281efa9d1, 2026-12-01 22:26, room On the Bank of a River (118834): "The bridge is flying in the air. put some ground below its contact with the room!"; picture <keep>/finds/request-pictures/d5d929b138e336f36bcb7cf281efa9d1.webp.
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.792"`); its proof checks each one's acceptance:
+
+- FIX.596: Verifier red: Ground and heights disagree: room_ground() against resolve(), piers off the grid, water floors, 

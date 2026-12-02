@@ -738,6 +738,9 @@ func hash_of(path: String, file_named: String) -> String:
 		chunks += 1
 		if chunks % HASH_CHUNKS_PER_FRAME == 0:
 			await LauncherSource.next_frame()
+	# Closed here, not when the paused function's frame is freed: Windows refuses to rename an open file, and the caller
+	# renames this one at once (FIX.760: every file hashed over several frames was refused under Wine).
+	file.close()
 	return context.finish().hex_encode()
 
 
@@ -825,8 +828,7 @@ static func process_named(pid: int, name: String) -> bool:
 		return true
 	var output: Array = []
 	if OS.has_feature("windows"):
-		OS.execute("tasklist", ["/FI", "PID eq %d" % pid, "/NH", "/FO", "CSV"], output)
-		return output.is_empty() or str(output[0]).to_lower().contains("\"%s\"" % name.to_lower())
+		return windows_image(pid) == name.to_lower()
 	if OS.execute("ps", ["-o", "comm=", "-p", str(pid)], output) != 0 or output.is_empty():
 		return true
 	var comm: String = str(output[0]).strip_edges()
@@ -834,13 +836,30 @@ static func process_named(pid: int, name: String) -> bool:
 
 
 ## Whether process `pid` lives (OS.is_process_running knows only this process's children): /proc off Windows, the
-## task list on Windows (FIX.760 checks it there).
+## task list on Windows.
 static func process_alive(pid: int) -> bool:
 	if OS.has_feature("windows"):
-		var output: Array = []
-		OS.execute("tasklist", ["/FI", "PID eq %d" % pid, "/NH"], output)
-		return not output.is_empty() and (" %d " % pid) in str(output[0])
+		return not windows_image(pid).is_empty()
 	return DirAccess.dir_exists_absolute("/proc/%d" % pid)
+
+
+## The executable name (lower case) of Windows process `pid` from the whole task list, "" when no process has that
+## number or the list cannot be read. The list is read whole and searched here: tasklist's own filter
+## (/FI "PID eq N") printed nothing under Wine even for a live process (FIX.760), which made a running game look gone.
+static func windows_image(pid: int) -> String:
+	var output: Array = []
+	if OS.execute("tasklist", ["/NH", "/FO", "CSV"], output) != 0 or output.is_empty():
+		return ""
+	return image_in_task_list(str(output[0]), pid)
+
+
+## The image name of `pid` in tasklist's CSV text (`"name.exe","1234","Console","1","15,940 K"` a line), "" if absent.
+static func image_in_task_list(text: String, pid: int) -> String:
+	for line: String in text.split("\n", false):
+		var cells: PackedStringArray = line.strip_edges().trim_prefix("\"").trim_suffix("\"").split("\",\"")
+		if cells.size() >= 2 and cells[1].strip_edges() == str(pid):
+			return cells[0].strip_edges().to_lower()
+	return ""
 
 
 func _unlock() -> void:
