@@ -81,3 +81,12 @@ Blockers / unverified: whether a red needs a bake to show its fix
   and kind == fence checks go; a gate leaf hangs in the way.
 - Slice 2 (open): palisade_gate() / palisade_side() yield to the ring for a CITY room whose own side sentence names a wall; the ring's kind as
   shared data the bake writes and the GDScript reads (one source, the coordinator 2026-12-02), so 3933-3935 east show the city wall.
+- 2026-12-02 (package house785 failed at the release's side-frames verify: 20 T8 "enclosure does not run 3 units"): slice 1's yield also took
+  the side's run where the ring left a hole: a palisade ring's gate (the Dunlending camps, a-burnt-down-house) and a stone ring's way into a
+  place entered apart (`into`: the ring ran whole and clear() took two whole modules out of the way's corridor, 102572 N a hole 7.7 wide
+  beside a way 2.9 wide; Fornost's 3851 W, 108503 E; Tharbad 11507 S at GATE 7.0). Fixed at the source: the yield is a stone ring's only;
+  a stone ring's gate (into a place apart too) is cut as wide as the clear way plus a module's overlap and GATE_EDGE each side (no gatehouse,
+  no gate model), so its flank modules stand clear of the corridor (T3) and run to its frame (T8); T8 reads the ring's flank pieces of the
+  side (its `apart` key) as the way's run. Reproduced and checked with the side stage on house785's own world
+  (<storage>/release-keep/20261202-043619.1FNO/land): before 20 failures in frames, after 0 (T0-T9 0, exit 0); 3902 west: no ruin course
+  and no breach, the ring's 4 modules either side of the gate.
