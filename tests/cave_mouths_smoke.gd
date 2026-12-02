@@ -29,6 +29,23 @@ func run() -> void:
 	await real_map()
 	end_test(1 if failed else 0)
 
+## FIX.548, 106051 W (re-picture 2026-12-02): a cave whose hand names a mouth model (MouthFrame.mouth_model(): a row of the frames or the
+## free rocks) never draws it raw over its footprint (a big arch turned sideways, the forest seen through it): it is drawn as its mouth,
+## the laid frame or, where the bake laid no pocket, the small closed rock (CaveMouth.build_cave()). Any other hand model stands as before.
+func hand_mouth_model_is_a_mouth() -> void:
+	var free: Dictionary = MouthFrame.row_of(CaveMouth.FREE_FRAMES[0])
+	check(not free.is_empty() and MouthFrame.mouth_model(str(free.get("path", ""))), "The free rock's file is a mouth model: %s" % [free.get("path")])
+	check(not MouthFrame.mouth_model("res://assets/props/not_a_mouth.glb") and not MouthFrame.mouth_model(""), "Another file is no mouth model")
+	if free.is_empty() or not ResourceLoader.exists(str(free["path"])):
+		return
+	var holder := Node3D.new()
+	root.add_child(holder)
+	var icon := PortalIcon.new()
+	holder.add_child(icon)
+	icon.build({"icon": "cave", "model": str(free["path"]), "id": &"space:made-up"}, {})
+	check(labelled(icon, "Model").is_empty(), "A cave's hand mouth model is not drawn raw over its footprint")
+	holder.free()
+
 ## The bake's pocket ends POCKET_BACK behind the inset's front (bake/mouth_land.py POCKET_DEPTH 0.65 behind the seat, the front
 ## CaveMouth.SEAT_FRONT before it): its cut face is drawn there within half a crossing step of the cuts (CUT_HALF, 2 units / 8 / 2).
 const POCKET_BACK: float = 0.6 - 0.2 + 0.25 - CaveMouth.SEAT_FRONT
@@ -157,6 +174,7 @@ func ramp_rule() -> void:
 	plain.free()
 
 func made_up() -> void:
+	hand_mouth_model_is_a_mouth()
 	tones_muted()
 	hill_is_hump()
 	leaves_fit()

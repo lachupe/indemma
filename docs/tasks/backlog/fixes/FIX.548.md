@@ -140,3 +140,14 @@ fix/mouth-hills-305: HILLS_ON_FLAT = False again (knoll_lift() stays behind it);
 small closed rock, before any bare opening is tried: 118877 E and the 6 others the census lists (106051 W, 106433 W, 2034 S, 2547 N,
 7285 E, 99965 E). The 4 other low bare openings stay as they are (counted). Rule test:
 tests/test_mouth_relief.py HillsOff.test_a_hillside_way_on_land_too_low_for_a_bare_opening_is_the_closed_rock.
+
+## Re-picture 2026-12-02: 106051 W (fixed on fix/mouth-hills-305)
+
+The re-picture (<storage>/caves/mouth-305b/sheet.png): 118877 E, 2034 S and 7285 E pass (the small closed rock reads natural). 106051 W
+failed: a big free-standing rock arch, the forest seen straight through it, no rock behind, no dark mouth. Not the knob: the hand's
+`model` for the place (MAPEDIT.1049, Rock_Entrance_Free_Dark, the free rock's own file) drawn raw by PortalIcon.build_model() over the
+footprint, at the footprint's size and without its row's turn and dark; before, the laid bare opening's mound hid it. At the source: a
+cave's hand model that is a mouth model (MouthFrame.mouth_model(): a row of mouth_frames.json or free_mouths.json) is never drawn raw;
+the cave is drawn as its mouth (CaveMouth.build_cave(): the laid frame, or the small closed rock, the same model at its own size, where
+no pocket is laid). Other hand models (115363 E's rockspire) stand as before. Rule check: tests/cave_mouths_smoke.gd
+hand_mouth_model_is_a_mouth().

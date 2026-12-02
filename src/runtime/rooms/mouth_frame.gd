@@ -53,6 +53,19 @@ static func row_of(id: String) -> Dictionary:
 			return row
 	return {}
 
+## Whether the model file `path` is one of the mouth models (a row of MOUTH_FRAMES or FREE_MOUTHS, by its `path`): drawn only as a mouth,
+## by its row (build(): its turn, its dark, its scale to the opening), never as a raw model of the place (FIX.548, 106051 W: a hand's
+## Rock_Entrance_Free_Dark on a way the bake left unlaid stood as a big arch turned sideways, the forest seen straight through it).
+static func mouth_model(path: String) -> bool:
+	if path.is_empty():
+		return false
+	for file: String in [MOUTH_FRAMES, FREE_MOUTHS]:
+		var doc: Variant = JsonFile.cached(file)
+		for row: Variant in ((doc as Dictionary).get("frames", []) as Array) if doc is Dictionary else []:
+			if row is Dictionary and str((row as Dictionary).get("path", "")) == path:
+				return true
+	return false
+
 ## The kind of the frame models of dressed stone (bake/mouth_frames.py DWARVEN_KIND): drawn in the rock's colour whatever face they are set in.
 const DRESSED_KIND: String = "dwarven"
 
