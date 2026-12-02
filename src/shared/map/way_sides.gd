@@ -105,11 +105,15 @@ static func door_window(e: Dictionary, door: Dictionary) -> Array:
 	var folk: String = folk_of(e, door)
 	return [FolkSize.door_narrowest(folk), FolkSize.door_least(folk)]
 
-## The folk whose door it is: the kit word of the face the door hangs on (its `face`, else a), as FolkSize reads it ("numenorean" is
-## dunedain, "elven_house" elven); "" (the file's default row) where the face has no kit or the word names no folk.
+## The folk whose door it is: the culture of the room on the face the door hangs on (its `face`, else a; KitFace.room_kit()'s `culture`:
+## "hobbit", "trollish" ...), else its kit word ("numenorean" is dunedain, "elven_house" elven), as FolkSize reads them; "" (the file's
+## default row) where neither names a folk.
 static func folk_of(e: Dictionary, door: Dictionary) -> String:
 	var f: String = str(door.get("face", "a")) if door.get("face") in ["a", "b"] else "a"
 	var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
+	var by_culture: String = FolkSize.folk_of(str(wear.get("culture", "")))
+	if not by_culture.is_empty():
+		return by_culture
 	var word: String = str(wear.get("kit", ""))
 	var folk: String = FolkSize.folk_of(word)
 	return folk if not folk.is_empty() else FolkSize.folk_of(word.get_slice("_", 0))
