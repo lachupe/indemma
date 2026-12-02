@@ -142,3 +142,12 @@ lava_smoke (116601, 116613): the cause was not the build order (RoomBuild.begin 
 The sheet sampled the floor every 2 units, and the cave field's floor every 1 unit (CaveRoomField.STEP), so between two sheet
 points a step of the shell's floor left the lava 0.9 over the floor at one probe and 0.003 over it at another. The sheet now
 lays its points at the field's own step where the room has one. lava_smoke: ok, 200 checks.
+
+### Slice buildings (2026-12-03, fix/buildings-746, UI Fixes)
+
+buildings_smoke: 2427 East of Hobbiton's read archway (props reading rr-7, `x:north` archway; neither room's words name one)
+stood in the way into the smial 2431 and reached 0.25 into its turf, which never lifts (MapRoof.lift()). A hobbit's hill or
+a house model is its own front with its own door (Settlements.turf_house(), MAPEDIT.907: no wall, no doorway); EdgeWays now
+gives its way no arch either. NEEDS BAKE (the edge table): preview bake edges,sides for 2427/2431, buildings_smoke ok
+(nearest piece 0.15 under a lid). Left, not failing the smoke: "Bake miss: room 87 side east" (87 End of the Worn Trail, the
+ornate archway east into the tower 758), a separate edge-table miss.
