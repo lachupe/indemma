@@ -68,3 +68,6 @@ X2 decided (the user, 2026-12-02, asked "Play now anyway: … should it offer it
   condition that the commands (the command line and the movement keys) and the transcript work while the world is
   still loading; to be built with the Play hold (ADR 0209), with a test that sends a command and reads MUME's reply
   before the world is up.
+P1 (branch fix/772-profile-delete): "Move X aside?" keeps the profile it named (asked_slug) and moves that one aside,
+  whatever is selected by then; selecting another profile closes the question; while it asks the keyboard is on Keep it,
+  so Enter keeps the profile instead of Continuing. Tests: profiles_smoke (move_aside_checks).
