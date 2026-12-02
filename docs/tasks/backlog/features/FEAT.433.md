@@ -1,11 +1,12 @@
 ---
 id: "FEAT.433"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "aed458f61 2026-12-01"
 ---
 
 # FEAT.433 — Shared window states: pending, error, empty and selected, with a receipt beside the action
@@ -80,3 +81,11 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/window-states-433
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Loot, give, shop and inn: a receipt beside the button shows what happened; the buttons wait while one is pending.
+
+Still open: the guild, skills and trophies windows report on the status line only (FEAT.434).

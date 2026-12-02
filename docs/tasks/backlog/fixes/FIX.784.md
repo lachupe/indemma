@@ -1,11 +1,12 @@
 ---
 id: "FIX.784"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "0e49b9910 2026-12-01"
 ---
 
 # FIX.784 — Launcher hardening: base 404 offline, one read deadline, failed writes, the spare key (review 2026-12-01 F10-F12, F15)
@@ -55,3 +56,9 @@ it". The spare's private file was deleted from keep/release-signing/ at 21:29 af
 keep/release-signing/spare-fingerprints.txt (private file sha256 8875fe72..., public key DER sha256 790197a9...; both
 built-in public keys match the files). The main key signs and the launcher's own verify accepts it (checked 21:26).
 F15 done.
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Launcher: with the update server unreachable and a whole install, the game starts offline.

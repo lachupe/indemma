@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1052"
 kind: "mapedit"
-status: "done"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Not done.
 
 Left 2026-11-19: needs a hand-layer edit: making 108895 an instance leaves MAPEDIT.63's world position line for it (519,-80, spec mapedit63-mirkwood) stale, which counts as lost. The place_by_hand tool cannot take another spec's line out (a dropped line is put back), and layout_hand.json is not edited by hand in this pack. Once the coordinator takes the line out by hand, the instance is space {rooms [108895], display instance, icon cave, front 106628 east}. Visual acceptance: pending.
+
+## Reopened 2026-12-02 (FIX.791 step 7)
+
+Its last outcome said "Not done.", yet it was closed as done. A ticket that was not done stays open.

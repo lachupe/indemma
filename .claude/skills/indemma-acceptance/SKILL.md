@@ -14,7 +14,7 @@ description: >-
 Runs: the coordinator's session (it owns git and the landing); never delegated ([agent workflow](../../../docs/agent-workflow.md)).
 
 Tool: `tools/accept.py` (its header has every rule); stages: `tools/task_index.py` STAGES and [pipeline](../../../docs/tasks/pipeline.md);
-pictures before the page: skill indemma-verify-tickets.
+pictures before the page: skill indemma-verify-tickets. Each row shows the player's picture when asking beside the pictures the fix was passed on (both kept with the ticket in keep/finds/, FIX.791 step 6).
 
 ## The one rule (2026-12-01)
 

@@ -40,6 +40,7 @@ def cell_texels(x, y, box, texels):
 FINE = 8                               # fine points to a cell: the one owner (the client's WorldTerrain mirrors it)
 UNIT = 2.0                             # world units between two fine points (WaterSheet.UNIT)
 CELL_UNITS = 16.0                      # world units across a cell (Grid.CELL_SIZE) = FINE * UNIT
+LEVEL_HEIGHT = 4.6                     # a storey's height (Grid.LEVEL_HEIGHT): the bake's one home of it (FIX.800 step 4)
 RECIPE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world", "bake.json")
 BAND_OF_KIND = (0, 2, 1, 1)            # flat, slope, steep, cliff: points of band
 SIDE_LETTERS = "FSTC"

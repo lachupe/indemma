@@ -65,7 +65,7 @@ from bake import paths as store_paths  # noqa: E402
 ROOT = pr.ROOT
 OVERLAYS = os.path.join(ROOT, 'data', 'overlays')
 SMALL = 10          # batch B: a place of at most this many rooms
-STOREY = 4.6        # Grid.LEVEL_HEIGHT
+from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT)
 LIFTED = 0.5        # a room raised more than this over another on its spot stands over it (the smallest miniature's storey is 1.0)
 
 # A quote that itself says the sky the line gives the room: under the ground, under a roof, under the sky.

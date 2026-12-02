@@ -296,14 +296,10 @@ def ticket_brief(row: dict, text: str) -> dict:
 
 def request_picture(text: str) -> str:
     """The player's picture when asking, kept with the ticket (tools/finds.py, FIX.791 step 5), as a path on this machine;
-    empty when the ticket has none or this machine does not hold keep/."""
-    match = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
-    if not match:
-        return ""
-    sys.path.insert(0, str(ROOT))
-    from bake import paths  # noqa: PLC0415
-    path = Path(paths.keep()) / match[1]
-    return str(path) if path.is_file() else ""
+    empty when the ticket has none or this machine does not hold keep/. Read by finds.kept_pictures(), its one reader."""
+    import finds  # noqa: PLC0415
+    found = finds.kept_pictures(text)["request"]
+    return str(found) if found else ""
 
 
 def views_for(ident: str, room: str, sides: list[str]) -> list[tuple[str, str]]:
@@ -526,6 +522,71 @@ def changed_of(index: dict, ident: str) -> bool | None:
     return room_changes.changed(ident)
 
 
+def reload_row(root: Path, ident: str) -> dict:
+    return next(r for r in task_index.load(root) if r["id"] == ident)
+
+
+# FIX.791 step 10: verify keeps up. Each landing queues its own `Fixes:` ids (tools/land_stages.py move() calls
+# queue_landing()); `capture --queue` takes the oldest landing still waiting and captures only its tickets still at shots,
+# tens, not the whole stage. A ticket at shots for more than DEBT_LANDINGS landings is a debt the coordinator's status
+# lists (tools/coordinator_status.sh); it is never moved by hand.
+DEBT_LANDINGS = 3
+LANDING_SUBJECT = "^Pipeline: landed tickets"
+
+
+def queue_dir() -> Path:
+    import land_stages  # noqa: PLC0415  (the landing writes the queue; this tool reads it)
+    return land_stages.queue_dir()
+
+
+def waiting_landings(folder: Path | None = None) -> list[Path]:
+    """The queued landings not captured yet, oldest first."""
+    folder = folder or queue_dir()
+    if not folder.is_dir():
+        return []
+    return [p for p in sorted(folder.glob("*.json")) if json.loads(p.read_text()).get("captured") is None]
+
+
+def next_landing(root: Path = ROOT, folder: Path | None = None) -> tuple[Path, list[str]] | None:
+    """(queue file, its ids still at shots) of the oldest waiting landing with any left; an emptied one is marked done."""
+    at_shots = {r["id"] for r in task_index.load(root) if r.get("stage") == "shots" and r["status"] not in task_index.FINAL}
+    for path in waiting_landings(folder):
+        entry = json.loads(path.read_text())
+        ids = [i for i in entry["ids"] if i in at_shots]
+        if ids:
+            return path, ids
+        entry["captured"] = "nothing left at shots"
+        path.write_text(json.dumps(entry, indent=1) + "\n")
+    return None
+
+
+def mark_captured(path: Path, out: Path) -> None:
+    entry = json.loads(path.read_text())
+    entry["captured"] = str(out)
+    path.write_text(json.dumps(entry, indent=1) + "\n")
+
+
+def landings_since(root: Path, sha: str, ref: str = "origin/main") -> int:
+    """How many landings (land.sh's `Pipeline: landed tickets` commits on ref's first parents) came after `sha`."""
+    done = subprocess.run(["git", "-C", str(root), "rev-list", "--first-parent", "--count", f"--grep={LANDING_SUBJECT}",
+                           f"{sha}..{ref}"], capture_output=True, text=True)
+    return int(done.stdout.strip() or 0) if done.returncode == 0 else 0
+
+
+def debt(root: Path = ROOT, ref: str = "origin/main") -> list[tuple[str, int]]:
+    """(id, landings since) of the tickets at shots whose landing is more than DEBT_LANDINGS landings old."""
+    out = []
+    for row in task_index.load(root):
+        if row.get("stage") != "shots" or row["status"] in task_index.FINAL:
+            continue
+        match = task_index.LANDED_FIELD.match(str(row.get("landed", "")))
+        if match:
+            since = landings_since(root, match[1], ref)
+            if since > DEBT_LANDINGS:
+                out.append((row["id"], since))
+    return sorted(out, key=lambda pair: -pair[1])
+
+
 def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = None) -> list[str]:
     """pass -> stage user (note "verified by shots DATE"); fail -> status open, stage fixing, a '## Verification DATE:
     failed' section with the reason and the picture paths. ValueError (nothing changed) on an unknown id or verdict.
@@ -533,7 +594,8 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
     verdicts = json.loads(verdicts_file.read_text())
     index_file = verdicts_file.parent / "index.json"
     index = json.loads(index_file.read_text()) if index_file.exists() else {"tickets": []}
-    pictures = {t["id"]: [storage_path(verdicts_file.parent / p) for p in t["pictures"]] for t in index["tickets"]}
+    files = {t["id"]: [verdicts_file.parent / p for p in t["pictures"]] for t in index["tickets"]}
+    pictures = {ident: [storage_path(f) for f in found] for ident, found in files.items()}
     by_id = {r["id"]: r for r in task_index.load(root)}
     unknown = [i for i in verdicts if i not in by_id]
     if unknown:
@@ -558,6 +620,10 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
                     task_index.set_stage(root, record, "user", pictures=pictures.get(ident, []),
                                          note=f"verified by shots {day}: {' '.join(str(v.get('reason', '')).split())[:160]}")
                     changes.append(f"{ident}: stage user")
+                    import finds  # noqa: PLC0415  (the owner of a ticket's kept pictures)
+                    kept = finds.keep_after_pictures(root, reload_row(root, ident), files.get(ident, []), day)
+                    if kept:
+                        changes.append(f"{ident}: kept {len(kept)} picture(s) with the ticket")
                 except task_index.StageRefused as error:
                     changes.append(f"{ident}: pass REFUSED, {error}")
             continue
@@ -629,7 +695,8 @@ def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["scan", "check", "page", "sheets", "apply", "capture", "judge", "prove"])
+    ap.add_argument("cmd", choices=["scan", "check", "page", "sheets", "apply", "capture", "judge", "prove", "queue", "debt"])
+    ap.add_argument("--queue", action="store_true", help="capture: the oldest landing's own Fixes: tickets still at shots")
     ap.add_argument("args", nargs="*", help="capture: ticket ids; judge: DIR; apply: DIR/verdicts.json")
     ap.add_argument("--out", default=None)
     ap.add_argument("--decisions", help="apply: the decisions.json the review page saved (the old review page)")
@@ -673,9 +740,27 @@ def main() -> int:
             ap.error("judge DIR")
         print(judge(Path(a.args[0])))
         return 0
+    if a.cmd == "queue":
+        for path in waiting_landings():
+            entry = json.loads(path.read_text())
+            print(f"{path.name}: {len(entry['ids'])} tickets: {', '.join(entry['ids'])}")
+        return 0
+    if a.cmd == "debt":
+        owed = debt()
+        print(f"verify debt: {len(owed)} tickets at shots for more than {DEBT_LANDINGS} landings"
+              + (": " + ", ".join(f"{i} ({n})" for i, n in owed) if owed else ""))
+        return 0
+    queued = None
+    if a.cmd == "capture" and a.queue:
+        found = next_landing()
+        if found is None:
+            print("no landing waits for pictures")
+            return 0
+        queued, a.args = found
+        print(f"capturing {queued.name}: {', '.join(a.args)}")
     if a.cmd == "capture":
         if not a.args and not a.stage:
-            ap.error("capture IDS... or --stage=shots")
+            ap.error("capture IDS... or --stage=shots or --queue")
         from bake import paths  # noqa: PLC0415
         out = Path(a.out or Path(paths.storage()) / "ticket-shots" / time.strftime("%Y-%m-%d-%H%M"))
         try:
@@ -687,6 +772,8 @@ def main() -> int:
         if a.plan_only:
             return 0
         code = run_capture(out, a.local, a.timeout)
+        if queued is not None and code == 0:
+            mark_captured(queued, out)
         print(f"next: python3 tools/verify_tickets.py judge {out}")
         return code
     out = Path(a.out or ROOT.parent / "storage" / "ticket-verify" / time.strftime("%Y-%m-%d"))

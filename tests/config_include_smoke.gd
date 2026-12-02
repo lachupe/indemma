@@ -31,7 +31,7 @@ func engine_of(core_text: String, character_text: String = "") -> CommandEngine:
 	return engine
 
 func order() -> void:
-	write("outer", "#include inner\n#alias aa=outer\n#alias bb=outer\n#bind F5=say outer\n#var v=outer\n#action >hi Hello=say outer\n")
+	write("outer", "#include inner\n#alias aa=outer\n#alias bb=outer\n#bind F5=say outer\n#var v=outer\n#action >hi Hello=say outer\n#gag >noise You hear a noise\n")
 	write("inner", "#alias aa=inner\n#alias cc=inner\n#button Inner=say inner\n")
 	write("late", "#alias bb=late\n#alias dd=late\n")
 	var engine: CommandEngine = engine_of("#include outer\n#alias cc=core\n", "#include late\n#alias dd=bob\n")
@@ -54,6 +54,7 @@ func order() -> void:
 		"an included action is in effect")
 	check(engine.set_action_on("hi", false) and engine.core.actions.has(">hi") and not bool(engine.core.actions[">hi"]["on"]),
 		"switching an included action off copies it into the profile that includes it")
+	read_only_gags(engine)
 	var buttons: Array = engine.effective_buttons().map(func(b: Array) -> String: return str(b[2]))
 	check_eq(buttons, ["include:inner"], "a profile's buttons are its includes' and its own")
 	var resolver := InputBindings.new()
@@ -62,6 +63,30 @@ func order() -> void:
 	var files: PackedStringArray = engine.files_text()
 	check(files.size() >= 6 and files[0].begins_with("default") and " < ".join(files).contains("include:inner (")
 		and " < ".join(files).contains("named by core"), "the files laid, lowest first, with who named each: %s" % [files])
+
+## FIX.801: the Gags #gag lists (an include file's, a shipped one) are the ones #ungag and the switches reach, through
+## one lookup: read only where they stand, they are switched off in the profile above them, and removing that copy
+## lets the read-only one apply again.
+func read_only_gags(engine: CommandEngine) -> void:
+	var listed: Callable = func(layer: String, on: bool) -> bool:
+		return engine.gags().any(func(a: Dictionary) -> bool: return a["label"] == "noise" and a["layer"] == layer and bool(a["on"]) == on)
+	check(listed.call("include:outer", true), "#gag lists the include file's Gag")
+	engine.run_typed("#ungag noise")
+	check(engine.core.actions.has(">noise") and not bool(engine.core.actions[">noise"]["on"]) and listed.call("core", false),
+		"#ungag of an include file's Gag switches it off in the profile above it, not 'no Gag'")
+	engine.run_typed("#ungag noise")
+	check(not engine.core.actions.has(">noise") and listed.call("include:outer", true),
+		"#ungag of that copy removes it: the include file's Gag applies again")
+	check(engine.set_action_on("noise", false) and not bool(engine.core.actions[">noise"]["on"]), "the switch reaches it by the same lookup")
+	engine.run_typed("#ungag noise")
+	var rain: Dictionary = InputProfile.parse_gag(">rain It starts to rain")
+	engine.shipped[0].actions[InputProfile.action_key(rain)] = rain
+	check(engine.set_action_on("rain", false) and engine.core.actions.has(">rain") and not bool(engine.core.actions[">rain"]["on"]),
+		"a shipped Gag is switched off in the Core profile")
+	check(str(engine.gags()[0]["label"]) == "rain", "the shipped Gag lists first")
+	engine.run_typed("#ungag 1")
+	check(not engine.core.actions.has(">rain") and engine.gags().any(func(a: Dictionary) -> bool: return a["label"] == "rain" and bool(a["on"])),
+		"#ungag N reaches the N-th Gag #gag lists: the Core's copy goes, the shipped Gag applies again")
 
 func faults() -> void:
 	write("ring1", "#include ring2\n#alias r1=one\n")

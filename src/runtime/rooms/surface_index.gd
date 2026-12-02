@@ -12,7 +12,7 @@ extends RefCounted
 ## exit). It is rebuilt when ShapedRooms.shaped_changed() has bumped "version" since (a room gained, lost, replaced or
 ## re-placed), or when the list's size is not what it was built for (an entry added by hand, as tests do).
 
-const CELL: float = 16.0
+const CELL: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 ## What the squares are widened by, so that a point on the edge of one is found in its cells.
 const PAD: float = 0.05
 

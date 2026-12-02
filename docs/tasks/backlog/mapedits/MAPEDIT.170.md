@@ -1,11 +1,12 @@
 ---
 id: "MAPEDIT.170"
 kind: "mapedit"
-status: "done"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.170"
 owner: "unassigned"
+blocked_on: "user"
 ---
 
 # MAPEDIT.170 — Rivendell instance: rooms placed along their exits, no stacked tiles
@@ -51,3 +52,11 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
 Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): not edited: the record has only its title (no request words, no rooms; filed 2026-10-29 from the user's look at exits package 3), and Rivendell's instance has been relaid since (MAPEDIT.854/861-874 legend homes). Left 2026-11-19: needs the user's words or a picture of the stacked tiles to know which rooms; a clashes probe (geo.gd clashes) of the instance would find them. Visual acceptance: pending.
+
+## Reopened 2026-12-02 (FIX.791 step 7)
+
+Its last outcome said "not edited: the record has only its title", yet it was closed as done. A ticket that was not done stays open.
+
+## Question for the user
+
+- Filed 2026-10-29 with only its title ("Rivendell instance: rooms placed along their exits, no stacked tiles"), no words and no rooms. Which rooms of the Rivendell instance stand wrong, and is it still wanted after the later Rivendell edits?

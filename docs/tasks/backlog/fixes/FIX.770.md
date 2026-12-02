@@ -1,11 +1,12 @@
 ---
 id: "FIX.770"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "9c8a5ee23 2026-12-01"
 ---
 
 # FIX.770 — indemma-libs Debug build does not link: _GLIBCXX_DEBUG only in mumecore, not mumetext/mumesync
@@ -44,3 +45,9 @@ Implemented: the top-level definition
 Validation: arch: standalone Debug build links, ctest 28/28 passed (2026-12-01)
 Next action: land (libs main fast-forwards)
 Blockers / unverified: none
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Nothing in the game: the indemma-libs Debug build links (developers).

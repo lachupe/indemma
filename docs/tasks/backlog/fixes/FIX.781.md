@@ -1,11 +1,12 @@
 ---
 id: "FIX.781"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "5de338f27 2026-12-01"
 ---
 
 # FIX.781 — Launcher: no older signed release, a half-done switch is undone, Windows file names (review 2026-12-01 F1, F2, F14)
@@ -55,3 +56,10 @@ Implemented: F1, F2, F14 as above
 Validation: launcher_install_smoke 125 checks passed; test_release_merge passed; quick gate below in the hand-over
 Next action: land; then FIX.782
 Blockers / unverified: Windows renames (F2's real cause) are untested on Windows (ADR 0207's own ticket)
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Launcher: an update older than what is installed is not installed; the launcher stays on your release and says so.
+- Launcher: an update that stops half way (a file held open) is undone; the game starts on the release you had.

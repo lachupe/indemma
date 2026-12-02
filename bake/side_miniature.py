@@ -13,8 +13,9 @@ The rules, one function each, read by the side pass (bake/side_compose.py compos
                bodies' sides of its rooms, laid at full size on the cell lines through its footprint. Its words, closure and a hand's line
                (bake/side_hand.py hand_of(): side_compose reads them for every room it composes, the frames' storeys too, side_frames.py)
                decide it as any room's.
-  held_keys()  a land side (no face a miniature's room, laid at the land's scale) whose line touches the footprint at all (touches(): a point of
-               it on a footprint cell, or the line running along the outline) lays nothing (held `miniature`): ONE OWNER PER LINE, the land meets
+  held_keys()  a land side (no face a miniature's room, laid at the land's scale) whose line touches an IN-PLACE miniature's footprint at all
+               (touches(): a point of it on a footprint cell, or the line running along the outline) lays nothing (held `miniature`; a frame's
+               icon has no sides on the land, its lines are held by spans, FEAT.271 plot): ONE OWNER PER LINE, the land meets
                the miniature as terrain, its enclosure and gates stand on its own sides. A side meeting the footprint only at a corner is not
                touching it. A line that is a room's side of ANY in-place miniature is that miniature's own side (own_side()), also where it
                stands on another miniature's footprint (two miniatures one on the other: a layout fault, the census's overlap_sides).
@@ -27,7 +28,7 @@ from __future__ import annotations
 import json
 import os
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 MINI_KINDS = ("miniature", "portal")             # the table's frame kinds that are miniatures
 NATURAL_ICONS = ("", "cave", "shaft", "stair", "thicket", "waymark")     # a portal whose icons are all these is a cave's mouth, no built miniature
 MARGIN = 3.0            # units: a side's line this near the footprint stands on it (the census's OFF_LINE: a side's band reaches about this far)
@@ -86,11 +87,12 @@ def load(world, table, overlays_dir, found=None):
     minis = miniatures_of(table, read_found(overlays_dir) if found is None else found)
     world["mini_cells"] = {c: m["id"] for m in minis for c in m["footprint"]}
     world["mini_rooms"] = {r: m["id"] for m in minis if m["kind"] == "land" for r in m["rooms"]}
+    world["mini_framed"] = {m["id"] for m in minis if m["kind"] != "land"}
     world["mini_storeys"] = storeys_of(table, read_found(overlays_dir) if found is None else found)
     return world
 
 
-LEVEL_HEIGHT = 4.6      # Grid.LEVEL_HEIGHT: a storey, at the room's scale
+from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey, at the room's scale)
 OPEN_FAMILY = "perch"   # an open space (MapLayout.in_open_space()): its rooms stand off each other's level on the land, all on one storey
 STEP_CLEAN = 0.15       # a lift off the entrance's within this share of a storey of a whole storey is that storey; else unknown
 
@@ -197,7 +199,23 @@ def held_keys(world, edges):
     """{edge key: space id} of the land's sides along or inside a miniature (the module's words): an edge with no face a miniature's room whose line
     (coarse_bodies.stretch_of(), a smaller room's own rectangle's too) touches the footprint at all (touches()): a closed
     side, or a way between two rooms of the land there (the miniature's own sides frame its gates). side_pieces.run() keeps a building's own
-    kit wall and a tree room's canopy (kept())."""
+    kit wall and a tree room's canopy (kept()). In-place miniatures only: a FRAME miniature (an instance, `mini_framed`) stands on the land as
+    its icon or model alone, with no sides of its own there (icon_keys()); held whole for it, 346 lines stood open round houses, farms and
+    outposts (the user, 2026-12-02: "the houses do not cover the sides they are no approachable from at all"; FEAT.271 plot, MAPEDIT.1322-1327)."""
+    framed = world.get("mini_framed") or set()
+    return {k: sid for k, sid in touching(world, edges).items() if sid not in framed}
+
+
+def icon_keys(world, edges):
+    """{edge key: space id} of the land's sides along a FRAME miniature's footprint (touches()): the plot round an instance's icon or model. The
+    side pass holds such a line only over the spans its model stands on (bake/side_takers.py) and lays its course on the rest."""
+    framed = world.get("mini_framed") or set()
+    return {k: sid for k, sid in touching(world, edges).items() if sid in framed}
+
+
+def touching(world, edges):
+    """{edge key: space id} of every land side (no face a miniature's room, no course gate) whose line touches a miniature's footprint
+    (touches()), named for the footprint nearest its middle (owner_of())."""
     from bake import coarse_bodies as cb
     cells = world.get("mini_cells") or {}
     if not cells:
@@ -213,9 +231,18 @@ def held_keys(world, edges):
             continue
         pts = line_points(*st)
         if touches(cells, pts):
-            hits = [cells.get((int(round(x / CELL)), int(round(y / CELL)))) for x, y in pts]
-            out[e["key"]] = next((h for h in hits if h), next(iter(cells.values())))
+            out[e["key"]] = owner_of(cells, pts)
     return out
+
+
+def owner_of(cells, points):
+    """The space of the footprint cell nearest the middle of a line touching the footprints `cells` ({(x, y): space id}; `points` its samples in
+    world units, line_points()). The first footprint of the map stood for one the samples missed: 112685 north was held for a dirt path 64 cells
+    away (FEAT.271 plot, 2026-12-02)."""
+    mx, my = points[len(points) // 2]
+    near = [(abs(i * CELL - mx) + abs(j * CELL - my), cells[(i, j)]) for x, y in points for i in (int(round(x / CELL)) + d for d in (-1, 0, 1))
+            for j in (int(round(y / CELL)) + d for d in (-1, 0, 1)) if (i, j) in cells]
+    return min(near)[1] if near else next(iter(cells.values()))
 
 
 def course_gate(e):

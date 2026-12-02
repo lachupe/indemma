@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-02 — The tools and the game now agree on which hand rows are valid, checked on shared rows
+
+## 2026-12-02 — The bake and the tools read a storey's height and a cell's size from one place
+
+## 2026-12-02 — Houses, farms, outposts and village icons on the open land no longer stand in an open field: the sides the game closes get the
+
+land's fence, hedge, wall or bushes where the house itself does not stand.
+
+## 2026-12-02 — The acceptance page shows the picture you sent beside the picture the fix was passed on
+
+## 2026-12-02 — A ticket that needs your answer now waits as its own state and is never closed as done
+
 ## 2026-12-02 — A landing package keeps both sides of a ticket record's conflict instead of dropping the branch
 
 ## 2026-12-02 — One fact, one writer: a registry of what the player sees and who decides it, held by a test and the hand-over check
@@ -285,15 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-11-30 — Changed: a trouble's card opens beside its row in the column, covering no other row.
 
 ## 2026-11-30 — Changed: troubles now stack in a column at the right edge (the newest at the bottom, the rest move up), and good effects show only under the portrait (FEAT.412, ADR 0191).
-
-## 2026-11-30 — Blue Mountains crafts quarter: looms, wheels, the furnace and the work benches stand in the workshops' middles
-
-## 2026-11-30 — Doors and gates into places no longer stand on a grey slab of rock the game laid under them.
-
-## 2026-11-30 — Tickets: one more floating house front noted under FIX.708.
-
-## 2026-11-30 — Tickets: Ost-in-Edhil rooms west of the lower path drawn as nothing filed.
-
-## 2026-11-30 — Docs: cave-mouth work state noted
-
-## 2026-11-30 — Houses at ways the bake cannot seat keep today's drawing.

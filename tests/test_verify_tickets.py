@@ -4,6 +4,8 @@ and `apply` of verdicts (pass -> user, fail -> fixing with the reason, twice, re
     python3 -m unittest tests/test_verify_tickets.py
 """
 import json
+import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -40,6 +42,10 @@ class Records(unittest.TestCase):
         storage = mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root / "storage")})   # no real room-changes/
         storage.start()
         self.addCleanup(storage.stop)
+        import finds  # a pass keeps its pictures under keep/: here a scratch folder, never the machine's keep/
+        kept = mock.patch.object(finds, "after_dir", lambda: self.root / "keep/finds/after-pictures")
+        kept.start()
+        self.addCleanup(kept.stop)
 
     def record(self, ident):
         return next(r for r in task_index.load(self.root) if r["id"] == ident)
@@ -206,6 +212,21 @@ class ApplyTest(Records):
         file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
         self.assertEqual(verify_tickets.apply_verdicts(file, self.root, day="2026-12-02"), ["MAPEDIT.1: stage user"])
 
+    def test_a_pass_keeps_its_pictures_with_the_ticket(self):
+        # FIX.791 step 6: the acceptance page shows the request picture beside the pictures the verifier passed it on
+        file = self.verdicts({"MAPEDIT.1": {"verdict": "pass", "reason": "looks right"}})
+        index = json.loads((self.out / "index.json").read_text())
+        shot = next(t for t in index["tickets"] if t["id"] == "MAPEDIT.1")["pictures"][0]
+        (self.out / shot).parent.mkdir(parents=True, exist_ok=True)
+        (self.out / shot).write_bytes(b"PNG")
+        changes = verify_tickets.apply_verdicts(file, self.root, day="2026-12-02")
+        self.assertIn("MAPEDIT.1: kept 1 picture(s) with the ticket", changes)
+        name = Path(shot).name
+        self.assertEqual((self.root / "keep/finds/after-pictures/MAPEDIT.1" / f"2026-12-02-{name}").read_bytes(), b"PNG")
+        text = (self.root / self.record("MAPEDIT.1")["path"]).read_text()
+        self.assertIn(f"## Verification 2026-12-02: passed", text)
+        self.assertIn(f"- <keep>/finds/after-pictures/MAPEDIT.1/2026-12-02-{name}", text)
+
     def test_unknown_id_or_verdict_refuses_the_whole_file(self):
         for data in ({"MAPEDIT.1": {"verdict": "pass"}, "FIX.99": {"verdict": "pass"}},
                      {"MAPEDIT.1": {"verdict": "pass"}, "FIX.2": {"verdict": "maybe"}}):
@@ -213,6 +234,51 @@ class ApplyTest(Records):
                 verify_tickets.apply_verdicts(self.verdicts(data), self.root)
             self.assertEqual(self.record("MAPEDIT.1")["stage"], "shots")
 
+
+
+class QueueTest(Records):
+    """FIX.791 step 10: each landing queues its own Fixes: tickets; capture --queue takes the oldest landing's tickets
+    still at shots (tens, not the stage); a ticket at shots for more than three landings is a debt."""
+
+    def test_the_oldest_landing_with_tickets_left_comes_first(self):
+        import land_stages
+        folder = self.root / "queue"
+        land_stages.queue_landing(["MAPEDIT.1", "FIX.3"], "a" * 40, "2026-12-01", folder)   # FIX.3 is done
+        land_stages.queue_landing(["FIX.2"], "b" * 40, "2026-12-02", folder)
+        land_stages.queue_landing(["FIX.9"], "c" * 40, "2026-11-30", folder)               # no such ticket at shots
+        path, ids = verify_tickets.next_landing(self.root, folder)
+        self.assertEqual((path.name, ids), ("2026-12-01-aaaaaaaaaaaa.json", ["MAPEDIT.1"]))
+        self.assertEqual(json.loads((folder / "2026-11-30-cccccccccccc.json").read_text())["captured"], "nothing left at shots")
+        verify_tickets.mark_captured(path, self.root / "shots-1")
+        path, ids = verify_tickets.next_landing(self.root, folder)
+        self.assertEqual((path.name, ids), ("2026-12-02-bbbbbbbbbbbb.json", ["FIX.2"]))
+        self.assertEqual([p.name for p in verify_tickets.waiting_landings(folder)], ["2026-12-02-bbbbbbbbbbbb.json"])
+
+    def test_a_landing_that_fixed_nothing_queues_nothing(self):
+        import land_stages
+        self.assertIsNone(land_stages.queue_landing([], "a" * 40, "2026-12-01", self.root / "queue"))
+
+    def test_a_ticket_at_shots_past_three_landings_is_a_debt(self):
+        from unittest import mock
+        path = self.root / self.record("FIX.2")["path"]
+        text = path.read_text()
+        text = re.sub(r'(?m)^landed: .*\n', "", text).replace('stage: "shots"', 'landed: "def5678 2026-11-28"\nstage: "shots"')
+        path.write_text(text)
+        with mock.patch.object(verify_tickets, "landings_since", lambda root, sha, ref="origin/main": 5 if sha == "def5678" else 0):
+            self.assertEqual(verify_tickets.debt(self.root), [("FIX.2", 5)])
+        with mock.patch.object(verify_tickets, "landings_since", lambda root, sha, ref="origin/main": 3):
+            self.assertEqual(verify_tickets.debt(self.root), [])
+
+    def test_landings_are_counted_by_land_shs_commit(self):
+        repo = self.root / "repo"
+        repo.mkdir()
+        run = lambda *a: subprocess.run(["git", "-C", str(repo), *a], check=True, capture_output=True, text=True)
+        run("init", "-q", "-b", "main")
+        run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "fix")
+        first = run("rev-parse", "HEAD").stdout.strip()
+        for subject in ("Pipeline: landed tickets to shots (FIX.1)", "other work", "Pipeline: landed tickets to shots (FIX.2)"):
+            run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", subject)
+        self.assertEqual(verify_tickets.landings_since(repo, first, "HEAD"), 2)
 
 class RoomPickerTest(unittest.TestCase):
     """FIX.683: a file:line number ("world_terrain.gdshader:646") is never a room, in the title picker or the prose one."""

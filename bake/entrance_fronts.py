@@ -35,7 +35,7 @@ _PIECES = {}
 
 
 TOWER_STOREY, TOWER_LOWEST, TOWER_TALLEST, TOWER_SHARE, TOWER_WIDEST, TOWER_SLENDER = 1.8, 7.0, 11.0, 0.86, 7.0, 1.2   # PortalIcon's
-LEVEL_HEIGHT, CELL = 4.6, 16.0                               # Grid.LEVEL_HEIGHT, Grid.SIZE
+from bake.grid import LEVEL_HEIGHT, CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; was Grid.LEVEL_HEIGHT, Grid.SIZE)
 
 
 def tower_size(across, deep, levels, inside=False):

@@ -209,6 +209,58 @@ def pictures_dir() -> Path:
 
 
 PICTURE_SECTION = "## Request picture"
+AFTER_DIR = "finds/after-pictures"
+
+
+def after_dir() -> Path:
+    """<keep>/finds/after-pictures/<ID>/: the pictures a verifier passed a ticket on, kept with it (FIX.791 step 6; the
+    user, 2026-12-02: "keep the screenshots with the tickets for later use"). The acceptance page shows them beside the
+    request picture."""
+    from bake import paths
+    return Path(paths.keep()) / AFTER_DIR
+
+
+def kept_pictures(text: str, keep: Path | None = None) -> dict:
+    """The pictures kept with a ticket, as files on this machine (a name this machine's keep/ lacks is left out):
+    {"request": the player's picture when asking or None, "after": the pictures of the latest passed verification}.
+    The one reader of both (tools/accept.py's page, tools/verify_tickets.py's brief)."""
+    import re  # noqa: PLC0415
+    if keep is None:
+        from bake import paths  # noqa: PLC0415
+        keep = Path(paths.keep())
+    request = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
+    request_file = keep / request[1] if request and (keep / request[1]).is_file() else None
+    passed = list(re.finditer(r"^## Verification (\d{4}-\d\d-\d\d): passed\n", text, re.M))
+    after = []
+    if passed:
+        tail = text[passed[-1].end():]
+        tail = tail.split("\n## ", 1)[0]
+        after = [keep / m for m in re.findall(r"^- <keep>/(%s/\S+)$" % re.escape(AFTER_DIR), tail, re.M) if (keep / m).is_file()]
+    return {"request": request_file, "after": after}
+
+
+def keep_after_pictures(root: Path, row: dict, files: list[Path], day: str, kept: Path | None = None) -> list[str]:
+    """Copy a pass's pictures to kept/<ID>/<day>-<name> and add `## Verification DAY: passed` naming them (once). The
+    `<keep>/...` names written."""
+    target = (kept or after_dir()) / row["id"]
+    names = []
+    for shot in files:
+        if not shot.is_file():
+            continue
+        copy = target / f"{day}-{shot.name}"
+        if not copy.exists():
+            target.mkdir(parents=True, exist_ok=True)
+            temporary = copy.with_suffix(copy.suffix + ".part")
+            temporary.write_bytes(shot.read_bytes())
+            temporary.replace(copy)
+        names.append(f"<keep>/{AFTER_DIR}/{row['id']}/{copy.name}")
+    heading = f"## Verification {day}: passed"
+    path = root / row["path"]
+    text = path.read_text()
+    if names and heading not in text:
+        path.write_text(text.rstrip("\n") + f"\n\n{heading}\n\nThe pictures the verifier passed it on (kept, FIX.791):\n"
+                        + "".join(f"- {name}\n" for name in names))
+    return names
 
 
 def keep_picture(root: Path, row: dict, shot: Path, kept: Path) -> bool:

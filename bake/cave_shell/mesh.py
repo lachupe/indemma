@@ -59,7 +59,7 @@ BANK_IN, BANK_OUT = 1.2, 1.6   # units inside and outside a room of water over w
 BANK_WANDER = 2.2      # how far its bank wanders in and out
 
 
-LEVEL = 4.6           # a storey's step (Grid.LEVEL_HEIGHT)
+from bake.grid import LEVEL_HEIGHT as LEVEL  # noqa: E402  (FIX.800: the one home; a storey's step (Grid.LEVEL_HEIGHT))
 
 
 def under_built(place, r):

@@ -24,7 +24,7 @@ import numpy as np
 from bake import mouth_land as ml
 from bake.grid import east_cells, north_cells
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 TOUCH = 0.5          # units: boxes that overlap by no more than this only touch (a model's edge on another's rim)
 KINDS = ("core", "no_model", "double")
 # FIX.785 (the Coordinator's rule, 2026-12-02: "the bake never drops a hand-named model silently; it seats it or fails the check with the

@@ -80,10 +80,9 @@ def model_rooms(world, edges):
     return out
 
 
-GRID = 16.0                 # Grid.SIZE: room units a cell
+from bake.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: room units a cell)
 WALL_OUT = 0.9              # Smial.WALL_OUT: MapRoof grows each room's rectangle by it before it fits the model (build_turf_model())
 HOUSE_TALLEST = 4.15 + 4.2  # SmialModel.HOUSE_TALLEST (MapRoof.BASE + RISE): no house model stands taller
-REACH = 1.0                 # decision 9 (batch D4b, decided by Fable 2026-11-26): a side is the model's only where its drawn footprint comes this near
 _BOUNDS = {}
 
 
@@ -152,20 +151,6 @@ def drawn_footprint(rects, size):
     return (cx - hx, cy - hy, cx + hx, cy + hy)
 
 
-def side_reached(rect, side, foot, reach=REACH):
-    """Whether a room's side `side` of rectangle `rect` (cells) lies within `reach` units of the drawn footprint `foot` (units): the model stands on
-    that side's line, so the model is the side (decision 9)."""
-    w, s, e, n = (v * GRID for v in rect)
-    fw, fs, fe, fn = foot
-    if side in ("north", "south"):
-        if fe < w - reach or fw > e + reach:
-            return False
-        return fn >= n - reach if side == "north" else fs <= s + reach
-    if fn < s - reach or fs > n + reach:
-        return False
-    return fe >= e - reach if side == "east" else fw <= w + reach
-
-
 def rect_cells(room):
     """A world room's rectangle in cells (side_compose's lattice): its `rect` where it has one, else its cell's."""
     if room.get("rect"):
@@ -173,13 +158,15 @@ def rect_cells(room):
     return (float(room["x"]), float(room["y"]), float(room["x"]) + 1.0, float(room["y"]) + 1.0)
 
 
-def model_reach(world, over, edges):
-    """{(room, side): reached} of every side of a room a building model stands over (`over` "building"), in the rooms of `world`: the model is
-    drawn over its building's rooms (those of one model path a way joins, MapBuildings.key_of(): MapRoof's lid) at its fit scale (drawn_footprint()), and
-    a side is the model's where that footprint reaches its line (side_reached()). A room whose model or rectangle is unknown is left out (held as
-    before). Cached on `world`."""
-    if "_model_reach" in world:
-        return world["_model_reach"]
+def model_boxes(world, over, edges):
+    """{room: (west, south, east, north) world units of the side pass (a lattice corner c at c * GRID - GRID / 2)} of every room a building model
+    stands over (`over` "building"), in the rooms of `world`: the model is drawn over its building's rooms (those of one model path a way joins,
+    MapBuildings.key_of(): MapRoof's lid) at its fit scale (drawn_footprint()). A side is the model's over the spans that box stands on
+    (model_spans(), bake/side_takers.py: within ACROSS of the line); the rest is laid from its words (decision 9, batch D4b, decided by Fable
+    2026-11-26, its REACH replaced by ACROSS and spans: Fable's houses review, 2026-12-02). A room whose model or rectangle is unknown is
+    left out (held as before). Cached on `world`."""
+    if "_model_boxes" in world:
+        return world["_model_boxes"]
     paths, rooms = world.get("model_paths") or {}, world.get("rooms") or {}
     mine = {r for r, k in (over or {}).items() if k == "building" and r in rooms and paths.get(r)}
     parent = {r: r for r in mine}
@@ -202,13 +189,18 @@ def model_reach(world, over, edges):
         size = model_size(paths[members[0]])
         if not size:
             continue
-        rects = {r: rect_cells(rooms[r]) for r in members}
-        foot = drawn_footprint(list(rects.values()), size)
+        w, s, e, n = drawn_footprint([rect_cells(rooms[r]) for r in members], size)
         for r in members:
-            for side in ("west", "north", "east", "south"):
-                out[(r, side)] = side_reached(rects[r], side, foot)
-    world["_model_reach"] = out
+            out[r] = (w - GRID / 2.0, s - GRID / 2.0, e - GRID / 2.0, n - GRID / 2.0)
+    world["_model_boxes"] = out
     return out
+
+
+def model_spans(boxes, e, g):
+    """The spans (u0, u1) of side Geo `g` (edge `e`) the drawn models of its faces' rooms (`boxes`, model_boxes()) stand on
+    (side_takers.spans_on()); [] where none does."""
+    from bake import side_takers
+    return side_takers.spans_on(g, [(boxes[r], "model " + r) for r in rooms_of(e) if r in boxes])
 
 
 def table_over(table):
@@ -241,8 +233,9 @@ def under_model(e, rec, over, inside=None, key=None, reach=None, unreached=None)
     - a side of a room a way-in model stands over: every side but the way the model frames (the room across keeps its course either side
       of the model, FIX.381), and a kit wall whose built face is that room (its outer face is plain: the model shows it);
     - the street's face before a legend home's hill or model house (legend_house_face()).
-    `reach` (model_reach()): a building model's room's side that is no kit wall is the model's only where the model's drawn footprint reaches its
-    line; elsewhere it is laid from its words (decision 9, batch D4b, decided by Fable 2026-11-26: the Private Corral 13235's north, a cell from the
+    `reach` ({(room, side): covered}, side_pieces.run() from model_spans() and side_checks.holds_cover()): a building model's room's side that
+    is no kit wall is the model's only where the model's drawn footprint covers its line; elsewhere it is laid from its words, nothing over the
+    model's spans (decision 9, batch D4b, decided by Fable 2026-11-26: the Private Corral 13235's north, a cell from the
     Dunland round house drawn in the middle of its three rooms, "north is still missing a wall", MAPEDIT.1144/1145); `unreached`, when given, gets
     the key of every such side (the header's `model_unreached`)."""
     if legend_house_face(e):

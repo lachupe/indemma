@@ -1,11 +1,12 @@
 ---
 id: "FIX.783"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "6e83d66f0 2026-12-01"
 ---
 
 # FIX.783 — Launcher Go back timing and the automatic-update toggle mid-run (review 2026-12-01 F6-F8)
@@ -45,3 +46,11 @@ Implemented: F6 (the started mark after 180 s of play, PackLoader.STARTED_AFTER_
 Validation: launcher_install_smoke 143 checks, launcher_run_smoke 59, launcher_http_smoke 27, all passed; quick gate in the hand-over
 Next action: none: land, then a look from the user at the toggle
 Blockers / unverified: F6 by time, not by 'reached the world' (the game has no such signal yet); recorded in ADR 0207
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Launcher: turning automatic updates off during a download holds it: nothing is installed until you press Update.
+- Launcher: with automatic updates off, every change is offered (a removal too), never installed by itself.
+- Launcher: Go back is offered once a new release has run 3 minutes.

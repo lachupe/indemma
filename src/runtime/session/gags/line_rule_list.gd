@@ -367,7 +367,8 @@ func remove_rule(text: String) -> bool:
 		var line: String = lines[index].strip_edges()
 		if line == body and not line.begins_with("#") and not (line.begins_with("[") and line.ends_with("]")):
 			lines.remove_at(index)
-			write_file("\n".join(lines))
+			var kept: String = "\n".join(lines)
+			write_file(kept if kept.ends_with("\n") or kept.is_empty() else kept + "\n")
 			reload()
 			return true
 	return false

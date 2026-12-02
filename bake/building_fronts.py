@@ -129,6 +129,7 @@ TOWER_PICKS = {
 # people of Men's house has a ruined model (the installed p1 village house, 8 m: two storeys fallen in, the chimney standing); the other peoples' houses keep
 # the game's own look until their models are made. A burned room's front is the burned shell (BURNED_HOUSE).
 HOUSES = ("house", "hut")
+LEAN_UNDER = 11.0                         # units: a house this wide or wider stands in the middle of its side (along_of()); a narrower one leans
 # FIX.785 slice 2 (the Coordinator, 2026-12-02: the water rule reads the front's kind from its words, and nothing else): a house whose own
 # rooms' words name a boathouse, a mill or a pier house stands over the water at its doorway (REQ-49, the user: "We generated a nice elven
 # boathouse and I saw it placed in game. Now it's gone again"): Hythe on the Celebrant 21921, "designed to house a variety of slender boats".
@@ -251,10 +252,38 @@ def size_of(m):
 
 def along_of(m, run, width):
     """Units along the side a front `m` stands off its middle: the hand's `along` (fronts_of() `hand`), kept within the side's half
-    length `run` for a footprint `width` across; 0 where no hand said. Pure."""
-    said = float((m.get("hand") or {}).get("along", 0.0))
+    length `run` for a footprint `width` across; where no hand said, a model narrower than LEAN_UNDER against the end its plot is closed at
+    (`lean`, lean_of(): -1 the lower end, 1 the higher, 0 the middle); a wider one stays in the middle, its walls within ACROSS of both
+    flanks already (Fable's houses review, 2026-12-02). Pure."""
     room = max(run - width / 2.0, 0.0)
+    hand = m.get("hand") or {}
+    lean = float(m.get("lean", 0)) if width < LEAN_UNDER else 0.0
+    said = float(hand["along"]) if "along" in hand else lean * room
     return float(min(max(said, -room), room))
+
+
+def lean_of(m, plate, rooms_at, exits):
+    """Which end of its side line a house front `m` (fronts_of()) stands against: -1 the lower along (west or south), 1 the higher, 0 the
+    middle. Its plot is the cell beyond the side (its footprint, ADR 0163); the plot's two flanks along the line are the sides of the rooms
+    in the cells either side of it (`rooms_at` {(x, y) cell: room}). A flank is closed where a room stands there with no exit (`exits`, a
+    set of (room, direction name)) into the plot: the game says no way passes, so the house's own wall should stand on it (the user,
+    2026-12-02: "may be place houses better"). One closed flank: the house leans to it; both or neither: it stays in the middle (the plot's
+    course closes what the model leaves, FEAT.271 plot). `plate`: the room's land plate (mouth_land.middle()). Pure."""
+    if m.get("piece") not in HOUSES or m.get("course"):
+        return 0
+    from bake import mouth_land as ml
+    cx, cy = ml.middle(plate)
+    pw, ph = (plate.get("part") or [ml.CELL, ml.CELL])[:2]
+    nx, ny = NORMAL[m["side"]]
+    half = (pw if nx else ph) / 2.0
+    bx, by = cx + nx * (half + ml.CELL / 2.0) / ml.CELL, cy + ny * (half + ml.CELL / 2.0) / ml.CELL
+    tx, ty = (0, 1) if nx else (1, 0)
+    toward = {(1, 0): "west", (-1, 0): "east", (0, 1): "south", (0, -1): "north"}      # from a flank's cell into the plot
+    closed = []
+    for sign in (-1, 1):
+        room = rooms_at.get((int(round(bx + sign * tx)), int(round(by + sign * ty))))
+        closed.append(room is not None and (room, toward[(sign * tx, sign * ty)]) not in exits)
+    return 0 if closed[0] == closed[1] else (-1 if closed[0] else 1)
 
 
 def slides_of(at0, run):
@@ -882,14 +911,19 @@ def hand_ignored(row, hand):
 
 
 def census(rows):
-    """{fronts, laid, unlaid, by_piece, hand, hand_ignored}: the census line."""
+    """{fronts, laid, unlaid, by_piece, hand, hand_ignored, no_ground, leaned, shrunk}: the census line. `leaned`: the houses stood against
+    their plot's closed flank (lean_of()); `shrunk`: the laid houses the land made smaller than their hand's size (seat()'s SHRINK on a
+    slope: the steep plots the 0.8 houses of FEAT.271's plot step do not fit, the user, 2026-12-02)."""
     by = {}
     for r in rows:
         by[r["piece"]] = by.get(r["piece"], 0) + 1
     return {"fronts": len(rows), "laid": sum(1 for r in rows if r.get("footprint")), "unlaid": sum(1 for r in rows if "unlaid" in r),
             "by_piece": dict(sorted(by.items())), "hand": sum(1 for r in rows if r.get("hand")),
             "hand_ignored": sum(1 for r in rows if hand_ignored(r, r.get("hand"))),
-            "no_ground": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("no_ground"))}
+            "no_ground": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("no_ground")),
+            "leaned": sum(1 for r in rows if r.get("lean")),
+            "shrunk": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("piece") in HOUSES and r.get("footprint")
+                             and "width" in (r.get("hand") or {}) and float(r["width"]) < float(r["hand"]["width"]) - 0.01)}
 
 
 def on_water_words(text):
@@ -921,6 +955,12 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     from bake import entrance_fronts
     numbers = entrance_fronts.numbers()
     fronts = entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of)    # a house's seat is its model's own fit (113777 N)
+    rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
+                for x, y in (ml.middle(plate),)}
+    exits = {(str(e[f]), str(e.get("dir_" + f, "")).lower()) for e in edges for f in ("a", "b") if e.get("exit_" + f) and e.get(f)}
+    for m in fronts:
+        if m["room"] in plates and "c" in plates[m["room"]]:
+            m["lean"] = lean_of(m, plates[m["room"]], rooms_at, exits)       # against its plot's closed flank (along_of())
     mark_on_water(fronts)
     # the ways the game drew a model at by its own pick (EntranceModels): picked and seated here, the one seat rule (B3 step 2b-2)
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
