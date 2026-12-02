@@ -208,10 +208,13 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 		var top: float = holder.position.y + box.end.y
 		var standing: float = holder.position.y + GroundWayBuilder.MODEL_BED
 		var placed: bool = holder.has_meta(Placement.META)
-		if not placed or absf(standing - foot.y) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
-			bad.append("%s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, entry[2], placed, standing, foot.y, top, head.y])
+		# The ground the foot was laid on (laid_stair(): Placement.under_ground()): in a cave shell room the shell's own floor
+		# (CaveRoomField.height_in(), FIX.786), which the profile's flat grid does not know (109529: the shell 0.67 at the foot, the grid 0.00).
+		var ground: float = CaveRoomField.height_in(view, Vector3(foot.x, 0.0, foot.z)) if CaveRoomField.of(view) != null else foot.y
+		if not placed or absf(standing - ground) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
+			bad.append("%s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, entry[2], placed, standing, ground, top, head.y])
 		else:
-			print("  stair %s %s %s: foot %.2f on the ground %.2f, top %.2f at the floor %.2f" % [id, entry[1], entry[2], standing, foot.y, top, head.y])
+			print("  stair %s %s %s: foot %.2f on the ground %.2f, top %.2f at the floor %.2f" % [id, entry[1], entry[2], standing, ground, top, head.y])
 		view.queue_free()
 	check(bad.is_empty() and laid > 0, "the stair models of the ways before part E are laid again (%d of %d: %s)" % [laid, STAIRS.size(), bad])
 
