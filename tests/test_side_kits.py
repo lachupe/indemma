@@ -696,11 +696,10 @@ class Ways(unittest.TestCase):
         self.assertEqual(sk.clear_of(own), [1.44, 2.75])
         self.assertEqual(sk.clear_of({"doorway": {"piece": "gate_rock", "kit": ""}}), [2.0 * sk.ROCK_CLEAR[0], sk.ROCK_CLEAR[1]])
 
-    def test_a_kit_ways_secret_lays_no_frame_and_an_open_way_hangs_nothing(self):
-        composed, _ = self.flat(way_map(secret=True, leaf="slab"))
+    def test_a_kit_ways_secret_keeps_its_doorway_and_an_open_way_hangs_nothing(self):
+        composed, _ = self.flat(way_map(secret=True, leaf="slab"))      # FIX.793 S3: a slab is a leaf like any, in the kit's doorway
         ent = composed["sides"][self.KEY]["entrance"]
-        self.assertEqual((ent["frame"], ent["leaf_size"]), ("none", []))
-        self.assertIn(ent["found_leaf"], ("rock", "stonedoor", "boulder", "branches"))
+        self.assertEqual(ent["frame"], "kit_doorway")
         composed, _ = self.flat(way_map(secret=True))           # FIX.512: a secret's door leaf in its doorway, no slab once found by default
         ent = composed["sides"][self.KEY]["entrance"]
         self.assertEqual(ent["frame"], "kit_doorway")

@@ -158,15 +158,13 @@ class Look(unittest.TestCase):
             self.assertEqual((got["frame"], got["leaf"]), ("posts", "field_gate"), family)
             self.assertEqual(len([p for p in laid(family, "gap", "closed", self.KINDS[family], hung="plank") if p.role == "frame"]), 2, family)
 
-    def test_a_secret_lays_no_frame_and_shows_a_natural_leaf_when_found(self):
+    def test_a_secret_lays_no_frame_of_its_own(self):
+        # FIX.793 S3: no course runs whole over a secret; the game's WayObject draws its cover and, once found, its leaf (the side row's)
         for family in fr.FIELD_GATE + fr.BUILT_WALLS + ("rock",):
             for etype in ("gap", "gate", "doorway", "secret"):
                 got = look(family, etype, "secret", secret=True)
                 self.assertEqual((got["frame"], got["leaf_size"]), ("none", []), (family, etype))
-                self.assertIn(got["found_leaf"], ("branches", "boulder", "rock", "stonedoor"))
-                self.assertTrue(got["found_material"])
-                self.assertEqual(laid(family, etype, "secret"), [])
-            self.assertIn(look(family, "doorway", "secret", secret=True, door=False)["found_leaf"], ("branches", "boulder", "rock", "stonedoor"))
+            self.assertNotIn("found_leaf", look(family, "doorway", "secret", secret=True, door=False), "no door, no found leaf of the bake's")
 
     def test_a_portal_has_no_frame(self):
         for family in ("hedge", "fence", "wood", "wall", "ruin", "front", "rock", "water", ""):

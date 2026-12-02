@@ -266,7 +266,7 @@ class Closed(unittest.TestCase):
     def test_t0_leaves_the_gap_of_a_plates_entrance_and_of_a_secrets_shown_leaf(self):
         # batch D4 (FIX.597): a plate's entrance the bake lays and a secret whose leaf shows (FIX.512, `whole` false) are ways like any
         # (corridor_of()): with none, T0 filled the gap (a fence's filler across its own field gate, a hedge's thicket before Beorn's gate) and a
-        # frame's ring ran across the door; a secret whose wall runs whole has none
+        # frame's ring ran across the door (FIX.793 S3: every secret is a way; no wall runs whole over one)
         g = side_geo()
         rec = {"enclosure": {"family": "fence", "kind": "fence", "run": {"left": 30.0, "right": 30.0, "to_corner": True}},
                "entrance": {"at": list(g.xy(32.0, 0.0)), "width": 2.4, "type": "gap", "state": "closed"}, "frame": "plate"}
@@ -274,7 +274,6 @@ class Closed(unittest.TestCase):
         secret = dict(rec, secret=True, whole=False, entrance=dict(rec["entrance"], state="secret", leaf="timber_gate"))
         self.assertIsNotNone(sp.corridor_of(g, rec))
         self.assertIsNotNone(sp.corridor_of(g, secret))
-        self.assertIsNone(sp.corridor_of(g, dict(secret, whole=True)))
         uc, w = sp.entrance_gap(g, rec)
         rng = random.Random(3)
         ground = flat_ground()
@@ -569,12 +568,12 @@ class Exits(unittest.TestCase):
         self.assertLess(chk.widest(chk.gaps(spans, max(0.0, uc - w / 2 - 3.0), uc - w / 2)), chk.GAP_MOST)
         self.assertLess(chk.widest(chk.gaps(spans, uc + w / 2, min(g.L, uc + w / 2 + 3.0))), chk.GAP_MOST)
 
-    def test_a_secret_is_a_whole_enclosure_with_no_way(self):
+    def test_a_secret_keeps_its_way(self):
         rooms = {"a": room(0, 0), "b": room(1, 0)}
         e = opening("a", "east", "b", "west", "door")
         e["discovery"] = {"secret": True, "hidden": True}
         world, doc, result = pieces_of(rooms, [e], flat_ground())
-        self.assertEqual(result["ways"], {})
+        self.assertTrue(result["ways"], "FIX.793 S3: the bake lays no wall over a secret; the game draws its cover")
         self.assertEqual(result["failures"]["T8"], [])
 
     def test_t7_catches_an_opening_without_an_entrance(self):
