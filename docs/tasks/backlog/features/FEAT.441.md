@@ -1,13 +1,11 @@
 ---
 id: "FEAT.441"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.441 — Indemma: the player-facing places that still say mume3d (window title, launcher, releases, about) (ADR 0192)
@@ -91,3 +89,10 @@ Validation: the grep above; quick gate on this branch
 Next action: none; a look at the launcher and game window titles comes with the first release build (FEAT.418)
 Blockers / unverified: none for players: no release under the old names was ever installed, so no install has
 mume3d.* files for the launcher to replace
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

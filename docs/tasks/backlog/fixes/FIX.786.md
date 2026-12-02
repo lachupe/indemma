@@ -6,9 +6,6 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/cave-lamp-116785"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.786 — props_smoke red on main: a lamp hung in a cave room read against the flat grid, not the shell's floor it stands on (116785)
@@ -42,3 +39,11 @@ Implemented: check_hung() reads CaveRoomField.height_in()
 Validation: props_smoke on main green (6213 checks)
 Next action: land (it unblocks hand774b's gate)
 Blockers / unverified: none
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/cave-lamp-116785
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

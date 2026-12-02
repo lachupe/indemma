@@ -6,8 +6,6 @@ priority: "P2"
 area: "runtime"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 279aafe9c (2026-11-04) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.368 — Inland low ground drawn as shore sand: the white dried-river band in valleys far from the sea
@@ -51,3 +49,9 @@ Implemented: none
 Validation: none
 Next action: build it (Sonnet, about 1-2 h)
 Blockers / unverified: which inland low ground should read wet instead (marsh) is not decided; keep the classes' marsh as it is
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 279aafe9c (2026-11-04) names it; nothing reopened it (ticket cleanup 2026-12-01)

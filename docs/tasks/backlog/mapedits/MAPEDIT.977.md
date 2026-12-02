@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "e8efa85c7433b2f39eef2ea4adc0c8fd"
 requested_at: "2026-11-17T22:23:15Z"
-stage: "shots"
-stage_note: "closed on main per the walls worker look 2026-11-22 (o977); pictures to confirm"
 ---
 
 # MAPEDIT.977 — exit east is missing blocking side
@@ -108,3 +106,9 @@ Look 2026-11-22 (o977): east is a cliff face with rocks along the rim; reads mos
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): no edit: the walls worker's look of 2026-11-22 (o977) found the east a cliff face with rocks along the rim, reading mostly closed on main; the faceless-face rule (wip/faceless-faces-977) is not landed.
 Capture rooms: 14551 14550
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: closed on main per the walls worker look 2026-11-22 (o977); pictures to confirm

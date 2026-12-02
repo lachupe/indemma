@@ -1,13 +1,11 @@
 ---
 id: "FEAT.33"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.33"
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 7d965219f (2026-10-15) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.33 — Examine another player from the figure menu: a view-only short equipment window
@@ -146,3 +144,9 @@ covered; it stays needs-verification for the user's look at the doll. Not covere
 and what examining it says) and herblore info for herbs from the 2026-10-15 answer -- proposed as a task of its own
 (an ID to be allocated in the integration checkout), after which this task can be closed into FEAT.58.
 
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 7d965219f (2026-10-15) names it; nothing reopened it (ticket cleanup 2026-12-01)

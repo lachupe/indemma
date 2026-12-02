@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "af26396748f5d3e87e68cb54fdc8954e"
 requested_at: "2026-11-13T21:59:35Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_moria_hall.json; BUT stage_note: acceptance 2026-11-14: broken, see the record"
 ---
 
 # MAPEDIT.709 — why is the archway west inserted without walls?
@@ -87,3 +85,9 @@ The user's words (tools/accept.py, 2026-11-14-1722.json):
 > Why do this halls have this terrain at all?
 
 Capture rooms: 34062
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_moria_hall.json; BUT stage_note: acceptance 2026-11-14: broken, see the record

@@ -6,8 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: ba572cfc1 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.415 — Login screen: choose the MMapper link, a separate patched MMapper or the built-in core
@@ -44,3 +42,9 @@ Implemented: nothing yet.
 Validation: none.
 Next action: the laptop's sub-session, with FEAT.414.
 Blockers / unverified: none.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: ba572cfc1 (2026-11-29) names it; nothing reopened it (ticket cleanup 2026-12-01)

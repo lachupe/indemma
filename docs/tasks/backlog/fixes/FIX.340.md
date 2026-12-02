@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: e312554d0 (2026-11-01) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FIX.340 — Props: no house frontage where the building the words name is already drawn next door
@@ -39,3 +37,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: e312554d0 (2026-11-01) names it; nothing reopened it (ticket cleanup 2026-12-01)

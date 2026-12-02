@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4eb011a3102621132ae2f90cc71544be"
 requested_at: "2026-11-09T22:40:39Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit dae1a5422; hand spec on main: mapedit_1110_eregion_village.jso"
 ---
 
 # MAPEDIT.531 — make this room an instance
@@ -96,3 +94,9 @@ Blockers / unverified: FIX.442; the cell the instance vacates would be empty unt
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): held: the sluice is a world water room, taking it into the instance leaves its cell empty until FIX.442 (vacated cells) lands. Not staged.
 
 Capture rooms: 12340
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit dae1a5422; hand spec on main: mapedit_1110_eregion_village.jso

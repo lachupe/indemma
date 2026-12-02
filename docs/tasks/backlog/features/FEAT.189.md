@@ -1,13 +1,11 @@
 ---
 id: "FEAT.189"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "live"
-stage_note: "landed on main: d79c7d9c9 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.189 — Fixture props are actionable on arrival: a click on a chest, rack, well, fountain, lever or board prop opens its card with its verbs
@@ -62,3 +60,10 @@ click the prop on arrival, without looking first.
 Updated: 2026-11-12 (ThinkPad UI-9 worker)
 Implemented: the tie, pick, ring and menu above.
 Next action: the morning live check.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `live` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: d79c7d9c9 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+- its live check is still to do: landed on main: d79c7d9c9 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)

@@ -228,9 +228,11 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 - **Pipeline stages** (`tools/task_index.py stage ID... STAGE`, view [pipeline](../tasks/pipeline.md)): `fixing` → `gate`
   → `package` → `baking` → `shots` → `live` → `user`; the user's OK sets done. Workers set fixing and gate, the
   coordinator package and baking; the landing itself sets shots. FIX.791: `shots`, `live` and `user` need `landed:` (written
-  only by the landing, from a `Fixes:` trailer) naming an ancestor of HEAD; `user` comes only from `verify_tickets.py apply`
-  (a pass with its pictures); a note in a sweep's words (triage, likely-fixed, names it, already on main) is refused at any
-  stage; `task_index.py check` fails a record at those stages without `landed:`.
+  only by the landing, from a `Fixes:` trailer) or `proven:` (`verify_tickets.py prove`: the tests the record names pass on a
+  clean origin/main; never a map edit) naming an ancestor of HEAD; `user` comes only from `verify_tickets.py apply` (a pass
+  with its pictures) or `prove`; the 12 picture-verified tickets of the 2026-12-02 page keep `user` with `verified_before`
+  (tools/unstage_sweeps.py, once; tests/test_stage_evidence.py holds every record to this, ratchet 0); a note in a sweep's
+  words (triage, likely-fixed, names it, already on main) is refused at any stage.
 - **No ticket reaches the user unchecked** (the user, 2026-11-14: "shitload of broken stuff after the checking of done
   tickets"; "add checking if the fix really works"): after each package `tools/verify_tickets.py capture --stage=shots`,
   a verifier agent judges every picture (see "Screenshot check"). Never mark a map edit verified from a green gate.

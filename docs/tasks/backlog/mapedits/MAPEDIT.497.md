@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "41ddce6a8b7ad7d900138edd50a54358"
 requested_at: "2026-11-07T17:33:30Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.497 — and give the rooms some roof look?
@@ -78,3 +76,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: the rooftop rooms (11579-11584) draw as cobbled paving; a roof surface (shingle or slate floor) is not among the floor kinds (tools/readings_materials.py FLOORS), so it needs a floor kind and its look first.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

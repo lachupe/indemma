@@ -6,9 +6,6 @@ priority: "P1"
 area: "caves"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/cave-wood-453"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
@@ -104,3 +101,11 @@ FEAT.p-exact-hand-items); then step 3 (granite, marble, basalt, columnar).
 Follow-up for the user (a MAPEDIT question, not now; the Coordinator, 2026-12-01): 6858 Lair of the Earth Trolls fills its whole 16 m cell
 round its way already; more floor for the trolls' hall needs a map edit (a bigger cell or a joined room).
 Blockers / unverified: no picture yet (after the package's bake: 6858/6860 with Trix in frame, an ABR ice run, a Moria hewn hall).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/cave-wood-453
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

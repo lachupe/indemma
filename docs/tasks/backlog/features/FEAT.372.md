@@ -6,8 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed on main: 3e3732f52 (2026-11-27) names it; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # FEAT.372 — Room grid: out of the Developer menu, an icon on top of the minimap
@@ -46,3 +44,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: 3e3732f52 (2026-11-27) names it; nothing reopened it (ticket cleanup 2026-12-01)

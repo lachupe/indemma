@@ -6,9 +6,6 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "feat/373-bounce-light@7e90629dd"
-stage_note: "landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.373 — Bounce light trial: SSAO/SSIL and SDFGI as graphics options
@@ -49,3 +46,11 @@ Implemented: the Bounce light row, store, MapLighting hook, test checks.
 Validation: pending
 Next action: gate on arch, then A/B captures.
 Blockers / unverified: the look itself (captures).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-11-27; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: feat/373-bounce-light@7e90629dd
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

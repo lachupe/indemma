@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "c186e84e4f2198ac48eaac7f3f7536d9"
 requested_at: "2026-11-14T10:18:32Z"
-stage: "shots"
-branch: "mapedit/batch-mreq-1114"
-stage_note: "landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)"
 ---
 
 # MAPEDIT.715 — this room should be this battlement when we finish battlements
@@ -87,3 +84,10 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Diagnosis 2026-11-14 (batch mreq-1114, branch mapedit/batch-mreq-1114)
 
 Needs a model and a room kind, not hand data; the user's words are "when we finish battlements". Tower at the Gate 17860 (the tower's top, storey 3: "A brightly-coloured banner hangs from the ramparts") has the same cause as MAPEDIT.714 and MAPEDIT.619: the ruined/crenellated battlement module (`module:numenorean-battlement-ruined`, docs/model-requests.md, requested, none yet) and a room kind that places it along a tower top's closed sides. Left open.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed on main: fcee58187 (2026-11-14) names it; branch mapedit/batch-mreq-1114 gone; nothing reopened it (ticket cleanup 2026-12-01)
+- the branch field was: mapedit/batch-mreq-1114

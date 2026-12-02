@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a7246fe999faf05138a30606199e5cf1"
 requested_at: "2026-11-07T17:53:37Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.523 — i hope this is temporary. All sides for most rooms are gone., this room for example lacks proper sid
@@ -80,3 +78,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o523, o523e): hill rooms; east and south read as open hillside. Relief and side kind question; not fixed here. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

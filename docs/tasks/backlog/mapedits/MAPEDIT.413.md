@@ -8,8 +8,6 @@ renamed_from: []
 owner: "FIX.378"
 request_id: "90e355ed3ab0c53390a7d78e4b0220de"
 requested_at: "2026-11-07T01:17:17Z"
-stage: "shots"
-stage_note: "done on main, see the worker note 2026-12-01"
 ---
 
 # MAPEDIT.413 — the bridge is annoyingly flickering, it is drawn twice or something
@@ -97,3 +95,9 @@ Done on main: FIX.525 (2927e64a5, "a deck has one walking surface") removed the 
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done on main, see the worker note 2026-12-01

@@ -8,9 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4b03ff8c22d8b7d6350562abf97f33c4"
 requested_at: "2026-11-18T22:16:36Z"
-stage: "shots"
-branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_dol_guldur.json; BUT stage_note: acceptance 2026-11-20: broken, see the record"
 ---
 
 # MAPEDIT.996 — add this instance to the southern instance. or the other way around - doesn't matter
@@ -93,3 +90,10 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > May be they are one instance, but connection S is still miles apart. Place rooms next to each other
 
 Capture rooms: 116618
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_dol_guldur.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the branch field was: mapedit/pack-1119

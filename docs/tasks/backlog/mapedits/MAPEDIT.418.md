@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a1f13d5e9b1db373d7679c7f63222df0"
 requested_at: "2026-11-07T01:23:26Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.418 — remove this small houses
@@ -88,3 +86,9 @@ Triage 2026-11-07: batch mapedit-1107-tharbad (docs/tasks/mapedit-batches-2026-1
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, not a hand edit: the small houses in a town's free cells are FEAT.116 (drop the small cottages from cities, house models sized for our rooms); in Shadows' Street 11519 they are the town layout's, not a suppressible prop.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

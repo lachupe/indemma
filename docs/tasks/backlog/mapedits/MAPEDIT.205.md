@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "1f074f0e438c953cd981bf7710c90e92"
 requested_at: "2026-10-31T12:34:43Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.205 — plank in this case is a bridge. this room is a bridge room
@@ -104,3 +102,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): No commit; verified 2026-11-27 failed: 110131 shows a small plank stub in a rock corridor, not a bridge room spanning anything. Owner: other: bridge room model/layout. Table: docs/tasks/triage-stale-1130.md.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

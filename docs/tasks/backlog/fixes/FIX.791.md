@@ -246,3 +246,33 @@ counts are printed (verified / landed not pictured / the rest). `verify_tickets.
 (no tool under tools/ reads ticket ids out of `git log`, except land_stages.py's trailer read; no --unchecked),
 test_accept, test_verify_tickets. Not yet in step 3: the rename of `mapedit_MMDD_*` specs and `mapedit-MMDD` row
 sources (touches bake inputs: its own slice, with a package bake).
+
+Step 9a (2026-12-02, UI-track session, branch fix/791-world-prev, from main): tools/store_check.py send_world puts on
+world-prev the world the pushing checkout's data/store.json records (main's, in a package), not merely the branch head, so
+two dropped releases in turn (the 06:12 case) cannot rotate main's world away. Test: test_store_check
+StoreRepo.test_two_dropped_releases_in_turn_leave_main_its_land. Step 11 still pushes before the gate; the per-package ref
+is not built (the pin removes the harm).
+
+Step 9c (2026-12-02, UI-track session, branch fix/791-drop-red, from main): tools/package_culprit.py puts each new gate
+red on the branch that edits the red test, else on those whose own change picks it; land_package.sh merges land/NAME again
+with the rest and queues `--resume NAME` first (landing_queue.py resume; the same package, skill indemma-run-batch step 6).
+The room proof as a culprit source waits for the fingerprint per ticket. Tests: test_package_culprit, test_landing_queue;
+drop_red_branches itself has no end-to-end fixture.
+
+Slice 4 (2026-12-02, UI-track session, branch fix/791-prove, on slice 3): Solution step 4 and the test-proof route. The
+coordinator's decision (2026-12-02), under the user's rule that only verified tickets reach the page: every active
+record at shots/live/user without evidence a tool wrote goes back to the pool (tools/unstage_sweeps.py: stage cleared,
+needs-verification -> open, a `## Unstaged 2026-12-02 (FIX.791)` section with the old stage, note and branch; a live
+record's check kept as still to do: FIX.471); the 12 picture-verified tickets at user keep it with `verified_before:
+"2026-12-02"` (task_index.VERIFIED_BEFORE, accepted at user only); a ticket that is no map edit and whose proof is a test
+gets `proven: "<sha> <day> <tests>"` from `tools/verify_tickets.py prove ID` (the tests its record names, green on a clean
+commit of main's line; set_stage accepts it for landed and for pictures). Done here: 16 proven (FIX.560, FEAT.348, FEAT.361,
+FIX.633, 750, 751, 756, 757, 758, 759 on main 2ee3a12a3; FIX.554, 642, 647, 648, 651, 676 on 272b8c6a9), 12 kept by
+verified_before, 280 unstaged (271 shots, 7 live, MAPEDIT.329 and 501 from user). Contract: tests/test_stage_evidence.py
+(the repository's records, ratchet 0; prove and the unstaging on scratch records).
+First candidates for the fingerprint check (staged by the old id-in-a-message landing rule, 52): FEAT.42 322 373 375 376
+377 378 399 418 424 433 434 439 441 453, FIX.190 504 524 555 693 710 725 730 734 736 738 746 761 764 769 774 777 778 779
+780 786 787, MAPEDIT.175 180 252 356 535 572 573 638 729 797 802 810 973 991, PERF.48. The FIX and FEAT ones whose
+record names their tests can take `prove`; the map edits need step 5's `changed` and pictures.
+Not yet: step 3's rename of `mapedit_MMDD` specs and row sources; step 5 (request pictures kept, `changed:` at capture);
+steps 6-8 and 10.

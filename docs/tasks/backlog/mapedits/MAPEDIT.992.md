@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f1985baa7ab13f23cadf4b3a98c797bf"
 requested_at: "2026-11-18T21:46:28Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.992 — what is this strange formation to the north of me. It feels like there WAS some zone, everything was
@@ -86,3 +84,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## fix/ground-bumps 2026-11-22 (A9 ground bumps worker)
 
 Looked (main 6ff034652; picture t992-15327.png, heights.json): the cells north of Mountain Trail 15327 (floor 104.3) hold no rooms at all; their land is a flat basin at 92-95, about 10 under the room, between mountains of 140-200 to the west and 116-120 to the east. Not a vacated cell (heights.json `vacated` lists none there; the nearest are south, 380-383,-144..-146), so no space left it; the roomless land is the land stage's/prior's. Not diagnosed further; no change.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

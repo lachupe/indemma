@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.319 — Door of 3166 Inside a Pond stands far from its water: read the room text, then lower the door or keep it under water
@@ -52,3 +50,9 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 Outcome 2026-11-07 (batch e3-shire, branch mapedit/1107-e3-shire): no change, on purpose. The room texts say the door is under water: 3166 Inside a Pond (UNDERWATER) "You enter the pond and dive under its surface ... To the east, you see a dark, dangerous looking cavern"; east is 3167 Underwater Cavern (UNDERWATER, "The water is warmer in here ... a dead end ... leave before you run out of air"); 3166's up way leads to A Pond 3182 (the clearing), its down way to Bottom of a Pond 3157. The door is the cave mouth of space:underwater-cavern (front "3166 east", a cave portal at (176.5,-95)), drawn at the floor of the pond's water room, below the surface where the swimmer is. Moving it to the shore would contradict the text. The bank check no longer counts door thresholds (as the ticket says), so no check debt. Left: showing the dive (a way in drawn as a swim under the surface) is the openings/doors track; nothing to hand-edit. Undo: none (nothing written). Visual acceptance: pending.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user

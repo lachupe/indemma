@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 branch: "fix/reds-a@2bcd7fbde"
 stage_note: "verified by shots 2026-11-25: the saddle finder fix is a rule-tested code fix (rider_combat_smoke); no room look"
+verified_before: "2026-12-02"
 ---
 
 # FIX.608 — Riders on the Tripo steeds sit on the withers: the saddle finder took the rig's Chest bone (rider_combat_smoke red)

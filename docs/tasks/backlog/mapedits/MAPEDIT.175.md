@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.175"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e1ac64a184530442944cddb27880d6ad"
 requested_at: "2026-10-31T11:45:18Z"
-stage: "shots"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.175 — the same, mrequest stalagmites here are carved into statues. check all blue mountains rooms for prop
@@ -86,3 +84,10 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.61.
 ## Outcome 2026-12-01
 
 Checked on main 2026-12-01 (Blue Mountains session): Felak Mahal 25 has the carved Mahal stalagmite statues (landed s1130k, FEAT.285 dressing pass; picture storage/bm-halls/cap-me1/me175-25-eyes.png); every Blue Mountains room's props were read again in that pass (118 room cards, storage/bm-halls/dress-1130/rooms.json). Done.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)

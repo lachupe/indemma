@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "user"
 stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
+proven: "272b8c6a953d 2026-12-02 buildings_smoke,smial_roofs_smoke"
 ---
 
 # FIX.642 — buildings_smoke red on main: the stair model in 106593 reaches 0.48 into the building's lid

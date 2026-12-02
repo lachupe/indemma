@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a7bfa1d0a4cddd45058bea9a711012e9"
 requested_at: "2026-11-17T22:20:46Z"
-stage: "shots"
-stage_note: "already on main per 7793f3940; pictures to confirm"
 ---
 
 # MAPEDIT.974 — also missing walls
@@ -93,3 +91,9 @@ Already fixed on main by earlier landings: the encampment's hut rooms walled fro
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): already on main: the encampment's hut rooms walled from inside (7793f3940); no new edit.
 Capture rooms: 14144
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main per 7793f3940; pictures to confirm

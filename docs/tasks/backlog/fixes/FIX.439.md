@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "user"
 stage_note: "verified by shots 2026-12-01: Room 11814 now has continuous block walls on north, east and west standing well above the figure's height, with the south wall broken only by the doorway; nothi"
+verified_before: "2026-12-02"
 ---
 
 # FIX.439 — 11814's ruined walls are low enough to look passable

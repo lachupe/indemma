@@ -8,8 +8,6 @@ renamed_from: []
 owner: "FIX.374"
 request_id: "01b8b9aaf1701b31ce2c5cd3833bf485"
 requested_at: "2026-11-07T01:29:38Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: the city icon may cover it; verify pictures"
 ---
 
 # MAPEDIT.422 — soimehow again durins chimney
@@ -86,3 +84,9 @@ Outcome / batch / undo / visual acceptance: pending.
 Triage 2026-11-07: a bug, not a hand fix: FIX.374.
 
 Triage 2026-11-07 (map-edit coordinator): covered by FIX.374 (open); stays open until that fix lands.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures

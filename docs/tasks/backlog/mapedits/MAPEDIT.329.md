@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-branch: "fix/guardpost-and-116725"
 ---
 
 # MAPEDIT.329 — Fornost (a-space-in-fornost-1): the castle's plate floats over a hill cut vertically by the hand hold LH.6; ease the hill to it
@@ -105,3 +103,10 @@ Waiting on the user's look. Known and left as is: the castle rock's west face dr
 ## Root cause (2026-12-02)
 
 Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `user` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: (none)
+- the branch field was: fix/guardpost-and-116725

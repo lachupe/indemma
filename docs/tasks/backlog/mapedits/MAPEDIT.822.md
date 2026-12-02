@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "6183bf7193a41fe8fbb703d09aac115a"
 requested_at: "2026-11-15T01:01:09Z"
-stage: "shots"
-stage_note: "already on main per the walls worker look 2026-11-22 (o822); pictures to confirm"
 ---
 
 # MAPEDIT.822 — where is exit S wall?
@@ -89,3 +87,9 @@ Already fixed on main by earlier landings: 11566's south wall stands with its do
 
 Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): already on main: the walls worker's look of 2026-11-22 found 11566's south wall standing with its door; no new edit.
 Capture rooms: 11566
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: already on main per the walls worker look 2026-11-22 (o822); pictures to confirm

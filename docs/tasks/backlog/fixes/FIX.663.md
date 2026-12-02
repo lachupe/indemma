@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/round-2@13ff9e161"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit 13ff9e161"
 ---
 
 # FIX.663 — Miniature wall remainders after batch D4b: Rushey 3176 kit wall across a portal way, Grey Havens 1616, secret-faced doors with no course beside them, Moria/Savage Garden/Hobbiton door sides
@@ -114,3 +111,10 @@ Capture rooms: 3176, 1616
 > opening. Larger/older-owns refused; moving miniatures apart refused (only 2 true rect overlaps exist, a-stone-farmhouse/a-wooden-barn
 > and large-tent/large-tent-2: MAPEDIT.1319). Built once at the source (rests and the land hold) with the double-walls fix and a
 > contract test, not alone now; fix/land-rests-663 stays parked. 123196-123205 have no realised rect: separate placement matter.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit 13ff9e161
+- the branch field was: fix/round-2@13ff9e161

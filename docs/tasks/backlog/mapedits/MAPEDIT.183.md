@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f48b28e4153740d641bbc72219811576"
 requested_at: "2026-10-31T12:00:00Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1031_blue_mountains.json"
 ---
 
 # MAPEDIT.183 — This rooms are part of the blue mountains complex, add them to the instance. Actually I think this i
@@ -90,3 +88,9 @@ Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountai
 Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already one hidden legend home on main (mapedit_1031_blue_mountains.json); no new edit. Not staged.
 
 Capture rooms: 102655 17262
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1031_blue_mountains.json

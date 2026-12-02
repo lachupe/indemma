@@ -8,8 +8,6 @@ renamed_from: []
 owner: "unassigned"
 request_id: "912b57adcb686afa7164caf0a20eb227"
 requested_at: "2026-11-13T21:28:28Z"
-stage: "shots"
-stage_note: "done on main, evidence in the record (worker 2026-12-01)"
 ---
 
 # MAPEDIT.691 — the tower to the north is better then that. It should have a few storeys, should be visible that its
@@ -88,3 +86,9 @@ Done on main: since 5e6b701fe (2026-11-19, after this request) a Dunedain ruined
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: done on main, evidence in the record (worker 2026-12-01)

@@ -6,9 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/way-reds-764"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.764 — Map tier: ways up and down reds (ways_toward 60837, door_ways_down 12926 trapdoor, height_invariants plate 101676, ceilings door leaves over the floor)
@@ -76,3 +73,11 @@ Blockers / unverified: ways_toward_smoke green only after a bake; 60837's turned
   smoke now has the character find it first (catalogue.discovery.learn()), as one who opens it has. FIX.430 has no open branch; its look
   question (the slab, 2026-11-27 verification) stays FIX.430's.
 - ceilings (a) measured: the shell floor over the room's floor at the leaf's middle: 34286 1.47, 34302 2.32, 750 1.38 (CaveRoomField.floor_at()).
+
+## Unstaged 2026-12-02 (FIX.791)
+
+It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
+
+- the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- the branch field was: fix/way-reds-764
+- staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
