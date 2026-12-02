@@ -45,3 +45,16 @@ Implemented: nothing
 Validation: the reds above on main 8aab442da
 Next action: read the first named smoke's log and find the cause
 Blockers / unverified: whether a red needs a bake to show its fix
+- 2026-12-02, Fable (user away), fornost_ruins_smoke: the line 3902 west / 3933 east is Fornost's city wall (the town's stone ring, whole
+  here: no breach, no rubble) with one closed timber gate, the same from both rooms and on along 3934/3935 east, drawn by the bake as a
+  ring's gate; no fence course, no watchtowers. By the user's words ("west, the gate is missing"; "and east, the gate is missing. I am also
+  quite sure, there should be a city wall, not a fence") over the room words (wooden palisade). Rule: a DOOR way through a town ring is the
+  ring's gate, never a ruin_breach; both rooms of a ring side show one wall, across instances too. Options (a) palisade with towers and (b)
+  breach only refused. Open for the user: stone (as said) or a tall timber palisade (as the words say). Decision file:
+  <storage>/decisions/fable-2026-12-02-fornost-gate.md.
+- Fable's tower deletion scoped to Fornost by the coordinator (Bree's 117094 towers are landed work): FenceDoors.build_gate_towers() stays.
+- Slice 1 (fix/fornost-gate-765): city_ring.plan() keeps a gate row whole (never ruined); city_ring.lay() drops the side's own enclosure course
+  under a stone ring's gate (3902 west's ruin run, rubble, breach). Rule test tests/test_city_ring.py GateInAWholeWall. Smoke: the GateTower
+  and kind == fence checks go; a gate leaf hangs in the way.
+- Slice 2 (open): palisade_gate() / palisade_side() yield to the ring for a CITY room whose own side sentence names a wall; the ring's kind as
+  shared data the bake writes and the GDScript reads (one source, the coordinator 2026-12-02), so 3933-3935 east show the city wall.
