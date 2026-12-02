@@ -13,7 +13,7 @@ branch: "fix/hall-crowns-764"
 # FIX.787 — ceilings_smoke hall crowns and shell rounds (FIX.764 ceilings (b))
 ## Goal and scope
 
-FIX.764's "ceilings (b)": two of ceilings_smoke's reds on main that a crash had hidden (log of main's run: `<storage>/tmp/764-ceilings_smoke.log`).
+FIX.764's "ceilings (b)": two of ceilings_smoke's reds on main that a crash had hidden (log of main's run: `764-ceilings_smoke.log` in the storage's tmp folder).
 The door leaves over the floor (34286, 34302, 750, 112155) are not this ticket (fix/door-threshold-764). Linked: FIX.764.
 Paths: `src/runtime/rooms/room_ceiling.gd` (join_open_rooms), `tests/ceilings_smoke.gd`, `tests/ceiling_halls_smoke.gd`.
 
