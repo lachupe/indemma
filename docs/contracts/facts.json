@@ -92,9 +92,20 @@
    "owner": "src/shared/map/room_sky.gd:sky_of",
    "record": "data/overlays/found.json#skies",
    "readers": [
-    "src/shared/map/sky_rule.gd"
+    "bake/sky.py",
+    "src/shared/map/sky_rule.gd",
+    "tools/props_bake.py",
+    "tools/props_contents.py",
+    "tools/readings_cloud/find_candidates.py",
+    "tools/readings_instances_group.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/sky.py",
+     "of": "bake/steps/found_tool.gd",
+     "parity": "tests/test_sky_parity.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "^\\s*(const\\s+)?[A-Z_]+\\s*(:[^=]*)?=\\s*[\\(\\{\\[](?=.*INDOORS)(?=.*(TUNNEL|CAVERN))",
@@ -131,10 +142,7 @@
       "tools/land_trench.py",
       "tools/mm2_xml.py",
       "tools/place_culture.py",
-      "tools/props_bake.py",
       "tools/props_flag_sets.py",
-      "tools/readings_cloud/find_candidates.py",
-      "tools/readings_instances_group.py",
       "tools/readings_light.py",
       "tools/readings_materials.py",
       "tools/room_notes.py",
@@ -144,10 +152,12 @@
     }
    ],
    "guards": [
-    "tests/look_sky_smoke.gd"
+    "tests/look_sky_smoke.gd",
+    "tests/sky_parity_smoke.gd",
+    "tests/test_sky_parity.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.800",
+   "ticket": "FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; triage <storage>/sky-800/TRIAGE.md)",
    "state": "settled"
   },
   {

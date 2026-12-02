@@ -46,7 +46,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | how high a storey is and how wide a cell is (`grid.numbers`) | shared numbers | `src/shared/core/grid.gd:LEVEL_HEIGHT` | none | settled (FIX.800) |
 | which room a row, a door or a find belongs to (`room.key`) | 2 found layer | `src/shared/map/room_key.gd:of` | none | settled |
 | the words a room's text is read by (`words.vocab`) | 1-2 hand and found layer | `bake/vocab.py` | none | settled |
-| the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it) (`room.sky`) | 2 found layer | `src/shared/map/room_sky.gd:sky_of` | 37 | settled (FIX.800) |
+| the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it) (`room.sky`) | 2 found layer | `src/shared/map/room_sky.gd:sky_of` | 34 | settled (FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; triage <storage>/sky-800/TRIAGE.md)) |
 | whether a room or space is under rock (a cap, not a lid) (`room.under_rock`) | 2 found layer | `src/shared/map/sky_rule.gd:under_rock` | none | open (FIX.800 step 5 (three meanings: RoomSky.under_rock, MapBuildings.under_rock, LocalSpaceRoot.under_rock)) |
 | whether a hand row (a gem, an envelope) is taken or dropped (`hand.valid`) | 1 hand | `src/shared/map/gem_schema.gd:gem_fault` | none | settled (FIX.800 step 6 (hints_fault and exits_fault are held through gem_fault's rows in tests/test_gems.py)) |
 | what the hand's files say, read anywhere in the bake and tools (`hand.read`) | 1 hand | `bake/hand_layers.py:read` | none | settled (FIX.800 step 10) |

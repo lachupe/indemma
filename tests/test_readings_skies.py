@@ -181,7 +181,6 @@ class SkyHeld(unittest.TestCase):
 class TreesUnderARoof(unittest.TestCase):
     def test_guard(self):
         self.assertIn('tree', rp.UNDER_A_ROOF_NOT)
-        self.assertIn('INDOORS', rp.ROOFED_TERRAIN)
         with gzip.open(os.path.join(ROOT, 'data', 'overlays', 'props.json.gz'), 'rt', encoding='utf-8') as handle:
             rooms = json.load(handle)['rooms']
         # Apple's Orchard (113315), an orchard MMapper types INDOORS: its apple tree waits for its open sky (Y.8 A3).

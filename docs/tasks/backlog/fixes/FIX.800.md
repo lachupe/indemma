@@ -188,3 +188,17 @@ Validation: none
 Next action: UI Fixes, after FIX.791's current slice: A1+A2 drafts for the user, then steps 1-3.
 Blockers / unverified: decided 2026-12-02: bake/steps/bake_ways.gd is the one writer of data/world/ways.json.gz (FIX.795);
 FIX.794's side ways are a section of it.
+
+### Slice 5a (2026-12-02, chore/sky-owner-800)
+
+The 37 copies the `room.sky` forbid lists ask three questions, not one (triage: <storage>/sky-800/TRIAGE.md): A, tables keyed by
+every terrain (colours, edge types, the MUME list), which decide nothing; B, the sky (under a roof, under rock, enclosed), which
+asks sky_of; C, the terrain's class (walled, built or dug, a plate: CITY or UNDERWATER included), which is not the sky and gets
+its own row `terrain.class`. D, the water question (about 38 tuples, sweep S3), gets its own row `room.water`.
+
+Done here: bake/sky.py, the one Python accessor. It reads found.json `facts.sky`, the rule's answer wherever it differs from
+terrain_sky(). Its terrain_sky() mirrors bake/steps/found_tool.gd, with a parity fixture (tests/fixtures/parity/terrain_sky.json,
+tests/test_sky_parity.py, tests/sky_parity_smoke.gd). Tools rewired, B: props_bake (ROOFED_TERRAIN, and OUTDOOR_NOT split into
+sky + ON_WATER), props_contents, readings_instances_group, readings_cloud/find_candidates. Left for 5b, because each regenerates
+a layer with a digest: readings_light, readings_materials. Also left for 5b: the bake's B copies (readings_sides, side_bodies,
+cave_shell/rooms, land_trench). 5c: the game's.
