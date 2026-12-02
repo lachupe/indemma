@@ -25,7 +25,8 @@ extends RefCounted
 #
 # MapOverlay.resolve() asks verdict() and lays it (lay()) before the kit is chosen, so the edge bake's faces (KitFace.of()), the rooms'
 # walls, floors and ceilings and the door looks all follow from the one answer. tools/dressing_census.gd counts every complex's rooms
-# by verdict and reason; tests/dressing_ratchet.json holds the share that is not the complex's (it only falls).
+# by verdict and reason; tests/dressing_rule_smoke.gd holds every room to its verdict (no share limit, FIX.803). The masonry
+# itself is MasonryRule.of()'s (FIX.803): lay() lays the stone and the paving, never the masonry.
 #
 # Threads: constants and pure functions only; any thread may ask.
 
@@ -108,8 +109,6 @@ static func lay(resolved: Dictionary, culture: String, found: Dictionary) -> voi
 	var how: Dictionary = said.get("how", {}) if said.get("how") is Dictionary else {}
 	var walls: String = str(said.get("walls", ""))
 	if wears == COMPLEX:
-		# Cut by hand and left so: rock cut (`masonry: hewn`), which resolve() dresses in the people's cut kit (WallKitRule.hewn_kit()).
-		resolved["masonry"] = "hewn" if bool(found.get("cut", false)) else masonry_of(culture)
 		if str(said.get("culture", "")) != culture:
 			said["culture"] = culture
 			how["culture"] = HOW
@@ -122,7 +121,6 @@ static func lay(resolved: Dictionary, culture: String, found: Dictionary) -> voi
 			said.erase("floor")
 			how.erase("floor")
 	else:
-		resolved["masonry"] = "natural"
 		if not walls.is_empty() and not walls in UNCUT_WALLS:
 			said["walls"] = "living_rock"
 			how["walls"] = HOW
