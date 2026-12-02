@@ -87,3 +87,12 @@ Blockers / unverified: how many one-sided secrets stand in kit walls on the ship
   it nor holds it, so the client's edge_index lacks the key (SidePieces.drawer_of() -> no_record). Its east side is
   Bree's hedge (117986:east|118006:west, kind hedge). The fix is in the bake (bake/side_pieces.py: why this edge gets
   no pieces and no held reason since the breehedge3 bake a31f452d1) and needs a bake to show.
+
+2026-12-02 ~01:40, the Release build session, branch fix/gem-sides-held-775 (needs a bake to show):
+- side_one_drawer 117986:north, the class: a side a gem in its socket draws itself (side_city.gem_keys(): gem.bree,
+  replaces sides, hedge enclosure, on cell 213,-78) went into side_pieces.run()'s local `city` set and got no piece,
+  but side_pieces.bin's header lists only drawn keys, `city` (the city's OWN keys), `interface`, `land` and `held`:
+  every gem side with no piece reached the client as no record. run() now holds a gem's closed sides "gem"
+  (GEM_HELD), which the client counts as the bake's (held, not CLIENT_HELD). tests/test_socket_bed.py
+  test_a_gems_closed_side_is_held_by_the_gem (fails without the change). After the package bake: side_one_drawer
+  green, and doors_census and the closers census unchanged or explained.

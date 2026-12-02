@@ -125,6 +125,8 @@ func run() -> void:
 	check(dialog.visible and dialog.step == "elsewhere" and dialog.drop_button.visible and dialog.quit_button.visible
 		and not dialog.rent_button.visible and dialog.drop_button.text == "Disconnect from MUME" and dialog.quit_button.text == "Quit and drop equipment…",
 		"elsewhere: Disconnect from MUME or Quit and drop equipment, named for their outcomes (FEAT.436)")
+	check(dialog.text.text.contains("can still be attacked") and dialog.drop_button.get_index() < dialog.cancel_button.get_index()
+		and dialog.cancel_button.has_focus(), "Disconnect says the character stays and can be attacked; Cancel is the default, right of it (FIX.772 LO1)")
 	var now: Array[int] = [100000]
 	dialog.clock_ms = func() -> int: return now[0]
 	dialog.quit_button.pressed.emit()

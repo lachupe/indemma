@@ -106,6 +106,8 @@ var confirm_row := HBoxContainer.new()
 var confirm_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
 var confirm_yes := Button.new()
 var confirm_no := Button.new()
+## The profile the "Move aside?" confirmation names (FIX.772 P1): the one it acts on, whatever is selected by then.
+var asked_slug: String = ""
 var _slugs: Array[String] = []
 
 var creation := VBoxContainer.new()
@@ -245,7 +247,7 @@ func build_picker() -> void:
 	HudStyle.window_button(continue_button, "Continue", &"primary", continue_selected)
 	picker.add_child(HudStyle.window_foot([continue_button] as Array[Button]))
 	# The delete's confirmation: [Keep it] [Move it aside], the confirming one in danger.
-	HudStyle.window_button(confirm_no, "Keep it", &"", func() -> void: confirm_row.visible = false)
+	HudStyle.window_button(confirm_no, "Keep it", &"", close_confirmation)
 	HudStyle.window_button(confirm_yes, "Move it aside", &"danger", delete_selected)
 	confirm_row.add_child(confirm_no)
 	confirm_row.add_child(confirm_yes)
@@ -358,11 +360,23 @@ func build_creation() -> void:
 	sex.item_selected.connect(func(_index: int) -> void: fill_bodies())
 	subrace.item_selected.connect(func(_index: int) -> void: refresh_avatars())
 	problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.add_child(problem)
-	# [Back/Cancel] [Create]: dismiss left of the primary (FEAT.239).
+	# [Back/Cancel] [Create]: dismiss left of the primary (FEAT.239). Why Create is greyed stands in the foot, at the
+	# left of the buttons, always in sight (FIX.772 P3: at the bottom of the scroll it was out of sight under the stage).
 	HudStyle.window_button(back_button, "Back", &"", back)
 	HudStyle.window_button(create_button, "Create profile", &"primary", create_profile)
-	creation.add_child(HudStyle.window_foot([back_button, create_button] as Array[Button]))
+	var foot: HBoxContainer = HudStyle.window_foot([back_button, create_button] as Array[Button])
+	problem.name = "Problem"
+	problem.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	problem.custom_minimum_size.x = 160.0
+	problem.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	problem.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	foot.add_child(problem)
+	# After the foot's gap, right next to the buttons; the gap gives its share to the line.
+	var gap: Control = foot.get_node_or_null("Gap") as Control
+	foot.move_child(problem, gap.get_index() + 1 if gap != null else 0)
+	if gap != null:
+		gap.size_flags_stretch_ratio = 0.01
+	creation.add_child(foot)
 
 func add_field(grid: GridContainer, text: String, control: Control) -> void:
 	grid.add_child(HudStyle.label(text, HudStyle.SMALL_SIZE, HudStyle.DIM))
@@ -417,9 +431,14 @@ func build_preview() -> void:
 	pose_row.add_theme_constant_override("h_separation", 4)
 	pose_row.add_theme_constant_override("v_separation", 4)
 	pose_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	# FIX.776 P4: the poses are toggles in one group, the one shown pressed (show_pose(), the cycle too).
+	var poses_group := ButtonGroup.new()
 	for word: String in POSES:
 		var button := Button.new()
 		button.name = word
+		button.toggle_mode = true
+		button.button_group = poses_group
+		button.button_pressed = word == preview_pose
 		HudStyle.window_button(button, word, &"", pose_clicked.bind(word))
 		button.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 		HudStyle.keep_keys_away(button)
@@ -688,6 +707,9 @@ func selected_slug() -> String:
 
 func update_picker_buttons() -> void:
 	var slug: String = selected_slug()
+	# A confirmation about another profile goes when the selection moves (FIX.772 P1).
+	if asking_delete() and slug != asked_slug:
+		close_confirmation()
 	continue_button.disabled = slug.is_empty()
 	delete_button.disabled = slug.is_empty() or slug == active_slug
 	edit_button.disabled = slug.is_empty()
@@ -762,14 +784,32 @@ func ask_delete() -> void:
 	var slug: String = selected_slug()
 	if slug.is_empty() or slug == active_slug:
 		return
+	asked_slug = slug
 	confirm_label.text = ("Move %s aside? It leaves this list; nothing is erased: its folder moves to the profiles' .deleted "
 		+ "folder, from where it can be moved back by hand.") % str(store.row(slug).get("name", slug))
 	confirm_yes.visible = true
 	confirm_row.visible = true
+	# Enter must not Continue while this asks: the keyboard goes to Keep it, the safe answer (FIX.772 P1).
+	confirm_no.focus_mode = Control.FOCUS_ALL
+	if confirm_no.is_inside_tree():
+		confirm_no.grab_focus()
 
-func delete_selected() -> void:
-	var slug: String = selected_slug()
+## Closes the confirmation and forgets the profile it named.
+func close_confirmation() -> void:
+	var had_focus: bool = confirm_no.has_focus()
 	confirm_row.visible = false
+	asked_slug = ""
+	if had_focus and continue_button.is_inside_tree():
+		continue_button.grab_focus()
+
+## Whether the "Move aside?" question is up (Enter does not Continue then).
+func asking_delete() -> bool:
+	return confirm_row.visible and confirm_yes.visible and not asked_slug.is_empty()
+
+## Moves aside the profile the confirmation named (asked_slug), never another selected since.
+func delete_selected() -> void:
+	var slug: String = asked_slug
+	close_confirmation()
 	if slug.is_empty() or slug == active_slug:
 		return
 	if store.delete(slug) != OK:
@@ -834,7 +874,9 @@ func show_body() -> void:
 		body_label.text = "No body installed"
 		clear_preview()
 	else:
-		body_label.text = "%s  %d/%d" % [bodies[body_index].get_file().get_basename().replace("_", " "), body_index + 1, bodies.size()]
+		# FIX.776 P4: "Body 2 of 5", not a model's file name (the file stays in the tooltip, for whoever needs it).
+		body_label.text = "Body %d of %d" % [body_index + 1, bodies.size()]
+		body_label.tooltip_text = bodies[body_index].get_file()
 		update_preview()
 	follow_body_avatar()
 	validate()
@@ -993,6 +1035,10 @@ func update_preview() -> void:
 ## held and let go. A figure whose body has no clip for it keeps what it shows.
 func show_pose(word: String) -> void:
 	preview_pose = word
+	# Pressed without a press's signal, so the group is set by hand: the shown pose alone pressed.
+	for one: Node in pose_row.get_children():
+		if one is Button:
+			(one as Button).set_pressed_no_signal(one.name == word)
 	var figure: EntityView = preview_body
 	if figure == null:
 		return
@@ -1070,7 +1116,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	match key.keycode:
 		KEY_ENTER, KEY_KP_ENTER:
-			if picker.visible:
+			if picker.visible and asking_delete():
+				pass # Enter is not Continue while "Move aside?" asks: the buttons answer it.
+			elif picker.visible:
 				continue_selected()
 			else:
 				create_profile()

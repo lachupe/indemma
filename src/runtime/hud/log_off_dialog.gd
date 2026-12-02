@@ -22,8 +22,10 @@ const QUIT_FIRST: String = "Quit and drop equipment…"
 const QUIT_SECOND: String = "Quit and drop equipment"
 const QUIT_LAST: String = "Quit, leaving everything"
 const QUIT_AGAIN: String = "Really quit? Everything you carry and wear stays behind."
-const ELSEWHERE: String = ("No inn here: only renting at an inn keeps your equipment. Disconnect from MUME closes MMapper's connection"
-	+ " and leaves the character where it stands; Quit and drop equipment leaves the game without your things.")
+## FIX.772 LO1: Disconnect's consequence said plainly -- the character stays in the game, where it can be attacked.
+const ELSEWHERE: String = ("No inn here: only renting at an inn keeps your equipment. Disconnect from MUME closes MMapper's connection,"
+	+ " but the character stays in the game where it stands, and can still be attacked; Quit and drop equipment leaves the game"
+	+ " without your things.")
 
 ## "asking" (the innkeeper's offer on its way), "offer", "renting", "elsewhere", "quit1", "quit2".
 var step: String = ""
@@ -56,7 +58,8 @@ func _init() -> void:
 	HudStyle.window_button(drop_button, "Disconnect from MUME", &"", func() -> void: drop_pressed.emit())
 	HudStyle.window_button(quit_button, QUIT_FIRST, &"danger", press_quit)
 	HudStyle.window_button(cancel_button, "Cancel", &"", cancel)
-	column.add_child(HudStyle.window_foot([cancel_button, drop_button, rent_button] as Array[Button], [quit_button] as Array[Button]))
+	# Disconnect stands left of Cancel, never where a primary does; Cancel is the default where there is no inn (LO1).
+	column.add_child(HudStyle.window_foot([drop_button, cancel_button, rent_button] as Array[Button], [quit_button] as Array[Button]))
 
 ## The innkeeper is asked: Rent waits for the answer.
 func show_asking() -> void:
@@ -92,6 +95,9 @@ func show_elsewhere(why: String = "") -> void:
 	quit_button.text = QUIT_FIRST
 	show_buttons([drop_button, quit_button, cancel_button])
 	visible = true
+	cancel_button.focus_mode = Control.FOCUS_ALL
+	if cancel_button.is_inside_tree():
+		cancel_button.grab_focus()
 
 ## How long after a quit step the quit button does nothing (FIX.776 LO2: the button keeps its place, so a double click
 ## went through both confirmations), in milliseconds; and the clock it is read on (a test sets its own).

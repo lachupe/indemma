@@ -124,6 +124,28 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO) -> void:
 		placed = window.get_parent().get_viewport().get_screen_transform() * placed
 	window.popup(Rect2i(placed))
 
+## Opens `menu` (a right-click or context menu) at `point` of the window it shows in (FEAT.437 slice 9): its corner
+## at the point, flipped to the left of it or above it where it would cross the window's right or bottom edge, and
+## kept inside the window. The one way a menu opens at a pointer.
+static func menu_at(menu: PopupMenu, point: Vector2) -> void:
+	menu.reset_size()
+	var wanted := Vector2(menu.get_contents_minimum_size()).max(Vector2(menu.size))
+	var area: Rect2 = menu.get_parent().get_viewport().get_visible_rect() if menu.get_parent() != null else Rect2(Vector2.ZERO, wanted)
+	var placed: Vector2 = flipped(point, wanted, area)
+	if not menu.is_embedded() and menu.get_parent() != null:
+		placed = menu.get_parent().get_viewport().get_screen_transform() * placed
+	menu.popup(Rect2i(Vector2i(placed), Vector2i.ZERO))
+
+## Where a menu `wanted` in size opens at `point` of `area`: right of and under the point, else left of or above it,
+## and inside the area.
+static func flipped(point: Vector2, wanted: Vector2, area: Rect2) -> Vector2:
+	var at: Vector2 = point
+	if at.x + wanted.x > area.end.x and point.x - wanted.x >= area.position.x:
+		at.x = point.x - wanted.x
+	if at.y + wanted.y > area.end.y and point.y - wanted.y >= area.position.y:
+		at.y = point.y - wanted.y
+	return at.clamp(area.position, (area.end - wanted).max(area.position))
+
 ## The Hud `node` hangs under, or null.
 static func hud_of(node: Node) -> Hud:
 	var up: Node = node.get_parent()

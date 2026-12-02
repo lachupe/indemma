@@ -429,13 +429,17 @@ func bare_explorer() -> void:
 		"used/most and knowledge")
 	check(guild.picked.text == "Pick a skill or spell to practise." and guild.many_button.disabled, "nothing chosen, nothing to practise")
 	guild.choose("Block door")
-	# FEAT.435: what is left first, then Practise once or Practise [N], N what is left of the row.
-	check(guild.picked.text == "Block door: 8 of 11 sessions, 3 more now" and guild.many_button.text == "Practise 3",
-		"the chosen row's sessions, and N is what is left of it: %s / %s" % [guild.picked.text, guild.many_button.text])
-	check(guild.many_button.get_index() > guild.once_button.get_index() and guild.many_button.get_meta(HudStyle.ROLE, &"") == &"primary"
-		and guild.sessions.get_parent().get_index() < guild.once_button.get_index(), "the sessions left, then Practise once, then Practise N, the primary")
+	# FIX.772 G1: what is left first, then Practise [N] with N at one to begin with (it was all that was left).
+	check(guild.picked.text == "Block door: 8 of 11 sessions, 3 more now" and guild.many_button.text == "Practise once",
+		"the chosen row's sessions, and the count starts at one: %s / %s" % [guild.picked.text, guild.many_button.text])
+	check(guild.many_button.get_meta(HudStyle.ROLE, &"") == &"primary" and guild.sessions.get_parent().get_index() < guild.many_button.get_index(),
+		"the sessions left, then Practise [N], the primary")
 	guild.count_field.value = 2
 	check(guild.many_button.text == "Practise 2", "N follows the field")
+	var before_ask: int = requests().size()
+	guild.many_button.pressed.emit()
+	check(requests().size() == before_ask and guild.many_button.text.begins_with("Spend 2 sessions?"),
+		"more than one session asks first: %s" % guild.many_button.text)
 	guild.many_button.pressed.emit()
 	asked = last_request()
 	check(asked.get("action") == "guild.practise" and asked.get("name") == "Block door" and int(asked.get("times", 0)) == 2,
@@ -449,8 +453,9 @@ func bare_explorer() -> void:
 	feed("MMapper.Guild.Practised", {"refused": "You have to stand in order to practice anything."})
 	check(guild.words.text.contains("You have to stand"), "a refusal goes to the status line")
 	finish("stopped", {"reason": "refused"})
-	guild.once_button.pressed.emit()
-	check(last_request().get("times") == 1, "Practise once")
+	guild.count_field.value = 1
+	guild.many_button.pressed.emit()
+	check(last_request().get("times") == 1, "Practise once goes at one press")
 	finish()
 	# Narrow (FEAT.435): the name and knowledge stay, difficulty and advice fold into the chosen row's details line.
 	guild.fit_room(Vector2(560, 700))
@@ -551,6 +556,16 @@ func bare_explorer() -> void:
 	check(trophies.visible and not inn.visible, "Escape closes the top window first")
 	await key(KEY_ESCAPE)
 	check(not trophies.visible and not feature.any_open(), "and then the next")
+	# FIX.772 K1: an open window leaves the letters their play keys; only a search being typed in keeps them.
+	var probe := LetterProbe.new()
+	root.add_child(probe)
+	root.move_child(probe, 0) # the last to hear an unhandled key: it hears it only if no window took it
+	feature.open_inn("the innkeeper")
+	await settle(2)
+	await key(KEY_Q)
+	check(probe.heard.has(KEY_Q), "with a window open and nothing typed in, a letter goes on to its play key")
+	feature.close_all()
+	probe.queue_free()
 
 	# -- The stubs and the link going away --
 	var viewed: Array = []
@@ -562,6 +577,14 @@ func bare_explorer() -> void:
 	check(not trade.supported and trade.lists.is_empty() and trade.teachers.is_empty(), "the link going away forgets it all")
 	app.queue_free()
 	await settle(2)
+
+## Hears the keys no one before it took.
+class LetterProbe extends Node:
+	var heard: Array[int] = []
+	func _unhandled_key_input(event: InputEvent) -> void:
+		var pressed := event as InputEventKey
+		if pressed != null and pressed.pressed:
+			heard.append(pressed.keycode)
 
 ## The typed contexts the explorer's add_feature() would give, over the bare explorer's members;
 ## what the tests change later (remote_echo, the position, the body's room) is read through it.

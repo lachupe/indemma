@@ -653,13 +653,14 @@ def plate_no_room(mini):
             for cell in mini["plate"] if cell not in taken]
 
 
-def way_window(rect, side, key, entrances, near=(), scale=1.0, room="", way_scale=None):
+def way_window(rect, side, key, entrances, near=(), scale=1.0, room="", way_scale=None, other=None):
     """(line, lo, hi): a way's opening along the line of a rect's side, in units from the line's start: the span the way's own furniture of its
     key takes on the line (a door's frame, a kit's doorway, a lintel, a mouth: is_opening()); else the entrance row's width at the room's scale
     (the row's width is a full room's; the client draws the way at the room's scale) about `room`'s own offset (the row's first, room b's the
     sixth; a smaller room's is per cell of its side, side_small.room_units()), else DOOR_W at the room's scale at the middle (batch D4: a full room's 4-unit window on a room drawn at 0.4 took
     the wall beside its door for a wall across it). `way_scale`: the scale the way is laid at where it is not the room's (a way into a room drawn
-    smaller, way_scale_of()): the width's."""
+    smaller, way_scale_of()): the width's. `other`: the rect of the room across, whose side's middle a row without room b's own offset is
+    measured from (side_compose.along_of(): the row's first is room a's; B6, Moria 37909 south: about b's middle it put the window on b's wall)."""
     line = side_line(rect, side)
     L = along(line, *line[0])[1]
     keys = {key, "%s:%s|" % (room, side)} if room else {key}        # a way out of a frame is laid on its face alone (side_portals.face_key())
@@ -673,6 +674,11 @@ def way_window(rect, side, key, entrances, near=(), scale=1.0, room="", way_scal
         face_b = len(key.split("|")) > 1 and key.split("|")[1].startswith(room + ":")
         val = float(row[5]) if face_b and len(row) > 5 else float(row[0])
         width, offset = float(row[1]) * (way_scale or scale), val * (L / CELL if scale < 1.0 else 1.0)
+        if face_b and entrances.get(key) and len(row) <= 5 and other is not None and scale >= 1.0:     # the edge's row; a face's own is about its middle
+            (ax, ay), (bx, by) = side_line(other, OPPOSITE[side])
+            middle, _L, off = along(line, (ax + bx) / 2.0, (ay + by) / 2.0)
+            if off <= OFF_LINE and 0.0 <= middle <= L:      # the two sides on one line, facing; rooms placed apart keep the row's offset about this side's middle
+                return line, middle + offset - width / 2.0, middle + offset + width / 2.0
     else:
         width, offset = DOOR_W * (way_scale or scale), 0.0
     return line, L / 2.0 + offset - width / 2.0, L / 2.0 + offset + width / 2.0
@@ -842,7 +848,8 @@ def sides_checks(mini, by_face, entrances, index, frame_ix, rect_of=None, named=
             windows = []
             for e in ways:
                 ws = way_scale_of(scale, e.get("b") if e.get("a") == rid else e.get("a"), scale_of)
-                _, lo, hi = way_window(rect, side, e["key"], entrances, near, scale, rid, ws)
+                other = e.get("b") if e.get("a") == rid else e.get("a")
+                _, lo, hi = way_window(rect, side, e["key"], entrances, near, scale, rid, ws, rect_of(other) if rect_of and other else None)
                 windows.append((max(0.0, lo), min(L, hi), e))
             for lo, hi, e in windows:
                 ws = way_scale_of(scale, e.get("b") if e.get("a") == rid else e.get("a"), scale_of)

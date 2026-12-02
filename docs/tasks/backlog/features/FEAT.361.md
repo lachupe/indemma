@@ -78,3 +78,9 @@ Next action: land (tools only, no bake). tests/test_count_bands.py's USERS line 
 Blockers / unverified: the gaps above are new tickets' matter, not this one's.
 
 Filed by the laptop coordinator 2026-11-26 (batch D plan, after D5). The four miniature classes of `tools/place_walls_census.py --miniatures` (FEAT.360; (a) land side along a footprint, (b) door with a bare side, (c) closed piece across a way, (d) plate cell with no room) become warn-band checks in the bake verify per ADR 0137: bands in data/count_bands.json read by bake/count_bands.py, counting only rows with no held reason. Bands set from the batch D bake (expected: (a) ~29, (b) ~22, (c) ~5, (d) 0 unnamed) with a small margin; a rise warns, (d) above 0 warns. Remainders are FIX.663. Depends on batch D landing.
+
+## Verification 2026-12-02 (B6 miniatures session, code read on main 925d2c9e6)
+
+In main: `bands()` in tools/place_walls_census.py (the report-only band lines, FEAT.361) and the miniature rows in
+data/count_bands.json. The branch tools/feat361-wall-bands is gone because it landed. Nothing left to build. The user closes it on the
+acceptance page.
