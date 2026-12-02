@@ -58,3 +58,8 @@ line with either side. Tests never ping (test_support sets INDEMMA_NO_PING).
 Validation: tests/link_quality_smoke.gd (fast); the pipe tried by hand against localhost and an unknown host.
 Next action: land; a look at the mark in a live session with the built-in core
 Blockers / unverified: not seen live against MUME; Windows and macOS ping run only from their documented formats
+Commit: none
+Implemented: none
+Validation: none
+Next action: build after FEAT.463 (a client slice)
+Blockers / unverified: none
