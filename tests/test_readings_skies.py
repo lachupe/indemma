@@ -5,7 +5,7 @@ Synthetic classes pin what each group writes, the hold on sky and environment un
 the SUNDEATH guard, the reading that no longer says so, and readings.json (Map Editing's A1) winning; the shipped layer
 is checked for what it holds since the user's decision of 2026-10-04: skies and environments, none for a room SKY_HELD
 keeps back, a note on every room. Also the Y.4 guard that keeps a tree
-out of a room the map roofs (tools/props_bake.py).
+out of any room under a roof or rock (bake/sky.py; tools/props_bake.py).
 """
 import gzip
 import json
@@ -17,6 +17,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_skies as rs  # noqa: E402
 import props_bake as rp  # noqa: E402
+sys.path.insert(0, ROOT)
+from bake import paths as store_paths  # noqa: E402
+from bake import room_reading as rr  # noqa: E402
+from bake import sky as room_sky  # noqa: E402
 
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_skies.json')
 
@@ -180,15 +184,26 @@ class SkyHeld(unittest.TestCase):
 
 class TreesUnderARoof(unittest.TestCase):
     def test_guard(self):
+        """No tree in the baked props of any room whose sky (bake/sky.py, the found layer's record of SkyRule) is a roof
+        or rock. A room the terrain alone would roof but the rule leaves open (an orchard MMapper types INDOORS) may grow one."""
         self.assertIn('tree', rp.UNDER_A_ROOF_NOT)
+        try:
+            path = store_paths.map_path()
+        except Exception:
+            self.skipTest('no map here')
+        if not path or not os.path.exists(path):
+            self.skipTest('no map here')
+        skies = room_sky.Skies.for_map(rr.load(path))
+        ids = {key: i for i, key in skies.keys.items()}
         with gzip.open(os.path.join(ROOT, 'data', 'overlays', 'props.json.gz'), 'rt', encoding='utf-8') as handle:
             rooms = json.load(handle)['rooms']
-        # Apple's Orchard (113315), an orchard MMapper types INDOORS: its apple tree waits for its open sky (Y.8 A3).
-        # Its flat pond (Y.13, "A placid pond is here") stands under the lid without poking through, so only the tree
-        # is held back.
-        adds = [a['prop'] for a in rooms.get('fp:fbb0311b3036', {'baked_props': []})['baked_props']]
-        self.assertNotIn('tree', [rp.kind_of(p) for p in adds])
-
+        bad = []
+        for key, entry in rooms.items():
+            if key not in ids or not room_sky.covered(skies.of(ids[key])):
+                continue
+            if 'tree' in [rp.kind_of(a['prop']) for a in entry.get('baked_props', ())]:
+                bad.append(key)
+        self.assertEqual(bad, [], 'trees under a roof or rock')
 
 if __name__ == '__main__':
     unittest.main()
