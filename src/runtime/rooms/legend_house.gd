@@ -44,6 +44,10 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	# The home's own kit, else the roofed kit its builders' houses wear (WallKitRule.kit_for()), as the town's other houses.
 	var own_kit: String = str(inside.get("wall_kit", ""))
 	var kit: String = WallKitRule.under_roof(own_kit if not own_kit.is_empty() else WallKitRule.kit_for(culture, "", family, true))
+	# FIX.793 S2a: no kit of its builders, their indoor wall (WallKitRule.indoor_of(), the rule KitFace.room_kit() reads), never the
+	# dungeon kit's slabs; a look of its own (timber) is not drawn here, so a home of such builders keeps its masonry's pieces as before.
+	if kit.is_empty() and family == "worked":
+		kit = WallKitRule.indoor_of(culture)[0]
 	var colours: Array = Palette.for_room(street)
 	var tint: Color = colours[0]
 	var saturation: float = float(colours[1])

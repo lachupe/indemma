@@ -166,4 +166,12 @@ func run() -> void:
 	check_eq((file.batches_of([1 << 30, 10, 10]) as Array).size(), 0, "a section past the file's end is left out")
 	check_eq(errors.errors, 0, "no engine or script error on any of it (no read out of bounds): %s" % [errors.reasons])
 	OS.remove_logger(errors)
+	# The camera's regime (FIX.796 step 2): the eyes are the eyes; an orbit camera looking across or low among the walls is third person and
+	# gets the inside set, cut round the line to the figure wider the further the eye; one looking down from high is the map's.
+	check(ViewRegime.of(true, 0.8, 40.0) == ViewRegime.EYES, "regime: first person is the eyes, whatever the rig's pose")
+	check(ViewRegime.of(false, 0.27, 40.0) == ViewRegime.THIRD and ViewRegime.of(false, 0.8, 4.0) == ViewRegime.THIRD,
+		"regime: an orbit camera looking across, or low among the walls, is third person")
+	check(ViewRegime.of(false, 0.8, 30.0) == ViewRegime.MAP, "regime: one looking down from high is the map's")
+	check(CaveShellDraw.third_cut(1.0) == CaveShellDraw.CUT_RADIUS and CaveShellDraw.third_cut(1000.0) == CaveShellDraw.CUT_RADIUS_MOST
+		and CaveShellDraw.third_cut(30.0) >= CaveShellDraw.third_cut(20.0), "regime: the third-person cut widens with the eye's distance, within its bounds")
 	end_test(1 if failed else 0)

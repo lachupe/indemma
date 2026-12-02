@@ -100,7 +100,7 @@ const ArchText = preload("res://tests/architecture_text.gd")
 #                   fields it reads and the host calls it by name. The counts only fall; a file over its count fails.
 #   window_internal a MapWindow subsystem reached through the window by a name that is not its own: `window.reach_preload.`,
 #                   `.resting_pool.`, `.local_spaces.`, `.roofing.`, `.wall_fade.` (`explorer.window.roofing.set_ceilings(`,
-#                   `window.resting_pool.resting`; ARCH.14): outside code asks the window (`hint_line()`, `show_ceilings()`,
+#                   `window.resting_pool.resting`; ARCH.14): outside code asks the window (`hint_line()`, `set_view_regime()`,
 #                   `space_root()`, `hidden_view()`, `fade_walls()` ...), which answers from its subsystem. Not counted in
 #                   src/runtime/world/map_window.gd, nor in tools/ (the probes read the subsystems' counters). What is left in
 #                   src/world is the subsystems calling each other through the window; folding the pool into the reach preload cuts it.

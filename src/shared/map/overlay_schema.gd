@@ -515,6 +515,9 @@ static func empty() -> Dictionary:
 ##              and a portcullis (TownModel.great_gatehouse())
 ##   model_rim  with footing "cut": the height of the top of the model's own banks over its bottom, a share of its
 ##              height (0..1)
+##   walls      what its rooms' indoor walls are for, where their words state no wall of their own (SPACE_WALLS, FIX.793 S2a):
+##              "dungeon", a dungeon, prison, crypt or cellar, drawn in the dungeon kit (WallKitRule.indoor_of()); unsaid, its
+##              builders' indoor wall
 ##   kind       what kind of place it is (SPACE_KINDS, S-15): a hand's word over the rules' (the Last Bridge Fortress, a keep); "wreck", a ship's
 ##              wreck lying on a sea bed (ShipModel.wreck_pieces(), MAPEDIT.6)
 ##   scale      what a miniature's rooms are drawn at, over what the footprint gives
@@ -570,6 +573,7 @@ const SPACE_FIELDS: Dictionary = {
 	# Its stored number (FEAT.106, SpaceSchema.number_of()): what settles a tie of the placing order and seeds its looks.
 	"number": "space_number",
 	"aliases": "aliases",
+	"walls": "space_walls",
 	"members": "keys",
 	# FEAT.118: "rooms" makes a miniature's rooms land rooms of the bake, each at its own floor (LayoutLand.land_rooms());
 	# "seat" keeps one that P2's rule would take on its seat.
@@ -633,6 +637,7 @@ const LAYOUTS: Array[String] = ["held", LAYOUT_NAMED, LAYOUT_OVER]
 ## "pandora": a space whose rooms are placed by the user's 2015 Pandora map (tools/pandora_place.py wrote them into
 ## data/overlays/pandora.json; retired 2026-10-24, FEAT.109: its lines are the hand layer's, data/world/readings/retired/), with `evidence` "pandora:mume2015: ..." (docs/current/map-knowledge.md, "The Pandora map").
 const SPACE_ORIGINS: Array[String] = ["rule", "hand", "pandora"]
+const SPACE_WALLS: Array[String] = ["dungeon"]
 const SPACE_STATES: Array[String] = [SpaceIds.REJECTED, SpaceSchema.ACCEPTED]
 ## What a layer writes for a space's display, icon or scale to leave it unsaid over a layer under it that
 ## says it: the shipped layer's "portal" comes back at the next load from a user's layer that only drops
@@ -870,6 +875,8 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 			return value is String and value in TOWN_GATES
 		"space_flag":
 			return value is bool
+		"space_walls":
+			return value in SPACE_WALLS
 		# With footing "cut": where the top of the model's own banks lies over its bottom, a share of its height.
 		"model_rim":
 			return finite_number(value) and float(value) >= 0.0 and float(value) <= 1.0

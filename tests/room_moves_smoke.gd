@@ -237,12 +237,12 @@ func run() -> void:
 	await frames(5)
 	var outdoors: int = app.window.reach_for("2")
 	var indoors: int = app.window.reach_for("40")
-	check(app.window.eyes and outdoors == mini(app.window.radius, MapWindow.EYES_REACH)
+	check(app.window.view_regime() == ViewRegime.EYES and outdoors == mini(app.window.radius, MapWindow.EYES_REACH)
 		and indoors == mini(app.window.radius, MapWindow.EYES_REACH_INSIDE),
 		"Through the eyes rooms are built %d rooms out in the open and %d under a roof" % [outdoors, indoors])
 	app.camera_controller.set_first_person(false)
 	await frames(5)
-	check(not app.window.eyes and app.window.reach_for("2") == app.window.radius, "and as far as ever for the map")
+	check(app.window.view_regime() != ViewRegime.EYES and app.window.reach_for("2") == app.window.radius, "and as far as ever for the map")
 	hobbiton_group()
 	for path: String in scratch:
 		if FileAccess.file_exists(path):
