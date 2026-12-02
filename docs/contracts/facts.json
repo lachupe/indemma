@@ -612,6 +612,36 @@
    "state": "settled"
   },
   {
+   "id": "course.height",
+   "sees": "how tall a fence or a palisade stands along a side and beside its gate (MAPEDIT.901)",
+   "stage": "shared data",
+   "owner": "data/course_heights.json",
+   "record": "data/course_heights.json",
+   "readers": [
+    "bake/course_heights.py",
+    "src/shared/map/course_heights.gd",
+    "bake/side_pieces.py",
+    "bake/side_bodies.py",
+    "src/runtime/rooms/fence_doors.gd",
+    "src/runtime/rooms/room_borders.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?(FENCE_HEIGHT|PALISADE_HEIGHT)\\s*(:\\s*\\w+\\s*)?=\\s*[\\d.]",
+     "known": [],
+     "removed_by": "FIX.794 sweep S5 (RoomDoors' gate fence read the file)"
+    }
+   ],
+   "guards": [
+    "tests/test_course_heights.py",
+    "tests/course_heights_smoke.gd"
+   ],
+   "drawn_check": "tests/course_heights_smoke.gd: the game's gate fence and stakes as FenceDoors.fence_mesh() draws them stand at the file's height, the bake's course height (tests/test_course_heights.py)",
+   "ticket": "FIX.794 sweep S5 (SWEEP2.md); MAPEDIT.901",
+   "state": "settled"
+  },
+  {
    "id": "miniature.storeys",
    "sees": "a miniature's storeys and ground cells",
    "stage": "4 bake Godot steps",
