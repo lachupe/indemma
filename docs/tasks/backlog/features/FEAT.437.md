@@ -64,3 +64,29 @@ Slice 5, find room and prompts (branch feat/inplay-437-find): a visible × on th
   exact name, then begins with, then holds (MainMenu.search_rank()); each room with its zone, places marked "(place)",
   the map's number only with the Developer menu on; Go renamed Show, and the line says the view goes and the character
   stays (request_room() sends nothing to MUME). Tests: menu_smoke (Cancel, Show, the rank rule).
+Slice 9, menus (branch feat/inplay-437-menus): the drop-downs' items hold the label alone and draw the key in the
+  menu's own right-aligned key column, as a shortcut switched off (EdgeMenu.show_key(); never acted on by the menu, so
+  no key acts twice), the tick in its column as before; menus opened at the pointer (room, group frames, inventory and
+  its fill menu) open through WindowPlace.menu_at(): flipped left/up at the window's edges, kept inside. Not moved: the
+  rare items -- the registry's tree already keeps Developer entries in their submenu and the Game menu at five; no
+  entry was found that a player would miss. Carries slice 5's menu_smoke fix (Exit client), the same commit.
+  Tests: menu_smoke (key column, switched off), context_menu_smoke (flip rule, the room menu inside the window).
+Slice 8, zone card (branch feat/inplay-437-zone): the Zone's name first (as it was); where the room beside the room
+  panel cannot hold the painting at its least height beside the text, the card stacks: the painting with its credit
+  under it, over the text, a column wide, the painting at most half the height (stack(), fit_stacked()); side by side
+  again where there is room. Tests: zones_smoke (stacked on a narrow screen, fits, back side by side).
+Slice 7, skill picker (branch feat/inplay-437-picker): titled for its slot ("Slot 6: a skill, a spell or a command");
+  a search line keeps only the pictures and aliases whose name holds the words (search()); the guild sections and Your
+  aliases scroll alone, the Command line stands under them, and the foot is always on screen: Clear slot (was "Empty
+  this slot", in the head) at the left, apart, Cancel at the right. action_bar_smoke's alias check had expected only
+  "f" and failed since the default aliases came: it asks for "f" among them. Tests: action_bar_smoke, hud_round3_smoke.
+Slice 6, full transcript (branch feat/inplay-437-transcript): a reading bar over the lines while the reader is open
+  (Ctrl+T) or the lines are read back: "Transcript · <tab>", "Live" or "N lines behind" (lines_behind(), counted in line
+  heights), and Return to live (return_to_live(): the split closes at the newest line, as Escape). The compact three
+  lines keep no header (HUD v1 round 3, the user: the header line is not drawn); the command row stays at the bottom;
+  monospace kept. Tests: log_settings_smoke (split_scrollback: the bar, its count, Return to live).
+Slice 4, large map (branch feat/inplay-437-map): a frame along the large map's top (minimap.gd build_frame(),
+  update_frame()): the room looked at and its zone, Find a room… (the Map menu's entry), Recenter only while dragged
+  off the room, Map ▾ (the right-click menu's View and Map sections: camera presets, Go through, Discovery mode) and
+  Close (as M). The corner map has none. No legend drawn: the map has none today (a ticket of its own if wanted). Tests:
+  minimap_smoke (frame, Recenter, Map ▾, Close), group_minimap_smoke.

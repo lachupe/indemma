@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1282"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e5465c47f2cdeca0fb035f28cbd92df2"
 requested_at: "2026-11-28T00:58:26Z"
-stage: "shots"
-branch: "mapedit/rework-1130@43b159d8d"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1282 — ok, this and southern rooms need to be squeezed into rooms 14676 space and be dropped in height. Thi

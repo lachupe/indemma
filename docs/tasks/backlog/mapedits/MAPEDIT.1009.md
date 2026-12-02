@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0d7592367bff2ed363e54a4d7f4aa856"
 requested_at: "2026-11-18T23:24:53Z"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit 8abbba93e: Intake 2026-11-19: MAPEDIT.1009-1096, the user's map requests (Anduin"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1009 — one mnore time - why are there white boulders to the south? The cave entrance is totally covered by 
@@ -84,3 +84,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Capture rooms: 200, 1009
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> The white slab still completelly covers the cave-entrance to the instance. Keep the slab, move the cave to the north, just into the contact zone with the room

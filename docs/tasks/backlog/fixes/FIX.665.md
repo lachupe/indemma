@@ -6,9 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
+stage: "user"
 branch: "fix/batch-f@97cd5e8a5"
-stage_note: "likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 97cd5e8a5; BUT stage_note: verification 2026-11-27: failed, se"
+stage_note: "verified by shots 2026-12-02: 7488 west: the waymark stone stands upright on the hilltop, base on the ground; 104711: the barn stands clear of the crop field; 12861 passed 11-27 (laptop pict"
 ---
 
 # FIX.665 — Doors under the land: the 12861 hut stood beyond its side in the camp's cell, the rivendell-2 side door at 7488 W on a cross slope

@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1118"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "196012c0ae4bca066b9ba5c99b257aaf"
 requested_at: "2026-11-20T00:20:00Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
 ---
 
 # MAPEDIT.1118 — and north is not a village, its some ruined 1.5 roomer

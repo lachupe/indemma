@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1265"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "574a5901c9917eaa96927c2ce506669c"
 requested_at: "2026-11-28T00:32:37Z"
-stage: "user"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "verified by shots 2026-11-30: The Covered Bridge 118836 now stands short on the river banks across the water instead of lying long over the field."
 ---
 
 # MAPEDIT.1265 — why is this bridge still not placed where it belongs?on the banks of the river, where the exits N an

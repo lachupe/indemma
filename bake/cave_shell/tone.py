@@ -85,17 +85,33 @@ def at(f, px, py):
 # or more. LAYERS is the order of the game's texture array (the file's header names it; the game reads the pictures by name,
 # RockMass.STONE_MAPS); "" is the land's own rock. Each point carries the two surfaces that weigh most round it and how much of the
 # first shows (layers_at()).
-LAYERS = ("", "ice", "hewn", "earth", "mud")
-# Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109).
-# The file has four (OVERLAYS); organic (roots, slime, fungus) and mineral (ore, crystal) come with their surfaces.
-OVERLAYS = ("wet", "moss", "organic", "mineral")
+LAYERS = ("", "ice", "hewn", "earth", "mud", "wood", "bark", "web")
+# Over any surface, by the words: how wet the rock is and how mossy (FEAT.453 step 5's overlays; the census: wet 476 rooms, moss 109);
+# step 6 (the user, 2026-12-01: "Do you plan to add moss, fungus etc, may be some stain and dirt on the floors?"): organic (fungus,
+# mould, slime, filth) and mineral (crystal, salt, ore, flowstone) by the words, and dirt on every floor (dirt_of(), layers_at()).
+OVERLAYS = ("wet", "moss", "organic", "mineral", "dirt")
 OVERLAY_WORDS = {"wet": r"\b(wet|damp\w*|dripping|drips?|slick|glisten\w*|trickl\w+|water-worn|moist)\b",
                  "moss": r"\b(moss\w*|lichen\w*)\b"}
+# organic and mineral count in any sentence of the room's words, not only one that names its rock: "the stench of rotting refuse".
+STAIN_WORDS = {"organic": r"\b(fung(?:us|i|al)|mou?ld(?:y|ering)?|mildew\w*|slim(?:e|y)|ooz\w*|guano|droppings|dung|excrement|filth\w*|"
+                          r"refuse|offal|rott(?:ing|en)|decay\w*|putrid|fetid|foul|stench|reek\w*|mushrooms?|toadstools?)\b",
+               "mineral": r"\b(crystal\w*|quartz|salt(?:s|y|petre)?|nitre|ores?|veins?|calcite|flowstone|mineral\w*|glitter\w*|"
+                          r"sparkl\w*|glint\w*|encrust\w*|crust(?:ed|s)?)\b"}
+# Dirt on a floor (dirt_of()): the plain cave's, more in a lair or a hold of big folk, less in a hall cut and kept, none on ice.
+DIRT = 0.35
+DIRT_LAIR = 0.3
+DIRT_KEPT = -0.2
+LAIR_WORDS = re.compile(r"\b(lairs?|dens?|nests?|warrens?|holds?|burrows?|pits?)\b", re.I)
+# How the overlays lie on a point (layers_at()): a patch of them every few units (STAIN_PATCH), the floor's dirt and stains gathered
+# away from the walking lines and room middles, toward the walls (field.clearance()), worn off where feet go.
+STAIN_PATCH = 2.3
 
 
 def surface_of(room):
-    """The surface of a room's walls and ceiling (LAYERS): ice where its words make it ice, earth or mud where they dig it through earth
-    (ground_of_text()), hewn where hands cut it, else the land's rock."""
+    """The surface of a room's walls and ceiling (LAYERS): wood or web where its words make it a tree's hollow (tree_of_text()), ice where
+    they make it ice, earth or mud where they dig it through earth (ground_of_text()), hewn where hands cut it, else the land's rock."""
+    if getattr(room, "tree", ("", ""))[0]:
+        return room.tree[0]
     if room.stone == "ice":
         return "ice"
     if getattr(room, "ground", ("", ""))[0]:
@@ -106,6 +122,8 @@ def surface_of(room):
 def floor_surface_of(room):
     """The surface of a room's floor: earth or mud where its words lay it so, though its walls are rock (6854: "the dirt floor"), else its
     walls'."""
+    if getattr(room, "tree", ("", ""))[1]:
+        return room.tree[1]
     floor = getattr(room, "ground", ("", ""))[1]
     return floor if floor and room.stone != "ice" else surface_of(room)
 
@@ -143,10 +161,76 @@ def ground_of_text(name, desc):
     return walls, floor or walls
 
 
+# FEAT.453 step 7 (the user, 2026-12-01, on 107037: "They claim to be tunnels, but the point is - they are WOOD TRUNK tunnels."): a hollow
+# whose words make it of a tree is no rock. Inside a trunk (Mirkwood's "Inside a Dark Trunk": "The interior of this tree is partly hollow
+# and partly solid black wood") its walls and floor are bare wood; a tunnel woven of web among boughs and trunks (the webbed ways of the
+# canopy round it: "Massive, silken cobwebs intertwined with the skeletal canopies of several trees form this platform") has walls of web
+# and a floor of boughs (bark). A cave of rock with webs in it stays rock (its words name the rock): the webs are its dressing (B2).
+TREE_INSIDE = re.compile(r"\b(?:inside|interior of|within|hollow(?:ed)?(?: out)?(?: of)?|heart of)\b[^.;]{0,40}?\b(?:trunk|tree|oak|bole|stump)\b"
+                         r"|\bhollow (?:trunk|tree|oak|bole|stump)\b|\bwooden walls\b|\bwalls? of (?:\w+ ){0,2}wood\b")
+WEB = re.compile(r"\b(?:web\w*|cobweb\w*|silk\w*|spider-silk|strands?|filaments?|cocoons?)\b")
+BOUGH = re.compile(r"\b(?:trunks?|trees?|tree-?tops?|boughs?|branch\w*|twigs?|canopy|canopies|limbs?|oaks?|vines?|leaves|leafy)\b")
+STONE_WORDS = re.compile(r"\b(?:rocks?|rocky|stones?|stony|granite|boulders?|caverns?|caves?(?!-like)|grottos?|bedrock|crag\w*|cliffs?|earth\w*|soil|underground|"
+                         r"dirt|mud|clay|dug|dug-out|burrow\w*)\b")
+
+
+LIKENESS = re.compile(r"\b\w+-like\b|\b(?:as \w+ as|like|resembl\w+)\b[^.;,]{0,25}")     # "as hard as stone" (106925), "cave-like" (112322)
+
+
+def tree_words(name, desc):
+    """A room's words, lower case, likenesses taken out (LIKENESS)."""
+    return LIKENESS.sub(" ", " ".join(((name or "") + " . " + (desc or "")).lower().split()))
+
+
+def tree_of_text(name, desc):
+    """(walls, floor) a room's words make of a tree: ("wood", "wood") inside a trunk, ("web", "bark") woven of web among boughs, else
+    ("", ""). Rock or earth named anywhere in them keeps the room the land's (STONE_WORDS)."""
+    text = tree_words(name, desc)
+    if STONE_WORDS.search(text):
+        return "", ""
+    if TREE_INSIDE.search(text):
+        return "wood", "wood"
+    if WEB.search(text) and BOUGH.search(text):
+        return "web", "bark"
+    return "", ""
+
+
+def trees_of_frame(words):
+    """{room: (walls, floor)} of a frame's hollows, from {room: (name, desc)}: each by its own words (tree_of_text()), and where most of
+    them (half or more) are a tree's, every other room whose words name web or boughs and no rock is the commonest of theirs ("room 107037 and rooms
+    around it"): a webbed tunnel that says "webs" once is still the tunnel of its neighbours."""
+    out = {k: tree_of_text(*w) for k, w in words.items()}
+    trees = [v for v in out.values() if v[0]]
+    if not trees or 2 * len(trees) < len(out):
+        return out
+    common = max(set(trees), key=trees.count)
+    for k, (name, desc) in words.items():
+        text = tree_words(name, desc)
+        if not out[k][0] and not STONE_WORDS.search(text) and (WEB.search(text) or BOUGH.search(text) or TREE_INSIDE.search(text)):
+            out[k] = common
+    return out
+
+
 def overlays_of_text(text):
     """{overlay: amount 0..1} a room's text gives its rock: a word counts in a sentence that names the rock (ROCK), as the tones."""
-    sentences = [s for s in re.split(r"[.!?]+", " ".join((text or "").lower().split())) if ROCK.search(s)]
-    return {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
+    every = re.split(r"[.!?]+", " ".join((text or "").lower().split()))
+    sentences = [s for s in every if ROCK.search(s)]
+    out = {name: 1.0 for name, words in OVERLAY_WORDS.items() if any(re.search(words, s) for s in sentences)}
+    out.update({name: 1.0 for name, words in STAIN_WORDS.items() if any(re.search(words, s) for s in every)})
+    return out
+
+
+def dirt_of(room):
+    """How dirty a room's floor is, 0..1, before where on it (layers_at()): DIRT, more in a lair or a big folk's hold, less where hands cut
+    and keep it, none on ice."""
+    if room.stone == "ice":
+        return 0.0
+    dirt = DIRT
+    if getattr(room, "folk", "") or LAIR_WORDS.search(room.name or ""):
+        dirt += DIRT_LAIR
+    if room.owner == "finished":
+        dirt += DIRT_KEPT
+    return float(np.clip(dirt, 0.0, 1.0))
 
 
 def tint_of(room, frame_rock):
@@ -168,6 +252,30 @@ def _linear(html):
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 
 
+def stain_shape(f, px, py, floor):
+    """(len(OVERLAYS), n) how much of each overlay's amount shows at plan points: never even, as paint is. Patches every STAIN_PATCH
+    units; on a floor the dirt and the stains gather toward the walls and wear off along the walking lines and in the rooms' middles
+    (field.clearance(): 0 there, 1 toward the walls), and the wet seeps out from the walls' feet; on a wall the patches alone, no dirt."""
+    from bake.noise import value_noise
+    patch = value_noise(px / STAIN_PATCH + 11.3, py / STAIN_PATCH + 4.7)
+    fine = value_noise(px / (STAIN_PATCH * 0.37) + 2.1, py / (STAIN_PATCH * 0.37) + 7.9)
+    spots = np.clip((0.65 * patch + 0.35 * fine - 0.38) * 3.0, 0.0, 1.0)     # stains in patches, bare between
+    out = np.ones((len(OVERLAYS),) + px.shape)
+    out[OVERLAYS.index("mineral")] = spots
+    if floor:
+        away = f.clearance(px, py)
+        out[OVERLAYS.index("wet")] = 0.55 + 0.45 * away
+        out[OVERLAYS.index("moss")] = spots * (0.2 + 0.8 * away)
+        out[OVERLAYS.index("organic")] = spots * (0.3 + 0.7 * away)
+        out[OVERLAYS.index("mineral")] = spots * 0.5
+        out[OVERLAYS.index("dirt")] = np.clip((0.45 + 0.75 * away) * (0.6 + 0.8 * patch), 0.0, 1.0)
+    else:
+        out[OVERLAYS.index("moss")] = 0.35 + 0.65 * spots
+        out[OVERLAYS.index("organic")] = spots
+        out[OVERLAYS.index("dirt")] = 0.0
+    return out
+
+
 def layers_at(f, px, py, floor=False):
     """(n, 3 + len(OVERLAYS)) bytes at plan points: the layer (LAYERS index) that weighs most, the next, how much of the first shows (255 all
     of it), then each overlay's amount; a floor's points take the rooms' floor surfaces. Rooms weigh as their tones do (weights())."""
@@ -180,7 +288,8 @@ def layers_at(f, px, py, floor=False):
         per[LAYERS.index(pick(r))] += w
         total += w
         for k, name in enumerate(OVERLAYS):
-            over[k] += w * getattr(r, "overlays", {}).get(name, 0.0)
+            over[k] += w * (dirt_of(r) if name == "dirt" else getattr(r, "overlays", {}).get(name, 0.0))
+    over = over * stain_shape(f, px, py, floor)
     order = np.argsort(-per, axis=0, kind="stable")
     a, b = order[0], order[1]
     wa = np.take_along_axis(per, a[None], 0)[0]

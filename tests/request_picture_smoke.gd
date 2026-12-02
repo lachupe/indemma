@@ -115,7 +115,11 @@ func check_flow() -> void:
 
 	var third: String = "3".repeat(32)
 	share.queue_request(request(third))
-	share.picture_dialog.custom_action.emit(RequestPictureDialog.NEVER)
+	# FEAT.438 slice 2: Send without picture with the lasting choice ticked is Never.
+	check(share.picture_dialog.get_ok_button().text == "Attach picture" and not share.picture_dialog.get_cancel_button().visible,
+		"the answers say what they do: Attach picture, Send without picture")
+	share.picture_dialog.remember.button_pressed = true
+	share.picture_dialog.custom_action.emit(RequestPictureDialog.WITHOUT)
 	check(share.picture_mode == FindsShare.PICTURE_NEVER and not FileAccess.file_exists(outbox.path_join(third + FindsShare.PICTURE_SUFFIX)),
 		"Never: no picture, and the choice is kept")
 	var fourth: String = "4".repeat(32)

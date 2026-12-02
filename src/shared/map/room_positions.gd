@@ -27,6 +27,14 @@ static func hand_size_line(layout: MapLayout, id: String, frame: StringName) -> 
 		return {}
 	return size
 
+## Where a hand stood room `id`'s way across side `direction` in the room (its `place` "exit:<side>" `at`, MapOverlay.room_positions()
+## `exits_at`): units round the room's middle (x east, y north), or null where it said none. The one reader: the Portal's `hand_front`
+## (SpaceEntries.list_portals()), which the game stands the model at and the bake lays its pocket at (FIX.555).
+static func hand_exit_at(layout: MapLayout, id: String, direction: String) -> Variant:
+	var entry: Variant = layout.places.hand.get(id)
+	var exits: Variant = (entry as Dictionary).get("exits_at") if entry is Dictionary else null
+	return (exits as Dictionary).get(direction) if exits is Dictionary else null
+
 ## How far a room's centre stands from the point its position or its cell gives, in cells: for a size a
 ## schema-2 line gave (`"grow": "ne"`, MapOverlay.convert_v2()), half of what it adds east and north, as that
 ## schema grew a room from its cell; zero otherwise, a rectangle being centred on its `at`.

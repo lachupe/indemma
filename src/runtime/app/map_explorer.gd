@@ -1004,6 +1004,9 @@ func setup_ui() -> void:
 	room_context.window_input.connect(input_controller.popup_input.bind(room_context))
 	add_child(hud)
 	hud.minimap.room_menu_requested.connect(room_menu.show_minimap_context)
+	# The large map's frame (FEAT.437): Find a room… as the Map menu's entry, Close as M.
+	hud.minimap.find_requested.connect(main_menu.focus_search)
+	hud.minimap.close_requested.connect(func() -> void: camera_controller.set_large_map(false))
 	mob_panel.bind(mob_db, occupants.catalogue, room_chars)
 	mob_panel.examine_requested.connect(func(command: String) -> void: console.propose(command))
 	mob_panel.assignment_changed.connect(func(key: String) -> void:
@@ -1057,6 +1060,12 @@ func setup_ui() -> void:
 	camera_controller.look.looking_changed.connect(hud.crosshair.set_active)
 	main_menu.build_menu()
 	props_report.title = "Props in this room"
+	# FEAT.438 slice 4: Copy stands beside OK, so the report reaches a ticket or a note without selecting it by hand.
+	props_report.add_button("Copy", false, &"copy")
+	props_report.custom_action.connect(func(action: StringName) -> void:
+		if action == &"copy":
+			DisplayServer.clipboard_set(props_report.dialog_text)
+			flash("The props report is copied."))
 	add_child(props_report)
 	for picker: FileDialog in [map_picker, overlay_picker, save_picker]:
 		picker.access = FileDialog.ACCESS_FILESYSTEM

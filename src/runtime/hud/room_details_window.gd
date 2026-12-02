@@ -153,6 +153,8 @@ var title := HudStyle.label("Room details", HudStyle.WINDOW_SIZE, HudStyle.TITLE
 var pin_button := Button.new()
 ## One Copy menu: as text, and as JSON with the Developer menu on (FEAT.437).
 var copy_button := MenuButton.new()
+## FIX.776 R1: without the Developer menu a plain Copy (as text; it says "Copied"), the menu of formats only with it.
+var copy_plain := Button.new()
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
 ## The dossier as the window draws it: the columns, the groups and the prose, one column down the scroll.
@@ -187,7 +189,8 @@ func _init() -> void:
 	# The window frame (FEAT.234): Pin, Copy and JSON as bare head actions at SMALL size in a HIT-high target
 	# (FIX.452, decided by Fable 2026-11-12), then the "×".
 	var actions: Array[Control] = []
-	for pair: Array in [[pin_button, "Pin room", "Keep this room while you move on"], [copy_button, "Copy ▾", "Copy all of it"]]:
+	for pair: Array in [[pin_button, "Pin room", "Keep this room while you move on"], [copy_plain, "Copy", "Copy all of it as text"],
+			[copy_button, "Copy ▾", "Copy all of it"]]:
 		var button: Button = pair[0]
 		HudStyle.bare_button(button, pair[1], HudStyle.SMALL_SIZE)
 		HudStyle.hit_floor(button)
@@ -201,6 +204,10 @@ func _init() -> void:
 	pin_button.toggle_mode = true
 	pin_button.toggled.connect(set_pinned)
 	copy_button.name = "Copy"
+	copy_plain.name = "CopyText"
+	copy_plain.pressed.connect(func() -> void:
+		copy(false)
+		copy_plain.text = "Copied")
 	var formats: PopupMenu = copy_button.get_popup()
 	formats.add_item("Copy as text", COPY_TEXT)
 	formats.add_item("Copy as JSON", COPY_JSON)
@@ -256,19 +263,16 @@ func set_developer(on: bool) -> void:
 	show_formats()
 	write()
 
-## The Copy menu's formats: JSON only with the Developer menu on (FIX.454 keeps the file words a developer's).
+## Copy: a plain button (as text) with the Developer menu off; the menu of formats, JSON in it, with it on (FIX.454
+## keeps the file words a developer's; FIX.776 R1: no menu of one live item and a greyed one).
 func show_formats() -> void:
-	var formats: PopupMenu = copy_button.get_popup()
-	var at: int = formats.get_item_index(COPY_JSON)
-	if at >= 0:
-		formats.set_item_disabled(at, not developer)
-		formats.set_item_text(at, "Copy as JSON" if developer else "Copy as JSON (developers)")
+	copy_button.visible = developer
+	copy_plain.visible = not developer
+	copy_plain.text = "Copy"
 
-## Whether the Copy menu offers JSON now.
+## Whether Copy offers JSON now.
 func offers_json() -> bool:
-	var formats: PopupMenu = copy_button.get_popup()
-	var at: int = formats.get_item_index(COPY_JSON)
-	return at >= 0 and not formats.is_item_disabled(at)
+	return copy_button.visible
 ## `value` without the map's number after a room's name: "→ A Dusty Trail (97017) · road" -> "→ A Dusty Trail · road".
 static func without_numbers(value: String) -> String:
 	var at: int = value.find(" (")
@@ -302,7 +306,7 @@ static func player_sections(sections: Array) -> Array:
 func set_pinned(on: bool) -> void:
 	pinned = on
 	pin_button.set_pressed_no_signal(on)
-	pin_button.text = "Pinned" if on else "Pin room"
+	pin_button.text = "Unpin" if on else "Pin room"
 	HudStyle.tint(pin_button, &"title" if on else &"text")
 	write_title()
 

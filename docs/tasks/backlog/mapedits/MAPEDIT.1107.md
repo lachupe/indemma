@@ -1,15 +1,13 @@
 ---
 id: "MAPEDIT.1107"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "dca7708048563210cca772a40a74de20"
 requested_at: "2026-11-20T00:08:08Z"
-stage: "user"
-branch: "fix/guardpost-and-116725"
 ---
 
 # MAPEDIT.1107 — i guess i got to give up. The miniature is not working. Move everything into either fornost instance

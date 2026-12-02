@@ -500,6 +500,9 @@ func app_checks(map_path: String) -> void:
 	screen.name_field.text = "T1"
 	screen.validate()
 	check(screen.create_button.disabled, "a name with a digit cannot be created")
+	check(screen.problem.get_parent() == screen.create_button.get_parent() and not screen.problem.text.is_empty()
+		and screen.problem.get_index() < screen.create_button.get_index(),
+		"why Create is greyed stands in the foot, left of the buttons (FIX.772 P3): %s" % screen.problem.text)
 	screen.name_field.text = "testa"
 	screen.validate()
 	check(not screen.create_button.disabled, "a valid name can be created")
@@ -737,7 +740,43 @@ func app_checks(map_path: String) -> void:
 		var body: Node3D = dwarf[0]
 		var tall: float = BodyModel.measure(body).size.y * body.scale.y
 		check(absf(tall - 1.25) < 0.15, "the player stands at the race's height: %.2f" % tall)
+	await move_aside_checks()
 	app.queue_free()
+
+## FIX.772 P1: "Move X aside?" acts on X, never on what is selected when it is confirmed; it closes when the selection
+## moves; Enter is not Continue while it asks.
+func move_aside_checks() -> void:
+	var screen: Screen = app.profile_screen
+	app.profiles_controller.open_profiles()
+	await settle(2)
+	var at_a: int = -1
+	var at_o: int = -1
+	for row: int in screen.list.item_count:
+		screen.list.select(row)
+		if screen.selected_slug() == "testa":
+			at_a = row
+		elif screen.selected_slug() == "othera":
+			at_o = row
+	check(at_a >= 0 and at_o >= 0, "two profiles to move aside: %d, %d" % [at_a, at_o])
+	if at_a < 0 or at_o < 0:
+		return
+	screen.list.select(at_o)
+	screen.list.item_selected.emit(at_o)
+	screen.ask_delete()
+	check(screen.asking_delete() and screen.asked_slug == "othera", "Move aside… asks about the selected profile")
+	check(screen.confirm_no.has_focus(), "the keyboard goes to Keep it while the question is up")
+	await send(KEY_ENTER)
+	check(screen.visible and app.profiles.row("othera").has("name"), "Enter does not Continue, and moves nothing aside: it keeps it")
+	screen.ask_delete()
+	screen.list.select(at_a)
+	screen.list.item_selected.emit(at_a)
+	check(not screen.asking_delete(), "selecting another profile closes the question about the first")
+	screen.ask_delete()
+	screen.list.select(at_o) # moved without the list's signal: the confirmation must still act on testa
+	screen.delete_selected()
+	check(not app.profiles.row("testa").has("name") and app.profiles.row("othera").has("name"),
+		"confirming moves aside the profile it named, not the one selected since")
+	screen.close()
 	await settle(3)
 
 ## The creation view's optional Character field: a profile whose name is not the MUME character's

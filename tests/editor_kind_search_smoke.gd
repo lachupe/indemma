@@ -18,10 +18,12 @@ func run() -> void:
 	panel.fill_kinds()
 	check(panel.kinds.item_count >= 1 and str(panel.kinds.get_item_metadata(0)) == "weapon_rack" and "weapon rack" in panel.kinds.get_item_text(0),
 		"Typing the name as shown lists weapon_rack")
+	check(panel.kinds_count.text.ends_with(" kinds") and panel.kinds_count.text.contains(" of "), "the search says how many kinds it shows of all: %s" % panel.kinds_count.text)
 	panel.filter.text = "zzqx nothing"
 	panel.fill_kinds()
 	check(panel.kinds.item_count == 1 and panel.kinds.is_item_disabled(0) and "No kind matches" in panel.kinds.get_item_text(0) and panel.chosen_kind().is_empty(),
 		"A search with no match says so and chooses nothing")
+	check(panel.kinds_count.text.begins_with("0 of "), "and counts none: %s" % panel.kinds_count.text)
 	panel.free()
 	print("Editor kind search smoke: done")
 	end_test(1 if failed else 0)

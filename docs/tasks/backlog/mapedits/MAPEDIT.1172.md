@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1172"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "10eada760fdff0e23833322c8a278325"
 requested_at: "2026-11-25T22:19:50Z"
-stage: "shots"
-branch: "feat/battlements-322"
-stage_note: "landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1172 — this two rooms are perfect for adding and trying out battlements

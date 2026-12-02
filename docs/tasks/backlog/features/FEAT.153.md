@@ -1,7 +1,7 @@
 ---
 id: "FEAT.153"
 kind: "feature"
-status: "needs-decision"
+status: "parked"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.153"
@@ -89,11 +89,35 @@ region, on the live layout. Then the user's walk.
 - FEAT.152: the lore anchors.
 - FEAT.146 and FEAT.137: the instance facts and relief.
 - The preview is `cd ~/mume/indemma-moria-derived && ./run.sh`.
+- 2026-12-01 the user, on the question below (relayed verbatim by the Coordinator): "no idea. needs additional reading, i think. We have
+  layers layout, though it got distorted a lot but enlarged rooms and similar. So i think we need to review an relayout layer per layer.
+  We need to play around spectacular places as well. They might have to be bigger then they used to be on a paper map."
+
+## Step 1 done: the reading (2026-12-02)
+
+The user: "do it" (12 Sonnet readers in parallel, the two-worker rule lifted for this read-only run). Sheets and overview:
+indemma-knowledge readings/moria-storeys-2026-12-02/ (OVERVIEW.md, storey_<N>_sheet.md for all 25 storeys; not checked line by line).
+- Moria (space:moria) is 1,366 rooms on 25 storeys (-9 to 15), not 12.
+- Shrunk more than distorted: every grand place is drawn 1x1, or a row of 1x1 cells, against "vast", "titanic", "one of the largest in
+  all Moria". Proposed sizes from the words, for example the Great Hall lava lake on -9 about 30x24 (now about 6x5 platforms), the
+  Gigantic Cavern on -1 about 14x14, the Great Hall of the Trolls on 14 about 3x12, the Durghash hall on -2 about 12x4 with the Stone
+  Bridge over the Red Eye 12-15 long, the Dining Hall on -8 6x6; Bronze Hall, the Great Stairway and Durin's Bridge on 0.
+- Durin's Chimney is drawn on -8 (two sites 15 cells apart), -6, 0, 4, 6, 8 and 14 as one or two cells: one shaft in one column, about
+  8x10 to 10x14. The Endless Stair already stands in one column (x 117.5, y -206.5) on storeys 5 to 15: a fixed core of about 3x3.
+- Only 21 exits in all of Moria run against their drawn direction; the readers explain most flagged ones by the words (ramps, winding
+  stairs). Real faults: stairs off their column (the Mustering Stairs 34442 14 cells to -4; 41082/41083 19.6 cells, -7 to -9; 38066 12
+  cells, -3 to 1), rooms on the wrong storey (38035 on -7 among -3; 37343 on 15 among 14), the Lurgs' Door 38134/38135 10 cells apart
+  for "a few paces".
+- Price of the relayout, from the reading: about 10 units (the big storeys alone, the small in groups, the Chimney and the Endless Stair
+  once across all storeys), 10-15 M tokens, a trial bake each and about 5 package bakes. First unit recommended: the Chimney and the
+  Endless Stair as fixed columns, which every storey from -8 to 15 fits round.
 
 ## Handoff / resume
 
-Updated: 2026-10-29 CET
-Next action: the user walks round 3's preview, then chooses A, B or mixed per region. Items 1-7 can start now.
+Updated: 2026-12-02 CET
+Parked: the user, 2026-12-02: "Ok, note it down, write a ticket. Moria will have to wait a bit. We have too many open ends".
+Next action: when the user takes Moria up again, check the sheets against the room files, then the first unit (the Chimney and the
+Endless Stair as columns) with its price stated again.
 
 ## Question for the user
 

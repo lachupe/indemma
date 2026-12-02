@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.1279"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4db92616a4862ed96b8a6228d11a5bf6"
 requested_at: "2026-11-28T00:53:23Z"
-stage: "user"
-branch: "mapedit/misty-west-1129@219116b24"
-stage_note: "verified by shots 2026-11-30: In the Shadowy Lake 14674 is drawn as its own small lake space with stones round it (orbit shows only the instance)."
 ---
 
 # MAPEDIT.1279 — this room is below the room W, and east of it is an instance with stones as entrance

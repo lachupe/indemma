@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"made": "2026-12-01",
+	"made": "2026-12-02",
 	"tool": "tools/world_bake.py",
 	"recipe": "data/world/bake.json",
 	"map": {
@@ -15,8 +15,8 @@
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
 			"layout_inputs": "90cd099a2109",
-			"placements": "14cb9bcf82b6",
-			"rule_inputs": "72744c5b0746",
+			"placements": "61c09e431be0",
+			"rule_inputs": "801015515e5a",
 			"bake": "90cd099a2109"
 		}
 	},
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "50a9de064e2a11e3cc1bdd45e86e3254eed81375cbde2aadd0f2523305d29262",
-		"bytes": 52448823
+		"sha256": "c3a540462539c5d43f0ab250e48ed8294745cdffcd0f6825d98d06e235af1467",
+		"bytes": 52448860
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7457,7 +7457,7 @@
 				607,
 				-14
 			],
-			"seconds": 15.9,
+			"seconds": 9.1,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7505,30 +7505,30 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"context": 1.1,
-			"plates": 2.9,
+			"context": 0.9,
+			"plates": 1.9,
 			"features": 0.0,
-			"corridors": 1.7,
-			"cuts: side cuts": 1.6,
+			"corridors": 1.6,
+			"cuts: side cuts": 1.2,
 			"cuts: cut_cover": 0.2,
-			"cuts: cut_joins": 0.2,
-			"cuts: lip_cuts": 2.1,
-			"cuts": 4.2,
+			"cuts: cut_joins": 0.1,
+			"cuts: lip_cuts": 1.8,
+			"cuts": 3.3,
 			"tile_index": 0.1,
 			"keep_tiles": 0.0,
-			"solve": 27.1,
-			"borders": 12.3,
-			"rivers": 3.8,
-			"water": 20.2,
-			"crags, unblade": 27.6,
-			"blades": 29.2,
-			"notch": 0.1,
-			"outputs": 0.7,
-			"paint": 0.9,
-			"total": 109.5,
+			"solve": 21.3,
+			"borders": 8.8,
+			"rivers": 2.5,
+			"water": 12.0,
+			"crags, unblade": 9.7,
+			"blades": 10.5,
+			"notch": 0.0,
+			"outputs": 0.6,
+			"paint": 0.6,
+			"total": 69.6,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 308.5,
+			"tile_seconds_sum": 247.1,
 			"cg_iterations_mean": 513.0,
 			"cg_residual_max": 3.774026796839761e-06
 		},

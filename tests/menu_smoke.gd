@@ -462,7 +462,7 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var wanted: PackedStringArray = []
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
-			wanted.append(menu.text_of(entry))
+			wanted.append(entry.label)
 	check(texts == wanted and texts.size() == 5, "it holds Settings…, Keys and mouse…, Data collection program… (FEAT.281), Log off… and Exit client: %s" % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
@@ -548,7 +548,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	await settle(1)
 
 ## The minimap's right-click menu: off any room, its View and Map sections; each entry with its words.
-func minimap_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
+func minimap_checks(_menu: EdgeMenu, registry: MenuRegistry) -> void:
 	app.room_menu.show_minimap_context("", Vector2(900, 120))
 	var popup: PopupMenu = app.room_context
 	var texts: PackedStringArray = []
@@ -561,7 +561,7 @@ func minimap_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 		var entry: MenuRegistry.Entry = registry.find(registry.id_at(line))
 		if entry.kind == MenuRegistry.Kind.PROVIDER:
 			continue # the room's exits: none without a room (hud_smoke lists them).
-		check(menu.text_of(entry) in texts, "%s is in the minimap's menu" % line)
+		check(entry.label in texts, "%s is in the minimap's menu" % line)
 	# Room view chosen from it runs the preset.
 	var at: int = texts.find("Face north")
 	var turned: Array[int] = [0]
@@ -660,6 +660,15 @@ func key_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBindings) -> 
 		check(function_key.search(text) == null, "%s shows no function key: %s" % [line, text])
 		var hint: String = text.get_slice("   [", 1).trim_suffix("]") if text.contains("   [") else ""
 		check(hint == (keys.hint(entry.key) if not entry.key.is_empty() else ""), "%s shows the key bound exactly to its command, or none: '%s' for '%s'" % [line, hint, entry.key])
+		# FEAT.437 slice 9: the drop-down's item holds the label alone, its key in the key column, switched off.
+		var popup: PopupMenu = menu.popup_of(entry.path) if entry.kind != MenuRegistry.Kind.SEPARATOR else null
+		if popup != null:
+			for index: int in popup.item_count:
+				if popup.get_item_text(index) != entry.label:
+					continue
+				check(EdgeMenu.key_shown(popup, index).is_empty() == hint.is_empty()
+					and (hint.is_empty() or popup.is_item_shortcut_disabled(index)),
+					"%s: the key in the key column, never acted on by the menu: '%s'" % [line, EdgeMenu.key_shown(popup, index)])
 		if not entry.key.is_empty() and MenuRegistry.is_developer_path(entry.path):
 			check(entry.key.begins_with("#dev "), "a Developer entry's command is a developer's: %s" % entry.key)
 

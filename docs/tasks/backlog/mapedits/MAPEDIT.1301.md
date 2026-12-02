@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "9c7b5a15f7e63a9de73d6f1f1acd5648"
 requested_at: "2026-11-28T11:42:36Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1301 — we need a stone house model, smaller one, placed closer to the room border south
@@ -119,3 +119,9 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Still no model. Still default crap building

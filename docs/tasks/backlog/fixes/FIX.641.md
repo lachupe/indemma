@@ -6,8 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (medium): handoff says landed/fixed and names main commit c8a67a35f"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs
@@ -60,3 +60,13 @@ Blockers / unverified: none
   with ground past its mouth; 5114's terraces are gone; 9447 and 112300 unchanged.
 
 Capture rooms: 5114
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: the shots of 5114 are dark top-down views; the built rooms beside the cave show as open stone-floored boxes set in a flat dark plane with no visible surround rock, so whether they still read as floating slabs cannot be told.
+
+Look at: room 5114 and its built neighbours in weathertop-2 from a low side angle with more light: do they stand in rock or as slabs over terraces
+
+Pictures:

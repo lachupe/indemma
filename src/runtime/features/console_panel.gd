@@ -233,6 +233,25 @@ func _ready() -> void:
 	# header, so it is never seen: opening up is Ctrl+T (and F2) only.
 	header.visible = false
 
+	# FEAT.437 slice 6: the reading bar over the lines, only while the transcript is opened up or read back (the three
+	# lines of play keep no header): which tab, how far behind the newest line the reading stands, Return to live.
+	reading_bar.name = "ReadingBar"
+	reading_bar.add_theme_constant_override("separation", 8)
+	reading_bar.visible = false
+	reading_title.name = "ReadingTitle"
+	reading_title.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.tint(reading_title, &"title")
+	reading_bar.add_child(reading_title)
+	reading_state.name = "ReadingState"
+	reading_state.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	reading_state.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	HudStyle.tint(reading_state, &"text_dim")
+	reading_bar.add_child(reading_state)
+	return_live.name = "ReturnToLive"
+	HudStyle.window_button(return_live, "Return to live", &"primary", func() -> void: return_to_live())
+	reading_bar.add_child(return_live)
+	column.add_child(reading_bar)
+
 	# The lines and, at their left, the scroll bar (HUD v1 round 4; the user, 2026-10-11: "put the scroll bar on the
 	# left side of the room info and log windows"): each label's own bar on the right is kept but drawn as nothing and
 	# takes no room or pointer; left_bar mirrors the shown label's bar and moves it (sync_left_bar()).
@@ -1260,6 +1279,37 @@ static func hide_own_bar(label: RichTextLabel) -> void:
 	bar.modulate.a = 0.0
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+## The reading bar (FEAT.437 slice 6) and its words.
+var reading_bar := HBoxContainer.new()
+var reading_title := Label.new()
+var reading_state := Label.new()
+var return_live := Button.new()
+
+## How many lines the reading stands behind the newest one: 0 at the end. Counted in line heights, so a long line
+## wrapped in two counts as two.
+func lines_behind() -> int:
+	var bar: VScrollBar = transcript.get_v_scroll_bar()
+	return maxi(0, ceili((bar.max_value - bar.page - bar.value - 1.0) / float(line_height())))
+
+## Shown while opened up or read back: the tab's name, "Live" or how far behind, and Return to live while behind.
+func update_reading_bar() -> void:
+	var behind: int = 0 if at_end() else lines_behind()
+	reading_bar.visible = expanded or split
+	if not reading_bar.visible:
+		return
+	reading_title.text = "Transcript · %s" % TITLES.get(channel, "Main")
+	reading_state.text = ("Live" if behind == 0
+		else "%d line%s behind" % [behind, "" if behind == 1 else "s"])
+	return_live.visible = behind > 0 or split
+
+## Back to the newest line and following, the split joined (as Escape's close_split(), also with no split open).
+func return_to_live() -> void:
+	if not close_split():
+		transcript.scroll_following = true
+		var bar: VScrollBar = transcript.get_v_scroll_bar()
+		bar.value = bar.max_value
+	update_reading_bar()
+
 ## The left bar follows the shown label's: its range, its page, where it stands; hidden while all fits.
 func sync_left_bar() -> void:
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
@@ -1283,6 +1333,7 @@ func on_left_bar(value: float) -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(transcript) and visible:
 		sync_left_bar()
+		update_reading_bar()
 
 ## Moves the shown tab `lines` lines back (negative) or on. Reading back opens the split; reaching the end closes it.
 func scroll_by(lines: int) -> void:

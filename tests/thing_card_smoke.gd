@@ -485,10 +485,11 @@ func in_the_game() -> void:
 	var rows: Array = []
 	for index: int in range(card.buttons.size()):
 		rows.append(roundi(card.buttons[index].get_global_rect().position.y))
-	check(rows[1] > rows[0] and rows[1] == rows[2] and rows[3] > rows[2] and rows[3] == rows[4] and rows[4] == rows[5],
-		"Examine alone first, the other verbs in a row under it, the marks in a row under them: %s" % [rows])
-	check(card.lead_verb() == card.verbs.find(card.verbs.filter(func(one: Dictionary) -> bool: return one["id"] == &"examine")[0])
-		and card.button_of(&"examine").get_meta(HudStyle.ROLE, &"") == &"primary", "the card leads with one primary verb (FEAT.437)")
+	check(rows[0] == rows[1] and rows[1] == rows[2] and rows[3] > rows[2] and rows[3] == rows[4] and rows[4] == rows[5],
+		"Examine first in a row with the other verbs, no row forced for it (FIX.776 T1), the marks in a row under them: %s" % [rows])
+	# FIX.776 T1: plain Examine leads unlit; a primary only for a keeper's role or a container's verb.
+	check(card.lead_verb() == -1 and card.button_of(&"examine").get_meta(HudStyle.ROLE, &"") != &"primary",
+		"a card whose first verb is Examine lights none")
 	check(card.buttons[3].get_theme_color("font_color") == ThingCard.MARK_COLOUR and card.buttons[0].get_theme_color("font_color") == HudStyle.TEXT,
 		"and the marks' row is the dimmer")
 	var taken: Rect2 = card.card.get_global_rect()

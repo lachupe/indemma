@@ -257,6 +257,59 @@ class Rules(unittest.TestCase):
         self.assertLess(rises[1], rises[0], "a burrow's roof rises less over its middle than a cave's")
         self.assertEqual(formations.plan_room(StoreyField(place([earth]), 0), earth), [], "no dripstone in earth")
 
+    def test_the_wall_is_lit_as_one_face_across_its_drawn_cut(self):
+        """FIX.778: the wall is drawn in two parts (to the rock's top and above it); where they meet each point has one normal, so the cut
+        does not show as a straight band of light along the wall."""
+        hall = room(1, 10, 10, folk="troll")
+        parts = mesh.build(StoreyField(place([hall]), 0))
+        self.assertIn("walls_high", parts)
+        (lv, ln, _), (hv, hn, _) = parts["walls"], parts["walls_high"]
+        high = {tuple(p): i for i, p in enumerate(np.round(hv, 4))}
+        shared = [(i, high[tuple(p)]) for i, p in enumerate(np.round(lv, 4)) if tuple(p) in high]
+        self.assertGreater(len(shared), 8)
+        worst = max(float(np.degrees(np.arccos(np.clip(ln[i] @ hn[j], -1.0, 1.0)))) for i, j in shared)
+        self.assertLess(worst, 1.0)
+
+    def test_a_tree_hollow_is_wood_or_web_not_rock(self):
+        """FEAT.453 step 7 (the user: "they are WOOD TRUNK tunnels"): inside a trunk is wood; woven of web among boughs, web walls on a bark
+        floor; rock or earth named keeps the land's rock, a likeness does not ("as hard as stone")."""
+        self.assertEqual(tone.tree_of_text("Inside a Dark Trunk", "The interior of this tree is partly hollow and partly solid black wood."),
+                         ("wood", "wood"))
+        self.assertEqual(tone.tree_of_text("Inside a Dark Trunk", "The interior of this gigantic tree is rotten; at other spots the wood is "
+                                           "as hard as stone."), ("wood", "wood"))
+        self.assertEqual(tone.tree_of_text("Webbed Gangway", "Heavy, sticky cobwebs woven together with boughs form this gangway."),
+                         ("web", "bark"))
+        self.assertEqual(tone.tree_of_text("Spider Cave", "Webs hang from the rough rock walls of this cavern, thick cobwebs everywhere. A root "
+                                           "pokes through."), ("", ""))
+        self.assertEqual(tone.tree_of_text("Forest Path", "Tall trees stand here."), ("", ""))
+
+    def test_a_webbed_frame_takes_its_quiet_rooms_with_it(self):
+        """107037 "and rooms around it": where most of a frame's hollows are a tree's, a room naming web or boughs once is one too; a frame
+        of rock with one webbed room stays rock round it."""
+        webbed = {"a": ("Webbed Gangway", "Heavy cobwebs woven together with boughs."), "b": ("Webs among the Trees", "Webs and silk on branches."),
+                  "e": ("Web Tunnel", "A tunnel of cobwebs round a trunk."), "c": ("Dark Passage", "A strand hangs here."), "d": ("Cellar", "Rock walls, dry and bare.")}
+        trees = tone.trees_of_frame(webbed)
+        self.assertEqual(trees["c"], ("web", "bark"))
+        self.assertEqual(trees["d"], ("", ""))
+        rocky = {"a": webbed["a"], "c": webbed["c"], "d": webbed["d"], "f": ("Cave", "A plain cave of rock.")}
+        self.assertEqual(tone.trees_of_frame(rocky)["c"], ("", ""))
+
+    def test_a_tree_hollow_is_a_round_vault_without_dripstone(self):
+        """A tree's hollow is round in plan and vaulted high, with its own surfaces (wood, bark, web) and no dripstone."""
+        rock, tree = room(1, 10, 10), room(1, 10, 10, tree=("web", "bark"))
+        self.assertEqual(tree.form, "tree")
+        self.assertEqual(room(1, 0, 0, owner="finished", tree=("wood", "wood")).form, "finished")
+        self.assertEqual((tone.surface_of(tree), tone.floor_surface_of(tree)), ("web", "bark"))
+        rises = []
+        for r in (rock, tree):
+            f = StoreyField(place([r]), 0)
+            x, y = np.array([r.centre[0]]), np.array([r.centre[1]])
+            F = f(x, y)
+            base = mesh.heights(f, x, y)[1]
+            rises.append(float(mesh.roof_field(f, x, y, F, base, mesh.SEED)[0] - base[0]))
+        self.assertGreater(rises[1], rises[0], "a tree's vault rises more over its middle than a cave's roof")
+        self.assertEqual(formations.plan_room(StoreyField(place([tree]), 0), tree), [], "no dripstone in a tree")
+
     def test_overlays_need_their_rock_named_and_blend_like_tones(self):
         self.assertEqual(tone.overlays_of_text("Water drips down the walls, which are thick with moss."), {"wet": 1.0, "moss": 1.0})
         self.assertEqual(tone.overlays_of_text("The air is damp. Moss grows on a log."), {})
@@ -265,6 +318,39 @@ class Rules(unittest.TestCase):
         wet = tone.layers_at(g, np.array([ax, bx]), np.array([ay, ay]))[:, 3 + tone.OVERLAYS.index("wet")]
         self.assertGreater(wet[0], 240)
         self.assertLess(wet[1], 15)
+
+    def test_stain_words_count_in_any_sentence(self):
+        """Step 6 (the user, 2026-12-01: "moss, fungus etc, may be some stain and dirt on the floors"): fungus, slime and filth are organic,
+        crystal, salt and ore mineral, wherever the words say so; the rock need not be named."""
+        self.assertEqual(tone.overlays_of_text("The stench of rotting refuse fills the air."), {"organic": 1.0})
+        self.assertEqual(tone.overlays_of_text("Crystals glitter in the light of your torch."), {"mineral": 1.0})
+        self.assertEqual(tone.overlays_of_text("A narrow passage leads north."), {})
+
+    def test_floors_are_dirtiest_at_the_walls_feet_and_never_on_ice(self):
+        """Dirt on every floor, gathered toward the walls and worn off in the middle where feet go; none on walls or ice; a lair dirtier."""
+        def dirt(r, floor=True, at=0.0):
+            """The mean dirt over a strip a fraction `at` of the way out to the room's side (0 its middle)."""
+            g = StoreyField(place([r]), 0)
+            (cx, cy), (hx, hy) = r.centre, r.half
+            py = cy + np.linspace(-0.4, 0.4, 61) * hy
+            px = np.full(py.shape, cx + at * hx)
+            return float(tone.layers_at(g, np.concatenate([px, 2 * cx - px]), np.concatenate([py, py]), floor)[:, 3 + tone.OVERLAYS.index("dirt")].mean())
+        plain = room(1, 10, 10)
+        self.assertGreater(dirt(plain, at=0.9), dirt(plain) + 20, "more at the walls' feet than in the middle")
+        self.assertGreater(dirt(plain), 0, "and some everywhere")
+        self.assertEqual(dirt(plain, floor=False, at=0.9), 0.0, "no dirt on the walls")
+        self.assertEqual(dirt(room(1, 10, 10, stone="ice"), at=0.9), 0.0, "none on ice")
+        self.assertGreater(dirt(room(1, 10, 10, name="Lair of the Wolves"), at=0.9), dirt(plain, at=0.9), "a lair is dirtier")
+
+    def test_stains_lie_in_patches_not_like_paint(self):
+        g = StoreyField(place([room(1, 10, 10, overlays={"organic": 1.0, "mineral": 1.0})]), 0)
+        (cx, cy), (hx, hy) = g.members[0].centre, g.members[0].half
+        px, py = np.meshgrid(cx + np.linspace(-hx, hx, 40), cy + np.linspace(-hy, hy, 40))
+        walls = tone.layers_at(g, px.ravel(), py.ravel())
+        for name in ("organic", "mineral"):
+            amount = walls[:, 3 + tone.OVERLAYS.index(name)]
+            self.assertGreater((amount > 200).mean(), 0.05, name)
+            self.assertGreater((amount < 30).mean(), 0.15, name + ": bare between")
 
     def test_a_rooms_tint_turns_the_frames_rock_into_its_own(self):
         """An ice room in a frame of rock is drawn ice-blue, and a rock room in an ice frame the land's rock (FEAT.453)."""

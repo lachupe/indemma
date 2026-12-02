@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a3723ff7ff55854835c0be7e32dca69f"
 requested_at: "2026-11-28T01:02:32Z"
-stage: "shots"
+stage: "fixing"
 branch: "caves/b10a-opening-spot@6f4e4b192451c4f29abc50f20b41d288b9ad82e6"
-stage_note: "landed 2026-11-30; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1285 — the exits up/down plate to the east of me is flickering. You can see part of the piece
@@ -125,3 +125,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> still flickering

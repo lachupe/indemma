@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "b774c0d7f8c332720cd474ca62a2dbd6"
 requested_at: "2026-11-19T01:22:08Z"
-stage: "shots"
+stage: "fixing"
 branch: "mapedit/pack-1119"
-stage_note: "likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1119_emyn_nu_fuin.json; BUT stage_note: acceptance 2026-11-20: broken, see the reco"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1086 — instance
@@ -93,3 +93,9 @@ The user's words (tools/accept.py, 2026-11-20-0231-no322.json):
 > Actually place the room in the world west of the upper room (and a bit lower)
 
 Capture rooms: 111965, 1086
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> My bad! This actually should be a room in the world one east and terrain wise lower then 111885

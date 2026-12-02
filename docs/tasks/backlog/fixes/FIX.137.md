@@ -1,7 +1,7 @@
 ---
 id: "FIX.137"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.137"
@@ -9,8 +9,6 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1316-1319"
-stage: "user"
-stage_note: "verified by shots 2026-11-22: Code on main: one stepped six-segment red bar in both the marker and the fight line (target_marker.gd:66-80, 146-152; target_bar.gd:220 uses TargetMarker.SEGMEN"
 ---
 
 # FIX.137 Fighting mob health uses a strange presentation

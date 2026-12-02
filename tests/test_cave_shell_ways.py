@@ -137,6 +137,28 @@ class Cut(unittest.TestCase):
             whole = mesh.build(StoreyField(cave("up", kind), 0))
             self.assertIsNotNone(ceiling_over(whole, cx + e, -(cy + n)), kind)       # and without the cut the rock is over it
 
+    def test_an_opening_is_round_and_lined_so_no_void_shows(self):
+        """FIX.779/780: an opening's corners are rounded and its edge wanders; a lining of rock faces in round it and a lid at its far end
+        faces back toward the room, for a way down and a way up."""
+        box = (10.0, 20.0, 12.0, 23.0)
+        self.assertGreater(float(ways.opening_field(np.array([10.0]), np.array([20.0]), box)[0]), 0.0, "a corner of the box lies outside")
+        self.assertLess(float(ways.opening_field(np.array([11.0]), np.array([21.5]), box)[0]), 0.0, "its middle inside")
+        edge = np.linspace(10.6, 11.4, 9)
+        self.assertGreater(np.ptp(ways.opening_field(edge, np.full(9, 20.0), box)), 0.05, "the edge is no ruler line")
+        for direction in ("down", "up"):
+            p = cave(direction, "ladder")
+            parts = step.storey_parts(StoreyField(p, 0), p, 0)
+            self.assertIn("lid", parts, direction)
+            v, n, _tri = parts["lid"]
+            self.assertGreater(float(n[:, 1].mean()) * (1 if direction == "down" else -1), 0.9, direction + ": the lid faces the room")
+            cx, cy = p.rooms["1"].centre
+            box = (ways.shaft_boxes if direction == "down" else ways.up_boxes)(p, 0)[0][1]
+            mx, my = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+            lv, lt = ways.lining(StoreyField(p, 0), box, direction)["walls"]
+            ln = mesh.normals(lv, lt)
+            toward = np.stack([mx - lv[:, 0], np.zeros(len(lv)), -my - lv[:, 2]], axis=1)
+            self.assertTrue(((ln * toward).sum(axis=1) > 0).all(), direction + ": the lining faces in")
+
     def test_a_hidden_way_up_leaves_the_ceiling_whole(self):
         p = cave("up", "ladder", hidden=True)
         cx, cy = p.rooms["1"].centre
@@ -218,3 +240,19 @@ class Cut(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WaysStandLevel(unittest.TestCase):
+    def test_the_ground_lies_level_under_every_way_hidden_or_shown(self):
+        """FIX.725: a way stands on the room's floor and reaches its storey from it; the cave's ground rose to meet the wall where a way
+        stood against it, and the way stood 0.4 to 0.7 over its storey. Level over its footprint, up or down, hidden or shown."""
+        for direction, kind, hidden in (("up", "climb", False), ("up", "tree", True), ("down", "hole", False)):
+            p = cave(direction, kind, hidden)
+            r = p.rooms["1"]
+            f = StoreyField(p, 0)
+            a = p.way_spots[("1", direction)]
+            b = ways.hole_box(a) if direction == "down" else ways.piece_box("up", a)
+            X, Y = np.meshgrid(np.linspace(r.centre[0] + b[0], r.centre[0] + b[2], 7), np.linspace(r.centre[1] + b[1], r.centre[1] + b[3], 7))
+            ground = mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor
+            self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
+            self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))

@@ -8,8 +8,8 @@ renamed_from: []
 owner: "unassigned"
 request_id: "33b862eab660ffb3277aab5f8798ae35"
 requested_at: "2026-11-28T11:25:41Z"
-stage: "shots"
-stage_note: "triage 2026-12-01: a landing or hand spec names it; verify pictures before the user"
+stage: "fixing"
+stage_note: "acceptance 2026-12-01: broken, see the record"
 ---
 
 # MAPEDIT.1296 — this ladder down, could it be attached on the side of the bridge? WE should do this for all bridges 
@@ -120,3 +120,9 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Track: FEAT.272 (ways up and down, 2026-11-29)
+
+## Acceptance 2026-12-01: broken
+
+The user's words (tools/accept.py, 2026-12-01-2351.json):
+
+> Its half hidden below the bridge and also IN STONE

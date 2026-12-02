@@ -1,13 +1,13 @@
 ---
 id: "FIX.351"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "likely-fixed sweep 2026-11-27 (low): main commit bb10c23e9: CHANGELOG: Play-test fixes: shop keeper field, Offer, link-down line,"
+stage: "fixing"
+stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.351 — Shop window: Offer's answer is shown as the Mending line; the price offer is only in the Log
@@ -38,3 +38,13 @@ Next action: land with the package
 Blockers / unverified: none
 
 Capture rooms: 3887
+
+## Verification 2026-12-01: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> UNSURE: a shop window UI ticket; the shots only show the cobbled room 3887 from above, and the shop window's Offer answer cannot be seen in them.
+
+Look at: A live or UI test at The King's Armoury (3887): Offer on an item shows the price line, not the Mending line, in the row and status line.
+
+Pictures:

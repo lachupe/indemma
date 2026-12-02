@@ -365,8 +365,8 @@ func run() -> void:
 		and popup.short_line.get_index() < popup.description_line.get_index(),
 		"name, condition and facts first, then the prose (FEAT.437)")
 	popup.stack(true)
-	check(popup.stacked and popup.actions.get_parent() == popup.column and popup.actions.get_index() < popup.foot.get_index(),
-		"narrow, the action column stands under the left one, over the foot")
+	check(popup.stacked and popup.actions.get_parent() == popup.column and popup.actions.get_index() == popup.consider_line.get_index() + 1,
+		"narrow, the actions stand right under the condition lines (FIX.776 E1)")
 	popup.stack(false)
 	check(not popup.stacked and popup.actions.get_parent() == popup.body, "and beside it again where there is room")
 	if friend != null:
