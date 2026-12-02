@@ -162,7 +162,7 @@ func cover_node() -> Node3D:
 	node.name = COVER_NODE
 	node.set_meta("cover", cover)
 	var mesh: Mesh = null
-	if str(cover.get("of", "")) == "wall":
+	if str(cover.get("of", "wall")) == "wall":
 		var family: String = str(cover.get("family", ""))
 		if family.is_empty():
 			family = CaveRule.DEFAULT_FAMILY
