@@ -287,6 +287,34 @@
    "state": "settled"
   },
   {
+   "id": "side.taker_spans",
+   "sees": "which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest",
+   "stage": "3 bake Python",
+   "owner": "bake/side_takers.py:spans_on",
+   "record": "data/world/side_pieces.bin#held",
+   "readers": [
+    "bake/side_pieces.py",
+    "bake/side_small.py",
+    "bake/side_checks.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(side_reached|model_reach)\\b",
+     "known": [],
+     "removed_by": "FEAT.271 plot phase A (decision 9 by spans)"
+    }
+   ],
+   "guards": [
+    "tests/test_side_takers.py",
+    "tests/test_socket_bed.py",
+    "tests/test_side_small.py"
+   ],
+   "drawn_check": "bake/side_pieces.py unproven_holds(): T0 fails a span hold open past its model's spans, on the laid pieces the game draws",
+   "ticket": "FEAT.271 plot; FIX.793 T4 (holds_cover(); mouths: FIX.799)",
+   "state": "settled"
+  },
+  {
    "id": "door.look",
    "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
    "stage": "4 bake Godot steps",
