@@ -12,7 +12,7 @@
     "picture_prompt": 1800
   },
   "models": {
-    "_about": "Meshy's 3D models (docs/meshy.md, Costs). meshy-t2 is the default for game models: half the price of 7.1 and clean low-poly meshes; it wants model_type smart-topology and no remesh. Credits are image-to-3D with texture.",
+    "_about": "Meshy's 3D models (docs/meshy.md, Costs). meshy-t2 is the default for game models: half the price of 7.1 and clean low-poly meshes; it makes its own smart topology (no remesh). Credits are image-to-3D or one-call text-to-3D with a 2K texture (Meshy API v2).",
     "default": "meshy-t2",
     "choices": {
       "latest": {
@@ -34,12 +34,12 @@
       "meshy-t2": {
         "credits": 15,
         "note": "the game model, smart topology, single picture only",
-        "model_type": "smart-topology"
+        "smart_topology": true
       },
       "meshy-t2.5": {
         "credits": 15,
         "note": "the newer game model, smart topology as meshy-t2, single picture only",
-        "model_type": "smart-topology"
+        "smart_topology": true
       }
     },
     "picture_model": "nano-banana-2",

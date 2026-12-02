@@ -166,7 +166,7 @@ class PromptTest(unittest.TestCase):
     def test_gems_only_when_asked(self):
         plain = self.make({"name": "a round shield", "kind": "shield"})
         self.assertIn("gems", plain["picture"]["negative"])
-        self.assertIn("crystals", plain["model"]["text3d_body"]["negative_prompt"])
+        self.assertIn("crystals", plain["model"]["negative"])
         jewel = self.make({"name": "a bejewelled shield", "kind": "shield",
                            "description": "A round shield set with rubies around its boss."})
         for negative in (jewel["picture"]["negative"], jewel["model"]["negative"]):
@@ -279,16 +279,19 @@ class PromptTest(unittest.TestCase):
 
     def test_models(self):
         t2 = self.make({"class": "prop", "name": "a crate"}, model="meshy-t2")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
+        import meshy   # the bodies must pass the API v2 field check meshy.py runs before sending
+        t2 = self.make({"class": "prop", "name": "a crate"}, model="meshy-t2")
         for body in (t2["model"]["text3d_body"], t2["model"]["image3d_body"]):
-            self.assertEqual(body["model_type"], "smart-topology")
             self.assertEqual(body["ai_model"], "meshy-t2")
             self.assertNotIn("should_remesh", body)
             self.assertNotIn("image_url", body)
             self.assertIn("target_polycount", body)
-            self.assertIn("symmetry_mode", body)
+            self.assertEqual(body["texture_model"], "meshy-7")   # it carries a texture prompt, which meshy-n1 refuses
+            meshy.check_v2({k: v for k, v in body.items() if k != "_indemma"}, "test")
         t25 = self.make({"class": "prop", "name": "a crate"}, model="meshy-t2.5")
         for body in (t25["model"]["text3d_body"], t25["model"]["image3d_body"]):
-            self.assertEqual((body["model_type"], body["ai_model"]), ("smart-topology", "meshy-t2.5"))
+            self.assertEqual(body["ai_model"], "meshy-t2.5")
             self.assertNotIn("should_remesh", body)
         latest = self.make({"class": "prop", "name": "a crate"}, model="latest")
         for body in (latest["model"]["text3d_body"], latest["model"]["image3d_body"]):
@@ -305,7 +308,7 @@ class PromptTest(unittest.TestCase):
                 self.assertEqual(prompt.main([handle.name, "--model", "meshy-t2"]), 0)
             data = json.loads(out.getvalue())
             self.assertEqual(len(data), 2)
-            self.assertEqual(data[0]["model"]["image3d_body"]["model_type"], "smart-topology")
+            self.assertNotIn("should_remesh", data[0]["model"]["image3d_body"])
             out = io.StringIO()
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(prompt.main([handle.name]), 0)

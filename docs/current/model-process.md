@@ -59,7 +59,7 @@ Each step's skill moves the row on the same branch as the step (skill indemma-re
    T.A. 2941, culture and age stated, the decisions' taste rules (hobbit-holes only in the Shire, Dunland not Bree).
    Style: stylised, richly detailed hand-painted, never low-poly or faceted (decisions, "Model look", 2026-11-19).
 3. **Picture**: the user renders the batch by hand and saves into its inbox; the maker checks each against its block.
-4. **Model**: Meshy image-to-3D (`tools/meshy/meshy.py image3d`, model `meshy-t2.5` (the house standard, smart topology; the tool's default), with `--texture-model meshy-n1` for the required N1 paint; without it Meshy's default texture model is used) for buildings, modules and props; Tripo for complex non-humanoids and anything that
+4. **Model**: Meshy image-to-3D (`tools/meshy/meshy.py image3d`, model `meshy-t2.5` (the house standard, smart topology; the tool's default), with `--texture-model meshy-n1` for the required N1 paint; without it meshy-7 paints, as Meshy's v1 default did) for buildings, modules and props; Tripo for complex non-humanoids and anything that
    moves (moving animals only with the user's yes on the list and price). Triangle classes: buildings and towers goal
    6,000, cap 8,000; compounds and places (a fort, a village, a street of buildings, about 10 m or more across, the user, 2026-11-15:
    "for bigger structures use higher polygon count, for smaller stay at 6k") goal 12,000, cap 15,000; wall modules and props goal 3,000, cap 4,000. The cap is soft: up to a quarter over it (10,000 for

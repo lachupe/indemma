@@ -192,10 +192,12 @@ Every paid step is confirmed with the user first: the tools never ask. `--dry` p
 ### Meshy
 
 `tools/meshy/meshy.py STEP JOB ...`: `balance`, `image` (a picture, 3 credits), `image3d` (from a library picture
-`--image-id` or a file), `multi3d`, `text3d --body` (from `prompt.py`), `refine`, `retexture` (the job's image3d mesh painted again from a picture, Meshy N1 by default, 10; the FEAT.178 trial of 2026-11-05 kept Meshy 7 paint as the default), `remesh` (a downloaded model
-before rigging), `rig` (humanoid bipeds only), `outline` (free: the shape by height, run before rigging). JOB is a
+`--image-id` or a file), `multi3d`, `text3d --body` (from `prompt.py`; mesh and paint in one task), `retexture` (the job's image3d mesh painted again from a picture, Meshy N1 by default, 10; the FEAT.178 trial of 2026-11-05 kept Meshy 7 paint as the default), `remesh` (a downloaded model
+before rigging), `rig` (bipeds on the v1 `meshyrig` skeleton, or `--quadruped`), `outline` (free: the shape by height, run before rigging). JOB is a
 folder of the Meshy store holding `image.png`, `model.glb`, `rigged.glb` and `tasks.jsonl`, one line per task.
 The key is `MESHY_API_KEY` or the meshy MCP entry in `~/.claude.json`, never printed.
+It speaks Meshy's API v2 (v1 stops 2027-03-15): every textured task names its paint model (`texture_model`; unchosen,
+meshy-7, what v1 used), and a field v2 refuses stops the tool before it sends anything.
 
 `tools/meshy/prompt.py THING.json` makes the picture prompt and the model prompt (at most 600 characters) for one
 thing in one family, sending nothing. `tools/meshy/family.json` is the one source of the house style: per class the

@@ -58,7 +58,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from bake import paths as store_paths  # noqa: E402
 
 MESHY_STORE = store_paths.store("meshy")
-IMAGE_TO_3D = "https://api.meshy.ai/openapi/v1/image-to-3d"
+IMAGE_TO_3D = "https://api.meshy.ai/openapi/v2/image-to-3d"
 TEXT_TO_3D = "https://api.meshy.ai/openapi/v2/text-to-3d"
 
 CONDITION = re.compile(r"\s*\((?:[^)]*)\)\s*$")
@@ -621,18 +621,19 @@ def request(thing, family=None, model="meshy-t2"):
     negative = ", ".join(dict.fromkeys(negative))
     polycount = kind_block.get("polycount", cls["polycount"])
     model_info = family.data["models"]["choices"][model]
-    text3d = {"mode": "preview", "prompt": model_prompt, "negative_prompt": negative, "ai_model": model,
-              "topology": "triangle", "target_polycount": polycount, "should_remesh": True,
-              "symmetry_mode": cls["symmetry"], "moderation": False}
+    # Meshy API v2 bodies (one call paints too; v2 has no negative prompt or symmetry field). A texture prompt needs the
+    # meshy-7 paint model: meshy-n1 paints from a picture alone.
+    text3d = {"prompt": model_prompt, "ai_model": model, "topology": "triangle", "target_polycount": polycount,
+              "should_remesh": True, "should_texture": True, "texture_model": "meshy-7", "texture_prompt": texture_prompt,
+              "enable_pbr": False, "target_formats": ["glb"], "moderation": False}
     image3d = {"ai_model": model, "topology": "triangle", "target_polycount": polycount, "should_remesh": True,
-               "should_texture": True, "enable_pbr": False, "target_formats": ["glb"], "symmetry_mode": cls["symmetry"],
+               "should_texture": True, "texture_model": "meshy-7", "enable_pbr": False, "target_formats": ["glb"],
                "texture_prompt": texture_prompt}
     if cls.get("pose_3d"):
         text3d["pose_mode"] = image3d["pose_mode"] = cls["pose_3d"]
-    if model_info.get("model_type"):
-        # T2 (Meshy's game model) wants its smart topology, not a remesh, as meshy.py sends it.
+    if model_info.get("smart_topology"):
+        # T2 and T2.5 (Meshy's game models) make their own smart topology, no remesh, as meshy.py sends them.
         for body in (text3d, image3d):
-            body["model_type"] = model_info["model_type"]
             body.pop("should_remesh", None)
     text3d["_indemma"] = {"name": name, "class": cls_id, "kind": kind, "endpoint": TEXT_TO_3D}
 
@@ -729,8 +730,8 @@ def then(family, out, cls, model_info, thing):
     if cls.get("kit_note"):
         steps.append("# " + cls["kit_note"])
     steps.append("# words only (the weakest route): save model.text3d_body as body.json, then "
-                 "tools/meshy/meshy.py text3d %s --body body.json; tools/meshy/meshy.py refine %s "
-                 "--texture-prompt <model.texture_prompt>" % (job, job))
+                 "tools/meshy/meshy.py text3d %s --body body.json  # %d credits, mesh and paint in one task"
+                 % (job, model_info["credits"]))
     return steps
 
 

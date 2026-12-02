@@ -215,42 +215,41 @@ def meshy_task(path, body, dry):
         shown = dict(body)
         if "reference_image_urls" in shown:
             shown["reference_image_urls"] = ["(%d pictures)" % len(shown["reference_image_urls"])]
+        meshy.check_v2(body, "img.py")
         print(json.dumps(shown, indent=2, ensure_ascii=False))
         sys.exit(0)
-    created = meshy.call("POST", path, body)
-    task_id = created.get("result", created)
-    print("img.py: task %s sent" % task_id, file=sys.stderr)
-    while True:
-        task = meshy.call("GET", "%s/%s" % (path, task_id))
-        if task.get("status") in ("SUCCEEDED", "FAILED", "CANCELED", "EXPIRED"):
-            break
-        print("  %s %s%%" % (task.get("status"), task.get("progress", 0)), file=sys.stderr)
-        time.sleep(10)
+    task = meshy.send(path, body, "img.py")
     if task.get("status") != "SUCCEEDED":
         sys.exit("img.py: %s ended %s: %s" % (path, task.get("status"), task.get("task_error")))
-    return dict(task, id=task_id)
+    return task
 
 
 def generate(name, provider, model, prompt, settings, how, sources=(), parents=None, dry=False, **fields):
     """Makes a picture (or a picture and its other views) and files each; returns the records."""
     if provider != "meshy":
         sys.exit("img.py: only Meshy is wired up to make pictures; make it by hand in %s and run import" % provider)
+    sys.path.insert(0, os.path.join(HERE, "..", "meshy"))
+    import meshy
     if sources:
-        sys.path.insert(0, os.path.join(HERE, "..", "meshy"))
-        import meshy
-        body = {"ai_model": model, "prompt": prompt, "reference_image_urls": [meshy.data_uri(picture(s)) for s in sources]}
-        path = "/v1/image-to-image"
+        # an edit keeps its background, as v1 did (v2 makes it transparent unless told)
+        body = {"ai_model": model, "prompt": prompt, "reference_image_urls": [meshy.data_uri(picture(s)) for s in sources],
+                "background": "opaque"}
+        path = "/image-to-image"
     else:
-        body = dict({"ai_model": model, "prompt": prompt, "remove_background": True}, **settings)
-        path = "/v1/text-to-image"
+        # settings as recorded: remove_background False (--keep-background, v1's word) is v2's background "opaque"
+        body = dict({"ai_model": model, "prompt": prompt}, **{k: v for k, v in settings.items() if k != "remove_background"})
+        if settings.get("remove_background") is False:
+            body["background"] = "opaque"
+        path = "/text-to-image"
     if settings.get("generate_multi_view"):
         body.pop("aspect_ratio", None)
+        body.pop("background", None)   # multi-view pictures are always transparent
         if sources:
             body["generate_multi_view"] = True
     task = meshy_task(path, body, dry)
     made = []
     with tempfile.TemporaryDirectory(dir=store_paths.scratch()) as scratch:
-        for n, url in enumerate(task.get("image_urls", [])):
+        for n, url in enumerate(meshy.output(task, "image_urls") or []):
             local = os.path.join(scratch, "%d.png" % n)
             urllib.request.urlretrieve(url, local)
             made.append(add(name if n == 0 else "%s-view%d" % (made[0]["id"], n), local, provider=provider,
