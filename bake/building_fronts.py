@@ -439,7 +439,10 @@ def look_of(piece, culture, state, look=""):
         return "" if look else GATE_LOOK.get(culture, GATE_LOOK[""])
     if piece not in TOWERS:
         return ""
-    row = TOWER_LOOK.get(culture, TOWER_LOOK[""])
+    # a dark tower keeps the game's own dark look whoever built it (the Black Tower 117141 N: no Dunedain watchtower); a people with no tower
+    # row of its own (orcs, trolls, Dunlendings) is drawn with Men's (O1: the people is the room's, never the site's word)
+    row = TOWER_LOOK[""] if piece == "dark_tower" or not culture else \
+        TOWER_LOOK.get(culture) or TOWER_LOOK.get(folk.size_as(culture)) or TOWER_LOOK["mannish"]
     return row.get(state, row.get("", ""))
 
 
