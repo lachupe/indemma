@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — The transcript's chunk path costs less under fast text (FEAT.481 measurement).
+
 ## 2026-12-03 — The light around your character follows MUME's prompt light symbol, whoever carries the light; a lantern or ruby on your belt is drawn dark when snuffed, covered or out of oil.
 
 ## 2026-12-03 — In the real game the character no longer carries a lantern it does not have: the figure shows the light it really uses (a lantern, a torch, a glowing staff, a gem such as a red ruby on the belt), or none.
@@ -295,5 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Play and test checkouts now hold only the release set (data/release/), and the gate names any file the game or bake uses that is missing from it; tools/store.sh pull --library gives a model maker every file. New tools/assets.py finds, requests, installs, reserves, retires and reports what the release holds; the troll kit is reserved for the warrens reshaping.
 
 ## 2026-11-30 — A new page, docs/current/asset-stores.md, lists every place the assets live today, who writes and reads each, and the planned split into a library and a release store (ADR 0193).
-
-## 2026-11-30 — Elven village streets now have elven houses along their sides instead of empty land.

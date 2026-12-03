@@ -177,21 +177,21 @@ static func escape_end(text: String, start: int) -> int:
 	return index
 
 ## Converts one chunk, continuing from the colour state left by the previous chunk.
+## The text between escapes is taken a run at a time (find()), not a character at a time: under a flood of MUME's text
+## (FEAT.481) the character loop was a large share of each chunk's cost.
 func to_bbcode(text: String) -> String:
 	var out: String = ""
-	var run: String = ""
 	var index: int = 0
-	while index < text.length():
-		if text[index] != ESCAPE:
-			run += text[index]
-			index += 1
-			continue
-		if not run.is_empty():
-			out += styled(run)
-			run = ""
-		index = consume_escape(text, index)
-	if not run.is_empty():
-		out += styled(run)
+	var size: int = text.length()
+	while index < size:
+		var next: int = text.find(ESCAPE, index)
+		if next < 0:
+			next = size
+		if next > index:
+			out += styled(text.substr(index, next - index))
+		if next >= size:
+			break
+		index = consume_escape(text, next)
 	return out
 
 ## Returns the index just past the escape sequence beginning at `start`.
