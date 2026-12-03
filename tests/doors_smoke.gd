@@ -161,7 +161,8 @@ func run() -> void:
 	# On the copy the window shows (MapWindow.shown_copy(); the other is freed, ARCH.15).
 	var secret: Array = app.window.shown_copy("10", 2)
 	var plain: Array = app.window.shown_copy("20", 2)
-	check(way_leaf_pieces(secret[0], Grid.SIDES[secret[1]]) + way_leaf_pieces(app.window.views["11"], "west") > 0 and way_leaf_pieces(plain[0], Grid.SIDES[plain[1]]) + way_leaf_pieces(app.window.views["21"], "west") > 0,
+	check(way_leaf_pieces(secret[0], Grid.SIDES[secret[1]]) + way_leaf_pieces(app.window.views["11"], "west") > 0 \
+		and way_leaf_pieces(plain[0], Grid.SIDES[plain[1]]) + way_leaf_pieces(app.window.views["21"], "west") > 0,
 		"but it keeps its leaf in its doorway")
 	var marked: Array = secret_box_colours(view)
 	check(marked == [Color("48545a")], "and a secret box doorway its grey leaf (its frame is the bake's): %s" % [marked])

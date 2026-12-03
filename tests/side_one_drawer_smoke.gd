@@ -154,7 +154,7 @@ func old_course(view: MapRoomView, side: int) -> PackedStringArray:
 				found.append("barrier")
 			for name: String in OLD_COURSE:
 				if str(node.name).begins_with(name) and not name in found and not (node is Node3D and not (node as Node3D).visible):
-					found.append(name)   # 
+					found.append(name)   #
 	return found
 
 ## Why the door on `view`'s side `side` has more than one drawer of its leaf where (e) wants one: "" where it has one at most. (FIX.794: the leaf is

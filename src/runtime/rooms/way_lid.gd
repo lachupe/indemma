@@ -70,7 +70,7 @@ static func hang_leaf(view: MapRoomView, leaf: MeshInstance3D, frame: Transform3
 	turn_leaf(view, 0.0, leaf)
 
 ## Turns a hung leaf to `angle` from shut. What a swing's tween calls on every step.
-static func turn_leaf(view: MapRoomView, angle: float, leaf: MeshInstance3D) -> void:
+static func turn_leaf(_view: MapRoomView, angle: float, leaf: MeshInstance3D) -> void:
 	# Swung away (set_door_open()), it turns the other way about its edge on the far face of its place shut
 	# (Door.transform_at()).
 	var door: Door = Door.of(leaf)
@@ -82,7 +82,7 @@ static func turn_leaf(view: MapRoomView, angle: float, leaf: MeshInstance3D) -> 
 ## that the leaf turns out of the far face as it turns out of the near one. A timber leaf hinged at its room face
 ## turns about its far face; a slab of the wall hinged at its far face, so that its thickness goes into the jamb,
 ## turns about its room face, and its thickness goes into the jamb the other way.
-static func away_hinge(view: MapRoomView, leaf: MeshInstance3D) -> Vector3:
+static func away_hinge(_view: MapRoomView, leaf: MeshInstance3D) -> Vector3:
 	var door: Door = Door.of(leaf)
 	var hinge: Vector3 = door.hinge
 	var shut: Transform3D = door.shut_transform()

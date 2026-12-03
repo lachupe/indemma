@@ -14,7 +14,7 @@ const BURROW_ROOT := Color(0.2, 0.15, 0.1)
 ## roots, and its brush over it, the two halves of a door of growth kept low (WayGrowthLook.hang_growth_leaves()). Opened, the brush
 ## turns aside and the mouth shows. The mound and the mouths stand, only the brush is a leaf. Seeded by the edge, so
 ## both rooms building the side build the same.
-static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, leaf: Vector2) -> void:
+static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, _leaf: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":burrow").hash()
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)

@@ -20,7 +20,7 @@ const WIDEN: float = 0.12
 
 ## Hangs the rubble in the opening `clear` (half its width, its top, half its depth) of `view`'s side, in the frame `turn`. False where the model is not
 ## installed. `face` 1 or -1: a door hidden from the other room, on this face of the side only (+Z or -Z), so that the rock of the other stays whole.
-static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, clear: Vector3, colour: Color, face: int = 0) -> bool:
+static func hang(view: MapRoomView, holder: Node3D, turn: Transform3D, _side: int, clear: Vector3, colour: Color, face: int = 0) -> bool:
 	var mesh: Mesh = model()
 	if mesh == null:
 		return false
