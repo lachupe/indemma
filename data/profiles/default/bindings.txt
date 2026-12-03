@@ -1,6 +1,11 @@
 # The shipped bindings (FEAT.365; docs/tasks/client-language/spec.md). Every key, click and menu entry runs a
 # command line; a word without # goes to MUME, a #command is the client's. The chosen preset
-# (data/profiles/presets/) is laid over this file, then the Core and the Character profile.
+# (data/profiles/presets/) is laid over this file, then the Core and the Character profile. Every key the game
+# reacts to is here, and each can be rebound (FEAT.478).
+#
+# When a key runs (FEAT.478): on press, unless a bound combo (W+E) names the key; then on release, and the combo once
+# all its keys are up. An event word overrides it: press:KEY, release:KEY, hold:KEY (on press, and the command is told
+# the release).
 #
 # Walking: the keypad by compass, the letters by the camera (first and third person).
 #bind Keypad 8=north
@@ -21,7 +26,9 @@
 #bind Shift+E=#walk up
 #bind Q=#walk down
 #bind Shift+Q=#walk down
-# A ghost looks ahead while Alt is held; letting go of Alt brings it home.
+# A ghost looks ahead while Alt is held; letting go of Alt brings it home (and any key held is let go when the window
+# loses the keyboard, so a ghost is never left out).
+#bind release:Alt=#ghost home
 #bind Alt+Keypad 8=#ghost north
 #bind Alt+Keypad 4=#ghost west
 #bind Alt+Keypad 2=#ghost south
@@ -47,8 +54,8 @@
 #bind Keypad 5=escape
 #bind Shift+Keypad 5=escape
 #bind Alt+Keypad 5=escape
-# Space flees when let go; held, a left click escapes towards the room clicked instead.
-#bind Space=flee
+# Space flees when let go; held, a left click escapes towards the room clicked instead (and then it does not flee).
+#bind hold:Space=#aim flee
 #bind Keypad 9=look
 #bind Keypad Period=score
 # Doors: Ctrl with a keypad direction opens, with Shift as well closes, by the door's word ($map.door.DIR: the map's
@@ -77,9 +84,11 @@
 #bind Ctrl+Alt+Keypad 7=#var door=$map.door.up up
 #bind Ctrl+Alt+Keypad 1=#var door=$map.door.down down
 # The fight: Tab the next target (in the command line it completes the word), F1-F12 and 1-4 the action bar's cells.
-#bind Tab=#target next
-#bind Shift+Tab=#target prev
-#bind Ctrl+Tab=#target ally
+# Tab is read ahead of the windows (global), or it would move the focus from control to control.
+#bind global:Tab=#target next
+#bind global:Shift+Tab=#target prev
+#bind global:Ctrl+Tab=#target ally
+#bind text:Tab=#complete
 #bind 1=#slot 1
 #bind 2=#slot 2
 #bind 3=#slot 3
@@ -128,6 +137,13 @@
 #bind Ctrl+Shift+B=#dev mobs
 #bind dialog:Escape=#dismiss
 #bind text:Escape=#leave
+# The keys and aliases window from anywhere, whatever else is bound (the way back from a binding gone wrong; Settings ›
+# Keys and aliases › Reset to defaults by mouse as well).
+#bind global:Ctrl+Shift+Escape=#window keys
+# Alt held alone shows the keys and notes of the HUD's controls (after Game › Key hints' time; another key spoils it).
+#bind hold:Alt=#hints
+# Ctrl held frees the pointer while the view looks (first person), to click a window.
+#bind hold:Ctrl=#pointer
 # Clicks on things of the room: one click selects (what the cards show), a double click acts, Right examines.
 #bind Left on mob=#select $mob
 #bind Double Left on mob=#target $mob

@@ -858,10 +858,8 @@ func process_frame_work(delta: float) -> void:
 		startup_watch.finish_load(result)
 	startup_watch.watch_startup()
 	walker.fit_to_room(delta)
-	# The release of Alt can be missed -- the window lost focus, a dialog took it -- and a ghost
-	# must never be left out because of it.
-	if body_view.peeking and not Input.is_key_pressed(KEY_ALT):
-		navigator.end_peek()
+	# A dialog or a text field that took the keyboard ends every key held (FEAT.478: Alt's release brings a ghost home).
+	input_controller.watch_holds()
 	if not first_person:
 		camera_controller.pace_zoom(delta)
 		camera_controller.frame_view()
@@ -1070,10 +1068,9 @@ func _notification(what: int) -> void:
 		session_controller.release()
 		main_menu.release()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		# Alt cannot be let go of in a window that no longer has the keyboard.
-		navigator.end_peek()
-		# Nor Space: a hold cut off by another window flees nobody.
-		input_controller._flee_held = false
+		# No key can be let go of in a window that no longer has the keyboard: every hold ends now, cut off (FEAT.478:
+		# Alt's release brings a ghost home; a held Space flees nobody).
+		input_controller.cancel_holds()
 
 # -- Player profiles ------------------------------------------------------------------------
 #

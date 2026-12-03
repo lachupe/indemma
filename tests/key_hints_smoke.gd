@@ -23,6 +23,16 @@ func key_event(code: Key, down: bool, alt: bool = false) -> InputEventKey:
 	event.alt_pressed = alt
 	return event
 
+## The Alt the shipped `hold:Alt=#hints` hands over (HeldKeys, FEAT.478): its press, its release, another key.
+var held := HeldKeys.new()
+
+func alt_down(hints: KeyHints) -> void:
+	hints.watch(held.down(key_event(KEY_ALT, true, true), InputBindings.PLAY))
+
+func alt_up() -> void:
+	for hold: HeldKeys.Hold in held.up(key_event(KEY_ALT, false)):
+		hold.finish(false)
+
 func run() -> void:
 	await holding()
 	await corner()
@@ -57,7 +67,7 @@ func holding() -> void:
 		and KeyHints.worded("", "climb") == "climb" and KeyHints.worded("F4") == "F4", "a control's hint is its key, a note, or both")
 	check(is_equal_approx(hints.hold_seconds, 3.0) and not hints.shown and hints.texts().is_empty(), "hints are hidden to begin with, and the hold is three seconds")
 	# Alt alone, held.
-	hints._input(key_event(KEY_ALT, true, true))
+	alt_down(hints)
 	hints._process(1.0)
 	check(not hints.shown, "after a second of Alt nothing shows")
 	hints._process(1.9)
@@ -99,34 +109,34 @@ func holding() -> void:
 	hidden.visible = true
 	hints._process(KeyHints.LOOKUP_SECONDS + 0.01)
 	check(hints.texts() == PackedStringArray(["F1", "Shift+F9"]), "the bubbles follow what is on screen: %s" % [hints.texts()])
-	hints._input(key_event(KEY_ALT, false))
+	alt_up()
 	hints._process(0.01)
 	check(not hints.shown and hints.texts().is_empty(), "letting Alt go takes them away")
 	# Alt with another key is the ghost's step, not a question.
-	hints._input(key_event(KEY_ALT, true, true))
+	alt_down(hints)
 	hints._process(2.0)
-	hints._input(key_event(KEY_W, true, true))
+	held.down(key_event(KEY_W, true, true), InputBindings.PLAY)
 	hints._process(5.0)
 	check(not hints.shown, "Alt with a walking key shows nothing, however long it is held")
-	hints._input(key_event(KEY_ALT, false))
-	hints._input(key_event(KEY_ALT, true, true))
-	hints._input(key_event(KEY_ALT, true, true).duplicate())
+	alt_up()
+	alt_down(hints)
 	hints._process(3.1)
 	check(hints.shown, "and the next hold of Alt alone shows them again")
-	hints.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	for hold: HeldKeys.Hold in held.take_all():
+		hold.finish(true)
 	hints._process(0.01)
 	check(not hints.shown, "a window that loses the keyboard loses the hold")
 	# The setting.
 	hints.hold_seconds = 1.0
-	hints._input(key_event(KEY_ALT, true, true))
+	alt_down(hints)
 	hints._process(1.05)
 	check(hints.shown, "a shorter hold is a setting")
-	hints._input(key_event(KEY_ALT, false))
+	alt_up()
 	hints.hold_seconds = 0.0
 	hints._process(0.01)
 	check(hints.shown, "0 shows them always")
 	hints.hold_seconds = -1.0
-	hints._input(key_event(KEY_ALT, true, true))
+	alt_down(hints)
 	hints._process(10.0)
 	check(not hints.shown, "and below 0 never")
 	check(KeyHints.hold_name(3.0) == "Hold Alt for 3 s" and KeyHints.hold_name(0.0) == "Always shown" and KeyHints.hold_name(-1.0) == "Never"

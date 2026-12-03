@@ -479,7 +479,7 @@ hud_palette_smoke fast
 hud_top_band_smoke fast
 input_layer_smoke fast
 item_artwork_smoke fast
-key_combos_smoke fast
+key_presses_smoke fast
 last_teller_smoke fast
 ledge_rock_smoke fast
 lockpick_examine_smoke fast
