@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 stage: "shots"
 branch: "fix/riding-players"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "needs a live ride (money or the user)"
 landed: "6892878c8527 2026-12-03"
 ---
 
@@ -48,6 +48,11 @@ Evidence: the user's own live capture on the test machine (Indemma userdata capt
 the ride of MAPEDIT.1356): `Char.Vitals {"ride":true}` then `Room.Chars.Update {"desc":"A pack horse is standing here,
 ridden by you.","id":2}`; on "lead" `{"ride":false}` and the desc without "ridden by". No `"riding":` field in any of
 the 161 live captures. Text logs (keep/mume-logs) give the other-player lines. Notes: storage/riding/NOTES.md.
+
+## Live evidence 2026-12-03
+
+Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
+NOT TESTED: Idwar has 0 gold (his equipment was confiscated at the last rent: "Your rent was two copper, but you had no money."), so no horse could be ridden. Needs money for a pack horse in Fornost, or the user. Stays at shots.
 
 ## Handoff / resume
 

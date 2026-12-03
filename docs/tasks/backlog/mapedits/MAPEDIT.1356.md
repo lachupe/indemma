@@ -9,7 +9,7 @@ owner: "unassigned"
 request_id: "7e61abd0538290a89fedad323affc513"
 requested_at: "2026-12-02T23:46:29Z"
 stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "needs a live ride (money or the user)"
 landed: "6892878c8527 2026-12-03"
 ---
 
@@ -104,3 +104,9 @@ Outcome / batch / undo / visual acceptance: pending.
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): In all four pictures of room 3885 the player stands on foot on the cobbles (close, play-north, play-south) and no pack horse appears anywhere; the off-screen shot carries no live mount, so riding cannot be judged from these stills.
 Missing view: Live capture in room 3885 (Market Square) while riding the pack horse: close view at play eye height from the side, the character seated on the horse's saddle in the ride pose.
+
+## Live evidence 2026-12-03
+
+Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
+NOT TESTED: Idwar has 0 gold (his equipment was confiscated at the last rent: "Your rent was two copper, but you had no money."), so no horse could be ridden. Needs money for a pack horse in Fornost, or the user. Stays at shots.
+

@@ -42,6 +42,8 @@ const SILVER: Color = Color(0.78, 0.80, 0.84)
 const CLOTH: Color = Color(0.24, 0.26, 0.22)
 const FLAME: Color = Color(1.0, 0.62, 0.22)
 const GLOW: Color = Color(1.0, 0.86, 0.52)
+## A lantern's glass with no light in it.
+const UNLIT_GLASS: Color = Color(0.2, 0.2, 0.18)
 ## Weapons' colours (WeaponKinds.tint_of()): worked iron, blackened iron, a leather grip, bone. They and WOOD are
 ## WeaponKinds' (data, which imports nothing), named here for the props.
 const IRON: Color = WeaponKinds.IRON
@@ -267,7 +269,7 @@ static func build_staff(prop: Node3D, unit: float, params: Dictionary) -> void:
 	piece(prop, ShapeLibrary.make_cylinder(unit * 0.018, unit * 0.014, tall, 8, 1), Vector3(0.0, tall * 0.5, 0.0), wood)
 	var knob := ShapeLibrary.make_sphere(unit * 0.034, unit * 0.06, 8, 4)
 	var head: Material = wood
-	if params.get("glow") is Color:
+	if params.get("glow") is Color and TypedRead.flag(params, "lit", true):
 		var glow: Color = params["glow"]
 		head = material(glow, true)
 	piece(prop, knob, Vector3(0.0, tall + unit * 0.015, 0.0), head)      # a staff used as light: its head glows (CarriedLight)
@@ -277,16 +279,17 @@ static func build_staff(prop: Node3D, unit: float, params: Dictionary) -> void:
 static func build_light(prop: Node3D, unit: float, params: Dictionary) -> void:
 	if str(params.get("at", "hand")) == "belt":
 		prop.position = Vector3(unit * 0.1, -unit * 0.02, unit * 0.04)      # at the belt: on the hip's side, in front of the body (the figure's space at rest)
+	var lit: bool = TypedRead.flag(params, "lit", true)      # not lit (snuffed, covered, out of oil: CarriedLight): the thing, dark
 	if str(params.get("style", "torch")) == "gem":
 		var gem_tint: Color = params.get("tint", GLOW)
-		piece(prop, ShapeLibrary.make_sphere(unit * 0.018, unit * 0.036, 8, 4), Vector3.ZERO, material(gem_tint, true))
+		piece(prop, ShapeLibrary.make_sphere(unit * 0.018, unit * 0.036, 8, 4), Vector3.ZERO, material(gem_tint if lit else gem_tint.darkened(0.7), lit))
 		return
 	if str(params.get("style", "torch")) == "lantern":
 		var frame: Material = material(Color(0.22, 0.2, 0.18))
 		piece(prop, ShapeLibrary.make_cylinder(unit * 0.003, unit * 0.003, unit * 0.05, 4, 1), Vector3(0.0, -unit * 0.025, 0.0), frame)
 		var cage := ShapeLibrary.make_box(Vector3(unit * 0.05, unit * 0.07, unit * 0.05))
 		var glow_tint: Color = params.get("tint", GLOW)
-		piece(prop, cage, Vector3(0.0, -unit * 0.09, 0.0), material(glow_tint, true))
+		piece(prop, cage, Vector3(0.0, -unit * 0.09, 0.0), material(glow_tint, true) if lit else material(UNLIT_GLASS))
 		var lid := ShapeLibrary.make_box(Vector3(unit * 0.06, unit * 0.012, unit * 0.06))
 		piece(prop, lid, Vector3(0.0, -unit * 0.05, 0.0), frame)
 		return
@@ -294,7 +297,9 @@ static func build_light(prop: Node3D, unit: float, params: Dictionary) -> void:
 	# The head of the torch, wrapped and burning, and its flame (FireView), which leaves its sparks behind
 	# as it is carried.
 	var flame_tint: Color = params.get("tint", FLAME)
-	piece(prop, ShapeLibrary.make_cylinder(unit * 0.014, unit * 0.017, unit * 0.04, 8, 1), Vector3(0.0, unit * 0.17, 0.0), material(flame_tint, true))
+	piece(prop, ShapeLibrary.make_cylinder(unit * 0.014, unit * 0.017, unit * 0.04, 8, 1), Vector3(0.0, unit * 0.17, 0.0), material(flame_tint, true) if lit else material(CLOTH))
+	if not lit:
+		return      # a torch snuffed: its wrapped head, no flame
 	var fire: FireView = FireView.make("torch", unit * 0.07, unit * 0.17)
 	fire.position = Vector3(0.0, unit * 0.175, 0.0)
 	prop.add_child(fire)
