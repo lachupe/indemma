@@ -96,7 +96,7 @@ Counts: fixing 83, gate 4, package 0, baking 0, shots 28, live 0, user 16 (131 i
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/shell-lining-high — no note
-- [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s1 — no note
+- [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
 
 ## package (0) — gated, waiting for the next landing package
