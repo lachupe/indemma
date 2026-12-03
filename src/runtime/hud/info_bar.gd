@@ -104,7 +104,7 @@ const DOORS_SIZE: int = HudStyle.TINY_SIZE
 ## measured for them, and the room text is not wrapped while the card is that wide.
 const PROSE_CHARS: int = 80
 
-var title := HudStyle.help_label("", NAME_SIZE, HudStyle.TITLE)
+var title := HudStyle.help_label("", NAME_SIZE, &"title")
 ## The symbols right after the name ("⌂ ☀"), their words on hover.
 var flags := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 ## The name and its symbols on one line, placed by _place_name_line(): the name gives way before the symbols.

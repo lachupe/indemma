@@ -11,6 +11,9 @@ extends "res://tests/test_support.gd"
 #   - preset, override, clear, reset, each saying `changed`; to_settings() and back; junk settings ignored;
 #   - a palette change reaches a Label under a CanvasLayer through its variation, and the minimap's ink; an apply is
 #     one change of the project theme, however many colours it writes (the boot's 26 s, 2026-10-10);
+#   - the swap (FEAT.493, THEME.md 5.4): HudStyle's helpers given a token show the new palette after a switch; then
+#     the whole HUD with every window, switched through every palette file and back, shows no colour of the palette
+#     before but in the files of STALE_KNOWN (what THEME.md 5.5 slice 3 still has to move);
 #   - the room flow's face (HudStyle.monospace()) is fixed width: an 80-column line of narrow letters is as wide as one
 #     of wide letters, so the room width is 80 columns on every machine (FEAT.238);
 #   - HudIcons finds the generated pictures by the HUD's own words, and they import at most 128 px.
@@ -206,6 +209,8 @@ func run() -> void:
 	live.apply(root)
 	layer.queue_free()
 
+	await swap()
+
 	# -- The pictures --
 	var icons := HudIcons.new()
 	check(icons.ids_of("skill").size() >= 34 and icons.ids_of("spell").size() >= 73 and icons.ids_of("effect").size() >= 22,
@@ -235,3 +240,193 @@ func run() -> void:
 	if not failed:
 		print("PASS: the HUD palette: the palette files, the default's constants and theme, changes, settings, live refresh, pictures")
 	end_test(1 if failed else 0)
+
+# -- The swap (FEAT.493, THEME.md 5.4): a palette switch leaves nothing in the one before --
+
+## The files whose controls still show the palette they were built in after a switch (FEAT.493 slice 2's run, claude
+## -> classic -> claude). THEME.md 5.5 slice 3 moves them to tokens and takes each off this list; the helpers
+## (hud_style.gd) are on no list. A file found stale and not listed fails; a listed file found clean is said, to be
+## taken off. All but effects_strip.gd also read HudStyle's fixed colour constants (tests/test_hud_style_contract.py,
+## fixed_colour_constant, holds their count):
+##   console_panel, discovery_section, door_row, info_bar, stats_bar: a label coloured from a constant;
+##   target_bar: its pill's ground made once from ink() and kept;
+##   effects_strip: its cells painted once from ModeLetters.colour() (ink) and kept, no constant.
+const STALE_KNOWN: Array[String] = ["console_panel.gd", "discovery_section.gd", "door_row.gd", "effects_strip.gd",
+	"info_bar.gd", "stats_bar.gd", "target_bar.gd"]
+
+## What the swap reads on a control: its style boxes' grounds and edges, and its words' colours, as resolved.
+const SWAP_BOXES: Array[StringName] = [&"panel", &"normal", &"hover", &"pressed", &"disabled", &"background", &"fill"]
+const SWAP_FONTS: Array[StringName] = [&"font_color", &"default_color"]
+
+## A colour's red, green and blue, for comparing one with a token's whatever alpha a caller gave it.
+func rgb_key(colour: Color) -> String:
+	return "%.3f %.3f %.3f" % [colour.r, colour.g, colour.b]
+
+## The colours of `before` that `after` has nowhere: a control showing one after the switch still shows `before`.
+func gone_colours(before: Dictionary[StringName, Color], after: Dictionary[StringName, Color]) -> Dictionary[String, StringName]:
+	var kept: Dictionary[String, bool] = {}
+	for token: StringName in after:
+		kept[rgb_key(after[token])] = true
+	# A colour Godot's own default theme draws (white words, a focus edge, a TextEdit's ground inside a Tree) says
+	# nothing of the palette before, even where a palette has the same.
+	for colour: Color in godot_colours():
+		kept[rgb_key(colour)] = true
+	var gone: Dictionary[String, StringName] = {}
+	for token: StringName in before:
+		var key: String = rgb_key(before[token])
+		if not kept.has(key):
+			gone[key] = token
+	return gone
+
+## Every colour of Godot's default theme: its colours and its flat boxes' grounds and edges.
+func godot_colours() -> Array[Color]:
+	var theme: Theme = ThemeDB.get_default_theme()
+	var colours: Array[Color] = [Color.WHITE, Color.BLACK]
+	for type: StringName in theme.get_type_list():
+		for item: StringName in theme.get_color_list(type):
+			colours.append(theme.get_color(item, type))
+		for item: StringName in theme.get_stylebox_list(type):
+			var box := theme.get_stylebox(item, type) as StyleBoxFlat
+			if box != null:
+				colours.append(box.bg_color)
+				colours.append(box.border_color)
+	return colours
+
+## [what, Color] for every colour `control` shows that the swap reads.
+func shown(control: Control) -> Array:
+	var colours: Array = []
+	if control is Label or control is Button or control is RichTextLabel or control is LineEdit:
+		for item: StringName in SWAP_FONTS:
+			if control.has_theme_color(item):
+				colours.append([item, control.get_theme_color(item)])
+	for item: StringName in SWAP_BOXES:
+		if not control.has_theme_stylebox(item):
+			continue
+		var box := control.get_theme_stylebox(item) as StyleBoxFlat
+		if box == null:
+			continue
+		if box.draw_center and box.bg_color.a > 0.0:
+			colours.append([String(item) + " ground", box.bg_color])
+		if box.border_width_top > 0 or box.border_width_left > 0:
+			colours.append([String(item) + " edge", box.border_color])
+	return colours
+
+## The file that built `control`: its own script's, or its nearest scripted parent's.
+func owner_file(control: Node) -> String:
+	var node: Node = control
+	while node != null:
+		var script := node.get_script() as Script
+		if script != null and script.resource_path.begins_with("res://src/"):
+			return script.resource_path.get_file()
+		node = node.get_parent()
+	return "?"
+
+func collect(folder: String, into: Array[String]) -> void:
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			into.append(folder.path_join(file))
+	for sub: String in DirAccess.get_directories_at(folder):
+		collect(folder.path_join(sub), into)
+
+## The helpers first, alone (nothing of the HUD): what each makes from a token shows the new palette after a switch.
+## Then the whole HUD with every window, switched through every palette file and back to the first: no control may
+## show a colour of the palette before, but those of STALE_KNOWN.
+func swap() -> void:
+	var first: StringName = UiTheme.names()[0]
+	var other: StringName = UiTheme.names()[1]
+	var palette := HudPalette.new()
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	var box: StyleBoxFlat = HudStyle.panel(&"surface_dense", 8.0, true)
+	var faded: StyleBoxFlat = HudStyle.panel(&"surface_dense", 8.0, false, 0.5)
+	var soft: StyleBoxFlat = HudStyle.soft_panel()
+	var label: Label = HudStyle.label("Words", HudStyle.SMALL_SIZE, &"text_dim")
+	var titled: Label = HudStyle.help_label("Room", HudStyle.SMALL_SIZE, &"title")
+	var dot: Label = HudStyle.status_dot()
+	var warned := Button.new()
+	HudStyle.soft_button(warned, "Flee")
+	HudStyle.tint(warned, &"warning")
+	var bare := Button.new()
+	HudStyle.bare_button(bare, "×")
+	for control: Control in [label, titled, dot, warned, bare]:
+		layer.add_child(control)
+	await process_frame
+	check(near(warned.get_theme_color(&"font_color"), UiTheme.colour(first, &"warning")), "a button tinted `warning` shows it")
+	palette.set_preset(other)
+	palette.apply(root)
+	await process_frame
+	var helpers: Array = [["panel()'s ground", box.bg_color, &"surface_dense"], ["panel()'s edge", box.border_color, &"outline"],
+		["soft_panel()'s ground", soft.bg_color, &"surface_soft"], ["label()", label.get_theme_color(&"font_color"), &"text_dim"],
+		["help_label()", titled.get_theme_color(&"font_color"), &"title"], ["status_dot()", dot.get_theme_color(&"font_color"), &"text_dim"],
+		["tint() on a Button", warned.get_theme_color(&"font_color"), &"warning"],
+		["bare_button()'s hover ground", (bare.get_theme_stylebox(&"hover") as StyleBoxFlat).bg_color, &"button_hover"]]
+	var behind: Array = []
+	for helper: Array in helpers:
+		if not near(helper[1], UiTheme.colour(other, helper[2])):
+			behind.append(helper[0])
+	check(behind.is_empty(), "after a switch to %s every helper shows the new palette: %s do not" % [other, behind])
+	var thin: Color = UiTheme.colour(other, &"surface_dense")
+	check(near(faded.bg_color, Color(thin, 0.5)), "a token ground at a caller's alpha keeps the alpha and takes the new colour")
+	palette.reset()
+	palette.apply(root)
+	await process_frame
+	check(near(box.bg_color, UiTheme.colour(first, &"surface_dense")) and near(warned.get_theme_color(&"font_color"),
+		UiTheme.colour(first, &"warning")), "and back")
+	layer.queue_free()
+
+	root.size = Vector2i(1920, 1080)
+	var hud := Hud.new()
+	root.add_child(hud)
+	var console := ConsolePanel.new()
+	hud.attach(console, [] as Array[Control])
+	await settle()
+	var all: Array[String] = []
+	collect("res://src/runtime/hud", all)
+	for path: String in all:
+		if not FileAccess.get_file_as_string(path).contains("HudStyle.window_ground(self"):
+			continue
+		var script := load(path) as GDScript
+		var window := script.new() as Control if script != null and script.can_instantiate() else null
+		if window == null:
+			continue
+		window.name = path.get_file().get_basename()
+		window.visible = false
+		hud.add_popup(window)
+	await settle(2)
+	var order: Array[StringName] = UiTheme.names()
+	order.append(order[0])
+	var stale: Dictionary[String, Array] = {}
+	for index: int in range(1, order.size()):
+		var gone: Dictionary[String, StringName] = gone_colours(UiTheme.palette(order[index - 1]), UiTheme.palette(order[index]))
+		hud.palette.set_preset(order[index])
+		await settle(2)
+		for found: Node in hud.find_children("*", "Control", true, false):
+			var control := found as Control
+			for what: Array in shown(control):
+				var key: String = rgb_key(what[1])
+				if gone.has(key):
+					var file: String = owner_file(control)
+					if not stale.has(file):
+						stale[file] = []
+					stale[file].append("%s %s: %s's %s (%s -> %s)" % [hud.get_path_to(control), what[0], order[index - 1],
+						gone[key], order[index - 1], order[index]])
+	var unknown: Array[String] = []
+	for file: String in stale:
+		if not STALE_KNOWN.has(file):
+			unknown.append("%s (%d): %s" % [file, stale[file].size(), stale[file][0]])
+	unknown.sort()
+	check(unknown.is_empty(), "after a switch no control shows the palette before, but the known files' (STALE_KNOWN):\n  %s"
+		% "\n  ".join(unknown))
+	var clean: Array[String] = []
+	for file: String in STALE_KNOWN:
+		if not stale.has(file):
+			clean.append(file)
+	if not clean.is_empty():
+		print("hud_palette_smoke: clean now, take off STALE_KNOWN: %s" % ", ".join(clean))
+	var known_found: Array = stale.keys().filter(func(file: String) -> bool: return STALE_KNOWN.has(file))
+	known_found.sort()
+	print("hud_palette_smoke: the swap's known stale files (THEME.md 5.5 slice 3): %s" % ", ".join(known_found))
+	hud.palette.reset()
+	await settle()
+	hud.queue_free()
+	await settle()

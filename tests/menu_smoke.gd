@@ -48,7 +48,7 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Key hints › Hold Alt for 5 s",
 	"Settings › Interface › Key hints › Always shown",
 	"Settings › Interface › Key hints › Never",
-	"Settings › Interface › HUD palette › Charcoal, parchment and metal",
+	"Settings › Interface › HUD palette › Claude",
 	"Settings › Interface › HUD palette › Classic (cool grey)",
 	"Settings › Interface › HUD palette › Reset palette",
 	# ADR 0225: the one UI scale (UiScale), drawn in Settings by the settings row (the UX review's ST6).
@@ -196,7 +196,7 @@ const BAR_TREE: PackedStringArray = [
 	# TODO P.17 (2026-10-09): the Renderer, Frame rate cap and Render scale submenus are rows of Graphics….
 	"Game › Graphics…",
 	# HUD v1 (docs/specs/hud-v1.md §3): the palette's presets and its reset.
-	"Game › HUD palette › Charcoal, parchment and metal",
+	"Game › HUD palette › Claude",
 	"Game › HUD palette › Classic (cool grey)",
 	"Game › HUD palette › Reset palette",
 	"Game › Keys and aliases…",

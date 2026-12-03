@@ -126,7 +126,7 @@ var _styles: Dictionary = {}
 
 func _init() -> void:
 	name = "DoorRow"
-	add_theme_stylebox_override("panel", HudStyle.soft_panel(HudStyle.SOFT, HudStyle.ROUND, 4.0, 2.0))
+	add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_soft", HudStyle.ROUND, 4.0, 2.0))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size_flags_vertical = Control.SIZE_SHRINK_END
 	for box: HBoxContainer in [row, inner]:
@@ -141,7 +141,7 @@ func _init() -> void:
 		place_strip())
 	row.add_child(pill)
 	strip.name = "Folded"
-	strip.add_theme_stylebox_override("panel", HudStyle.soft_panel(HudStyle.DENSE, HudStyle.ROUND, 4.0, 2.0))
+	strip.add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_dense", HudStyle.ROUND, 4.0, 2.0))
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.visible = false
 	pill.add_child(strip)

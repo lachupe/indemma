@@ -106,6 +106,15 @@ static func colour(name: StringName, token: StringName) -> Color:
 	push_warning("UiTheme: no token %s" % token)
 	return Color.MAGENTA
 
+## `token`'s colour in the palette live now: the one write() last put into the project theme (the chosen palette with
+## the user's overrides, every token under TOKEN_TYPE); with no project theme holding it, nothing has been chosen
+## yet and the default palette's is live (HudStyle.ink() asks here last).
+static func live(token: StringName) -> Color:
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme != null and theme.has_color(token, TOKEN_TYPE):
+		return theme.get_color(token, TOKEN_TYPE)
+	return colour(DEFAULT, token)
+
 ## A measure from metrics.json by its path ("type.small", "pads.button"); null if there is none.
 static func metric(path: String) -> Variant:
 	_load()
@@ -308,7 +317,13 @@ static func _write_variations(theme: Theme, tokens: Dictionary[StringName, Color
 		var box := theme.get_stylebox(pair[0], BUTTON_VARIATION) as StyleBoxFlat \
 			if theme.has_stylebox(pair[0], BUTTON_VARIATION) else null
 		if box == null:
-			box = HudStyle.soft_panel(Color.BLACK, HudStyle.ROUND, 7.0, 1.0)
+			box = StyleBoxFlat.new()
+			box.set_corner_radius_all(_radius(&"round"))
+			box.anti_aliasing = true
+			box.content_margin_left = 7.0
+			box.content_margin_right = 7.0
+			box.content_margin_top = 1.0
+			box.content_margin_bottom = 1.0
 			theme.set_stylebox(pair[0], BUTTON_VARIATION, box)
 		box.bg_color = _c(tokens, pair[1])
 		# The one highlight (guide 5.1): a 1 px `focus` edge under the pointer and while pressed, none at rest.
@@ -327,7 +342,9 @@ static func _write_variations(theme: Theme, tokens: Dictionary[StringName, Color
 		if theme.has_stylebox(&"panel", &"TooltipPanel") else null
 	# The one tooltip look (guide 7.1): `surface_window` ground, 1 px `outline`, radius 4, padding 8 x 4.
 	if tip == null:
-		tip = HudStyle.panel(Color.BLACK, float(_radius(&"tooltip")), true)
+		tip = StyleBoxFlat.new()
+		tip.set_border_width_all(1)
+		tip.set_corner_radius_all(_radius(&"tooltip"))
 		theme.set_stylebox(&"panel", &"TooltipPanel", tip)
 	var tip_pad: Vector2 = _pad(&"tooltip")
 	tip.content_margin_left = tip_pad.x

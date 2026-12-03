@@ -14,7 +14,14 @@ branch that removes cases), never rise without the user's word (AGENTS.md, "Veri
 - tooltip_sentence: a tooltip literal that explains instead of naming (guide 7.2-7.3, ADR 0226): over 80 characters,
   or two sentences. A game-information hover (an item, a spell or skill, an effect, a mob, a figure: ADR 0226 as the
   user amended it, 2026-12-03) explains freely; it is set through HudStyle.game_info(), the one marker, and a line
-  that calls it is not counted.
+  that calls it is not counted;
+- fixed_colour_constant (FEAT.493; THEME.md 5.4), over all of src/runtime: a read of one of HudStyle's fixed colour
+  constants (`HudStyle.TEXT`, `DIM`, `TITLE`, `DENSE`, `GROUND`, `EDGE`, `ACCENT`, `WARNING`, `DANGER`, `SOFT`,
+  `FAINT`), each read counted, and a colour taken from the default palette instead of the live one
+  (`UiTheme.colour(UiTheme.DEFAULT, ...)`, `UiTheme.palette(UiTheme.DEFAULT)`, the old `preset_colour(`). Inside
+  hud_style.gd its bare reads count too: only the constants' own definitions are free. ui_theme.gd and hud_palette.gd
+  own the default palette. The constants are the default's values, so a control built from one keeps it under every
+  other palette; tests/hud_palette_smoke.gd's swap names those it finds. Ends at 0, then the constants go.
 
     python3 -m unittest tests.test_hud_style_contract
     python3 tests/test_hud_style_contract.py --counts     # today's counts per rule and file
@@ -29,6 +36,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(ROOT, "src", "runtime", "hud")
 RATCHET = os.path.join(ROOT, "tests", "hud_style_ratchet.json")
+RUNTIME = os.path.join(ROOT, "src", "runtime")
 
 ## The files that own a rule's old way: they may hold it.
 OWNERS = {
@@ -39,6 +47,7 @@ OWNERS = {
     "odd_font_size": {"hud_style.gd"},
     "own_width": {"window_place.gd"},
     "tooltip_sentence": set(),
+    "fixed_colour_constant": {"ui_theme.gd", "hud_palette.gd"},
 }
 
 GAPS = {0, 2, 4, 8, 12, 16, 24}
@@ -57,6 +66,12 @@ TOOLTIP = re.compile(r"tooltip_text\s*=\s*\"((?:[^\"\\]|\\.)*)\"")
 SENTENCES = re.compile(r"[a-z]\.\s+[A-Z]|;\s")
 ## The marker of a game-information hover (HudStyle.game_info()): its words may explain.
 GAME_INFO = re.compile(r"\bgame_info\(")
+FIXED_NAMES = r"(?:TEXT|DIM|TITLE|DENSE|GROUND|EDGE|ACCENT|WARNING|DANGER|SOFT|FAINT)"
+FIXED_READ = re.compile(r"\bHudStyle\." + FIXED_NAMES + r"\b")
+## Inside hud_style.gd a constant is read by its bare name; its definition (`const NAME :=`) is free.
+FIXED_BARE = re.compile(r"(?<![.\w])" + FIXED_NAMES + r"\b")
+FIXED_DEFINED = re.compile(r"^\s*const\s")
+DEFAULT_PALETTE = re.compile(r"\bpreset_colour\(|\bUiTheme\.(?:colour|palette)\(\s*UiTheme\.DEFAULT\b")
 
 
 def code(line):
@@ -90,6 +105,20 @@ def findings():
                 if name in OWNERS[rule]:
                     continue
                 found[rule].setdefault(os.path.relpath(path, ROOT), []).append("%d: %s" % (number, raw.strip()))
+    for path in sorted(glob.glob(os.path.join(RUNTIME, "**", "*.gd"), recursive=True)):
+        name = os.path.basename(path)
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read().splitlines()
+        for number, raw in enumerate(text, 1):
+            line = code(raw)
+            reads = len(FIXED_READ.findall(line))
+            if name == "hud_style.gd" and not FIXED_DEFINED.match(line):
+                reads += len(FIXED_BARE.findall(line))
+            if name not in OWNERS["fixed_colour_constant"]:
+                reads += len(DEFAULT_PALETTE.findall(line))
+            for _ in range(reads):
+                found["fixed_colour_constant"].setdefault(os.path.relpath(path, ROOT), []).append(
+                    "%d: %s" % (number, raw.strip()))
     return found
 
 

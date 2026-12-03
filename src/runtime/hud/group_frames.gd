@@ -1375,7 +1375,7 @@ func place_notes() -> void:
 			note = HudStyle.text("", HudStyle.TINY_SIZE, &"warning")
 			note.name = "Went%d" % id
 			note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			note.add_theme_stylebox_override("normal", HudStyle.soft_panel(HudStyle.DENSE, 4, 3.0, 0.0))
+			note.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
 			add_child(note)
 			notes[id] = note
 		note.text = words
@@ -1436,7 +1436,7 @@ func place_tags() -> void:
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			tag.add_theme_constant_override("line_spacing", -2)
-			tag.add_theme_stylebox_override("normal", HudStyle.soft_panel(HudStyle.DENSE, 4, 3.0, 0.0))
+			tag.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
 			tag.z_index = 1
 			add_child(tag)
 			tags[id] = tag

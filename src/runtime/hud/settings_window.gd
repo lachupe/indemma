@@ -80,7 +80,7 @@ var words_of: Callable
 ## () -> Rect2: the area the window stands in on screen; unset, the whole viewport.
 var region: Callable
 
-var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var tabs := TabContainer.new()
 ## The categories (FEAT.432): the rail's buttons by tab, and the narrow window's selector.

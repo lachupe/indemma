@@ -27,6 +27,7 @@ FORK_SAFE = "numpy" not in sys.modules or os.environ.get("OMP_NUM_THREADS") == "
 os.environ.setdefault("OMP_NUM_THREADS", "1")       # one thread for numpy's libraries before they load: the pool's processes are forked
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # (tools/world_bake.py: a forked OpenMP team hangs)
 
+from bake import call_cache
 from bake.cave_shell import formations, mesh, packing, ways, rooms as room_data, secrets, surface, tone, zones
 from bake.cave_shell.field import StoreyField
 
@@ -245,17 +246,40 @@ def whole_task(frame, edges, map_path):
 
 
 def _call(task):
+    """(the task's result, its seconds, the files it opened for reading: what the task store holds an entry by, call_cache.recorded())."""
     fn, args = task
     started = time.perf_counter()
-    return fn(*args), time.perf_counter() - started
+    result, files = call_cache.recorded(lambda: fn(*args))
+    return result, time.perf_counter() - started, files
+
+
+# The task store (bake-speed 2026-12-03, bake/call_cache.py TaskStore): a storey's tasks are pure functions of their arguments (the frame as loaded,
+# a pickle; the ways as seated; the plans and aprons: "no float crosses a task but by pickle"), so each result is kept by the step's code, the
+# files its modules read when imported (IMPORT_READS) and the task's arguments, and read back when a later bake asks the same: a bake that
+# changes no cave bakes none again (the step was about 1,700 task seconds a release, 150-260 s of wall time). frame_prep() reads the map, the
+# edge table and the way records, so it always runs; with a store every frame is split (a whole_task() takes paths, not what they hold).
+KEPT_TASKS = (plan_part, tiles_task, rooms_task, secret_task)
+IMPORT_READS = ("data/vocab/terrain_kinds.json", "data/world/bake.json")       # tests/test_cave_shell_store.py: the step's imports open no other data file
+
+
+def open_store():
+    """The cave shell's task store, or None (MUME_BAKE_CALL_CACHE=off)."""
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    return call_cache.TaskStore.open("cave-shell", ("bake.cave_shell.step",), [os.path.join(root, name) for name in IMPORT_READS])
+
+
+def task_chunks(args):
+    """A task's arguments as the store keys them: bytes as they are (the frame's pickle), the rest pickled."""
+    return [arg if isinstance(arg, bytes) else pickle.dumps(arg, protocol=4) for arg in args]
 
 
 class Bake:
     """The frames' tasks, in a pool or in turn: largest first, the big frames' chains before the small frames, the results kept by frame."""
 
-    def __init__(self, frames, sizes, edges, map_path, split=None):
+    def __init__(self, frames, sizes, edges, map_path, split=None, store=None):
         self.edges, self.map_path = edges, map_path
         self.ready, self.seq, self.waiting = [], 0, 0
+        self.store, self.store_keys, self.read_back, self.baked = store, {}, 0, 0      # the task store: {task key: its store key} of the tasks to keep
         self.preps, self.storeys, self.secrets, self.wholes, self.plans = {}, {}, {}, {}, {}
         self.slowest = []
         for frame in frames:
@@ -265,13 +289,25 @@ class Bake:
                 self.add((3, -sizes.get(frame, 0)), ("whole", frame), whole_task, (frame, edges, map_path))
 
     def add(self, rank, key, fn, args):
+        if self.store is not None and fn in KEPT_TASKS:
+            kept = self.store.key(fn.__name__, task_chunks(args))
+            result = self.store.load(kept)
+            if result is not call_cache.MISS:       # read back: done at once, the tasks it opens made ready
+                self.read_back += 1
+                self.waiting += 1
+                self.done(key, result, 0.0)
+                return
+            self.store_keys[key] = kept
         heapq.heappush(self.ready, (rank, self.seq, key, (fn, args)))
         self.seq += 1
         self.waiting += 1
 
-    def done(self, key, result, seconds):
-        """A task's result kept; the tasks it opens made ready."""
+    def done(self, key, result, seconds, files=()):
+        """A task's result kept (and, a task of the store's that ran, kept there with the `files` it read); the tasks it opens made ready."""
         self.waiting -= 1
+        if key in self.store_keys:
+            self.baked += 1
+            self.store.save(self.store_keys.pop(key), result, files)
         self.slowest = sorted(self.slowest + [(seconds, key)], reverse=True)[:8]
         kind, frame = key[0], key[1]
         if kind == "whole":
@@ -306,8 +342,7 @@ class Bake:
         if jobs <= 1:
             while self.ready:
                 _rank, _n, key, task = heapq.heappop(self.ready)
-                result, seconds = _call(task)
-                self.done(key, result, seconds)
+                self.done(key, *_call(task))
             return
         import multiprocessing as mp
         results = queue.Queue()
@@ -341,7 +376,9 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
     sizes = {frame: len((table.get("frames", {}).get(frame) or {}).get("rooms") or ()) for frame in frames}
     count = workers(jobs) if FORK_SAFE else 1
     started = time.perf_counter()
-    bake = Bake(frames, sizes, edges, map_path, None if count > 1 else float("inf"))     # in turn, a frame is one task: no work made twice
+    store = open_store()
+    # in turn, a frame is one task: no work made twice; with the task store every frame is split, in turn too: its storeys' tasks are what is kept
+    bake = Bake(frames, sizes, edges, map_path, 0 if store is not None else None if count > 1 else float("inf"), store)
     bake.run(count)
     header, blob, at = {"tile": packing.TILE, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
@@ -396,9 +433,12 @@ def run(out, only=None, edges=None, map_path=None, jobs=None):
         way_records.set_shell(records, seated)
         way_records.write(way_records.path_in(out), records)
     rooms = sum(len(row["rooms"]) for row in header["frames"].values())
-    return "cave_shell.bin: %d frames, %d rooms, %d triangles, %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s" % (
+    if store is not None:
+        store.prune()
+    return "cave_shell.bin: %d frames, %d rooms, %d triangles, %d tiles, %d KB (header %d KB, unpacked %d KB, largest tile %d KB); %d workers, %.0f s, slowest task %.0f s %s; %s" % (
         len(header["frames"]), rooms, triangles, tiles, os.path.getsize(path) // 1024, len(text) // 1024, raw_total // 1024, largest // 1024,
-        count, time.perf_counter() - started, bake.slowest[0][0] if bake.slowest else 0.0, bake.slowest[0][1] if bake.slowest else "")
+        count, time.perf_counter() - started, bake.slowest[0][0] if bake.slowest else 0.0, bake.slowest[0][1] if bake.slowest else "",
+        "no task store" if store is None else "%d tasks read back from the store, %d baked" % (bake.read_back, bake.baked))
 
 
 if __name__ == "__main__":
