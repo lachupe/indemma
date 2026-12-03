@@ -135,24 +135,24 @@ func run() -> void:
 	end_test(0)
 
 func settings_checks(hud: Hud) -> void:
-	var original: Dictionary = app.saved_settings()
+	var original: Dictionary = app.settings.saved()
 	hud.room_width_share = 0.35
 	hud.log_width_share = 0.33
 	hud.room_height_share = 0.29
 	hud.dock_share = 0.31
-	var saved: Dictionary = app.saved_settings()
+	var saved: Dictionary = app.settings.saved()
 	hud.room_width_share = 0
 	hud.log_width_share = 0
 	hud.room_height_share = Hud.ROOM_HEIGHT
 	hud.dock_share = Hud.DOCK_HEIGHT
-	app.restore_hud(saved)
+	app.settings.restore_one(&"hud", saved)
 	check(is_equal_approx(hud.room_width_share, 0.35) and is_equal_approx(hud.log_width_share, 0.33)
 		and is_equal_approx(hud.room_height_share, 0.29) and is_equal_approx(hud.dock_share, 0.31),
 		"both windows' independent dimensions survive a settings save and restore")
-	app.restore_hud({})
+	app.settings.restore_one(&"hud", {})
 	check(hud.room_width_share == 0 and hud.log_width_share == 0 and hud.room_height_share == Hud.ROOM_HEIGHT,
 		"older settings use the balanced defaults for new dimensions")
-	app.restore_hud(original)
+	app.settings.restore_one(&"hud", original)
 	hud.layout()
 
 func layout_checks(hud: Hud, screen: Vector2) -> void:

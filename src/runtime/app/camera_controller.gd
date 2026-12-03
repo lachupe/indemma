@@ -261,12 +261,12 @@ static func third_walk_most(base: float, walking: StringName = WALK_CAMERA_DEFAU
 	var normal: float = clampf(remap(base, OrbitRig.CLOSEST, made, THIRD_WALK_NEAR, THIRD_WALK_MADE), 1.0, THIRD_WALK_NEAR)
 	return base * (1.0 + (normal - 1.0) * TypedRead.num_of(WALK_CAMERA.get(walking, 1.0)))
 
-## The camera's own rows of the client's settings file (map-loader.json): the letters (FEAT.292), the walking camera
+## The camera's section of the user settings (Settings, section "camera"): the letters (FEAT.292), the walking camera
 ## (FEAT.309), the mouse in third person (FEAT.307).
 func saved_settings() -> Dictionary:
 	return {"relative_keys": third_keys.on, "walking_camera": String(walk_camera), "third_mouse_look": third_mouse_look}.merged(LabelKinds.saved())
 
-## Reads them back (MainMenu.load_keys()), each as shipped where the file says nothing.
+## Reads them back, each as shipped where the file says nothing.
 func load_settings(settings: Dictionary) -> void:
 	third_keys.on = TypedRead.flag(settings, "relative_keys", true)
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
@@ -438,7 +438,7 @@ func keep_view(delta: float) -> void:
 		_pose_saved = pose
 		ports.ui.remember_settings()
 
-## The orbit modes' tilts and zooms as the profile keeps them (ProfilesController.note_profile_prefs(), "camera"); the
+## The orbit modes' tilts and zooms as the profile keeps them (Settings, the character section "profile_view": "camera"); the
 ## mode itself is "view_mode".
 func saved_view() -> Dictionary:
 	var poses: Dictionary = {}

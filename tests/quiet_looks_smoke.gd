@@ -413,7 +413,7 @@ func log_filter() -> void:
 	# The settings: kept, and taken back.
 	var kept: Dictionary = console.auto_filter_settings()
 	check(kept == {"all": true, "hidden": ["inventory window"]}, "kept for the settings file: %s" % [kept])
-	check(app.saved_settings().get("log_auto") == kept, "in map-loader.json's settings: %s" % [app.saved_settings().get("log_auto")])
+	check(app.settings.saved().get("log_auto") == kept, "in the user settings: %s" % [app.settings.saved().get("log_auto")])
 	console.restore_auto_filter({})
 	check(count_in(log_tab(), "(auto: inventory window)") > 0, "no setting shows them all")
 	console.restore_auto_filter(JSON.parse_string(JSON.stringify(kept)))

@@ -484,11 +484,13 @@ sex, side, race, subrace, class, body, `mode`, the MUME character, what sessions
 and until migrated an old `keys.json`. Files are written beside themselves and renamed; a script run never writes the real
 profiles (`touches_users_profiles()`).
 
-`user://map-loader.json` holds client settings, written by `IoQueue` on change
-(`MapExplorer.saved_settings()`, read in `restore_hud()` and `load_keys()`): `map`, `overlay`, `first_person`, the
-region sizes (`dock`, `room_width`, `log_width`, `room_height`), `palette`, `room_description`, `quick_strip`,
-`hud_panels`, `transcript_descriptions`, `log_auto`, `log_view`, `flashes`, `ground_mist`, `socials`, `collect`,
-`renderer`, `developer`, `hint_hold`, `key_preset`, `keys`, `key_actions`, `theory_mobs`. The command history is
+Settings are kept by one store, `Settings` (`src/runtime/app/settings.gd`, facts row `settings.store`): a registry of
+sections, each registered once in `ExplorerRoot.register_settings()` with its scope and its owner's `to`/`from`. Scope
+`user` is `user://map-loader.json` (`Settings.USER_FILE`), read once at the start and written whole by `IoQueue` at
+every `Settings.save()`; its keys sit flat at the top level, and a key no section names survives a save. Scope
+`character` is the played profile's `prefs` (the room's Autoresize, Spiders as ladybirds, the view mode and camera
+poses), written through `ProfileStore` when they changed. A new setting goes in its owner's section; no other file
+names the user file or writes it (`tests/test_settings_store.py`). The command history is
 `user://command-history.json`, without lines typed while MUME had echo off.
 
 ## Contracts

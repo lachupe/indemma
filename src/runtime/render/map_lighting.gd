@@ -328,7 +328,7 @@ var dome := SkyDome.new()
 var flash: float = 0.0
 var flashes: String = "on"
 ## How strong the misty places' ground sheets are drawn (MazeMist's place mist, TODO Y.11): "on", "faint" or "off", a
-## player's choice in Game > Ground mist, kept in map-loader.json. Only the places' mist: the maze's stays as it is.
+## player's choice in Game > Ground mist, kept in the user settings (settings()). Only the places' mist: the maze's stays as it is.
 var ground_mist: String = "on"
 const GROUND_MIST: Dictionary = {"on": 1.0, "faint": 0.5, "off": 0.0}
 var _second_flash: float = -1.0
@@ -1149,6 +1149,19 @@ func strike_at(point: Vector3, strength: float = 1.0) -> bool:
 		return false
 	bolt_called.emit(point, clampf(strength, 0.0, 1.0) * flash_scale())
 	return true
+
+## The sky's section of the user settings (Settings, section "sky"): how lightning flashes, how strong the ground mist is.
+func settings() -> Dictionary:
+	return {"flashes": flashes, "ground_mist": ground_mist}
+
+## Takes the section back, without saying so (settings_changed would save what was just read). Anything but the modes
+## known is taken as the default, so a hand-edited file cannot leave the Sky menu with nothing ticked.
+func restore_settings(kept: Dictionary) -> void:
+	var mode := str(kept.get("flashes", "on"))
+	flashes = mode if mode in ["on", "soft", "off"] else "on"
+	# Game > Ground mist (TODO Y.11): on unless the file says faint or off.
+	var mist := str(kept.get("ground_mist", "on"))
+	ground_mist = mist if GROUND_MIST.has(mist) else "on"
 
 func flash_scale() -> float:
 	return {"on": 1.0, "soft": 0.45, "off": 0.0}.get(flashes, 1.0)
