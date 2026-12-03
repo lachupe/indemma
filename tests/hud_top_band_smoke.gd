@@ -58,10 +58,10 @@ func run() -> void:
 	palette.set_preset(&"classic")
 	palette.apply(root)
 	await process_frame
-	check(frame.hp.fill_colour().is_equal_approx(HudPalettePresets.PRESETS[&"classic"][&"hp"]), "a palette change reaches the bar's fill")
+	check(frame.hp.fill_colour().is_equal_approx(UiTheme.colour(&"classic", &"hp")), "a palette change reaches the bar's fill")
 	palette.reset()
 	palette.apply(root)
-	check(frame.hp.fill_colour().is_equal_approx(HudPalette.preset_colour(&"charcoal", &"hp")), "and back")
+	check(frame.hp.fill_colour().is_equal_approx(UiTheme.colour(&"claude", &"hp")), "and back")
 	frame.queue_free()
 
 	# -- The group across the top --

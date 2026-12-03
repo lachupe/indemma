@@ -523,8 +523,12 @@ func restore_settings(kept: Dictionary) -> void:
 	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
 	# The interface's scale (UiScale, ADR 0225); missing, Auto.
 	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
-	# The palette (HudPalette): the preset and the user's overrides; missing, the default.
+	# The palette (HudPalette): the palette's name and the user's overrides; missing, the default. A palette file of the
+	# user's own that UiTheme skipped says why in the Log, one line each.
 	palette.from_settings(kept.get("palette", {}))
+	if console != null:
+		for line: String in UiTheme.problems():
+			console.write_notice(line)
 	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
 	# FEAT.60: the quick strip is hidden as shipped "for now, it needs more work" (the user, 2026-10-17); a new key, so
 	# the "quick_actions": true every earlier run saved does not bring it back. View › Quick actions still shows it.

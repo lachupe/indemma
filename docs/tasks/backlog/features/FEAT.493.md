@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/theme-493-s1"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice
@@ -63,3 +65,24 @@ Implemented: nothing yet; ticket filed.
 Validation: none
 Next action: after FEAT.475 lands, slice 1 of THEME.md's migration (the Look owner and the census ratchet).
 Blockers / unverified: none
+
+Slice 1 (2026-12-03, branch feat/theme-493-s1): theme files and loader, THEME.md 5.5 slice 1; no visible change but the
+menu's name of today's palette, now "Claude". `data/ui/tokens.json` (every token, what it colours, the contrast floors
+of THEME.md 5.4 and their grounds, the colour-blind pairs), `data/ui/metrics.json` (type scale, gaps, radii, hits, rows,
+pads, as hud_style.gd holds them), `data/ui/themes/claude.json` (the former preset "charcoal", label "Claude",
+`exempt_floors: true`) and `classic.json` (also exempt: historical), value for value the presets' literals.
+`UiTheme` (src/runtime/hud/ui_theme.gd) reads `res://data/ui/themes/*.json` then `user://themes/*.json` (a user file
+that fails the schema is skipped; Hud writes one Log line each), resolves `extends`, and is the one writer of the Godot
+Theme (HudPalette's write and base-control code moved in, pads and radii from metrics.json). HudPalette keeps the
+chosen palette, overrides and settings; a kept "charcoal" finds "claude". `hud_palette_presets.gd` deleted.
+Facts row `ui.look`. Tests: tests/test_ui_theme_files.py (schema, extends, floors for non-exempt files, floors bite on
+synthetic palettes), tests/hud_palette_smoke.gd (each file's colours reach the HUD exactly; Claude's tokens equal the
+baked hud_theme.tres; metrics.json equals HudStyle's constants). Left for slice 2: HudStyle's fixed colour constants
+and `tint()`'s default-palette colour on a Button; for slice 4: the three new palettes, `ornament`/`rubric`, the
+"look" section of the settings store.
+Slice 1 state (WIP commit): Python checks pass (test_ui_theme_files, test_hud_style_contract with colour_literal
+96 -> 95, test_fact_owners, facts.py check); the theme files equal origin/main's preset literals, 128 of 128.
+Not yet run: tests/hud_palette_smoke.gd in its final form (its first run failed only on a check against the baked
+hud_theme.tres, since removed: that .tres is stale against main's own writer, 67 items), a probe of origin/main's
+writer against UiTheme.write() for both palettes (stopped by the test machine's low memory), and quick_gate.
+

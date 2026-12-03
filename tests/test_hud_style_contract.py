@@ -4,7 +4,7 @@ Each rule forbids an old way in the HUD's code (src/runtime/hud) outside the fil
 the old way, its count is capped in tests/hud_style_ratchet.json: a count may only fall (lower the ceiling in the
 branch that removes cases), never rise without the user's word (AGENTS.md, "Verify"). A ceiling of 0 is the rule held.
 
-- colour_literal: a `Color(<number>...` outside hud_palette_presets.gd and hud_style.gd's constants (guide 3.2 (3));
+- colour_literal: a `Color(<number>...` outside ui_theme.gd (the theme files' one reader) and hud_style.gd's constants (guide 3.2 (3));
 - hover_override: `add_theme_stylebox_override("hover", ...)` outside hud_style.gd (guide 5.3: the theme draws hover);
 - separator_node: `HSeparator.new()` / `VSeparator.new()` outside hud_style.gd (guide 4.4: HudStyle.rule());
 - odd_gap: a `separation` constant override whose value is not in the spacing scale (guide 4.1, HudStyle.GAPS);
@@ -32,7 +32,7 @@ RATCHET = os.path.join(ROOT, "tests", "hud_style_ratchet.json")
 
 ## The files that own a rule's old way: they may hold it.
 OWNERS = {
-    "colour_literal": {"hud_palette_presets.gd", "hud_style.gd"},
+    "colour_literal": {"ui_theme.gd", "hud_style.gd"},
     "hover_override": {"hud_style.gd"},
     "separator_node": {"hud_style.gd"},
     "odd_gap": set(),

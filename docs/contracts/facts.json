@@ -2073,6 +2073,45 @@
    "drawn_check": "tests/key_hints_smoke.gd (the hints' bubbles drawn while a hold is down alone, gone at its end or a cut-off)",
    "ticket": "FEAT.478",
    "state": "open"
+  },
+  {
+   "id": "ui.look",
+   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: \"Claude\" (today's look) or another theme file",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/ui_theme.gd:write",
+   "record": "data/ui/themes/<name>.json tokens (schema data/ui/tokens.json; measures data/ui/metrics.json)",
+   "readers": [
+    "src/runtime/hud/hud_palette.gd",
+    "src/runtime/hud/hud_style.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/hud/minimap.gd",
+    "src/runtime/app/main_menu.gd",
+    "tools/hud_theme_bake.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btheme\\.set_(color|stylebox|font_size|constant|type_variation|icon|font)\\(",
+     "allow": [
+      "src/runtime/hud/ui_theme.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.493 slice 1"
+    },
+    {
+     "pattern": "&?\"(text_dim|surface_window|button_hover|map_road)\"\\s*:\\s*Color",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.493 slice 1 (the preset tables became data/ui/themes/*.json)"
+    }
+   ],
+   "guards": [
+    "tests/test_ui_theme_files.py",
+    "tests/hud_palette_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
+   "ticket": "FEAT.493",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

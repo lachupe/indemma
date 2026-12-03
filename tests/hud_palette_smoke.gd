@@ -2,7 +2,9 @@
 extends "res://tests/test_support.gd"
 
 # The HUD's palette service (HudPalette, src/runtime/hud/hud_palette.gd; docs/specs/hud-v1.md §3), synthetic, no map:
-#   - every preset names every token; the default is "charcoal" (the user, 2026-10-10: "Charcoal, parchment, metal");
+#   - the palettes are files (data/ui/themes, UiTheme, FEAT.493); the default is "claude", the user's "Claude" (today's
+#     values kept, 2026-12-03); the HUD shows each file's colours exactly;
+#   - data/ui/metrics.json holds HudStyle's measures;
 #   - HudStyle's and the minimap's constants are the default preset's values, and the project theme
 #     (assets/ui/hud_theme.tres, tools/hud_theme_bake.gd) holds the default's variations;
 #   - a warning reads apart from a selection (hue), the vitals apart from one another;
@@ -25,17 +27,39 @@ func hue_apart(a: Color, b: Color) -> float:
 	return minf(d, 1.0 - d)
 
 func run() -> void:
-	# -- The presets --
-	check(HudPalettePresets.DEFAULT == &"charcoal" and HudPalette.presets()[0] == &"charcoal", "the default preset is charcoal")
-	for preset: StringName in HudPalettePresets.PRESETS:
-		var values: Dictionary = HudPalettePresets.PRESETS[preset]
-		var missing: Array = []
-		for token: StringName in HudPalettePresets.TOKENS:
-			if not values.has(token):
-				missing.append(token)
-		var unknown: Array = values.keys().filter(func(k: StringName) -> bool: return not HudPalettePresets.TOKENS.has(k))
-		check(missing.is_empty() and unknown.is_empty(), "%s names every token and no other: missing %s, unknown %s" % [preset, missing, unknown])
-		check(HudPalettePresets.NAMES.has(preset), "%s has a menu name" % preset)
+	# -- The palettes are files (FEAT.493, UiTheme) --
+	check(UiTheme.DEFAULT == &"claude" and UiTheme.names()[0] == &"claude" and UiTheme.label(&"claude") == "Claude",
+		"the default palette is the user's \"Claude\", first: %s" % [UiTheme.names()])
+	check(UiTheme.names().has(&"classic") and UiTheme.problems().is_empty(), "every game palette loads: %s" % [UiTheme.problems()])
+	check(UiTheme.known(&"charcoal") == &"claude" and UiTheme.known(&"neon") == &"", "a former name finds its file")
+	# The HUD resolves, token for token, what each file says: read here from the file itself, apart from the loader.
+	var schema: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UiTheme.TOKENS_PATH))
+	for which: StringName in UiTheme.names():
+		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UiTheme.GAME_THEMES.path_join(String(which) + ".json")))
+		var shown := HudPalette.new()
+		shown.set_preset(which)
+		var differ: Array = []
+		for token: String in schema["tokens"]:
+			if shown.colour(StringName(token)) != UiTheme.parse_colour(file["tokens"][token]):
+				differ.append(token)
+		check(differ.is_empty() and shown.tokens().size() == (schema["tokens"] as Dictionary).size(),
+			"%s: the HUD's colours are its file's, exactly: %s differ" % [which, differ])
+	# metrics.json and HudStyle's constants agree until the constants go (THEME.md 5.5, slices 3 and 9).
+	var measures: Array = [["type.hero", HudStyle.HERO_SIZE], ["type.title", HudStyle.TITLE_SIZE], ["type.body", HudStyle.BODY_SIZE],
+		["type.small", HudStyle.SMALL_SIZE], ["type.tiny", HudStyle.TINY_SIZE], ["window_type.title", HudStyle.WINDOW_TITLE_SIZE],
+		["window_type.body", HudStyle.WINDOW_BODY_SIZE], ["window_type.control", HudStyle.WINDOW_CONTROL_SIZE],
+		["window_type.meta", HudStyle.WINDOW_META_SIZE], ["gaps.list_row", HudStyle.GAP_LIST_ROW], ["gaps.row", HudStyle.GAP_ROW],
+		["gaps.gap", HudStyle.GAP], ["gaps.group", HudStyle.GAP_GROUP], ["gaps.column", HudStyle.GAP_COLUMN],
+		["radii.round", HudStyle.ROUND], ["hits.hud", HudStyle.HIT], ["hits.window", HudStyle.WINDOW_HIT],
+		["hits.close", HudStyle.CLOSE_HIT], ["rows.hud", HudStyle.ROW], ["rows.list", HudStyle.LIST_ROW],
+		["rows.list_picture", HudStyle.LIST_ROW_PICTURE], ["margins.window", HudStyle.WINDOW_MARGIN],
+		["margins.status", HudStyle.STATUS_PAD], ["outlines.glance", HudStyle.GLANCE_OUTLINE]]
+	var unequal: Array = []
+	for measure: Array in measures:
+		if UiTheme.metric(measure[0]) == null or not is_equal_approx(float(UiTheme.metric(measure[0])), float(measure[1])):
+			unequal.append(measure[0])
+	check(unequal.is_empty(), "data/ui/metrics.json is HudStyle's measures: %s differ" % [unequal])
+	check(int(UiTheme.metric("gaps.wide")) == HudStyle.GAPS[-1], "the widest gap is the scale's last")
 
 	# -- The constants are the default's --
 	var palette := HudPalette.new()
@@ -69,12 +93,12 @@ func run() -> void:
 	check(theme != null, "the project theme is set (project.godot gui/theme/custom)")
 	if theme != null:
 		var stale: Array = []
-		for variation: StringName in HudPalette.LABEL_VARIATIONS:
+		for variation: StringName in UiTheme.LABEL_VARIATIONS:
 			if not theme.has_color(&"font_color", variation) \
-					or not near(theme.get_color(&"font_color", variation), palette.colour(HudPalette.LABEL_VARIATIONS[variation])):
+					or not near(theme.get_color(&"font_color", variation), palette.colour(UiTheme.LABEL_VARIATIONS[variation])):
 				stale.append(variation)
 		check(stale.is_empty(), "assets/ui/hud_theme.tres is the default preset (else run tools/hud_theme_bake.gd): %s differ" % [stale])
-		check(theme.has_stylebox(&"normal", HudPalette.BUTTON_VARIATION), "the theme has the HUD's button")
+		check(theme.has_stylebox(&"normal", UiTheme.BUTTON_VARIATION), "the theme has the HUD's button")
 		# FEAT.233: the base controls are the palette's, no Godot default grey.
 		var unthemed: Array = []
 		for pair: Array in [[&"normal", &"Button"], [&"focus", &"Button"], [&"normal", &"OptionButton"], [&"normal", &"MenuButton"],
@@ -85,7 +109,7 @@ func run() -> void:
 				[&"scroll", &"HScrollBar"], [&"embedded_border", &"Window"], [&"panel", &"AcceptDialog"]]:
 			if not theme.has_stylebox(pair[0], pair[1]):
 				unthemed.append("%s/%s" % [pair[1], pair[0]])
-		for type: StringName in HudPalette.CONTROL_TYPES:
+		for type: StringName in UiTheme.CONTROL_TYPES:
 			if theme.get_font_size(&"font_size", type) != HudStyle.SMALL_SIZE:
 				unthemed.append("%s/font_size" % type)
 		check(unthemed.is_empty(), "the base controls are themed at SMALL_SIZE: %s missing" % [unthemed])
@@ -101,7 +125,7 @@ func run() -> void:
 			and not pressed.bg_color.is_equal_approx(normal.bg_color)
 			and not theme.get_color(&"font_pressed_color", &"Button").is_equal_approx(theme.get_color(&"font_color", &"Button")),
 			"a pressed toggle differs from a plain button in ground, edge and words")
-		check(theme.has_stylebox(&"focus", HudPalette.BUTTON_VARIATION) and theme.has_stylebox(&"hover_pressed", HudPalette.BUTTON_VARIATION),
+		check(theme.has_stylebox(&"focus", UiTheme.BUTTON_VARIATION) and theme.has_stylebox(&"hover_pressed", UiTheme.BUTTON_VARIATION),
 			"the HUD's button keeps its own focus and hover-pressed boxes over the themed Button's")
 		var popup := theme.get_stylebox(&"panel", &"PopupMenu") as StyleBoxFlat
 		check(popup != null and popup.bg_color.is_equal_approx(palette.colour(&"surface_window")), "a menu stands on the window ground")
@@ -110,25 +134,27 @@ func run() -> void:
 	var said: Array[int] = [0]
 	palette.changed.connect(func() -> void: said[0] += 1)
 	check(palette.set_preset(&"classic") and said[0] == 1, "a preset change says so")
-	check(near(palette.colour(&"text"), HudPalettePresets.PRESETS[&"classic"][&"text"]), "and its colours are the preset's")
+	check(near(palette.colour(&"text"), UiTheme.colour(&"classic", &"text")), "and its colours are the preset's")
 	check(not palette.set_preset(&"neon") and palette.preset == &"classic", "an unknown preset is refused")
 	check(palette.set_token(&"hp", Color.DARK_RED) and near(palette.colour(&"hp"), Color.DARK_RED), "a token can be overridden")
 	check(not palette.set_token(&"nonsense", Color.RED), "an unknown token is refused")
-	palette.set_preset(&"charcoal")
+	palette.set_preset(&"claude")
 	check(near(palette.colour(&"hp"), Color.DARK_RED), "an override outlives a preset change")
 	var kept: Dictionary = palette.to_settings()
 	var again := HudPalette.new()
 	again.from_settings(JSON.parse_string(JSON.stringify(kept)))
-	check(again.preset == &"charcoal" and near(again.colour(&"hp"), Color.DARK_RED), "to_settings() and back, through JSON: %s" % [kept])
+	check(again.preset == &"claude" and near(again.colour(&"hp"), Color.DARK_RED), "to_settings() and back, through JSON: %s" % [kept])
 	palette.clear_token(&"hp")
-	check(near(palette.colour(&"hp"), HudPalette.preset_colour(&"charcoal", &"hp")), "an override can be taken back")
+	check(near(palette.colour(&"hp"), UiTheme.colour(&"claude", &"hp")), "an override can be taken back")
 	palette.set_preset(&"classic")
 	palette.reset()
-	check(palette.preset == &"charcoal" and palette.overrides.is_empty(), "reset goes back to the default with no overrides")
+	check(palette.preset == &"claude" and palette.overrides.is_empty(), "reset goes back to the default with no overrides")
 	again.from_settings({"preset": "nope", "overrides": {"text": "not a colour", "bogus": "#ffffff", "hp": 3}})
-	check(again.preset == &"charcoal" and again.overrides.is_empty(), "junk settings are left out")
+	check(again.preset == &"claude" and again.overrides.is_empty(), "junk settings are left out")
+	again.from_settings({"preset": "charcoal", "overrides": {}})
+	check(again.preset == &"claude", "a kept \"charcoal\" (before the palettes were files) is Claude")
 	again.from_settings("a string")
-	check(again.preset == &"charcoal", "settings that are not a dictionary give the default")
+	check(again.preset == &"claude", "settings that are not a dictionary give the default")
 
 	# -- Live: a label under a CanvasLayer, and the minimap --
 	var layer := CanvasLayer.new()
@@ -149,10 +175,10 @@ func run() -> void:
 	live.set_preset(&"classic")
 	live.apply(root)
 	await process_frame
-	check(near(label.get_theme_color(&"font_color"), HudPalettePresets.PRESETS[&"classic"][&"text_dim"]),
+	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(&"classic", &"text_dim")),
 		"after a palette change the label under a CanvasLayer shows the new colour")
-	check(near(button.get_theme_color(&"font_color"), HudPalettePresets.PRESETS[&"classic"][&"text"]), "and the button")
-	check(near(map.ink(&"map_road"), HudPalettePresets.PRESETS[&"classic"][&"map_road"]), "and the minimap draws in it")
+	check(near(button.get_theme_color(&"font_color"), UiTheme.colour(&"classic", &"text")), "and the button")
+	check(near(map.ink(&"map_road"), UiTheme.colour(&"classic", &"map_road")), "and the minimap draws in it")
 	live.reset()
 	live.apply(root)
 	check(near(label.get_theme_color(&"font_color"), HudStyle.DIM), "reset brings the default back")
@@ -173,7 +199,7 @@ func run() -> void:
 	project_theme.changed.disconnect(counter)
 	check(changes[0] == 1, "an apply is one change of the theme, not one per colour: %d" % changes[0])
 	check(not project_theme.is_blocking_signals(), "and the theme gives its changes again afterwards")
-	check(near(label.get_theme_color(&"font_color"), HudPalettePresets.PRESETS[&"classic"][&"text_dim"]),
+	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(&"classic", &"text_dim")),
 		"the colours written while it was held still reach the label")
 	print("apply over 300 labels: %d ms" % took)
 	live.reset()
@@ -207,5 +233,5 @@ func run() -> void:
 
 	await process_frame
 	if not failed:
-		print("PASS: the HUD palette: presets, the default's constants and theme, changes, settings, live refresh, pictures")
+		print("PASS: the HUD palette: the palette files, the default's constants and theme, changes, settings, live refresh, pictures")
 	end_test(1 if failed else 0)

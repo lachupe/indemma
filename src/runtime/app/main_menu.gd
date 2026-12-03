@@ -283,9 +283,9 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	# token overrides. The choice is kept in the HUD's section of the user settings (Hud.settings()).
 	entries.add_submenu(interface, "HUD palette", 32)
 	var order: int = 0
-	for preset: StringName in HudPalette.presets():
+	for preset: StringName in UiTheme.names():
 		var which: StringName = preset
-		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", HudPalettePresets.NAMES[which],
+		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", UiTheme.label(which),
 			func() -> void:
 				ports.ui.hud.palette.set_preset(which)
 				ports.ui.remember_settings(),
