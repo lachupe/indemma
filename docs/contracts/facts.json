@@ -2194,6 +2194,86 @@
    "drawn_check": "tests/settings_sections_smoke.gd: every registered section round-trips its defaults through the store and a file written before sections loads back unchanged",
    "ticket": "Fable's UI plan 2026-12-03, step 0 (settings sections)",
    "state": "settled"
+  },
+  {
+   "id": "input.binding",
+   "sees": "which command a key, a click or a menu entry runs, and when: on press, on release when a bound combo names the key, a combo once all its keys are up, or as its event word says (press:, release:, hold:)",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/key_presses.gd:press",
+   "record": "data/profiles/default/bindings.txt",
+   "readers": [
+    "src/runtime/hud/input_bindings.gd",
+    "src/runtime/app/input_controller.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/keys_dialog.gd",
+    "src/runtime/hud/target_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Input\\.is_key_pressed|KEY_ALT|KEY_SPACE|keycode == KEY_",
+     "allow": [
+      "src/runtime/hud/input_bindings.gd",
+      "src/runtime/hud/key_presses.gd",
+      "src/runtime/hud/held_keys.gd",
+      "src/runtime/app/input_controller.gd",
+      "src/runtime/hud/keys_dialog.gd",
+      "src/runtime/features/console_panel.gd"
+     ],
+     "known": [
+      "src/runtime/demo/creature_gallery.gd",
+      "src/runtime/editor/props/overlay_editor.gd",
+      "src/runtime/hud/account_screen.gd",
+      "src/runtime/hud/fight_keys.gd",
+      "src/runtime/hud/gag_editor.gd",
+      "src/runtime/hud/inventory_window.gd",
+      "src/runtime/hud/item_slot.gd",
+      "src/runtime/hud/log_rule_editor.gd",
+      "src/runtime/hud/room_details_window.gd",
+      "src/runtime/hud/thing_card.gd"
+     ],
+     "removed_by": "FEAT.478 follow-ups: each window's own Escape and Shift read becomes a binding (tests/test_input_owner.py holds the line ceiling)"
+    }
+   ],
+   "guards": [
+    "tests/key_presses_smoke.gd",
+    "tests/test_input_owner.py",
+    "tests/test_default_bindings.py",
+    "tests/client_bindings_smoke.gd"
+   ],
+   "drawn_check": "tests/input_routing_smoke.gd (keys pressed in the running game, what each sends and shows)",
+   "ticket": "FEAT.478",
+   "state": "open"
+  },
+  {
+   "id": "input.held",
+   "sees": "what is held down now, and the one release each press gets: its key up, a modifier of its chord up, the window losing the keyboard, a dialog or text field taking it, the link going down (Alt's ghost home, Space's aim, the key hints, the free pointer)",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/held_keys.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/key_presses.gd",
+    "src/runtime/app/input_controller.gd",
+    "src/runtime/hud/key_hints.gd",
+    "src/runtime/app/camera_controller.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "_alt_down|_flee_held|FREE_POINTER_KEY",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.478 slice 1: KeyHints', InputController's and CameraController's own held-key reads deleted"
+    }
+   ],
+   "guards": [
+    "tests/key_presses_smoke.gd"
+   ],
+   "drawn_check": "tests/key_hints_smoke.gd (the hints' bubbles drawn while a hold is down alone, gone at its end or a cut-off)",
+   "ticket": "FEAT.478",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

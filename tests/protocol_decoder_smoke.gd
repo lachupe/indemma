@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 # rest; both transports hand the readers at most a frame's budget (LinkLimits) and keep the order.
 #   - Decoder: unknown names, wrong types, bad JSON, a huge body, deep nesting: none reaches a reader, each is counted,
 #     the router and GmcpValues keep nothing for them, a known name MMapper's table has (and nobody reads) goes through,
-#     a null in a field the readers read is taken out; bytes that are not UTF-8 never become text (FIX.838).
+#     a null in a field the readers read is taken out, except where MUME clears it with null (CLEARED); bytes that are not UTF-8 never become text (FIX.838).
 #   - WebSocket: a local server floods 1,000 frames with unknown names, a binary frame and an over-size one among them:
 #     each frame of the game hands at most PACKAGES_PER_FRAME on; every known one arrives, in order.
 #   - Core (where its library is built): 1,000 Char.Vitals from MUME in one go come out a budget a frame, in order; an
@@ -61,6 +61,8 @@ func decoder_checks() -> void:
 	router.on(Protocol.MMAPPER_CHAR_NEEDS, func(_package: String, payload: Variant) -> void: needs.append(payload))
 	var states: Array = []
 	router.on(Protocol.MMAPPER_SESSION_STATE, func(_package: String, payload: Variant) -> void: states.append(payload))
+	var updates: Array = []
+	router.on(Protocol.ROOM_CHARS_UPDATE, func(_package: String, payload: Variant) -> void: updates.append(payload))
 	var lines_before: int = errors.drop_lines
 
 	for i: int in 1000:
@@ -122,6 +124,11 @@ func decoder_checks() -> void:
 	link.receive(Protocol.MMAPPER_CHAR_CONTAINER + ' {"closed": null, "items": [{"count": null, "name": "a key"}]}')
 	check(heard.back() == Protocol.MMAPPER_CHAR_CONTAINER and link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == bad.size(),
 		"a null is taken out at any depth, the package goes through: %s" % str(heard))
+	# A field MUME clears with null (CLEARED) keeps its null for the reader's merge: a fight's end is "fighting": null.
+	link.receive(Protocol.ROOM_CHARS_UPDATE + ' {"id": 51, "fighting": null, "position": null}')
+	check(updates.size() == 1 and (updates[0] as Dictionary).has("fighting") and (updates[0] as Dictionary)["fighting"] == null
+		and not (updates[0] as Dictionary).has("position"),
+		"a null MUME clears with reaches the reader; a null elsewhere is taken out: %s" % str(updates))
 	check(link.decoder.knows(Protocol.MMAPPER_LOG_LINE) and not link.decoder.knows(Protocol.SUBSCRIBE_CHAR),
 		"Protocol's package names are known, its subscriptions are not names")
 	utf8_checks(link.decoder)
