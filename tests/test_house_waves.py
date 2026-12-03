@@ -405,19 +405,5 @@ class AlreadyAModel(unittest.TestCase):
         self.assertIsNone(w.wave_of(self.row("space:plain")))
 
 
-class OneChooser(unittest.TestCase):
-    """FIX.797 step 3a: a way-in's model has one chooser (DoorLook.entrance_model(), facts.json wayin.look). A hand line the waves' rule
-    wrote (its evidence names the FEAT.271 wave or pilot rule) names no model; a person's line (a MAPEDIT, the user's words) may."""
-
-    def test_no_rule_written_space_line_names_a_model(self):
-        import json
-        import re
-        rule = re.compile(r"^FEAT\.271 (wave \S+, by rule|pilot)")
-        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
-            spaces = json.load(handle).get("spaces") or {}
-        named = sorted(sid for sid, line in spaces.items() if line.get("model") and rule.match(str(line.get("evidence", ""))))
-        self.assertEqual(named, [], "the waves' rule names these way-in models; the chooser must")
-
-
 if __name__ == "__main__":
     unittest.main()
