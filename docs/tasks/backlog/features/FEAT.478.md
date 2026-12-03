@@ -52,6 +52,17 @@ all are released, the collected set fires as one binding: W alone is W's binding
 Alt+W are combos of their own. Check today's movement keys against "release by default" and say in the slice how W
 keeps feeling instant.
 
+## Answer 2026-12-03 (Fable's plan, `<storage>/fable-1203-review/PLAN.md`)
+
+Fable proposed keys on press by default, on release only for a key the player puts in a combo. The user:
+> But exactly W+E and W for movement on press will not work. But you probably mean for all the other keys, right?
+> Will we be able to sort them out and warn in case of switch to on-release? May be as a warn in keybinding dialog?
+
+Decided: a key fires on press, unless it belongs to a combo; then it fires on release, and the combo fires once all its
+keys are up (with W+E bound, W moves on release). The bindings dialog warns where a binding turns a key to on-release
+("W now fires on release: W+E uses it") and lists the keys that changed so. The PLAN's key table (section 2) is the
+default map; the user's own words above override any line of it that differs.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
