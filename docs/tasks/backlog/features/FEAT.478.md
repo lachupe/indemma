@@ -1,13 +1,15 @@
 ---
 id: "FEAT.478"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "9186efbf31ce 2026-12-03"
+stage: "shots"
 branch: "feat/bindings-478-s2"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.478 — Press and release bindings (+cmd / -cmd), combos that fire on the second key, held and switching effects
