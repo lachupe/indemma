@@ -1,11 +1,13 @@
 ---
 id: "FIX.671"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "282cc6ef5640 2026-12-03"
+proven: "af322a2076bc 2026-12-03 test_publish_pending.py,test_store_check.py"
 ---
 
 # FIX.671 — land_package --resume after a failed store push: the sync swaps in the store's old height grid under the new world.json, so the gate fails on a pack mismatch
@@ -47,7 +49,14 @@ tools), test_bake_stale (another bake's grid is stale).
 
 ## Handoff / resume
 
-Second in rollout order. Codex provides the implementation branch and gate evidence. The coordinator owns the live pilot.
+Updated: 2026-12-03 CET
+Commit: branch fix/landing-tools-wide
+Implemented: earlier, before the 2026-12-01 history reset (tools/publish_pending.sh, store.sh world-pending, the
+confirmed-push record, stale.py mixed_outputs); proven live on 2026-12-03 by the doors package (commits "Store record of
+package doors's verified world (resumed push, FIX.671)"). Closed with FIX.852's branch, which completes the same resume path.
+Validation: tests/test_publish_pending.py, tests/test_store_check.py (timeouts, mixed grid).
+Blockers / unverified: none
+Next action: land (between packages)
 
 ## Problem (arch coordinator, 2026-11-27, package s1127b)
 
