@@ -25,7 +25,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const BUDGET_MS: float = 1000.0 / 60.0
 const ESC: String = "\u001b"
 
-var app: Node
+var app: MapExplorer
 var link: OfflineLink
 var console: ConsolePanel
 var rng := RandomNumberGenerator.new()
@@ -54,12 +54,12 @@ func run() -> void:
 	link = OfflineLink.new()
 	app = await HeadlessWorld.boot(self, map_path, OverlaySchema.GAME_OVERLAY, link)
 	app.navigator.confirm_room(HeadlessWorld.argument("room", "117089"), true)
-	console = app.get("console")
+	console = app.console
 	start_character()
-	var window: Node = app.get("window")
+	var window: MapWindow = app.window
 	for frame: int in range(4000):
 		await process_frame
-		if window == null or ((window.get("pending") as Array).is_empty() and (window.get("retiring") as Array).is_empty()):
+		if window == null or (window.pending.is_empty() and window.retiring.is_empty()):
 			if frame > 120:
 				break
 	# The Main transcript, as transcript mode shows it, with the shipped scrollback.
