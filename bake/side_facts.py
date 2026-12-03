@@ -27,7 +27,7 @@ import collections
 import json
 import os
 import re
-from bake import hand_layers, words  # noqa: E402  (the hand's layers, BAKE.8)
+from bake import hand_layers, side_hand, words  # noqa: E402  (the hand's layers, BAKE.8)
 
 from bake import paths as store_paths  # noqa: E402
 from bake import vocab  # noqa: E402
@@ -322,6 +322,22 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
             continue
         offer(i, letter, fact)
         counts["hand set_in"] += 1
+    # FIX.798 call C: a hand face line (sides_hand.json beside `hand_path`, bake/side_hand.py face_lines()) is a hand cliff of its way and
+    # height: the planes' strips and tools/word_cliffs.py make the land beyond real, a room across or none (no room across: the only place)
+    lines, refused = side_hand.face_lines(os.path.dirname(hand_path))
+    counts["hand face line refused (no way or height)"] += len(refused)
+    for room, side, way, by, name in lines:
+        i = next((k for k in (room, int(room) if room.isdigit() else None) if k is not None and k in mm), None)
+        if i is None or side not in LETTER:
+            counts["hand face line: no such room"] += 1
+            continue
+        letter = LETTER[side]
+        if letter in walked[i] or letter in deaths[i]:
+            counts["hand face line on a walked or death side (skipped)"] += 1
+            continue
+        offer(i, letter, {"way": way, "height": by, "angle": SET_IN_ANGLE, "kind": "cliff", "source": "hand", "basis": "sides_hand " + name,
+                          "quote": name, "sentence": name, "height_why": "hand face line by_at_least"})
+        counts["hand face line"] += 1
     for room, letter, fact in ledge_facts(statements):
         i = next((k for k in (room, int(room) if room.isdigit() else None) if k is not None and k in mm), None)
         if i is None:

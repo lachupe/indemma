@@ -34,7 +34,7 @@ from collections import Counter, defaultdict
 
 from bake import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals, lexicon
-from bake.side_hand import MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
+from bake.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
 from bake import drawn_sides, fall_cliff as fc, words, side_houses as sh, side_miniature
 from bake.side_open import UNSTATED, plate_pair, plate_rooms, unstated     # Fable E1+E2: which plate rooms' sides are plates, which open
 
@@ -102,7 +102,6 @@ BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")           # only w
 FIELD_WALL = "drystone_wall"                                              # a kit's stone side between rooms of the open land (S3.3 Q2)
 FIELD_BUILT = ("drystone_wall", "ruined_wall")                          # ... and the fields' own stone walls (the user, 2026-11-05 overrides D4 for fields)
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}                  # where a field's side meets a forest across it: trees and undergrowth, not a wall
-FACE_KINDS = ("cliff_face", "earth_bank", "ledge")                      # S4 B1: kinds whose closing element is the land's step (a face, a shelf):
 FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}   # on land with no face, an enclosure's kind of their family
 SECONDARY_ONLY = ("lone_tree",)                                          # §4: a secondary anywhere wooded, never a course by itself
 FAMILY_KIND = {"fence": "fence", "hedge": "hedgerow", "wall": "drystone_wall", "ruin": "ruined_wall", "rock": "cliff_face", "wood": "forest_edge",

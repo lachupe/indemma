@@ -294,3 +294,21 @@ Rule test tests/test_way_in_walk.py (after the bake): every walked way between a
 the shipped bake it is red on exactly the four groups (96/757 -> dense forest 12.6/10.4, 105535-119914 6.2, 6339-110050 5.3): it waits
 for the package bake.
 Next action: call C (above), then step 5's rest.
+
+### Call C (UI Fixes, 2026-12-03, branch fix/heights-798c off fix/redhorn-steps + fix/heights-798)
+
+One rule: a hand face line (sides_hand.json, a `cliff` line; bake/side_hand.py face_lines(), the one reader) is a height statement across
+its side. Each face line now states `way` (up: the land beyond over the room; down: under it) and may state `by_at_least` (else
+side_hand.FACE_HEIGHT 6.0, the side facts' hand cliff of no stated height and tools/word_cliffs.py's cut height; the coordinator's 5.0
+would leave the face a strip the land smears). Written through tools/side_kinds.py add_line() (--way, --by-at-least; a face line without
+its way is refused; drop_sides() keeps them). The 12 lines got their way from their evidence; the Stoor gorge by_at_least 9.2 ("sixty
+feet", landform_facts' feet at its 9.2 cap).
+1. A room across on the land: side_hand.faces_across() -> the story's full bounds (room_heights' solve `faces_across`, story_enforce);
+   its two rooms are a hand statement's (no cap, no reach). A way between the two, one-way too, wins (1197 south into 1199).
+3. The land beyond: the face line is a hand cliff side fact (bake/side_facts.py facts_for_map()): the planes' strips and word_cliffs.
+Replay of the solve on the release (fix/redhorn-steps as the base): every bound holds (with the story's shifts): 5567 over 5555/5557
+6.0/6.6 (were 0.7/1.3), 6601 over 6600 6.0 (3.0), 118729 6.2 (4.4-5.1), the chasm rim 112028 over 112027 6.0 (-6.9: the bottom stood
+over its rim). 263 rooms move over 0.05, 55 over 0.5 (the chasm 112026-7 and its way up 111684-7, 5567 and 5549-50). Steps over their
+limit 1935 -> 1938.
+Rule tests: tests/test_hand_face_lines.py (reader, bound, writer, shipped lines; after the bake every bound stands).
+2. Frames (the gorge 5441-5445): next.

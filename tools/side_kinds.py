@@ -56,6 +56,9 @@ HAND_COMMENT = [
     'Read by tools/side_kinds.py: the strongest evidence, above a room\'s own words; a line\'s sides are one run.',
     'lines: {"<name>": {"kind": one of tools/side_kinds.py KINDS, "sides": ["<map room id> <north|east|south|west>", '
     '...], "origin": "hand", "evidence": who said it, when, their words}}. Write with tools/side_kinds.py --add-line.',
+    'A line of a face kind (cliff: bake/side_hand.py face_lines()) also states "way": "up" (the land beyond stands over the room) or "down" '
+    '(under it), and may state "by_at_least" (the step at the least, else side_hand.FACE_HEIGHT): a height statement the story and the '
+    'side facts hold (FIX.798 call C).',
 ]
 WORLD = os.path.join(rr.ROOT, 'data', 'world')
 KINDS = bw.KIND_ORDER + ['reeds', 'shore', 'rapids']
@@ -591,15 +594,28 @@ def refuse_parapet(mm, name, sides, bridges):
                          'the deck instead)' % (name, ', '.join(text for _n, text in held)))
 
 
-def add_line(path, name, kind, sides, evidence):
-    """Write one hand line into the layer at `path` (replacing a line of that name)."""
+def add_line(path, name, kind, sides, evidence, way=None, by_at_least=None):
+    """Write one hand line into the layer at `path` (replacing a line of that name). A line of a face kind (bake/side_hand.py face_lines():
+    the land's step closes it) states its `way` (up: the land beyond over the room, down: under it) and may state `by_at_least` (else
+    side_hand.FACE_HEIGHT): FIX.798 call C, the story and the side facts hold it."""
+    from bake import side_hand
     if kind not in KINDS:
         raise ValueError('not a side kind: %s (%s)' % (kind, ', '.join(KINDS)))
+    face = side_hand.HAND_KINDS.get(kind) in side_hand.FACE_KINDS
+    if face and way not in side_hand.FACE_WAYS:
+        raise ValueError('a %s line states its way (--way %s): which side of it stands higher' % (kind, ' or '.join(side_hand.FACE_WAYS)))
+    if not face and (way is not None or by_at_least is not None):
+        raise ValueError('only a face line (%s) states a way or a height' % ', '.join(k for k, v in side_hand.HAND_KINDS.items() if v in side_hand.FACE_KINDS))
     data = {'_comment': HAND_COMMENT, 'lines': {}}
     if os.path.exists(path):
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
-    data.setdefault('lines', {})[name] = {'kind': kind, 'sides': list(sides), 'origin': 'hand', 'evidence': evidence}
+    line = {'kind': kind, 'sides': list(sides), 'origin': 'hand', 'evidence': evidence}
+    if face:
+        line['way'] = way
+        if by_at_least is not None:
+            line['by_at_least'] = float(by_at_least)
+    data.setdefault('lines', {})[name] = line
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
         f.write('\n')
@@ -630,7 +646,8 @@ def drop_sides(path, sides, evidence):
         kept = [side for side in line['sides'] if side not in sides]
         if kept:
             add_line(path, name, line['kind'], kept,
-                     '%s Dropped %s: %s' % (line.get('evidence', '').rstrip(), ', '.join(gone), evidence))
+                     '%s Dropped %s: %s' % (line.get('evidence', '').rstrip(), ', '.join(gone), evidence),
+                     line.get('way'), line.get('by_at_least'))
         else:
             remove_line(path, name)
     return changed
@@ -852,6 +869,8 @@ def main():
     ap.add_argument('--from', dest='start', help='the hand line along the border from this side ("1234 north") ...')
     ap.add_argument('--to', dest='end', help='... to this one')
     ap.add_argument('--evidence', help='the hand line\'s evidence: who said it, when, their words')
+    ap.add_argument('--way', choices=('up', 'down'), help='a face line (cliff): the land beyond stands over the room (up) or under it (down)')
+    ap.add_argument('--by-at-least', type=float, help='a face line: the step at the least (default bake/side_hand.py FACE_HEIGHT)')
     a = ap.parse_args()
     if a.add_line:
         if not (a.kind and a.evidence and (a.sides or (a.start and a.end))):
@@ -865,7 +884,10 @@ def main():
             refuse_parapet(mm, a.add_line, sides, bridge_rooms(a.world))
         except ValueError as refused:
             ap.error(str(refused))
-        add_line(a.hand, a.add_line, a.kind, sides, a.evidence)
+        try:
+            add_line(a.hand, a.add_line, a.kind, sides, a.evidence, a.way, a.by_at_least)
+        except ValueError as refused:
+            ap.error(str(refused))
         print('hand line %s: %s, %d sides' % (a.add_line, a.kind, len(sides)))
     mm, keys, rooms, report = build(a.map, world_dir=a.world, hand_path=a.hand)
     print(json.dumps(report, ensure_ascii=False, indent=1))

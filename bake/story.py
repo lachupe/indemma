@@ -938,7 +938,11 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     inequalities += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x in base and y in base and x not in decks]
     water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/water_falls.py (rooms of water are held: the water stage keeps them)
     inequalities += [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base] + landform_field.face_rows(solve.get("faces"), base) + landform_field.canyon_rows(solve.get("canyon_faces"), base) + sea_cliffs.story_rows(solve, rooms, base) + area_solve.drop_rows(solve.get("drops_across"), base)    # a standing hill face, canyon wall, sea cliff, hand drop stands
-    free = {r for x, y, _, _ in list(story["statement_edges"]) + list(water_falls) for r in (x, y)} | {r for g in story["unions"] for r in g}
+    # a hand face line (FIX.798 call C: side_hand.faces_across()) stands whatever the first solve gave; its two rooms are a hand statement's
+    # (no cap, no reach: "Just move whatever is needed wherever needed, esp if I asked to do so")
+    face_rows = [(u, l, by) for u, l, by in solve.get("faces_across") or () if u in base and l in base]
+    inequalities += face_rows
+    free = {r for x, y, _, _ in list(story["statement_edges"]) + list(water_falls) for r in (x, y)} | {r for g in story["unions"] for r in g} | {r for u, l, _ in face_rows for r in (u, l)}
     unions = [g for g in story["unions"] if all(r in base for r in g)]
     before = {a: base[a] for a in base}
     limits = solve.get("limits") or []
