@@ -160,7 +160,9 @@ def type_of(row, culture, state, shire=False):
 
 
 def in_place_model(row, culture, state, hobbit, chosen=""):
-    """The res:// model a building drawn where it stands takes, "" for none (a temple, a room with no name). `chosen`: the type a data row picked for it."""
+    """The res:// model the census reads a building drawn where it stands as, "" for none (a temple, a room with no name); its truth only says whether the
+    building stands in place or is refused. It draws nothing: the rooms take `house_in_place` (house_spaces.in_place_flag()) and the game's one chooser picks
+    the model (Settlements.building_model(), FIX.797 step 3b); this second chooser goes with step 3d. `chosen`: the type a data row picked for it."""
     words = " ".join(row["names"]).lower()
     if chosen and not chosen.startswith("res://") and chosen in house_models.MODELS and row["kind"] != "temple":
         return model_path(chosen)
