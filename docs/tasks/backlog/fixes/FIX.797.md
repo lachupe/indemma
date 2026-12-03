@@ -336,6 +336,14 @@ uses the same pick. bake/entrance_fronts.py reads it (piece_of_way()) and lost p
 tests wait for the bake (the shipped edges have no entrance_piece yet). 3d-2, priced apart: house_waves' census without models
 (type_of(), VARIANTS, ELVEN_VARIANTS, HOBBIT_HOMES and their crc32; the census types decide icon, size and refusals).
 
+Slice step 2 (2026-12-03, branch fix/chooser-types): the census's types into the one chooser. Huts take house looks, a house is read by
+its own rooms' names (EdgeWays `own_names`), the census's ruin words (HOUSE_RUIN_WORDS), Treehouse / larger hobbit holes / temple tagged;
+a building in place always takes a model (3b had drawn none for 233 of 258: the descriptions' "road", "path" read as no building).
+Migration rule (approved by the Coordinator, 2026-12-03, following ADR 0216 "never drop hand crafted models"): a line drops its model only
+where the one chooser picks that same model; every other keeps it with a note of who chose it (rooms: 35 dropped, 223 kept; the 111
+space lines: 23 drop, 88 keep once fix/restore-house-models merges). Waits on the trial bake's 30 before/after views
+(<storage>/houses-sides-1202/step2/views.md); then 3d-2 deletes type_of, VARIANTS and their crc32.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
