@@ -514,6 +514,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         twin = rec.get("same_as")
         if key in drops:
             result["held"][key] = DROP         # FIX.418/439: no floor either side (a deathtrap's, or nobody): nothing laid, the drop shows it
+            result.setdefault("open_by", {})[key] = DROP        # FIX.799 E4: its decider (over_drop()) states why nothing closes it
             continue
         if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.stretches.HELD):
             continue
@@ -801,6 +802,35 @@ def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
         if reason:
             out[k] = reason
     return out
+
+
+def unproven_holds(result, framed, edges):
+    """FIX.799 E4: {key: reason} of every held side whose hold has no proof (side_checks.HOLD_PROOFS): a reason the table does not name, a
+    WAY reason on a face with no way, an OPEN_BY reason with no stated reason (the edge's closure `open_by`, or its decider's: compose's
+    fall, over_drop()'s drop), a DRAWER reason with no drawer's row, and the stage's own failed proofs (a pass's `unproven`: a bridge's deck
+    short of the line). Counted and reported; laid once the trial look says so (the coordinator, 2026-12-03)."""
+    from bake import side_checks as chk
+    rs = [result] + [f["result"] for f in framed]
+    by = {e["key"]: e for e in edges}
+    for e in edges:
+        for k in ("a", "b"):
+            if e.get(k):
+                by.setdefault("%s:%s|" % (e[k], e.get("dir_" + k) or sc.opposite(e.get("dir_a") or "")), e)
+    stated = {k for r in rs for k in (r.get("open_by") or {})}
+    stated |= {k for r in rs for recs in (r.get("sides") or {}, r.get("composed") or {}) for k, rec in recs.items() if rec.get("open_by")}
+    out = {k: v for r in rs for k, v in (r.get("unproven") or {}).items()}
+    for r in rs:
+        for k, why in (r.get("held") or {}).items():
+            proof = chk.header_proof(why, by.get(k))
+            if proof is False and not (chk.HOLD_PROOFS.get(why) == chk.OPEN_BY and k in stated):
+                out.setdefault(k, why)
+    return out
+
+
+def holds_report(result, framed, edges):
+    """The report's line of the holds with no proof (unproven_holds()), by reason."""
+    counts = Counter(unproven_holds(result, framed, edges).values())
+    return "holds unproven (FIX.799 E4, not laid yet): %d%s\n" % (sum(counts.values()), "  " + ", ".join("%s %d" % kv for kv in counts.most_common()) if counts else "")
 
 
 def report_text(framed, table=None):

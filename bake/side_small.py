@@ -952,6 +952,21 @@ def deck_sides(bridges, edges):
     return out
 
 
+def deck_spans(bridges, e, g):
+    """FIX.799 E4: the spans (u0, u1) along side `e`'s line (Geo `g`) a bridge's deck runs, whose parapet its prop draws (deck_sides(): the
+    bridge's held sides): of each bridges_of() deck (not an approach) of the side's rooms that runs along the line, its length either side of
+    its middle. side_checks.holds_cover() proves the hold by them."""
+    out = []
+    for b in bridges:
+        if b.get("approach") or str(b["key"]).split(":", 1)[1] not in (str(e.get("a")), str(e.get("b"))):
+            continue
+        if abs(b["ax"] * g.dx + b["ay"] * g.dy) < 0.7:
+            continue        # a deck across the line: its parapet is not this side
+        u = g.uv(b["cx"], b["cy"])[0]
+        out.append((u - b["hl"], u + b["hl"]))
+    return out
+
+
 def emptied(P, g, rec, kind, ground, counts):
     """The pieces of a small room's side whose own pieces all fell (FEAT.210, 297 the Nan Duin's river edges; the study of 2026-11-11, cause B):
     the shore's fine course on the side's line, each piece moved to the dry land of its band (side_water.nudge_dry()), as a full side whose
