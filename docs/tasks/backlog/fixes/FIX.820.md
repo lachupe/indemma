@@ -1,13 +1,15 @@
 ---
 id: "FIX.820"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "adbfbb82cf9e 2026-12-03"
+stage: "shots"
 branch: "fix/inventory-rework-820"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.820 — Inventory: the character figure (equipment doll) must always be there; dragging onto it to wear and off it to the inventory

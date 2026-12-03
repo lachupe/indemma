@@ -735,6 +735,10 @@ func tab_title(tab: Dictionary) -> String:
 	if "sable" in str(tab.name).to_lower() and str(tab.keyword) != "sable":
 		word = "Sable " + str(tab.keyword)
 	var id: String = str(tab.id)
+	if tab.source == "room":
+		# One lying here, by what a command names it: "Corpse", "Corpse 2" for "2.corpse" (FIX.819).
+		var place: String = str(tab.get("target", "")).get_slice(".", 0)
+		return word if not place.is_valid_int() else "%s %s" % [word, place]
 	if id.ends_with("|1") or tab.source == "listing":
 		return word
 	return "%s %s" % [word, id.get_slice("|", 2)]
@@ -928,9 +932,9 @@ func can_transfer(data: Dictionary, target: Dictionary, preview: bool = false) -
 		return false
 	if data.has("observed_item") and data.observed_item != current:
 		return false
-	# Ground moves are direct pickup/drop operations. Containers and equipment go via Inventory.
+	# Ground moves are direct pickups, to the carried list or onto the figure (get, then wear, wield or hold: FIX.819).
 	if data.get("role") == "ground":
-		if target.get("role") != "inventory":
+		if target.get("role") not in ["inventory", "equipment"]:
 			return false
 		var into: Dictionary = model.item_at(target)
 		if not into.is_empty() and classifier.classify(str(into.get("name", ""))).container:
@@ -1247,7 +1251,8 @@ func update_bulk_preview() -> void:
 	var from: String = tab_title(tab) if not tab.is_empty() else "this container"
 	bulk_dialog.title = "Get all %s from %s" % [word if not word.is_empty() else "…", from]
 	bulk_dialog.ok_button_text = "Get all.%s" % word if not word.is_empty() else "Get all"
-	bulk_preview.text = "get all.%s %s\nTakes every matching item in this container, including different stacks. Search filters do not limit this command." % [word, model.container_target(_bulk_tab)]
+	var command: String = SubjectVerbs.get_all_from(model.container_target(_bulk_tab), word)
+	bulk_preview.text = "%s\nTakes every matching item in this container, including different stacks. Search filters do not limit this command." % command
 
 func select_item(cell: Control) -> void:
 	# Give mode: a click on a carried thing gives it; nothing else is picked. While a gift waits for MUME nothing more is
@@ -1291,6 +1296,7 @@ func show_actions_menu() -> void:
 	var item: Dictionary = model.item_at(_menu_source)
 	if role == "ground":
 		add_quick_action("Pick up", {"role": "inventory", "index": -1})
+		add_room_container_actions()
 	elif role == "equipment":
 		add_quick_action("Remove", {"role": "inventory", "index": -1})
 		add_use_action()
@@ -1322,6 +1328,19 @@ func show_actions_menu() -> void:
 	if controller != null and controller.has_method("demo_drop"):
 		context_menu.add_item("Give to…", 2)
 	WindowPlace.menu_at(context_menu, get_viewport().get_mouse_position())
+
+## A corpse or a container lying on the ground: Look in opens its tab here, Get all takes everything out (FIX.819; the
+## room menu's Look in and Get everything, SubjectVerbs.container()).
+func add_room_container_actions() -> void:
+	if controller == null or not controller.has_method("open_ground_container"):
+		return
+	var index: int = int(_menu_source.get("index", -1))
+	if index < 0 or index >= ground_items.size() or not bool(ground_items[index].get("container", false)):
+		return
+	for pair: Array in [["Look in", false], ["Get all", true]]:
+		quick_actions.append({"label": pair[0], "room_container": pair[1]})
+		context_menu.add_item(str(pair[0]), 99 + quick_actions.size())
+		context_menu.set_item_disabled(context_menu.item_count - 1, not bool(controller.call("driving")))
 
 func add_quick_action(label: String, target: Dictionary) -> void:
 	var id: int = quick_actions.size()
@@ -1427,6 +1446,8 @@ func run_quick_action(index: int) -> void:
 		controller.call("item_action", action.verb, _menu_source)
 	elif action.get("use", false):
 		controller.call("use_item", _menu_source)
+	elif action.has("room_container"):
+		controller.call("open_ground_container", _menu_source, bool(action.room_container))
 	elif can_transfer(_menu_source, action.target):
 		transfer(_menu_source, action.target)
 	else:

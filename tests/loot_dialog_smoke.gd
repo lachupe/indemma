@@ -103,10 +103,6 @@ func rows_alone() -> void:
 		loot.prominence("a plain thing", loot.classifier.classify("a plain thing"))]
 	check(tiers[0] < tiers[1] and tiers[1] < LootRows.TIER_KNOWN * LootRows.RANK_STEP + 1 and tiers[2] <= LootRows.TIER_KIND * LootRows.RANK_STEP
 		and tiers[3] == LootRows.TIER_OTHER * LootRows.RANK_STEP, "the tiers: a first row, another row, a kind, the rest: %s" % [tiers])
-	var corpse: Array[Dictionary] = loot.from_items([{"name": "a gold ring", "count": 1, "text": "a gold ring"},
-		{"name": "a silver ring", "count": 1, "text": "a silver ring"}], "2.corpse")
-	check(str(corpse[0]["target"]) == "ring 2.corpse" and str(corpse[1]["target"]) == "2.ring 2.corpse",
-		"a container's listing makes rows of the same shape, taken from the container: %s" % [[corpse[0]["target"], corpse[1]["target"]]])
 	check(LootRows.plain_target(lying, 3, loot.classifier) == "3.sword", "the room menu's rule is the same one (LootRows.plain_target())")
 
 ## The dialog alone: rows, takes, Grab all, the card, Close.

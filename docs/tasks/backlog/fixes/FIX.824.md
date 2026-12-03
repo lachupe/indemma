@@ -1,11 +1,15 @@
 ---
 id: "FIX.824"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "acdd4bccd32d 2026-12-03"
+stage: "shots"
+branch: "fix/net-decoder-824-825"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.824 — ADR 0223 slice 3: a frame budget and size caps on the WebSocket and core transports
@@ -32,9 +36,9 @@ a smoke feeding a flood and a huge message through both transports.
 
 ## Handoff / resume
 
-Updated: 2026-12-03 CET
+Updated: 2026-12-03 CET (branch fix/net-decoder-824-825)
 Commit: none
-Implemented: none
-Validation: none
+Implemented: LinkLimits (src/runtime/session/link_limits.gd) owns every number; WebSocketTransport.take_frames() and CoreTransport._deliver() hand at most 256 packages / 1 MiB a frame (at least one), in order; message cap 8 MiB (socket buffer 16 MiB: between the two dropped and counted); core reads at most 64 KiB from MUME a frame and none while more than 256 wait; core queue cap 4096 drops the oldest non-essential (LinkLimits.ESSENTIAL: the state packages MMapper replays) and counts. Binary WebSocket frames dropped and counted.
+Validation: tests/protocol_decoder_smoke.gd (32 checks: unknown names, wrong types, bad JSON, huge and deep bodies, floods through both transports, no engine error); protocol_smoke, link_transports_smoke, link_frame_size_smoke, session_smoke, offline_link_smoke green
 Next action: after slices 1-2
 Blockers / unverified: none

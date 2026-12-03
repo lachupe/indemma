@@ -1,0 +1,45 @@
+---
+id: "FIX.840"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "Release build"
+---
+
+# FIX.840 — Link edge: finds-upload and link-probe answers behind a decoder (audit C and E4)
+## Goal and scope
+
+The user, 2026-12-03 (exact words): "Network has to run flawlessly. No unknown kind of message should be able to shake and break the engine, the game and the renderer" (ADR 0223). Audit: <storage>/net-robust-1203/AUDIT.md, findings C1-C3 and E4.
+
+Parent: FEAT.471 (the net_edge forbid: no network parsing outside the decoders).
+
+The finds-upload channel (FindsShare, src/runtime/features/finds_share.gd: the Worker's answers, `accepted + duplicate`
+on a non-Array leaves the outbox re-sent forever; JSON.parse_string noise; no body_size_limit) and the link-probe channel
+(LinkQuality, `float(fields["rttMs"])`, `bool(fields.get("lost"))` on the probe's fields) are not behind a decoder.
+Each gets one typed reader at its edge (TypedRead-based), and the net_edge forbid allows only those. Ticket only: not
+fixed in fix/net-fuzz-470.
+
+Fact and owner: link-package-valid (the channel's decoder as its owner, to be named).
+
+## Acceptance
+
+- A Worker answer or probe result of any shape prints no script error and leaves no stuck outbox.
+
+## Validation
+
+the net fuzz smoke extended to both channels; architecture_smoke's net_edge rule.
+
+## Decisions and evidence
+
+- Filed 2026-12-03 from the network audit; parent FEAT.471 by the coordinator's word.
+
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: after FIX.822 (FindsShare's reader) and FEAT.466 (the link probe)
+Blockers / unverified: none

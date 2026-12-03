@@ -1,11 +1,15 @@
 ---
 id: "FIX.819"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "de598bd2ce9e 2026-12-03"
+stage: "shots"
+branch: "fix/loot-819"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.819 — Looting did not work (live, 2026-12-03)
@@ -46,9 +50,16 @@ A smoke for the rule, and the user's look online.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: live test: which loot path the user took (inventory Ground drawer, a corpse, the 3D room menu, the loot
-dialog) and MUME's answer; then the room-container tab above
-Blockers / unverified: none
+Commit: branch fix/loot-819 (on fix/inventory-rework-820)
+Implemented: a corpse or a container lying here is a tab of the inventory (Ground drawer Look in / Get all, or any
+look into it from the room menu); its rows drag to the carried list (`get <item> <n.corpse>`) or onto the figure (get,
+then wear/wield/hold); Get all on the tab; a ground thing onto the figure (get, then wear/wield/hold); pickups no longer
+wait for a fresh room listing (MUME's get/drop replies update the Ground list at once), and the player's Look in and Get
+all go in a fight. One take builder: SubjectVerbs.take_from()/get_all_from()/item_target() (facts row loot.take_command);
+LootRows.from_items() deleted. The floor's takes too: SubjectVerbs.pick_up()/pick_up_all()
+(ground_loot.gd, the room card, the Ground drawer), and the Ground drawer's ground_target() is LootRows.plain_target()
+over the Ground list (one rule; MMapper's keyword names a thing it gave no name for).
+Validation: tests/inventory_actions_smoke.gd check_loot() (fed Room.Contents, Char.Container where "here", Char.Command/Item).
+Next action: the user's look online (loot a corpse by drag, to the figure, Get all, in a fight).
+Blockers / unverified: live MUME replies to `examine <corpse>` and `get <item> <n.corpse>` through MMapper (target
+pairing of the "here" listing with the room object) not tried live; loot_dialog.gd not touched (slice E's).
