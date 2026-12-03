@@ -338,7 +338,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     base = Rows()
     for i in free:
         c = col[i]
-        base.add({c: 1.0}, rooms[i]["f"], pf.W_PRIOR)
+        if not rooms[i].get("land_room"):      # a land room's prior waits for its group's ways in (below)
+            base.add({c: 1.0}, rooms[i]["f"], pf.W_PRIOR)
         base.add({c + 1: 8.0}, 8.0 * slope[i][0], pf.W_TILT)
         base.add({c + 2: 8.0}, 8.0 * slope[i][1], pf.W_TILT)
 
@@ -379,9 +380,18 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     continue
                 met.add(tuple(sorted((a, t_))))
                 coef, k = diff(a, *way_in_door(rooms[a]["rect"], d), t_, rooms[t_]["cx"], rooms[t_]["cy"])
-                base.add(coef, -k, pf.W_MEET)
+                base.add(coef, -k, pf.W_MEET_CLIMB if "CLIMB" in fl else pf.W_MEET)
                 rep["way_in_meets"] += 1
-                way_ins.append((a, t_))
+                if "CLIMB" not in fl:           # a climb is no walk: met, not capped (as a walked side's climb)
+                    way_ins.append((a, t_))
+    rep["way_ins"] = sorted(way_ins)
+    # a land room's prior is its seat (surface_io.land_rooms_of(): its way in's floor THEN, the story's): a group a compass way in ties above
+    # stands where that way in solves, and the seat is only the prior of a group no such way places (one up or down, or none). With the seat
+    # as a prior too, space:dense-forest hung at the walk cap 4.6 over 757 (pulled to 31.0 by the Nan Duin's shore), 10 below its seat 41.3
+    entered = {rooms[r]["space"] for pair in way_ins for r in pair if rooms[r].get("land_room")}
+    for i in free:
+        if rooms[i].get("land_room") and rooms[i].get("space") not in entered:
+            base.add({col[i]: 1.0}, rooms[i]["f"], pf.W_PRIOR)
     ineq = []                                   # (hi, lo, step, why, most weight)
     for a, t_ in way_ins:                       # ... and is walkable: within WALK_CAP each way, as a walked side's cap
         ineq.append((a, t_, -WALK_CAP, "walk cap", 1e6))

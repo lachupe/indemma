@@ -275,9 +275,22 @@ unchanged. The side stage does not read frame_land.
 
 ### Step 4 WIP (UI Fixes, 2026-12-03, tools/room_planes.py)
 
-The cause, measured on the release's surface inputs (`<storage>/tmp/redhorn/planes_probe.py`, room_planes.solve() with no side facts,
+The cause, measured on the release's surface inputs (planes_probe.py in the storage scratch folder `tmp` + `redhorn`, room_planes.solve() with no side facts,
 nothing held): 757's east exit enters 17538, but the two share no side in the solve's `pairs` (the miniature's rooms are drawn small off the
 front room's edge), so no meet ties them; the land rooms kept their seated floor 41.31 while 757 solved to 30.99.
 WIP: a way-in meet (the front room's doorway, its side's middle, to the land room's middle, W_MEET) and the walk cap (WALK_CAP each way,
 hard) for every compass way between a room of the world and a land room that share no side. The probe: the land rooms 35.57-35.70, 757
 30.98 (within 4.6). Next: the gate's tests, a look at the other way-in groups (rep `way_in_meets`), then call C.
+
+### Step 4 done (UI Fixes, 2026-12-03)
+
+The dense forest hung AT the walk cap (35.6 over 757's 31.0): its seat 41.3 (surface_io.land_rooms_of(), 757's story floor) stayed its
+prior while 757 solved 10 lower. 757 is pulled to 31 by the Nan Duin (265: story 35.9, its water held at 26.2), not by the miniature.
+Rule: a land room's group that a walked compass way in ties is placed by that way in; its seat is the prior only of a group no walked way
+places (an up/down or a climb). A CLIMB way in is met (W_MEET_CLIMB), not capped. miniature_levels.level_of() needs no change: its "cells"
+median reads the land rooms' planes, which now follow their front.
+Probe (release surface inputs, no side facts): 34 way-ins, the steepest 2.8 (6339 -> 110050); dense forest 31.0 (96 30.35, 757 ~31).
+Rule test tests/test_way_in_walk.py (after the bake): every walked way between a world room and a land room steps at most WALK_CAP. On
+the shipped bake it is red on exactly the four groups (96/757 -> dense forest 12.6/10.4, 105535-119914 6.2, 6339-110050 5.3): it waits
+for the package bake.
+Next action: call C (above), then step 5's rest.
