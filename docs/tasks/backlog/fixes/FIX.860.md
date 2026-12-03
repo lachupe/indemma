@@ -8,13 +8,14 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# FIX.860 — Side stage: the cells the spaces' rooms left (vacated, FIX.442) never reach the bake's side pass
+# FIX.860 — Side pieces ignore vacated cells: the side stage's re-lay facing them never runs in the bake
 ## Goal and scope
 
 FIX.442 lays a course facing a vacated cell (a cell a space's room left) again from VACATED_IN into the cell when all its pieces fell
 (bake/side_pieces.py, `faces_vacated()`, counts `vacated_relaid`). It reads `world["vacated"]`, which only the side stage's command line
-(main()) ever set from heights.json's `vacated`; the bake's call, extras(), never did. So the re-lay has never run in a bake. heights.json
-holds 857 vacated cells in the exits3 release world (2026-12-03).
+(main()) ever set from heights.json's `vacated`; the bake's call, extras(), never did. So the side pieces' re-lay has never run in a bake.
+The LAND does lay the cells (tools/world_bake.py land_stage, lay_vacated(); world.json `vacated_cells_laid`: 550 of 857 in the exits3
+release world, 2026-12-03, Fable's review): this ticket is only the side pieces' part. FIX.442 stays open for its owner.
 
 Since fix/holds-proof-799 @ 0c85ac518 (FIX.793 S4b) both run one stage() and main() no longer sets it either, so trials and bake agree: the
 re-lay is inert everywhere. This ticket decides: wire `world["vacated"]` in stage() (one place), or delete the re-lay and its counter.
