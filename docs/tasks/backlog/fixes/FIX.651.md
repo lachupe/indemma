@@ -39,3 +39,11 @@ Implemented: nothing yet; the check reports KNOWN FIX.651
 Validation: none
 Next action: find the cause and fix it
 Blockers / unverified: none
+
+### Slice lane5a (2026-12-03, branch fix/lane5a-towns)
+
+The check pinned one map's room count (191 claimed). Replaced by the rule it stood for, and hard again (the KNOWN FIX.651
+branch is gone): Bree (the displaced rule's space, mume:5449420) is a portal with the town icon, its parent the world, and
+every room it claims is its own or a nested building's (by hand, or by the house/keep/cave/tower rules, or a stack/nook),
+each exactly once; and it claims more than its own rooms. The parent read empty in s1125s; the parent clause is part of
+the hard check now, so a wrong parent fails. tests/local_spaces_smoke.gd only.
