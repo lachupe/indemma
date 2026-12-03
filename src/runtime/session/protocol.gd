@@ -14,14 +14,6 @@ extends RefCounted
 #
 # Also here: the subscriptions MumeLink asks for (Core.Supports.Set), and the one parse of a Room.Info's id.
 
-# -- The link's limits ----------------------------------------------------------------------------------------
-
-## The largest frame MumeLink accepts, and the queue of frames it holds between two polls. Godot's WebSocketPeer
-## defaults (65,535 bytes inbound, 4096 packets) close the link with code 1009 on a bigger frame, and MMapper relays
-## each package as one frame of whatever size (Room.Known.List is unbounded). Set on the socket before connect_to_url.
-const MAX_FRAME_BYTES: int = 8 << 20
-const MAX_QUEUED_FRAMES: int = 4096
-
 # -- Core: the handshake. MMapper answers Core on a frontend's behalf; it is not subscribable. ----------------
 
 const CORE_HELLO: String = "Core.Hello"

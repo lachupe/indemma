@@ -229,7 +229,8 @@ func clear() -> void:
 ## "Frodo: health hurt, now resting in The Prancing Pony", or "" when nothing worth a line changed.
 static func describe_change(before: Dictionary, after: Dictionary, changed: PackedStringArray) -> String:
 	var parts: PackedStringArray = []
-	if "name" in changed and not str(before.get("name", "")).is_empty():
+	# A snapshot may leave a field out (fields_changed() names it then): the name is said only where there is one.
+	if "name" in changed and not str(before.get("name", "")).is_empty() and not str(after.get("name", "")).is_empty():
 		parts.append("now called %s" % str(after["name"]))
 	for pool: String in POOLS:
 		var was: String = pool_word(before, pool)
