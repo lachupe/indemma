@@ -384,7 +384,10 @@ func rule_checks(band: ForestBand) -> void:
 					continue
 				if d == 2 and (not nearer_than(band, cell, 2).is_empty() or voter_ring(band, cell, 1)):
 					continue
-				if bool(band.open.call(Vector3i(cell.x, cell.y, int(band.seeds[seed][1])))):
+				# Open on the storey of the seed that settles the cell (ForestBand.settle(): its nearest, ties by region and
+				# place), not of each seed beside it: a seed a storey up beside a taken ground cell does not open it.
+				var z: int = int((band.nearest[cell] as Array)[2]) if band.nearest.has(cell) else int(band.seeds[seed][1])
+				if bool(band.open.call(Vector3i(cell.x, cell.y, z))):
 					missing.append("%s (%d from %s)" % [cell, d, seed])
 	check(missing.is_empty(), "Every open cell one or two from a lit seed with no voter nearer is in the band; %d are not, for example %s"
 			% [missing.size(), missing.slice(0, 8)])

@@ -1,7 +1,7 @@
 ---
 id: "FIX.554"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "tests/side-draw"
 renamed_from: []

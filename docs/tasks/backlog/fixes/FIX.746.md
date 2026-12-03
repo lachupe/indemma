@@ -142,3 +142,15 @@ lava_smoke (116601, 116613): the cause was not the build order (RoomBuild.begin 
 The sheet sampled the floor every 2 units, and the cave field's floor every 1 unit (CaveRoomField.STEP), so between two sheet
 points a step of the shell's floor left the lava 0.9 over the floor at one probe and 0.003 over it at another. The sheet now
 lays its points at the field's own step where the room has one. lava_smoke: ok, 200 checks.
+
+### Slice found and forest (2026-12-03, fix/maptier-746b, UI Fixes)
+
+found_fresh, found_equivalence, found_live_area: not stale data. Since FIX.664 the rules give each space `family_read` (what its
+words said, for the matcher) and `family_by`. FoundLayer.renamed() left `family_read` out of the file, but renamed_entries() (a
+load's spaces and the found tool's reference) carried it on, so 40 spaces read as changed after every refresh. One list,
+FoundLayer.MATCHER_ONLY, now leaves the matcher's fields out on both paths; `family_by`, which nothing read, is gone.
+
+forest_filler: the band was right. Cell (559,-90) is beside five Mirkwood seeds on the ground storey, where a room or
+footprint takes it, and one (108052) a storey up, where it is free; ForestBand.settle() asks "open" on the storey of the seed
+that settles the cell. The test asked it on each seed's own storey; it now asks the settling seed's.
+All four found smokes and forest_filler_smoke: ok on main 932113188 plus this branch.

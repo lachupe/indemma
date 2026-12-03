@@ -44,9 +44,9 @@ const COUNTED: int = 8
 ## (landmark_at()). A prop is a node, not a batch's piece: DialFollow draws it at its size each frame, never through custom().
 const LANDMARK: int = 9
 ## A building seen from outside (FEAT.297, BuildingFront.dial_class(): a house, a hut, a chapel, a house model on its pad): its
-## near size is the bake's (a share of a room by kind, tools/house_spaces.py SHARE), and with t it shrinks to its size_far of
-## that, never taller than near and never multiplied, about its door (BuildingFront.size_structure()), so the door stays where the
-## room's ground meets it. The building the figure is in or beside stays near (BuildingFront.structure_t()). A node, as LANDMARK:
+## near size is the bake's row, and with t it shrinks to the trees' size_far (the class `follows` "tree", ADR 0215), never taller
+## than near and never multiplied, about its door (BuildingFront.size_structure()), so the door stays where the room's ground
+## meets it. Its t is measured to the nearest point of its near box (BuildingFront.structure_t()), with no hold. A node, as LANDMARK:
 ## DialFollow draws it at structure_at() each frame. Towers, gates, town miniatures and hobbit holes are not on it (they keep their size).
 const STRUCTURE: int = 10
 const NAMES: Dictionary[int, String] = {TREE: "tree", UNDERGROWTH: "undergrowth", STONE: "stone", ROCK: "rock", PIECE: "piece",
@@ -102,9 +102,14 @@ static func area_start(dial: Dictionary) -> float:
 static func class_numbers(dial: Dictionary, kind: int) -> Dictionary:
 	return (dial.get("classes", {}) as Dictionary).get(NAMES.get(kind, ""), {})
 
-## A class's size at t = 1 (1 for none).
+## A class's size at t = 1 (1 for none). A class that `follows` another (the buildings follow the trees, ADR 0215: "They need to
+## scale down about as the forests do") has no number of its own: it takes that class's, so the two can never drift.
 static func size_far(dial: Dictionary, kind: int) -> float:
-	return float(class_numbers(dial, kind).get("size_far", 1.0))
+	var numbers: Dictionary = class_numbers(dial, kind)
+	var follows: String = str(numbers.get("follows", ""))
+	if not follows.is_empty():
+		numbers = (dial.get("classes", {}) as Dictionary).get(follows, {})
+	return float(numbers.get("size_far", 1.0))
 
 ## The quality tier whose budget row caps the counts (budget()): the numbers' own `tier` where they name one (the tests, the
 ## tools), else the Graphics dialog's small-prop detail (the laptop preset's is near).

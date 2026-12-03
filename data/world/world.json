@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"made": "2026-12-02",
+	"made": "2026-12-03",
 	"tool": "tools/world_bake.py",
 	"recipe": "data/world/bake.json",
 	"map": {
@@ -15,7 +15,7 @@
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
 			"layout_inputs": "e41bd45145fc",
-			"placements": "2afb1801baa7",
+			"placements": "e83c7161bb69",
 			"rule_inputs": "801015515e5a",
 			"bake": "e41bd45145fc"
 		}
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "0755aa602b2dd9f0a77e8332ad6b51da1df4a7f42d82cf62d9b374522c40e032",
-		"bytes": 52448565
+		"sha256": "1a06aa64b63a29f451c846a718c6eee788342c14e076ec274431e7e23ffe6b7e",
+		"bytes": 52448558
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.4,
+			"seconds": 10.4,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7500,30 +7500,30 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"context": 1.0,
+			"context": 0.9,
 			"plates": 1.6,
 			"features": 0.0,
-			"corridors": 1.2,
+			"corridors": 1.1,
 			"cuts: side cuts": 0.9,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.4,
-			"cuts": 2.6,
+			"cuts: lip_cuts": 1.3,
+			"cuts": 2.5,
 			"tile_index": 0.1,
 			"keep_tiles": 0.0,
 			"solve": 21.5,
-			"borders": 9.1,
-			"rivers": 2.8,
-			"water": 17.4,
-			"crags, unblade": 28.0,
-			"blades": 28.8,
+			"borders": 9.6,
+			"rivers": 2.7,
+			"water": 17.0,
+			"crags, unblade": 27.7,
+			"blades": 28.6,
 			"notch": 0.0,
 			"outputs": 0.6,
 			"paint": 0.7,
-			"total": 91.8,
+			"total": 91.3,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 233.8,
+			"tile_seconds_sum": 236.6,
 			"cg_iterations_mean": 511.9,
 			"cg_residual_max": 3.774026796839761e-06
 		},
