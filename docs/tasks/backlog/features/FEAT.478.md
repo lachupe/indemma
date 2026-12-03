@@ -83,6 +83,29 @@ list, shown in a small strip beside where that setting shows (the views by the l
 right); releasing the modifier commits the highlighted one, which becomes the toggle's partner. Each list has one
 owner (its setting); the cycle binding only names it. Rebindable like every key.
 
+## Answer 2026-12-03: the bindings language (the user)
+
+> But this requires an additional handling of the key presses, also in the bindings language
+
+Proposed in the session and recorded as the language to build (the user may still change it):
+
+```
+press:F1      = #cast 1             # event words override the default rule
+release:W     = north
+hold:KP_Enter = #peek stat          # shown while held, at least 3 s
+W+E           = wield pounding weapon
+#list view    = world, log, transcript
+#list mood    = wimpy, normal, aggressive, berserk
+Ctrl+T        = #cycle view         # tap: toggle the last two; hold Ctrl + tap T: step; release Ctrl: commit
+```
+
+- The events: press, release, hold, combo (A+B), cycle. No event word: the default rule (on press; on release when
+  the key is part of a combo).
+- The engine (the one bindings owner) tracks held modifiers, taps while a modifier is held, and the modifier's release
+  as the commit.
+- A list is owned by its setting (the views, mood, alertness, the spellcasting mode); `#cycle` only names it.
+- The bindings dialog edits the same thing as fields (key, event, command), with the combo warning; the text form stays.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
