@@ -12,7 +12,7 @@ import sys
 
 import numpy as np
 
-from bake import gem_nodes, hand_layers, landform_field, sea_cliffs, solver, vocab
+from bake import area_solve, gem_nodes, hand_layers, landform_field, sea_cliffs, solver, vocab
 from bake import paths as store_paths
 from bake.common import PROJECT, TOOLS, WATERY
 from bake.grid import FINE, rects_overlap, rects_touch
@@ -55,6 +55,10 @@ WALK_FLOOR_RULES = False                # worker A's trial (rules-land.md): pull
 STEP_DRIFT = 14.0                      # a walked step this far over its limit after the first solve is brought back to it (story_enforce)
 STEP_TIE = 1e-6                       # the first solve clamps many walked steps exactly to their limit; "within it" is tested to this float tolerance, so ulp noise in the heights cannot flip which steps are kept (BAKE.21 noise chaos)
 STEP_ROUNDS = 8
+STEP_HOLD_PASSES = 400                # story_hold_steps(): sweeps of the exact pass over the kept steps and the full bounds (FIX.841)
+STEP_HOLD_REACH = 1.0                 # story_hold_steps(): how far it moves a room the hand names not (a correction of the rounds' overshoot, up to
+                                      # STORY_SLACK and a little: further would carry a conflict of the solve into the rooms round it)
+STEP_HOLD_TOLERANCE = 0.01            # a kept step over its limit by more than this is brought back (the rounds' own test)
 STORY_WEIGHT = 40.0                   # an inequality's weight against the anchors (0.22) and the exits' wires (0.25 to 1)
 STORY_CAP = 2 * STORY_STOREY          # a guard on the automatic rules only (exits, words): no such room moves more than two storeys for the story;
                                       # a room a hand statement names (and the level group it stands in) has no cap at all (the user, 2026-10-17:
@@ -587,6 +591,81 @@ def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, 
     return heights, report
 
 
+def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, free, passes=STEP_HOLD_PASSES):
+    """The rule of story_enforce()'s step rounds made exact (FIX.841): a walked step the first solve kept within its limit stays within
+    it. The rounds give such a step only a weak bound (a share of an exit's weight, and the solve aims STORY_SLACK past each bound):
+    where a full bound of the same rooms aims the other way (16485 at least a storey over 15276 aims 4.9, the step's bound 4.3) or the
+    sweeps stop at their passes, the step ended up to 0.35 over (the Redhorn road's 15266-15269, 15267-15275, 15275-15276 at 4.9 against
+    rough_step_max 4.6, redhorn_pass_smoke). Here the floors (`moved` + `shifts`) are brought within each step of `steps` [(a, b,
+    limit)] and over each full bound of `inequalities` [(upper, lower, need)] (an up or down, a statement, a face: those without a
+    weight share) together, alternately, exactly, by the least move: half each, the whole to the free one where the other is held
+    (`held`), a union (`unions`) moving as one, and no room further than STEP_HOLD_REACH from where the solve left it unless a hand
+    statement names it (`free`: those move as far as needed, as in story_solve()); `base` is not read. In place in `moved`. Where the two cannot both hold, the full bound wins (the exits
+    win, as in the rounds) and the step is listed. Returns the report: the steps brought, the steps still over, the largest move."""
+    group = {}
+    for index, members in enumerate(unions):
+        for room in members:
+            if room in moved:
+                group[room] = index
+    members_of = collections.defaultdict(list)
+    for room, index in group.items():
+        members_of[index].append(room)
+    fixed = {room for room in moved if room in held} | {r for i, rs in members_of.items() if any(m in held for m in rs) for r in rs}
+    full = [(u, l, need) for u, l, need, *rest in inequalities if not rest and u in moved and l in moved]
+    floor = lambda r: moved[r] + shifts.get(r, 0.0)
+    start = dict(moved)
+
+    def room_reach(room):
+        rs = members_of[group[room]] if room in group else (room,)
+        return math.inf if any(r in free for r in rs) else STEP_HOLD_REACH
+
+    def shift(room, by):
+        """Move `room` (its union with it) by `by`, as far as its reach from `base` allows; returns the move made."""
+        rs = members_of[group[room]] if room in group else (room,)
+        reach = room_reach(room)
+        lo, hi = start[room] - reach - moved[room], start[room] + reach - moved[room]
+        by = min(max(by, lo), hi)
+        for r in rs:
+            moved[r] += by
+        return by
+
+    def apart(a, b, excess):
+        """Raise b and lower a until `excess` is gone: half each, or the whole on the free one."""
+        if a in fixed and b in fixed or (a in group and b in group and group[a] == group[b]):
+            return False
+        if a in fixed:
+            return abs(shift(b, excess)) > 1e-9
+        if b in fixed:
+            return abs(shift(a, -excess)) > 1e-9
+        made = shift(a, -excess / 2)
+        rest = excess + made                           # what a could not take, b takes (and back)
+        made_b = shift(b, rest)
+        if made_b < rest - 1e-9:
+            made += shift(a, -(rest - made_b))
+        return abs(made) > 1e-9 or abs(made_b) > 1e-9
+
+    over = lambda: [(a, b, limit) for a, b, limit in steps if abs(floor(b) - floor(a)) > limit + STEP_HOLD_TOLERANCE]
+    brought = len(over())
+    for _ in range(passes):
+        changed = False
+        for a, b, limit in steps:
+            d = floor(b) - floor(a)
+            if d > limit + STEP_HOLD_TOLERANCE / 2:
+                changed |= apart(b, a, d - limit)
+            elif d < -limit - STEP_HOLD_TOLERANCE / 2:
+                changed |= apart(a, b, -d - limit)
+        for u, l, need in full:
+            short = need - (floor(u) - floor(l))
+            if short > STORY_TOLERANCE / 2:
+                changed |= apart(l, u, short)
+        if not changed:
+            break
+    left = over()
+    moves = [abs(moved[r] - start[r]) for r in moved]
+    return {"over_before": brought, "over_after": len(left), "left": [[a, b, round(abs(floor(b) - floor(a)), 2)] for a, b, _ in left[:12]],
+            "largest_move": round(max(moves), 3) if moves else 0.0}
+
+
 READINGS_PATH = os.path.join(PROJECT, "data", "overlays", "readings.json")
 
 
@@ -847,7 +926,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     decks = story.get("settle_floors") or set()
     inequalities += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x in base and y in base and x not in decks]
     water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/water_falls.py (rooms of water are held: the water stage keeps them)
-    inequalities += [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base] + landform_field.face_rows(solve.get("faces"), base) + landform_field.canyon_rows(solve.get("canyon_faces"), base) + sea_cliffs.story_rows(solve, rooms, base)    # a standing hill face, canyon wall, sea cliff stands
+    inequalities += [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base] + landform_field.face_rows(solve.get("faces"), base) + landform_field.canyon_rows(solve.get("canyon_faces"), base) + sea_cliffs.story_rows(solve, rooms, base) + area_solve.drop_rows(solve.get("drops_across"), base)    # a standing hill face, canyon wall, sea cliff, hand drop stands
     free = {r for x, y, _, _ in list(story["statement_edges"]) + list(water_falls) for r in (x, y)} | {r for g in story["unions"] for r in g}
     unions = [g for g in story["unions"] if all(r in base for r in g)]
     before = {a: base[a] for a in base}
@@ -873,6 +952,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
             inequalities.append((b, a, -limit, 0.3))
         moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
     report["step_limit_inequalities"] = 2 * len(held_steps)
+    report["steps_held"] = story_hold_steps(moved, sh_all, kept_steps, inequalities, held, unions, base, free)
     report["dips_filled"] = story_dips(rooms, moved, limits, held, inequalities) if WALK_FLOOR_RULES else 0
     if silent:
         report["silent"] = story_listen(silent, story, height, neighbours, moved, before, limits, shifts, decks)
