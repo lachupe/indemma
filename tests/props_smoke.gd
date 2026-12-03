@@ -911,8 +911,7 @@ func check_placement() -> void:
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("89", {"add": ["drawbridge@north"]})
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
-	# The den's builders: the people step's record (bake/folk.py; made up here from its reading, O1), which MapRoomView reads.
-	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})
+	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})   # the den's builders, as the people step would record them (O1)
 	PropsLayerFixture.lay(overlay, map)
 	PropsOnChecks.seed_kitchen(self, map, overlay)   # FIX.786: a kitchen (96), a lantern its layer puts `on` its table
 	var expected: Array[String] = overlay.room_props(map, "4")
@@ -1502,7 +1501,6 @@ func check_trial_default(trial: Dictionary) -> void:
 		and "trees_1119_mallorn" in NatureKit.trial_trees("1", 0, [], "", "lorien") and not "trees_1119_mallorn" in NatureKit.trial_trees("1", 0, [])
 		and str(NatureKit.trial_trees("1", 2, [])[0]) in ["trees_1119_pine", "trees_1119_fir"],
 		"A named tree leads; Lorien's mix is its mallorns; a conifer wood stands the kit's conifers")
-
 
 ## The trial's further woods (`woods`: Mirkwood and Fangorn, the user, 2026-10-07), switched on: each names its rooms
 ## with what their descriptions say of their trees, none of them a room of another wood; a room that names dead,
