@@ -6,6 +6,66 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — Open windows hold still when a fight starts; with a group the inventory and windows fit under (or just over) the roster
+
+## 2026-12-03 — The avatar's state row says "riding" while on a mount, for the player and for group members in the same room
+
+## 2026-12-03 — Each avatar's status row now starts with its state: standing, fighting (red), resting, sleeping, incap, or dead for 90 seconds after a death
+
+## 2026-12-03 — In a fight the fight line reads like MUME's prompt: your hit points, the target and its condition, and who is tanking ("→ you" in red).
+
+## 2026-12-03 — Tests follow the window area for Settings.
+
+## 2026-12-03 — Windows and the inventory may use the screen up to the player's HP bars, above the action bar and off the minimap.
+
+## 2026-12-03 — The character list shows MUME's "retired" as MUME's word without dimming or reordering the characters.
+
+## 2026-12-03 — The loading line in play no longer covers windows or the action bar, windows keep off the minimap, the character list marks only retired characters, and every dialog marks its default choice.
+
+## 2026-12-03 — Shop, trophies, settings and the character sheet keep their head, foot and size whatever they show
+
+## 2026-12-03 — Hovers on items, spells, skills and effects keep their full information; the hover over room props no longer says where they came from (room details does).
+
+## 2026-12-03 — The interface follows one UI guide: one UI scale, a quieter loading line and a wider character select, a tidy lower-right HUD corner, a reworked character sheet, the service windows (shop, guild, inn, trophies, skills, loot) on one list look with one row of buttons, and a Settings window sized to its content.
+
+## 2026-12-03 — The character sheet shows its figures as data: a lead block with the portrait and hit points, mana and moves as bars; OB, DB, PB and Armour as tiles; experience and travel points as bars; the rest in aligned rows; the ability sets are asked from their column heads.
+
+## 2026-12-03 — The Settings window is sized to its content, with one row look (words left, controls in one column, keys right, notes under) and headed groups
+
+## 2026-12-03 — The trophies, shop, guild, skills, inn and loot windows share one list look, one sort by column heads and one row of buttons at the bottom; the shop has one search and one price column, the guild one Practise button.
+
+## 2026-12-03 — The loading bar is one thin line along the bottom that never covers a window; the character select shows last login, retired and race again, with the character's details on the right and smaller rows that sort by their column heads.
+
+## 2026-12-03 — The lower right is one tidy block with line-glyph system buttons that name themselves on hover; figures and modes say what they are and show when they wait for MUME.
+
+## 2026-12-03 — The interface has one UI scale setting (View › Interface › UI scale; Auto grows half as fast as the window), windows use a smaller type, and every button lights the same brass highlight under the pointer.
+
+## 2026-12-03 — Texts MUME sends to its viewer (board notes with `view`, `help -v`, books, mail) now appear whole in the Transcript under their title.
+
+## 2026-12-03 — The room panel drops or adds a thing lying in the room as soon as MUME confirms a get or drop, together with the Ground drawer.
+
+## 2026-12-03 — The transcript's chunk path costs less under fast text (FEAT.481 measurement).
+
+## 2026-12-03 — The light around your character follows MUME's prompt light symbol, whoever carries the light; a lantern or ruby on your belt is drawn dark when snuffed, covered or out of oil.
+
+## 2026-12-03 — In the real game the character no longer carries a lantern it does not have: the figure shows the light it really uses (a lantern, a torch, a glowing staff, a gem such as a red ruby on the belt), or none.
+
+## 2026-12-03 — The ground loot dialog, the room card and the inventory's Ground drawer now name and pick up things on the floor by one rule.
+
+## 2026-12-03 — Looting works from the inventory: a corpse or chest on the ground opens as a tab (Look in, Get all), its things drag to your pack or straight onto your figure, and pickups no longer stall during a fight.
+
+## 2026-12-03 — Loot and herbs lying in a cave now rest on the cave's drawn floor, as the people there do, instead of floating over it or sinking into it.
+
+## 2026-12-03 — The link from MMapper now survives any malformed message: invalid text, wrong field types, oversized names and lists are dropped and counted at the edge, proven by a fuzz test in the gate.
+
+## 2026-12-03 — The game's link to MMapper now checks every package before the game reads it and spreads floods over frames: unknown or malformed messages are counted and dropped instead of reaching the game.
+
+## 2026-12-03 — The inventory always shows the character figure beside what you carry, at every window size; drop an item on the figure to wear it, drag it off to remove it
+
+## 2026-12-03 — Gates no longer fail on test_preview_bake while a landing package waits for the bake lock.
+
+## 2026-12-03 — Landing merges of the facts registry survive branches that merged main twice; a wish-list pattern that does not compile no longer prints an engine error.
+
 ## 2026-12-03 — A flag at the top right files a map request as #createticket does; Game › How map requests work… explains them; the capture mark has a tooltip.
 
 ## 2026-12-03 — Riding shows: your character sits on the horse you ride, and other riders sit on their mounts
@@ -237,63 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-12-01 — Rooms with a tinted light no longer come out darker than their country.
 
 ## 2026-12-01 — Rooms with a tinted light no longer come out darker than their country.
-
-## 2026-12-01 — Windows now say what happened right beside the button you pressed: Grab all, Give, Buy, Sell and the inn's buttons wait while MUME answers, then show what went, what was left (marked on the list), or MUME's refusal; the inn's offer reads as a quote, not a rent.
-
-## 2026-12-01 — The launcher's install and update core: fetches only changed packs from a base release and its delta, checks every sha256, resumes broken downloads and switches the packs in at once (FEAT.424, slice 1).
-
-## 2026-12-01 — Rooms with a tinted light no longer come out darker than their country.
-
-## 2026-12-01 — The carved mountains of the Blue Mountains no longer close round the camera when you are inside one, and rooms dressed with torches are lit by them.
-
-## 2026-12-01 — The carved mountains of the Blue Mountains no longer close round the camera when you are inside one, and rooms dressed with torches are lit by them.
-
-## 2026-12-01 — Lone walls of rock gone from inside the Blue Mountains' carved mountains; rooms dressed with torches are lit by them.
-
-## 2026-12-01 — The cracked stair up the Old Castle's yard walls is drawn broken and worn, and the Hidden Camp no longer shows a way down that does not exist
-
-## 2026-12-01 — The Blue Mountains' great cavern reads as one space with one smooth rock floor; painted vaults get stone cornices.
-
-## 2026-12-01 — The wooden bridge over the Mitheithel near Tharbad now lands on its eastern bank instead of hanging in the air.
-
-## 2026-12-01 — The Blue Mountains' great cavern reads as one space with one smooth rock floor; painted vaults get stone cornices.
-
-## 2026-12-01 — The Blue Mountains' great cavern reads as one space with one smooth rock floor; painted vaults get stone cornices.
-
-## 2026-12-01 — The Blue Mountains' great cavern reads as one space with one smooth rock floor; painted vaults get stone cornices.
-
-## 2026-12-01 — Woods named dense or thick (Dense Woods, Dense Forest, Thick Forest) now grow as thick as the deep woods instead of a few scattered trees.
-
-## 2026-12-01 — The floating-pieces check of the side census runs again.
-
-## 2026-12-01 — Keys and aliases shows whether the entry is yours (Core or Character) or inherited and what it overrides, with a taken key named under the input; the Gag editor can edit its rule by hand.
-
-## 2026-12-01 — The check of floors the rooms' words state but the game does not draw now warns instead of failing.
-
-## 2026-12-01 — Fixed missing textures on the castle, dungeon, town, forest, graveyard and survival props in play checkouts; the release check now follows a model's own texture files.
-
-## 2026-11-30 — Play and test checkouts now hold only the release set (data/release/), and the gate names any file the game or bake uses that is missing from it; tools/store.sh pull --library gives a model maker every file. New tools/assets.py finds, requests, installs, reserves, retires and reports what the release holds; the troll kit is reserved for the warrens reshaping.
-
-## 2026-11-30 — A new page, docs/current/asset-stores.md, lists every place the assets live today, who writes and reads each, and the planned split into a library and a release store (ADR 0193).
-
-## 2026-11-30 — Elven village streets now have elven houses along their sides instead of empty land.
-
-## 2026-11-30 — Smithies, forges, ironworks and mines lie on rough rock instead of the halls' paving; the materials read from every room's words are current again (walls, floors, roofs and builders of 420 rooms read for the new map), and a check keeps them so.
-
-## 2026-11-30 — Elven places get a remade elven cottage and a new two-storey elven house, both far more detailed.
-
-## 2026-11-30 — The elven village houses of the Grey Havens are elven cottages now, not Mannish timber houses.
-
-## 2026-11-30 — The Log rule and Gag editors show their steps in order (sample, match, priority or effect, preview), with errors beside the pattern and a preview of the rule.
-
-## 2026-11-30 — Settings shrinks to short pages such as Comfort, leaving the rest of the screen to the game.
-
-## 2026-11-30 — Settings > Log and Transcript groups Gags and Highlights in one section that shows how many there are.
-
-## 2026-11-30 — Fixed a script error when a filler roof in a town's local space had no room beside it (Fornost).
-
-## 2026-11-30 — Tests: input_routing_smoke passes again; it lets the session be quiet before the level request goes.
-
-## 2026-11-30 — Settings > Interface is grouped by task: Layout, Readability and View, then the labels over the world.
-
-## 2026-11-30 — Tests: action_rules_smoke passes again; the Aggressive and Wimpy mood buttons are listed as always available.

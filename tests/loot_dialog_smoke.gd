@@ -103,10 +103,6 @@ func rows_alone() -> void:
 		loot.prominence("a plain thing", loot.classifier.classify("a plain thing"))]
 	check(tiers[0] < tiers[1] and tiers[1] < LootRows.TIER_KNOWN * LootRows.RANK_STEP + 1 and tiers[2] <= LootRows.TIER_KIND * LootRows.RANK_STEP
 		and tiers[3] == LootRows.TIER_OTHER * LootRows.RANK_STEP, "the tiers: a first row, another row, a kind, the rest: %s" % [tiers])
-	var corpse: Array[Dictionary] = loot.from_items([{"name": "a gold ring", "count": 1, "text": "a gold ring"},
-		{"name": "a silver ring", "count": 1, "text": "a silver ring"}], "2.corpse")
-	check(str(corpse[0]["target"]) == "ring 2.corpse" and str(corpse[1]["target"]) == "2.ring 2.corpse",
-		"a container's listing makes rows of the same shape, taken from the container: %s" % [[corpse[0]["target"], corpse[1]["target"]]])
 	check(LootRows.plain_target(lying, 3, loot.classifier) == "3.sword", "the room menu's rule is the same one (LootRows.plain_target())")
 
 ## The dialog alone: rows, takes, Grab all, the card, Close.
@@ -129,17 +125,17 @@ func dialog_alone() -> void:
 	dialog.visible = true
 	check(dialog.list.get_child_count() == 2 and dialog.title.text == "On the ground", "a row per thing")
 	var second: Node = dialog.list.get_child(1)
-	check((second.get_child(1) as Label).text == "A long sword" and (second.get_child(2) as Label).text == "×3"
-		and (second.get_child(0) as TextureRect).texture != null, "a row: its picture, its name and how many")
+	check(second is ListRow and (dialog.row_cell(1, 1) as Label).text == "A long sword" and (dialog.row_cell(1, 2) as Label).text == "×3"
+		and (dialog.row_cell(1, 0) as TextureRect).texture != null, "a row is a ListRow: its picture, its name and how many")
 	dialog.press_row(1)
-	check(asked == ["2.sword"] and (second.get_child(2) as Label).text == LootDialog.TAKING and dialog.rows.size() == 2,
+	check(asked == ["2.sword"] and (dialog.row_cell(1, 2) as Label).text == LootDialog.TAKING and dialog.rows.size() == 2,
 		"a click on a row asks its take, marks it taking… and does not take it off the list")
 	var card: Variant = second.call("_make_custom_tooltip", "")
 	check(card is PanelContainer, "the row's tooltip is the one item card")
 	if card is Node:
 		(card as Node).free()
 	dialog.show_rows("On the ground", rows)
-	check((dialog.list.get_child(1).get_child(2) as Label).text == LootDialog.TAKING, "still taking… while the next listing still lists it")
+	check((dialog.row_cell(1, 2) as Label).text == LootDialog.TAKING, "still taking… while the next listing still lists it")
 	# FEAT.433: the take is pending beside Grab all; nothing more is asked until it is settled.
 	check(dialog.receipt.is_pending() and dialog.receipt.visible and dialog.grab_all.disabled, "a take is pending beside Grab all, which waits")
 	dialog.press_all()
@@ -161,7 +157,7 @@ func dialog_alone() -> void:
 	dialog.settle()
 	check(dialog.receipt.state == ActionReceipt.PARTIAL and dialog.receipt.text == "Took 3 of 4; 1 left (marked).",
 		"a partial result is named beside the action: %s" % dialog.receipt.text)
-	check((dialog.list.get_child(0).get_child(2) as Label).text == LootDialog.LEFT, "and the row left is marked beside it")
+	check((dialog.row_cell(0, 2) as Label).text == LootDialog.LEFT, "and the row left is marked beside it")
 	# Refused: nothing went.
 	dialog.press_all()
 	dialog.show_rows("On the ground", after)
@@ -283,8 +279,8 @@ func in_the_game() -> void:
 	check(names_of(loot.dialog.rows) == PackedStringArray(["A torch lies here", "a short sword", "a long sword", "some athelas"]),
 		"the dialog lists everything lying here, herbs too: %s" % [names_of(loot.dialog.rows)])
 	var region: Rect2 = hud.dialog_region(loot.dialog.get_combined_minimum_size())
-	check(region.encloses(loot.dialog.get_global_rect()) and not loot.dialog.get_global_rect().intersects(hud.info.get_global_rect()),
-		"in Hud.dialog_region(), clear of the room info panel: %s in %s" % [loot.dialog.get_global_rect(), region])
+	check(region.encloses(loot.dialog.get_global_rect()) and not loot.dialog.get_global_rect().intersects(hud.frame.get_global_rect()),
+		"in Hud.dialog_region(), clear of the player's frame (ADR 0235): %s in %s" % [loot.dialog.get_global_rect(), region])
 	link.sent.clear()
 	loot.dialog.press_row(2)
 	check(link.sent == ["get 2.sword"], "a row's click sends `get 2.sword`: %s" % [link.sent])

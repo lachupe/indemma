@@ -30,6 +30,7 @@ extends Control
 # The doll's cells are ItemSlots; whoever is `owner_window` answers their drags and cards (the inventory window), or,
 # view only, this doll itself, which takes no drop.
 
+const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const ItemSlot = preload("res://src/runtime/hud/item_slot.gd")
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 const Model = preload("res://src/runtime/hud/inventory_model.gd")
@@ -142,10 +143,39 @@ func _ready() -> void:
 func attach(answering: Object, only_view: bool = false) -> void:
 	owner_window = answering
 	view_only = only_view or answering == null
+	# The figure itself takes a drop where it falls between the cells (FIX.820): only an answering doll.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if view_only else Control.MOUSE_FILTER_PASS
 	for found: Control in cells + [both_target]:
 		found.window = self if view_only else answering
 		if found != both_target:
 			found.role = "view" if view_only else "equipment"
+
+## The cell a drop on the figure, between the cells, goes to (FIX.820; the user, 2026-12-03: "to drag on it"): the
+## first cell the item is made for (the window's hints()) that is free, else the first it is made for; null where
+## nothing says (an unknown thing: the player drops it on a cell). Dragging the doll's own item onto it is no move.
+func figure_cell(data: Dictionary) -> Control:
+	if view_only or owner_window == null or not owner_window.has_method(&"hints") or str(data.get("role", "")) == "equipment":
+		return null
+	var made_for: Control = null
+	for found: Control in cells:
+		if not is_instance_valid(found) or not found.visible or not bool(owner_window.call(&"hints", found, data)):
+			continue
+		if found.item.is_empty():
+			return found
+		if made_for == null:
+			made_for = found
+	return made_for
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	var found: Control = figure_cell(data)
+	return found != null and bool(owner_window.call(&"can_drop", found, data))
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	var found: Control = figure_cell(data) if data is Dictionary else null
+	if found != null:
+		owner_window.call(&"drop", found, data)
 
 # -- The figure -------------------------------------------------------------------------------------
 
@@ -216,6 +246,7 @@ func dress_figure() -> void:
 	figure.weapons.set_weapon(str(gear["weapon"]), bool(gear["two_handed"]), str(gear["weapon"]).is_empty())
 	figure.weapons.set_shield(str(gear["shield"]))
 	figure.weapons.set_offhand(str(gear["offhand"]))
+	figure.set_carried_light(CarriedLight.of(items, classifier))      # FIX.844: the light it carries, as in the world
 
 # -- The cells --------------------------------------------------------------------------------------
 

@@ -1807,6 +1807,138 @@
    "state": "settled"
   },
   {
+   "id": "lying_thing.height",
+   "sees": "how high a thing lying on a room's floor stands (the heap and herb patch of what MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/ground_field.gd:stand_y",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/ground_items_view.gd",
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "surface_at\\(",
+     "paths": [
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/app/navigator.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.829 (the heap read ShapedRooms.surface_at(), shaped rooms only)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/ground_items_ground_smoke.gd (the markers' base against the TerrainSurface triangles and the land under them)",
+   "ticket": "FIX.829",
+   "state": "settled"
+  },
+  {
+   "id": "loot.take_command",
+   "sees": "what a take sends, off the floor (`get <thing>`, `get all`) or out of a container: one thing (`get <item> <container>`, the item named as MUME counts it, nothing where a grouped listing cannot say which namesake) or all (`get all[.word] <container>`), for a worn or carried bag and a corpse or chest lying here alike, from the room menu, the thing card and the inventory window's tabs",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/subject_verbs.gd:take_from",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/inventory_window.gd",
+    "src/runtime/features/container_view.gd",
+    "src/runtime/hud/thing_card.gd",
+    "src/runtime/hud/ground_loot.gd",
+    "src/runtime/session/loot_rows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"get (all)?[ .]?%s( %s)?\"|\"get ?(all\\.?)? ?\" ?\\+|\"get all\"",
+     "allow": [
+      "src/runtime/hud/subject_verbs.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.819"
+    }
+   ],
+   "guards": [
+    "tests/inventory_actions_smoke.gd",
+    "tests/containers_smoke.gd",
+    "tests/inventory_model_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_loot() (the commands a corpse tab's drags, its Get all and the Ground menu send)",
+   "ticket": "FIX.819",
+   "state": "settled"
+  },
+  {
+   "id": "link.edge_limits",
+   "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per frame), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/link_limits.gd:LinkLimits",
+   "record": "",
+   "readers": [
+    "src/runtime/session/websocket_transport.gd",
+    "src/runtime/session/core_transport.gd",
+    "src/runtime/session/protocol_decoder.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "inbound_buffer_size\\s*=|max_queued_packets\\s*=|get_partial_data\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/websocket_transport.gd",
+      "src/runtime/session/core_transport.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.824"
+    }
+   ],
+   "guards": [
+    "tests/protocol_decoder_smoke.gd",
+    "tests/link_frame_size_smoke.gd"
+   ],
+   "drawn_check": "tests/protocol_decoder_smoke.gd (a flood through both transports: at most a frame's budget a frame, every known package in order, the queue bounded)",
+   "ticket": "FIX.824",
+   "state": "settled"
+  },
+  {
+   "id": "link.package_valid",
+   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/protocol_decoder.gd:decode",
+   "record": "",
+   "readers": [
+    "src/runtime/session/mume_link.gd",
+    "src/runtime/session/package_router.gd",
+    "src/runtime/session/gmcp_values.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ProtocolDecoder\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/mume_link.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.825"
+    }
+   ],
+   "guards": [
+    "tests/protocol_decoder_smoke.gd",
+    "tests/protocol_smoke.gd"
+   ],
+   "drawn_check": "tests/protocol_decoder_smoke.gd (unknown names, wrong types, bad JSON, huge and deep bodies: none reaches a reader, each counted)",
+   "ticket": "FIX.825",
+   "state": "settled"
+  },
+  {
    "id": "figure.mount",
    "sees": "who rides what: a rider (the player's own character or anyone in the room) drawn seated on its mount, the mount carrying it, and on its feet again once off",
    "stage": "game runtime",
@@ -1830,6 +1962,123 @@
    ],
    "drawn_check": "tests/riding_smoke.gd (the rider measured seated at the mount's saddle point on the drawn figures, from MUME's live Room.Chars frames)",
    "ticket": "FIX.831",
+   "state": "settled"
+  },
+  {
+   "id": "figure.carried_light",
+   "sees": "the light the player's figure carries: an item used as light, or a light source held or on the belt, drawn as what it is (lantern, torch, staff, gem in its colour) where it is, glowing only while MUME's words say it gives light (lit; not snuffed, covered or out of oil); the trial's lantern only before any equipment listing",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/carried_light.gd:of",
+   "record": "",
+   "readers": [
+    "data/items/categories.json",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/bodies/body_props.gd",
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/data/item_classifier.gd",
+    "src/runtime/hud/equipment_doll.gd",
+    "src/runtime/world/room_occupants_bodies.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/carried_light_smoke.gd"
+   ],
+   "drawn_check": "tests/carried_light_smoke.gd (the carried light's mount counted on a built figure: one per listing, none for no light, kept through rebody)",
+   "ticket": "FIX.844",
+   "state": "settled"
+  },
+  {
+   "id": "room.light",
+   "sees": "how lit the character's room is by a light (the light pool around the figure): MUME's prompt light symbol alone (* sun, ! artificial light: anyone's in the room, ) moon, o dark), never what our figure carries; lit before any symbol (offline, the demo)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:lantern_need",
+   "record": "src/runtime/session/weather_state.gd",
+   "readers": [
+    "src/runtime/render/sky_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/carried_light_smoke.gd"
+   ],
+   "drawn_check": "tests/carried_light_smoke.gd (lantern_need() against each prompt symbol, by night and by day)",
+   "ticket": "FIX.844",
+   "state": "settled"
+  },
+  {
+   "id": "room.lying_things",
+   "sees": "what lies on the floor of the body's room: the room panel's things, the inventory's Ground drawer and the pile, changed at once by a get or drop MUME confirms",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/room_contents.gd:apply_item_event",
+   "record": "",
+   "readers": [
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/session/ground_items.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ground_items\\.(insert|remove_at|append|assign)\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/inventory.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.845 (the Ground list is made only from RoomContents' objects, in refresh_room_ground())"
+    }
+   ],
+   "guards": [
+    "tests/room_panel_ground_smoke.gd",
+    "tests/inventory_actions_smoke.gd"
+   ],
+   "drawn_check": "tests/room_panel_ground_smoke.gd (the room panel's drawn things list and the Ground drawer's toggle read after MUME's get and drop replies, same frame)",
+   "ticket": "FIX.845",
+   "state": "settled"
+  },
+  {
+   "id": "view.text",
+   "sees": "a text MUME sent to its viewer (MMapper.View.Text: `view <n>` at a board, `help -v`, a book, a mail): whole in the Transcript under its title, once, in the order it came; FEAT.467's reader opens it from the same signal (FIX.847)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/viewed_texts.gd:ViewedTexts",
+   "record": "",
+   "readers": [
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/viewed_texts_smoke.gd"
+   ],
+   "drawn_check": "tests/viewed_texts_smoke.gd (Main's lines: the header and every line of a board note and a help page between the terminal lines around them, once; the decoder drops one over the link's limit)",
+   "ticket": "FIX.847",
+   "state": "settled"
+  },
+  {
+   "id": "avatar.state",
+   "sees": "each avatar's state as the first item of its status row: the player's (leading the effects' row under the bars) and every group member's (after the name): standing, fighting (danger red), riding, resting, sleeping, incap, dead (held 90 s after a death is seen)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/avatar_state.gd:state",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/unit_frame.gd",
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/avatar_state_smoke.gd"
+   ],
+   "drawn_check": "tests/avatar_state_smoke.gd (the player's frame and two members' frames fed MUME's position words: the state each frame holds for its row's first item, fighting in the danger token, dead held 90 s then released)",
+   "ticket": "FEAT.477",
    "state": "settled"
   }
  ],

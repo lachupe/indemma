@@ -174,7 +174,7 @@ func run() -> void:
 	for entry: Array in AliasButtons.ICONS:
 		check(AliasButtons.icon_texture(str(entry[0])) != null, "icon %s loads" % entry[0])
 
-	check(app.hud.get("aliases") == null and not app.hud.equip.visible, "the HUD stands no alias row, nor the equipment placeholders")
+	check(app.hud.get("aliases") == null and app.hud.get("equip") == null, "the HUD stands no alias row, nor the equipment placeholders")
 
 	app.queue_free()
 	await settle(2)

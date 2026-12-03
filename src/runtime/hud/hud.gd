@@ -18,9 +18,9 @@ extends Node
 #   bottom middle the action block (the bottom bars: the twelve cells, in two rows of six where one does not fit; over
 #                 them the selected-variable line, the fight line and the door row; over that the followers' orders),
 #                 centred on the screen, clear of the log and the lower right
-#   bottom right  right-aligned, bottom up (round 3, the mockup): the system buttons (SystemButtons),
-#                 the modes as bare words (mood and spellcasting: ModeBadges.use_bare()), the figures "OB 60 · DB 42 · PB 55" (StatsBar), the troubles'
-#                 column up the right edge (EffectsStrip, ADR 0191) and the change notices over it
+#   bottom right  one container, StatusCorner, which lays out its own rows (bottom up: the system buttons, the modes,
+#                 a rule, the figures "OB 60 · DB 42 · PB 55", the troubles' column up the right edge, the change notices);
+#                 layout() gives it a region and reads back its top() and left()
 #   top center    capture and MMapper connection status
 #   top right     MUME game time, above the minimap
 #   free          important messages float over the world above the action block (FloatingMessages)
@@ -97,9 +97,10 @@ const MINIMAP_MAX: float = 300.0
 ## The expanded map occupies this share of both viewport dimensions.
 const LARGE_MAP_SHARE: float = 0.85
 const MARGIN: float = 12.0
-## The height of one row of the lower right (the figures, the effects, the switches), and the gap between rows.
-const STATUS_HEIGHT: float = HudStyle.HIT
-const STATUS_GUTTER: float = 4.0
+## The height of one row of the lower right (the figures, the effects, the switches), and the gap between rows: the
+## corner's own (StatusCorner).
+const STATUS_HEIGHT: float = StatusCorner.ROW
+const STATUS_GUTTER: float = StatusCorner.ROW_GAP
 ## Between the fight row and the followers' orders over it, and between the words over Flee and the orders.
 const ORDER_GAP: float = 4.0
 ## Between the minimap and the quick actions under it.
@@ -149,8 +150,8 @@ var frame := UnitFrame.new()
 ## The group's column under the player's frame (TODO 8.1 phase 2).
 var group := GroupFrames.new()
 ## The bottom bars above the bottom window (TODO 11.7): a band as wide as the window, as tall as its
-## tallest part, holding the left corner, the fight row in the middle and the right corner, each
-## placed by place_bars(). Hidden, taking no room, while all three are.
+## tallest part, holding the left corner and the fight row in the middle, each
+## placed by place_bars(). Hidden, taking no room, while both are.
 var bars := Control.new()
 ## Bottom left: the controls features add (add_skill()).
 var left_row := HBoxContainer.new()
@@ -188,16 +189,13 @@ var strip := QuickStrip.new()
 ## The door row (TODO 8.13 step 6): beside the fight line over the cells (selected_row), while the body's room has a
 ## door the client may name.
 var doors := DoorRow.new()
-## Bottom right: nothing stands there now; hidden, taking no room, while it is empty.
-var corner := VBoxContainer.new()
 ## The status line's middle, between the switches and the figures: the good spells as switches, the troubles at
 ## its right end (docs/current/hud-and-input.md, "Lower right: effects, modes and figures").
 var effects := EffectsStrip.new()
-var frame_effects := preload("res://src/runtime/hud/character_effects.gd").new()
+## The good effects' row under the player's bars: a child of the frame, which lays it out (UnitFrame.hold_effects()).
+var frame_effects := CharacterEffects.new()
 ## The status line's right group, flush right at the room panel's right edge: OB, DB, PB, mood, effort, alertness.
 var stats := StatsBar.new()
-## The faint darker strip behind the status line, across the whole width, while its cells show.
-var status_strip := ColorRect.new()
 ## Important messages floating on the left (the tells the player receives).
 var messages := FloatingMessages.new()
 ## layout() and place_sheet() as the layout signals ask them: once per frame, with a lap cap (LayoutOnce, FIX.818).
@@ -228,15 +226,9 @@ var marker := TargetMarker.new()
 ## Trading, Inn, Guild, …), the modes (mood, spellcasting, alertness, taken out of the stats row), OB/DB/PB (stats), the
 ## ongoing states (the effects strip), the switches, and over them the change notices ("Shield lost").
 var system := SystemButtons.new()
-## The equipment swap placeholders of round 3 (the mockup's "Sword | Shield | Travel gear"), retired: they never sent
-## anything, and the swaps are the player's own aliases on the alias row (FEAT.38's decision, 2026-10-15), which stands
-## in their place since the first live play-test (2026-10-16). Kept, hidden, for their tests and FEAT.38's later look.
-var equip := EquipButtons.new()
-## The thin rule between the modes and the alias row under them, as the mockup draws it over the equipment.
-var corner_rule := ColorRect.new()
-## The thin rule between OB/DB/PB and the modes' row under them, so that the two read as rows of their own (the user,
-## 2026-10-15).
-var stats_rule := ColorRect.new()
+## The lower right's one owner (StatusCorner): it holds the system strip, the modes, the figures, the troubles' column,
+## the change notices and, until a command row takes them, the mode letters, and lays them out.
+var status_corner := StatusCorner.new()
 ## The alias row of FEAT.46 stood here until FEAT.60 (2026-10-17): its buttons are cells of the action bar now
 ## (ActionBar.migrate()).
 ## MMapper's link and who drives, beside capture at the top.
@@ -310,13 +302,11 @@ func _init() -> void:
 	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left_row.name = "LeftCorner"
 	fight_row.name = "FightRow"
-	corner.name = "RightCorner"
-	for box: BoxContainer in [left_row, fight_row, corner]:
+	for box: BoxContainer in [left_row, fight_row]:
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_theme_constant_override("separation", 8 if box == fight_row else 4)
 		bars.add_child(box)
 	fight_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	corner.alignment = BoxContainer.ALIGNMENT_END
 	bars.add_child(orders)
 	orders.visibility_changed.connect(func() -> void:
 		refresh_skills()
@@ -368,17 +358,13 @@ func _init() -> void:
 	doors.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for part: Control in [skills, skill_buttons, target, spell_buttons, extra_buttons]:
 		part.size_flags_vertical = Control.SIZE_SHRINK_END
-	status_strip.name = "StatusStrip"
-	status_strip.color = Color(0.03, 0.05, 0.07, 0.78)
-	status_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	status_strip.visible = false
 	# Out of sight, and taking no room, while there is nothing in them.
 	skills.visible = false
 	for part: Control in [modes, skill_buttons, target, spell_buttons, extra_buttons, stats]:
 		part.visibility_changed.connect(func() -> void:
 			refresh_skills()
 			queue_layout())
-	for box: Control in [left_row, fight_row, corner]:
+	for box: Control in [left_row, fight_row]:
 		box.minimum_size_changed.connect(queue_layout)
 	refresh_skills()
 	# A right-click on the player's frame lists the group's members, to show a hidden one again.
@@ -398,18 +384,11 @@ func _ready() -> void:
 	# The frame first, so that everything added to the layer later draws over it: the transcript,
 	# the room panel and the left and side panels (the editor).
 	mode_row = stats.split_modes()
-	corner_rule.name = "CornerRule"
-	corner_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corner_rule.color = Color(HudStyle.EDGE, 0.45)
-	stats_rule.name = "StatsRule"
-	stats_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stats_rule.color = Color(HudStyle.EDGE, 0.3)
 	# Room and avatar occupy separate parts of the left column.
 	grounds.hud = self
-	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_strip, modes, effects, stats,
-			mode_row, notices, highlight_notice, corner_rule, stats_rule, equip, system]:
+	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice]:
 		base.add_child(control)
-	equip.visible = false
+	status_corner.hold(system, mode_row, stats, effects, modes, notices)
 	mode_row.visible = stats.visible
 	# The settings' cells are as wide as their words on the bare row (the play-test, 2026-10-16): a word that changes
 	# changes the row's width, which stands right-aligned.
@@ -417,7 +396,7 @@ func _ready() -> void:
 	stats.visibility_changed.connect(func() -> void:
 		mode_row.visible = stats.visible
 		queue_layout())
-	system.bind(menu.registry)
+	system.bind(menu.registry, func(command: String) -> String: return menu.bindings.hint(command) if menu.bindings != null else "")
 	# The collector's and the capture's words in the log's header are a developer's.
 	menu.registry.developer_changed.connect(func(on: bool) -> void:
 		if console != null:
@@ -430,7 +409,7 @@ func _ready() -> void:
 	frame.with_xp = false
 	frame.tooltip_text = ""
 	group.across = true
-	frame.add_child(frame_effects)
+	frame.hold_effects(frame_effects)
 	frame_effects.minimum_size_changed.connect(func() -> void: layout())
 	# The troubles' column grows and shrinks a row at a time; the notices over it move with it.
 	effects.minimum_size_changed.connect(func() -> void: layout())
@@ -738,8 +717,7 @@ func refresh_skills() -> void:
 	cell_row.visible = skill_buttons.visible or spell_buttons.visible
 	selected_row.visible = target.visible or doors.visible
 	fight_row.visible = any_visible(fight_row)
-	corner.visible = any_visible(corner)
-	bars.visible = left_row.visible or fight_row.visible or corner.visible or orders.visible or smart.visible or doors.visible
+	bars.visible = left_row.visible or fight_row.visible or orders.visible or smart.visible or doors.visible
 
 static func any_visible(box: Node) -> bool:
 	for child: Node in box.get_children():
@@ -782,8 +760,6 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	doors.bind(send, session_gate)
 	doors.chars = targets.chars if targets != null else null
 	variables.bind(targets, doors, session_gate)
-	equip.bind(icons, send, session_gate, func() -> String:
-		return targets.vitals.character if targets != null and targets.vitals != null else "")
 	# The smart panel presses what the fight line, the slots, the order row and the door row press.
 	smart.bind(self, targets, send, session_gate, group_state)
 	# The effects strip: the troubles from the live flags, the spells from the sheet's effects; a click on a spell
@@ -795,12 +771,12 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 		func(words: String) -> void: highlight_notice.add(words, HudStyle.ink(highlight_notice, &"warning").to_html(false)))
 
 ## The profile the player plays (ProfileStore.profile_opened): the group's pins, the slots' choices, the wimpy's share, the
-## spells' lengths and the equipment rows are kept in it. Bound once; a profile already open is taken in at once.
+## spells' lengths are kept in it. Bound once; a profile already open is taken in at once.
 func bind_profiles(store: ProfileStore) -> void:
 	if store == null:
 		return
 	var keepers: Array[Callable] = [group.open_profile, stats.badges.open_profile, skill_buttons.open_profile,
-			spell_buttons.open_profile, extra_buttons.open_profile, effects.open_profile, equip.open_profile]
+			spell_buttons.open_profile, extra_buttons.open_profile, effects.open_profile]
 	for keeper: Callable in keepers:
 		if not store.profile_opened.is_connected(keeper):
 			store.profile_opened.connect(keeper)
@@ -845,6 +821,14 @@ func set_map_large(on: bool) -> void:
 	layout()
 
 ## Puts everything where it belongs for a window of `size`, the current one by default.
+## Takes in the avatars' states (AvatarState, FEAT.477): the player's frame leads its status row with the player's, the
+## group's frames put each member's after the name.
+func bind_avatar(source: AvatarState) -> void:
+	var show := func() -> void: frame.set_state(source.player())
+	source.changed.connect(show)
+	show.call()
+	group.bind_avatar(source)
+
 func layout(size: Vector2 = Vector2.ZERO) -> void:
 	if size == Vector2.ZERO:
 		if not is_inside_tree():
@@ -866,10 +850,9 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 	# Open left panels stand next to one another from the left edge, from under the menu to over the
 	# log. They draw over the room and the player's frame, which are hidden while one is open.
-	# The player's frame is sized first: the log's highest reach stands under its foot (dock_limits()).
+	# The player's frame is laid out once, first, its good effects' row inside it: the log's highest reach stands under
+	# its foot (dock_limits()). Only its place depends on what follows.
 	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
-	var effects_first: Rect2 = frame.effects_rect()
-	frame.size.y = maxf(frame.size.y, effects_first.position.y + frame_effects.icon_height(effects_first.size.x) + UnitFrame.PAD)
 	frame_bottom = EDGE_PAD + frame.size.y
 	var height: float = dock_height(size)
 	var dock_top: float = dock_bottom() - height
@@ -896,15 +879,8 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	info.size = Vector2(room_width, room_height_now)
 	info.visible = free_left
 
-	# The player's frame in the top-left corner, with effects inside its bottom edge.
-	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
+	# The player's frame in the top-left corner.
 	frame.position = Vector2(frame_left() if free_left else left_edge + margin, EDGE_PAD)
-	var effects_at: Rect2 = frame.effects_rect()
-	frame_effects.position = effects_at.position
-	frame_effects.size = Vector2(effects_at.size.x, frame_effects.icon_height(effects_at.size.x))
-	frame.size.y = maxf(frame.size.y, frame_effects.get_rect().end.y + UnitFrame.PAD)
-	frame_bottom = maxf(frame_bottom, frame.get_rect().end.y)
-	frame_effects.refresh()
 	frame.visible = free_left
 	# A level-3 Highlight's notice: right of the frame (where it stands, also while open panels hide it), under the
 	# game time, short of the minimap.
@@ -929,69 +905,15 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	place_resize_grips(room_grips, info.get_rect(), false, info.visible)
 	place_resize_grips(log_grips, console.get_rect() if console != null else Rect2(), true, grip.visible)
 
-	# The lower right, right-aligned and bottom up: the system strip, the modes, OB/DB/PB, the ongoing states, the
-	# switches, and the change notices over them.
-	var right_edge: float = size.x - EDGE_PAD
-	var row_top: float = size.y - EDGE_PAD * 0.5 - STATUS_HEIGHT
-	status_strip.visible = false
+	# The lower right (StatusCorner): its rows on the right edge, standing on the bottom inset, the troubles' column
+	# reaching up to MARGIN under the minimap, at most CORNER_SHARE of the window wide.
 	var corner_width: float = clampf(size.x * CORNER_SHARE, 240.0, 420.0)
-	# Round 3 (the mockup, bottom up): the system buttons, the alias row (where the equipment buttons stood), a thin rule,
-	# the modes, the figures.
-	var system_size: Vector2 = system.get_combined_minimum_size()
-	var system_width: float = system_size.x
-	var system_height: float = maxf(STATUS_HEIGHT, system_size.y)
-	row_top = size.y - EDGE_PAD * 0.5 - system_height
-	system.position = Vector2(right_edge - system_width, row_top)
-	system.size = Vector2(system_width, system_height)
-	if system.visible:
-		row_top -= STATUS_GUTTER * 2.0
-	var modes_needed: float = mode_row.get_combined_minimum_size().x
-	var block_width: float = maxf(system_width, maxf(modes_needed, stats.get_combined_minimum_size().x))
-	corner_rule.position = Vector2(right_edge - block_width, row_top - 1.0)
-	corner_rule.size = Vector2(block_width, 1.0)
-	corner_rule.visible = false
-	row_top -= STATUS_GUTTER * 2.0 + STATUS_HEIGHT
-	# The modes: bare words, never named (ModeBadges.use_bare(); round 3).
-	mode_row.position = Vector2(right_edge - modes_needed, row_top)
-	mode_row.size = Vector2(modes_needed, STATUS_HEIGHT)
-	if mode_row.visible:
-		row_top -= STATUS_HEIGHT + STATUS_GUTTER
-	stats.fit(corner_width)
-	var stats_width: float = stats.get_combined_minimum_size().x
-	# A thin rule between the figures and the modes, a gutter either side of it.
-	stats_rule.visible = mode_row.visible and stats.visible
-	if stats_rule.visible:
-		var rule_width: float = maxf(modes_needed, stats_width)
-		stats_rule.position = Vector2(right_edge - rule_width, row_top + STATUS_HEIGHT - 1.0)
-		stats_rule.size = Vector2(rule_width, 1.0)
-		row_top -= STATUS_GUTTER + 1.0
-	stats.position = Vector2(right_edge - stats_width, row_top)
-	stats.size = Vector2(stats_width, STATUS_HEIGHT)
-	if stats.visible:
-		row_top -= STATUS_HEIGHT + STATUS_GUTTER
-	if stats.visible:
-		row_top -= STATUS_GUTTER * 3.0
-	# The troubles' column (ADR 0191): its foot where the status line stood, the newest trouble there, the column
-	# reaching up at most to the minimap's foot less the change notices' room over it.
-	var notice_height: float = EffectNotices.MOST * EffectNotices.CRITICAL_ROW
-	var column_top: float = map_corner.end.y + MARGIN
-	var column_foot: float = row_top + STATUS_HEIGHT
-	effects.size = Vector2(corner_width, maxf(column_foot - column_top, STATUS_HEIGHT))
-	effects.position = Vector2(right_edge - corner_width, column_foot - effects.size.y)
-	effects.max_rows = maxi(1, int((effects.size.y - notice_height + EffectsStrip.ROW_GAP) / (STATUS_HEIGHT + EffectsStrip.ROW_GAP)))
-	if effects.visible and effects.rows_used > 0:
-		row_top -= effects.column_height() + STATUS_GUTTER
-	# The switches stand here only until a command row takes them (attach()).
-	if modes.get_parent() == base:
-		var letters_width: float = modes.get_combined_minimum_size().x
-		modes.position = Vector2(right_edge - letters_width, row_top)
-		modes.size = Vector2(letters_width, STATUS_HEIGHT)
-		if modes.visible:
-			row_top -= STATUS_HEIGHT + STATUS_GUTTER
-	notices.position = Vector2(right_edge - corner_width, row_top + STATUS_HEIGHT - notice_height)
-	notices.size = Vector2(corner_width, notice_height)
-	var corner_left: float = right_edge - maxf(maxf(corner_width, modes_needed if mode_row.visible else 0.0), maxf(stats_width, system_width))
-	var corner_top: float = notices.position.y
+	var corner_floor: float = map_corner.end.y + MARGIN
+	status_corner.size = size
+	status_corner.place(Rect2(size.x - EDGE_PAD - corner_width, corner_floor, corner_width,
+		maxf(size.y - BOTTOM_INSET - corner_floor, 0.0)))
+	var corner_left: float = status_corner.left()
+	var corner_top: float = status_corner.top()
 
 	# The action block in the middle of the screen, standing on the bottom inset, clear of the log and the corner.
 	var bar_left: float = log_right + margin
@@ -1051,16 +973,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 	crosshair.centre_on(size * 0.5)
 	var top_band: float = maxf(frame.get_rect().end.y if frame.visible else EDGE_PAD, map_corner.end.y)
-	# The world's free part ends over the action block at rest, the cells and one selected-variable line, whether the
-	# bars show or not and however tall a fight makes them: the camera frames by it, and a target picked (the line
-	# appearing) must not reframe the scene and close a card opened on it (ThingCard.stale()).
-	var rows: float = 2.0 if cell_row.vertical else 1.0
-	if extra_buttons.visible:
-		rows += 1.0
-	var resting: float = rows * ActionButtons.CELL_SIZE + (rows - 1.0) * ActionButtons.CELL_GAP + SELECTED_LINE + VARIABLES_LINE
-	var free_bottom: float = size.y - BOTTOM_INSET - resting
+	# The world's free part ends over the action block at rest (action_rest_top()): the camera frames by it.
+	var free_bottom: float = action_rest_top()
+	# The lower panels' top for a full dialog: the quick strip counted where it stands over the block at rest, so that a
+	# fight growing the block does not move an open dialog (A3).
 	lower_top = size.y - BOTTOM_INSET
-	for top: float in [dock_top if console != null and console.visible else lower_top, strip_top, corner_top]:
+	var strip_rest: float = free_bottom - STRIP_GAP - QuickStrip.HEIGHT
+	for top: float in [dock_top if console != null and console.visible else lower_top, strip_rest, corner_top]:
 		lower_top = minf(lower_top, top)
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
 	grounds.refresh()
@@ -1068,44 +987,120 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	windows.place_all()
 	laid_out.emit()
 
-## Where the one sheet may stand (P7, FEAT.25): right of the room info panel, which no window covers (the user,
-## 2026-10-16), and of any open left panel, under the menu. Above the log where the sheet fits there, else beside it
-## down to the bottom; left of the minimap where it fits there, else on to the right edge (the minimap stays above it,
-## on its own layer). `room` is the room panel's rect, `left_edge` where the open left panels end, `log` the log's
-## rect (empty where it is hidden), `wanted` the sheet's own size.
-static func sheet_region(size: Vector2, room: Rect2, left_edge: float, top: float, log: Rect2, map: Rect2, wanted: Vector2) -> Rect2:
+## Where the one sheet may stand (P7, FEAT.25): right of the room info panel where one is given, and of any open left
+## panel, under the menu. Above the log where the sheet fits there, else beside it down to the bottom. Over the minimap
+## where it needs the room (the user, 2026-12-03: "Dialogs may cover minimap"). `size` is the screen less the loading
+## line's band (window_floor()), `room` the room panel's rect, `left_edge` where the open left panels end, `log` the
+## log's rect (empty where it is hidden), `wanted` the sheet's own size.
+static func sheet_region(size: Vector2, room: Rect2, left_edge: float, top: float, log: Rect2, wanted: Vector2) -> Rect2:
 	var left: float = maxf(room.end.x if room.has_area() else 0.0, left_edge) + MARGIN
-	var right: float = map.position.x - MARGIN if map.has_area() else size.x - MARGIN
-	if right - left < wanted.x:
-		right = size.x - MARGIN
 	var bottom: float = (log.position.y if log.has_area() else size.y) - MARGIN
-	if bottom - top < wanted.y and log.has_area():
+	var area := Rect2(left, top, maxf(size.x - MARGIN - left, 0.0), maxf(bottom - top, 0.0))
+	if area.size.y < wanted.y and log.has_area():
 		# Too tall for the room above the log: beside it, down to the bottom edge.
 		left = maxf(left, log.end.x + MARGIN)
-		bottom = size.y - MARGIN
-	return Rect2(left, top, maxf(right - left, 0.0), maxf(bottom - top, 0.0))
+		area = Rect2(left, top, maxf(size.x - MARGIN - left, 0.0), maxf(size.y - MARGIN - top, 0.0))
+	return area
 
-func place_sheet() -> void:
-	if sheet == null:
-		return
-	HudStyle.window_type(sheet)
-	# The pages lay themselves out by the width beside the room panel first (the inventory's wide or narrow, FEAT.434).
-	sheet.fit_width(dialog_region().size.x)
-	var wanted: Vector2 = sheet.get_combined_minimum_size()
-	var placed: Rect2 = SheetHost.place_in(dialog_region(wanted), wanted)
-	sheet.position = placed.position
-	sheet.size = placed.size
+## Where the action block begins at rest: the cells (one row or two, and the extra row while it shows) and one
+## selected-variable line and the variables line over them, standing on the bottom inset; whether the bars show or not
+## and however tall a fight, a target, the followers' orders or the smart panel make them. The one answer to "where does
+## the lower block begin" (the review of 2026-12-03, A3): the camera's free_rect ends here (a target picked must not
+## reframe the scene and close a card opened on it, ThingCard.stale()), and so does every window (window_floor()), so an
+## open window does not move when a fight starts. In a fight the fight line may lie under a tall window's foot: the
+## window is the player's own choice.
+func action_rest_top() -> float:
+	var rows: float = 2.0 if cell_row.vertical else 1.0
+	if extra_buttons.visible:
+		rows += 1.0
+	var resting: float = rows * ActionButtons.CELL_SIZE + (rows - 1.0) * ActionButtons.CELL_GAP + SELECTED_LINE + VARIABLES_LINE
+	return screen.y - BOTTOM_INSET - resting
 
-## Where a window may stand that must not cover the room info panel (the sheet's region, sheet_region()): right of
-## the room panel and any open left panel, under the menu, above the log where `wanted` fits there. The Log &
-## Transcript settings (FEAT.57) stand in it too.
-func dialog_region(wanted: Vector2 = Vector2.ZERO) -> Rect2:
-	var left_edge: float = 0.0
+## Where windows end at the bottom: the screen's bottom edge, the loading line's top while it shows (its band,
+## WindowPlace.bottom_band(), before play and in play alike), the action block at rest (action_rest_top()) while the
+## bars show, and the lower right's fixed rows (StatusCorner.rest_top(): the figures, the modes, the system buttons)
+## while the corner shows. Resting values only: nothing a fight, a target or a trouble brings moves a window. Every
+## window region stops here.
+func window_floor() -> float:
+	var bottom: float = screen.y - WindowPlace.bottom_band()
+	if bars.is_visible_in_tree():
+		bottom = minf(bottom, action_rest_top())
+	if status_corner.is_visible_in_tree():
+		bottom = minf(bottom, status_corner.rest_top())
+	return bottom
+
+## Where windows begin at the left (ADR 0235; the user, 2026-12-03: "Let inventory dialog take more space. Allow all
+## dialogs to take space up to avatars HP bars."): right of the player's frame (the avatar and its HP bars) and of the
+## group's column beside it, and of any open left panel. The room info panel no longer bounds a window. Every window
+## region begins here.
+func window_left() -> float:
+	var left: float = 0.0
 	for panel: Control in left_side:
 		if panel.visible:
-			left_edge = maxf(left_edge, panel.get_rect().end.x)
+			left = maxf(left, panel.get_rect().end.x)
+	if frame.visible:
+		left = maxf(left, frame.get_rect().end.x)
+	var members: Rect2 = group_rect()
+	if members.has_area() and not group.across:
+		left = maxf(left, members.end.x)
+	return left
+
+## Where the group's member frames stand while they show (their union), else empty.
+func group_rect() -> Rect2:
+	if not group.is_visible_in_tree():
+		return Rect2()
+	var union := Rect2()
+	for part: Node in group.get_children():
+		var card := part as Control
+		if card == null or not card.visible or not card.get_rect().has_area():
+			continue
+		var at := Rect2(group.position + card.position, card.size)
+		union = at if not union.has_area() else union.merge(at)
+	return union
+
+## The window area (ADR 0235): right of the player's frame (window_left()), under the menu (window_top()), above
+## window_floor(), over the log and the minimap (the user, 2026-12-03: "Dialogs may cover minimap"). `over_roster`: from
+## under the menu's row, over a group's roster (window_top()).
+func window_area(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
+	return sheet_region(Vector2(screen.x, window_floor()), Rect2(), window_left(), window_top(over_roster), Rect2(), wanted)
+
+## `placed` kept above window_floor(): a window taller than any room it has never runs under the loading line, the
+## action bar or the lower right; it stands higher, over the menu's row up to the screen's top edge. WindowPlace.place()
+## and place_sheet() end here.
+func above_floor(placed: Rect2) -> Rect2:
+	var floor_y: float = window_floor() - MARGIN
+	if placed.end.y <= floor_y:
+		return placed
+	return Rect2(Vector2(placed.position.x, maxf(floor_y - placed.size.y, 0.0)), placed.size)
+
+## The sheet (the inventory, the character sheet) fills the most of the window area (ADR 0235), placed by the one
+## window placer (WindowPlace.fill()), which shortens its scrolling bodies to the room as for every window.
+func place_sheet() -> void:
+	if sheet != null:
+		windows.fill(sheet)
+
+## Where a window stands (the sheet's region too, sheet_region()), in the window area (ADR 0235): right of the player's
+## frame and any open left panel (window_left()), under the menu (window_top()), above window_floor(), above the log
+## where `wanted` fits there, over the minimap where it needs the room.
+func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	var log: Rect2 = console.get_rect() if console != null and console.visible and log_layer.visible else Rect2()
-	return sheet_region(screen, room_panel_rect(), left_edge, maxf(MARGIN, menu.get_rect().end.y + 2.0), log, shown_map(), wanted)
+	return sheet_region(Vector2(screen.x, window_floor()), Rect2(), window_left(), window_top(over_roster), log, wanted)
+
+## Where windows begin at the top: under the menu's row (the game time, the corner glyphs; FIX.452), and under the
+## group's roster where it runs across the top. `over_roster`: under the menu's row only, for a window that cannot stand
+## whole under the roster (WindowPlace.place(): it covers the roster's lower rows, never the HP bars or the action
+## block; the review of 2026-12-03, A4, its recommendation for the user's question U4, pending).
+func window_top(over_roster: bool = false) -> float:
+	var top: float = maxf(MARGIN, menu.get_rect().end.y + 2.0)
+	var members: Rect2 = group_rect()
+	if members.has_area() and group.across and not over_roster:
+		# The group's roster across the top: windows stand under it.
+		top = maxf(top, members.end.y + MARGIN)
+	return top
+
+## Whether a group's roster runs across the top, under the menu's row: window_top() differs over it.
+func roster_across() -> bool:
+	return window_top(true) < window_top()
 
 ## The minimap's corner while it shows, else empty.
 func shown_map() -> Rect2:
@@ -1115,25 +1110,22 @@ func shown_map() -> Rect2:
 func room_panel_rect() -> Rect2:
 	return info.get_rect() if info.visible and base.visible else Rect2()
 
-## Where a full-size dialog stands (FEAT.57's Log & Transcript settings): all of the free area, from the right of the
-## room info panel and any open left panel (the room panel is never covered) and under the menu, to the right edge, down
-## to the top of the lower panels (lower_top). dialog_region() stays the sheet's.
+## Where a full-size dialog stands (FEAT.57's Log & Transcript settings): all of the window area (ADR 0235), from the
+## right of the player's frame and any open left panel (window_left()) and under the menu, to the right edge, down to
+## the top of the lower panels (lower_top) and window_floor(). dialog_region() stays the sheet's.
+## Over the minimap too (the user, 2026-12-03: "Dialogs may cover minimap").
 func full_dialog_region() -> Rect2:
-	var left: float = MARGIN
-	for panel: Control in left_side:
-		if panel.visible:
-			left = maxf(left, panel.get_rect().end.x + MARGIN)
-	if info.visible:
-		left = maxf(left, info.get_rect().end.x + MARGIN)
-	var top: float = maxf(MARGIN, menu.get_rect().end.y + 2.0)  # under the corner row's HIT-high glyphs (FIX.452)
-	return Rect2(left, top, maxf(screen.x - MARGIN - left, 0.0), maxf(lower_top - MARGIN - top, 0.0))
+	var left: float = maxf(MARGIN, window_left() + MARGIN)
+	var top: float = window_top()
+	var area := Rect2(left, top, maxf(screen.x - MARGIN - left, 0.0), maxf(minf(lower_top, window_floor()) - MARGIN - top, 0.0))
+	return area
 
 ## Where the Settings window stands (SettingsWindow): full_dialog_region() taken down over the lower panels to the
 ## screen's bottom edge (the user, 2026-10-21: "make the setting dialog bigger vertically"; the Graphics tab had grown
-## to twelve rows). The room info panel is still never covered.
+## to twelve rows), above window_floor(), in the window area (ADR 0235).
 func settings_region() -> Rect2:
 	var area: Rect2 = full_dialog_region()
-	area.size.y = maxf(screen.y - MARGIN - area.position.y, 0.0)
+	area.size.y = maxf(window_floor() - MARGIN - area.position.y, 0.0)
 	return area
 
 ## Takes `panel` in as a page of the one sheet, called `title`, its tab placed by `order`; `open` opens it (its
@@ -1151,7 +1143,7 @@ func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 
 				_sheet_once.request())
 	sheet.add_page(title, panel, open, order)
 
-## Places the three parts of the bottom bars in a band `width` wide, the fight row centred on `middle`
+## Places the two parts of the bottom bars in a band `width` wide, the fight row centred on `middle`
 ## (clear of the corners), each standing on the band's bottom; returns the band's height. The fight row (HUD v1,
 ## docs/specs/hud-v1.md §2, §9, §11) is the selected-variable line over the cells; the fight line wraps within the room
 ## symmetric about `middle` (or the cells' width), so the cells hold still whatever it holds (FIX.455; fit_fight_row()): the cells in one row where they fit, else two rows
@@ -1165,13 +1157,12 @@ func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 
 ## not move when a fight begins: none is added where the cells stand taller than the fight line by as much.
 func place_bars(width: float, middle: float) -> float:
 	var left_size: Vector2 = left_row.get_combined_minimum_size()
-	var corner_size: Vector2 = corner.get_combined_minimum_size()
 	var least: float = left_size.x + 12.0 if left_row.visible else 0.0
-	var most: float = width - corner_size.x - 12.0 if corner.visible else width
+	var most: float = width
 	var fight_width: float = fit_fight_row(maxf(most - least, 0.0), 2.0 * minf(middle - least, most - middle))
 	var fight_size := Vector2(fight_width, fight_row.get_combined_minimum_size().y)
 	var height: float = 0.0
-	for box: Control in [left_row, fight_row, corner]:
+	for box: Control in [left_row, fight_row]:
 		if box.visible:
 			height = maxf(height, box.get_combined_minimum_size().y)
 	if orders.visible or smart.visible:
@@ -1181,9 +1172,9 @@ func place_bars(width: float, middle: float) -> float:
 			var above: float = maxf(fight_size.y - line, 0.0) if skill_buttons.visible or spell_buttons.visible else 0.0
 			gap = maxf(gap, target.escape.get_combined_minimum_size().y + ORDER_GAP - above)
 		var order_lift: float = (fight_size.y if fight_row.visible else 0.0) + gap
-		# Clear of a corner only where the two overlap in height: the bag is lower than the row stands.
+		# Clear of the left corner only where the two overlap in height: the bag is lower than the row stands.
 		var row_least: float = left_size.x + 12.0 if left_row.visible and left_size.y > order_lift else 0.0
-		var row_most: float = width - corner_size.x - 12.0 if corner.visible and corner_size.y > order_lift else width
+		var row_most: float = width
 		var smart_size: Vector2 = smart.get_combined_minimum_size() if smart.visible else Vector2.ZERO
 		var smart_left: float = clampf(middle - width * SMART_REACH, row_least, maxf(row_least, row_most - smart_size.x))
 		var taken: float = smart_size.x + SMART_GAP if smart.visible else 0.0
@@ -1211,8 +1202,6 @@ func place_bars(width: float, middle: float) -> float:
 				orders.position.y = height - order_over - orders.size.y
 	left_row.size = left_size
 	left_row.position = Vector2(0.0, height - left_size.y)
-	corner.size = corner_size
-	corner.position = Vector2(width - corner_size.x, height - corner_size.y)
 	fight_row.size = fight_size
 	fight_row.position = Vector2(clampf(middle - fight_size.x * 0.5, least, maxf(least, most - fight_size.x)), height - fight_size.y)
 	bars.size = Vector2(width, height)

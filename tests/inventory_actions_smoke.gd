@@ -113,6 +113,7 @@ func run() -> void:
 	check_oil()
 	check_shop()
 	check_more_actions()
+	await check_loot()
 	app.queue_free()
 	await settle(2)
 	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
@@ -428,9 +429,10 @@ func check_shop() -> void:
 	trade.open_shop("Angdil")
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.list", "status": "done"})
 	trade.shop.show_tab("yours")
-	check(trade.shop.yours_controls.has("helm") and (trade.shop.yours_controls["helm"]["value_button"] as Button).text == "Offer",
+	trade.shop.pick_yours("helm")
+	check(trade.shop.yours_controls.has("helm") and trade.shop.offer_button.text == "Offer" and not trade.shop.offer_button.disabled,
 		"Yours has Offer: %s" % [trade.shop.yours_controls.keys()])
-	(trade.shop.yours_controls["helm"]["value_button"] as Button).pressed.emit()
+	trade.shop.offer_button.pressed.emit()
 	check((trade_requests().back()[1] as Dictionary).get("action") == "shop.value", "the shop's Offer asks for shop.value")
 	feed("MMapper.Shop.Deal", {"kind": "value", "keeper": "Angdil", "item": "helm", "request": trade.state.current, "said": "Two silver, no more.", "amountCopper": 200})
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.value", "status": "done"})
@@ -474,3 +476,188 @@ func check_more_actions() -> void:
 	check(menu_has("Empty") and not menu_enabled("Empty") and menu_enabled("Open"), "an MMapper before version 7: Empty is off, Open on")
 	inventory.window.context_menu.hide()
 	state(0)
+
+# -- FIX.819: looting from the window --------------------------------------------------------------
+# A corpse lying here has Look in and Get all in the Ground drawer's menu; Look in opens its tab and asks for it; its
+# listing (MMapper.Char.Container where "here", kept by RoomContents) fills the tab; a row dragged to the carried list
+# sends `get <item> <corpse>` (the room menu's builder, SubjectVerbs.take_from()), onto the figure the get and then the
+# wear the cell asks for; Get all on the tab and in the Ground menu `get all <corpse>`; a thing on the ground onto the
+# figure: get, then wield. In a fight, with the ground's listing stale, a pickup goes at once by the Ground list's own
+# word, and MUME's reply keeps the list right for the next one.
+
+const CORPSE_TAB: String = "room|corpse"
+var fighting: bool = false
+var said: int = 0
+
+func check_loot() -> void:
+	inventory.ctx.session.readers.room_contents.listen(link)
+	inventory.ctx.session.gate.room_fight_source = func() -> bool: return fighting
+	state(7)
+	wear([])
+	carry([])
+	inventory.window.show()
+	inventory.set_process(false)
+	room()
+	inventory.window.refresh()
+	await settle()
+	check_corpse()
+	check_figure()
+	check_get_all()
+	check_ground_in_fight()
+	state(0)
+
+## The commands sent since the last call.
+func fresh() -> Array[String]:
+	var new: Array[String] = link.sent.slice(said)
+	said = link.sent.size()
+	return new
+
+## MMapper's confirmation of the command in flight, with MUME's replies.
+func confirm(id: String, replies: Array = []) -> void:
+	feed("MMapper.Char.Command", {"id": id, "command": inventory.operations.command, "status": "pending"})
+	for reply: Dictionary in replies:
+		feed("MMapper.Char.Item", reply)
+	feed("MMapper.Char.Command", {"id": id, "status": "observed", "replies": replies})
+
+func room() -> void:
+	feed("MMapper.Room.Contents", {"serverId": 1, "seen": true, "entered": true, "objects": [
+		{"index": 0, "name": "the corpse of an orc", "line": "The corpse of an orc is lying here.", "count": 1,
+			"container": true, "keyword": "corpse", "target": "corpse"},
+		{"index": 1, "name": "a long sword", "line": "A long sword lies here.", "count": 1},
+		{"index": 2, "name": "a long sword", "line": "A long sword lies here.", "count": 1},
+		{"index": 3, "name": "a metal helmet", "line": "A metal helmet lies here.", "count": 1}]})
+
+func corpse_listing() -> void:
+	feed("MMapper.Char.Container", {"keyword": "corpse", "where": "here", "closed": false, "target": "corpse",
+		"listingMode": "separate", "contentsKnown": true, "items": [
+			{"name": "a gold ring", "count": 1, "text": "a gold ring"},
+			{"name": "a silver ring", "count": 1, "text": "a silver ring"}]})
+
+func drag(source: Dictionary, target: Dictionary) -> Array[String]:
+	var data: Dictionary = source.duplicate(true)
+	data["kind"] = "mume_item"
+	fresh()
+	if inventory.window.can_transfer(data, target):
+		inventory.window.transfer(data, target)
+	return fresh()
+
+func ground_row(index: int) -> Dictionary:
+	return {"role": "ground", "index": index, "name": str(inventory.window.ground_items[index].get("name", ""))}
+
+func corpse_row(index: int) -> Dictionary:
+	var listed: Array = inventory.model.contents_of(CORPSE_TAB).get("items", [])
+	return {"role": "container", "tab": CORPSE_TAB, "index": index, "name": str(listed[index].get("name", "")) if index < listed.size() else ""}
+
+func usable_id(label: String) -> int:
+	var menu: PopupMenu = inventory.window.context_menu
+	for i: int in range(menu.item_count):
+		if menu.get_item_text(i) == label and not menu.is_item_disabled(i):
+			return menu.get_item_id(i)
+	return -1
+
+## Chooses `label` in the Ground row's menu; the commands it sent.
+func choose_on_ground(index: int, label: String) -> Array[String]:
+	inventory.window.select_item(inventory.window.cell_for("ground", index))
+	inventory.window.show_actions_menu()
+	var id: int = usable_id(label)
+	inventory.window.context_menu.hide()
+	fresh()
+	if id >= 100:
+		inventory.window.run_quick_action(id - 100)
+	return fresh()
+
+## The corpse in the Ground drawer: Look in opens its tab, its listing fills it, a row to the carried list is a get.
+func check_corpse() -> void:
+	var window: Variant = inventory.window
+	check(window.ground_items.size() == 4 and bool(window.ground_items[0].get("container", false)), "the corpse lies in the Ground drawer")
+	check(choose_on_ground(0, "Look in") == ["examine corpse"], "Look in on the corpse asks for it by its target")
+	check(window.shown_tab == CORPSE_TAB and window.tab_title(inventory.model.tab_of(CORPSE_TAB)) == "Corpse",
+		"and its tab, Corpse, stands open: %s" % window.shown_tab)
+	confirm("look")
+	corpse_listing()
+	await_deferred()
+	var listed: Array = inventory.model.contents_of(CORPSE_TAB).get("items", [])
+	check(listed.size() == 2 and str(listed[1].get("name")) == "a silver ring", "the corpse's listing (where here) fills its tab: %s" % [listed])
+	check(drag(corpse_row(1), {"role": "inventory", "index": -1}) == ["get 2.ring corpse"],
+		"a row dragged to the carried list is taken from the corpse, numbered as MUME counts")
+	inventory.operations.cancel()
+	# A get clears what RoomContents knows of the corpse; the tab stays, with what it was last seen to hold.
+	feed("MMapper.Char.Item", {"action": "get", "item": "a silver ring", "container": "the corpse of an orc"})
+	check(not inventory.model.tab_of(CORPSE_TAB).is_empty(), "the corpse's tab stays after a get from it")
+
+func await_deferred() -> void:
+	# The tab follows RoomContents a frame later (it may hear the listing after CharItems).
+	inventory.refresh_room_tabs()
+
+## A corpse's row and a ground thing dropped on the figure: get first, then the wear or wield the cell asks for.
+func check_figure() -> void:
+	corpse_listing()
+	await_deferred()
+	var first: Array[String] = drag(corpse_row(0), {"role": "equipment", "slot": "finger"})
+	check(first == ["get ring corpse"], "a corpse's ring onto the figure's finger is first got: %s" % [first])
+	confirm("get-ring", [{"action": "get", "item": "a gold ring", "container": "the corpse of an orc"}])
+	check(fresh() == ["equipment"], "then the equipment is read")
+	confirm("eq")
+	feed("MMapper.Char.Equipment", {"owner": "you", "items": []})
+	check(fresh() == ["inventory"], "and the carried list")
+	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [{"name": "a gold ring", "count": 1, "text": "a gold ring"}]})
+	confirm("inv")
+	check(fresh() == ["wear ring finger"], "then it is worn where it was dropped")
+	confirm("wear", [{"action": "wear", "item": "a gold ring", "slot": "finger"}])
+	check(not inventory.operations.active, "the move is done")
+	# The doll's own drop path, as a drag onto the figure arrives (EquipmentDoll.figure_cell()).
+	var doll: Variant = inventory.window.doll
+	var data: Dictionary = ground_row(1)
+	data["kind"] = "mume_item"
+	fresh()
+	var cell: Control = doll.figure_cell(data)
+	check(cell != null and inventory.window.can_drop(cell, data), "the figure takes a sword from the ground")
+	if cell != null:
+		inventory.window.drop(cell, data)
+	check(fresh() == ["get sword"], "a sword on the ground dropped on the figure is first picked up")
+	confirm("get-sword", [{"action": "get", "item": "a long sword"}])
+	check(fresh() == ["equipment"], "then the equipment is read")
+	confirm("eq2")
+	check(fresh() == ["inventory"], "and the carried list")
+	feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [{"name": "a long sword", "count": 1, "text": "a long sword"}]})
+	confirm("inv2")
+	var last: Array[String] = fresh()
+	check(last.size() == 1 and last[0].begins_with("wield sword"), "then wielded: %s" % [last])
+	inventory.operations.cancel()
+
+## Get all: on the corpse's tab, and in the Ground drawer's menu on it.
+func check_get_all() -> void:
+	corpse_listing()
+	await_deferred()
+	inventory.operations.cancel()
+	fresh()
+	check(inventory.get_all(CORPSE_TAB) and fresh() == ["get all corpse"], "Get all on the corpse's tab")
+	inventory.operations.cancel()
+	# A recovery still waiting (the fight holds the window's own reads) does not hold the player's Get all.
+	inventory.schedule_recovery("after a move")
+	check(inventory.get_all(CORPSE_TAB) and fresh() == ["get all corpse"],
+		"nor does a refresh still waiting")
+	inventory.operations.cancel()
+	check(choose_on_ground(0, "Get all") == ["get all corpse"], "and Get all in the Ground drawer's menu on the corpse")
+	inventory.operations.cancel()
+
+## In a fight, with the ground's listing stale: pickups go at once, and MUME's replies keep the Ground list right.
+func check_ground_in_fight() -> void:
+	room()
+	fighting = true
+	check(inventory.ctx.session.gate.fight_in_room() and not inventory.may_speak(), "(a fight: the window's own reads wait)")
+	# A refusal leaves the ground's listing stale (the window would look again once it may).
+	feed("MMapper.Char.Item", {"action": "refused", "text": "You can't carry that much weight."})
+	var first: Array[String] = drag(ground_row(2), {"role": "inventory", "index": -1})
+	check(first == ["get 2.sword"], "the second sword is picked up at once, in a fight: %s" % [first])
+	confirm("get-2", [{"action": "get", "item": "a long sword"}])
+	check(inventory.window.ground_items.size() == 3, "MUME's reply takes it off the Ground list")
+	check(not inventory.request_ground(), "(no room listing is asked for in the fight)")
+	var next: Array[String] = drag(ground_row(1), {"role": "inventory", "index": -1})
+	check(next == ["get sword"], "the next pickup goes at once too, named as the list is now: %s" % [next])
+	confirm("get-1", [{"action": "get", "item": "a long sword"}])
+	check(drag(ground_row(1), {"role": "inventory", "index": -1}) == ["get helmet"], "and the helmet after it")
+	inventory.operations.cancel()
+	check(choose_on_ground(0, "Look in") == ["examine corpse"], "the player's Look in goes in a fight")
+	inventory.operations.cancel()
+	fighting = false

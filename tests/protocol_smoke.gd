@@ -34,8 +34,6 @@ func check_unique() -> void:
 	var untyped: PackedStringArray = []
 	for name: String in constants:
 		var value: Variant = constants[name]
-		if name in ["MAX_FRAME_BYTES", "MAX_QUEUED_FRAMES"]:
-			continue # the link's limits, numbers (FIX.311), not names
 		if not value is String or (value as String).is_empty():
 			untyped.append(name)
 			continue

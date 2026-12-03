@@ -72,7 +72,7 @@ func set_side(bearer_side: String) -> void:
 	side = bearer_side
 	hang_weapons()
 
-## Takes what the figure holds in its other hand, or "" for nothing. A light stays attach_accessory()'s.
+## Takes what the figure holds in its other hand, or "" for nothing. A light is CarriedLight's (EntityView.set_carried_light()).
 func set_offhand(name: String) -> void:
 	if name == offhand_name:
 		return

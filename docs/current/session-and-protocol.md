@@ -43,8 +43,22 @@ not copy them. Why Gags run in the client is [ADR 0001](../adr/0001-gags-in-a-cl
 
 MMapper keeps the MUME connection, telnet, GMCP and parsing; the map is Indemma's own (ADR 0169), and `MumeLink` is
 not a MUD client. Each package is
-`Package.Name <optional json>`; a malformed payload is warned and dropped. On open it sends
+`Package.Name <optional json>`. On open it sends
 `Core.Hello` and `Core.Supports.Set` (`MODULES`), and MMapper replays its state, so a late attach waits for nothing.
+
+**The edge (ADR 0223).** Every package, from either transport, passes the link's one decoder (`ProtocolDecoder`, at
+`MumeLink.receive_package`) before any reader sees it: its name must be known (a `Protocol` constant, or a package of
+MMapper's own table `data/protocol/protocol_vocab.json`, so a package MMapper adds goes through once the table has
+it), its body at most `LinkLimits.MAX_MESSAGE_BYTES`, valid JSON, at most `MAX_DEPTH` deep, and of the package's shape
+(`ProtocolDecoder.SHAPES`: the top value's type, the types of the fields readers read, a list's entries; a null in such
+a field is taken out, so `.get(field, default)` gives the default). Anything else is dropped and counted by kind
+(`link.decoder.drops`; unknown names by name too, bounded), with one warning per kind and then at most one every 30 s.
+The router and `GmcpValues` keep entries for known names only. Both transports hand the readers at most
+`LinkLimits.PACKAGES_PER_FRAME` packages and `BYTES_PER_FRAME` bytes a frame (at least one), the rest in order next
+frame: the WebSocket leaves them in Godot's bounded socket buffer (lossless; a full buffer holds MMapper back), the
+core in its own queue, reading MUME at most `MUD_BYTES_PER_FRAME` a frame and nothing while more than `QUEUE_LOW` wait;
+over `QUEUE_CAP` the oldest packages not in `LinkLimits.ESSENTIAL` (the state packages MMapper replays) are dropped
+and counted. Every number lives in `LinkLimits` (src/runtime/session/link_limits.gd), with the reason for each.
 
 ### Two transports
 
@@ -336,7 +350,8 @@ Talking to MUME is MMapper's ([spec §34](../specs/mmapper_frontend_protocol_spe
 request out at a time, none while observing, the link down, or `gate` says no (a pass phrase, a fight). MMapper
 answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed, cancelled) and the readers'
 packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
-`Char.Trophies`, `View.Text` (kept as a Stub). Nothing is asked until `MMapper.Session.State` says `trade`; an
+`Char.Trophies`. MUME's viewer (`View.Text`, spec 34.5) is not TradeState's: ViewedTexts
+(`src/runtime/session/viewed_texts.gd`, FIX.847) writes each viewed text whole into the Transcript under its title. Nothing is asked until `MMapper.Session.State` says `trade`; an
 action refused `unsupported` disables its button. No first answer in 10 s, or 60 s quiet, gives a request up.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.
