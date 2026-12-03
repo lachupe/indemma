@@ -38,16 +38,35 @@ kept through rebody). quick_gate.
 
 ## Decisions and evidence
 
-- The light pool (MapLighting.lantern_need(), FEAT.373's trial light wherever the sun does not make one needless) is a separate thing and is
-  kept as it is (the coordinator's reading). Open for the user: should the pool also follow the equipment online (no light carried: no
-  pool, only MUME's light symbol)?
+- The room's light, answered by the user (2026-12-03): "It is the other way around really. The symbol in the promot is the truth. If
+  someone in the room has light - it shows this. Read the promot documentation of mume, make sure you understand it . For example a
+  sneaking enemy eith lught source will light your room :)". MUME help PROMPT (https://mume.org/help/prompt, read 2026-12-03; kept copy
+  keep/mume-help/change_prompt.txt), the `light` field:
+
+  | Symbol | MUME's words | The room |
+  |---|---|---|
+  | `*` | Sunlight, either direct or indirect | lit by the sun |
+  | `!` | Artificial light | lit by a light, anyone's in the room (ours, a friend's, a sneaking enemy's), a lamp, a fire |
+  | `)` | Moonlight, either direct or indirect | moonlight |
+  | `o` | Darkness | dark |
+
+  Slice 2: MapLighting.lantern_need() reads the symbol alone once MUME has given one; the trial lantern no longer overrides it (it drew
+  the pool under `o` and `)`). Before any symbol (offline, the demo) lit, as before.
+- The carried light's state, the user (2026-12-03): "And chars light may be on the belt, but covered, snuff, out of oil etc". MUME help
+  LIGHT/LANTERN/TORCH/SNUFF/COVER/FILL (keep/mume-help): lanterns are held or worn on the belt, lit and snuffed, covered and uncovered
+  (`cover ruby`), refilled when out of oil. Census of 2,054 kept logs (<storage>/cities-icons/fix844-light-study.md): "; it is lit" or
+  "a lit lantern" lit; no flag unlit (snuffed, out of oil); a ruby's "; it has a soft glowing aura" its light; "..., but is covered" and
+  "a lit, covered lantern" covered. Slice 2: the words are data (data/items/categories.json `light_states`) read by one reader,
+  ItemClassifier.light_of(), from MMapper's item flags; CarriedLight draws the item where it is and glows only while lit. Slice 1 drew
+  every carried light lit and missed the ruby on the belt (category gem).
 
 ## Handoff / resume
 
 Updated: 2026-12-03 (Cities)
 Commit: fix/held-light
-Implemented: CarriedLight.of() decides; EntityView.set_carried_light() draws one at a time; the explorer starts with CarriedLight.TRIAL; the
-equipment listing (world figure, its ghost, the doll) replaces it.
-Validation: see the branch's hand-over.
+Implemented: slice 1 (1073808a8): CarriedLight.of() decides; EntityView.set_carried_light() draws one at a time; the explorer starts with
+CarriedLight.TRIAL; the equipment listing (world figure, its ghost, the doll) replaces it. Slice 2 (fix/held-light-2): the room's light is
+the prompt symbol's alone; the carried light's lit/covered state from ItemClassifier.light_of() (light_states in the item table).
+Validation: tests/carried_light_smoke.gd 27 checks (the census lines as fixtures; lantern_need against each symbol).
 Next action: gate, PLEASE LAND.
 Blockers / unverified: no live check with the character (the user is away; live tests need the user).
