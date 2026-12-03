@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 83, gate 3, package 0, baking 0, shots 29, live 0, user 15 (130 in flight).
+Counts: fixing 83, gate 4, package 0, baking 0, shots 28, live 0, user 16 (131 in flight).
 
 ## fixing (83) — a worker is on it
 
@@ -92,10 +92,11 @@ Counts: fixing 83, gate 3, package 0, baking 0, shots 29, live 0, user 15 (130 i
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (3) — branch pushed, waiting for or in the quick gate
+## gate (4) — branch pushed, waiting for or in the quick gate
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/shell-lining-high — no note
+- [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s1 — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
 
 ## package (0) — gated, waiting for the next landing package
@@ -106,7 +107,7 @@ none
 
 none
 
-## shots (29) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (28) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -136,13 +137,12 @@ none
 - [FIX.817](../../docs/tasks/backlog/fixes/FIX.817.md) Character select: the loading panel covers it (wider, shorter); the w… (needs-verification, P2) — feat/ux-b-startup — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.836](../../docs/tasks/backlog/fixes/FIX.836.md) facts.py merge: two merge bases give a virtual base with conflict mar… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.837](../../docs/tasks/backlog/fixes/FIX.837.md) A pattern that does not compile prints a Godot ERROR beside its own n… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [MAPEDIT.1314](../../docs/tasks/backlog/mapedits/MAPEDIT.1314.md) north lacks an entrance, a cave (needs-verification, P2) — fix/tharbad-mouth-1314 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game
 
 none
 
-## user (15) — waiting for the user's own check
+## user (16) — waiting for the user's own check
 
 - [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
@@ -159,3 +159,4 @@ none
 - [FIX.221](../../docs/tasks/backlog/fixes/FIX.221.md) Sable pouch contents never load; its tab titled Sable (needs-verification, P2) — no branch — verified by shots 2026-11-22: MMapper headerKeyword() and ownContainerHeadersTest are on db/frontend-protocol-impl; the client's tab title is 'Sable pouch' (inventory_window.gd:680-684).
 - [FIX.234](../../docs/tasks/backlog/fixes/FIX.234.md) Details dialog: equipment hover card shows no stats; one item card ev… (needs-verification, P2) — no branch — verified by shots 2026-11-22: Code on main: ItemTooltip.for_item() (item_tooltip.gd:43) is the one item card, used at all 10 hover sites.
 - [FIX.608](../../docs/tasks/backlog/fixes/FIX.608.md) Riders on the Tripo steeds sit on the withers: the saddle finder took… (open, P2) — fix/reds-a@2bcd7fbde — verified by shots 2026-11-25: the saddle finder fix is a rule-tested code fix (rider_combat_smoke); no room look
+- [MAPEDIT.1314](../../docs/tasks/backlog/mapedits/MAPEDIT.1314.md) north lacks an entrance, a cave (needs-verification, P2) — fix/tharbad-mouth-1314 — verified by shots 2026-12-03: yes: 11595-side-north shows two rock slabs with a dark cave opening between them at the north bank, and the overview/close show them where the before picture ha
