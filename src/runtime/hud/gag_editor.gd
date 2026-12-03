@@ -62,17 +62,17 @@ var spans: Array[Vector2i] = []
 ## The word whose alternatives the choice field edits, -1 for none.
 var choosing: int = -1
 
-var title := HudStyle.label("Gag", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Gag", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var span_field := LineEdit.new()
 var word_row := HFlowContainer.new()
 var choice_field := LineEdit.new()
 var colour_row := HFlowContainer.new()
 var group_field := LineEdit.new()
-var group_label := HudStyle.label("Label", HudStyle.SMALL_SIZE, HudStyle.TEXT)
-var rule_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
-var verdict_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
-var error_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var group_label := HudStyle.label("Label", HudStyle.SMALL_SIZE, &"text")
+var rule_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
+var verdict_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
+var error_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
 var clear_button := Button.new()
 ## The rule written by hand (FEAT.432: the raw expression as an advanced detail), "" while it is built from the words.
 ## A click on a word or a drag builds it anew.
@@ -83,7 +83,7 @@ var cancel_button := Button.new()
 var save_button := Button.new()
 var word_buttons: Array[Button] = []
 var colour_buttons: Array[Button] = []
-var action_label := HudStyle.label("Action: ignore", HudStyle.SMALL_SIZE, HudStyle.TEXT)
+var action_label := HudStyle.label("Action: ignore", HudStyle.SMALL_SIZE, &"text")
 var style_row := HFlowContainer.new()
 var part_button := OptionButton.new()
 var colour_button := OptionButton.new()
@@ -108,7 +108,7 @@ func _init() -> void:
 	step(column, "Line")
 	column.add_child(span_field)
 	var spans_row := HBoxContainer.new()
-	spans_row.add_child(HudStyle.label("Drag over text to make it *", HudStyle.SMALL_SIZE, HudStyle.DIM))
+	spans_row.add_child(HudStyle.label("Drag over text to make it *", HudStyle.SMALL_SIZE, &"text_dim"))
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spans_row.add_child(gap)
@@ -185,7 +185,7 @@ func build_style_row() -> void:
 	style_row.add_theme_constant_override("h_separation", HudStyle.GAP)
 	style_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	style_row.visible = false
-	style_row.add_child(HudStyle.label("Part", HudStyle.SMALL_SIZE, HudStyle.TEXT))
+	style_row.add_child(HudStyle.label("Part", HudStyle.SMALL_SIZE, &"text"))
 	style_row.add_child(part_button)
 	for name_of: String in HighlightRule.PALETTE:
 		colour_button.add_item(name_of)

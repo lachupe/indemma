@@ -283,9 +283,9 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	# token overrides. The choice is kept in the HUD's section of the user settings (Hud.settings()).
 	entries.add_submenu(interface, "HUD palette", 32)
 	var order: int = 0
-	for preset: StringName in HudPalette.presets():
+	for preset: StringName in UiTheme.names():
 		var which: StringName = preset
-		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", HudPalettePresets.NAMES[which],
+		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", UiTheme.label(which),
 			func() -> void:
 				ports.ui.hud.palette.set_preset(which)
 				ports.ui.remember_settings(),
@@ -372,7 +372,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.remember_settings(),
 				func() -> bool: return LabelKinds.size_name(kind) == size, 52)
 	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void: ports.ui.console.set_expanded(not ports.ui.console.expanded),
-		func() -> bool: return ports.ui.console.expanded, 25, "#window transcript")
+		func() -> bool: return ports.ui.console.expanded, 25, "#cycle view")
 	entries.add_check(&"view.walls", interface, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 33)
 	# Exit lines (src/runtime/world/exit_lines.gd): shown until unticked, and no key, which is kept for play.
 	entries.add_check(&"view.exit_lines", interface, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),

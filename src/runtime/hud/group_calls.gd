@@ -75,7 +75,7 @@ var heard_by: Dictionary[String, Array] = {}
 var list := PanelContainer.new()
 var rows := VBoxContainer.new()
 var ways := HBoxContainer.new()
-var which := HudStyle.label(WHICH_WAY, HudStyle.TINY_SIZE, HudStyle.DIM)
+var which := HudStyle.label(WHICH_WAY, HudStyle.TINY_SIZE, &"text_dim")
 var buttons: Dictionary[String, Button] = {}
 var way_buttons: Dictionary[String, Button] = {}
 ## The control the list stands over (the fight line's "Calls"), or null.
@@ -113,7 +113,7 @@ func _init() -> void:
 	line.name = "Line"
 	add_child(shown)
 	list.name = "CallList"
-	list.add_theme_stylebox_override("panel", HudStyle.soft_panel(HudStyle.DENSE, HudStyle.ROUND, 6.0, 6.0))
+	list.add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_dense", HudStyle.ROUND, 6.0, 6.0))
 	list.mouse_filter = Control.MOUSE_FILTER_STOP
 	list.visible = false
 	rows.add_theme_constant_override("separation", 3)

@@ -83,8 +83,8 @@ not longer lines.
 
 ## 3. Colour
 
-3.1 Colours are palette tokens (`HudPalette`), never literals, outside `hud_palette_presets.gd`. A new need is a new
-token.
+3.1 Colours are palette tokens (`HudPalette`), never literals; a palette is a theme file, `data/ui/themes/<name>.json`,
+read by `UiTheme` (`ui_theme.gd`; tokens in `data/ui/tokens.json`). A new need is a new token.
 
 | Role | Token | Hex | On window ground |
 |---|---|---|---|
@@ -110,7 +110,7 @@ New tokens this guide needs: `row_hover` (`accent` at 0.12), `row_picked` (`acce
 
 3.2 (1) three-step states use `good / partial / danger` everywhere (item condition, freshness, follow state,
 modes; the status line's mood words excepted, above). (2) `text_dim` only on a ground of alpha 0.6 or more. (3) No colour literal in `src/runtime/hud/` outside
-`hud_palette_presets.gd`; a new need is a new token. (4) Every state keeps a word, icon or shape besides its colour
+the theme files; a new need is a new token. (4) Every state keeps a word, icon or shape besides its colour
 (already the palette's rule). (5) No cool greys or blues outside mana, water on the map, and the map's guild mark.
 
 3.3 One hue per meaning in a view: `focus` (brass) means "the pointer or the keyboard is here" and the primary action;

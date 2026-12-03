@@ -198,7 +198,8 @@ class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
-             "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py")
+             "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
+             "tools/facts.py", "bake/__init__.py", "bake/paths.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -269,6 +270,34 @@ class LandShTest(LandBase):
         self.assertFalse(wt.exists())
         self.assertNotIn("a", git(self.main, "branch", "--list", "a").stdout.split())
         self.assertIn("verifier", (self.main / ".git/landing.log").read_text())
+
+    def test_a_value_option_with_a_space_is_named_before_anything_runs(self):
+        """FIX.856 (land-847c): `--sha d8380d815 --session "Release train"` was refused as an unknown argument with no hint."""
+        wt = self.worktree("spaced")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        for args in (("--sha", "abc", "--name=x", "--session=t", "--gate"), ("--session", "Release train", "--gate")):
+            done = subprocess.run(["bash", "tools/land.sh", *args], cwd=wt, capture_output=True, text=True, env=self.env)
+            self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+            self.assertIn(f"{args[0]} takes its value as {args[0]}=VALUE", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_shared_checkout_that_cannot_follow_is_a_red_exit_7_naming_the_file(self):
+        """FIX.740: an untracked file in the shared checkout that the landing brings in refused the fast-forward and the
+        landing said one quiet note; the user's checkout sat 10 commits behind. Now git's words, a summary and exit 7."""
+        wt = self.worktree("pdf")
+        self.commit(wt, "a review\n\nChangelog: Review (T.7)", review_dot_pdf="committed")
+        (self.main / "review.pdf").write_text("left untracked by hand")
+        before = git(self.main, "rev-parse", "HEAD").stdout.strip()
+        done = self.land(wt, "--gate")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 7, said)
+        landed = git(self.scratch.origin, "rev-parse", "--short", "main").stdout.strip()
+        self.assertEqual(git(self.scratch.origin, "show", "main:review.pdf").stdout, "committed")   # the landing stands
+        self.assertEqual(git(self.main, "rev-parse", "HEAD").stdout.strip(), before)
+        red = [line for line in said.splitlines() if line.startswith("land.sh: RED: ")]
+        self.assertTrue(any("review.pdf" in line for line in red), said)
+        self.assertIn(f"LANDED {landed} on origin", red[-2])
+        self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
 
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
@@ -397,6 +426,56 @@ class LandShTest(LandBase):
         self.assertIn("- **caves**: 0158", text.split("\n"))
         self.assertIn("- **doors**: 0159", text.split("\n"))
 
+    def test_fact_registry_rows_added_by_two_branches_are_merged(self):
+        """FIX.854: two branches that each add a facts.json row (and so each regenerate the architecture page's table)
+        land one after the other with no manual merge; both rows reach main and the page holds both."""
+        import facts
+        def row(ident):
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/x.py", "state": "open", "ticket": "FIX.1"}
+        page = "# Where\n\nprose\n\n" + facts.TABLE_BEGIN + "\nold\n" + facts.TABLE_END + "\n"
+
+        def write(wt, rows):
+            data = {"rows": rows, "mirror_phrases": {"pattern": "mirror of", "known": []}, "unchecked_ceiling": 5}
+            (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
+            (wt / facts.MAP_PAGE).write_text(facts.page_with_table(page, data))
+        base = self.worktree("facts-base")
+        write(base, [row("a")])
+        git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        self.assertEqual(self.land(base, "--gate").returncode, 0)
+        a, b = self.worktree("fa"), self.worktree("fb")
+        write(a, [row("a"), row("way")]); git(a, "commit", "-qam", "way row")
+        write(b, [row("a"), row("wall")]); git(b, "commit", "-qam", "wall row")
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        done = self.land(b, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("fact registry merged by row", done.stdout + done.stderr)
+        landed = json.loads(git(self.scratch.origin, "show", "main:" + facts.REGISTRY).stdout)
+        self.assertEqual(sorted(r["id"] for r in landed["rows"]), ["a", "wall", "way"])
+        text = git(self.scratch.origin, "show", "main:" + facts.MAP_PAGE).stdout
+        self.assertNotIn("<<<<<<<", text)
+        self.assertIn("`way`", text)
+        self.assertIn("`wall`", text)
+
+    def test_the_same_fact_row_changed_differently_still_stops(self):
+        import facts
+        def write(wt, owner):
+            data = {"rows": [{"id": "a", "sees": "x", "stage": "3", "owner": owner, "state": "open", "ticket": "FIX.1"}],
+                    "mirror_phrases": {"pattern": "m", "known": []}, "unchecked_ceiling": 5}
+            (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
+            (wt / facts.MAP_PAGE).write_text(facts.page_with_table("# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n", data))
+        base = self.worktree("fc-base")
+        write(base, "bake/x.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        self.assertEqual(self.land(base, "--gate").returncode, 0)
+        a, b = self.worktree("fc1"), self.worktree("fc2")
+        write(a, "bake/one.py"); git(a, "commit", "-qam", "one")
+        write(b, "bake/two.py"); git(b, "commit", "-qam", "two")
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        self.assertEqual(self.land(b, "--gate").returncode, 3)
+
     def test_two_landings_started_together_take_turns(self):
         a, b = self.worktree("h"), self.worktree("i")
         self.commit(a, "one\n\nChangelog: One (T.3)", one_dot_txt="1")
@@ -476,7 +555,7 @@ class MainMovedByABakeInput(LandBase):
     def setUp(self):
         super().setUp()
         other = self.worktree("seed-bake")
-        (other / "bake").mkdir()
+        (other / "bake").mkdir(exist_ok=True)
         (other / "bake/stale.py").write_text(
             "import sys\nsys.exit(0 if open('data/input.txt').read() == open('data/world/stamp.txt').read() else 1)\n")
         self.commit(other, "a baked world", data__input_dot_txt="a", data__world__stamp_dot_txt="a")

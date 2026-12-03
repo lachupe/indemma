@@ -121,8 +121,8 @@ var body := PanelContainer.new()
 var row := HBoxContainer.new()
 var large := Button.new()
 ## The large button's two lines: the action and whom it is for, and why.
-var title := HudStyle.label("", HudStyle.BODY_SIZE, HudStyle.TEXT)
-var why := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var title := HudStyle.label("", HudStyle.BODY_SIZE, &"text")
+var why := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var large_ring := Ring.new()
 var alts: Array[Button] = []
 var alt_rings: Array[Ring] = []
@@ -153,7 +153,7 @@ func _init() -> void:
 	add_child(pills)
 	body.name = "Body"
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_theme_stylebox_override("panel", HudStyle.soft_panel(HudStyle.SOFT, HudStyle.ROUND, 4.0, 2.0))
+	body.add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_soft", HudStyle.ROUND, 4.0, 2.0))
 	add_child(body)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 6)

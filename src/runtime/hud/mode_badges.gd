@@ -309,6 +309,16 @@ func worded(pill_name: String, cell_name: String, word: String) -> String:
 		return (cell_name if labelled else "") + (word if not word.is_empty() else UNKNOWN_WORD)
 	return (pill_name if labelled else "") + word.capitalize() if not word.is_empty() else ""
 
+## The lists `#cycle` steps through that this row owns (FEAT.478 slice 2, KeyCycles): `mood` and `alert`, applied
+## through `#change` as a click is (MUME's `change mood X`), their strip beside this row.
+func own_cycles(cycles: KeyCycles) -> void:
+	cycles.own("mood", mood_now, func(word: String) -> String: return "#change mood " + word, row_rect)
+	cycles.own("alert", alertness_now, func(word: String) -> String: return "#change alert " + word, row_rect)
+
+## Where the row stands, global; empty while hidden.
+func row_rect() -> Rect2:
+	return get_global_rect() if is_visible_in_tree() else Rect2()
+
 func bind(character_vitals: CharVitals, character_modes: CharModes, character_sheet: CharSheet, sender: Callable) -> void:
 	vitals = character_vitals
 	modes = character_modes

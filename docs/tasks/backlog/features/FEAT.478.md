@@ -1,13 +1,15 @@
 ---
 id: "FEAT.478"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
-branch: "feat/bindings-478-s1"
+owner: "unassigned"
+landed: "9186efbf31ce 2026-12-03"
+stage: "shots"
+branch: "feat/bindings-478-s2"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.478 — Press and release bindings (+cmd / -cmd), combos that fire on the second key, held and switching effects
@@ -130,3 +132,20 @@ user's answer, against PLAN 2.4). `#list` and `#cycle` parse and say "not yet". 
 input.held; tests key_presses_smoke.gd, test_input_owner.py (ceiling 23: the windows' own Escape and Shift reads,
 the overlay editor, the demo gallery), test_default_bindings.py; ADR 0236. Left for slice 2: `#cycle`/`#list`, the
 keys window's combo warning; Peeks; the windows' own Escape reads (each window's Escape to `dialog:Escape`).
+
+Slice 2 (2026-12-03, branch feat/bindings-478-s2, the finishing slice): `#cycle NAME` and `#list NAME = a, b, c` in the
+bindings owner: `KeyCycles` (src/runtime/hud/key_cycles.gd, on InputBindings.cycles; facts row input.cycle). A tap
+toggles the current option and the last other one chosen; with the modifier held each further tap steps (CycleStrip,
+HudStyle helpers only, beside the setting: the mode row for mood, cast, alert; the log for the view), the modifier's
+release commits, Escape while the strip shows and a cut-off choose nothing. The owners apply the choice through their
+own command: ModeBadges `mood`, `alert` and StatsBar `cast` through `#change` (MUME's `change mood X`), Hud `view`
+(World, the opened-up log) through `#mode world|log`; Ctrl+T is `#cycle view` (the old `#window transcript` toggle
+deleted). Shipped lists view, mood (the user's four), cast, alert; the three modes unbound (PLAN 2.1 names no key).
+`#list` typed writes the Core/Character profile, bare lists them. `Peeks` (src/runtime/hud/peeks.gd, facts row
+hud.peek): rows {name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}; the key hints its first row
+(`keys`, in the group `reveal`), `Alt=#peek reveal` replaces `hold:Alt=#hints` (deleted, with KeyHints' own timer);
+AltGr (Ctrl+Alt, the right Alt) shows nothing. The keys window: combos under their own Combos head, which first lists
+the keys they turn to on-release; each such key's row says "W now runs on release: W+E uses it"
+(InputBindings.on_release_keys()). Tests key_cycles_smoke.gd, peeks_smoke.gd (new), key_hints_smoke.gd through Peeks;
+ADR 0238. PLAN 3.3's Ctrl+T held-peek set aside by the user's cycle words. Ratchet unchanged at 23 (no key read
+removed here). Left: the windows' own Escape reads (ceiling 23), FEAT.481's Transcript as a third `view` option.

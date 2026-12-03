@@ -9,9 +9,9 @@ owner: "unassigned"
 request_id: "b40f3a9e49dc3004fa357dfa079d9adb"
 requested_at: "2026-11-28T12:17:50Z"
 landed: "e235b1438112 2026-12-03"
-stage: "shots"
+stage: "user"
 branch: "fix/tharbad-mouth-1314"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verified by shots 2026-12-03: yes: 11595-side-north shows two rock slabs with a dark cave opening between them at the north bank, and the overview/close show them where the before picture ha"
 ---
 
 # MAPEDIT.1314 — north lacks an entrance, a cave
@@ -170,3 +170,11 @@ The fix branch carries "Fixes: MAPEDIT.1314".
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1314.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Verification 2026-12-03: passed
+
+The pictures the verifier passed it on (kept, FIX.791):
+- <keep>/finds/after-pictures/MAPEDIT.1314/2026-12-03-11595-play-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1314/2026-12-03-11595-side-north.png
+- <keep>/finds/after-pictures/MAPEDIT.1314/2026-12-03-11595-overview.png
+- <keep>/finds/after-pictures/MAPEDIT.1314/2026-12-03-11595-close.png

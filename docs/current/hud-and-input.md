@@ -19,7 +19,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | Path | Role |
 |---|---|
 | `src/runtime/hud/hud.gd` | `Hud`: owns every region, its canvas layers and `layout()`; the room/log sizes and drags |
-| `src/runtime/hud/hud_style.gd`, `hud_palette.gd`, `hud_palette_presets.gd`, `hud_fade.gd`, `hud_icons.gd` | Shared type and colours, the palette service and its presets, fading grounds, the generated spell/skill/effect pictures |
+| `src/runtime/hud/hud_style.gd`, `hud_palette.gd`, `ui_theme.gd`, `hud_fade.gd`, `hud_icons.gd` | Shared type and colours, the live palette, the theme files' loader and the Theme's one writer (`data/ui/`), fading grounds, the generated spell/skill/effect pictures |
 | `src/runtime/hud/unit_frame.gd`, `vital_bar.gd`, `xp_bar.gd`, `character_effects.gd` | The player's frame top left: portrait, three pools, experience hairline, watched effects |
 | `src/runtime/hud/group_frames.gd` | The group's frames beside the player's frame |
 | `src/runtime/hud/info_bar.gd`, `room_list.gd`, `room_details_window.gd` | The room card under the frame, its people/things lists, the Details window |
@@ -85,7 +85,7 @@ scene's centre stays clear ([style guide](ui-style.md), `tests/hud_corners_smoke
 
 Three canvas layers keep the order: the HUD, then the game menu, then the minimap, so neither a menu nor the
 reader covers the minimap; popups go on `POPUP_LAYER` above it. Settings › Interface › HUD panels hides the log,
-cells, figures and system strip. The palette (`HudPalette`, presets "Charcoal, parchment and metal" and
+cells, figures and system strip. The palette (`HudPalette`, palettes "Claude" (today's, data/ui/themes/claude.json) and
 "Classic (cool grey)") is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 MUME's prompt flags (ride, climb, swim, sneak, hidden) are `ModeLetters`, drawn in the command row left of `>`
 (`ConsolePanel.set_prompt_flags()`). The Log has two modes, compact and the full reader (Ctrl+T); its channel tabs
@@ -124,7 +124,7 @@ drop-down, a labelled separator a new column; a lone check of a submenu stands b
 named after its column's heading drops it: "Labels in third person: Place names" is "Place names" there) or from a page
 (`add_page()`: Graphics, Keys and aliases, Log & Transcript, each filling the tab's height). The columns flow: one that
 does not fit beside the others goes under them, never sideways (FEAT.367). It fills the free area right of the room card
-and every change applies at once. A check box's off mark is an outline (`HudPalette.unticked_mark()`). `EdgeMenu` keeps a drop-down per top-level path
+and every change applies at once. A check box's off mark is an outline (`UiTheme.unticked_mark()`). `EdgeMenu` keeps a drop-down per top-level path
 so tests can press any path (`popup_of()`); entries show their key in the label, never as a menu accelerator.
 `MenuRegistry.tree()` gives the whole tree; `tests/menu_smoke.gd` holds it to `PLAYER_TREE` and `DEVELOPER_TREE`.
 
@@ -247,7 +247,7 @@ has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#window map\|transcript\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N` |
@@ -270,8 +270,16 @@ A Prompted binding opens `PromptField` over the command line, labelled with its 
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
 key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order
 pressed). `press:KEY`, `release:KEY` and `hold:KEY` override it; a `hold:` command is told the release through its
-`HeldKeys.Hold` (`#aim`, `#hints`, `#pointer`). Every press gets one release: its key up, a modifier of its chord up,
+`HeldKeys.Hold` (`#aim`, `#peek`, `#pointer`). Every press gets one release: its key up, a modifier of its chord up,
 or cut off when the window loses the keyboard, a dialog or text field takes it, or the link goes down.
+`#cycle NAME` on a key steps through a `#list NAME = a, b, c` (`KeyCycles`, ADR 0238): a tap toggles the current option
+and the last other one chosen; with the modifier held each further tap steps (`CycleStrip` shows the list beside the
+setting, the candidate marked) and the modifier's release commits; Escape while the strip shows cancels. A list's
+setting owns it and applies the choice with its own command (`view`: `#mode`; `mood`, `cast`, `alert`: `#change`);
+Ctrl+T is `#cycle view`, the three modes ship with no key. What a held key shows is `Peeks`' (`#peek NAME`, a row
+`{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` shows the key hints
+after Game › Key hints' time, the left Alt only. The keys window marks the keys a combo turns to on-release, on their
+rows and at the top of its Combos.
 
 ### Selection and target
 
@@ -333,7 +341,7 @@ line (`Hud.window_floor()`), clear of the minimap (`Hud.clear_of_map()`); it may
 bars. The sheet fills the larger side of the area (`Hud.largest_area()`). A window that narrows itself (`fit_room()`,
 FIX.739) is fitted to it (`tests/window_fit_smoke.gd`, `tests/startup_in_game_smoke.gd`). Every window's ground is
 `HudStyle.window_ground()`, the palette's `surface_window` (FEAT.232); Godot's base controls are themed in
-`HudPalette.write_theme()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
+`UiTheme.write()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
 target; the sheet's head is its tab row with the shown page's actions), its buttons `HudStyle.window_button()` and its
 foot `HudStyle.window_foot()` ([destructive] … [dismiss] [secondary] [Primary]; FEAT.234, FEAT.239,
 docs/current/ui-style.md; `tests/window_frame_smoke.gd`). Pressable controls in play are 24x24 targets at least, room
