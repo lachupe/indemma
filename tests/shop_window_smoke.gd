@@ -281,7 +281,7 @@ func check_rows() -> void:
 		"an empty answer draws no row, and is not `nothing listed yet`")
 	check(shop.buy_button.disabled, "nor anything to buy")
 	list(HELMS, "", {"paged": true, "complete": false})
-	check(shop.long_note.visible and shop.long_note.text.contains("narrow it with a filter"), "a list MUME cut short says so: %s" % shop.long_note.text)
+	check(shop.long_note.visible and shop.long_note.text.contains("narrow it with a chip"), "a list MUME cut short says so: %s" % shop.long_note.text)
 	list(HELMS)
 	check(not shop.long_note.visible, "and a whole one does not")
 	# Rows that are not rows are left out.
@@ -716,7 +716,7 @@ func check_yours() -> void:
 	check(shop.trade == "food" and not shop.mends and offered() == ["bread", "zxqv"], "a baker food: %s" % str(offered()))
 	carry(["a long sword"])
 	check(offered().is_empty() and (shop.yours_rows.get_child(shop.yours_rows.get_child_count() - 1) as Label).text
-		== "Nothing carried that this shop would buy.", "and with only a sword carried, a baker is offered nothing")
+		== "Nothing carried that this shop would buy", "and with only a sword carried, a baker is offered nothing")
 	app.body_room = "market"
 	feature.open_shop("Angdil")
 	finish()
@@ -822,6 +822,7 @@ func check_replies() -> void:
 	shop.choose(636)
 	check(shop.buy_chosen() == "" and requests(before).is_empty() and shop.buy_receipt.text.contains("does not trade"), "and a Buy asks nothing, the reason beside Buy: %s" % shop.buy_receipt.text)
 	feed("MMapper.Session.State", {"role": "driving", "trade": 1})
+	shop.show_tab("sale")
 	check(shop.buy_button.visible and (shop._chip_buttons[0] as Button).visible, "and back")
 	feature.close_all()
 	feed("MMapper.Shop.Deal", {"kind": "refused", "keeper": "Angdil", "said": "Said to a closed window."})
@@ -902,7 +903,8 @@ func check_long_and_repeated() -> void:
 	app.body_room = "smithy"
 	open_with(rows)
 	check(drawn().size() == 602 and trade.rows_of("").size() == 600, "six hundred rows and two rules: %d" % drawn().size())
-	check(shop.stock.custom_minimum_size.y == 300.0 and shop.stock.scroll_vertical_enabled, "in a table that scrolls, of a fixed least height")
+	check(shop.stock.size_flags_vertical == Control.SIZE_EXPAND_FILL and shop.stock.scroll_vertical_enabled,
+		"in a table that scrolls, filling the window's one height (SH4)")
 	check(dimmed(1201) and not dimmed(1200), "each dimmed by its own price")
 	list(rows)
 	shop.refresh()

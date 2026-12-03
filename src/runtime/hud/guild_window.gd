@@ -141,9 +141,6 @@ func matching_teacher() -> String:
 func table_of_teacher() -> Dictionary:
 	return state.teachers.get(teacher, {}) if state != null else {}
 
-func table_of_teacher() -> Dictionary:
-	return state.teachers.get(teacher, {}) if state != null else {}
-
 func rebuild() -> void:
 	var table: Dictionary = table_of_teacher()
 	var kind: String = str(table.get("kind", ""))
