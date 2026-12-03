@@ -8,8 +8,8 @@ renamed_from: []
 owner: "Caves"
 request_id: "b40f3a9e49dc3004fa357dfa079d9adb"
 requested_at: "2026-11-28T12:17:50Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+stage: "gate"
+branch: "fix/tharbad-mouth-1314"
 ---
 
 # MAPEDIT.1314 — north lacks an entrance, a cave

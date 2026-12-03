@@ -1,0 +1,76 @@
+"""way.side (FIX.794, FIX.793 S3): every way through a side is decided once, by WaySides' rows() in the edge step (bake/steps/bake_edges.gd,
+edges.json.gz "sides"), and bake/steps/bake_ways.gd carries those rows unchanged into ways.json.gz "sides" for the game. The carried copy
+never drifts: the two files of one bake hold the same rows, row for row. Checked on the bake folder (data/world) where both files hold the
+section; a world baked before FIX.793 S3 has none to compare.
+
+    python3 -m unittest tests.test_way_sides_carried
+"""
+import gzip
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake import way_records  # noqa: E402
+
+WORLD = os.path.join(ROOT, "data", "world")
+
+
+def section(name):
+    path = os.path.join(WORLD, name)
+    if not os.path.exists(path):
+        return None
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        doc = json.load(handle)
+    return doc.get("sides") if isinstance(doc, dict) else None
+
+
+def gem_drawn(decided, carried):
+    """Whether `carried` differs from `decided` only by the one change take_in() may write: a way_object row given to a ringed gem
+    (bake/way_records.py ring_gates(): drawer "model:gem:<space>" and by.drawer, socket_bed.gates_of()'s answer)."""
+    if decided.get("drawer") != "way_object" or not str(carried.get("drawer", "")).startswith(way_records.GEM_DRAWER):
+        return False
+    if (carried.get("by") or {}).get("drawer") != way_records.GEM_BY:
+        return False
+    strip = lambda r: {k: ({x: y for x, y in v.items() if x != "drawer"} if k == "by" else v) for k, v in r.items() if k != "drawer"}  # noqa: E731
+    return strip(decided) == strip(carried)
+
+
+class Carried(unittest.TestCase):
+    def test_the_game_reads_the_rows_the_edge_step_decided(self):
+        decided, carried = section("edges.json.gz"), section("ways.json.gz")
+        if decided is None or carried is None:
+            self.skipTest("the bake folder holds no sides in both files yet (a world baked before FIX.793 S3)")
+        self.assertEqual(decided.get("schema"), carried.get("schema"))
+        a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})
+        self.assertEqual(sorted(a), sorted(b), "the same edges have a row in both files")
+        drifted = [key for key in a if a[key] != b[key] and not gem_drawn(a[key], b[key])]
+        self.assertEqual(drifted, [], "rows changed between the edge step and the ways file: %s" % drifted[:5])
+
+    def test_take_in_writes_only_a_ring_gates_drawer(self):
+        # the Coordinator, 2026-12-03: socket_bed.gates_of() owns "a ring gate stands on this way"; take_in() writes only that answer
+        row = {"drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "open", "faces": {
+            "a": {"room": "1", "frame": "world"}, "b": {"room": "2", "frame": "space:g"}}}
+        other = {"drawer": "model:space:h", "faces": {"a": {"room": "1", "frame": "world"}, "b": {"room": "3", "frame": "space:g"}}}
+        doc = {"sides": {"schema": 1, "rows": {"1:south|2:north": json.loads(json.dumps(row)), "1:east|3:west": json.loads(json.dumps(other))}}}
+        ring = [{"space": "space:g", "enclosure": {"kind": "palisade", "gates": [{"side": "north", "offset": 0.0, "room": "1"}]}},
+                {"space": "space:g", "enclosure": {"kind": "hedge", "gates": [{"room": "1"}]}}]
+        self.assertEqual(way_records.ring_gates(doc, ring), 1)
+        got = doc["sides"]["rows"]["1:south|2:north"]
+        self.assertEqual(got["drawer"], way_records.GEM_DRAWER + "space:g")
+        self.assertTrue(gem_drawn(row, got), "only drawer and by.drawer changed")
+        self.assertEqual(doc["sides"]["rows"]["1:east|3:west"], other, "a model's way stays its model's")
+
+    def test_the_reader_takes_the_section(self):
+        row = {"key": "1:north|3:south", "faces": {"a": {"room": "1", "window": {"at": [0.0, 8.0], "width": 1.2}}}}
+        doc = {"sides": {"schema": 1, "rows": {row["key"]: row}}}
+        self.assertEqual(way_records.sides(doc), {row["key"]: row})
+        self.assertEqual(way_records.window_of(row, "1")["width"], 1.2)
+        self.assertIsNone(way_records.window_of(row, "3"))
+        self.assertEqual(way_records.sides({}), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

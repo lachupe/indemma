@@ -16,6 +16,7 @@ from bake import side_kits as sk
 from bake import side_pieces as sp
 from bake import side_frame as sfr
 from bake import side_portals as portals
+from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_frames as tf
 from tests import test_side_kits as tk
 
@@ -143,11 +144,10 @@ class EachFaceInItsFrame(unittest.TestCase):
         self.assertFalse([p for p in ps if p.role == "lintel"])
         self.assertEqual(land["entrances"][key][2], "gap")
 
-    def test_a_secret_is_a_whole_wall_and_a_way_in_model_keeps_its_own_frame(self):
-        _, framed = self.laid(secret=True)
+    def test_a_secret_keeps_its_doorway_and_a_way_in_model_keeps_its_own_frame(self):
+        _, framed = self.laid(secret=True)          # FIX.793 S3: no wall runs whole over a secret, a slab's too; the game draws its cover
         ps = framed[0]["result"]["pieces"][portals.face_key("h0r0", "east")]
-        self.assertTrue(ps)
-        self.assertFalse([p for p in ps if p.role in ("kit_door", "kit_mouth")])       # D4: a slab of the wall: the wall runs whole
+        self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
         _, framed = self.laid(secret=True, leaf="kit")          # FIX.512: a door leaf hangs in the kit's doorway, secret or not
         ps = framed[0]["result"]["pieces"][portals.face_key("h0r0", "east")]
         self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1)
@@ -157,7 +157,7 @@ class EachFaceInItsFrame(unittest.TestCase):
         head, _ = tf.decoded(sp.encode(self.laid()[0], framed))
         self.assertEqual(head["entrances"][key][2], "model")
 
-    def test_a_door_hidden_from_one_face_is_a_secrets_whole_wall_on_that_face_only(self):
+    def test_a_door_hidden_from_one_face_keeps_its_doorway_on_both_faces(self):
         # FIX.434, D4: a face whose own exit is not HIDDEN is never a secret's whole wall. 11594 (the river) south is DOOR + HIDDEN, 11601
         # (the warehouse inside) north DOOR alone: from inside the iron gates stand in plain view, a doorway with its entrance row.
         key = portals.face_key("h0r0", "east")
@@ -168,8 +168,8 @@ class EachFaceInItsFrame(unittest.TestCase):
             self.assertEqual(faces[key]["door"], table["doors"]["h0r0:east"])          # the face's own look, not face a's
             _, framed = self.laid(hidden_from=hidden_from)
             r = framed[0]["result"]
-            self.assertEqual(len([p for p in r["pieces"][key] if p.role == "kit_door"]), 1 if open_inside else 0, hidden_from)
-            self.assertEqual(key in r["entrances"], open_inside, hidden_from)
+            self.assertEqual(len([p for p in r["pieces"][key] if p.role == "kit_door"]), 1, hidden_from)     # FIX.793 S3: a way either way
+            self.assertIn(key, r["entrances"], hidden_from)
             _, framed = self.laid(hidden_from=hidden_from, leaf="kit")       # FIX.512: under a door leaf the doorway stands either way
             r = framed[0]["result"]
             self.assertEqual(len([p for p in r["pieces"][key] if p.role == "kit_door"]), 1, hidden_from)
@@ -193,7 +193,7 @@ class EachFaceInItsFrame(unittest.TestCase):
             framed = sf.lay_frames(world, table, edges=portals.split(world, table))
             r = framed[0]["result"]
             one = hidden == (True, False)
-            framed_way = one or leaf == "kit"
+            framed_way = True           # FIX.793 S3: a way under any leaf, hidden from one face or both (the game draws the cover)
             self.assertEqual(len([p for p in r["pieces"][key] if p.role == "kit_door"]), 1 if framed_way else 0, hidden)
             self.assertEqual(key in r["entrances"], framed_way, hidden)
             if one:

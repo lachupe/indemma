@@ -257,7 +257,6 @@ action_cutover_smoke fast
 smart_panel_smoke fast
 armed_actions_smoke fast
 door_row_smoke fast
-inlay_door_smoke fast
 zigzag_ledge_smoke fast
 region_rock_smoke fast
 place_actions_smoke fast
@@ -641,12 +640,9 @@ elven_ways_smoke fast
 earth_bank_smoke fast
 wall_fade_same_smoke fast
 offline_doors_smoke fast
-door_leaf_dispatch_smoke fast
 door_rebake_smoke fast
 door_look_smoke fast
-face_cover_smoke map
 mouth_rule_smoke fast
-face_cover_made_up_smoke fast
 frame_land_made_up_smoke fast
 room_notes_smoke fast
 hand_lines_fresh_smoke map
@@ -741,10 +737,12 @@ sky_parity_smoke fast
 folk_sizes_smoke fast
 way_sides_smoke fast
 building_front_row_smoke fast
+way_object_rows_smoke map
 tt_language_smoke fast
 launcher_chunks_smoke fast
 course_heights_smoke fast
 link_quality_smoke fast
+plants_bed_smoke fast
 protocol_decoder_smoke fast own
 net_fuzz_smoke fast own
 ground_items_ground_smoke map

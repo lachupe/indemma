@@ -52,6 +52,7 @@ data/mapedit_requests/
 /data/world/corridors.bin
 /data/world/rock.bin
 /data/world/far_rivers.bin
+/data/world/hand_receipts.json
 
 # STORE-PACKS: made by `tools/store.sh gitignore` from tools/store_check.py PACKS. Kept in indemma-store,
 # named in data/store.json "packs", put here by tools/store.sh pull (docs/setup.md "The shared store").

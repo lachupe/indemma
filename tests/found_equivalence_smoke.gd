@@ -31,8 +31,8 @@ extends "res://tests/test_support.gd"
 # - the guard: a stored move or river that does not start where the rule found it (its `was` changed, its bridge
 #   taken by another river) is refused, the rule works the moves out, and the layout is the computed one again.
 #
-# Landing 6's part, the placement answers (each space's fit beside its anchor, the two way spots a space entered up or
-# down is seated by), read from the bake folder's found_land.json (FoundLayer.stored_placements()), "in full":
+# Landing 6's part, the placement answers (each space's fit beside its anchor; a way's spots are the way records', which
+# the file keeps no copy of), read from the bake folder's found_land.json (FoundLayer.stored_placements()), "in full":
 #
 # - an answers file made as the tool makes it (FoundLayer.placements() of the computed load, FoundLayer.land_file(), given as
 #   Options.found_land) is read ("stored"), and every load here works the ways out ahead as the game does
@@ -41,7 +41,7 @@ extends "res://tests/test_support.gd"
 #   answers, every way spot to the bit, the rules' layer, the hand's checks and the map report;
 # - with the hand's layer laid over, the placements are worked out live; with the shipped bake folder's
 #   found_land.json they are "stored", else "computed";
-# - the guard: a stored fit or seat whose `was` no longer holds, or whose spots are cut short, is searched again, and
+# - the guard: a stored fit whose `was` no longer holds is searched again, and
 #   the layout is the computed one.
 #
 # Without --map it fails: there is nothing to compare.
@@ -183,16 +183,17 @@ func placements(map_path: String) -> void:
 	if computed == null:
 		return
 	var catalogue: MapCatalogue = computed.catalogue
-	var answers: Dictionary = FoundLayer.placements(computed.layout, computed.vertical,
+	var answers: Dictionary = FoundLayer.placements(computed.layout,
 		func(id: String) -> String: return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue), catalogue))
 	var land: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(computed.overlay.data), "test", catalogue.source_hash)
-	var counted: Dictionary = {"fit": 0, "stairwell": 0}
+	var counted: Dictionary = {"fit": 0}
 	for id: Variant in land["spaces"]:
 		var placed: Variant = land["spaces"][id]
 		if placed is Dictionary:
 			counted[str(placed["by"])] = int(counted.get(str(placed["by"]), 0)) + 1
-	check(int(counted["fit"]) > 0 and int(counted["stairwell"]) > 0,
-		"the answers file takes the answers: %d fits and %d seats (of %d answers)" % [counted["fit"], counted["stairwell"], answers.size()])
+	# A way's spots have one place, the way records (fact way.vertical): the answers file keeps no copy of them.
+	check(int(counted["fit"]) > 0 and counted.size() == 1,
+		"the answers file takes the fits and nothing else, no way's spot: %s (of %d answers)" % [counted, answers.size()])
 	var stored: LayoutPipeline.LayoutResult = lay_from(map_path, land)
 	if stored == null:
 		return
@@ -211,10 +212,10 @@ func placements(map_path: String) -> void:
 			if a.size() != b.size() or (not a.is_empty() and (float(a[0]) != float(b[0]) or float(a[1]) != float(b[1]))):
 				astray.append("%s %s" % [id, end])
 	check(astray.is_empty() and want.size() == got.size(), "every way spot of the %d spaces seated is the computed one to the bit: %s" % [want.size(), astray.slice(0, 10)])
-	check(bool(stored.vertical.get("used", false)), "commit() seats with the stored spots")
+	check(bool(stored.vertical.get("used", false)), "commit() seats with the ways worked out ahead")
 	print("  the ways ahead: computed %d ms, stored %d ms; the spaces: computed %d ms, stored %d ms" % [computed.timings.get("seat_ms", -1),
 		stored.timings.get("seat_ms", -1), computed.timings.get("spaces_ms", -1), stored.timings.get("spaces_ms", -1)])
-	# The guard: the first fit's anchor found a cell east, the first seat's spots cut short.
+	# The guard: the first fit's anchor found a cell east.
 	var broken: Dictionary = land.duplicate(true)
 	var ids: Array = (broken["spaces"] as Dictionary).keys()
 	ids.sort()
@@ -226,10 +227,7 @@ func placements(map_path: String) -> void:
 		if placed["by"] == "fit" and (placed["fit"] as Array).size() == 4:
 			placed["was"]["front"][0] = int(placed["was"]["front"][0]) + 1
 			done["fit"] = id
-		elif placed["by"] == "stairwell" and str(placed["seat"]["exact"]).length() > 32:
-			placed["seat"]["exact"] = str(placed["seat"]["exact"]).left(32)
-			done["stairwell"] = id
-	check(done.size() == 2, "the guard breaks a fit and a seat: %s" % done)
+	check(done.size() == 1, "the guard breaks a fit: %s" % done)
 	var guarded: LayoutPipeline.LayoutResult = lay_from(map_path, broken)
 	if guarded != null:
 		check(str(guarded.placed.get("state", "")) == "stored", "the broken file is read too (%s)" % guarded.placed)

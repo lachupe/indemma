@@ -152,10 +152,10 @@ GODOT_CODE = {
     # the planner's own code beside the step (GroundLedges.ledge_course()): the step loads through BakeLoad and names no GroundWays
     "ledges": ("bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
     # the edge bake (tools/edges_bake.sh, borders P1.1): EdgeWays run headless on the map; data/world/edges.json.gz is made by it
-    "edges": ("bake/steps/bake_edges.gd",),
+    "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd"),   # + every way through a side (FIX.793 S3)
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
-    "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd", "src/shared/map/way_sides.gd"),
+    "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
 }
 
 # The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
@@ -202,6 +202,7 @@ OUTPUTS = {
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
+    "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
     "water.bin": ("world", True),
     "water.json": ("world", True),
     "water_sheet.bin": ("world", True),         # the water's sheet and falls (water S2+S3): the client's WorldSurface.load_water_sheet()

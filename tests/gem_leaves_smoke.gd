@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # FEAT.324: a gem model's own leaves move by their exit's state, on the one door path:
-#   - a row's leaf hangs in the view of the room its exit leaves, where RoomDoors.door_leaves() finds it, shut at the place the model has it;
+#   - a row's leaf hangs in the view of the room its exit leaves, where WayLid.door_leaves() finds it, shut at the place the model has it;
 #   - opened as from either side it swings outward, away from the model's middle, on its hinge (Door.fixed); shut again it is back;
 #   - a stone block is pushed out and aside, not turned; hidden and shut it lies where the wall was;
 #   - the exit's room hangs no door of its own there (PalisadeRing.holds_door()), another exit of it still does;
@@ -44,21 +44,21 @@ func run() -> void:
 	if pair.size() == 2:
 		var shut: Array[Vector3] = [_middle(pair[0]), _middle(pair[1])]
 		for away: bool in [false, true]:
-			RoomDoors.set_door_open(view, "south", true, false, away)
+			WayLid.set_door_open(view, "south", true, false, away)
 			for i: int in range(2):
 				check(_out(_middle(pair[i])) > _out(shut[i]) + 0.3, "open (away %s) leaf %d swings outward: %s to %s" % [away, i, shut[i], _middle(pair[i])])
-			RoomDoors.set_door_open(view, "south", false, false, away)
+			WayLid.set_door_open(view, "south", false, false, away)
 			for i: int in range(2):
 				check(_middle(pair[i]).is_equal_approx(shut[i]), "shut again, leaf %d is where it was" % i)
 	var stone: Array[MeshInstance3D] = _hung(view, "north")
 	check(stone.size() == 1, "the stone block is its exit's leaf")
 	if stone.size() == 1:
 		var wall: Transform3D = stone[0].transform
-		RoomDoors.set_door_open(view, "north", true, false, false)
+		WayLid.set_door_open(view, "north", true, false, false)
 		var moved: Transform3D = stone[0].transform
 		check(moved.basis.is_equal_approx(wall.basis), "a stone block moves, it does not turn")
 		check((moved.origin - wall.origin).is_equal_approx(Vector3(0.45, 0.0, -1.2)), "pushed out and aside: %s" % (moved.origin - wall.origin))
-		RoomDoors.set_door_open(view, "north", false, false, false)
+		WayLid.set_door_open(view, "north", false, false, false)
 		check(stone[0].transform.is_equal_approx(wall), "shut, it lies where the wall was")
 	view.queue_free()
 	await process_frame
@@ -66,7 +66,7 @@ func run() -> void:
 
 ## The leaves hung by the gem on the exit, not the room's own.
 func _hung(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
-	return RoomDoors.door_leaves(view, direction).filter(func(leaf: MeshInstance3D) -> bool:
+	return WayLid.door_leaves(view, direction).filter(func(leaf: MeshInstance3D) -> bool:
 		return str(leaf.get_parent().name) == Door.GEM_GATE + direction)
 
 ## A leaf's middle in the model's frame (its holder's).

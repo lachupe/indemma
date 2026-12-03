@@ -80,14 +80,12 @@ func check_map(map_path: String) -> void:
 	check(not prepared.is_empty() and (prepared["ways"] as Dictionary).size() == seating.size() and seating.size() >= 150,
 		"prepare_vertical() works out the ways of every space entered up or down (%d)" % seating.size())
 	# Each space's ways as vertical_ways() gives them asked alone, with no cache shared between spaces: the way spots,
-	# which is what the seat reads of them (Storeys.place_vertical()), to the bit. Where found.json keeps the spots (R.4
-	# landing 6, MapLayout.found_placed) the prepared ways are the stored spots alone, without the rest of RoomLayout's
-	# place (the kind, the size, the evidence), which the seat never reads.
+	# which is what the seat reads of them (Storeys.place_vertical()), to the bit.
 	started = Time.get_ticks_usec()
 	var differ: Array[String] = []
 	for id: StringName in seating:
 		var alone: Dictionary = Storeys.vertical_ways(catalogue, overlay, layout.space(id))
-		if FoundLayer.seats_text({"ways": {id: alone}}) != FoundLayer.seats_text({"ways": {id: (prepared["ways"] as Dictionary)[id]}}):
+		if Storeys.spots_text({"ways": {id: alone}}) != Storeys.spots_text({"ways": {id: (prepared["ways"] as Dictionary)[id]}}):
 			differ.append(str(id))
 	var alone_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	check(differ.is_empty(), "the prepared ways equal each space's asked alone: %s" % [differ.slice(0, 8)])
@@ -114,7 +112,9 @@ func check_map(map_path: String) -> void:
 		if not front.is_empty() and (not (front["at"] as Vector2).is_equal_approx(fit.get("at", Vector2.INF)) or str(front["look"]) != look):
 			stale_fronts.append("%s %s %s / %s %s" % [id, front["at"], front["look"], fit.get("at"), look])
 	check(stale_fronts.is_empty(), "every seated space's front Portal stands at its seat, drawn as the space is: %s" % [stale_fronts.slice(0, 5)])
-	# A room's overlay entry changed in place after the ways were prepared: refused, and the change is what counts.
+	# A room's overlay entry changed in place after the ways were prepared: refused. A hand's `exit:` place said live (the
+	# editor) takes effect at the next bake, which puts it into the way record (FIX.795 step 2: WayRules' hand branch, its
+	# test tests/way_placement_smoke.gd, "A way up placed by hand"); until then the space stays where the record seats it.
 	var fresh: Dictionary = Storeys.prepare_vertical(catalogue, overlay)
 	# Any seated space without a fit of its own: the hand's way goes onto its anchor's entry, beside what the entry
 	# holds (the readings' layer gives most rooms one), and the entry as it was comes back after. No map state is needed.
@@ -132,6 +132,7 @@ func check_map(map_path: String) -> void:
 	var anchor: String = SpaceEntries.front_room(record)
 	var way: String = SpaceEntries.front_stair(record)
 	var was: Vector2 = LayoutPlacement.fit_in_units(record)["at"]
+	var recorded: Dictionary = Storeys.vertical_ways(catalogue, overlay, record)
 	var spot: Array = [-2.5, -3.5]
 	var rooms: Dictionary = overlay.data["rooms"]
 	var kept: Variant = rooms.get(anchor)
@@ -145,8 +146,10 @@ func check_map(map_path: String) -> void:
 	layout.seat_vertical(catalogue, overlay, fresh)
 	var now: Vector2 = LayoutPlacement.fit_in_units(layout.space(moved))["at"]
 	var asked: Dictionary = Storeys.vertical_ways(catalogue, overlay, layout.space(moved))
-	check(not bool(fresh["used"]) and not now.is_equal_approx(was) and (asked["outside"]["at"] as Array) == spot,
-		"%s stands at its outside room's way as the hand now places it: %s -> %s (the way at %s)" % [moved, was, now, asked["outside"]["at"]])
+	check(not bool(fresh["used"]) and now.is_equal_approx(was)
+		and Storeys.spots_text({"ways": {moved: recorded}}) == Storeys.spots_text({"ways": {moved: asked}})
+		and LayoutPipeline.fingerprint(second) == expected_print,
+		"%s stays where its way record seats it with a hand's live exit place %s (taken at the next bake): %s -> %s" % [moved, spot, was, now])
 	if kept == null:
 		rooms.erase(anchor)
 	else:

@@ -2343,6 +2343,7 @@
 			}
 		},
 		"lamp": {
+			"on_top": {"_comment": "FIX.786: on another thing's top (a baked prop's `on`, MapProps.top_slot()): a lantern standing there, the hung ones' models at a hand's size, no arm, no hang.", "footprint": 0.2, "pieces": [{"piece": "arcane_lantern_hanging_a", "any": ["arcane_lantern_hanging_a", "arcane_lantern_hanging_b", "arcane_lantern_hanging_c", "arcane_lantern_hanging_d", "arcane_lantern_jar_hanging"], "height": 0.45}]},
 			"scatter_max": 4,
 			"arranged": {
 				"_comment": "FIX.119: several the words set along the walls stand as a set (MapProps.arrange_along()): `each` to a walled side, `most` in all; the set is one item of the room.",
@@ -5057,6 +5058,7 @@
 			]
 		},
 		"pottery": {
+			"on_top": {"_comment": "FIX.786: on another thing's top: a jar and a pot side by side.", "footprint": 0.35, "pieces": [{"piece": "urn", "height": 0.4, "dx": -0.15}, {"piece": "pot", "height": 0.3, "dx": 0.2}]},
 			"scatter_max": 8,
 			"_comment": "A potter's wares: urns and a pot along a wall.",
 			"place": "wall",
@@ -5199,6 +5201,7 @@
 			]
 		},
 		"candle_stand": {
+			"on_top": {"_comment": "FIX.786: on another thing's top: a candlestick at a table's size.", "footprint": 0.15, "pieces": [{"piece": "decor_candlestick_brass_tall", "any": ["decor_candlestick_brass_tall", "dungeon_candlestick_tall_a", "dungeon_candlestick_tall_b"], "height": 0.45}]},
 			"scatter_max": 6,
 			"_comment": "A tall iron stand of lit candles, for a temple or a clerics' guild. Drawn by the Meshy kit alchemists-works (data/props/meshy_kits/alchemists-works.json): models from the The Alchemist's Works kit in place of the built shape Also the Meshy kit forgotten-temple's (the Forgotten Temple kit)",
 			"place": "wall",

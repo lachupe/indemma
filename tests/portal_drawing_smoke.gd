@@ -49,10 +49,10 @@ func run() -> void:
 	door.configure_portal(map, MapOverlay.new(), side, null, Vector3i.ZERO)
 	check(door.entry == side and door.outside_room() == "3" and door.space == &"cave:test" and SpaceEntries.front_room(door.record) != "3",
 		"The side door's root stands at its Portal, from 3, by the same path, with no record made up that 3 is the anchor: %s" % [door.entry])
-	# A way cut into the hill from open land is a seated mouth, drawn only in the pocket a bake laid (CaveMouth.no_pocket(), FEAT.224 E21
-	# rule 4): with no bake here the side door is a plain way of its side, by the one rule and no other; the main way's is drawn.
-	check((door.icon == null) == (CaveMouth.no_pocket(map, door.record, side, door.overlay) and not CaveMouth.stands_unlaid(map, door.record, side, door.overlay)) and main.icon != null,
-		"A piece is drawn at 3 north unless its mouth is seated with no pocket laid: icon %s, no pocket %s" % [door.icon, CaveMouth.no_pocket(map, door.record, side, door.overlay)])
+	# Every cave way draws a mouth (CaveMouth.look_of(), MAPEDIT.1314): the inset in a pocket the bake laid, else the rock with its hole;
+	# never nothing, at the side door as at the main way.
+	check(door.icon != null and not door.icon.pieces.is_empty() and main.icon != null,
+		"A piece is drawn at 3 north, whatever the bake laid: icon %s, look %s" % [door.icon, CaveMouth.look_of(map, door.record, side, door.overlay)])
 	# Each piece stands AT THE SIDE its way leaves its room by (ModelFooting.to_side(), FIX.531): its front on the room's side line,
 	# at the way's middle; never a cell beyond the line at its footprint's middle, nor in the room at its plate's edge. Into a house
 	# from fields (a seated cave mouth is drawn only where a bake laid its seat): a side door's hut in the free cell across (5 north),
