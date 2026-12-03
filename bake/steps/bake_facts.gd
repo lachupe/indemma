@@ -124,13 +124,14 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 	for id: String in surface_ids:
 		if layout.house_floor(id):
 			house_floors[id] = str(catalogue.house_floors[id])
-	# The rooms drawn as a deck over water (MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807): {map id: the
-	# waterfront's kind}. The bake reads this (bake/fine.py attach_deck_fronts(), water_verdict.is_deck()), never a name's words.
+	# The rooms the bake stands over water as a deck (MapPresentation.deck_over_water(), the one owner of room.deck, FIX.807): {map id:
+	# the waterfront's kind, or "wharf"}. The bake reads this (bake/fine.py attach_deck_fronts(), water_verdict.is_deck_room()), never a
+	# name's words.
 	var deck_fronts: Dictionary = {}
 	for id: String in catalogue.rooms:
-		var front: Dictionary = MapPresentation.waterfront_deck(catalogue, overlay, id, layout)
-		if not front.is_empty():
-			deck_fronts[id] = str(front.get("kind", ""))
+		var kind: String = MapPresentation.deck_over_water(catalogue, overlay, id, layout)
+		if not kind.is_empty():
+			deck_fronts[id] = kind
 	var cells_of: Dictionary = {}
 	for id: String in catalogue.rooms:
 		var cell: Vector3i = layout.cell_of(id)

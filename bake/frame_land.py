@@ -838,12 +838,16 @@ def faces_of(height, water, source, order, facts, rows, bodies):
 
 def with_decks(facts, folder):
     """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: bake_facts.gd's,
-    MapPresentation.waterfront_deck(), room.deck's one owner, FIX.807), a copy; `facts` as they are without the file or the key."""
+    MapPresentation.deck_over_water(), room.deck's one owner, FIX.807), a copy; `facts` as they are without the file. A water.json made
+    before the key stops the bake (ValueError): every frame's deck would vanish silently."""
     path = os.path.join(folder, "water.json") if folder else None
     if not path or not os.path.exists(path):
         return facts
     with open(path, encoding="utf-8") as handle:
-        fronts = json.load(handle).get("deck_fronts") or {}
+        doc = json.load(handle)
+    if "deck_fronts" not in doc:
+        raise ValueError("%s has no `deck_fronts` (made before FIX.807): bake the world's water again" % path)
+    fronts = doc["deck_fronts"] or {}
     return {rid: (dict(f or {}, deck_front=fronts[str(rid)]) if str(rid) in fronts else f) for rid, f in (facts or {}).items()}
 
 

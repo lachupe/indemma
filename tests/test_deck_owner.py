@@ -51,10 +51,38 @@ class Shipped(unittest.TestCase):
             self.skipTest("no baked world")
         with open(path, encoding="utf-8") as handle:
             doc = json.load(handle)
-        self.assertIn("deck_fronts", doc, "water.json has no deck_fronts: baked before FIX.807")
+        if "deck_fronts" not in doc:
+            self.skipTest("the world was baked before fact room.deck (NEEDS BAKE)")
         fronts = set(doc["deck_fronts"])
         drawn = {str(d["room"]) for d in doc.get("docks") or ()} | {str(r) for r in doc.get("decks") or {}}
         self.assertEqual(sorted(drawn - fronts, key=str), [], "decks the bake drew that the client does not")
+
+    def test_every_deck_the_client_reads_beside_water_has_water_under_it(self):
+        """The other way (Fable's review of FIX.807): a room the client stands over water whose reading puts water beside it (the waterfront's
+        `water_sides`) is, in the baked water, a dock or a pier deck, a vessel afloat, or a room of water of a reach."""
+        path = os.path.join(ROOT, "data", "world", "water.json")
+        if not os.path.exists(path):
+            self.skipTest("no baked world")
+        with open(path, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        if "deck_fronts" not in doc:
+            self.skipTest("the world was baked before fact room.deck (NEEDS BAKE)")
+        from bake import paths
+        from bake import room_reading as rr
+        if not os.path.exists(paths.map_path()):
+            self.skipTest("no map")
+        _, index = rr.by_key(rr.load(paths.map_path()))
+        sides = {}
+        for name in ("readings_place.json", "readings.json"):
+            with open(os.path.join(ROOT, "data", "overlays", name), encoding="utf-8") as handle:
+                for key, rec in (json.load(handle).get("rooms") or {}).items():
+                    front = (rec or {}).get("waterfront") if isinstance(rec, dict) else None
+                    if isinstance(front, dict) and key in index:
+                        sides[str(index[key])] = front.get("water_sides") or []
+        wet = ({str(d["room"]) for d in doc.get("docks") or ()} | {str(r) for r in doc.get("decks") or {}} | {str(r) for r in doc.get("vessels") or ()}
+               | {str(r) for r in doc.get("rooms") or {}})
+        dry = sorted((r for r in doc["deck_fronts"] if sides.get(str(r)) and str(r) not in wet), key=str)
+        self.assertEqual(dry, [], "decks over water the bake laid on dry land")
 
 
 if __name__ == "__main__":

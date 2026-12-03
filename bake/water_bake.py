@@ -1593,7 +1593,7 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
                        if not str(i).startswith("b") and i in C.rooms and C.rooms[i].get("water_body") is not None},
             "vessels": sorted((p["id"] for p in C.plates if afloat(C, p, P["rooms"])), key=int),
             # every room the client draws as a deck over water (bake_facts.gd `deck_fronts`, FIX.807): frame_land reads it (with_decks())
-            "deck_fronts": dict(getattr(C, "deck_fronts", None) or {}),
+            "deck_fronts": dict(C.deck_fronts),
             "decks": decks, "docks": [{"room": rid, **{k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in d.items() if k_ != "rect"}}
                                       for rid, d in sorted(docks.items(), key=lambda kv: int(kv[0]))],
             "courses": course_reports, "stats": dict(stats), "checks": checks,

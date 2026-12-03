@@ -1633,7 +1633,7 @@
    "id": "room.deck",
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
-   "owner": "src/shared/map/map_presentation.gd:waterfront_deck",
+   "owner": "src/shared/map/map_presentation.gd:deck_over_water",
    "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/frame_land.py with_decks())",
    "readers": [
     "bake/water_verdict.py",
