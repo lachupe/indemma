@@ -232,7 +232,7 @@ for _name in ACCENT_KINDS:
 # --- roads (FEAT.248): cover.bin's region texel, A bits 4-7 the surface, R bits 5-6 the condition ------------------------------------------
 # "paved" and "cobbles" are a country way's stones as words say them, drawn as round fieldstones (the user, 2026-11-18: "fieldstones on the
 # country roads"); "flagstones" and "setts" are cut, dressed stone, drawn as flags and setts in courses: a town's streets (its floor's look,
-# road_surfaces.street_look()) and a way whose words name cut flags, setts or its builders' great road (data/vocab/road_words.json).
+# road_surfaces.street_surface(), the recorded street) and a way whose words name cut flags, setts or its builders' great road (data/vocab/road_words.json).
 ROAD_SURFACES = ("unknown", "dirt", "grassy", "paved", "cobbles", "broken", "white_stone", "stony", "gravel", "rutted", "sand", "mud",
                  "flagstones", "setts", "dwarven_tiles")
 ROAD_CONDITIONS = ("kept", "worn", "overgrown", "ruined")      # lc-3's `unknown` condition is decided by bake/road_surfaces.py (area, else worn)

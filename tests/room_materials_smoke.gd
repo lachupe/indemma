@@ -78,7 +78,7 @@ func check_rules() -> void:
 			var tint: Color = MaterialRule.wall_tint({"walls": kind, "tone": tone})
 			check(tint.get_luminance() >= 0.985, "A %s %s wall is no darker than the kit's: luminance %.3f" % [tone, kind, tint.get_luminance()])
 	check(MaterialRule.wall_tint({}) == Color.WHITE, "Nothing said is no tint")
-	check(RoomFloors.kind_of("rushes") == MaterialRule.FLOOR_KINDS["rushes"] and RoomFloors.kind_of("flagstones") == 0
+	check(RoomFloors.kind_of("rushes") == MaterialRule.texture_kind("rushes") and MaterialRule.texture_kind("rushes") > 0 and RoomFloors.kind_of("flagstones") == 0
 		and RoomFloors.kind_of("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
 
 ## A bake folder of one file, room_floors.json (BakeFolder: MUME_WORLD_FINE names it) holding `records` ({room id: floor}); returns the

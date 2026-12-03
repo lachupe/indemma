@@ -1,0 +1,69 @@
+---
+id: "FIX.810"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.810 — How tall a tree stands: one size table per growth class, not six ranges
+## Goal and scope
+
+One fact, one writer. The player sees the fact below; more than one code path decides it today, and the drift counts show each side being fixed alone when something breaks (the user, 2026-12-02: "I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks.").
+
+A step of FIX.798 (terrain), owner UI Fixes; filed as its own ticket and linked to FIX.798: FIX.798 owns the species half, this ticket the size half.
+
+Done looks like: one owner (named below), every copy deleted or calling it, and a forbid test in docs/contracts/facts.json that fails when a copy comes back.
+
+From the one-writer sweep 2, 2026-12-02; registry row tree.size (state open, copies listed as `known`). Source: storage/one-writer-1202/SWEEP2.md, finding S9.
+
+Fact and owner: tree.size (new row in docs/contracts/facts.json; `python3 tools/facts.py who tree.size`)
+
+## Sweep finding S9 (copied from SWEEP2.md)
+
+- Fact (player): the height of a room's trees, of the trees along its sides, of a wood's canopy and of a lone big tree; a
+  forest room next to its own side band reads as one wood or as two.
+- Candidate owner: one tree-size table per growth class (data, beside NatureKit's catalogue: wood, shaded wood, lone, band,
+  side) read by the game's dressers and the bake's side pieces. Today none: TerrainDressing.MAX_TREE_HEIGHT calls itself the cap.
+- Copies:
+  - src/runtime/rooms/terrain_dressing.gd:31 MAX_TREE_HEIGHT 7.5 ("one filling half the room reads as a mistake"), :531 the room's
+    trees; also caps side_dressing.gd:224 (3.0-4.4) and feature_dressing.gd:379,445 (3 or 6 default).
+  - src/runtime/rooms/canopy_wood.gd:17-18 TALL closed 9-13, shaded 8-12, LONE_TALL 11-14 (Fable's look, 2026-11-14): past the cap.
+  - src/runtime/rooms/band_growth.gd:11,14 BAND_TALLEST 3.6, BAND_TREES 3.6-5.4 (+ :550 a 2.4-3.4 literal); read by
+    side_kind_bands.gd:592 and native_band_config.gd:43.
+  - bake/side_pieces.py:84 forest_edge (tree 5.5 tall element), :87 lone_tree 7.0; bake/side_canopy.py:20-22 LAYERS, LIMB.
+- Drift: terrain_dressing.gd 84 lone / canopy_wood.gd 3 lone / 6 together; terrain_dressing.gd vs bake/side_pieces.py 89 / 180 / 1.
+- Proposed row: {"id": "tree.size", "sees": "how tall a tree is drawn, by where it grows (room, wood, side band, lone)",
+  "owner": "planned: one table (data/props or NatureKit catalogue) per growth class", "readers": ["terrain_dressing.gd",
+  "canopy_wood.gd", "band_growth.gd", "side_dressing.gd", "feature_dressing.gd", "bake/side_pieces.py"], "forbid":
+  [{"pattern": "const (MAX_TREE_HEIGHT|LONE_TALL|BAND_TREES|BAND_TALLEST)\\b|\"(lone_tree|forest_edge)\":\\s*\\(", "known":
+  [the files above]}]}.
+
+## Acceptance
+
+- The owner above is the only place that decides the fact; the copies listed are deleted or read it.
+- The forbid pattern of row tree.size has an empty `known` list and passes.
+- A drawn check (a test that reads what is drawn) for the fact is named in the row's `drawn_check`.
+- Rooms the player sees: pictures of the rooms named above before and after, read by the picture verifier.
+
+## Validation
+
+Named: `python3 tools/facts.py check`, tests/test_fact_owners.py, plus the guards the owner file already has; quick_gate; a picture check on the rooms that show the fact. NO SLOT is incomplete, never a pass.
+
+## Decisions and evidence
+
+- Who deletes: FIX.798 (land and growth follow the room's words; its step on ForestStand.kind_of() tables is the species half);
+  the size half is a new step there.
+
+Proposed fix: one owner, the copies deleted, the forbid test above. Evidence: storage/one-writer-1202/SWEEP2.md (S9); main at fdebc2276.
+
+## Handoff / resume
+
+Updated: 2026-12-02 (CET)
+Commit: none (filed from the one-writer sweep 2)
+Implemented: nothing yet; the registry row tree.size lists the copies.
+Validation: none
+Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
+Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.

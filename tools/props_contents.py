@@ -6,6 +6,7 @@ import os
 import sys
 
 from bake import room_reading as rr  # noqa: E402
+from bake import sky as room_sky  # noqa: E402
 import props_registry as pr  # noqa: E402
 
 # Areas whose lines are not drawn: Valinor is the Ainur's land, closed to players (the user, 2026-11-03).
@@ -39,7 +40,7 @@ def fill(self, ctx, read, kind_of, item_name):
     if not read or not self.contents['lines'] or ctx['room'].get('area') in EXCLUDED_AREAS:
         return
     bake = sys.modules[type(self).__module__]   # the Baker's module holds the placement sets
-    roofed = ctx['room'].get('terrain') in bake.ROOFED_TERRAIN or seen_roofed(ctx)
+    roofed = room_sky.covered(room_sky.of_room(ctx['room'])) or seen_roofed(ctx)
     also = self.contents.get('also', {})   # things that can be taken and are drawn as well (a skeleton)
     r, seen = ctx['r'], ctx['seen']
     have = {kind_of(it['prop']) for it in r.items}

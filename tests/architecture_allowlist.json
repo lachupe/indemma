@@ -232,6 +232,21 @@
 		"hud_router": {},
 		"hud_director": {},
 		"json_read": {},
+		"json_parse_string": {
+			"res://src/runtime/rooms/frame_land_file.gd": 1,
+			"res://src/runtime/rooms/ship_model.gd": 1,
+			"res://src/runtime/rooms/side_pieces.gd": 1,
+			"res://src/runtime/session/mob_database.gd": 1,
+			"res://src/runtime/session/zone_scout.gd": 1,
+			"res://src/shared/core/json_file.gd": 1,
+			"res://src/shared/core/service_addresses.gd": 1,
+			"res://src/shared/map/cave_shell_file.gd": 1,
+			"res://src/shared/map/feature_layer.gd": 1,
+			"res://src/shared/map/overlay_io.gd": 3,
+			"res://src/shared/map/overlay_provenance.gd": 1,
+			"res://src/shared/map/way_records.gd": 1,
+			"res://src/shared/rooms/edge_ways.gd": 1
+		},
 		"json_write": {
 			"res://src/runtime/render/shader_warmup.gd": 2
 		},
@@ -724,6 +739,21 @@
 			"res://src/shared/map/space_rules_load.gd": "The rules' cache: a result left as a file per key (write_cache()), and a file read marked as used by writing its first byte again (touch()); regenerated when missing."
 		},
 		"json_read": {},
+		"json_parse_string": {
+			"res://src/runtime/rooms/frame_land_file.gd": "The bake's frame-land file's JSON head, a file the bake wrote.",
+			"res://src/runtime/rooms/ship_model.gd": "A kit .gltf shipped with the game, read for its embedded atlas.",
+			"res://src/runtime/rooms/side_pieces.gd": "The bake's side-pieces file's JSON head, a file the bake wrote.",
+			"res://src/runtime/session/mob_database.gd": "Its own JSON.stringify of an entry read back to compare, never outside text.",
+			"res://src/runtime/session/zone_scout.gd": "Its own JSON-lines file in user://, one line each.",
+			"res://src/shared/core/json_file.gd": "JsonFile, the one reader of local JSON files (ARCH R1).",
+			"res://src/shared/core/service_addresses.gd": "res://data/services.json, shipped with the game.",
+			"res://src/shared/map/cave_shell_file.gd": "The bake's cave-shell file's JSON head.",
+			"res://src/shared/map/feature_layer.gd": "A feature layer file (gz) of the bake or the hand.",
+			"res://src/shared/map/overlay_io.gd": "A layer file's text and its own patched text read back; a key of the layer's own lines.",
+			"res://src/shared/map/overlay_provenance.gd": "An object cut out of a layer file's own text.",
+			"res://src/shared/map/way_records.gd": "The bake's way records (gz).",
+			"res://src/shared/rooms/edge_ways.gd": "The bake's edges.json.gz."
+		},
 		"upward_edge": {
 			"res://src/runtime/rooms/side_dressing.gd": "SideFalloff (world): the one falloff of a soft side, ported from the land shader, read here for a wood's trees and the open room's spill (FEAT.306); it reads the cover map the world holds.",
 			"res://src/runtime/render/warm_materials.gd": "InstanceSurround (world): the start-up warm-up warms the surround's three shaders. Bake-side code must not name it, so it stays here, in a file the bake does not reach (ARCH.22).",

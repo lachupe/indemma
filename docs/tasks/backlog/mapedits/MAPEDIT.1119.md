@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1119"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,9 +9,6 @@ owner: "unassigned"
 request_id: "97d97b452f14a6eac7a10a0b2ffa7655"
 requested_at: "2026-11-20T00:21:14Z"
 landed: "9267537524ce 2026-12-02"
-stage: "shots"
-branch: "mapedit/1119-move-8469"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1119 — move this room 1 more south and the eastern room next to it ON THIS SIDE

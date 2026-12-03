@@ -85,13 +85,15 @@ class Scratch(unittest.TestCase):
 
 
 class ProveTest(Scratch):
-    def test_named_tests_green_on_main_prove_it_and_put_it_at_user(self):
+    def test_named_tests_green_on_main_prove_it_and_close_it(self):
+        # ADR 0222: a test- or tool-only ticket closes on its evidence and never reaches the user's page
         ran = []
         said = verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: ran.append(t) or True, day="2026-12-02")
         self.assertEqual(ran, ["badges_smoke", "test_x.py"])
         head = git(self.root, "rev-parse", "HEAD")[:12]
         self.assertEqual(self.record("FIX.4")["proven"], f"{head} 2026-12-02 badges_smoke,test_x.py")
-        self.assertEqual(self.record("FIX.4")["stage"], "user")
+        self.assertEqual(self.record("FIX.4")["status"], "done")
+        self.assertNotIn("stage", self.record("FIX.4"), "no stage: never a row on the acceptance page")
         self.assertIn("proven by", said)
         self.assertNotIn("FIX.4", "".join(w for _, w in task_index.evidence_problems(task_index.load(self.root), self.root)))
 
@@ -99,15 +101,17 @@ class ProveTest(Scratch):
         # 2026-12-02: the first proof's own record write made the checkout "dirty" for the next nine.
         path = self.root / self.record("FIX.1")["path"]
         path.write_text(path.read_text() + "Proof: test_y.py\n")
+        other = self.root / self.record("FIX.6")["path"]
+        other.write_text(other.read_text() + "Proof: test_z.py\n")
         git(self.root, "commit", "-qam", "names a test")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
         verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: True)
         verify_tickets.prove("FIX.1", self.root, runner=lambda t, root: True)
-        self.assertEqual((self.record("FIX.4")["stage"], self.record("FIX.1")["stage"]), ("user", "user"))
+        self.assertEqual((self.record("FIX.4")["status"], self.record("FIX.1")["status"]), ("done", "done"))
         (self.root / "code.py").write_text("x = 1\n")
         git(self.root, "add", "code.py")
         with self.assertRaisesRegex(ValueError, "dirty"):
-            verify_tickets.prove("FIX.4", self.root, runner=lambda t, root: True)
+            verify_tickets.prove("FIX.6", self.root, runner=lambda t, root: True)
 
     def test_a_red_test_writes_nothing(self):
         with self.assertRaisesRegex(ValueError, "red on origin/main"):
@@ -149,7 +153,7 @@ class UnstageTest(Scratch):
         git(self.root, "commit", "-qam", "proof")
         git(self.root, "update-ref", "refs/remotes/origin/main", "HEAD")
         self.assertNotIn("FIX.4: unstaged from user", unstage_sweeps.unstage(self.root))
-        self.assertEqual(self.record("FIX.4")["stage"], "user")
+        self.assertEqual(self.record("FIX.4")["status"], "done")
 
     def test_verified_before_is_accepted_at_user_only(self):
         unstage_sweeps.unstage(self.root)

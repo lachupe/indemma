@@ -69,8 +69,8 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn("INDEMMA_HEIGHTS=off", godot)
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
         self.assertEqual(after(self.steps[6], "env"), recipe.ledges(MAP, work + "/land", work + "/ledges.json"))
-        # FIX.795: the way records on the same land, the cave shell's rooms named from this bake's edge table
-        self.assertIn(recipe.ways(MAP, work + "/land", work + "/ways.json.gz", work + "/shell_rooms.json"),
+        # FIX.795: the way records on the same land, the cave shell's rooms named from this bake's edge table; FIX.794: its sides from that table
+        self.assertIn(recipe.ways(MAP, work + "/land", work + "/ways.json.gz", work + "/shell_rooms.json", work + "/edges.json.gz"),
                       [after(words, "env") for words in self.every[6] if "env" in words])
 
 

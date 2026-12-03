@@ -1,14 +1,11 @@
 ---
 id: "FIX.665"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "user"
-branch: "fix/batch-f@97cd5e8a5"
-stage_note: "verified by shots 2026-12-02: 7488 west: the waymark stone stands upright on the hilltop, base on the ground; 104711: the barn stands clear of the crop field; 12861 passed 11-27 (laptop pict"
 verified_before: "2026-12-02"
 ---
 

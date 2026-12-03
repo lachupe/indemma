@@ -8,10 +8,22 @@ extends RefCounted
 # (the engine: the executable and its libraries) lists each file's size and sha256 in `parts`; an entry of one file is
 # its own one part. A delta manifest (ADR 0193) names the base release it is laid over (`base`). Each entry keeps the
 # object it was read from (`raw`), so the launcher writes an installed manifest without losing a field (FEAT.424). A
-# field of the wrong type is a problem of the manifest (`problems`), never a script error.
+# field of the wrong type is a problem of the manifest (`problems`), never a script error. A file may also be listed as
+# its download (FEAT.424 slice 4, tools/release/compress.py): `chunks`, standalone zstd frames of fixed pieces of its
+# bytes, each with its own name, size and sha256 and the size it unpacks to (`raw_bytes`); the file's `bytes` and
+# `sha256` stay the whole unpacked file's.
 
 const PATH: String = "packs/manifest.json"
 const SCHEMA: int = 1
+
+
+## One zstd chunk of a file: its flat name in the source, its size and sha256, and the bytes it unpacks to.
+class Chunk:
+	extends RefCounted
+	var file: String = ""
+	var bytes: int = -1
+	var sha256: String = ""
+	var raw_bytes: int = -1
 
 
 ## One file of an entry: its path relative to the root, its size and sha256.
@@ -20,6 +32,8 @@ class Part:
 	var file: String = ""
 	var bytes: int = -1
 	var sha256: String = ""
+	## The file's download as zstd chunks, in order; empty when it is fetched as it is.
+	var chunks: Array[Chunk] = []
 
 
 class Entry:
@@ -72,7 +86,10 @@ static func read(root: String) -> ReleaseManifest:
 
 static func parse(text: String, where: String = "manifest") -> ReleaseManifest:
 	var manifest := ReleaseManifest.new()
-	var parsed: Variant = JSON.parse_string(text)
+	# A JSON instance (ADR 0223): a manifest from the network that does not parse is a problem named here, never an
+	# engine error (JSON.parse_string() prints one).
+	var json := JSON.new()
+	var parsed: Variant = json.data if json.parse(text) == OK else null
 	if not parsed is Dictionary:
 		manifest.problems.append("%s: not a JSON object" % where)
 		return manifest
@@ -141,7 +158,23 @@ static func _part(raw: Dictionary) -> Part:
 	part.file = str(raw.get("file", ""))
 	part.bytes = TypedRead.int_val(raw.get("bytes", -1)) if raw.get("bytes") is float or raw.get("bytes") is int else -1
 	part.sha256 = str(raw.get("sha256", ""))
+	var listed: Variant = raw.get("chunks")
+	if listed is Array:
+		var chunk_list: Array = listed
+		for item: Variant in chunk_list:
+			var chunk := Chunk.new()
+			if item is Dictionary:
+				var chunk_raw: Dictionary = item
+				chunk.file = str(chunk_raw.get("file", ""))
+				chunk.bytes = _count(chunk_raw.get("bytes"))
+				chunk.sha256 = str(chunk_raw.get("sha256", ""))
+				chunk.raw_bytes = _count(chunk_raw.get("raw_bytes"))
+			part.chunks.append(chunk)  # a malformed one stays, without sums: LauncherPlan refuses the entry
 	return part
+
+
+static func _count(value: Variant) -> int:
+	return TypedRead.int_val(value) if value is float or value is int else -1
 
 
 func entry(name: String) -> Entry:

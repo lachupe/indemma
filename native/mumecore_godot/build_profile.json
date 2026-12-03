@@ -2,6 +2,7 @@
 	"enabled_classes": [
 		"Node",
 		"OS",
-		"Engine"
+		"Engine",
+		"RefCounted"
 	]
 }

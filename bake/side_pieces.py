@@ -31,6 +31,7 @@ from collections import Counter
 
 import numpy as np
 
+from bake import course_heights
 from bake import coarse_bodies as cb
 from bake import side_checks as chk, support
 from bake import side_census as census
@@ -94,9 +95,9 @@ SPEC = {
     "broken_wall": ("wall_broken", 3.6, 1.3, 0.1, 0.3, True, 0x9a9486, "stone", 0.4, 0.25, 0.6),     # FEAT.318: a ruined room's field wall, the broken dry-stone model
     "ruined_wall": ("block", 0.6, 0.9, 0.1, 0.3, True, 0x8c8679, "rubble", 0.9, 0.5, 0.0),
     "town_wall": ("wall", 2.0, 3.2, 0.1, 0.3, True, 0xa8a294, "stone", 0.5, 0.3, 0.1),
-    "palisade": ("post", 0.8, 2.6, 0.1, 0.3, True, 0x7a6244, "tuft", 0.5, 0.3, 0.0),
-    "fence": ("fence", 2.0, 2.0, 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),         # MAPEDIT.901: 1.1 stood a shin-high rail beside a man-high gate
-    "field_fence": ("fence", 2.0, 2.0, 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),   # (the user, 2026-11-16: "make the fence higher. like 1m at least. and thicker")
+    "palisade": ("post", 0.8, course_heights.height_of("palisade"), 0.1, 0.3, True, 0x7a6244, "tuft", 0.5, 0.3, 0.0),
+    "fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),         # MAPEDIT.901: 1.1 stood a shin-high rail beside a man-high gate
+    "field_fence": ("fence", 2.0, course_heights.height_of("fence"), 0.2, 0.4, True, 0x8b6b45, "tuft", 0.6, 0.3, 0.4),   # (the user, 2026-11-16: "make the fence higher. like 1m at least. and thicker")
     "building_back": ("wall", 2.5, 3.0, 0.1, 0.3, True, 0xa09a8c, "stone", 0.5, 0.3, 0.3),
     "dune": ("mound", 2.5, 1.0, 0.1, 0.5, False, 0xc8b88a, "tuft", 0.7, 0.3, 0.8),
     "rapids": ("rock", 1.6, 1.4, 0.2, 0.5, False, 0x7f7a70, "stone", 0.6, 0.35, 0.0), "marsh_scrub": ("thicket", 1.8, 1.3, 0.1, 0.5, False, 0x56603f, "reed", 0.6, 0.35, 0.5),   # FIX.496b: what closes a sparse side, low wet-brush scrub (side_sparse)
@@ -883,7 +884,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
         if key in plots:        # a model on the land takes the spans it stands on; the line is held whole only where they close it (T4)
             spans = st.spans_on(g, takers)
             plot_spans[key] = (spans, round(g.L, 3))
-            if chk.holds_cover(spans, g.L):
+            if chk.holds_cover(spans, g.L) and rec.get("blocker") != sk.KIT:      # a building's own kit wall stays its own, whatever stands outside it (side_city.gem_keys(): 93651 south)
                 held[key] = plots[key]; counts["plot_sides_held"] += 1; continue
             taken[key] = spans; counts["plot_sides_coursed"] += 1
         geos[key] = g

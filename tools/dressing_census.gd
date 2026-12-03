@@ -9,8 +9,9 @@ extends SceneTree
 #   natural    those in the mountain's natural rock, by reason, each listed with its name and why
 #   own        those left to their own words (another people's, walls of wood or cloth, a stated masonry), listed
 #   mixed      rooms whose resolved walls are NEITHER what the verdict says: a complex room without the people's kit or with a wall look of
-#              its own, a natural room with a kit, a look, worked masonry or a built floor (CITY, INDOORS). Always 0: the rule's own check (tests/dressing_ratchet_smoke.gd)
-#   other_share  (natural + own) / rooms: the share that is not the complex's, which tests/dressing_ratchet.json holds (it only falls)
+#              its own, a natural room with a kit (but its people's hewn one where they cut their stone, MasonryRule.cuts_caves()), a look, worked masonry
+#              or a built floor (CITY, INDOORS). Always 0: the rule's own check (tests/dressing_rule_smoke.gd)
+#   other_share  (natural + own) / rooms: the share that is not the complex's, reported only (no limit: the user, 2026-12-02, FIX.803)
 #
 # Read-only; asks the map and the overlay, not a bake.
 #
@@ -113,7 +114,9 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		var kit: String = str(patch.get("wall_kit", ""))
 		row["rooms"] += 1
 		row[wears] = int(row.get(wears, 0)) + 1
-		var wrong: String = mixed_of(str(row["culture"]), wears, patch)
+		var room_patch: Variant = overlay.data["rooms"].get(id)
+		var stated: String = str((room_patch as Dictionary).get("masonry", "")) if room_patch is Dictionary else ""
+		var wrong: String = mixed_of(str(row["culture"]), wears, patch, stated)
 		# A room in the natural rock stands on the rock's floor, never a street's paving or a people's tiles (PlaceFloor.terrain_of()
 		# of a room stated natural, FIX.537): a built floor under natural walls is mixed too.
 		var ground: String = PlaceFloor.terrain_of(catalogue, id)
@@ -139,7 +142,8 @@ static func generic(why: String) -> String:
 	return why.left(at) if at >= 0 else why
 
 ## Why room `patch` (resolved) is drawn in neither dressing its verdict `wears` names, or "".
-static func mixed_of(culture: String, wears: String, patch: Dictionary) -> String:
+## `stated` the room's own entry's masonry: a hand's `natural` keeps a cave the mountain's own rock (MasonryRule.cuts_caves()).
+static func mixed_of(culture: String, wears: String, patch: Dictionary, stated: String = "") -> String:
 	var kit: String = str(patch.get("wall_kit", ""))
 	var look: String = MaterialRule.wall_look(patch.get("materials"))
 	var masonry: String = str(patch.get("masonry", ""))
@@ -157,7 +161,11 @@ static func mixed_of(culture: String, wears: String, patch: Dictionary) -> Strin
 			if not kit in kits:
 				return "a complex room wearing \"%s\" (masonry %s)" % [kit, masonry]
 		ComplexRule.NATURAL:
-			if not kit.is_empty() or not look.is_empty() or masonry != "natural" or bool(patch.get("hewn", false)):
+			# A cave of a people who cut their stone is their cut rock (the user, 2026-12-02, FIX.803): straight walls in the
+			# hewn kit, the rock's family; anywhere else, or stated natural by hand, the natural rock with no kit.
+			var cut: bool = MasonryRule.cuts_caves(culture, stated)
+			if bool(patch.get("hewn", false)) != cut or masonry != "natural" or not look.is_empty() \
+					or not (kit.is_empty() if not cut else kit in WallKitRule.HEWN_KITS.values()):
 				return "a natural room wearing \"%s\", look \"%s\", masonry %s" % [kit, look, masonry]
 		ComplexRule.OWN:
 			pass

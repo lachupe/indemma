@@ -41,20 +41,18 @@ class Holds(unittest.TestCase):
         self.assertTrue(chk.storey_drawn(-1, -1))
         self.assertTrue(chk.storey_drawn(None, 3))
 
-    def test_storeys_of_a_miniature_off_its_entrance(self):
-        found = {"bake": {"spaces": {"space:house": {"family": "house", "portals": [{"front": True, "to": "hall"}]},
-                                     "space:perch": {"family": "perch", "portals": [{"front": True, "to": "foot"}]}},
-                          "levels": {"hall": {"space": "space:house", "offset": 0.0}, "cellar": {"space": "space:house", "offset": -4.6},
-                                     "loft": {"space": "space:house", "offset": 2.3}, "odd": {"space": "space:house", "offset": 1.0},
-                                     "foot": {"space": "space:perch", "offset": 0.0}, "top": {"space": "space:perch", "offset": 4.6}},
-                          "realised": {r: [0, 0, 1, 1, 0] for r in ("hall", "cellar", "odd", "foot", "top")}}}
-        table = {"world": {"loft": [0, 0, 0.5, 0.5, 0, 0.5]}}
-        st = smi.storeys_of(table, found)
-        self.assertEqual(st, {"hall": ("space:house", 0), "cellar": ("space:house", -1), "loft": ("space:house", 1)})   # odd: no whole storey; a perch's lifts are the land's
+    def test_the_storeys_are_the_games_record_never_worked_out_again(self):
+        # found.json's bake.levels carry each realised room's storey (bake_answer.gd: MapLayout.storey_in_space(), lifted.subs): read as written
+        found = {"bake": {"levels": {"hall": {"space": "space:house", "offset": 0.0, "storey": 0},
+                                     "cellar": {"space": "space:house", "offset": -4.6, "storey": -1},
+                                     "loft": {"space": "space:house", "offset": 2.3, "storey": 1},
+                                     "top": {"space": "space:perch", "offset": 4.6, "storey": 0}}}}
+        st = smi.recorded_storeys(found)
+        self.assertEqual(st, {"hall": ("space:house", 0), "cellar": ("space:house", -1), "loft": ("space:house", 1), "top": ("space:perch", 0)})
         self.assertFalse(smi.drawn_with(st, "hall", "cellar"))
         self.assertFalse(smi.drawn_with(st, "cellar", "hall"))
         self.assertTrue(smi.drawn_with(st, "hall", "loft"))
-        self.assertTrue(smi.drawn_with(st, "top", "foot"))
+        self.assertEqual(smi.recorded_storeys({}), {})
 
     def test_other_reasons_name_no_drawer(self):
         for why in ("fall_air", "drop", "open", "bridge"):

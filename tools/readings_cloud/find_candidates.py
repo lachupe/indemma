@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 from bake import room_reading as rr  # noqa: E402
+from bake import sky as room_sky  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 
 DATA = os.path.join(ROOT, 'data', 'world', 'readings', 'cloud', 'room-heights')
@@ -122,7 +123,6 @@ THING_NOUNS = (r'(?:doors?|gates?|doorways?|arch(?:es|way)?|portals?|trees?|trun
                r'pits?|holes?|openings?|cracks?|fissures?|stones?|slabs?|blocks?|mirrors?|paintings?|tapestr\w+|banners?|'
                r'obelisks?|monoliths?|menhirs?|crystals?|web|webs|balcon\w+|bridges?|ramparts?|battlements?|palisades?|banks?)')
 
-ENCLOSED_TERRAIN = ('INDOORS', 'CAVERN', 'TUNNEL')
 ENCLOSED_SKY = ('roofed', 'under_rock', 'mixed')
 # Where statues wait on the height: the first tier. Moria, and the dwarven halls of the Blue Mountains and the tomb
 # on the Ancient Broken Road (the Stone Hall, "at least a hundred feet high").
@@ -229,7 +229,7 @@ def similar(a, b):
 
 class World:
     def __init__(self, map_path, readings=rr.READINGS, found=FOUND):
-        self.mm = rr.load(map_path)
+        self.mm = room_sky.stamp(rr.load(map_path))
         self.keys, self.index = rr.by_key(self.mm)
         self.sky, self.space = {}, {}
         if readings and os.path.isdir(readings):
@@ -259,7 +259,7 @@ class World:
         return self.sky.get(self.keys[i], '')
 
     def enclosed(self, i):
-        return self.mm[i]['terrain'] in ENCLOSED_TERRAIN or self.sky_of(i) in ENCLOSED_SKY
+        return room_sky.covered(room_sky.of_room(self.mm[i])) or self.sky_of(i) in ENCLOSED_SKY
 
     def area(self, i):
         return rr.area_of(self.mm, i) or '(none)'

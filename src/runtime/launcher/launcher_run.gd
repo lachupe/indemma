@@ -216,7 +216,10 @@ func go_back() -> void:
 static func start_in(path: String, arguments: PackedStringArray, folder: String) -> int:
 	if OS.has_feature("windows"):
 		return OS.create_process(path, arguments)
-	var through := PackedStringArray(["-c", "cd \"$0\" && exec \"$@\"", folder, path])
+	# FIX.826: the game started from here writes no core dump, so a crash closes its window at once (the log keeps the
+	# backtrace); INDEMMA_CORE_DUMPS=1 keeps the system's setting.
+	var dumps: String = "" if OS.get_environment("INDEMMA_CORE_DUMPS") == "1" else "ulimit -c 0 2>/dev/null; "
+	var through := PackedStringArray(["-c", dumps + "cd \"$0\" && exec \"$@\"", folder, path])
 	through.append_array(arguments)
 	return OS.create_process("/bin/sh", through)
 
@@ -232,7 +235,7 @@ func can_start_offline() -> bool:
 func bytes_done() -> int:
 	if step not in [Step.FETCHING, Step.VERIFYING] or current_part.is_empty():
 		return bytes_before
-	return bytes_before + maxi(0, mini(LauncherInstaller.file_size(current_part), current_bytes))
+	return bytes_before + maxi(0, mini(installer.progress_in_file(), current_bytes))
 
 
 ## The installed game's command: [executable, arguments...]; empty when the install does not have it whole. The
@@ -317,7 +320,7 @@ func _engine_file(installed: ReleaseManifest) -> String:
 func _on_fetching(index: int, fetch: LauncherPlan.Fetch, part: String) -> void:
 	bytes_before = 0 if index == 0 else bytes_before + current_bytes
 	current_part = part
-	current_bytes = fetch.bytes
+	current_bytes = fetch.download_size()
 	fetch_index = index
 	fetch_count = installer.current_plan.fetches.size()
 	bytes_total = installer.current_plan.download_bytes()

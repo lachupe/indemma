@@ -135,3 +135,30 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/stabilize-1201
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+### Slice lava (2026-12-02, fix/lava-746, UI Fixes)
+
+lava_smoke (116601, 116613): the cause was not the build order (RoomBuild.begin attaches the cave field before LavaPool.build).
+The sheet sampled the floor every 2 units, and the cave field's floor every 1 unit (CaveRoomField.STEP), so between two sheet
+points a step of the shell's floor left the lava 0.9 over the floor at one probe and 0.003 over it at another. The sheet now
+lays its points at the field's own step where the room has one. lava_smoke: ok, 200 checks.
+
+### Slice found and forest (2026-12-03, fix/maptier-746b, UI Fixes)
+
+found_fresh, found_equivalence, found_live_area: not stale data. Since FIX.664 the rules give each space `family_read` (what its
+words said, for the matcher) and `family_by`. FoundLayer.renamed() left `family_read` out of the file, but renamed_entries() (a
+load's spaces and the found tool's reference) carried it on, so 40 spaces read as changed after every refresh. One list,
+FoundLayer.MATCHER_ONLY, now leaves the matcher's fields out on both paths; `family_by`, which nothing read, is gone.
+
+forest_filler: the band was right. Cell (559,-90) is beside five Mirkwood seeds on the ground storey, where a room or
+footprint takes it, and one (108052) a storey up, where it is free; ForestBand.settle() asks "open" on the storey of the seed
+that settles the cell. The test asked it on each seed's own storey; it now asks the settling seed's.
+All four found smokes and forest_filler_smoke: ok on main 932113188 plus this branch.
+### Slice buildings (2026-12-03, fix/buildings-746, UI Fixes)
+
+buildings_smoke: 2427 East of Hobbiton's read archway (props reading rr-7, `x:north` archway; neither room's words name one)
+stood in the way into the smial 2431 and reached 0.25 into its turf, which never lifts (MapRoof.lift()). A hobbit's hill or
+a house model is its own front with its own door (Settlements.turf_house(), MAPEDIT.907: no wall, no doorway); EdgeWays now
+gives its way no arch either. NEEDS BAKE (the edge table): preview bake edges,sides for 2427/2431, buildings_smoke ok
+(nearest piece 0.15 under a lid). Left, not failing the smoke: "Bake miss: room 87 side east" (87 End of the Worn Trail, the
+ornate archway east into the tower 758), a separate edge-table miss.

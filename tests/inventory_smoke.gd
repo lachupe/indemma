@@ -457,9 +457,9 @@ func run() -> void:
 	var popup: PopupMenu = app.hud.menu.popup_of("Character")
 	var at: int = -1
 	for i: int in range(popup.item_count):
-		if popup.get_item_text(i).begins_with("Inventory   "):
+		if popup.get_item_text(i) == "Inventory":
 			at = i
-	check(at >= 0 and popup.get_item_text(at).ends_with("[I]"), "Character > Inventory is in the menu, with its key")
+	check(at >= 0 and EdgeMenu.key_shown(popup, at) == "I", "Character > Inventory is in the menu, its key in the key column")
 	if at >= 0:
 		popup.id_pressed.emit(popup.get_item_id(at))
 		await settle()

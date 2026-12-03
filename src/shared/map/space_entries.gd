@@ -238,7 +238,8 @@ static func list_portals(layout: MapLayout, only: Array[StringName] = []) -> voi
 					var said_size: Variant = null
 					if stated.has("at"):
 						said_at = ((fit["at"] as Vector2) - layout.centre_of(outside)) * Grid.SIZE
-					if stated.has("size"):
+					# a rule's size is the layout's claim only (`claim`, FIX.797 slice 2): the bake's near rule draws the model, not the claim
+					if stated.has("size") and not bool(stated.get("claim", false)):
 						said_size = (fit["size"] as Vector2) * Grid.SIZE
 					var said_front: Dictionary = hand_front(direction, layout.dims_of(outside), said_at, said_size)
 					if not said_front.is_empty():

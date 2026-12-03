@@ -58,9 +58,9 @@ func run() -> void:
 			var terrain: String = str(map.field(id, "terrain", ""))
 			var patch: Dictionary = overlay.resolve(map, id)
 			var drawn: String = str(patch.get("masonry", CaveRule.default_family(terrain)))
-			# Walls the room's own words say nobody cut win over the layer's masonry (MaterialRule.uncut_masonry(), FIX.476;
-			# the user, 2026-11-13: "words decide the look"): a mine the place reading calls hewn whose room says living rock is natural.
-			var wanted: String = MaterialRule.uncut_masonry(patch.get("materials"), str(map.field(id, "description", "")), str(entry["masonry"]))
+			# Walls the room's own words say nobody cut win over the layer's masonry (FIX.476; the user, 2026-11-13: "words decide the
+			# look"): a mine the place reading calls hewn whose room says living rock is natural. The owner answers (MasonryRule, FIX.803).
+			var wanted: String = MasonryRule.of_words(str(entry["masonry"]), patch.get("materials"), str(map.field(id, "description", "")))
 			# Rock cut by hand is drawn in the natural pieces, cut, or in a kit made for cut rock on worked stone (check_hewn()).
 			if wanted == "hewn":
 				drawn = "hewn" if bool(patch.get("hewn", false)) and (drawn == "natural" or not str(patch.get("wall_kit", "")).is_empty()) else drawn

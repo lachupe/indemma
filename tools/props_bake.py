@@ -46,6 +46,7 @@ import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 from bake import room_reading as rr  # noqa: E402
+from bake import sky as room_sky  # noqa: E402
 import props_flag_sets as pfs  # noqa: E402
 from props_amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: E402,F401
 from props_amounts import REREAD_TALLIES, reread_decision, with_reread  # noqa: E402
@@ -256,7 +257,7 @@ LEAN_WORDS = re.compile(r'\b(?:lean-?tos?|of (?:branches|sticks|boughs|hides|ski
 # Several huts seen (a village's, a hold's): one of them a room leaves the others to be drawn.
 SEVERAL = re.compile(r'\b(?:huts|hovels|shacks|sheds|cabins|cottages|shanties|houses|dwellings|buildings|structures|barns|stables|'
                      r'bunkers|lean-?tos)\b')
-OUTDOOR_NOT = {'INDOORS', 'TUNNEL', 'CAVERN', 'UNDERWATER', 'WATER', 'RAPIDS'}
+ON_WATER = {'UNDERWATER', 'WATER', 'RAPIDS'}   # the water question (room.water, its own row after FIX.800 step 5)
 SIDE_EXIT = vocab.letters(4)
 EXIT_WORD = vocab.names()
 
@@ -428,7 +429,7 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
     the one the reading's `where` (or its quote) names; unnamed, the first side with no way out (north, east, south,
     west), else the first whose way out leads to no hut, the hut standing beside that way."""
     terrain = room.get('terrain', '')
-    if terrain in OUTDOOR_NOT:
+    if room_sky.covered(room_sky.of_room(room)) or terrain in ON_WATER:
         return {'skip': 'a room indoors, underground or on the water (%s): the hut is the room or one beyond it' % terrain}
     if terrain == 'CITY':
         return {'skip': "a street (CITY): TownKit's frontage builds along its sides"}
@@ -516,7 +517,6 @@ def kind_of(name):
 # a CITY room under a glass ceiling with "a sturdy young tree" on an earthen platform, put its tree 0.81 into the lid of
 # its tower (building 1649, buildings_smoke, 2026-10-04).
 UNDER_A_ROOF_NOT = {'tree'}
-ROOFED_TERRAIN = {'INDOORS', 'TUNNEL', 'CAVERN'}
 
 
 
@@ -799,7 +799,7 @@ class Baker:
                 self.huts['skipped'].append({'key': ctx['key'], 'name': room.get('name', ''), 'kind': kind, 'quote': quote,
                                              'reason': hut['skip']})
                 return
-        if kind in UNDER_A_ROOF_NOT and (room.get('terrain') in ROOFED_TERRAIN or seen.get('roofed')):
+        if kind in UNDER_A_ROOF_NOT and (room_sky.covered(room_sky.of_room(room)) or seen.get('roofed')):
             decide('placement')
             return
         if seen.get('add') or seen.get('props') or kind in seen.get('suppress', ()):
@@ -1133,7 +1133,7 @@ def main():
     ap.add_argument('--report', default='', help='folder for the bake report and the diff against today')
     ap.add_argument('--dry-run', action='store_true', help='write no layer')
     a = ap.parse_args()
-    mm = rr.load(a.map)
+    mm = room_sky.stamp(rr.load(a.map))
     keys, _ = rr.by_key(mm)
     readings = rr.stored_readings([a.readings])
     reg = pr.load()

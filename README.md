@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/brand/indemma-tengwar.png" alt="Indemma, written in tengwar" width="360"></p>
+<p align="center"><img src="docs/brand/indemma-tengwar-round.png" alt="Indemma, written in tengwar" width="200"></p>
 
 # Indemma
 
@@ -34,10 +34,17 @@ there; the install folder is never written.
 
 ### Two ways to play
 
-- **Indemma alone.** Indemma is your only window: log in, play, fight, trade.
-- **Beside your own client.** Run MMapper (our fork, branch `mume3d` of
-  [lachupe/MMapper](https://github.com/lachupe/MMapper)) and your usual client as today. Indemma connects to the same
-  MMapper over a local WebSocket and draws the world while you type in your client.
+- **Indemma alone.** Indemma is your only window: it connects to MUME itself (MMapper's core is inside it), and you
+  log in, play, fight and trade in it. No other client can connect through Indemma.
+- **Beside your own client.** Your client connects to MMapper as today, MMapper to MUME, and Indemma to MMapper:
+  1. Run our MMapper fork (branch `mume3d` of [lachupe/MMapper](https://github.com/lachupe/MMapper)). Its endpoint for
+     Indemma is on by default, on this computer only, port 4243: MMapper › Preferences › General › Local Proxy
+     ("Let Indemma … connect on this computer"; a change takes effect after restarting MMapper).
+  2. Connect your usual client to MMapper as always.
+  3. Start Indemma and choose MMapper on its start screen (another address: `--mmapper=ws://127.0.0.1:PORT`).
+  Indemma draws its own map; it does not use MMapper's coordinates or layout. It only needs to know which MUME room
+  you are in, and MMapper tells it from MMapper's map, so keep a normal MUME map loaded in MMapper (any version).
+  In a room MMapper's map does not know, Indemma cannot place you until you reach a known one.
 
 **Play offline** walks the whole map in free travel without any connection.
 

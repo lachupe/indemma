@@ -9,6 +9,16 @@
 #                 GODOT_SLOTS may only lower it for that caller.
 #   GODOT_SLOT_GB GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this. Default 4.5,
 #                 0 for no memory budget (tools/godot_slot.sh).
+#   PLAYER_RESERVE_GB  GB kept for the user's game and desktop (FIX.827): the work slice's MemoryHigh is MemTotal less
+#                 this; beside a busy slot another Godot starts only while
+#                 MemAvailable less this holds a GODOT_SLOT_GB Godot. Default 8.
+#   PRESSURE_MAX  no new Godot while /proc/pressure/memory `some avg10` is over this percent. Default 10; 0 turns it off.
+#   WORK_SLICE    1: tests, gates, probes and jobs run in the systemd user slice indemma-work.slice (tools/godot_slot.sh,
+#                 tools/job.sh); 0: outside it. Default 1; a machine without user systemd runs outside it and says so.
+#   WORK_CPU_WEIGHT, WORK_IO_WEIGHT  the slice's CPUWeight and IOWeight (the desktop's are 100). Default 20 each. (IOWeight
+#                 holds only where the user manager has the io controller; PLAYER_NICE's idle I/O class holds anyway.)
+#   PLAYER_NICE   niceness of tests and jobs started while the user's game runs (a Godot that is not headless and not a
+#                 slot's), with the idle I/O class (ionice -c 3); never below NICE. Default 15.
 #   DISK_FLOOR_GB free GB a landing keeps: below it land.sh and land_package.sh make no new worktree and start no bake,
 #                 and say so (FIX.789: the disk filled twice on 2026-12-01). Default 40; 0 turns the floor off.
 #   GATE_JOBS     tests a quick gate / land --gate runs at once (tests/run_all.sh --jobs). Default min(GODOT_SLOTS, 6).
@@ -62,14 +72,14 @@ export NICE SCRATCH TMPDIR="$SCRATCH" MACHINE_CONF
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
   if [[ "${1:-}" == --show ]]; then
     echo "machine settings (file: ${MACHINE_CONF:-none}$([[ -f "$MACHINE_CONF" ]] || echo ", not there"))"
-    for machine_key in GODOT_SLOTS GODOT_SLOT_GB DISK_FLOOR_GB STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
+    for machine_key in GODOT_SLOTS GODOT_SLOT_GB PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB STAGGER GATE_JOBS PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST; do
       machine_resolve "$machine_key"
       shown="$machine_value"
       case "$machine_key" in
         GATE_JOBS) [[ -n "$shown" ]] || shown="min(GODOT_SLOTS, 6)" ;;
         BAKE_WORKERS|BAKE_JOBS) [[ -n "$shown" ]] || shown="all cores" ;;
       esac
-      printf '  %-13s %-40s %s\n' "$machine_key" "$shown" "$machine_from"
+      printf '  %-17s %-40s %s\n' "$machine_key" "$shown" "$machine_from"
     done
   else echo "usage: tools/machine.sh --show | --export | --test-host (or source it)" >&2; exit 2; fi
 fi

@@ -64,9 +64,13 @@ func take(panel: Control, blocking: bool) -> void:
 			panel.remove_meta(LARGE))
 	if panel.has_method(&"fit_room"):
 		add_size_button(panel)
-	panel.minimum_size_changed.connect(func() -> void:
-		if panel.visible:
-			place.call_deferred(panel))
+	# Once per frame however often its minimum moves, with a lap cap (LayoutOnce, FIX.818).
+	var placing := LayoutOnce.new(func() -> void:
+		if is_instance_valid(panel) and panel.visible:
+			place(panel), "window %s" % panel.name)
+	# Kept by the panel: a signal's Callable does not keep its object alive.
+	panel.set_meta(&"layout_once", placing)
+	panel.minimum_size_changed.connect(placing.request)
 	taken.append(panel)
 	hud.popup_layer.add_child(host)
 	if panel.visible:

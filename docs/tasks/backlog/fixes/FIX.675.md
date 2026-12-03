@@ -1,7 +1,7 @@
 ---
 id: "FIX.675"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "map/hand-layers"
 renamed_from: []
