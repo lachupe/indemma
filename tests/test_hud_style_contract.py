@@ -1,4 +1,4 @@
-"""The UI guide's ratchets (docs/current/ui-style.md, section 15; the Fable review of 2026-12-03, slice A).
+"""The UI guide's ratchets: docs/current/ui-style.md section 15 (the Fable review of 2026-12-03, slice A).
 
 Each rule forbids an old way in the HUD's code (src/runtime/hud) outside the files that own it. Where code still holds
 the old way, its count is capped in tests/hud_style_ratchet.json: a count may only fall (lower the ceiling in the
