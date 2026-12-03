@@ -160,6 +160,107 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		result["stages"] = land_stages(layout, result, maxf(ground.stand_height(lo), ground.stand_height(hi)))
 	return result
 
+## FIX.795 step 3: the steepest a side passage runs (rise over run, 31 degrees, a laid flight's MODEL_GRADE): its foot steps back into
+## the lower room, away from the upper, until it is no steeper (passage()).
+const PASSAGE_GRADE: float = MODEL_GRADE
+
+## A way planned by plan() between two rooms of a cave shell standing side by side on two storeys (WayRules.side_passage()), made the
+## branch "side passage" (FIX.795 step 3; the user on 119261 and 109292: "No connection between up and down"): one straight ramp through
+## the rock between the storeys, from its foot in the lower room to its head in the upper, both at the side the two rooms share; the
+## cave shell opens the rock along it (bake/cave_shell: the passage's hollow and ramped ground on both storeys). The head is the upper
+## room's end (end_of()); the foot the lower room's, stepped back away from the upper room only as far as PASSAGE_GRADE asks (inside the
+## lower room, MODEL_INSET in). The profile is the straight line between them (the rock is opened along it, no ground lies between the
+## two floors to follow); the piece is by the way's `kind`: a slope a path, anything else steps. The lower end draws it (`builder`); the
+## upper end draws it too, as its landing (WayRules), because a cave draws one storey at a time. {} where `way` is no piece (an arrow).
+static func passage(layout: MapLayout, way: Dictionary, kind: String, text: String) -> Dictionary:
+	if str(way.get("piece", "arrow")) in ["arrow", "model", "rope"]:
+		return {}
+	var lo: String = str(way["lo"])
+	var hi: String = str(way["hi"])
+	var a: Vector3 = way["a"]
+	var b: Vector3 = way["b"]
+	var low_id: String = lo if a.y <= b.y else hi
+	var low: Vector3 = a if low_id == lo else b
+	var high: Vector3 = b if low_id == lo else a
+	var flat := Vector2(low.x - high.x, low.z - high.z)
+	var run: float = flat.length()
+	var wanted: float = absf(high.y - low.y) / PASSAGE_GRADE
+	if run > 0.001 and wanted > run:
+		var away: Vector2 = flat / run
+		# Inside the lower room's rectangle (world units: x east, z south), MODEL_INSET in.
+		var rect: Rect2 = layout.rect_of(low_id)
+		var west: float = rect.position.x * Grid.SIZE + MODEL_INSET
+		var east: float = rect.end.x * Grid.SIZE - MODEL_INSET
+		var north: float = -rect.end.y * Grid.SIZE + MODEL_INSET
+		var south: float = -rect.position.y * Grid.SIZE - MODEL_INSET
+		var reach: float = wanted
+		for axis: int in range(2):
+			var step: float = away[axis]
+			var from: float = high.x if axis == 0 else high.z
+			var lo_edge: float = west if axis == 0 else north
+			var hi_edge: float = east if axis == 0 else south
+			if step > 0.0001:
+				reach = minf(reach, (hi_edge - from) / step)
+			elif step < -0.0001:
+				reach = minf(reach, (lo_edge - from) / step)
+		reach = maxf(reach, run)
+		low = Vector3(high.x + away.x * reach, low.y, high.z + away.y * reach)
+	var result: Dictionary = between(layout, low if low_id == lo else high, high if low_id == lo else low, false, "", false, true)
+	result["piece"] = "path" if kind == "slope" else "steps"
+	result["chosen_by"] = "side passage"
+	result["branch"] = "side passage"
+	result["lo"] = lo
+	result["hi"] = hi
+	var pair: Array = [lo, hi]
+	pair.sort()
+	look_of(result, "", text, "|".join(PackedStringArray(pair)))
+	result["builder"] = drawer(layout, low_id, hi if low_id == lo else lo)
+	return result
+
+## How far a side passage's line keeps off a room of its storey that is not of its pair (the cave shell's hollow round the line, 2.6 to
+## 3.4 units, and a rock wall before the other room's hollow): passage_open().
+const PASSAGE_KEEP: float = 4.0
+
+## The share of a side passage from `from` (its end in room `id`) toward `to` (world units) that room `id`'s storey can open: up to the
+## first point of the line within PASSAGE_KEEP of the cell of another room of that storey and frame than `id` and `far` (a room under the
+## upper room, or over the lower). 1 where the whole line is clear. The lower room's storey opens it whole or the pair is no side passage
+## (WayRules.side_passage()); the upper room's opens it from its head as far as this gives (its landing).
+static func passage_open(layout: MapLayout, id: String, far: String, from: Vector3, to: Vector3) -> float:
+	const SAMPLES: int = 64
+	var storey: int = layout.storey_of(id)
+	var frame: StringName = layout.frame_of(id)
+	var cells: Array[Rect2] = []
+	for other: Variant in layout.rooms:
+		var key: String = str(other)
+		if key == id or key == far or layout.storey_of(key) != storey or layout.frame_of(key) != frame:
+			continue
+		var rect: Rect2 = layout.rect_of(key)
+		var cell := Rect2(rect.get_center() - Vector2(0.5, 0.5), Vector2.ONE).merge(rect)
+		cells.append(Rect2(cell.position * Grid.SIZE, cell.size * Grid.SIZE).grow(PASSAGE_KEEP))
+	if cells.is_empty():
+		return 1.0
+	for i: int in range(SAMPLES + 1):
+		var p: Vector3 = from.lerp(to, float(i) / SAMPLES)
+		var plan := Vector2(p.x, -p.z)
+		for cell: Rect2 in cells:
+			if cell.has_point(plan):
+				return float(maxi(i - 1, 0)) / SAMPLES
+	return 1.0
+
+## A side passage's foot and head (passage()) in room `id`'s frame, the stretch `from` (a share of the way from foot to head) on:
+## [foot east, foot north, foot up, head east, head north, head up], units from the room's middle and its floor (stand_height()): what
+## the way record carries for the cave shell (`passage`: the stretch of it the room's storey opens).
+static func passage_ends(layout: MapLayout, id: String, way: Dictionary, from: float = 0.0) -> Array:
+	var a: Vector3 = way["a"]
+	var b: Vector3 = way["b"]
+	var foot: Vector3 = a if a.y <= b.y else b
+	var head: Vector3 = b if a.y <= b.y else a
+	var ends: PackedVector3Array = local_points(layout, id, PackedVector3Array([foot.lerp(head, from), head]))
+	var out: Array = []
+	for p: Vector3 in ends:
+		out.append_array([snappedf(p.x, 0.01), snappedf(-p.z, 0.01), snappedf(p.y, 0.01)])
+	return out
+
 ## How far along the side the pair shares the way between `lo` and `hi` steps aside (world units), plan()'s ends moved by it
 ## (shifted_end()): of a way in's model on that side (aside_of_mouth()), or, `fall_aside` not 0 (WayRules.fall_aside()), of a
 ## waterfall there: the way climbs at the side's far end beside the falling water, as far along as the rooms allow (shifted_end()

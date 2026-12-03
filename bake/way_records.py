@@ -153,6 +153,25 @@ def shell_spots(doc, rooms, hidden):
     return out
 
 
+PASSAGE = "side passage"
+
+
+def shell_passages(doc, rooms, hidden):
+    """[(room, far room, foot, head)] of the side passages (FIX.795 step 3: the branch bake/steps/bake_ways.gd gave a way between two shell
+    rooms side by side on two storeys) of `rooms`, each as its own room's record gives it: `foot` and `head` (east, north, up) in units from
+    that room's middle and floor, the foot the lower room's end, the head the upper's. The shell opens the rock of the room's storey along it
+    (bake/cave_shell/field.py: its hollow; mesh.py: its ramped ground and roof). A hidden way's (`hidden`) is left rock."""
+    out = []
+    for k in rooms:
+        for d, end in sorted((doc["ends"].get(k) or {}).items()):
+            if end.get("branch") != PASSAGE or (k, d) in hidden:
+                continue
+            p = [float(v) for v in end.get("passage") or ()]
+            if len(p) == 6:
+                out.append((k, str(end.get("far", "")), tuple(p[:3]), tuple(p[3:])))
+    return out
+
+
 def set_shell(doc, seated):
     """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
     them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there)."""
