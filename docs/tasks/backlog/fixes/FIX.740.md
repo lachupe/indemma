@@ -1,11 +1,13 @@
 ---
 id: "FIX.740"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "282cc6ef5640 2026-12-03"
+proven: "af322a2076bc 2026-12-03 test_landing.py"
 ---
 
 # FIX.740 — land.sh leaves the user checkout behind quietly when its fast-forward is refused (an untracked file in the way)
@@ -51,9 +53,12 @@ the red line and the summary, and the exit code is the new one. Then quick_gate.
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: none (ticket only)
-Implemented: none
-Validation: none
-Next action: implement in tools/land.sh step 5 (and land_package.sh), with the test above
-Blockers / unverified: whether land_package.sh has its own copy of the step
+Updated: 2026-12-03 CET
+Commit: branch fix/landing-tools-wide
+Implemented: land.sh step 5 keeps git's own words when the shared checkout's fast-forward is refused and prints them
+as `land.sh: RED:` lines; a failed sync_checkout.sh counts the same. After the summary: "RED: LANDED X on origin, but ...",
+where the checkout and origin are, and the command to finish; exit 7 (6 is the disk floor). land_package.sh takes 7 as landed
+(the package and its feed landing say the RED lines, never a resume). The optional move-aside of byte-identical files was not done.
+Validation: tests/test_landing.py test_a_shared_checkout_that_cannot_follow_is_a_red_exit_7_naming_the_file.
+Blockers / unverified: none
+Next action: land (between packages)
