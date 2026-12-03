@@ -859,13 +859,12 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 				anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
 		else:
 			anchor["support"] = support
-			if direction == "down" and bool(anchor.get("fit_plate", false)) and str(anchor.get("plate_fit", "")) != NOWHERE:
-				# Moved to its support after its plate fit (a model's front, a face): where its plate no longer holds its opening there, it
-				# stands free and is fitted again (FIX.795 step 5: no way down's opening hangs off its plate).
-				var again: Dictionary = fit_on_plate(catalogue, overlay, layout, id, anchor)
-				if again["at"] != anchor["at"] or str(again["way"]) != str(anchor["way"]):
-					anchor.erase("support")
-					anchor = fit_on_plate(catalogue, overlay, layout, id, stand_free(catalogue, id, direction, anchor, depths, doorways, other))
+			var refit: Dictionary = fit_on_plate(catalogue, overlay, layout, id, anchor) \
+				if direction == "down" and bool(anchor.get("fit_plate", false)) and str(anchor.get("plate_fit", "")) != NOWHERE else anchor
+			if (refit["at"] as Array) != (anchor["at"] as Array) or str(refit.get("way", "")) != str(anchor.get("way", "")):
+				# Moved to its support after its plate fit (a model's front, a face) where its plate does not hold its opening: the support's
+				# place wins and the record says so (FIX.795 step 5: SUPPORTED), its kind kept (a ladder stays a ladder, as its far end is).
+				anchor["plate_fit"] = SUPPORTED
 		result[direction] = anchor
 
 ## The side of room `id` that a far room's frame front stands beside (a space a hand or a rule drew as a model on the cells of its footprint,
@@ -1232,6 +1231,8 @@ static func small_kind(finish: String) -> Dictionary:
 ## A way down whose plate holds no opening, not even SMALL_KIND's (fit_on_plate()): a bake error with the room named (bake_ways.gd),
 ## never a spot at the plate's middle.
 const NOWHERE: String = "nowhere"
+## A way down that lean() moved to its support off the spot its plate holds its opening at (the support's place wins; recorded).
+const SUPPORTED: String = "support"
 
 ## fit_on_plate() on the plate `plate` (RoomGround.plate_from()), `small_way` the room's small kind (small_kind(); a built room's without), `own` the fit of
 ## its own kind where it was already asked.

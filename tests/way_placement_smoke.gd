@@ -467,21 +467,24 @@ func map_checks() -> void:
 	# spot of the plate held are counted (a warning: the way stands at the plate's middle)
 	var seated: int = 0
 	var unseated: Array[String] = []
+	var supported: Array[String] = []
 	var records: WayRecords = WayRecords.of(catalogue)
 	for id: String in ids:
 		var end: Variant = (records.rooms.get(id, {}) as Dictionary).get("down")
 		if not end is Dictionary or not bool((end as Dictionary).get("fit_plate", false)):
 			continue
 		var at: Array = (end as Dictionary)["at"]
-		if str((end as Dictionary).get("plate_fit", "")) != "nowhere":
+		if str((end as Dictionary).get("plate_fit", "")) == WayRules.SUPPORTED:
+			supported.append(id)     # moved to its support (a model, a face) off its plate's spot, recorded (FIX.795 step 5)
+		elif str((end as Dictionary).get("plate_fit", "")) != "nowhere":
 			var anchor: Dictionary = records.anchor_of(id, "down")
 			check(RoomGround.opening_on(RoomGround.plate_of(layout, id), WayRules.opening_outline(anchor, Vector2(float(at[0]), float(at[1])))),
 				"%s's way down holds its opening on its plate where the bake stood it" % id)
 			seated += 1
 		else:
 			unseated.append(id)
-	print("Way down openings the bake decided: %d on their plates, %d on plates that hold none (the way stands at the plate's middle)%s" % [
-		seated, unseated.size(), "" if unseated.is_empty() else ": %s" % [unseated.slice(0, 12)]])
+	print("Way down openings the bake decided: %d on their plates, %d on plates that hold none (named by the bake)%s; %d at their support %s" % [
+		seated, unseated.size(), "" if unseated.is_empty() else ": %s" % [unseated.slice(0, 12)], supported.size(), supported.slice(0, 12)])
 	print("Ways placed on the map by rule: %s; %d stepped clear of the other way of their room" % [by_rule, stepped])
 	# A way to a room beside is one way for both (GroundWays; the old "place_on_side" pairs and FIX.98's ways beside an exit along
 	# the ground are gone with the ledges and eased climbs): the pair's plan is the same from either end, the lower end draws it
