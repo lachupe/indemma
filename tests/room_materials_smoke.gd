@@ -63,22 +63,26 @@ func check_vocabulary() -> void:
 
 ## MaterialRule on its own: masonry, looks, tints, floors, rugs.
 func check_rules() -> void:
-	check(MaterialRule.masonry_of({"walls": "living_rock", "family": "natural", "culture": "dwarven"}) == "natural",
+	# The builders are given (PlacePeople.read_culture(), facts.json place.people), never read from the materials' own `culture`.
+	check(MaterialRule.masonry_of({"walls": "living_rock", "family": "natural"}, "dwarven") == "natural",
 		"The walls' family beats the culture")
-	check(MaterialRule.masonry_of({"culture": "dwarven"}) == "worked" and MaterialRule.masonry_of({"culture": "orcish"}) == "natural"
-		and MaterialRule.masonry_of({"culture": "hobbit"}).is_empty() and MaterialRule.masonry_of({}).is_empty(),
-		"A culture gives its masonry, or none")
-	check(MaterialRule.masonry_of({"culture": "orcish"}, false).is_empty() and MaterialRule.masonry_of({"culture": "dwarven"}, false) == "worked"
-		and MaterialRule.masonry_of({"walls": "living_rock"}, false) == "natural",
+	check(MaterialRule.masonry_of({}, "dwarven") == "worked" and MaterialRule.masonry_of({}, "orcish") == "natural"
+		and MaterialRule.masonry_of({}, "hobbit").is_empty() and MaterialRule.masonry_of({}, "").is_empty()
+		and MaterialRule.masonry_of({"culture": "dwarven"}, "").is_empty(),
+		"A culture gives its masonry, or none; the materials' own `culture` word decides nothing")
+	check(MaterialRule.masonry_of({}, "orcish", false).is_empty() and MaterialRule.masonry_of({}, "dwarven", false) == "worked"
+		and MaterialRule.masonry_of({"walls": "living_rock"}, "", false) == "natural",
 		"Above ground outside a region of masonry an orcs' room is walled as today; the walls' own words still count")
 	check(MaterialRule.wall_look({"walls": "timber"}) == MaterialRule.TIMBER and MaterialRule.wall_look({"walls": "rough_stone"}) == MaterialRule.ROUGH
 		and MaterialRule.wall_look({"walls": "earth"}) == MaterialRule.EARTH and MaterialRule.wall_look({"walls": "dressed_stone"}).is_empty(),
 		"Timber, rough stone and earth have looks of their own; dressed stone is the kit's")
 	for tone: String in OverlaySchema.MATERIAL_TONES:
 		for kind: String in OverlaySchema.MATERIAL_WALLS:
-			var tint: Color = MaterialRule.wall_tint({"walls": kind, "tone": tone})
+			var tint: Color = MaterialRule.wall_tint({"walls": kind, "tone": tone}, "")
 			check(tint.get_luminance() >= 0.985, "A %s %s wall is no darker than the kit's: luminance %.3f" % [tone, kind, tint.get_luminance()])
-	check(MaterialRule.wall_tint({}) == Color.WHITE, "Nothing said is no tint")
+	check(MaterialRule.wall_tint({}, "") == Color.WHITE and MaterialRule.wall_tint({"culture": "elven"}, "") == Color.WHITE,
+		"Nothing said is no tint; the materials' own `culture` word gives none")
+	check(MaterialRule.wall_tint({}, "elven") == MaterialRule.CULTURE_TINTS["elven"], "The builders' tint where the words give none")
 	check(RoomFloors.kind_of("rushes") == MaterialRule.texture_kind("rushes") and MaterialRule.texture_kind("rushes") > 0 and RoomFloors.kind_of("flagstones") == 0
 		and RoomFloors.kind_of("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
 
@@ -167,35 +171,35 @@ func check_earth_shades() -> void:
 func check_streets() -> void:
 	# The rule, pure.
 	var town: Dictionary = {"region": "bree", "streets": "earth"}
-	check(MaterialRule.street_floor("CITY", town, null) == "earth" and MaterialRule.street_floor("CITY", town, {}) == "earth",
+	check(MaterialRule.street_floor("CITY", town, null, "") == "earth" and MaterialRule.street_floor("CITY", town, {}, "") == "earth",
 		"A street of a town whose streets are earth is earth where its words say nothing")
 	for culture: String in MaterialRule.TIMBER_CULTURES:   # FIX.440: a village of timber builders has earth paths, unless its words or a hand say otherwise
-		var built: Dictionary = {"materials": {"culture": culture}}
-		check(MaterialRule.street_floor("CITY", null, built) == "earth" and MaterialRule.street_floor("FIELD", null, built).is_empty(), "%s village streets are earth" % culture)
-		check(MaterialRule.street_floor("CITY", null, {"streets": "paved", "materials": {"culture": culture}}).is_empty()
-			and MaterialRule.street_floor("CITY", null, {"materials": {"culture": culture, "floor": "cobbles"}}) == "cobbles", "%s: a hand's or the words' own floor wins" % culture)
-	check(MaterialRule.street_floor("CITY", town, {"materials": {"floor": "flagstones"}}).is_empty()
-		and MaterialRule.street_floor("CITY", town, {"materials": {"floor": "cobbles"}}) == "cobbles"
-		and MaterialRule.street_floor("CITY", town, {"materials": {"floor": "planks"}}) == "earth",
+		check(MaterialRule.street_floor("CITY", null, {}, culture) == "earth" and MaterialRule.street_floor("FIELD", null, {}, culture).is_empty(), "%s village streets are earth" % culture)
+		check(MaterialRule.street_floor("CITY", null, {"streets": "paved"}, culture).is_empty()
+			and MaterialRule.street_floor("CITY", null, {"materials": {"floor": "cobbles"}}, culture) == "cobbles", "%s: a hand's or the words' own floor wins" % culture)
+		check(MaterialRule.street_floor("CITY", null, {"materials": {"culture": culture}}, "").is_empty(), "%s: the materials' own `culture` word decides nothing" % culture)
+	check(MaterialRule.street_floor("CITY", town, {"materials": {"floor": "flagstones"}}, "").is_empty()
+		and MaterialRule.street_floor("CITY", town, {"materials": {"floor": "cobbles"}}, "") == "cobbles"
+		and MaterialRule.street_floor("CITY", town, {"materials": {"floor": "planks"}}, "") == "earth",
 		"paved where its own words name a floor of stone, cobbles as cobbles")
-	check(MaterialRule.street_floor("CITY", town, {"streets": "paved", "materials": {"floor": "cobbles"}}) == "cobbles",
+	check(MaterialRule.street_floor("CITY", town, {"streets": "paved", "materials": {"floor": "cobbles"}}, "") == "cobbles",
 		"a hand's paved street the words call cobbled is cobbles (FEAT.248)")
-	check(MaterialRule.street_floor("CITY", town, {"streets": "paved", "materials": {"floor": "earth"}}).is_empty()
-		and MaterialRule.street_floor("CITY", town, {"streets": "sand"}) == "sand"
-		and MaterialRule.street_floor("CITY", null, {"streets": "earth"}) == "earth", "and a room's own `streets` wins, in any town")
+	check(MaterialRule.street_floor("CITY", town, {"streets": "paved", "materials": {"floor": "earth"}}, "").is_empty()
+		and MaterialRule.street_floor("CITY", town, {"streets": "sand"}, "") == "sand"
+		and MaterialRule.street_floor("CITY", null, {"streets": "earth"}, "") == "earth", "and a room's own `streets` wins, in any town")
 	# FIX.116 (b), (d): a street's own words lay it in any town, stated or not.
 	var plain: Dictionary = {"region": "eriador"}
-	check(MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "cobbles"}}) == "cobbles"
-		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "earth"}}) == "earth"
-		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "sand"}}) == "sand"
-		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "broken"}}) == "broken"
-		and MaterialRule.street_floor("CITY", town, {"materials": {"floor": "broken"}}) == "broken",
+	check(MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "cobbles"}}, "") == "cobbles"
+		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "earth"}}, "") == "earth"
+		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "sand"}}, "") == "sand"
+		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "broken"}}, "") == "broken"
+		and MaterialRule.street_floor("CITY", town, {"materials": {"floor": "broken"}}, "") == "broken",
 		"A street's own words of earth, sand, cobbles or broken paving lay it in any town")
-	check(MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "flagstones"}}).is_empty()
-		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "planks"}}).is_empty()
-		and MaterialRule.street_floor("CITY", null, null).is_empty() and MaterialRule.street_floor("FIELD", town, null).is_empty()
-		and MaterialRule.street_floor("FIELD", plain, {"materials": {"floor": "earth"}}).is_empty()
-		and MaterialRule.street_floor("INDOORS", town, null).is_empty(),
+	check(MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "flagstones"}}, "").is_empty()
+		and MaterialRule.street_floor("CITY", plain, {"materials": {"floor": "planks"}}, "").is_empty()
+		and MaterialRule.street_floor("CITY", null, null, "").is_empty() and MaterialRule.street_floor("FIELD", town, null, "").is_empty()
+		and MaterialRule.street_floor("FIELD", plain, {"materials": {"floor": "earth"}}, "").is_empty()
+		and MaterialRule.street_floor("INDOORS", town, null, "").is_empty(),
 		"Nothing else changes in a town that says nothing, nor off the streets")
 	check(OverlaySchema.patch_error({"region": "bree", "streets": "earth"}).is_empty() and OverlaySchema.patch_error({"streets": "paved"}).is_empty()
 		and OverlaySchema.patch_error({"streets": "broken"}).is_empty()

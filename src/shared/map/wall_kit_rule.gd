@@ -10,8 +10,8 @@ extends RefCounted
 # `wall_kit` ("" for the family's own pieces) beside `masonry`; nothing compares a kit's name, everything asks its
 # properties here.
 #
-# Which kit a room wears is a rule (kit_for()): who built it -- the room's own `materials.culture`
-# (data/overlays/readings_materials.json) over its region's `culture` (data/overlays/regions.json) --, how it has fared
+# Which kit a room wears is a rule (kit_for()): who built it -- PlacePeople's record (facts.json place.people, decided by
+# bake/folk.py from the readings, the spread, the area and the region) --, how it has fared
 # (`materials.state`), and whether a roof or rock is over it. A kit dresses only the masonry it stands in for (the
 # dwarven and elven kits worked stone, the orcs' hacked tunnel natural rock), and never a room whose walls the readings
 # draw in a look of their own (MaterialRule.wall_look(): timber, rough stone, earth).

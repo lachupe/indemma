@@ -41,8 +41,8 @@ static func palisaded_space(catalogue: MapCatalogue, overlay: MapOverlay, laid: 
 			continue
 		if not catalogue.field(room, "terrain", "") in ["INDOORS", "TUNNEL", "CAVERN"]:
 			open_rooms += 1
-		var materials: Variant = overlay.resolve(catalogue, room).get("materials", {})
-		if materials is Dictionary and str((materials as Dictionary).get("culture", "")) == "orcish":
+		# Read as orcs' by a word of the room or its site (PlacePeople, facts.json place.people), not by its place alone.
+		if PlacePeople.read_culture(catalogue, room) == "orcish":
 			orcish += 1
 		if palisade.search(MapPresentation.room_text(catalogue, room)) != null:
 			named += 1

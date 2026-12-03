@@ -579,7 +579,7 @@ static func street_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var rooms: Variant = overlay.rooms()
 	var own: Variant = (rooms as Dictionary).get(id) if rooms is Dictionary else null
 	var area: Variant = (areas as Dictionary).get(catalogue.field(id, "area", "")) if areas is Dictionary else null
-	match MaterialRule.street_floor(catalogue.field(id, "terrain", ""), area, own):
+	match MaterialRule.street_floor(catalogue.field(id, "terrain", ""), area, own, PlacePeople.read_culture(catalogue, id)):
 		"earth":
 			return BARE_EARTH
 		"sand":

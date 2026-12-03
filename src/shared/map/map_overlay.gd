@@ -451,7 +451,7 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var read_builders: String = PlacePeople.read_culture(catalogue, id)
 	# What its street is laid in (MaterialRule.street_floor()): its area's `streets`, or its own; part of the key too.
 	var area_patch: Variant = data["areas"].get(area)
-	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch)
+	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch, read_builders)
 	# A rural place (WallKitRule.rural_kit()) wears other walls than the rooms of its terrain and region: part of the key.
 	var rural: String = "|rural" if bool(facts[2]) else ""
 	# One dressing per complex (ComplexRule, FIX.537): a walled room of a complex is answered by its own name and words, so by itself.
@@ -484,7 +484,7 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
 		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, description,
 		CaveRule.applies_to(terrain) or (region_patch is Dictionary and (region_patch as Dictionary).has("masonry")), found, complex,
-		builders)
+		builders, read_builders)
 	if str(masonry["masonry"]).is_empty():
 		result.erase("masonry")
 	else:
