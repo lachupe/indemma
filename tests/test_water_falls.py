@@ -174,6 +174,20 @@ class Reaches(unittest.TestCase):
         self.assertEqual(held[2]["level"], 2.8, "the reach holding a hand's floor keeps it")
         self.assertEqual(held[3]["level"], 2.8, "and the water past it")
 
+    def test_a_bank_never_lets_a_hand_floor_down(self):
+        # HS.706: Wet Grasslands 4296, a lone reach of shallows kept by the hand at 2.96, went to 1.97 under its bank (a trail at 2.07,
+        # within BANK_DROP_MOST): the hand's floors, no reach of water takes them down, by its own bank or a reach upstream
+        links = [("1", "2")]
+        floors = {"1": 2.96, "2": 2.96}
+        for held, want in ((set(), 1.97), ({"1"}, 2.96)):
+            reaches = [{"level": 2.96, "rooms": ["1"]}, {"level": 2.96, "rooms": ["2"]}]
+            water_bake.bank_levels(reaches, {"1": 0, "2": 1}, links, {"1": 2.07}, floors, held)
+            self.assertAlmostEqual(reaches[0]["level"], want, delta=water_bake.F16_STEP, msg="held %s" % sorted(held))
+        reaches = [{"level": 2.96, "rooms": ["1"]}, {"level": 2.96, "rooms": ["2"]}]
+        water_bake.bank_levels(reaches, {"1": 0, "2": 1}, links, {"1": 2.07}, floors, {"2"})
+        self.assertAlmostEqual(reaches[0]["level"], 1.97, delta=water_bake.F16_STEP, msg="the free reach takes its bank")
+        self.assertEqual(reaches[1]["level"], 2.96, "the held reach downstream is not let down with it")
+
     def test_a_fall_is_a_channel_whatever_its_exits(self):
         falls = [{"top": "2", "foot": "3", "drop": 8.0}, {"top": 7, "foot": 8}, {"top": "2", "foot": "9"}]
         self.assertEqual(fall_links(falls, {"2": 10.0, "3": 2.0, "7": 1.0, "8": 0.0}), [("2", "3"), ("7", "8")],

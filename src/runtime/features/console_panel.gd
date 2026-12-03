@@ -27,8 +27,11 @@ extends PanelContainer
 #
 # FEAT.57: the gear at the far left of the prompt line opens the Log & Transcript settings (settings_requested; the
 # values here, view_settings()); reading back splits the view (split scrollback: the history above, the newest lines
-# live below a thin divider), Shift+PageUp / Shift+PageDown and the wheel move it, Escape joins it again; each line keeps
-# its arrival time, shown at its start while timestamps are on.
+# live below a thin divider), Shift+PageUp / Shift+PageDown and the wheel move it, Escape joins it again.
+#
+# FEAT.485: every tab's lines are kept in a ConsoleLines (the line store, facts row console.line), each line with its
+# arrival time and kind beside it. The labels carry the text only; the time gutter (TimeGutter) at their left draws the
+# times of the lines in view while Alt is held (the peek `times`) or always (the setting `always_times`).
 
 signal command_submitted(text: String)
 ## The transcript was opened up to fill most of the window, or closed back down.
@@ -125,16 +128,18 @@ var log_alpha: float = HudFade.LOG_ALPHA
 var reader_alpha: float = HudFade.READER_ALPHA
 ## Lines each tab keeps (SCROLLBACK_LINES as shipped).
 var scrollback_lines: int = SCROLLBACK_LINES
-## Whether each line shows its arrival time, HH:MM:SS local, at its start: off as shipped; every line keeps its time.
-var timestamps: bool = false
+## Whether the times stand at the lines' left always, not only while Alt is held (FEAT.485; Log and Transcript ›
+## Always show times, kept as log_view.always_times; off as shipped).
+var always_times: bool = false
+## The times at the left of the shown label's lines (FEAT.485).
+var gutter := TimeGutter.new()
 ## The history's share while the split is open.
 var split_share: float = SPLIT_SHARE
 ## Whether the player's own commands are echoed in the Log too (off as shipped; the Transcript always has them).
 var echo_in_log: bool = false
 ## () -> float: now, in unix seconds; a test sets another.
 var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
-## Each tab's lines' arrival times, beside their lines (unix seconds); the line in progress's from its first text.
-var _times: Dictionary[String, PackedFloat64Array] = {}
+## The line in progress's arrival (Main's), from its first text.
 var _pending_time: float = 0.0
 ## The local zone's offset from UTC, in seconds, read once.
 var _zone_bias: int = int(Time.get_time_zone_from_system().get("bias", 0)) * 60
@@ -164,19 +169,18 @@ var _ansi := AnsiText.new()
 ## element of MUME's markup, and starts again without colour: one left open at the end of a tell
 ## must not run on into the next line of the tab, which is someone else's.
 var _sorted_ansi := AnsiText.new()
-var _lines: PackedStringArray = []   # Main's lines, kept as they were: read them through all_lines()
-func all_lines() -> PackedStringArray: return _lines
+## Every tab's lines, each with its arrival and kind (ConsoleLines; facts row console.line): Main's from the start, the
+## sorted tabs' once the panel is ready. A line is numbered from its tab's start: `dropped` fell off the top.
+var _store: Dictionary[String, ConsoleLines] = {"main": ConsoleLines.new()}
+## Main's lines, kept as they were: read them through all_lines().
+var _main: ConsoleLines = _store["main"]
+func all_lines() -> PackedStringArray: return _main.lines
 ## The line currently being written. Terminal output does not arrive in whole lines: a
 ## prompt in particular ends without a newline, and is shown here until more text arrives.
 var _pending: String = ""
 ## The last chunk of MUME's ended its line at a go-ahead (write()), and nothing has been written since.
 var _ended_at_ga: bool = false
-## Every other tab's lines, which always arrive whole.
-var _others: Dictionary[String, PackedStringArray] = {}
 var _unread: Dictionary[String, bool] = {}
-## How many lines have fallen off the top of each tab's scrollback, Main's included. With it a
-## line can be numbered from the start of the session, and the label told which lines are new.
-var _dropped: Dictionary[String, int] = {}
 ## Each tab's label and what it shows.
 var _views: Dictionary[String, TabView] = {}
 ## The lines sent from each tab, oldest first.
@@ -279,6 +283,10 @@ func _ready() -> void:
 	for pair: Array in [["scroll", track], ["scroll_focus", track], ["grabber", grab], ["grabber_highlight", grab_lit], ["grabber_pressed", grab_lit]]:
 		left_bar.add_theme_stylebox_override(pair[0], pair[1])
 	body.add_child(left_bar)
+	# The times, between the scroll bar and the lines (FEAT.485): 0 wide and hidden until Alt or the setting asks.
+	body.add_child(gutter)
+	gutter.clock_text = clock_text
+	gutter.times = paragraph_times
 	# The shown label over the split's live part (FEAT.57): the divider and the live part show while the split is open.
 	var stack := VBoxContainer.new()
 	stack.name = "LogStack"
@@ -317,6 +325,7 @@ func _ready() -> void:
 			divider.visible = false
 			stack.add_child(divider)
 		stack.add_child(label)
+		gutter.watch(label)
 	apply_text_size()
 
 	input.placeholder_text = PLACEHOLDER
@@ -351,7 +360,7 @@ func _ready() -> void:
 	for name_of: String in CHANNELS:
 		tabs.add_tab(TITLES[name_of])
 		if name_of != "main":
-			_others[name_of] = PackedStringArray()
+			_store[name_of] = ConsoleLines.new()
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	tabs.clip_tabs = false
 	HudStyle.keep_keys_away(tabs)
@@ -365,7 +374,7 @@ func _ready() -> void:
 ## opened up to read (HUD v1 §7, "Full transcript can have a substantially darker reading surface").
 func ground_style() -> void:
 	if expanded:
-		add_theme_stylebox_override("panel", HudStyle.panel(Color(HudStyle.DENSE, reader_alpha), 8.0, false))
+		add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, reader_alpha))
 	else:
 		add_theme_stylebox_override("panel", HudStyle.margins(8.0))
 
@@ -645,6 +654,8 @@ func write(text: String, go_ahead: bool = false) -> void:
 	if go_ahead and not _pending.is_empty() and not body.ends_with(char(8)):
 		commit_line()
 		_ended_at_ga = true
+	# Once a chunk, not once a line: each trim copies the scrollback (FEAT.485 keeps the flood's cost where it was).
+	_main.trim(scrollback_lines)
 	if channel == "main":
 		render()
 
@@ -655,10 +666,9 @@ func write_notice(text: String, color: String = "") -> void:
 	if not _pending.is_empty():
 		commit_line()
 	var line: String = "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
-	_lines.append(line)
-	time_line("main", now())
-	trim()
-	append_to("info", line)
+	_main.add(line, now(), "notice")
+	_main.trim(scrollback_lines)
+	append_to("info", line, -1.0, "notice")
 	if channel == "main":
 		render()
 	notice_written.emit()
@@ -673,16 +683,14 @@ func write_viewed(title: String, text: String) -> void:
 	if not _pending.is_empty():
 		commit_line()
 	var time: float = now()
-	_lines.append("── %s ──" % AnsiText.escape(title))
-	time_line("main", time)
+	_main.add("── %s ──" % AnsiText.escape(title), time, "viewed")
 	var colours := AnsiText.new()
 	var body: String = text.replace("\r", "")
 	while body.ends_with("\n"):
 		body = body.left(-1)
 	for line: String in body.split("\n", true):
-		_lines.append(colours.to_bbcode(line))
-		time_line("main", time)
-	trim()
+		_main.add(colours.to_bbcode(line), time, "viewed")
+	_main.trim(scrollback_lines)
 	if channel == "main":
 		render()
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
@@ -703,9 +711,8 @@ func echo(text: String, color: String = "") -> void:
 	if not _pending.is_empty():
 		commit_line()
 	var line: String = "[color=%s]%s[/color]" % [color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), AnsiText.escape(text)]
-	_lines.append(line)
-	time_line("main", now())
-	trim()
+	_main.add(line, now(), "echo")
+	_main.trim(scrollback_lines)
 	if channel == "main":
 		render()
 	write_log(line, {"plain": text, "text": text, "local": true, "route": "log", "source": "echo", "tags": [ECHO_TAG]})
@@ -762,7 +769,7 @@ func show_wanted() -> void:
 		show_channel(wanted)
 
 func add_log_entry(tab: String, entry: Dictionary) -> void:
-	if not _others.has(tab):
+	if not _store.has(tab):
 		return
 	var text: String = str(entry.get("text", entry.get("plain", "")))
 	var style: Dictionary = entry.get("highlight", {})
@@ -845,7 +852,7 @@ func restore_auto_filter(settings: Variant) -> void:
 
 ## Writes `line` (BBCode, "" for none) to the Log tab with `entry`, or keeps it only, while the filter leaves it out.
 func write_log(line: String, entry: Dictionary) -> void:
-	if line.is_empty() or not _others.has("log"):
+	if line.is_empty() or not _store.has("log"):
 		return
 	# The time it came (ImportantLog's `received`), or now for a line of the client's own.
 	var time: float = float(entry.get("received", now()))
@@ -854,7 +861,7 @@ func write_log(line: String, entry: Dictionary) -> void:
 		_log_all = _log_all.slice(_log_all.size() - scrollback_lines)
 	if log_hides(entry):
 		return
-	append_to("log", line, time)
+	append_to("log", line, time, str(entry.get("source", "")))
 	log_entries.append(entry)
 	var kept: int = lines_of("log").size()
 	if log_entries.size() > kept:
@@ -862,18 +869,19 @@ func write_log(line: String, entry: Dictionary) -> void:
 
 ## The Log tab again from every line kept, as the filter says now; its label is written whole.
 func refilter_log() -> void:
-	if not _others.has("log"):
+	if not _store.has("log"):
 		return
 	var lines := PackedStringArray()
 	var times := PackedFloat64Array()
+	var kinds := PackedStringArray()
 	log_entries.clear()
 	for kept: Dictionary in _log_all:
 		if not log_hides(kept["entry"]):
 			lines.append(str(kept["line"]))
 			times.append(float(kept.get("time", 0.0)))
+			kinds.append(str((kept["entry"] as Dictionary).get("source", "")))
 			log_entries.append(kept["entry"])
-	_others["log"] = lines
-	_times["log"] = times
+	_store["log"].replace(lines, times, kinds)
 	_views["log"].written = false
 	if channel == "log":
 		render()
@@ -932,7 +940,7 @@ func on_label_input(event: InputEvent, label: RichTextLabel) -> void:
 
 ## Writes one whole line to a sorted tab as write_to() does, drawn with a Highlight's style (HighlightStyle, FEAT.43).
 func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
-	if not _others.has(tab):
+	if not _store.has(tab):
 		return
 	var line: String = highlighted_line(text, style)
 	if tab == "log":
@@ -941,7 +949,7 @@ func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
 		append_to(tab, line)
 
 func write_to(tab: String, text: String, color: String = "") -> void:
-	if not _others.has(tab):
+	if not _store.has(tab):
 		return
 	var line: String = sorted_line(text, color)
 	if tab == "log":
@@ -964,40 +972,21 @@ func highlighted_line(text: String, style: Dictionary) -> String:
 		return ""
 	return HighlightStyle.bbcode(text, style, Time.get_ticks_msec())
 
-func append_to(tab: String, line: String, time: float = -1.0) -> void:
-	var lines: PackedStringArray = _others[tab]
-	lines.append(line)
-	time_line(tab, time if time >= 0.0 else now())
-	if lines.size() > scrollback_lines:
-		_dropped[tab] = int(_dropped.get(tab, 0)) + lines.size() - scrollback_lines
-		lines = lines.slice(lines.size() - scrollback_lines)
-		_times[tab] = _times[tab].slice(_times[tab].size() - scrollback_lines)
-	_others[tab] = lines
+## Keeps one whole line in a sorted tab or the Log, with its arrival (now where none is given) and kind, and shows it.
+func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mud") -> void:
+	var store: ConsoleLines = _store[tab]
+	store.add(line, time if time >= 0.0 else now(), kind)
+	store.trim(scrollback_lines)
 	if channel == tab:
 		render()
 	else:
 		mark_unread(tab, true)
 
+## Main's line in progress, ended: kept with its arrival. The caller trims Main to the scrollback.
 func commit_line() -> void:
-	_lines.append(_pending)
-	time_line("main", _pending_time if _pending_time > 0.0 else now())
+	_main.add(_pending, _pending_time if _pending_time > 0.0 else now(), "mud")
 	_pending = ""
 	_pending_time = 0.0
-	trim()
-
-func trim() -> void:
-	if _lines.size() > scrollback_lines:
-		_dropped["main"] = int(_dropped.get("main", 0)) + _lines.size() - scrollback_lines
-		_lines = _lines.slice(_lines.size() - scrollback_lines)
-	var times: PackedFloat64Array = _times.get("main", PackedFloat64Array())
-	if times.size() > _lines.size():
-		_times["main"] = times.slice(times.size() - _lines.size())
-
-## Keeps the arrival time of the line just added to `tab`.
-func time_line(tab: String, time: float) -> void:
-	var times: PackedFloat64Array = _times.get(tab, PackedFloat64Array())
-	times.append(time)
-	_times[tab] = times
 
 ## Now, in unix seconds (`clock`).
 func now() -> float:
@@ -1005,28 +994,78 @@ func now() -> float:
 
 ## The arrival times of a tab's lines, beside lines_of(); 0 for a line whose time is not known.
 func times_of(tab: String) -> PackedFloat64Array:
-	return _times.get(tab, PackedFloat64Array())
+	return _store[tab].times if _store.has(tab) else PackedFloat64Array()
 
-## HH:MM:SS of a unix time, in the local zone.
+## A tab's line store (ConsoleLines), null for a tab not ready.
+func store_of(tab: String) -> ConsoleLines:
+	return _store.get(tab)
+
+## HH:MM:SS of a unix time, in the local zone: the one way a line's time is written (the gutter's).
 func clock_text(time: float) -> String:
 	return Time.get_time_string_from_unix_time(int(time) + _zone_bias)
 
-## A line as its label shows it: its time first, muted, while timestamps are on (FEAT.57).
-func shown_line(line: String, time: float) -> String:
-	if not timestamps or time <= 0.0:
-		return line
-	return "[color=%s]%s[/color] %s" % [HudStyle.markup_colour(&"text_dim"), clock_text(time), line]
-
-## The `index`th line of `tab` as shown.
-func shown_at(tab: String, lines: PackedStringArray, index: int) -> String:
-	var times: PackedFloat64Array = times_of(tab)
-	# The times are kept in step with the lines, oldest first; a line older than its time reads as none.
-	var at: int = index - (lines.size() - times.size())
-	return shown_line(lines[index], times[at] if at >= 0 and at < times.size() else 0.0)
-
 ## The line in progress (Main's) as shown.
 func shown_pending() -> String:
-	return shown_line(_pending, _pending_time) if channel == "main" and not _pending.is_empty() else ""
+	return _pending if channel == "main" else ""
+
+# -- The times at the lines' left (FEAT.485) ---------------------------------------------------------------------------
+
+## The peek `times` (Alt held; TimeGutter.peek()): the times blend in, and out again on release.
+func peek_times(on: bool) -> void:
+	gutter.peeked = on
+	gutter.update_shown()
+
+## Whether the times stand at the lines' left now (or are blending in).
+func times_shown() -> bool:
+	return gutter.wanted()
+
+## The arrival of each of `count` paragraphs of `label` from `first` (TimeGutter's `times`): a line's time on its first
+## paragraph, 0 on the others of a line with newlines inside, and on a line no longer kept (one kept in the label above
+## the scrollback while a selection holds it).
+func paragraph_times(label: RichTextLabel, first: int, count: int) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	out.resize(maxi(count, 0))
+	if count <= 0:
+		return out
+	var store: ConsoleLines = _store.get(channel)
+	if store == null:
+		return out
+	# The label's first line by the tab's numbering, and the paragraphs of each line from there.
+	var number: int
+	var counts: PackedInt32Array
+	var single: bool
+	if label == live:
+		number = store.dropped + _live_first
+		single = false
+		counts = PackedInt32Array()
+		for index: int in range(_live_first, store.size()):
+			counts.append(store.lines[index].count("\n") + 1)
+	else:
+		var view: TabView = _views[channel]
+		if label != view.label:
+			return out
+		number = view.from
+		counts = view.paragraphs
+		single = view.total == view.paragraphs.size()
+	var lines: int = counts.size()
+	if single:
+		for at: int in count:
+			var line: int = first + at
+			out[at] = store.time_of(number + line) if line < lines else (_pending_time if line == lines else 0.0)
+		return out
+	var paragraph: int = 0
+	var line: int = 0
+	while line < lines and paragraph + counts[line] <= first:
+		paragraph += counts[line]
+		line += 1
+	while line < lines and paragraph < first + count:
+		if paragraph >= first:
+			out[paragraph - first] = store.time_of(number + line)
+		paragraph += counts[line]
+		line += 1
+	if line == lines and paragraph >= first and paragraph < first + count:
+		out[paragraph - first] = _pending_time
+	return out
 
 ## Shows the tab being read as it is now: by adding to what its label already shows where it can,
 ## and otherwise by writing the whole tab into it again.
@@ -1038,7 +1077,7 @@ func render() -> void:
 ## Writes the whole of the tab being read into its label. A selection in it is lost.
 func render_all(view: TabView) -> void:
 	var lines: PackedStringArray = lines_of(channel)
-	var body: String = "\n".join(lines) if not timestamps else "\n".join(stamped(channel, lines))
+	var body: String = "\n".join(lines)
 	var pending: String = shown_pending()
 	if not pending.is_empty():
 		body += ("\n" if not body.is_empty() else "") + pending
@@ -1047,7 +1086,7 @@ func render_all(view: TabView) -> void:
 	view.label.text = body
 	view.edited = false
 	view.written = true
-	view.from = int(_dropped.get(channel, 0))
+	view.from = _store[channel].dropped
 	view.to = view.from + lines.size()
 	view.pending = pending
 	view.paragraphs.clear()
@@ -1056,14 +1095,7 @@ func render_all(view: TabView) -> void:
 		view.paragraphs.append(line.count("\n") + 1)
 		view.total += view.paragraphs[-1]
 	refresh_live()
-
-## Every line of a tab as shown with its time.
-func stamped(tab: String, lines: PackedStringArray) -> PackedStringArray:
-	var shown := PackedStringArray()
-	shown.resize(lines.size())
-	for index: int in lines.size():
-		shown[index] = shown_at(tab, lines, index)
-	return shown
+	gutter.redraw()
 
 ## Adds the lines that are new since the tab's label was last brought up to date, continuing the
 ## line that was in progress, and takes those that fell off the scrollback off its top. Each stored
@@ -1079,7 +1111,7 @@ func stamped(tab: String, lines: PackedStringArray) -> PackedStringArray:
 func render_new(view: TabView) -> bool:
 	var label: RichTextLabel = view.label
 	var lines: PackedStringArray = lines_of(channel)
-	var first: int = int(_dropped.get(channel, 0))
+	var first: int = _store[channel].dropped
 	var last: int = first + lines.size()
 	var pending: String = shown_pending()
 	var shown: int = view.to - view.from
@@ -1103,12 +1135,12 @@ func render_new(view: TabView) -> bool:
 	# The line in progress only ever grows until it is committed, so whatever continues it must
 	# begin with what is already shown of it.
 	if open:
-		var continued: String = shown_at(channel, lines, view.to - first) if add > 0 else pending
+		var continued: String = lines[view.to - first] if add > 0 else pending
 		if not continued.begins_with(view.pending):
 			return false
 	var text: String = ""
 	for index: int in range(view.to - first, lines.size()):
-		var line: String = shown_at(channel, lines, index)
+		var line: String = lines[index]
 		if open:
 			text += line.substr(view.pending.length())
 			open = false
@@ -1132,6 +1164,7 @@ func render_new(view: TabView) -> bool:
 	view.to = last
 	view.pending = pending
 	refresh_live()
+	gutter.redraw()
 	return true
 
 func show_channel(tab: String) -> void:
@@ -1157,7 +1190,7 @@ func mark_unread(tab: String, unread: bool) -> void:
 
 ## The lines a tab holds, for whoever wants to read them back.
 func lines_of(tab: String) -> PackedStringArray:
-	return _lines if tab == "main" else _others.get(tab, PackedStringArray())
+	return _store[tab].lines if _store.has(tab) else PackedStringArray()
 
 func set_expanded(on: bool) -> void:
 	if expanded == on:
@@ -1425,28 +1458,37 @@ func refresh_live() -> void:
 	_live_first = maxi(0, lines.size() - wanted)
 	var shown := PackedStringArray()
 	for index: int in range(_live_first, lines.size()):
-		shown.append(shown_at(channel, lines, index))
+		shown.append(lines[index])
 	var pending: String = shown_pending()
 	if not pending.is_empty():
 		shown.append(pending)
 	live.text = "\n".join(shown)
 	live.scroll_following = true
+	gutter.redraw()
 
 # -- Setting the Log & Transcript settings (FEAT.57) -----------------------------------------------------------------
 #
 # Each applies at once and says so (settings_changed); the dialog (LogSettingsDialog) and the View menu's shortcuts set
-# them here, and map-loader.json keeps them under "log_view" (view_settings()), log_auto and transcript_descriptions
-# under their own keys.
+# them here, and the user settings keep them in the Log's section (settings(): "log_view" and "log_auto"; Settings).
 
 const TEXT_SIZES: PackedInt32Array = [9, 10, 11, 12, 13, 14, 16]
 const SCROLLBACKS: PackedInt32Array = [500, 1000, 2000, 5000, 10000]
 
-## The settings as map-loader.json keeps them.
+## The Log's section of the user settings (Settings, section "log"): the (auto) lines' filter and the view settings.
+func settings() -> Dictionary:
+	return {"log_auto": auto_filter_settings(), "log_view": view_settings()}
+
+## Takes the section back; a missing key gives what ships.
+func restore_settings(kept: Dictionary) -> void:
+	restore_auto_filter(kept.get("log_auto", {}))
+	restore_view_settings(kept.get("log_view", {}))
+
+## The view settings as the user settings keep them ("log_view").
 func view_settings() -> Dictionary:
 	return {"text_size": text_size, "log_ground": log_alpha, "reader_alpha": reader_alpha, "scrollback": scrollback_lines,
-		"timestamps": timestamps, "split_share": split_share, "echo_in_log": echo_in_log}
+		"always_times": always_times, "split_share": split_share, "echo_in_log": echo_in_log}
 
-## Takes the settings from map-loader.json (view_settings()); a missing or unreadable key keeps what ships.
+## Takes the view settings back (view_settings()); a missing or unreadable key keeps what ships.
 func restore_view_settings(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
 	text_size = clampi(int(kept.get("text_size", TEXT_SIZE)), TEXT_SIZES[0], TEXT_SIZES[-1])
@@ -1454,7 +1496,10 @@ func restore_view_settings(settings: Variant) -> void:
 	log_alpha = clampf(float(kept.get("log_ground", HudFade.LOG_ALPHA)), 0.0, 1.0)
 	reader_alpha = clampf(float(kept.get("reader_alpha", HudFade.READER_ALPHA)), 0.0, 1.0)
 	scrollback_lines = clampi(int(kept.get("scrollback", SCROLLBACK_LINES)), SCROLLBACKS[0], SCROLLBACKS[-1])
-	timestamps = bool(kept.get("timestamps", false))
+	# FEAT.485: `timestamps` (FEAT.57) is the same choice under its old name, read once: the next save writes always_times.
+	always_times = bool(kept.get("always_times", kept.get("timestamps", false)))
+	gutter.always = always_times
+	gutter.update_shown()
 	split_share = clampf(float(kept.get("split_share", SPLIT_SHARE)), 0.25, 0.85)
 	echo_in_log = bool(kept.get("echo_in_log", false))
 	apply_text_size()
@@ -1486,18 +1531,12 @@ func apply_text_size() -> void:
 
 ## Every tab cut to the scrollback's length.
 func trim_all() -> void:
-	trim()
-	for tab: String in _others:
-		var lines: PackedStringArray = _others[tab]
-		if lines.size() > scrollback_lines:
-			_dropped[tab] = int(_dropped.get(tab, 0)) + lines.size() - scrollback_lines
-			_others[tab] = lines.slice(lines.size() - scrollback_lines)
-			var times: PackedFloat64Array = times_of(tab)
-			_times[tab] = times.slice(maxi(0, times.size() - scrollback_lines))
+	for tab: String in _store:
+		_store[tab].trim(scrollback_lines)
 	if _log_all.size() > scrollback_lines:
 		_log_all = _log_all.slice(_log_all.size() - scrollback_lines)
 
-## Every tab's label written whole again when next shown, the shown one now: the times shown or not.
+## Every tab's label written whole again when next shown, the shown one now.
 func rewrite_all() -> void:
 	for tab: String in _views:
 		_views[tab].written = false

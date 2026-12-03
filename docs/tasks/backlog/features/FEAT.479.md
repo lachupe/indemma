@@ -39,6 +39,11 @@ corner goes back, whichever comes first, but it stays at least 3 s ("i think 3 i
 
 A smoke feeding a recorded stat answer: lines, icons, the 3 s floor, release.
 
+## Answer 2026-12-03 (Fable's plan, `<storage>/fable-1203-review/PLAN.md`)
+
+Fable proposed Keypad Plus held. The user: "I had keypad enter for that". Decided: Keypad Enter held is the stat
+peek (also while typing); the main Enter sends the command line; the on-screen Stat button stays; rebindable.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET

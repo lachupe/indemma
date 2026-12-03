@@ -99,8 +99,10 @@ var readers := SessionReaders.build()
 var startup_watch: StartupWatch = StartupWatch.new(contexts)
 var auto_load: bool = true
 var persist_settings: bool = true
-## Game > Renderer: "auto" or a rendering method (RendererChoice.CHOICES), kept in map-loader.json.
+## Game > Renderer: "auto" or a rendering method (RendererChoice.CHOICES), kept in the user settings.
 var renderer_choice: String = "auto"
+## Where every setting is kept and when it is written (Settings; its sections: ExplorerRoot.register_settings()).
+var settings := Settings.new()
 ## The map a release ships in its world pack (tools/release/build.sh).
 const SHIPPED_MAP: String = "res://data/world/map.xml"
 var map_path: String = ""
@@ -168,7 +170,7 @@ var collector := Collector.new(readers.classifier())
 var scout := ZoneScout.new()
 var mob_panel := MobPanel.new()
 var mmapper_url: String = MumeLink.DEFAULT_URL
-## The setting `link` of map-loader.json ("embedded", "websocket" or "" for none): the transport where no `--link=`
+## The user setting `link` ("embedded", "websocket" or "" for none): the transport where no `--link=`
 ## names one (LinkChoice). Kept as read; the flag changes only its run.
 var link_setting: String = ""
 var auto_connect: bool = false
@@ -424,10 +426,12 @@ func _ready() -> void:
 		elif argument.begins_with("--mobs="):
 			mobs_path = argument.trim_prefix("--mobs=")
 	# The link's transport (LinkChoice, ADR 0170): one start-log line says which and why. A test's link keeps its own.
-	if persist_settings and FileAccess.file_exists("user://map-loader.json"):
-		var loader: Variant = JsonFile.read("user://map-loader.json")
-		var loader_dict: Dictionary = loader if loader is Dictionary else {}
-		link_setting = str(loader_dict.get("link", ""))
+	# The user settings (Settings), read once here; a game that keeps no state of its own reads them only to start from.
+	settings.persist = persist_settings
+	var kept: Dictionary = settings.load_user() if persist_settings or auto_load else {}
+	ExplorerRoot.register_settings(self)
+	if persist_settings:
+		settings.restore_one(&"link", kept)
 	if link.transport == null and not link is OfflineLink:
 		print(LinkChoice.of(OS.get_cmdline_user_args(), link_setting).apply(link))
 	mob_db.persist = persist_settings
@@ -455,34 +459,11 @@ func _ready() -> void:
 			print("[focus] -> ", node.get_class(), " ", node.name))
 		input_debug = true
 	if auto_load:
-		var settings: Variant = JsonFile.read("user://map-loader.json") if FileAccess.file_exists("user://map-loader.json") else {}
-		var settings_dict: Dictionary = settings if settings is Dictionary else {}
-		map_path = str(settings_dict.get("map", ""))
+		# Every section takes its settings back, in the order registered (ExplorerRoot.register_settings()).
+		settings.restore(Settings.USER, kept)
 		# A release ships its map inside the world pack (FEAT.418); it is the map unless another one is remembered and there.
 		if not FileAccess.file_exists(map_path):
 			map_path = SHIPPED_MAP if FileAccess.file_exists(SHIPPED_MAP) else OS.get_environment("HOME") + "/data/arda.xml"
-		overlay_path = str(settings_dict.get("overlay", OverlaySchema.GAME_OVERLAY)) if settings is Dictionary else OverlaySchema.GAME_OVERLAY
-		start_view_mode = CameraController.mode_in(settings)
-		if settings is Dictionary:
-			restore_hud(settings_dict)
-			# Anything but the three is taken as the default, so a hand-edited file cannot leave the
-			# Sky menu with nothing ticked.
-			var mode := str(settings_dict.get("flashes", "on"))
-			lighting.flashes = mode if mode in ["on", "soft", "off"] else "on"
-			# Game > Ground mist (TODO Y.11): on unless the file says faint or off.
-			var mist := str(settings_dict.get("ground_mist", "on"))
-			lighting.ground_mist = mist if MapLighting.GROUND_MIST.has(mist) else "on"
-			socials.set_mode(str(settings_dict.get("socials", "on")))
-			collector.restore(settings_dict.get("collect", {}) if persist_settings else false)
-			main_menu.load_keys(settings_dict)
-			# Game > Developer menu, as it was left, or on where the machine says so (FEAT.77).
-			hud.menu.registry.set_developer(TypedRead.flag(settings_dict, "developer", false) or MenuRegistry.machine_developer())
-			# Game > Key hints: how long Alt is held before the hints show.
-			hud.hints.hold_seconds = TypedRead.num(settings_dict, "hint_hold", KeyHints.DEFAULT_HOLD)
-			# Game > Mobs where they belong: off unless the file says on.
-			set_theory_mobs(TypedRead.flag(settings_dict, "theory_mobs", false))
-			# The room grid as last chosen (FEAT.385); an older true/false reads as full/off.
-			window.set_grid_mode(MapWindow.grid_mode_of(settings_dict.get("room_grid", false)))
 		for argument: String in OS.get_cmdline_user_args():
 			if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 			elif argument == "--developer": hud.menu.registry.set_developer(true)
@@ -491,7 +472,7 @@ func _ready() -> void:
 			elif argument.begins_with("--room="): initial_reference = argument.trim_prefix("--room=")
 		# How many rooms this machine keeps built beyond need (the frame cache, the reach preload): said once, for the log.
 		print(MemoryBudget.words(MemoryBudget.read()))
-		if RendererChoice.check_at_start(self, settings): # Game > Renderer: starting again on another renderer, no load
+		if RendererChoice.check_at_start(self, kept): # Game > Renderer: starting again on another renderer, no load
 			pass
 		elif FileAccess.file_exists(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
@@ -576,15 +557,10 @@ func setup_lighting() -> void:
 	lighting.warm_materials = WarmMaterials.all
 	add_child(lighting)
 
-## Keeps what the next run starts from: the map and overlay, the view, how tall the window along
-## the bottom was dragged, whether the room's description and the quick actions are shown, whether the transcript
-## shows the rooms' descriptions, how lightning flashes, how strong the places' ground mist is, and how socials show.
+## Keeps what the next run starts from: every section of the settings store (Settings.save()), the user's and the
+## played profile's. A dragged divider or a ticked box calls it.
 func remember_settings() -> void:
-	# The first-person view is the profile's own choice as well; see note_profile_prefs().
-	profiles_controller.note_profile_prefs()
-	if not persist_settings: return
-	# By the writer (IoQueue), off the main thread: a dragged divider or a ticked box writes it.
-	IoQueue.replace("user://map-loader.json", JsonFile.text(saved_settings(), JsonFile.Style.COMPACT, false))
+	settings.save()
 
 ## The start screen's link choice (FEAT.415): this run's transport from now on, and the setting `link` for the next.
 ## Only while no link is open; a test's link keeps its own.
@@ -596,44 +572,14 @@ func choose_link(kind: String) -> void:
 	hud.link.use(link.current_transport())
 	remember_settings()
 
-## The HUD's part of map-loader.json at the start: how tall the bottom window was dragged, and the View menu's
-## ticks that are kept (Room description, Quick actions, Room descriptions in the transcript).
-func restore_hud(settings: Dictionary) -> void:
-	hud.dock_share = clampf(TypedRead.num(settings, "dock", Hud.DOCK_HEIGHT), 0.05, 0.95)
-	hud.room_width_share = clampf(TypedRead.num(settings, "room_width", 0.0), 0.0, 0.45)
-	hud.log_width_share = clampf(TypedRead.num(settings, "log_width", 0.0), 0.0, 0.45)
-	hud.room_height_share = clampf(TypedRead.num(settings, "room_height", Hud.ROOM_HEIGHT), 0.05, 0.95)
-	# The interface's scale (UiScale, ADR 0225); missing, Auto.
-	UiScale.apply(get_tree().root, StringName(TypedRead.text(settings, "ui_scale", String(UiScale.DEFAULT))))
-	# The HUD's palette (HudPalette): the preset and the user's overrides; missing, the default.
-	hud.palette.from_settings(settings.get("palette", {}))
-	hud.info.set_description_shown(TypedRead.flag(settings, "room_description", false))
-	# On unless the file says off (the user, 2026-10-02: "On by default").
-	# FEAT.60: the quick strip is hidden as shipped "for now, it needs more work" (the user, 2026-10-17); a new key, so
-	# the "quick_actions": true every earlier run saved does not bring it back. View › Quick actions still shows it.
-	hud.set_quick_actions_shown(TypedRead.flag(settings, "quick_strip", false))
-	# View › HUD panels: shown unless this file says otherwise. Its own key, new with HUD v1's second round, so that no
-	# value an older HUD saved can hide the log, the cells, the figures or the system strip.
-	hud.set_panels_shown(TypedRead.flag(settings, "hud_panels", true))
-	# Left out of the transcript unless the file says shown (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"): a missing key is left out.
-	session_controller.transcript.set_descriptions_shown(TypedRead.flag(settings, "transcript_descriptions", false))
-	# The Log's (auto) lines (FEAT.36): all shown unless the file says otherwise.
-	console.restore_auto_filter(settings.get("log_auto", {}))
-	# The Log & Transcript settings (FEAT.57): text size, grounds, scrollback, timestamps, the split, echo in the Log.
-	console.restore_view_settings(settings.get("log_view", {}))
-
-## What remember_settings() writes to map-loader.json.
-func saved_settings() -> Dictionary:
-	var kept_mode: StringName = view_mode if profiles_controller.loader_view_mode == null else StringName(TypedRead.text_of(profiles_controller.loader_view_mode))
-	return {"map": map_path, "overlay": overlay_path, "view_mode": String(kept_mode),
-		"dock": hud.dock_share, "room_width": hud.room_width_share, "log_width": hud.log_width_share,
-		"room_height": hud.room_height_share, "palette": hud.palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)), "room_description": hud.info.description_shown(),
-		"quick_strip": hud.quick_actions_shown(), "hud_panels": hud.panels_shown, "transcript_descriptions": session_controller.transcript.shown,
-		"log_auto": console.auto_filter_settings(), "log_view": console.view_settings(),
-		"flashes": lighting.flashes, "ground_mist": lighting.ground_mist,
-		"socials": socials.mode, "collect": collector.settings(), "renderer": renderer_choice,
-		"developer": hud.menu.registry.developer, "hint_hold": hud.hints.hold_seconds, "key_preset": hud.bindings.preset,
-		"theory_mobs": theory_mobs(), "room_grid": window.grid_mode, "link": link_setting}.merged(camera_controller.saved_settings())
+## The view mode the user file keeps (Settings, section "view"): the one shown; the one the start will show while the map
+## loads (start_view_mode); or while the profile screen holds the start back, the one the file asked for
+## (ProfilesController.loader_view_mode).
+func view_settings() -> Dictionary:
+	var kept_mode: StringName = view_mode if start_view_mode.is_empty() else start_view_mode
+	if profiles_controller.loader_view_mode != null:
+		kept_mode = StringName(TypedRead.text_of(profiles_controller.loader_view_mode))
+	return {"view_mode": String(kept_mode)}
 
 ## Game > Mobs where they belong (RoomMobs; the user, 2026-10-09): the mobs the map and the mob database say belong in
 ## a room, standing in the rooms drawn, for testing their looks, their places and the engine. Off as shipped. They are
@@ -912,10 +858,8 @@ func process_frame_work(delta: float) -> void:
 		startup_watch.finish_load(result)
 	startup_watch.watch_startup()
 	walker.fit_to_room(delta)
-	# The release of Alt can be missed -- the window lost focus, a dialog took it -- and a ghost
-	# must never be left out because of it.
-	if body_view.peeking and not Input.is_key_pressed(KEY_ALT):
-		navigator.end_peek()
+	# A dialog or a text field that took the keyboard ends every key held (FEAT.478: Alt's release brings a ghost home).
+	input_controller.watch_holds()
 	if not first_person:
 		camera_controller.pace_zoom(delta)
 		camera_controller.frame_view()
@@ -1026,7 +970,7 @@ func setup_ui() -> void:
 	hud.windows_resized.connect(remember_settings)
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
 	hud.info.description_toggled.connect(func(_shown: bool) -> void: remember_settings())
-	hud.info.autoresize_toggled.connect(profiles_controller.note_room_autoresize)
+	hud.info.autoresize_toggled.connect(func(_on: bool) -> void: remember_settings())
 	# The room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): a click on a person's row picks the figure as a click on it in the scene
 	# does, the picked figure's row is marked wherever the pick was made, the rows follow what the friend rules and
 	# the group say of a figure, and the developer's data is on the card only with the Developer menu.
@@ -1124,10 +1068,9 @@ func _notification(what: int) -> void:
 		session_controller.release()
 		main_menu.release()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		# Alt cannot be let go of in a window that no longer has the keyboard.
-		navigator.end_peek()
-		# Nor Space: a hold cut off by another window flees nobody.
-		input_controller._flee_held = false
+		# No key can be let go of in a window that no longer has the keyboard: every hold ends now, cut off (FEAT.478:
+		# Alt's release brings a ghost home; a held Space flees nobody).
+		input_controller.cancel_holds()
 
 # -- Player profiles ------------------------------------------------------------------------
 #

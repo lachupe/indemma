@@ -72,7 +72,7 @@ static func build(item: Dictionary, info: Dictionary, slot_words: String, stats:
 		examined: Dictionary = {}, item_picture: Texture2D = null, own: Dictionary = {}) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "ItemTooltip"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 6.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
 	card.custom_minimum_size.x = WIDTH
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)
@@ -90,7 +90,7 @@ static func build(item: Dictionary, info: Dictionary, slot_words: String, stats:
 	if condition != null and not str(condition).is_empty():
 		var said: String = str(condition)
 		column.add_child(HudStyle.label(first_up(said), HudStyle.SMALL_SIZE,
-			HudStyle.WARNING if said.to_lower() in POOR else HudStyle.TEXT))
+			&"warning" if said.to_lower() in POOR else &"text"))
 	var flags: Variant = item.get("flags", [])
 	if flags is PackedStringArray or flags is Array:
 		for flag: Variant in flags:
@@ -129,17 +129,17 @@ static func add_own_examine(column: VBoxContainer, own: Dictionary) -> void:
 	var bonus: Callable = own.get("bonus", Callable())
 	var block: Array[Label] = []
 	if str(own.get("where", "")) == "container":
-		block.append(wrapped("Examined only when carried or worn", HudStyle.TINY_SIZE, HudStyle.DIM))
+		block.append(wrapped("Examined only when carried or worn", HudStyle.TINY_SIZE, &"text_dim"))
 	elif count == 1 and copies.has(0):
 		var lines: PackedStringArray = (copies[0] as Dictionary).get("lines", PackedStringArray())
 		var shown: int = 0
 		for line: String in lines:
 			if line.strip_edges().is_empty() or shown >= OWN_LINES:
 				continue
-			block.append(wrapped(line.strip_edges(), HudStyle.TINY_SIZE, HudStyle.TEXT))
+			block.append(wrapped(line.strip_edges(), HudStyle.TINY_SIZE, &"text"))
 			shown += 1
 		if lines.is_empty():
-			block.append(wrapped("MUME did not find it to examine", HudStyle.TINY_SIZE, HudStyle.DIM))
+			block.append(wrapped("MUME did not find it to examine", HudStyle.TINY_SIZE, &"text_dim"))
 		else:
 			var upgrades := upgrade_words(copies[0] as Dictionary, bonus)
 			upgrades.name = "LockpickUpgrades"
@@ -152,9 +152,9 @@ static func add_own_examine(column: VBoxContainer, own: Dictionary) -> void:
 				block.append(line)
 		if copies.size() < count and not bool(own.get("asking", false)):
 			block.append(wrapped("%d of %d sets examined; point again for the next" % [copies.size(), count],
-				HudStyle.TINY_SIZE, HudStyle.DIM))
+				HudStyle.TINY_SIZE, &"text_dim"))
 	if bool(own.get("asking", false)):
-		block.append(wrapped("Examining…", HudStyle.TINY_SIZE, HudStyle.DIM))
+		block.append(wrapped("Examining…", HudStyle.TINY_SIZE, &"text_dim"))
 	if block.is_empty():
 		return
 	column.add_child(rule())
@@ -165,14 +165,14 @@ static func add_own_examine(column: VBoxContainer, own: Dictionary) -> void:
 static func upgrade_words(copy: Dictionary, bonus: Callable, lead: String = "") -> Label:
 	var lines: PackedStringArray = copy.get("lines", PackedStringArray())
 	if lines.is_empty():
-		return wrapped(lead + "not found to examine", HudStyle.TINY_SIZE, HudStyle.DIM)
+		return wrapped(lead + "not found to examine", HudStyle.TINY_SIZE, &"text_dim")
 	var by: PackedStringArray = []
 	for upgrade: Dictionary in copy.get("upgrades", []):
 		by.append(str(upgrade.get("by", "")))
 	var text: String = lead + ("Upgraded by " + ", ".join(by) if not by.is_empty() else "No known upgrade")
 	if bonus.is_valid():
 		text += " · pick +%d%%" % int(bonus.call(by.size()))
-	return wrapped(text, HudStyle.SMALL_SIZE, HudStyle.ink(null, MAGIC) if not by.is_empty() else HudStyle.TEXT)
+	return wrapped(text, HudStyle.SMALL_SIZE, HudStyle.ink(null, MAGIC) if not by.is_empty() else &"text")
 
 ## The item's picture, where one is known and in this build, centred over the card's lines.
 static func add_picture(column: VBoxContainer, stats: Dictionary, texture: Texture2D = null) -> void:
@@ -206,19 +206,19 @@ static func add_stats(column: VBoxContainer, stats: Dictionary, said: String) ->
 				block.append(wrapped(text, HudStyle.TINY_SIZE, HudStyle.ink(null, MAGIC)))
 			ItemStats.PLACE:
 				if not said.to_lower().contains(text.to_lower()):
-					block.append(wrapped(text, HudStyle.TINY_SIZE, HudStyle.DIM))
+					block.append(wrapped(text, HudStyle.TINY_SIZE, &"text_dim"))
 			ItemStats.BASIS:
-				block.append(wrapped(text, HudStyle.TINY_SIZE, HudStyle.DIM))
+				block.append(wrapped(text, HudStyle.TINY_SIZE, &"text_dim"))
 			ItemStats.NOTE:
 				if notes < NOTES_SHOWN:
-					block.append(wrapped(text, HudStyle.TINY_SIZE, HudStyle.TEXT))
+					block.append(wrapped(text, HudStyle.TINY_SIZE, &"text"))
 				notes += 1
 			_:
-				block.append(wrapped(text, HudStyle.SMALL_SIZE, HudStyle.TEXT))
+				block.append(wrapped(text, HudStyle.SMALL_SIZE, &"text"))
 	if block.is_empty():
 		return
 	if notes > NOTES_SHOWN:
-		block.append(wrapped("and %d more written of it" % (notes - NOTES_SHOWN), HudStyle.TINY_SIZE, HudStyle.DIM))
+		block.append(wrapped("and %d more written of it" % (notes - NOTES_SHOWN), HudStyle.TINY_SIZE, &"text_dim"))
 	column.add_child(rule())
 	for label: Label in block:
 		column.add_child(label)
@@ -227,12 +227,12 @@ static func add_stats(column: VBoxContainer, stats: Dictionary, said: String) ->
 	if variants is Array and not (variants as Array).is_empty():
 		source += "%sone of %d written down under this name" % ["" if source.is_empty() else " · ", (variants as Array).size() + 1]
 	if not source.is_empty():
-		var by := wrapped(source, HudStyle.TINY_SIZE, HudStyle.DIM)
+		var by := wrapped(source, HudStyle.TINY_SIZE, &"text_dim")
 		by.name = "StatsSource"
 		column.add_child(by)
 	var other: String = ItemStats.other_words(stats)
 	if not other.is_empty():
-		var beside := wrapped(other, HudStyle.TINY_SIZE, HudStyle.DIM)
+		var beside := wrapped(other, HudStyle.TINY_SIZE, &"text_dim")
 		beside.name = "StatsOther"
 		column.add_child(beside)
 
@@ -242,7 +242,7 @@ static func add_examined(column: VBoxContainer, examined: Dictionary, title: Str
 	var lines: Array[Label] = []
 	var first: String = first_line(str(examined.get("description", "")))
 	if not first.is_empty() and not title.to_lower().contains(first.to_lower().trim_suffix(".")):
-		lines.append(wrapped(first, HudStyle.TINY_SIZE, HudStyle.TEXT))
+		lines.append(wrapped(first, HudStyle.TINY_SIZE, &"text"))
 	var words: PackedStringArray = []
 	var keywords: Variant = examined.get("keywords", [])
 	if keywords is Array or keywords is PackedStringArray:
@@ -250,7 +250,7 @@ static func add_examined(column: VBoxContainer, examined: Dictionary, title: Str
 			if not str(keyword).is_empty():
 				words.append(str(keyword))
 	if not words.is_empty():
-		lines.append(wrapped("Answers to " + ", ".join(words), HudStyle.TINY_SIZE, HudStyle.DIM))
+		lines.append(wrapped("Answers to " + ", ".join(words), HudStyle.TINY_SIZE, &"text_dim"))
 	if lines.is_empty():
 		return
 	column.add_child(rule())
@@ -269,7 +269,7 @@ static func first_line(description: String) -> String:
 		return text.left(cut if cut > DESCRIPTION_LIMIT / 2 else DESCRIPTION_LIMIT) + "…"
 	return ""
 
-static func wrapped(text: String, size: int, colour: Color) -> Label:
+static func wrapped(text: String, size: int, colour: Variant) -> Label:
 	var label := HudStyle.label(text, size, colour)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size.x = WIDTH - 14.0
@@ -278,7 +278,8 @@ static func wrapped(text: String, size: int, colour: Color) -> Label:
 ## A faint line between the card's blocks.
 static func rule() -> Control:
 	var line := ColorRect.new()
-	line.color = Color(HudStyle.EDGE, 0.5)
+	line.color = Color(HudStyle.ink(null, &"outline"), 0.5)
+	line.theme_changed.connect(func() -> void: line.color = Color(HudStyle.ink(line, &"outline"), 0.5))
 	line.custom_minimum_size = Vector2(0.0, 1.0)
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return line

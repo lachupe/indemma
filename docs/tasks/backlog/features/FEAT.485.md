@@ -1,12 +1,15 @@
 ---
 id: "FEAT.485"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "ui/console"
 renamed_from: []
 owner: "unassigned"
-blocked_on: "user"
+landed: "a6d73232a219 2026-12-03"
+stage: "shots"
+branch: "feat/timestamps-485"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.485 — Timestamps on a key in the Transcript and the Log
@@ -75,8 +78,22 @@ The user: "use alt, hopefuly wont conflict." Alt held shows the timestamps toget
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: the user's answer, then build (small)
-Blockers / unverified: the question above
+Commit: branch feat/timestamps-485
+Implemented: the console's line store (ConsoleLines, src/runtime/features/console_lines.gd; facts row console.line):
+each tab's lines with their arrival time and kind beside them, added and trimmed together; ConsolePanel keeps one per tab
+(its _lines/_others/_times/_dropped deleted). The baked-in stamps (shown_line, stamped, shown_at) are deleted: the labels
+hold the text only. The time gutter (TimeGutter, src/runtime/features/time_gutter.gd) between the scroll bar and the
+lines draws the times of the paragraphs in view in the theme's text_dim, blended in/out over 0.15 s; hidden it is 0 wide
+and draws nothing; it is redrawn on render, scroll and resize only. Peek row `times` (TimeGutter.peek(), registered by
+the HUD; 0.2 s, spoiled by another key) in Alt's `reveal` before `keys`. The setting is Log and Transcript › Always show
+times (log_view.always_times; the old log_view.timestamps is read once). Main trims once per chunk instead of once per
+line.
+Validation: tests/time_gutter_smoke.gd (new), peeks_smoke, log_settings_smoke, settings_sections_smoke (its palette
+check is red on main too: "charcoal" renamed "claude" by FEAT.493), transcript_filter_smoke; quick_gate.
+Flood probe (tools/transcript_flood_probe.gd --sizes=none --breakdown=3000 --scrollback=N), ConsolePanel.write ms per
+package before -> after: 1000: 0.53 -> 0.48; 5000: 2.19 -> 3.19; 10000: 7.93 -> 9.77, while the label-alone control
+(code untouched) moved 4.92 -> 1.84, 11.4 -> 14.8, 27.5 -> 35.2: machine load. Same-process A/B of the line keeping alone:
+old 0.048/0.235/0.467 ms per 5-line chunk, new 0.020/0.093/0.184 (2.5x cheaper).
+Next action: the coordinator lands it; the user's look (hold Alt over the Transcript and the Log; the tick box).
+Blockers / unverified: no picture taken (no captures); the times in the split's live part and in a line with newlines
+inside are drawn by the same code but only the main label and a short tab are tested.

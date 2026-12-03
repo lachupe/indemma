@@ -17,7 +17,7 @@ extends "res://tests/test_support.gd"
 # the opacity, off builds nothing (the maze's mist stays); night and the weather's fog fade it out (place_fade()).
 # With Discovery mode on a misty room not entered has none. With a map, the explorer stands in a misty place of
 # readings_mist.json: its rooms have sheets, the window's other rooms none, the lighting is bound and the setting is
-# saved in map-loader.json's settings.
+# saved in the user settings.
 
 const MapSource = preload("res://tests/map_source.gd")
 const MazeMist = preload("res://src/runtime/world/maze_mist.gd")
@@ -266,10 +266,10 @@ func real_map(map_path: String) -> void:
 				wrong.append(id)
 	check(plain > 0 and wrong.is_empty(), "and none of its %d other rooms: %s" % [plain, str(wrong)])
 	check(mist.place_instance.visible, "It shows by day in clear weather")
-	check(str(app.saved_settings().get("ground_mist")) == "on", "The setting is saved, on by default")
+	check(str(app.settings.saved().get("ground_mist")) == "on", "The setting is saved, on by default")
 	app.lighting.set_ground_mist("off")
 	await frames(2)
-	check(mist.place_sides.is_empty() and not mist.place_instance.visible and str(app.saved_settings().get("ground_mist")) == "off",
+	check(mist.place_sides.is_empty() and not mist.place_instance.visible and str(app.settings.saved().get("ground_mist")) == "off",
 		"Off removes it, and is saved")
 	app.lighting.set_ground_mist("on")
 	await frames(2)

@@ -192,7 +192,7 @@ func _init() -> void:
 	visible = false
 	card.name = "Card"
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 8.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, true))
 	card.custom_minimum_size = Vector2(WIDTH, 0.0)
 	HudStyle.keep_keys_away(card)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -209,7 +209,7 @@ func _init() -> void:
 	var head := HBoxContainer.new()
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title.add_theme_font_size_override("font_size", HudStyle.TITLE_SIZE)
-	title.add_theme_color_override("font_color", HudStyle.TITLE)
+	HudStyle.tint(title, &"title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.custom_minimum_size = Vector2(WIDTH - 48.0, 0.0)
@@ -241,13 +241,13 @@ func _init() -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		column.add_child(line)
 	short_line.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	short_line.add_theme_color_override("font_color", HudStyle.DIM)
+	HudStyle.tint(short_line, &"text_dim")
 	condition_line.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
-	condition_line.add_theme_color_override("font_color", HudStyle.TEXT)
+	HudStyle.tint(condition_line, &"text")
 	description_line.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	description_line.add_theme_color_override("font_color", HudStyle.DIM)
+	HudStyle.tint(description_line, &"text_dim")
 	consider_line.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	consider_line.add_theme_color_override("font_color", HudStyle.ACCENT)
+	HudStyle.tint(consider_line, &"accent")
 	consider_line.visible = false
 	gear.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gear.add_theme_constant_override("separation", 0)
@@ -262,7 +262,7 @@ func _init() -> void:
 	gear_head.name = "GearHead"
 	gear_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gear_title.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	gear_title.add_theme_color_override("font_color", HudStyle.ACCENT)
+	HudStyle.tint(gear_title, &"accent")
 	gear_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gear_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	gear_head.add_child(gear_title)

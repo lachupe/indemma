@@ -91,7 +91,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	card.name = "Card"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 6.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
 	card.visible = false
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 1)
@@ -327,21 +327,21 @@ static func describe(mob: Dictionary, entry: Dictionary, member: Dictionary, fig
 	var lines: Array[Dictionary] = []
 	var player: bool = RoomChars.is_player(mob)
 	var given: String = RoomChars.bare_name(mob) if player else str(mob.get("name", "")).strip_edges()
-	add(lines, first_up(given), HudStyle.BODY_SIZE, HudStyle.TITLE)
+	add(lines, first_up(given), HudStyle.BODY_SIZE, &"title")
 	if player:
-		add(lines, str(PLAYER_WORDS.get(RoomChars.kind(mob), "Player")), HudStyle.TINY_SIZE, HudStyle.DIM)
+		add(lines, str(PLAYER_WORDS.get(RoomChars.kind(mob), "Player")), HudStyle.TINY_SIZE, &"text_dim")
 	# Now, as the session has it.
 	var fights_you: bool = RoomChars.fights_you(mob)
-	add(lines, fighting, HudStyle.SMALL_SIZE, HudStyle.DANGER if fights_you else HudStyle.WARNING)
+	add(lines, fighting, HudStyle.SMALL_SIZE, &"danger" if fights_you else &"warning")
 	var now: PackedStringArray = []
 	var position: String = str(mob.get("position", "")).strip_edges().to_lower()
 	if not position.is_empty() and position != "standing" and (position != "fighting" or fighting.is_empty()):
 		now.append(position)
 	if not RoomChars.weapon(mob).is_empty():
 		now.append("holds " + RoomChars.weapon(mob))
-	add(lines, first_up(", ".join(now)), HudStyle.SMALL_SIZE, HudStyle.TEXT)
-	add(lines, listed("Labels", merged(mob.get("labels"), entry.get("labels"))), HudStyle.SMALL_SIZE, HudStyle.TEXT)
-	add(lines, listed("Flags", merged(mob.get("flags"), entry.get("flags"))), HudStyle.SMALL_SIZE, HudStyle.TEXT)
+	add(lines, first_up(", ".join(now)), HudStyle.SMALL_SIZE, &"text")
+	add(lines, listed("Labels", merged(mob.get("labels"), entry.get("labels"))), HudStyle.SMALL_SIZE, &"text")
+	add(lines, listed("Flags", merged(mob.get("flags"), entry.get("flags"))), HudStyle.SMALL_SIZE, &"text")
 	if not member.is_empty():
 		var pools: PackedStringArray = []
 		for pool: String in GroupState.POOLS:
@@ -350,8 +350,8 @@ static func describe(mob: Dictionary, entry: Dictionary, member: Dictionary, fig
 				pools.append("%s %s" % [GroupState.POOLS[pool], word])
 		var label: String = GroupState.label_word(member)
 		add(lines, "In your group" + ("" if label.is_empty() else ", labelled \"%s\"" % label), HudStyle.SMALL_SIZE,
-			HudStyle.TEXT)
-		add(lines, first_up(" · ".join(pools)), HudStyle.SMALL_SIZE, HudStyle.TEXT)
+			&"text")
+		add(lines, first_up(" · ".join(pools)), HudStyle.SMALL_SIZE, &"text")
 	# What players wrote down.
 	var sources: Dictionary = entry.get("sources", {}) if written and entry.get("sources") is Dictionary else {}
 	var named: PackedStringArray = []
@@ -367,26 +367,26 @@ static func describe(mob: Dictionary, entry: Dictionary, member: Dictionary, fig
 		if not levels.is_empty():
 			head.append("Level " + " / ".join(levels))
 		head.append_array(values_of(sources, "kind"))
-		add(lines, first_up(" · ".join(head)), HudStyle.SMALL_SIZE, HudStyle.TEXT)
+		add(lines, first_up(" · ".join(head)), HudStyle.SMALL_SIZE, &"text")
 		var ratings: PackedStringArray = []
 		for field: String in ["ob", "db", "pb"]:
 			var given_ratings: PackedStringArray = values_of(sources, field)
 			if not given_ratings.is_empty():
 				ratings.append("%s %s" % [field.to_upper(), str(RATINGS.get(given_ratings[0], given_ratings[0]))])
-		add(lines, " · ".join(ratings), HudStyle.SMALL_SIZE, HudStyle.TEXT)
-		add(lines, listed("Alignment", values_of(sources, "alignment"), " / "), HudStyle.SMALL_SIZE, HudStyle.TEXT)
-		add(lines, listed("Attacks", values_of(sources, "attacks"), " / "), HudStyle.TINY_SIZE, HudStyle.DIM)
-		add(lines, listed("Defences", values_of(sources, "defenses"), " / "), HudStyle.TINY_SIZE, HudStyle.DIM)
-		add(lines, listed("Known for", values_of(sources, "flags")), HudStyle.SMALL_SIZE, HudStyle.TEXT)
+		add(lines, " · ".join(ratings), HudStyle.SMALL_SIZE, &"text")
+		add(lines, listed("Alignment", values_of(sources, "alignment"), " / "), HudStyle.SMALL_SIZE, &"text")
+		add(lines, listed("Attacks", values_of(sources, "attacks"), " / "), HudStyle.TINY_SIZE, &"text_dim")
+		add(lines, listed("Defences", values_of(sources, "defenses"), " / "), HudStyle.TINY_SIZE, &"text_dim")
+		add(lines, listed("Known for", values_of(sources, "flags")), HudStyle.SMALL_SIZE, &"text")
 		for warning: String in values_of(sources, "warning"):
-			add(lines, clipped(warning), HudStyle.SMALL_SIZE, HudStyle.WARNING)
+			add(lines, clipped(warning), HudStyle.SMALL_SIZE, &"warning")
 		for level: String in long_levels:
-			add(lines, "Needs: " + clipped(level), HudStyle.TINY_SIZE, HudStyle.TEXT)
+			add(lines, "Needs: " + clipped(level), HudStyle.TINY_SIZE, &"text")
 		for field: String in NOTE_FIELDS:
 			for note: String in values_of(sources, field):
-				add(lines, clipped(first_up(note)), HudStyle.TINY_SIZE, HudStyle.TEXT)
+				add(lines, clipped(first_up(note)), HudStyle.TINY_SIZE, &"text")
 		for loads: String in values_of(sources, "loads"):
-			add(lines, "Loads: " + clipped(loads), HudStyle.TINY_SIZE, HudStyle.TEXT)
+			add(lines, "Loads: " + clipped(loads), HudStyle.TINY_SIZE, &"text")
 		# Only the sources that gave something shown here are named.
 		for source: Variant in sources:
 			var source_name: String = str(source).get_slice(":", 0)
@@ -396,20 +396,20 @@ static func describe(mob: Dictionary, entry: Dictionary, member: Dictionary, fig
 	# What this client saw of it; before it has examined the creature, what a player's examine showed (MumeDB).
 	var described: PackedStringArray = values_of(sources, "description")
 	if entry.has("description"):
-		add(lines, clipped(first_sentence(str(entry["description"]))), HudStyle.TINY_SIZE, HudStyle.DIM)
+		add(lines, clipped(first_sentence(str(entry["description"]))), HudStyle.TINY_SIZE, &"text_dim")
 	elif not described.is_empty():
-		add(lines, clipped(first_sentence(described[0])), HudStyle.TINY_SIZE, HudStyle.DIM)
+		add(lines, clipped(first_sentence(described[0])), HudStyle.TINY_SIZE, &"text_dim")
 	if bool(entry.get("met", false)) and entry.get("rooms") is Array:
 		var rooms: int = (entry["rooms"] as Array).size()
 		var met: String = "Met in %d room%s" % [rooms, "" if rooms == 1 else "s"]
 		if entry.has("first_seen"):
 			met += ", first on %s" % str(entry["first_seen"])
-		add(lines, met, HudStyle.TINY_SIZE, HudStyle.DIM)
+		add(lines, met, HudStyle.TINY_SIZE, &"text_dim")
 	if not named.is_empty():
-		add(lines, "Written down in " + ", ".join(named), HudStyle.TINY_SIZE, HudStyle.DIM)
+		add(lines, "Written down in " + ", ".join(named), HudStyle.TINY_SIZE, &"text_dim")
 	return lines
 
-static func add(lines: Array[Dictionary], text: String, size: int, colour: Color) -> void:
+static func add(lines: Array[Dictionary], text: String, size: int, colour: Variant) -> void:
 	if not text.strip_edges().is_empty():
 		lines.append({"text": text, "size": size, "colour": colour})
 

@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.271: a house model's own door leaves move by the door state, on the one door path (RoomDoors.set_door_open(), what DoorState calls):
+# FEAT.271: a house model's own door leaves move by the door state, on the one door path (WayLid.set_door_open(), what DoorState calls):
 #   - every installed house model has its leaf node(s), kept as pieces of the drawn model and found by the way they stand at;
 #   - opened it swings outward (toward the model's -Z, where its door faces), about its hinge; shut again it is back;
 #   - a way hidden from the room outside does not move in Discovery mode until it is found, then it does; with the mode off it moves;
@@ -47,14 +47,14 @@ func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int)
 	map.discovery.enabled = true
 	map.discovery.secrets.clear()
 	check(HouseDoor.leaves_of(view, "north").is_empty(), "%s: hidden and not found, the door state moves nothing" % name)
-	check(RoomDoors.door_leaves(view, "north").filter(func(n: Node) -> bool: return n.get_parent() == icon).is_empty(), "%s: nor does the one door path find it" % name)
+	check(WayLid.door_leaves(view, "north").filter(func(n: Node) -> bool: return n.get_parent() == icon).is_empty(), "%s: nor does the one door path find it" % name)
 	map.discovery.learn("1", "north")
 	var leaves: Array[Node] = HouseDoor.leaves_of(view, "north")
 	check(leaves.size() == count, "%s: found, its %d leaf piece(s) are the door's" % [name, count])
 	var shut: Array[Transform3D] = []
 	for leaf: Node in leaves:
 		shut.append((leaf as MeshInstance3D).transform)
-	RoomDoors.set_door_open(view, "north", true, false, false)
+	WayLid.set_door_open(view, "north", true, false, false)
 	for i: int in range(leaves.size()):
 		var leaf := leaves[i] as MeshInstance3D
 		check(Door.of(leaf).open, "%s: opened" % name)
@@ -62,7 +62,7 @@ func check_model(map: MapCatalogue, view: MapRoomView, name: String, count: int)
 		var now: Vector3 = leaf.transform * leaf.mesh.get_aabb().get_center()
 		check(now.z < was.z - 0.2, "%s: it swings outward, toward -Z: %.2f to %.2f" % [name, was.z, now.z])
 		check(leaf.transform.origin.is_equal_approx(shut[i].origin), "%s: about its hinge" % name)
-	RoomDoors.set_door_open(view, "north", false, false, false)
+	WayLid.set_door_open(view, "north", false, false, false)
 	for i: int in range(leaves.size()):
 		check((leaves[i] as MeshInstance3D).transform.is_equal_approx(shut[i]), "%s: shut again, it is where it was" % name)
 	check(HouseDoor.leaves_of(view, "east").is_empty(), "%s: another way of the room has none of its leaves" % name)

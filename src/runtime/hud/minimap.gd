@@ -130,7 +130,7 @@ const GUILD_FLAGS: PackedStringArray = ["GUILD", "MAGE_GUILD", "CLERIC_GUILD", "
 ## MMapper's main level, drawn dimmed behind any other, and how dimmed: its colours darkened and
 ## let through a little to the dark ground under them, so the level in sight reads first.
 const MAIN_LEVEL: int = 0
-# The colours below are the palette's default preset ("charcoal", HudPalettePresets): what is drawn reads the live
+# The colours below are the palette's default palette ("claude", data/ui/themes/claude.json): what is drawn reads the live
 # palette through ink() (bind_palette()), and a palette change drops every cached tile of both sizes. The constants
 # stay as the default's names for the tests and for code outside a running Hud.
 const BEHIND := Color(0.62, 0.62, 0.62, 0.8)
@@ -464,9 +464,9 @@ func restyle() -> void:
 		if child is CanvasItem:
 			(child as CanvasItem).queue_redraw()
 
-## A palette token's colour now: the bound palette's, or the default preset's.
+## A palette token's colour now: the bound palette's, or the live one's (HudStyle.ink()) before one is bound.
 func ink(token: StringName) -> Color:
-	return palette.colour(token) if palette != null else HudPalette.preset_colour(HudPalettePresets.DEFAULT, token)
+	return palette.colour(token) if palette != null else HudStyle.ink(self, token)
 
 ## The overlay changed what a room looks like; forget what was worked out from it.
 func invalidate() -> void:

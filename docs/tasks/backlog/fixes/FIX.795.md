@@ -219,6 +219,17 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice step 3 (branch fix/side-passage-795, 2026-12-03): a way between two cave shell rooms side by side on two storeys takes the branch
+"side passage" (WayRules.side_passage(), GroundWays.passage()): one straight ramp, foot in the lower room and head in the upper by their
+shared side, no steeper than PASSAGE_GRADE (the foot steps back into the lower room), the piece a path for a slope, else steps. The lower
+room's storey must hold the whole ramp clear of its other rooms (GroundWays.passage_open()), else the pair keeps its plain way over the
+ground (left for step 4: a room under the upper room leaves no rock for a ramp). The lower end draws the piece; the upper end draws its
+landing, the stretch its own storey holds clear (a cave draws one storey), or its arrow alone. Every record carries `branch`; a side
+passage's ends carry `passage` (the stretch that room's storey opens). The cave shell reads only that (way_records.shell_passages() ->
+Place.passages): the passage's hollow (field.passage_hollow()) and its ground and roof ramped floor to floor (mesh.ramped(),
+out_of_water()); no hole is cut for it; a hidden one stays rock. Tests: tests/test_cave_shell_ways.py SidePassage,
+tests/way_placement_smoke.gd side_passage_checks(). Needs the package bake to show.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

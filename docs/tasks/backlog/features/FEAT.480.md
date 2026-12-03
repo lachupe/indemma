@@ -1,13 +1,15 @@
 ---
 id: "FEAT.480"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "4c9c4cf54218 2026-12-03"
+stage: "shots"
 branch: "feat/fight-line-prompt-480"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.480 — Fight line reads like MUME's prompt: your HP, the target and its condition, the tank and its condition

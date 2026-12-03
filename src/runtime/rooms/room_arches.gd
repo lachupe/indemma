@@ -95,15 +95,15 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 		hang_bars(view, surface, arch, side)
 	return arch
 
-## A portcullis: the barred leaf (RoomDoors.bars_leaf()) raised in the top of the arch's opening, never shut across the way.
+## A portcullis: the barred leaf (WayLid.bars_leaf()) raised in the top of the arch's opening, never shut across the way.
 static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, side: int) -> void:
-	var bars: WallKitRule.Leaf = RoomDoors.bars_leaf()
+	var bars: WallKitRule.Leaf = WayLid.bars_leaf()
 	if bars == null:
 		return
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), arch.position)
-	var clear: Vector3 = RoomDoors.shut_clear(arch, turn, CaveKit.clear_of("gate"))
+	var clear: Vector3 = WayLid.shut_clear(arch, turn, CaveKit.clear_of("gate"))
 	var before: Array[Node] = surface.get_children()
-	RoomDoors.hang_own_leaf(view, surface, turn, false, clear, bars, CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path))
+	WayLid.hang_own_leaf(view, surface, turn, false, clear, bars, CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path))
 	for child: Node in surface.get_children():
 		var leaf := child as MeshInstance3D
 		if leaf == null or child in before:
