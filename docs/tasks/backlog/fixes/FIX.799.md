@@ -61,3 +61,11 @@ tools/side_closers_census.py after the bake. Fact side.hold. Measured (<storage>
 open-air rooms (2422 W, 7860 E, 7868 E / 8193 W, 8193 E: the frame's land closes them) and 2 flush-only sides (102652 S kit_client, a
 timber building; 1618 W / 1619 E frame_left, an elven cave). Nothing is laid yet (the coordinator: counts and views first).
 Not yet: laying an unproven hold's side (after the views); the census's `held` cause failing in a test.
+
+E4 views (2026-12-03, fresh Sonnet verifier, <storage>/cities-icons/f799-views/VERDICT.md): of the 6 DRAWER sides the census read open,
+102652 S (kit_client, a roofed timber building) is a MISSING_WALL; 1618 W / 1619 E (frame_left, the Havens shore) and 2422 W (miniature,
+open air) read CLOSED_OK. Cause (found after the views): the DRAWER reasons kit_client, frame_left and kit_in_way say "the room's own
+builders keep this side", but the client takes every held key but `sea_cliff` (SidePieces.CLIENT_HELD) as another drawer's and builds
+nothing there; the 98 others are closed by other keys' pieces on their line by chance. Next (approved by the coordinator): DRAWER holds
+are proven at the stage as COVERED (another key's pieces cover the line, side_stretches.covered()); one not covered is laid as its own
+side by the stage (the room's kit wall or its course), never held; the census's `held` cause fails in the after-bake tests.
