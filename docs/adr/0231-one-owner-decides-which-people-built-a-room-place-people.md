@@ -61,3 +61,13 @@ One answer per room, decided where its inputs are, so the house, the hut, the ki
 - The people step runs before the edge bake, so the edge bake reads this bake's people (slice 2). A room of
   the Shire no word names is the hobbits' (the chain's last level for the Shire; 2026-12-03, the 8 Shire rooms the dropped site rule left
   with none: regions.json states no culture for the Shire, and changing it would stale the readings that hash it).
+- A weak reading in a complex wears its own people's kit (the Coordinator, 2026-12-03): a room of a complex whose people the record
+  names otherwise than the complex's area (a weaker reading of another people, ComplexRule's FIX.537 case) keeps the complex's stone and
+  masonry, but its KIT is its own people's, since nothing decides a room's kit from the area. This supersedes FIX.537's "one dressing per
+  complex" (ADR 0104, ADR 0218) for rooms whose people differ; rooms of the complex's own people keep the one dressing. No ticket: on
+  the 2026-12-03 map no walled Blue Mountains room's people differ from its complex's.
+- Slice 3 (2026-12-03, the Coordinator's answer): MaterialRule.masonry_of (a culture's masonry), wall_tint (the elves' pale stone) and
+  street_floor (the Dunlendings' earth streets), and Settlements' orc-camp count, take PlacePeople.read_culture() instead of the reading's
+  own `materials.culture`; facts.json place.people forbids a `.get("culture"` read in GDScript outside the files that read no room's
+  people, and a Python read of `materials`' culture outside bake/folk.py (known, to move next: bake/road_surfaces.py street_surface,
+  tools/readings_places.py materials_masonry).
