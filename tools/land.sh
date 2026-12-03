@@ -69,8 +69,8 @@
 #
 # Exit codes: 75 worktree not ready (tools/worktree_setup.sh --check; the setup ran once); 0 landed (or dry run done); 1 tests
 # failed; 2 lock not taken; 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
-# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record or CHANGELOG.md edited by the branch; 6 landed and
-# pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
+# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record or CHANGELOG.md edited by the branch; 6 under the disk
+# floor (DISK_FLOOR_GB: no landing worktree, no bake); 7 landed and pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
 # finish; FIX.740). Each landing appends a line to
 # .git/landing.log, which also says how far the verifier is behind main. LAND_REMOTE (default origin) lets the script be
 # tried against a scratch bare repository.
@@ -699,12 +699,12 @@ for round in 1 2 3; do
       note "the branch is not on main; the worktree is left" >&2
     fi
   fi
-  # FIX.740: landed and pushed, but the user's checkout is not where main is: the last lines say so, and exit 6.
+  # FIX.740: landed and pushed, but the user's checkout is not where main is: the last lines say so, and exit 7.
   if [[ -n "$checkout_behind" ]]; then
     note "RED: LANDED $landed on origin, but $checkout_behind" >&2
     note "RED: the shared checkout $main_checkout is at $(git -C "$main_checkout" rev-parse --short HEAD), origin/main at $landed;" \
       "move what is in the way, then: (cd $main_checkout && tools/sync_checkout.sh --to=origin/main)" >&2
-    exit 6
+    exit 7
   fi
   exit 0
 done

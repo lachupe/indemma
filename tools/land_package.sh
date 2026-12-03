@@ -210,7 +210,7 @@ feed_tied() {   # after LANDED: the tied tickets whose rooms changed go to shots
     || { step "feed: the records commit could not be made (feed.log)"; return 0; }
   tools/land.sh --session="Coordinator" --no-tests > "$log_dir/feed-land.log" 2>&1
   local code=$?
-  if (( code == 0 || code == 6 )); then   # 6: landed, the shared checkout behind (feed-land.log says why; FIX.740)
+  if (( code == 0 || code == 7 )); then   # 7: landed, the shared checkout behind (feed-land.log says why; FIX.740)
     step "feed: records landed $(git rev-parse --short HEAD) (feed-land.log)"
     (( code == 0 )) || step "feed: $(grep -F 'land.sh: RED: ' "$log_dir/feed-land.log" | tail -n 2 | paste -sd' ')"
   else
@@ -461,8 +461,8 @@ tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--change
 code=$?
 tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
 (( code == 1 && ! resume )) && drop_red_branches
-# 6: landed and pushed, but the shared checkout stayed behind (FIX.740): the package ended; say it, never resume it.
-if (( code == 6 )); then
+# 7: landed and pushed, but the shared checkout stayed behind (FIX.740): the package ended; say it, never resume it.
+if (( code == 7 )); then
   while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
   code=0
 fi

@@ -280,16 +280,16 @@ class LandShTest(LandBase):
             self.assertIn(f"{args[0]} takes its value as {args[0]}=VALUE", done.stderr)
         self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
 
-    def test_a_shared_checkout_that_cannot_follow_is_a_red_exit_6_naming_the_file(self):
+    def test_a_shared_checkout_that_cannot_follow_is_a_red_exit_7_naming_the_file(self):
         """FIX.740: an untracked file in the shared checkout that the landing brings in refused the fast-forward and the
-        landing said one quiet note; the user's checkout sat 10 commits behind. Now git's words, a summary and exit 6."""
+        landing said one quiet note; the user's checkout sat 10 commits behind. Now git's words, a summary and exit 7."""
         wt = self.worktree("pdf")
         self.commit(wt, "a review\n\nChangelog: Review (T.7)", review_dot_pdf="committed")
         (self.main / "review.pdf").write_text("left untracked by hand")
         before = git(self.main, "rev-parse", "HEAD").stdout.strip()
         done = self.land(wt, "--gate")
         said = done.stdout + done.stderr
-        self.assertEqual(done.returncode, 6, said)
+        self.assertEqual(done.returncode, 7, said)
         landed = git(self.scratch.origin, "rev-parse", "--short", "main").stdout.strip()
         self.assertEqual(git(self.scratch.origin, "show", "main:review.pdf").stdout, "committed")   # the landing stands
         self.assertEqual(git(self.main, "rev-parse", "HEAD").stdout.strip(), before)
