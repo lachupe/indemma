@@ -28,7 +28,7 @@
 # What one call does, in order: waits for `.git/landing-queue.lock` (one landing at a time merges, tests and pushes, since
 # 2026-10-03: five landings tested at once froze the machine); merges origin/main into the branch (conflicts in TODO.md and
 # the old generated task views are dropped and TODO.md rebuilt; tests/architecture_allowlist.json and architecture_smoke.gd
-# are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py; anything else stops with exit 3); brings what the merge changed into this checkout
+# are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py, docs/contracts/facts.json and its page by tools/facts.py merge; anything else stops with exit 3); brings what the merge changed into this checkout
 # (tools/sync_checkout.sh: store pull, native libraries, import); runs the gate or tests; takes the push lock (the last merge
 # check and the push only); if main moved meanwhile, merges again, with another round unless only text (*.md, docs/) or only
 # files this branch does not touch moved (and then, when not only text, bake/stale.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
@@ -446,6 +446,14 @@ finish_conflicted_merge() {
   fi
   if git diff --name-only --diff-filter=U | grep -q -x 'docs/adr/INDEX.md'; then
     python3 tools/adr_index.py merge && git add -- docs/adr/INDEX.md && note "ADR index merged by tools/adr_index.py"
+  fi
+  # The fact registry merges by row and its architecture page is regenerated from it (tools/facts.py merge, as
+  # land_package.sh does; FIX.854: every parallel landing that added a row stopped here with exit 3). The same row
+  # changed differently on both sides stays a conflict.
+  if git diff --name-only --diff-filter=U | grep -q -x -E 'docs/contracts/facts\.json|docs/architecture/where-things-are-decided\.md'; then
+    python3 tools/facts.py merge > /dev/null \
+      && git add -- docs/contracts/facts.json docs/architecture/where-things-are-decided.md \
+      && note "fact registry merged by row, its page regenerated (tools/facts.py merge)"
   fi
   unmerged="$(git diff --name-only --diff-filter=U)"
   [[ -z "$unmerged" ]] || return 1
