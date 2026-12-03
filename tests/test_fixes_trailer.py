@@ -109,7 +109,7 @@ class NoTextSweepTest(unittest.TestCase):
     """No tool derives "landed" by reading ticket ids out of commit messages: land_stages.py reads `Fixes:` trailers only,
     verify_tickets.py reads the `landed:` field (FIX.791 step 3). A tool that runs `git log` and matches ticket ids in
     its output is a new text sweep."""
-    ALLOWED = {"tools/land_stages.py"}   # reads the trailers (%(trailers:key=Fixes)), never the subject or body
+    ALLOWED = {"tools/land_stages.py"}   # reads the trailers (tools/trailers.py), never the subject or body
 
     def test_no_tool_greps_commit_messages_for_ticket_ids(self):
         import re

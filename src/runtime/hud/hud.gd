@@ -200,7 +200,9 @@ var stats := StatsBar.new()
 var status_strip := ColorRect.new()
 ## Important messages floating on the left (the tells the player receives).
 var messages := FloatingMessages.new()
-var _layout_queued: bool = false
+## layout() and place_sheet() as the layout signals ask them: once per frame, with a lap cap (LayoutOnce, FIX.818).
+var _layout_once := LayoutOnce.new(layout, "hud")
+var _sheet_once := LayoutOnce.new(place_sheet, "sheet")
 var console: ConsolePanel
 ## Whether a session is attached (MMapper's link is open). Unbound, always.
 var session_open: Callable
@@ -453,7 +455,7 @@ func _ready() -> void:
 	strip.bind(smart)
 	get_viewport().size_changed.connect(func() -> void: layout())
 	# Showing or hiding the description changes how low the window may be dragged.
-	info.minimum_size_changed.connect(func() -> void: layout.call_deferred())
+	info.minimum_size_changed.connect(queue_layout)
 	layout.call_deferred()
 	add_overlay(HoverCard.new()) # what is known of the figure under a resting pointer (TODO 12.7); it wires itself
 
@@ -637,7 +639,8 @@ enum Mount {
 	SKILL,
 	## On the HUD's own layer, over the bars (a part that places itself; singleton()'s home for the notices).
 	BASE,
-	## A plain child of the HUD, with no layout of its own (a prompt, a timer, a button the feature places).
+	## A plain child of the HUD, with no layout of its own (a timer, a button the feature places). Never a field that asks the
+	## player (FIX.828: it would stand under the windows): that is OVERLAY.
 	ROOT,
 }
 
@@ -746,12 +749,8 @@ static func any_visible(box: Node) -> bool:
 
 ## Lays everything out once, at the end of the frame, however many parts asked.
 func queue_layout() -> void:
-	if _layout_queued or not is_inside_tree():
-		return
-	_layout_queued = true
-	(func() -> void:
-		_layout_queued = false
-		layout()).call_deferred()
+	if is_inside_tree():
+		_layout_once.request()
 
 ## The bottom bars' sources (TODO 11.7): the fight, the character's figures, pools and modes, the
 ## group (for the player's own affects, and for whom to assist or rescue), the way a command goes to MUME
@@ -1149,7 +1148,7 @@ func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 
 				place_sheet())
 		sheet.minimum_size_changed.connect(func() -> void:
 			if sheet.visible:
-				place_sheet.call_deferred())
+				_sheet_once.request())
 	sheet.add_page(title, panel, open, order)
 
 ## Places the three parts of the bottom bars in a band `width` wide, the fight row centred on `middle`

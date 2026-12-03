@@ -1,0 +1,38 @@
+---
+id: "FEAT.473"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "Release build"
+---
+
+# FEAT.473 — The launcher notices an unclean exit at the next start and offers the log
+## Goal and scope
+
+The user's game crashed at 00:53:41 on 2026-12-03 (FIX.818) and its core dump ran until 00:58:27: 4 m 46 s the user saw as a frozen window (Fable's analysis <storage>/fable-1203-crash/ANALYSIS.md, sections 1, 2, 6; the coordinator confirmed in the journal).
+
+The launcher notices the unclean-exit marker (FEAT.472) at the next start and offers the last log: open the folder,
+copy the path, or attach it to a #createticket.
+
+## Acceptance
+
+- After a crash, the next launch says so and offers the log once.
+
+## Validation
+
+a launcher smoke with a marker present.
+
+## Decisions and evidence
+
+- Order (the coordinator, 2026-12-03): FIX.818 first, then ADR 0223 slices 1-2, ahead of FIX.817 and the feed's slice b.
+
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: after FEAT.472
+Blockers / unverified: none
