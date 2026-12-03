@@ -2066,7 +2066,7 @@
 		},
 		{
 			"id": "HS.649",
-			"kind": "level",
+			"kind": "level", "anchor": "3488",
 			"rooms": [
 				"3489",
 				"3488"
@@ -2078,7 +2078,7 @@
 		},
 		{
 			"id": "HS.650",
-			"kind": "level",
+			"kind": "level", "anchor": "3487",
 			"rooms": [
 				"3488",
 				"3487"
@@ -2174,7 +2174,7 @@
 		},
 		{
 			"id": "HS.657",
-			"kind": "level",
+			"kind": "level", "anchor": "3482",
 			"rooms": [
 				"3483",
 				"3482"
@@ -2599,7 +2599,7 @@
 		},
 		{
 			"id": "HS.696",
-			"kind": "level",
+			"kind": "level", "anchor": "5549",
 			"rooms": [
 				"5550",
 				"5549"
@@ -3511,7 +3511,7 @@
 		},
 		{
 			"id": "HS.811",
-			"kind": "level",
+			"kind": "level", "anchor": "5875",
 			"rooms": [
 				"5873",
 				"5875"
@@ -3612,7 +3612,7 @@
 		},
 		{
 			"id": "HS.822",
-			"kind": "level",
+			"kind": "level", "anchor": "11923",
 			"rooms": ["11897", "11923"],
 			"reason": "MAPEDIT.1106 (the user, at Before a Wooden Bridge 11897: \"to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (at Bridge across the Mitheithel 11924: \"the bridge needs some landing into the room it goes in. Right now it just hangs there\"): the bridge 11924 runs from Trail by the Bridge 11923 (west bank, floor 2.25) to Before a Wooden Bridge 11897 (east bank, 1.05: the deck at 2.65 hung 1.6 over it). 11897's words: \"a grassy peninsula, extending into the waters of the Hoarwell. If you head west, you will shortly cross a worn wooden bridge\" (marshiness 0: dry). Both banks level, so the bridge lands on both; 11897's north half stands as a bank over the Glanduin Delta 99327 in the cell's south half (no exit between them). Check at the next bake: heights.json statements for HS.822, 11897's floor near 11923's. Undo: drop this statement and bake again.",
 			"author": "the user",
