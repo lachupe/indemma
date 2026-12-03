@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — A package resumed with new branch commits takes them even when another package is queued meanwhile (T.0)
+
 ## 2026-12-03 — MAPEDIT.1314 (Tharbad river cave with no mouth) gets its cause and fix; FIX.830 merged into it.
 
 ## 2026-12-03 — FIX.830 filed: the Tharbad river cave under the bridge draws no mouth.
@@ -295,5 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Settings > Discovery says what Discovery mode does and, while it is off, why its options are greyed; the portal signs have their own section.
 
 ## 2026-11-30 — Tests: a smoke holds that every window closes on Escape (the start screen excepted).
-
-## 2026-11-30 — Window buttons say what they do: Create character, Create profile, Save profile, Rent and log off at the inn, Save rule, Save gag.
