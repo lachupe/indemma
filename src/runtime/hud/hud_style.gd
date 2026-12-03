@@ -6,11 +6,15 @@ extends RefCounted
 # transcript and the minimap agree, and small on purpose: the 3D view is the point, and whatever
 # stands in front of it has to stay out of its way.
 #
-# The colours are the palette's (HudPalette, docs/specs/hud-v1.md §3): the constants below are the default
-# palette's values (data/ui/themes/claude.json, the user's "Claude": "charcoal, parchment and metal" of 2026-10-10), for code that has not yet
-# moved to asking for a token. New code asks for a token: text() and tint() give a control a theme variation that
-# follows a palette change; a control drawing itself reads HudPalette.colour() and connects to its `changed`.
-# tests/hud_palette_smoke.gd holds these constants to the default palette.
+# The colours are the palette's (HudPalette, docs/specs/hud-v1.md §3; fact `ui.look`, whose one writer is UiTheme).
+# Every helper here takes a palette token and reads the live palette: text(), label() and tint() give a control a
+# theme variation or a colour that follows a palette change; panel() and soft_panel() given a token make a TokenBox,
+# which paints itself again at every palette switch; ink() is a token's colour now. A control drawing itself reads
+# ink(self, token) in _draw() and redraws on NOTIFICATION_THEME_CHANGED.
+# The constants below are the default palette's values (data/ui/themes/claude.json, the user's "Claude") for callers
+# not yet moved to a token (THEME.md 5.5, slice 3): no helper reads them, and tests/test_hud_style_contract.py
+# (fixed_colour_constant) counts every read outside their definitions; the ceiling only falls, then they go.
+# tests/hud_palette_smoke.gd holds them to the default palette until then.
 
 ## The ground the room panel has always had, at the same transparency, so that the world still shows through it.
 const GROUND := Color(0.090, 0.078, 0.066, 0.62)
@@ -37,15 +41,62 @@ const TINY_SIZE: int = 10
 ## The start screen's title alone (docs/current/ui-style.md, "Type").
 const HERO_SIZE: int = 20
 
-static func panel(ground: Color = GROUND, margin: float = 8.0, edge: bool = false) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = ground
+## A ground with `margin` inside, radius 4, and with `edge` a 1 px `outline` edge. `ground` is a palette token (the
+## box then follows a palette switch: TokenBox) or a Color the caller worked out; `alpha` at or above 0 replaces the
+## ground's alpha.
+static func panel(ground: Variant = &"surface", margin: float = 8.0, edge: bool = false, alpha: float = -1.0) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _box_of(ground, alpha, &"outline" if edge else &"")
 	if edge:
-		box.border_color = EDGE
 		box.set_border_width_all(1)
 	box.set_corner_radius_all(4)
 	box.set_content_margin_all(margin)
 	return box
+
+## A box whose ground is `ground` (a token, followed, or a fixed Color) at `alpha` (below 0: its own), and whose edge
+## colour is the token `edge` (none: &"").
+static func _box_of(ground: Variant, alpha: float, edge: StringName) -> StyleBoxFlat:
+	var token: StringName = StringName(ground) if (ground is StringName or ground is String) else &""
+	if token.is_empty() and edge.is_empty():
+		var plain := StyleBoxFlat.new()
+		plain.bg_color = ground if alpha < 0.0 else Color(ground, alpha)
+		return plain
+	var box := TokenBox.new(token, alpha, edge)
+	if token.is_empty():
+		box.bg_color = ground if alpha < 0.0 else Color(ground, alpha)
+	return box
+
+## A StyleBoxFlat whose colours are palette tokens (panel() and soft_panel() given a token, or an edge): it takes them
+## from the live palette when made and again at every change of the project theme, which HudPalette.apply() writes
+## once per switch, so a ground built once follows a palette switch with no wiring in its caller. An empty token
+## leaves that colour as set. A copy (duplicate()) is a fixed box: a caller who recolours a copy keeps its colours.
+## A caller sets no colour on a TokenBox itself (the next switch would paint over it): it asks for a Color ground.
+class TokenBox extends StyleBoxFlat:
+	var ground_token: StringName = &""
+	## The ground's alpha, or below 0 the token's own.
+	var ground_alpha: float = -1.0
+	var edge_token: StringName = &""
+
+	func _init(ground: StringName = &"", alpha: float = -1.0, edge: StringName = &"") -> void:
+		ground_token = ground
+		ground_alpha = alpha
+		edge_token = edge
+		paint()
+		var theme: Theme = ThemeDB.get_project_theme()
+		if theme != null and not (ground.is_empty() and edge.is_empty()):
+			theme.changed.connect(paint)
+
+	## Takes the tokens' colours now; a colour already right is not written again (a write says `changed`).
+	func paint() -> void:
+		if not ground_token.is_empty():
+			var ground: Color = HudStyle.ink(null, ground_token)
+			if ground_alpha >= 0.0:
+				ground.a = ground_alpha
+			if bg_color != ground:
+				bg_color = ground
+		if not edge_token.is_empty():
+			var edge: Color = HudStyle.ink(null, edge_token)
+			if border_color != edge:
+				border_color = edge
 
 ## The group every window is in (window_ground()): Hud.add_popup() takes in only windows of this group.
 const WINDOW_GROUP: StringName = &"hud_window"
@@ -235,12 +286,21 @@ static func window_foot(buttons: Array[Button], destructive: Array[Button] = [])
 	draw_rule_beside(foot, true)
 	return foot
 
-static func label(text: String = "", size: int = BODY_SIZE, colour: Color = TEXT) -> Label:
+## A label at `size` in `colour`: a palette token (tint(), which follows a palette change) or a Color the caller
+## worked out (a state's colour; kept as given).
+static func label(text: String = "", size: int = BODY_SIZE, colour: Variant = &"text") -> Label:
 	var control := Label.new()
 	control.text = text
 	control.add_theme_font_size_override("font_size", size)
-	control.add_theme_color_override("font_color", colour)
+	colour_words(control, colour)
 	return control
+
+## Gives a Label `colour`: a token through tint(), a Color as its own font colour.
+static func colour_words(control: Label, colour: Variant) -> void:
+	if colour is StringName or colour is String:
+		tint(control, StringName(colour))
+	else:
+		control.add_theme_color_override("font_color", colour)
 
 ## Gives `root` and every control under it the windows' type scale (FEAT.431): a size override of the HUD's scale
 ## becomes its window size (WINDOW_TYPE); a control with none takes WINDOW_CONTROL_SIZE (WINDOW_BODY_SIZE for read
@@ -328,11 +388,11 @@ class HelpLabel extends Label:
 		return HudStyle.help_card(for_text)
 
 ## label(), with its tooltip shown as a help card.
-static func help_label(words: String = "", size: int = BODY_SIZE, colour: Color = TEXT) -> Label:
+static func help_label(words: String = "", size: int = BODY_SIZE, colour: Variant = &"text") -> Label:
 	var control := HelpLabel.new()
 	control.text = words
 	control.add_theme_font_size_override("font_size", size)
-	control.add_theme_color_override("font_color", colour)
+	colour_words(control, colour)
 	return control
 
 ## A label in the palette's `token` colour (UiTheme.LABEL_VARIATIONS: &"text", &"text_dim", &"title", &"accent",
@@ -345,14 +405,21 @@ static func text(words: String = "", size: int = BODY_SIZE, token: StringName = 
 	return control
 
 ## Gives a Label or a Button the palette's `token` as its text colour, through a theme variation: any colour
-## override it had is taken away, so the variation shows.
+## override it had is taken away, so the variation shows. A Button tinted other than `text` takes the token's live
+## colour (ink()) at rest, and again whenever its theme changes (a palette switch), so it follows the palette too.
 static func tint(control: Control, token: StringName) -> void:
 	if control is Button:
 		control.theme_type_variation = UiTheme.BUTTON_VARIATION
 		for name_of: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_disabled_color"]:
 			control.remove_theme_color_override(name_of)
-		if token != &"text":
-			control.add_theme_color_override("font_color", UiTheme.colour(UiTheme.DEFAULT, token))
+		if token == &"text":
+			control.remove_meta(TINT)
+			return
+		control.set_meta(TINT, token)
+		if not control.has_meta(TINT_FOLLOWS):
+			control.set_meta(TINT_FOLLOWS, true)
+			control.theme_changed.connect(HudStyle._follow_tint.bind(control))
+		_follow_tint(control)
 		return
 	for variation: StringName in UiTheme.LABEL_VARIATIONS:
 		if UiTheme.LABEL_VARIATIONS[variation] == token:
@@ -361,17 +428,30 @@ static func tint(control: Control, token: StringName) -> void:
 			return
 	push_warning("HudStyle.tint: no variation for %s" % token)
 
-## The palette's `token` colour as `control` sees it now (UiTheme.TOKEN_TYPE in the project theme), or the default
-## palette's where no theme holds it. A control drawing itself reads its colours here in _draw() and redraws on
-## NOTIFICATION_THEME_CHANGED. With no control (a static builder), the project theme's, which HudPalette.apply()
-## rewrites in place.
+## A Button's metas: the token tint() keeps its words in, and that it follows its theme's changes.
+const TINT: StringName = &"hud_tint"
+const TINT_FOLLOWS: StringName = &"hud_tint_follows"
+
+## A tinted Button's words in its token's colour now (tint()); written only where it differs, since an override
+## changes the theme once more.
+static func _follow_tint(control: Control) -> void:
+	if not is_instance_valid(control) or not control.has_meta(TINT):
+		return
+	var now: Color = ink(control, StringName(control.get_meta(TINT)))
+	if not control.has_theme_color_override(&"font_color") or control.get_theme_color(&"font_color") != now:
+		control.add_theme_color_override(&"font_color", now)
+
+## The palette's `token` colour as `control` sees it now (UiTheme.TOKEN_TYPE in the project theme), or the palette
+## UiTheme last wrote (UiTheme.live()) where no theme holds it. A control drawing itself reads its colours here in
+## _draw() and redraws on NOTIFICATION_THEME_CHANGED. With no control (a static builder), the project theme's, which
+## HudPalette.apply() rewrites in place.
 static func ink(control: Control, token: StringName) -> Color:
 	if control != null and control.has_theme_color(token, UiTheme.TOKEN_TYPE):
 		return control.get_theme_color(token, UiTheme.TOKEN_TYPE)
 	var theme: Theme = ThemeDB.get_project_theme()
 	if theme != null and theme.has_color(token, UiTheme.TOKEN_TYPE):
 		return theme.get_color(token, UiTheme.TOKEN_TYPE)
-	return UiTheme.colour(UiTheme.DEFAULT, token)
+	return UiTheme.live(token)
 
 ## White at `alpha`: a modulate that only fades what it is laid on, never tints it (FEAT.236; decided by Fable,
 ## 2026-11-12, user asleep). A tinted fade is a token (ground()).
@@ -589,10 +669,11 @@ const SOFT := Color(0.080, 0.070, 0.060, 0.40)
 const FAINT := Color(0.080, 0.070, 0.060, 0.18)
 const ROUND: int = 9
 
-## A rounded ground with no edge, `radius` in pixels, and small margins either side.
-static func soft_panel(ground: Color = SOFT, radius: int = ROUND, side: float = 8.0, upright: float = 2.0) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = ground
+## A rounded ground with no edge, `radius` in pixels, and small margins either side. `ground` is a palette token
+## (followed: TokenBox) or a Color the caller worked out; `alpha` at or above 0 replaces the ground's alpha.
+static func soft_panel(ground: Variant = &"surface_soft", radius: int = ROUND, side: float = 8.0, upright: float = 2.0,
+		alpha: float = -1.0) -> StyleBoxFlat:
+	var box: StyleBoxFlat = _box_of(ground, alpha, &"")
 	box.set_corner_radius_all(radius)
 	box.anti_aliasing = true
 	box.content_margin_left = side
@@ -607,19 +688,51 @@ static func soft_button(button: Button, text: String, size: int = SMALL_SIZE, ra
 	button.text = text
 	button.add_theme_font_size_override("font_size", size)
 	# The colours and the grounds are the palette's HudButton variation (UiTheme.write()), so that they
-	# follow a palette change; only a radius other than ROUND takes grounds of its own, copied from it.
+	# follow a palette change; only a radius other than ROUND takes grounds of its own, copied from it, and their
+	# colours copied again at every change of its theme (_follow_variation()).
 	button.theme_type_variation = UiTheme.BUTTON_VARIATION
 	if radius != ROUND:
 		var theme: Theme = ThemeDB.get_project_theme()
-		for which: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+		for which: StringName in BUTTON_STATES:
 			var source: StyleBoxFlat = theme.get_stylebox(which, UiTheme.BUTTON_VARIATION) as StyleBoxFlat \
 				if theme != null and theme.has_stylebox(which, UiTheme.BUTTON_VARIATION) else null
-			var box: StyleBoxFlat = source.duplicate() if source != null else soft_panel(SOFT, radius, 7.0, 1.0)
+			var box: StyleBoxFlat = source.duplicate() if source != null else soft_panel(&"surface_soft", radius, 7.0, 1.0)
 			box.set_corner_radius_all(radius)
+			box.set_meta(FROM_VARIATION, which)
 			button.add_theme_stylebox_override(which, box)
+		if not button.has_meta(FROM_VARIATION):
+			button.set_meta(FROM_VARIATION, true)
+			button.theme_changed.connect(HudStyle._follow_variation.bind(button))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
 	keep_keys_away(button)
+
+## A button's grounds, by state.
+const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
+## A ground's meta: the HudButton state it was copied from (soft_button()), so its colours follow that state's.
+const FROM_VARIATION: StringName = &"hud_from_variation"
+
+## Copies the HudButton variation's colours, as the project theme holds them now, into `button`'s grounds that were
+## copied from it (FROM_VARIATION); a colour already right is not written again.
+static func _follow_variation(button: Button) -> void:
+	var theme: Theme = ThemeDB.get_project_theme()
+	if not is_instance_valid(button) or theme == null:
+		return
+	for which: StringName in BUTTON_STATES:
+		if not button.has_theme_stylebox_override(which):
+			continue
+		var box := button.get_theme_stylebox(which) as StyleBoxFlat
+		if box == null or not box.has_meta(FROM_VARIATION):
+			continue
+		var state: StringName = box.get_meta(FROM_VARIATION)
+		var source := theme.get_stylebox(state, UiTheme.BUTTON_VARIATION) as StyleBoxFlat \
+			if theme.has_stylebox(state, UiTheme.BUTTON_VARIATION) else null
+		if source == null:
+			continue
+		if box.bg_color != source.bg_color:
+			box.bg_color = source.bg_color
+		if box.border_color != source.border_color:
+			box.border_color = source.border_color
 
 ## A button that reads as a button (HUD v1 round 3; the user, 2026-10-10: "Inventory etc. should be buttons, not
 ## text"): a dense charcoal ground with an aged-metal edge, as the skill cells have (ActionButtons.cell_style()), the
@@ -771,7 +884,9 @@ static func margins(margin: float) -> StyleBoxEmpty:
 
 ## The thin "·" between two cells of the status line; it takes no pointer.
 static func status_dot() -> Label:
-	var dot := label("·", SMALL_SIZE, Color(DIM, 0.45))
+	var dot := label("·", SMALL_SIZE, &"text_dim")
+	# The dim words at 0.45, as the dot always was: self_modulate fades only the dot's own drawing.
+	dot.self_modulate = fade(0.45)
 	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	dot.size_flags_vertical = Control.SIZE_FILL

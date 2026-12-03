@@ -149,7 +149,7 @@ class FieldRow extends Container:
 
 	var _last_minimum := Vector2(-1.0, -1.0)
 
-var title := HudStyle.label("Room details", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Room details", HudStyle.WINDOW_SIZE, &"title")
 var pin_button := Button.new()
 ## One Copy menu: as text, and as JSON with the Developer menu on (FEAT.437).
 var copy_button := MenuButton.new()
@@ -324,7 +324,7 @@ func write() -> void:
 		child.queue_free()
 	var sections: Array = dossier.get("sections", []) if developer else player_sections(dossier.get("sections", []))
 	if sections.is_empty():
-		var empty := HudStyle.label("Nothing known of this room.", TEXT_SIZE, HudStyle.DIM)
+		var empty := HudStyle.label("Nothing known of this room.", TEXT_SIZE, &"text_dim")
 		empty.mouse_filter = Control.MOUSE_FILTER_PASS
 		groups.add_child(empty)
 		return
@@ -494,7 +494,7 @@ func _section(section: Dictionary, extras: Dictionary = {}, inline: PackedString
 
 ## A heading over a group of rows: the section's name, and its section-level tooltip where it has one.
 func _heading(named: String) -> Control:
-	var line := HudStyle.label(named.to_upper(), HEADING_SIZE, HudStyle.TITLE)
+	var line := HudStyle.label(named.to_upper(), HEADING_SIZE, &"title")
 	line.mouse_filter = Control.MOUSE_FILTER_PASS
 	var box := HelpBox.new(RoomDossier.help_for(named, ""))
 	box.add_child(line)
@@ -512,7 +512,7 @@ func _field(label: String, value: String, title: String, note: String, value_col
 	var head := FieldRow.new()
 	head.mouse_filter = Control.MOUSE_FILTER_PASS
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var named := HudStyle.label(label, TEXT_SIZE, HudStyle.DIM)
+	var named := HudStyle.label(label, TEXT_SIZE, &"text_dim")
 	named.name = "Label"
 	named.mouse_filter = Control.MOUSE_FILTER_PASS
 	named.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -526,7 +526,7 @@ func _field(label: String, value: String, title: String, note: String, value_col
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	head.add_child(words)
 	if not extra.is_empty():
-		var more := HudStyle.label(extra, TEXT_SIZE, HudStyle.ACCENT)
+		var more := HudStyle.label(extra, TEXT_SIZE, &"accent")
 		more.name = "Extra"
 		more.mouse_filter = Control.MOUSE_FILTER_PASS
 		more.vertical_alignment = VERTICAL_ALIGNMENT_TOP

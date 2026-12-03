@@ -429,9 +429,9 @@ func restyle() -> void:
 		if child is CanvasItem:
 			(child as CanvasItem).queue_redraw()
 
-## A palette token's colour now: the bound palette's, or the default preset's.
+## A palette token's colour now: the bound palette's, or the live one's (HudStyle.ink()) before one is bound.
 func ink(token: StringName) -> Color:
-	return palette.colour(token) if palette != null else UiTheme.colour(UiTheme.DEFAULT, token)
+	return palette.colour(token) if palette != null else HudStyle.ink(self, token)
 
 ## The overlay changed what a room looks like; forget what was worked out from it.
 func invalidate() -> void:

@@ -72,7 +72,7 @@ static func build(item: Dictionary, info: Dictionary, slot_words: String, stats:
 		examined: Dictionary = {}, item_picture: Texture2D = null, own: Dictionary = {}) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.name = "ItemTooltip"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 6.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
 	card.custom_minimum_size.x = WIDTH
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 2)

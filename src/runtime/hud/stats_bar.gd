@@ -107,7 +107,7 @@ func _init() -> void:
 		for which: String in ["font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 			cell.add_theme_color_override(which, HudStyle.TEXT)
 		cell.modulate.a = ALPHA_OLD
-		var value := HudStyle.label(UNKNOWN_WORD, HudStyle.SMALL_SIZE, HudStyle.TEXT)
+		var value := HudStyle.label(UNKNOWN_WORD, HudStyle.SMALL_SIZE, &"text")
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
