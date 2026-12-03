@@ -47,13 +47,12 @@ Files: src/runtime/features/console_panel.gd (a held state that re-renders stamp
 src/runtime/hud/input_bindings.gd (the two actions, defaults), data/profiles/default/bindings.txt, the in-game
 help text (src/runtime/app/input_controller.gd help_text()), a console smoke.
 
-## Question for the user
+## Answer 2026-12-03
 
-What "timestamp on keypress" should do:
-- Recommended: holding a key (Alt) shows the time on every line of the Transcript and the Log while held; a second
-  binding toggles them on and off.
-- Or: pressing a key writes one time line ("— 21:04 —") into the Transcript and the Log as a marker.
-- Or: a key that only toggles the existing Timestamps setting.
+The user (exact words): "timestamp of the line in transcript of log outputs. press a key and timestamps blend in on the left
+side, release they are gone. Or tick a box in the settings. to show always"
+So: holding a key fades each line's time in at the left of the Transcript and the Log, and releasing it fades them out
+(a press/release binding, FEAT.478); the existing setting, a tick box, shows them always.
 
 ## Acceptance
 
