@@ -523,6 +523,13 @@ func figure_tooltip(figure: String) -> String:
 func effort_now() -> String:
 	return modes.word("spell-effort") if modes != null else ""
 
+## The lists `#cycle` steps through that the stats own (FEAT.478 slice 2, KeyCycles): `cast`, applied through
+## `#change cast` as a click on the effort is (MUME's `change spellcasting X`), and the mode row's mood and alert; the
+## strip beside the row the effort cell stands in.
+func own_cycles(cycles: KeyCycles) -> void:
+	badges.own_cycles(cycles)
+	cycles.own("cast", effort_now, func(word: String) -> String: return "#change cast " + word, badges.row_rect)
+
 ## Seconds since the figure's newest report, or -1 while none has stated it.
 func figure_age(figure: String) -> float:
 	if sheet == null:

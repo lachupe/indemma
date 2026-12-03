@@ -153,7 +153,7 @@ func run_presses(runs: Array[Dictionary]) -> void:
 	for entry: Dictionary in runs:
 		run_one(entry)
 
-## One command of a key, with its Hold as the running binding's (CommandRunner.holding: `#aim`, `#hints` read it).
+## One command of a key, with its Hold as the running binding's (CommandRunner.holding: `#aim`, `#peek` read it).
 func run_one(entry: Dictionary) -> void:
 	commands.holding = entry["hold"]
 	commands.run_bound(str(entry["command"]))
@@ -287,7 +287,6 @@ func window(args: String) -> String:
 	match which:
 		"line": ports.ui.console.focus_input()
 		"map": camera_controller.toggle_large_map()
-		"transcript": ports.ui.console.set_expanded(not ports.ui.console.expanded)
 		"keys": commands.open_dialog()
 		"settings": commands.main_menu.open_settings("")
 		"grid":
@@ -300,7 +299,7 @@ func window(args: String) -> String:
 				var script: Script = feature.get_script()
 				if script != null and script.resource_path.get_file() == file and feature.has_method("toggle"):
 					feature.call("toggle")
-		_: return "map, transcript, inventory, sheet, skills, keys, settings, grid or line"
+		_: return "map, inventory, sheet, skills, keys, settings, grid or line"
 	return ""
 
 ## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.

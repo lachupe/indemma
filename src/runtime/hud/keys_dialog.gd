@@ -45,6 +45,8 @@ const CONTEXT_HEADS: Dictionary[String, String] = {
 	InputBindings.PLAY: "Play", InputBindings.TEXT: "While typing in a field", InputBindings.DIALOG: "In a window",
 	InputBindings.GLOBAL: "Everywhere (before text fields)",
 }
+## The head the play context's combos stand under (W+E), apart from the single keys.
+const COMBOS: String = "combos"
 ## The New action's words on each tab.
 const NEW_WORDS: Dictionary[String, String] = {"bindings": "New binding", "aliases": "New alias", "vars": "New variable",
 	"actions": "New action", "gags": "New gag", "buttons": "New button"}
@@ -403,13 +405,21 @@ func fill_table() -> void:
 		var none: TreeItem = head_item(top, "None yet: %s adds one." % NEW_WORDS[tab] if filter.text.strip_edges().is_empty() else "Nothing matches the search.")
 		none.set_custom_color(0, HudStyle.ink(list, &"text_dim"))
 	var heads: Dictionary[String, TreeItem] = {}
+	var turned: Dictionary[String, String] = {}
+	if tab == "bindings":
+		turned = on_release_warnings()
 	for index: int in range(shown.size()):
 		var row: Array = shown[index]
 		var parent: TreeItem = top
 		if tab == "bindings":
 			var context: String = str(row[1])
+			# Combos stand under their own head, which first lists the keys they turn to on-release.
+			if context == InputBindings.PLAY and InputBindings.is_combo(InputBindings.parse(str(row[0]))):
+				context = COMBOS
 			if not heads.has(context):
-				heads[context] = head_item(top, CONTEXT_HEADS.get(context, context))
+				heads[context] = head_item(top, CONTEXT_HEADS.get(context, context) if context != COMBOS else "Combos")
+				if context == COMBOS and not turned.is_empty():
+					warning_item(heads[context], "Run on release now, as a combo uses them: " + ", ".join(turned.keys()))
 			parent = heads[context]
 		var item: TreeItem = list.create_item(parent)
 		item.set_metadata(0, index)
@@ -423,6 +433,28 @@ func fill_table() -> void:
 		for at: int in range(3):
 			var dim: bool = at == 2 or off or (command.is_empty() and tab == "bindings")
 			item.set_custom_color(at, HudStyle.ink(list, &"text_dim" if dim else &"text"))
+		if tab == "bindings" and str(row[1]) == InputBindings.PLAY and turned.has(str(row[0])):
+			warning_item(item, turned[str(row[0])])
+
+## The play keys a bound combo turns to on-release (InputBindings.on_release_keys(); the user, 2026-12-03: "warn in
+## case of switch to on-release"): input -> "W now runs on release: W+E uses it".
+func on_release_warnings() -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	if bindings == null:
+		return out
+	for entry: Dictionary in bindings.on_release_keys():
+		out[str(entry["input"])] = "%s now runs on release: %s uses it" % [entry["input"], entry["combo"]]
+	return out
+
+## A warning line under `parent`: not selectable, in the warning colour.
+func warning_item(parent: TreeItem, words: String) -> TreeItem:
+	var line: TreeItem = list.create_item(parent)
+	line.set_text(0, words)
+	line.set_tooltip_text(0, words)
+	line.set_custom_color(0, HudStyle.ink(list, &"warning"))
+	for at: int in range(3):
+		line.set_selectable(at, false)
+	return line
 
 ## A context's head row: not selectable, in the accent.
 func head_item(top: TreeItem, words: String) -> TreeItem:

@@ -77,7 +77,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
-	add("window", "#window map|transcript|inventory|sheet|skills|keys|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
+	add("window", "#window map|inventory|sheet|skills|keys|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.window(args)
 		if not why.is_empty():
 			engine.said.emit("#window: " + why, true), "Windows", "Window")
@@ -98,11 +98,13 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.aim(args, holding)
 		if not why.is_empty():
 			engine.said.emit("#aim: " + why, true), "Moving", "Aim")
-	add("hints", "#hints: a held key's (hold:Alt): the keys and notes of the HUD's controls show once it is held alone long enough (Game › Key hints)", func(_a: String, _c: Dictionary) -> void:
-		if holding == null:
-			engine.said.emit("#hints: bind it to a held key (hold:Alt=#hints)", true)
-		elif ports.ui.hud != null:
-			ports.ui.hud.hints.watch(holding), "Windows", "Key hints")
+	add("peek", "#peek NAME: a held key's: what NAME shows while the key is held (reveal: what Alt shows, the key hints after"
+		+ " Game › Key hints' time; keys: the hints alone)", func(args: String, _c: Dictionary) -> void:
+		if ports.ui.hud == null:
+			return
+		var why: String = ports.ui.hud.peeks.watch(args.strip_edges().to_lower(), holding)
+		if not why.is_empty():
+			engine.said.emit("#peek: " + why, true), "Windows", "Peek")
 	add("pointer", "#pointer: a held key's (hold:Ctrl): the pointer is free while it is down, and the view does not turn", func(_a: String, _c: Dictionary) -> void:
 		if holding == null:
 			engine.said.emit("#pointer: bind it to a held key (hold:Ctrl=#pointer)", true)
@@ -111,11 +113,15 @@ func _init(explorer_ports: Contexts) -> void:
 	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.console.is_typing():
 			ports.ui.console.complete(), "Text", "Complete")
-	# FEAT.478 slice 2 builds these; the lines parse now so that a file written for it is not refused.
-	add("cycle", "#cycle LIST: step through a #list's options (not yet: FEAT.478 slice 2)", func(_a: String, _c: Dictionary) -> void:
-		engine.said.emit("#cycle: not yet (FEAT.478 slice 2)", true), "Rules", "Cycle")
-	add("list", "#list NAME=OPTION, OPTION ...: a list #cycle steps through (a rules file's line; not yet: FEAT.478 slice 2)", func(_a: String, _c: Dictionary) -> void:
-		engine.said.emit("#list: not yet (FEAT.478 slice 2); a rules file keeps the line", true), "Rules", "List")
+	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+T=#cycle view): a tap toggles the last two; with the"
+		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
+	add("mode", "#mode world|log: the view, the world or the opened-up log (Ctrl+T steps through them: #cycle view)",
+		func(args: String, _c: Dictionary) -> void:
+		var word: String = args.strip_edges().to_lower()
+		if word not in ["world", "log"]:
+			engine.said.emit("#mode: world or log", true)
+		else:
+			ports.ui.console.set_expanded(word == "log"), "Windows", "View mode")
 	add("view", "#view next|prev|first|third|high: the camera's view",func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.view(args)
 		if not why.is_empty():
@@ -685,6 +691,16 @@ func select(args: String, context: Dictionary) -> void:
 ## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
 ## `#change SETTING VALUE|next|prev`: through the HUD's mode row and spellcasting cell, so the change waits for MUME's
 ## answer and the action rules are asked as for a click (ModeBadges, StatsBar). The setting by CharModes.setting_of().
+## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
+func cycle(args: String, _context: Dictionary) -> void:
+	var cycles: KeyCycles = bindings().cycles
+	var why: String = cycles.press(args.strip_edges().to_lower(), [], KEY_NONE)
+	if not why.is_empty():
+		engine.said.emit("#cycle: " + why, true)
+		return
+	for line: String in cycles.commit():
+		run_bound(line)
+
 func change(args: String, _context: Dictionary) -> void:
 	var hud: Hud = ports.ui.hud
 	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
