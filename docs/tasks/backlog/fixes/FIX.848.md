@@ -27,7 +27,7 @@ Fact and owner: room.floor (owner bake/story.py; this ticket sits under it, FIX.
 
 ## Validation
 
-tests/test_side_land.py for the rule; a planes replay on a release run (<storage>/tmp/redhorn/replay_planes.py) reading
+tests/test_side_land.py for the rule; a planes replay on a release run (the replay_planes.py harness in the storage scratch folder `tmp` + `redhorn`) reading
 planes_faces.json joined.side_land steep_after and bake/ground_census.py floor_seams() before and after.
 
 ## Decisions and evidence
