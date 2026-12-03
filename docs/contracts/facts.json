@@ -163,7 +163,7 @@
    ],
    "drawn_check": "",
    "ticket": "FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)",
-   "state": "settled"
+   "state": "open"
   },
   {
    "id": "room.under_rock",
@@ -337,6 +337,25 @@
    "drawn_check": "",
    "ticket": "FIX.793 S3 (one stretch owner per side)",
    "state": "settled"
+  },
+  {
+   "id": "side.stretch_owner",
+   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge): one course a stretch, never two",
+   "stage": "3 bake Python",
+   "owner": "bake/side_stretches.py:owners",
+   "record": "data/world/side_pieces.bin#held",
+   "readers": [
+    "bake/side_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_stretches.py",
+    "tests/test_side_small.py"
+   ],
+   "drawn_check": "bake/side_pieces.py verify(): T10 fails any stretch two keys' courses stand on, on the laid pieces the game draws (after the ring, posts and lips)",
+   "ticket": "FIX.793 S4a (one course a stretch; the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "state": "open"
   },
   {
    "id": "side.taker_spans",
@@ -807,6 +826,15 @@
       "tools/house_waves.py"
      ],
      "removed_by": "FIX.797 step 3 (one chooser for a building's model)"
+    },
+    {
+     "pattern": "line\\[\"model\"\\]\\s*=|\"model\":\\s*MODELS\\[",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3a: the waves name no way-in model; the chooser's look, picked by the bake, draws it (111 rule rows migrated)"
     }
    ],
    "guards": [
@@ -855,17 +883,50 @@
   },
   {
    "id": "building.size",
-   "sees": "how big a building is",
-   "stage": "1-3 hand and bake",
-   "owner": "planned: one source (FIX.797 / the houses review)",
-   "record": "",
-   "readers": [],
+   "sees": "how big a building front's model is drawn near: 0.8 of its plot, its storeys' height and its folk's door (ADR 0215 section 1)",
+   "stage": "3 bake Python",
+   "owner": "bake/building_size.py:near_size",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "bake/building_fronts.py:fit_models",
+    "bake/entrance_fronts.py:fit_fronts",
+    "bake/entrance_fronts.py:extra_fronts",
+    "src/runtime/world/building_front.gd:shown_of",
+    "src/runtime/rooms/portal_icon.gd:build_entrance"
+   ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.797",
-   "state": "open"
+   "forbid": [
+    {
+     "pattern": "\"size\":\\s*size_of\\(kind, way\\[1\\]\\)\\}|portal = \\{\"size\": [^\\n]*\\]\\}$",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 2: a rule's portal size is the layout's claim only (`claim`: true), never the drawn box; the near rule draws"
+    },
+    {
+     "pattern": "^SHARE\\s*=",
+     "paths": [
+      "tools/house_*.py",
+      "bake/building_*.py",
+      "bake/entrance_fronts.py"
+     ],
+     "allow": [],
+     "known": [
+      "tools/house_spaces.py"
+     ],
+     "removed_by": "FIX.797 slice 2 (house_waves' census sizes still read it; it sizes nothing drawn)"
+    }
+   ],
+   "guards": [
+    "tests/test_building_size.py",
+    "tests/test_house_waves.py",
+    "tests/building_front_row_smoke.gd"
+   ],
+   "drawn_check": "tests/building_front_row_smoke.gd (the row's tall reaches the way's piece) and tests/test_building_size.py on the shipped catalogue",
+   "ticket": "FIX.797 slices 2 + 4",
+   "state": "settled"
   },
   {
    "id": "folk.sizes",
@@ -1574,7 +1635,7 @@
    ],
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
-   "state": "settled"
+   "state": "open"
   },
   {
    "id": "building.far_size",

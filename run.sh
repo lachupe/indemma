@@ -236,6 +236,10 @@ if (( ! game )); then
   exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
 fi
 export INDEMMA_RELAUNCH_CODE=75
+# FIX.826: run.sh is the developer's game, so it keeps the system's core dumps for debugging (the user, 2026-12-03:
+# "We'd better keep em to be able to debug?" ... "I guess so"); players' starts (the release's play.sh, the launcher) write
+# none. INDEMMA_CORE_DUMPS=0 turns them off here too.
+[[ ${INDEMMA_CORE_DUMPS:-1} == 0 ]] && ulimit -c 0
 for argument in "$@"; do
   case "$argument" in
     --rendering-method|--rendering-method=*) export INDEMMA_RENDERER_PINNED=1 ;;

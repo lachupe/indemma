@@ -377,6 +377,38 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     return any(all(mark in points for mark in marks) for points in laid.values())
 
 
+KNOB = "knob"      # the header's `held` reason of a cave way's own face the game draws as the small closed rock (mouth_knobs_of()): the rock is that way
+
+
+def mouth_hold(e, laid, knobs, ends, ground, geo):
+    """(spans, length) of side `e` held "mouth" (under_mouth()): the spans (u0, u1) of its line a laid mouth's footprint covers (mouth_spans()),
+    the one proof of the hold (side_checks.holds_cover(), T4; FIX.799: 266 lines were held whole on three marks, the rest of the line open);
+    None for a way's own face drawn as the knob (`knobs`: no footprint, the game's rock is the way). `geo`: a callable giving the side's Geo;
+    a side with none has no frame on the land and nothing could be laid on it: held whole."""
+    from bake.mouth_land import SIDES
+    points = mouth_face(e, laid)
+    if points is None:
+        face, _, other = str(e.get("key", "")).partition("|")
+        if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in set(knobs or ()):
+            return None
+        points = mouth_points(e, laid, ends, ground.west, ground.north)
+    g = geo()
+    if g is None:
+        return [(0.0, 1.0)], 1.0        # no frame on the land: nothing could be laid there either
+    return (mouth_spans(g, points, ground.west, ground.north) if points is not None else []), g.L
+
+
+def mouth_points(e, laid, ends, west, north):
+    """The footprint (fine points) of the laid mouth that holds closed side `e` (under_mouth()'s three marks on its line), None for none."""
+    if not laid or not ends:
+        return None
+    from bake.grid import CELL_UNITS, FINE
+    (x0, y0), (x1, y1) = ends
+    marks = [(int(math.floor((north + 0.5 - (y0 + (y1 - y0) * t) / CELL_UNITS) * FINE)), int(math.floor(((x0 + (x1 - x0) * t) / CELL_UNITS - west + 0.5) * FINE)))
+             for t in (0.25, 0.5, 0.75)]
+    return next((points for points in laid.values() if all(m in points for m in marks)), None)
+
+
 def mouth_face(e, laid):
     """The footprint (fine points) of the laid mouth whose own way's face edge `e` is ("room:dir|", the portal's way), None for any other
     edge (FEAT.224 E21 rule 2: side_pieces.run() holds such a face only over that footprint)."""
@@ -673,6 +705,20 @@ def in_way(world, e, way, g=None):
 STOREY_APART = 2.0          # floors this far apart are two storeys: a way of the one is no way through the other's wall
 
 
+def storey_apart(world, e, way):
+    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands STOREY_APART or
+    more from every room of `e` (their floors), so their height ranges do not meet and the way never crosses the wall (the coordinator's rule,
+    2026-12-03, from FIX.834's batch 1: a closed face counts against a way only on the way's own storey; 101441 west, the Tower Workshop a
+    storey up over the Dusty Hall's way, the user's own miniature; 102847 east, Angmar's keep balcony over the Burning Stakes). False where a
+    floor is unknown."""
+    every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
+    mine = [(every.get(r) or {}).get("floor") for r in rooms_of(e)]
+    theirs = [(every.get(r) or {}).get("floor") for r in rooms_of(way) - rooms_of(e)]
+    if not mine or not theirs or any(f is None for f in mine + theirs):
+        return False
+    return all(abs(float(a) - float(b)) >= STOREY_APART for a in mine for b in theirs)
+
+
 def stand_of(world, rid):
     """(west, south, east, north) in cells of room `rid` where the game draws it (world["stands"], side_city.stands_of()), else its own cell; None
     for a room the world does not hold."""
@@ -774,7 +820,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         for w in own:
             index.setdefault((int(math.floor(w["cx"] / P.CELL)), int(math.floor(w["cy"] / P.CELL))), []).append(w)
         clear = []
-        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w)), s, land.z0)
+        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w), lambda w: storey_apart(world, e, w)), s, land.z0)
         if left is not None:        # the spans the wall leaves clear for another room's way across its line, on the real side (FIX.496's census exempts them)
             left.extend((lo * s, hi * s) for lo, hi in clear)
         counts["small_kit_sides"] += 1

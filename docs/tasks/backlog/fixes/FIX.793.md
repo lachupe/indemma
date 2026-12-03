@@ -206,6 +206,16 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice S4a (Cities, 2026-12-03, fix/walls-s4-793): one course a stretch. bake/side_stretches.py owners() names one owner for every stretch
+two keys' courses stand on (twins on one rectangle, lone faces back to back, a room drawn inside another's rectangle, a frame's rest), run once
+after every layer laid; the other keys' pieces there are taken off, a key left with none is held `stretch` (proven by covered(): the other
+keys cover its line as much as it did); keys not drawn together (one room over the other, another storey of one miniature, a building's
+inside not shown to the other) keep their own. Owner order: a kit wall, a room drawn smaller (the building owns its stretch), the denser
+course, a two-face edge, the lower key. T10 (side_pieces.verify()) fails a stretch laid twice on the drawn pieces. Fact side.stretch_owner.
+Side trial on the S3 edges: T0-T10 0, frames 0; height-aware census of positions with two keys' pieces 1412 -> 1095 (the rest: a room's
+own corners, the inside walls of a building's storeys drawn one at a time). Not yet: the per-layer stand-downs of S3 (held, city, interface,
+land) as views of the table; kit-wall-vs-course choice data.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

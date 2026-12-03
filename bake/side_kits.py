@@ -327,7 +327,10 @@ def record(world, e):
         # FIX.793 S2b: a wall with no kit outside is its room's look outside too (a timber wall is timber from the land), never the dungeon kit.
         faces["b"] = {"look": [a["look"][0], a["look"][1], "" if outside else a["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
                       "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"], "walls": a["walls"],
-                      "family": a["family"]}
+                      "family": a["family"],
+                      # FIX.816 (the user, 2026-12-03, of 35 In a Mine Shaft: "hewn-35 seems to have double walls"): under the rock nothing
+                      # looks at the outer face, only rock does; it lays no module, and the room's own wall is the side's one block.
+                      "rock_behind": bool(a["under_rock"])}
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     return {"blocker": KIT, "family": family, "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
@@ -460,7 +463,7 @@ def tiers(lows, height, built, shared=True):
     return out
 
 
-def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None):
+def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None):
     """The pieces of kit edge `rec` on side frame `g` (P: bake/side_pieces.py, for its Piece): Piece objects with z set. Where the whole wall would
     stand in an exit's way (`index`: side_pieces' corridors by cell, T3), the way left clear (S4 B5): another room's way that crosses the side's line
     (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
@@ -478,17 +481,18 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None):
     room beside it that leads elsewhere, a way of a room a storey below or above, a room the layout drew on another's way -- is the layout's
     fault, never a hole in the wall: the wall stands whole and `over`, a dict, gets under "over" {the side's key: those ways' keys}
     (side_pieces' `over_ways`: T3 does not count the wall's pieces in those ways; the header lists them for the layout), and under "twin"
-    the sides with no exit opened for a twin's way (the header's `twin_ways`)."""
+    the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
+    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing."""
     if rec.get("row"):          # a settlement's own side on the land: its row of houses or the town wall's modules, never kit modules (FEAT.271 1b)
         from bake import side_houses
         return side_houses.lay(P, g, rec, ground, index)
     ignored = set()
 
     def hits_of(ps):
-        return [w for w in ways_hit(P, g, ps, ground, index) if w["key"] not in ignored]
+        return [w for w in ways_hit(P, g, ps, ground, index, apart) if w["key"] not in ignored]
 
     out = modules(P, g, rec, ground)
-    hit = ways_hit(P, g, out, ground, index) if index is not None and out else []
+    hit = ways_hit(P, g, out, ground, index, apart) if index is not None and out else []
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
                    and not (shared is not None and shared(w))}
@@ -578,8 +582,9 @@ def in_ways(P, g, ps, ground, index):
     return bool(ways_hit(P, g, ps, ground, index))
 
 
-def ways_hit(P, g, ps, ground, index):
-    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (side_checks.corridor_hits(), verify()'s T3)."""
+def ways_hit(P, g, ps, ground, index, apart=None):
+    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (side_checks.corridor_hits(), verify()'s T3), none on
+    another storey (`apart`: side_small.storey_apart())."""
     from bake import side_checks as chk
     if not ps:
         return []
@@ -588,8 +593,8 @@ def ways_hit(P, g, ps, ground, index):
     cols = [np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
-        if w["key"] == g.key:
-            continue        # the side's own way: its gap and its doorway are laid round it
+        if w["key"] == g.key or (apart is not None and apart(w)):
+            continue        # the side's own way: its gap and its doorway are laid round it; a way a storey apart crosses nothing here
         if len(chk.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
             out.append(w)
     return out
@@ -683,6 +688,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
         tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (PACKS[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
         chosen = []
         for k, face in enumerate(("a", "b")):
+            if faces[face].get("rock_behind"):
+                continue
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and fam == "natural") and rng.random() < DETAIL_SHARE else slot
             chosen.append((k, face, rng, module, file_of(fam, module, faces[face], g.key, face, i)))
@@ -704,7 +711,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     if door_mesh(rec, g.key):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw))
     if natural and not tiered and not way and not gaps:       # no spur against a wall standing on a floor over a drop, nor at a way's gap (build_cave_boundary())
-        out += seams(P, g, ground, looks, face_yaw)
+        out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])
     return out
 
 
@@ -828,12 +835,14 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
                  lows[k] - TIER_SINK if raised else lows[2], raised)
 
 
-def seams(P, g, ground, looks, face_yaw):
+def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
     and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
     width, height = MODULES[PACKS["natural"] + "/" + SPUR]
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
+        if face not in laid:        # FIX.816: no spur on a face that lays no wall (rock_behind)
+            continue
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
             if rng.random() > SEAM_SHARE:
