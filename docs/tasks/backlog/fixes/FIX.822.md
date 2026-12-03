@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Release build"
-stage: "gate"
-branch: "fix/one-answer-822"
 ---
 
 # FIX.822 — finds_share parses every Worker answer as JSON: a picture upload's empty or non-JSON reply prints 'Parse JSON failed' errors in the console
@@ -75,3 +73,11 @@ Validation: node worker tests (tests/test_requests_worker.py), finds_share_smoke
 Next action: coordinator: `npx wrangler d1 migrations apply mume3d-finds --remote` (the real fix of the source), then
   deploy the Worker; reject the probe record 3a2364b34dadbf16b03912772154fd17 at the next intake.
 Blockers / unverified: the deploy and the migration on the live Worker (not done by the worker session).
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: right after FIX.818: find the non-JSON source (wrangler tail), then the Worker's one answer shape and FindsShare's one reader
+Blockers / unverified: none

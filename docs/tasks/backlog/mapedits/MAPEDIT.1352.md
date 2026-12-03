@@ -1,0 +1,122 @@
+---
+id: "MAPEDIT.1352"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "848357f87ba3fe505ee567ffb02635c4"
+requested_at: "2026-12-02T22:12:24Z"
+---
+
+# MAPEDIT.1352 — the door east wont open on open exit east. doorleaf does not move.
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "116749",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "116749"
+  },
+  "created_at": "2026-12-02T22:12:24Z",
+  "description": "the door east wont open on open exit east. doorleaf does not move.",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 168016,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 104,
+      "looking_down_degrees": 35.2,
+      "position": [
+        3107.47,
+        30.92,
+        -167.87
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "848357f87ba3fe505ee567ffb02635c4",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          222,
+          -25
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          222,
+          -25,
+          1.650390625
+        ]
+      },
+      "key": "mume:15917820",
+      "map_id": "116749",
+      "mmapper_cell": [
+        222,
+        -25,
+        0
+      ],
+      "name": "Giant Rockslide"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-02T23:30:05.490Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera is above and behind the player, looking roughly east (heading 104°, slightly south of east) and tilted down about 35°. The viewed room is Giant Rockslide (116749). The player's figure stands in a narrow stone channel in the middle of the frame.
+
+**What is drawn:**
+- **Ground:** pale sandy-grey stone floor in the channel, with darker sand and scattered pebbles outside it.
+- **Walls:** tall grey rock walls line both sides of the channel. The wall on the right (south of the channel) is high and cliff-like. The wall on the left (north) is lower near the far end.
+- **Far end:** a recessed arched doorway in a grey stone wall. The door leaf is a grey slab filling the opening, with a stone lintel above it. It appears closed and set flush in its frame.
+- **Labels:** a yellow "W" sits on the floor just in front of the doorway, near the player. A yellow "S" lies further down and to the right on the ground.
+- **Props:** a large boulder overhangs the left side of the channel. Ruined low walls and green shrubs sit on the left background. Dark green trees stand at the lower right, outside the walls.
+- **Figures:** the player's small brown figure stands on the floor with a cyan ring at its feet. A grey hatched marker sits near the bottom centre, possibly a small object or cursor.
+
+**What looks wrong against the request:** The request says the east exit is open but the door leaf does not move. In the picture, the door leaf is a solid slab that sits inside the arch with no visible gap, hinge, or open swing. It is not shown moving or ajar. The request's "east" exit appears to be the doorway at the far end, which faces the player.
+
+**Also seen:** The boulder on the left seems to merge into the wall. The W label is placed on the floor close to the door, which may be a label placement issue.
+
+**Likely target:** Giant Rockslide (map id 116749). I am fairly confident about the room, since it is the only captured room and the viewed room. I am less sure which exact door piece is at fault. That is a guess based on the doorway at the far end of the channel.
+
+_Read at intake on 2026-12-03 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1352.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
