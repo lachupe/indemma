@@ -211,7 +211,7 @@ OUTPUTS = {
     "massifs.json": ("git", True),
     "sites.json": ("git", False),               # the site per space (bake/sites.py, FEAT.224 package 5): hand > reading > rule pass, written at the
                                                 # start of the planes stage from the edge table the bake read; the land and side steps will read it
-    "people.json": ("git", True),               # which people built each room (bake/folk.py write_people(), O1 place.people, ADR 0225): written at the
+    "people.json": ("git", True),               # which people built each room (bake/folk.py write_people(), O1 place.people, ADR 0231): written at the
                                                 # start of the read stage with sites.json; read by bake/folk.py people_of() and the game's PlacePeople
     "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone
     "room_floors.json": ("git", True),          # the floor each room's words state, on every terrain (bake/room_floors.py, B9 FIX.444): read by RoomFloors

@@ -1934,6 +1934,39 @@
    "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
    "ticket": "FIX.797 steps 3c, 3d",
    "state": "open"
+  },
+  {
+   "id": "place.people",
+   "sees": "which people built a room: one row word of data/folk_sizes.json (its house, hut, kit, door and storey follow it)",
+   "stage": "3 bake read",
+   "owner": "bake/folk.py:build_people",
+   "record": "data/world/people.json",
+   "readers": [
+    "bake/building_fronts.py",
+    "tools/props_bake.py",
+    "tools/house_waves.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(REGION_CULTURE|PEOPLE_OF_AREA|BUILDER_CULTURE)\\b|^\\s*CULTURE_OF\\s*=",
+     "allow": [],
+     "known": [
+      "bake/side_houses.py",
+      "tools/readings_materials.py"
+     ],
+     "removed_by": "O1 (ADR 0231): bake/folk.py decides a room's people; side_houses (Cities) and the materials reading's own vocabulary next"
+    }
+   ],
+   "guards": [
+    "tests/test_folk_people.py",
+    "tests/test_building_fronts.py",
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.797 (O1, Fable's night plan)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

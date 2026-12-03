@@ -225,6 +225,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0218 — A proven cave is dressed as a cave, in a stone-cutting complex as cut rock; no share limit](0218-a-proven-cave-is-dressed-as-a-cave-in-a-stone-cutting-complex-as-cut-r.md) · accepted · kits, walls, caves, blue-mountains, tests
 - [0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page](0222-a-ticket-that-changes-only-tests-or-tools-closes-on-its-evidence.md) · accepted · verify, tickets
 - [0223 — No message from outside can break the engine, the game or the renderer](0223-no-message-from-outside-can-break-the-engine-the-game-or-the-renderer.md) · accepted · network, client, protocol, tests
+- [0231 — One owner decides which people built a room (place.people)](0231-one-owner-decides-which-people-built-a-room-place-people.md) · accepted · houses, culture, bake, models, facts
 
 ## Look, view and interface
 
@@ -269,7 +270,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208
 - **audio**: 0213
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0231
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
@@ -280,7 +281,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
 - **client**: 0223
 - **communication**: 0030
-- **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174
+- **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0013, 0081, 0142
 - **dial**: 0068, 0069
@@ -295,6 +296,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **elven**: 0174
 - **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158
 - **exits**: 0014, 0044, 0045, 0052, 0053, 0097, 0098
+- **facts**: 0231
 - **figures**: 0090, 0112, 0113
 - **floors**: 0074, 0186, 0190
 - **folk**: 0215
@@ -303,7 +305,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **hand**: 0210
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203
 - **hills**: 0053, 0061
-- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216
+- **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214
@@ -321,7 +323,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187
 - **mmapper**: 0009, 0034, 0120, 0121, 0122, 0123, 0169, 0170, 0172, 0176, 0188
-- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216
+- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231
 - **mountains**: 0004, 0054, 0102
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189

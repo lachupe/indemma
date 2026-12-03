@@ -6,7 +6,7 @@
   "`door_tall`, `door_wide`: [least, most] units. The hobbit row took Fable's numbers in slice 4 (FIX.797, 2026-12-03: door 1.4 - 2.3, was 1.6 - 3.6), before the user's look up close.",
   "`cave`: a troll hold's hollow over the plain cave (bake/cave_shell/rooms.py Size: height, plan, way, head), moved here unchanged from FOLK_SIZE. FEAT.455 reconciles it with the built storey (k).",
   "`words`: the culture words the bake reads (sites, picks) that name a row (dunlending is dunland's).",
-  "`size_as`: a people with no sizes of its own (silvan, rohan, beorning, ent) is drawn at that row's door and storey; the people word stays its own (O1, facts.json place.people, ADR 0225: the Rohan and wood-elf looks need it)."
+  "`size_as`: a people with no sizes of its own (silvan, rohan, beorning, ent) is drawn at that row's door and storey; the people word stays its own (O1, facts.json place.people, ADR 0231: the Rohan and wood-elf looks need it)."
  ],
  "base": {"storey": 4.15, "rise": 4.2},
  "default": "mannish",

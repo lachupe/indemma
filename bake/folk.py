@@ -55,7 +55,7 @@ def cave_of(folk, doc=None):
     return {k: float(cave.get(k, 1.0)) for k in CAVE_KEYS}
 
 
-# --- The people of a room (facts.json `place.people`, O1; ADR 0225): the one owner ---------------------------------------------
+# --- The people of a room (facts.json `place.people`, O1; ADR 0231): the one owner ---------------------------------------------
 #
 # Which people built a room, one row word of data/folk_sizes.json per room (the words stay distinct: silvan, rohan, beorning are rows of
 # their own, sized as `size_as` says). Decided once, here, at the start of the bake (tools/world_bake.py read_stage(), right after the sites
@@ -176,7 +176,7 @@ def write_people(map_path, out_dir, sites_doc, gathered, mm=None, say=print):
         from bake import room_reading
         mm = room_reading.load(map_path)
     people, census, ids = build_people(mm, sites_doc, gathered)
-    document = {"schema": 1, "tool": "bake/folk.py", "what": "which people built each room (facts.json place.people, ADR 0225); `ids`: the same "
+    document = {"schema": 1, "tool": "bake/folk.py", "what": "which people built each room (facts.json place.people, ADR 0231); `ids`: the same "
                 "by this map's MMapper id, for the bake's own readers (ids_of())", "census": census, "people": dict(sorted(people.items())),
                 "ids": ids}
     with open(os.path.join(out_dir, PEOPLE_FILE), "w", encoding="utf-8") as handle:

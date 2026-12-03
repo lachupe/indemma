@@ -27,7 +27,7 @@ static func row_of(folk: String) -> Dictionary:
 	if name.is_empty():
 		name = TypedRead.text(doc, "default")
 	var row: Dictionary = TypedRead.dict(TypedRead.dict(doc, "folks"), name)
-	# a people with no sizes of its own (silvan, rohan, beorning: O1, ADR 0225) is drawn at its `size_as` row's
+	# a people with no sizes of its own (silvan, rohan, beorning: O1, ADR 0231) is drawn at its `size_as` row's
 	if not row.has("k") and row.has("size_as"):
 		return TypedRead.dict(TypedRead.dict(doc, "folks"), TypedRead.text(row, "size_as"))
 	return row
