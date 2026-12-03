@@ -111,6 +111,12 @@ const READINGS_PLACE_LAYER: String = "res://data/overlays/readings_place.json"
 ## and floor pick their looks (RoomMaterials), and a rug its words name stands as a rug prop (the props layer, builder `rug`).
 ## MapOverlay.DEFAULTS lays it under readings.json and every hand layer, so a hand's `masonry` wins. Never edited by hand.
 const READINGS_MATERIALS_LAYER: String = "res://data/overlays/readings_materials.json"
+## The house census's models (FIX.797 H1, ADR 0232): the model FEAT.271's rules (tools/house_waves.py) chose for a building no
+## hand line names a model for, frozen where the one chooser (DoorLook.building_model()) does not yet reach it: per room a
+## `house_model` with its `note`, per space a `model` with its `evidence`. Same fields as the hand layer, so the layers' order alone
+## decides: MapOverlay.DEFAULTS lays it over readings.json and under the hand layer, so a hand's model wins and the chooser answers
+## only where neither says. Written only by tools/house_waves.py write_census(); it only shrinks. Never edited by hand.
+const HOUSE_CENSUS_LAYER: String = "res://data/overlays/house_census.json"
 
 ## The sections an overlay file has, each keyed by what its entries are about. `spaces` is keyed by
 ## the space's id and validated by space_error(), not as a room.

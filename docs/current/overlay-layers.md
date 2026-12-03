@@ -29,5 +29,6 @@ The shipped layers, lowest first: a later layer overrides an earlier one field b
 | 18 | `data/overlays/places_envelopes.json` |
 | 19 | `data/overlays/readings_climbs.json` |
 | 20 | `data/overlays/readings.json` |
-| 21 | `data/overlays/layout_hand.json` |
-| 22 | `data/overlays/readings_places_over.json` |
+| 21 | `data/overlays/house_census.json` |
+| 22 | `data/overlays/layout_hand.json` |
+| 23 | `data/overlays/readings_places_over.json` |

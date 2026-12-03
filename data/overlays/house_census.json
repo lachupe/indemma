@@ -1,0 +1,1312 @@
+{
+	"_comment": ["FIX.797 H1 (ADR 0232): the models the house census (tools/house_waves.py, FEAT.271) chose for buildings no hand line names a model for, kept where the one chooser (DoorLook.building_model()) does not yet reach them.", "Written only by tools/house_waves.py write_census(); it only shrinks: a line goes when the chooser reaches its look, a hand line names a model, or its building becomes a place of its own. Never edited by hand: a hand's model goes in data/overlays/layout_hand.json and wins."],
+	"areas": {},
+	"regions": {},
+	"rooms": {
+		"fp:13ec924502f8": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:1fbce660c853": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:28b4735502d8": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:55ca786e1c66": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"fp:6938d4614104": {
+			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"fp:7aadcb5a49a4": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"fp:7b6536c1e049": {
+			"house_model": "res://assets/props/meshy-houses/Elven_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"fp:7f8bc5389a83": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"fp:8bd96b44e114": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"fp:94c83e8ed808": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"fp:a21d1a312f7e": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:a4acf387f558": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:a9f5d4447455": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:abb87f974ad4": {
+			"house_model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"fp:b362b1a6fa8f": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"fp:bf0c846d1807": {
+			"house_model": "res://assets/props/meshy-houses/Old_Mill.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"fp:c56d5eccc0ad": {
+			"house_model": "res://assets/props/meshy-houses/Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:cd4ab32b42f9": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:cf04d5e50fca": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"fp:d847c0c4f562": {
+			"house_model": "res://assets/props/meshy-houses/Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"fp:de5cc9760e37": {
+			"house_model": "res://assets/props/meshy-houses/Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"fp:e44b115d2bbf": {
+			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"fp:fb6dab6fee0c": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"fp:feb3dd697542": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:10074273": {
+			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:10106885": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:10147758": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:10152291": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:1017900": {
+			"house_model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:10514720": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:10682347": {
+			"house_model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:10769248": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:10825691": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"mume:10863913": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:10937444": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:11039207": {
+			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:11075181": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:11118874": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:11188162": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:11197268": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"mume:11234736": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:11261832": {
+			"house_model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:1143783": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:11458767": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:11515534": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:11550240": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:11583915": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:1199518": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:11995625": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"mume:11996910": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:11999839": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:12019361": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:12087566": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:12096449": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:1213742": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:12365694": {
+			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:12459654": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:12463269": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:12522787": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:12564833": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:12627095": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:12656400": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:12710831": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:12811393": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:12827154": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:12950900": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:12963371": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:13107156": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:13218522": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:13285196": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:13286092": {
+			"house_model": "res://assets/props/meshy-houses/Elven_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:13292889": {
+			"house_model": "res://assets/props/meshy-houses/Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:1340670": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:13408172": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:13421165": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:13499239": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"mume:13532070": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:1354132": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:13707241": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:14056024": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:14112993": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:14160215": {
+			"house_model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:14232660": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Barn here"
+		},
+		"mume:14260689": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:14449646": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:14543394": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:14553043": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:1456144": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"mume:14592768": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:14666315": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:14806673": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:14826583": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:14968549": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:15236627": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:15381194": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:15403720": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:1540837": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:15467805": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:15491247": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:15686679": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:15867432": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:15935120": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:16086090": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:16124015": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:16285561": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:16595870": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:16728172": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:16751247": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:1830571": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:1903660": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"mume:1999421": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:2075060": {
+			"house_model": "res://assets/props/meshy-houses/Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:2077514": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:2146261": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:2147740": {
+			"house_model": "res://assets/props/meshy-lcplants/Fallen_Trunk_C.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:2154865": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:2167287": {
+			"house_model": "res://assets/props/meshy-houses/Treehouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:2231324": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:2273859": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:2339981": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:2436253": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Overgrown.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:2565337": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:2611111": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:2778917": {
+			"house_model": "res://assets/props/meshy-houses/Tudor_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:2855883": {
+			"house_model": "res://assets/props/meshy-houses/Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:302509": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:3198959": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:3202687": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:332649": {
+			"house_model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:3343384": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:3392354": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:3427228": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:3476445": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"mume:3498774": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:3531715": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:3560314": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:3615748": {
+			"house_model": "res://assets/props/meshy-houses/Large_Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:3704111": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:3790258": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census (tools/house_waves.py type_of): 707 A Hunting Cabin's model; the user's words on its hand line ask for no enclosure (house_inside), not for this model; moved from the hand layer (FIX.797 H1)"
+		},
+		"mume:3795325": {
+			"house_model": "res://assets/props/meshy-houses/Large_Tent.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:3802559": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:3805938": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:3920576": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:4028412": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:4242926": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:4325513": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:446529": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:4672135": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:4745612": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:4746446": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:4934551": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:4999471": {
+			"house_model": "res://assets/props/meshy-houses/Large_Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:5006643": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:5070791": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:5079313": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:517309": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"mume:51863": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:5353528": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:5396986": {
+			"house_model": "res://assets/props/meshy-houses/Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:5445610": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:5621048": {
+			"house_model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:5672285": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:5707488": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:5815823": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:5866226": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:588209": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:5898411": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_Cottage here"
+		},
+		"mume:5900991": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:591037": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:604175": {
+			"house_model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:6072474": {
+			"house_model": "res://assets/props/meshy-houses/Treehouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:6078405": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:6081244": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"mume:6439346": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:6515548": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:6714301": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:6819468": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:683199": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:6937174": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:7010116": {
+			"house_model": "res://assets/props/meshy-houses/Large_Barn.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:7042228": {
+			"house_model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:7071113": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:7172771": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:7295594": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:7752983": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:7762862": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Elven_House here"
+		},
+		"mume:7787277": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:7800488": {
+			"house_model": "res://assets/props/meshy-houses/Treehouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:786863": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:7908869": {
+			"house_model": "res://assets/props/meshy-houses/Treehouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:7910088": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Timbered_House here"
+		},
+		"mume:7914179": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:8025616": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:8033898": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:8099637": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:8147337": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:8159981": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stonewatch_Tower here"
+		},
+		"mume:8244748": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:8248679": {
+			"house_model": "res://assets/props/meshy-houses/Dunland_Round.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:8255297": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"mume:8377938": {
+			"house_model": "res://assets/props/meshy-houses/Small_Cabin.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:8419838": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:8556163": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:8660095": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:8870944": {
+			"house_model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:8875886": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:8880047": {
+			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:8925077": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:9010334": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Low_Thatch here"
+		},
+		"mume:9030204": {
+			"house_model": "res://assets/props/meshy-houses/Treehouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:9229105": {
+			"house_model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dark_Chapel here"
+		},
+		"mume:9249556": {
+			"house_model": "res://assets/props/meshy-houses/Small_Shed.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:9506489": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Thatched_Cottage here"
+		},
+		"mume:9587575": {
+			"house_model": "res://assets/props/meshy-houses/Farmhouse.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Hobbit_Stone_Cottage here"
+		},
+		"mume:9742238": {
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:9761161": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		},
+		"mume:9818829": {
+			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Cosy_Hut here"
+		},
+		"mume:9843537": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Cabin here"
+		},
+		"mume:9844192": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Small_Shed here"
+		},
+		"mume:9865260": {
+			"house_model": "res://assets/props/meshy-houses/House_Ruined.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:9933464": {
+			"house_model": "res://assets/props/meshy-houses/Dunland_Round.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:9934948": {
+			"house_model": "res://assets/props/meshy-houses/Timbered_House.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Dunland_Round_House here"
+		},
+		"mume:9949632": {
+			"house_model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+			"note": "FEAT.271 census, moved from the hand layer (FIX.797 H1): the census's model (tools/house_waves.py type_of, FEAT.271 houses by rule), kept: the one chooser picks Stone_Watchtower here"
+		}
+	},
+	"schema": 3,
+	"spaces": {
+		"space:a-dimly-lit-livingroom": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
+		},
+		"space:a-perfectly-clean-hobbit-hole-home": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
+		},
+		"space:a-shabby-stone-well": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 21418 A Shabby Stone Well is a Small_Shed outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:a-small-barn": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 78446 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:a-small-house-2": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 98916 A Small House is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+		},
+		"space:an-abandoned-hut": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 7817 An Abandoned Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:anton-s-green-tower": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb"
+		},
+		"space:blacktoe-s-beautiful-retreat": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
+		},
+		"space:colourful-study-home": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
+		},
+		"space:entranceway-home": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
+		},
+		"space:foyer": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+		},
+		"space:green-street": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 116579 Green Street is a Hobbit_Great outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Great.glb"
+		},
+		"space:gware-s-retreat-home": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Tudor_Cottage.glb"
+		},
+		"space:house-103449": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 103449 A Shelter Cluttered with Goods is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+		},
+		"space:house-107232": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 107232 Inside the Hive is a Trunk_Bee_Hollow outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-instances/Trunk_Bee_Hollow.glb"
+		},
+		"space:house-107236": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 107236 Huge, Rotten Trunk is a Single_Tree_Hollow_Old outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb"
+		},
+		"space:house-108540": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 108540 Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+		},
+		"space:house-10960": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 10960 A Small Cottage is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-109988": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 109988 Hideout inside a Tree is a Tree_Trunk_Giant_Chamber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+		},
+		"space:house-11030": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11030 Inside a Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+		},
+		"space:house-11099": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11099 Ruined Inn is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+		},
+		"space:house-11106": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11106 Collapsed Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-11288": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11288 Farmer's House is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-11289": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11289 Large Red Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+		},
+		"space:house-113042": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113042 Common Room of The Foaming Mug is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+		},
+		"space:house-113059": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113059 Blacksmith's Workshop is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-113070": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113070 In a Pigsty is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:house-11308": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11308 Inside a Decaying Tree is a Single_Tree_Hollow_Old outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb"
+		},
+		"space:house-113080": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113080 Pungent Herbal Store is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+		},
+		"space:house-11323": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11323 Village Clothery is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Treehouse.glb"
+		},
+		"space:house-11331": {
+			"evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11331 Inside a Cosy Hut is one model outside on a level pad at its main way's floor, its inside an instance (cottage, 0.55 of a room) (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
+		},
+		"space:house-11360": {
+			"evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11360 Inside a Small Cabin is one model outside on a level pad at its main way's floor, its inside an instance (cabin, 0.45 of a room) (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+		},
+		"space:house-113683": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113683 Black Hill Stables is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:house-113693": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113693 Simple Home is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-113703": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113703 Inside an Old Windmill is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-113706": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113706 Lofty Timbered Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+		},
+		"space:house-113742": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113742 Ruined Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-1152": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1152 Shelter is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+		},
+		"space:house-11814": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11814 Inside the Ruined Building is a Temple_Ancient_Stone outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
+		},
+		"space:house-118419": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 118419 Ruined Farmhouse is a Ruined_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+		},
+		"space:house-11935": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11935 In a Dusty Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-119766": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 119766 Retired Warrior's Home is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+		},
+		"space:house-119768": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 119768 Cluttered Traveller's Shop is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-120206": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 120206 Old Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-12035": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12035 Inside the Shed is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:house-12198": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12198 Inside an Abandoned House is a Ruined_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
+		},
+		"space:house-12344": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12344 Alkarambar is a Temple_Ancient_Stone outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
+		},
+		"space:house-12558": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12558 A Downcast Shelter is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-126": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 126 Inside a Hunter's Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+		},
+		"space:house-12686": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12686 Hut in the Grasslands is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+		},
+		"space:house-13150": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13150 An Abandoned Tavern is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-13880": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13880 Inside an Old Cabin is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-1389": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1389 Hay Storage is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-1390": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1390 A Small Stable is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:house-1396": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1396 An Outhouse is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:house-14358": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 14358 A Poorly Built Hideaway is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-15120": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15120 The Huge Wooden Building is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-15920": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15920 Abandoned Farm is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-16852": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 16852 Inside the Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-17240": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 17240 Fish Farm is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:house-17330": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 17330 Inside of an Ancient Tree is a Tree_Trunk_Giant_Chamber outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+		},
+		"space:house-17336": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 17336 The Entrance to the Flower Garden is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Timbered_House.glb"
+		},
+		"space:house-18120": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 18120 In a Small Hut is a Hobbit_Thatched_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb"
+		},
+		"space:house-18541": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18541 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-18573": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18573 Weed-filled Courtyard is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-18765": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18765 Inside a Decrepit Dwelling is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-18767": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18767 A Large Dwelling is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-1983": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1983 In a Tree House is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Treehouse.glb"
+		},
+		"space:house-2044": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 2044 A Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+		},
+		"space:house-2069": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 2069 A Crumbling House is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-2176": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2176 A Small Farmhouse is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+		},
+		"space:house-2389": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2389 A Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Large_Barn.glb"
+		},
+		"space:house-2410": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2410 A Wooden Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+		},
+		"space:house-2459": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2459 A Poor Smial is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
+		},
+		"space:house-2800": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2800 Small Hobbit Farm is a Hobbit_Long_Burrow outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb"
+		},
+		"space:house-2803": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2803 A Pig Pen is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Shed.glb"
+		},
+		"space:house-2825": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2825 General Store is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+		},
+		"space:house-2890": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2890 Tuckborough Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-2897": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2897 Brenon Took's Shop of Pipes and Pipeweed is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+		},
+		"space:house-2920": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2920 A Tree House is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Treehouse.glb"
+		},
+		"space:house-3304": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 3304 The Pony Stall is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-438": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 438 Inside a Small Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-4644": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4644 Blackened Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-4750": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4750 Farmer's Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+		},
+		"space:house-4975": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4975 The Entrance Hall is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+		},
+		"space:house-5497": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 5497 Sagging Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-5514": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 5514 Sagging Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
+		},
+		"space:house-7360": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 7360 Troll's Hideout is a Village_Timber outside on a level pad at its main way's floor (slid along the side), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-856": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 856 Inside the Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Barn.glb"
+		},
+		"space:house-878": {
+			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 878 A Dwarven Home is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:house-99026": {
+			"evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 99026 A Very Small House is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
+		},
+		"space:in-a-hobbit-hole": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 2205 In a Hobbit Hole is a Hobbit_Two_Wing outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
+		},
+		"space:inside-the-hut": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Small_Cabin.glb"
+		},
+		"space:inside-the-old-lodge": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 825 Inside the Old Lodge is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+		},
+		"space:pintsize-s-modest-hobbit-home-home": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
+		},
+		"space:ruins-of-a-building": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 105523 Ruins of a Building is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/House_Ruined.glb"
+		},
+		"space:shepherdess-home": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 581 Shepherdess' Home is a Village_Timber outside on a level pad at its main way's floor (smaller), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"space:stone-cottage": {
+			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 113778 Stone Cottage is a Cosy_Hut outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses); its model moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
+		},
+		"space:temple-ruins": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
+		},
+		"space:the-entrance-dwaling-home": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb"
+		},
+		"space:the-zarboff-smial": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
+		},
+		"space:wooden-foyer-home": {
+			"evidence": "FEAT.271 legend home (house_waves.json `apart`, tools/house_waves.py legend_home): the census's model; the hand line's words ask for a legend home, not this model; moved from the hand layer (FIX.797 H1)",
+			"model": "res://assets/props/meshy-houses/Tudor_Cottage.glb"
+		}
+	},
+	"terrain": {},
+	"world": "mume"
+}

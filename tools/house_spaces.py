@@ -145,54 +145,26 @@ def apart_rows():
         return [r for r in json.load(handle)["rows"] if r["status"] == "apart"]
 
 
-def write_apart(row, layer, key_of):
-    """The legend home's space line takes the model on its front way, in place of the door alone (`look`), merged into the hand's line. `house_apart`: its rooms stay off the land."""
+def write_apart(row, layer, key_of, census):
+    """The legend home's space line takes the model on its front way, in place of the door alone (`look`), merged into the hand's line. `house_apart`:
+    its rooms stay off the land. The model is the rule's choice, so it goes in the house census (`census`, house_waves.write_census(); FIX.797
+    H1), never on the hand line; a hand line that names a model of its own keeps it and takes none."""
     room, direction = row["front"].split(" ")
     front = "%s %s" % (key_of[room], direction)
     line = layer["spaces"].setdefault(row["space"], {"origin": "hand", "display": "instance", "evidence": "FEAT.271: %s, a legend home on open land, its door the model's" % row["name"]})
     portal = line.setdefault("portals", {}).setdefault(front, {})
-    before = json.dumps(line, sort_keys=True)
+    before = json.dumps([line, (census.get("spaces") or {}).get(row["space"])], sort_keys=True)
     portal.pop("look", None)
     if "at" not in portal or portal["at"] == row["at"] or "size" in portal and portal["size"] in (row["size"], row["size"][::-1]):      # a hand's own place and size of this way stay
         portal["size"] = row["size"] if direction in ("north", "south") else row["size"][::-1]
         portal["at"] = row["at"]
     import house_waves
     name = row["model"].split("/")[-1].removesuffix(".glb")
-    line.update(front=front, house_model=True, house_apart=True, icon="chapel" if name in house_waves.CHAPELS else "hut" if "Hobbit" in name else "house", model=row["model"])
-    for member in row["rooms"]:
-        held = layer["rooms"].get(key_of.get(member), {})
-        if str(held.get("house_model", "")) == row["model"]:
-            del held["house_model"]
-            if not held:
-                del layer["rooms"][key_of[member]]
-    return int(json.dumps(line, sort_keys=True) != before)
-
-
-def wave_models():
-    """Every res:// model the waves stand where a building stands (a room's hand `house_model` this tool wrote): a hand's own model is none of these."""
-    import house_models
-    import house_waves
-    return {house_waves.model_path(name) for name in list(house_models.MODELS) + list(house_waves.PIECE_TYPES)} | set(house_waves.TOWERS.values())
-
-
-def hand_models():
-    """{map id} of the rooms whose `house_model` a place_by_hand spec wrote (its applied listing names `rooms map:ID house_model`): a person's choice."""
-    import place_by_hand as hand
-    rooms = set()
-    if not os.path.isdir(hand.APPLIED):
-        return rooms
-    for name in sorted(os.listdir(hand.APPLIED)):
-        if name.endswith(".json"):
-            with open(os.path.join(hand.APPLIED, name), encoding="utf-8") as handle:
-                rooms |= {entry.split()[1][4:] for entry in json.load(handle) if entry.startswith("rooms map:") and entry.endswith(" house_model")}
-    return rooms
-
-
-def wave_written(room, held, hand, ours):
-    """FIX.736, the one rule of who owns a room's hand `house_model`: whether `held`, the model the layer holds on map room `room`, is the waves'
-    own (a model of wave_models(), `ours`) and no spec's (`hand`: hand_models()). The waves' own model follows its building's row and gives way to a
-    hand's or a rule's newer choice (write_in_place(), place_by_hand's apply); a model a person chose is never written over by the waves."""
-    return held is not None and room not in hand and held in ours
+    line.update(front=front, house_model=True, house_apart=True, icon="chapel" if name in house_waves.CHAPELS else "hut" if "Hobbit" in name else "house")
+    if not line.get("model") and ((census.get("spaces") or {}).get(row["space"]) or {}).get("model") != row["model"]:
+        census.setdefault("spaces", {})[row["space"]] = {"model": row["model"], "evidence": "FEAT.271 legend home (house_waves.json `apart`, "
+                                                         "tools/house_waves.py legend_home): %s, its model the census's" % row["name"]}
+    return int(json.dumps([line, (census.get("spaces") or {}).get(row["space"])], sort_keys=True) != before)
 
 
 IN_PLACE_ICON = {"tower": "tower", "temple": "chapel", "crypt": "chapel", "hut": "hut", "tent": "hut", "dugout": "hut", "tree home": "hut"}
@@ -206,10 +178,10 @@ def in_place_flag(row, key_of):
     return {"icon": IN_PLACE_ICON.get(row.get("kind", ""), "house"), "with": key_of[first]} if first in key_of else None
 
 
-def place_in_place(layer, rows, key_of, hand, ours):
-    """write_in_place()'s rooms on `layer`: each room of an `in place` row of `rows` takes the row's `house_in_place` (in_place_flag()) where it holds no
-    model or the waves' own (wave_written(), which it then loses); a person's model stays and takes no flag. The number of rooms changed: a second run
-    changes none."""
+def place_in_place(layer, rows, key_of):
+    """write_in_place()'s rooms on `layer`: each room of an `in place` row of `rows` takes the row's `house_in_place` (in_place_flag()) where its hand
+    line names no model; a hand line's model is a person's (the hand layer holds no rule's model, FIX.797 H1) and stays, with no flag. The
+    number of rooms changed: a second run changes none."""
     changed = 0
     for row in rows:
         flag = in_place_flag(row, key_of)
@@ -219,11 +191,9 @@ def place_in_place(layer, rows, key_of, hand, ours):
                 print("house_spaces: %s has no overlay key, left as it is" % room, file=sys.stderr)
                 continue
             line = layer["rooms"].setdefault(key, {})
-            held = line.get("house_model")
-            if held is not None and not wave_written(room, held, hand, ours):
+            if line.get("house_model") is not None:
                 continue
-            if held is not None or line.get("house_in_place") != flag:
-                line.pop("house_model", None)
+            if line.get("house_in_place") != flag:
                 line["house_in_place"] = flag
                 changed += 1
     return changed
@@ -231,9 +201,10 @@ def place_in_place(layer, rows, key_of, hand, ours):
 
 def write_in_place():
     """Each `in place` building's rooms get their hand `house_in_place` (in_place_flag(); the game's one chooser picks the model MapRoof stands over
-    them, the side bake lays no kit wall there): nothing else of the room changes, so no floor moves. A room a hand gave a model keeps it; one the waves
-    gave a model loses it for the flag (FIX.736 wave_written(), FIX.797 step 3b). A building that became a place of its own (a proposed instance)
-    loses what the waves gave its rooms; one whose every way leads into a place (`joins`) is added to that place's hand line. Safe to run again."""
+    them, the side bake lays no kit wall there): nothing else of the room changes, so no floor moves. A room a hand gave a model keeps it. A
+    building that became a place of its own (a proposed instance) loses its rooms' flags and their census models; one whose every way leads into
+    a place (`joins`) is added to that place's hand line. A legend home's model goes in the census (write_apart()). Safe to run again."""
+    import house_waves
     import place_by_hand as hand
     from bake import mapxml, paths, story
     map_path = mapxml.default_map()
@@ -241,19 +212,27 @@ def write_in_place():
     key_of = {room: key for key, room in story.overlay_ids(rooms, map_path).items()}
     with open(hand.LAYER, encoding="utf-8") as handle:
         layer = json.load(handle)
+    census = house_waves.read_census()
+    before = json.dumps(census, sort_keys=True)
     changed = 0
     for row in apart_rows():
-        changed += write_apart(row, layer, key_of)
-    ours, chosen = wave_models(), hand_models()
+        changed += write_apart(row, layer, key_of, census)
     for row in moved_rows():
         for room in row["rooms"]:
-            line = layer["rooms"].get(key_of.get(room))
-            if isinstance(line, dict) and (wave_written(room, line.get("house_model"), chosen, ours) or "house_in_place" in line):
-                line.pop("house_model", None)
-                line.pop("house_in_place", None)
+            key = key_of.get(room)
+            line = layer["rooms"].get(key)
+            if isinstance(line, dict) and "house_in_place" in line:
+                line.pop("house_in_place")
                 changed += 1
                 if not line:
-                    del layer["rooms"][key_of[room]]
+                    del layer["rooms"][key]
+            if key in (census.get("rooms") or {}):
+                del census["rooms"][key]
+                changed += 1
+    for key in list(census.get("rooms") or {}):        # a hand's model wins: the census line under it is dead
+        if isinstance(layer["rooms"].get(key), dict) and layer["rooms"][key].get("house_model") is not None:
+            del census["rooms"][key]
+            changed += 1
     for row in join_rows():
         line = layer["spaces"].setdefault(row["space"], {"origin": "hand", "evidence": "FEAT.271 step 3, by rule (tools/house_waves.py): rooms whose every way leads into this place are its rooms"})
         for room in row["rooms"]:
@@ -263,9 +242,11 @@ def write_in_place():
             if key_of.get(room) and key_of[room] not in line.setdefault("house_join", []):
                 line["house_join"].append(key_of[room])        # rooms of the land until the join (bake/house_solve.py held()): the land round them keeps its floors
                 changed += 1
-    changed += place_in_place(layer, in_place_rows(), key_of, chosen, ours)
+    changed += place_in_place(layer, in_place_rows(), key_of)
     if changed:
         hand.write_layer(layer)
+        if json.dumps(census, sort_keys=True) != before:
+            house_waves.write_census(census)
     print("house_spaces: %d rooms took their building's model where they stand" % changed)
 
 

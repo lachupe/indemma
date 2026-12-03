@@ -1827,10 +1827,10 @@
   },
   {
    "id": "building.in_place_model",
-   "sees": "the model a building drawn where it stands takes (its rooms under one model)",
-   "stage": "6 game",
+   "sees": "the model a building drawn where it stands takes (its rooms under one model): the census's or a hand's line, else the one chooser's; the bake's Godot step runs the owner and ships it, the game still calls the owner live (FIX.849: the game reads the record)",
+   "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/door_look.gd:building_model",
-   "record": "data/overlays/layout_hand.json#rooms.house_in_place",
+   "record": "the settle file's house_floors (bake/steps/bake_facts.gd), read by bake/fine.py attach_house_floors for bake/house_pads.py",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "src/shared/rooms/edge_table.gd",
@@ -1861,24 +1861,75 @@
   },
   {
    "id": "hand.model",
-   "sees": "a model a person chose for a room, a way or a place (the hand layer's model lines)",
+   "sees": "a model a person chose for a room, a way or a place (the hand layer's model lines; who chose each from a closed list: place_by_hand.who_chose())",
    "stage": "1 hand",
    "owner": "tools/place_by_hand.py:write_layer",
-   "record": "data/overlays/layout_hand.json#rooms.house_model",
+   "record": "data/overlays/layout_hand.json#rooms.house_model, spaces.model",
    "readers": [
     "src/shared/rooms/door_look.gd:building_model",
     "src/shared/map/map_overlay.gd:house_models",
     "bake/building_fronts.py:fronts_of"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "\\bmodel=row\\[|\\[\"(house_)?model\"\\]\\s*=\\s*row\\[",
+     "paths": [
+      "tools/house_spaces.py",
+      "tools/house_waves.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 H1: a rule's model goes to data/overlays/house_census.json (house_waves.write_census()), never the hand layer; write_layer() refuses a model line with no person's choice"
+    }
+   ],
    "guards": [
     "tests/test_fact_owners.py",
     "tests/test_house_model_owner.py"
    ],
-   "drawn_check": "tests/smial_roofs_smoke.gd (a room's hand house_model stood by MapRoof)",
-   "ticket": "FIX.797 step 3b (Fable's night plan H1, 2026-12-03)",
+   "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every hand model line on the real map)",
+   "ticket": "FIX.797 step 3b, H1 (ADR 0232)",
    "state": "settled"
+  },
+  {
+   "id": "building.census_model",
+   "sees": "the model the house census froze for a building no hand line names a model for (FEAT.271's rule choice, kept where the one chooser does not yet reach it): under a hand line, over the chooser",
+   "stage": "1 hand",
+   "owner": "tools/house_waves.py:write_census",
+   "record": "data/overlays/house_census.json#rooms.house_model, spaces.model",
+   "readers": [
+    "src/shared/rooms/door_look.gd:building_model",
+    "src/shared/map/map_overlay.gd:house_models",
+    "src/shared/map/space_entries.gd",
+    "bake/steps/bake_facts.gd",
+    "tools/house_waves.py:names_a_model"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "house_census\\.json",
+     "paths": [
+      "tools/*.py",
+      "tools/*.gd",
+      "bake/*.py"
+     ],
+     "allow": [
+      "tools/house_waves.py",
+      "tools/model_census.py",
+      "tools/asset_names.py",
+      "bake/manifest.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.797 H1: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"
+    }
+   ],
+   "guards": [
+    "tests/test_fact_owners.py",
+    "tests/test_house_model_owner.py"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every census line on the real map)",
+   "ticket": "FIX.797 H1 (ADR 0232)",
+   "state": "open"
   },
   {
    "id": "building.pool_pick",
@@ -1929,7 +1980,8 @@
    "guards": [
     "tests/test_building_fronts.py",
     "tests/test_entrance_fronts.py",
-    "tests/test_gate_not_towers.py"
+    "tests/test_gate_not_towers.py",
+    "tests/entrance_models_smoke.gd"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
    "ticket": "FIX.797 steps 3c, 3d",

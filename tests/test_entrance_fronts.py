@@ -22,12 +22,7 @@ RECS = {"a_house": {"path": "res://x/a.glb", "width": 2.0, "depth": 1.0, "height
         "tow": {"path": "res://x/t.glb", "width": 1.0, "depth": 1.0, "height": 2.0, "entrance": {"looks": ["tower"], "tallest": 8.0}}}
 
 
-def game_pick(pool, seed):
-    """EntranceModels.pick() as the deleted GDScript read: pool[absi(seed.hash()) % pool.size()]; String.hash() djb2 over the code points (uint32)."""
-    h = 5381
-    for ch in seed:
-        h = ((h << 5) + h + ord(ch)) % (1 << 32)
-    return pool[abs(h) % len(pool)] if pool else ""
+PARITY = os.path.join(ROOT, "tests", "fixtures", "pool_pick.json")     # the mirror's rows, read by both sides (facts.json building.pool_pick)
 
 
 class Pick(unittest.TestCase):
@@ -57,17 +52,19 @@ class Pick(unittest.TestCase):
         self.assertEqual(ef.pieces_of("ruin", RECS, self.tmp.name), ["b_house"])
         self.assertEqual(ef.pieces_of("nothing", RECS, self.tmp.name), [])
 
-    def test_the_pool_pick_is_the_games_for_many_ids(self):
-        # bake/model_pool.py pool_pick() mirrors DoorLook.pick_piece() (FIX.797 step 3d: the edge bake picks a way's piece; the bake's own
-        # looks, towers and gates, pick through the mirror)
+    def test_the_pool_pick_gives_the_mirrors_rows(self):
+        # bake/model_pool.py pool_pick() mirrors DoorLook.pool_pick() (FIX.797 H1): both read tests/fixtures/pool_pick.json, the game's side in
+        # tests/entrance_models_smoke.gd
+        with open(PARITY, encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(model_pool.pool_pick(row["pool"], row["key"]), row["pick"], row["key"])
+
+    def test_the_places_of_a_look_vary_among_its_models(self):
         pool = ef.pieces_of("cottage", RECS, self.tmp.name)
-        seen = set()
-        for n in range(200):
-            for seed in (str(n), "space:test:%d" % n, "space:a-house-%d" % n):
-                got = model_pool.pick("cottage", seed, RECS, self.tmp.name)
-                self.assertEqual(got, game_pick(pool, seed), seed)
-                seen.add(got)
-        self.assertEqual(seen, set(pool), "the places of a look vary among its models")
+        seen = {model_pool.pick("cottage", "space:a-house-%d" % n, RECS, self.tmp.name) for n in range(200)}
+        self.assertEqual(seen, set(pool))
 
     def test_a_way_takes_the_edge_bakes_piece_only_where_it_is_an_installed_piece_of_its_look(self):
         self.assertEqual(ef.piece_of_way({"entrance_model": "cottage", "entrance_piece": "b_house"}, RECS, self.tmp.name), "b_house")
