@@ -269,3 +269,6 @@ Cities' `moved: no step yet` stays the receipt until this bakes. Pictures before
 
 Next action (fresh session): step 4 as above, then call C's one rule (bake/frame_land.py needs_land() and the side's rise; the story bound
 for a room across; the land beyond let down), then step 5's rest (at -> top by reason, request blocking its stage).
+Call C, decided by the coordinator with Cities (2026-12-03): when frame_land gives a frame land for a hand face line, it WRITES the
+frame rooms' floors from that land; the side stage's side_compose.drop_across() reads only the rooms' `floor`, so it measures the step
+unchanged. The side stage does not read frame_land.
