@@ -1585,9 +1585,16 @@ func fix16_checks() -> void:
 	feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "thrown", "target": "a tall man"})
 	check(actor.saddle.mount == null and actor.target() == "bashed",
 		"thrown, the rider is unseated onto the ground: %s" % actor.target())
-	vitals.receive("Char.Vitals", {"position": "standing"})
+	# The user, 2026-12-04: "Char does not stand up after zblam. Stands up after some 15 seconds probably, while you can
+	# move much much earlier": up on its own, with no further Char.Vitals message.
+	await create_timer(CombatDirector.CLIMB_FALL_SECONDS + 0.3).timeout
+	check(actor.target() == "idle", "and gets up again soon, with no word from Char.Vitals: %s" % actor.target())
 	await all_idle(everyone)
-	check(actor.target() == "idle", "and gets up on MUME's word")
+	# A bash's knockdown too ends on its own after BASH_HOLD_SECONDS, unless Char.Vitals says bashed.
+	director.knock_down_actor()
+	await create_timer(CombatDirector.BASH_HOLD_SECONDS + 0.3).timeout
+	check(actor.target() == "idle", "a knockdown ends on its own while MUME calls the player standing: %s" % actor.target())
+	await all_idle(everyone)
 
 	# The player's own bash at a name that finds nobody is at the opponent: face, lunge, floor.
 	feed.receive("MMapper.Combat.Event", {"kind": "bash", "actor": "you", "target": "the burly orc warrior"})
