@@ -4,7 +4,7 @@ extends "res://src/runtime/hud/trade_window.gd"
 # reading of `list` (MMapper.Shop.List), what the character carries that the shop could buy, and,
 # where the shop's trade mends, a Mend and resize tab.
 #
-# A size class Workspace where the room holds it, else List (WindowPlace.fit(), fit_room()) of one height whatever the tab (SH4), its purse as coins in the head (SH5),
+# A size class Workspace that folds where narrow (WindowPlace.fit()) of one height whatever the tab (SH4), its purse as coins in the head (SH5),
 # one foot for the three tabs (SH3; docs/current/ui-style.md 8.1): the receipts left, the tab's buttons right, the primary
 # rightmost, a confirmation in their place while it asks (guide 8.6). The Fable review of 2026-12-03, SH1-SH6.
 #
@@ -165,9 +165,9 @@ var narrowed: bool = false
 func _init() -> void:
 	super()
 	name = "ShopWindow"
-	# Workspace where it fits, else list (fit_room()): a workspace's least, 720, runs past the screen's edge beside a
-	# 45 % room panel at 1280x800, and WindowPlace.apply_class() does not yet go below a class's least (slice A's notes).
-	WindowPlace.fit(self, &"workspace")
+	# A workspace that folds its details pane under the stock where it is narrow (guide 8.5), so it may narrow below
+	# the class's least beside the room panel.
+	WindowPlace.fit(self, &"workspace", true)
 	# The purse in the head, right-aligned, coins only (SH5): it matters on every tab.
 	purse.name = "PurseState"
 	purse.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -333,13 +333,11 @@ func _init() -> void:
 	show_tab_buttons()
 
 ## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()); its width is its class's
-## (WindowPlace.fit(): workspace where the room holds its least, else list). One height whatever the tab (SH4: the class's share of the room; the panes fill it and
+## (WindowPlace.fit(), workspace, folding). One height whatever the tab (SH4: the class's share of the room; the panes fill it and
 ## scroll inside), and with less room than WIDE the narrow layout: the details pane under the stock (guide 8.5), the
 ## chips on their own row and the price in one column.
 func fit_room(room: Vector2) -> void:
-	var least: float = float(WindowPlace.CLASSES[&"workspace"]["least"])
-	set_meta(WindowPlace.SIZE_CLASS, &"workspace" if room.x <= 0.0 or room.x >= least else &"list")
-	custom_minimum_size.y = roundf(room.y * float(WindowPlace.CLASSES[StringName(get_meta(WindowPlace.SIZE_CLASS))]["tall"])) if room.y > 0.0 else 0.0
+	custom_minimum_size.y = roundf(room.y * float(WindowPlace.CLASSES[&"workspace"]["tall"])) if room.y > 0.0 else 0.0
 	var narrow_now: bool = room.x < WIDE
 	if narrow_now == narrowed:
 		return

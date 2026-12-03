@@ -281,8 +281,11 @@ func update_row(row: Dictionary) -> void:
 	(controls["figures"] as Label).text = sessions_words(row)
 	var pct: int = int(row.get("knowledge_pct", -1))
 	var meter: Meter = controls["meter"]
-	meter.set_value(maxf(pct, 0.0), 100.0 if pct >= 0 else 0.0)
-	meter.figures.text = ("%d %%" % pct) if pct >= 0 else "—"
+	if pct >= 0:
+		meter.set_percent(pct)
+	else:
+		meter.set_value(0.0, 0.0)
+		meter.figures.text = "—"
 	(controls["word"] as Label).text = knowledge_word(str(row["name"]))
 	var finished: bool = TradeState.row_done(row)
 	var line: ListRow = controls["row"]

@@ -159,8 +159,11 @@ func make_row(row: Dictionary, at: int) -> ListRow:
 	named.add_child(words)
 	var meter := Meter.new(&"accent")
 	var pct: int = int(row["knowledge_pct"])
-	meter.set_value(maxf(pct, 0.0), 100.0 if pct >= 0 else 0.0)
-	meter.figures.text = ("%d %%" % pct) if pct >= 0 else "—"
+	if pct >= 0:
+		meter.set_percent(pct)
+	else:
+		meter.set_value(0.0, 0.0)
+		meter.figures.text = "—"
 	var line := ListRow.new([named, str(row["kills"]), meter], COLUMNS)
 	line.index = at
 	line.set_meta(&"trophy", str(row["name"]))
