@@ -357,13 +357,28 @@ static func is_smial(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array)
 
 ## Whether the house a legend's home stands as (LayoutPlacement.legend_house(), LegendHouse) is a hobbit's hill or a model, not the
 ## town's kit walls: MapRoof gives the home's room turf, the hill or one of its house models (is_smial()), or a building model
-## (building_model(), a hand's house_model). Such a house is its own front with its own door, so the street room's face before it lays
+## (has_building_model(): a hand's house_model, a building drawn in place, a Dunlending's hut). Such a house is its own front with its own door, so the street room's face before it lays
 ## no wall and no doorway (the edge bake's `home.house` "model", bake/side_small.py under_model(); MAPEDIT.907, decided by Fable
 ## 2026-11-26). The user, 2026-11-17, at the Courtyard of the Waterside Inn 17235: "south still has city wall blocking model entrance".
 static func turf_house(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
 	if is_smial(catalogue, overlay, rooms):
 		return true
-	return rooms.any(func(id: Variant) -> bool: return not building_model(catalogue, overlay, str(id)).is_empty())
+	return rooms.any(func(id: Variant) -> bool: return has_building_model(catalogue, overlay, str(id)))
+
+## Whether a room is drawn as a building model (DoorLook.building_model() gives one): a hand's `house_model` that exists, a building drawn in
+## place (`house_in_place`, whose model the rooms layer's one chooser picks), or its people's hut (hut_model()). The map layer asks only
+## whether, never which: it may not name the chooser (FIX.797 step 3b).
+static func has_building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> bool:
+	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
+		return false
+	var said: Dictionary = overlay.resolve(catalogue, room)
+	var path: String = str(said.get("house_model", ""))
+	if not path.is_empty() and ResourceLoader.exists(path):
+		return true
+	if not TypedRead.dict(said, "house_in_place").is_empty():
+		return true
+	var one: Array[String] = [room]
+	return not hut_model(catalogue, overlay, one).is_empty()
 
 ## A town's edge its area states a wall of stone (`town_edge`, FIX.57; MapPresentation.local_boundary()'s `town_edge`): the
 ## town's stone as the coarse kind, drawn as that side kind (LowWallRun) in place of the room-high wall --
