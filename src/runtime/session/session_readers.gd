@@ -33,6 +33,8 @@ var weather: WeatherState = null
 var quiet: QuietRead = null
 var important_log: ImportantLog = null
 var transcript: TranscriptFilter = null
+## MUME's viewer: every viewed text, whole (MMapper.View.Text, FIX.847); the session writes each into the Transcript.
+var viewed: ViewedTexts = ViewedTexts.new()
 var stat_request: CharStatRequest = null
 var actions: ActionModel = null
 ## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
@@ -104,6 +106,7 @@ func forget(reason: String) -> void:
 		room_contents.forget()
 		return
 	gmcp.forget()
+	viewed.forget()
 	if vitals != null:
 		vitals.clear()
 	if char_sheet != null:

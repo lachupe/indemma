@@ -565,7 +565,8 @@ func build_info_side() -> Control:
 	# which closes the window (FEAT.434).
 	HudStyle.tint(cancel_button, &"warning")
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.custom_minimum_size.y = 404
+	# Shortened to its room under a group's roster at 1280x800 (WindowPlace.fit_bodies(); the review of 2026-12-03, A4).
+	HudStyle.shrinkable(split, 404)
 	split.split_offset = 96
 	split.add_theme_constant_override("separation", 10)
 	split.dragger_visibility = SplitContainer.DRAGGER_VISIBLE

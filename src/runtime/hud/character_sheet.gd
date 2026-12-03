@@ -78,9 +78,10 @@ func _ready() -> void:
 	vitals = ctx.session.vitals
 	if sheet != null:
 		sheet.changed.connect(func(section: String) -> void:
-			# A reply came: the "Sent" line has done its work.
+			# A reply came: the "Sent" line and the buttons' pending look have done their work.
 			if section in ["stat", "score", "burden", "ability_sets"] and sheet.age(section) < 0.5:
 				window.say("")
+				window.answered()
 			refresh_if_open())
 	if vitals != null:
 		_mood = vitals.mood()
@@ -181,6 +182,7 @@ func ask(command: String, by_player: bool = true) -> void:
 	if not QUIET_SAID.has(command):
 		sent.append(command)
 		window.say("Sent `%s`; the sheet follows MUME's reply." % command)
+		window.waiting(command)
 		if ctx != null:
 			ctx.commands.send_to_mume(command, true)
 		return
@@ -192,6 +194,7 @@ func ask(command: String, by_player: bool = true) -> void:
 		window.say("Not asked: MUME is not connected here, or this client does not drive the session.")
 		return
 	sent.append(command)
+	window.waiting(command)
 	if way == QuietRead.Way.HELD:
 		window.say("`%s` is asked once the fight is over and the room is quiet." % QUIET_SAID[command])
 		return

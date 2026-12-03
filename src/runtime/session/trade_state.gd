@@ -24,11 +24,10 @@ extends Node
 #     MMapper.Char.Skills          sessions_left, rows [{name, knowledge, trained, difficulty,
 #                                  class, mana, casting}] (the general `prac` table; a stub here)
 #     MMapper.Char.Trophies        rows [{name, kills, knowledge_pct, player}], paged, complete
-#     MMapper.View.Text            title, text (MUME's viewer; a stub: the last one is kept)
 #
 # The names follow MMapper's module rule, the module being everything before the last dot (the main
-# session's decision, 2026-09-30): MMapper.Shop, .Guild, .Inn, .Trade and .View, which the link
-# subscribes to. Every field may be missing (an MMapper that does not send them leaves all so), and a missing one is
+# session's decision, 2026-09-30): MMapper.Shop, .Guild, .Inn, .Trade (MMapper.View is read by
+# ViewedTexts, FIX.847), which the link subscribes to. Every field may be missing (an MMapper that does not send them leaves all so), and a missing one is
 # left unknown (-1 or "") rather than guessed.
 #
 # MMapper says it can trade with `trade: 1` in MMapper.Session.State (`supported`); until it does,
@@ -52,7 +51,6 @@ signal practised(result: Dictionary)
 signal inn_offer_changed
 signal trophies_changed
 signal skills_changed
-signal view_text(title: String, text: String)
 signal operation_changed(op: Dictionary)
 ## MMapper said whether it trades (`supported`), or refused an action as unsupported.
 signal support_changed
@@ -69,7 +67,6 @@ const PACKAGES: Dictionary = {
 	Protocol.MMAPPER_TRADE_OPERATION: "operation",
 	Protocol.MMAPPER_CHAR_SKILLS: "skills",
 	Protocol.MMAPPER_CHAR_TROPHIES: "trophies",
-	Protocol.MMAPPER_VIEW_TEXT: "view",
 }
 const REQUEST: String = Protocol.MMAPPER_TRADE_REQUEST
 const CANCEL: String = Protocol.MMAPPER_TRADE_CANCEL
@@ -122,7 +119,6 @@ var room: String = ""
 var visit: int = 0
 var trophies: Dictionary = {}
 var skills: Dictionary = {}
-var last_view: Dictionary = {}
 ## Operations by id, the one not yet finished ("" for none) and why the last request was refused
 ## here.
 var operations: Dictionary = {}
@@ -189,7 +185,6 @@ func receive(package: String, payload: Variant) -> void:
 		"operation": on_operation(fields)
 		"skills": on_skills(fields)
 		"trophies": on_trophies(fields)
-		"view": on_view(fields)
 
 # -- Asking MMapper -------------------------------------------------------------------------------
 
@@ -528,7 +523,7 @@ static func row_done(row: Dictionary) -> bool:
 		return true
 	return str(row.get("advice", "")).to_lower().strip_edges().trim_suffix(".") in DONE_ADVICE
 
-# -- The inn, the trophies, the skills and the viewer -------------------------------------------------
+# -- The inn, the trophies and the skills -------------------------------------------------
 
 ## The character entered the room `key` (TradeWindows.on_position()): another visit begins, and what the inn of the
 ## room left behind offered is dropped.
@@ -624,12 +619,6 @@ func on_skills(fields: Dictionary) -> void:
 	skills = fields.duplicate(true)
 	skills_changed.emit()
 
-## Stub: the reader window for help, news, boards and mail does not exist yet; the last text is
-## kept and announced.
-func on_view(fields: Dictionary) -> void:
-	last_view = {"title": str(fields.get("title", "")), "text": str(fields.get("text", ""))}
-	view_text.emit(last_view["title"], last_view["text"])
-
 ## keeper_answered for a reply that names its keeper or carries a refusal.
 func answered(keeper: String, role: String, fields: Dictionary, refused: bool = false) -> void:
 	var refusal_words: String = words(fields.get("refused")) if fields.get("refused") is String else ""
@@ -699,7 +688,6 @@ func clear() -> void:
 		inn_offer_changed.emit()
 	trophies = {}
 	skills = {}
-	last_view = {}
 	if busy():
 		finish(operations[current], "stopped", "The link to MMapper went away.")
 	current = ""
