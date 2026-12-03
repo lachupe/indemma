@@ -92,7 +92,11 @@ func _gui_input(event: InputEvent) -> void:
 	if press == null or not press.pressed or press.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
-	if press.double_click:
+	click(press.double_click)
+
+## A click on the row: picks it, or (`twice`, a double click) asks for the window's primary on it.
+func click(twice: bool = false) -> void:
+	if twice:
 		activated.emit(self)
 	else:
 		picked.emit(self)

@@ -52,12 +52,8 @@ func run() -> void:
 	var picked: Array[int] = [0, 0]
 	row.picked.connect(func(_r: ListRow) -> void: picked[0] += 1)
 	row.activated.connect(func(_r: ListRow) -> void: picked[1] += 1)
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	row._gui_input(click)
-	click.double_click = true
-	row._gui_input(click)
+	row.click()
+	row.click(true)
 	check(picked == [1, 1], "a click picks, a double click asks for the primary: %s" % [picked])
 
 	var line: Control = HudStyle.rule()
