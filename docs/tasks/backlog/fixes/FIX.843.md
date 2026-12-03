@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Cities"
 ---
 
 # FIX.843 — A hand side line on a land room's face that a way from a local frame crosses is not applied (12379 N)
@@ -42,9 +42,14 @@ Side stage trial on the branch's edge table; tests/test_side_hand.py style rule 
 ## Handoff / resume
 
 Updated: 2026-12-03 (Cities)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: read side_portals.split() for an edge between a frame room and a land room; let the land's pass compose the land face of a
-hand-walled way (call D) and the frame lay the way as its marker.
-Blockers / unverified: lands after FIX.833 (fix/exit-record-833).
+Commit: fix/hand-frame-843 (on fix/exit-record-833)
+Implemented: the cause was side_portals.one_face(): a way between a local frame and the land is laid as two faces, and the land's face
+(12379:north|) lost the exit across it, so call D (side_compose.hand_walled()) saw no way crossing. one_face() keeps `exit_across`;
+side_compose.hand_shut() is the one reader of a way's hand-closed faces with no exit (its own and, for a one-face way, the face across);
+hand_walled() lays the land's face as the hand's wall; hand_marked() makes the frame's face (119686:south|) the wall's marker (side_pieces:
+held over_wall, header over_wall {119686:south|: 12379:north|}).
+Validation: tests/test_side_hand.py (the frame's way into a land room's hand face); side stage trial on FIX.833's edge table
+(the f843 folder of storage scratch): T0-T10 0; hand lines 89 sides of 44 lines, 81 taken, 7 moved, 1 not (1619 E, listed by Fable's rule); 12379 north
+"taken ruined_wall".
+Next action: land after FIX.833.
+Blockers / unverified: none.
