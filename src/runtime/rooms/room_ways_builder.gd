@@ -58,7 +58,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var lining: String = WayMouth.lining(view)
 	# What its end looks like (WayMouth, fact way.mouth): the room's finish, as its walls have it, and the ring's variant.
 	anchor = anchor.duplicate()
-	anchor[WayMouth.FINISH] = WayMouth.finish(view)
+	anchor[WayMouth.FINISH] = RoomWays.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())   # the room's finish (RoomWays.finish())
 	anchor[WayMouth.SEED] = WayMouth.seed_of(view.id, direction)
 	var family: String = "natural" if lining == "rock" or material == "rock" else "worked"
 	# Under the open sky there are no kit walls to match, and the kit's warm rock stands out

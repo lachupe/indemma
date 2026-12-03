@@ -68,15 +68,9 @@ const ARROW_LIFT: float = 0.025
 ## What the arrow is drawn in: the pale of the glyph over it (MapRoomView.way_arrow()).
 const ARROW_STUFF: String = "arrow"
 
-## The room's finish (NATURAL, ROUGH, FINISHED), from the owner of its walls' masonry (MasonryRule.of(), through the view's `hewn` and
-## `masonry`): rock cut by hand is rough; the rock as found natural; worked stone under rock finished; elsewhere natural ground unless
-## a city's, a building's or a built space's (MapRoomView.natural_rock()).
-static func finish(view: MapRoomView) -> String:
-	return RoomWays.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
-
 ## What a way's well is lined with (the Mesher's stuff): the room's rock in a cave, earth under open ground, dressed stone where built.
 static func lining(view: MapRoomView) -> String:
-	match finish(view):
+	match RoomWays.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock()):
 		NATURAL:
 			return "rock" if view.in_rock() else "earth"
 		ROUGH:

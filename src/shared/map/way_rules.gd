@@ -291,7 +291,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			placed = stand if feature_way(catalogue, id if layout.ground.land_holds(id) else far) \
 				else shorter_walk([stand, placed], walk_ends(doorways, result))
 			# A way down on the land's plate stands where its plate holds its opening (fit_on_plate(), below: on its outline as turned).
-			fit_pending = direction == "down"
+			# A hand's place for the way wins over the fit (RoomLayout.by_hand(), below): nothing is fitted or shrunk under it.
+			fit_pending = direction == "down" and not hand.has("exit:" + direction)
 		anchor.merge(placed, true)
 		# A stairwell in the room to a room beside it runs toward that room, its head on the side facing it (FIX.292; the user,
 		# 2026-10-25: "I think up exits should always try to lead to the room they are connected to"): turned half round where
@@ -858,6 +859,13 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 				anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
 		else:
 			anchor["support"] = support
+			if direction == "down" and bool(anchor.get("fit_plate", false)) and str(anchor.get("plate_fit", "")) != NOWHERE:
+				# Moved to its support after its plate fit (a model's front, a face): where its plate no longer holds its opening there, it
+				# stands free and is fitted again (FIX.795 step 5: no way down's opening hangs off its plate).
+				var again: Dictionary = fit_on_plate(catalogue, overlay, layout, id, anchor)
+				if again["at"] != anchor["at"] or str(again["way"]) != str(anchor["way"]):
+					anchor.erase("support")
+					anchor = fit_on_plate(catalogue, overlay, layout, id, stand_free(catalogue, id, direction, anchor, depths, doorways, other))
 		result[direction] = anchor
 
 ## The side of room `id` that a far room's frame front stands beside (a space a hand or a rule drew as a model on the cells of its footprint,
