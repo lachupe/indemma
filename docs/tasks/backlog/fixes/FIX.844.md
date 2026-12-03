@@ -1,11 +1,14 @@
 ---
 id: "FIX.844"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Cities"
+owner: "unassigned"
+landed: "1073808a8d3b 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.844 — The player figure draws a lantern it does not carry in the real game
