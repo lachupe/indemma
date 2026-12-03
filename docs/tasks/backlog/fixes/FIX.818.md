@@ -67,3 +67,11 @@ Implemented: fit_doll's input; LayoutOnce for deferring layout handlers; place_c
 Validation: equipment_doll_smoke (red on main: the crash; green here); test_layout_signals_contract
 Next action: land; the user's look online (loot, then open the inventory)
 Blockers / unverified: hud.gd's synchronous layout() handlers (frame_effects, effects, console) are unchanged
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: read equipment_doll.gd around place_cells and who frees cells; reproduce in a smoke
+Blockers / unverified: none
