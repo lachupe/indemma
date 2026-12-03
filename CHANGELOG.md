@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — Landed fixes reach the picture check and the changelog even when their commit ends with an attribution paragraph (T.0)
+
 ## 2026-12-03 — Looting and then opening the inventory no longer freezes and crashes the game (the equipment doll's layout went round without end)
 
 ## 2026-12-03 — Houses are drawn larger up close: as big as their plot, their storeys and their people's door allow
@@ -295,5 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Graphics settings mark changes that wait for a restart on their row and sum them up at the top of the page.
 
 ## 2026-11-30 — Settings lists its categories in a rail on the left when there is room, or a drop-down when narrow; each page keeps its scroll position.
-
-## 2026-11-30 — Tests: log_off_smoke passes again; it sets up a known, quiet room before Log off asks the innkeeper.
