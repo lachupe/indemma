@@ -478,13 +478,14 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, and the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens)",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_ways.gd",
    "record": "data/world/ways.json.gz",
    "readers": [
     "src/shared/map/way_records.gd",
-    "bake/way_records.py"
+    "bake/way_records.py",
+    "bake/cave_shell/rooms.py:spot_ways"
    ],
    "mirrors": [],
    "forbid": [
@@ -500,10 +501,11 @@
    "guards": [
     "tests/test_way_records_contract.py",
     "tests/way_records_smoke.gd",
-    "tests/opening_record_smoke.gd"
+    "tests/opening_record_smoke.gd",
+    "tests/test_cave_shell_ways.py"
    ],
    "drawn_check": "tools/vertical_ways_census.py (reads the records)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); steps 3-6 open",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); steps 4-6 open",
    "state": "settled"
   },
   {
@@ -536,7 +538,7 @@
   },
   {
    "id": "way.height",
-   "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
    "stage": "6 game",
    "owner": "src/shared/map/room_ways.gd:reach_of",
    "record": "",
@@ -544,7 +546,8 @@
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/rooms/cave_shell_ways.gd",
     "src/runtime/rooms/room_ceiling.gd",
-    "src/runtime/rooms/room_exits.gd"
+    "src/runtime/rooms/room_exits.gd",
+    "bake/cave_shell/mesh.py:ramped"
    ],
    "mirrors": [],
    "forbid": [
