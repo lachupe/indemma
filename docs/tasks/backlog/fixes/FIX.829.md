@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 landed: "6e8d228d7af9 2026-12-03"
 stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "landed n1203a; picture a cave floor with loot: 8513, 13038, 118630"
 ---
 
 # FIX.829 — Items lying in a room (loot, a corpse's contents) float above the ground
@@ -41,11 +41,17 @@ with loot; the user's look online.
 
 - Live, 2026-12-03 00:50-00:53, play log <storage>/crash-1203/ (the session of FIX.818).
 
+## Live evidence 2026-12-03
+
+Not live-tested (no cave on the live walk). The fix landed in package n1203a: fix/loot-floating-829 @ 6e8d228d7 (cave rooms' ground read from the drawn shell, GroundHeight.in_room(); 36 markers in 18 rooms within 0.002 m, tests/ground_items_ground_smoke.gd). Rooms to look at with loot on the floor: Troll Lair #8513 (was +0.47 m), Cavern under the Cairn #13038 (+0.40 m), Bumpy Grotto #118630 (+0.11 m).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: find the owner of a lying thing's height and the cause; a client slice
-Blockers / unverified: the room; a live repro if the smoke does not show it
+Commit: fix/loot-floating-829 @ 6e8d228d7 (landed in package n1203a)
+Implemented: GroundField.surface()/level_room() read GroundHeight.in_room() for a cave's room (the drawn shell); the heap
+  and herb patch re-settle when the ground rebuilds; navigator's shaped-only surface_at callable deleted; facts row
+  lying_thing.height
+Validation: ground_items_ground_smoke (18 rooms, 36 markers within 0.002 m), figures_ground_smoke, ground_field_smoke
+Next action: a picture of loot lying in Troll Lair #8513 (or #13038, #118630), close, play eye height
+Blockers / unverified: the user's own room is unknown (the log shows the Dwarven Halls being built, not the room)
