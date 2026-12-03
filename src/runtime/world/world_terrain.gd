@@ -1291,7 +1291,7 @@ var _mask_base: PackedByteArray:
 		return takeup.base.mask
 
 ## The main thread's time for the ground's work a frame, the distant map's (configure()).
-var meter := GroundModel.Meter.new()
+var meter := GroundModel.FrameMeter.new()
 
 ## The distant map started its level 0 from `table` on a worker (MapHorizon.ground_started, or found so at
 ## take_ground()): the base is asked of a worker too, unless the base kept already stands for that table.

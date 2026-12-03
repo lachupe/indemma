@@ -22,18 +22,21 @@ var offer_button := small_button("Offer")
 ## Named for its outcome (FEAT.431): renting ends the session, as Log off's does.
 var rent_button := small_button("Rent and log off", HudStyle.SMALL_SIZE, &"primary")
 var retire_button := small_button("Retire")
-var quote := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
+var quote := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 ## The rent per day as coins (FEAT.185), right under the quote's words.
 var rent_money := MoneyView.new()
-var lasts := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
-var confiscated := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var lasts := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+var confiscated := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
+## The confirmation, a step inside the window (guide 8.6): its consequence in the body, [Not now][Rent now] in the foot
+## in place of the inn's buttons.
 var confirm := VBoxContainer.new()
-var confirm_text := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var confirm_text := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var confirm_yes := small_button("", HudStyle.SMALL_SIZE, &"primary")
 var confirm_no := small_button("Not now")
 ## The foot [Retire][Offer][Rent], Rent the primary once the price is here (FEAT.239, decided by Fable 2026-11-12);
 ## before it [Retire][Rent][Offer], Offer the primary (FEAT.435, the review page 5: "Bring Rent forward once the price
-## arrives"). Hidden while the confirmation's own foot [Not now][Rent now] stands in its place.
+## arrives"). The window's one foot (TradeWindow.add_footer()); while the confirmation asks, [Not now][Rent now] stand in
+## it in place of the three.
 var action_foot: HBoxContainer
 ## The action the confirmation is for: "inn.rent" or "inn.retire", or "".
 var confirming: String = ""
@@ -44,10 +47,9 @@ var inn_receipt: ActionReceipt = add_receipt(["inn.offer", "inn.rent", "inn.reti
 func _init() -> void:
 	super()
 	name = "InnDialog"
-	custom_minimum_size = Vector2(440, 0)
+	WindowPlace.fit(self, &"compact")
 	for label: Label in [quote, lasts, confiscated]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size = Vector2(420, 0)
 		column.add_child(label)
 		if label == quote:
 			column.add_child(rent_money)
@@ -59,24 +61,28 @@ func _init() -> void:
 	rent_button.pressed.connect(func() -> void: ask_first("inn.rent"))
 	retire_button.name = "RetireButton"
 	retire_button.pressed.connect(func() -> void: ask_first("inn.retire"))
-	action_foot = HudStyle.window_foot([retire_button, offer_button, rent_button] as Array[Button])
-	action_foot.add_child(inn_receipt)
-	action_foot.move_child(inn_receipt, 0)
-	column.add_child(action_foot)
-	confirm.add_theme_constant_override("separation", 4)
+	confirm.name = "Confirm"
 	confirm.visible = false
 	confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	confirm_text.custom_minimum_size = Vector2(420, 0)
 	confirm.add_child(confirm_text)
+	column.add_child(confirm)
 	confirm_yes.name = "ConfirmButton"
 	confirm_yes.pressed.connect(confirmed)
+	confirm_no.name = "NotNowButton"
 	confirm_no.pressed.connect(func() -> void:
 		confirm.visible = false
 		confirming = "")
-	confirm.add_child(HudStyle.window_foot([confirm_no, confirm_yes] as Array[Button]))
-	confirm.visibility_changed.connect(func() -> void: action_foot.visible = not confirm.visible)
-	column.add_child(confirm)
-	add_footer()
+	action_foot = add_footer([retire_button, offer_button, rent_button, confirm_no, confirm_yes] as Array[Button],
+		[inn_receipt] as Array[Control])
+	confirm.visibility_changed.connect(show_foot)
+	show_foot()
+
+## The foot's buttons: the inn's three, or the confirmation's two while it asks (guide 8.6).
+func show_foot() -> void:
+	for button: Button in [retire_button, offer_button, rent_button]:
+		button.visible = not confirm.visible and (state == null or state.supported)
+	confirm_no.visible = confirm.visible
+	confirm_yes.visible = confirm.visible
 
 func bind(trade_state: TradeState) -> void:
 	super(trade_state)
@@ -100,7 +106,7 @@ func show_offer() -> void:
 	set_primary(offer_button if offer.is_empty() else rent_button)
 	if offer.is_empty():
 		quote.text = "Offer asks the innkeeper what a day's rent costs."
-		quote.add_theme_color_override("font_color", HudStyle.DIM)
+		HudStyle.tint(quote, &"text_dim")
 		rent_money.visible = false
 		lasts.text = ""
 		confiscated.visible = false
@@ -114,7 +120,7 @@ func show_offer() -> void:
 	quote.text = "Rent per day:" if per_day >= 0 else "Rent per day: %s" % said["price"]
 	if not str(said["said"]).is_empty():
 		quote.text += "  (%s)" % said["said"]
-	quote.add_theme_color_override("font_color", HudStyle.TEXT)
+	HudStyle.tint(quote, &"text")
 	lasts.text = str(said["lasts"])
 	confiscated.visible = not str(said["confiscated"]).is_empty()
 	confiscated.text = "Confiscated: %s" % said["confiscated"]
@@ -127,8 +133,8 @@ func set_primary(primary: Button) -> void:
 	var other: Button = rent_button if primary == offer_button else offer_button
 	HudStyle.set_role(primary, &"primary")
 	HudStyle.set_role(other, &"")
-	action_foot.move_child(other, action_foot.get_child_count() - 1)
-	action_foot.move_child(primary, action_foot.get_child_count() - 1)
+	action_foot.move_child(other, confirm_no.get_index() - 1)
+	action_foot.move_child(primary, confirm_no.get_index() - 1)
 
 ## What retiring costs at this inn, thirty days of its rent, or -1 while the price is not known (help retire).
 func retire_copper() -> int:
@@ -156,8 +162,11 @@ func confirmed() -> String:
 	return ask(action) if not action.is_empty() else ""
 
 func update_buttons() -> void:
+	if action_foot == null:
+		return
 	enable(offer_button, "inn.offer")
 	enable(rent_button, "inn.rent", confirming.is_empty())
 	enable(retire_button, "inn.retire", confirming.is_empty())
 	if not confirming.is_empty():
 		enable(confirm_yes, confirming)
+	show_foot()

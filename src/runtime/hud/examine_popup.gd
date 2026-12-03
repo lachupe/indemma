@@ -391,7 +391,7 @@ func peek_row(item: Dictionary, words: String) -> Control:
 	var row := TipRow.new()
 	row.name = "PeekItem"
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.tooltip_text = str(item.get("name", "item"))
+	HudStyle.game_info(row, str(item.get("name", "item")))
 	row.tip = func() -> Control: return item_card(item)
 	var label := HudStyle.text(words, HudStyle.SMALL_SIZE, &"text")
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -675,7 +675,7 @@ static func condition_colour(control: Control, fraction: float) -> Color:
 func item_row(item: Dictionary) -> Control:
 	var row := TipRow.new()
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.tooltip_text = str(item.get("name", "item"))
+	HudStyle.game_info(row, str(item.get("name", "item")))
 	row.tip = func() -> Control: return item_card(item)
 	row.add_theme_constant_override("separation", 4)
 	var slot := HudStyle.text(str(item.get("label", item.get("slot", ""))), HudStyle.SMALL_SIZE, &"text_dim")
