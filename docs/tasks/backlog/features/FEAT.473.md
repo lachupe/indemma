@@ -6,6 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "feat/watchdog-472-473"
 ---
 
 # FEAT.473 — The launcher notices an unclean exit at the next start and offers the log
@@ -31,8 +33,13 @@ a launcher smoke with a marker present.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: after FEAT.472
-Blockers / unverified: none
+Commit: branch feat/watchdog-472-473
+Implemented: LauncherRun.notice_unclean() takes UncleanExit's marker of a game whose process is gone (offered once);
+LauncherWindow shows a notice above the rest: the account (froze / crashed / ended without closing), the time, the
+log's path, Open log folder, Copy path, Dismiss. #createticket cannot carry a log (a map request takes only a WebP of
+the view and needs a loaded map; the launcher has neither), so only folder and path are offered.
+Validation: tests/launcher_unclean_smoke.gd (notice, buttons stubbed, taken once, a running game's marker not offered,
+a lost log said without buttons).
+Next action: land; a picture of the launcher's notice for the user.
+Blockers / unverified: only the release shares user:// between game and launcher; a checkout's game marks
+app_userdata/Indemma, which no launcher reads.

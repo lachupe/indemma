@@ -75,6 +75,14 @@ func take(now: int) -> Dictionary:
 	_mutex.unlock()
 	return waits
 
+## The waits of the frame under way so far, {wchan: usec}, without ending it: from any thread (the watchdog's report of a
+## frame that never ends, Watchdog).
+func so_far() -> Dictionary:
+	_mutex.lock()
+	var waits: Dictionary = _waits.duplicate()
+	_mutex.unlock()
+	return waits
+
 func _watch() -> void:
 	var last: int = Time.get_ticks_usec()
 	while true:

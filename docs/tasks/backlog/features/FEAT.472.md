@@ -6,6 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "feat/watchdog-472-473"
 ---
 
 # FEAT.472 — A watchdog thread (no frame for 30 s: log what ran, mark an unclean exit, exit) and timestamps on log lines
@@ -32,8 +34,20 @@ a smoke that blocks the main thread on purpose.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: after FIX.826
-Blockers / unverified: none
+Commit: branch feat/watchdog-472-473
+Implemented: src/runtime/core/watchdog.gd (Watchdog: a thread; no frame for 30 s -> the report in the game's log, the
+marker STALLED, OS.kill), src/runtime/core/game_log.gd (GameLog, a Logger: user://logs/indemma-<start>.log, every line
+led by its local time to the ms, flushed per line; the last 5 kept; its crash hook marks CRASHED on the engine's
+"Program crashed with signal", whose backtrace now lands in the file), src/runtime/core/unclean_exit.gd (UncleanExit,
+the marker's one owner: user://unclean-exit.json written "running" at the start, removed at a clean exit by
+Watchdog.finish() from QuitExit.now() and the watchdog's free). What ran: FrameBudget.stall_words() (the frame under
+way: phase, scopes open with ages, owners so far, the kernel's waits; a recursive Mutex round the budget's changes) and
+the main thread's /proc state, wchan and run time. Busy points through one API, Watchdog.busy(key, why, most_s) /
+done(key): the map load with the warm-up (StartupWatch, 300 s), the quit (the watchdog's _exit_tree, 120 s). Off:
+headless (unless INDEMMA_WATCHDOG=1), under the debugger, INDEMMA_WATCHDOG=0; INDEMMA_WATCHDOG_S sets the deadline.
+A machine's sleep (a watchdog step 5 s late) restarts the clock. Fact row game.unclean_exit.
+Validation: tests/watchdog_smoke.gd (child Godots: block -> ended ~deadline later with the report and STALLED; a busy
+hold outlasts the deadline; a crash -> CRASHED + backtrace in the log; a clean end leaves no marker).
+Next action: land; then watch the first player reports of a stall.
+Blockers / unverified: not run with a window (headless children only); Windows: no /proc (the report says so), the
+marker and the kill work there by the engine's API but are untested.

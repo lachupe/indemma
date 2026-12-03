@@ -82,6 +82,10 @@ var available_release: String = ""
 var available_bytes: int = 0
 ## The running check installs because "Update automatically" is on (not because Update was clicked).
 var _automatic_run: bool = false
+## The game's unclean-exit marker this launcher reads (UncleanExit.PATH; a test's own), and what it said at this start:
+## the last run of the game froze, crashed or was killed (FEAT.473). {} where it closed cleanly.
+var marker_path: String = UncleanExit.PATH
+var unclean: Dictionary = {}
 
 
 func _init(install_root: String, run_platform: String = this_platform(), on_windows: bool = OS.has_feature("windows")) -> void:
@@ -93,6 +97,20 @@ func _init(install_root: String, run_platform: String = this_platform(), on_wind
 	installer.switching.connect(_on_switching)
 	installer.verifying.connect(_on_verifying)
 	automatic = read_automatic(root)
+
+
+## Takes the marker a game that did not close cleanly left (UncleanExit.take(): offered once, at this start), for the
+## window's notice. Its process must be gone (LauncherInstaller.process_named()): a game still running is not offered.
+## Returns it.
+func notice_unclean() -> Dictionary:
+	unclean = UncleanExit.take(LauncherInstaller.process_named, marker_path)
+	return unclean
+
+
+## The log the unclean run left: its path where the file is still there, else "".
+func unclean_log() -> String:
+	var path: String = str(unclean.get("log", ""))
+	return path if not path.is_empty() and FileAccess.file_exists(path) else ""
 
 
 ## The platform as the release names it (packer.py --platform): "linux.x86_64", "windows.x86_64".

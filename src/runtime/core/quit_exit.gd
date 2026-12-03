@@ -78,8 +78,9 @@ static func save_all(root: Node) -> int:
 	return SavedStore.save_all_at_exit(root)
 
 ## Saves what is left and ends the process. The writer is closed by now (the root's last child, it left first); one
-## still open writes what waits first.
-static func now(root: Node) -> void:
+## still open writes what waits first. `at_end` runs last, before the process ends: the watchdog's clean end
+## (Watchdog.finish(): its thread stopped and the unclean-exit marker removed, FEAT.472).
+static func now(root: Node, at_end: Callable = Callable()) -> void:
 	var asked: int = save_all(root)
 	var queue: IoQueue = IoQueue.shared()
 	if queue != null:
@@ -92,6 +93,8 @@ static func now(root: Node) -> void:
 	if not mended.is_empty():
 		QuitClock.mark("the pipeline cache's last save named less than it held: cut to its header (%s)" % ", ".join(mended))
 	QuitClock.mark("everything saved (%d asked); the process ends without the free" % asked)
+	if at_end.is_valid():
+		at_end.call()
 	OS.kill(OS.get_process_id())
 
 ## Whether the engine's pipeline cache file at `path` is whole: as long as its header and the data's size the header

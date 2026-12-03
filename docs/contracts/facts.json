@@ -1692,6 +1692,38 @@
    "drawn_check": "tests/riding_smoke.gd (the rider measured seated at the mount's saddle point on the drawn figures, from MUME's live Room.Chars frames)",
    "ticket": "FIX.831",
    "state": "settled"
+  },
+  {
+   "id": "game.unclean_exit",
+   "sees": "after the game froze (no frame for 30 s: its watchdog stopped it), crashed or was killed, the launcher's next start says so once, with what ran and the game's log (open its folder, copy its path) (FEAT.472, FEAT.473)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/unclean_exit.gd:UncleanExit",
+   "record": "user://unclean-exit.json {pid, exe, state, why, log}",
+   "readers": [
+    "src/runtime/core/watchdog.gd",
+    "src/runtime/core/game_log.gd",
+    "src/runtime/core/quit_exit.gd",
+    "src/runtime/launcher/launcher_run.gd",
+    "src/runtime/launcher/launcher_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "unclean-exit\\.json",
+     "allow": [
+      "src/runtime/core/unclean_exit.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.472"
+    }
+   ],
+   "guards": [
+    "tests/watchdog_smoke.gd",
+    "tests/launcher_unclean_smoke.gd"
+   ],
+   "drawn_check": "tests/launcher_unclean_smoke.gd (the launcher window's notice words, the log's path and its buttons)",
+   "ticket": "FEAT.472",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

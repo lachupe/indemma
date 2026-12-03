@@ -46,6 +46,9 @@ func release() -> void:
 ## draws), a node of the explorer's from the first load on.
 var warmup := ShaderWarmup.new()
 
+## The watchdog's load hold stands (begin_load() to the start settled).
+var _load_held: bool = false
+
 ## What the distant map's step says of this load: made at once, the ground floor made ahead (watch_startup()).
 var _distant_note: String = ""
 
@@ -60,6 +63,10 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	# The monitor hears of each step from the loader thread, between the steps (StartupMonitor).
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
+	# A frame of the load may last minutes: the view's first frame, a cold start's shaders compiled on an integrated
+	# GPU (FEAT.472, Watchdog's busy points); done once the start has settled (watch_startup()).
+	Watchdog.busy(&"load", "loading a map and warming the shaders", Watchdog.LOAD_MOST_S)
+	_load_held = true
 	# The layout in the game's order (LayoutPipeline.load()): the map, the overlay's stack under the file edited, the
 	# land (read the first time only), the decks and the rooms on the land, the spaces, the raised rooms, the water's
 	# way and the check of the hand's changes, each stage told to the monitor. The options are made here and only read
@@ -326,8 +333,11 @@ func watch_startup() -> void:
 				startup.end("horizon", {"note": "" if ports.map.horizon_view.built else "not built"})
 			startup.settle_if_done()
 	if not startup.is_active():
-		# The start has settled (or failed): the project's own chunk again.
+		# The start has settled (or failed): the project's own chunk again, and the watchdog's own deadline.
 		warmup.restore_chunk()
+		if _load_held:
+			_load_held = false
+			Watchdog.done(&"load")
 	startup.poll()
 
 ## Why the land's mask was not worked out ahead after this load, in the panel's words.

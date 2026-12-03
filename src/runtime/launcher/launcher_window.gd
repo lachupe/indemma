@@ -10,8 +10,15 @@ extends Control
 # is kept; Update and Play when "Update automatically" is off and an update is available. The checkbox "Update
 # automatically" shows from the first moment (the user, 2026-12-01: "Automatic updating should be togglable. right
 # away on start"). The steps are LauncherRun's; the look is the project's theme.
+#
+# When the game's last run did not close cleanly (it froze and its watchdog stopped it, it crashed, or the system
+# killed it: UncleanExit, FEAT.473), a notice above the rest says so, once, and offers its log: Open the log's folder,
+# Copy its path, Dismiss. A #createticket cannot carry a log (a map request takes only a picture of the view, and the
+# launcher has no map), so the player attaches the copied path's file by hand.
 
 const WINDOW_SIZE := Vector2i(560, 300)
+## The window's extra height while the unclean-exit notice shows.
+const NOTICE_HEIGHT: int = 110
 const LOG_LINES: int = 4
 
 ## Starts the check when the window is ready (off in tests, which set `run` and call check themselves).
@@ -29,6 +36,14 @@ var offline_button: Button = null
 var back_button: Button = null
 var update_button: Button = null
 var automatic_box: CheckBox = null
+## The unclean-exit notice (FEAT.473): its box, its words and its buttons.
+var notice: VBoxContainer = null
+var notice_text: Label = null
+var notice_folder_button: Button = null
+var notice_copy_button: Button = null
+## (folder: String) -> void, and (text: String) -> void: a test stubs them.
+var open_folder: Callable = func(folder: String) -> void: OS.shell_open(folder)
+var copy_text: Callable = func(text: String) -> void: DisplayServer.clipboard_set(text)
 
 
 func _ready() -> void:
@@ -36,13 +51,16 @@ func _ready() -> void:
 		run = LauncherRun.new(LauncherInstaller.install_root())
 	run.quit = func() -> void: get_tree().quit()
 	run.changed.connect(show_step)
+	run.notice_unclean()
 	_build()
+	show_unclean()
 	if not DisplayServer.get_name() == "headless":
 		var window: Window = get_window()
 		window.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 		window.title = "Indemma launcher"
-		window.min_size = WINDOW_SIZE
-		window.size = WINDOW_SIZE
+		var window_size: Vector2i = WINDOW_SIZE + (Vector2i(0, NOTICE_HEIGHT) if notice.visible else Vector2i.ZERO)
+		window.min_size = window_size
+		window.size = window_size
 	show_step()
 	if auto_start:
 		run.check()
@@ -74,6 +92,31 @@ func show_step() -> void:
 		if run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED] else ""
 	back_button.visible = not previous.is_empty()
 	back_button.text = "Go back to %s" % previous
+
+
+## Shows the unclean-exit notice where the last run left one (run.unclean), with its log's buttons where the log is
+## still there.
+func show_unclean() -> void:
+	notice.visible = not run.unclean.is_empty()
+	if not notice.visible:
+		return
+	var log_path: String = run.unclean_log()
+	var at: String = str(run.unclean.get("time", "")).replace("T", " ")
+	notice_text.text = "The game did not close cleanly last time%s: it %s.\n%s" % [
+		" (%s UTC)" % at if not at.is_empty() else "", UncleanExit.words(run.unclean),
+		"Its log: %s" % log_path if not log_path.is_empty() else "Its log is no longer there."]
+	notice_folder_button.visible = not log_path.is_empty()
+	notice_copy_button.visible = not log_path.is_empty()
+
+
+## Opens the folder of the unclean run's log.
+func open_log_folder() -> void:
+	open_folder.call(run.unclean_log().get_base_dir())
+
+
+## Copies the unclean run's log's path.
+func copy_log_path() -> void:
+	copy_text.call(run.unclean_log())
 
 
 ## The one line for the step.
@@ -122,6 +165,18 @@ func _build() -> void:
 	title.text = "Indemma"
 	title.add_theme_font_size_override("font_size", 22)
 	column.add_child(title)
+	notice = VBoxContainer.new()
+	notice.visible = false
+	column.add_child(notice)
+	notice_text = Label.new()
+	notice_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice_text.add_theme_color_override("font_color", Color(1.0, 0.8, 0.45))
+	notice.add_child(notice_text)
+	var notice_buttons := HBoxContainer.new()
+	notice.add_child(notice_buttons)
+	notice_folder_button = _button(notice_buttons, "Open log folder", open_log_folder)
+	notice_copy_button = _button(notice_buttons, "Copy path", copy_log_path)
+	_button(notice_buttons, "Dismiss", func() -> void: notice.visible = false)
 	var line := HBoxContainer.new()
 	column.add_child(line)
 	status = Label.new()

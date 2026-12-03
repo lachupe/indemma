@@ -277,6 +277,9 @@ func _ready() -> void:
 		var migrated: String = UserDataMigration.at_start(GraphicsSettings.SECTION)
 		if not migrated.is_empty():
 			print(migrated)
+		# The game's own log, a line with its time, and the watchdog that stops a frozen game and says what ran (FEAT.472).
+		game_log = GameLog.install()
+		watchdog = Watchdog.install(self, game_log)
 		var io: IoQueue = IoQueue.install(get_tree().root)
 		io.quiet_source = func() -> bool:
 			return not link.is_open() or vitals.position() in ["resting", "sleeping"]
@@ -980,6 +983,9 @@ func process_frame_work(delta: float) -> void:
 ## The quit is under way (the close request was not called off): a second close request, from the window manager
 ## while the window is minimized, is not answered again.
 var _quitting: bool = false
+## The game's own log and its watchdog (FEAT.472), made in _ready() for the game itself (the main scene); null in tests.
+var game_log: GameLog = null
+var watchdog: Watchdog = null
 
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
@@ -991,7 +997,7 @@ func _exit_tree() -> void:
 	# freed is written now and the process ends, without the free (31.8 s after a 30-minute session, 2026-10-16;
 	# QuitExit's header says when the free still runs).
 	if QuitExit.planned():
-		QuitExit.now(get_tree().root)
+		QuitExit.now(get_tree().root, watchdog.finish if watchdog != null else Callable())
 	# What the library holds for good while the game runs (the see-through twins, a material per shader, the figures'
 	# scenes: MaterialLibrary's header) is let go of with the game, so that nothing of it is alive at exit.
 	MaterialLibrary.clear()
@@ -1113,6 +1119,9 @@ func _notification(what: int) -> void:
 		commands.release()
 		discovery.release()
 		camera_controller.release()
+		# The game's own log leaves the engine's loggers before the engine's teardown (GameLog.uninstall()).
+		if game_log != null:
+			game_log.uninstall()
 		document.release()
 		startup_watch.release()
 		profiles_controller.release()

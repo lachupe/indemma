@@ -29,6 +29,18 @@ static func write_text(path: String, text: String) -> Error:
 	return DirAccess.rename_absolute(pending, path)
 
 
+## Opens a log written line by line (GameLog, FEAT.472): emptied first where `fresh`, else at its end to add to it. A log
+## is never renamed into place: each line flushed is the record as it comes, so a crash leaves every line before it.
+## Null when it cannot be opened.
+static func open_log(path: String, fresh: bool) -> FileAccess:
+	if fresh or not FileAccess.file_exists(path):
+		return FileAccess.open(path, FileAccess.WRITE)
+	var file := FileAccess.open(path, FileAccess.READ_WRITE)
+	if file != null:
+		file.seek_end()
+	return file
+
+
 ## Opens a download's `.part` file to add to it: at its end, or emptied first when `from_start` (FEAT.424, the launcher).
 ## The part is never the file in use: the caller checks it whole and renames it into place, as write_text() does.
 ## Null when it cannot be opened.
