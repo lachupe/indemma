@@ -63,3 +63,27 @@ module is 2.1 deep, so a 2.1 m wall of two bevelled blocks, which the overhead c
 Approved by the coordinator 2026-12-03: under the rock (side_frames' `underground`) a wall with nobody across lays one block,
 the room's own; its outer face is marked `rock_behind` and lays no module and no spur. Test: tests/test_side_kits.py RockBehind
 (fails without the change). Changes every underground room's walls at a side with nobody across: NEEDS BAKE and a look.
+
+### Step 2 plan (2026-12-03; the coordinator's answers, Fable's review storage/fable-1203-bugfix-review/REVIEW.md F5, F10)
+
+Answers: Q1 one owner: MasonryRule also returns the drawer (shell or builder). Q2 room.hollow's deciders join room.masonry as
+known copies, removed by this step or FEAT.453 7b (earth, trunk, web: tone.ground_of_text(), trees_of_frame() stay 7b's).
+Q3 the user: "Straight, off the grid": straight cut faces that may angle and step with the room's own shape, not on the cell lines.
+"No straight lines in nature" holds for natural rooms only.
+
+1. Record (done on fix/hewn-816-s2): bake/masonry.py reads found.json `facts.masonry` {key: {drawer, masonry, hewn, cut_kit}} for the
+   rooms the shell draws; shell_form(): natural, rough (the orcs' cut kit), finished (cut rock). tests/test_masonry_record.py.
+2. Owner (GDScript): MasonryRule.drawer(answer, terrain, name, description, sky, kit) with the shell's rules moved in, each with its
+   words: wet rooms under the rock or named caves (12546, 9447, FIX.626); only TUNNEL/CAVERN/INDOORS; a kitless INDOORS room is a
+   cave only by its name (the Prancing Pony is not rock); "Name wins: rock" (the user 2026-11-26, 116341 A Secret Cave); the cave's own
+   lake (FIX.655, 110036 Landing); a people's road through the rock is cut rock (Durin's Way); dug words make it hewn. Not moved: the
+   cave-place share (CAVE_PLACE_SHARE, the user's "strange limits") is deleted. Resolve writes `drawer`; the found tool (bake/steps/
+   found_tool.gd, beside skies()) writes facts.masonry for the shell's rooms.
+3. Shell (Python): rooms.owned_rooms() asks masonry.for_path(map).form(id) for the owner; deleted: owner_of()'s word rules,
+   cave_words_owner(), cave_place(), carved_finish(), OWNED_KITS, DUG_WORDS/BUILDER_WORDS/HAND_CUT_WORDS/CAVE_NAME/CAVE_WATER/ROAD_WORDS;
+   tone.stone_of_frame()'s share becomes the room's own (hewn per room). Kept as the shell's geometry, registered as known: a built
+   room holding a cave room's spot, hold_with_the_hall() (orc pockets in a hall), a fall's bottom room. bake/frame_land.py reads the same.
+   The finished form's faces straight but following the room's shape (Q3), floor flat and rough, ceiling rough (field.FINISHES).
+4. Registry: room.masonry gets record "data/overlays/found.json facts.masonry", the Python readers, a forbid over bake/cave_shell for
+   the deleted names, and a drawn check on cave_shell.bin's form per room against the record. Census (a Sonnet worker) of rooms whose
+   drawer or form changes; FIX.811's cave_shell copy closes with it.
