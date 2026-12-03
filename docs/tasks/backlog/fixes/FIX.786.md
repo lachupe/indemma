@@ -84,3 +84,8 @@ turn) and on_top_spec() (never arranged, never hung), placed at that level (plac
 the ground; a top narrower than the guest's footprint, or a kind with no `on_top` (notices, signs on a counter), is placed as its kind is.
 props_smoke: check_on_fixture() (a kitchen 96 with a table and a lantern `on` it) and check_on_on_map() (every room of the layer with
 `on`, on the drawn nodes; reports only until the props bake writes `on`). props_smoke ok on main's store world (the map-wide part waits for the props bake).
+
+## Retake 2026-12-03
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): 116785 pictures: a tiny dark lamp is barely visible (close, top centre; south, below the character) in a very dark cave; the user's complaint was 'I do not see a lamp'
+Missing view: room 116785, close orbit toward the lamp at eye height ~1.5 m from inside, the lamp centred and lit enough to see
