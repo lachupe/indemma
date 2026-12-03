@@ -188,7 +188,9 @@ static func leaf_of(door: Dictionary, portal: Dictionary, size: Array, scale: fl
 ## `model` a kit leaf's own model (WallKitRule.leaf_of(): file, size, pair); `furniture` the piece a door named for furniture is
 ## (DoorLook.furniture_of()); `slab` the wall a slab of the wall is cut from (its face's kit and family, as RoomDoors.slab_mesh() builds it);
 ## `cloth` a hanging's make (DoorLook.cloth_of()); `growth` the growth's look (the door record's, MapPresentation.growth_look()); `pictured`
-## an inlaid door's picture (DoorLook.pictured()).
+## an inlaid door's picture (DoorLook.pictured()); `carved` the model a slab or a piece of furniture is carved as (data/door_models.json by
+## the door's name, EdgeWays' `model` on the door record: the statuary door); `scale` the door's own size (MapPresentation's, 1 a plain
+## door): the window is its folk's door times it, so a look sized by the door (an inlay) reads `scale`, never the width over a constant.
 static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, catalogue: MapCatalogue, by: Dictionary) -> Dictionary:
 	var kind: String = str(leaf.get("kind", "none"))
 	var named: String = str(door.get("called", "")) if not str(door.get("called", "")).is_empty() else str(door.get("named", ""))
@@ -216,6 +218,11 @@ static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, cata
 		"inlay", "rockdoor":
 			var room: String = str(e.get(hinge, e.get("a", "")))
 			leaf["pictured"] = DoorLook.pictured(catalogue, room, str(e.get("dir_" + hinge, e.get("dir_a", ""))))
+	if kind in ["slab", "furniture"] and not str(door.get("model", "")).is_empty():
+		leaf["carved"] = {"file": str(door["model"]), "named": named}       # the Caves session's field (WayLooks.dress_model()), 2026-12-03
+		by["leaf_carved"] = "data/door_models.json by the door's name (EdgeWays' door record `model`)"
+	if kind != "none":
+		leaf["scale"] = float(door.get("size", 1.0)) if door.get("size") != null else 1.0
 	return leaf
 
 static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree: Array) -> Dictionary:
