@@ -154,3 +154,11 @@ forest_filler: the band was right. Cell (559,-90) is beside five Mirkwood seeds 
 footprint takes it, and one (108052) a storey up, where it is free; ForestBand.settle() asks "open" on the storey of the seed
 that settles the cell. The test asked it on each seed's own storey; it now asks the settling seed's.
 All four found smokes and forest_filler_smoke: ok on main 932113188 plus this branch.
+### Slice buildings (2026-12-03, fix/buildings-746, UI Fixes)
+
+buildings_smoke: 2427 East of Hobbiton's read archway (props reading rr-7, `x:north` archway; neither room's words name one)
+stood in the way into the smial 2431 and reached 0.25 into its turf, which never lifts (MapRoof.lift()). A hobbit's hill or
+a house model is its own front with its own door (Settlements.turf_house(), MAPEDIT.907: no wall, no doorway); EdgeWays now
+gives its way no arch either. NEEDS BAKE (the edge table): preview bake edges,sides for 2427/2431, buildings_smoke ok
+(nearest piece 0.15 under a lid). Left, not failing the smoke: "Bake miss: room 87 side east" (87 End of the Worn Trail, the
+ornate archway east into the tower 758), a separate edge-table miss.

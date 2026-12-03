@@ -1,0 +1,38 @@
+# 0226 — Tooltips in play name things; they never explain
+Status: accepted (supersedes 0115 in part)
+Date: 2026-12-03   Decided by: Fable, 2026-12-03, while the user was away; the user may overturn
+Tags: ui, hud   Tickets: FEAT.475
+
+## The user's words
+> Similar proper UX imporvements are very welcome. Tooltips, separators, reaction in clicks, position and size of items
+
+The user, away: "fable is decider for complicated things". Question Q3 of the review is in FEAT.475.
+
+## Context
+ADR 0115 (2026-09-24) says "No need for extra tooltips in non-editor mode", with hover cards for mobs and items and
+the zone name as exceptions. The code carries about 50 `tooltip_text` lines in play, many on icon-only controls the
+user asked for, some sentences of help (finding F6). The user now lists "Tooltips" among the wanted improvements.
+
+## Decision
+Tooltips are allowed in play, only to name: (a) an icon-only control, its name and key ("Inventory · I"); (b) an
+effect, mode or state icon, its name and known length; (c) a disabled control, why, in one line; (d) a truncated text,
+the full text; (e) a figure or abbreviation, its long name and age; (f) the hover cards the user asked for (mob, item,
+zone). Never a sentence of help, never on a control whose words already say it, never the only place a fact, a
+consequence or a price is said, never where a value came from (that stays in the editor, 0115's own case). One look
+(the theme's TooltipPanel: `surface_window`, 1 px `outline`, SMALL `text`), after 0.5 s. `tests/tooltips_smoke.gd`
+holds that a tooltip never repeats its control's words and counts icon-only controls without one;
+`tests/test_hud_style_contract.py` forbids a tooltip literal of two sentences or over 80 characters.
+
+## Why
+Icons need names and disabled controls need reasons; help sentences are clutter ("no bullshit"). Naming keeps 0115's
+intent (the play screen does not explain itself) while matching what the user asked for since.
+
+## Consequences
+Supersedes ADR 0115 in part: tooltips that name are allowed in play; 0115's rule against explanations stands. Help
+sentences become a dim line under their row (each slice its own controls).
+
+## Alternatives considered
+Keep 0115 and remove the tooltips that are not its named exceptions (the review's alternative for Q3).
+
+## Sources
+The Fable UI and UX review of 2026-12-03 (`<storage>/ux-1203/`), FEAT.475, docs/current/ui-style.md section 7.

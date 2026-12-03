@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import task_index  # noqa: E402
+import trailers  # noqa: E402
 
 IDS = re.compile(r"(?<![\w.-])((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b")
 
@@ -40,13 +41,11 @@ def git(root: Path, *args: str) -> str:
 
 
 def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
-    """Per ticket id: the newest commit of base..head whose `Fixes:` trailer (or `key`'s) names it (git's own trailer
-    parsing)."""
-    log = git(root, "log", f"--format=%x01%H%x02%(trailers:key={key},valueonly,unfold)", f"{base}..{head}")
+    """Per ticket id: the newest commit of base..head whose `Fixes:` trailer (or `key`'s) names it (tools/trailers.py: every
+    trailing trailer paragraph, not only git's last one)."""
     found: dict[str, str] = {}
-    for entry in log.split("\x01")[1:]:
-        sha, values = entry.split("\x02", 1)
-        for ident in IDS.findall(values):
+    for sha, values in trailers.log(root, f"{base}..{head}", key):
+        for ident in IDS.findall(" ".join(values)):
             found.setdefault(ident, sha)  # the log runs newest first
     return found
 

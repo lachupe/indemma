@@ -6,7 +6,7 @@ extends RefCounted
 # stretch (canvas_items over the 1280 x 800 design size, aspect expand), which alone would draw the interface at
 # min(width / 1280, height / 800): 130 % in a 1040 px high window. UiScale sets the factor on top of it so that the
 # interface is drawn at total(): "auto" grows half as fast as the window past the design size (1 + 0.5 * (stretch - 1),
-# rounded to 5 %), a step is that share; neither goes past the stretch itself, so the interface never has less room
+# rounded down to 5 %), a step is that share; neither goes past the stretch itself, so the interface never has less room
 # than the design size (a 150 % step in a 1040 px window is held at 130 %). Below the design size the stretch shrinks
 # it as before. Nothing else sets a scale on the interface.
 
@@ -33,7 +33,7 @@ static func total(setting: StringName, window_size: Vector2) -> float:
 	if setting != &"auto" and String(setting).is_valid_int():
 		wanted = float(String(setting)) / 100.0
 	else:
-		wanted = roundf((1.0 + 0.5 * (most - 1.0)) * 20.0) / 20.0
+		wanted = floorf((1.0 + 0.5 * (most - 1.0)) * 20.0 + 0.001) / 20.0
 	return clampf(wanted, 0.5, most)
 
 ## The setting `root` is drawn at (DEFAULT before any apply()).

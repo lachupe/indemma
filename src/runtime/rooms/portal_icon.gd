@@ -132,6 +132,9 @@ var earthen: bool = false
 ## {"tint", "saturation"}, the palette of the room it stands by.
 ## The key of a shown record that holds the piece the bake picked for its way (BuildingFront.with_entrance()).
 const ENTRANCE_PIECE: String = "entrance_piece"
+## The key of a shown record that holds how tall the bake drew the way's piece near (its row's `tall`, bake/building_size.py near_size(),
+## BuildingFront.shown_of()): the piece stands that tall, no longer at its catalogue `entrance.tallest` (FIX.797 slice 2).
+const ENTRANCE_TALL: String = "entrance_tall"
 ## The icon's meta that names the way-in piece it draws (build_entrance()): a way-in model, which the game lays no foot of rock under.
 const ENTRANCE_META: StringName = &"entrance"
 
@@ -286,7 +289,7 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 	var look: String = EntranceModels.look_of_piece(piece)
 	var tower: bool = look in EntranceModels.TOWER_LOOKS
 	var tallest: float = tower_size(across, deep, levels, bool(record.get("inside", false))).y if tower \
-		else EntranceModels.tallest_of(piece)
+		else float(record.get(ENTRANCE_TALL, EntranceModels.tallest_of(piece)))
 	var aside: float = front_aside(record, across)
 	if look == "cave_door":
 		# A door into rock is no portal: the cave's mouth of rock stands round it (its hole left out), the door in its

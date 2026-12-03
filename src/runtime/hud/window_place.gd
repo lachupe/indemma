@@ -33,6 +33,8 @@ const SIZE_BUTTON: StringName = &"SizeButton"
 
 ## A window's meta: its size class (fit(), guide 8.2).
 const SIZE_CLASS: StringName = &"hud_window_class"
+## A window's meta: it folds a pane where narrow, so its least is the compact class's (fit()).
+const MAY_FOLD: StringName = &"hud_window_may_fold"
 ## The three size classes (docs/current/ui-style.md 8.2): least, preferred and most width, and the most share of the
 ## room's height the window may take. A window names its class (fit()); place() fits it; the content gives the height.
 const CLASSES: Dictionary[StringName, Dictionary] = {
@@ -43,9 +45,9 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 ## A list in a window shows at least this many rows (guide 8.3).
 const LEAST_ROWS: int = 6
 
-## The height of the band the loading line holds along the screen's bottom edge while it shows (guide 8.7), set by the
-## loading panel (set_bottom_band()), else 0. Windows before play stand above it.
-static var _bottom_band: float = 0.0
+## The root window's meta: the height of the band the loading line holds along the screen's bottom edge while it shows
+## (guide 8.7), set by the loading panel (set_bottom_band()). Windows before play stand above it.
+const BOTTOM_BAND: StringName = &"hud_bottom_band"
 
 var hud: Hud
 ## Every window taken in, in the order they came.
@@ -80,9 +82,13 @@ func take(panel: Control, blocking: bool) -> void:
 			panel.remove_meta(LARGE))
 	if panel.has_method(&"fit_room") or panel.has_meta(SIZE_CLASS):
 		add_size_button(panel)
-	panel.minimum_size_changed.connect(func() -> void:
-		if panel.visible:
-			place.call_deferred(panel))
+	# Once per frame however often its minimum moves, with a lap cap (LayoutOnce, FIX.818).
+	var placing := LayoutOnce.new(func() -> void:
+		if is_instance_valid(panel) and panel.visible:
+			place(panel), "window %s" % panel.name)
+	# Kept by the panel: a signal's Callable does not keep its object alive.
+	panel.set_meta(&"layout_once", placing)
+	panel.minimum_size_changed.connect(placing.request)
 	taken.append(panel)
 	hud.popup_layer.add_child(host)
 	if panel.visible:
@@ -92,9 +98,16 @@ func take(panel: Control, blocking: bool) -> void:
 ## and most, preferred where the room allows, the content giving the height up to the class's share of the room. The one
 ## way a window sizes itself: no window sets custom_minimum_size.x from a constant of its own
 ## (tests/test_hud_style_contract.py). Called once when the window is built; place() applies it at every placing.
-static func fit(panel: Control, size_class: StringName) -> void:
+##
+## `may_fold`: the window folds a pane where it is narrow (guide 8.5: details under the list below 720), so beside the
+## room panel it may narrow below its class's least, down to the compact class's least.
+static func fit(panel: Control, size_class: StringName, may_fold: bool = false) -> void:
 	assert(CLASSES.has(size_class), "WindowPlace.fit(%s): no size class %s" % [panel.name, size_class])
 	panel.set_meta(SIZE_CLASS, size_class)
+	if may_fold:
+		panel.set_meta(MAY_FOLD, true)
+	else:
+		panel.remove_meta(MAY_FOLD)
 	apply_class(panel, Vector2.ZERO)
 
 ## Gives `panel` its class's width for `room` (Vector2.ZERO: no room known yet, the preferred width): the preferred,
@@ -105,7 +118,8 @@ static func apply_class(panel: Control, room_size: Vector2) -> void:
 		return
 	var size_class: Dictionary = CLASSES[StringName(panel.get_meta(SIZE_CLASS))]
 	var preferred: float = float(size_class["preferred"])
-	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, float(size_class["least"]), preferred)
+	var least: float = float(CLASSES[&"compact"]["least"]) if panel.has_meta(MAY_FOLD) else float(size_class["least"])
+	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, least, preferred)
 	panel.custom_minimum_size.x = roundf(width)
 
 ## The width of `size_class` for `room_size` (apply_class()'s rule), for a window that lays out its parts by it.
@@ -116,11 +130,14 @@ static func class_width(size_class: StringName, room_size: Vector2) -> float:
 
 ## The loading line's band along the bottom edge while it shows, else 0 (guide 8.7).
 static func bottom_band() -> float:
-	return _bottom_band
+	var tree := Engine.get_main_loop() as SceneTree
+	return float(tree.root.get_meta(BOTTOM_BAND, 0.0)) if tree != null else 0.0
 
 ## Sets the band the loading line holds (its height plus its margin; 0 when it hides). The loading panel alone calls it.
 static func set_bottom_band(height: float) -> void:
-	_bottom_band = maxf(height, 0.0)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.root.set_meta(BOTTOM_BAND, maxf(height, 0.0))
 
 ## Lifts a window `by` pixels above the middle of its region (FEAT.220: the character windows stand above the loading
 ## panel along the bottom). Taken at the window's next placing.
