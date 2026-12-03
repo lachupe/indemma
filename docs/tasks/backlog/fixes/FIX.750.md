@@ -1,11 +1,11 @@
 ---
 id: "FIX.750"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UI Fixes (arch)"
+owner: "unassigned"
 stage: "user"
 stage_note: "verified 2026-12-02: hud_lower_right_smoke passes on main (25 checks), fix landed with fix/main-reds-1201 (UI Fixes)"
 proven: "2ee3a12a30ec 2026-12-02 hud_lower_right_smoke,quiet_looks_smoke"

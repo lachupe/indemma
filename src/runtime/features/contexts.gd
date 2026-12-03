@@ -495,10 +495,10 @@ class UiContext extends RefCounted:
 		if _end_peek.is_valid():
 			_end_peek.call()
 
-	## The collector was turned on or off: the explorer says so in the transcript.
-	func collecting_changed(on: bool) -> void:
+	## The collector's mode was changed (Collector.MODES): the explorer says so in the transcript.
+	func collecting_changed(mode: String) -> void:
 		if _collecting_changed.is_valid():
-			_collecting_changed.call(on)
+			_collecting_changed.call(mode)
 
 ## The one way a feature sends a command to MUME.
 class Commands extends RefCounted:

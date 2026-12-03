@@ -120,7 +120,7 @@ func run() -> void:
 	var popup: ExaminePopup = app.examine_popup
 	var collector: Collector = app.collector
 	var console: ConsolePanel = app.console
-	check(not collector.enabled, "the collector is off in a test run; its looks are asked by hand here")
+	check(not collector.active(), "the collector is off in a test run; its looks are asked by hand here")
 	link.feed([ProtocolFrames.char_name("Tester")])
 	link.feed([ProtocolFrames.char_vitals({"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "position": "standing"})])
 	app.navigator.confirm_room("1", true)

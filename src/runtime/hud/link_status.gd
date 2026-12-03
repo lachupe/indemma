@@ -16,6 +16,20 @@ extends HBoxContainer
 #     ● Watching                    warm: another window drives; this one only watches
 #     ● Connected · rented          the away word (MMapper's `game`) after it
 #
+# With the built-in core (FEAT.465; the user, 2026-12-02: "In case of internal mmapper, may be we should add link to
+# mume quality instead ... i'd add packetloss always to the text. Connected 28ms and 3%") the mark speaks of MUME:
+#
+#     ● MUME connecting             dim
+#     ● MUME disconnected           brick
+#     ● Connected 28ms and 3%       ping's average and the loss over the last minute (LinkQuality), always both;
+#                                   moss under 150 ms and 2 %, warm up to 300 ms or 10 %, brick beyond; before the
+#                                   first sample just "Connected"
+#     ● Connected · ping blocked    ping missing or not permitted here: said so, never 100 % loss
+#
+# The tooltip has the quality line ("ping 28 ms ±3 (min 25, max 32) · loss 3% · mume.org (TLS)") with either side; with a
+# separate MMapper the words stay MMapper's and the quality is only in the tooltip. The quality is LinkQuality's (the
+# fact link.quality); this mark only shows it, and tells it when the link to MUME is up (show_state()).
+#
 # "Connected" and "Watching" are the roles in the player's words (FIX.454, decided by Fable 2026-11-12, user asleep):
 # MMapper's "driving" and "observing" are its own.
 #
@@ -51,6 +65,8 @@ var side: String = "MMapper":
 	set(value):
 		side = value
 		refresh()
+## The link to MUME's quality (FEAT.465): its one owner, which pings only while the link to MUME is up.
+var quality := LinkQuality.new()
 
 func _init() -> void:
 	name = "LinkStatus"
@@ -66,7 +82,18 @@ func _init() -> void:
 	dot.text = "●"
 	words.clip_text = true
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(quality)
+	quality.changed.connect(refresh)
 	refresh()
+
+## The transport the link uses: its side's name, and the host the quality is measured to.
+func use(transport: LinkTransport) -> void:
+	quality.aim(transport)
+	side = side_of(transport)
+
+## Whether the link is to the built-in core, whose mark speaks of MUME.
+func embedded() -> bool:
+	return side != "MMapper"
 
 ## The link's state (MumeLink: disconnected, connecting, connected), MUME's state as MMapper reports it, this window's
 ## role (driving, observing) and the away word ("rented", "" while playing); an error goes to the hint.
@@ -78,6 +105,7 @@ func show_state(link: String, mume: String = "", window_role: String = "", away_
 	role = window_role
 	away = away_word
 	KeyHints.set_hint(self, error)
+	quality.live = link == "connected" and mume == "connected"
 	refresh()
 
 ## What the start window's look at MMapper's port found: "probing", "ready" or "absent".
@@ -94,21 +122,29 @@ func reading() -> Array:
 	if link_state == "disconnected" and PROBE_WORDS.has(probe):
 		return PROBE_WORDS[probe]
 	if link_state != "connected":
-		return [side + " " + (link_state if not link_state.is_empty() else "disconnected"), &"danger" if link_state != "connecting" else &"text_dim"]
+		return [("MUME" if embedded() else side) + " " + (link_state if not link_state.is_empty() else "disconnected"),
+			&"danger" if link_state != "connecting" else &"text_dim"]
 	if not upstream.is_empty() and upstream != "connected":
-		return ["MUME " + upstream, &"warning"]
+		return ["MUME " + upstream, &"warning" if not embedded() or upstream != "connecting" else &"text_dim"]
 	if role.is_empty():
-		return [side + " connected", &"text_dim"]
+		return ["MUME connecting", &"text_dim"] if embedded() else [side + " connected", &"text_dim"]
 	var said: String = str(ROLE_WORDS.get(role, role.capitalize()))
-	if side != "MMapper":
-		said = side + " · " + said
+	var ink: StringName = &"good" if role == "driving" else &"warning"
+	if embedded():
+		if quality.blocked():
+			said += " · ping blocked"
+		elif quality.measured():
+			said += " " + quality.short()
+			if role == "driving":
+				ink = quality.band()
 	if not away.is_empty():
 		said += " · " + away
-	return [said, &"good" if role == "driving" else &"warning"]
+	return [said, ink]
 
 func refresh() -> void:
 	var now: Array = reading()
 	words.text = str(now[0])
+	tooltip_text = quality.line()
 	# Give the top status row the full reading's width despite the label's clipping policy.
 	var font: Font = words.get_theme_font("font")
 	var font_size: int = words.get_theme_font_size("font_size")

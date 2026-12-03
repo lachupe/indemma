@@ -132,6 +132,26 @@ class Cut(unittest.TestCase):
             whole = mesh.build(StoreyField(cave("up", kind), 0))
             self.assertIsNotNone(ceiling_over(whole, cx + e, -(cy + n)), kind)       # and without the cut the rock is over it
 
+    def test_a_way_ups_lining_stands_in_no_part_the_map_view_draws(self):
+        """The map camera draws floor, walls, rim, cap and bed: nothing of them stands over the cap round a way up's lining (a half cylinder
+        hanging in the air); the lining is inside-only (walls_high)."""
+        p = cave("up", "ladder")
+        f = StoreyField(p, 0)
+        parts = step.storey_parts(f, p, 0)
+        self.assertIn("walls_high", parts)
+        cx, cy = p.rooms["1"].centre
+        e, n = p.way_spots[("1", "up")]["at"]
+        near = lambda v: (np.hypot(v[:, 0] - (cx + e), v[:, 2] + (cy + n)) < 3.0)
+        cv = parts["cap"][0]
+        wide = np.hypot(cv[:, 0] - (cx + e), cv[:, 2] + (cy + n)) < 8.0
+        cap_top = float(cv[wide, 1].max())      # the cap round the opening (it is cut over it)
+        for name in ("floor", "walls", "rim", "cap", "bed"):
+            if name in parts:
+                v = parts[name][0]
+                if near(v).any():
+                    self.assertLessEqual(float(v[near(v), 1].max()), cap_top + 0.1, name)
+        self.assertGreater(float(parts["walls_high"][0][near(parts["walls_high"][0]), 1].max()), cap_top - 3.0)
+
     def test_an_opening_is_round_and_lined_so_no_void_shows(self):
         """FIX.779/780: an opening's corners are rounded and its edge wanders; a lining of rock faces in round it and a lid at its far end
         faces back toward the room, for a way down and a way up."""

@@ -606,10 +606,10 @@ func fight_keys(link: OfflineLink) -> void:
 	app.combat.targets.select(-1)
 	for code: Key in [KEY_F5, KEY_F6, KEY_F7, KEY_F8, KEY_F10, KEY_F11]:
 		var free_before: int = link.sent.size()
-		var state: Array = [app.console.expanded, app.window.grid_enabled, app.editor.enabled, app.mob_panel.visible, app.collector.enabled]
+		var state: Array = [app.console.expanded, app.window.grid_enabled, app.editor.enabled, app.mob_panel.visible, app.collector.active()]
 		await send(code, 0)
 		check(link.sent.size() == free_before and state == [app.console.expanded, app.window.grid_enabled, app.editor.enabled,
-			app.mob_panel.visible, app.collector.enabled], "%s is free: nothing sent, nothing switched" % OS.get_keycode_string(code))
+			app.mob_panel.visible, app.collector.active()], "%s is free: nothing sent, nothing switched" % OS.get_keycode_string(code))
 	await space_keys(link)
 	await target_keys(link)
 
