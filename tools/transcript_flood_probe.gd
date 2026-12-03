@@ -8,7 +8,7 @@ extends SceneTree
 #
 #   tools/godot_slot.sh tools/headless_gpu_run.sh --out=<storage>/flood/run --gpu=auto --display=xvfb \
 #       --size=1920x1080 --done='^FLOOD done' -- --script res://tools/transcript_flood_probe.gd -- \
-#       --map=$(tools/store_paths.py map) [--rate=200] [--seconds=60] [--sizes=today,full] [--json=PATH]
+#       --map=$(tools/store_paths.py map) [--rate=200] [--seconds=60] [--sizes=today,full] [--scrollback=1000] [--json=PATH]
 #
 # For each size: `idle` (5 s, nothing arriving: the frame's floor) and `flood` (--seconds at --rate lines a second:
 # combat rounds ending in a prompt with a go-ahead, a flee and the next room's description, tells and group tells,
@@ -62,8 +62,8 @@ func run() -> void:
 		if window == null or (window.pending.is_empty() and window.retiring.is_empty()):
 			if frame > 120:
 				break
-	# The Main transcript, as transcript mode shows it, with the shipped scrollback.
-	console.scrollback_lines = ConsolePanel.SCROLLBACK_LINES
+	# The Main transcript, as transcript mode shows it, with the shipped scrollback (--scrollback=N for another setting).
+	console.scrollback_lines = int(HeadlessWorld.argument("scrollback", str(ConsolePanel.SCROLLBACK_LINES)))
 	console.use_log(false)
 	console.show_channel("main")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
