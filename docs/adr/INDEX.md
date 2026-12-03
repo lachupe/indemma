@@ -231,7 +231,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0003 — Nature has no straight lines; the land itself is the cliff](0003-no-straight-lines-in-nature.md) · accepted · art, land, sides
 - [0011 — Discovery hides everything not yet discovered](0011-discovery-hides-undiscovered.md) · accepted · discovery, ui
 - [0012 — Muted, earthy Tolkien art that keeps the map readable](0012-muted-tolkien-art.md) · accepted · art
-- [0016 — No window or dialog covers the room info panel](0016-room-info-panel-never-covered.md) · accepted · ui, hud
+- [0016 — No window or dialog covers the room info panel](0016-room-info-panel-never-covered.md) · superseded by 0229 · ui, hud
 - [0031 — Mobile on integrated GPUs, Forward+ on discrete; Compatibility is a fallback, not a target](0031-renderer-by-gpu.md) · accepted · rendering, performance
 - [0069 — A landscape camera and a distance dial, measured from the figure](0069-landscape-camera-and-distance-dial.md) · accepted · camera, scale, dial, rendering
 - [0075 — References come from Tolkien's text, the Jackson films, fan art and games; never Rings of Power](0075-tolkien-sources-not-rings-of-power.md) · accepted · art, references
@@ -257,12 +257,13 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0166 — In the Blue Mountains halls the great cavern and its pool are rough natural rock; every other walled room is dwarven](0166-gabil-felak-rough-natural-rock-rest-of-the-halls-dwarven.md) · accepted · walls, kits, culture, blue-mountains, caves
 - [0184 — Game messages: one place table decides where each is shown; the community timer tables may be copied as they are](0184-game-messages-one-place-table-and-community-effect-timings.md) · accepted · hud, ui, protocol
 - [0191 — Effects split: troubles in a right-edge column that grows upward, good effects in the row under the portrait](0191-effects-split-troubles-in-a-right-edge-column-that-grows-upward-good-e.md) · accepted · hud, ui
-- [0194 — Windows have a small and a large size: small fits beside the room info, large may cover it](0194-windows-have-a-small-and-a-large-size-small-fits-beside-the-room-info.md) · accepted · ui, hud
+- [0194 — Windows have a small and a large size: small fits beside the room info, large may cover it](0194-windows-have-a-small-and-a-large-size-small-fits-beside-the-room-info.md) · superseded by 0229 · ui, hud
 - [0195 — Windows use a larger type scale than the in-play HUD](0195-windows-use-a-larger-type-scale-than-the-in-play-hud.md) · accepted; numbers superseded by 0224 · ui, hud
 - [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
 - [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
 - [0226 — Tooltips in play name things; they never explain](0226-tooltips-name-never-explain.md) · accepted; amended 2026-12-03 (game-information hovers explain) · ui, hud
 - [0227 — One highlight for everything pressable; the character list's columns; the loading bar is one line](0227-one-highlight-character-list-columns-one-loading-line.md) · accepted · ui, hud
+- [0229 — Windows take the area up to the player's frame; the inventory fills most of it](0229-windows-take-the-area-up-to-the-player-frame.md) · accepted · ui, hud
 
 ## By tag
 
@@ -308,7 +309,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216
-- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227
+- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0229
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
@@ -365,7 +366,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0229
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218

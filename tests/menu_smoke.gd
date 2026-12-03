@@ -556,15 +556,15 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var hints: OptionButton = settings.controls.get(&"game.hints.never") as OptionButton
 	check(hints != null and hints.get_item_text(hints.selected) == KeyHints.hold_name(app.hud.hints.hold_seconds),
 		"the Key hints drop-down shows the hold in use")
-	# Never over the room info panel: the window is the HUD's free region beside it.
+	# In the window area (ADR 0229): right of the player's frame, never over its HP bars.
 	var area: Rect2 = app.hud.settings_region()
 	# In the free region from its top, at the Workspace width (the UX review's ST1).
 	var shown: Rect2 = settings.get_rect()
 	check(shown.position.is_equal_approx(area.position) and shown.size.x <= area.size.x + 0.5 and shown.size.y <= area.size.y + 0.5,
 		"the window stands in the free region, from its top: %s" % shown)
-	check(area.size.y >= app.hud.full_dialog_region().size.y and is_equal_approx(area.end.y, app.hud.screen.y - Hud.MARGIN),
-		"down over the lower panels to the screen's bottom (2026-10-21): %s" % area)
-	check(not app.hud.info.visible or not settings.get_rect().intersects(app.hud.info.get_rect()), "never over the room info panel")
+	check(area.size.y >= app.hud.full_dialog_region().size.y and is_equal_approx(area.end.y, app.hud.window_floor() - Hud.MARGIN),
+		"down over the lower panels to the window area's floor (2026-10-21; ADR 0229: above the action bar): %s" % area)
+	check(not app.hud.frame.visible or not settings.get_rect().intersects(app.hud.frame.get_rect()), "never over the player's frame (ADR 0229)")
 	settings.close()
 	await settle(1)
 

@@ -9,6 +9,10 @@
   "own_width": 12,
   "tooltip_sentence": 2
  },
+ "defaults": {
+  "what": "Window feet that offer a choice besides their dismiss and do not mark their default (ADR 0227, amended by the user 2026-12-03; tests/window_frame_smoke.gd). Only falls.",
+  "unmarked": 0
+ },
  "tooltips": {
   "icon_only_unnamed": 90,
   "disabled_unexplained": 9

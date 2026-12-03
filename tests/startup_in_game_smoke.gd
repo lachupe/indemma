@@ -13,11 +13,17 @@ extends "res://tests/test_support.gd"
 #   - FEAT.195: `game` "void" keeps the world and the HUD, the room panel and the pill say the void, tells keep floating;
 #     the next "playing" is back; a drop to the menu veils it and clears the stale tells;
 #   - FEAT.237: a real run with no start window (--no-profile) is logged in once MMapper speaks, and gated the same;
-#   - a run with no start window (a test, --profile=) is in from the start.
+#   - a run with no start window (a test, --profile=) is in from the start;
+#   - with the loading line showing in play (1280x800, 1280x1040): at most 560 wide, its band reported, over no part of
+#     the action block or the lower right; every window (and a 24-row Characters window) clear of it and of the minimap,
+#     inside the window area (ADR 0229: right of the HP bars, above the action bar) and off the player's frame; the
+#     inventory fills most of the area.
 #
 #   ./run.sh --headless --script tests/startup_in_game_smoke.gd
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
+const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
+const WindowFrameSmoke = preload("res://tests/window_frame_smoke.gd")
 
 var app: Node3D
 var link: OfflineLink
@@ -192,4 +198,102 @@ func run() -> void:
 		panel.visible = false
 		start.phase = "offline"
 		start.offline_screen.close()
+
+	# -- 2026-12-03 (the verdict on the UI package: the in-play line lay over the Characters window's rows and over the
+	# action bar; windows stood under the minimap): with the line showing in play, it covers no window, no part of the
+	# action block or the lower right, and no window stands on the minimap --
+	start.open_start()
+	start.screen.offline_button.pressed.emit()
+	await settle()
+	start.offline_screen.play_button.pressed.emit()
+	await settle(4)
+	check(start.in_game and drawn(hud), "in play again for the loading line's rule")
+	var line_panel: LoadingPanel = app.loading_panel
+	var settling := StartupMonitor.new()
+	settling.log_path = ""
+	settling.start_run("x.xml")
+	settling.begin("map")
+	settling.end("map")
+	check(not settling.may_open_view() and settling.may_open_view(), "the view asked for and opened")
+	settling.end("view")
+	settling.note_frame(16.0)
+	line_panel.bind(settling)
+	for window: Vector2i in [Vector2i(1280, 800), Vector2i(1280, 1040)]:
+		root.size = window
+		await settle(4)
+		check(line_panel.visible and line_panel.in_play() and line_panel.title.text.begins_with("Settling"),
+			"%s: the line shows, in play: %s" % [window, line_panel.title.text])
+		var line: Rect2 = line_panel.get_global_rect()
+		check(line.size.x <= LoadingPanel.IN_PLAY_WIDTH + 1.0, "%s: in play the line is at most %d wide: %s"
+			% [window, LoadingPanel.IN_PLAY_WIDTH, line])
+		check(WindowPlace.bottom_band() >= root.get_visible_rect().size.y - line.position.y - 1.0,
+			"%s: in play too the line reports its band to the windows: %s, line %s" % [window, WindowPlace.bottom_band(), line])
+		for part: Control in [hud.fight_row, hud.bars, hud.system, hud.stats]:
+			check(not part.is_visible_in_tree() or not line.intersects(part.get_global_rect()),
+				"%s: in play the line covers no part of the action block or the lower right: %s over %s %s"
+				% [window, line, part.name, part.get_global_rect()])
+		var map: Rect2 = hud.shown_map()
+		check(map.has_area(), "%s: the minimap shows" % window)
+		check(not hud.full_dialog_region(Vector2(700.0, 0.0)).intersects(map),
+			"%s: the examine card's region keeps clear of the minimap: %s" % [window, hud.full_dialog_region(Vector2(700.0, 0.0))])
+		# ADR 0229 (the user, 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
+		# avatars HP bars."): the window area, right of the player's frame, under the menu's row, above the action bar,
+		# the lower right and the line; the inventory fills most of it.
+		var hp: Rect2 = hud.frame.get_global_rect()
+		check(hud.frame.is_visible_in_tree() and hp.has_area(), "%s: the player's frame shows" % window)
+		var left: float = hud.window_left()
+		var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
+		check(left >= hp.end.x and hud.window_floor() <= line.position.y and hud.window_floor() <= hud.bars.get_global_rect().position.y,
+			"%s: the window area starts right of the HP bars and ends above the line and the action bar: %s" % [window, area])
+		var sheet_pages: Array = hud.sheet.pages
+		var inventory_at: int = sheet_pages.find_custom(func(page: Dictionary) -> bool: return page["title"] == "Inventory")
+		check(inventory_at >= 0, "%s: the inventory is a page of the sheet" % window)
+		if inventory_at >= 0:
+			hud.sheet.choose(inventory_at)
+			await settle(4)
+			var held: Rect2 = hud.sheet.get_global_rect()
+			var free: float = area.get_area() - area.intersection(map).get_area()
+			check(hud.sheet.visible and area.grow(1.0).encloses(held) and not held.intersects(hp) and not held.intersects(map)
+				and not held.intersects(line), "%s: the inventory stands in the window area, off the HP bars, the minimap and the line: %s"
+				% [window, held])
+			check(held.get_area() >= 0.6 * free, "%s: the inventory takes most of the window area: %.0f of %.0f px²"
+				% [window, held.get_area(), free])
+			hud.sheet.close_shown()
+			await settle(2)
+		for made: Control in made_windows():
+			made.visible = false
+			hud.add_popup(made)
+			made.show()
+			if made.name == "account_long":
+				made.set("viewing", true)
+				made.call("update_visible")
+			await settle(2)
+			var rect: Rect2 = made.get_global_rect()
+			check(not rect.intersects(line), "%s: %s stands clear of the loading line in play: %s, line %s" % [window, made.name, rect, line])
+			check(not rect.intersects(map), "%s: %s stands clear of the minimap: %s, minimap %s" % [window, made.name, rect, map])
+			check(area.grow(1.0).encloses(rect) and not rect.intersects(hp),
+				"%s: %s stands in the window area, off the HP bars: %s, area %s, frame %s" % [window, made.name, rect, area, hp])
+			made.hide()
+			hud.windows.taken.erase(made)
+			made.get_parent().queue_free()
+	line_panel.bind(app.startup)
 	end_test(0)
+
+## Every window (WindowFrameSmoke.window_scripts()) made bare, and a Characters window with a 24-row list, in viewing.
+func made_windows() -> Array[Control]:
+	var windows: Array[Control] = []
+	for path: String in WindowFrameSmoke.window_scripts():
+		var script := load(path) as GDScript
+		var made := script.new() as Control if script != null and script.can_instantiate() else null
+		if made != null:
+			made.name = path.get_file().get_basename()
+			windows.append(made)
+	var account: Control = AccountScreenScript.new()
+	account.name = "account_long"
+	var long_list: Array = []
+	for index: int in range(24):
+		long_list.append({"name": "Character%d" % index, "lvl": "W%d" % (20 + index), "logon": "%d days" % index,
+			"area": "Valinor", "rent": "free", "delete": "never" if index % 3 else "retired"})
+	account.set("chars", {"account": "a", "chars": long_list})
+	windows.append(account)
+	return windows

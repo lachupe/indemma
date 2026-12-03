@@ -19,6 +19,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/account_screen_smoke.gd
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
+const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
 
 const CHARS: Dictionary = {"account": "dmitry", "chars": [
 	{"name": "Porien", "lvl": "Mc", "logon": "8 days", "playing": false, "area": "Valinor", "rent": "free", "delete": "never"},
@@ -183,6 +184,19 @@ func run() -> void:
 	await settle()
 	check(sent_count("list") == 1, "and not again when the state repeats")
 
+	# -- "retired" is MUME's own word in its Delete column, a rent state of a character that still plays (the live list
+	# of 2026-12-03: every character read it); "13 days" is the time until MUME deletes an idle character. A mixed list --
+	var mixed: Array[Dictionary] = [{"name": "Never", "delete": "never"}, {"name": "Gone", "delete": "retired"},
+		{"name": "Idle", "delete": "13 days"}, {"name": "Months", "delete": "11 mths"}, {"name": "Blank"},
+		{"name": "Playing", "delete": "retired", "playing": true}, {"name": "Upper", "delete": " Retired "}]
+	var marked: Array = mixed.filter(func(entry: Dictionary) -> bool: return AccountScreenScript.retired(entry)) \
+		.map(func(entry: Dictionary) -> String: return str(entry["name"]))
+	check(marked == ["Gone", "Upper"], "only MUME's \"retired\" reads retired, never a time or a character in the game: %s" % [marked])
+	check(AccountScreenScript.deletion(mixed[2]) == "13 days" and AccountScreenScript.deletion(mixed[0]).is_empty()
+		and AccountScreenScript.deletion(mixed[1]).is_empty(), "a time in the Delete column is when MUME deletes the idle character")
+	check(AccountScreenScript.delete_words(mixed[2]) == "in 13 days" and AccountScreenScript.delete_words(mixed[1]) == "retired"
+		and AccountScreenScript.delete_words(mixed[4]) == "—", "the pane says MUME's Delete column as MUME does")
+
 	# -- The rows --
 	link.feed([["MMapper.Account.Chars", CHARS]])
 	await settle()
@@ -198,8 +212,8 @@ func run() -> void:
 	check(all.contains("Warrior 40") and all.contains("● in the game") and all.contains("Orc"),
 		"Gjurza's class and level and race, marked in the game")
 	var order: Array = (screen.get("row_panels") as Dictionary).keys()
-	check(order.back() == "Azazello" and ((screen.get("row_panels") as Dictionary)["Azazello"] as ListRow).state == &"text_dim",
-		"the retired character last and dimmed (Q5): %s" % [order])
+	check(order == ["Porien", "Azazello", "Gjurza"] and ((screen.get("row_panels") as Dictionary)["Azazello"] as ListRow).state != &"text_dim",
+		"MUME's order kept, its \"retired\" neither sorted last nor dimmed (a rent state, 2026-12-03): %s" % [order])
 	for row: Node in rows.get_children():
 		check(row is ListRow and (row as Control).custom_minimum_size.y == HudStyle.LIST_ROW, "every row is a ListRow at the list's height")
 	check(all.contains("Porien") and all.contains("Mc"), "Porien's row keeps MUME's own Lvl letters")
@@ -210,7 +224,7 @@ func run() -> void:
 	screen.call("select", "Azazello")
 	var details: String = str(screen.call("details_text"))
 	check(not play.disabled and play.text == "Play Azazello" and details.contains("Orc") and details.contains("Where: DolGldr")
-		and details.contains("Last on: 7 mths") and details.contains("Retired: yes"),
+		and details.contains("Last on: 7 mths") and details.contains("Delete: retired"),
 		"the others' on, one Play naming it, and the details pane has race, where, last on, retired: %s" % details)
 	var pane: Control = screen.get("details_pane")
 	var listed: Control = rows.get_parent().get_parent()

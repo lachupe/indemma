@@ -24,8 +24,8 @@ that every control, window and line of text must pass:
 5. **It is the same everywhere.** One row, one button, one frame, one separator, one tooltip; a second look is a bug.
 
 Standing choices that win over this page ([decisions](../decisions/current-project-decisions.md),
-[HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; no window covers the room
-info panel at its small size, the large map (M) and a window made large by the player excepted (ADR 0016, 0194); the
+[HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; every window stands in
+the window area right of the player's frame and its HP bars, which it never covers (ADR 0229, superseding 0016 and 0194); the
 Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay; effects are split by ADR 0191; letter keys are
 for play (ADR 0117). Three older choices met the user's words of 2026-12-03 and were decided anew (section 16): tooltips in play (ADR 0226
 supersedes ADR 0115 in part), the windows' larger type (ADR 0224 supersedes ADR 0195's numbers), and the interface
@@ -159,9 +159,16 @@ groups inside a window have no frame of their own.
 
 ## 5. Buttons and their states
 
-The user, 2026-12-03: "I liked buttons highlights for example." The highlight is the rule (ADR 0227: the brass edge
-round a framed button under the pointer, read as the one the user meant): every pressable thing has the same five
-states, drawn the same way, with no exception by window.
+The user, 2026-12-03: "I liked buttons highlights for example.", and later the same day: "I actually was talking
+about one change previous review introduced - highlighting "default" or "agreeable" choice" (ADR 0227, amended). The
+highlight the user meant is the **default mark**: the standing 1 px `focus` edge on a dialog's default or agreeable
+choice (Play online, Play Idwar, Rent and log off, Buy, Practise, Continue, Save), shown at rest, before the pointer
+comes. Every window and dialog with such a choice marks it, and only through `HudStyle.set_role(button, &"primary")`
+(or `HudStyle.window_button(..., &"primary")`): the `WindowPrimary` theme variation draws it; no window copies the
+look. A disabled default keeps a faint edge (the edge at half strength), so the default still reads while it waits
+for its input. `tests/window_frame_smoke.gd` counts the windows whose default is not marked; the ceiling
+("defaults" in `tests/hud_style_ratchet.json`) only falls. The hover (5.1) stays as Fable decided: every pressable
+thing has the same five states, drawn the same way, with no exception by window.
 
 5.1 **States** (all kinds; the kind only sets the resting look):
 
@@ -265,8 +272,7 @@ the one marker the checks read (`HudStyle.GAME_INFO`); a plain control never use
 ## 8. Windows
 
 8.1 **One frame** (`HudStyle.window_ground()`, `window_head()`, `window_foot()`): `surface_window` ground, 1 px
-`outline`, radius 4, margin 12. Head: title (WINDOW, `title`) left, head actions, the size button where there are two
-sizes, "×" right in a 28 x 28 hit; a rule under it. Body. A rule, then the foot: the receipt left, buttons right
+`outline`, radius 4, margin 12. Head: title (WINDOW, `title`) left, head actions, "×" right in a 28 x 28 hit; a rule under it. Body. A rule, then the foot: the receipt left, buttons right
 (5.4). No "Close" button elsewhere. Tabs are a TabBar in the head row or directly under it, never a second window
 title. Step screens whose dismiss is navigation keep that word in the foot and have no "×".
 
@@ -286,9 +292,11 @@ content, between the class's least and most; then clamped to its region. A body 
 (`HudStyle.scroll_body()`), head and foot staying; a window never scrolls sideways. A list shows at least 6 rows and
 at most what fits; it does not reserve height for rows it does not have.
 
-8.4 **A window never covers what the player needs:** in play, the room info panel (ADR 0016), the command row and
-the vitals; before a character is in, another window's rows or its primary button. Windows stand in
-`Hud.dialog_region()`; small beside the room panel, large by the size button (ADR 0194).
+8.4 **A window never covers what the player needs:** in play, the player's frame with its HP bars, the action bar,
+the lower right, the minimap and the loading line; before a character is in, another window's rows or its primary
+button. Windows stand in the one window area (ADR 0229, the user 2026-12-03: "Let inventory dialog take more space.
+Allow all dialogs to take space up to avatars HP bars."): `Hud.window_area()`, through `Hud.dialog_region()`; it may
+cover the room info panel. The sheet (the inventory) fills the larger side of it (`Hud.largest_area()`).
 
 8.5 **Details stand to the right** of the list they describe wherever the window is at least 720 wide (the user,
 2026-12-03: "Info for character appears BELOW, while there is plenty of space to the right"): list pane, a vertical
@@ -301,10 +309,12 @@ over it.
 8.7 **The loading panel's place** (the user, 2026-12-03: "The window is covered by shader loading status. Shader
 loading may be wider, take less vertical space"): one line at the very bottom edge of the screen, full width less 12
 either side, 28 high: `[title · percent] [bar, expanding] [what is compiling, dim] [seconds] [Details]`. It is not a
-window and never stands over one: windows before play are placed in the screen less that 40 px band
-(the panel reports it with `WindowPlace.set_bottom_band()`; `WindowPlace.large_region()` subtracts
-`WindowPlace.bottom_band()`). In play ("Settling · you can move") it is the same one line, at most 560 wide, over the
-action block, gone 4 s after it is ready (ADR 0227). Details opens the step list upward as its own
+window and never stands over one. In play ("Settling · you can move") it is the same one line, at most 560 wide, over
+the action block (never over the bar or the lower right), gone 4 s after it is ready (ADR 0227); which form shows is
+`LoadingPanel.in_play()`, decided again at every placing. In both forms it reports its band, from its top to the
+bottom edge (`WindowPlace.set_bottom_band()`), and every window region stops above it (`Hud.window_floor()`): no
+window lies under the line, before play or in play (the verdict of 2026-12-03). Window regions also keep clear of the
+minimap (`Hud.clear_of_map()`: left of it where the window fits, else from under its foot). Details opens the step list upward as its own
 Compact window in the middle, on request only. Why a step is slow is one dim line inside Details, not on the bar.
 With ADR 0209's logo screen the same bar is the logo screen's bar; there is one bar, not two.
 
@@ -469,7 +479,7 @@ stays as it was while its action is pending. tests/action_receipt_smoke.gd holds
 carried list, in every size, tab and state (the user, 2026-12-03: "I wanted character silhoute to always be there");
 dragging onto the doll wears, off it removes. A narrow sheet shrinks both columns to their least widths
 (`InventoryWindow.DOLL_LEAST`, `CARRIED_LEAST`; the list's tool rows wrap); narrower still the sheet runs on over the
-minimap, never over the room info panel. FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
+minimap, never over the player's frame (ADR 0229). FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
 it goes: the chooser's title names the item, its line "item → destination", its button Wear here, Move here, Pour here
 or Give N; Get all names its count and container ("Get all 5 from Pouch"), Grab all its count; Cancel remaining names
 the steps left, in `warning`, apart from the sheet's "×". The character sheet leads with name, level, class and vitals,
@@ -479,7 +489,8 @@ names those parts. tests/inventory_layout_smoke.gd holds it.
 ## 15. Tests that hold it
 
 `tests/window_frame_smoke.gd` (8.1), `tests/window_fit_smoke.gd` and `tests/window_region_smoke.gd` (8.2-8.4, 8.7:
-no window's rows or primary under the loading band), `tests/hud_targets_smoke.gd` (5.7), `tests/hud_corners_smoke.gd`
+no window's rows or primary under the loading band), `tests/startup_in_game_smoke.gd` (8.7 in play: no window under
+the line or on the minimap, the line over no part of the action block), `tests/hud_targets_smoke.gd` (5.7), `tests/hud_corners_smoke.gd`
 (13), `tests/action_receipt_smoke.gd` (6.2), `tests/inventory_layout_smoke.gd` (the doll always shown),
 `tests/tooltips_smoke.gd` *(new, 7.4)*, `tests/list_row_smoke.gd` *(new, 9.1-9.3: every list window's rows come from
 the one component, one row preselected)*, `tests/test_hud_style_contract.py` *(new, ratchets to 0: colour literals,
@@ -497,6 +508,6 @@ them, and each stands in FEAT.475's "Question for the user" until the user has l
 | Q1 the windows' type | one step over the HUD: 16 / 14 / 13 / 12 / 11, list rows at the controls' size | [0224](../adr/0224-windows-type-one-step-over-the-hud.md) (supersedes 0195's numbers) |
 | Q2 a UI scale setting | yes, Auto (half as fast as the window) by default, steps 85-150 % | [0225](../adr/0225-one-ui-scale-setting-auto-grows-half-as-fast.md) |
 | Q3 tooltips in play | allowed, to name only (7.2); never help | [0226](../adr/0226-tooltips-name-never-explain.md) (supersedes 0115 in part) |
-| Q4 which highlight | the brass edge with brass words, on everything pressable (5.1) | [0227](../adr/0227-one-highlight-character-list-columns-one-loading-line.md) |
-| Q5 the character list's columns | Name, Class and level, Race, Last on, Status; "retired" dim, sorted last | 0227 |
+| Q4 which highlight | the default mark: the primary's standing `focus` edge on every dialog's default (5 intro; amended by the user 2026-12-03); the hover as 5.1 | [0227](../adr/0227-one-highlight-character-list-columns-one-loading-line.md) |
+| Q5 the character list's columns | Name, Class and level, Race, Last on, Status; MUME's "retired" shown as its word, not dimmed or sorted last (a rent state; read again 2026-12-03) | [0227](../adr/0227-one-highlight-character-list-columns-one-loading-line.md) |
 | Q6 the loading bar in play | one line, 560 wide over the action block, gone 4 s after ready | 0227 |

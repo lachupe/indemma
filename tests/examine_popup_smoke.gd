@@ -251,8 +251,8 @@ func run() -> void:
 	await click(hud.free_rect.end - Vector2(30.0, 30.0))
 	check(popup.up(), "a click outside does not put it away")
 	var region: Rect2 = hud.full_dialog_region()
-	check(not popup.card.get_global_rect().intersects(hud.info.get_global_rect()) and popup.card.get_global_rect().position.x >= region.position.x - 1.0,
-		"it stands beside the room info panel, never over it: %s / %s" % [popup.card.get_global_rect(), hud.info.get_global_rect()])
+	check(not popup.card.get_global_rect().intersects(hud.frame.get_global_rect()) and popup.card.get_global_rect().position.x >= region.position.x - 1.0,
+		"it stands in the window area, never over the player's frame (ADR 0229): %s / %s" % [popup.card.get_global_rect(), hud.frame.get_global_rect()])
 	var rows: Array[Control] = []
 	for row: Node in popup.gear.get_children():
 		if row is ExaminePopup.TipRow:

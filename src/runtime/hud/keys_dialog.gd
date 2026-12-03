@@ -207,7 +207,8 @@ func editor_rows() -> VBoxContainer:
 	rows.add_child(edit)
 	for pair: Array in [[new_button, "New binding", new_entry], [save_button, "Save", save_entry], [remove_button, "Unbind", remove_entry],
 			[reset_button, "Reset to shipped", reset_entry], [switch_button, "Switch off", switch_entry]]:
-		HudStyle.window_button(pair[0], pair[1], &"", pair[2])
+		# Save is the editor's agreeable choice: the default mark (ADR 0227, amended by the user 2026-12-03).
+		HudStyle.window_button(pair[0], pair[1], &"primary" if pair[0] == save_button else &"", pair[2])
 		edit.add_child(pair[0])
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -30,6 +30,24 @@ loading panel was a card up to six lines tall over the bottom of the open window
    less 12 a side; windows stand above its band, `WindowPlace.bottom_band()`); once in play ("Settling · you can
    move") the same one line, at most 560 wide, over the action block, gone 4 s after it is ready.
 
+## Amended by the user, 2026-12-03 (Q4)
+> I actually was talking about one change previous review introduced - highlighting "default" or "agreeable" choice
+
+The highlight the user liked is the standing mark on a dialog's default or agreeable choice (the primary's 1 px `focus`
+edge at rest, as on the start window's "Play online"), not the hover. The hover stays as decided in point 1. Every
+window and dialog with a default or agreeable choice marks it the same way, through one helper
+(`HudStyle.set_role(button, &"primary")`, also by `HudStyle.window_button(..., &"primary")`, the `WindowPrimary`
+theme variation); no window draws its own copy of the look. A disabled primary keeps a faint edge, so the default
+still reads while it waits for its input. `tests/window_frame_smoke.gd` counts the windows whose default is not marked
+(`tests/hud_style_ratchet.json`, "defaults", only falling).
+
+Point 2, read again the same day from the user's live account list (a correction of a misreading, the coordinator's
+call): MUME's Delete column says "retired" for every character of a long-kept account, active ones too (with "free"
+or "forever" in the Rent column), so it is a rent state, not a gone character. The Status column shows MUME's word
+"retired" as it is; such rows are neither dimmed nor sorted last (MUME's own order stands). The column's times
+("13 days") are when MUME deletes an idle character: the details pane's "Delete" row says "in 13 days"; they are
+never read as retired.
+
 ## Why
 The user liked the highlight and asked for one look; MUME's list shows what a player chooses a character by; the
 loading line must not cover the window it waits under.

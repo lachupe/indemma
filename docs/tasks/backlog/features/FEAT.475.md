@@ -50,6 +50,19 @@ Q3, amended by the user later the same day: "Actually i'd like to keep things li
 effect info, mobs, figures) explain freely; plain UI controls only name; the props' provenance hover is gone from play
 and lives in the room's details only. ADR 0226's "Amended by the user, 2026-12-03"; branch `fix/ux-tooltips-q3`.
 
+Q4, amended by the user, 2026-12-03: "I actually was talking about one change previous review introduced - highlighting
+"default" or "agreeable" choice". The highlight liked is the standing mark on a dialog's default or agreeable choice
+(the primary's `focus` edge at rest, like the start window's "Play online"), not the hover; the hover stays as Fable
+decided. Every dialog with a default marks it through one helper, `HudStyle.set_role(button, &"primary")` (ADR 0227,
+"Amended by the user").
+
+Q5, read again 2026-12-03 from the user's live account list (the coordinator's call): MUME's "retired" is a rent state
+of a character that still plays (every character of the account showed it), so it is shown as MUME's word in the
+Status column, neither dimmed nor sorted last; a time in the Delete column ("13 days") is when MUME deletes an idle
+character (ADR 0227, the amendment's Point 2).
+
+Q5, the user's own answer: "Adding filters by side (3 sides), by race and by class would be nice." -> FEAT.476. Q6: "Keep the line".
+
 ### The questions as asked
 
 Decided by Fable while you were away; each can be overturned:
