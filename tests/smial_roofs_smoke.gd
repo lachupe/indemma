@@ -111,7 +111,7 @@ var plated: Array[String] = []
 ## one rule (FIX.703: Bree's miniature houses stood on pale square pads; FIX.668 had covered the world land's only).
 func building_checks(building: Dictionary, holder: MapHolder, laid: LayoutPipeline.LayoutResult) -> void:
 	if not (building["rooms"] as Array).any(func(id: Variant) -> bool:
-			return not Settlements.building_model(laid.catalogue, laid.overlay, str(id)).is_empty()):
+			return not DoorLook.building_model(laid.catalogue, laid.overlay, str(id)).is_empty()):
 		return
 	var layout: MapLayout = laid.catalogue.layout
 	for id: Variant in building["rooms"]:

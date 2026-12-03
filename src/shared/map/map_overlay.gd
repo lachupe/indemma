@@ -86,7 +86,7 @@ const SPACES: String = "res://data/overlays/layout_hand.json"
 ## cover (OverlaySchema.READINGS_GROUND_LAYER, data only) and the waterfronts
 ## (OverlaySchema.READINGS_PLACE_LAYER, data only) and the places' cultures (data/overlays/place_culture.json, tools/place_culture.py: a place's culture for its rooms that read none) over them, under readings.json; the readings' materials
 ## (OverlaySchema.READINGS_MATERIALS_LAYER, TODO Y.21) over them, under readings.json, so a hand's `masonry` wins. The readings'
-## ceilings (OverlaySchema.READINGS_CEILINGS_LAYER, TODO FEAT.18) over them, under readings.json, so a hand's `ceiling_rise` wins. The vast places' envelopes (OverlaySchema.PLACES_ENVELOPES_LAYER, TODO FEAT.29) over the ceilings, under readings.json, so a hand's `ceiling_rise` or `envelope` wins. The readings' climbs (OverlaySchema.READINGS_CLIMBS_LAYER, TODO FIX.125) over them, under readings.json and the hand layer, so a hand's `climb` wins. The seeds lie lowest, right over the regions: Pandora's first positions (OverlaySchema.PANDORA_SEED_LAYER; the user, 2026-11-01: Pandora only seeds positions) and the Pandora-era relief reading's climbs and scales (RELIEF_CLIMBS_LAYER, RELIEF_SCALE_LAYER), so every reading and every hand line wins over them. The Pandora layers (pandora.json, pandora_surface.json) and the ways readings' (readings_ways.json) were retired 2026-10-24 (FEAT.109) into the hand layer; on 2026-11-02 the Pandora lines among them moved out to the seed layer, the ways readings' stayed.
+## ceilings (OverlaySchema.READINGS_CEILINGS_LAYER, TODO FEAT.18) over them, under readings.json, so a hand's `ceiling_rise` wins. The vast places' envelopes (OverlaySchema.PLACES_ENVELOPES_LAYER, TODO FEAT.29) over the ceilings, under readings.json, so a hand's `ceiling_rise` or `envelope` wins. The readings' climbs (OverlaySchema.READINGS_CLIMBS_LAYER, TODO FIX.125) over them, under readings.json and the hand layer, so a hand's `climb` wins. The seeds lie lowest, right over the regions: Pandora's first positions (OverlaySchema.PANDORA_SEED_LAYER; the user, 2026-11-01: Pandora only seeds positions) and the Pandora-era relief reading's climbs and scales (RELIEF_CLIMBS_LAYER, RELIEF_SCALE_LAYER), so every reading and every hand line wins over them. The Pandora layers (pandora.json, pandora_surface.json) and the ways readings' (readings_ways.json) were retired 2026-10-24 (FEAT.109) into the hand layer; on 2026-11-02 the Pandora lines among them moved out to the seed layer, the ways readings' stayed. The house census (OverlaySchema.HOUSE_CENSUS_LAYER, FIX.797 H1) lies right under the hand layer, over readings.json: the models a rule chose, which a hand's model overrides.
 const DEFAULTS: Array[String] = [FoundLayer.PATH, REGIONS, OverlaySchema.PANDORA_SEED_LAYER,
 	OverlaySchema.RELIEF_CLIMBS_LAYER, OverlaySchema.RELIEF_SCALE_LAYER, OverlaySchema.READINGS_SIDES_LAYER,
 	OverlaySchema.PROPS_LAYER, OverlaySchema.READINGS_WATER_LAYER,
@@ -97,7 +97,7 @@ const DEFAULTS: Array[String] = [FoundLayer.PATH, REGIONS, OverlaySchema.PANDORA
 	OverlaySchema.READINGS_GROUND_LAYER,
 	OverlaySchema.READINGS_PLACE_LAYER, "res://data/overlays/place_culture.json",
 	OverlaySchema.READINGS_MATERIALS_LAYER, OverlaySchema.READINGS_CEILINGS_LAYER, OverlaySchema.PLACES_ENVELOPES_LAYER,
-	OverlaySchema.READINGS_CLIMBS_LAYER, READINGS, SPACES,
+	OverlaySchema.READINGS_CLIMBS_LAYER, READINGS, OverlaySchema.HOUSE_CENSUS_LAYER, SPACES,
 	OverlaySchema.READINGS_PLACES_OVER_LAYER]
 
 ## The generated list of the shipped layers, docs/current/overlay-layers.md (tools/overlay_layers.gd writes it,
@@ -1004,7 +1004,12 @@ static func names_in(values: Array) -> Array[String]:
 ## there is a flat surface, but the surface is actually the same as it otherwise would be in this area"): the bake levels a pad under the
 ## model's drawn footprint (bake/house_pads.py) and the land draws it, no plate or turf apron of the house's own. LayoutPipeline hands it to
 ## the catalogue (MapCatalogue.house_floors) as it does the open skies.
-func house_models() -> Dictionary:
+## A building drawn in place (a room's `house_in_place`, FIX.797 step 3b) is here as IN_PLACE, no path: the one chooser that picks its
+## model is the rooms layer's (DoorLook.building_model()), which this layer may not name; bake_facts.gd asks it for the file.
+## house_models()' value for a building drawn in place: its model is chosen a layer above.
+const IN_PLACE: String = "in_place"
+
+func house_models(catalogue: MapCatalogue) -> Dictionary:
 	var result: Dictionary = {}
 	var rooms: Dictionary = data.get("rooms", {})
 	for id: Variant in rooms:
@@ -1014,6 +1019,8 @@ func house_models() -> Dictionary:
 		var path: Variant = (entry as Dictionary).get("house_model", "")
 		if path is String and (path as String).begins_with("res://") and ResourceLoader.exists(path as String):
 			result[str(id)] = path
+		elif (entry as Dictionary).has("house_in_place") and catalogue != null and catalogue.rooms.has(str(id)):
+			result[str(id)] = IN_PLACE   # its file is the one chooser's, a layer above (DoorLook.building_model(), read by bake_facts.gd)
 	return result
 
 ## The rooms whose own entry, every layer merged, states the open sky (`sky` "open"), by map id: what PlaceFloor reads through

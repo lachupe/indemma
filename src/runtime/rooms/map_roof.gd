@@ -515,7 +515,7 @@ func named_house_model(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if catalogue == null or overlay == null:
 		return ""
 	for room: String in rooms:
-		var path: String = Settlements.building_model(catalogue, overlay, room)   # a hand's model, a Dunlending hut's round house (FEAT.202)
+		var path: String = DoorLook.building_model(catalogue, overlay, room)   # a hand's model, a Dunlending hut's round house (FEAT.202)
 		if not path.is_empty():
 			return path
 	return ""
