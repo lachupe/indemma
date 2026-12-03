@@ -83,3 +83,8 @@ Implemented: Collector owns mode/last/kinds (set_mode, toggle, set_kind, setting
 Validation: collector_smoke (mode_checks: driven clock), menu_smoke, mob_gatherer_smoke; quick_gate
 Next action: land; the user's look online (pill, menu, a fight in Careful)
 Blockers / unverified: none
+
+## Retake 2026-12-03
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No pictures: a UI feature with no room; nothing shows the top-bar collector pill states or the Game menu with the mode choice and per-kind switches.
+Missing view: no room: live UI capture of the top bar pill in Developer, Careful, Shunned (minutes left) and Disabled, plus the Game menu open showing the mode choice and the switches exits, doors, mobs, items and objects

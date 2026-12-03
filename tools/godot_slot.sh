@@ -50,6 +50,13 @@
 #   The limit is therefore at most MemTotal / GODOT_SLOT_GB slots (machine.conf or the environment, GB one Godot may
 #   grow to; 4.5 unless set, 0 turns it off), whatever GODOT_SLOTS says.
 #
+# - THE PLAYER'S GAME COMES FIRST (FIX.827; 2026-12-03 the user's game swapped to death beside a bake and test Godots). The limit
+#   stays MemTotal / GODOT_SLOT_GB (the ceiling); beside a busy slot a new start also needs (MemAvailable -
+#   PLAYER_RESERVE_GB) to hold another GODOT_SLOT_GB (a running bake's memory is in it), and nothing starts while
+#   /proc/pressure/memory `some avg10` is over PRESSURE_MAX (GODOT_SLOT_PRESSURE names another file, for tests). The command
+#   runs in the machine's one systemd user slice, indemma-work.slice (MemoryHigh = MemTotal - PLAYER_RESERVE_GB, CPUWeight and
+#   IOWeight WORK_CPU_WEIGHT and WORK_IO_WEIGHT; WORK_SLICE=0, or no user systemd, runs it as before), and while the user's game
+#   runs at PLAYER_NICE in the idle I/O class (tools/lib/machine.sh). All of these are machine.conf keys (tools/machine.sh).
 # - A LIGHT JOB'S TIMEOUT IS CAPPED (2026-11-14: two off-screen capture Godots sat at 99% CPU for 60-80 min under long timeouts
 #   and a package's exclusive step waited behind them). GODOT_SLOT_TIMEOUT above GODOT_SLOT_TIMEOUT_MAX (900; 0 for none),
 #   or 0, runs for the cap, unless the caller is a package's own (GODOT_SLOT_PACKAGE) or sets GODOT_SLOT_UNCAPPED=1 (a release bake).
@@ -63,7 +70,7 @@
 #
 # As before: it waits while the 1-minute load average is above GODOT_SLOT_LOAD (12) and while less than
 # GODOT_SLOT_MEM_GB (6; 0 turns it off) is available (MemAvailable, at the start; the budget above covers the growth). The command runs at
-# NICE (machine.conf; 0 unless set) under a timeout (GODOT_SLOT_TIMEOUT, 900 s by default, 0 for none) and its exit code is returned; 124 means
+# NICE (machine.conf; 0 unless set; PLAYER_NICE while the user plays) under a timeout (GODOT_SLOT_TIMEOUT, 900 s by default, 0 for none) and its exit code is returned; 124 means
 # it was timed out, 75 that no slot came within GODOT_SLOT_WAIT seconds (7200 by default; 3600 until 2026-10-07).
 # GODOT_SLOT_DIR names another slots directory (its queue, locks and log; the limit and stagger still come from machine.conf,
 # which a test points elsewhere with MUME_MACHINE_CONF) and GODOT_SLOT_THERMAL_DIR another /sys/class/thermal (both for
@@ -188,6 +195,7 @@ effective() {
   eff="$(machine_slots)"
   if [[ "${GODOT_SLOTS:-}" =~ ^[0-9]+$ ]] && (( GODOT_SLOTS >= 1 && GODOT_SLOTS < eff )); then eff=$GODOT_SLOTS; fi
   local by_mem
+  machine_resolve PLAYER_RESERVE_GB; reserve_gb="$machine_value"
   by_mem="$(awk -v gb="$godot_gb" '/^MemTotal:/ { if (gb > 0) { n = int($2 / (gb * 1048576)); print (n < 1 ? 1 : n) } }' "$meminfo" 2>/dev/null)"
   memory_why=""
   if [[ "$by_mem" =~ ^[0-9]+$ ]] && (( by_mem < eff )); then eff=$by_mem; memory_why=", $godot_gb GB a Godot: $by_mem fit in memory"; fi
@@ -263,7 +271,11 @@ run() {
         set -- "$1" --log-file "$dir/direct-$(date +%Y%m%d-%H%M%S)-$$.log" "${@:2}"
       fi ;;
   esac
-  if [[ "$limit" == 0 ]]; then nice -n "$NICE" "${hide[@]}" "${pin[@]}" "${oom[@]}" "$@"; else nice -n "$NICE" "${hide[@]}" "${pin[@]}" "${oom[@]}" timeout -k 30 "$limit" "$@"; fi
+  # FIX.827: in the machine's one work slice, and lowered while the user plays (tools/lib/machine.sh work_slice_prepare, work_priority).
+  work_slice_prepare
+  work_priority
+  if [[ "$limit" == 0 ]]; then "${work_wrap[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" "$@"
+  else "${work_wrap[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" timeout -k 30 "$limit" "$@"; fi
 }
 load_ok() { awk -v max="$max_load" '{ exit !($1 < max) }' /proc/loadavg 2>/dev/null; }
 mem_ok() { awk -v min="$min_mem_gb" '/^MemAvailable:/ { exit !($2 >= min * 1048576) }' "$meminfo" 2>/dev/null; }
@@ -383,7 +395,7 @@ held=() why="" hot_from=-1 hot_said=0
 release() { local i fd; for i in "${!held[@]}"; do fd="${held[$i]}"; exec {fd}>&-; done; held=(); }
 # One look by the first in line: 0 with the slot (or every slot) held, every gate passed and the start written down.
 attempt() {
-  local i fd lock busy=0 count=4 highest ok=1 first=1
+  local i fd lock busy=0 count=4 highest ok=1 first=1 room
   exec {lock}>> "$dir/start.lock"
   if ! flock -w 10 "$lock"; then exec {lock}>&-; why="another start is being decided"; return 1; fi
   effective
@@ -410,6 +422,14 @@ attempt() {
   fi
   if (( ok )) && ! load_ok; then why="the load is over $max_load"; ok=0; fi
   if (( ok )) && ! mem_ok; then why="under $min_mem_gb GB of memory available"; ok=0; fi
+  # FIX.827: from what is free now, not the whole RAM: beside a running Godot or bake, another starts only while it fits in
+  # MemAvailable less the player's reserve, and none while the memory pressure is high. Into an empty set of slots one may
+  # always start (the work slice's MemoryHigh holds it back from the player's memory).
+  if (( ok && ! exclusive && busy > 0 )) && [[ "$godot_gb" != 0 ]]; then
+    room="$(free_slots "$godot_gb")"
+    if [[ "$room" =~ ^[0-9]+$ ]] && (( room < 1 )); then why="no room for another $godot_gb GB Godot beside the $reserve_gb GB kept for the player"; ok=0; fi
+  fi
+  if (( ok )) && ! pressure_ok; then why="the memory pressure is over PRESSURE_MAX (/proc/pressure/memory some avg10)"; ok=0; fi
   if thermal_ok; then
     hot_from=-1
   else

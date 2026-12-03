@@ -163,7 +163,7 @@
    ],
    "drawn_check": "",
    "ticket": "FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)",
-   "state": "settled"
+   "state": "open"
   },
   {
    "id": "room.under_rock",
@@ -603,42 +603,6 @@
    "state": "settled"
   },
   {
-   "id": "door.size",
-   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
-   "stage": "shared data",
-   "owner": "data/folk_sizes.json",
-   "record": "data/world/ways.json.gz#sides (a door's window)",
-   "readers": [
-    "src/shared/map/way_sides.gd:door_window",
-    "bake/folk.py",
-    "src/shared/core/folk_size.gd",
-    "src/runtime/rooms/room_doors.gd",
-    "src/runtime/rooms/growth_doorway.gd",
-    "src/runtime/rooms/portal_icon.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
-     "allow": [],
-     "known": [
-      "bake/side_frame.py",
-      "src/runtime/rooms/cave_kit.gd",
-      "src/runtime/rooms/growth_doorway.gd",
-      "src/runtime/rooms/map_room_view.gd",
-      "src/runtime/rooms/portal_icon.gd"
-     ],
-     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
-    }
-   ],
-   "guards": [
-    "tests/way_sides_smoke.gd"
-   ],
-   "drawn_check": "",
-   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
-   "state": "open"
-  },
-  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
@@ -785,6 +749,15 @@
       "tools/house_waves.py"
      ],
      "removed_by": "FIX.797 step 3 (one chooser for a building's model)"
+    },
+    {
+     "pattern": "line\\[\"model\"\\]\\s*=|\"model\":\\s*MODELS\\[",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3a: the waves name no way-in model; the chooser's look, picked by the bake, draws it (111 rule rows migrated)"
     }
    ],
    "guards": [
@@ -834,17 +807,50 @@
   },
   {
    "id": "building.size",
-   "sees": "how big a building is",
-   "stage": "1-3 hand and bake",
-   "owner": "planned: one source (FIX.797 / the houses review)",
-   "record": "",
-   "readers": [],
+   "sees": "how big a building front's model is drawn near: 0.8 of its plot, its storeys' height and its folk's door (ADR 0215 section 1)",
+   "stage": "3 bake Python",
+   "owner": "bake/building_size.py:near_size",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "bake/building_fronts.py:fit_models",
+    "bake/entrance_fronts.py:fit_fronts",
+    "bake/entrance_fronts.py:extra_fronts",
+    "src/runtime/world/building_front.gd:shown_of",
+    "src/runtime/rooms/portal_icon.gd:build_entrance"
+   ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.797",
-   "state": "open"
+   "forbid": [
+    {
+     "pattern": "\"size\":\\s*size_of\\(kind, way\\[1\\]\\)\\}|portal = \\{\"size\": [^\\n]*\\]\\}$",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 2: a rule's portal size is the layout's claim only (`claim`: true), never the drawn box; the near rule draws"
+    },
+    {
+     "pattern": "^SHARE\\s*=",
+     "paths": [
+      "tools/house_*.py",
+      "bake/building_*.py",
+      "bake/entrance_fronts.py"
+     ],
+     "allow": [],
+     "known": [
+      "tools/house_spaces.py"
+     ],
+     "removed_by": "FIX.797 slice 2 (house_waves' census sizes still read it; it sizes nothing drawn)"
+    }
+   ],
+   "guards": [
+    "tests/test_building_size.py",
+    "tests/test_house_waves.py",
+    "tests/building_front_row_smoke.gd"
+   ],
+   "drawn_check": "tests/building_front_row_smoke.gd (the row's tall reaches the way's piece) and tests/test_building_size.py on the shipped catalogue",
+   "ticket": "FIX.797 slices 2 + 4",
+   "state": "settled"
   },
   {
    "id": "folk.sizes",
@@ -1188,6 +1194,26 @@
    "state": "open"
   },
   {
+   "id": "uploads.answer",
+   "sees": "what the log says when finds and map requests cannot be sent (the uploads Worker's answer read: taken, refused, waiting, the server's trouble)",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/finds_share.gd:read_answer",
+   "record": "services/requests-worker/src/index.js json()/fail(): every answer {ok, ...fields, error?}, application/json, a throw too",
+   "readers": [
+    "src/runtime/features/finds_share.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finds_share_smoke.gd",
+    "tests/test_requests_worker.py",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/finds_share_smoke.gd",
+   "ticket": "FIX.822",
+   "state": "settled"
+  },
+  {
    "id": "service.addresses",
    "sees": "where the game sends finds and map requests and where the launcher fetches releases",
    "stage": "shared settings",
@@ -1217,6 +1243,42 @@
    "drawn_check": "tests/test_service_addresses.py",
    "ticket": "FEAT.424",
    "state": "settled"
+  },
+  {
+   "id": "door.size",
+   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
+   "stage": "shared data",
+   "owner": "data/folk_sizes.json",
+   "record": "data/world/ways.json.gz#sides (a door's window)",
+   "readers": [
+    "src/shared/map/way_sides.gd:door_window",
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "src/runtime/rooms/room_doors.gd",
+    "src/runtime/rooms/growth_doorway.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
+     "allow": [],
+     "known": [
+      "bake/side_frame.py",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/growth_doorway.gd",
+      "src/runtime/rooms/map_room_view.gd",
+      "src/runtime/rooms/portal_icon.gd"
+     ],
+     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
+    }
+   ],
+   "guards": [
+    "tests/way_sides_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
+   "state": "open"
   },
   {
    "id": "figure.size",
@@ -1554,7 +1616,7 @@
    ],
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
-   "state": "settled"
+   "state": "open"
   },
   {
    "id": "building.far_size",
@@ -1638,6 +1700,32 @@
    ],
    "drawn_check": "tests/collector_smoke.gd (the pill's words and its click, mode_checks())",
    "ticket": "FEAT.462",
+   "state": "settled"
+  },
+  {
+   "id": "figure.mount",
+   "sees": "who rides what: a rider (the player's own character or anyone in the room) drawn seated on its mount, the mount carrying it, and on its feet again once off",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/room_chars.gd:mount_pairs",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/room_occupants_bodies.gd",
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/session/action_facts.gd",
+    "src/runtime/features/notable_mobs.gd",
+    "src/runtime/world/target_state.gd",
+    "src/runtime/session/friend_rules.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/riding_smoke.gd",
+    "tests/room_chars_smoke.gd"
+   ],
+   "drawn_check": "tests/riding_smoke.gd (the rider measured seated at the mount's saddle point on the drawn figures, from MUME's live Room.Chars frames)",
+   "ticket": "FIX.831",
    "state": "settled"
   }
  ],

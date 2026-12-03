@@ -6,7 +6,8 @@ extends "res://tests/test_support.gd"
 # player's own mount stands under the player, walks with them, comes along into the next room's Set,
 # is skipped when cycling targets, stumbles when it refuses, and lets the player down again. With a
 # map, the explorer's own step (confirm_room and walk_into) carries the player on the mount, and the
-# relocation after the player's death gives the figure its pose from Char.Vitals again.
+# relocation after the player's death gives the figure its pose from Char.Vitals again. MUME's own words
+# (mume_words_checks(), MAPEDIT.1356): the pairs come from the room lines Room.Chars carries as `desc`.
 #
 #   ./run.sh --headless --script tests/riding_smoke.gd [-- --map=/path/to/arda.xml]
 
@@ -24,6 +25,7 @@ var failed: bool = false
 func run() -> void:
 	await crowd_checks()
 	await own_mount_checks()
+	await mume_words_checks()
 	var mapped: bool = false
 	for argument: String in OS.get_cmdline_user_args():
 		mapped = mapped or argument.begins_with("--map=")
@@ -177,6 +179,82 @@ func crowd_checks() -> void:
 	check(sam.saddle.mount == null, "a dead mount leaves its rider on the ground")
 	occupants.queue_free()
 	stream.free()
+	chars.free()
+	link.free()
+	await process_frame
+
+## The frames MUME sent live (2026-12-03, the user's pack horse in Market Square, MAPEDIT.1356): no `riding`
+## field, only the mount's room line "..., ridden by you."; another player's pair as MUME's room lines say it,
+## the rider's ", riding X." and the mount's ", ridden by X." (keep/mume-logs room lines).
+func mume_words_checks() -> void:
+	var link := MumeLink.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var occupants := RoomOccupants.new()
+	root.add_child(occupants)
+	occupants.bind(chars)
+	var actor := EntityView.new()
+	root.add_child(actor)
+	actor.configure(Color.WHITE, "")
+	actor.snap(Vector3(0, 0, 3))
+	occupants.player = actor
+	occupants.set_anchor(Vector3.ZERO)
+	occupants.set_viewer(Vector3(0, 0, 3), Vector3(0, 0, -1), true, Rect2(-8, -8, 16, 16))
+	link.receive('Room.Chars.Set [{"desc":"An old innkeeper stands here, talking to some guests.","flags":[],"id":3.0,' +
+		'"labels":[],"name":"innkeeper","position":"standing","type":"npc"},{"desc":"A sturdy pack horse is standing here.",' +
+		'"flags":[],"id":2.0,"labels":[],"name":"pack horse","position":"standing","type":"npc"}]')
+	var horse: EntityView = occupants.views[2]
+	await process_frame
+	check(actor.saddle.mount == null and chars.own_mount() == -1, "a pack horse standing by is nobody's mount")
+	# "ride horse": Char.Vitals {"ride":true}, then the horse's line.
+	link.receive('Room.Chars.Update {"desc":"A pack horse is standing here, ridden by you.","id":2.0}')
+	await process_frame
+	await process_frame
+	check(chars.own_mount() == 2, "MUME's line \"ridden by you\" makes it the player's mount")
+	check(actor.saddle.mount == horse and seated(actor, horse), "and the player sits on its back")
+	var seat_y: float = horse.saddle.saddle_point().y - actor.saddle.seat_height()
+	check(absf(actor.global_position.y - seat_y) < 0.05 and actor.global_position.y > 0.3,
+		"at the saddle's height: %.2f" % actor.global_position.y)
+	check(not occupants.has_place(2), "the mount stands under the player, out of the crowd")
+	# A step north: MUME sends only the other occupants' Remove and Add; the horse keeps its id and its rider.
+	actor.move_to(Vector3(0, 0, -5), MovementTiming.STEP_SECONDS)
+	link.receive('Room.Chars.Remove 3.0')
+	link.receive('Room.Chars.Add {"desc":"An insolent scholar is here, pondering.","flags":[],"id":4.0,"labels":[],' +
+		'"name":"scholar","position":"standing","type":"npc"}')
+	check(horse.moving(), "the player's step walks their mount")
+	await wait_for(horse)
+	check(flat(horse.position).distance_to(Vector2(0, -5)) < 0.05 and seated(actor, horse), "and carries the player")
+	# "lead": the line loses its rider, and the player stands where the horse stood.
+	link.receive('Room.Chars.Update {"desc":"A sturdy pack horse is standing here.","id":2.0}')
+	check(actor.saddle.mount == null and actor.target() != "ride", "the line without a rider lets the player down")
+	check(absf(actor.position.y) < 0.01 and flat(actor.position).distance_to(Vector2(0, -5)) < 0.05,
+		"on their feet where the horse stood: %s" % str(actor.position))
+	check(occupants.has_place(2), "and the horse joins the crowd")
+
+	# Another player and their warg, each with its room line; an orc on foot shares the rider's words.
+	link.receive('Room.Chars.Set [{"desc":"*an Orc* is here, riding a hungry warg.","flags":[],"id":20.0,"labels":[],' +
+		'"name":"*an Orc*","position":"standing","type":"enemy"},{"desc":"A hungry warg is standing here, ridden by *an Orc*.",' +
+		'"flags":[],"id":21.0,"labels":[],"name":"warg","position":"standing","type":"npc"},{"desc":"*an Orc* is here.",' +
+		'"flags":[],"id":22.0,"labels":[],"name":"*an Orc*","position":"standing","type":"enemy"},' +
+		'{"desc":"*Taramikir the Half-Elf* (my) is here, riding a horse of the Rohirrim, fighting *an Orc*!","flags":[],' +
+		'"id":23.0,"labels":[],"name":"Taramikir","position":"standing","type":"ally"},{"desc":"A horse of the Rohirrim ' +
+		'is standing here, ridden by *Taramikir the Half-Elf*.","flags":[],"id":24.0,"labels":[],"name":"horse",' +
+		'"position":"standing","type":"npc"}]')
+	await process_frame
+	await process_frame
+	var pairs: Dictionary[int, int] = chars.mount_pairs()
+	check(pairs.get(20, -1) == 21 and pairs.get(23, -1) == 24 and not pairs.has(22) and pairs.size() == 2,
+		"the room lines pair each rider with its mount, and nobody else: %s" % str(pairs))
+	var orc: EntityView = occupants.views[20]
+	var warg: EntityView = occupants.views[21]
+	check(orc.saddle.mount == warg and seated(orc, warg), "another player sits on their warg's back")
+	check(occupants.views[23].saddle.mount == occupants.views[24], "and the Half-Elf on the horse of the Rohirrim")
+	check(occupants.views[22].saddle.mount == null, "the orc on foot stands")
+	link.receive('Room.Chars.Update {"desc":"A hungry warg is standing here.","id":21.0}')
+	link.receive('Room.Chars.Update {"desc":"*an Orc* is standing here.","id":20.0}')
+	check(orc.saddle.mount == null and occupants.has_place(20), "getting off, the orc takes a place on the floor")
+	actor.queue_free()
+	occupants.queue_free()
 	chars.free()
 	link.free()
 	await process_frame
