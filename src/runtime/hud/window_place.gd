@@ -118,21 +118,6 @@ static func class_width(size_class: StringName, room_size: Vector2) -> float:
 	return roundf(preferred if room_size.x <= 0.0 else clampf(room_size.x, float(row["least"]), preferred))
 
 ## The loading line's band (from its top to the bottom edge) while it shows, else 0 (guide 8.7).
-## The root window's meta: the minimap's corner while it shows (Hud.shown_map()), set at each Hud.layout(): what no
-## window stands on, those placed beside the card too (beside_rect(); the verdict of 2026-12-03, VERDICT2).
-const MAP_CORNER: StringName = &"hud_map_corner"
-
-## The minimap's corner while it shows, else empty (MAP_CORNER).
-static func map_corner() -> Rect2:
-	var tree := Engine.get_main_loop() as SceneTree
-	return tree.root.get_meta(MAP_CORNER, Rect2()) as Rect2 if tree != null else Rect2()
-
-## Sets the minimap's corner (Hud.layout() alone calls it).
-static func set_map_corner(corner: Rect2) -> void:
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree != null:
-		tree.root.set_meta(MAP_CORNER, corner)
-
 static func bottom_band() -> float:
 	var tree := Engine.get_main_loop() as SceneTree
 	return float(tree.root.get_meta(BOTTOM_BAND, 0.0)) if tree != null else 0.0
@@ -177,11 +162,6 @@ static func beside_rect(panel: Rect2, screen: Vector2, wanted: Vector2, gap: flo
 		size.x = maxf(minf(size.x, left_room), least.x)
 		at.x = panel.position.x - gap - size.x
 	at.y = clampf(panel.position.y, 0.0, maxf(screen.y - size.y, 0.0))
-	# Never on the minimap (MAP_CORNER): from under its foot, shortened to the room left there, never below `least`.
-	var map: Rect2 = map_corner()
-	if map.has_area() and Rect2(at, size).intersects(map):
-		at.y = map.end.y + gap
-		size.y = maxf(minf(size.y, screen.y - gap - at.y), least.y)
 	return Rect2(at.round(), size)
 
 ## Pops a Godot Window (a dialog: the inventory's bulk and destination dialogs, the data program's question) up where

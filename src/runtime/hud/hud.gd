@@ -838,7 +838,6 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var margin: float = MARGIN
 	var map_side: float = clampf(size.y * MINIMAP, MINIMAP_MIN, MINIMAP_MAX)
 	map_corner = Rect2(size.x - map_side, GAME_TIME_HEIGHT + 4.0, map_side, map_side)
-	WindowPlace.set_map_corner(shown_map())
 	top_status.size = Vector2(top_status.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
 	top_status.position = Vector2((size.x - top_status.size.x) * 0.5, 2.0)
 	# The game menu and the magnifier in the very corner, on the game time's row over the minimap (FEAT.59; HIT high, FIX.452).
@@ -1145,13 +1144,12 @@ func room_panel_rect() -> Rect2:
 ## right of the player's frame and any open left panel (window_left()) and under the menu, to the right edge, down to
 ## the top of the lower panels (lower_top) and window_floor(). dialog_region() stays the sheet's.
 ## `wanted`: a dialog of that size keeps clear of the minimap (clear_of_map(), the examine card); Vector2.ZERO, the whole
-## width (Log & Transcript, Settings, which the user wanted large), under the minimap's foot: no window stands on the
-## minimap (the verdict of 2026-12-03, VERDICT2: Settings covered it).
+## area (Log & Transcript, Settings, which the user wanted large).
 func full_dialog_region(wanted: Vector2 = Vector2.ZERO) -> Rect2:
 	var left: float = maxf(MARGIN, window_left() + MARGIN)
 	var top: float = window_top()
 	var area := Rect2(left, top, maxf(screen.x - MARGIN - left, 0.0), maxf(minf(lower_top, window_floor()) - MARGIN - top, 0.0))
-	return clear_of_map(area, shown_map(), wanted.x if wanted.x > 0.0 else area.size.x)
+	return clear_of_map(area, shown_map(), wanted.x) if wanted.x > 0.0 else area
 
 ## Where the Settings window stands (SettingsWindow): full_dialog_region() taken down over the lower panels to the
 ## screen's bottom edge (the user, 2026-10-21: "make the setting dialog bigger vertically"; the Graphics tab had grown

@@ -94,20 +94,6 @@ func run() -> void:
 						if panel.has_area() and placed.intersects(panel):
 							beside_bad.append("%s beside %s at %s" % [Vector2(width, height), panel, screen])
 	check(beside_bad.is_empty(), "beside_rect() never stands over the card: %s" % [beside_bad.slice(0, 6)])
-	# Nor over the minimap (WindowPlace.MAP_CORNER; VERDICT2 of 2026-12-03: the room details window covered it).
-	var map_bad: Array[String] = []
-	var kept_map: Rect2 = WindowPlace.map_corner()
-	for screen: Vector2i in SIZES:
-		var size := Vector2(screen)
-		var side: float = clampf(size.y * 0.25, 160.0, 320.0)
-		var map := Rect2(size.x - side, 26.0, side, side)
-		WindowPlace.set_map_corner(map)
-		for width: float in [480.0, 880.0]:
-			var placed: Rect2 = WindowPlace.beside_rect(Rect2(0.0, 120.0, size.x * 0.31, 380.0), size, Vector2(width, 600.0), 6.0)
-			if placed.intersects(map):
-				map_bad.append("%s at %s" % [width, screen])
-	WindowPlace.set_map_corner(kept_map)
-	check(map_bad.is_empty(), "beside_rect() never stands on the minimap: %s" % [map_bad])
 
 	# -- Every window, through add_popup() --
 	var scripts: Array[String] = window_scripts()
