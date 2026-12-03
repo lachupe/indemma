@@ -1,4 +1,4 @@
-class_name InlayDoor
+class_name WayInlayLook
 extends RefCounted
 ## A hidden door in a smooth rock face with a picture inlaid in it in faint lines (a hand's `door_looks` "inlay";
 ## MAPEDIT.77 c, the user, 2026-10-24, of the West-gate of Moria east of 14967 Under a Grey Stone Cliff: "It's a hidden,
@@ -58,28 +58,8 @@ const LEAF_IN: float = 0.15
 const LEAF_THICK: float = 0.3
 const SEAM: float = 0.04
 const RECESS: float = 1.0
-const DOOR_SWING: float = PI * 80.0 / 180.0
 ## The node and meta a trigger finds the lines by.
 const LINES_NODE: String = "InlayLines"
-
-## The areas whose inlaid doors carry the picture (pictured_at()): the West-gate's design is Moria's own.
-const PICTURE_AREAS: Array[String] = ["moria"]
-
-## Whether the inlaid door on `view`'s side `side` carries the picture: only where the room or the room the door leads to lies in one
-## of PICTURE_AREAS (the West-gate, 14967 east into Moria). Anywhere else the face is the plain door in the rock, a "rockdoor" (FIX.526,
-## the user, 2026-11-15, of Rocky Deadend 113001 in the Tower Hills: "the stone with moria gate entrance should not be used everywhere").
-static func pictured_at(view: MapRoomView, side: int) -> bool:
-	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if catalogue == null or not catalogue.rooms.has(view.id):
-		return false
-	var rooms: Array = [view.id]
-	rooms.append_array((catalogue.exits_of(view.id).get(MapPresentation.SIDES[side], {}) as Dictionary).get("outgoing", []))
-	for room: Variant in rooms:
-		var area: String = str(catalogue.field(str(room), "area", "")).to_lower()
-		for named: String in PICTURE_AREAS:
-			if area.contains(named):
-				return true
-	return false
 
 ## The land stage's row (mouth_seats.json `buildings`) of a door in the rock on `room`'s side `dir`: {} where there is none.
 static func baked_row(room: String, dir: String) -> Dictionary:
@@ -101,8 +81,8 @@ static func baked_along(room: String, dir: String) -> float:
 	return float(row.get("along", 0.0)) if bool(row.get("laid", false)) else 0.0
 
 ## Builds the slab and its lines on `side` in `holder`, in the side's frame `turn`; returns the height a label stands at.
-static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, pictured: bool = true) -> float:
-	var size: float = float(RoomDoors.door_of(view, side).get("size", 1.0))
+static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, door_scale: float = 1.0, pictured: bool = true) -> float:
+	var size: float = door_scale
 	var opening: Vector2 = OPENING * size
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
 	# Which way the room lies across the side, in the side's frame: the face falls back the other way, into the rock.
@@ -168,7 +148,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 	for index: int in range(2):
 		var sign_value: float = -1.0 if index == 0 else 1.0
 		var leaf := MeshInstance3D.new()
-		leaf.name = "DoorLeaf" if index == 0 else "DoorLeafB"
+		leaf.name = WayLooks.PIECE if index == 0 else WayLooks.PIECE_B
 		var slab_mesh := BoxMesh.new()
 		slab_mesh.size = Vector3(leaf_wide, opening.y, LEAF_THICK)
 		leaf.mesh = slab_mesh
@@ -189,7 +169,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 		# Into the rock: the left leaf (from its hinge at -x out to the seam) turns about +Y where the room lies at +z, the right
 		# one the other way.
 		var axis: Vector3 = (Vector3.UP if sign_value < 0.0 else Vector3.DOWN) * room_way
-		RoomDoors.hang_leaf(view, leaf, turn, axis, hinge, Vector3.ONE, Transform3D(Basis(), centre - hinge), DOOR_SWING)
+		WayLid.hang_leaf(view, leaf, turn, axis, hinge, Vector3.ONE, Transform3D(Basis(), centre - hinge), WayLid.DOOR_SWING)
 	return ground + FLAT.y * size - SLAB_SINK
 
 ## The height of the land at (x, 0, z) in the side's frame `turn` inside `holder` (RoomDoors.ground_at()).

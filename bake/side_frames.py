@@ -38,6 +38,7 @@ from collections import Counter, defaultdict
 
 import numpy as np
 
+from bake import way_records
 from bake import coarse_bodies as cb
 from bake import grid
 from bake import side_city
@@ -263,6 +264,7 @@ def storey_world(base, frame_rooms, rids, models=()):
                  aloft={rid for rid in rooms if ALOFT in letters(frame_rooms, rid)}, models=frozenset(models), framed=True,
                  over={r: k for r, k in (base.get("over") or {}).items() if r in rooms},     # the rooms a model stands over, of the whole table (lay(), table_rooms())
                  model_paths=base.get("model_paths") or {},
+                 way_sides=base.get("way_sides") or {},       # FIX.793 S3: the windows its ways open at (side_compose.window_for())
                  open_world=bool(base.get("open_world")),      # the world's storeys off 0 (world_storeys(): the land pass's world) keep no kit wall but a model's inside (FEAT.271 step 5)
                  underground=frozenset(rid for rid in rooms if row_sky(frame_rooms, rid) == "underground"))   # under the rock: no window panels (side_kits.solid_under_rock())
     if base.get("city_rooms") is None:
@@ -545,6 +547,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)        # a frame's model rooms, as the land's (a portal's room may lie in another storey)
     base["model_paths"] = table.get("models") or {}     # their models' files: a model's drawn footprint (side_small.model_boxes(), decision 9 by spans)
+    base["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows), as the land's plan reads them
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)     # the hand's lines decide a frame's sides as the land's (MAPEDIT.750, 914: they were read on the land only)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     lands = None

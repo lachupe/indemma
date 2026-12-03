@@ -548,9 +548,9 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	# A way closed by what its name says -- roots, a boulder, a coffin, a carpet -- has that for a lid and no rails.
 	# One nobody can block, break or pick (MapPresentation.seamless_door()) is a slab of stone with no rails either.
 	var seamless: bool = MapPresentation.seamless_door(entry)
-	var door_lid: Dictionary = RoomDoors.lid_of(view, direction)
+	var door_lid: Dictionary = WayLid.lid_of(view, direction)
 	if str(door_lid.get("leaf", "")).is_empty():
-		DoorLeafDispatch.count(view, DoorLeafDispatch.UNBAKED)
+		WayLid.count(view, WayLid.UNBAKED)
 	if not hang_lid(view, hatch, door_lid, direction, center, opening):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
@@ -558,16 +558,16 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		# back past upright.
 		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, door_lid, direction, seamless))
 		leaf.name = "DoorLeaf"
-		RoomDoors.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
+		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
 	if MapPresentation.delayed_door(entry):
-		RoomDoors.slow_leaves([hatch])
+		WayLid.slow_leaves([hatch])
 	var text: String = MapPresentation.door_label(entry)
 	if not text.is_empty():
 		marker_label(view, text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
 
 ## The plank lid's leaf in the material the bake recorded for it (FEAT.217: the bake decides the look, the game only the state): its
-## `material`, or once its secret is found its `found_material` (DoorLeafDispatch.state_look()); stone where it is of stone or rock, or
+## `material`, or once its secret is found its `found_material` (WayLid.state_look()); stone where it is of stone or rock, or
 ## where no lever can lift it (seamless_door(): a slab), else planks. A hidden lid was a grey slab of stone whatever its record said,
 ## the game's own choice (FIX.430: 12926's "darkness", a timber trapdoor in a field).
 static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool) -> Material:
@@ -578,7 +578,7 @@ static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, 
 
 ## Whether the plank lid `lid` (its baked record) is drawn in stone (lid_material()): its record's material, found or not, says so.
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:
-	return seamless or str(DoorLeafDispatch.state_look(lid, found).get("material", "")) in STONE_LIDS
+	return seamless or str(WayLid.state_look(lid, found).get("material", "")) in STONE_LIDS
 
 ## The materials of a lid drawn in the room's stone.
 const STONE_LIDS: Array[String] = ["stone", "marble", "granite", "rock"]
@@ -624,7 +624,7 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 		var shape := ShapeLibrary.make_box(Vector3(1.0, 1.0, 1.0))
 		mesh = shape
 		size = Vector3(opening.x + 0.5, 0.03, opening.y + 0.5)
-		material = RoomDoors.hanging_dress(str(lid.get("cloth", "folded")), view.id + ":" + direction)
+		material = WayObject.hanging_dress(str(lid.get("cloth", "folded")), view.id + ":" + direction)
 		if direction == "down":
 			swing = CARPET_SWING
 	if mesh == null:
@@ -643,9 +643,9 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 	# floor; over a way up it hangs from where the plank lid's top is, just under the floor above, and is hinged
 	# along its top: standing on the plank's place it reached into the lid of a building (buildings_smoke).
 	var foot: float = 0.0 if direction == "down" else 0.1 - size.y
-	var rest := Transform3D(Basis(), center + Vector3.UP * foot) * RoomDoors.fitted(mesh.get_aabb(), turn, size)
+	var rest := Transform3D(Basis(), center + Vector3.UP * foot) * WayLid.fitted(mesh.get_aabb(), turn, size)
 	var hinge: Vector3 = center + Vector3(size.x * 0.5, 0.0 if direction == "down" else 0.1, 0.0)
-	RoomDoors.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, hinge, Vector3.ONE, Transform3D(Basis(), -hinge) * rest, swing)
+	WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, hinge, Vector3.ONE, Transform3D(Basis(), -hinge) * rest, swing)
 	return true
 
 ## How far before a way on a side the floor is kept clear (in_stairwell()): a stride and a half.

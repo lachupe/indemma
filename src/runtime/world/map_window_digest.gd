@@ -32,7 +32,7 @@ static func frame_digest(window: MapWindow, parts: Dictionary = {}) -> String:
 			labels += int(label.visible)
 		var open: PackedStringArray = []
 		for direction: String in MapWindow.DOOR_WAYS:
-			if RoomDoors.door_open(view, direction):
+			if WayLid.door_open(view, direction) or WayObject.open_at(view, direction):
 				open.append(direction)
 		var lights: int = 0
 		for child: Node in view.get_children():

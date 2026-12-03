@@ -364,7 +364,6 @@ def way_through(world, e, opening):
     rec = record(world, e)
     from bake import side_bodies as sb
     rec.update({"doorway": doorless(e, rec["family"]), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
-                "whole": fr.whole_of(opening.get("secret"), e.get("door")),
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
     return rec
@@ -672,7 +671,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     looks = [look_of(faces[k]["look"]) for k in ("a", "b")]
     face_yaw = math.atan2(g.nx, -g.ny)       # a face's back (the module's +z) points out of the room it looks into: face a's along n
     out, tiered = [], False
-    way = rec.get("doorway") if not fr.runs_whole(rec) else None       # a secret's wall runs whole only under a leaf of the wall (D4, FIX.512)
+    way = rec.get("doorway")       # a secret's doorway stands like any (FIX.793 S3: the game draws its cover)
     low = float(rec.get("low") or 0.0)
     if low and not way:
         return parapet(P, g, fam, faces, looks[0], face_yaw, low, ground, gaps)
@@ -771,7 +770,7 @@ def door_mesh(rec, key):
     "" under a way-in model too (FIX.381: the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
     from bake import side_bodies as sb
     way = rec.get("doorway") or {}
-    if fr.runs_whole(rec) or not way.get("file") or rec.get("model") or sb.model_of(key):
+    if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
     if not way["file"].startswith(WALLKITS) and way.get("piece") == "gate":
         k = chosen_face(rec)
@@ -801,18 +800,12 @@ def clear_of(rec):
 def kit_look(e, rec, opening=None):
     """The look fields of the entrance of kit way `rec` (way_through(); FEAT.217, as side_frame.entrance_look() for the land): frame kit_doorway
     where a doorway's piece stands (door_mesh()), its leaf the edge bake's door's (DoorLook: kit, with the kit's own leaf, or a plank, a pair...),
-    sized to the piece's clear opening (`opening`, the leaf fills it); frame none for a bare gap, under a way-in model (the model holds its leaf)
-    and for a secret whose wall runs whole (fr.runs_whole(): a leaf of the wall; D4: its found_leaf, found_material). A secret with any other leaf
-    hangs it in the doorway like any door (FIX.512), with its door's own found_leaf where it has one (none by default: the leaf is the door
-    once found). `opening`: the kept one (a refit, side_refit.py), else clear_of()."""
+    sized to the piece's clear opening (`opening`, the leaf fills it); frame none for a bare gap, under a way-in model (the model holds its leaf). A secret hangs its leaf in the doorway like any door (FIX.512, FIX.793 S3: no wall runs whole over a way; the game draws its cover),
+    with its door's own found_leaf where it has one (none by default: the leaf is the door once found). `opening`: the kept one (a refit, side_refit.py), else clear_of()."""
     door = e.get("door") or {}
     leaf, material = (str(door.get("leaf") or "none"), str(door.get("material") or "")) if door else ("none", "")
     if leaf == "none":
         material = ""
-    if fr.runs_whole(rec):
-        found = door.get("found_leaf") or ("rock" if rec.get("family") == "natural" else "stonedoor")
-        return {"frame": "none", "leaf": leaf, "material": material, "leaf_size": [], "found_leaf": found,
-                "found_material": door.get("found_material") or fr.FOUND_MATERIAL.get(found, "stone")}
     found = {"found_leaf": door["found_leaf"], "found_material": door.get("found_material") or fr.FOUND_MATERIAL.get(door["found_leaf"], "")} \
         if rec.get("secret") and door.get("found_leaf") else {}
     if not door_mesh(rec, e["key"]):

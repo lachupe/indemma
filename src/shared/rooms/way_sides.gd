@@ -2,9 +2,10 @@ class_name WaySides
 extends RefCounted
 
 # The ways through a side (FIX.794 step 1): the "sides" section of data/world/ways.json.gz, one row per edge with an exit on either face,
-# decided here ONCE and written by bake/steps/bake_ways.gd (the one writer of ways.json.gz, beside FIX.795's "ends"). The game's one
+# decided here ONCE, in the edge step (bake/steps/bake_edges.gd: edges.json.gz "sides", where the side plans of both bake stages read the
+# windows), and carried unchanged by bake/steps/bake_ways.gd (the one writer of ways.json.gz, beside FIX.795's "ends") for the game: its one
 # drawer of a way's leaf, cover and frame (WayObject, the Caves session's) reads the rows through WayRecords.sides(); the bake's side
-# stage reads the window and lays no closing piece in it (FIX.793 S3).
+# stage keeps every window open (FIX.793 S3).
 #
 # The user (2026-12-02): "The cover of the secret should go away as soon as its discovered." So a secret face's row carries its
 # `cover` (what fills the window while the way is unknown) and nothing else decides it: the game keys "found" and "open" alike per face,
@@ -45,11 +46,11 @@ const DEPTHS: Dictionary = {"worked": 0.6, "natural": 1.2}
 
 ## Every side way's row, by edge key, of the edge table `edges` (edges.json.gz's "edges", bake/steps/bake_edges.gd) on `layout`.
 ## `counts` gets the rows by kind and the census's disagreements.
-static func rows(layout: MapLayout, edges: Array, counts: Dictionary) -> Dictionary:
+static func rows(layout: MapLayout, edges: Array, counts: Dictionary, catalogue: MapCatalogue = null) -> Dictionary:
 	var result: Dictionary = {}
 	for raw: Variant in edges:
 		var e: Dictionary = raw as Dictionary
-		var made: Dictionary = row(layout, e)
+		var made: Dictionary = row(layout, e, catalogue)
 		if made.is_empty():
 			continue
 		result[str(e.get("key", ""))] = made
@@ -63,7 +64,7 @@ static func rows(layout: MapLayout, edges: Array, counts: Dictionary) -> Diction
 	return result
 
 ## The row of one edge record, {} where it is no way through a side (no exit on either face, or a way up or down).
-static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
+static func row(layout: MapLayout, e: Dictionary, catalogue: MapCatalogue = null) -> Dictionary:
 	if not (bool(e.get("exit_a", false)) or bool(e.get("exit_b", false))):
 		return {}
 	if str(e.get("dir_a", "")) not in Grid.SIDES:
@@ -88,10 +89,10 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 		"key": str(e.get("key", "")),
 		"faces": faces,
 		"kind": kind,
-		"leaf": leaf_of(door, portal, size, scale, by, disagree),
+		"leaf": leaf_details(leaf_of(door, portal, size, scale, by, disagree), door, e, catalogue, by),
 		"frame": frame_of(e, portal, by, disagree),
 		"states": ["open", "closed"] if not door.is_empty() else ["open"],
-		"drawer": drawer_of(portal, by),
+		"drawer": drawer_of(layout, e, portal, by),
 		"by": by,
 	}
 	if not disagree.is_empty():
@@ -104,11 +105,15 @@ static func door_window(e: Dictionary, door: Dictionary) -> Array:
 	var folk: String = folk_of(e, door)
 	return [FolkSize.door_narrowest(folk), FolkSize.door_least(folk)]
 
-## The folk whose door it is: the kit word of the face the door hangs on (its `face`, else a), as FolkSize reads it ("numenorean" is
-## dunedain, "elven_house" elven); "" (the file's default row) where the face has no kit or the word names no folk.
+## The folk whose door it is: the culture of the room on the face the door hangs on (its `face`, else a; KitFace.room_kit()'s `culture`:
+## "hobbit", "trollish" ...), else its kit word ("numenorean" is dunedain, "elven_house" elven), as FolkSize reads them; "" (the file's
+## default row) where neither names a folk.
 static func folk_of(e: Dictionary, door: Dictionary) -> String:
 	var f: String = str(door.get("face", "a")) if door.get("face") in ["a", "b"] else "a"
 	var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
+	var by_culture: String = FolkSize.folk_of(str(wear.get("culture", "")))
+	if not by_culture.is_empty():
+		return by_culture
 	var word: String = str(wear.get("kit", ""))
 	var folk: String = FolkSize.folk_of(word)
 	return folk if not folk.is_empty() else FolkSize.folk_of(word.get_slice("_", 0))
@@ -179,6 +184,47 @@ static func leaf_of(door: Dictionary, portal: Dictionary, size: Array, scale: fl
 		disagree.append({"field": "leaf", "lost": said, "by": "the portal's leaf (edge.portal)"})
 	return leaf
 
+## What the drawer needs of a leaf beyond its kind and size, each from its one owner (Caves, 2026-12-03: WayObject reads only the row):
+## `model` a kit leaf's own model (WallKitRule.leaf_of(): file, size, pair); `furniture` the piece a door named for furniture is
+## (DoorLook.furniture_of()); `slab` the wall a slab of the wall is cut from (its face's kit and family, as RoomDoors.slab_mesh() builds it);
+## `cloth` a hanging's make (DoorLook.cloth_of()); `growth` the growth's look (the door record's, MapPresentation.growth_look()); `pictured`
+## an inlaid door's picture (DoorLook.pictured()); `carved` the model a slab or a piece of furniture is carved as (data/door_models.json by
+## the door's name, EdgeWays' `model` on the door record: the statuary door); `scale` the door's own size (MapPresentation's, 1 a plain
+## door): the window is its folk's door times it, so a look sized by the door (an inlay) reads `scale`, never the width over a constant.
+static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, catalogue: MapCatalogue, by: Dictionary) -> Dictionary:
+	var kind: String = str(leaf.get("kind", "none"))
+	var named: String = str(door.get("called", "")) if not str(door.get("called", "")).is_empty() else str(door.get("named", ""))
+	var hinge: String = str(leaf.get("hinge", "a"))
+	var wear: Dictionary = e.get("kit_" + hinge, {}) if e.get("kit_" + hinge) is Dictionary else {}
+	match kind:
+		"kit":
+			var kit: String = str(door.get("kit", wear.get("kit", "")))
+			var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit, named)
+			if own != null:
+				leaf["model"] = {"kit": kit, "file": own.path, "size": [own.size.x, own.size.y, own.size.z], "pair": own.pair}
+				by["leaf_model"] = "WallKitRule.leaf_of() of the kit %s and the door's name" % kit
+		"furniture":
+			var piece: Dictionary = DoorLook.furniture_of(named)
+			leaf["furniture"] = {"piece": piece["piece"], "width": piece["width"], "height": piece["height"], "depth": piece["depth"], "lie": piece["lie"]}
+		"slab":
+			leaf["slab"] = {"kit": str(wear.get("kit", "")), "family": str(wear.get("family", ""))}
+		"cloth":
+			leaf["cloth"] = DoorLook.cloth_of(named)
+		"thicket", "branches", "growth":
+			var growth: Variant = door.get("growth")
+			if growth is Dictionary:
+				leaf["growth"] = {"style": str((growth as Dictionary).get("style", "")), "tall": (growth as Dictionary).get("tall", 0.0),
+						"thorny": bool((growth as Dictionary).get("thorny", false))}
+		"inlay", "rockdoor":
+			var room: String = str(e.get(hinge, e.get("a", "")))
+			leaf["pictured"] = DoorLook.pictured(catalogue, room, str(e.get("dir_" + hinge, e.get("dir_a", ""))))
+	if kind in ["slab", "furniture"] and not str(door.get("model", "")).is_empty():
+		leaf["carved"] = {"file": str(door["model"]), "named": named}       # the Caves session's field (WayLooks.dress_model()), 2026-12-03
+		by["leaf_carved"] = "data/door_models.json by the door's name (EdgeWays' door record `model`)"
+	if kind != "none":
+		leaf["scale"] = float(door.get("size", 1.0)) if door.get("size") != null else 1.0
+	return leaf
+
 static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree: Array) -> Dictionary:
 	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}
 	var arch: Dictionary = e.get("arch", {}) if e.get("arch") is Dictionary else {}
@@ -200,12 +246,29 @@ static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree
 		disagree.append({"field": "frame", "lost": str((lost["frame"] as Dictionary)["kind"]), "by": str(lost["by"])})
 	return named[0]["frame"]
 
-static func drawer_of(portal: Dictionary, by: Dictionary) -> String:
+## Who draws the way's leaf, cover and frame: "model:<id>" where a model carries its own doors (WayObject draws nothing there), else
+## "way_object". The model drawers (Caves, 2026-12-03): a portal's entrance model ("model:<space>"); a free-standing house drawn as a model
+## (SpaceNesting.house_model(): HouseDoor hangs the model's own leaves, "model:<space>"); a kit doorway that carries its own doors
+## (WallKitRule.hangs_leaf() false: DoorArch swaps the doorway's shut and open meshes, "model:kit:<kit>").
+static func drawer_of(layout: MapLayout, e: Dictionary, portal: Dictionary, by: Dictionary) -> String:
 	var model: String = str(portal.get("entrance_model", "")) if not portal.is_empty() else ""
 	if model.is_empty() and not portal.is_empty():
 		model = str(portal.get("model", ""))
 	if not model.is_empty():
 		by["drawer"] = "the portal's entrance model draws leaf, cover and frame"
 		return "model:" + str(portal.get("space", ""))
+	for f: String in ["a", "b"]:
+		var id: String = str(e.get(f, ""))
+		if id.is_empty() or not layout.rooms.has(id):
+			continue
+		var space: StringName = layout.space_of(id)
+		if space != &"" and SpaceNesting.house_model(layout, space):
+			by["drawer"] = "SpaceNesting.house_model(): the house model's own leaves (HouseDoor)"
+			return "model:" + str(space)
+	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}
+	var kit: String = str(doorway.get("kit", ""))
+	if str(doorway.get("piece", "")).begins_with("gate") and not kit.is_empty() and not WallKitRule.hangs_leaf(kit):
+		by["drawer"] = "WallKitRule.hangs_leaf() false: the kit's doorway carries its own doors (DoorArch)"
+		return "model:kit:" + kit
 	by["drawer"] = "WayObject"
 	return "way_object"

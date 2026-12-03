@@ -1,7 +1,7 @@
-class_name BurrowDoor
+class_name WayBurrowLook
 extends RefCounted
-## The mouth of a hole in the ground a door of look "ground" is (a burrow, a den, a dirtclump), moved out of RoomDoors
-## (FEAT.144 T1b-2: its file's size ceiling).
+## WayObject's look of a leaf "burrow" (a burrow, a den, a dirtclump): the old BurrowDoor, brought back inside the one drawer
+## (FIX.794 slice 2d). Only WayObject's looks (WayLooks) call it.
 
 ## The colour of the earth a burrow is dug in (build()), authored in sRGB.
 const BURROW_EARTH := Color(0.22, 0.2, 0.14)
@@ -11,17 +11,17 @@ const BURROW_ROOT := Color(0.2, 0.15, 0.1)
 
 ## A door that is the mouth of a hole in the ground (the record's leaf "burrow": a burrow, a den, a dirtclump): a low mound
 ## of earth across the gap, lumpy and no two alike, with a dark half-ellipse mouth on each face set back under a few
-## roots, and its brush over it, the two halves of a door of growth kept low (RoomDoors.hang_growth_leaves()). Opened, the brush
+## roots, and its brush over it, the two halves of a door of growth kept low (WayGrowthLook.hang_growth_leaves()). Opened, the brush
 ## turns aside and the mouth shows. The mound and the mouths stand, only the brush is a leaf. Seeded by the edge, so
 ## both rooms building the side build the same.
-static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int) -> void:
+static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, _leaf: Vector2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":burrow").hash()
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
 	var size := Vector3(rng.randf_range(1.6, 1.9), rng.randf_range(0.75, 0.9), rng.randf_range(0.75, 0.85))
 	var mound := MeshInstance3D.new()
 	mound.name = "BurrowMound"
-	mound.mesh = BurrowDoor.lumpy_dome(rng.randi())
+	mound.mesh = WayBurrowLook.lumpy_dome(rng.randi())
 	var earth: ShaderMaterial = Palette.shade(null, BURROW_EARTH, 1.0, 0.0, Palette.DETAIL_ROCK)
 	mound.material_override = earth
 	mound.set_meta("opaque_material", earth)
@@ -65,7 +65,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 	# The brush over it: low, taller than the mound and as deep, so that shut the mouths are behind it and the mound
 	# shows either side; opened it parts and leaves the middle clear, as a door of growth does.
 	# A hedgerow's body, not its scrub: the scrub's low band hid inside the mound.
-	RoomDoors.hang_growth_leaves(view, holder, turn, 2.6, 1.4, 0.75, 1.5, side, 1.4, NatureKit.HEDGE_BODY)
+	WayGrowthLook.hang_growth_leaves(view, holder, turn, 2.6, 1.4, 0.75, 1.5, side, 1.4, NatureKit.HEDGE_BODY)
 
 ## A dome of radius one standing on the origin, its surface pushed in and out a little at random (seeded by `seed`):
 ## a mound of earth, not a half ball. The same seed gives the same dome.

@@ -173,7 +173,7 @@ func run() -> void:
 	# "darkness", a trapdoor over stairs in a field, its room below 12929 not straight under: the lid lifted off flat ground).
 	await go("12926")
 	var field: MapRoomView = app.window.views["12926"]
-	check(RoomDoors.set_door_open(field, "down", true, false) or RoomDoors.door_open(field, "down"), "12926's trapdoor opens")
+	check(WayLid.set_door_open(field, "down", true, false) or WayLid.door_open(field, "down"), "12926's trapdoor opens")
 	check(str(field.anchors.get("exit:down", {}).get("way", "")) == "stairs", "12926's way down is the edge's stairs")
 	opening_shown(field)
 	# The rule, for every room built round it: a way down the land covers shows its opening, with its way going down into it.
