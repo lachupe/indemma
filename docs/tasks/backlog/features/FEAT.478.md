@@ -37,6 +37,21 @@ One owner: InputBindings (FEAT.365's resolver); the keys window and `#bind` show
 
 input smokes: press/release order, focus loss, combos both ways, the keys window lists them.
 
+## Answer 2026-12-03 (Fable's question)
+
+Fable asked whether W+E may work without Shift. The user (exact words): "didn't quite get it.
+We can binds keys on press, or on release.
+Per default keys are bound on release.
+W+e i guess binds on w pressed, e pressed bith released within some time.
+
+Combo looks for a combination of keys. When all are released and no key is pressed , then collected combo fires.
+W alone - movement
+Shift+w or alt+w different combos."
+So: a binding fires on release by default (on press when bound so). The keys pressed while any is held are collected; when
+all are released, the collected set fires as one binding: W alone is W's binding (movement), W+E is the combo, Shift+W and
+Alt+W are combos of their own. Check today's movement keys against "release by default" and say in the slice how W
+keeps feeling instant.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET

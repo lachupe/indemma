@@ -68,6 +68,10 @@ console smoke (hold and release); quick_gate; the user's look.
 - FEAT.57 built the stored arrival time and the setting; FEAT.472 is about timestamps in the debug log file, not
   this.
 
+## Answer 2026-12-03 (Fable's question)
+
+The user: "use alt, hopefuly wont conflict." Alt held shows the timestamps together with the key hints.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
