@@ -12,7 +12,7 @@ BANK).
 
 Never seated at all (excluded(), `unlaid` with its reason): a room under the water (its edge's class "underwater": 14674 E, 3166 E, 3157
 N; the way is under the surface) and a way behind a waterfall (the room's overlay `waterfall` comes down on that side: 16444 W, the falling
-water and its dark opening are the way in, CaveMouth.behind_falls()). A room under a bridge's deck (the game stands the small rock at the waterline under the deck)
+water and its dark opening are the way in: the bake's word `fall_opening`, mouth_choice.mouth_word()). A room under a bridge's deck (the game stands the small rock at the waterline under the deck)
 keeps the seats it had before this rule, nothing more (17694 N; 7349 S unlaid "under a bridge").
 Also a bank mouth's shore (shore_of()) and the bank sides of the ways up out of a river into a cave (up_banks(), FIX.636). Pure but falls_sides() (reads the overlays and the map)."""
 from __future__ import annotations

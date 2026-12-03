@@ -2,8 +2,8 @@ class_name CaveMouth
 extends RefCounted
 # A cave's way in (FEAT.224; Fable E4, 2026-11-12: the opening is cut into the rock the bake raised, no rock model on top of it): the
 # bake decides what the mouth sits in (the edge's portal `mouth`) and raises that land, with a level terrace before it and the opening's
-# seat (bake/mouth_land.py, mouth_seats.json); the game only places. Which mouth a way gets is ONE decision, look_of(): every cave way
-# draws exactly one (MAPEDIT.1314), and none draws a leaf (the way's leaf and a secret's cover are WayObject's). The inset opening
+# seat (bake/mouth_land.py, mouth_seats.json); the game only places. Which mouth a way gets is ONE word of the bake's (fact wayin.drawn,
+# bake/mouth_choice.py; look_of() reads it, MAPEDIT.1314), and none draws a leaf (the way's leaf and a secret's cover are WayObject's). The inset opening
 # (PortalIcon.build_inset(): the dark recess and its lip), which ModelFooting.inset() sets at the seat at its way's floor (INTO_FACE), never on a plinth;
 # a rock value has the layered lintel, a knoll's (hump) the plain lip. A `bank` mouth is the same opening at the water's level, seated by the
 # bake at the shore. A mouth that is a `hole` (a true way down or a hand's pick) is the funnel, build_hole(). The game reads no land height
@@ -97,102 +97,68 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 		return Vector2(float((seat as Array)[0]), float((seat as Array)[1]))
 	return Vector2(NAN, NAN)
 
-## Whether the bake laid no land for the mouth of the cave `record` at `way` (the SEATS file's `unlaid`, by the room outside and its side,
-## with the reason: a walk across, two stand areas meeting at the line, water before the side, another mouth's ground): never the inset
-## there (7349 S on a plinth over water, 5717 N a doorway on open grass: re-check 2026-11-12), the rock with its hole (look_of()).
-static func unlaid_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> bool:
-	if catalogue == null:
-		return false
-	way = EntranceModels.way_of(catalogue, record, way)
-	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
-	if not seats is Dictionary:
-		return false
-	var key: String = "%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]
-	# `alone`: a raise the bake would stand as a lone mound on flat land (FIX.548; the coordinator, 2026-11-17): the small closed rock instead
-	return ((seats as Dictionary).get("unlaid", {}) as Dictionary).has(key) or key in ((seats as Dictionary).get("alone", []) as Array)
-
-## Whether the way into the cave `record` at `way` has a mouth the bake seats (SEATED) but no laid pocket (no seat: `unlaid`, or nothing laid):
-## no inset there (FEAT.224 E21 rule 4: 7349 S's black slab, the crawl box by the cairn at 4960), the rock with its hole instead
-## (look_of(): KNOB or BANK). An input of look_of(), never a reason to draw nothing.
-static func no_pocket(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> bool:
-	if catalogue == null:
-		return false
-	if unlaid_of(catalogue, record, way):
-		return true
-	return mouth_of(catalogue, record, way, overlay) in SEATED and is_nan(seat_of(catalogue, record, way, overlay).x)
-
-## The looks of a cave way's mouth (look_of()): the inset opening in the pocket the bake laid, the small rock with its hole on the land as
-## it is (build_knob()), the same rock at the water (BankMouth.build()), the funnel (build_hole()), or the dark opening behind the
-## waterfall the way passes behind (FALLS: Waterfalls.opening_mesh(), the user's standing rule: the falling water and its opening are the
-## way in, never a rock or a door piece; 16444 W). Nothing else: no "nothing".
+## The looks of a cave way's mouth (look_of()), each drawn from one word of the bake (mouth_seats.json `drawn`, fact wayin.drawn,
+## bake/mouth_choice.py drawn_table()): the inset opening in the pocket the bake laid (`pocket`), the funnel (`pocket` where the bake's
+## mouth is a `hole`, build_hole()), the small rock with its hole on the land as it is (`knob`; `free_rock` the whole one, build_knob()), the
+## same rock at the water (`water_rock`, BankMouth.build()), the dark opening behind the waterfall the way passes behind (`fall_opening`:
+## Waterfalls.opening_mesh(), the user's standing rule: the falling water and its opening are the way in, never a rock or a door piece;
+## 16444 W), or nothing (`none`, with the bake's reason: a hand's outside: none, a gem is its front, under water). The game decides none of it.
 const INSET: String = "inset"
-const KNOB: String = "knob"
+const KNOB_LOOK: String = "knob"
 const BANK: String = "bank"
 const HOLE: String = "hole"
 const FALLS: String = "falls"
-const LOOKS: Array[String] = [INSET, KNOB, BANK, HOLE, FALLS]
-## The unlaid reasons (bake/mouth_land.py UNLAID) that put water before the side: the rock stands at the bank, at the water.
-const UNLAID_WET: Array[String] = ["water before the side"]
+const NONE: String = "none"
+const LOOKS: Array[String] = [INSET, KNOB_LOOK, BANK, HOLE, FALLS, NONE]
+## The look of each word of the bake's (bake/mouth_choice.py MOUTHS, and `none`).
+const LOOK_OF_WORD := {"pocket": INSET, "knob": KNOB_LOOK, "free_rock": KNOB_LOOK, "water_rock": BANK, "fall_opening": FALLS, "none": NONE}
+## The key of the words' table in SEATS (bake/mouth_choice.py DRAWN_KEY).
+const DRAWN: String = "drawn"
 ## The meta of a knob that stands in a room of water or at a bank (BANK): ModelFooting.knob_on_land() sets its sill at the water.
 const WATER: StringName = &"knob_water"
 ## The meta of a mouth that stands clear of a town's roofs (look_of() `clear`): ModelFooting.to_side() keeps its back on the side line,
 ## its depth in the room, never past the line onto the town.
 const CLEAR: StringName = &"mouth_clear"
-## The icons of a whole settlement drawn in its own frame (a walled town, a village; as ModelFooting.SETTLED).
+## The icons of a whole settlement drawn in its own frame (a walled town, a village; as ModelFooting.SETTLED): town_across()'s.
 const SETTLEMENTS: Array[String] = ["town", "village"]
 
-## THE one decision of what the mouth of the way into the cave `record` at `way` is drawn as, and where (MAPEDIT.1314: a chain of yes/no
-## tests whose unmatched end drew nothing left Tharbad's 11595 N, under its bridge and in its town, without a mouth). Every cave way
-## gets exactly one: {"look": one of LOOKS, "sill": a bank way's sill over the river (BankMouth.SILL, else 0), "whole": the whole free
-## rock of a drawn place's room (KNOB_FREE) rather than the small one, "clear": its back on the side line, clear of a town}. What
-## used to refuse a mouth is a placement input here:
-##   - a way behind a waterfall: FALLS, the opening behind the falling water (Waterfalls draws it: the room's `waterfall` entry says
-##     `behind`: "opening"; tests/cave_mouths_smoke.gd holds every such way to it);
-##   - a bank way up out of a river (the way's BankMouth.SILL): BANK at the bank line, raised by its sill (FIX.636);
-##   - the bake's `hole`: HOLE; a pocket laid (or a seated mouth with its seat): INSET;
-##   - no pocket (no seat, `unlaid`, or a way with no setting value from the open land): the rock with its hole, BANK in a room of
-##     open water or with water before the side, else KNOB; under a bridge's deck (7349 S, 11595 N) the small rock at the waterline
-##     under the deck, never the whole one; in a town's own frame the small rock, never the whole one (in_town()); before a town's
-##     footprint across the side (104383 S into the Grey Havens) its back on the side line, clear of the roofs (town_across(), CLEAR).
-## The leaf or the cover of the way is never the mouth's: WayObject draws it in the side's window (way.side_drawn).
+## The bake's row of the way into the cave `record` at `way` (SEATS `drawn`, by the room outside and its side): {"drawn": word, "why"?:
+## the reason of a `none`}; {} where the bake wrote none (a world baked before E3: rebake it).
+static func drawn_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> Dictionary:
+	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
+	var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
+	var rows: Variant = (seats as Dictionary).get(DRAWN) if seats is Dictionary else null
+	var row: Variant = (rows as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))]) if rows is Dictionary else null
+	return row if row is Dictionary else {}
+
+## What the mouth of the way into the cave `record` at `way` is drawn as, and where: the READER of the bake's word (drawn_of(); MAPEDIT.1314:
+## a chain of yes/no tests in the game whose unmatched end drew nothing left Tharbad's 11595 N, under its bridge and in its town, without
+## a mouth). {"look": one of LOOKS, "why": a `none`'s reason, "sill": a bank way's sill over the river (BankMouth.SILL, else 0),
+## "whole": the whole free rock (`free_rock`, KNOB_FREE), "clear": its back on the side line, clear of a town's footprint across the side
+## (104383 S into the Grey Havens: town_across(), a placement input)}. A way the bake wrote no word for (a made-up map's; a world without
+## the table is rebaked, tests/test_wayin_drawn.py holds every way of the world to its word) is said and drawn as the plain inset.
+## The leaf or the cover of the way is never the mouth's: WayObject draws it (way.side_drawn).
 static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> Dictionary:
-	way = EntranceModels.way_of(catalogue, record, way)
-	var mouth: String = mouth_of(catalogue, record, way, overlay)
-	var look: String = INSET
-	if behind_falls(overlay, str(way.get("room", "")), str(way.get("dir", ""))):
-		look = FALLS
-	elif way.has(BankMouth.SILL):
-		look = BANK
-	elif mouth == "hole":
+	way = EntranceModels.way_of(catalogue, record, way) if catalogue != null else way
+	var row: Dictionary = drawn_of(catalogue, record, way)
+	var word: String = str(row.get("drawn", ""))
+	var look: String = str(LOOK_OF_WORD.get(word, INSET))
+	if row.is_empty():
+		push_warning("CaveMouth: %s has no `%s` word for %s:%s (fact wayin.drawn; a made-up map's way, or the world lacks the table: rebake)"
+			% [SEATS, DRAWN, way.get("room"), way.get("dir")])
+	elif not LOOK_OF_WORD.has(word):
+		push_error("CaveMouth: %s:%s has the word %s, no cave mouth's (bake/mouth_choice.py MOUTHS): drawn as the inset"
+			% [way.get("room"), way.get("dir"), word])
+	if look == INSET and mouth_of(catalogue, record, way, overlay) == "hole":
 		look = HOLE
-	elif catalogue != null and ((mouth.is_empty() and stands_outdoors(catalogue, way)) or no_pocket(catalogue, record, way, overlay)):
-		var room: String = str(way.get("room", ""))
-		var seats: Variant = JsonFile.cached(BakeFolder.named(SEATS))
-		var unlaid: Dictionary = (seats as Dictionary).get("unlaid", {}) if seats is Dictionary else {}
-		# a room of water (terrain_kinds.json `water`: its floor is the water's surface) or water before the side: the rock at the
-		# waterline; under the water (UNDERWATER) the rock stands on the bed, a knob
-		var wet: bool = catalogue.layout.terrain_of(room) in Vocab.terrain("water") or str(unlaid.get("%s:%s" % [room, str(way.get("dir", ""))], "")) in UNLAID_WET
-		look = BANK if wet else KNOB
-	var found: Dictionary = {"look": look, "sill": float(way.get(BankMouth.SILL, 0.0)), "whole": false, "clear": false}
-	if look in [BANK, KNOB] and catalogue != null:
-		# the rock's placement inputs: never the whole rock under a bridge's deck or in a town; clear of a town's roofs across the side
-		var across: bool = town_across(catalogue, way)
-		found["whole"] = stands_free(catalogue, way) and not catalogue.layout.under_bridges().has(str(way.get("room", ""))) \
-				and not across and not in_town(catalogue, way)
-		found["clear"] = across
+	var found: Dictionary = {"look": look, "why": str(row.get("why", "")), "sill": float(way.get(BankMouth.SILL, 0.0)),
+		"whole": word == "free_rock", "clear": false}
+	if look in [BANK, KNOB_LOOK] and catalogue != null:
+		found["clear"] = town_across(catalogue, way)
 	return found
 
-## Whether the room outside of `way` is a room of a town drawn in its own frame (Tharbad's 11595): its mouth is the small rock, never
-## the whole free rock of a drawn place (KNOB_FREE stood over the town's roofs).
-static func in_town(catalogue: MapCatalogue, way: Dictionary) -> bool:
-	var room: String = str(way.get("room", ""))
-	if not catalogue.rooms.has(room):
-		return false
-	var frame: StringName = catalogue.layout.frame_of(room)
-	return frame != MapLayout.WORLD and str(catalogue.layout.space(frame).get("icon", "")) in SETTLEMENTS
-
 ## Whether a town's or a village's footprint lies across the side `way` leaves its room by (104383 S into the Grey Havens: the rock stood
-## on the town's roofs): its mouth keeps its back on the side line (CLEAR), clear of the roofs.
+## on the town's roofs): its mouth keeps its back on the side line (CLEAR), clear of the roofs. Where it stands, never what it is.
 static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var room: String = str(way.get("room", ""))
 	var side: int = SIDES.find(str(way.get("dir", "")))
@@ -203,27 +169,6 @@ static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var past: Vector2 = (rect.get_center() + Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y) * (rect.size * 0.5 + Vector2(0.5, 0.5))).round()
 	var across: Variant = SpaceNesting.footprints(layout, layout.frame_of(room)).get(Vector3i(int(past.x), int(past.y), layout.cell_of(room).z))
 	return across != null and str(layout.space(StringName(str(across))).get("icon", "")) in SETTLEMENTS
-
-## Whether the way `dir` out of `room` passes behind a waterfall: the room's `waterfall` entry (the overlay's, Waterfalls.entries_of())
-## comes down on that side (its `side`). A place hidden there shows the real falling water outside, and a dark opening behind it where
-## the entry says `behind`: "opening" (Waterfalls.opening_mesh()); never a rock or a door piece (the user's standing rule).
-static func behind_falls(overlay: MapOverlay, room: String, dir: String) -> bool:
-	if overlay == null or dir.is_empty():
-		return false
-	var entry: Variant = overlay.rooms().get(room)
-	var fall: Variant = (entry as Dictionary).get("waterfall") if entry is Dictionary else null
-	return fall is Dictionary and str((fall as Dictionary).get("side", "")) == dir
-
-## The terrains whose sides are walls (a room indoors, a tunnel, a cavern): a way with no setting value there is a doorway in the wall; a
-## city street is open ground (9559 S into Faine's lair, the coordinator 2026-11-16: the land and city ones take the closed rock).
-
-## Whether the room outside of `way` is open land (its terrain's sky open, SkyRule.terrain_sky(); not water): a cave's way there with no setting value stands free.
-static func stands_outdoors(catalogue: MapCatalogue, way: Dictionary) -> bool:
-	var room: String = str(way.get("room", ""))
-	if catalogue == null or not catalogue.rooms.has(room):
-		return false
-	var terrain: String = catalogue.layout.terrain_of(room)
-	return SkyRule.terrain_sky(terrain) == SkyRule.OPEN and not terrain in RoomWays.WATER_TERRAINS
 
 ## How wide and tall the rock behind a knob's opening stands, and how far behind the opening its middle lies.
 const KNOB_ROCK := Vector2(3.8, 3.0)
@@ -251,11 +196,6 @@ const KNOB_FREE_GROW: float = 1.35
 const FREE_FRAMES: Array[String] = ["rock_entrance_free"]
 ## The icon's meta: the mouth model a hand gave the place (PortalIcon.build(), MouthFrame.mouth_model_id()), drawn as its knob (knob_frame()).
 const HAND_MOUTH: StringName = &"hand_mouth"
-
-## Whether the room outside of `way` is drawn in a place's own frame (no land of the world under it): its knob is the whole rock (KNOB_FREE).
-static func stands_free(catalogue: MapCatalogue, way: Dictionary) -> bool:
-	var room: String = str(way.get("room", ""))
-	return catalogue != null and catalogue.rooms.has(room) and catalogue.layout.frame_of(room) != MapLayout.WORLD
 
 ## The frame ({"model", "scale"}, as the bake's: MouthFrame.build()) of a knob, by `seed`: the closed rock (FREE_FRAMES) where installed,
 ## scaled alike every way to stand within KNOB_MOST (on the world's land: the user's small boulder with a very little black entrance) or
@@ -458,10 +398,10 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 	match str(mouth["look"]):
 		BANK:
 			BankMouth.build(icon, look, float(mouth["sill"]), bool(mouth["whole"]))
-		KNOB:
+		KNOB_LOOK:
 			build_knob(icon, look, bool(mouth["whole"]))
-		FALLS:
-			pass    # the waterfall draws the way in: the falling water and the dark opening behind it (Waterfalls), nothing of the icon's
+		FALLS, NONE:
+			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
 			var portal: Dictionary = EdgeWays.portal_on(catalogue, icon.overlay_of(), str(way.get("room", "")), str(way.get("dir", "")), null, str(record.get("id", ""))) if catalogue != null else {}
 			build_hole(icon, across, deep, look, aside, bool(portal.get("ramp", false)))

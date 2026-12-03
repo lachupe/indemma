@@ -1276,6 +1276,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None):
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))         # the pocket wins over a canyon's wall inside its footprint
     building_fronts.apply(world, edges, rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say)  # the ways into buildings
+    from bake import mouth_choice
+    mouth_choice.write_drawn(world, edges, falls, say=say)      # what every way into a place draws: one word a way (fact wayin.drawn)
     framed = world.load(SEATS)
     say("mouth land: frames: %d models picked, frame: none fits %d" % (len(framed.get("frames", {})), len(framed.get("frame_none_fits", []))))
     laid_check(world, fine, plates, box, mouths)

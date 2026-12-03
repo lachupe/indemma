@@ -209,7 +209,7 @@ func made_up() -> void:
 	cave.configure(map, MapOverlay.new(), &"cave:test", null, Vector3i.ZERO)
 	check(cave.icon != null and cave.icon.kind == "cave", "The test's cave is drawn as a cave front: %s" % [cave.icon.kind if cave.icon != null else ""])
 	if cave.icon != null:
-		# from open land with no setting value: the closed rock with its hole (CaveMouth.stands_outdoors(), build_knob()), never the plain
+		# from open land with no setting value: the closed rock with its hole (the bake's `knob`, build_knob()), never the plain
 		# opening standing free nor a funnel
 		check(labelled(cave.icon, "Pit").is_empty() and (cave.icon.has_meta(CaveMouth.KNOB) or not labelled(cave.icon, "Mouth").is_empty()),
 			"A cave with no baked hole is an opening, never a funnel on flat ground: %s" % [cave.icon.pieces.map(func(p: MeshInstance3D) -> String: return str(p.get_meta("label", "")))])
@@ -289,13 +289,14 @@ func real_map() -> void:
 		holder.add_child(front)
 		front.configure(map, laid.overlay, id, null, Vector3i.ZERO)
 		var icon: PortalIcon = front.icon
-		if icon != null and str(icon.get_meta(CaveMouth.LOOK, "")) in [CaveMouth.KNOB, CaveMouth.BANK] and icon.has_meta(CaveMouth.KNOB):
+		if icon != null and str(icon.get_meta(CaveMouth.LOOK, "")) in [CaveMouth.KNOB_LOOK, CaveMouth.BANK] and icon.has_meta(CaveMouth.KNOB):
 			knobs += 1
-			var why: String = free_standing(layout, front, icon, closed, CaveMouth.stands_free(map, EntranceModels.way_of(map, record, {})))
+			var why: String = free_standing(layout, front, icon, closed, layout.frame_of(str(EntranceModels.way_of(map, record, {}).get("room", ""))) != MapLayout.WORLD)
 			if not why.is_empty():
 				bad.append("%s knob: %s" % [id, why])
 			continue
-		if icon == null:
+		# behind a waterfall the waterfall draws the way in; `none` stands nothing, by the bake's reason (every_cave_way_draws_a_mouth())
+		if icon == null or str(icon.get_meta(CaveMouth.LOOK, "")) in [CaveMouth.FALLS, CaveMouth.NONE]:
 			continue
 		var pits: int = labelled(icon, "Pit").size()
 		var model: bool = icon.has_meta("entrance_look") or not str(icon.get_meta("model", "")).is_empty()
@@ -386,7 +387,7 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 			if str(record.get("icon", "")) != "cave":
 				continue
 			var look: String = str(CaveMouth.look_of(map, record, way, overlay)["look"])
-			if CaveMouth.behind_falls(overlay, id, str(way["dir"])):
+			if falls_side(overlay, id) == str(way["dir"]):
 				# A place hidden behind a waterfall: the falling water is its way in, never the free rock (16444 W).
 				falls += 1
 				if look != CaveMouth.FALLS:
@@ -423,8 +424,14 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	print("Free rocks at the waterline: %d; ways behind a waterfall: %d" % [seen, falls])
 	check(bad.is_empty(), "A way into a cave from open water is the free rock, its sill at the waterline: %s" % [bad.slice(0, 12)])
 
+## The side the overlay's `waterfall` of `room` comes down on (its `side`), "" where none: a way there passes behind the falling water.
+func falls_side(overlay: MapOverlay, room: String) -> String:
+	var entry: Variant = overlay.rooms().get(room)
+	var fall: Variant = (entry as Dictionary).get("waterfall") if entry is Dictionary else null
+	return str((fall as Dictionary).get("side", "")) if fall is Dictionary else ""
+
 ## MAPEDIT.1314 (Tharbad's 11595 N, under its bridge and in its town, drew nothing): every cave way of the map, a place's front and its
-## other ways, gets exactly one mouth from the one decision (CaveMouth.look_of(), one of LOOKS), and stood as the game stands it, that
+## other ways, gets exactly one mouth from the bake's word (fact wayin.drawn; CaveMouth.look_of() reads it, one of LOOKS), and stood as the game stands it, that
 ## look is drawn: the icon has pieces and the look's mark (a knob's rock, the bank's rock at the water, the funnel's pit, the inset's
 ## opening), or for a way behind a waterfall the waterfall's opening (its entry says `behind`: "opening"). No "nothing" anywhere.
 func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
@@ -443,6 +450,11 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			looks[look] = int(looks.get(look, 0)) + 1
 			if not look in CaveMouth.LOOKS:
 				bad.append("%s: no look (%s)" % [key, look])
+				continue
+			if look == CaveMouth.NONE:
+				# nothing stands only with the bake's reason (bake/mouth_choice.py WHY_NONE; tests/test_wayin_drawn.py holds the list)
+				if str(CaveMouth.look_of(map, record, way, overlay)["why"]).is_empty():
+					bad.append("%s: none with no reason" % key)
 				continue
 			if look == CaveMouth.FALLS:
 				var entry: Variant = overlay.rooms().get(id)
@@ -466,7 +478,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			elif icon.kind == "cave" and icon.has_meta(CaveMouth.LOOK):
 				var drawn: String = str(icon.get_meta(CaveMouth.LOOK))
 				var marked: bool = (drawn == CaveMouth.HOLE and not labelled(icon, "Pit").is_empty()) \
-					or (drawn == CaveMouth.KNOB and icon.has_meta(CaveMouth.KNOB)) \
+					or (drawn == CaveMouth.KNOB_LOOK and icon.has_meta(CaveMouth.KNOB)) \
 					or (drawn == CaveMouth.BANK and icon.has_meta(CaveMouth.WATER)) \
 					or (drawn == CaveMouth.INSET and (icon.has_meta("frame_model") or not labelled(icon, "Mouth").is_empty()))
 				if drawn != look or not marked:

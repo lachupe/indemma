@@ -7881,5 +7881,3909 @@
 		"9743:west": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 17292",
 		"98025:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: water under the model"
 	},
-	"faults_laid": {}
+	"faults_laid": {},
+	"drawn": {
+		"100523:south": {
+			"drawn": "front"
+		},
+		"101065:east": {
+			"drawn": "front"
+		},
+		"101283:north": {
+			"drawn": "front"
+		},
+		"101329:north": {
+			"drawn": "front"
+		},
+		"101330:north": {
+			"drawn": "front"
+		},
+		"101330:south": {
+			"drawn": "front"
+		},
+		"101331:north": {
+			"drawn": "front"
+		},
+		"101331:south": {
+			"drawn": "front"
+		},
+		"101332:north": {
+			"drawn": "front"
+		},
+		"101332:south": {
+			"drawn": "front"
+		},
+		"101333:north": {
+			"drawn": "front"
+		},
+		"101333:south": {
+			"drawn": "front"
+		},
+		"101334:north": {
+			"drawn": "front"
+		},
+		"101334:south": {
+			"drawn": "front"
+		},
+		"101335:east": {
+			"drawn": "front"
+		},
+		"101335:north": {
+			"drawn": "front"
+		},
+		"101335:south": {
+			"drawn": "front"
+		},
+		"101336:north": {
+			"drawn": "front"
+		},
+		"101336:south": {
+			"drawn": "front"
+		},
+		"101336:west": {
+			"drawn": "front"
+		},
+		"10139:south": {
+			"drawn": "knob"
+		},
+		"10140:north": {
+			"drawn": "knob"
+		},
+		"101436:west": {
+			"drawn": "front"
+		},
+		"101438:south": {
+			"drawn": "front"
+		},
+		"101581:north": {
+			"drawn": "front"
+		},
+		"101635:east": {
+			"drawn": "front"
+		},
+		"101637:west": {
+			"drawn": "front"
+		},
+		"10166:west": {
+			"drawn": "front"
+		},
+		"10168:south": {
+			"drawn": "front"
+		},
+		"101718:south": {
+			"drawn": "front"
+		},
+		"101771:east": {
+			"drawn": "front"
+		},
+		"101788:south": {
+			"drawn": "front"
+		},
+		"101888:east": {
+			"drawn": "pocket"
+		},
+		"1020:west": {
+			"drawn": "pocket"
+		},
+		"10220:east": {
+			"drawn": "front"
+		},
+		"102569:west": {
+			"drawn": "front"
+		},
+		"102570:north": {
+			"drawn": "front"
+		},
+		"102572:north": {
+			"drawn": "front"
+		},
+		"102573:east": {
+			"drawn": "front"
+		},
+		"102573:north": {
+			"drawn": "front"
+		},
+		"102574:west": {
+			"drawn": "front"
+		},
+		"102806:south": {
+			"drawn": "front"
+		},
+		"102807:east": {
+			"drawn": "front"
+		},
+		"10280:west": {
+			"drawn": "pocket"
+		},
+		"102850:south": {
+			"drawn": "front"
+		},
+		"102856:north": {
+			"drawn": "knob"
+		},
+		"103000:south": {
+			"drawn": "front"
+		},
+		"103003:east": {
+			"drawn": "front"
+		},
+		"103004:west": {
+			"drawn": "front"
+		},
+		"103010:north": {
+			"drawn": "front"
+		},
+		"103098:east": {
+			"drawn": "pocket"
+		},
+		"103154:east": {
+			"drawn": "front"
+		},
+		"10332:east": {
+			"drawn": "front"
+		},
+		"10341:west": {
+			"drawn": "front"
+		},
+		"10343:east": {
+			"drawn": "model"
+		},
+		"10359:north": {
+			"drawn": "front"
+		},
+		"103769:south": {
+			"drawn": "front"
+		},
+		"104123:east": {
+			"drawn": "front"
+		},
+		"104123:north": {
+			"drawn": "front"
+		},
+		"104154:east": {
+			"drawn": "front"
+		},
+		"104154:north": {
+			"drawn": "front"
+		},
+		"104155:east": {
+			"drawn": "front"
+		},
+		"104155:west": {
+			"drawn": "front"
+		},
+		"104156:east": {
+			"drawn": "front"
+		},
+		"104156:north": {
+			"drawn": "front"
+		},
+		"104201:east": {
+			"drawn": "front"
+		},
+		"104201:west": {
+			"drawn": "front"
+		},
+		"104206:east": {
+			"drawn": "front"
+		},
+		"104207:south": {
+			"drawn": "front"
+		},
+		"104228:west": {
+			"drawn": "front"
+		},
+		"104383:south": {
+			"drawn": "water_rock"
+		},
+		"104476:east": {
+			"drawn": "front"
+		},
+		"104480:west": {
+			"drawn": "front"
+		},
+		"104493:east": {
+			"drawn": "model"
+		},
+		"104517:west": {
+			"drawn": "model"
+		},
+		"104542:west": {
+			"drawn": "front"
+		},
+		"104573:south": {
+			"drawn": "model"
+		},
+		"104575:south": {
+			"drawn": "front"
+		},
+		"104576:east": {
+			"drawn": "front"
+		},
+		"104581:west": {
+			"drawn": "model"
+		},
+		"104652:east": {
+			"drawn": "pocket"
+		},
+		"104711:east": {
+			"drawn": "front"
+		},
+		"104714:west": {
+			"drawn": "model"
+		},
+		"104735:west": {
+			"drawn": "front"
+		},
+		"104780:east": {
+			"drawn": "pocket"
+		},
+		"104781:north": {
+			"drawn": "knob"
+		},
+		"1048:east": {
+			"drawn": "front"
+		},
+		"1048:south": {
+			"drawn": "front"
+		},
+		"105081:north": {
+			"drawn": "front"
+		},
+		"105212:east": {
+			"drawn": "front"
+		},
+		"105212:north": {
+			"drawn": "front"
+		},
+		"105212:west": {
+			"drawn": "front"
+		},
+		"105220:north": {
+			"drawn": "front"
+		},
+		"105220:south": {
+			"drawn": "front"
+		},
+		"105221:north": {
+			"drawn": "front"
+		},
+		"105222:north": {
+			"drawn": "front"
+		},
+		"105222:west": {
+			"drawn": "front"
+		},
+		"105223:north": {
+			"drawn": "front"
+		},
+		"105224:north": {
+			"drawn": "front"
+		},
+		"105225:east": {
+			"drawn": "front"
+		},
+		"105225:north": {
+			"drawn": "front"
+		},
+		"105226:east": {
+			"drawn": "front"
+		},
+		"105226:north": {
+			"drawn": "front"
+		},
+		"105226:south": {
+			"drawn": "front"
+		},
+		"105227:south": {
+			"drawn": "front"
+		},
+		"105227:west": {
+			"drawn": "front"
+		},
+		"10525:west": {
+			"drawn": "front"
+		},
+		"105261:north": {
+			"drawn": "knob"
+		},
+		"105294:west": {
+			"drawn": "front"
+		},
+		"105346:west": {
+			"drawn": "knob"
+		},
+		"105461:north": {
+			"drawn": "front"
+		},
+		"105465:north": {
+			"drawn": "front"
+		},
+		"105467:north": {
+			"drawn": "pocket"
+		},
+		"105508:north": {
+			"drawn": "front"
+		},
+		"105522:north": {
+			"drawn": "front"
+		},
+		"105529:north": {
+			"drawn": "front"
+		},
+		"105530:north": {
+			"drawn": "front"
+		},
+		"105535:east": {
+			"drawn": "front"
+		},
+		"105596:south": {
+			"drawn": "front"
+		},
+		"105597:south": {
+			"drawn": "front"
+		},
+		"105601:east": {
+			"drawn": "knob"
+		},
+		"105770:west": {
+			"drawn": "front"
+		},
+		"105789:east": {
+			"drawn": "pocket"
+		},
+		"105841:east": {
+			"drawn": "front"
+		},
+		"105962:north": {
+			"drawn": "pocket"
+		},
+		"105962:south": {
+			"drawn": "model"
+		},
+		"106051:west": {
+			"drawn": "knob"
+		},
+		"106158:north": {
+			"drawn": "pocket"
+		},
+		"106163:south": {
+			"drawn": "pocket"
+		},
+		"106290:south": {
+			"drawn": "knob"
+		},
+		"106402:south": {
+			"drawn": "front"
+		},
+		"106431:south": {
+			"drawn": "front"
+		},
+		"106433:west": {
+			"drawn": "knob"
+		},
+		"106446:north": {
+			"drawn": "model"
+		},
+		"106628:east": {
+			"drawn": "knob"
+		},
+		"106793:east": {
+			"drawn": "model"
+		},
+		"106793:north": {
+			"drawn": "model"
+		},
+		"107127:east": {
+			"drawn": "front"
+		},
+		"107213:east": {
+			"drawn": "front"
+		},
+		"107213:north": {
+			"drawn": "front"
+		},
+		"107231:south": {
+			"drawn": "front"
+		},
+		"107235:west": {
+			"drawn": "knob"
+		},
+		"107237:south": {
+			"drawn": "front"
+		},
+		"107238:east": {
+			"drawn": "knob"
+		},
+		"107256:north": {
+			"drawn": "model"
+		},
+		"107260:south": {
+			"drawn": "model"
+		},
+		"107267:north": {
+			"drawn": "model"
+		},
+		"107340:east": {
+			"drawn": "model"
+		},
+		"107555:west": {
+			"drawn": "front"
+		},
+		"107793:east": {
+			"drawn": "pocket"
+		},
+		"107793:west": {
+			"drawn": "knob"
+		},
+		"107795:east": {
+			"drawn": "pocket"
+		},
+		"107803:west": {
+			"drawn": "knob"
+		},
+		"107867:east": {
+			"drawn": "pocket"
+		},
+		"108008:west": {
+			"drawn": "knob"
+		},
+		"108027:west": {
+			"drawn": "free_rock"
+		},
+		"108136:north": {
+			"drawn": "model"
+		},
+		"108136:west": {
+			"drawn": "knob"
+		},
+		"108153:west": {
+			"drawn": "model"
+		},
+		"108326:east": {
+			"drawn": "model"
+		},
+		"108329:east": {
+			"drawn": "front"
+		},
+		"108329:south": {
+			"drawn": "front"
+		},
+		"108329:west": {
+			"drawn": "front"
+		},
+		"108356:east": {
+			"drawn": "front"
+		},
+		"108368:north": {
+			"drawn": "front"
+		},
+		"108501:north": {
+			"drawn": "front"
+		},
+		"108501:west": {
+			"drawn": "front"
+		},
+		"108502:north": {
+			"drawn": "front"
+		},
+		"108503:east": {
+			"drawn": "front"
+		},
+		"108503:north": {
+			"drawn": "front"
+		},
+		"108546:west": {
+			"drawn": "front"
+		},
+		"108548:east": {
+			"drawn": "front"
+		},
+		"108827:east": {
+			"drawn": "front"
+		},
+		"108901:north": {
+			"drawn": "pocket"
+		},
+		"109115:east": {
+			"drawn": "model"
+		},
+		"10959:east": {
+			"drawn": "front"
+		},
+		"10969:north": {
+			"drawn": "front"
+		},
+		"109718:south": {
+			"drawn": "front"
+		},
+		"109849:south": {
+			"drawn": "front"
+		},
+		"10995:west": {
+			"drawn": "front"
+		},
+		"109989:north": {
+			"drawn": "front"
+		},
+		"110050:west": {
+			"drawn": "front"
+		},
+		"11008:north": {
+			"drawn": "front"
+		},
+		"11011:south": {
+			"drawn": "knob"
+		},
+		"110170:north": {
+			"drawn": "front"
+		},
+		"110173:east": {
+			"drawn": "front"
+		},
+		"110231:north": {
+			"drawn": "pocket"
+		},
+		"11029:south": {
+			"drawn": "front"
+		},
+		"110310:south": {
+			"drawn": "model"
+		},
+		"110373:north": {
+			"drawn": "pocket"
+		},
+		"110394:east": {
+			"drawn": "pocket"
+		},
+		"110412:south": {
+			"drawn": "front"
+		},
+		"110427:east": {
+			"drawn": "front"
+		},
+		"110430:north": {
+			"drawn": "front"
+		},
+		"110430:west": {
+			"drawn": "front"
+		},
+		"110465:west": {
+			"drawn": "front"
+		},
+		"110468:east": {
+			"drawn": "pocket"
+		},
+		"110473:east": {
+			"drawn": "front"
+		},
+		"110487:north": {
+			"drawn": "front"
+		},
+		"110492:south": {
+			"drawn": "front"
+		},
+		"110495:south": {
+			"drawn": "pocket"
+		},
+		"110537:south": {
+			"drawn": "model"
+		},
+		"110539:east": {
+			"drawn": "front"
+		},
+		"110553:east": {
+			"drawn": "pocket"
+		},
+		"110559:west": {
+			"drawn": "front"
+		},
+		"110563:east": {
+			"drawn": "front"
+		},
+		"110567:north": {
+			"drawn": "front"
+		},
+		"110568:north": {
+			"drawn": "front"
+		},
+		"110582:east": {
+			"drawn": "front"
+		},
+		"110594:west": {
+			"drawn": "front"
+		},
+		"110598:east": {
+			"drawn": "model"
+		},
+		"110631:north": {
+			"drawn": "front"
+		},
+		"110637:south": {
+			"drawn": "front"
+		},
+		"110684:north": {
+			"drawn": "front"
+		},
+		"110689:south": {
+			"drawn": "front"
+		},
+		"110692:east": {
+			"drawn": "water_rock"
+		},
+		"110698:east": {
+			"drawn": "front"
+		},
+		"110719:south": {
+			"drawn": "model"
+		},
+		"110774:north": {
+			"drawn": "model"
+		},
+		"110806:north": {
+			"drawn": "model"
+		},
+		"110813:south": {
+			"drawn": "front"
+		},
+		"110944:west": {
+			"drawn": "front"
+		},
+		"11100:east": {
+			"drawn": "model"
+		},
+		"11107:west": {
+			"drawn": "model"
+		},
+		"11111:north": {
+			"drawn": "front"
+		},
+		"11111:south": {
+			"drawn": "front"
+		},
+		"111185:east": {
+			"drawn": "front"
+		},
+		"111185:north": {
+			"drawn": "front"
+		},
+		"111185:south": {
+			"drawn": "front"
+		},
+		"111187:north": {
+			"drawn": "front"
+		},
+		"111188:east": {
+			"drawn": "front"
+		},
+		"111188:north": {
+			"drawn": "front"
+		},
+		"111189:north": {
+			"drawn": "front"
+		},
+		"111189:west": {
+			"drawn": "front"
+		},
+		"111191:east": {
+			"drawn": "front"
+		},
+		"111327:west": {
+			"drawn": "model"
+		},
+		"111338:west": {
+			"drawn": "front"
+		},
+		"111354:west": {
+			"drawn": "knob"
+		},
+		"111371:east": {
+			"drawn": "model"
+		},
+		"111405:west": {
+			"drawn": "model"
+		},
+		"111412:west": {
+			"drawn": "knob"
+		},
+		"111445:north": {
+			"drawn": "knob"
+		},
+		"111468:east": {
+			"drawn": "model"
+		},
+		"111475:east": {
+			"drawn": "water_rock"
+		},
+		"111481:south": {
+			"drawn": "model"
+		},
+		"111495:south": {
+			"drawn": "model"
+		},
+		"111503:east": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"111519:west": {
+			"drawn": "knob"
+		},
+		"11152:south": {
+			"drawn": "pocket"
+		},
+		"111547:east": {
+			"drawn": "free_rock"
+		},
+		"111593:west": {
+			"drawn": "pocket"
+		},
+		"111596:south": {
+			"drawn": "model"
+		},
+		"111606:east": {
+			"drawn": "front"
+		},
+		"111621:west": {
+			"drawn": "front"
+		},
+		"111644:north": {
+			"drawn": "pocket"
+		},
+		"111659:west": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"111713:north": {
+			"drawn": "knob"
+		},
+		"111713:south": {
+			"drawn": "knob"
+		},
+		"111718:east": {
+			"drawn": "model"
+		},
+		"111748:south": {
+			"drawn": "pocket"
+		},
+		"111763:east": {
+			"drawn": "model"
+		},
+		"111768:west": {
+			"drawn": "model"
+		},
+		"111782:north": {
+			"drawn": "model"
+		},
+		"111792:south": {
+			"drawn": "knob"
+		},
+		"111802:south": {
+			"drawn": "model"
+		},
+		"11180:west": {
+			"drawn": "front"
+		},
+		"111814:east": {
+			"drawn": "knob"
+		},
+		"111842:south": {
+			"drawn": "pocket"
+		},
+		"111850:east": {
+			"drawn": "front"
+		},
+		"111856:east": {
+			"drawn": "water_rock"
+		},
+		"111861:west": {
+			"drawn": "front"
+		},
+		"112015:north": {
+			"drawn": "model"
+		},
+		"112045:north": {
+			"drawn": "pocket"
+		},
+		"11214:south": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"11219:north": {
+			"drawn": "model"
+		},
+		"112220:north": {
+			"drawn": "front"
+		},
+		"112245:east": {
+			"drawn": "model"
+		},
+		"112278:north": {
+			"drawn": "pocket"
+		},
+		"11229:north": {
+			"drawn": "front"
+		},
+		"1122:west": {
+			"drawn": "front"
+		},
+		"112320:south": {
+			"drawn": "front"
+		},
+		"112325:east": {
+			"drawn": "front"
+		},
+		"112378:north": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"112463:west": {
+			"drawn": "model"
+		},
+		"112509:south": {
+			"drawn": "knob"
+		},
+		"112516:east": {
+			"drawn": "front"
+		},
+		"11262:east": {
+			"drawn": "model"
+		},
+		"112653:east": {
+			"drawn": "model"
+		},
+		"112663:north": {
+			"drawn": "knob"
+		},
+		"112668:south": {
+			"drawn": "front"
+		},
+		"112677:north": {
+			"drawn": "pocket"
+		},
+		"112767:north": {
+			"drawn": "pocket"
+		},
+		"112783:south": {
+			"drawn": "model"
+		},
+		"112784:east": {
+			"drawn": "knob"
+		},
+		"112807:north": {
+			"drawn": "model"
+		},
+		"112838:south": {
+			"drawn": "model"
+		},
+		"112849:north": {
+			"drawn": "front"
+		},
+		"11285:east": {
+			"drawn": "front"
+		},
+		"112891:west": {
+			"drawn": "front"
+		},
+		"112900:west": {
+			"drawn": "front"
+		},
+		"11290:west": {
+			"drawn": "model"
+		},
+		"112939:south": {
+			"drawn": "front"
+		},
+		"11293:east": {
+			"drawn": "front"
+		},
+		"112942:north": {
+			"drawn": "pocket"
+		},
+		"112966:east": {
+			"drawn": "front"
+		},
+		"112967:north": {
+			"drawn": "front"
+		},
+		"112982:north": {
+			"drawn": "knob"
+		},
+		"112998:south": {
+			"drawn": "pocket"
+		},
+		"113004:west": {
+			"drawn": "front"
+		},
+		"113005:south": {
+			"drawn": "front"
+		},
+		"113024:north": {
+			"drawn": "front"
+		},
+		"113041:south": {
+			"drawn": "model"
+		},
+		"113041:west": {
+			"drawn": "model"
+		},
+		"113052:west": {
+			"drawn": "front"
+		},
+		"113054:east": {
+			"drawn": "front"
+		},
+		"113060:south": {
+			"drawn": "front"
+		},
+		"113063:west": {
+			"drawn": "front"
+		},
+		"113066:south": {
+			"drawn": "front"
+		},
+		"113066:west": {
+			"drawn": "model"
+		},
+		"113076:north": {
+			"drawn": "front"
+		},
+		"11307:south": {
+			"drawn": "front"
+		},
+		"113099:north": {
+			"drawn": "knob"
+		},
+		"113119:south": {
+			"drawn": "pocket"
+		},
+		"113150:south": {
+			"drawn": "pocket"
+		},
+		"113169:north": {
+			"drawn": "front"
+		},
+		"113171:west": {
+			"drawn": "front"
+		},
+		"113181:south": {
+			"drawn": "front"
+		},
+		"113181:west": {
+			"drawn": "front"
+		},
+		"113183:north": {
+			"drawn": "front"
+		},
+		"113190:south": {
+			"drawn": "pocket"
+		},
+		"113190:west": {
+			"drawn": "front"
+		},
+		"11322:south": {
+			"drawn": "front"
+		},
+		"113232:south": {
+			"drawn": "front"
+		},
+		"113232:west": {
+			"drawn": "front"
+		},
+		"113234:north": {
+			"drawn": "front"
+		},
+		"113235:north": {
+			"drawn": "front"
+		},
+		"113238:north": {
+			"drawn": "front"
+		},
+		"113243:west": {
+			"drawn": "front"
+		},
+		"113258:east": {
+			"drawn": "front"
+		},
+		"113260:south": {
+			"drawn": "front"
+		},
+		"113260:west": {
+			"drawn": "front"
+		},
+		"113261:west": {
+			"drawn": "front"
+		},
+		"113267:north": {
+			"drawn": "front"
+		},
+		"113273:north": {
+			"drawn": "front"
+		},
+		"113274:east": {
+			"drawn": "front"
+		},
+		"113276:west": {
+			"drawn": "front"
+		},
+		"113277:south": {
+			"drawn": "front"
+		},
+		"113308:north": {
+			"drawn": "front"
+		},
+		"113315:south": {
+			"drawn": "front"
+		},
+		"113335:east": {
+			"drawn": "front"
+		},
+		"113336:south": {
+			"drawn": "front"
+		},
+		"113337:west": {
+			"drawn": "model"
+		},
+		"11338:south": {
+			"drawn": "knob"
+		},
+		"113428:north": {
+			"drawn": "front"
+		},
+		"113433:west": {
+			"drawn": "front"
+		},
+		"113436:east": {
+			"drawn": "front"
+		},
+		"11345:west": {
+			"drawn": "front"
+		},
+		"113479:north": {
+			"drawn": "front"
+		},
+		"113481:east": {
+			"drawn": "front"
+		},
+		"113481:north": {
+			"drawn": "front"
+		},
+		"113482:east": {
+			"drawn": "front"
+		},
+		"113483:south": {
+			"drawn": "front"
+		},
+		"113483:west": {
+			"drawn": "front"
+		},
+		"113489:west": {
+			"drawn": "front"
+		},
+		"113497:north": {
+			"drawn": "front"
+		},
+		"113498:east": {
+			"drawn": "front"
+		},
+		"113498:north": {
+			"drawn": "front"
+		},
+		"113498:south": {
+			"drawn": "front"
+		},
+		"113498:west": {
+			"drawn": "front"
+		},
+		"113499:east": {
+			"drawn": "front"
+		},
+		"113499:north": {
+			"drawn": "front"
+		},
+		"113500:east": {
+			"drawn": "front"
+		},
+		"113500:south": {
+			"drawn": "front"
+		},
+		"113501:south": {
+			"drawn": "front"
+		},
+		"113504:east": {
+			"drawn": "front"
+		},
+		"113504:south": {
+			"drawn": "front"
+		},
+		"113504:west": {
+			"drawn": "front"
+		},
+		"11365:west": {
+			"drawn": "front"
+		},
+		"113684:west": {
+			"drawn": "model"
+		},
+		"113696:north": {
+			"drawn": "front"
+		},
+		"113701:north": {
+			"drawn": "front"
+		},
+		"113719:north": {
+			"drawn": "front"
+		},
+		"113741:east": {
+			"drawn": "front"
+		},
+		"113770:west": {
+			"drawn": "pocket"
+		},
+		"113777:north": {
+			"drawn": "front"
+		},
+		"113935:west": {
+			"drawn": "pocket"
+		},
+		"113942:west": {
+			"drawn": "knob"
+		},
+		"113967:north": {
+			"drawn": "pocket"
+		},
+		"11398:east": {
+			"drawn": "front"
+		},
+		"11401:north": {
+			"drawn": "front"
+		},
+		"114027:north": {
+			"drawn": "front"
+		},
+		"114063:south": {
+			"drawn": "model"
+		},
+		"114093:east": {
+			"drawn": "pocket"
+		},
+		"114097:west": {
+			"drawn": "knob"
+		},
+		"114098:south": {
+			"drawn": "model"
+		},
+		"114125:west": {
+			"drawn": "knob"
+		},
+		"114131:west": {
+			"drawn": "knob"
+		},
+		"114169:east": {
+			"drawn": "model"
+		},
+		"114199:west": {
+			"drawn": "knob"
+		},
+		"114208:west": {
+			"drawn": "pocket"
+		},
+		"114356:north": {
+			"drawn": "pocket"
+		},
+		"114373:north": {
+			"drawn": "front"
+		},
+		"114381:west": {
+			"drawn": "model"
+		},
+		"114395:east": {
+			"drawn": "front"
+		},
+		"114395:north": {
+			"drawn": "front"
+		},
+		"11446:north": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"11446:south": {
+			"drawn": "front"
+		},
+		"114524:south": {
+			"drawn": "front"
+		},
+		"114553:east": {
+			"drawn": "front"
+		},
+		"114553:north": {
+			"drawn": "front"
+		},
+		"114553:south": {
+			"drawn": "front"
+		},
+		"114594:north": {
+			"drawn": "front"
+		},
+		"1145:south": {
+			"drawn": "knob"
+		},
+		"114930:east": {
+			"drawn": "front"
+		},
+		"114930:north": {
+			"drawn": "front"
+		},
+		"114930:west": {
+			"drawn": "front"
+		},
+		"114937:west": {
+			"drawn": "model"
+		},
+		"11493:east": {
+			"drawn": "knob"
+		},
+		"114941:north": {
+			"drawn": "front"
+		},
+		"115027:east": {
+			"drawn": "front"
+		},
+		"115031:north": {
+			"drawn": "front"
+		},
+		"11509:north": {
+			"drawn": "front"
+		},
+		"115161:east": {
+			"drawn": "knob"
+		},
+		"115163:west": {
+			"drawn": "pocket"
+		},
+		"115167:west": {
+			"drawn": "model"
+		},
+		"1151:east": {
+			"drawn": "front"
+		},
+		"115228:south": {
+			"drawn": "pocket"
+		},
+		"115237:south": {
+			"drawn": "front"
+		},
+		"115247:north": {
+			"drawn": "model"
+		},
+		"11529:east": {
+			"drawn": "front"
+		},
+		"115325:west": {
+			"drawn": "pocket"
+		},
+		"115326:west": {
+			"drawn": "knob"
+		},
+		"115363:east": {
+			"drawn": "knob"
+		},
+		"115385:east": {
+			"drawn": "knob"
+		},
+		"115385:south": {
+			"drawn": "pocket"
+		},
+		"115479:south": {
+			"drawn": "front"
+		},
+		"115484:east": {
+			"drawn": "front"
+		},
+		"115485:west": {
+			"drawn": "front"
+		},
+		"115493:south": {
+			"drawn": "front"
+		},
+		"115501:north": {
+			"drawn": "front"
+		},
+		"115503:west": {
+			"drawn": "front"
+		},
+		"115504:east": {
+			"drawn": "front"
+		},
+		"115508:east": {
+			"drawn": "front"
+		},
+		"11565:south": {
+			"drawn": "front"
+		},
+		"115837:south": {
+			"drawn": "front"
+		},
+		"11594:south": {
+			"drawn": "front"
+		},
+		"11595:north": {
+			"drawn": "water_rock"
+		},
+		"116126:west": {
+			"drawn": "pocket"
+		},
+		"116167:north": {
+			"drawn": "front"
+		},
+		"116167:south": {
+			"drawn": "model"
+		},
+		"116172:north": {
+			"drawn": "front"
+		},
+		"116326:west": {
+			"drawn": "front"
+		},
+		"116566:south": {
+			"drawn": "front"
+		},
+		"116566:west": {
+			"drawn": "front"
+		},
+		"116650:south": {
+			"drawn": "front"
+		},
+		"116654:east": {
+			"drawn": "front"
+		},
+		"116657:west": {
+			"drawn": "front"
+		},
+		"116672:east": {
+			"drawn": "front"
+		},
+		"116702:east": {
+			"drawn": "knob"
+		},
+		"116704:east": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"116709:south": {
+			"drawn": "knob"
+		},
+		"116749:east": {
+			"drawn": "pocket"
+		},
+		"116750:north": {
+			"drawn": "knob"
+		},
+		"116877:north": {
+			"drawn": "pocket"
+		},
+		"116888:west": {
+			"drawn": "front"
+		},
+		"116913:east": {
+			"drawn": "front"
+		},
+		"116934:north": {
+			"drawn": "front"
+		},
+		"116953:west": {
+			"drawn": "pocket"
+		},
+		"116960:east": {
+			"drawn": "pocket"
+		},
+		"11696:west": {
+			"drawn": "front"
+		},
+		"117006:south": {
+			"drawn": "model"
+		},
+		"117008:west": {
+			"drawn": "pocket"
+		},
+		"117013:south": {
+			"drawn": "model"
+		},
+		"117032:east": {
+			"drawn": "front"
+		},
+		"117032:west": {
+			"drawn": "front"
+		},
+		"117054:south": {
+			"drawn": "front"
+		},
+		"117063:west": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"117078:north": {
+			"drawn": "front"
+		},
+		"117087:north": {
+			"drawn": "front"
+		},
+		"117097:east": {
+			"drawn": "model"
+		},
+		"117114:west": {
+			"drawn": "pocket"
+		},
+		"117131:west": {
+			"drawn": "front"
+		},
+		"117141:north": {
+			"drawn": "front"
+		},
+		"117154:south": {
+			"drawn": "front"
+		},
+		"117241:west": {
+			"drawn": "front"
+		},
+		"117263:east": {
+			"drawn": "front"
+		},
+		"117313:south": {
+			"drawn": "front"
+		},
+		"117315:west": {
+			"drawn": "front"
+		},
+		"117322:north": {
+			"drawn": "front"
+		},
+		"117330:west": {
+			"drawn": "pocket"
+		},
+		"117336:west": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"117418:east": {
+			"drawn": "model"
+		},
+		"117421:east": {
+			"drawn": "front"
+		},
+		"117440:east": {
+			"drawn": "pocket"
+		},
+		"117459:west": {
+			"drawn": "front"
+		},
+		"117487:east": {
+			"drawn": "front"
+		},
+		"117489:west": {
+			"drawn": "front"
+		},
+		"117491:west": {
+			"drawn": "front"
+		},
+		"117518:north": {
+			"drawn": "front"
+		},
+		"117588:east": {
+			"drawn": "front"
+		},
+		"117624:east": {
+			"drawn": "front"
+		},
+		"117632:east": {
+			"drawn": "front"
+		},
+		"117632:west": {
+			"drawn": "front"
+		},
+		"117639:west": {
+			"drawn": "front"
+		},
+		"117651:west": {
+			"drawn": "front"
+		},
+		"117667:north": {
+			"drawn": "front"
+		},
+		"117668:west": {
+			"drawn": "front"
+		},
+		"117669:north": {
+			"drawn": "front"
+		},
+		"117670:north": {
+			"drawn": "front"
+		},
+		"117674:south": {
+			"drawn": "front"
+		},
+		"117677:west": {
+			"drawn": "front"
+		},
+		"117709:east": {
+			"drawn": "front"
+		},
+		"117710:west": {
+			"drawn": "front"
+		},
+		"117712:south": {
+			"drawn": "front"
+		},
+		"117733:east": {
+			"drawn": "front"
+		},
+		"117735:north": {
+			"drawn": "front"
+		},
+		"117736:south": {
+			"drawn": "front"
+		},
+		"117741:west": {
+			"drawn": "front"
+		},
+		"117802:east": {
+			"drawn": "front"
+		},
+		"117818:west": {
+			"drawn": "model"
+		},
+		"117862:east": {
+			"drawn": "front"
+		},
+		"117864:south": {
+			"drawn": "front"
+		},
+		"117901:north": {
+			"drawn": "front"
+		},
+		"117928:east": {
+			"drawn": "front"
+		},
+		"117931:south": {
+			"drawn": "front"
+		},
+		"117943:south": {
+			"drawn": "front"
+		},
+		"117944:north": {
+			"drawn": "front"
+		},
+		"11794:east": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"118003:north": {
+			"drawn": "front"
+		},
+		"118030:east": {
+			"drawn": "front"
+		},
+		"118044:north": {
+			"drawn": "front"
+		},
+		"118049:south": {
+			"drawn": "pocket"
+		},
+		"118068:east": {
+			"drawn": "front"
+		},
+		"118072:north": {
+			"drawn": "front"
+		},
+		"118083:south": {
+			"drawn": "front"
+		},
+		"118085:west": {
+			"drawn": "front"
+		},
+		"11809:north": {
+			"drawn": "front"
+		},
+		"118102:south": {
+			"drawn": "front"
+		},
+		"118143:east": {
+			"drawn": "model"
+		},
+		"118170:east": {
+			"drawn": "front"
+		},
+		"118212:north": {
+			"drawn": "knob"
+		},
+		"118228:east": {
+			"drawn": "model"
+		},
+		"118238:south": {
+			"drawn": "pocket"
+		},
+		"118302:north": {
+			"drawn": "front"
+		},
+		"118315:north": {
+			"drawn": "model"
+		},
+		"118414:north": {
+			"drawn": "model"
+		},
+		"118418:east": {
+			"drawn": "model"
+		},
+		"118420:south": {
+			"drawn": "front"
+		},
+		"118427:west": {
+			"drawn": "front"
+		},
+		"118463:west": {
+			"drawn": "knob"
+		},
+		"118464:west": {
+			"drawn": "knob"
+		},
+		"118465:west": {
+			"drawn": "knob"
+		},
+		"11846:west": {
+			"drawn": "model"
+		},
+		"118483:west": {
+			"drawn": "front"
+		},
+		"118489:south": {
+			"drawn": "front"
+		},
+		"118538:south": {
+			"drawn": "knob"
+		},
+		"118575:south": {
+			"drawn": "pocket"
+		},
+		"118613:north": {
+			"drawn": "pocket"
+		},
+		"118662:south": {
+			"drawn": "pocket"
+		},
+		"118746:south": {
+			"drawn": "pocket"
+		},
+		"118750:east": {
+			"drawn": "pocket"
+		},
+		"118751:east": {
+			"drawn": "pocket"
+		},
+		"118784:south": {
+			"drawn": "pocket"
+		},
+		"118836:east": {
+			"drawn": "front"
+		},
+		"118841:east": {
+			"drawn": "knob"
+		},
+		"118849:north": {
+			"drawn": "model"
+		},
+		"118877:east": {
+			"drawn": "knob"
+		},
+		"118995:west": {
+			"drawn": "front"
+		},
+		"119025:west": {
+			"drawn": "knob"
+		},
+		"119052:east": {
+			"drawn": "front"
+		},
+		"119054:east": {
+			"drawn": "front"
+		},
+		"119060:west": {
+			"drawn": "front"
+		},
+		"119109:north": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"119129:south": {
+			"drawn": "front"
+		},
+		"119157:east": {
+			"drawn": "pocket"
+		},
+		"119176:east": {
+			"drawn": "pocket"
+		},
+		"1191:north": {
+			"drawn": "front"
+		},
+		"119231:east": {
+			"drawn": "knob"
+		},
+		"11928:south": {
+			"drawn": "model"
+		},
+		"119318:east": {
+			"drawn": "free_rock"
+		},
+		"119419:east": {
+			"drawn": "front"
+		},
+		"119633:south": {
+			"drawn": "model"
+		},
+		"11964:west": {
+			"drawn": "front"
+		},
+		"11967:west": {
+			"drawn": "model"
+		},
+		"11969:east": {
+			"drawn": "front"
+		},
+		"119741:east": {
+			"drawn": "front"
+		},
+		"119764:east": {
+			"drawn": "front"
+		},
+		"119767:east": {
+			"drawn": "model"
+		},
+		"119767:north": {
+			"drawn": "model"
+		},
+		"119772:north": {
+			"drawn": "front"
+		},
+		"119773:north": {
+			"drawn": "front"
+		},
+		"11993:north": {
+			"drawn": "model"
+		},
+		"1200:south": {
+			"drawn": "pocket"
+		},
+		"12015:west": {
+			"drawn": "model"
+		},
+		"12016:south": {
+			"drawn": "model"
+		},
+		"120216:south": {
+			"drawn": "model"
+		},
+		"120218:south": {
+			"drawn": "model"
+		},
+		"120219:north": {
+			"drawn": "front"
+		},
+		"120249:north": {
+			"drawn": "pocket"
+		},
+		"120256:east": {
+			"drawn": "pocket"
+		},
+		"120260:east": {
+			"drawn": "pocket"
+		},
+		"120291:east": {
+			"drawn": "pocket"
+		},
+		"120300:east": {
+			"drawn": "pocket"
+		},
+		"120307:east": {
+			"drawn": "front"
+		},
+		"120319:east": {
+			"drawn": "knob"
+		},
+		"120333:west": {
+			"drawn": "knob"
+		},
+		"120483:north": {
+			"drawn": "pocket"
+		},
+		"120584:east": {
+			"drawn": "model"
+		},
+		"120585:east": {
+			"drawn": "front"
+		},
+		"120597:south": {
+			"drawn": "model"
+		},
+		"120603:north": {
+			"drawn": "front"
+		},
+		"120663:south": {
+			"drawn": "model"
+		},
+		"120664:east": {
+			"drawn": "front"
+		},
+		"120678:south": {
+			"drawn": "front"
+		},
+		"120720:east": {
+			"drawn": "pocket"
+		},
+		"120738:west": {
+			"drawn": "front"
+		},
+		"12075:west": {
+			"drawn": "front"
+		},
+		"12077:east": {
+			"drawn": "front"
+		},
+		"120782:east": {
+			"drawn": "front"
+		},
+		"120807:east": {
+			"drawn": "pocket"
+		},
+		"120832:west": {
+			"drawn": "front"
+		},
+		"120878:west": {
+			"drawn": "model"
+		},
+		"120965:north": {
+			"drawn": "pocket"
+		},
+		"120981:east": {
+			"drawn": "knob"
+		},
+		"12112:south": {
+			"drawn": "front"
+		},
+		"121318:south": {
+			"drawn": "front"
+		},
+		"121451:east": {
+			"drawn": "knob"
+		},
+		"121458:north": {
+			"drawn": "front"
+		},
+		"12160:south": {
+			"drawn": "front"
+		},
+		"12174:west": {
+			"drawn": "front"
+		},
+		"12181:north": {
+			"drawn": "water_rock"
+		},
+		"12189:south": {
+			"drawn": "model"
+		},
+		"12197:north": {
+			"drawn": "front"
+		},
+		"12216:south": {
+			"drawn": "model"
+		},
+		"12330:east": {
+			"drawn": "model"
+		},
+		"12343:north": {
+			"drawn": "front"
+		},
+		"12361:north": {
+			"drawn": "pocket"
+		},
+		"12400:south": {
+			"drawn": "front"
+		},
+		"12502:west": {
+			"drawn": "front"
+		},
+		"12504:east": {
+			"drawn": "knob"
+		},
+		"12517:north": {
+			"drawn": "front"
+		},
+		"12518:east": {
+			"drawn": "front"
+		},
+		"12520:south": {
+			"drawn": "front"
+		},
+		"12522:west": {
+			"drawn": "front"
+		},
+		"12525:east": {
+			"drawn": "front"
+		},
+		"12557:east": {
+			"drawn": "front"
+		},
+		"125:west": {
+			"drawn": "front"
+		},
+		"12638:south": {
+			"drawn": "front"
+		},
+		"12640:south": {
+			"drawn": "model"
+		},
+		"12682:east": {
+			"drawn": "front"
+		},
+		"12684:south": {
+			"drawn": "model"
+		},
+		"12687:north": {
+			"drawn": "model"
+		},
+		"12707:south": {
+			"drawn": "pocket"
+		},
+		"12721:east": {
+			"drawn": "water_rock"
+		},
+		"12742:north": {
+			"drawn": "model"
+		},
+		"12780:north": {
+			"drawn": "front"
+		},
+		"12836:south": {
+			"drawn": "knob"
+		},
+		"12837:south": {
+			"drawn": "front"
+		},
+		"12855:east": {
+			"drawn": "front"
+		},
+		"12861:south": {
+			"drawn": "front"
+		},
+		"12862:north": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"12864:east": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"12874:west": {
+			"drawn": "front"
+		},
+		"12884:west": {
+			"drawn": "model"
+		},
+		"12896:north": {
+			"drawn": "front"
+		},
+		"12917:west": {
+			"drawn": "knob"
+		},
+		"12977:west": {
+			"drawn": "pocket"
+		},
+		"12998:south": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"13012:south": {
+			"drawn": "front"
+		},
+		"13045:south": {
+			"drawn": "knob"
+		},
+		"13124:east": {
+			"drawn": "front"
+		},
+		"13137:north": {
+			"drawn": "knob"
+		},
+		"13143:west": {
+			"drawn": "front"
+		},
+		"13149:north": {
+			"drawn": "front"
+		},
+		"13351:north": {
+			"drawn": "front"
+		},
+		"13420:north": {
+			"drawn": "knob"
+		},
+		"13431:east": {
+			"drawn": "front"
+		},
+		"13443:west": {
+			"drawn": "front"
+		},
+		"13448:north": {
+			"drawn": "water_rock"
+		},
+		"13531:south": {
+			"drawn": "pocket"
+		},
+		"13532:east": {
+			"drawn": "front"
+		},
+		"1358:south": {
+			"drawn": "front"
+		},
+		"1358:west": {
+			"drawn": "front"
+		},
+		"1359:north": {
+			"drawn": "front"
+		},
+		"1359:south": {
+			"drawn": "front"
+		},
+		"13610:east": {
+			"drawn": "front"
+		},
+		"13612:west": {
+			"drawn": "front"
+		},
+		"13620:north": {
+			"drawn": "pocket"
+		},
+		"13667:south": {
+			"drawn": "pocket"
+		},
+		"13688:east": {
+			"drawn": "pocket"
+		},
+		"13696:west": {
+			"drawn": "front"
+		},
+		"13716:east": {
+			"drawn": "model"
+		},
+		"13774:north": {
+			"drawn": "front"
+		},
+		"13784:south": {
+			"drawn": "front"
+		},
+		"13815:north": {
+			"drawn": "knob"
+		},
+		"13879:east": {
+			"drawn": "front"
+		},
+		"13935:south": {
+			"drawn": "front"
+		},
+		"1393:east": {
+			"drawn": "front"
+		},
+		"1393:south": {
+			"drawn": "front"
+		},
+		"13984:north": {
+			"drawn": "front"
+		},
+		"14018:north": {
+			"drawn": "front"
+		},
+		"14019:north": {
+			"drawn": "front"
+		},
+		"14033:east": {
+			"drawn": "pocket"
+		},
+		"14076:south": {
+			"drawn": "front"
+		},
+		"1408:west": {
+			"drawn": "knob"
+		},
+		"14094:east": {
+			"drawn": "model"
+		},
+		"14095:west": {
+			"drawn": "model"
+		},
+		"14103:south": {
+			"drawn": "front"
+		},
+		"1410:north": {
+			"drawn": "model"
+		},
+		"14153:east": {
+			"drawn": "free_rock"
+		},
+		"14207:south": {
+			"drawn": "knob"
+		},
+		"14265:east": {
+			"drawn": "pocket"
+		},
+		"14278:north": {
+			"drawn": "front"
+		},
+		"14279:east": {
+			"drawn": "pocket"
+		},
+		"14335:south": {
+			"drawn": "front"
+		},
+		"14356:west": {
+			"drawn": "front"
+		},
+		"14379:north": {
+			"drawn": "front"
+		},
+		"14400:north": {
+			"drawn": "front"
+		},
+		"14425:west": {
+			"drawn": "front"
+		},
+		"14430:west": {
+			"drawn": "front"
+		},
+		"14565:east": {
+			"drawn": "pocket"
+		},
+		"14641:north": {
+			"drawn": "pocket"
+		},
+		"14654:south": {
+			"drawn": "pocket"
+		},
+		"14674:east": {
+			"drawn": "knob"
+		},
+		"1467:west": {
+			"drawn": "pocket"
+		},
+		"146:south": {
+			"drawn": "front"
+		},
+		"14709:north": {
+			"drawn": "pocket"
+		},
+		"1482:east": {
+			"drawn": "front"
+		},
+		"1482:south": {
+			"drawn": "front"
+		},
+		"1485:north": {
+			"drawn": "knob"
+		},
+		"14881:east": {
+			"drawn": "front"
+		},
+		"14934:north": {
+			"drawn": "pocket"
+		},
+		"14940:north": {
+			"drawn": "knob"
+		},
+		"14960:east": {
+			"drawn": "knob"
+		},
+		"14976:south": {
+			"drawn": "pocket"
+		},
+		"15104:south": {
+			"drawn": "front"
+		},
+		"15158:north": {
+			"drawn": "pocket"
+		},
+		"15168:north": {
+			"drawn": "pocket"
+		},
+		"15191:north": {
+			"drawn": "pocket"
+		},
+		"1552:east": {
+			"drawn": "model"
+		},
+		"15572:south": {
+			"drawn": "front"
+		},
+		"15598:north": {
+			"drawn": "front"
+		},
+		"15624:west": {
+			"drawn": "pocket"
+		},
+		"15662:west": {
+			"drawn": "model"
+		},
+		"15663:east": {
+			"drawn": "model"
+		},
+		"15674:east": {
+			"drawn": "pocket"
+		},
+		"15687:west": {
+			"drawn": "front"
+		},
+		"15689:south": {
+			"drawn": "front"
+		},
+		"15757:west": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"15759:north": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"157:east": {
+			"drawn": "front"
+		},
+		"15849:east": {
+			"drawn": "pocket"
+		},
+		"15868:east": {
+			"drawn": "knob"
+		},
+		"15922:north": {
+			"drawn": "front"
+		},
+		"15923:south": {
+			"drawn": "front"
+		},
+		"16017:west": {
+			"drawn": "pocket"
+		},
+		"16026:east": {
+			"drawn": "water_rock"
+		},
+		"1608:west": {
+			"drawn": "front"
+		},
+		"1616:west": {
+			"drawn": "front"
+		},
+		"16172:west": {
+			"drawn": "pocket"
+		},
+		"16243:west": {
+			"drawn": "pocket"
+		},
+		"16292:west": {
+			"drawn": "front"
+		},
+		"16346:east": {
+			"drawn": "knob"
+		},
+		"16356:north": {
+			"drawn": "pocket"
+		},
+		"1636:east": {
+			"drawn": "front"
+		},
+		"1637:east": {
+			"drawn": "front"
+		},
+		"16415:north": {
+			"drawn": "knob"
+		},
+		"1643:north": {
+			"drawn": "front"
+		},
+		"16444:west": {
+			"drawn": "fall_opening"
+		},
+		"1645:south": {
+			"drawn": "front"
+		},
+		"1647:north": {
+			"drawn": "front"
+		},
+		"16611:east": {
+			"drawn": "pocket"
+		},
+		"16624:north": {
+			"drawn": "front"
+		},
+		"16692:north": {
+			"drawn": "front"
+		},
+		"1669:west": {
+			"drawn": "front"
+		},
+		"16710:north": {
+			"drawn": "front"
+		},
+		"16738:east": {
+			"drawn": "front"
+		},
+		"16740:south": {
+			"drawn": "front"
+		},
+		"16749:north": {
+			"drawn": "model"
+		},
+		"16853:west": {
+			"drawn": "front"
+		},
+		"16862:north": {
+			"drawn": "model"
+		},
+		"16921:west": {
+			"drawn": "front"
+		},
+		"16928:east": {
+			"drawn": "front"
+		},
+		"16930:west": {
+			"drawn": "front"
+		},
+		"16946:east": {
+			"drawn": "front"
+		},
+		"16974:south": {
+			"drawn": "front"
+		},
+		"1698:north": {
+			"drawn": "front"
+		},
+		"1698:west": {
+			"drawn": "front"
+		},
+		"1699:north": {
+			"drawn": "front"
+		},
+		"1707:west": {
+			"drawn": "model"
+		},
+		"17217:north": {
+			"drawn": "pocket"
+		},
+		"17235:south": {
+			"drawn": "front"
+		},
+		"17242:north": {
+			"drawn": "model"
+		},
+		"17242:south": {
+			"drawn": "front"
+		},
+		"17243:north": {
+			"drawn": "front"
+		},
+		"1724:south": {
+			"drawn": "model"
+		},
+		"17262:west": {
+			"drawn": "front"
+		},
+		"17329:east": {
+			"drawn": "front"
+		},
+		"1732:south": {
+			"drawn": "front"
+		},
+		"17394:west": {
+			"drawn": "knob"
+		},
+		"17396:east": {
+			"drawn": "front"
+		},
+		"1747:east": {
+			"drawn": "front"
+		},
+		"1747:north": {
+			"drawn": "front"
+		},
+		"17501:south": {
+			"drawn": "knob"
+		},
+		"1756:north": {
+			"drawn": "front"
+		},
+		"1764:south": {
+			"drawn": "front"
+		},
+		"17658:west": {
+			"drawn": "pocket"
+		},
+		"17694:north": {
+			"drawn": "pocket"
+		},
+		"17712:south": {
+			"drawn": "front"
+		},
+		"17715:east": {
+			"drawn": "front"
+		},
+		"17719:east": {
+			"drawn": "pocket"
+		},
+		"17751:east": {
+			"drawn": "front"
+		},
+		"17757:east": {
+			"drawn": "model"
+		},
+		"17760:north": {
+			"drawn": "front"
+		},
+		"17821:west": {
+			"drawn": "front"
+		},
+		"17882:west": {
+			"drawn": "front"
+		},
+		"17891:west": {
+			"drawn": "front"
+		},
+		"17900:east": {
+			"drawn": "front"
+		},
+		"17903:west": {
+			"drawn": "model"
+		},
+		"17929:east": {
+			"drawn": "front"
+		},
+		"1802:east": {
+			"drawn": "front"
+		},
+		"18071:north": {
+			"drawn": "front"
+		},
+		"18112:east": {
+			"drawn": "front"
+		},
+		"18141:north": {
+			"drawn": "front"
+		},
+		"18142:north": {
+			"drawn": "front"
+		},
+		"18143:north": {
+			"drawn": "front"
+		},
+		"18144:north": {
+			"drawn": "front"
+		},
+		"18146:west": {
+			"drawn": "front"
+		},
+		"18161:north": {
+			"drawn": "front"
+		},
+		"18170:east": {
+			"drawn": "front"
+		},
+		"18174:west": {
+			"drawn": "model"
+		},
+		"18258:east": {
+			"drawn": "front"
+		},
+		"18258:north": {
+			"drawn": "front"
+		},
+		"18265:west": {
+			"drawn": "front"
+		},
+		"18274:east": {
+			"drawn": "model"
+		},
+		"18381:north": {
+			"drawn": "pocket"
+		},
+		"18384:north": {
+			"drawn": "pocket"
+		},
+		"1838:east": {
+			"drawn": "front"
+		},
+		"18450:north": {
+			"drawn": "front"
+		},
+		"18463:west": {
+			"drawn": "pocket"
+		},
+		"18518:north": {
+			"drawn": "pocket"
+		},
+		"18524:west": {
+			"drawn": "front"
+		},
+		"18525:north": {
+			"drawn": "front"
+		},
+		"18531:east": {
+			"drawn": "front"
+		},
+		"18540:west": {
+			"drawn": "model"
+		},
+		"18545:west": {
+			"drawn": "front"
+		},
+		"1855:south": {
+			"drawn": "front"
+		},
+		"1856:north": {
+			"drawn": "model"
+		},
+		"18572:east": {
+			"drawn": "model"
+		},
+		"18572:south": {
+			"drawn": "front"
+		},
+		"18577:south": {
+			"drawn": "knob"
+		},
+		"18731:east": {
+			"drawn": "front"
+		},
+		"18760:east": {
+			"drawn": "front"
+		},
+		"18768:north": {
+			"drawn": "front"
+		},
+		"18768:south": {
+			"drawn": "front"
+		},
+		"1878:north": {
+			"drawn": "front"
+		},
+		"18798:north": {
+			"drawn": "front"
+		},
+		"18815:north": {
+			"drawn": "front"
+		},
+		"18815:south": {
+			"drawn": "front"
+		},
+		"1881:south": {
+			"drawn": "front"
+		},
+		"18821:west": {
+			"drawn": "front"
+		},
+		"18824:north": {
+			"drawn": "pocket"
+		},
+		"18826:south": {
+			"drawn": "front"
+		},
+		"1891:north": {
+			"drawn": "front"
+		},
+		"1896:north": {
+			"drawn": "front"
+		},
+		"1906:west": {
+			"drawn": "front"
+		},
+		"1909:west": {
+			"drawn": "front"
+		},
+		"1910:north": {
+			"drawn": "front"
+		},
+		"1919:north": {
+			"drawn": "front"
+		},
+		"1920:south": {
+			"drawn": "front"
+		},
+		"1921:south": {
+			"drawn": "model"
+		},
+		"1950:south": {
+			"drawn": "front"
+		},
+		"1967:south": {
+			"drawn": "knob"
+		},
+		"1998:south": {
+			"drawn": "front"
+		},
+		"2005:west": {
+			"drawn": "front"
+		},
+		"200:south": {
+			"drawn": "knob"
+		},
+		"2016:south": {
+			"drawn": "front"
+		},
+		"2020:east": {
+			"drawn": "front"
+		},
+		"2023:south": {
+			"drawn": "front"
+		},
+		"2025:west": {
+			"drawn": "front"
+		},
+		"2034:south": {
+			"drawn": "knob"
+		},
+		"2057:east": {
+			"drawn": "knob"
+		},
+		"2067:south": {
+			"drawn": "model"
+		},
+		"20699:south": {
+			"drawn": "pocket"
+		},
+		"2070:west": {
+			"drawn": "front"
+		},
+		"2072:north": {
+			"drawn": "model"
+		},
+		"2074:south": {
+			"drawn": "model"
+		},
+		"20907:south": {
+			"drawn": "pocket"
+		},
+		"2101:north": {
+			"drawn": "front"
+		},
+		"21052:north": {
+			"drawn": "front"
+		},
+		"21107:north": {
+			"drawn": "front"
+		},
+		"2125:north": {
+			"drawn": "front"
+		},
+		"21270:west": {
+			"drawn": "front"
+		},
+		"2136:west": {
+			"drawn": "model"
+		},
+		"21373:south": {
+			"drawn": "knob"
+		},
+		"21423:south": {
+			"drawn": "front"
+		},
+		"21424:south": {
+			"drawn": "front"
+		},
+		"21446:east": {
+			"drawn": "front"
+		},
+		"21449:north": {
+			"drawn": "front"
+		},
+		"2148:south": {
+			"drawn": "front"
+		},
+		"21575:west": {
+			"drawn": "knob"
+		},
+		"21591:north": {
+			"drawn": "front"
+		},
+		"21593:south": {
+			"drawn": "front"
+		},
+		"21595:east": {
+			"drawn": "front"
+		},
+		"2160:south": {
+			"drawn": "front"
+		},
+		"21616:north": {
+			"drawn": "front"
+		},
+		"21624:north": {
+			"drawn": "knob"
+		},
+		"21635:north": {
+			"drawn": "front"
+		},
+		"21642:east": {
+			"drawn": "front"
+		},
+		"21644:west": {
+			"drawn": "front"
+		},
+		"2164:north": {
+			"drawn": "front"
+		},
+		"21666:south": {
+			"drawn": "front"
+		},
+		"21725:west": {
+			"drawn": "model"
+		},
+		"2175:north": {
+			"drawn": "front"
+		},
+		"21794:west": {
+			"drawn": "front"
+		},
+		"21813:east": {
+			"drawn": "front"
+		},
+		"21815:south": {
+			"drawn": "front"
+		},
+		"21821:north": {
+			"drawn": "model"
+		},
+		"21893:east": {
+			"drawn": "front"
+		},
+		"21956:east": {
+			"drawn": "front"
+		},
+		"21959:south": {
+			"drawn": "front"
+		},
+		"2212:south": {
+			"drawn": "knob"
+		},
+		"2224:south": {
+			"drawn": "front"
+		},
+		"2237:east": {
+			"drawn": "front"
+		},
+		"2237:south": {
+			"drawn": "front"
+		},
+		"22427:east": {
+			"drawn": "front"
+		},
+		"22432:south": {
+			"drawn": "front"
+		},
+		"22434:west": {
+			"drawn": "front"
+		},
+		"22435:north": {
+			"drawn": "front"
+		},
+		"2263:north": {
+			"drawn": "front"
+		},
+		"2339:south": {
+			"drawn": "front"
+		},
+		"2355:north": {
+			"drawn": "front"
+		},
+		"2356:north": {
+			"drawn": "front"
+		},
+		"2364:south": {
+			"drawn": "knob"
+		},
+		"2390:west": {
+			"drawn": "front"
+		},
+		"2408:north": {
+			"drawn": "front"
+		},
+		"2420:east": {
+			"drawn": "front"
+		},
+		"2422:east": {
+			"drawn": "front"
+		},
+		"2422:north": {
+			"drawn": "front"
+		},
+		"2423:west": {
+			"drawn": "model"
+		},
+		"2427:east": {
+			"drawn": "front"
+		},
+		"2428:west": {
+			"drawn": "front"
+		},
+		"2432:north": {
+			"drawn": "front"
+		},
+		"2432:west": {
+			"drawn": "front"
+		},
+		"2434:north": {
+			"drawn": "model"
+		},
+		"2434:south": {
+			"drawn": "front"
+		},
+		"2435:west": {
+			"drawn": "front"
+		},
+		"2456:north": {
+			"drawn": "front"
+		},
+		"2458:east": {
+			"drawn": "front"
+		},
+		"2458:south": {
+			"drawn": "model"
+		},
+		"2465:south": {
+			"drawn": "front"
+		},
+		"2468:south": {
+			"drawn": "front"
+		},
+		"2471:south": {
+			"drawn": "front"
+		},
+		"2474:south": {
+			"drawn": "front"
+		},
+		"2474:west": {
+			"drawn": "front"
+		},
+		"2477:west": {
+			"drawn": "front"
+		},
+		"2478:west": {
+			"drawn": "front"
+		},
+		"2486:west": {
+			"drawn": "front"
+		},
+		"2541:south": {
+			"drawn": "front"
+		},
+		"2545:east": {
+			"drawn": "front"
+		},
+		"2545:north": {
+			"drawn": "front"
+		},
+		"2547:north": {
+			"drawn": "knob"
+		},
+		"2547:west": {
+			"drawn": "front"
+		},
+		"2713:east": {
+			"drawn": "front"
+		},
+		"2718:west": {
+			"drawn": "pocket"
+		},
+		"2773:west": {
+			"drawn": "model"
+		},
+		"2775:east": {
+			"drawn": "front"
+		},
+		"2776:west": {
+			"drawn": "model"
+		},
+		"2783:west": {
+			"drawn": "pocket"
+		},
+		"2799:east": {
+			"drawn": "model"
+		},
+		"2799:south": {
+			"drawn": "front"
+		},
+		"2807:west": {
+			"drawn": "model"
+		},
+		"2810:west": {
+			"drawn": "model"
+		},
+		"2840:east": {
+			"drawn": "front"
+		},
+		"2840:north": {
+			"drawn": "front"
+		},
+		"2840:south": {
+			"drawn": "front"
+		},
+		"2853:north": {
+			"drawn": "front"
+		},
+		"2889:south": {
+			"drawn": "front"
+		},
+		"2896:north": {
+			"drawn": "front"
+		},
+		"2896:west": {
+			"drawn": "front"
+		},
+		"2904:south": {
+			"drawn": "front"
+		},
+		"2921:south": {
+			"drawn": "front"
+		},
+		"2972:north": {
+			"drawn": "knob"
+		},
+		"3023:north": {
+			"drawn": "front"
+		},
+		"3023:south": {
+			"drawn": "front"
+		},
+		"3029:south": {
+			"drawn": "front"
+		},
+		"3078:west": {
+			"drawn": "front"
+		},
+		"3081:north": {
+			"drawn": "front"
+		},
+		"3087:west": {
+			"drawn": "front"
+		},
+		"3130:east": {
+			"drawn": "knob"
+		},
+		"3130:north": {
+			"drawn": "front"
+		},
+		"3144:east": {
+			"drawn": "front"
+		},
+		"3144:west": {
+			"drawn": "front"
+		},
+		"3146:east": {
+			"drawn": "front"
+		},
+		"3146:west": {
+			"drawn": "front"
+		},
+		"3157:north": {
+			"drawn": "front"
+		},
+		"3166:east": {
+			"drawn": "knob"
+		},
+		"3168:west": {
+			"drawn": "front"
+		},
+		"3171:west": {
+			"drawn": "front"
+		},
+		"3176:east": {
+			"drawn": "front"
+		},
+		"3176:south": {
+			"drawn": "front"
+		},
+		"3273:south": {
+			"drawn": "front"
+		},
+		"3275:north": {
+			"drawn": "model"
+		},
+		"3275:south": {
+			"drawn": "front"
+		},
+		"3373:north": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"33:north": {
+			"drawn": "front"
+		},
+		"3851:west": {
+			"drawn": "front"
+		},
+		"3852:north": {
+			"drawn": "front"
+		},
+		"3879:west": {
+			"drawn": "front"
+		},
+		"3892:north": {
+			"drawn": "front"
+		},
+		"3893:east": {
+			"drawn": "front"
+		},
+		"3893:north": {
+			"drawn": "front"
+		},
+		"3893:south": {
+			"drawn": "front"
+		},
+		"3895:north": {
+			"drawn": "front"
+		},
+		"3897:north": {
+			"drawn": "front"
+		},
+		"3902:west": {
+			"drawn": "model"
+		},
+		"3910:east": {
+			"drawn": "front"
+		},
+		"3985:east": {
+			"drawn": "model"
+		},
+		"417:north": {
+			"drawn": "front"
+		},
+		"4336:east": {
+			"drawn": "front"
+		},
+		"437:east": {
+			"drawn": "front"
+		},
+		"4646:south": {
+			"drawn": "front"
+		},
+		"4662:west": {
+			"drawn": "front"
+		},
+		"4668:south": {
+			"drawn": "front"
+		},
+		"4682:east": {
+			"drawn": "front"
+		},
+		"4724:north": {
+			"drawn": "front"
+		},
+		"4730:south": {
+			"drawn": "front"
+		},
+		"4745:north": {
+			"drawn": "water_rock"
+		},
+		"4771:north": {
+			"drawn": "front"
+		},
+		"4780:west": {
+			"drawn": "front"
+		},
+		"4957:east": {
+			"drawn": "pocket"
+		},
+		"4976:south": {
+			"drawn": "front"
+		},
+		"4979:west": {
+			"drawn": "pocket"
+		},
+		"5049:south": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"5103:north": {
+			"drawn": "front"
+		},
+		"5213:north": {
+			"drawn": "pocket"
+		},
+		"5279:west": {
+			"drawn": "front"
+		},
+		"5284:north": {
+			"drawn": "front"
+		},
+		"5300:south": {
+			"drawn": "pocket"
+		},
+		"5399:south": {
+			"drawn": "pocket"
+		},
+		"5426:west": {
+			"drawn": "front"
+		},
+		"5434:east": {
+			"drawn": "front"
+		},
+		"5496:north": {
+			"drawn": "front"
+		},
+		"5496:west": {
+			"drawn": "front"
+		},
+		"5533:west": {
+			"drawn": "pocket"
+		},
+		"554:east": {
+			"drawn": "front"
+		},
+		"5550:south": {
+			"drawn": "front"
+		},
+		"5567:east": {
+			"drawn": "model"
+		},
+		"559:east": {
+			"drawn": "knob"
+		},
+		"5705:north": {
+			"drawn": "front"
+		},
+		"5706:west": {
+			"drawn": "pocket"
+		},
+		"5717:north": {
+			"drawn": "knob"
+		},
+		"579:south": {
+			"drawn": "front"
+		},
+		"5800:south": {
+			"drawn": "knob"
+		},
+		"580:south": {
+			"drawn": "front"
+		},
+		"585:west": {
+			"drawn": "knob"
+		},
+		"5940:south": {
+			"drawn": "front"
+		},
+		"595:west": {
+			"drawn": "pocket"
+		},
+		"5992:east": {
+			"drawn": "front"
+		},
+		"5996:west": {
+			"drawn": "front"
+		},
+		"60222:east": {
+			"drawn": "front"
+		},
+		"6057:north": {
+			"drawn": "pocket"
+		},
+		"6087:east": {
+			"drawn": "knob"
+		},
+		"6142:south": {
+			"drawn": "front"
+		},
+		"6155:north": {
+			"drawn": "front"
+		},
+		"6161:south": {
+			"drawn": "front"
+		},
+		"6179:south": {
+			"drawn": "knob"
+		},
+		"618:west": {
+			"drawn": "front"
+		},
+		"6292:east": {
+			"drawn": "front"
+		},
+		"6295:north": {
+			"drawn": "front"
+		},
+		"6298:west": {
+			"drawn": "front"
+		},
+		"6318:south": {
+			"drawn": "pocket"
+		},
+		"6324:east": {
+			"drawn": "front"
+		},
+		"6325:north": {
+			"drawn": "front"
+		},
+		"6326:north": {
+			"drawn": "pocket"
+		},
+		"6338:south": {
+			"drawn": "front"
+		},
+		"637:west": {
+			"drawn": "knob"
+		},
+		"6383:west": {
+			"drawn": "front"
+		},
+		"6455:north": {
+			"drawn": "pocket"
+		},
+		"648:south": {
+			"drawn": "front"
+		},
+		"6556:south": {
+			"drawn": "pocket"
+		},
+		"6559:north": {
+			"drawn": "front"
+		},
+		"6662:south": {
+			"drawn": "front"
+		},
+		"66719:south": {
+			"drawn": "front"
+		},
+		"6777:west": {
+			"drawn": "pocket"
+		},
+		"6923:north": {
+			"drawn": "knob"
+		},
+		"6923:west": {
+			"drawn": "knob"
+		},
+		"693:east": {
+			"drawn": "knob"
+		},
+		"6972:east": {
+			"drawn": "model"
+		},
+		"6977:east": {
+			"drawn": "model"
+		},
+		"6978:south": {
+			"drawn": "model"
+		},
+		"7079:south": {
+			"drawn": "pocket"
+		},
+		"71268:west": {
+			"drawn": "pocket"
+		},
+		"7255:east": {
+			"drawn": "pocket"
+		},
+		"7270:north": {
+			"drawn": "knob"
+		},
+		"7285:east": {
+			"drawn": "knob"
+		},
+		"7315:north": {
+			"drawn": "knob"
+		},
+		"7325:south": {
+			"drawn": "knob"
+		},
+		"7333:east": {
+			"drawn": "front"
+		},
+		"7349:south": {
+			"drawn": "water_rock"
+		},
+		"7366:south": {
+			"drawn": "front"
+		},
+		"738:west": {
+			"drawn": "pocket"
+		},
+		"7436:south": {
+			"drawn": "pocket"
+		},
+		"7488:west": {
+			"drawn": "model"
+		},
+		"7491:north": {
+			"drawn": "model"
+		},
+		"7492:north": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"7498:north": {
+			"drawn": "pocket"
+		},
+		"7535:north": {
+			"drawn": "pocket"
+		},
+		"757:east": {
+			"drawn": "front"
+		},
+		"7589:north": {
+			"drawn": "front"
+		},
+		"7630:north": {
+			"drawn": "pocket"
+		},
+		"7642:north": {
+			"drawn": "front"
+		},
+		"7645:north": {
+			"drawn": "knob"
+		},
+		"77054:north": {
+			"drawn": "front"
+		},
+		"775:south": {
+			"drawn": "front"
+		},
+		"7760:east": {
+			"drawn": "front"
+		},
+		"780:west": {
+			"drawn": "knob"
+		},
+		"7816:east": {
+			"drawn": "front"
+		},
+		"7933:north": {
+			"drawn": "pocket"
+		},
+		"7972:north": {
+			"drawn": "pocket"
+		},
+		"7990:west": {
+			"drawn": "front"
+		},
+		"8020:north": {
+			"drawn": "front"
+		},
+		"8020:west": {
+			"drawn": "front"
+		},
+		"8021:east": {
+			"drawn": "front"
+		},
+		"8021:north": {
+			"drawn": "front"
+		},
+		"8030:east": {
+			"drawn": "front"
+		},
+		"8030:south": {
+			"drawn": "front"
+		},
+		"8033:south": {
+			"drawn": "front"
+		},
+		"8034:south": {
+			"drawn": "front"
+		},
+		"8044:east": {
+			"drawn": "front"
+		},
+		"8045:north": {
+			"drawn": "front"
+		},
+		"8045:south": {
+			"drawn": "front"
+		},
+		"8047:south": {
+			"drawn": "front"
+		},
+		"8048:south": {
+			"drawn": "front"
+		},
+		"8051:south": {
+			"drawn": "front"
+		},
+		"8052:south": {
+			"drawn": "front"
+		},
+		"8053:north": {
+			"drawn": "front"
+		},
+		"8053:south": {
+			"drawn": "front"
+		},
+		"8056:north": {
+			"drawn": "front"
+		},
+		"8056:west": {
+			"drawn": "front"
+		},
+		"8059:east": {
+			"drawn": "front"
+		},
+		"8061:west": {
+			"drawn": "front"
+		},
+		"8073:east": {
+			"drawn": "front"
+		},
+		"8100:east": {
+			"drawn": "pocket"
+		},
+		"8107:north": {
+			"drawn": "pocket"
+		},
+		"8109:south": {
+			"drawn": "pocket"
+		},
+		"815:north": {
+			"drawn": "front"
+		},
+		"8211:east": {
+			"drawn": "front"
+		},
+		"8227:west": {
+			"drawn": "pocket"
+		},
+		"8228:east": {
+			"drawn": "front"
+		},
+		"8301:north": {
+			"drawn": "knob"
+		},
+		"8320:south": {
+			"drawn": "pocket"
+		},
+		"8344:west": {
+			"drawn": "front"
+		},
+		"8345:west": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"8372:north": {
+			"drawn": "front"
+		},
+		"8396:south": {
+			"drawn": "front"
+		},
+		"8398:west": {
+			"drawn": "front"
+		},
+		"8400:east": {
+			"drawn": "front"
+		},
+		"8437:north": {
+			"drawn": "knob"
+		},
+		"8464:east": {
+			"drawn": "knob"
+		},
+		"8470:south": {
+			"drawn": "knob"
+		},
+		"8487:north": {
+			"drawn": "model"
+		},
+		"8490:north": {
+			"drawn": "pocket"
+		},
+		"84:north": {
+			"drawn": "front"
+		},
+		"84:south": {
+			"drawn": "front"
+		},
+		"8512:west": {
+			"drawn": "pocket"
+		},
+		"8526:east": {
+			"drawn": "front"
+		},
+		"8557:east": {
+			"drawn": "front"
+		},
+		"855:west": {
+			"drawn": "model"
+		},
+		"8565:south": {
+			"drawn": "pocket"
+		},
+		"8567:north": {
+			"drawn": "pocket"
+		},
+		"857:north": {
+			"drawn": "front"
+		},
+		"8598:east": {
+			"drawn": "free_rock"
+		},
+		"8604:east": {
+			"drawn": "knob"
+		},
+		"8623:north": {
+			"drawn": "front"
+		},
+		"8640:north": {
+			"drawn": "pocket"
+		},
+		"8659:east": {
+			"drawn": "model"
+		},
+		"8699:north": {
+			"drawn": "knob"
+		},
+		"86:west": {
+			"drawn": "pocket"
+		},
+		"8743:west": {
+			"drawn": "knob"
+		},
+		"8762:east": {
+			"drawn": "knob"
+		},
+		"8774:west": {
+			"drawn": "pocket"
+		},
+		"877:west": {
+			"drawn": "front"
+		},
+		"87:east": {
+			"drawn": "none",
+			"why": "a gem is its front"
+		},
+		"880:south": {
+			"drawn": "knob"
+		},
+		"8839:west": {
+			"drawn": "front"
+		},
+		"8859:south": {
+			"drawn": "pocket"
+		},
+		"9020:west": {
+			"drawn": "pocket"
+		},
+		"9062:north": {
+			"drawn": "front"
+		},
+		"9082:south": {
+			"drawn": "front"
+		},
+		"9083:north": {
+			"drawn": "front"
+		},
+		"9089:west": {
+			"drawn": "pocket"
+		},
+		"9093:north": {
+			"drawn": "front"
+		},
+		"9096:east": {
+			"drawn": "front"
+		},
+		"9104:east": {
+			"drawn": "front"
+		},
+		"913:east": {
+			"drawn": "front"
+		},
+		"9191:west": {
+			"drawn": "front"
+		},
+		"928:west": {
+			"drawn": "water_rock"
+		},
+		"930:south": {
+			"drawn": "model"
+		},
+		"943:west": {
+			"drawn": "pocket"
+		},
+		"9546:east": {
+			"drawn": "front"
+		},
+		"9548:north": {
+			"drawn": "front"
+		},
+		"9551:north": {
+			"drawn": "front"
+		},
+		"9551:south": {
+			"drawn": "front"
+		},
+		"9558:west": {
+			"drawn": "front"
+		},
+		"9559:south": {
+			"drawn": "knob"
+		},
+		"9575:east": {
+			"drawn": "front"
+		},
+		"9575:south": {
+			"drawn": "front"
+		},
+		"95761:north": {
+			"drawn": "pocket"
+		},
+		"95761:south": {
+			"drawn": "front"
+		},
+		"9578:north": {
+			"drawn": "model"
+		},
+		"9586:west": {
+			"drawn": "pocket"
+		},
+		"9600:west": {
+			"drawn": "front"
+		},
+		"9601:west": {
+			"drawn": "knob"
+		},
+		"9605:north": {
+			"drawn": "front"
+		},
+		"9607:south": {
+			"drawn": "front"
+		},
+		"96284:east": {
+			"drawn": "pocket"
+		},
+		"96294:north": {
+			"drawn": "knob"
+		},
+		"9668:east": {
+			"drawn": "pocket"
+		},
+		"9668:west": {
+			"drawn": "pocket"
+		},
+		"96845:east": {
+			"drawn": "front"
+		},
+		"96845:north": {
+			"drawn": "front"
+		},
+		"96845:west": {
+			"drawn": "front"
+		},
+		"9686:east": {
+			"drawn": "front"
+		},
+		"9688:north": {
+			"drawn": "front"
+		},
+		"96:north": {
+			"drawn": "front"
+		},
+		"9703:south": {
+			"drawn": "front"
+		},
+		"9709:north": {
+			"drawn": "model"
+		},
+		"9722:west": {
+			"drawn": "front"
+		},
+		"9723:north": {
+			"drawn": "front"
+		},
+		"9723:south": {
+			"drawn": "front"
+		},
+		"972:west": {
+			"drawn": "front"
+		},
+		"9732:north": {
+			"drawn": "front"
+		},
+		"97395:south": {
+			"drawn": "front"
+		},
+		"97398:south": {
+			"drawn": "front"
+		},
+		"97404:south": {
+			"drawn": "front"
+		},
+		"9742:east": {
+			"drawn": "front"
+		},
+		"9743:east": {
+			"drawn": "front"
+		},
+		"9743:west": {
+			"drawn": "front"
+		},
+		"97492:south": {
+			"drawn": "front"
+		},
+		"9752:west": {
+			"drawn": "front"
+		},
+		"97568:east": {
+			"drawn": "front"
+		},
+		"97573:north": {
+			"drawn": "front"
+		},
+		"97582:east": {
+			"drawn": "pocket"
+		},
+		"97606:south": {
+			"drawn": "front"
+		},
+		"97614:east": {
+			"drawn": "front"
+		},
+		"97614:north": {
+			"drawn": "front"
+		},
+		"97950:west": {
+			"drawn": "front"
+		},
+		"98025:east": {
+			"drawn": "front"
+		},
+		"98043:north": {
+			"drawn": "front"
+		},
+		"98049:north": {
+			"drawn": "front"
+		},
+		"98070:north": {
+			"drawn": "front"
+		},
+		"98070:west": {
+			"drawn": "front"
+		},
+		"98114:west": {
+			"drawn": "front"
+		},
+		"98154:east": {
+			"drawn": "front"
+		},
+		"98212:south": {
+			"drawn": "pocket"
+		},
+		"98277:south": {
+			"drawn": "pocket"
+		},
+		"98297:north": {
+			"drawn": "front"
+		},
+		"98300:west": {
+			"drawn": "front"
+		},
+		"98306:south": {
+			"drawn": "front"
+		},
+		"98308:north": {
+			"drawn": "front"
+		},
+		"98308:west": {
+			"drawn": "front"
+		},
+		"98323:west": {
+			"drawn": "front"
+		},
+		"983:north": {
+			"drawn": "model"
+		},
+		"98461:east": {
+			"drawn": "front"
+		},
+		"98461:south": {
+			"drawn": "front"
+		},
+		"98463:east": {
+			"drawn": "front"
+		},
+		"98465:east": {
+			"drawn": "front"
+		},
+		"98465:south": {
+			"drawn": "front"
+		},
+		"98467:east": {
+			"drawn": "front"
+		},
+		"98467:north": {
+			"drawn": "front"
+		},
+		"98467:south": {
+			"drawn": "front"
+		},
+		"98555:west": {
+			"drawn": "front"
+		},
+		"98670:north": {
+			"drawn": "front"
+		},
+		"98674:east": {
+			"drawn": "front"
+		},
+		"98682:west": {
+			"drawn": "front"
+		},
+		"98688:south": {
+			"drawn": "front"
+		},
+		"98696:north": {
+			"drawn": "front"
+		},
+		"98809:west": {
+			"drawn": "front"
+		},
+		"98880:south": {
+			"drawn": "front"
+		},
+		"98911:south": {
+			"drawn": "front"
+		},
+		"98914:south": {
+			"drawn": "front"
+		},
+		"98918:north": {
+			"drawn": "model"
+		},
+		"98938:south": {
+			"drawn": "pocket"
+		},
+		"99025:north": {
+			"drawn": "front"
+		},
+		"99028:west": {
+			"drawn": "model"
+		},
+		"9904:north": {
+			"drawn": "front"
+		},
+		"9904:south": {
+			"drawn": "knob"
+		},
+		"9930:west": {
+			"drawn": "model"
+		},
+		"99313:north": {
+			"drawn": "front"
+		},
+		"9944:west": {
+			"drawn": "front"
+		},
+		"99911:south": {
+			"drawn": "front"
+		},
+		"99965:east": {
+			"drawn": "knob"
+		},
+		"99973:west": {
+			"drawn": "free_rock"
+		}
+	}
 }

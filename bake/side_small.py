@@ -330,24 +330,24 @@ def inside_kit(rec):
     return rec.get("blocker") == sk.KIT or bool(rec.get("kit")) or rec.get("reason") == "kit_client"
 
 
-KNOB_UNDRAWN = ("falls",)       # mouth_land.UNLAID's keys whose way the game draws no rock with its hole for: only a way behind a waterfall
-                                # (CaveMouth.look_of() FALLS); every other unlaid way stands as the rock (KNOB or BANK, MAPEDIT.1314)
+KNOB_DRAWN = ("knob", "free_rock", "water_rock")    # the words of a way the game draws as the rock with its hole (fact wayin.drawn,
+                                                    # bake/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
 
 
 def mouth_knobs_of(folder):
-    """{(room, side letter)} of the cave ways the bake left unlaid that the game draws as the small closed rock (mouth_seats.json `unlaid`,
-    any reason but a waterfall's: KNOB_UNDRAWN): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
+    """{(room, side letter)} of the cave ways the game draws as the rock with its hole (mouth_seats.json `drawn`, a word of KNOB_DRAWN: the
+    bake's one decision, fact wayin.drawn): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
     the side's green bank stood along the line under and before the rock). Empty without the file."""
     import json
     import os
-    from bake import mouth_land
+    from bake import mouth_choice, mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
         return set()
     with open(path, encoding="utf-8") as handle:
-        unlaid = json.load(handle).get("unlaid") or {}
-    water = {mouth_land.UNLAID[k] for k in KNOB_UNDRAWN}
-    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")) for key, why in unlaid.items() if why not in water}
+        drawn = json.load(handle).get(mouth_choice.DRAWN_KEY) or {}
+    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")) for key, row in drawn.items()
+            if row.get("drawn") in KNOB_DRAWN}
 
 
 def under_mouth(e, laid, ends, west, north, knobs=()):

@@ -440,7 +440,7 @@ def census(folder, ways=()):
     laid = set(seats.get("seats") or {}) | set(seats.get("unlaid") or {})
     for m in ml.mouths_of(edges, ml.SEATED):
         key = "%s:%s" % (m["room"], names[m["side"]])
-        if key not in laid:      # no seat, no reason: no pocket (CaveMouth.no_pocket()): the knob too, but from water
+        if key not in laid:      # no seat, no reason: no pocket (the bake's word `knob`, mouth_choice.drawn_table()): the knob too, but from water
             kind = "water rock" if key in wet else knob
             kinds[kind] = kinds.get(kind, 0) + 1
             if kind == knob:

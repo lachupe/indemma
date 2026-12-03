@@ -722,35 +722,47 @@
    "state": "open"
   },
   {
-   "id": "way.cave_mouth",
-   "sees": "what a cave way's mouth looks like and where it stands: the inset in the bake's pocket, the small rock with its hole, the same rock at the water, or the funnel; every cave way exactly one, never nothing",
-   "stage": "6 game",
-   "owner": "src/runtime/rooms/cave_mouth.gd:look_of",
-   "record": "",
+   "id": "wayin.drawn",
+   "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
+   "stage": "3 bake Python",
+   "owner": "bake/mouth_choice.py:drawn_table",
+   "record": "mouth_seats.json `drawn` {\"room:side\": {\"drawn\": word, \"why\"?: reason}}",
    "readers": [
-    "src/runtime/rooms/cave_mouth.gd:build_cave",
-    "src/runtime/rooms/bank_mouth.gd",
-    "src/runtime/world/model_footing.gd"
+    "bake/entrance_fronts.py:drawn_word",
+    "src/runtime/rooms/cave_mouth.gd:look_of",
+    "bake/side_small.py:mouth_knobs_of",
+    "tools/entrance_position_census.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "^[^#]*(\\bCaveMouth\\.(undrawn|stands_unlaid|stands_in_water|inset_leaf_of)\\(|\\bUNLAID_UNDRAWN\\b)",
+     "pattern": "^[^#]*(\\bCaveMouth\\.(undrawn|no_pocket|stands_unlaid|stands_in_water|behind_falls|in_town|stands_outdoors|stands_free|unlaid_of|inset_leaf_of)\\(|\\bUNLAID_UNDRAWN\\b|\\bKNOB_UNDRAWN\\b)",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd",
-      "tests/**/*.gd"
+      "tests/**/*.gd",
+      "bake/**/*.py"
      ],
      "allow": [],
      "known": [],
-     "removed_by": "MAPEDIT.1314 (Caves): the chain of yes/no tests whose unmatched end drew nothing (stands_unlaid(), stands_in_water(), undrawn(), UNLAID_UNDRAWN; LocalSpaceRoot.stand_model()'s skip) deleted; the bridge, town and footprint tests are look_of()'s placement inputs"
+     "removed_by": "MAPEDIT.1314 / E3 (Caves): the game's deciders of whether and how a way in is drawn (undrawn(), no_pocket(), stands_unlaid(), stands_in_water(), behind_falls(), in_town(), stands_outdoors(), stands_free(), unlaid_of(), UNLAID_UNDRAWN; LocalSpaceRoot.stand_model()'s skip) and side_small's KNOB_UNDRAWN mirror deleted: the bake's word decides, CaveMouth.look_of() reads it"
+    },
+    {
+     "pattern": "^static func (undrawn|no_pocket|stands_unlaid|stands_in_water|behind_falls|in_town|stands_outdoors|stands_free|unlaid_of)\\(",
+     "paths": [
+      "src/runtime/rooms/cave_mouth.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1314 / E3 (Caves): the deciders' definitions deleted (their geometry helpers stay as builders)"
     }
    ],
    "guards": [
+    "tests/test_wayin_drawn.py",
     "tests/cave_mouths_smoke.gd"
    ],
-   "drawn_check": "tests/cave_mouths_smoke.gd every_cave_way_draws_a_mouth() (each cave way of the map stood and built: an icon with pieces, the look look_of() named)",
-   "ticket": "MAPEDIT.1314: Tharbad's 11595 N (under its bridge, in its town) drew no mouth; one decision, no nothing",
+   "drawn_check": "tests/entrance_position_smoke.gd (tools/entrance_position_census.gd: the `undrawn` bucket equals the bake's `none` rows: undrawn_not_none and none_drawn empty)",
+   "ticket": "MAPEDIT.1314 (E3 of the night plan 2026-12-03): Tharbad's 11595 N drew no mouth; whether a way into a place draws anything was decided in the game",
    "state": "settled"
   },
   {

@@ -59,7 +59,7 @@ static func dress(icon: PortalIcon, record: Dictionary, piece_name: String = "")
 	var front: float = box.position.z + BACK
 	icon.set_meta("mouth_front", front)
 	var middle: float = box.get_center().x
-	icon.set_meta(MIDDLE, middle)
+	icon.set_meta(CaveMouth.MIDDLE, middle)
 	var said: Array = (NatureKit.entry_of(piece_name).get("entrance", {}) as Dictionary).get("opening", [OPENING.x, OPENING.y])
 	var opening := Vector2(box.size.x * float(said[0]), box.size.y * float(said[1]))
 	var plug: float = opening.x * PLUG_OVER
