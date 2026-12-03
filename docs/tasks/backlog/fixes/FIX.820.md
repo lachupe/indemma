@@ -32,6 +32,10 @@ A smoke for the rule, and the user's look online.
 
 - Crash log and the session's lines: <storage>/crash-1203/godot-0053.log (main 932113188, 2026-12-03 00:53).
 
+- 2026-12-03, the user: "Can we rework the inventory dialog again?" (with FIX.820's words). Fable's crash analysis
+  names the narrow/wide flip (hud.gd place_sheet :1089-1098, inventory_window.gd fit_doll :472-483) among the layout
+  loop's sites; the rework comes after FIX.818's layout helper, on top of it.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
