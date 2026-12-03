@@ -298,6 +298,14 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice moved-front-floor (2026-12-03, branch fix/moved-front-floor): 7816 E's Ruined_Cabin, drawn nowhere in the pictures, was drawn
+INSIDE the land: the bake's `moved` last resort (ADR 0216, no seat laid) stood its front on the side line at the floor (77), its body
+beyond the line where the land climbs from 80 to 90 (window-built trace: <storage>/houses-sides-1202/moved-7816/FINDINGS.md). Fix at the source:
+bake/building_fronts.py before_face(): a moved front with a face beyond the line (land more than FACE_KEEP 1.0 over its floor under
+its box) stands inside its room before the face (`inside`, `back`), clear of the core and of other houses; on open land or water it keeps
+its doorway. Drawn check: building_fronts_census `land_over_base`, building_fronts_smoke fails a moved front buried more than 1.5
+(red only for 7816 E on the bake before this branch: NEEDS BAKE). Pictures of 7816 E and the H2b five after the package's bake.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
