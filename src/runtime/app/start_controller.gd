@@ -130,7 +130,7 @@ func show_link() -> void:
 	if _core_missing == null:
 		_core_missing = LinkChoice.core_unavailable()
 	screen.show_link(LinkChoice.kind_of(transport), str(_core_missing))
-	ports.ui.hud.link.side = LinkStatus.side_of(transport)
+	ports.ui.hud.link.use(transport)
 
 ## The picker changed: the link takes that transport (kept as the setting `link`) and the window looks again.
 func choose_link(kind: String) -> void:

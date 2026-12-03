@@ -90,7 +90,7 @@ OPENING_WOBBLE = 0.22   # how far its edge wanders off the rounded box, in units
 LINING_OUT = 1.5        # the lining stands this far out past the opening: past the edge of any triangle the cut leaves (the grid's 1 unit)
 LINING_RING = 32        # points round a lining
 LINING_DOWN = 4.6       # a way down's lining runs this far under the floor: a storey, to the room below's ceiling
-LINING_UP = 3.0         # a way up's runs this far over the ceiling, to the rock's top
+LINING_UP = 3.0         # a way up's runs this far over the ceiling, up into the rock (the rock's top stands only CAP_OVER over the ceiling)
 LINING_ROWS = 4
 
 
@@ -164,12 +164,14 @@ def lining(f, box, direction):
 
 
 def lined(f, parts, rects, direction):
-    """`parts` with the linings (lining()) of the openings `rects` added to its walls, their far ends a part of their own ("lid", drawn as
+    """`parts` with the linings (lining()) of the openings `rects` added to its walls (a way up's to walls_high, as the wall above the rock's top), their far ends a part of their own ("lid", drawn as
     the dark sheet: packing.BATCHES)."""
     from bake.cave_shell import mesh
     out = dict(parts)
     for box in rects:
         for name, (v, tri) in lining(f, box, direction).items():
+            if direction == "up" and name == "walls":
+                name = "walls_high"      # a way up's lining stands over the ceiling, over the rock's top: seen only from inside (the map view's cap hides nothing of it)
             if name in out:
                 ov, _on, ot = out[name]
                 v, tri = np.concatenate([ov, v]), np.concatenate([ot, tri + len(ov)])

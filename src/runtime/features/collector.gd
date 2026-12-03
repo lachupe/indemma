@@ -42,13 +42,37 @@ extends Node
 #   the dark is not counted, and is asked again on a later visit;
 # - the queue is dropped when the room changes: what was not asked is asked on a later visit.
 #
-# A target is wanted only while its store holds no description for it. On by default, and
-# switched with `collect on|off` on the command line, or Developer › Collect descriptions; the explorer keeps the
-# choice. It sends nothing but look and examine.
+# A target is wanted only while its store holds no description for it. It sends nothing but look and examine.
+#
+# Its mode and switches (FEAT.462; the user, 2026-12-02) are owned here, and only here; the menu, the top-bar pill
+# (CollectorPill), `collect` and the explorer's saved settings read and set them through set_mode(), toggle(),
+# set_kind(), settings() and restore():
+#
+#   disabled   the player's choice (a click on the pill, the menu, `collect off`): nothing goes out
+#   developer  looks whenever the rules above allow ("dangerous, doesn't care")
+#   careful    as developer, but from the first sign of a fight (fighting()) no look goes out, and it stays
+#              "shunned" until no fight has been seen for SHUN_SECONDS; then it resumes by itself. The default.
+#
+# and one switch per kind, each on or off: exits (without a door), doors (exits with one), mobs, items_objects (the
+# room's objects and the carried things). A click on an active mode gives disabled, a click on disabled the last
+# mode. The explorer keeps all of it in its settings (map-loader.json "collect").
 
 signal status_changed(text: String)
-## Switched on or off, by any means: the explorer keeps the choice.
-signal toggled(on: bool)
+## The mode or a switch changed, by any means: the explorer keeps the choice.
+signal mode_changed(mode: String)
+
+const DISABLED: String = "disabled"
+const DEVELOPER: String = "developer"
+const CAREFUL: String = "careful"
+## The modes, in the menu's order.
+const MODES: PackedStringArray = [DISABLED, DEVELOPER, CAREFUL]
+const MODE_NAMES: Dictionary[String, String] = {DISABLED: "Disabled", DEVELOPER: "Developer", CAREFUL: "Careful"}
+## The per-kind switches, in the menu's order, and their menu words.
+const KINDS: PackedStringArray = ["exits", "doors", "mobs", "items_objects"]
+const KIND_NAMES: Dictionary[String, String] = {"exits": "Examine exits automatically", "doors": "Examine doors automatically",
+	"mobs": "Examine mobs automatically", "items_objects": "Examine items and objects automatically"}
+## How long Careful stays shunned after the last sign of a fight (the user: "turns back on if no fight for 1-2 minutes").
+const SHUN_SECONDS: int = 90
 ## A look of its own went to MUME (FIX.213), `said` in a few words (describe()), after its Log line ("· examining
 ## the hardened ranger (auto: collector)", CommandSink.send_auto()): AutoCommands keeps its reply out of the Log.
 signal asked(target: Dictionary, command: String, said: String)
@@ -77,7 +101,16 @@ var interval_ms: int = 1500
 ## How long after the player's own command no look goes: a look 62 ms before the player's `north` went out in the
 ## live test of 2026-10-03 (FIX.43), and a look between the player's commands may be taken for an answer to them.
 var player_quiet_ms: int = 2000
-var enabled: bool = true
+## The mode (MODES); written by set_mode() and restore() only.
+var mode: String = CAREFUL
+## The mode a click on Disabled brings back: never DISABLED.
+var last_mode: String = CAREFUL
+## The per-kind switches, by KINDS.
+var kinds: Dictionary[String, bool] = {"exits": true, "doors": true, "mobs": true, "items_objects": true}
+## The clock every wait reads, in milliseconds (Time.get_ticks_msec()); a test drives its own.
+var clock: Callable = func() -> int: return Time.get_ticks_msec()
+## When a fight was last seen while Careful, in now_ms(); -1 for none since.
+var _fight_seen_ms: int = -1
 ## What is read of the explorer, typed: send_to_mume(), its link, whether MUME has echo on, and the
 ## character's vitals. Set by the explorer through bind_contexts(); null for one not wired, which asks nothing.
 var ctx: Contexts = null
@@ -93,6 +126,8 @@ var classifier: ItemClassifier = null
 var room: String = ""
 ## The room's exits, by the map's direction word, to the door's name ("" for none).
 var room_exits: Dictionary[String, String] = {}
+## The exits with a door, by direction: Room.Info names the door or flags it "door".
+var door_exits: Dictionary[String, bool] = {}
 ## The exits Room.Info flags hidden (found by the player): never looked along by the collector, since MUME's rules
 ## forbid a client to learn a hidden door's name by itself (docs/current/session-and-protocol.md, "Place actions and doors").
 var hidden_exits: Dictionary[String, bool] = {}
@@ -182,7 +217,7 @@ func listen(room_chars: RoomChars, mob_db: MobDatabase, link: Object = null) -> 
 	capture.given_up.connect(on_given_up)
 	capture.command_noted.connect(func(_line: String) -> void:
 		if not _asking:
-			_player_ms = Time.get_ticks_msec())
+			_player_ms = now_ms())
 	if link != null:
 		var router: PackageRouter = PackageRouter.of(link)
 		router.on_each([Protocol.ROOM_INFO, Protocol.ROOM_UPDATE_EXITS, Protocol.MMAPPER_ROOM_CONTENTS,
@@ -200,26 +235,111 @@ func load_stores(persist: bool) -> void:
 	items.load_file()
 
 func stir() -> void:
-	_quiet_since_ms = Time.get_ticks_msec()
+	_quiet_since_ms = now_ms()
 	_stale = true
 
-func toggle() -> void:
-	set_enabled(not enabled)
+func now_ms() -> int:
+	return int(clock.call())
 
-func set_enabled(on: bool, announce: bool = true) -> void:
-	enabled = on
+# -- Mode and switches (the one owner) ------------------------------------------------------
+
+## Whether any look may go out at all by the player's choice: any mode but disabled.
+func active() -> bool:
+	return mode != DISABLED
+
+## The pill's and the menu's click: an active mode gives Disabled, Disabled the last mode.
+func toggle() -> void:
+	set_mode(DISABLED if active() else last_mode)
+
+## Sets the mode; `announce` says so in the transcript (ctx.ui.collecting_changed()).
+func set_mode(chosen: String, announce: bool = true) -> void:
+	if not chosen in MODES or chosen == mode:
+		return
+	mode = chosen
+	if chosen != DISABLED:
+		last_mode = chosen
+	_fight_seen_ms = -1
 	stir()
-	if not on:
-		queue.clear()
+	queue.clear()
 	update_status()
-	toggled.emit(on)
+	mode_changed.emit(mode)
 	if announce and ctx != null:
-		ctx.ui.collecting_changed(on)
+		ctx.ui.collecting_changed(mode)
+
+## Switches one kind (KINDS) on or off.
+func set_kind(kind: String, on: bool) -> void:
+	if not kind in KINDS or kinds[kind] == on:
+		return
+	kinds[kind] = on
+	stir()
+	queue.clear()
+	update_status()
+	mode_changed.emit(mode)
+
+func kind_on(kind: String) -> bool:
+	return bool(kinds.get(kind, false))
+
+## What the explorer keeps: {mode, last, kinds}.
+func settings() -> Dictionary:
+	return {"mode": mode, "last": last_mode, "kinds": kinds.duplicate()}
+
+## Takes back what settings() gave, quietly; anything unknown keeps its default. A settings file from before
+## FEAT.462, whose "collect" was on or off, reads as Careful or Disabled.
+func restore(saved: Variant) -> void:
+	if saved is bool:
+		mode = CAREFUL if saved else DISABLED
+	elif saved is Dictionary:
+		var given: Dictionary = saved
+		var chosen: String = str(given.get("mode", CAREFUL))
+		mode = chosen if chosen in MODES else CAREFUL
+		var last: String = str(given.get("last", CAREFUL))
+		last_mode = last if last in MODES and last != DISABLED else CAREFUL
+		var switches: Variant = given.get("kinds")
+		if switches is Dictionary:
+			for kind: String in KINDS:
+				if (switches as Dictionary).get(kind) is bool:
+					kinds[kind] = bool((switches as Dictionary)[kind])
+	if mode != DISABLED:
+		last_mode = mode
+	_fight_seen_ms = -1
+	queue.clear()
+	stir()
+	update_status()
+
+## Whether Careful is shunned now: a fight goes on or was seen less than SHUN_SECONDS ago.
+func shunned() -> bool:
+	return shun_left_ms() > 0
+
+## How long Careful stays shunned, in milliseconds; 0 when it is not.
+func shun_left_ms() -> int:
+	if mode != CAREFUL or _fight_seen_ms < 0:
+		return 0
+	return maxi(0, SHUN_SECONDS * 1000 - (now_ms() - _fight_seen_ms))
+
+## Careful's watch, each frame: any sign of a fight (re)starts the shunning, and it ends by itself.
+func watch_fight() -> void:
+	if mode != CAREFUL:
+		return
+	if fighting():
+		if _fight_seen_ms < 0:
+			note("shunned: a fight")
+		_fight_seen_ms = now_ms()
+	elif _fight_seen_ms >= 0 and shun_left_ms() == 0:
+		_fight_seen_ms = -1
+		note("no fight for %d s: resumed" % SHUN_SECONDS)
+
+## The pill's words: Developer, Careful, Shunned m:ss, Disabled.
+func pill_text() -> String:
+	if shunned():
+		var seconds: int = ceili(shun_left_ms() / 1000.0)
+		return "Shunned %d:%02d" % [seconds / 60, seconds % 60]
+	return MODE_NAMES[mode]
 
 ## The link went away: nothing observed outlives it.
 func forget() -> void:
 	room = ""
 	room_exits.clear()
+	door_exits.clear()
 	objects.clear()
 	objects_changed()
 	objects_seen = true
@@ -241,8 +361,9 @@ func _process(_delta: float) -> void:
 	FrameBudget.end()
 
 func process_frame_work(_delta: float) -> void:
-	if not enabled:
+	if not active():
 		return
+	watch_fight()
 	var why: String = blocked()
 	if why != _paused:
 		_paused = why
@@ -276,12 +397,14 @@ func blocked() -> String:
 		return "asleep"
 	if fighting():
 		return "fighting"
+	if shunned():
+		return "shunned"
 	return ""
 
 ## Whether the next look may go now: the room has settled, the interval has passed, and MUME has
 ## answered everything sent to it.
 func ready_to_speak() -> bool:
-	var now: int = Time.get_ticks_msec()
+	var now: int = now_ms()
 	if now - _last_sent_ms < interval_ms or now - _quiet_since_ms < settle_ms or now - _player_ms < player_quiet_ms:
 		return false
 	# A look between the steps of a trade MMapper runs for us would stop it.
@@ -303,7 +426,7 @@ func fighting() -> bool:
 
 func ask(target: Dictionary) -> void:
 	var id: String = target_id(target)
-	_last_sent_ms = Time.get_ticks_msec()
+	_last_sent_ms = now_ms()
 	_stale = true
 	if str(target["kind"]) in ["object", "item"]:
 		var used: PackedStringArray = _used_words.get(id, PackedStringArray())
@@ -328,16 +451,17 @@ func ask(target: Dictionary) -> void:
 # -- The queue ------------------------------------------------------------------------------
 
 ## The queue again from what is known: the room's creatures, exits and objects, and the carried
-## items once nothing of the room is left.
+## items once nothing of the room is left; each kind only while its switch is on.
 func rebuild() -> void:
 	_stale = false
 	queue.clear()
-	if chars != null and mobs != null:
+	if chars != null and mobs != null and kind_on("mobs"):
 		queue.append_array(mob_targets())
 	queue.append_array(exit_targets())
-	queue.append_array(object_targets())
-	if queue.is_empty():
-		queue.append_array(item_targets())
+	if kind_on("items_objects"):
+		queue.append_array(object_targets())
+		if queue.is_empty():
+			queue.append_array(item_targets())
 	update_status()
 
 ## The commands in the queue, in order.
@@ -427,6 +551,9 @@ func exit_targets() -> Array[Dictionary]:
 	_said_no_room = false
 	for direction: String in DIRECTION_ORDER:
 		if not room_exits.has(direction) or hidden_exits.has(direction) or exits.known(room, direction):
+			continue
+		# Doors and the other exits are switched apart (FEAT.462).
+		if not kind_on("doors" if door_exits.has(direction) else "exits"):
 			continue
 		var key: String = "%s/%s" % [room, direction]
 		if not wanted("exit|" + key):
@@ -739,6 +866,7 @@ func on_room_info(fields: Dictionary) -> void:
 	var key: String = ExitDatabase.room_key(server_id(fields.get("id")))
 	room_exits.clear()
 	hidden_exits.clear()
+	door_exits.clear()
 	var listed: Variant = fields.get("exits")
 	if listed is Dictionary:
 		for given: Variant in listed:
@@ -766,6 +894,8 @@ func on_update_exits(fields: Dictionary) -> void:
 			note_exit(direction, fields[given])
 		else:
 			room_exits.erase(direction)
+			door_exits.erase(direction)
+			hidden_exits.erase(direction)
 	_stale = true
 
 func note_exit(given: String, exit: Variant) -> void:
@@ -774,11 +904,15 @@ func note_exit(given: String, exit: Variant) -> void:
 		return
 	var door: Variant = (exit as Dictionary).get("name")
 	room_exits[direction] = str(door) if door is String else ""
+	door_exits.erase(direction)
+	if not room_exits[direction].is_empty():
+		door_exits[direction] = true
 	var flags: Variant = (exit as Dictionary).get("flags", [])
 	if flags is Array:
 		for flag: Variant in flags:
-			if str(flag).to_lower() == "hidden":
-				hidden_exits[direction] = true
+			match str(flag).to_lower():
+				"hidden": hidden_exits[direction] = true
+				"door": door_exits[direction] = true
 
 ## MMapper.Room.Contents: the room's objects. Only this room's are taken.
 func on_contents(fields: Dictionary) -> void:
@@ -880,7 +1014,7 @@ func on_given_up(target: Dictionary, command: String, why: String) -> void:
 ## blocked() holds it (an empty queue looked the same, and hid a whole evening of nothing asked), or
 ## "collecting: off".
 func status_text() -> String:
-	if not enabled:
+	if not active():
 		return "collecting: off"
 	if not _paused.is_empty():
 		return "collecting: paused (%s)" % _paused
@@ -899,17 +1033,20 @@ func update_status() -> void:
 		_status = text
 		status_changed.emit(text)
 
-## Runs a `collect [on|off|status]` line (#collect, CommandRunner) and says what came of it.
+## Runs a `collect [on|off|disabled|developer|careful|status]` line (#collect, CommandRunner) and says what came of
+## it: on is the last mode, off Disabled.
 func command(text: String) -> String:
 	var words: PackedStringArray = text.strip_edges().to_lower().split(" ", false)
 	var word: String = words[1] if words.size() > 1 else "status"
-	if word == "on" and not enabled:
-		set_enabled(true, false)
-	elif word == "off" and enabled:
-		set_enabled(false, false)
+	match word:
+		"on": set_mode(last_mode, false)
+		"off": set_mode(DISABLED, false)
+		_:
+			if word in MODES:
+				set_mode(word, false)
 	return report()
 
 func report() -> String:
-	var state: String = "on, %d waiting" % queue.size() if enabled else "off"
+	var state: String = "on (%s), %d waiting" % [pill_text(), queue.size()] if active() else "off"
 	return "Collecting is %s: %d looks sent this session; filed %d exits, %d objects, %d items, %d mobs." % [
 		state, sent, filed["exit"], filed["object"], filed["item"], filed["mob"]]
