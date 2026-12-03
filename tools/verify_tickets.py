@@ -16,14 +16,17 @@ Everything here only reads: no record is changed (see `apply`, which writes stat
 The screenshot check after a landing (pipeline stage `shots`; AGENTS.md "Integrate", docs/manual/landing.md):
     python3 tools/verify_tickets.py capture [IDS... | --stage=shots] [--out=DIR] [--plan-only] [--local]
     python3 tools/verify_tickets.py judge DIR                 # the brief for the verifier agent, who writes DIR/verdicts.json
-    python3 tools/verify_tickets.py apply DIR/verdicts.json   # on a branch: pass -> stage user, fail -> fixing (status open)
+    python3 tools/verify_tickets.py apply DIR/verdicts.json   # on a branch: pass -> stage user, fail -> fixing (status open),
+                                                              # retake (weak, not judged) -> stays at shots, the view named
+    python3 tools/verify_tickets.py apply --trial DIR/verdicts.json   # a trial's pictures: kept, stand when the landed print equals
     python3 tools/verify_tickets.py prove ID [ID...]          # not a map edit: its named tests pass on main -> proven, user
 `capture` reads each ticket (the request's viewed/current room, rooms named in the title, the user's words and the last
 broken acceptance, the sides named: north ... up, down), plans per room a play view towards each named side, the eyes facing
 that side, an overview and a close view, and takes them all in ONE off-screen Godot (tools/verify_capture.sh, a Light job in
 the laptop channel, after any running package) on the test machine (VERIFY_SSH, default "ssh TEST_HOST", tools/machine.sh --test-host; its checkout VERIFY_DIR,
 default ~/mume/indemma, i.e. landed main) or here with --local. It writes DIR/<ID>/{<room>-<view>.png, ticket.md} and
-DIR/index.json. verdicts.json: {"ID": {"verdict": "pass"|"fail", "reason": "...", "look_at": "..."}}.
+DIR/index.json. verdicts.json: {"ID": {"verdict": "pass"|"fail"|"retake", "reason": "...", "look_at": "..."}}: the verifier
+answers one question, JUDGE_QUESTION, against the user's exact words and the request picture.
 """
 from __future__ import annotations
 
@@ -42,6 +45,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import task_index  # noqa: E402
 import accept  # noqa: E402
 import room_changes  # noqa: E402
+import land_stages  # noqa: E402
 
 PLAY = re.compile(r"\b(hud|panel|menu|button|keys?|click|combat|inventory|equipment|settings|chat|tell|tooltip|font|camera|"
                   r"orb|minimap|login|account|character select|sound|window|combo|alias|group|prompt)\b", re.I)
@@ -88,8 +92,7 @@ def rooms_of(text: str) -> list[str]:
 
 
 def tests_of(text: str) -> list[str]:
-    names = set(re.findall(r"\b([a-z0-9_]+_smoke)\b", text)) | set(re.findall(r"\b(test_[a-z0-9_]+\.py)\b", text))
-    return sorted(names)
+    return land_stages.tests_of(text)
 
 
 def bucket(row: dict, text: str) -> str:
@@ -241,8 +244,26 @@ SIDE_NORMAL = {"northern": "north", "southern": "south", "eastern": "east", "wes
                "below": "down"}
 MAX_ROOMS = 3
 MAX_VIEWS = 0  # --max-views (capture): pictures per ticket, 0 = all
-JUDGE_RULE = ("Pass only if the room now matches the user's words. When unsure, fail, and say what to look at. A green gate, "
-              "the fix's own Outcome note or a plausible picture is no pass: hold each picture against the words.")
+JUDGE_QUESTION = "Is what the user's words ask visible in these pictures, yes or no, and where?"
+JUDGE_RULE = (f"Answer ONE question per ticket: {JUDGE_QUESTION} Yes is `pass` (say where: room, side, picture); no is "
+              "`fail` (say where it is not). Pass only if the room now matches the user's words (their exact words), the whole room. When no "
+              "picture shows the place the words name, it is neither: write `retake` with `look_at` naming the missing "
+              "view (room, side, eye height). 'Weak', 'not judged' and 'unsure' are not verdicts: a pass that says so is "
+              "a retake and never reaches the user. A green gate, the fix's own Outcome note or a plausible picture is no "
+              "pass: hold each picture against the words.")
+# The review of 2026-12-03 (3.C): "PASS (weak)" went to the user and came back broken (MAPEDIT.1322). Verdicts are pass or
+# fail; these words, as a verdict or inside a pass's reason, make a retake: the ticket stays at shots with the view named.
+RETAKE_VERDICTS = {"retake", "weak", "not judged", "not-judged", "unsure", "pass (weak)", "weak pass"}
+WEAK_WORDS = re.compile(r"\b(weak|not judged|unsure|not sure|cannot (?:see|tell)|can't (?:see|tell)|does not stand out|"
+                        r"hard to (?:see|tell)|from this (?:eye|view)|unclear)\b", re.I)
+
+
+def kind_of(verdict: dict) -> str:
+    """pass, fail or retake: the one reading of a verdict entry (a weak pass is a retake)."""
+    word = " ".join(str(verdict.get("verdict", "")).lower().split())
+    if word in RETAKE_VERDICTS or (word == "pass" and WEAK_WORDS.search(str(verdict.get("reason", "")))):
+        return "retake"
+    return word
 
 
 def sections(text: str, prefix: str) -> list[str]:
@@ -291,7 +312,15 @@ def ticket_brief(row: dict, text: str) -> dict:
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
             "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
-            "request_picture": request_picture(text), "changed": room_changes.changed(row["id"])}
+            "request_picture": request_picture(text), "changed": room_changes.changed(row["id"]),
+            "retake": last_retake(text)}
+
+
+def last_retake(text: str) -> str:
+    """The view the last `## Retake` section asks for ('' when none): the next capture's verifier is shown it."""
+    found = sections(text, "Retake")
+    match = re.search(r"^Missing view: (.+)$", found[-1], re.M) if found else None
+    return match[1].strip() if match else ""
 
 
 def request_picture(text: str) -> str:
@@ -375,6 +404,11 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
     chosen = [by_id[i] for i in dict.fromkeys(ids)]
     if stage:
         chosen += [r for r in records if r.get("stage") == stage and r["status"] not in task_index.FINAL and r not in chosen]
+    # ADR 0222: a landed test-only ticket (`prove_by:`, tools/land_stages.py) gets no picture and no room: `prove` closes it
+    skipped = [r["id"] for r in chosen if r.get(land_stages.PROVE_FIELD)]
+    if skipped:
+        print(f"capture: test-only, no pictures (python3 tools/verify_tickets.py prove {' '.join(skipped)})", file=sys.stderr)
+    chosen = [r for r in chosen if not r.get(land_stages.PROVE_FIELD)]
     out.mkdir(parents=True, exist_ok=True)
     tickets, specs = [], []
     for row in chosen:
@@ -481,7 +515,9 @@ def judge(out: Path) -> str:
         quoted = "\n".join("> " + line if line else ">" for line in t["words"].splitlines())
         parts.append(f"\n## {t['id']} ({t['kind']}, rooms {', '.join(t['rooms']) or 'none'}, sides "
                      f"{', '.join(t['sides']) or 'none'}{', failed ' + str(t['earlier_failures']) + ' time(s) before' if t['earlier_failures'] else ''})\n\n"
-                     f"{t['title']}\n\nThe user's words:\n\n{quoted}\n\nThe fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
+                     f"{t['title']}\n\nThe user's exact words:\n\n{quoted}\n\nThe question: {JUDGE_QUESTION}\n\n"
+                     f"The fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
+                     + (f"The last verifier asked for this view (a retake): {t['retake']}\n\n" if t.get("retake") else "")
                      + ("Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
                         if t.get("changed") is False else "")
                      + (f"The player's picture when asking (the room BEFORE the fix: what it shows must have changed as the "
@@ -491,8 +527,10 @@ def judge(out: Path) -> str:
                      + (f"Missing or blank pictures (fail unless the others show enough): {', '.join(lost)}\n" if lost else "")
                      + ("No room found: fail with 'needs a room to check' unless the fix needs no look.\n" if not t["rooms"] else ""))
     parts.append("\n## Write\n\n" + str(out / "verdicts.json") + ", one entry per ticket:\n\n"
-                 '{"MAPEDIT.1": {"verdict": "pass", "reason": "the tower stands at the north side, smaller"},\n'
-                 ' "FIX.2": {"verdict": "fail", "reason": "what is still wrong", "look_at": "room 123, the east side"}}\n\n'
+                 '{"MAPEDIT.1": {"verdict": "pass", "reason": "yes: the tower stands at the north side, smaller (1-play-north)"},\n'
+                 ' "FIX.2": {"verdict": "fail", "reason": "no: what is still wrong", "look_at": "room 123, the east side"},\n'
+                 ' "FIX.3": {"verdict": "retake", "reason": "no picture shows the north side", "look_at": "room 9, eye height '
+                 'from inside toward north"}}\n\n'
                  f"Then: python3 tools/verify_tickets.py apply {out / 'verdicts.json'} (on a branch).\n")
     return "".join(parts)
 
@@ -587,11 +625,22 @@ def debt(root: Path = ROOT, ref: str = "origin/main") -> list[tuple[str, int]]:
     return sorted(out, key=lambda pair: -pair[1])
 
 
-def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = None) -> list[str]:
+def retake_section(day: str, reason: str, look_at: str) -> str:
+    return (f"\n## Retake {day}\n\nThe verifier could not answer from the pictures (tools/verify_tickets.py apply): "
+            f"{' '.join(reason.split()) or '(no reason given)'}\nMissing view: {' '.join(look_at.split())}\n")
+
+
+def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = None, only: set[str] | None = None,
+                   changes_folder: Path | None = None) -> list[str]:
     """pass -> stage user (note "verified by shots DATE"); fail -> status open, stage fixing, a '## Verification DATE:
-    failed' section with the reason and the picture paths. ValueError (nothing changed) on an unknown id or verdict.
-    Applying the same file twice changes nothing the second time."""
+    failed' section with the reason and the picture paths; retake (kind_of(): "weak", "not judged", a weak pass) -> stays
+    at its stage with a '## Retake DATE' section naming the missing view (`look_at`, required), never user. ValueError
+    (nothing changed) on an unknown id or verdict, or a retake naming no view. `only`: these ids of the file (a trial's
+    standing verdicts). Each verdict is noted beside the landing's room word (room_changes.note_verdict, the report's
+    counts). Applying the same file twice changes nothing the second time."""
     verdicts = json.loads(verdicts_file.read_text())
+    if only is not None:
+        verdicts = {i: v for i, v in verdicts.items() if i in only}
     index_file = verdicts_file.parent / "index.json"
     index = json.loads(index_file.read_text()) if index_file.exists() else {"tickets": []}
     files = {t["id"]: [verdicts_file.parent / p for p in t["pictures"]] for t in index["tickets"]}
@@ -600,9 +649,13 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
     unknown = [i for i in verdicts if i not in by_id]
     if unknown:
         raise ValueError("unknown ticket ids, nothing applied: " + ", ".join(unknown))
-    bad = [i for i, v in verdicts.items() if not isinstance(v, dict) or v.get("verdict") not in ("pass", "fail")]
+    bad = [i for i, v in verdicts.items() if not isinstance(v, dict) or kind_of(v) not in ("pass", "fail", "retake")]
     if bad:
-        raise ValueError("verdict must be pass or fail, nothing applied: " + ", ".join(bad))
+        raise ValueError("verdict must be pass or fail (or retake with the missing view), nothing applied: " + ", ".join(bad))
+    blind = [i for i, v in verdicts.items() if kind_of(v) == "retake" and not str(v.get("look_at", "")).strip()]
+    if blind:
+        raise ValueError("a retake (a weak or unjudged verdict) names the missing view in look_at, nothing applied: "
+                         + ", ".join(blind))
     day = day or time.strftime("%Y-%m-%d")
     changes = []
     for ident, v in verdicts.items():
@@ -611,7 +664,16 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             changes.append(f"{ident}: skipped ({record['status']})")
             continue
         path = root / record["path"]
-        if v["verdict"] == "pass":
+        kind = kind_of(v)
+        room_changes.note_verdict(ident, kind, day, changes_folder)
+        if kind == "retake":
+            section = retake_section(day, str(v.get("reason", "")), str(v.get("look_at", "")))
+            if section not in path.read_text():
+                with path.open("a") as file:
+                    file.write(section)
+                changes.append(f"{ident}: retake, stays at {record.get('stage') or 'its stage'}: {v['look_at']}")
+            continue
+        if kind == "pass":
             if changed_of(index, ident) is False:   # FIX.791 step 5: an unchanged room cannot pass
                 changes.append(f"{ident}: pass REFUSED, unchanged room: cannot pass (tools/room_changes.py show {ident})")
                 continue
@@ -685,12 +747,9 @@ def prove(ident: str, root: Path = ROOT, runner=run_test, day: str | None = None
     if failed:
         raise ValueError(f"{ident}: red on {ref} {head[:12]}: {', '.join(failed)}; nothing written")
     day = day or time.strftime("%Y-%m-%d")
-    task_index.set_field(root, record, "proven", f"{head[:12]} {day} {','.join(tests)}")
-    record = next(r for r in task_index.load(root) if r["id"] == ident)
-    if record.get("stage") != "user":
-        task_index.set_stage(root, record, "user", note=f"proven {day}: {', '.join(tests)} pass on {ref} {head[:12]}")
+    task_index.close_proven(root, record, f"{head[:12]} {day} {','.join(tests)}")   # ADR 0222: done, never the page
     task_index.write_indexes(task_index.load(root), root, todo=task_index.on_main(root))
-    return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; stage user"
+    return f"{ident}: proven by {', '.join(tests)} on {head[:12]}; done (ADR 0222: no acceptance page)"
 
 
 def main() -> int:
@@ -699,6 +758,7 @@ def main() -> int:
     ap.add_argument("--queue", action="store_true", help="capture: the oldest landing's own Fixes: tickets still at shots")
     ap.add_argument("args", nargs="*", help="capture: ticket ids; judge: DIR; apply: DIR/verdicts.json")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--trial", action="store_true", help="apply: verdicts on a trial bake's pictures (kept, not applied)")
     ap.add_argument("--decisions", help="apply: the decisions.json the review page saved (the old review page)")
     ap.add_argument("--size", type=int, default=12, help="records to a picture sheet")
     ap.add_argument("--status", default="needs-verification")
@@ -717,6 +777,13 @@ def main() -> int:
             return apply(Path(a.decisions))
         if len(a.args) != 1:
             ap.error("apply DIR/verdicts.json (or --decisions=FILE for the old review page)")
+        if a.trial:   # a trial's pictures: the verdicts are kept beside its prints, no record moves (room_changes.trial)
+            verdicts = json.loads(Path(a.args[0]).read_text())
+            kept = [i for i, v in verdicts.items() if isinstance(v, dict)
+                    and room_changes.note_trial_verdict(i, {**v, "verdict": kind_of(v)}, Path(a.args[0]))]
+            print(f"trial verdicts kept: {' '.join(kept) or 'none (no trial print for these tickets)'}; they stand when the "
+                  "landed prints equal the trial's")
+            return 0
         try:
             changes = apply_verdicts(Path(a.args[0]))
         except ValueError as error:

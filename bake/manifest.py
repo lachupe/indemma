@@ -268,6 +268,7 @@ def pack_files(pack):
 # =============================================================================================================================
 # The code
 # =============================================================================================================================
+_PARSED_SOURCE: dict = {}   # (package, source bytes) -> ([module names], normalised source): the same source in a copied tree (FIX.814)
 _PARSED: dict = {}          # (root, path) -> ((mtime_ns, size), [module names], normalised source)
 _KEYS: dict = {}            # (root, entries) -> (signature, key)
 
@@ -316,9 +317,13 @@ def _parse(path, root):
         return held[1], held[2]
     with open(path, "rb") as handle:
         source = handle.read()
+    package = os.path.relpath(os.path.dirname(path), root).replace(os.sep, ".")
+    same = _PARSED_SOURCE.get((package, source))
+    if same is not None:
+        _PARSED[(root, path)] = (signature,) + same
+        return same
     tree = ast.parse(source, path)
     names = []
-    package = os.path.relpath(os.path.dirname(path), root).replace(os.sep, ".")
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names += [alias.name for alias in node.names]
@@ -333,6 +338,7 @@ def _parse(path, root):
             names += [(base + "." if base else "") + alias.name for alias in node.names]
     normal = ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
     _PARSED[(root, path)] = (signature, names, normal)
+    _PARSED_SOURCE[(package, source)] = (names, normal)
     return names, normal
 
 
@@ -371,13 +377,33 @@ GODOT_PROJECT = "project.godot"
 _GD_CLASS = re.compile(r"^\s*class_name\s+(\w+)", re.M)
 
 
+_GD_STRIPPED: dict = {}     # (text, strings) -> stripped text: gd_files() reads the same scripts for every Godot step (FIX.814)
+
+
 def _gd_strip(text, strings):
+    held = _GD_STRIPPED.get((text, strings))
+    if held is None:
+        held = _GD_STRIPPED[(text, strings)] = _gd_strip_once(text, strings)
+    return held
+
+
+def _gd_strip_once(text, strings):
     """`text` without its comments (GDScript `#`), and with its string literals blanked when `strings` is false: a name in a comment or a
     string is no reference. A `#` inside a string is not a comment."""
     def drop(found):
         token = found.group(0)
         return "" if token.startswith("#") else token if strings else '""'
     return _GD_TOKENS.sub(drop, text)
+
+
+_GD_CLASS_NAMES: dict = {}
+
+
+def _gd_class_names(text):
+    held = _GD_CLASS_NAMES.get(text)
+    if held is None:
+        held = _GD_CLASS_NAMES[text] = _GD_CLASS.findall(text)
+    return held
 
 
 def _gd_classes(root):
@@ -390,7 +416,7 @@ def _gd_classes(root):
                 if name.endswith(".gd"):
                     full = os.path.join(base, name)
                     with open(full, encoding="utf-8", errors="replace") as handle:
-                        for found in _GD_CLASS.findall(handle.read()):
+                        for found in _gd_class_names(handle.read()):
                             out.setdefault(found, os.path.relpath(full, root).replace(os.sep, "/"))
     return out
 
