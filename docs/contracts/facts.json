@@ -1195,6 +1195,26 @@
    "state": "open"
   },
   {
+   "id": "uploads.answer",
+   "sees": "what the log says when finds and map requests cannot be sent (the uploads Worker's answer read: taken, refused, waiting, the server's trouble)",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/finds_share.gd:read_answer",
+   "record": "services/requests-worker/src/index.js json()/fail(): every answer {ok, ...fields, error?}, application/json, a throw too",
+   "readers": [
+    "src/runtime/features/finds_share.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/finds_share_smoke.gd",
+    "tests/test_requests_worker.py",
+    "tests/architecture_smoke.gd"
+   ],
+   "drawn_check": "tests/finds_share_smoke.gd",
+   "ticket": "FIX.822",
+   "state": "settled"
+  },
+  {
    "id": "service.addresses",
    "sees": "where the game sends finds and map requests and where the launcher fetches releases",
    "stage": "shared settings",
