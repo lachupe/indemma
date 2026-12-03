@@ -52,6 +52,11 @@ Q4, amended by the user, 2026-12-03: "I actually was talking about one change pr
 decided. Every dialog with a default marks it through one helper, `HudStyle.set_role(button, &"primary")` (ADR 0227,
 "Amended by the user").
 
+Q5, read again 2026-12-03 from the user's live account list (the coordinator's call): MUME's "retired" is a rent state
+of a character that still plays (every character of the account showed it), so it is shown as MUME's word in the
+Status column, neither dimmed nor sorted last; a time in the Delete column ("13 days") is when MUME deletes an idle
+character (ADR 0227, the amendment's Point 2).
+
 ### The questions as asked
 
 Decided by Fable while you were away; each can be overturned:

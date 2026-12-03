@@ -39,9 +39,14 @@ window and dialog with a default or agreeable choice marks it the same way, thro
 (`HudStyle.set_role(button, &"primary")`, also by `HudStyle.window_button(..., &"primary")`, the `WindowPrimary`
 theme variation); no window draws its own copy of the look. A disabled primary keeps a faint edge, so the default
 still reads while it waits for its input. `tests/window_frame_smoke.gd` counts the windows whose default is not marked
-(`tests/hud_style_ratchet.json`, "defaults", only falling). Point 2's reading, made exact the same day (a fix, not a
-new decision): "retired" is MUME's own word in the Delete column; its times ("13 days") say when MUME deletes an idle
-character and are shown as "Deleted in", never as retired.
+(`tests/hud_style_ratchet.json`, "defaults", only falling).
+
+Point 2, read again the same day from the user's live account list (a correction of a misreading, the coordinator's
+call): MUME's Delete column says "retired" for every character of a long-kept account, active ones too (with "free"
+or "forever" in the Rent column), so it is a rent state, not a gone character. The Status column shows MUME's word
+"retired" as it is; such rows are neither dimmed nor sorted last (MUME's own order stands). The column's times
+("13 days") are when MUME deletes an idle character: the details pane's "Delete" row says "in 13 days"; they are
+never read as retired.
 
 ## Why
 The user liked the highlight and asked for one look; MUME's list shows what a player chooses a character by; the

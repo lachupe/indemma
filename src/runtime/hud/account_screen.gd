@@ -27,9 +27,10 @@ extends PanelContainer
 # there is plenty of space to the right", "dropped important information from the original list - last login, retired
 # or not", "Char seletion screen uses too big font"): a Workspace window, the list pane | a rule | the details pane.
 # The list keeps MUME's columns a player chooses by (Name, Class and level, Race, Last on, Status: in the game, a rent
-# wait, retired), in ListRows at the list size, the retired last and dim (Q5); its column heads sort by MUME's
-# `list <sort>`, the sorts no column stands for in the head's Order menu, Refresh in the head. The pane holds the
-# selected character's facts (Level, Where, Last on, Rent, Retired, Profile) and MUME's `info` reply. Narrower than a
+# wait, retired), in ListRows at the list size, MUME's "retired" as its word, neither dimmed nor sorted last (Q5,
+# read again 2026-12-03); its column heads sort by MUME's `list <sort>`, the sorts no column stands for in the head's
+# Order menu, Refresh in the head. The pane holds the selected character's facts (Level, Where, Last on, Rent, Delete,
+# Profile) and MUME's `info` reply. Narrower than a
 # Workspace, the pane folds under the list. Create character… stands apart in the foot and opens its own step; while
 # playing, the window names the character in the game and why it only shows.
 #
@@ -605,16 +606,15 @@ func build_rows() -> void:
 	else:
 		rows_scroll.scroll_vertical = 0
 
-## MUME's rows in the order shown: as MUME listed them, the retired ones last (Q5).
+## MUME's rows in the order shown: as MUME listed them (its sort). "retired" in MUME's Delete column is a rent state
+## of a character that still plays, so it neither sorts last nor dims (2026-12-03, the live account list).
 func shown_entries() -> Array[Dictionary]:
 	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
-	var active: Array[Dictionary] = []
-	var gone_by: Array[Dictionary] = []
+	var shown: Array[Dictionary] = []
 	for entry: Variant in listed:
 		if entry is Dictionary:
-			(gone_by if retired(entry) else active).append(entry)
-	active.append_array(gone_by)
-	return active
+			shown.append(entry)
+	return shown
 
 ## A row's cells' words, in column order.
 func cells_of(entry: Dictionary) -> Array[String]:
@@ -745,10 +745,8 @@ func show_details() -> void:
 		["Where", known(str(entry.get("area", "")))],
 		["Last on", known(str(entry.get("logon", "")))],
 		["Rent", known(str(entry.get("rent", "")))],
-		["Retired", "yes" if retired(entry) else "no", &"text_dim" if retired(entry) else &"text"],
+		["Delete", delete_words(entry), &"warning" if not deletion(entry).is_empty() else &"text"],
 	]
-	if not deletion(entry).is_empty():
-		rows.append(["Deleted in", deletion(entry), &"warning"])
 	rows.append(["Profile", stored if not stored.is_empty() else "none yet (made on its first play)",
 		&"text" if not stored.is_empty() else &"text_dim"])
 	facts = HudStyle.fact_rows(rows)
@@ -773,9 +771,11 @@ func details_text() -> String:
 static func known(value: String) -> String:
 	return value.strip_edges() if not value.strip_edges().is_empty() else "—"
 
-## Whether MUME's Delete column says the character is retired (Q5): the word "retired" itself. The column's other
-## words are "never" and how long until MUME deletes an idle character ("13 days", "11 mths"; the protocol spec's
-## `MMapper.Account.Chars`), which say nothing of retiring (deletion()); a character in the game is never retired.
+## Whether MUME's Delete column says "retired" (Q5), shown as MUME's word in the Status column. The word is a rent
+## state: in the user's live list of 2026-12-03 every character, active ones too, read "retired" (and "free" or
+## "forever" in the Rent column before it), so it never dims a row or sorts it last. The column's other words are
+## "never" and how long until MUME deletes an idle character ("13 days", "11 mths"; the protocol spec's
+## `MMapper.Account.Chars`): deletion(). A character in the game shows "● in the game" instead.
 static func retired(entry: Dictionary) -> bool:
 	return not bool(entry.get("playing", false)) and str(entry.get("delete", "")).strip_edges().to_lower() == "retired"
 
@@ -783,6 +783,13 @@ static func retired(entry: Dictionary) -> bool:
 static func deletion(entry: Dictionary) -> String:
 	var word: String = str(entry.get("delete", "")).strip_edges()
 	return "" if word.to_lower() in ["", "never", "retired"] else word
+
+## MUME's Delete column for the details pane, as MUME says it: "never", "retired", "in 13 days", or "—" unknown.
+static func delete_words(entry: Dictionary) -> String:
+	if not deletion(entry).is_empty():
+		return "in %s" % deletion(entry)
+	var word: String = str(entry.get("delete", "")).strip_edges()
+	return word if not word.is_empty() else "—"
 
 ## The Status column (A2, guide 9.4): empty for ready; "● in the game", "wait 4 min", "retired".
 func status_of(entry: Dictionary) -> String:
@@ -826,14 +833,14 @@ func play_selection() -> void:
 	if not selected.is_empty() and not play_selected.disabled:
 		play_character(selected)
 
-## A character's row (ListRow, guide 9.3): its name in `title`, class and level, race, last on, status; a retired one
-## dimmed (Q5). A click selects it; a double click plays it (FIX.24).
+## A character's row (ListRow, guide 9.3): its name in `title`, class and level, race, last on, status (MUME's
+## "retired" as its word, the row not dimmed). A click selects it; a double click plays it (FIX.24).
 func build_row(entry: Dictionary, index: int) -> ListRow:
 	var character: String = str(entry.get("name", ""))
 	var playing: bool = bool(entry.get("playing", false))
 	var words: Array[String] = cells_of(entry)
 	var cells: Array = []
-	var name_cell := HudStyle.text(words[0], HudStyle.SMALL_SIZE, &"text_dim" if retired(entry) else &"title")
+	var name_cell := HudStyle.text(words[0], HudStyle.SMALL_SIZE, &"title")
 	name_cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_cell.tooltip_text = words[0]
@@ -846,8 +853,6 @@ func build_row(entry: Dictionary, index: int) -> ListRow:
 	row.set_meta("playing", playing)
 	# Clicks are the row's (select, play); the wheel passes on to the rows' scroll.
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	if retired(entry):
-		row.set_state(&"text_dim")
 	HudStyle.tint(row.cells()[4], status_token(entry))
 	row.picked.connect(func(_row: ListRow) -> void: select(character))
 	row.activated.connect(func(_row: ListRow) -> void:
