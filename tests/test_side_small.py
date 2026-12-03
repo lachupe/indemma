@@ -248,7 +248,7 @@ class Ways(unittest.TestCase):
             composed = sc.compose(world, edges)
             doc = {"sides": composed["sides"], "runs": composed["runs"]}
             result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
-            self.assertTrue(result["pieces"].get("b:north|"), terrain)          # the twin's side is laid ...
+            self.assertTrue(result["pieces"].get("b:north|") or result["held"].get("b:north|") == "stretch", terrain)   # the twin's side is laid, or its line is the way's side's course (FIX.793 S4a: one course a stretch) ...
             by_key = {e["key"]: e for e in edges}
             small = {k: w for k, w in result["ways"].items() if sm.scale_of(world, by_key[k]) < sm.FULL}
             self.assertTrue(small, terrain)
@@ -269,11 +269,13 @@ class Ways(unittest.TestCase):
             composed = sc.compose(world, edges)
             doc = {"sides": composed["sides"], "runs": composed["runs"]}
             result = sp.run(world, edges, doc, ground)
-            for key in ("a:north|n:south", "b:north|"):
-                g, walls = result["geos"][key], [p for p in result["pieces"].get(key, ()) if p.role == "kit_wall"]
-                self.assertTrue(walls, (scale, key))
-                self.assertLess(min(p.u - p.ar for p in walls), 0.05, (scale, key))           # from one corner ...
-                self.assertGreater(max(p.u + p.ar for p in walls), g.L - 0.05, (scale, key))  # ... to the other
+            g = result["geos"]["a:north|n:south"]           # the twins' one line, laid once (FIX.793 S4a): by whichever key owns each stretch
+            walls = [p for key in ("a:north|n:south", "b:north|") for p in result["pieces"].get(key, ()) if p.role == "kit_wall"]
+            self.assertTrue(walls, scale)
+            us = [g.uv(p.x, p.y)[0] for p in walls]
+            reach = max(p.ar for p in walls) * 1.05
+            self.assertLess(min(us) - reach, 0.05 * scale + 1e-6, scale)                    # from one corner ...
+            self.assertGreater(max(us) + reach, g.L - 0.05 * scale - 1e-6, scale)            # ... to the other
 
     def test_a_way_crosses_a_side_only_on_its_line_and_stretch(self):
         g = side()
@@ -527,6 +529,7 @@ class InsideOnly(unittest.TestCase):
         import struct
         ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
         world, edges = twin_map("INDOORS", True)
+        edges = [e for e in edges if e["key"] != "a:north|n:south"]      # b alone on its line (a twin's line is laid once, FIX.793 S4a)
         world["over"] = {"b": "building"}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -588,6 +591,36 @@ class MouthFace(unittest.TestCase):
         self.assertTrue(3.5 <= a <= 6.5 and 9.5 <= b <= 12.5, spans)
         self.assertGreaterEqual(g.L - (b - a), chk.GAP_MOST, "past the footprint the side keeps its line")
         self.assertEqual(sm.mouth_spans(g, set(), west, north), [])
+
+
+class MouthHold(unittest.TestCase):
+    """FIX.799: a side held "mouth" is proven by the spans the mouth's land stands on (side_small.mouth_hold(), T4 holds_cover()), never on
+    three marks alone; a way's own face drawn as the knob is held "knob" (the rock is the way); the rest of a half-covered line is coursed."""
+
+    @staticmethod
+    def footprint(x0, x1):
+        from bake.grid import CELL_UNITS, FINE
+        return {(int(np.floor(0.5 * FINE)), int(np.floor((x / CELL_UNITS + 0.5) * FINE))) for x in np.arange(x0, x1, 0.05)}
+
+    def test_a_knob_face_names_the_rock(self):
+        ground = type("G", (), {"west": 0, "north": 0})()
+        self.assertIsNone(sm.mouth_hold({"key": "7:north|"}, {}, {("7", "n")}, None, ground, lambda: side(16.0)))
+
+    def test_a_closed_side_is_held_by_the_spans_its_mouth_covers(self):
+        ground = type("G", (), {"west": 0, "north": 0})()
+        g = side(16.0)
+        whole = {("8", "e"): self.footprint(-1.0, 17.0)}
+        spans, length = sm.mouth_hold({"key": "9:north|", "kind": "closed"}, whole, set(), ((0.0, 0.0), (16.0, 0.0)), ground, lambda: g)
+        self.assertEqual(length, g.L)
+        self.assertTrue(chk.holds_cover(spans, length))                   # the land covers the line: held
+        part = {("8", "e"): self.footprint(2.0, 13.0)}      # the three marks (4, 8, 12) in it, 2 and 3 units of the line past it
+        spans, length = sm.mouth_hold({"key": "9:north|", "kind": "closed"}, part, set(), ((0.0, 0.0), (16.0, 0.0)), ground, lambda: g)
+        self.assertFalse(chk.holds_cover(spans, length))                  # 4 units open past it: the side's course is laid there
+        self.assertTrue(spans and spans[0][0] > 1.0 and spans[-1][1] <= 14.0, spans)      # on the land's fine grid (2 units)
+
+    def test_a_mouth_hold_is_a_span_hold(self):
+        self.assertIn("mouth", chk.SPAN_HOLDERS)
+        self.assertNotIn(sm.KNOB, chk.SPAN_HOLDERS)
 
 
 class Front(unittest.TestCase):

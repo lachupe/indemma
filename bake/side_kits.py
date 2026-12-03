@@ -463,7 +463,7 @@ def tiers(lows, height, built, shared=True):
     return out
 
 
-def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None):
+def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None):
     """The pieces of kit edge `rec` on side frame `g` (P: bake/side_pieces.py, for its Piece): Piece objects with z set. Where the whole wall would
     stand in an exit's way (`index`: side_pieces' corridors by cell, T3), the way left clear (S4 B5): another room's way that crosses the side's line
     (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
@@ -481,17 +481,18 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None):
     room beside it that leads elsewhere, a way of a room a storey below or above, a room the layout drew on another's way -- is the layout's
     fault, never a hole in the wall: the wall stands whole and `over`, a dict, gets under "over" {the side's key: those ways' keys}
     (side_pieces' `over_ways`: T3 does not count the wall's pieces in those ways; the header lists them for the layout), and under "twin"
-    the sides with no exit opened for a twin's way (the header's `twin_ways`)."""
+    the sides with no exit opened for a twin's way (the header's `twin_ways`). `apart`, a predicate of a way: a way on another storey
+    (side_small.storey_apart(): their height ranges do not meet) is no way across the side at all: no gap, no `over` listing."""
     if rec.get("row"):          # a settlement's own side on the land: its row of houses or the town wall's modules, never kit modules (FEAT.271 1b)
         from bake import side_houses
         return side_houses.lay(P, g, rec, ground, index)
     ignored = set()
 
     def hits_of(ps):
-        return [w for w in ways_hit(P, g, ps, ground, index) if w["key"] not in ignored]
+        return [w for w in ways_hit(P, g, ps, ground, index, apart) if w["key"] not in ignored]
 
     out = modules(P, g, rec, ground)
-    hit = ways_hit(P, g, out, ground, index) if index is not None and out else []
+    hit = ways_hit(P, g, out, ground, index, apart) if index is not None and out else []
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
                    and not (shared is not None and shared(w))}
@@ -581,8 +582,9 @@ def in_ways(P, g, ps, ground, index):
     return bool(ways_hit(P, g, ps, ground, index))
 
 
-def ways_hit(P, g, ps, ground, index):
-    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (side_checks.corridor_hits(), verify()'s T3)."""
+def ways_hit(P, g, ps, ground, index, apart=None):
+    """The ways of exits near side `g` (side_pieces' corridors) that any of `ps` stands in (side_checks.corridor_hits(), verify()'s T3), none on
+    another storey (`apart`: side_small.storey_apart())."""
     from bake import side_checks as chk
     if not ps:
         return []
@@ -591,8 +593,8 @@ def ways_hit(P, g, ps, ground, index):
     cols = [np.array([getattr(p, f) for p in ps]) for f in ("x", "y", "wr", "h", "z")]
     out = []
     for w in P.corridors_near(index, min(xs), min(ys), max(xs), max(ys)):
-        if w["key"] == g.key:
-            continue        # the side's own way: its gap and its doorway are laid round it
+        if w["key"] == g.key or (apart is not None and apart(w)):
+            continue        # the side's own way: its gap and its doorway are laid round it; a way a storey apart crosses nothing here
         if len(chk.corridor_hits(*cols, ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])):
             out.append(w)
     return out
