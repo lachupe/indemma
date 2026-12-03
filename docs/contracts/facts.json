@@ -163,7 +163,7 @@
    ],
    "drawn_check": "",
    "ticket": "FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)",
-   "state": "settled"
+   "state": "open"
   },
   {
    "id": "room.under_rock",
@@ -355,6 +355,11 @@
      "pattern": "\\b(side_reached|model_reach)\\b",
      "known": [],
      "removed_by": "FEAT.271 plot phase A (decision 9 by spans)"
+    },
+    {
+     "pattern": "\\bgem_box\\(",
+     "known": [],
+     "removed_by": "MAPEDIT.1322 (a gem's taker is what it stands: its model, ring and parts, never its socket's rectangle)"
     }
    ],
    "guards": [
@@ -709,6 +714,15 @@
       "tools/house_waves.py"
      ],
      "removed_by": "FIX.797 step 3 (one chooser for a building's model)"
+    },
+    {
+     "pattern": "line\\[\"model\"\\]\\s*=|\"model\":\\s*MODELS\\[",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3a: the waves name no way-in model; the chooser's look, picked by the bake, draws it (111 rule rows migrated)"
     }
    ],
    "guards": [
@@ -758,17 +772,50 @@
   },
   {
    "id": "building.size",
-   "sees": "how big a building is",
-   "stage": "1-3 hand and bake",
-   "owner": "planned: one source (FIX.797 / the houses review)",
-   "record": "",
-   "readers": [],
+   "sees": "how big a building front's model is drawn near: 0.8 of its plot, its storeys' height and its folk's door (ADR 0215 section 1)",
+   "stage": "3 bake Python",
+   "owner": "bake/building_size.py:near_size",
+   "record": "data/world/mouth_seats.json#buildings",
+   "readers": [
+    "bake/building_fronts.py:fit_models",
+    "bake/entrance_fronts.py:fit_fronts",
+    "bake/entrance_fronts.py:extra_fronts",
+    "src/runtime/world/building_front.gd:shown_of",
+    "src/runtime/rooms/portal_icon.gd:build_entrance"
+   ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.797",
-   "state": "open"
+   "forbid": [
+    {
+     "pattern": "\"size\":\\s*size_of\\(kind, way\\[1\\]\\)\\}|portal = \\{\"size\": [^\\n]*\\]\\}$",
+     "paths": [
+      "tools/house_spaces.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 2: a rule's portal size is the layout's claim only (`claim`: true), never the drawn box; the near rule draws"
+    },
+    {
+     "pattern": "^SHARE\\s*=",
+     "paths": [
+      "tools/house_*.py",
+      "bake/building_*.py",
+      "bake/entrance_fronts.py"
+     ],
+     "allow": [],
+     "known": [
+      "tools/house_spaces.py"
+     ],
+     "removed_by": "FIX.797 slice 2 (house_waves' census sizes still read it; it sizes nothing drawn)"
+    }
+   ],
+   "guards": [
+    "tests/test_building_size.py",
+    "tests/test_house_waves.py",
+    "tests/building_front_row_smoke.gd"
+   ],
+   "drawn_check": "tests/building_front_row_smoke.gd (the row's tall reaches the way's piece) and tests/test_building_size.py on the shipped catalogue",
+   "ticket": "FIX.797 slices 2 + 4",
+   "state": "settled"
   },
   {
    "id": "folk.sizes",
@@ -1091,6 +1138,27 @@
    "state": "open"
   },
   {
+   "id": "room.hollow",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web",
+   "stage": "2 found layer",
+   "owner": "",
+   "record": "",
+   "readers": [
+    "data/overlays/readings_skies.json",
+    "data/overlays/readings_places.json",
+    "data/cave_shell_waves.json",
+    "bake/cave_shell/tone.py",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/shared/map/room_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FEAT.453 step 7b (owner to be decided there: one hollow.kind per room, decided once in the bake; six deciders as known copies, removed_by FEAT.453 step 7b: readings_skies sky/up_a_tree (RoomFacts.up_a_tree); readings_places look_sky; cave_shell_waves.json plus terrain TUNNEL; tone.py tree_of_text; room_ways_builder.gd lining_of terrain tuple; room_ways.gd material_for terrain tuple)",
+   "state": "open"
+  },
+  {
    "id": "service.addresses",
    "sees": "where the game sends finds and map requests and where the launcher fetches releases",
    "stage": "shared settings",
@@ -1123,11 +1191,12 @@
   },
   {
    "id": "door.size",
-   "sees": "how tall and wide a doorway, its lintel and its leaf are, per people (S1)",
-   "stage": "4 bake Godot steps",
+   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
+   "stage": "shared data",
    "owner": "data/folk_sizes.json",
-   "record": "data/world/edges.json.gz doors[face].opening",
+   "record": "data/world/ways.json.gz#sides (a door's window)",
    "readers": [
+    "src/shared/map/way_sides.gd:door_window",
     "bake/folk.py",
     "src/shared/core/folk_size.gd",
     "src/runtime/rooms/room_doors.gd",
@@ -1146,12 +1215,14 @@
       "src/runtime/rooms/map_room_view.gd",
       "src/runtime/rooms/portal_icon.gd"
      ],
-     "removed_by": "FIX.794 (the opening size in the way record); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9; per-people sizes: a new ticket once the record carries them"
+     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/way_sides_smoke.gd"
+   ],
    "drawn_check": "",
-   "ticket": "FIX.794",
+   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
    "state": "open"
   },
   {
@@ -1490,6 +1561,62 @@
    ],
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
+   "state": "open"
+  },
+  {
+   "id": "building.far_size",
+   "sees": "how small a building is drawn far off or zoomed out (it follows the trees)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/distance_dial.gd:size_far",
+   "record": "data/render/distance_dial.json#classes.structure.follows",
+   "readers": [
+    "src/runtime/world/building_front.gd:structure_t",
+    "src/runtime/world/dial_follow.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"structure\":\\s*\\{\"size_far\"",
+     "paths": [
+      "data/render/*.json"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 3 (ADR 0215): the buildings follow the trees' number"
+    },
+    {
+     "pattern": "current == root\\.outside_room\\(\\)",
+     "paths": [
+      "src/runtime/world/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 3: no hold for the building beside the figure"
+    }
+   ],
+   "guards": [
+    "tests/structure_dial_smoke.gd"
+   ],
+   "drawn_check": "tests/structure_dial_smoke.gd (BuildingFront's own size factor, the scale the game draws a building at, equal to a tree's at every t)",
+   "ticket": "FIX.797 slice 3",
+   "state": "settled"
+  },
+  {
+   "id": "link.quality",
+   "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/link_quality.gd:LinkQuality",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/link_status.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/link_quality_smoke.gd"
+   ],
+   "drawn_check": "tests/link_quality_smoke.gd (the mark's words, colour band and tooltip, built-in core and separate MMapper)",
+   "ticket": "FEAT.465",
    "state": "settled"
   },
   {

@@ -1,13 +1,14 @@
 ---
 id: "FEAT.462"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
-branch: "feat/collector-modes-462"
+owner: "unassigned"
+landed: "cfce085d5558 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.462 — Collector modes Disabled, Developer, Careful (shunned after a fight), per-kind switches, its state on the top-bar pill
@@ -71,6 +72,10 @@ Client smokes for the changed HUD/menu parts in quick_gate; the user's look on a
 ## Handoff / resume
 
 Updated: 2026-12-02 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: build in a client worktree (one slice); the user's look online
 Commit: branch feat/collector-modes-462
 Implemented: Collector owns mode/last/kinds (set_mode, toggle, set_kind, settings, restore), Careful shunning on
   fighting() for SHUN_SECONDS 90, doors apart from exits (door_exits), CollectorPill, Game › Examine automatically,
@@ -78,3 +83,8 @@ Implemented: Collector owns mode/last/kinds (set_mode, toggle, set_kind, setting
 Validation: collector_smoke (mode_checks: driven clock), menu_smoke, mob_gatherer_smoke; quick_gate
 Next action: land; the user's look online (pill, menu, a fight in Careful)
 Blockers / unverified: none
+
+## Retake 2026-12-03
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No pictures: a UI feature with no room; nothing shows the top-bar collector pill states or the Game menu with the mode choice and per-kind switches.
+Missing view: no room: live UI capture of the top bar pill in Developer, Careful, Shunned (minutes left) and Disabled, plus the Game menu open showing the mode choice and the switches exits, doors, mobs, items and objects

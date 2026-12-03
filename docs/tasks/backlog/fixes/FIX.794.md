@@ -262,6 +262,16 @@ Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 Sweep 2 (2026-12-02, one-writer sweep, storage/one-writer-1202/SWEEP2.md): S1 (a doorway's height and width: nine numbers in six files, none read from data/folk_sizes.json; the opening size belongs in the way record, registry row door.size) and S5 (fence, palisade and low wall height: the bake's course against RoomDoors.FENCE_HEIGHT 1.3 beside a gate; MAPEDIT.901 raised one writer, registry row course.height; the town fence_run() part goes with FIX.793) end here.
 
+Slice 1 (Cities, 2026-12-02, fix/doors-sides-794 @ 66f6a49db, package w5): step 1, the "sides" section of
+data/world/ways.json.gz. Owner src/shared/map/way_sides.gd:rows, written only by bake/steps/bake_ways.gd (--edges), read through
+WayRecords.sides(). Census (bake_ways alone on the S2b trial's edge table): 41042 rows in 23.7 s. By kind: door 1500, open 34561,
+ford 3096, portal 1302, arch 524, cleft 34, mouth 19, gate 6. 1701 covered faces on 1113 secret ways, 736 of them covered by the
+door's own leaf (growth or rock out of doors). Entrance models draw 327. Sources disagree on 1060 rows: portal frame over a kit gate
+808, the portal's leaf vs the door's 574, arch 192, roots 84. Row spec agreed with Caves: <storage>/cities-icons/fix794-sides-row.md.
+Slice 2 (Cities, 2026-12-02, fix/doors-size-s1): sweep S1, a door's window is its folk's least door (data/folk_sizes.json,
+registry row door.size). Sweep S5 (one fence height, data/course_heights.json) went on its own branch, fix/fence-height-s5.
+Next for Cities: FIX.793 S3 + step 2's bake half (S4a), in one package with Caves' WayObject.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

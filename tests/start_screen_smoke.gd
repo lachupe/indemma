@@ -171,7 +171,7 @@ func run() -> void:
 	var line: LinkStatus = app.hud.link
 	line.side = "Built-in core"
 	line.show_state("connecting")
-	check(line.words.text == "Built-in core connecting", "the HUD names the built-in core: %s" % line.words.text)
+	check(line.words.text == "MUME connecting", "with the built-in core the HUD speaks of MUME (FEAT.465): %s" % line.words.text)
 	line.side = LinkStatus.side_of(WebSocketTransport.new())
 	check(line.words.text == "MMapper connecting", "and a separate MMapper: %s" % line.words.text)
 	end_test(0)

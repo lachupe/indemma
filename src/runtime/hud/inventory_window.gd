@@ -67,6 +67,8 @@ var equipment_cells: Array[Control] = []
 var other_row := HBoxContainer.new()
 ## The doll's column and the carried list's, whose shares of the width fit_doll() sets.
 var _doll_side: Control
+## fit_doll(), asked by the body's and the doll's resizes, run once (LayoutOnce, FIX.818).
+var _fit_doll: LayoutOnce
 var _info_side: Control
 var carried_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
 var tab_bar := TabBar.new()
@@ -211,8 +213,10 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	_info_side = build_info_side()
 	body.add_child(_info_side)
 	body.add_child(build_room_side())
+	# Once per frame however many resizes ask, with a lap cap (LayoutOnce; FIX.818).
+	_fit_doll = LayoutOnce.new(fit_doll, "inventory doll")
 	for grows: Control in [body, doll]:
-		grows.resized.connect(func() -> void: fit_doll.call_deferred())
+		grows.resized.connect(_fit_doll.request)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	column.add_child(foot)
@@ -469,12 +473,23 @@ func build_doll_side() -> Control:
 ## still used"): the doll keeps its shape, so a sheet taller than the doll is wide gives the doll more width and the
 ## carried list less, down to the list's least width. Only the columns' stretch ratio changes, never a least size, so
 ## the window still fits wherever the sheet stands.
+##
+## It reads only what its own write cannot move: the doll's height and the body's width, less the gaps and the Room
+## drawer (which keeps its least width). The columns' own widths were read before (FIX.818): they round to whole
+## pixels by the ratio written, so the space to share flipped by one pixel each lap, the ratio by 0.05, and the
+## layout never settled within the frame.
 func fit_doll() -> void:
 	if _doll_side == null or _info_side == null or doll.size.y <= 0.0:
 		return
+	if not (_doll_side.visible and _info_side.visible):
+		return
+	var body: Control = _doll_side.get_parent() as Control
+	var columns: float = body.size.x - BODY_GAP
+	if room_panel.visible:
+		columns -= BODY_GAP + room_panel.get_combined_minimum_size().x
 	var wanted: float = doll.size.y * EquipmentDoll.DESIGN.x / EquipmentDoll.DESIGN.y
 	var doll_least: float = _doll_side.get_combined_minimum_size().x
-	var extra: float = _doll_side.size.x + _info_side.size.x - doll_least - _info_side.get_combined_minimum_size().x
+	var extra: float = columns - doll_least - _info_side.get_combined_minimum_size().x
 	if extra <= 1.0:
 		return
 	var share: float = clampf((wanted - doll_least) / extra, 0.05, 0.97)

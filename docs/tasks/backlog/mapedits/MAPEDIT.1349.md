@@ -1,0 +1,123 @@
+---
+id: "MAPEDIT.1349"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "2215b9d7b9dec214603ee9a3f6883120"
+requested_at: "2026-12-02T22:02:52Z"
+---
+
+# MAPEDIT.1349 — move the entrance into the room to the north. Room to the north must be part of the much bigger clif
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "8437",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "8437"
+  },
+  "created_at": "2026-12-02T22:02:52Z",
+  "description": "move the entrance into the room to the north. Room to the north must be part of the much bigger cliff, mountain mass, like the rocks to the west are. And this entrance should be an opening on this big wall",
+  "map": {
+    "name": "nazgum-faine-2026-11-25-541dc62a.xml",
+    "sha256": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
+    "source": "nazgum-faine-2026-11-25-541dc62a.xml"
+  },
+  "picture": {
+    "bytes": 132794,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 2.4,
+      "looking_down_degrees": 59.2,
+      "position": [
+        6974.85,
+        79.16,
+        285.91
+      ]
+    },
+    "format": "webp",
+    "height": 800,
+    "width": 1462
+  },
+  "request_id": "2215b9d7b9dec214603ee9a3f6883120",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          462,
+          -51.25
+        ],
+        "frame": "",
+        "size": [
+          1,
+          0.5
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          462,
+          -51,
+          7.05163049697876
+        ]
+      },
+      "key": "mume:13034223",
+      "map_id": "8437",
+      "mmapper_cell": [
+        462,
+        -52,
+        0
+      ],
+      "name": "Trail at a Cave"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "2d367134",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-02T23:30:05.379Z"
+  }
+}
+```
+
+## What the picture shows
+
+**1. View:** The camera is high and looks almost straight north (heading 2.4°), tilted about 59° down, so the north side of the map sits at the top of the picture. The viewed room is 8437, "Trail at a Cave" (map position 462, -52, 0). The small marker in the centre-bottom, near the bottom of the central boulder, is most likely the player's position, though this is a guess.
+
+**2. What is drawn:**
+- **Ground:** Tan sand and dirt form the trail, running east-west across the middle. Pale whitish patches (snow or frost) lie on it, and thin pale lines mark paths.
+- **North:** Dark grey cliff and rock mass fills the top-left and top-centre. A flat sandy tongue reaches up to its face near the top centre, with no clear dark opening in the wall.
+- **West (left):** Tall grey cliff faces with scattered boulders and a large rounded boulder at top left.
+- **South (bottom):** Dark grey rock ridge with a dark green pool or water in the lower centre-left. Grey angular slabs stand near the bottom centre.
+- **East (right):** Sandy ground with green patches, rocky clusters and boulders along the top right and middle right.
+- **Props:** A large grey boulder sits on the trail in the centre. A small down-pointing arrow appears at right-middle, probably an exit marker.
+- **Other:** A thin yellow diagonal line runs along the far right edge.
+
+**3. What looks wrong against the request:**
+- The request asks for the entrance to the north to become an opening in the big wall. The north side shows a continuous cliff face with no visible opening. The sandy tongue meets the cliff as open ground rather than a doorway. It should be a carved or dark opening in the rock. Guess: the entrance is currently drawn as flat ground, not a wall gap.
+- **Also seen:** The grey angular slabs at the bottom centre look like floating or misplaced wall pieces. The arrow at right-middle stands in for an exit.
+
+**4. Likely target:** Room 8437 "Trail at a Cave", fairly sure (about 80%), since it is the viewed and current room. The north entrance segment of the cliff in this room is the likely target (about 70%).
+
+_Read at intake on 2026-12-03 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1349.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

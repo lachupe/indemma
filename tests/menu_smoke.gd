@@ -665,6 +665,17 @@ func control_checks(registry: MenuRegistry) -> void:
 		"exact names first, then those that begin with the words, then those that hold them")
 	prompt.cancel_button.pressed.emit()
 	check(not prompt.visible and not prompt.searching, "and Cancel, as Escape, closes it")
+	# FIX.828: a prompt opened after a window stands over it, on the windows' own layer, and Escape closes it first.
+	registry.run(&"game.settings")
+	await settle(1)
+	prompt.ask("tell", "tell $0")
+	await settle(1)
+	var layer: CanvasLayer = app.hud.popup_layer
+	check(prompt.get_parent() == layer and prompt.get_index() == layer.get_child_count() - 1,
+		"a prompt opened after a window is last on the windows' layer (over it)")
+	check(DialogStack.top(app.get_tree()) == prompt, "and it is the newest dialog: Close dialog closes it first")
+	prompt.cancel()
+	app.main_menu.settings.close()
 
 ## Whether doing `trigger` runs entry `id`'s action once (the action swapped for a count meanwhile).
 func runs(registry: MenuRegistry, id: StringName, trigger: Callable) -> bool:

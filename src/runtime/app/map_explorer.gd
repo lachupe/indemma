@@ -591,7 +591,7 @@ func choose_link(kind: String) -> void:
 		return
 	link_setting = kind
 	print(LinkChoice.picked(OS.get_cmdline_user_args(), kind).apply(link))
-	hud.link.side = LinkStatus.side_of(link.current_transport())
+	hud.link.use(link.current_transport())
 	remember_settings()
 
 ## The HUD's part of map-loader.json at the start: how tall the bottom window was dragged, and the View menu's

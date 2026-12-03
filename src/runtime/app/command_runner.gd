@@ -262,9 +262,11 @@ func add(name: String, about: String, handler: Callable, group: String = "Rules"
 	engine.groups[name] = group
 	engine.labels[name] = label if not label.is_empty() else name.capitalize()
 
-## Once the HUD is up: the prompt over the command line, the dialogs Close dialog knows.
+## Once the HUD is up: the prompt over the command line, the dialogs Close dialog knows. The prompt stands on the popup
+## layer with the windows (FIX.828: as a plain child of the HUD it stood under every window, whenever it opened) and comes
+## to the front each time it asks (PromptField.ask(), ask_search()).
 func setup() -> void:
-	ports.ui.hud.mount(prompt, Hud.Mount.ROOT, prompt.cancel)
+	ports.ui.hud.mount(prompt, Hud.Mount.OVERLAY, prompt.cancel)
 	# The resolver knows each command's group from the start (the F-key rule, which keys wait while typing).
 	ports.ui.hud.bindings.group_of = engine.group_of
 	join_known()
