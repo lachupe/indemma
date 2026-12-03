@@ -9,7 +9,13 @@
    "front": "map:11180 west",
    "icon": "house",
    "portals": {
-    "map:11180 west": {}
+    "map:11180 west": {
+     "size": [
+      0.464,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11230 The Boat House is one model outside on a level pad at its main way's floor, its inside an instance (boat, 0.65 of a room)",
    "name": "The Boat House",
@@ -23,7 +29,13 @@
    "front": "map:11229 north",
    "icon": "house",
    "portals": {
-    "map:11229 north": {}
+    "map:11229 north": {
+     "size": [
+      0.55,
+      0.412
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11331 Inside a Cosy Hut is one model outside on a level pad at its main way's floor, its inside an instance (cottage, 0.55 of a room)",
    "name": "Inside a Cosy Hut",
@@ -37,7 +49,13 @@
    "front": "map:11345 west",
    "icon": "house",
    "portals": {
-    "map:11345 west": {}
+    "map:11345 west": {
+     "size": [
+      0.594,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11344 An Old Mill is one model outside on a level pad at its main way's floor, its inside an instance (mill, 0.70 of a room)"
   },
@@ -47,7 +65,13 @@
    "front": "map:101065 east",
    "icon": "hut",
    "portals": {
-    "map:101065 east": {}
+    "map:101065 east": {
+     "size": [
+      0.352,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11360 Inside a Small Cabin is one model outside on a level pad at its main way's floor, its inside an instance (cabin, 0.45 of a room)",
    "name": "Inside a Small Cabin",
@@ -61,7 +85,13 @@
    "front": "map:11398 east",
    "icon": "house",
    "portals": {
-    "map:11398 east": {}
+    "map:11398 east": {
+     "size": [
+      0.358,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11394 Inside a Small Farmhouse is one model outside on a level pad at its main way's floor, its inside an instance (farm, 0.70 of a room)",
    "name": "Inside a Small Farmhouse",
@@ -75,7 +105,13 @@
    "front": "map:11401 north",
    "icon": "house",
    "portals": {
-    "map:11401 north": {}
+    "map:11401 north": {
+     "size": [
+      0.402,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11404 Inside the Barn is one model outside on a level pad at its main way's floor, its inside an instance (barn, 0.70 of a room)",
    "name": "Inside the Barn",
@@ -89,7 +125,13 @@
    "front": "map:125 west",
    "icon": "hut",
    "portals": {
-    "map:125 west": {}
+    "map:125 west": {
+     "size": [
+      0.352,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 126 Inside a Hunter's Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside a Hunter's Cabin",
@@ -103,7 +145,13 @@
    "front": "map:437 east",
    "icon": "hut",
    "portals": {
-    "map:437 east": {}
+    "map:437 east": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 438 Inside a Small Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside a Small Shack",
@@ -121,7 +169,12 @@
      "at": [
       34.0,
       -56.7379
-     ]
+     ],
+     "size": [
+      0.569,
+      0.476
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 581 Shepherdess' Home is a Village_Timber outside on a level pad at its main way's floor (smaller), its inside an instance",
@@ -133,7 +186,13 @@
    "front": "map:815 north",
    "icon": "house",
    "portals": {
-    "map:815 north": {}
+    "map:815 north": {
+     "size": [
+      0.65,
+      0.552
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 825 Inside the Old Lodge is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -144,7 +203,13 @@
    "front": "map:857 north",
    "icon": "house",
    "portals": {
-    "map:857 north": {}
+    "map:857 north": {
+     "size": [
+      0.402,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 856 Inside the Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside the Barn",
@@ -158,7 +223,13 @@
    "front": "map:877 west",
    "icon": "house",
    "portals": {
-    "map:877 west": {}
+    "map:877 west": {
+     "size": [
+      0.544,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 878 A Dwarven Home is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Dwarven Home",
@@ -172,7 +243,13 @@
    "front": "map:972 west",
    "icon": "hut",
    "portals": {
-    "map:972 west": {}
+    "map:972 west": {
+     "size": [
+      0.352,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 973 A Small Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Small Hut",
@@ -186,7 +263,13 @@
    "front": "map:1151 east",
    "icon": "house",
    "portals": {
-    "map:1151 east": {}
+    "map:1151 east": {
+     "size": [
+      0.649,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1152 Shelter is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Shelter",
@@ -200,7 +283,13 @@
    "front": "map:1358 south",
    "icon": "house",
    "portals": {
-    "map:1358 south": {}
+    "map:1358 south": {
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1389 Hay Storage is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Hay Storage",
@@ -214,7 +303,13 @@
    "front": "map:1359 south",
    "icon": "hut",
    "portals": {
-    "map:1359 south": {}
+    "map:1359 south": {
+     "size": [
+      0.45,
+      0.416
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1390 A Small Stable is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Small Stable",
@@ -228,7 +323,13 @@
    "front": "map:1393 east",
    "icon": "hut",
    "portals": {
-    "map:1393 east": {}
+    "map:1393 east": {
+     "size": [
+      0.416,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1396 An Outhouse is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "An Outhouse",
@@ -242,7 +343,13 @@
    "front": "map:1482 south",
    "icon": "house",
    "portals": {
-    "map:1482 south": {}
+    "map:1482 south": {
+     "size": [
+      0.7,
+      0.358
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1483 Elven Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Elven Farm House",
@@ -256,7 +363,13 @@
    "front": "map:17882 west",
    "icon": "hut",
    "portals": {
-    "map:17882 west": {}
+    "map:17882 west": {
+     "size": [
+      0.519,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1983 In a Tree House is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "In a Tree House",
@@ -270,7 +383,13 @@
    "front": "map:1998 south",
    "icon": "hut",
    "portals": {
-    "map:1998 south": {}
+    "map:1998 south": {
+     "size": [
+      0.45,
+      0.352
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 2044 A Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Hut",
@@ -284,7 +403,13 @@
    "front": "map:2070 west",
    "icon": "hut",
    "portals": {
-    "map:2070 west": {}
+    "map:2070 west": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 2069 A Crumbling House is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Crumbling House",
@@ -298,7 +423,13 @@
    "front": "map:1896 north",
    "icon": "house",
    "portals": {
-    "map:1896 north": {}
+    "map:1896 north": {
+     "size": [
+      0.65,
+      0.321
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 2205 In a Hobbit Hole is a Hobbit_Two_Wing outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -309,7 +440,13 @@
    "front": "map:3275 south",
    "icon": "house",
    "portals": {
-    "map:3275 south": {}
+    "map:3275 south": {
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 3304 The Pony Stall is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "The Pony Stall",
@@ -323,7 +460,13 @@
    "front": "map:4646 south",
    "icon": "hut",
    "portals": {
-    "map:4646 south": {}
+    "map:4646 south": {
+     "size": [
+      0.45,
+      0.414
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4644 Blackened Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Blackened Hut",
@@ -337,7 +480,13 @@
    "front": "map:115031 north",
    "icon": "hut",
    "portals": {
-    "map:115031 north": {}
+    "map:115031 north": {
+     "size": [
+      0.45,
+      0.352
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4750 Farmer's Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Farmer's Hut",
@@ -351,7 +500,13 @@
    "front": "map:4976 south",
    "icon": "house",
    "portals": {
-    "map:4976 south": {}
+    "map:4976 south": {
+     "size": [
+      0.65,
+      0.552
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4975 The Entrance Hall is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_under": true,
@@ -368,7 +523,13 @@
    "front": "map:5496 west",
    "icon": "hut",
    "portals": {
-    "map:5496 west": {}
+    "map:5496 west": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 5497 Sagging Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_under": true,
@@ -384,7 +545,13 @@
    "front": "map:5496 north",
    "icon": "hut",
    "portals": {
-    "map:5496 north": {}
+    "map:5496 north": {
+     "size": [
+      0.45,
+      0.414
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 5514 Sagging Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Sagging Shack",
@@ -402,7 +569,12 @@
      "at": [
       401.9375,
       -71.7719
-     ]
+     ],
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 7360 Troll's Hideout is a Village_Timber outside on a level pad at its main way's floor (slid along the side), its inside an instance",
@@ -417,7 +589,13 @@
    "front": "map:7816 east",
    "icon": "hut",
    "portals": {
-    "map:7816 east": {}
+    "map:7816 east": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 7817 An Abandoned Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -428,7 +606,13 @@
    "front": "map:10959 east",
    "icon": "hut",
    "portals": {
-    "map:10959 east": {}
+    "map:10959 east": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 10960 A Small Cottage is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Small Cottage",
@@ -442,7 +626,13 @@
    "front": "map:10969 north",
    "icon": "tower",
    "portals": {
-    "map:10969 north": {}
+    "map:10969 north": {
+     "size": [
+      0.5,
+      0.5
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 10966 A Prison Cell is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -453,7 +643,13 @@
    "front": "map:10995 west",
    "icon": "hut",
    "portals": {
-    "map:10995 west": {}
+    "map:10995 west": {
+     "size": [
+      0.352,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 10991 A Dirty Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Dirty Cabin",
@@ -467,7 +663,13 @@
    "front": "map:11029 south",
    "icon": "house",
    "portals": {
-    "map:11029 south": {}
+    "map:11029 south": {
+     "size": [
+      0.455,
+      0.8
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11030 Inside a Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside a Large Barn",
@@ -481,7 +683,13 @@
    "front": "map:10525 west",
    "icon": "house",
    "portals": {
-    "map:10525 west": {}
+    "map:10525 west": {
+     "size": [
+      0.552,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11099 Ruined Inn is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_under": true,
@@ -497,7 +705,13 @@
    "front": "map:11111 south",
    "icon": "house",
    "portals": {
-    "map:11111 south": {}
+    "map:11111 south": {
+     "size": [
+      0.402,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11106 Collapsed Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Collapsed Barn",
@@ -511,7 +725,13 @@
    "front": "map:11111 north",
    "icon": "house",
    "portals": {
-    "map:11111 north": {}
+    "map:11111 north": {
+     "size": [
+      0.7,
+      0.358
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11110 Decayed Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_under": true,
@@ -527,7 +747,13 @@
    "front": "map:11285 east",
    "icon": "house",
    "portals": {
-    "map:11285 east": {}
+    "map:11285 east": {
+     "size": [
+      0.544,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11288 Farmer's House is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Farmer's House",
@@ -542,7 +768,13 @@
    "front": "map:11293 east",
    "icon": "house",
    "portals": {
-    "map:11293 east": {}
+    "map:11293 east": {
+     "size": [
+      0.8,
+      0.455
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11289 Large Red Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Large Red Barn",
@@ -556,7 +788,13 @@
    "front": "map:11307 south",
    "icon": "hut",
    "portals": {
-    "map:11307 south": {}
+    "map:11307 south": {
+     "size": [
+      0.324,
+      0.322
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11308 Inside a Decaying Tree is a Single_Tree_Hollow_Old outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside a Decaying Tree",
@@ -570,7 +808,13 @@
    "front": "map:11322 south",
    "icon": "hut",
    "portals": {
-    "map:11322 south": {}
+    "map:11322 south": {
+     "size": [
+      0.65,
+      0.519
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11323 Village Clothery is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Village Clothery",
@@ -584,7 +828,13 @@
    "front": "map:11809 north",
    "icon": "chapel",
    "portals": {
-    "map:11809 north": {}
+    "map:11809 north": {
+     "size": [
+      0.8,
+      0.75
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11814 Inside the Ruined Building is a Temple_Ancient_Stone outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside the Ruined Building",
@@ -598,7 +848,13 @@
    "front": "map:99313 north",
    "icon": "house",
    "portals": {
-    "map:99313 north": {}
+    "map:99313 north": {
+     "size": [
+      0.402,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11935 In a Dusty Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "In a Dusty Barn",
@@ -612,7 +868,13 @@
    "front": "map:11365 west",
    "icon": "hut",
    "portals": {
-    "map:11365 west": {}
+    "map:11365 west": {
+     "size": [
+      0.416,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12035 Inside the Shed is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside the Shed",
@@ -626,7 +888,13 @@
    "front": "map:12197 north",
    "icon": "house",
    "portals": {
-    "map:12197 north": {}
+    "map:12197 north": {
+     "size": [
+      0.55,
+      0.479
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12198 Inside an Abandoned House is a Ruined_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside an Abandoned House",
@@ -644,7 +912,12 @@
      "at": [
       285.875,
       -172.1719
-     ]
+     ],
+     "size": [
+      0.7,
+      0.656
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12344 Alkarambar is a Temple_Ancient_Stone outside on a level pad at its main way's floor (smaller), its inside an instance",
@@ -660,7 +933,13 @@
    "front": "map:12557 east",
    "icon": "hut",
    "portals": {
-    "map:12557 east": {}
+    "map:12557 east": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12558 A Downcast Shelter is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Downcast Shelter",
@@ -674,7 +953,13 @@
    "front": "map:12682 east",
    "icon": "hut",
    "portals": {
-    "map:12682 east": {}
+    "map:12682 east": {
+     "size": [
+      0.352,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12686 Hut in the Grasslands is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Hut in the Grasslands",
@@ -688,7 +973,13 @@
    "front": "map:12896 north",
    "icon": "house",
    "portals": {
-    "map:12896 north": {}
+    "map:12896 north": {
+     "size": [
+      0.339,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12893 The Chief's Tent is a Large_Tent outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "The Chief's Tent",
@@ -703,7 +994,13 @@
    "front": "map:13143 west",
    "icon": "tower",
    "portals": {
-    "map:13143 west": {}
+    "map:13143 west": {
+     "size": [
+      0.5,
+      0.5
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12969 A Ruined Watchtower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Ruined Watchtower",
@@ -718,7 +1015,13 @@
    "front": "map:13124 east",
    "icon": "hut",
    "portals": {
-    "map:13124 east": {}
+    "map:13124 east": {
+     "size": [
+      0.352,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13125 A Hunter's Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Hunter's Cabin",
@@ -732,7 +1035,13 @@
    "front": "map:13149 north",
    "icon": "hut",
    "portals": {
-    "map:13149 north": {}
+    "map:13149 north": {
+     "size": [
+      0.45,
+      0.414
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13150 An Abandoned Tavern is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "An Abandoned Tavern",
@@ -746,7 +1055,13 @@
    "front": "map:13879 east",
    "icon": "hut",
    "portals": {
-    "map:13879 east": {}
+    "map:13879 east": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13880 Inside an Old Cabin is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside an Old Cabin",
@@ -760,7 +1075,13 @@
    "front": "map:14019 north",
    "icon": "tower",
    "portals": {
-    "map:14019 north": {}
+    "map:14019 north": {
+     "size": [
+      0.5,
+      0.5
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 14034 Ruined Tower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -771,7 +1092,13 @@
    "front": "map:14356 west",
    "icon": "house",
    "portals": {
-    "map:14356 west": {}
+    "map:14356 west": {
+     "size": [
+      0.544,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 14358 A Poorly Built Hideaway is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Poorly Built Hideaway",
@@ -785,7 +1112,13 @@
    "front": "map:15104 south",
    "icon": "house",
    "portals": {
-    "map:15104 south": {}
+    "map:15104 south": {
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15120 The Huge Wooden Building is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "The Huge Wooden Building",
@@ -804,7 +1137,12 @@
      "at": [
       370.7656,
       -87.0
-     ]
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 15697 Ground Floor of a Ruined Tower is a tower outside on a level pad at its main way's floor (inside the doorstep room), its inside an instance",
@@ -816,7 +1154,13 @@
    "front": "map:15923 south",
    "icon": "hut",
    "portals": {
-    "map:15923 south": {}
+    "map:15923 south": {
+     "size": [
+      0.45,
+      0.414
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15920 Abandoned Farm is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Abandoned Farm",
@@ -830,7 +1174,13 @@
    "front": "map:16853 west",
    "icon": "house",
    "portals": {
-    "map:16853 west": {}
+    "map:16853 west": {
+     "size": [
+      0.7,
+      0.402
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 16852 Inside the Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside the Barn",
@@ -848,7 +1198,12 @@
      "at": [
       200.7806,
       -80.0
-     ]
+     ],
+     "size": [
+      0.561,
+      0.564
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 17330 Inside of an Ancient Tree is a Tree_Trunk_Giant_Chamber outside on a level pad at its main way's floor (smaller), its inside an instance",
@@ -863,7 +1218,13 @@
    "front": "map:3273 south",
    "icon": "house",
    "portals": {
-    "map:3273 south": {}
+    "map:3273 south": {
+     "size": [
+      0.65,
+      0.649
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 17336 The Entrance to the Flower Garden is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "The Entrance to the Flower Garden",
@@ -877,7 +1238,13 @@
    "front": "map:9944 west",
    "icon": "hut",
    "portals": {
-    "map:9944 west": {}
+    "map:9944 west": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 17933 A Small Rotten Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -888,7 +1255,13 @@
    "front": "map:18545 west",
    "icon": "house",
    "portals": {
-    "map:18545 west": {}
+    "map:18545 west": {
+     "size": [
+      0.7,
+      0.402
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18541 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Small Barn",
@@ -904,7 +1277,13 @@
    "front": "map:18821 west",
    "icon": "house",
    "portals": {
-    "map:18821 west": {}
+    "map:18821 west": {
+     "size": [
+      0.7,
+      0.402
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18573 Weed-filled Courtyard is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Weed-filled Courtyard",
@@ -920,7 +1299,13 @@
    "front": "map:18572 south",
    "icon": "hut",
    "portals": {
-    "map:18572 south": {}
+    "map:18572 south": {
+     "size": [
+      0.45,
+      0.414
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18765 Inside a Decrepit Dwelling is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_under": true,
@@ -936,7 +1321,13 @@
    "front": "map:18768 south",
    "icon": "house",
    "portals": {
-    "map:18768 south": {}
+    "map:18768 south": {
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18767 A Large Dwelling is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Large Dwelling",
@@ -950,7 +1341,13 @@
    "front": "map:18768 north",
    "icon": "house",
    "portals": {
-    "map:18768 north": {}
+    "map:18768 north": {
+     "size": [
+      0.7,
+      0.358
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18769 In a Small Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "In a Small Farm House",
@@ -968,7 +1365,12 @@
      "at": [
       386.3441,
       -181.25
-     ]
+     ],
+     "size": [
+      0.312,
+      0.338
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 21418 A Shabby Stone Well is a Small_Shed outside on a level pad at its main way's floor (smaller), its inside an instance",
@@ -984,7 +1386,12 @@
      "at": [
       289.0,
       -76.7656
-     ]
+     ],
+     "size": [
+      0.5,
+      0.5
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 75954 Inside a Ruined Tower is a tower outside on a level pad at its main way's floor (inside the doorstep room), its inside an instance",
@@ -996,7 +1403,13 @@
    "front": "map:14379 north",
    "icon": "house",
    "portals": {
-    "map:14379 north": {}
+    "map:14379 north": {
+     "size": [
+      0.402,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 78446 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -1007,7 +1420,13 @@
    "front": "map:98914 south",
    "icon": "house",
    "portals": {
-    "map:98914 south": {}
+    "map:98914 south": {
+     "size": [
+      0.65,
+      0.552
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 98916 A Small House is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -1018,7 +1437,13 @@
    "front": "map:114524 south",
    "icon": "house",
    "portals": {
-    "map:114524 south": {}
+    "map:114524 south": {
+     "size": [
+      0.65,
+      0.649
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 103449 A Shelter Cluttered with Goods is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Shelter Cluttered with Goods",
@@ -1032,7 +1457,13 @@
    "front": "map:105522 north",
    "icon": "house",
    "portals": {
-    "map:105522 north": {}
+    "map:105522 north": {
+     "size": [
+      0.65,
+      0.552
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 105523 Ruins of a Building is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -1043,7 +1474,13 @@
    "front": "map:107231 south",
    "icon": "hut",
    "portals": {
-    "map:107231 south": {}
+    "map:107231 south": {
+     "size": [
+      0.262,
+      0.261
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 107232 Inside the Hive is a Trunk_Bee_Hollow outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside the Hive",
@@ -1057,7 +1494,13 @@
    "front": "map:107237 south",
    "icon": "hut",
    "portals": {
-    "map:107237 south": {}
+    "map:107237 south": {
+     "size": [
+      0.324,
+      0.322
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 107236 Huge, Rotten Trunk is a Single_Tree_Hollow_Old outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Huge, Rotten Trunk",
@@ -1071,7 +1514,13 @@
    "front": "map:417 north",
    "icon": "hut",
    "portals": {
-    "map:417 north": {}
+    "map:417 north": {
+     "size": [
+      0.45,
+      0.352
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 108347 Winemaker's Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Winemaker's Hut",
@@ -1086,7 +1535,13 @@
    "front": "map:109989 north",
    "icon": "hut",
    "portals": {
-    "map:109989 north": {}
+    "map:109989 north": {
+     "size": [
+      0.645,
+      0.641
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 109988 Hideout inside a Tree is a Tree_Trunk_Giant_Chamber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Hideout inside a Tree",
@@ -1100,7 +1555,13 @@
    "front": "map:112668 south",
    "icon": "hut",
    "portals": {
-    "map:112668 south": {}
+    "map:112668 south": {
+     "size": [
+      0.45,
+      0.352
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 112678 Hunter's Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Hunter's Cabin",
@@ -1114,7 +1575,13 @@
    "front": "map:114553 north",
    "icon": "house",
    "portals": {
-    "map:114553 north": {}
+    "map:114553 north": {
+     "size": [
+      0.65,
+      0.649
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113042 Common Room of The Foaming Mug is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_under": true,
@@ -1136,7 +1603,13 @@
    "front": "map:116566 south",
    "icon": "house",
    "portals": {
-    "map:116566 south": {}
+    "map:116566 south": {
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113059 Blacksmith's Workshop is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Blacksmith's Workshop",
@@ -1150,7 +1623,13 @@
    "front": "map:113066 south",
    "icon": "hut",
    "portals": {
-    "map:113066 south": {}
+    "map:113066 south": {
+     "size": [
+      0.45,
+      0.416
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113070 In a Pigsty is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "In a Pigsty",
@@ -1164,7 +1643,13 @@
    "front": "map:113060 south",
    "icon": "hut",
    "portals": {
-    "map:113060 south": {}
+    "map:113060 south": {
+     "size": [
+      0.45,
+      0.352
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113072 Low Stone Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Low Stone Cabin",
@@ -1178,7 +1663,13 @@
    "front": "map:113054 east",
    "icon": "house",
    "portals": {
-    "map:113054 east": {}
+    "map:113054 east": {
+     "size": [
+      0.649,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113080 Pungent Herbal Store is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Pungent Herbal Store",
@@ -1192,7 +1683,13 @@
    "front": "map:114553 east",
    "icon": "hut",
    "portals": {
-    "map:114553 east": {}
+    "map:114553 east": {
+     "size": [
+      0.416,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113683 Black Hill Stables is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Black Hill Stables",
@@ -1206,7 +1703,13 @@
    "front": "map:113052 west",
    "icon": "house",
    "portals": {
-    "map:113052 west": {}
+    "map:113052 west": {
+     "size": [
+      0.544,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113693 Simple Home is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Simple Home",
@@ -1220,7 +1723,13 @@
    "front": "map:113696 north",
    "icon": "house",
    "portals": {
-    "map:113696 north": {}
+    "map:113696 north": {
+     "size": [
+      0.7,
+      0.358
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113698 Wooden Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Wooden Farm House",
@@ -1234,7 +1743,13 @@
    "front": "map:113701 north",
    "icon": "house",
    "portals": {
-    "map:113701 north": {}
+    "map:113701 north": {
+     "size": [
+      0.7,
+      0.358
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113702 One-room Farmhouse is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "One-room Farmhouse",
@@ -1248,7 +1763,13 @@
    "front": "map:113076 north",
    "icon": "house",
    "portals": {
-    "map:113076 north": {}
+    "map:113076 north": {
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113703 Inside an Old Windmill is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Inside an Old Windmill",
@@ -1264,7 +1785,13 @@
    "front": "map:113063 west",
    "icon": "house",
    "portals": {
-    "map:113063 west": {}
+    "map:113063 west": {
+     "size": [
+      0.8,
+      0.455
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113706 Lofty Timbered Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Lofty Timbered Barn",
@@ -1279,7 +1806,13 @@
    "front": "map:113741 east",
    "icon": "hut",
    "portals": {
-    "map:113741 east": {}
+    "map:113741 east": {
+     "size": [
+      0.414,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113742 Ruined Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Ruined Hut",
@@ -1293,7 +1826,13 @@
    "front": "map:113777 north",
    "icon": "house",
    "portals": {
-    "map:113777 north": {}
+    "map:113777 north": {
+     "size": [
+      0.55,
+      0.412
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 113778 Stone Cottage is a Cosy_Hut outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -1304,7 +1843,13 @@
    "front": "map:1855 south",
    "icon": "house",
    "portals": {
-    "map:1855 south": {}
+    "map:1855 south": {
+     "size": [
+      0.8,
+      0.381
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 116579 Green Street is a Hobbit_Great outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_apart": true
@@ -1315,7 +1860,13 @@
    "front": "map:117263 east",
    "icon": "hut",
    "portals": {
-    "map:117263 east": {}
+    "map:117263 east": {
+     "size": [
+      0.352,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 117262 Wooden Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Wooden Hut",
@@ -1329,7 +1880,13 @@
    "front": "map:118420 south",
    "icon": "house",
    "portals": {
-    "map:118420 south": {}
+    "map:118420 south": {
+     "size": [
+      0.55,
+      0.479
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 118419 Ruined Farmhouse is a Ruined_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Ruined Farmhouse",
@@ -1343,7 +1900,13 @@
    "front": "map:116566 west",
    "icon": "house",
    "portals": {
-    "map:116566 west": {}
+    "map:116566 west": {
+     "size": [
+      0.649,
+      0.65
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 119766 Retired Warrior's Home is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Retired Warrior's Home",
@@ -1357,7 +1920,13 @@
    "front": "map:114553 south",
    "icon": "house",
    "portals": {
-    "map:114553 south": {}
+    "map:114553 south": {
+     "size": [
+      0.65,
+      0.544
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 119768 Cluttered Traveller's Shop is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Cluttered Traveller's Shop",
@@ -1371,7 +1940,13 @@
    "front": "map:7333 east",
    "icon": "house",
    "portals": {
-    "map:7333 east": {}
+    "map:7333 east": {
+     "size": [
+      0.7,
+      0.402
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 120206 Old Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Old Barn",
@@ -1385,7 +1960,13 @@
    "front": "map:2175 north",
    "icon": "house",
    "portals": {
-    "map:2175 north": {}
+    "map:2175 north": {
+     "size": [
+      0.591,
+      0.6
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2176 A Small Farmhouse is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Small Farmhouse",
@@ -1399,7 +1980,13 @@
    "front": "map:2390 west",
    "icon": "house",
    "portals": {
-    "map:2390 west": {}
+    "map:2390 west": {
+     "size": [
+      0.8,
+      0.455
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2389 A Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Large Barn",
@@ -1413,7 +2000,13 @@
    "front": "map:2408 north",
    "icon": "hut",
    "portals": {
-    "map:2408 north": {}
+    "map:2408 north": {
+     "size": [
+      0.45,
+      0.352
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2410 A Wooden Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Wooden Cabin",
@@ -1428,7 +2021,13 @@
    "front": "map:2458 east",
    "icon": "hut",
    "portals": {
-    "map:2458 east": {}
+    "map:2458 east": {
+     "size": [
+      0.346,
+      0.45
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2459 A Poor Smial is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Poor Smial",
@@ -1442,7 +2041,13 @@
    "front": "map:1920 south",
    "icon": "house",
    "portals": {
-    "map:1920 south": {}
+    "map:1920 south": {
+     "size": [
+      0.65,
+      0.291
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2800 Small Hobbit Farm is a Hobbit_Long_Burrow outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Small Hobbit Farm",
@@ -1461,7 +2066,13 @@
    "front": "map:2799 south",
    "icon": "hut",
    "portals": {
-    "map:2799 south": {}
+    "map:2799 south": {
+     "size": [
+      0.45,
+      0.416
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2803 A Pig Pen is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Pig Pen",
@@ -1475,7 +2086,13 @@
    "front": "map:2840 north",
    "icon": "house",
    "portals": {
-    "map:2840 north": {}
+    "map:2840 north": {
+     "size": [
+      0.591,
+      0.6
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2825 General Store is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "General Store",
@@ -1489,7 +2106,13 @@
    "front": "map:2840 east",
    "icon": "house",
    "portals": {
-    "map:2840 east": {}
+    "map:2840 east": {
+     "size": [
+      0.6,
+      0.591
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2841 The Taproom of the Tipsy Cat Tavern is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "The Taproom of the Tipsy Cat Tavern",
@@ -1503,7 +2126,13 @@
    "front": "map:2889 south",
    "icon": "house",
    "portals": {
-    "map:2889 south": {}
+    "map:2889 south": {
+     "size": [
+      0.402,
+      0.7
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2890 Tuckborough Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Tuckborough Barn",
@@ -1517,7 +2146,13 @@
    "front": "map:2896 north",
    "icon": "house",
    "portals": {
-    "map:2896 north": {}
+    "map:2896 north": {
+     "size": [
+      0.591,
+      0.6
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2897 Brenon Took's Shop of Pipes and Pipeweed is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Brenon Took's Shop of Pipes and Pipeweed",
@@ -1531,7 +2166,13 @@
    "front": "map:100523 south",
    "icon": "hut",
    "portals": {
-    "map:100523 south": {}
+    "map:100523 south": {
+     "size": [
+      0.45,
+      0.414
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2917 A Rotten Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "house_under": true,
@@ -1547,7 +2188,13 @@
    "front": "map:2921 south",
    "icon": "hut",
    "portals": {
-    "map:2921 south": {}
+    "map:2921 south": {
+     "size": [
+      0.65,
+      0.519
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2920 A Tree House is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Tree House",
@@ -1561,7 +2208,13 @@
    "front": "map:3078 west",
    "icon": "house",
    "portals": {
-    "map:3078 west": {}
+    "map:3078 west": {
+     "size": [
+      0.542,
+      0.55
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 3079 Old Captain's Home is a Hobbit_Thatched_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Old Captain's Home",
@@ -1575,7 +2228,13 @@
    "front": "map:17243 north",
    "icon": "hut",
    "portals": {
-    "map:17243 north": {}
+    "map:17243 north": {
+     "size": [
+      0.45,
+      0.416
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 17240 Fish Farm is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Fish Farm",
@@ -1590,7 +2249,13 @@
    "front": "map:18112 east",
    "icon": "house",
    "portals": {
-    "map:18112 east": {}
+    "map:18112 east": {
+     "size": [
+      0.542,
+      0.55
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 18120 In a Small Hut is a Hobbit_Thatched_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "In a Small Hut",
@@ -1604,7 +2269,13 @@
    "front": "map:99025 north",
    "icon": "hut",
    "portals": {
-    "map:99025 north": {}
+    "map:99025 north": {
+     "size": [
+      0.45,
+      0.346
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 99026 A Very Small House is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "A Very Small House",
@@ -1618,7 +2289,13 @@
    "front": "map:114930 north",
    "icon": "house",
    "portals": {
-    "map:114930 north": {}
+    "map:114930 north": {
+     "size": [
+      0.455,
+      0.8
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 108540 Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Large Barn",
@@ -1632,7 +2309,13 @@
    "front": "map:1881 south",
    "icon": "house",
    "portals": {
-    "map:1881 south": {}
+    "map:1881 south": {
+     "size": [
+      0.591,
+      0.6
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 110144 Pawn Shop is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Pawn Shop",
@@ -1646,7 +2329,13 @@
    "front": "map:114941 north",
    "icon": "hut",
    "portals": {
-    "map:114941 north": {}
+    "map:114941 north": {
+     "size": [
+      0.45,
+      0.346
+     ],
+     "claim": true
+    }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 114942 Lomek's Warm And Cozy Smial is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance",
    "name": "Lomek's Warm And Cozy Smial",

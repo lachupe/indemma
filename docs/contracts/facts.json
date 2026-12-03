@@ -781,13 +781,13 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\"size\":\\s*size_of\\(kind|portal = \\{\"size\"",
+     "pattern": "\"size\":\\s*size_of\\(kind, way\\[1\\]\\)\\}|portal = \\{\"size\": [^\\n]*\\]\\}$",
      "paths": [
       "tools/house_spaces.py"
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.797 slice 2: no share of a room by kind; 116 rule-written portal sizes migrated"
+     "removed_by": "FIX.797 slice 2: a rule's portal size is the layout's claim only (`claim`: true), never the drawn box; the near rule draws"
     },
     {
      "pattern": "^SHARE\\s*=",

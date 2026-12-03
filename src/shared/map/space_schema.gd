@@ -140,6 +140,8 @@ static func said_fit(entry: Dictionary) -> Dictionary:
 		fit["facing"] = portal["facing"]
 	if bool(portal.get("own", false)):
 		fit["own"] = true
+	if bool(portal.get("claim", false)):
+		fit["claim"] = true      # its size the layout's claim only, a rule's: no hand box for the drawn front (SpaceEntries.list_portals())
 	return fit
 
 ## Whether a hand wants nothing drawn at its main way: its front Portal looks "none" (LocalSpaceRoot.configure()).
