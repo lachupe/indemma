@@ -660,6 +660,31 @@ func write_notice(text: String, color: String = "") -> void:
 		render()
 	notice_written.emit()
 
+## A text MUME sent to its viewer (ViewedTexts.viewed: `view <n>` at a board, `help -v`, a book, a mail; FIX.847), written
+## into Main whole, in the order it came: a header line with its `title`, then every line of `text` as Main shows MUME's
+## own (its colours, read afresh so none leaks into the stream around it), blank lines kept, nothing cut but the last
+## line end. Main's scrollback trims it as it trims any line. In the Log a short line of the client's own says it came,
+## as the compact view may be showing the Log rather than Main.
+func write_viewed(title: String, text: String) -> void:
+	_ended_at_ga = false
+	if not _pending.is_empty():
+		commit_line()
+	var time: float = now()
+	_lines.append("── %s ──" % AnsiText.escape(title))
+	time_line("main", time)
+	var colours := AnsiText.new()
+	var body: String = text.replace("\r", "")
+	while body.ends_with("\n"):
+		body = body.left(-1)
+	for line: String in body.split("\n", true):
+		_lines.append(colours.to_bbcode(line))
+		time_line("main", time)
+	trim()
+	if channel == "main":
+		render()
+	var note: String = "· viewed: %s (whole in the Transcript)" % title
+	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
+
 ## A Client command's reply (#alias, #bind, #help ...: CommandEngine.said): written as write_notice() writes it, and
 ## in the Log as a line of the client's own, so a player reading the Log sees it too; marked `local`, it opens no rule.
 func write_reply(text: String, color: String = "") -> void:

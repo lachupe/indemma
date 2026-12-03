@@ -1845,6 +1845,25 @@
    "drawn_check": "tests/carried_light_smoke.gd (the carried light's mount counted on a built figure: one per listing, none for no light, kept through rebody)",
    "ticket": "FIX.844",
    "state": "settled"
+  },
+  {
+   "id": "view.text",
+   "sees": "a text MUME sent to its viewer (MMapper.View.Text: `view <n>` at a board, `help -v`, a book, a mail): whole in the Transcript under its title, once, in the order it came; FEAT.467's reader opens it from the same signal (FIX.847)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/viewed_texts.gd:ViewedTexts",
+   "record": "",
+   "readers": [
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/viewed_texts_smoke.gd"
+   ],
+   "drawn_check": "tests/viewed_texts_smoke.gd (Main's lines: the header and every line of a board note and a help page between the terminal lines around them, once; the decoder drops one over the link's limit)",
+   "ticket": "FIX.847",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

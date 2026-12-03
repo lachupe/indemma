@@ -568,11 +568,8 @@ func bare_explorer() -> void:
 	probe.queue_free()
 
 	# -- The stubs and the link going away --
-	var viewed: Array = []
-	trade.view_text.connect(func(t: String, text: String) -> void: viewed.append([t, text]))
-	feed("MMapper.View.Text", {"title": "Mail", "text": "Hello"})
 	feed("MMapper.Char.Skills", {"sessionsLeft": 3, "rows": [{"name": "Swim", "knowledge": "Good"}]})
-	check(viewed == [["Mail", "Hello"]] and trade.skills.get("sessions_left") == 3.0, "View.Text and Char.Skills reach their stubs")
+	check(trade.skills.get("sessions_left") == 3.0, "Char.Skills reaches its stub")
 	feature.forget()
 	check(not trade.supported and trade.lists.is_empty() and trade.teachers.is_empty(), "the link going away forgets it all")
 	app.queue_free()
