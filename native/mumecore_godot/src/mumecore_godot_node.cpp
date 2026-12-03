@@ -1,9 +1,12 @@
 #include "mumecore_godot_node.h"
 
 #include "core/MumeCore.h"
+#include "global/IgnoredInput.h"
 
 #include <godot_cpp/variant/utility_functions.hpp>
 
+#include <exception>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
@@ -24,6 +27,32 @@ String from_utf8(const std::string &text) {
 } // namespace
 
 MumeCoreGodot::MumeCoreGodot() {}
+
+void MumeCoreGodot::record_fault(const char *method, const String &why) {
+	faulted = true;
+	fault = String(method) + ": " + why;
+	UtilityFunctions::push_error("MumeCoreGodot: core fault in ", fault, " (the link closes; the game goes on)");
+}
+
+template <typename R, typename F>
+R MumeCoreGodot::guarded(const char *method, R fallback, F &&body) {
+	try {
+		return body();
+	} catch (const std::exception &e) {
+		record_fault(method, String::utf8(e.what()));
+	} catch (...) {
+		record_fault(method, "an exception of an unknown type");
+	}
+	return fallback;
+}
+
+template <typename F>
+void MumeCoreGodot::guarded(const char *method, F &&body) {
+	guarded(method, true, [&body]() {
+		body();
+		return true;
+	});
+}
 
 MumeCoreGodot::~MumeCoreGodot() {
 	if (core) {
@@ -46,118 +75,160 @@ mmapper::MumeCore *MumeCoreGodot::get_core() {
 		UtilityFunctions::push_error("MumeCoreGodot: one core per process; another MumeCoreGodot node holds it");
 		return nullptr;
 	}
+	core = std::make_unique<mmapper::MumeCore>(); // may throw: then no core is taken (the caller's guard)
 	g_core_taken = true;
-	core = std::make_unique<mmapper::MumeCore>();
 	return core.get();
 }
 
 void MumeCoreGodot::connected() {
-	if (auto *c = get_core()) {
-		c->connected();
-	}
+	guarded("connected", [this]() {
+		if (auto *c = get_core()) {
+			// A new stream: a fault on the last one no longer refuses MUME's bytes.
+			faulted = false;
+			c->connected();
+		}
+	});
 }
 
 void MumeCoreGodot::disconnected() {
-	if (auto *c = get_core()) {
-		c->disconnected();
-	}
+	guarded("disconnected", [this]() {
+		if (auto *c = get_core()) {
+			c->disconnected();
+		}
+	});
 }
 
 void MumeCoreGodot::connection_failed(const String &reason) {
-	if (auto *c = get_core()) {
-		c->connectionFailed(utf8(reason));
-	}
+	guarded("connection_failed", [this, &reason]() {
+		if (auto *c = get_core()) {
+			c->connectionFailed(utf8(reason));
+		}
+	});
 }
 
 void MumeCoreGodot::feed_from_mud(const PackedByteArray &bytes) {
-	if (bytes.is_empty()) {
+	if (bytes.is_empty() || faulted) {
 		return;
 	}
-	if (auto *c = get_core()) {
-		c->feedFromMud(std::string_view(reinterpret_cast<const char *>(bytes.ptr()), static_cast<size_t>(bytes.size())));
-	}
+	guarded("feed_from_mud", [this, &bytes]() {
+		if (auto *c = get_core()) {
+			c->feedFromMud(std::string_view(reinterpret_cast<const char *>(bytes.ptr()), static_cast<size_t>(bytes.size())));
+		}
+	});
 }
 
 PackedByteArray MumeCoreGodot::take_to_mud() {
-	PackedByteArray out;
-	if (auto *c = get_core()) {
-		const std::string bytes = c->takeToMud();
-		out.resize(static_cast<int64_t>(bytes.size()));
-		if (!bytes.empty()) {
-			memcpy(out.ptrw(), bytes.data(), bytes.size());
+	return guarded("take_to_mud", PackedByteArray(), [this]() {
+		PackedByteArray out;
+		if (auto *c = get_core()) {
+			const std::string bytes = c->takeToMud();
+			out.resize(static_cast<int64_t>(bytes.size()));
+			if (!bytes.empty()) {
+				memcpy(out.ptrw(), bytes.data(), bytes.size());
+			}
 		}
-	}
-	return out;
+		return out;
+	});
 }
 
 bool MumeCoreGodot::take_close_request() {
-	auto *c = get_core();
-	return c != nullptr && c->takeCloseRequest();
+	return guarded("take_close_request", false, [this]() {
+		auto *c = get_core();
+		return c != nullptr && c->takeCloseRequest();
+	});
 }
 
 void MumeCoreGodot::send_from_frontend(const String &name, const String &json) {
-	if (auto *c = get_core()) {
-		c->sendFromFrontend(utf8(name), utf8(json));
-	}
+	guarded("send_from_frontend", [this, &name, &json]() {
+		if (auto *c = get_core()) {
+			c->sendFromFrontend(utf8(name), utf8(json));
+		}
+	});
 }
 
 void MumeCoreGodot::type_line(const String &line) {
-	if (auto *c = get_core()) {
-		c->typeLine(utf8(line));
-	}
+	guarded("type_line", [this, &line]() {
+		if (auto *c = get_core()) {
+			c->typeLine(utf8(line));
+		}
+	});
 }
 
 Array MumeCoreGodot::take_packages() {
-	Array out;
-	if (auto *c = get_core()) {
-		for (const auto &package : c->takePackages()) {
-			Array pair;
-			pair.push_back(from_utf8(package.name));
-			pair.push_back(from_utf8(package.json));
-			out.push_back(pair);
+	return guarded("take_packages", Array(), [this]() {
+		Array out;
+		if (auto *c = get_core()) {
+			for (const auto &package : c->takePackages()) {
+				Array pair;
+				pair.push_back(from_utf8(package.name));
+				pair.push_back(from_utf8(package.json));
+				out.push_back(pair);
+			}
 		}
-	}
-	return out;
+		return out;
+	});
 }
 
 PackedStringArray MumeCoreGodot::take_log() {
-	PackedStringArray out;
-	if (auto *c = get_core()) {
-		for (const auto &line : c->takeLog()) {
-			out.push_back(from_utf8(line));
+	return guarded("take_log", PackedStringArray(), [this]() {
+		PackedStringArray out;
+		if (auto *c = get_core()) {
+			for (const auto &line : c->takeLog()) {
+				out.push_back(from_utf8(line));
+			}
 		}
-	}
-	return out;
+		return out;
+	});
 }
 
 void MumeCoreGodot::tick(int64_t now_ms) {
-	if (auto *c = get_core()) {
-		c->tick(now_ms);
-	}
+	guarded("tick", [this, now_ms]() {
+		if (auto *c = get_core()) {
+			c->tick(now_ms);
+		}
+	});
 }
 
 int64_t MumeCoreGodot::next_timer_due_ms() {
-	if (auto *c = get_core()) {
-		const auto due = c->nextTimerDueMs();
-		return due ? *due : -1;
-	}
-	return -1;
+	return guarded("next_timer_due_ms", int64_t(-1), [this]() -> int64_t {
+		if (auto *c = get_core()) {
+			const auto due = c->nextTimerDueMs();
+			return due ? *due : -1;
+		}
+		return -1;
+	});
 }
 
 String MumeCoreGodot::load_sync_map(const String &path) {
-	auto *c = get_core();
-	if (c == nullptr) {
-		return "no core";
-	}
-	std::string error;
-	if (c->loadSyncMap(utf8(path), &error)) {
-		return String();
-	}
-	return error.empty() ? String("not loaded") : from_utf8(error);
+	return guarded("load_sync_map", String("the core failed loading it"), [this, &path]() -> String {
+		auto *c = get_core();
+		if (c == nullptr) {
+			return "no core";
+		}
+		std::string error;
+		if (c->loadSyncMap(utf8(path), &error)) {
+			return String();
+		}
+		return error.empty() ? String("not loaded") : from_utf8(error);
+	});
+}
+
+String MumeCoreGodot::take_fault() {
+	const String out = fault;
+	fault = String();
+	return out;
+}
+
+int64_t MumeCoreGodot::ignored_inputs() {
+	return static_cast<int64_t>(ignored_input::total());
+}
+
+void MumeCoreGodot::simulate_fault(const String &reason) {
+	guarded("simulate_fault", [&reason]() { throw std::runtime_error(utf8(reason)); });
 }
 
 bool MumeCoreGodot::is_core() {
-	return get_core() != nullptr;
+	return guarded("is_core", false, [this]() { return get_core() != nullptr; });
 }
 
 String MumeCoreGodot::version() const {
@@ -178,6 +249,9 @@ void MumeCoreGodot::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("tick", "now_ms"), &MumeCoreGodot::tick);
 	ClassDB::bind_method(D_METHOD("next_timer_due_ms"), &MumeCoreGodot::next_timer_due_ms);
 	ClassDB::bind_method(D_METHOD("load_sync_map", "path"), &MumeCoreGodot::load_sync_map);
+	ClassDB::bind_method(D_METHOD("take_fault"), &MumeCoreGodot::take_fault);
+	ClassDB::bind_method(D_METHOD("ignored_inputs"), &MumeCoreGodot::ignored_inputs);
+	ClassDB::bind_method(D_METHOD("simulate_fault", "reason"), &MumeCoreGodot::simulate_fault);
 	ClassDB::bind_method(D_METHOD("is_core"), &MumeCoreGodot::is_core);
 	ClassDB::bind_method(D_METHOD("version"), &MumeCoreGodot::version);
 }

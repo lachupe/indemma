@@ -40,8 +40,15 @@ indemma-libs ctest with the two inputs; the embedded-core smokes; MMapper ctest.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: one medium slice: indemma-libs branch + Indemma binding branch (price ~1 day per the audit)
-Blockers / unverified: none
+Commit: indemma-libs fix/net-crash-823 c1952498ac78; this branch fix/native-guards-823
+Implemented: libs: TTABLE-IS ignored, corrupt MCCP2 ends compression (IAC DONT COMPRESS2, refused for the connection),
+empty/short subnegotiations, a 4 MiB subnegotiation cap, proxy go-ahead asserts and an empty s.back(), sanitizer
+control characters, the ZBLAM std::regex -> a prefix/suffix test; all counted (global/IgnoredInput.h). Binding: one
+guarded() around every MumeCoreGodot method and TtLanguage's statics; a fault closes the link with its reason
+(CoreTransport.pump, take_fault). Site list: <storage>/fix823/NOTES.md.
+Validation: indemma-libs ctest 31/31 (Debug, asserts and sanitizers on; TestNetRobust 58 checks, aborts on the old
+AbstractTelnet); tests/core_guard_smoke.gd 16 checks.
+Next action: land the libs branch first, then this one (built with INDEMMA_LIBS_DIR at the libs branch); MMapper needs
+the same patch on its own copies of AbstractTelnet/proxy/sanitizer/Action (<storage>/fix823/mmapper-fix823.patch) and
+the submodule bump.
+Blockers / unverified: MMapper ctest not run (MMapper not patched here).
