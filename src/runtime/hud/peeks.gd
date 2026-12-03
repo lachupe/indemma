@@ -9,12 +9,13 @@ extends Node
 # long as the key is held), and not at all when `spoiled_by_other_key` and another key came while it was down. A key
 # asks with `#peek NAME` as its press binding: the runner hands its Hold here (HeldKeys knows when it ends, cut off
 # included). NAME is a peek, or a group of peeks shown by one key, each with its own delay: `reveal` is what Alt shows
-# (the key hints at 3 s; FEAT.485's times join it). Nothing here reads a key.
+# (the lines' times at 0.2 s, FEAT.485; the key hints at 3 s). Nothing here reads a key.
 #
 # Only the left Alt with no Ctrl counts for a peek held on Alt: AltGr, on European layouts, arrives as Ctrl+Alt or as
 # the right Alt, and typing a character with it must show nothing.
 #
-# The rows registered: `keys` (the key hints, KeyHints; its delay the setting Game › Key hints).
+# The rows registered: `keys` (the key hints, KeyHints; its delay the setting Game › Key hints) and `times` (the times at
+# the left of the Transcript's and the Log's lines, TimeGutter.peek(); FEAT.485).
 
 class Peek extends RefCounted:
 	var name: String = ""
@@ -47,7 +48,7 @@ var _watching: Array[Watch] = []
 
 func _init() -> void:
 	name = "Peeks"
-	groups["reveal"] = PackedStringArray(["keys"])
+	groups["reveal"] = PackedStringArray(["times", "keys"])
 
 ## Registers a peek; returns it, for the owner to keep.
 func add(peek: Peek) -> Peek:

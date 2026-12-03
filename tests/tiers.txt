@@ -757,3 +757,4 @@ minimap_source_smoke fast
 settings_sections_smoke fast
 key_cycles_smoke fast
 peeks_smoke fast
+time_gutter_smoke fast
