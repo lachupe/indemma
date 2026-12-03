@@ -211,6 +211,7 @@ class LandBase(unittest.TestCase):
             shutil.copy(ROOT / name, seed / name)
         (seed / "tools/quick_gate.sh").write_text(
             '#!/usr/bin/env bash\n[[ -z "${STUB_GATE_MARK:-}" ]] || touch "$STUB_GATE_MARK"\nsleep "${STUB_GATE_SLEEP:-0}"\n'
+            'if [[ -n "${STUB_GATE_HOLD:-}" ]]; then for _ in $(seq 600); do [[ -e "$STUB_GATE_HOLD" ]] && break; sleep 0.1; done; fi\n'
             'status="${STUB_GATE_STATUS:-0}"\n'
             'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" > /dev/null\nexit "$status"\n')
         (seed / "tools/godot_slot.sh").write_text('#!/usr/bin/env bash\nshift\nexec "$@"\n')
@@ -400,16 +401,29 @@ class LandShTest(LandBase):
         a, b = self.worktree("h"), self.worktree("i")
         self.commit(a, "one\n\nChangelog: One (T.3)", one_dot_txt="1")
         self.commit(b, "two\n\nChangelog: Two (T.4)", two_dot_txt="2")
-        first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=a, env={**self.env, "STUB_GATE_SLEEP": "4"},
+        # The first landing's gate holds until the second says it waits: no timing, so a loaded machine cannot let the first
+        # finish before the second starts (the race failed the feed landing twice on 2026-12-03).
+        hold, mark, log2 = (Path(self.tmp.name) / n for n in ("hold", "mark", "second.log"))
+        first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=a,
+                                 env={**self.env, "STUB_GATE_HOLD": str(hold), "STUB_GATE_MARK": str(mark)},
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        deadline = time.time() + 30
-        while not (self.main / ".git/landing-queue.owner").exists() and time.time() < deadline:
+        deadline = time.time() + 60
+        while not mark.exists() and time.time() < deadline:
             time.sleep(0.1)
-        second = self.land(b, "--gate")
-        out1 = first.communicate()[0]
+        with log2.open("w") as sink:
+            second = subprocess.Popen(["bash", "tools/land.sh", "--session=test", "--gate"], cwd=b, env=self.env,
+                                      stdout=sink, stderr=subprocess.STDOUT, text=True)
+            while "waiting in the landing queue behind" not in log2.read_text() and time.time() < deadline:
+                if second.poll() is not None:
+                    break
+                time.sleep(0.1)
+            hold.touch()
+            out1 = first.communicate()[0]
+            second.wait(timeout=120)
+        out2 = log2.read_text()
         self.assertEqual(first.returncode, 0, out1)
-        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
-        self.assertIn("waiting in the landing queue behind", second.stdout)
+        self.assertEqual(second.returncode, 0, out2)
+        self.assertIn("waiting in the landing queue behind", out2)
         text = self.origin_changelog()
         self.assertIn("One (T.3)", text)
         self.assertIn("Two (T.4)", text)
