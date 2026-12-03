@@ -298,6 +298,14 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Regression on w7 (the laptop's after views, 2026-12-03): step 3a deleted the 111 space `model` lines the waves wrote, and the one
+chooser (DoorLook.entrance_model()/house_look()) then drew generic huts and sheds: 972 W Small_Cabin, 1896 N Hobbit_Two_Wing, 580 S
+Village_Timber, 2840 N Hobbit_Stone_Cottage, 17882 W the Treehouse (gone). fix/restore-house-models puts the 111 back (their FEAT.271
+evidence kept; the waves still write none) and drops 3a's OneChooser ratchet until the chooser picks as well. Step 2: the census's
+types (type_of(): Treehouse, Hobbit_Two_Wing, Village_Timber, Farmhouse...) move INTO the one chooser with their pools; only then do
+lines lose their model, with before/after views first. 3b, H2b and 3c-1 are held (the Coordinator).
+Lesson (the Coordinator, 2026-12-03): a migration that deletes hand or hand-layer lines needs its before/after views BEFORE it lands.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
