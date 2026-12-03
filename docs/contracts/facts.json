@@ -1941,6 +1941,38 @@
    "drawn_check": "tests/avatar_state_smoke.gd (the player's frame and two members' frames fed MUME's position words: the state each frame holds for its row's first item, fighting in the danger token, dead held 90 s then released)",
    "ticket": "FEAT.477",
    "state": "settled"
+  },
+  {
+   "id": "minimap.cell",
+   "sees": "where a room stands on the minimap, which rooms share a cell, the exits, names and group marks drawn there",
+   "stage": "runtime view",
+   "owner": "src/runtime/hud/minimap_source.gd:cell",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap.gd",
+    "src/runtime/app/room_menu.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b)",
+     "paths": [
+      "src/runtime/hud/minimap*.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/minimap_source.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.494 slice 2"
+    }
+   ],
+   "guards": [
+    "tests/minimap_source_smoke.gd",
+    "tests/minimap_smoke.gd"
+   ],
+   "drawn_check": "tests/minimap_source_smoke.gd (a source whose grid is not the seed's: every square, wall, click, group mark and room-menu id the minimap draws follows the source)",
+   "ticket": "FEAT.494",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
