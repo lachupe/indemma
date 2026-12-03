@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "6892878c8527 2026-12-03"
 stage: "shots"
 branch: "fix/riding-players"
 stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+landed: "6892878c8527 2026-12-03"
 ---
 
 # FIX.831 — Riding players are not drawn on their mounts: MUME says who rides only in the room line ("ridden by you"), never a riding field

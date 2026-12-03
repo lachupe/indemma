@@ -8,9 +8,9 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7e61abd0538290a89fedad323affc513"
 requested_at: "2026-12-02T23:46:29Z"
-landed: "6892878c8527 2026-12-03"
 stage: "shots"
 stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+landed: "6892878c8527 2026-12-03"
 ---
 
 # MAPEDIT.1356 — riding a horse does not work. i am riding this pack horse
