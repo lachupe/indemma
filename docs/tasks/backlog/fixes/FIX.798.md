@@ -227,3 +227,24 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.798"
 
 - FIX.376: Rooms named as hills drawn on flat land (Greenway hills, Small Hill by the Greyflood; MAPEDIT.350, 355, 366, 3
 - FIX.499: A cliff, scarp or hill the room's words name is not drawn, while the panel claims it is (Drawn/Missing disagre
+
+### Call C findings (UI Fixes, 2026-12-03)
+
+Fable's call C (`<storage>/fable-1203-night/PLAN.md` "Call C", the side report `<storage>/cities-icons/hand-unfit-17.md`): the land owes every
+hand face line of data/overlays/sides_hand.json (kinds that compose to cliff_face, earth_bank or ledge, bake/side_compose.py FACE_KINDS) a
+step of BANK_STEP or more across its side. Where the 11 sides of A and B stand:
+
+| Side | Room across | Where the land is made |
+|---|---|---|
+| 5441 N, 5442 E, 5442 S, 5443 S, 5445 E/N/W (the Stoor gorge) | none | space:a-hollow-ridge (portal, floor by room): bake/frame_land.py |
+| 5555 N | 5567 (FIELD, on the land) | the story: 3.31 against 3.99 (the field over the river by 0.7) |
+| 1199 N | 1197 (FIELD) | the story: 0.88 against 3.09 (stands; D: the side is a way) |
+| 112026 W | 111402 (space:entangled-trees) | the planes stage beside a room whose neighbour is in a space |
+| 11781 W | 11262 (WATER, -0.01) | the rooms step 7.4; the land drawn between them is level (B: "not on the final land") |
+
+So three mechanisms, one rule ("a hand face line is a height statement across its side"):
+1. A room across on the land: a full story bound, the room over it by BANK_STEP at least, which way the words or the first solve say
+   (as FIX.841's drops_across()).
+2. Inside a frame (the gorge): frame_land's own floors and faces take the line (a face of at least BANK_STEP, the gorge's "sixty feet").
+3. No room across on the world's land, or water across: the land beyond the side let down, as area_solve.drop_land() does for an
+   area's drop, for every hand face line.
