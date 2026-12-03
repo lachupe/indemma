@@ -279,13 +279,10 @@ def decide(rec, rule, hand_row=None, reading_row=None):
     return [site], None
 
 
-def build(map_path, edges=None, hand=None, mm=None, reading=None, gathered_out=None):
+def build(map_path, edges=None, hand=None, mm=None, reading=None):
     """The table: {"sites": {space: [site]}, "undecided": {space: guess}, "census": ..., "hand_problems": [...]}. `reading`:
-    {space: row} (default: data/overlays/readings_instances.json). `gathered_out`: a list that takes the gathered spaces (their
-    `members`), for the people of a place (bake/folk.py write_people(), which reads the sites this writes and never decides them)."""
+    {space: row} (default: data/overlays/readings_instances.json)."""
     gathered = ir.gather(None, map_path, edges=edges, mm=mm)
-    if gathered_out is not None:
-        gathered_out.extend(gathered)
     hand = hand_layers.read(LAYER) if hand is None else hand
     reading = read_reading() if reading is None else reading
     rows = (hand or {}).get("spaces") or {}
@@ -325,11 +322,10 @@ def load_edges(path):
         return json.load(handle)
 
 
-def write(map_path, edges_path, out, say=print, gathered_out=None, mm=None):
-    """OUT/sites.json from the edge table at `edges_path` (the bake's --edges); an empty table where there is none. `gathered_out`,
-    `mm`: as build()."""
+def write(map_path, edges_path, out, say=print):
+    """OUT/sites.json from the edge table at `edges_path` (the bake's --edges); an empty table where there is none."""
     if os.path.exists(edges_path):
-        document = build(map_path, load_edges(edges_path), mm=mm, gathered_out=gathered_out)
+        document = build(map_path, load_edges(edges_path))
     else:
         say("  warning: no %s: sites.json holds no site" % edges_path)
         document = {"schema": 1, "tool": "bake/sites.py", "census": census({}, {}), "hand_problems": [], "sites": {}, "undecided": {}}

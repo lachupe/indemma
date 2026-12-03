@@ -103,7 +103,7 @@ def inputs(map, work, facts_out=None):
         "--census=%s" % os.path.join(work, "census_storyoff.json")]
     # the edge table (borders P1.1, FEAT.67): no land bytes, the coarse bodies of the land stage read it (--edges)
     edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz")]
-    people = [PYTHON, "bake/folk.py", "write", "--map=%s" % map, "--out=%s" % people_file(work)]
+    people = [PYTHON, "-m", "bake.folk", "write", "--map=%s" % map, "--out=%s" % people_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
             ("bake facts: settle input and census (story off)", godot), ("edges: every side one edge with its kind", edges)]
 

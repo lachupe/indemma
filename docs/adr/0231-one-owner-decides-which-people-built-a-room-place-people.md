@@ -16,13 +16,20 @@ game's WallKitRule and ComplexRule), so one room could take a different people f
 comes from the site readings (sites.json), which the found layer runs too early to see (dry run: 89 of 193 fronts, about 5,000 site rooms).
 
 ## Decision
-1. One owner, in Python: `bake/folk.py` build_people() / write_people(), run at the start of the bake's read stage right after
-   bake/sites.py (whose site it reads, never re-decides), writes `data/world/people.json`: one people per room, by overlay key and by
-   this map's id. Every reader asks `folk.people_of()` / `people_of_id()` (Python) or, on the game side, the same file.
+1. One owner, in Python: `bake/folk.py` build_people() / write_people(), run as the release's own step "people" (`python3 -m bake.folk write`) BEFORE any Godot
+   step and the edge bake (bake/recipe.py inputs(), after the reading facts; amended 2026-12-03, Fable's order: "the owner runs before
+   the edge bake from stage 0-2 inputs only; if a site level needs edges, people must not depend on it"). It reads the map, the hand's
+   layers, the room and site readings, the spread and regions.json, never the edge table, sites.json or a gathering of spaces, and
+   writes `people.json` (one people per room, by overlay key and by this map's id, with the sha of every input). The world bake holds it
+   (--people) and ships it as `data/world/people.json`. Every reader asks `folk.people_of()` / `people_of_id()` (Python) or, on the
+   game side, the same file; a reader refuses a missing record or one whose inputs moved (folk.PeopleStale), never reads "no people".
 2. The chain, first word wins: the hand's culture for the room > the room's own reading (readings_materials, readings) > its place's
-   site as the hand set it, then as the reading set it (the smallest place first where places nest) > place_culture's spread > the
-   site's rule pass > the room's area's people, else its region's > "". Only a built site (a house, a hall, a town, a fort, a mine...)
-   speaks for its rooms: a camp's, a cave's, a barrow's or a lair's culture names who is there now, not who built the rooms (Weathertop).
+   site as the hand set it (instances_hand.json, over the space's own rooms as the found layer and layout_hand list them), then as the
+   site reading set it (readings_instances.json, a row taken as bake/sites.py takes it, over its own built sites' room lists; the
+   smallest place first where places nest) > place_culture's spread > the room's area's people, else its region's > "". The site
+   rule's level (bake/sites.py's rule pass, which gathers its spaces from the edge table) is dropped (amended 2026-12-03). Only a built
+   site (a house, a hall, a town, a fort, a mine...) speaks for its rooms: a camp's, a cave's, a barrow's or a lair's culture names who
+   is there now, not who built the rooms (Weathertop). A hand culture line the step cannot seat is listed (`unseated`), never dropped.
    "natural" ends the chain at "": a lair has no builders. ADR 0126 stays one line of it, both ways: a room of the Shire is the hobbits' (the user, 2026-11-01: never a Man's cottage in the Shire's fields) and a hobbit's room outside the Shire is Men's
    unless the hand says so.
 3. The people word is a row of `data/folk_sizes.json` and stays distinct: silvan, rohan, beorning, ent are rows of their own, for the
@@ -35,10 +42,12 @@ comes from the site readings (sites.json), which the found layer runs too early 
 One answer per room, decided where its inputs are, so the house, the hut, the kit and the door of one room agree.
 
 ## Consequences
-- Slice 1 (this branch): the owner, the Python readers (building fronts, the props' huts and houses, the house waves). Left as known
+- Slice 1 (this branch): the owner as the people step, the Python readers (building fronts, the props' huts and houses, the house waves). Left as known
   copies with their tickets: bake/side_houses.py PEOPLE_OF_AREA (Cities), tools/readings_materials.py CULTURE_OF (the reading's own
   vocabulary, an input). bake/mouth_frames.py keeps reading the site's culture for a way's look on purpose (a natural den in dwarven
   hills is no dwarven gate).
 - Slice 2: the game's readers (MapOverlay's resolved culture, WallKitRule and ComplexRule, WaySides' door folk) read people.json, with
   the four-room drawn check (Shire, Dunland, Fornost, an elven haven) and views before it lands.
-- Stages before the read stage (the found layer, the edge bake) read the last bake's people.json; they never decide.
+- The people step runs before the edge bake, so the edge bake reads this bake's people (slice 2). A room of
+  the Shire no word names is the hobbits' (the chain's last level for the Shire; 2026-12-03, the 8 Shire rooms the dropped site rule left
+  with none: regions.json states no culture for the Shire, and changing it would stale the readings that hash it).

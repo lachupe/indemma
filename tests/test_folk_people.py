@@ -14,7 +14,7 @@ sys.path.insert(0, ROOT)
 from bake import folk, manifest, stale  # noqa: E402
 
 REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
-           "regions": {"bree": {"culture": "mannish"}, "shire": {"culture": "hobbit"}}}
+           "regions": {"bree": {"culture": "mannish"}}}
 
 
 def room(area="", server=None):
@@ -45,6 +45,8 @@ class Chain(unittest.TestCase):
         self.assertEqual(folk.decide([("hand", "hobbit")], "bree")[0], "hobbit")
         self.assertEqual(folk.decide([("room reading", "mannish")], "shire")[0], "hobbit", "the Shire's dwellings are its own")
         self.assertEqual(folk.decide([("hand", "dwarven")], "shire")[0], "dwarven", "the hand says otherwise")
+        self.assertEqual(folk.decide([], "shire")[0], "hobbit", "a Shire room no word names is the hobbits'")
+        self.assertEqual(folk.decide([("site", "natural")], "shire")[0], "", "a natural place in the Shire has no builders")
 
     def test_distinct_people_keep_their_word_and_size_as_their_row(self):
         for word, sized in (("silvan", "elven"), ("rohan", "mannish"), ("beorning", "mannish")):

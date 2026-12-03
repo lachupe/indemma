@@ -65,7 +65,7 @@ class ReleaseDryRun(unittest.TestCase):
         for number, (_, argv) in zip((2, 2, 3, 4), made):
             self.assertIn(argv, [after(words, argv[0]) for words in self.every[number] if argv[0] in words])
         # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
-        self.assertEqual(made[1][1][:3], ["python3", "bake/folk.py", "write"])
+        self.assertEqual(made[1][1][:4], ["python3", "-m", "bake.folk", "write"])
         self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
         # BAKE.7: the settle input and the census are ONE Godot start, the story off; step 4 is the edge table (borders P1.1)
         godot = made[2][1]

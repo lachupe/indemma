@@ -6,8 +6,8 @@
     folk_of(word)   the row a culture word names (`words`, else the word itself where it is a row), "" for none
 
 The people of a room (place.people, O1): the release's people step, before the Godot steps:
-    python3 bake/folk.py write [--map M] [--out FILE]     people.json (default data/world/people.json)
-    python3 bake/folk.py check [--map M] [--record FILE]  exit 1 where the record is missing or its inputs moved
+    python3 -m bake.folk write [--map M] [--out FILE]     people.json (default data/world/people.json)
+    python3 -m bake.folk check [--map M] [--record FILE]  exit 1 where the record is missing or its inputs moved
 """
 from __future__ import annotations
 
@@ -16,10 +16,7 @@ import json
 import os
 import sys
 
-if __name__ == "__main__":      # run as `python3 bake/folk.py write` (the release's people step)
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from bake.common import PROJECT  # noqa: E402
+from bake.common import PROJECT
 
 PATH = os.path.join(PROJECT, "data", "folk_sizes.json")
 CAVE_KEYS = ("height", "plan", "way", "head")
@@ -91,9 +88,18 @@ NATURAL = "natural"
 SHIRE = ("shire", "buckland")
 HAND = ("hand", "site hand")
 ## The step's inputs, under the project (besides the map): each one's sha is recorded in people.json and checked by every reader.
-INPUTS = ("data/overlays/layout_hand.json", "data/overlays/readings_materials.json", "data/overlays/readings.json",
-          "data/overlays/instances_hand.json", "data/overlays/readings_instances.json", "data/overlays/place_culture.json",
-          "data/overlays/regions.json", "data/folk_sizes.json")
+def _rel(path):
+    return os.path.relpath(path, PROJECT).replace(os.sep, "/")
+
+
+def _inputs():
+    from bake import hand_layers
+    return (_rel(hand_layers.path_of("layout")), "data/overlays/readings_materials.json", _rel(hand_layers.path_of("readings")),
+            _rel(hand_layers.path_of("instances")), "data/overlays/readings_instances.json", "data/overlays/place_culture.json",
+            "data/overlays/regions.json", "data/folk_sizes.json")
+
+
+INPUTS = _inputs()
 RECORD = os.path.join(PROJECT, "data", "world", PEOPLE_FILE)
 SPACES_INPUT = "data/overlays/found.json#spaces of instances_hand"     # the hand spaces' rooms (hand_space_rooms())
 
@@ -127,6 +133,8 @@ def decide(said, region="", doc=None):
         if region in SHIRE and people != "hobbit" and source not in HAND:
             return "hobbit", source
         return people, source
+    if region in SHIRE:
+        return "hobbit", "shire"        # a room of the Shire no word names is the hobbits' (ADR 0126; regions.json states no culture for it)
     return "", ""
 
 
@@ -147,7 +155,11 @@ def _culture(entry):
 
 
 def _read(rel, project=PROJECT):
+    """An input's document ({} where it is missing); a hand layer through bake/hand_layers.py, the one reader of those files (BAKE.8)."""
+    from bake import hand_layers
     path = os.path.join(project, rel)
+    if any(rel == _rel(hand_layers.path_of(layer)) for layer in ("layout", "readings", "instances")):
+        return hand_layers.read(path)
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as handle:
@@ -176,7 +188,7 @@ def input_sums(map_path, project=PROJECT):
         path = os.path.join(project, rel)
         sums[rel] = _sha(path) if os.path.exists(path) else "missing"
     # of the found layer only the room lists of the spaces the hand's sites speak for (found.json changes with every found pass)
-    hand = _read("data/overlays/instances_hand.json", project).get("spaces") or {}
+    hand = _read(INPUTS[3], project).get("spaces") or {}
     text = json.dumps(hand_space_rooms(hand), sort_keys=True).encode("utf-8")
     sums[SPACES_INPUT] = hashlib.sha256(text).hexdigest()[:16]
     return sums
@@ -244,7 +256,7 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
     rooms_of = lambda rel: get(rel).get("rooms") or {}      # noqa: E731
     regions_doc = get("data/overlays/regions.json")
     keys = keys_mod.overlay_keys(mm, source_hash)
-    hand_rows = get("data/overlays/instances_hand.json").get("spaces")
+    hand_rows = get(INPUTS[3]).get("spaces")
     if space_rooms is None:
         space_rooms = hand_space_rooms(hand_rows, {v: k for k, v in keys.items()})
     hand_sites, read_sites, unseated = _site_words(hand_rows, get("data/overlays/readings_instances.json").get("rows"), space_rooms)
@@ -253,7 +265,7 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
         for rooms, word, _space in rows:
             for key in rooms:
                 into.setdefault(key, word)
-    hand_rooms = rooms_of("data/overlays/layout_hand.json")
+    hand_rooms = rooms_of(INPUTS[0])
     known = set(keys.values())
     for key in sorted(hand_rooms):
         word = _culture(hand_rooms[key])
@@ -270,7 +282,7 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
         region = area_region.get(area, "")
         said = [("hand", _culture(hand_rooms.get(key))),
                 ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
-                 or _culture(rooms_of("data/overlays/readings.json").get(key))),
+                 or _culture(rooms_of(INPUTS[2]).get(key))),
                 ("site hand", site_hand.get(key, "")),
                 ("site", site_read.get(key, "")),
                 ("spread", _culture(rooms_of("data/overlays/place_culture.json").get(key))),
@@ -310,7 +322,7 @@ def load_record(path=None, map_path=None, project=PROJECT):
     default the project's map; INPUTS) has moved since. The one door every Python reader goes through."""
     path = path or RECORD
     if not os.path.exists(path):
-        raise PeopleStale("no %s: run `python3 bake/folk.py write` (the release's people step) before reading a room's people" % path)
+        raise PeopleStale("no %s: run `python3 -m bake.folk write` (the release's people step) before reading a room's people" % path)
     with open(path, encoding="utf-8") as handle:
         document = json.load(handle)
     if map_path is None:
@@ -319,7 +331,7 @@ def load_record(path=None, map_path=None, project=PROJECT):
     now = input_sums(map_path, project)
     moved = sorted(k for k, v in now.items() if (document.get("inputs") or {}).get(k) != v)
     if moved:
-        raise PeopleStale("%s is stale: %s moved since it was written; run `python3 bake/folk.py write`" % (path, ", ".join(moved)))
+        raise PeopleStale("%s is stale: %s moved since it was written; run `python3 -m bake.folk write`" % (path, ", ".join(moved)))
     return document
 
 
