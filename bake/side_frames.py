@@ -523,7 +523,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.stretches.HELD):
             continue
         if key in ((result.get("ring") or {}).get("tower_sides") or ()):
-            continue        # FIX.540: a gate tower stands over it (city_ring.clear_towers()): the tower is its wall
+            continue        # FIX.540: a gate tower stands over it (city_ring.tower_spans(), in_tower()): the tower is its wall
         if rec.get("reason") == sc.UNSTATED:
             result["held"][key] = sc.UNSTATED     # Fable E1: nothing states a closure here (side_compose.unstated()): nothing laid, its row says so
             continue

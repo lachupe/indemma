@@ -30,6 +30,8 @@ KIT_ROLES = frozenset(("kit_wall", "kit_seam", "kit_post"))
 SHARE_SLACK = 0.05         # covered(): the share the other keys' courses may fall short of COVER_MOST (a stone's half length at an end)
 HELD = "stretch"           # the header's `held` reason of a key whose whole line another key lays (side_pieces.run())
 LEAST = 1.0 / cb.CELL      # the shortest stretch (lattice units: one world unit) two keys' courses can double on; shorter is two courses' end pieces meeting
+HOLE = 0.5                 # bare(): a hole between a key's stones shorter than this (lattice units, half a cell) is its own course's: T10 reads a key's
+                           # stones by islands() too, so a key laid in such holes is no double there
 SHIFT = cb.CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT) / CELL
 
 
@@ -78,6 +80,7 @@ def rank(e, rooms, ps, axis=None, a=0.0, b=0.0):
 
 def owners(rooms, by_key, pieces, together=lambda a, b: True):
     """T10's assert (side_pieces.verify()), on the laid pieces: {key: [(lo, hi)]}: the spans of each key's line (lattice units along it) that another key owns, where that key laid closing pieces too.
+    Each key's stretches are its islands() (holes of HOLE or more between its stones are not its course), as plan() reads its candidates.
     `pieces`: {key: [Piece]} as side_pieces.run() laid them; only keys with an edge in `by_key` and a line take part. `together(e1, e2)`:
     whether two edges' rooms are drawn together at one floor (drawn_together()); keys apart each keep their own course there (a cellar's wall
     under its house's, a tower's top over its inside: side_small.untwinned()'s rule)."""
@@ -93,12 +96,12 @@ def owners(rooms, by_key, pieces, together=lambda a, b: True):
     for line, keys in lines.items():
         if len(keys) < 2:
             continue
-        laid = {k: reach(line[0], pieces[k], lo, hi) for k, lo, hi in keys}
-        cuts = sorted({t for span in laid.values() if span for t in span})
+        laid = {k: islands(line[0], pieces[k], lo, hi) for k, lo, hi in keys}      # each key's stretches as plan() reads them (bare()): one definition
+        cuts = sorted({t for spans in laid.values() for span in spans for t in span})
         for a, b in zip(cuts, cuts[1:]):
             if b - a <= LEAST:
                 continue        # two courses' end pieces meeting where their keys' stretches meet: no second course
-            laying = [k for k, span in laid.items() if span and span[0] <= a + EPS and span[1] >= b - EPS
+            laying = [k for k, spans in laid.items() if any(s0 <= a + EPS and s1 >= b - EPS for s0, s1 in spans)
                       and any(a < along(line[0], p) < b for p in pieces[k] if p.role not in WAY_ROLES)]
             if len(laying) < 2:
                 continue
@@ -111,17 +114,23 @@ def owners(rooms, by_key, pieces, together=lambda a, b: True):
     return {k: merged(v) for k, v in ceded.items()}
 
 
-def reach(axis, ps, lo, hi):
-    """(lo, hi): the stretch of a line (lattice units) a key's pieces `ps` reach from end to end (its outermost pieces' half lengths), its way's
-    furniture left out, inside the key's own stretch; None where it laid none. A course's own small gaps between its stones are its course."""
-    spans = cover(axis, ps, lo, hi)
-    return (spans[0][0], spans[-1][1]) if spans else None
+def islands(axis, ps, lo, hi, furniture=False):
+    """The stretches [(lo, hi)] of a line (lattice units) a key's pieces `ps` lay: their cover (cover(), the way's furniture with `furniture`),
+    a hole between two stones shorter than HOLE their course's own. A hole of HOLE or more is no stretch of the key's: another key may lay
+    there (plan(), bare()) and owners() reads no double there. The one reading of "where a key lays" for the plan and its assert."""
+    got = []
+    for a, b in cover(axis, ps, lo, hi, furniture):
+        if got and a - got[-1][1] < HOLE:
+            got[-1] = (got[-1][0], max(got[-1][1], b))
+        else:
+            got.append((a, b))
+    return got
 
 
-def cover(axis, ps, lo, hi):
+def cover(axis, ps, lo, hi, furniture=False):
     """The spans [(lo, hi)] of a line (lattice units) that a key's pieces `ps` stand on (each its half length `ar` along it), its way's furniture
-    left out, inside the key's own stretch [lo, hi]."""
-    return merged([(max(lo, t - r), min(hi, t + r)) for p in ps if p.role not in WAY_ROLES
+    left out (kept with `furniture`: bare(), a way's door is its doorway's stretch), inside the key's own stretch [lo, hi]."""
+    return merged([(max(lo, t - r), min(hi, t + r)) for p in ps if furniture or p.role not in WAY_ROLES
                    for t, r in ((along(axis, p), getattr(p, "ar", 0.0) / cb.CELL),) if min(hi, t + r) > max(lo, t - r)])
 
 
@@ -135,13 +144,15 @@ def merged(spans):
     return out
 
 
-def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True):
+def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key: ()):
     """{key: [(lo, hi)]}: the spans of each key's line (lattice units along it) another key owns, decided BEFORE anything is laid (FIX.793
     S4b; Fable's review 2026-12-03: owners asked before laying, each layer lays only the stretches it owns, owners() on the laid pieces the
     assert). `recs` {key: the side record the stage will lay}; `built(rec)`: whether the record lays a built line (plan_rank());
     `spared` {key: [(lo, hi)]} the spans of its line a key has no reason to lay (a plot model's or a mouth's: side_pieces.run()'s `taken`,
     `trimmed`, in lattice units): it owns nothing there. Only keys with an edge in `by_key` and a line take part; `together(e1, e2)` as
-    owners()'s. A key's record says it lays its whole stretch but its spared spans, so its stretch is its reason; no piece is read."""
+    owners()'s. `first(key)`: the precedence before plan_rank() (side_pieces.owners_before(): a miniature or instance behind, ADR 0234; then
+    the ring where it is the line's closure). side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
+    owns nothing where it would lay nothing."""
     spared = spared or {}
     lines = {}
     for key, rec in recs.items():
@@ -157,18 +168,36 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True):
             continue
         cuts = sorted({t for _, lo, hi in keys for t in (lo, hi)} | {t for k, lo, hi in keys for s in spared.get(k, ()) for t in s if lo < t < hi})
         for a, b in zip(cuts, cuts[1:]):
-            if b - a <= LEAST:
-                continue        # two stretches' ends meeting: no second course
+            if b - a <= EPS:
+                continue        # a point: the candidates' covers (bare()) meet there, no stretch to own; any overlap of two covers, however short, has one owner (T10 reads the same islands())
             laying = [k for k, lo, hi in keys if lo <= a + EPS and hi >= b - EPS and not any(s0 <= a + EPS and s1 >= b - EPS for s0, s1 in spared.get(k, ()))]
             if len(laying) < 2:
                 continue
             kept = []       # the owners of this stretch: one for every set of keys drawn together (together())
-            for k in sorted(laying, key=lambda k: plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
+            for k in sorted(laying, key=lambda k: tuple(first(k)) + plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
                 if any(together(by_key[k], by_key[o]) for o in kept):
                     ceded.setdefault(k, []).append((a, b))
                 else:
                     kept.append(k)
     return {k: merged(v) for k, v in ceded.items()}
+
+
+def bare(rooms, e, ps):
+    """The spans (lattice units) of edge `e`'s line its stones `ps` stand nothing on (cover(), its way's furniture counted: a door owns its
+    doorway's stretch, as its frame and lintel): the line less
+    their cover, a hole between two stones shorter than HOLE its course's own (islands(): the stretches T10 reads), an end short by no more
+    than LEAST its own too (islands(), as T10 reads it). A key's candidate
+    stones (side_pieces.candidates()) spared there: it owns nothing where it lays nothing (plan()), so no owner's stretch stays empty."""
+    ln = line_of(rooms, e)
+    if ln is None:
+        return []
+    (line, lo, hi) = ln
+    got = islands(line[0], ps, lo, hi, True)
+    if got and got[0][0] - lo <= LEAST:
+        got[0] = (lo, got[0][1])
+    if got and hi - got[-1][1] <= LEAST:
+        got[-1] = (got[-1][0], hi)
+    return minus([(lo, hi)], got)
 
 
 def plan_rank(e, rooms, rec, built):

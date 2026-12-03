@@ -111,6 +111,25 @@ class Owners(unittest.TestCase):
         self.assertEqual(st.unclosed(rs, by, {e1["key"]: []}, ceded), [(e2["key"], (0.0, 2.0))])
 
 
+    def test_a_key_owns_nothing_where_its_candidates_stand_nothing(self):
+        rs = rooms(**{"62": (0, 0, 2, 1), "63": (0, 0, 2, 1)})
+        e1, e2 = lone("62", "north"), lone("63", "north")      # 62 ranks first; its candidate stones stop half way (they fell past 1.0)
+        spared = {e1["key"]: st.bare(rs, e1, row(0, 1, 1)), e2["key"]: st.bare(rs, e2, row(0, 2, 1))}
+        self.assertEqual(spared[e1["key"]], [(1.0, 2.0)])
+        self.assertEqual(spared[e2["key"]], [])
+        self.assertEqual(plan(rs, e1, e2, spared=spared), {e2["key"]: [(0.0, 1.0)]})      # the rest is 63's: no owner's stretch stays empty
+        self.assertEqual(st.bare(rs, e1, row(0, 0.97, 1) + row(1.03, 2, 1)), [])           # a gap no longer than LEAST is its course's own
+
+    def test_a_miniature_or_instance_behind_owns_its_stretch_first(self):
+        rs = rooms(**{"64": (0, 0, 2, 1), "65": (0, 0, 2, 1)})
+        e1, e2 = lone("64", "north"), lone("65", "north")
+        recs = {e1["key"]: KIT, e2["key"]: COURSE}
+        self.assertEqual(list(plan(rs, e1, e2, recs=recs)), [e2["key"]])       # the kit wall owns it ...
+        by = {e["key"]: e for e in (e1, e2)}
+        mine = st.plan(rs, by, {e["key"]: recs[e["key"]] for e in (e1, e2)}, built, None, lambda a, b: True, lambda k: (k == e2["key"],))
+        self.assertEqual(list(mine), [e1["key"]])       # ... but a miniature or instance behind the other side owns it before any kit (ADR 0234)
+
+
 class Assert(unittest.TestCase):
     """owners() on the laid pieces: T10, the assert that one stretch carries one course."""
 
@@ -126,6 +145,15 @@ class Assert(unittest.TestCase):
         by = {e["key"]: e for e in (e1, e2)}
         self.assertEqual(len(st.owners(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: row(0, 2, 1)})), 1)
         self.assertEqual(st.owners(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: []}), {})
+
+    def test_a_course_laid_round_another_keys_islands_is_no_double(self):
+        rs = rooms(**{"66": (0, 0, 2, 1), "67": (0, 0, 2, 1)})
+        e1, e2 = lone("66", "north"), lone("67", "north")
+        by = {e["key"]: e for e in (e1, e2)}
+        islands = row(0.4, 0.6, 1) + row(1.4, 1.6, 1)       # 66's two stretches, a hole of HOLE or more between them
+        round_them = row(0, 0.35, 1) + row(0.65, 1.35, 1) + row(1.65, 2, 1)
+        self.assertEqual(st.owners(rs, by, {e1["key"]: islands, e2["key"]: round_them}), {})
+        self.assertTrue(st.owners(rs, by, {e1["key"]: islands, e2["key"]: row(0, 2, 1)}))      # over them: a double
 
     def test_a_ways_furniture_is_never_a_second_course(self):
         rs = rooms(**{"60": (0, 0, 2, 1), "61": (0, 0, 2, 1)})

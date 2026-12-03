@@ -82,6 +82,27 @@ def border(terrain="FIELD", text="", n=6):
     return rooms, edges
 
 
+class Candidates(unittest.TestCase):
+    """FIX.793 S4b, option (A) (ADR 0234): a key's candidate stones are a pure function seeded by its key: the same inputs, the same stones,
+    and the pass's state untouched (the coordinator's condition 1)."""
+
+    def test_a_keys_candidates_twice_are_the_same_and_write_nothing(self):
+        rooms, edges = border("FIELD", "", 4)
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        c = sp.prepare(world, edges, doc, flat_ground())
+        self.assertTrue(c.geos)
+        before = (dict(c.sides), dict(c.geos), dict(c.counts), dict(c.held), dict(c.why), dict(c.pieces), dict(c.wall_extra))
+        for key in sorted(c.geos):
+            a, b = sp.candidates(c, key), sp.candidates(c, key)
+            self.assertEqual([(p.mesh, p.role, round(p.x, 6), round(p.y, 6), round(p.z, 6), round(p.h, 6)) for p in a["stones"]],
+                             [(p.mesh, p.role, round(p.x, 6), round(p.y, 6), round(p.z, 6), round(p.h, 6)) for p in b["stones"]], key)
+            self.assertEqual(a["counts"], b["counts"], key)
+        self.assertEqual(before, (dict(c.sides), dict(c.geos), dict(c.counts), dict(c.held), dict(c.why), dict(c.pieces), dict(c.wall_extra)))
+
+
 class Lip(unittest.TestCase):
     """The crags on a ridge's lip (bake/ridge_lips.py, side_bodies.lay_lip): behind the step, bulk reaching over it, T1/T3/T9 as everywhere."""
     LIP = {"id": "coarse:ridge:t:0/a#0", "room": "a", "ridge": "coarse:ridge:t:0", "a": [0.0, 0.0], "b": [30.0, 0.0], "n": [0.0, 1.0], "crest": 13.0, "step": 3.0}
