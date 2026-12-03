@@ -1,7 +1,7 @@
 ---
 id: "FIX.787"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -53,6 +53,7 @@ Implemented: hall box kept to its read rooms; shell rounds in ceilings_smoke.
 Validation: ceiling_halls_smoke ok (14 checks); ceilings_smoke: the three ceiling reds and the SCRIPT ERRORs gone; the door-leaf reds remain (fix/door-threshold-764).
 Next action: land.
 Blockers / unverified: the shell's own dark over 112064 shows only in a bake.
+Closed/marked by the wide round 2026-12-03: landed f1ee5cd1c, d2210b087 (ceilings_smoke, tests/ceiling_halls_smoke.gd); the shell's own dark over 112064 shows only in a bake. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

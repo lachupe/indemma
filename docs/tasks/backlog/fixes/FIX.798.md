@@ -294,3 +294,7 @@ Rule test tests/test_way_in_walk.py (after the bake): every walked way between a
 the shipped bake it is red on exactly the four groups (96/757 -> dense forest 12.6/10.4, 105535-119914 6.2, 6339-110050 5.3): it waits
 for the package bake.
 Next action: call C (above), then step 5's rest.
+
+## Slice 2026-12-03 (the wide round)
+
+FIX.618 step (c) (the ground mechanisms' untouched third part, see FIX.618 Handoff) moved here: this ticket owns it. FIX.618 steps (a) done.

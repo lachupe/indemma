@@ -1,7 +1,7 @@
 ---
 id: "FIX.777"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -46,6 +46,7 @@ its grain 2.7 times as contrasty: the relief march stepped and smeared on it wit
 Validation: shader_compile_smoke on Forward+ (xvfb); pictures of the ice cave before and after from the laptop.
 Next action: the laptop's pictures of 119321/119320 on this branch; if the faceted seams stay, they are the shell's geometry (FIX.778's wall section)
 Blockers / unverified: no picture yet
+Closed/marked by the wide round 2026-12-03: landed c62e3ee6d (STONE_RELIEF/STONE_GRAIN in src/runtime/world/shaders/cave_shell_top.gdshader); pictures of 119321/119320 still to see. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

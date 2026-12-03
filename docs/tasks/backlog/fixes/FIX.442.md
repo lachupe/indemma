@@ -1,11 +1,11 @@
 ---
 id: "FIX.442"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake/land"
 renamed_from: []
-owner: "Caves track session"
+owner: "unassigned"
 ---
 
 # FIX.442 — Instances vacate cells and the bake leaves hollows and emptied sides
@@ -58,6 +58,7 @@ MAPEDIT.530 and the Sluice line of 531 (528 waits for its own fix above).
 Blockers / unverified: 531 (the Sluice) not previewed; no full trial bake (the package's).
 
 Capture rooms: 12139, 12340
+Closed/marked by the wide round 2026-12-03: bake/spaces.py vacated_cells() :229 and lay_vacated() :283 present; bake-visible. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

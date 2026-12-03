@@ -1,7 +1,7 @@
 ---
 id: "FIX.629"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -43,6 +43,7 @@ Implemented: side mesh `wall` -> stone town-wall module
 Validation: branch capture of 4724 play and eyes: textured crenellated stone walls
 Next action: capture 4724 after landing
 Blockers / unverified: <explicit, or none>
+Closed/marked by the wide round 2026-12-03: landed a1b34fb9d (2026-11-25, old history, carried into main by aed458f61): stone town-wall module on sides; the capture of 4724 is still to see. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

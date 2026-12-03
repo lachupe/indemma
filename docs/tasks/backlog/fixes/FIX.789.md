@@ -1,7 +1,7 @@
 ---
 id: "FIX.789"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -56,3 +56,5 @@ Follow-up (branch fix/land-ticket-merge, on top of fix/landing-queue-disk; the c
   branch's, then main's), main's side in the front matter, an unclosed conflict left as it was; the landing goes on.
   Any other conflict still exits 3. With it, the coordinator's land-generic.sh (in storage's tmp folder) can retire for `land.sh --sha= --name=`.
   Tests: test_merge_ticket_blocks (3), test_landing (two slices' blocks land together; a conflict outside tickets stops).
+Closed/marked by the wide round 2026-12-03: landed 1920e5abc and earlier; tools/merge_ticket_blocks.py present; tool-only, no test drives it here: a reviewer may close it under ADR 0222. Status needs-verification.
+

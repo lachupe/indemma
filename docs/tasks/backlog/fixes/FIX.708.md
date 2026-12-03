@@ -1,7 +1,7 @@
 ---
 id: "FIX.708"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -63,7 +63,7 @@ tools/seat_census.py's notes now say `air` and `(classes N)` per front (flags un
 --rooms=109989:north,... Before, on the s1130 trial world: fronts with air over 0.5: 9 (1855 S .59, 109989 N .60, 110813 S .64, 113777 N .64,
 104575 S .52, 12075 W .57, 3081 N .59, 9743 W .58), classes water under a front <= 12 wide: 108356 E, 1151 E, 118302 N,
 3081 N, 8557 E (118302 N also its deck 0.5). The rest of the 8 rooms: 10341 W is 0.42 on this world (the 0.6 was main's own land, the same rule).
-
+Closed/marked by the wide round 2026-12-03: bake/building_fronts.py AIR_KEEP :93 (FIX.708 rule, comment :40, :96); tests/test_building_fronts.py passes on arch 2026-12-03; visible. Status needs-verification.
 
 ## Verification 2026-12-01: failed
 

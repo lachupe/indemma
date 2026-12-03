@@ -1,7 +1,7 @@
 ---
 id: "FIX.555"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake/mouths"
 renamed_from: []
@@ -73,6 +73,7 @@ Implemented: option 2 (above): room place -> Portal hand_front; bake seats at it
 Validation: quick_gate on the branch (see the hand-over line)
 Next action: the package bake; then entrances_smoke and tools/entrance_report.py --census on the baked world judge 5706 W's pocket
 Blockers / unverified: entrances_smoke's pocket checks for 5706 W (and 116953 W's moved seat) only judge after the package bake
+Closed/marked by the wide round 2026-12-03: landed 1e8cfe055 (hand's room place is the Portal's hand_front), rule tests tests/space_verbs_smoke.gd fronts_and_portals, tests/test_mouth_land.py; its pocket checks wait for a bake. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

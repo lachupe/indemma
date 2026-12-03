@@ -1,7 +1,7 @@
 ---
 id: "FIX.340"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -37,6 +37,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+Closed/marked by the wide round 2026-12-03: tools/props_bake.py:316 NEAR_STEPS; tests/test_props_frontage_rule.py passes on arch 2026-12-03; visible in the bake. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

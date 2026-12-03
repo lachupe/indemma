@@ -1,7 +1,7 @@
 ---
 id: "FIX.362"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -53,6 +53,7 @@ Next action: write the rule in pits.fill() and its test
 Blockers / unverified: none
 
 Capture rooms: 12158, 12531, 12532
+Closed/marked by the wide round 2026-12-03: bake/pits.py:281 fill(..., sheet=None) and :295-296 drain at the water's surface (sheet), not its bed; no test run, bake-visible so the user's look closes it. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

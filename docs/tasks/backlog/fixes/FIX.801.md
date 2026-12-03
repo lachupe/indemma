@@ -1,7 +1,7 @@
 ---
 id: "FIX.801"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,5 @@ Implemented: _locate() as above; _read_only_holder() for the "applies again" lin
 Validation: see the hand-over
 Next action: land
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: src/runtime/hud/command_engine.gd _locate() :951, _read_only_holder() :972; tests/config_include_smoke.gd, client_actions_smoke.gd (Godot, not run here). Status needs-verification.
+

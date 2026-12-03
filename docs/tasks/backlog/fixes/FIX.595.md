@@ -1,7 +1,7 @@
 ---
 id: "FIX.595"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -66,6 +66,7 @@ Validation: see the gate note on the pipeline stage
 Next action: land with the next package bake; check entrances/rules_build tent lines green after it
 Blockers / unverified: the pad change may move other stood fronts to a smaller share or inside (building_fronts ratchet `inside` 23);
   if the landing's building_fronts_smoke rises, that is this change.
+Closed/marked by the wide round 2026-12-03: tests/test_building_fronts.py:283 test_every_fine_point_a_sample_of_the_box_reads_is_at_the_floor on main (167 python tests of building_fronts/place_by_hand/store_check/props_frontage pass on arch 2026-12-03); the tent float still needs the landing bake's check. Status needs-verification.
 
 ## Verification 2026-11-22: failed
 

@@ -1,11 +1,11 @@
 ---
 id: "FIX.769"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
 ---
 
 # FIX.769 — store.sh pull leaves files a new pack version dropped: take them away (kept set first)
@@ -116,6 +116,7 @@ a second pull (record present) took them away again. 2.3 s for the pull.
 Next action: land. Then retire <storage>/tmp/move-deleted-kits.py; the moved-aside leftovers
 (<storage>/tmp/kits-deleted-leftovers/) are now only copies the store's history holds: delete after a look.
 Blockers / unverified: no pull in a real older checkout (not touched: other sessions' worktrees).
+Closed/marked by the wide round 2026-12-03: tools/store_check.py store_history() :896, dropped_files() :931; tests/test_store_check.py passes on arch 2026-12-03; tool-only (ADR 0222). Status done.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

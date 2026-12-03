@@ -1,7 +1,7 @@
 ---
 id: "FIX.381"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -47,6 +47,7 @@ way-in model stands on (counts `entrance_model`); the enclosure runs either side
 Validation: tests.test_side_pieces (2 new) and test_side_compose OK on arch; no bake yet
 Next action: land; then S2 (FEAT.67 P2.2) draws opening sides, where this keeps the model alone at the frame
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: bake/side_bodies.py model_sides() :385 and under_model() :435 present; bake-visible. Status needs-verification.
 
 ## Note 2026-11-17 (ticket housekeeping)
 

@@ -1,7 +1,7 @@
 ---
 id: "FIX.788"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -49,3 +49,5 @@ Validation: 144 store tests pass on the test machine; the two new ones fail with
 Next action: land
 Blockers / unverified: the exact way the 00:41 push lost the world commit is not known (its log is gone); the check
   covers any way: a record now needs GitHub to hold what it names
+Closed/marked by the wide round 2026-12-03: landed 24eee2bc2 (store push says done only once GitHub holds what it sent); store_check.py verify_sent() :1532; no test drives it, tool-only: a reviewer may close it under ADR 0222. Status needs-verification.
+

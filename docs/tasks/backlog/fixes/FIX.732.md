@@ -1,7 +1,7 @@
 ---
 id: "FIX.732"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -86,6 +86,7 @@ Validation: tests/moved_room_no_trace_smoke.gd (fails on the old rule, passes no
 Next action: coordinator picture check of 110560 eyes 180 after landing (no bake needed: client only); floating_piece_edges
 is a separate class (walls laid at a frame storey's height), to be ticketed or taken next
 Blockers / unverified: no engine picture taken (client change only)
+Closed/marked by the wide round 2026-12-03: landed b37be4c27 (2026-11-30, ADR 0187); tests/moved_room_no_trace_smoke.gd and tests/test_side_closers_census.py on main; picture of 110560 still to see. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

@@ -1,11 +1,11 @@
 ---
 id: "FIX.774"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "BM session"
+owner: "unassigned"
 ---
 
 # FIX.774 — Hand items never dropped: suppress and remove take only the words' items
@@ -41,3 +41,8 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Handoff / resume
+
+Closed/marked by the wide round 2026-12-03: landed 7145c37bd (a hand item always draws, ADR 0210); tests/hand_edits_hold_smoke.gd on main. Status needs-verification.
+

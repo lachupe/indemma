@@ -1,7 +1,7 @@
 ---
 id: "FIX.471"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -36,6 +36,7 @@ Implemented: see Acceptance
 Validation: quick_gate + handover_check on arch (see the PLEASE LAND line)
 Next action: land; next live check confirms it in the game
 Blockers / unverified: no live re-check (no live tests in this package)
+Closed/marked by the wide round 2026-12-03: LinkStatus.PROBE_WORDS src/runtime/hud/link_status.gd:50, used in tests/start_screen_smoke.gd:93; UI, the user's look closes it. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

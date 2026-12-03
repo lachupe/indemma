@@ -1,7 +1,7 @@
 ---
 id: "FIX.623"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -43,6 +43,7 @@ Implemented: a death post stands on the room's floor (RoomExits.on_floor())
 Validation: branch capture of 6573 (post 12.9 against -0.2); death_post_smoke, exit_marks_smoke
 Next action: capture 6573 after landing
 Blockers / unverified: <explicit, or none>
+Closed/marked by the wide round 2026-12-03: RoomExits.on_floor() src/runtime/rooms/room_exits.gd:382; visible. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

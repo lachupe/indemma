@@ -1,7 +1,7 @@
 ---
 id: "FIX.803"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -51,3 +51,5 @@ Implemented: MasonryRule.of(), resolve() wired, writers removed, ratchet replace
 Validation: see above
 Next action: trial look at the Blue Mountains caves after landing
 Blockers / unverified: pictures
+Closed/marked by the wide round 2026-12-03: landed e3406546d (MasonryRule.of(), one owner of a room's masonry); only the trial look remains. Status needs-verification.
+

@@ -1,7 +1,7 @@
 ---
 id: "FIX.480"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -38,6 +38,7 @@ Count: shipped main has 8,602 instance rooms. The old frame shortcut suppressed 
 Validation: `place_floor_smoke.gd` passed 20 checks; `instance_floors_smoke.gd` passed 3 checks and printed `8602 instance rooms, 901 natural floors, 0 floorless`; the targeted headless room-node probe passed. `tools/quick_gate.sh` and `tools/handover_check.sh` passed on the final handoff commit.
 Next action: lead lands `fix/480-instance-floors`, then the user can verify the two rooms during a normal walk.
 Blockers / unverified: no preview bake, capture, or visible window was run, as required by the worker brief; the user's visual verification remains.
+Closed/marked by the wide round 2026-12-03: PlaceFloor.natural_terrain() src/shared/map/place_floor.gd:16,40: the frame no longer suppresses the floor; visible. Status needs-verification.
 
 ## Acceptance 2026-11-27: broken
 

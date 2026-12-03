@@ -1,7 +1,7 @@
 ---
 id: "FIX.631"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,5 @@ Implemented: snow sides -> low pale rock
 Validation: python side tests (186 passed); capture of 15247, 15251, 15243 after the landing bake
 Next action: capture the Redhorn rooms after landing
 Blockers / unverified: <explicit, or none>
+Closed/marked by the wide round 2026-12-03: bake/side_pieces.py SPEC: kind snow lays low pale rock (record); capture of the Redhorn rooms 15247/15251/15243 still to see. Status needs-verification.
+

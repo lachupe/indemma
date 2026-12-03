@@ -1,11 +1,11 @@
 ---
 id: "FIX.639"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Cave systems (FEAT.212 cave shell)"
+owner: "unassigned"
 ---
 
 # FIX.639 — Chasm of Unqalome: see the spiral down the shaft (cave shell)
@@ -53,6 +53,7 @@ Next action: the package bake; then pictures. Open: from the rim (60190) the sha
 Blockers / unverified: the void rule applies to every shell cave with a deathtrap (Dunland has 11 voids; other caves unchecked in pictures).
 
 Capture rooms: 60221, 60816, 60842
+Closed/marked by the wide round 2026-12-03: landed dd5718f8d (2026-11-24 hand-off, old history); tests/chasm_smoke.gd on main; pictures still to see. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

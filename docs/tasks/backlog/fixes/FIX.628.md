@@ -1,7 +1,7 @@
 ---
 id: "FIX.628"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -42,6 +42,7 @@ Implemented: space:barracks drawn as Stone_Watchtower
 Validation: branch capture of 7642 play
 Next action: capture 7642 after the landing bake
 Blockers / unverified: <explicit, or none>
+Closed/marked by the wide round 2026-12-03: landed e2bd3dae9 (2026-11-25, old history): space:barracks drawn as Stone_Watchtower; capture of 7642 still to see. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

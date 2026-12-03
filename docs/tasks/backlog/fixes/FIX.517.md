@@ -1,7 +1,7 @@
 ---
 id: "FIX.517"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -64,3 +64,8 @@ Verdict a (fixed by another branch): Mouth tone is the rock of the place, landed
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-11-30: Mouth tone is the rock of the place, landed 13646887b; the record's re-check 2026-11-25 (main 2c4b988e9, batch1 sheet) shows 110373 in muted grey, the
+
+## Handoff / resume
+
+Closed/marked by the wide round 2026-12-03: src/runtime/rooms/mouth_frame.gd MUTED_MOST :36 and muted() :94; visible. Status needs-verification.
+
