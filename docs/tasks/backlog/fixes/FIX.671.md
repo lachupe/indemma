@@ -1,13 +1,13 @@
 ---
 id: "FIX.671"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/landing-tools-wide"
+landed: "282cc6ef5640 2026-12-03"
+proven: "af322a2076bc 2026-12-03 test_publish_pending.py,test_store_check.py"
 ---
 
 # FIX.671 — land_package --resume after a failed store push: the sync swaps in the store's old height grid under the new world.json, so the gate fails on a pack mismatch

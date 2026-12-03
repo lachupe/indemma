@@ -1,13 +1,13 @@
 ---
 id: "FIX.856"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "tools (coordinator)"
-stage: "gate"
-branch: "fix/landing-tools-wide"
+owner: "unassigned"
+landed: "282cc6ef5640 2026-12-03"
+proven: "af322a2076bc 2026-12-03 test_jobs_wait.py,test_landing.py"
 ---
 
 # FIX.856 — tools/job.sh splits a quoted argument with a space (--session "Release train" became two words; land.sh exit 5 with an empty log)

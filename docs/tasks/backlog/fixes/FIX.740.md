@@ -1,13 +1,13 @@
 ---
 id: "FIX.740"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/landing-tools-wide"
+landed: "282cc6ef5640 2026-12-03"
+proven: "af322a2076bc 2026-12-03 test_landing.py"
 ---
 
 # FIX.740 — land.sh leaves the user checkout behind quietly when its fast-forward is refused (an untracked file in the way)

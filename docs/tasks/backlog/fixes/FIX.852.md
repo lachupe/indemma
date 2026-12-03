@@ -1,13 +1,13 @@
 ---
 id: "FIX.852"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "tools (coordinator)"
-stage: "gate"
-branch: "fix/landing-tools-wide"
+owner: "unassigned"
+landed: "282cc6ef5640 2026-12-03"
+proven: "af322a2076bc 2026-12-03 test_publish_pending.py"
 ---
 
 # FIX.852 — land_package --resume after a release-verify failure jumps to publish without verifying (manual release.sh --from=10 needed)
