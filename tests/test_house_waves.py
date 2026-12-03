@@ -288,17 +288,20 @@ class Spec(unittest.TestCase):
     def test_a_line_states_the_place_and_the_seat_and_nothing_of_the_exits(self):
         _id, line = house_spaces.wave_line(self.ROW)
         self.assertLessEqual(set(line), {"display", "house_model", "front", "icon", "portals", "evidence", "name", "rooms", "house_under", "house_apart"})
-        self.assertEqual(line["portals"]["map:5 north"], {"at": [1.0, 2.0]})
+        self.assertEqual(line["portals"]["map:5 north"], {"at": [1.0, 2.0], "size": [0.4, 0.7], "claim": True})
 
     def test_a_line_names_no_model_the_chooser_does(self):
         # FIX.797 step 3a: the way-in's model is DoorLook.entrance_model()'s look, picked by the bake; a wave line never names one
         for row in (self.ROW, dict(self.ROW, model="res://assets/props/meshy-houses/Barn.glb"), dict(self.ROW, icon="tower")):
             self.assertNotIn("model", house_spaces.wave_line(row)[1])
 
-    def test_a_line_names_no_size_the_near_rule_does(self):
-        # FIX.797 slice 2: a share of a room by kind is gone; bake/building_size.py sizes the model by its plot, storeys and door
+    def test_a_line_s_size_is_the_layout_s_claim_only(self):
+        # FIX.797 slice 2: a rule's size is the layout's claim on the land (`claim`), never the drawn box: bake/building_size.py sizes the
+        # model by its plot, storeys and door. Without the claim the layout laid whole cells and pushed the neighbours (w7: 118427 W)
         for front in ("5 north", "5 east"):
-            self.assertNotIn("size", house_spaces.wave_line(dict(self.ROW, front=front))[1]["portals"]["map:" + front])
+            portal = house_spaces.wave_line(dict(self.ROW, front=front))[1]["portals"]["map:" + front]
+            self.assertIs(portal.get("claim"), True)
+            self.assertIn("size", portal)
 
     def test_a_building_of_several_rooms_takes_its_best_way_in(self):
         rooms = {"1": {"terrain": "INDOORS", "exits": []}, "2": {"terrain": "INDOORS", "exits": []},
