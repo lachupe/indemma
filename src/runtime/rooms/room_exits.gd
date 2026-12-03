@@ -601,7 +601,10 @@ const COVER_NODE: String = "WayCover"
 ## the lid is built in its place, without the room built again.
 static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionary, direction: String, center: Vector3, opening: Vector2) -> void:
 	var lid: Dictionary = WayLid.lid_of(view, direction)
-	var cover := view.box(hatch, center + Vector3.UP * 0.01, Vector3(opening.x, 0.04, opening.y),
+	# At the floor, not where the way is sunk into the ground (the hatch's frame is set down with it, RoomWaysBuilder.sunk()): the hidden
+	# stair of 12926 showed no cover, its cover under the top steps.
+	var sink: float = float(view.get_meta(RoomWaysBuilder.WAY_SINK + direction, 0.0))
+	var cover := view.box(hatch, center + Vector3.UP * (0.01 - sink), Vector3(opening.x, 0.04, opening.y),
 		lid_material(view, lid, direction, MapPresentation.seamless_door(entry)))
 	cover.name = COVER_NODE
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
@@ -612,14 +615,9 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 			return
 		hatch.get_parent().remove_child(hatch)
 		hatch.queue_free()
-		# The way was built as its frame alone (hidden_down()): built again whole, then its lid.
-		if view.stair_frames.has(direction):
-			var well: Node = view.stair_frames[direction].get_parent()
-			view.stair_frames.erase(direction)
-			if well != null:
-				well.get_parent().remove_child(well)
-				well.queue_free()
-		view.build_vertical_exit(direction)
+		# The way was built whole and not shown (hidden_down()): shown now, then its lid.
+		if view.stair_frames.has(direction) and view.stair_frames[direction].get_parent() is Node3D:
+			(view.stair_frames[direction].get_parent() as Node3D).visible = true
 		build_vertical_door(view, entry, direction, lid if not lid.is_empty() else {"found": true})
 	catalogue.discovery.secrets_changed.connect(found_it)
 	hatch.tree_exiting.connect(func() -> void:

@@ -885,9 +885,9 @@ func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
 
 ## Where a stairwell stands in the room, with everything built in it, as the room's layout says:
 ## the pieces are laid out at the default place, inside a frame that carries them there.
-## `hidden`: a hidden way down not found yet (RoomExits.hidden_down()): its frame only, for the cover the lid lays over its opening, and
-## no piece, throat, ring or arrow (FIX.795 step 5b, the ways trial 2026-12-03: 12926's hidden stair showed whole, its cover nowhere).
-## Found, RoomExits.cover_until_found() builds it again, whole.
+## `hidden`: a hidden way down not found yet (RoomExits.hidden_down()): built whole but not shown, no piece, throat, ring or arrow, only the
+## cover the lid lays over its opening (FIX.795 step 5b, the ways trial 2026-12-03: 12926's hidden stair showed whole, its cover nowhere).
+## Found, RoomExits.cover_until_found() shows it (the room's build is let go once drawn: nothing is built again).
 func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var well := Node3D.new()
 	well.name = "Ascent" if direction == "up" else "Descent"
@@ -906,8 +906,7 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	stairs.position = -RoomLayout.exit_pivot(direction)
 	well.add_child(stairs)
 	stair_frames[direction] = stairs
-	if hidden:
-		return
+	well.visible = not hidden
 	# The way itself -- a way over the ground, a ladder, rope, winding stair, slope, hole and the rest -- whichever planner made it:
 	# the one builder (WayBuilder), which says where its arrow stands.
 	var arrow: Label3D = way_arrow(direction)
