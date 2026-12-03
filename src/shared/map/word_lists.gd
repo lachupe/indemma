@@ -46,7 +46,7 @@ static func compiled(text: String) -> RegEx:
 	var found: RegEx = _made.by_text.get(text)
 	if found == null:
 		found = RegEx.new()
-		if found.compile(text) != OK:
+		if found.compile(text, false) != OK:
 			push_error("WordLists: the pattern '%s' does not compile" % text)
 			found = RegEx.create_from_string(NEVER)
 		_made.by_text[text] = found
@@ -76,7 +76,7 @@ static func _compile(patterns: Dictionary[String, String]) -> Dictionary[String,
 	var out: Dictionary[String, RegEx] = {}
 	for key: String in patterns:
 		var compiled := RegEx.new()
-		if compiled.compile(patterns[key]) != OK:
+		if compiled.compile(patterns[key], false) != OK:
 			push_error("WordLists: %s: the pattern of %s does not compile" % [PATH, key])
 			continue
 		out[key] = compiled

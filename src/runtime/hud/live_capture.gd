@@ -227,7 +227,7 @@ func pattern(id: String, text: String) -> RegEx:
 	if text.is_empty():
 		return null
 	var made := RegEx.new()
-	if made.compile(text) != OK:
+	if made.compile(text, false) != OK:
 		problems.append("%s: the pattern '%s' does not compile" % [id, text])
 		return null
 	return made
