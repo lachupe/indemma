@@ -1152,7 +1152,7 @@ func _elven_open(edge: EdgeWay) -> Dictionary:
 			return found
 	return {}
 
-## DoorLook.portal_of()'s facts for the way into a place on `edge` (PlaceFronts.look_at(), CaveMouth.leaf_of(), the bake's ramp).
+## DoorLook.portal_of()'s facts for the way into a place on `edge` (PlaceFronts.look_at(), DressedMouth.leaf_of(), the bake's ramp).
 func _portal_facts(edge: EdgeWay, into_space: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
 	var layout: MapLayout = _layout.get_ref() as MapLayout

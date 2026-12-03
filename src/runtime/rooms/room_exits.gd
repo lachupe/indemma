@@ -742,7 +742,7 @@ const MOUTH_CLEAR: float = 7.0
 const MOUTH_APPROACH: float = 4.0
 
 ## The floor before the cave mouths on room `room`'s sides (mouth_seats.json: a laid mouth's `seats` [out, along], its front `out` past the
-## side; the small rock of one the bake laid no pocket for, `unlaid` but not under water, at the side's middle), as rectangles in the room's
+## side; the small rock of one the bake laid no pocket for, `unlaid`, at the side's middle), as rectangles in the room's
 ## frame: MOUTH_CLEAR wide, from the side line to MOUTH_APPROACH inside the mouth's front. Nothing of the room's borders, dressing or props
 ## stands before an opening (MAPEDIT.606: a grey boulder of 116709's south side stood in front of its mouth's opening).
 static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
@@ -757,7 +757,7 @@ static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
 		if seat is Array and (seat as Array).size() >= 2:
 			var inside: float = maxf(-float((seat as Array)[0]), 0.0)
 			found.append_array(side_strip(layout, room, side, float((seat as Array)[1]), 0.0, inside + MOUTH_APPROACH, MOUTH_CLEAR))
-		elif not unlaid.is_empty() and not unlaid in CaveMouth.UNLAID_UNDRAWN:
+		elif not unlaid.is_empty():
 			found.append_array(side_strip(layout, room, side, 0.0, 0.0, MOUTH_APPROACH, MOUTH_CLEAR))
 	return found
 

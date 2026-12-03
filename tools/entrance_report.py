@@ -26,10 +26,11 @@ WATER = "water before the side"                     # UNLAID["water"]
 CITY = "a city's gate stands on the city's own land"
 HAND = "a hand stood it inside the room"
 HANGS = 0.3                                         # units of air under a squeezed-in front that are a flaw to list
-# What the game draws at a cave mouth out of water with no seat (src/runtime/rooms/cave_mouth.gd; bake/mouth_water.py's exclusions):
-WATER_DRAWN = {"under the water": "nothing outside: the way is under the surface",
+# What the game draws at a cave mouth out of water with no seat (CaveMouth.look_of(): every cave way one mouth; bake/mouth_water.py's
+# exclusions):
+WATER_DRAWN = {"under the water": "the small rock with its hole on the bed, under the surface",
                "behind a waterfall": "left to the waterfall: its falling water and dark opening",
-               "under a bridge": "nothing under the deck"}
+               "under a bridge": "the small rock at the waterline under the deck"}
 
 
 def water_rooms(edges, kind="water"):
@@ -105,11 +106,11 @@ def lines_of(seats, wet=frozenset(), table=(), dry=frozenset(), deep=frozenset()
             under.append(key)
         elif key in deep:
             water.append("  mouth %s: %s -> %s" % (key, why, WATER_DRAWN["under the water"]))
-        elif why in WATER_DRAWN or key in wet:      # a room of water: the free rock at its waterline (CaveMouth.stands_in_water())
+        elif why in WATER_DRAWN or key in wet:      # a room of water: the rock at its waterline (CaveMouth.look_of() BANK)
             water.append("  mouth %s: %s -> %s" % (key, why, WATER_DRAWN.get(why, "the free rock rising out of the water at the waterline "
-                                                                                      "(none under a bridge or before a town)")))
-        elif why == WATER:      # a dry room with water across its side: nothing (CaveMouth.UNLAID_UNDRAWN)
-            water.append("  mouth %s: %s (a dry room) -> NOTHING is drawn" % (key, why))
+                                                                                      "(the small one under a bridge or in a town)")))
+        elif why == WATER:      # a dry room with water across its side: the rock at the bank (CaveMouth.look_of() BANK)
+            water.append("  mouth %s: %s (a dry room) -> the rock with its hole at the bank, at the water" % (key, why))
         else:
             rock.append("  mouth %s: %s -> a small rock with its hole at the side line" % (key, why))
     inside = []
@@ -133,8 +134,8 @@ def lines_of(seats, wet=frozenset(), table=(), dry=frozenset(), deep=frozenset()
         if rows:
             out.append(" " + title % len(rows))
             out.extend(rows)
-    if under:      # no flaw: a way under the land or the water has no outside to draw; said, not counted
-        out.append("entrance report: %d ways under the land or the water have nothing to draw (not counted)" % len(under))
+    if under:      # no flaw: a way under the land or the water stands as the rock with its hole where it leaves; said, not counted
+        out.append("entrance report: %d ways under the land or the water stand as the small rock with its hole (not counted)" % len(under))
     return out
 
 
@@ -267,16 +268,6 @@ def low_of(over, out, along, mine, raised=None):
     return mouth_relief.low_for_bare(over, out, along, mine if raised is None else mine | raised)
 
 
-LEAF_UNLIKE = "shut by a rock slab, its door iron"
-
-
-def leaf_unlike(frame, door):
-    """Whether a laid frame (mouth_seats.json `frames` row) is shut by the rock slab (mouth_frames.LEAF_SLAB) where its way's own door look
-    (the edge's `door`) is iron (mouth_frames.iron_door()): the game draws a slab of rock in an iron gate's opening (118575 S, FIX.548)."""
-    from bake import mouth_frames
-    return str((frame or {}).get("leaf", "")) == mouth_frames.LEAF_SLAB and mouth_frames.iron_door(door)
-
-
 def footprint(runs, win, shape):
     """The mask of a laid footprint (mouth_seats.json `laid`: "j:i_from-i_to ..." on the fine grid) on the window `win`."""
     import numpy as np
@@ -377,14 +368,7 @@ def census(folder, ways=()):
     looks = mouth_frames.mouth_looks(world.load("sites.json") if world.exists("sites.json") else None)
     keys = {"%s:%s" % (m["room"], names[m["side"]]): m["key"] for m in ml.mouths_of(edges, ml.SEATED)}
     low_hill, low_other = [], []
-    kinds, proud, knobs, asked, alone, odd, behind, slabs = {knob: 0, not_knob: 0}, [], [], [], [], [], [], []
-    doors = {}       # "room:side" -> the way's own door look (the edge's `door` material and leaf), for leaf_unlike()
-    for e in edges:
-        p, d = (e.get("portal") or {}) if isinstance(e, dict) else {}, e.get("door") if isinstance(e, dict) else None
-        face = p.get("face")
-        if isinstance(d, dict) and face in ("a", "b") and str(e.get("dir_" + face, "")).lower() in ml.SIDES:
-            doors["%s:%s" % (e.get(face), names.get(ml.SIDES[str(e.get("dir_" + face)).lower()], ""))] = {
-                k: str(d.get(k) or "") for k in ("material", "leaf")}
+    kinds, proud, knobs, asked, alone, odd, behind = {knob: 0, not_knob: 0}, [], [], [], [], [], []
     set_in, filled = {c: [] for c in SET_IN}, {c: [] for c in SET_IN}
     heights = world.load("heights.json").get("rooms", {}) if world.exists("heights.json") else {}
     for key, frame in sorted((seats.get("frames") or {}).items()):
@@ -412,8 +396,6 @@ def census(folder, ways=()):
                 "  %s: %s" % (key, keys.get(key, "")))
         if alone_of(over, out, along, mine, raised):
             alone.append("  %s %s: raised %.1f, seat %s" % (key, model or "bare", float(over[mine | raised if raised is not None else mine].max()), seat))
-        if leaf_unlike(frame, doors.get(key)):
-            slabs.append("  %s %s: door %s" % (key, model or "bare", doors.get(key)))
         b = backing(over, out, along, (seat[0], seat[1] if len(seat) > 1 else 0.0),       # a sunk opening's top: over its sunk sill
                     (-bare[0] / 2.0, bare[0] / 2.0, bare[1], ml.POCKET_DEPTH) if bare else frame_box(rows[model], frame["scale"]))
         dip = open_behind(over, out, along, (seat[0], seat[1] if len(seat) > 1 else 0.0), plate_of(frame, rows))
@@ -471,12 +453,12 @@ def census(folder, ways=()):
                                                           for c in SET_IN)]
     for c in SET_IN:
         sets += [" %s (%d):" % (c, len(set_in[c]))] + set_in[c] + ([" %s after the fill rule: %s" % (c, " ".join(filled[c]))] if filled[c] else [])
-    return [line + ", cut pieces with no mouth %d; of the laid, raised alone %d, face family unlike the room's others %d, %s %d, %s %d, "
-            "%s: hillside %d, other %d" % (len(heaps), len(alone), len(odd), OPEN_BEHIND, len(behind), LEAF_UNLIKE, len(slabs), LOW_BARE,
+    return [line + ", cut pieces with no mouth %d; of the laid, raised alone %d, face family unlike the room's others %d, %s %d, "
+            "%s: hillside %d, other %d" % (len(heaps), len(alone), len(odd), OPEN_BEHIND, len(behind), LOW_BARE,
                                            len(low_hill), len(low_other))] + sets + [" %s (%d):" % (OPEN_BEHIND, len(behind))] + behind + [
             " %s, hillside ways: the small closed rock after the next bake (%d):" % (LOW_BARE, len(low_hill))] + low_hill + [
             " %s, other ways: unchanged (%d):" % (LOW_BARE, len(low_other))] + low_other + [
-            " stands proud (%d):" % len(proud)] + proud + [" raised alone (%d):" % len(alone)] + alone + [" %s (%d):" % (LEAF_UNLIKE, len(slabs))] + slabs + [" face family unlike the room's others (%d):" % len(odd)] + odd + \
+            " stands proud (%d):" % len(proud)] + proud + [" raised alone (%d):" % len(alone)] + alone + [" face family unlike the room's others (%d):" % len(odd)] + odd + \
         [" %s (%d):" % (knob, len(knobs))] + knobs + ([" asked:"] + asked if asked else [])
 
 

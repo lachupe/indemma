@@ -6,9 +6,9 @@ face the room, its opening's box, sill and depth; each row also names the mouth 
 pick() takes a mouth's kind (its `value`: rock_face, outcrop, fissure, hump, bank), its pocket (the face's height over the door's floor
 and whether it is a crawl opening) and its style (style(): what the place's reading says it is, the user 2026-11-12 "improve the usage of
 these entrances, esp the dwarven one": a dwarven or worked way a dwarven portal, the carved door of a hall, temple or tomb of men or elves
-a hewn doorway) and gives the model, how it is scaled and the leaf it is shut by (leaf_piece()), or None where no model of its kind fits
+a hewn doorway) and gives the model and how it is scaled (no leaf: a way's leaf is the game's WayObject's, MAPEDIT.1314), or None where no model of its kind fits
 (the game then draws the plain frame: "frame: none fits"). Every frame stands under the land laid round its pocket (UNDER_LAND); where every
-model would stand proud of it, the frame is `bare` (the face's own earth or rock is the frame: only the opening's dark and leaf, under the
+model would stand proud of it, the frame is `bare` (the face's own earth or rock is the frame: only the opening's dark, under the
 face; Fable M1). Among a
 kind's models the room's id picks, so neighbouring mouths differ and a mouth stays the same bake after bake. Pure."""
 from __future__ import annotations
@@ -61,9 +61,6 @@ DWARF_TYPES = ("mine", "underground_hall")          # a place type that is worke
 DEN = {"type": ("lair", "nest"), "kind": ("lair_mouth", "burrow", "nest_hole")}     # a natural den: never a dwarven gate
 HALL_CULTURES = ("mannish", "elven", "dunedain")    # the carved doors of men's and elves' halls, temples and tombs
 HALL_TYPES = ("temple", "barrow")                   # a temple's or a tomb's door in stone (its frame stone or rock, a leaf)
-LEAF_IRON = "next_cave_door_iron"                   # an iron door in its rough rock frame: the reading's leaf iron or grate
-LEAF_SLAB = "next_cave_door_rockslab"               # a rough slab of rock: every other shut leaf of stone (stone, rock, boulder, hidden)
-LEAF_DWARVEN = "opening_door_leaf_stone_slab"       # a banded dwarven granite leaf with a band of knots: a dwarven gate's shut stone
 BARE_UNDER = 0.3                    # units a bare opening's top stands under the face (the land over it)
 BARE_WIDTH = 2.6                    # units: a bare opening's width (PortalIcon.INSET_WIDTH; a crawl's CRAWL_WIDTH)
 BARE_HEIGHT = (1.6, 3.3)            # units: the least and most a bare opening stands (a crawl's CRAWL_HEIGHT's least, INSET_HEIGHT)
@@ -97,26 +94,6 @@ def style(look):
     if DWARF_WORDS.search(words) or (culture == "dwarven" and typ in DWARF_TYPES):
         return DWARVEN_KIND
     return ""
-
-
-IRON_DOOR = {"material": ("iron", "bars"), "leaf": ("iron_gate", "grate", "portcullis")}   # an edge's door look (DoorLook) of iron
-
-
-def iron_door(door):
-    """Whether a way's own door look (the edge's `door`: its material and leaf, DoorLook) is iron: bars, a gate or grate of iron."""
-    door = door or {}
-    return any(str(door.get(k) or "") in v for k, v in IRON_DOOR.items())
-
-
-def leaf_piece(look, styled=""):
-    """The leaf model a framed mouth is shut by where the game shuts it (its stone or timber leaf, CaveMouth.inset_leaf_of()): the
-    iron door in its rough rock frame where the reading's leaf is iron or a grate, or, the reading naming no leaf, where the way's own
-    door look (`door_look`, the edge's `door`) is iron (118575 S: an orc tunnel's iron gate shut by a slab of rock, FIX.548); the dwarven
-    stone leaf in a dwarven gate (`styled` DWARVEN_KIND), else the rough rock slab."""
-    look = look or {}
-    if look.get("leaf") in ("iron", "grate") or (not look.get("leaf") and iron_door(look.get("door_look"))):
-        return LEAF_IRON
-    return LEAF_DWARVEN if styled == DWARVEN_KIND else LEAF_SLAB
 
 
 def bare(face, crawl=False):
@@ -238,8 +215,7 @@ def open_height(row):
 
 
 def frames_of(rows, looks, rows_table=None):
-    """Each seated mouth's frame (pick(): the model and its scale by the mouth's kind, its pocket and its style; with the leaf it is shut by,
-    leaf_piece()), by "room:side"; and the seated mouths no model fits ("frame: none fits", the game draws the plain frame). `looks`: way key
+    """Each seated mouth's frame (pick(): the model and its scale by the mouth's kind, its pocket and its style), by "room:side"; and the seated mouths no model fits ("frame: none fits", the game draws the plain frame). `looks`: way key
     -> its reading (mouth_looks())."""
     from bake import vocab
     rows_t = table() if rows_table is None else rows_table
@@ -258,7 +234,6 @@ def frames_of(rows, looks, rows_table=None):
         if got is None:
             none.append(key)
         else:
-            got["leaf"] = leaf_piece(look, styled if DWARVEN_KIND in rows_kinds(rows_t, got.get("model")) else "")
             found[key] = got
     return dict(sorted(found.items())), sorted(none)
 
@@ -323,11 +298,6 @@ def laid_for_frame(lay_once, m, *args, **kw):
     least = ml.cones(again[0].shape, [s for s in stands if not (len(s) > 2 and s[2])])[1]
     deeper = (again[0] < got[0] - 0.05) & (again[0] < least - ml.TOLERANCE)
     return got if deeper.any() else again
-
-
-def rows_kinds(rows, model):
-    """The kinds of the table's row `model` (a frame's pool), () for none (a bare opening)."""
-    return next((tuple(r.get("kinds", ())) for r in rows if r["id"] == model), ())
 
 
 def mouth_looks(sites):
