@@ -1,11 +1,11 @@
 ---
 id: "FIX.442"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "bake/land"
 renamed_from: []
-owner: "unassigned"
+owner: "Caves track session"
 ---
 
 # FIX.442 — Instances vacate cells and the bake leaves hollows and emptied sides
@@ -58,7 +58,7 @@ MAPEDIT.530 and the Sluice line of 531 (528 waits for its own fix above).
 Blockers / unverified: 531 (the Sluice) not previewed; no full trial bake (the package's).
 
 Capture rooms: 12139, 12340
-Closed/marked by the wide round 2026-12-03: bake/spaces.py vacated_cells() :229 and lay_vacated() :283 present; bake-visible. Status needs-verification.
+Wide round 2026-12-03 (Fable review): NOT closed. Two facts to reconcile: (a) tools/world_bake.py:721 calls lay_vacated() inside laid() (land_stage), and data/world/world.json reports vacated_cells_laid: 550 of heights.json's 857 vacated cells; (b) Cities (12-03, the exits3 T10 chase) found side_pieces' world["vacated"] was only set by the standalone main() path, never by the bake's extras(), so the side pieces never saw the vacated cells. Status stays open until the owner shows which pass lays what.
 
 ## Unstaged 2026-12-02 (FIX.791)
 
