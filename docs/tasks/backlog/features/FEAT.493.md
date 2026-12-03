@@ -80,9 +80,7 @@ synthetic palettes), tests/hud_palette_smoke.gd (each file's colours reach the H
 baked hud_theme.tres; metrics.json equals HudStyle's constants). Left for slice 2: HudStyle's fixed colour constants
 and `tint()`'s default-palette colour on a Button; for slice 4: the three new palettes, `ornament`/`rubric`, the
 "look" section of the settings store.
-Slice 1 state (WIP commit): Python checks pass (test_ui_theme_files, test_hud_style_contract with colour_literal
-96 -> 95, test_fact_owners, facts.py check); the theme files equal origin/main's preset literals, 128 of 128.
-Not yet run: tests/hud_palette_smoke.gd in its final form (its first run failed only on a check against the baked
-hud_theme.tres, since removed: that .tres is stale against main's own writer, 67 items), a probe of origin/main's
-writer against UiTheme.write() for both palettes (stopped by the test machine's low memory), and quick_gate.
-
+Slice 1 checks: a throwaway probe compared origin/main's HudPalette (presets and theme writer) with UiTheme for both
+palettes: 64 tokens and 616 theme items each, 0 differences. assets/ui/hud_theme.tres (the project theme,
+project.godot gui/theme/custom, loaded before Hud applies the palette) was stale against main's own writer (67 items)
+and is refreshed with tools/hud_theme_bake.gd. tests/hud_palette_smoke.gd passes.
