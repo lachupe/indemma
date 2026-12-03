@@ -45,8 +45,9 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 ## A list in a window shows at least this many rows (guide 8.3).
 const LEAST_ROWS: int = 6
 
-## The root window's meta: the height of the band the loading line holds along the screen's bottom edge while it shows
-## (guide 8.7), set by the loading panel (set_bottom_band()). Windows before play stand above it.
+## The root window's meta: the band the loading line holds while it shows, from its top to the screen's bottom edge
+## (guide 8.7), set by the loading panel (set_bottom_band()), before play and in play alike: every window region stops
+## above it (Hud.window_floor()), so no window lies under the line.
 const BOTTOM_BAND: StringName = &"hud_bottom_band"
 
 var hud: Hud
@@ -128,12 +129,13 @@ static func class_width(size_class: StringName, room_size: Vector2) -> float:
 	var preferred: float = float(row["preferred"])
 	return roundf(preferred if room_size.x <= 0.0 else clampf(room_size.x, float(row["least"]), preferred))
 
-## The loading line's band along the bottom edge while it shows, else 0 (guide 8.7).
+## The loading line's band (from its top to the bottom edge) while it shows, else 0 (guide 8.7).
 static func bottom_band() -> float:
 	var tree := Engine.get_main_loop() as SceneTree
 	return float(tree.root.get_meta(BOTTOM_BAND, 0.0)) if tree != null else 0.0
 
-## Sets the band the loading line holds (its height plus its margin; 0 when it hides). The loading panel alone calls it.
+## Sets the band the loading line holds (the screen's height less the line's top; 0 when it hides). The loading panel
+## alone calls it.
 static func set_bottom_band(height: float) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null:
@@ -183,6 +185,9 @@ static func popup(window: Window, wanted: Vector2i = Vector2i.ZERO) -> void:
 	for part: Node in window.get_children():
 		if part is Control:
 			HudStyle.window_type(part as Control)
+	if window is AcceptDialog:
+		# Its OK is the dialog's agreeable choice: the default mark (ADR 0227, amended by the user 2026-12-03).
+		HudStyle.set_role((window as AcceptDialog).get_ok_button(), &"primary")
 	var size := Vector2(wanted.max(window.min_size).max(Vector2i(window.get_contents_minimum_size().ceil())))
 	var board: Hud = hud_of(window)
 	var area: Rect2 = board.windows.region(size) if board != null else window.get_parent().get_viewport().get_visible_rect()
@@ -234,22 +239,36 @@ func place(panel: Control) -> void:
 		button.visible = hud.room_panel_rect().has_area()
 		button.tooltip_text = "Smaller: beside the room info" if large else "Larger: may cover the room info"
 		button.queue_redraw()
-	if panel.has_method(&"fit_room"):
-		panel.call(&"fit_room", room(large))
-	apply_class(panel, room(large))
-	var tall: float = room(large).y
-	if panel.has_meta(SIZE_CLASS):
-		tall *= float(CLASSES[StringName(panel.get_meta(SIZE_CLASS))]["tall"])
-	fit_bodies(panel, tall)
-	var wanted: Vector2 = panel.get_combined_minimum_size()
+	# The room under the minimap's foot, the whole width; where the window is then too tall for it, the narrower and
+	# taller room left of the minimap (Hud.clear_of_map()), so that a window that narrows stands whole beside it.
+	var rooms: Array[Vector2] = [room(large)]
+	var beside: Vector2 = room_beside_map(large)
+	if beside.x > 0.0 and beside != rooms[0]:
+		rooms.append(beside)
+	var wanted: Vector2 = fit_to(panel, rooms[0])
 	var area: Rect2 = large_region(wanted) if large else region(wanted)
+	if rooms.size() > 1 and not fits(wanted, area):
+		var narrow: Vector2 = fit_to(panel, rooms[1])
+		var narrow_area: Rect2 = large_region(narrow) if large else region(narrow)
+		if fits(narrow, narrow_area):
+			wanted = narrow
+			area = narrow_area
+		else:
+			wanted = fit_to(panel, rooms[0])
 	var placed: Rect2 = window_rect(area, wanted, float(panel.get_meta(LIFT, 0.0)))
+	# A window taller than any room it has never runs under the loading line (Hud.window_floor()): it stands higher,
+	# over the menu's row up to the screen's top edge, where that keeps it off the minimap.
+	var floor_y: float = hud.window_floor() - Hud.MARGIN
+	if placed.end.y > floor_y:
+		var lifted := Rect2(Vector2(placed.position.x, maxf(floor_y - wanted.y, 0.0)), wanted)
+		if not lifted.intersects(hud.shown_map()):
+			placed = lifted
 	panel.position = placed.position
 	panel.size = placed.size
 
 ## Where a window of `wanted` size stands: Hud.dialog_region() where it fits there (above the log, or beside it); else
-## over the log, from the top to the bottom edge, still right of the room panel (the log may be covered, the room panel
-## never: the user, 2026-10-16).
+## over the log, from under the menu's row to the loading line (Hud.window_floor()), still right of the room panel (the
+## log may be covered, the room panel never: the user, 2026-10-16) and clear of the minimap (Hud.clear_of_map()).
 func region(wanted: Vector2) -> Rect2:
 	var area: Rect2 = hud.dialog_region(wanted)
 	if area.size.x >= wanted.x and area.size.y >= wanted.y:
@@ -258,7 +277,8 @@ func region(wanted: Vector2) -> Rect2:
 	for side: Control in hud.left_side:
 		if side.visible:
 			left_edge = maxf(left_edge, side.get_rect().end.x)
-	return Hud.sheet_region(hud.screen, hud.room_panel_rect(), left_edge, Hud.MARGIN, Rect2(), hud.shown_map(), wanted)
+	return Hud.sheet_region(Vector2(hud.screen.x, hud.window_floor()), hud.room_panel_rect(), left_edge, hud.window_top(), Rect2(),
+		hud.shown_map(), wanted)
 
 ## Gives `panel`'s scrolling bodies (HudStyle.scroll_body()) their content's height, then shortens them, alike, by what
 ## the window is taller than `tall` (FEAT.431), never below SHORTEST_BODY.
@@ -285,20 +305,43 @@ func large_region(wanted: Vector2) -> Rect2:
 	for side: Control in hud.left_side:
 		if side.visible:
 			left_edge = maxf(left_edge, side.get_rect().end.x)
-	var top: float = maxf(Hud.MARGIN, hud.menu.get_rect().end.y + 2.0)
+	var top: float = hud.window_top()
 	var log: Rect2 = hud.console.get_rect() if hud.console != null and hud.console.visible and hud.log_layer.visible else Rect2()
 	# The loading line's band along the bottom edge is no window's (guide 8.7).
-	var screen := Vector2(hud.screen.x, hud.screen.y - bottom_band())
+	var screen := Vector2(hud.screen.x, hud.window_floor())
 	var area: Rect2 = Hud.sheet_region(screen, Rect2(), left_edge, top, log, hud.shown_map(), wanted)
 	if area.size.x >= wanted.x and area.size.y >= wanted.y:
 		return area
-	return Hud.sheet_region(screen, Rect2(), left_edge, Hud.MARGIN, Rect2(), hud.shown_map(), wanted)
+	return Hud.sheet_region(screen, Rect2(), left_edge, top, Rect2(), hud.shown_map(), wanted)
 
 ## The most room a window has (FIX.739): region() for a window as large as the screen, the free area right of the room
 ## panel and any open left panel, from under the menu to the bottom edge, the log covered; at the large size
 ## (ADR 0194) large_region()'s, the room panel's width included.
 func room(large: bool = false) -> Vector2:
 	return (large_region(hud.screen) if large else region(hud.screen)).size
+
+## Fits `panel` to `room_now` (its fit_room(), its class's width, its bodies' height) and gives the size it wants.
+func fit_to(panel: Control, room_now: Vector2) -> Vector2:
+	if panel.has_method(&"fit_room"):
+		panel.call(&"fit_room", room_now)
+	apply_class(panel, room_now)
+	var tall: float = room_now.y
+	if panel.has_meta(SIZE_CLASS):
+		tall *= float(CLASSES[StringName(panel.get_meta(SIZE_CLASS))]["tall"])
+	fit_bodies(panel, tall)
+	return panel.get_combined_minimum_size()
+
+## Whether a window of `wanted` size stands whole in `area`.
+static func fits(wanted: Vector2, area: Rect2) -> bool:
+	return wanted.x <= area.size.x + 0.5 and wanted.y <= area.size.y + 0.5
+
+## The room left of the minimap, from under the menu to the loading line (Hud.clear_of_map()'s first choice), or
+## Vector2.ZERO where the minimap does not show.
+func room_beside_map(large: bool = false) -> Vector2:
+	if not hud.shown_map().has_area():
+		return Vector2.ZERO
+	var thin := Vector2(1.0, hud.screen.y)
+	return (large_region(thin) if large else region(thin)).size
 
 ## Whether `panel` stands at its large size (ADR 0194): the player's choice while it is open, else default_large().
 func is_large(panel: Control) -> bool:

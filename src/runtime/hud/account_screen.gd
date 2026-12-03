@@ -290,13 +290,11 @@ func _init() -> void:
 	column.add_child(create_problem)
 	HudStyle.window_button(create_cancel, "Cancel", &"", hide_create)
 	HudStyle.window_button(create_go, "Create character", &"primary", create_character)
-	# The foot (A1): Create character… apart at the left, Play [name] right.
+	# The foot (A1, guide 5.4): Create character… a secondary left of Play [name], the default, rightmost.
 	play_selected.name = "PlaySelected"
 	HudStyle.window_button(play_selected, "Play", &"primary", play_selection)
 	HudStyle.window_button(create_button, "Create character…", &"", show_create)
-	list_foot = HudStyle.window_foot([play_selected] as Array[Button])
-	list_foot.add_child(create_button)
-	list_foot.move_child(create_button, 0)
+	list_foot = HudStyle.window_foot([create_button, play_selected] as Array[Button])
 	column.add_child(list_foot)
 	create_foot = HudStyle.window_foot([create_cancel, create_go] as Array[Button])
 	create_foot.name = "CreateFoot"
@@ -742,17 +740,18 @@ func show_details() -> void:
 	var job: String = str(CLASSES.get(str(entry.get("class", "")), ""))
 	pane_sub.text = " · ".join(PackedStringArray([kind, job].filter(func(word: String) -> bool: return not word.is_empty())))
 	var stored: String = str(profile_of.call(selected)) if profile_of.is_valid() else ""
-	var gone_since: String = str(entry.get("delete", "")).strip_edges()
-	facts = HudStyle.fact_rows([
+	var rows: Array = [
 		["Level", known(class_word(entry))],
 		["Where", known(str(entry.get("area", "")))],
 		["Last on", known(str(entry.get("logon", "")))],
 		["Rent", known(str(entry.get("rent", "")))],
-		["Retired", "yes" if gone_since == "retired" else ("no" if gone_since in ["", "never"] else gone_since),
-			&"text_dim" if retired(entry) else &"text"],
-		["Profile", stored if not stored.is_empty() else "none yet (made on its first play)",
-			&"text" if not stored.is_empty() else &"text_dim"],
-	])
+		["Retired", "yes" if retired(entry) else "no", &"text_dim" if retired(entry) else &"text"],
+	]
+	if not deletion(entry).is_empty():
+		rows.append(["Deleted in", deletion(entry), &"warning"])
+	rows.append(["Profile", stored if not stored.is_empty() else "none yet (made on its first play)",
+		&"text" if not stored.is_empty() else &"text_dim"])
+	facts = HudStyle.fact_rows(rows)
 	details_pane.add_child(facts)
 	details_pane.move_child(facts, at)
 	HudStyle.window_type(facts)
@@ -774,10 +773,16 @@ func details_text() -> String:
 static func known(value: String) -> String:
 	return value.strip_edges() if not value.strip_edges().is_empty() else "—"
 
-## Whether MUME's Delete column says the character is retired (Q5).
+## Whether MUME's Delete column says the character is retired (Q5): the word "retired" itself. The column's other
+## words are "never" and how long until MUME deletes an idle character ("13 days", "11 mths"; the protocol spec's
+## `MMapper.Account.Chars`), which say nothing of retiring (deletion()); a character in the game is never retired.
 static func retired(entry: Dictionary) -> bool:
+	return not bool(entry.get("playing", false)) and str(entry.get("delete", "")).strip_edges().to_lower() == "retired"
+
+## How long until MUME deletes the idle character, as its Delete column says ("13 days"), else "" (never, retired).
+static func deletion(entry: Dictionary) -> String:
 	var word: String = str(entry.get("delete", "")).strip_edges()
-	return not word.is_empty() and word != "never"
+	return "" if word.to_lower() in ["", "never", "retired"] else word
 
 ## The Status column (A2, guide 9.4): empty for ready; "● in the game", "wait 4 min", "retired".
 func status_of(entry: Dictionary) -> String:

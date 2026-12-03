@@ -984,20 +984,35 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 ## Where the one sheet may stand (P7, FEAT.25): right of the room info panel, which no window covers (the user,
 ## 2026-10-16), and of any open left panel, under the menu. Above the log where the sheet fits there, else beside it
-## down to the bottom; left of the minimap where it fits there, else on to the right edge (the minimap stays above it,
-## on its own layer). `room` is the room panel's rect, `left_edge` where the open left panels end, `log` the log's
-## rect (empty where it is hidden), `wanted` the sheet's own size.
+## down to the bottom; clear of the minimap (clear_of_map()). `size` is the screen less the loading line's band
+## (window_floor()), `room` the room panel's rect, `left_edge` where the open left panels end, `log` the log's rect
+## (empty where it is hidden), `map` the minimap's (shown_map()), `wanted` the sheet's own size.
 static func sheet_region(size: Vector2, room: Rect2, left_edge: float, top: float, log: Rect2, map: Rect2, wanted: Vector2) -> Rect2:
 	var left: float = maxf(room.end.x if room.has_area() else 0.0, left_edge) + MARGIN
-	var right: float = map.position.x - MARGIN if map.has_area() else size.x - MARGIN
-	if right - left < wanted.x:
-		right = size.x - MARGIN
 	var bottom: float = (log.position.y if log.has_area() else size.y) - MARGIN
-	if bottom - top < wanted.y and log.has_area():
+	var area: Rect2 = clear_of_map(Rect2(left, top, maxf(size.x - MARGIN - left, 0.0), maxf(bottom - top, 0.0)), map, wanted.x)
+	if area.size.y < wanted.y and log.has_area():
 		# Too tall for the room above the log: beside it, down to the bottom edge.
 		left = maxf(left, log.end.x + MARGIN)
-		bottom = size.y - MARGIN
-	return Rect2(left, top, maxf(right - left, 0.0), maxf(bottom - top, 0.0))
+		area = clear_of_map(Rect2(left, top, maxf(size.x - MARGIN - left, 0.0), maxf(size.y - MARGIN - top, 0.0)), map, wanted.x)
+	return area
+
+## `area` kept clear of the minimap's corner `map` (the verdict of 2026-12-03: window heads and buttons stood on map
+## tiles) for a window `width` wide: left of the minimap where the window fits there, else from under the minimap's
+## foot, the whole width. The one rule every window region keeps (sheet_region(), full_dialog_region()).
+static func clear_of_map(area: Rect2, map: Rect2, width: float) -> Rect2:
+	if not map.has_area() or area.end.x <= map.position.x - MARGIN or area.position.y >= map.end.y + MARGIN:
+		return area
+	var beside: float = map.position.x - MARGIN - area.position.x
+	if beside >= width:
+		return Rect2(area.position, Vector2(beside, area.size.y))
+	var top: float = map.end.y + MARGIN
+	return Rect2(area.position.x, top, area.size.x, maxf(area.end.y - top, 0.0))
+
+## Where windows end at the bottom: the screen's bottom edge, or the loading line's top while it shows (its band,
+## WindowPlace.bottom_band(), before play and in play alike). Every window region stops here.
+func window_floor() -> float:
+	return screen.y - WindowPlace.bottom_band()
 
 func place_sheet() -> void:
 	if sheet == null:
@@ -1017,7 +1032,11 @@ func dialog_region(wanted: Vector2 = Vector2.ZERO) -> Rect2:
 		if panel.visible:
 			left_edge = maxf(left_edge, panel.get_rect().end.x)
 	var log: Rect2 = console.get_rect() if console != null and console.visible and log_layer.visible else Rect2()
-	return sheet_region(screen, room_panel_rect(), left_edge, maxf(MARGIN, menu.get_rect().end.y + 2.0), log, shown_map(), wanted)
+	return sheet_region(Vector2(screen.x, window_floor()), room_panel_rect(), left_edge, window_top(), log, shown_map(), wanted)
+
+## Where windows begin at the top: under the menu's row (the game time, the corner glyphs; FIX.452).
+func window_top() -> float:
+	return maxf(MARGIN, menu.get_rect().end.y + 2.0)
 
 ## The minimap's corner while it shows, else empty.
 func shown_map() -> Rect2:
@@ -1029,23 +1048,26 @@ func room_panel_rect() -> Rect2:
 
 ## Where a full-size dialog stands (FEAT.57's Log & Transcript settings): all of the free area, from the right of the
 ## room info panel and any open left panel (the room panel is never covered) and under the menu, to the right edge, down
-## to the top of the lower panels (lower_top). dialog_region() stays the sheet's.
-func full_dialog_region() -> Rect2:
+## to the top of the lower panels (lower_top) and the loading line (window_floor()). dialog_region() stays the sheet's.
+## `wanted`: a dialog of that size keeps clear of the minimap (clear_of_map(), the examine card); Vector2.ZERO, the whole
+## area (Log & Transcript, Settings, which the user wanted large).
+func full_dialog_region(wanted: Vector2 = Vector2.ZERO) -> Rect2:
 	var left: float = MARGIN
 	for panel: Control in left_side:
 		if panel.visible:
 			left = maxf(left, panel.get_rect().end.x + MARGIN)
 	if info.visible:
 		left = maxf(left, info.get_rect().end.x + MARGIN)
-	var top: float = maxf(MARGIN, menu.get_rect().end.y + 2.0)  # under the corner row's HIT-high glyphs (FIX.452)
-	return Rect2(left, top, maxf(screen.x - MARGIN - left, 0.0), maxf(lower_top - MARGIN - top, 0.0))
+	var top: float = window_top()
+	var area := Rect2(left, top, maxf(screen.x - MARGIN - left, 0.0), maxf(minf(lower_top, window_floor()) - MARGIN - top, 0.0))
+	return clear_of_map(area, shown_map(), wanted.x) if wanted.x > 0.0 else area
 
 ## Where the Settings window stands (SettingsWindow): full_dialog_region() taken down over the lower panels to the
 ## screen's bottom edge (the user, 2026-10-21: "make the setting dialog bigger vertically"; the Graphics tab had grown
-## to twelve rows). The room info panel is still never covered.
+## to twelve rows), above the loading line. The room info panel is still never covered.
 func settings_region() -> Rect2:
 	var area: Rect2 = full_dialog_region()
-	area.size.y = maxf(screen.y - MARGIN - area.position.y, 0.0)
+	area.size.y = maxf(window_floor() - MARGIN - area.position.y, 0.0)
 	return area
 
 ## Takes `panel` in as a page of the one sheet, called `title`, its tab placed by `order`; `open` opens it (its

@@ -46,6 +46,12 @@ ADR 0224-0227, decided by Fable 2026-12-03 while the user was away ("fable is de
 
 The user, to all six (Q1-Q6), as Fable decided them: "ok". ADRs 0224-0227 stand as written.
 
+Q4, amended by the user, 2026-12-03: "I actually was talking about one change previous review introduced - highlighting
+"default" or "agreeable" choice". The highlight liked is the standing mark on a dialog's default or agreeable choice
+(the primary's `focus` edge at rest, like the start window's "Play online"), not the hover; the hover stays as Fable
+decided. Every dialog with a default marks it through one helper, `HudStyle.set_role(button, &"primary")` (ADR 0227,
+"Amended by the user").
+
 ### The questions as asked
 
 Decided by Fable while you were away; each can be overturned:

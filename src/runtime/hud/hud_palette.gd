@@ -245,6 +245,9 @@ func _write_base_controls(theme: Theme) -> void:
 	_box(theme, &"normal", PRIMARY_VARIATION, colour(&"button"), focus, 1, 4, 8.0, 3.0)
 	# Its hover brightens the standing edge to `title`, so the highlight still shows on it (guide 5.1).
 	_box(theme, &"hover", PRIMARY_VARIATION, colour(&"button_hover"), title, 1, 4, 8.0, 3.0)
+	# The default mark (ADR 0227, amended by the user 2026-12-03): a disabled default keeps its edge at half strength,
+	# so the dialog's default still reads while it waits for its input.
+	_box(theme, &"disabled", PRIMARY_VARIATION, Color(colour(&"button"), colour(&"button").a * 0.5), Color(focus, focus.a * 0.5), 1, 4, 8.0, 3.0)
 	theme.set_type_variation(DANGER_VARIATION, &"Button")
 	var danger: Color = colour(&"danger")
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:

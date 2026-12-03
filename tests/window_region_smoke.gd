@@ -4,7 +4,8 @@ extends "res://tests/test_support.gd"
 # Every in-game window stands clear of the room info panel (FIX.451; the user, 2026-10-16 and 2026-11-12: only the
 # large map (M) covers it), synthetic, no map:
 #   - WindowPlace.window_rect() over a grid of window sizes, at 1280x800 and 1920x1080, with the room panel and the log shown
-#     or hidden: never over the room panel, never left of or above its region, inside the screen where it fits;
+#     or hidden: never over the room panel or the minimap (Hud.clear_of_map()), never left of or above its region, inside
+#     the screen where it fits;
 #   - every window: a script that takes its ground from HudStyle.window_ground() (the mark of a window, FEAT.232), or
 #     extends one, is made, taken in by Hud.add_popup() and shown at both sizes; its rect never meets the room
 #     panel's, and stays on the screen;
@@ -77,7 +78,9 @@ func run() -> void:
 							bad.append("%s left of or above its region at %s" % [wanted, screen])
 						elif fits and not Rect2(Vector2.ZERO, size).encloses(placed):
 							bad.append("%s off the screen at %s though it fits" % [wanted, screen])
-	check(bad.is_empty(), "window_rect() keeps every size clear of the room panel, in its region, on the screen: %s" % [bad.slice(0, 6)])
+						elif placed.intersects(map):
+							bad.append("%s on the minimap at %s" % [wanted, screen])
+	check(bad.is_empty(), "window_rect() keeps every size clear of the room panel and the minimap, in its region, on the screen: %s" % [bad.slice(0, 6)])
 	# beside_rect(), for the windows that stand beside the card: never over it, whatever the card's width and place.
 	var beside_bad: Array[String] = []
 	for screen: Vector2i in SIZES:

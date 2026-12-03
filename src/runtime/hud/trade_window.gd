@@ -3,8 +3,8 @@ extends PanelContainer
 # What the shop, guild, inn and trophies windows share (docs/current/session-and-protocol.md, "The protocol"):
 # the window frame (HudStyle.window_head(): a title and the "×"), small HudStyle text, and at the bottom
 # the keeper's last words, then the window's foot (HudStyle.window_foot(), docs/current/ui-style.md 8.1): the status
-# line for the request this window made at its left, with Cancel while MMapper runs it, the window's buttons at its
-# right, the primary rightmost (add_footer()). Each window names its size class (WindowPlace.fit(), guide 8.2). The
+# line for the request this window made at its left; at its right Cancel while MMapper runs it, then the window's
+# buttons, the primary rightmost (add_footer()). Each window names its size class (WindowPlace.fit(), guide 8.2). The
 # status line is an ActionReceipt (FEAT.433), and a window may stand a receipt of its own beside an action
 # (add_receipt(): the shop's Buy and Sell, the inn's foot): a request's pending, done, quote, partial or refused state
 # goes to its action's receipt, else to the status line; every asking button waits while one is pending. A window asks
@@ -39,7 +39,7 @@ var words_reserved: bool = false
 ## The ids of the requests this window made.
 var mine: Dictionary = {}
 var _asking: bool = false
-## The window's foot (add_footer()): the status line and Cancel at the left, the window's buttons at the right.
+## The window's foot (add_footer()): the status line at the left, Cancel and the window's buttons at the right.
 var foot: HBoxContainer = null
 
 func _init() -> void:
@@ -51,8 +51,8 @@ func _init() -> void:
 	head_row = HudStyle.window_head(title, func() -> void: closed.emit(), [], close_button)
 	column.add_child(head_row)
 
-## Adds the keeper's words and the window's foot under what the window put in `column`: the status line and Cancel at
-## the foot's left, then `left` (a receipt or a field of the window's own), then `buttons` right-aligned, the primary
+## Adds the keeper's words and the window's foot under what the window put in `column`: the status line at the foot's
+## left, then `left` (a receipt or a field of the window's own), then Cancel and `buttons` right-aligned, the primary
 ## last (HudStyle.window_foot(), guide 5.4 and 8.1). The one foot of every trade window.
 func add_footer(buttons: Array[Button] = [], left: Array[Control] = []) -> HBoxContainer:
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -68,13 +68,16 @@ func add_footer(buttons: Array[Button] = [], left: Array[Control] = []) -> HBoxC
 	cancel_button.pressed.connect(func() -> void:
 		if state != null and not state.current.is_empty() and mine.has(state.current):
 			state.cancel(state.current))
-	var parts: Array[Control] = [status, cancel_button]
+	var parts: Array[Control] = [status]
 	parts.append_array(left)
 	var at: int = 0
 	for part: Control in parts:
 		foot.add_child(part)
 		foot.move_child(part, at)
 		at += 1
+	# Cancel is a dismiss: right of the gap, left of the window's buttons (guide 5.4), never apart at the left.
+	foot.add_child(cancel_button)
+	foot.move_child(cancel_button, foot.get_node("Gap").get_index() + 1)
 	return foot
 
 func bind(trade_state: TradeState) -> void:

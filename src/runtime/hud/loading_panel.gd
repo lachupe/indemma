@@ -8,9 +8,11 @@ extends PanelContainer
 #   [Starting Indemma · 59 %] [the bar, expanding] [Compiling shaders · 206 / 348, dim] [114 s] [Details]
 #
 # Before a character is in, the line runs along the very bottom edge of the screen, full width less MARGIN either side,
-# LINE high; it is not a window and never stands over one: it reports its band (WindowPlace.set_bottom_band()) and the
-# windows before play stand above it. In play (the "Settling · you can move" part, the action bar showing) the same line,
-# at most IN_PLAY_WIDTH wide, stands over the action block, reporting no band (Fable's answer to Q6). Once the run has
+# LINE high. In play (the "Settling · you can move" part, the action bar showing) the same line, at most IN_PLAY_WIDTH
+# wide, stands over the action block (Fable's answer to Q6), never over the bar or the lower right. Which of the two
+# is in_play()'s one decision, taken again at every placing (each tick, each HUD layout, the action block showing or
+# hiding). It is not a window and never stands over one: in both forms it reports its band, from its top to the bottom
+# edge (WindowPlace.set_bottom_band()), and every window region stops above it (Hud.window_floor()). Once the run has
 # settled it says "Ready in ..." and goes LINGER seconds later, unless its details are open.
 #
 # Why a step is slow is never on the line: after SLOW_STEP_MS of one step its words gain "· first start only", the one
@@ -41,7 +43,14 @@ var monitor: StartupMonitor
 var beside_of: Control
 ## What the line stands above in play: the action bar's row, Target and Door lines included (set by MapExplorer). While
 ## it shows, a character is in and the line stands over it; while not, the line runs along the bottom edge.
-var above_of: Control
+var above_of: Control:
+	set(value):
+		if above_of != null and above_of.visibility_changed.is_connected(place):
+			above_of.visibility_changed.disconnect(place)
+		above_of = value
+		if above_of != null:
+			above_of.visibility_changed.connect(place)
+			place()
 ## How long the last line stays after the run settled; a test shortens it.
 var linger: float = LINGER
 var row := HBoxContainer.new()
@@ -66,6 +75,8 @@ var _since_settled: float = -1.0
 ## The most the bar has shown in this run, which it never goes back from, and the run it belongs to.
 var _shown: float = 0.0
 var _shown_run: String = ""
+## The title's fixed width (fix_title_width()).
+var _title_width: float = 0.0
 
 func _init() -> void:
 	name = "LoadingPanel"
@@ -169,6 +180,10 @@ func bind(source: StartupMonitor) -> void:
 func _ready() -> void:
 	get_viewport().size_changed.connect(place)
 	visibility_changed.connect(place)
+	var board: Hud = WindowPlace.hud_of(self)
+	if board != null and not board.laid_out.is_connected(place):
+		# The action block moves at every layout; the line follows it.
+		board.laid_out.connect(place)
 	place()
 	set_process(visible)
 
@@ -178,6 +193,10 @@ func _exit_tree() -> void:
 func _process(delta: float) -> void:
 	if monitor == null:
 		return
+	_tick += delta
+	var ticked: bool = _tick >= TICK
+	if ticked:
+		_tick = 0.0
 	if _since_settled >= 0.0:
 		_since_settled += delta
 		if gone():
@@ -185,10 +204,11 @@ func _process(delta: float) -> void:
 			# Nothing to tick until the next run (a map loaded again): its start_run() makes the monitor emit
 			# `changed`, and refresh() wakes the panel. Measured on an Intel iGPU, 0.25-0.33 ms a frame for nothing.
 			set_process(false)
+		elif ticked:
+			# "Ready" lingers while a character comes in: its form follows (the verdict of 2026-12-03, in-game.png).
+			place()
 		return
-	_tick += delta
-	if visible and _tick >= TICK:
-		_tick = 0.0
+	if visible and ticked:
 		refresh()
 
 ## Opens or closes the Details window.
@@ -294,8 +314,10 @@ func gone() -> bool:
 func in_play() -> bool:
 	return above_of != null and above_of.is_visible_in_tree()
 
-## Before play, along the bottom edge, full width less MARGIN either side, reporting its band; in play, at most
-## IN_PLAY_WIDTH wide, centred over the action block, no band. The Details window in the middle above the band.
+## Before play, along the bottom edge, full width less MARGIN either side; in play, at most IN_PLAY_WIDTH wide,
+## centred over the action block. In both, its band to the windows (WindowPlace.set_bottom_band()): the screen's height
+## less its top, so that no window lies under it; a change places the HUD's windows again. The Details window in the
+## middle above the band.
 func place() -> void:
 	if not is_inside_tree():
 		return
@@ -303,14 +325,23 @@ func place() -> void:
 	fix_title_width()
 	var floor_y: float = screen.y
 	var width: float = screen.x - 2.0 * MARGIN
-	if in_play():
+	var playing: bool = in_play()
+	if playing:
 		width = minf(IN_PLAY_WIDTH, width)
 		floor_y = minf(floor_y, above_of.get_global_rect().position.y)
+	# In play the title takes its words' own width, not its widest words', so the line holds IN_PLAY_WIDTH.
+	title.custom_minimum_size.x = 0.0 if playing else _title_width
 	custom_minimum_size.x = maxf(width, 0.0)
 	reset_size()
 	var height: float = get_combined_minimum_size().y
 	position = Vector2(roundf((screen.x - size.x) * 0.5), roundf(maxf(0.0, floor_y - MARGIN - height)))
-	WindowPlace.set_bottom_band(height + MARGIN if visible and not in_play() else 0.0)
+	var band: float = screen.y - position.y if visible else 0.0
+	if not is_equal_approx(band, WindowPlace.bottom_band()):
+		WindowPlace.set_bottom_band(band)
+		var board: Hud = WindowPlace.hud_of(self)
+		if board != null:
+			board.windows.place_all.call_deferred()
+			board.place_sheet.call_deferred()
 	if details.visible:
 		details.reset_size()
 		var wanted: Vector2 = details.get_combined_minimum_size()
@@ -318,13 +349,14 @@ func place() -> void:
 		details.size = wanted
 		details.position = ((room - wanted) * 0.5).max(Vector2.ZERO).round()
 
-## The title's width, fixed at its widest words (TITLES) so that the bar does not move as the percent grows.
+## The title's width, fixed at its widest words (TITLES) so that the bar does not move as the percent grows (before
+## play; place()).
 func fix_title_width() -> void:
 	var font: Font = title.get_theme_font(&"font")
-	if font == null or title.custom_minimum_size.x > 0.0:
+	if font == null or _title_width > 0.0:
 		return
 	var size_of: int = title.get_theme_font_size(&"font_size")
 	var widest: float = 0.0
 	for words: String in TITLES:
 		widest = maxf(widest, font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size_of).x)
-	title.custom_minimum_size.x = ceilf(widest)
+	_title_width = ceilf(widest)

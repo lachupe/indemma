@@ -19,6 +19,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/account_screen_smoke.gd
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
+const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
 
 const CHARS: Dictionary = {"account": "dmitry", "chars": [
 	{"name": "Porien", "lvl": "Mc", "logon": "8 days", "playing": false, "area": "Valinor", "rent": "free", "delete": "never"},
@@ -182,6 +183,17 @@ func run() -> void:
 	link.feed([["MMapper.Account.Menu", MENU]])
 	await settle()
 	check(sent_count("list") == 1, "and not again when the state repeats")
+
+	# -- Retired is MUME's own word (the verdict of 2026-12-03: "13 days", the time until MUME deletes an idle
+	# character, read as retired), a mixed list --
+	var mixed: Array[Dictionary] = [{"name": "Never", "delete": "never"}, {"name": "Gone", "delete": "retired"},
+		{"name": "Idle", "delete": "13 days"}, {"name": "Months", "delete": "11 mths"}, {"name": "Blank"},
+		{"name": "Playing", "delete": "retired", "playing": true}, {"name": "Upper", "delete": " Retired "}]
+	var marked: Array = mixed.filter(func(entry: Dictionary) -> bool: return AccountScreenScript.retired(entry)) \
+		.map(func(entry: Dictionary) -> String: return str(entry["name"]))
+	check(marked == ["Gone", "Upper"], "only MUME's \"retired\" reads retired, never a time or a character in the game: %s" % [marked])
+	check(AccountScreenScript.deletion(mixed[2]) == "13 days" and AccountScreenScript.deletion(mixed[0]).is_empty()
+		and AccountScreenScript.deletion(mixed[1]).is_empty(), "a time in the Delete column is when MUME deletes the idle character")
 
 	# -- The rows --
 	link.feed([["MMapper.Account.Chars", CHARS]])
