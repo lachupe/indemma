@@ -1634,27 +1634,25 @@
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
    "owner": "src/shared/map/map_presentation.gd:waterfront_deck",
-   "record": "data/overlays/readings_place.json; data/overlays/readings.json; shipped to the bake as `decks` (planned, bake/steps/bake_facts.gd)",
+   "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/frame_land.py with_decks())",
    "readers": [
+    "bake/water_verdict.py",
     "bake/water_bake.py",
     "bake/dock_water.py",
-    "bake/frame_land.py"
+    "bake/frame_land.py",
+    "tools/two_surfaces_census.py"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "DOCK_WORDS",
      "paths": [
-      "bake/*.py"
+      "bake/*.py",
+      "tools/*.py"
      ],
      "allow": [],
-     "known": [
-      "bake/dock_water.py",
-      "bake/frame_land.py",
-      "bake/water_bake.py",
-      "bake/water_verdict.py"
-     ],
-     "removed_by": "FIX.807 (the bake reads the shipped decks, not the name regex)"
+     "known": [],
+     "removed_by": "FIX.807 (removed: the bake reads the shipped decks through water_verdict.is_deck())"
     },
     {
      "pattern": "DECK_OVER_WATER\\s*=",
@@ -1663,18 +1661,20 @@
       "src/shared/**/*.gd"
      ],
      "allow": [
-      "src/shared/map/land_codecs.gd"
-     ],
-     "known": [
+      "src/shared/map/land_codecs.gd",
       "bake/land_codecs.py"
      ],
-     "removed_by": "FIX.807 (land_codecs.py may stay if a parity test holds it)"
+     "known": [],
+     "removed_by": "FIX.807 (bake/land_codecs.py is the source; tools/gen_land_codecs.py writes the .gd and tests/test_land_codecs.py holds it)"
     }
    ],
-   "guards": [],
-   "drawn_check": "",
+   "guards": [
+    "tests/test_deck_owner.py",
+    "tests/test_land_codecs.py"
+   ],
+   "drawn_check": "tests/test_deck_owner.py Shipped (every dock and pier deck in the baked water.json is a room the client draws as a deck)",
    "ticket": "FIX.807",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "tree.size",

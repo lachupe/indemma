@@ -124,6 +124,13 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 	for id: String in surface_ids:
 		if layout.house_floor(id):
 			house_floors[id] = str(catalogue.house_floors[id])
+	# The rooms drawn as a deck over water (MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807): {map id: the
+	# waterfront's kind}. The bake reads this (bake/fine.py attach_deck_fronts(), water_verdict.is_deck()), never a name's words.
+	var deck_fronts: Dictionary = {}
+	for id: String in catalogue.rooms:
+		var front: Dictionary = MapPresentation.waterfront_deck(catalogue, overlay, id, layout)
+		if not front.is_empty():
+			deck_fronts[id] = str(front.get("kind", ""))
 	var cells_of: Dictionary = {}
 	for id: String in catalogue.rooms:
 		var cell: Vector3i = layout.cell_of(id)
@@ -131,7 +138,8 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 	return {"schema": 1, "map": map_path.get_file(), "surface_ids": surface_ids, "land": land, "under": under,
 		"decks": decks, "bridges": bridges, "afloat": afloat, "over_by_hand": over, "deathtraps": deathtraps, "fall_cells": falls,
 		"death_kinds": death_kinds(layout, catalogue), "sea_rooms": sea_rooms, "waded": waded, "natural": natural_places(catalogue),
-		"frames": frames, "spaces": spaces, "cells": cells_of, "house_floors": house_floors}
+		"frames": frames, "spaces": spaces, "cells": cells_of, "house_floors": house_floors,
+		"deck_fronts": deck_fronts}
 
 
 ## The natural places of the map as the client finds them (PlaceFloor, the one owner of the rule, BAKE.5): {map id: the terrain

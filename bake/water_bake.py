@@ -685,12 +685,12 @@ def plan(C, h, say):
         for direction, targets, flags in C.rooms[i]["exits"]:
             if "FLOW" in flags and direction in DIRS:
                 reaches[reach_of[i]]["flow"] = reaches[reach_of[i]]["flow"] + np.array(DIRS[direction], float)
-    # docks and piers beside the water (by their words): their footprint is the water of the highest reach beside them (its body reaches
+    # docks and piers beside the water (the client's decks, water_verdict.is_deck()): their footprint is the water of the highest reach beside them (its body reaches
     # over the dock's rect and half into the room of water it touches), the land under it the shore and the bed; the deck stands over it
     docks = {}
     body_of_reach = {b["reach"]: b for b in bodies}
     for rid, r in C.rooms.items():
-        if rid in rooms or not water_verdict.DOCK_WORDS.search(r.get("name", "")) or rid not in C.plate_by_id:
+        if rid in rooms or not water_verdict.is_deck(r) or rid not in C.plate_by_id:
             continue
         beside = [j for j in C.index.near(r["cx"], r["cy"], 1) if j in rooms and side_touch(r["rect"], rooms[j]["rect"])]
         if not beside:
@@ -779,7 +779,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print):
     shut = water_verdict.shut_sides(rooms_all, inputs.get("open_sides"))
     opens = [(tuple(rooms_all[rid]["rect"]), side, bool(reaches[reach_of[rid]].get("sea"))) for rid, side in shut
              if rid in water and side in OS.SIDES]
-    docks = {rid: r for rid, r in rooms_all.items() if rid not in water and water_verdict.DOCK_WORDS.search(r.get("name", ""))}
+    docks = {rid: r for rid, r in rooms_all.items() if rid not in water and water_verdict.is_deck(r)}
     zones = water_verdict.closed_sides(water, {rid for rid in water if reaches[reach_of[rid]].get("sea")}, bridges, docks, shut, water_ends.open_end_facts(rooms_all, traps, bridges, inputs))
     for z in zones:
         z["reach"] = reach_of[z["room"]]
@@ -1592,6 +1592,8 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
             "bodies": {i: C.rooms[i]["water_body"] for i in sorted(reach_of, key=lambda q: int(q) if str(q).isdigit() else 0)
                        if not str(i).startswith("b") and i in C.rooms and C.rooms[i].get("water_body") is not None},
             "vessels": sorted((p["id"] for p in C.plates if afloat(C, p, P["rooms"])), key=int),
+            # every room the client draws as a deck over water (bake_facts.gd `deck_fronts`, FIX.807): frame_land reads it (with_decks())
+            "deck_fronts": dict(getattr(C, "deck_fronts", None) or {}),
             "decks": decks, "docks": [{"room": rid, **{k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in d.items() if k_ != "rect"}}
                                       for rid, d in sorted(docks.items(), key=lambda kv: int(kv[0]))],
             "courses": course_reports, "stats": dict(stats), "checks": checks,

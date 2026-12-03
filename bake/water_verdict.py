@@ -26,7 +26,6 @@ from __future__ import annotations
 import json
 import math
 import os
-import re
 import sys
 
 import numpy as np
@@ -490,7 +489,15 @@ def listed_sides(doc):
 ## Rooms of water this far apart (cells) along a side are one water; a bridge or dock this far off a side lies across it.
 WATER_GAP = 0.25
 BRIDGE_GAP = 0.5
-DOCK_WORDS = re.compile(r"\b(docks?|piers?|jett(?:y|ies)|wharf|wharves|landings?)\b", re.I)
+
+
+def is_deck(room):
+    """Whether `room` (a room record of the bake: surface_io's map entry, surface_plates.make_rooms()'s, a frame's facts) is drawn as a deck
+    over water: the client's MapPresentation.waterfront_deck() (room.deck's one owner, FIX.807), shipped by bake_facts.gd as `deck_fronts` and
+    put on the room as `deck_front` (fine.attach_deck_fronts(), frame_land.with_decks()). Never a name's words: a wharf the game draws as a
+    stone quay is no deck, a landing indoors keeps its walls, and a room the reading calls a landing is one whatever its name."""
+    return bool((room or {}).get("deck_front"))
+
 LETTER_SIDE = vocab.names(4)        # the compass letter of a plate pair (planes_faces.shared_side) -> the side's name
 
 

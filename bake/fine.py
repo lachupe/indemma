@@ -381,6 +381,23 @@ def attach_natural(rooms, settle_path):
     return count
 
 
+def attach_deck_fronts(rooms, settle_path):
+    """Put the client's deck rooms (bake_facts.gd's `deck_fronts`: MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807)
+    on `rooms` as each room's `deck_front` (the waterfront's kind: pier, jetty, dock, landing, vessel). Returns how many; 0 without a settle
+    file or with one made before the key (no room is then a deck: the bake never reads a name's words for it)."""
+    if not settle_path:
+        return 0
+    import json
+    with open(settle_path) as handle:
+        fronts = json.load(handle).get("deck_fronts") or {}
+    count = 0
+    for room_id, kind in fronts.items():
+        if str(room_id) in rooms:
+            rooms[str(room_id)]["deck_front"] = str(kind)
+            count += 1
+    return count
+
+
 def attach_house_floors(rooms, settle_path):
     """Put the client's house floors (bake_facts.gd's `house_floors`: MapLayout.house_floor(), FIX.668) on `rooms` as each room's
     `house_model` (the model's path): the surface levels a pad under the model there in the land's own surface (bake/house_pads.py).

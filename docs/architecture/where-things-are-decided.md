@@ -94,7 +94,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | how many pixels a word, icon or marker takes at a distance and zoom (S4; S10's exit words range, room_exits.gd and far_ways.gd, belongs here) (`label.screen_size`) | game runtime | `src/runtime/bodies/label_kinds.gd:pixels_per_unit` | 7 | open (FIX.809) |
 | where a mob or person stands on a room's floor, and a keeper at its counter (S6) (`figure.spot`) | game runtime | `src/runtime/world/room_occupants_floor.gd:clear_floor` | 2 | open (FIX.806) |
 | what between the camera and the figure is cleared, and how wide (S7) (`sight.in_the_way`) | game runtime | `src/runtime/ground/sight_cone.gd` | 2 | open (FIX.808) |
-| whether a room is a deck over water and its deck's height (S8) (`room.deck`) | 2 found layer | `src/shared/map/map_presentation.gd:waterfront_deck` | 5 | open (FIX.807) |
+| whether a room is a deck over water and its deck's height (S8) (`room.deck`) | 2 found layer | `src/shared/map/map_presentation.gd:waterfront_deck` | none | settled (FIX.807) |
 | how tall a tree is drawn, by where it grows: room, wood, side band, lone (S9) (`tree.size`) | game runtime | `planned: one table per growth class beside NatureKit's catalogue` | 7 | open (FIX.810; FIX.798) |
 | what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), and the cut kit that dresses it (`room.masonry`) | overlay resolve | `src/shared/map/masonry_rule.gd:of` | none | open (FIX.803) |
 | how small a building is drawn far off or zoomed out (it follows the trees) (`building.far_size`) | 6 game | `src/runtime/rooms/distance_dial.gd:size_far` | none | settled (FIX.797 slice 3) |
