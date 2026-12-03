@@ -86,7 +86,10 @@ static func read(root: String) -> ReleaseManifest:
 
 static func parse(text: String, where: String = "manifest") -> ReleaseManifest:
 	var manifest := ReleaseManifest.new()
-	var parsed: Variant = JSON.parse_string(text)
+	# A JSON instance (ADR 0223): a manifest from the network that does not parse is a problem named here, never an
+	# engine error (JSON.parse_string() prints one).
+	var json := JSON.new()
+	var parsed: Variant = json.data if json.parse(text) == OK else null
 	if not parsed is Dictionary:
 		manifest.problems.append("%s: not a JSON object" % where)
 		return manifest

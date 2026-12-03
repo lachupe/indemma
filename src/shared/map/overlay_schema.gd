@@ -746,6 +746,11 @@ static func valid_portals(value: Variant) -> bool:
 				"own":
 					if not given is bool:
 						return false
+				"claim":
+					# the `size` is the layout's claim on the land only, a rule's (tools/house_spaces.py), never the drawn box: the bake's
+					# near rule sizes the model (bake/building_size.py, FIX.797 slice 2); a person's size has no claim and is drawn
+					if not (given is bool and given and said.has("size")):
+						return false
 				"look":
 					if not given in PORTAL_LOOKS:
 						return false

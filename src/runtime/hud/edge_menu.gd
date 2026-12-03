@@ -6,7 +6,8 @@ extends HBoxContainer
 # in the prompt field (Find a room…) and the game-menu button in the very corner, which opens the Game menu: Settings…,
 # Keys and mouse…, Log off…, Quit, and the Developer submenu while Developer is on. The corner was chosen because it
 # covers neither the room info panel (under the player's frame, top left) nor the minimap (under this row), stays
-# whether the HUD panels are shown or not, and is the one corner the large map leaves free.
+# whether the HUD panels are shown or not, and is the one corner the large map leaves free. Left of them stand the room
+# grid's toggle and the report flag (FEAT.463), which files a map request as `#createticket` does.
 #
 # What the menus hold is not said here: features register their entries in `registry` (MenuRegistry;
 # docs/current/hud-and-input.md, "Menus and the menu registry" has the tree), and every top-level path of it gets a drop-down drawn from it, again whenever
@@ -32,6 +33,11 @@ var bindings: InputBindings = null
 var menu_button := GlyphButton.new()
 var search_button := GlyphButton.new()
 var grid_button := GlyphButton.new()
+## The report flag (FEAT.463; the user, 2026-12-02: "Just add a button in the menu up there on the right side"): left of
+## the others, it runs the registry's `project.report` (CommandRunner.ask_ticket(): what is wrong, then `#createticket`).
+var report_button := GlyphButton.new()
+## The tooltip of the report flag.
+const REPORT_TIP: String = "Report a map problem here (same as #createticket)"
 ## Kept for whoever asks (MapExplorer.update_status()): the room's ids and the last notice. No bar shows it any more.
 var status_text: String = ""
 
@@ -40,6 +46,8 @@ var status_text: String = ""
 signal popup_key(event: InputEvent, popup: PopupMenu)
 ## The magnifier was pressed.
 signal search_pressed
+## The report flag was pressed.
+signal report_pressed
 
 ## Per top-level path: its drop-down, kept between redraws (the Game menu's is the corner button's).
 var _menus: Dictionary[String, PopupMenu] = {}
@@ -58,6 +66,11 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 2)
 	alignment = BoxContainer.ALIGNMENT_END
+	report_button.name = "ReportButton"
+	report_button.glyph = &"flag"
+	report_button.tooltip_text = REPORT_TIP
+	report_button.pressed.connect(func() -> void: report_pressed.emit())
+	add_child(report_button)
 	grid_button.name = "GridButton"
 	grid_button.glyph = &"grid"
 	grid_button.pressed.connect(press_grid)
@@ -307,8 +320,9 @@ func _process(_delta: float) -> void:
 	if _dirty and not any_popup_open():
 		rebuild()
 
-## A small drawn button, muted, the accent under the pointer: the game menu's three lines, the magnifier or the room grid's hash (lit while the grid is on). Drawn
-## rather than a glyph, which the font may not have (as GearButton). A click only; no key, no tooltip.
+## A small drawn button, muted, the accent under the pointer: the game menu's three lines, the magnifier, the room grid's
+## hash (lit while the grid is on) or the report flag. Drawn rather than a glyph, which the font may not have (as
+## GearButton). A click only; no key. Only the report flag has a tooltip.
 class GlyphButton extends Button:
 	var glyph: StringName = &"menu"
 	## A toggle's state: drawn in the accent on a faint ground while on.
@@ -338,6 +352,15 @@ class GlyphButton extends Button:
 			for step: float in [-0.33, 0.33]:
 				draw_line(centre + Vector2(step * half * 2.0, -half * 0.8), centre + Vector2(step * half * 2.0, half * 0.8), colour, 1.6, true)
 				draw_line(centre + Vector2(-half * 0.8, step * half * 2.0), centre + Vector2(half * 0.8, step * half * 2.0), colour, 1.6, true)
+			return
+		if glyph == &"flag":
+			# A pole and a pennant: report a problem here.
+			var foot: Vector2 = centre + Vector2(-half * 0.55, half * 0.9)
+			var head: Vector2 = centre + Vector2(-half * 0.55, -half * 0.9)
+			draw_line(foot, head, colour, 1.6, true)
+			var cloth: PackedVector2Array = [head, head + Vector2(half * 1.3, half * 0.35), head + Vector2(0.0, half * 0.8)]
+			draw_colored_polygon(cloth, Color(colour, 0.55))
+			draw_polyline(cloth + PackedVector2Array([head]), colour, 1.4, true)
 			return
 		if glyph == &"search":
 			var lens: Vector2 = centre + Vector2(-half * 0.18, -half * 0.18)

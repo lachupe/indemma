@@ -108,6 +108,8 @@ var figure_camera := Camera3D.new()
 var figure: EntityView = null
 var figure_model: String = ""
 var _belt_count: int = 0
+## What the cells were last placed for (the doll's size and the belt's cells): place_cells() runs once per real change.
+var _placed_for: Array = []
 ## upright_angle()'s answers by picture, so that each is measured once.
 var _uprights: Dictionary = {}
 
@@ -279,7 +281,13 @@ func centre_of(found: Control) -> Vector2:
 			return spec[2]
 	return Vector2.ZERO
 
+## Places the cells, the figure and the both-Hands target for the doll's size; nothing again for the same size and
+## belt (FIX.818: each placing queues a redraw and a minimum update per cell, which multiplied a layout loop).
 func place_cells() -> void:
+	var placing: Array = [size, custom_minimum_size, _belt_count]
+	if placing == _placed_for:
+		return
+	_placed_for = placing
 	var scale: float = design_scale()
 	figure_frame.position = to_doll(FIGURE_RECT.position)
 	figure_frame.size = FIGURE_RECT.size * scale

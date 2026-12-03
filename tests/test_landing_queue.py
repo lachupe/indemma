@@ -35,6 +35,13 @@ class LandingQueue(unittest.TestCase):
         self.run_tool("add", "m2", "--changelog-file=/x/c.md", "fix/b", "feat/c")
         self.assertEqual(self.queue.read_text(), "m1 --changelog-file=/x/c.md fix/a fix/b feat/c\n")
 
+    def test_a_resume_line_keeps_its_branches_when_the_queue_is_written_back(self):
+        # 2026-12-03: "--resume doors fix/way-object2-794" became "--resume doors" after an add, and the resume never merged
+        # the branch's fix
+        self.queue.write_text("--resume doors fix/way-object2-794\n")
+        self.run_tool("add", "w9", "fix/a")
+        self.assertEqual(self.queue.read_text().splitlines(), ["--resume doors fix/way-object2-794", "w9 fix/a"])
+
     def test_alone_lines_stay_apart(self):
         self.run_tool("add", "m1", "fix/a")
         self.run_tool("add", "risky", "--alone", "feat/big")
