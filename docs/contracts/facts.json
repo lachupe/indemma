@@ -1868,6 +1868,41 @@
    "state": "settled"
   },
   {
+   "id": "room.lying_things",
+   "sees": "what lies on the floor of the body's room: the room panel's things, the inventory's Ground drawer and the pile, changed at once by a get or drop MUME confirms",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/room_contents.gd:apply_item_event",
+   "record": "",
+   "readers": [
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/session/ground_items.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ground_items\\.(insert|remove_at|append|assign)\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/inventory.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.845 (the Ground list is made only from RoomContents' objects, in refresh_room_ground())"
+    }
+   ],
+   "guards": [
+    "tests/room_panel_ground_smoke.gd",
+    "tests/inventory_actions_smoke.gd"
+   ],
+   "drawn_check": "tests/room_panel_ground_smoke.gd (the room panel's drawn things list and the Ground drawer's toggle read after MUME's get and drop replies, same frame)",
+   "ticket": "FIX.845",
+   "state": "settled"
+  },
+  {
    "id": "view.text",
    "sees": "a text MUME sent to its viewer (MMapper.View.Text: `view <n>` at a board, `help -v`, a book, a mail): whole in the Transcript under its title, once, in the order it came; FEAT.467's reader opens it from the same signal (FIX.847)",
    "stage": "game runtime",

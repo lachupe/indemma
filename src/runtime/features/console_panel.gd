@@ -78,6 +78,9 @@ class TabView:
 	## How many paragraphs each whole line shown takes in the label, first line first: one, and one
 	## more for every newline inside it, which a copy in a sorted tab or a notice can carry.
 	var paragraphs: PackedInt32Array = []
+	## The sum of `paragraphs`, kept beside it so that a chunk of output does not add up the whole scrollback again:
+	## under a flood (FEAT.481) that sum, a thousand lines on every chunk, was most of the chunk's cost.
+	var total: int = 0
 	## True once lines have been added to or taken from the label since its text was last set. The
 	## label's text then no longer says what it shows, and setting the same text again would not
 	## bring it back.
@@ -1048,8 +1051,10 @@ func render_all(view: TabView) -> void:
 	view.to = view.from + lines.size()
 	view.pending = pending
 	view.paragraphs.clear()
+	view.total = 0
 	for line: String in lines:
 		view.paragraphs.append(line.count("\n") + 1)
+		view.total += view.paragraphs[-1]
 	refresh_live()
 
 ## Every line of a tab as shown with its time.
@@ -1087,12 +1092,10 @@ func render_new(view: TabView) -> bool:
 	if not view.written or shown <= 0 or shown != view.paragraphs.size() or drop < 0 or add < 0 \
 			or drop >= shown or (not keep and drop + add > scrollback_lines / 2):
 		return false
-	var paragraphs: int = 1 if open else 0
+	var paragraphs: int = view.total + (1 if open else 0)
 	var dropped_paragraphs: int = 0
-	for index: int in shown:
-		paragraphs += view.paragraphs[index]
-		if index < drop:
-			dropped_paragraphs += view.paragraphs[index]
+	for index: int in drop:
+		dropped_paragraphs += view.paragraphs[index]
 	# A line with a newline inside it spans paragraphs, and its markup with them, so it cannot be
 	# taken off the top one paragraph at a time.
 	if label.get_paragraph_count() != paragraphs or (not keep and dropped_paragraphs != drop):
@@ -1112,6 +1115,7 @@ func render_new(view: TabView) -> bool:
 		else:
 			text += "\n" + line
 		view.paragraphs.append(lines[index].count("\n") + 1)
+		view.total += view.paragraphs[-1]
 	if not pending.is_empty():
 		text += pending.substr(view.pending.length()) if open else "\n" + pending
 	if not text.is_empty():
@@ -1122,6 +1126,7 @@ func render_new(view: TabView) -> bool:
 		for _index: int in dropped_paragraphs:
 			label.remove_paragraph(0, true)
 		view.paragraphs = view.paragraphs.slice(drop)
+		view.total -= dropped_paragraphs
 		view.from = first
 		view.edited = true
 	view.to = last

@@ -83,7 +83,7 @@ static func build() -> SessionReaders:
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
-	readers.classifier()
+	readers.room_contents.classifier = readers.classifier()
 	return readers
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
