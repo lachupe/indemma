@@ -62,12 +62,10 @@ src/runtime/hud/target_bar.gd (Save slot shows the called rescue; PK gate), src/
 a small PK reader, data/ui/group_calls.json (`hear` words "rescue me", "resc me"), the group_calls and target_bar
 smokes.
 
-## Question for the user
+## Answer 2026-12-03
 
-- MUME's rules forbid a key or button that the client points at a groupmate during PK (rules actions, example 4).
-  Recommended: the "Rescue X" pill from a heard call, and the shipped Save key, show only outside fights with
-  players; in PK only the plain buffer pill and bare `rescue` remain. Or keep them always and leave the rules to
-  the player?
+The user (exact words): "Ignore the PK rules for now, we will likely implement a "in case of PK this that and that other thing turn off"". So the Rescue X pill is built as asked now, a click the player makes; the PK
+switch (FEAT.490) turns it off later.
 
 ## Acceptance
 
