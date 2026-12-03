@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e70f2506138d 2026-12-03"
-stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage: "user"
+stage_note: "live shot passes (prompt over a window)"
 ---
 
 # FIX.828 — #prompt fields (the Report flag's, gtell/reply prompts, the room search) open under windows opened earlier: the prompt is not on the popup layer
@@ -38,6 +38,11 @@ focused.
 ## Decisions and evidence
 
 - None.
+
+## Live evidence 2026-12-03
+
+Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
+PASS: the Report flag's prompt ("map request (what is wrong here?)") opened on top of the open inventory window (<storage>/play-test/runs/2026-12-03-shots/06-report-over-inventory.png). Cancelled; nothing sent.
 
 ## Handoff / resume
 

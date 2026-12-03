@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — The light around your character follows MUME's prompt light symbol, whoever carries the light; a lantern or ruby on your belt is drawn dark when snuffed, covered or out of oil.
+
 ## 2026-12-03 — In the real game the character no longer carries a lantern it does not have: the figure shows the light it really uses (a lantern, a torch, a glowing staff, a gem such as a red ruby on the belt), or none.
 
 ## 2026-12-03 — The ground loot dialog, the room card and the inventory's Ground drawer now name and pick up things on the floor by one rule.
@@ -295,5 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — A new page, docs/current/asset-stores.md, lists every place the assets live today, who writes and reads each, and the planned split into a library and a release store (ADR 0193).
 
 ## 2026-11-30 — Elven village streets now have elven houses along their sides instead of empty land.
-
-## 2026-11-30 — Smithies, forges, ironworks and mines lie on rough rock instead of the halls' paving; the materials read from every room's words are current again (walls, floors, roofs and builders of 420 rooms read for the new map), and a check keeps them so.
