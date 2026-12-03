@@ -69,9 +69,16 @@ reason; the T10 rules on the real map's edge table; the side census; quick_gate.
 
 ## Handoff / resume
 
-Updated: 2026-12-03 (Cities, filed from Fable's night plan E1)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: Cities starts it after FIX.793 S4a is handed over: the T10 rules first (red on today's table), then the per-exit-face record.
-Blockers / unverified: the 649 are measured against package w6's edge table; re-measure on the branch's edge bake.
+Updated: 2026-12-03 (Cities, fix/exit-record-833)
+Commit: fix/exit-record-833 (on fix/way-object2-794 and fix/walls-s4-793)
+Implemented: EdgeWays._faces()/_pairs(): an exit pairs with its far room's face only where that face leads back (a mirror) or has no exit of
+its own and no other room's way holds it (the first drawn beside it whose way leads in); else its own one-face record (`far`, `bent`), a
+loop its own (`loop`, open), further rooms in `also`, a void only `unmapped`. EdgeTable.exit_problems() (T10): the three rules, on the edge
+bake (bake_edges.gd passes the catalogue). WaySides faces carry `far`. Side stage: a bent way whose line another room's closed face with no
+exit stands on (on its storey) lays nothing, held `over_wall` (call A); a hand-closed face under a one-way stands (call D, 1199 N); the header
+lists `over_wall` {way: wall}. Fact exit.record.
+Validation: Python side suites; the edge kinds smoke (fixture: a bent way, a loop, a way to two rooms, a way to nowhere) waits for an import
+slot; the edge bake and side trial on the real map next.
+Next action: the edge bake trial: T10's exit rules on the real map (expect the 649 gone), the side stage on it.
+Blockers / unverified: whether the side stage lays every one-face open record (the bent ways) without a T0 or T3; WayObject (Caves) reads
+`far` and the header's `over_wall` to draw the marker.

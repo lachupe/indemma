@@ -145,6 +145,16 @@ class OneCourse(unittest.TestCase):
         _, ceded, _ = st.owned(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: upper})
         self.assertEqual(ceded, {})
 
+    def test_a_bent_way_over_another_rooms_wall_is_its_marker(self):
+        rs = {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (1, 0, 2, 1), "floor": 0.0}, "3": {"rect": (1, 0, 2, 1), "floor": 4.0}}
+        wall = lone("2", "west")
+        bent = dict(lone("1", "east"), bent=True, far="9", exit_a=True)
+        world = {"rooms": rs}
+        lines = st.closed_lines(rs, [wall])
+        self.assertEqual(st.wall_over(world, lines, bent), "2:west|")                                  # the wall wins (Fable's call A)
+        self.assertEqual(st.wall_over(world, st.closed_lines(rs, [lone("3", "west")]), bent), "")      # a storey apart crosses nothing
+        self.assertEqual(st.wall_over(world, st.closed_lines(rs, []), bent), "")
+
     def test_a_key_the_run_made_names_its_faces(self):
         self.assertEqual(st.edges_of({}, {"5:north|": []})["5:north|"], {"key": "5:north|", "a": "5", "dir_a": "north"})
         self.assertEqual(st.edges_of({}, {"ring:town/1#0": []}), {})

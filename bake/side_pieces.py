@@ -50,6 +50,7 @@ from bake.spaces import VACATED_IN, drawn_floors, faces_vacated, off_land
 
 CELL = cb.CELL
 PLAN_SHIFT = CELL / 2.0
+OVER_WALL = "over_wall"     # FIX.833 (Fable's calls A, D): the header's `held` reason of a way whose side another room's closed face stands on (the wall wins, the way is drawn as its marker; the header's `over_wall` {way key: the wall's key})
 FAILURES = ("T0", "T1", "T3", "T7", "T8", "T9", "T10")      # the side checks; T10 (FIX.793 S4a): two keys' courses on one stretch (side_stretches.owners())
 SCHEMA, TILE = 1, 64.0
 ENCLOSURE_BAND = 3.2        # an enclosure's band depth in units (a fence, a wall, a hedge line is thin; split evenly across the side)
@@ -816,7 +817,9 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     knobs = world.get("mouth_knobs") or set()      # the ways drawn as the small closed rock (side_small.mouth_knobs_of()): held "mouth" too
     model_boxes = sm.model_boxes(world, over, edges)      # the building models' drawn footprints (decision 9 by spans)
     mouth_laid, trimmed, entered = world.get("mouth_laid") or {}, {}, {}      # the cave mouths' footprints (mouth_seats.json `laid`, read once by the caller): held "mouth"; trimmed: a mouth's own face laid past its footprint only, {key: the spans of its line in it} (E21 rule 2); entered: such a face's planned record, its entrance row's (FIX.597)
-    sides.update(sm.untwinned(sides, by_key, over, world.get("rooms"), world.get("mini_storeys")))        # a room beside it, whose twin side that was, lays its own (3857's wall by 116181 under its cottage)
+    sides.update(sm.untwinned(sides, by_key, over, world.get("rooms"), world.get("mini_storeys")))
+    closed_lines = stretches.closed_lines(world["rooms"], [e for e in edges if e.get("kind") in ("closed", "void") and not (e.get("exit_a") or e.get("exit_b"))])
+    over_wall = {k: k for k, rec in sides.items() if rec.get("over_wall")}      # FIX.833 call D: a hand-closed face a one-way crosses: the way is the wall's marker        # a room beside it, whose twin side that was, lays its own (3857's wall by 116181 under its cottage)
     for key, rec in list(sides.items()):
         e = by_key.get(key)
         if key in city and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
@@ -892,6 +895,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
             if chk.holds_cover(spans, g.L) and rec.get("blocker") != sk.KIT:      # a building's own kit wall stays its own, whatever stands outside it (side_city.gem_keys(): 93651 south)
                 held[key] = plots[key]; counts["plot_sides_held"] += 1; continue
             taken[key] = spans; counts["plot_sides_coursed"] += 1
+        if "entrance" in rec and e.get("bent") and (wall := stretches.wall_over(world, closed_lines, e)):
+            over_wall[key] = wall; held[key] = OVER_WALL; counts["bent_ways_over_walls"] += 1; continue      # FIX.833 call A: the wall stands, the way is its marker
         geos[key] = g
         if "entrance" in rec:
             w = corridor_of(g, rec, e)
@@ -1046,7 +1051,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     why.update({k: "aloft_unlaid" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in city and sm.up_tree(world, by_key[k])})
     census.mark(sys.modules[__name__], world, by_key, sides, pieces)
     return {"past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": census.open_gaps(sys.modules[__name__], world, by_key, sides, geos, pieces, ground, index, wall_extra, held, small_gaps), "pieces": pieces, "ring": ring, "over_ways": over_ways["over"], "twin_ways": over_ways["twin"], "sides": sides, "geos": geos, "ways": ways, "index": index, "counts": counts, "failures": failures, "by_kind": by_kind, "by_role": by_role,
-            "bodies": bodies, "materials": materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **sm.twins_held(world, sides, by_key, city, pieces, lone), **stretches.held_twins(sides, held, pieces, ceded)}, "ceded": ceded, "ceded_shares": ceded_shares, "why": why, "city": sorted(own | sc_city.city_twins(sides, by_key, own)), "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": wall_extra, "bridge_sides": bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": lone, "inside": sm.seen_inside(world, sm.whole_buildings(inside, over, edges), laid_inside), "model_unreached": sorted(unreached), "plot_spans": plot_spans}
+            "bodies": bodies, "materials": materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **sm.twins_held(world, sides, by_key, city, pieces, lone), **stretches.held_twins(sides, held, pieces, ceded)}, "ceded": ceded, "ceded_shares": ceded_shares, "over_wall": over_wall, "why": why, "city": sorted(own | sc_city.city_twins(sides, by_key, own)), "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": wall_extra, "bridge_sides": bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": lone, "inside": sm.seen_inside(world, sm.whole_buildings(inside, over, edges), laid_inside), "model_unreached": sorted(unreached), "plot_spans": plot_spans}
 
 
 PAST_REACH = 2.0        # FIX.666: a piece may stand this far past its side's end, in its room's units, beyond its own half size (a kit's corner module, a tower)
