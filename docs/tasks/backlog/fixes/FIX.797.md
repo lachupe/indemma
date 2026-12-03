@@ -305,6 +305,13 @@ evidence kept; the waves still write none) and drops 3a's OneChooser ratchet unt
 types (type_of(): Treehouse, Hobbit_Two_Wing, Village_Timber, Farmhouse...) move INTO the one chooser with their pools; only then do
 lines lose their model, with before/after views first. 3b, H2b and 3c-1 are held (the Coordinator).
 Lesson (the Coordinator, 2026-12-03): a migration that deletes hand or hand-layer lines needs its before/after views BEFORE it lands.
+Slice moved-front-floor (2026-12-03, branch fix/moved-front-floor): 7816 E's Ruined_Cabin, drawn nowhere in the pictures, was drawn
+INSIDE the land: the bake's `moved` last resort (ADR 0216, no seat laid) stood its front on the side line at the floor (77), its body
+beyond the line where the land climbs from 80 to 90 (window-built trace: <storage>/houses-sides-1202/moved-7816/FINDINGS.md). Fix at the source:
+bake/building_fronts.py before_face(): a moved front with a face beyond the line (land more than FACE_KEEP 1.0 over its floor under
+its box) stands inside its room before the face (`inside`, `back`), clear of the core and of other houses; on open land or water it keeps
+its doorway. Drawn check: building_fronts_census `land_over_base`, building_fronts_smoke fails a moved front buried more than 1.5
+(red only for 7816 E on the bake before this branch: NEEDS BAKE). Pictures of 7816 E and the H2b five after the package's bake.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
