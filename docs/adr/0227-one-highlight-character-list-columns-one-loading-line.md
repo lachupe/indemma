@@ -1,5 +1,6 @@
 # 0227 — One highlight for everything pressable; the character list's columns; the loading bar is one line
 Status: accepted
+Confirmed by the user, 2026-12-03 ("ok" to Fable's Q1-Q6, FEAT.475).
 Date: 2026-12-03   Decided by: Fable, 2026-12-03, while the user was away; the user may overturn
 Tags: ui, hud   Tickets: FEAT.475, FIX.817
 

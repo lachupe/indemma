@@ -42,7 +42,11 @@ tests/test_hud_style_contract.py; tools/quick_gate.sh.
 ADR 0224-0227, decided by Fable 2026-12-03 while the user was away ("fable is decider for complicated things"); ADR
 0195's numbers and ADR 0115 in part are superseded. Notes: `<storage>/ux-1203/slice-A-notes.md`.
 
-## Question for the user
+## Answer 2026-12-03
+
+The user, to all six (Q1-Q6), as Fable decided them: "ok". ADRs 0224-0227 stand as written.
+
+### The questions as asked
 
 Decided by Fable while you were away; each can be overturned:
 
