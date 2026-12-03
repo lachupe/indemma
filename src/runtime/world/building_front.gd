@@ -35,6 +35,8 @@ static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 	out["front_fit"] = LayoutPlacement.spot_fit(Vector2.ZERO, Vector2(float(front["width"]), float(front["depth"])), 0.0)
 	out[PortalIcon.INSIDE_ROW] = bool(front.get("inside", false))   # PortalIcon: inside its room no rough cabin, no heap of rock behind it (FIX.539)
 	var piece: String = str(front.get("model", ""))
+	if piece.is_empty() and front.has("tall"):
+		out[PortalIcon.ENTRANCE_TALL] = float(front["tall"])    # the way's piece as tall as the bake drew it near (FIX.797 slice 2)
 	if not piece.is_empty() and not shown.has("model") and ResourceLoader.exists(NatureKit.path_of(piece)):
 		out["model"] = NatureKit.path_of(piece)
 		out["model_height"] = float(front.get("tall", EntranceModels.TALLEST))

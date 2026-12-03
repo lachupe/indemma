@@ -6240,6 +6240,7 @@
 			"what": "a gate in a Dunlending log stockade: a 3 m gateway between two log runs, 3 m high"
 		},
 		"next_dunland_round_house": {
+			"folk": "dunland",
 			"path": "res://assets/props/meshy-next/Dunland_Round_House.glb",
 			"width": 7.9032,
 			"depth": 7.3871,
@@ -7391,6 +7392,7 @@
 			"what": "one huge dead hollow oak fallen on its side, 36 m long, an open dark end at each end (a torn root plate at the thick end), mossy furrowed bark, resting on its two ends with the middle clear; slightly bowed in plan"
 		},
 		"icons_hythe_boathouse_elven": {
+			"folk": "elven",
 			"path": "res://assets/props/meshy-icons/Hythe_Boathouse_Elven.glb",
 			"width": 9.5553,
 			"depth": 8.4941,
@@ -9616,6 +9618,7 @@
 			"what": "a round hide hut under a pole roof, a dark plank door"
 		},
 		"houses_dunland_round": {
+			"folk": "dunland",
 			"path": "res://assets/props/meshy-houses/Dunland_Round.glb",
 			"width": 8.8,
 			"depth": 8.23,
@@ -10229,6 +10232,7 @@
 			}
 		},
 		"houses_hobbit_long_burrow": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
 			"width": 10.4,
 			"depth": 4.66,
@@ -10337,6 +10341,7 @@
 			}
 		},
 		"houses_orc_log_house": {
+			"folk": "orc",
 			"path": "res://assets/props/meshy-houses/Orc_Log_House.glb",
 			"width": 8.8,
 			"depth": 5.5,
@@ -10388,6 +10393,7 @@
 			"what": "a long crude orc hut of unpeeled logs under a lumpy roof of hide and straw, an iron-bound door, crossed axes daubed beside it"
 		},
 		"houses_hobbit_two_wing": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
 			"width": 10.4,
 			"depth": 5.13,
@@ -10445,6 +10451,7 @@
 			}
 		},
 		"houses_hobbit_hole": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
 			"width": 7.2,
 			"depth": 5.54,
@@ -10502,6 +10509,7 @@
 			}
 		},
 		"houses_hobbit_overgrown": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Overgrown.glb",
 			"width": 8.8,
 			"depth": 7.31,
@@ -10553,6 +10561,7 @@
 			"what": "an abandoned hobbit hole under rank grass, a crooked round door under a sagging porch, a broken window, a fallen chimney"
 		},
 		"houses_hobbit_great": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Great.glb",
 			"width": 12.8,
 			"depth": 6.09,
@@ -10665,6 +10674,7 @@
 			}
 		},
 		"houses_hobbit_stone_cottage": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"width": 9.45,
 			"depth": 9.6,
@@ -10722,6 +10732,7 @@
 			}
 		},
 		"houses_hobbit_thatched_cottage": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
 			"width": 8.8,
 			"depth": 8.67,
@@ -10779,6 +10790,7 @@
 			}
 		},
 		"houses_hobbit_low_thatch": {
+			"folk": "hobbit",
 			"path": "res://assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
 			"width": 8.75,
 			"depth": 8.8,
@@ -11787,6 +11799,7 @@
 			"picture": "dwarven/murals/bm-uzbadul-gem-lord"
 		},
 		"houses_elven_cottage": {
+			"folk": "elven",
 			"path": "res://assets/props/meshy-houses/Elven_Cottage.glb",
 			"width": 12.0,
 			"depth": 10.91,
@@ -11844,6 +11857,7 @@
 			}
 		},
 		"houses_elven_house": {
+			"folk": "elven",
 			"path": "res://assets/props/meshy-houses/Elven_House.glb",
 			"width": 8.8,
 			"depth": 6.63,
