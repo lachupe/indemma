@@ -145,7 +145,9 @@ func check_map(map_path: String) -> void:
 	check(not Storeys.prepared_holds(layout, catalogue, overlay, fresh, seating), "ways prepared before the overlay changed do not hold")
 	layout.seat_vertical(catalogue, overlay, fresh)
 	var now: Vector2 = LayoutPlacement.fit_in_units(layout.space(moved))["at"]
-	check(not bool(fresh["used"]) and now.is_equal_approx(was) and Storeys.spots_text({"ways": {moved: recorded}}) == Storeys.spots_text({"ways": {moved: Storeys.vertical_ways(catalogue, overlay, layout.space(moved))}})
+	var asked: Dictionary = Storeys.vertical_ways(catalogue, overlay, layout.space(moved))
+	check(not bool(fresh["used"]) and now.is_equal_approx(was)
+		and Storeys.spots_text({"ways": {moved: recorded}}) == Storeys.spots_text({"ways": {moved: asked}})
 		and LayoutPipeline.fingerprint(second) == expected_print,
 		"%s stays where its way record seats it with a hand's live exit place %s (taken at the next bake): %s -> %s" % [moved, spot, was, now])
 	if kept == null:
