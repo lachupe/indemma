@@ -20,11 +20,13 @@ The user, 2026-12-03, on Fable's theme review (`<storage>/fable-1203-review/THEM
 > moment it is likely spead all over the place.
 > Can we do all 3 palettes and ornaments and offer them each user?
 > One in the first start wizard, one in settings
+> Just for fun, keep the theme and style "Claude" with current values
 
-All three palettes (Westmarch, Imladris, Gondor) and all three frame levels (Plain, Ruled, Ornate) ship. Each user
+All three palettes (Westmarch, Imladris, Gondor) and all three frame levels (Plain, Ruled, Ornate) ship, and a
+fourth palette, "Claude", which keeps today's values as they are (the user: "Just for fun"). Each user
 picks a palette and a frame level, separately: first in the first-start wizard, later in Settings › Appearance. The choice is stored per user and persists. One
 Look owner decides every colour, font role and frame: no colour literal or palette constant outside it. THEME.md's
-census and nine-slice migration slices give the build order. Today's palette stays available while the slices migrate.
+census and nine-slice migration slices give the build order. Today's palette is captured as "Claude" before the first slice moves anything.
 
 Fact and owner: new: `ui.look` (the palette, the frame level and the roles every window reads), one owner, the Look
 module (THEME.md); every other writer is deleted or calls it.
@@ -34,7 +36,8 @@ module (THEME.md); every other writer is deleted or calls it.
 - The first-start wizard has a step for the palette and the frame level, previewed; Westmarch and Ruled preselected.
 - Settings › Appearance lists the three palettes and the three frame levels, each with a preview; a choice applies at
   once to every window, the HUD and the hints, and persists for the user.
-- Each palette meets THEME.md's contrast checks: text and danger at least 4.5:1 and the outline at least 3:1 on its
+- "Claude" draws every window exactly as today's build does (captured before and after).
+- Westmarch, Imladris and Gondor each meet THEME.md's contrast checks: text and danger at least 4.5:1 and the outline at least 3:1 on its
   grounds, with warning and danger told apart under deutan.
 - No colour literal and no palette constant outside the Look owner (a contract test, ratchet to 0).
 
@@ -47,7 +50,8 @@ palette × frame level for the user's look.
 
 - 2026-12-03, the user: all three palettes and all three frame levels, each user's choice, offered in the first-start
   wizard and in Settings (quoted above). The wizard preselects Fable's recommendation, Westmarch and Ruled; the user
-  chooses there anyway.
+  chooses there anyway. A fourth palette, "Claude", keeps today's values (the user, same day); it is exempt from the
+  contrast checks, since its values are fixed as they are.
 - Fable's review: `<storage>/fable-1203-review/THEME.md` (census: 305 const reads in 52 files, 108 colour literals).
 - Order (the Coordinator, relaying the user): UI and HUD work one item at a time, after the UI package (FEAT.475) lands.
 
