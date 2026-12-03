@@ -1089,6 +1089,10 @@ func lay_looks(edge: EdgeWay) -> void:
 			var patch: Dictionary = overlay.resolve(catalogue, room)
 			var arch: Dictionary = DoorLook.arch_of(reading, WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", ""))),
 				str(KitFace.of(catalogue, overlay, room, side).get("kit", "")), str((pair[3] as Dictionary).get("accent", "")) in ["hedge", "trees", "growth"])
+			# A hobbit's hill or a house model is its own front with its own door (Settlements.turf_house(), MAPEDIT.907): no arch
+			# stands in its way either (FIX.746: 2427's read archway stood 0.25 into the turf of the smial 2431, whose lid never lifts).
+			if not arch.is_empty() and Settlements.turf_house(catalogue, overlay, [edge.a, edge.b].filter(func(id: Variant) -> bool: return not str(id).is_empty())):
+				arch = {}
 			if not arch.is_empty():
 				arch["face"] = edge.face_of(room)
 				arch["by"] = "RoomFacts.way_reading() of %s: \"%s\"" % [room, str(reading.get("word", ""))]
