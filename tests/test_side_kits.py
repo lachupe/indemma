@@ -251,6 +251,39 @@ class UnderRock(unittest.TestCase):
             sk.use({"edges": []})
 
 
+
+class RockBehind(unittest.TestCase):
+    """FIX.816 (the user, 2026-12-03: "hewn-35 seems to have double walls"): under the rock a wall with nobody across is its room's one block;
+    its outer face lays no module, since nothing but rock looks at it. Under the sky the outer face stays (the land looks at it)."""
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def lay(self, underground):
+        rooms, edges = house_map()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        world["underground"] = frozenset(underground)
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        return sp.run(world, edges, doc, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+
+    def faces_laid(self, result, key):
+        yaws = {round(p.yaw % (2 * math.pi), 2) for p in result["pieces"][key] if p.role == "kit_wall"}
+        return len(yaws)
+
+    def test_under_the_rock_a_lone_wall_is_one_face(self):
+        for key in ("h:north|", "h:east|", "h:south|"):
+            self.assertEqual(self.faces_laid(self.lay({"h"}), key), 1, key)
+
+    def test_under_the_sky_a_lone_wall_keeps_its_outer_face(self):
+        self.assertEqual(self.faces_laid(self.lay(()), "h:north|"), 2)
+
+    def test_two_rooms_wall_under_the_rock_keeps_both_faces(self):
+        self.assertEqual(self.faces_laid(self.lay({"h", "f"}), "f:east|h:west"), 2)
+
 class NoFallbackKit(unittest.TestCase):
     """T2 (FIX.793 S2b): a worked face's file is its kit's, its look's or a stated dungeon's; one with none stops the bake (no dungeon kit by
     default). Natural rock keeps the cave kit, its own."""
