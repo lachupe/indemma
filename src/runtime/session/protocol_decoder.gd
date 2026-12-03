@@ -29,70 +29,124 @@ const DROP_BINARY: String = "binary"
 const DROP_FLOOD: String = "flood"
 const DROP_BAD_UTF8: String = "bad-utf8"
 
-## The types of a value, as bits.
+## The types of a value, as bits. SHORT is a text of at most LinkLimits.SHORT_TEXT characters: a field typed SHORT
+## (and not TEXT) refuses a longer one.
 const TEXT: int = 1
 const NUMBER: int = 2
 const BOOL: int = 4
 const OBJECT: int = 8
 const LIST: int = 16
-const ANY: int = TEXT | NUMBER | BOOL | OBJECT | LIST
+const SHORT: int = 32
+const ANY: int = TEXT | SHORT | NUMBER | BOOL | OBJECT | LIST
+## What int() and float() take without a script error (a text gives 0 where it is no number).
+const WHOLE: int = NUMBER | TEXT | SHORT | BOOL
+## What bool() takes without a script error.
+const FLAG: int = BOOL | NUMBER
+## A name, a label, a keyword.
+const NAME: int = SHORT
 
-## Package -> [the top value's types, {field: its types} (for an object), the entries' types (for a list; 0 unchecked)].
-## The field types are those of the golden frames (tests/fixtures/protocol_frames/, pinned to MMapper's builders by
-## protocol_frames_contract_smoke) and of MUME's GMCP as the readers take it. A known package without a row is not
-## shape-checked (its readers check its top value themselves).
+# Rows the table shares (see SHAPES for the form).
+## A label MUME gives a character: a word, or a list of words.
+const LABELS: Array = [SHORT | LIST, {}, SHORT, 32]
+## A character of Room.Chars.
+const ROOM_CHAR: Dictionary = {"id": WHOLE, "name": NAME, "labels": LABELS, "type": SHORT, "position": SHORT,
+	"fighting": SHORT | NUMBER, "riding": SHORT | NUMBER, "driving": SHORT | NUMBER, "weapon": SHORT | BOOL}
+## A member of Group.* (MUME's GMCP group): the affects GroupState.AFFECTS reads are flags.
+const GROUP_MEMBER: Dictionary = {"id": WHOLE, "name": NAME, "label": SHORT, "labels": LABELS, "type": SHORT,
+	"position": SHORT, "room": TEXT, "mapid": WHOLE, "hp": WHOLE, "maxhp": WHOLE, "mana": WHOLE, "maxmana": WHOLE,
+	"mp": WHOLE, "maxmp": WHOLE, "ride": FLAG, "sanctuary": FLAG, "blind": FLAG, "bashed": FLAG, "slept": FLAG,
+	"poison": FLAG, "wound": FLAG, "hungry": FLAG, "thirsty": FLAG, "snared": FLAG, "waiting": FLAG}
+## An item the character carries or wears, or one in a container.
+const ITEM: Dictionary = {"count": WHOLE, "index": WHOLE, "twoHanded": FLAG, "name": TEXT, "text": TEXT, "slot": TEXT,
+	"label": TEXT, "flags": [LIST | TEXT, {}, 0, 0]}
+const ITEMS: Array = [LIST, {}, ITEM, 0]
+## A thing on the ground of a room (MMapper.Room.Contents).
+const ROOM_OBJECT: Dictionary = {"index": WHOLE, "count": WHOLE, "container": FLAG, "name": TEXT, "line": TEXT,
+	"keyword": TEXT, "items": ITEMS}
+
+## Package -> the shape of its body (FIX.839: every field a reader casts or walks is named here, so a wrong type is
+## dropped, or a null taken out, at the edge and never meets int(), float(), bool() or a loop in a reader). A shape is
+##   - an int: the value's types (the bits above), its inside unchecked;
+##   - a Dictionary: an object, {field: the field's shape}; a field it does not name is not checked;
+##   - an Array [types, {field: shape} (where the value is an object), the entries' shape (where it is a list; 0
+##     unchecked), the most entries (0: LinkLimits.LIST_MOST)].
+## A field that is null is taken out (MMapper writes null for "not known"), so the reader's .get(field, default) gives
+## its default; an entry of a list that is null is a wrong type. The types are those of the golden frames
+## (tests/fixtures/protocol_frames/, pinned to MMapper's builders by protocol_frames_contract_smoke) and of MUME's GMCP
+## as the readers take it; a numeric field a reader takes through int()/float() is WHOLE, a flag through bool() FLAG.
+## A known package without a row is not shape-checked (its readers check its top value themselves). The ratchet of
+## tests/architecture_smoke.gd ("net_casts") counts the raw casts left in the readers and never rises.
 const SHAPES: Dictionary = {
 	# MUME's own, relayed.
-	Protocol.CHAR_NAME: [OBJECT, {"name": TEXT}, 0],
-	Protocol.CHAR_STATUS_VARS: [OBJECT, {}, 0],
-	Protocol.CHAR_VITALS: [OBJECT, {}, 0],
-	Protocol.COMM_CHANNEL_TEXT: [OBJECT, {}, 0],
-	Protocol.EVENT_DARKNESS: [OBJECT, {}, 0],
-	Protocol.EVENT_MOON: [OBJECT, {"what": TEXT}, 0],
-	Protocol.EVENT_SUN: [OBJECT, {"what": TEXT}, 0],
-	Protocol.GROUP_ADD: [OBJECT, {}, 0],
-	Protocol.GROUP_REMOVE: [NUMBER, {}, 0],
-	Protocol.GROUP_SET: [LIST, {}, OBJECT],
-	Protocol.GROUP_UPDATE: [OBJECT, {}, 0],
-	Protocol.ROOM_INFO: [OBJECT, {}, 0],
-	Protocol.ROOM_UPDATE_EXITS: [OBJECT, {}, 0],
-	Protocol.ROOM_CHARS_ADD: [OBJECT, {}, 0],
-	Protocol.ROOM_CHARS_REMOVE: [NUMBER, {}, 0],
-	Protocol.ROOM_CHARS_SET: [LIST, {}, OBJECT],
-	Protocol.ROOM_CHARS_UPDATE: [OBJECT, {}, 0],
+	Protocol.CHAR_NAME: {"name": TEXT},
+	Protocol.CHAR_STATUS_VARS: OBJECT,
+	Protocol.CHAR_VITALS: OBJECT,
+	Protocol.COMM_CHANNEL_TEXT: OBJECT,
+	Protocol.EVENT_DARKNESS: OBJECT,
+	Protocol.EVENT_MOON: {"what": TEXT},
+	Protocol.EVENT_SUN: {"what": TEXT},
+	Protocol.GROUP_ADD: GROUP_MEMBER,
+	Protocol.GROUP_REMOVE: NUMBER,
+	Protocol.GROUP_SET: [LIST, {}, GROUP_MEMBER, LinkLimits.PEOPLE_MOST],
+	Protocol.GROUP_UPDATE: GROUP_MEMBER,
+	Protocol.ROOM_INFO: OBJECT,
+	Protocol.ROOM_UPDATE_EXITS: OBJECT,
+	Protocol.ROOM_CHARS_ADD: ROOM_CHAR,
+	Protocol.ROOM_CHARS_REMOVE: NUMBER,
+	Protocol.ROOM_CHARS_SET: [LIST, {}, ROOM_CHAR, LinkLimits.PEOPLE_MOST],
+	Protocol.ROOM_CHARS_UPDATE: ROOM_CHAR,
 	# MMapper's.
-	Protocol.MMAPPER_ACCOUNT_CHARS: [OBJECT, {"account": TEXT, "chars": LIST}, 0],
-	Protocol.MMAPPER_ACCOUNT_REPLY: [OBJECT, {"kind": TEXT, "text": TEXT}, 0],
-	Protocol.MMAPPER_CHAR_CONSIDER: [OBJECT, {"grade": NUMBER, "target": TEXT, "text": TEXT, "verdict": TEXT}, 0],
-	Protocol.MMAPPER_CHAR_LEVEL: [OBJECT, {"level": NUMBER, "neededTp": NUMBER, "neededXp": NUMBER, "text": TEXT,
-		"tp": NUMBER, "xp": NUMBER}, 0],
-	Protocol.MMAPPER_CHAR_NEEDS: [OBJECT, {"hungry": BOOL, "thirsty": BOOL}, 0],
-	Protocol.MMAPPER_CHAR_REFUSED: [OBJECT, {"action": TEXT, "reason": TEXT, "text": TEXT, "target": TEXT, "dir": TEXT}, 0],
-	Protocol.MMAPPER_CHAR_WIMPY: [OBJECT, {"wimpy": NUMBER}, 0],
-	Protocol.MMAPPER_COMBAT_EVENT: [OBJECT, {"actor": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
-		"severity": TEXT, "target": TEXT, "text": TEXT, "verb": TEXT}, 0],
-	Protocol.MMAPPER_COMM_GROUP: [OBJECT, {"line": TEXT, "speaker": TEXT, "text": TEXT}, 0],
-	Protocol.MMAPPER_MAP_POSITION: [OBJECT, {"area": TEXT, "exits": OBJECT, "name": TEXT, "terrain": TEXT,
-		"serverId": NUMBER | TEXT}, 0],
-	Protocol.MMAPPER_ROOM_CONTENTS: [OBJECT, {"entered": BOOL, "objects": LIST, "seen": BOOL, "serverId": NUMBER | TEXT}, 0],
-	Protocol.MMAPPER_ROOM_HAND_RAISED: [OBJECT, {"keyword": TEXT, "name": TEXT, "text": TEXT}, 0],
-	Protocol.MMAPPER_ROOM_LOOK: [OBJECT, {"command": TEXT, "dir": TEXT, "door": OBJECT, "dropped": LIST, "kind": TEXT,
-		"lines": LIST, "raw": LIST, "reasons": LIST, "room": NUMBER | TEXT, "text": TEXT, "uncertain": BOOL}, 0],
-	Protocol.MMAPPER_ROOM_SOCIAL: [OBJECT, {"actor": TEXT, "form": TEXT, "social": TEXT, "target": TEXT, "text": TEXT}, 0],
-	Protocol.MMAPPER_SESSION_ERROR: [OBJECT, {"code": TEXT, "message": TEXT}, 0],
-	Protocol.MMAPPER_SESSION_STATE: [OBJECT, {"echo": BOOL, "game": TEXT, "hidden": NUMBER, "itemCommands": NUMBER,
-		"log": NUMBER, "packages": LIST, "quiet": NUMBER, "role": TEXT, "trade": NUMBER, "upstream": TEXT, "viewer": TEXT}, 0],
-	Protocol.MMAPPER_TERMINAL_OUTPUT: [OBJECT, {"text": TEXT, "source": TEXT, "goAhead": BOOL, "format": TEXT,
-		"encoding": TEXT}, 0],
-	Protocol.MMAPPER_TIME_STATE: [OBJECT, {"dawnHour": NUMBER, "day": NUMBER, "duskHour": NUMBER, "hour": NUMBER,
-		"minute": NUMBER, "month": NUMBER, "monthName": TEXT, "moon": OBJECT, "phase": TEXT, "precision": TEXT,
-		"season": TEXT, "secondsPerHour": NUMBER, "weekday": TEXT, "year": NUMBER}, 0],
-	Protocol.MMAPPER_WEATHER_EVENT: [OBJECT, {"changing": BOOL, "direction": TEXT, "kind": TEXT, "level": TEXT,
-		"text": TEXT}, 0],
-	Protocol.MMAPPER_WEATHER_GROUND: [OBJECT, {"entered": BOOL, "frost": TEXT, "ice": TEXT, "room": OBJECT,
-		"snow": TEXT}, 0],
-	Protocol.MMAPPER_XML_ELEMENT: [OBJECT, {"attributes": OBJECT, "category": TEXT, "children": LIST, "tag": TEXT,
-		"text": TEXT, "direction": TEXT, "truncated": BOOL}, 0],
+	Protocol.MMAPPER_ACCOUNT_CHARS: {"account": TEXT, "more": FLAG, "chars": [LIST, {}, {"playing": FLAG}, 0]},
+	Protocol.MMAPPER_ACCOUNT_MENU: {"sorts": LIST},
+	Protocol.MMAPPER_ACCOUNT_REPLY: {"kind": TEXT, "text": TEXT},
+	Protocol.MMAPPER_CHAR_AFFECTS: {"affects": [LIST, {}, OBJECT, 0]},
+	Protocol.MMAPPER_CHAR_CONSIDER: {"grade": NUMBER, "target": TEXT, "text": TEXT, "verdict": TEXT},
+	Protocol.MMAPPER_CHAR_CONTAINER: {"closed": FLAG, "items": ITEMS},
+	Protocol.MMAPPER_CHAR_EQUIPMENT: {"items": ITEMS},
+	Protocol.MMAPPER_CHAR_FOLLOWERS: {"followers": [LIST, {}, OBJECT, LinkLimits.PEOPLE_MOST]},
+	Protocol.MMAPPER_CHAR_ITEM: {"replies": [LIST, {}, OBJECT, 0], "items": ITEMS},
+	Protocol.MMAPPER_CHAR_INVENTORY: {"items": ITEMS, "peek": FLAG},
+	Protocol.MMAPPER_CHAR_LANGUAGES: {"languages": [LIST, {}, {"speaking": FLAG}, 0]},
+	Protocol.MMAPPER_CHAR_LEVEL: {"level": NUMBER, "neededTp": NUMBER, "neededXp": NUMBER, "text": TEXT,
+		"tp": NUMBER, "xp": NUMBER},
+	Protocol.MMAPPER_CHAR_NEEDS: {"hungry": BOOL, "thirsty": BOOL},
+	Protocol.MMAPPER_CHAR_REFUSED: {"action": TEXT, "reason": TEXT, "text": TEXT, "target": TEXT, "dir": TEXT},
+	Protocol.MMAPPER_CHAR_SCORE: {"gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_SKILLS: {"complete": FLAG, "rows": [LIST, {}, {"trained": FLAG}, 0]},
+	Protocol.MMAPPER_CHAR_STAT: {"gold": WHOLE, "silver": WHOLE, "copper": WHOLE},
+	Protocol.MMAPPER_CHAR_TROPHIES: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"player": FLAG}, 0]},
+	Protocol.MMAPPER_CHAR_WIMPY: {"wimpy": NUMBER},
+	Protocol.MMAPPER_COMBAT_EVENT: {"actor": TEXT, "effect": TEXT, "kind": TEXT, "outcome": TEXT, "part": TEXT,
+		"severity": TEXT, "target": TEXT, "text": TEXT, "verb": TEXT},
+	Protocol.MMAPPER_COMM_GROUP: {"line": TEXT, "speaker": TEXT, "text": TEXT},
+	Protocol.MMAPPER_GUILD_PRACTISED: {"rows": [LIST, {}, OBJECT, 0]},
+	Protocol.MMAPPER_GUILD_TEACHER: {"rows": [LIST, {}, OBJECT, 0]},
+	Protocol.MMAPPER_INPUT_REPLY: {"lines": LIST, "ids": [LIST, {}, WHOLE, 0]},
+	Protocol.MMAPPER_LOG_RULE_SAVED: {"ok": FLAG},
+	Protocol.MMAPPER_LOG_RULES: {"user": LIST, "disabled": LIST},
+	Protocol.MMAPPER_MAP_POSITION: {"area": TEXT, "exits": OBJECT, "name": TEXT, "terrain": TEXT,
+		"serverId": NUMBER | TEXT},
+	Protocol.MMAPPER_ROOM_CONTAINER: {"closed": FLAG, "items": ITEMS},
+	Protocol.MMAPPER_ROOM_CONTENTS: {"entered": BOOL, "objects": [LIST, {}, ROOM_OBJECT, 0], "seen": BOOL,
+		"serverId": NUMBER | TEXT},
+	Protocol.MMAPPER_ROOM_DOOR: {"doors": [LIST, {}, OBJECT, 0]},
+	Protocol.MMAPPER_ROOM_HAND_RAISED: {"keyword": TEXT, "name": TEXT, "text": TEXT},
+	Protocol.MMAPPER_ROOM_LOOK: {"command": TEXT, "dir": TEXT, "door": OBJECT, "dropped": LIST, "kind": TEXT,
+		"lines": LIST, "raw": LIST, "reasons": LIST, "room": NUMBER | TEXT, "text": TEXT, "uncertain": BOOL},
+	Protocol.MMAPPER_ROOM_SOCIAL: {"actor": TEXT, "form": TEXT, "social": TEXT, "target": TEXT, "text": TEXT},
+	Protocol.MMAPPER_SESSION_ERROR: {"code": TEXT, "message": TEXT},
+	Protocol.MMAPPER_SESSION_STATE: {"echo": BOOL, "game": TEXT, "hidden": NUMBER, "itemCommands": NUMBER,
+		"log": NUMBER, "packages": LIST, "quiet": NUMBER, "role": TEXT, "trade": NUMBER, "upstream": TEXT, "viewer": TEXT},
+	Protocol.MMAPPER_SHOP_LIST: {"complete": FLAG, "paged": FLAG, "rows": [LIST, {}, {"price_exact": FLAG}, 0]},
+	Protocol.MMAPPER_TERMINAL_OUTPUT: {"text": TEXT, "source": TEXT, "goAhead": BOOL, "format": TEXT,
+		"encoding": TEXT},
+	Protocol.MMAPPER_TIME_STATE: {"dawnHour": NUMBER, "day": NUMBER, "duskHour": NUMBER, "hour": NUMBER,
+		"minute": NUMBER, "month": NUMBER, "monthName": TEXT, "moon": {"level": WHOLE, "waxing": FLAG, "zenithMinute": WHOLE},
+		"phase": TEXT, "precision": TEXT, "season": TEXT, "secondsPerHour": NUMBER, "weekday": TEXT, "year": NUMBER},
+	Protocol.MMAPPER_WEATHER_EVENT: {"changing": BOOL, "direction": TEXT, "kind": TEXT, "level": TEXT, "text": TEXT},
+	Protocol.MMAPPER_WEATHER_GROUND: {"entered": BOOL, "frost": TEXT, "ice": TEXT, "room": OBJECT, "snow": TEXT},
+	Protocol.MMAPPER_XML_ELEMENT: {"attributes": OBJECT, "category": TEXT, "children": LIST, "tag": TEXT,
+		"text": TEXT, "direction": TEXT, "truncated": BOOL},
 }
 
 const VOCAB_FILE: String = "res://data/protocol/protocol_vocab.json"
@@ -110,8 +164,6 @@ var _known: Dictionary[String, bool] = {}
 ## The clock of the log's rate limit (the session's one clock; a test freezes and moves it).
 var clock := SessionClock.new()
 
-## UTF8_SEQUENCE compiled, on first use.
-var _utf8: RegEx = null
 ## The text of the last frame frame_text() let through.
 var text: String = ""
 ## The body of the last package decode() let through.
@@ -163,9 +215,7 @@ func frame_text(packet: PackedByteArray) -> bool:
 		drop(DROP_BAD_UTF8, "a NUL byte at %d of %d" % [bytes.length(), packet.size()])
 		return false
 	if bytes.to_utf8_buffer().size() != packet.size():
-		if _utf8 == null:
-			_utf8 = RegEx.create_from_string(UTF8_SEQUENCE)
-		var rest: String = _utf8.sub(bytes, "", true)
+		var rest: String = WordLists.compiled(UTF8_SEQUENCE).sub(bytes, "", true)
 		if rest.to_utf8_buffer().size() != rest.length():
 			drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
 			return false
@@ -205,7 +255,7 @@ func decode(package: String, body: String) -> bool:
 static func type_of(value: Variant) -> int:
 	match typeof(value):
 		TYPE_STRING, TYPE_STRING_NAME:
-			return TEXT
+			return TEXT | SHORT if (value as String).length() <= LinkLimits.SHORT_TEXT else TEXT
 		TYPE_INT, TYPE_FLOAT:
 			return NUMBER
 		TYPE_BOOL:
@@ -236,17 +286,31 @@ static func depth(value: Variant, above: int) -> int:
 				return deepest
 	return deepest
 
-## "" where `value` has `package`'s shape (SHAPES), else what is wrong. A declared field that is null is taken out.
+## "" where `value` has `package`'s shape (SHAPES), else what is wrong. A named field that is null is taken out.
 static func shape_problem(package: String, value: Variant) -> String:
-	if not SHAPES.has(package):
+	if not SHAPES.has(package) or value == null:
 		return ""
-	if value == null:
-		return ""
-	var row: Array = SHAPES[package]
-	if (type_of(value) & int(row[0])) == 0:
-		return "the body is %s" % type_string(typeof(value))
-	if value is Dictionary:
-		var fields: Dictionary = row[1]
+	return problem(SHAPES[package], value, "the body")
+
+## "" where `value` has the shape `shape` (the forms of SHAPES), else what is wrong with it; `at` names it.
+static func problem(shape: Variant, value: Variant, at: String) -> String:
+	var types: int = OBJECT
+	var fields: Dictionary = {}
+	var entries: Variant = 0
+	var most: int = LinkLimits.LIST_MOST
+	if shape is int:
+		types = shape
+	elif shape is Dictionary:
+		fields = shape
+	else:
+		var row: Array = shape
+		types = row[0]
+		fields = row[1]
+		entries = row[2]
+		most = row[3] if int(row[3]) > 0 else most
+	if (type_of(value) & types) == 0:
+		return "%s is %s" % [at, described(value)]
+	if value is Dictionary and not fields.is_empty():
 		var nulls: Array = []
 		for field: Variant in fields:
 			if not (value as Dictionary).has(field):
@@ -254,15 +318,27 @@ static func shape_problem(package: String, value: Variant) -> String:
 			var found: Variant = (value as Dictionary)[field]
 			if found == null:
 				nulls.append(field)
-			elif (type_of(found) & int(fields[field])) == 0:
-				return "%s is %s" % [field, type_string(typeof(found))]
+				continue
+			var wrong: String = problem(fields[field], found, "%s.%s" % [at, field])
+			if not wrong.is_empty():
+				return wrong
 		for field: Variant in nulls:
 			(value as Dictionary).erase(field)
-	elif value is Array and int(row[2]) != 0:
-		for entry: Variant in value:
-			if (type_of(entry) & int(row[2])) == 0:
-				return "an entry is %s" % type_string(typeof(entry))
+	elif value is Array:
+		if (value as Array).size() > most:
+			return "%s has %d entries (at most %d)" % [at, (value as Array).size(), most]
+		if not (entries is int and int(entries) == 0):
+			for entry: Variant in value:
+				var wrong: String = problem(entries, entry, at + "[]")
+				if not wrong.is_empty():
+					return wrong
 	return ""
+
+## A value's type in a drop's line: "a text of N characters" for a long text.
+static func described(value: Variant) -> String:
+	if value is String and (value as String).length() > LinkLimits.SHORT_TEXT:
+		return "a text of %d characters" % (value as String).length()
+	return type_string(typeof(value))
 
 ## Counts `count` dropped of `kind` (`detail` names the latest) and says so: the first of a kind at once, then at most
 ## once a LinkLimits.LOG_EVERY_MSEC with the count since.

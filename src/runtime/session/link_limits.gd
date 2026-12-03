@@ -43,6 +43,14 @@ const MAX_NAME_LENGTH: int = 64
 const MAX_DEPTH: int = 32
 ## A kind of drop is said in the log once, then at most once in this many milliseconds, with its count.
 const LOG_EVERY_MSEC: int = 30000
+## The most entries of a list the decoder's shape table names (ProtocolDecoder.SHAPES), where its row gives no other.
+const LIST_MOST: int = 2048
+## The most people a Room.Chars or Group list may hold: no room of MUME's and no group comes near it, and each entry
+## costs the readers' per-person work (names matched against every other name).
+const PEOPLE_MOST: int = 128
+## The longest a SHORT text may be (a name, a label, a keyword): the readers match each against the others, and a
+## fuzzed name of 20,000 characters with a list of labels froze RoomChars' targets for 35 seconds (FEAT.470).
+const SHORT_TEXT: int = 256
 ## Distinct unknown names counted by name; the rest are counted together.
 const UNKNOWN_NAMES_KEPT: int = 64
 

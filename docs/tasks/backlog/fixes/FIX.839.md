@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/net-fuzz-470"
 ---
 
 # FIX.839 — Link edge: every field a package reader reads typed in the decoder's shape table, raw casts ratcheted (audit A8)
@@ -35,6 +37,14 @@ tests/architecture_smoke.gd; tests/protocol_decoder_smoke.gd; tests/net_fuzz_smo
 ## Decisions and evidence
 
 - Filed 2026-12-03 from the network audit; parent FEAT.471 by the coordinator's word.
+- Measured (Godot 4.7.2): int()/float() take a number, a bool or a text (a text that is no number gives 0); bool()
+  takes a number or a bool; null, a list or an object is "Nonexistent constructor", the handler stops. So the table's
+  WHOLE (number, text, bool) and FLAG (bool, number) say what a cast can take.
+- The table grew a nested form (objects, list entries, the most entries) and SHORT texts (LinkLimits.SHORT_TEXT):
+  the fuzz (FEAT.470) found a name of 20,000 characters with a list of labels freezing RoomChars' targets for 35 s,
+  and a Room.Chars.Set of 300 people costing 0.4 s; Room.Chars and Group lists are capped at LinkLimits.PEOPLE_MOST.
+- The ratchet is architecture_smoke's kind "net_casts" (casts on payload/fields/given/incoming/reply in
+  src/runtime/session, hud, features, app), frozen at 33 on 2026-12-03.
 
 ## Handoff / resume
 

@@ -83,6 +83,14 @@ func decoder_checks() -> void:
 		Protocol.MMAPPER_MAP_POSITION + ' {"serverId": {"a": 1}}',
 		Protocol.MMAPPER_TERMINAL_OUTPUT + ' {"text": 5}',
 		Protocol.MMAPPER_SESSION_STATE + ' {"role": ["driving"]}',
+		# FIX.839: the fields the readers cast, at any depth, and the sizes their per-person work can bear.
+		Protocol.ROOM_CHARS_ADD + ' {"id": [5]}',
+		Protocol.ROOM_CHARS_SET + ' [{"id": 5, "labels": [{}]}]',
+		Protocol.ROOM_CHARS_SET + ' [{"id": 5, "name": "%s"}]' % "n".repeat(LinkLimits.SHORT_TEXT + 1),
+		Protocol.ROOM_CHARS_SET + " " + JSON.stringify(range(LinkLimits.PEOPLE_MOST + 1).map(func(i: int) -> Dictionary: return {"id": i + 1})),
+		Protocol.GROUP_UPDATE + ' {"id": 3, "sanctuary": "yes"}',
+		Protocol.MMAPPER_CHAR_INVENTORY + ' {"items": [{"count": {}}]}',
+		Protocol.MMAPPER_TIME_STATE + ' {"moon": {"waxing": "yes"}}',
 	]
 	for frame: String in bad:
 		link.receive(frame)
@@ -111,6 +119,9 @@ func decoder_checks() -> void:
 		"valid packages go through in order, a name MMapper's table knows among them: %s" % str(heard))
 	check(states.size() == 1 and not (states[0] as Dictionary).has("role") and link.role == "observing",
 		"a null where the readers read a field is taken out: %s" % str(states))
+	link.receive(Protocol.MMAPPER_CHAR_CONTAINER + ' {"closed": null, "items": [{"count": null, "name": "a key"}]}')
+	check(heard.back() == Protocol.MMAPPER_CHAR_CONTAINER and link.decoder.drops.get(ProtocolDecoder.DROP_BAD_SHAPE, 0) == bad.size(),
+		"a null is taken out at any depth, the package goes through: %s" % str(heard))
 	check(link.decoder.knows(Protocol.MMAPPER_LOG_LINE) and not link.decoder.knows(Protocol.SUBSCRIBE_CHAR),
 		"Protocol's package names are known, its subscriptions are not names")
 	utf8_checks(link.decoder)
