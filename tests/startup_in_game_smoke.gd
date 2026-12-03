@@ -15,7 +15,7 @@ extends "res://tests/test_support.gd"
 #   - FEAT.237: a real run with no start window (--no-profile) is logged in once MMapper speaks, and gated the same;
 #   - a run with no start window (a test, --profile=) is in from the start;
 #   - with the loading line showing in play (1280x800, 1280x1040): at most 560 wide, its band reported, over no part of
-#     the action block or the lower right; every window (and a 24-row Characters window) clear of it and of the minimap,
+#     the action block or the lower right; every window (and a 24-row Characters window) clear of it (the minimap they may cover),
 #     inside the window area (ADR 0229: right of the HP bars, above the action bar) and off the player's frame; the
 #     inventory fills most of the area.
 #
@@ -200,8 +200,8 @@ func run() -> void:
 		start.offline_screen.close()
 
 	# -- 2026-12-03 (the verdict on the UI package: the in-play line lay over the Characters window's rows and over the
-	# action bar; windows stood under the minimap): with the line showing in play, it covers no window, no part of the
-	# action block or the lower right, and no window stands on the minimap --
+	# action bar): with the line showing in play, it covers no window, no part of the action block or the lower right;
+	# windows may cover the minimap (the user, 2026-12-03: "Dialogs may cover minimap") --
 	start.open_start()
 	start.screen.offline_button.pressed.emit()
 	await settle()
@@ -234,8 +234,6 @@ func run() -> void:
 				% [window, line, part.name, part.get_global_rect()])
 		var map: Rect2 = hud.shown_map()
 		check(map.has_area(), "%s: the minimap shows" % window)
-		check(not hud.full_dialog_region(Vector2(700.0, 0.0)).intersects(map),
-			"%s: the examine card's region keeps clear of the minimap: %s" % [window, hud.full_dialog_region(Vector2(700.0, 0.0))])
 		# ADR 0229 (the user, 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
 		# avatars HP bars."): the window area, right of the player's frame, under the menu's row, above the action bar,
 		# the lower right and the line; the inventory fills most of it.
@@ -252,9 +250,9 @@ func run() -> void:
 			hud.sheet.choose(inventory_at)
 			await settle(4)
 			var held: Rect2 = hud.sheet.get_global_rect()
-			var free: float = area.get_area() - area.intersection(map).get_area()
-			check(hud.sheet.visible and area.grow(1.0).encloses(held) and not held.intersects(hp) and not held.intersects(map)
-				and not held.intersects(line), "%s: the inventory stands in the window area, off the HP bars, the minimap and the line: %s"
+			var free: float = area.get_area()
+			check(hud.sheet.visible and area.grow(1.0).encloses(held) and not held.intersects(hp)
+				and not held.intersects(line), "%s: the inventory stands in the window area, off the HP bars and the line: %s"
 				% [window, held])
 			check(held.get_area() >= 0.6 * free, "%s: the inventory takes most of the window area: %.0f of %.0f px²"
 				% [window, held.get_area(), free])
@@ -280,7 +278,6 @@ func run() -> void:
 			await settle(2)
 			var rect: Rect2 = made.get_global_rect()
 			check(not rect.intersects(line), "%s: %s stands clear of the loading line in play: %s, line %s" % [window, made.name, rect, line])
-			check(not rect.intersects(map), "%s: %s stands clear of the minimap: %s, minimap %s" % [window, made.name, rect, map])
 			check(area.grow(1.0).encloses(rect) and not rect.intersects(hp),
 				"%s: %s stands in the window area, off the HP bars: %s, area %s, frame %s" % [window, made.name, rect, area, hp])
 			if made.name == "account_long":
@@ -292,7 +289,7 @@ func run() -> void:
 			hud.windows.taken.erase(made)
 			made.get_parent().queue_free()
 		# The review of 2026-12-03 (A4): with a group (5, 12) its roster runs across the top and the windows stand under
-		# it. Every window and the sheet stays in the area, off the HP bars, the minimap, the line and the action block;
+		# it. Every window and the sheet stays in the area, off the HP bars, the line and the action block;
 		# off the roster too, or, where it cannot stand whole under it, over the roster's lower rows only, never over the
 		# menu's row (the review's recommendation for U4, pending the user's answer).
 		for count: int in [5, 12]:
@@ -303,7 +300,7 @@ func run() -> void:
 			var menu_foot: float = hud.menu.get_global_rect().end.y
 			check(floor_y <= hud.bars.get_global_rect().position.y, "%s, group of %d: the floor is over the action block" % [window, count])
 			var under: float = floor_y - Hud.MARGIN - (roster.end.y + Hud.MARGIN)
-			var marks: Dictionary = {"hp": hp, "map": map, "line": line, "roster": roster, "floor": floor_y,
+			var marks: Dictionary = {"hp": hp, "line": line, "roster": roster, "floor": floor_y,
 				"menu_foot": menu_foot, "under": under}
 			var shown: Array[Control] = []
 			for page: String in ["Inventory", "Character"]:
@@ -359,12 +356,11 @@ func group_of(count: int) -> void:
 	await settle(4)
 
 ## The rule for a window `rect` with a group's roster across the top (A4; U4 pending, the review's recommendation): in
-## the area right of the HP bars, under the menu's row, above the floor; off the HP bars, the minimap and the line; off
-## the roster, or over its lower rows only where it is taller than the room under the roster. `marks`: hp, map, line,
+## the area right of the HP bars, under the menu's row, above the floor; off the HP bars and the line; off
+## the roster, or over its lower rows only where it is taller than the room under the roster. `marks`: hp, line,
 ## roster (rects), floor, menu_foot, under (heights).
 func in_group_area(what: String, rect: Rect2, marks: Dictionary) -> void:
 	var hp: Rect2 = marks["hp"]
-	var map: Rect2 = marks["map"]
 	var line: Rect2 = marks["line"]
 	var roster: Rect2 = marks["roster"]
 	var floor_y: float = marks["floor"]
@@ -374,7 +370,7 @@ func in_group_area(what: String, rect: Rect2, marks: Dictionary) -> void:
 	check(rect.has_area() and rect.position.x >= hp.end.x - 0.5 and not rect.intersects(hp), "%s stands right of the HP bars, off them" % at)
 	check(rect.end.y <= floor_y + 0.5, "%s ends above the floor %.0f (the action block, the lower right)" % [at, floor_y])
 	check(rect.position.y >= menu_foot - 0.5, "%s stands under the menu's row %.0f" % [at, menu_foot])
-	check(not rect.intersects(map) and not rect.intersects(line), "%s keeps off the minimap %s and the line %s" % [at, map, line])
+	check(not rect.intersects(line), "%s keeps off the line %s (the minimap it may cover: the user, 2026-12-03)" % [at, line])
 	check(not rect.intersects(roster) or rect.size.y > under + 0.5,
 		"%s covers the roster %s only where it cannot stand under it (%.0f px there)" % [at, roster, under])
 

@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # Every in-game window stands in the window area (ADR 0229; the user, 2026-12-03: "Allow all dialogs to take space up to
 # avatars HP bars": clear of the player's frame, no longer held off the room info panel), synthetic, no map:
 #   - WindowPlace.window_rect() over a grid of window sizes, at 1280x800 and 1920x1080, with a room panel and the log
-#     shown or hidden (Hud.sheet_region()'s rule): never over that panel or the minimap (Hud.clear_of_map()), never
+#     shown or hidden (Hud.sheet_region()'s rule): never over that panel (the minimap they may cover: the user, 2026-12-03), never
 #     left of or above its region, inside the screen where it fits;
 #   - every window: a script that takes its ground from HudStyle.window_ground() (the mark of a window, FEAT.232), or
 #     extends one, is made, taken in by Hud.add_popup() and shown; its rect never meets the player's frame, stays on
@@ -60,7 +60,6 @@ func run() -> void:
 	for screen: Vector2i in SIZES:
 		var size := Vector2(screen)
 		var room := Rect2(0.0, 120.0, 260.0, 380.0)
-		var map := Rect2(size.x - 220.0, 22.0, 220.0, 220.0)
 		var log := Rect2(4.0, size.y - 220.0, size.x * 0.4, 200.0)
 		for shown: Array in [[true, true], [true, false], [false, true], [false, false]]:
 			var room_now: Rect2 = room if shown[0] else Rect2()
@@ -68,7 +67,7 @@ func run() -> void:
 			for width: float in [200.0, 480.0, 760.0, 1000.0, 1400.0]:
 				for height: float in [120.0, 400.0, 640.0, 900.0]:
 					var wanted := Vector2(width, height)
-					var region: Rect2 = Hud.sheet_region(size, room_now, 0.0, Hud.MARGIN, log_now, map, wanted)
+					var region: Rect2 = Hud.sheet_region(size, room_now, 0.0, Hud.MARGIN, log_now, wanted)
 					for lift: float in [0.0, MapGate.CHARACTER_LIFT]:
 						var placed: Rect2 = WindowPlace.window_rect(region, wanted, lift)
 						var fits: bool = wanted.x <= region.size.x and wanted.y <= region.size.y
@@ -78,9 +77,7 @@ func run() -> void:
 							bad.append("%s left of or above its region at %s" % [wanted, screen])
 						elif fits and not Rect2(Vector2.ZERO, size).encloses(placed):
 							bad.append("%s off the screen at %s though it fits" % [wanted, screen])
-						elif placed.intersects(map):
-							bad.append("%s on the minimap at %s" % [wanted, screen])
-	check(bad.is_empty(), "window_rect() keeps every size clear of the room panel and the minimap, in its region, on the screen: %s" % [bad.slice(0, 6)])
+	check(bad.is_empty(), "window_rect() keeps every size clear of the room panel, in its region, on the screen: %s" % [bad.slice(0, 6)])
 	# beside_rect(), for the windows that stand beside the card: never over it, whatever the card's width and place.
 	var beside_bad: Array[String] = []
 	for screen: Vector2i in SIZES:

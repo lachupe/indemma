@@ -729,8 +729,7 @@ func place() -> void:
 	if is_inside_tree():
 		bounds = get_viewport().get_visible_rect()
 	if board != null:
-		# Clear of the minimap (Hud.clear_of_map(): its Consider and Give stood on map tiles, 2026-12-03).
-		var region: Rect2 = board.full_dialog_region(Vector2(WIDTH + ACTIONS_WIDTH + 30.0 + 2.0 * MARGIN, 0.0))
+		var region: Rect2 = board.full_dialog_region()
 		if not region.has_area():
 			region = board.dialog_region(Vector2(WIDTH + ACTIONS_WIDTH + 40.0, 0.0))
 		if region.has_area():

@@ -6,6 +6,10 @@ Tags: ui, hud   Tickets: FEAT.475
 ## The user's words
 > Let inventory dialog take more space. Allow all dialogs to take space up to avatars HP bars.
 
+Later the same day, on the pictures:
+> I think the inventory may take more horizontal space, much more really
+> Dialogs may cover minimap
+
 ## Context
 Windows stood right of the room info panel (ADR 0016), small beside it or large over it by a size button (ADR 0194);
 the inventory had little room for the figure and the carried list at 1280x800 and 1280x1040. The verdict on the UI
@@ -19,9 +23,9 @@ Every window and dialog stands in one window area, owned by the HUD (`Hud.window
 - top: under the menu's row, and under the group's roster where it runs across the top (`Hud.window_top()`);
 - bottom: above the action bar, the lower right's figures and system buttons, and the loading line
   (`Hud.window_floor()`);
-- clear of the minimap (`Hud.clear_of_map()`: beside it where the window fits, else under it).
-A window never covers the HP bars. The sheet (the inventory, the character sheet) fills the larger side of the area
-beside or under the minimap (`Hud.largest_area()`). ADR 0194's two sizes and their size button are gone: one area.
+- right: the screen's edge; a window may cover the minimap (the user: "Dialogs may cover minimap").
+A window never covers the HP bars. The sheet (the inventory, the character sheet) fills the whole area
+(`WindowPlace.fill()`). ADR 0194's two sizes and their size button are gone: one area.
 
 ## Why
 The user wants the inventory, and every dialog, to have more room; the HP bars stay visible.

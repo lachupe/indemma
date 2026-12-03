@@ -16,7 +16,8 @@ extends Node
 # One area (ADR 0229, the user 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
 # avatars HP bars."): every window stands in the area right of the player's frame (Hud.window_left()), under the
 # menu's row (Hud.window_top()), above the action bar, the lower right's figures and buttons and the loading line
-# (Hud.window_floor()), clear of the minimap (Hud.clear_of_map()); the room info panel no longer bounds it, so ADR
+# (Hud.window_floor()), over the minimap where it needs the room (the user, 2026-12-03: "Dialogs may cover minimap");
+# the room info panel no longer bounds it, so ADR
 # 0194's two sizes and their size button are gone.
 
 ## A window's meta: how far above its region's middle it stands (lift()).
@@ -220,26 +221,16 @@ func place(panel: Control) -> void:
 	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
 		hud.layout()
 	HudStyle.window_type(panel)
-	# The room under the minimap's foot, the whole width; where the window is then too tall for it, the narrower and
-	# taller room left of the minimap (Hud.clear_of_map()), so that a window that narrows stands whole beside it. Where
-	# it stands whole in neither under a group's roster, the same two over the roster's lower rows (Hud.window_top()).
+	# The window area, over the minimap where it needs the room; where it does not stand whole under a group's roster,
+	# over the roster's lower rows (Hud.window_top()).
 	var wanted := Vector2.ZERO
 	var area := Rect2()
 	var over: bool = false
 	for over_roster: bool in [false, true]:
 		over = over_roster
-		var rooms: Array[Vector2] = [room(over)]
-		var beside: Vector2 = room_beside_map(over)
-		if beside.x > 0.0 and beside != rooms[0]:
-			rooms.append(beside)
-		var found: bool = false
-		for room_now: Vector2 in rooms:
-			wanted = fit_to(panel, room_now)
-			area = region(wanted, over)
-			if fits(wanted, area):
-				found = true
-				break
-		if found:
+		wanted = fit_to(panel, room(over))
+		area = region(wanted, over)
+		if fits(wanted, area):
 			break
 		if not hud.roster_across():
 			# No roster across the top: the area is the same over it.
@@ -254,38 +245,28 @@ func place(panel: Control) -> void:
 	panel.position = placed.position
 	panel.size = placed.size
 
-## Places a window that fills the most of the window area (the sheet: Hud.place_sheet(), ADR 0229): its scrolling
-## bodies given their content's height, then shortened to the largest room that holds it (fit_bodies(), as place() does
-## for every window), then as large as that room (SheetHost.place_in()), kept above the floor (Hud.above_floor()).
+## Places a window that fills the window area (the sheet: Hud.place_sheet(), ADR 0229): its scrolling bodies shortened
+## to the area (fit_bodies(), as place() does for every window), then as large as the area (SheetHost.place_in()), kept above the floor (Hud.above_floor()).
 func fill(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
 	HudStyle.window_type(panel)
-	# The wide room under the minimap first, its bodies shortened to it (the user, 2026-12-03: "I think the inventory
-	# may take more horizontal space, much more really"); beside the minimap only where it does not stand there whole.
-	var wide: Rect2 = hud.wide_area()
-	fit_bodies(panel, wide.size.y)
-	if fits(panel.get_combined_minimum_size(), wide):
-		var placed_wide: Rect2 = hud.above_floor(SheetHost.place_in(wide, panel.get_combined_minimum_size()))
-		panel.position = placed_wide.position
-		panel.size = placed_wide.size
-		return
-	fit_bodies(panel, INF)
-	var area: Rect2 = hud.largest_area(panel.get_combined_minimum_size())
+	# The whole window area, over the minimap (the user, 2026-12-03: "I think the inventory may take more horizontal
+	# space, much more really", "Dialogs may cover minimap").
+	var area: Rect2 = hud.window_area()
 	fit_bodies(panel, area.size.y)
 	var wanted: Vector2 = panel.get_combined_minimum_size()
-	area = hud.largest_area(wanted)
 	if not fits(wanted, area) and hud.roster_across():
 		# Too tall under a group's roster, its bodies shortened: over the roster's lower rows, as few as it needs (U4's
 		# recommendation, pending the user's answer).
-		area = low_in(hud.largest_area(wanted, true), wanted)
+		area = low_in(hud.window_area(Vector2.ZERO, true), wanted)
 	var placed: Rect2 = hud.above_floor(SheetHost.place_in(area, wanted))
 	panel.position = placed.position
 	panel.size = placed.size
 
 ## Where a window of `wanted` size stands: Hud.dialog_region() where it fits there (above the log, or beside it); else
 ## over the log, in the window area (ADR 0229: right of the player's frame, under the menu's row, above Hud.window_floor(),
-## clear of the minimap).
+## over the minimap where it needs the room).
 func region(wanted: Vector2, over_roster: bool = false) -> Rect2:
 	var area: Rect2 = hud.dialog_region(wanted, over_roster)
 	if area.size.x >= wanted.x and area.size.y >= wanted.y:
@@ -348,13 +329,6 @@ func fit_to(panel: Control, room_now: Vector2) -> Vector2:
 ## Whether a window of `wanted` size stands whole in `area`.
 static func fits(wanted: Vector2, area: Rect2) -> bool:
 	return wanted.x <= area.size.x + 0.5 and wanted.y <= area.size.y + 0.5
-
-## The room left of the minimap, from under the menu to the window floor (Hud.clear_of_map()'s first choice), or
-## Vector2.ZERO where the minimap does not show.
-func room_beside_map(over_roster: bool = false) -> Vector2:
-	if not hud.shown_map().has_area():
-		return Vector2.ZERO
-	return region(Vector2(1.0, hud.screen.y), over_roster).size
 
 ## Places every open window again (Hud.layout()).
 func place_all() -> void:
