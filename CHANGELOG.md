@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — A package stages the tied tickets whose rooms it changed for pictures itself; weak verdicts become retakes; test-only tickets close on their gate (FEAT.468)
+
 ## 2026-12-03 — With the built-in MMapper the link mark at the top shows MUME's ping and packet loss ("Connected 28ms and 3%"), with jitter, min and max in its tooltip
 
 ## 2026-12-03 — A side with no exit beside a place built from parts (the ruins west of Fornost, Bree's hedge, the Old Castle of the Lone-lands)
@@ -295,5 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Cellars under huts and houses now stand below them, so their ways down climb a real step.
 
 ## 2026-11-30 — Tharbad sentry box (93651) is walled on the south from inside again: a building beside a placed gem keeps its own wall.
-
-## 2026-11-30 — Blue Mountains: smithies, the tavern and the inn keep all their furniture beside the new pieces; one throne and one feast table per hall

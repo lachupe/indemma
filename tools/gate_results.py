@@ -237,7 +237,7 @@ def main() -> int:
         path.write_text(json.dumps({
             "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
             "line": args.line, "dirty": args.dirty, "main": main_sha, "main_known": known, "recorded": int(time.time()),
-            "reds": reds_of(verdicts), "new_reds": new, "shared_reds": shared,
+            "reds": reds_of(verdicts), "passed": sorted(n for n, code in verdicts.items() if code == 0), "new_reds": new, "shared_reds": shared,
             "needs_bake": args.needs_bake, "bake_reds": bake_reds}, indent=1) + "\n")
         print(path)
         if known and shared and main_sha:
