@@ -11,7 +11,7 @@
 #   run -> every entry of the diff grouped by space, with the hand entry or layer change that explains it -> accept
 #   (only when every entry is explained and the rules are as found.json was made with) -> bake-input -> status.
 # ORDER (BAKE.16 step 1): this refresh -> the world bake -> `found land`. found.json holds only what does not depend on the baked
-# land, so a bake never makes it stale and there is no second refresh. The placement answers (the fits, the way spots), which read
+# land, so a bake never makes it stale and there is no second refresh. The placement answers (the fits), which read
 # the land, are found_land.json in the bake's folder, written once after the bake by release.sh (bake/steps/found_tool.gd `land`).
 # Exit 0: found.json is fresh (changed or byte for byte as it was; commit it by name). Exit 1: refused or failed, the
 # unexplained entries listed and found.json as it was: `found review`, then accept or reject by hand, `bake-input`,

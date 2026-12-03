@@ -285,7 +285,7 @@ push); `--no-found`, `--no-push` and `--from=N` leave steps out.
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
    the count planned (`bake/verify.py ledge_faults()`; made-up cases in `--check`).
 6. `found land` (`tools/found.gd ... land`, `MUME_WORLD_FINE` = the bake's folder, also in a trial): the placement answers (each space's
-   fit, the way spots), searched on the new land from found.json, written as `found_land.json` into the bake's folder (a bake OUTPUT
+   fit; a way's spots are the way records'), searched on the new land from found.json, written as `found_land.json` into the bake's folder (a bake OUTPUT
    of the world pack; BAKE.16 step 1), then the manifest again (`--manifest-only`) so that it names the file. found.json holds nothing
    of the land: there is no found refresh after the bake.
 7. `tools/store.sh push` stores the new world pack (`packs/world-<id8>`) and the grid, and rewrites `data/store.json`;
