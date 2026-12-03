@@ -47,7 +47,7 @@ from bake import side_fallen as fallen, side_water as sw, side_stones as ss, sid
 from bake import side_miniature
 from bake import side_takers as st
 from bake import side_stretches as stretches
-from bake.spaces import VACATED_IN, drawn_floors, faces_vacated, off_land
+from bake.spaces import VACATED_IN, drawn_floors, faces_vacated
 
 CELL = cb.CELL
 PLAN_SHIFT = CELL / 2.0
@@ -1487,9 +1487,11 @@ def flat_of(out_dir, edges):
     return opened_keys(edges, opened, letters)
 
 
-def extras(map_path, out_dir, overlays_dir):
-    """The bake's call (world_bake.planes_stage, after the last land write): sides.json, edges.json.gz and the final height_fine.bin of `out_dir`;
-    writes side_pieces.bin there and returns the report. Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8 or T9."""
+def stage(map_path, out_dir, overlays_dir, frames_to=None):
+    """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
+    path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
+    bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
+    failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given)."""
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))          # each room at the floor the game draws it (FIX.411)
@@ -1514,11 +1516,18 @@ def extras(map_path, out_dir, overlays_dir):
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True      # FEAT.271 step 5: the world's land and storeys keep no kit wall but a model's inside (side_kits.model_inside())
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir)), world, edges, doc, ground)
-    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, out_dir))     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
+    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir))     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))      # every side and way the bake decided has a header row
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))          # T0's listing (S4 K2): reported, not failing yet
     result["hand_lines"] = hand_lines(result, framed, overlays_dir)
-    text = whole_report(result, framed, table)
+    return result, framed, whole_report(result, framed, table)
+
+
+def extras(map_path, out_dir, overlays_dir):
+    """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
+    the report. Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10."""
+    from bake import side_frames as sf
+    result, framed, text = stage(map_path, out_dir, overlays_dir)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -1563,53 +1572,21 @@ def after_planes(map_path, out_dir, overlays_dir, log):
 
 
 def main(argv=None):
+    """The side stage from the command line, for trials: stage() over a world folder, the bake's own path (no second way to build its inputs).
+    Prints the report; writes side_pieces.bin to --out (the frames' land beside it) when given; exit 1 on a rule failure, as the bake stops."""
     import argparse
     import time
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    wd = os.path.join(here, "data", "world")
-    parser = argparse.ArgumentParser(description="the side pieces over data/world: the report (and, with --out, side_pieces.bin)")
+    parser = argparse.ArgumentParser(description="the side pieces over a world folder (data/world, or a copy): the report (and, with --out, side_pieces.bin)")
     parser.add_argument("--map", required=True)
-    parser.add_argument("--world", default=wd)
+    parser.add_argument("--world", default=os.path.join(here, "data", "world"))
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
-    parser.add_argument("--edges", default=None, help="the edge table (default: the world folder's)")
-    parser.add_argument("--sides", default=None, help="sides.json; composed in memory from the edge table when absent")
-    parser.add_argument("--out", default=None, help="write side_pieces.bin here")
+    parser.add_argument("--out", default=None, help="write side_pieces.bin here, and the frames' land beside it (else the world folder keeps both)")
     args = parser.parse_args(argv)
     t0 = time.time()
-    with open(os.path.join(args.world, "heights.json"), encoding="utf-8") as handle:
-        heights = json.load(handle)
-    floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))          # each room at the floor the game draws it (FIX.411)
-    fixed = heights.get("fixed") or {}
-    table = cb.read_edges(args.edges or os.path.join(args.world, "edges.json.gz"))
-    world = cb.load_world(args.map, floors, args.overlays, table.get("world"), args.world)
-    world["plates"] = sc.load_plates(args.map, world)
-    world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
-    side_miniature.load(world, table, args.overlays); sc_city.footprints(world, args.world)
-    world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}       # FIX.442: the cells the spaces' rooms left
-    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1, FEAT.216 (extras())
-    if args.sides:
-        with open(args.sides, encoding="utf-8") as handle:
-            doc = json.load(handle)
-    else:       # the bake's plan (side_compose.extras()): the land's rooms, their landforms
-        land = sc.land_world(args.map, floors, args.overlays, table, off_land(heights["rooms"]), args.world)
-        land["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}
-        res = sc.compose(land, edges)
-        doc = {"sides": res["sides"], "runs": res["runs"]}
-        print("composed in memory: %d sides (%.0f s)" % (len(doc["sides"]), time.time() - t0))
-    ground = support.of_folder(args.world)      # FIX.792: what every piece stands on, the drawn land or a drawn floor inside its rectangle
-    world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}
-    world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(args.world), sm.building_laid_of(args.world)
-    world["takers"] = st.boxes_of(args.world, world["rooms"])      # FEAT.271 plot: the models standing on the land (side_takers.py)
-    world["course_faces"], world["mouth_knobs"] = sm.course_faces_of(args.world), sm.mouth_knobs_of(args.world)
-    flat = flat_of(args.world, edges)
     from bake import side_frames as sf
-    sf.table_rooms(world, table, args.map, args.overlays)
-    world["open_world"] = True      # FEAT.271 step 5 (extras())
-    result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(args.world), sb.steps_of(args.world)), world, edges, doc, ground)
-    framed = sf.lay_all(args.map, table, args.overlays, result, world, heights["rooms"], edges, (args.world, os.path.dirname(args.out) if args.out else None))
-    result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table))); result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))
-    result["hand_lines"] = hand_lines(result, framed, args.overlays)
-    print(whole_report(result, framed, table))
+    result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None)
+    print(text)
     if args.out:
         data = encode(result, framed)
         with open(args.out, "wb") as handle:

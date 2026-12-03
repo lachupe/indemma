@@ -208,6 +208,16 @@ class Assert(unittest.TestCase):
         self.assertEqual(st.edges_of({}, {"5:north|": []})["5:north|"], {"key": "5:north|", "a": "5", "dir_a": "north"})
         self.assertEqual(st.edges_of({}, {"ring:town/1#0": []}), {})
 
+    def test_a_pseudo_side_is_no_second_key_on_its_sides_line(self):
+        # exits3's release bake (2026-12-03): a side's canyon dress and bank steps were read as second keys on its line (90 T10)
+        for key in ("dress:1:north|2:south:top", "dress:1:north|2:south:foot", "steps:1:north|2:south", "lip:1:north", "rest:north/1#0", "ring:town/1#0"):
+            self.assertEqual(st.edges_of({}, {key: []}), {}, key)
+        self.assertEqual(st.edges_of({}, {"1:north|2:south": []})["1:north|2:south"], {"key": "1:north|2:south", "a": "1", "dir_a": "north", "b": "2", "dir_b": "south"})
+        rs = rooms(**{"10": (0, 0, 2, 1), "11": (0, 1, 2, 2)})
+        e1 = shared("10", "north", "11", "south")
+        pieces = {e1["key"]: row(0, 2, 1), "dress:%s:top" % e1["key"]: row(0, 2, 1), "steps:" + e1["key"]: row(0, 2, 1)}
+        self.assertEqual(st.owners(rs, st.edges_of({e1["key"]: e1}, pieces), pieces), {})
+
 
 if __name__ == "__main__":
     unittest.main()
