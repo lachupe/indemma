@@ -351,6 +351,8 @@ func run() -> void:
 		"a lantern onto the belt: wear lantern belt")
 	check(await drag(window.cell_for("inventory", 5).source(), window.slot_cell("finger", 0)) == "wear ring finger",
 		"a ring onto a finger: wear ring finger")
+	check(await drag(window.cell_for("inventory", 5).source(), window.doll) == "wear ring finger",
+		"a ring onto the figure, between the cells (FIX.820): wear ring finger")
 	check(await drag(window.cell_for("inventory", 7).source(), window.slot_cell("wielded")) == "wield sword", "a sword: wield sword")
 	check(await drag(window.cell_for("inventory", 8).source(), window.slot_cell("held")) == "hold torch", "a torch: hold torch")
 	check(await drag(window.cell_for("inventory", 2).source(), window.cell_for("inventory", 9)) == "put wafer inventory.sack",
@@ -358,7 +360,7 @@ func run() -> void:
 	check(await drag(window.slot_cell("head"), window.drop_cell) == "", "nothing worn is dropped straight off the body")
 	check(await drag(window.cell_for("inventory", 2).source(), window.cell_for("inventory", 3)) == "", "nor carried onto carried")
 	check(await drag(window.slot_cell("head"), window.slot_cell("feet")) == "", "nor slot onto slot")
-	check(link.sent.size() == sent_count + 24, "one command per meaningful drop, one per copy of a stack: %d" % (link.sent.size() - sent_count))
+	check(link.sent.size() == sent_count + 25, "one command per meaningful drop, one per copy of a stack: %d" % (link.sent.size() - sent_count))
 	check(link.sent.slice(sent_count).all(func(text: String) -> bool: return not text in ["equipment", "inventory"]),
 		"no listing requested in the middle of the drags")
 	check(app.console._lines.size() > lines_before, "the drags' commands are echoed, as typed ones are")
