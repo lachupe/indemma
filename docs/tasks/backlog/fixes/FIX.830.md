@@ -1,7 +1,7 @@
 ---
 id: "FIX.830"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 ---
 
 # FIX.830 — Tharbad: the cave under the bridge (11595 N, secret, to 113524) draws no mouth
+Superseded by MAPEDIT.1314 (the user's own map request for this room, 2026-11-28): the cause, fix and order moved there.
+
 ## Goal and scope
 
 The user (verbatim, 2026-12-03, relayed by the Coordinator): "tharbad - the cave on the water, the river i mean, the one exit north with a secret"
