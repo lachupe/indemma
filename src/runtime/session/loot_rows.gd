@@ -20,8 +20,8 @@ extends RefCounted
 #   rank       its prominence (prominence()); lower is more prominent
 #
 # Containers are not rows: the container view draws each as itself, with its own card and verbs (container_view.gd).
-# The list is shareable: a corpse's or a container's listing makes rows of the same shape (from_items()), with
-# the target its `get <item> <container>` would name; the dialog only shows rows and asks for a take.
+# What a corpse or a container here holds is not rows: it is a tab of the inventory window (FIX.819), whose takes the
+# room menu's builder names (SubjectVerbs.take_from()).
 #
 # Prominence, the user's rule of 2026-10-15 ("the first 5 rows of armour and weapons lists, first 5 slashing, 5
 # concussion weapons etc."), from data/items: Faine's lists (data/items/faine, in his order in faine_order.json, best
@@ -131,25 +131,6 @@ func from_names(names: PackedStringArray) -> Array[Dictionary]:
 		row["line"] = ""
 		row["target"] = ""
 		by_name[named] = rows.size()
-		rows.append(row)
-	return rows
-
-## Rows of a container's listing (RoomContents.looked's items: {name, count, text}), each taken by `get <word>
-## <container>` where its word is sure among the listing (ItemClassifier.target_in()): for the corpses and containers
-## the dialog is to serve later. `container` is what a command names the container by ("2.corpse").
-func from_items(items: Array, container: String) -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
-	for index: int in range(items.size()):
-		var item: Dictionary = items[index] if items[index] is Dictionary else {}
-		var named: String = str(item.get("name", "")).strip_edges()
-		if named.is_empty():
-			continue
-		var row: Dictionary = make_row(named, maxi(int(item.get("count", 1)), 1), true)
-		row["index"] = index
-		row["indices"] = [index]
-		row["line"] = str(item.get("text", named))
-		var word: String = classifier.target_in(items, index)
-		row["target"] = "" if word.is_empty() or container.is_empty() else "%s %s" % [word, container]
 		rows.append(row)
 	return rows
 

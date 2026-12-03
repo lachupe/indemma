@@ -214,7 +214,7 @@ static func container(object: Dictionary, looked: Dictionary, target: String, cl
 		if keyword in NEVER_CLOSED and id in [&"open", &"close", &"unlock", &"pick", &"lock"]:
 			continue
 		var words: Array = CONTAINER[id]
-		verbs.append(verb(id, words[0], SEND, str(words[1]) % target, named and not pointless[id], "" if not target.is_empty() else NO_WORD,
+		verbs.append(verb(id, words[0], SEND, get_all_from(target) if id == &"get_all" else str(words[1]) % target, named and not pointless[id], "" if not target.is_empty() else NO_WORD,
 			words[2]))
 		if id == &"examine" and is_corpse(object):
 			for own: StringName in CORPSE:
@@ -224,7 +224,7 @@ static func container(object: Dictionary, looked: Dictionary, target: String, cl
 		var item: Dictionary = items[i]
 		var label: String = str(item.get("text", "")) if not str(item.get("text", "")).is_empty() else str(item.get("name", ""))
 		var what: String = item_target(looked, i, classifier)
-		var get := verb(&"get_item", "Get " + label.left(ITEM_CHARS), SEND, "get %s %s" % [what, target],
+		var get := verb(&"get_item", "Get " + label.left(ITEM_CHARS), SEND, take_from(what, target),
 			named and open != false and not what.is_empty(), "" if not what.is_empty() and not target.is_empty() else NO_WORD, &"get")
 		get["item"] = i
 		verbs.append(get)
@@ -251,9 +251,23 @@ static func is_corpse(object: Dictionary) -> bool:
 			return true
 	return false
 
+## `get <what> <container>`: one thing out of a container, a worn or carried bag ("equipment.backpack") or one in the
+## room ("2.corpse"). The one builder of a take out of a container: the room menu and card, the inventory window's drags
+## out of any container tab (InventoryModel.command_for()), FIX.819.
+static func take_from(what: String, container: String) -> String:
+	return "" if what.is_empty() or container.is_empty() else "get %s %s" % [what, container]
+
+## `get all <container>`, or `get all.<word> <container>` for every thing answering to one keyword: the room menu's Get
+## everything and the inventory window's Get all, for a bag or a corpse alike (FIX.819).
+static func get_all_from(container: String, word: String = "") -> String:
+	if container.is_empty():
+		return ""
+	return "get all%s %s" % ["" if word.is_empty() else "." + word, container]
+
 ## What a get names the thing at `i` of a listing by: its keyword, numbered among the things listed that answer to
-## it ("2.scroll"), as the inventory window names what is in a bag. Empty where a grouped listing (look in, which
-## may reorder) holds several that answer to it, so a number could reach the wrong one.
+## it ("2.scroll"), as MUME counts. Empty where a grouped listing (look in, which may reorder) holds several that
+## answer to it, so a number could reach the wrong one; a separate listing (examine) or one whose layout is not known
+## numbers them. The one rule of the room menu and the inventory window's container tabs (InventoryModel.command_for()).
 static func item_target(looked: Dictionary, i: int, classifier: ItemClassifier) -> String:
 	var items: Array = looked.get("items", [])
 	if i < 0 or i >= items.size() or classifier == null:
@@ -262,7 +276,7 @@ static func item_target(looked: Dictionary, i: int, classifier: ItemClassifier) 
 	var word: String = classifier.keyword(str(item.get("name", "")), int(item.get("count", 1)))
 	if word.is_empty():
 		return ""
-	if str(looked.get("listingMode", "unknown")) != "separate":
+	if str(looked.get("listingMode", "unknown")) == "grouped":
 		var answering: int = 0
 		for other: Variant in items:
 			if other is Dictionary and classifier.answers(str((other as Dictionary).get("name", "")), word):

@@ -478,7 +478,7 @@ func run() -> void:
 	inventory.bag.pressed.emit()
 	check(not window.visible, "and closes it")
 
-	# -- Ground pickup uses get, and stays observed until a new room listing arrives. --
+	# -- Ground pickup uses get; the row waits for MUME's answer (not a room listing) before another pickup (FIX.819). --
 	frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": [
 		{"index": 0, "name": "a metal helmet", "line": "A metal helmet lies here.", "count": 1}]})
 	window.show()
@@ -567,7 +567,7 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "wear", "status": "refused", "text": ["You are already wearing something on your head."]})
 	check(not inventory.operations.active and "already wearing" in window.status.text, "refusal stops chain and is visible")
 	check(not inventory._recovery_commands.is_empty(), "refusal schedules explicit recovery")
-	check(not inventory.get_all("used|backpack|1"), "recovery gates further moves")
+	# A waiting recovery does not hold the player's own Get all (FIX.819: tests/inventory_loot_smoke.gd).
 	inventory._recovery_retry_ms = 0
 	check(inventory.request_recovery() and link.sent.back() == "equipment", "recovery starts with equipment")
 	frame("MMapper.Char.Command", {"id": "recovery", "command": "equipment", "status": "pending"})

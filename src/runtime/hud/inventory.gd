@@ -50,6 +50,9 @@ const REFRESH_DELAY_MS: int = 1200
 const ASK_GAP_MS: int = 3000
 ## After this long a refresh still waiting for a moment to speak is dropped.
 const GIVE_UP_MS: int = 30000
+## How long a pickup or drop waits for MUME's answer before another ground move may go (FIX.819): the answer, never a
+## room listing, frees the Ground list.
+const GROUND_REPLY_MS: int = 5000
 const OBSERVING: String = "Observing: another client drives this session, so nothing is moved from here."
 const OFFLINE: String = "Not connected to MMapper."
 
@@ -88,6 +91,11 @@ var _recovery_retry_ms: int = 0
 var _recovery_result: String = ""
 var _automatic_refresh_failed: bool = false
 var _room_key: String = ""
+## The targets of the room's containers opened as tabs in this room ("2.corpse", FIX.819): by the Ground drawer's Look
+## in or Get all, or by any look into them (the room menu's); forgotten when the character moves.
+var _room_targets: Dictionary = {}
+## When the last ground move went whose answer has not come, -1 for none: no second pickup of the same row meanwhile.
+var _ground_move_ms: int = -1
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
 var model := Model.new(classifier)
 var window := InventoryWindowScript.new(classifier, model)
@@ -224,6 +232,7 @@ func _ready() -> void:
 func bind_room() -> void:
 	room_contents = ctx.session.readers.room_contents
 	room_contents.contents_changed.connect(refresh_room_ground)
+	room_contents.container_event.connect(func(_event: Dictionary) -> void: refresh_room_tabs())
 	refresh_room_ground(room_contents.server_id, room_contents.objects)
 	var chars: RoomChars = ctx.session.room_chars
 	chars.occupants_reset.connect(refresh_room_people)
@@ -240,6 +249,9 @@ func bind_room() -> void:
 		if key != _room_key:
 			operations.cancel("Room changed; remaining inventory commands cancelled.")
 			_room_key = key
+			_room_targets.clear()
+			refresh_room_tabs()
+			_ground_move_ms = -1
 			_ground_dirty = true
 			_asked_ground_ms = Time.get_ticks_msec() # Allow the move’s own room display to arrive.
 			window.ground_items.clear()
@@ -249,6 +261,7 @@ func bind_room() -> void:
 
 func refresh_room_ground(_server_id: int, objects: Array) -> void:
 	_ground_ms = Time.get_ticks_msec()
+	_ground_move_ms = -1
 	_ground_dirty = false
 	window.ground_items.clear()
 	if room_contents != null and room_contents.seen:
@@ -264,7 +277,49 @@ func refresh_room_ground(_server_id: int, objects: Array) -> void:
 	else:
 		window.ground_note.text = "Ground is not visible"
 	window.refresh_ground()
+	refresh_room_tabs()
 
+## The room's containers as tabs (FIX.819): each one opened here (_room_targets) or that RoomContents holds a listing
+## for, with that listing; RoomContents is the one owner of what a container here holds.
+func refresh_room_tabs() -> void:
+	var found: Array[Dictionary] = []
+	if room_contents != null:
+		for object: Dictionary in room_contents.containers():
+			var index: int = int(object.get("index", -1))
+			var target: String = room_target(index)
+			var looked: Dictionary = room_contents.looked_into(index)
+			if not looked.is_empty() and not target.is_empty():
+				_room_targets[target] = true
+			if target.is_empty() or not _room_targets.has(target):
+				continue
+			var named: String = GroundItems.shown_name(object)
+			var word: Variant = object.get("keyword")
+			found.append({"target": target, "index": index, "name": named, "looked": looked,
+				"keyword": str(word) if word is String and not (word as String).is_empty() else classifier.keyword(named)})
+	model.set_room_containers(found)
+	refresh_if_open()
+
+## What a command names the room's object at `index` by (LootRows.plain_target(), the room menu's rule): "2.corpse".
+func room_target(index: int) -> String:
+	return LootRows.plain_target(room_contents.objects, index, classifier) if room_contents != null else ""
+
+## The Ground drawer's Look in and Get all on a corpse or a container lying here (FIX.819): its tab opens, its look goes
+## out (the window's tab look) or every thing in it comes out (`get all 2.corpse`).
+func open_ground_container(source: Dictionary, take_all: bool = false) -> bool:
+	var index: int = int(source.get("index", -1))
+	if index < 0 or index >= window.ground_items.size():
+		return false
+	var target: String = room_target(int(window.ground_items[index].get("index", -1)))
+	if target.is_empty():
+		window.say("No sure word for it. Type look in with its keyword.")
+		return false
+	_room_targets[target] = true
+	refresh_room_tabs()
+	var tab_id: String = "room|" + target
+	if take_all:
+		return get_all(tab_id)
+	window.show_tab(tab_id)
+	return look_in(tab_id)
 func refresh_room_people() -> void:
 	window.people.clear()
 	var chars: RoomChars = ctx.session.room_chars
@@ -319,6 +374,10 @@ func bind(items: CharItemsScript) -> void:
 		model.set_inventory(listed)
 		refresh_if_open())
 	items.container_changed.connect(func(_key: String, listing: Dictionary) -> void:
+		if str(listing.get("where", "")) == "here":
+			# A corpse's or a chest's: RoomContents keeps it (it may hear the package after this), its tab follows.
+			refresh_room_tabs.call_deferred()
+			return
 		model.set_container(listing)
 		refresh_if_open())
 	items.item_event.connect(on_item_event)
@@ -617,6 +676,8 @@ func forget() -> void:
 	window.ground_note.text = "Waiting for room observations…"
 	_room_key = ""
 	_ground_dirty = true
+	_ground_move_ms = -1
+	_room_targets.clear()
 	_ground_ms = -1000000
 	_asked_ground_ms = -1000000
 	_relook.clear()
@@ -685,7 +746,12 @@ func command_for(source: Dictionary, target: Dictionary, preview: bool = false) 
 				return ""
 			return model.command_for(source, {"role": "inventory", "index": -1})
 		return model.command_for(source, target)
-	if target.get("role") != "inventory" or _ground_dirty:
+	# A pickup goes at once by what the Ground list says (FIX.819: never waiting for a fresh room listing, which the
+	# window does not ask for in a fight); MUME's replies keep the list right (apply_ground_event()). Onto the figure,
+	# the get is the first step of the move (perform_all()), the wear, wield or hold its last.
+	if target.get("role") != "inventory" and not (confirmed_mode and target.get("role") == "equipment"):
+		return ""
+	if _ground_move_ms >= 0 and Time.get_ticks_msec() - _ground_move_ms < GROUND_REPLY_MS:
 		return ""
 	var index: int = int(source.get("index", -1))
 	if index < 0 or index >= window.ground_items.size():
@@ -716,8 +782,8 @@ func ground_target(index: int) -> String:
 	return ItemClassifier.target(word, place)
 
 func pickup_hint(source: Dictionary) -> String:
-	if _ground_dirty:
-		return "Waiting for a fresh Ground listing before another pickup."
+	if _ground_move_ms >= 0 and Time.get_ticks_msec() - _ground_move_ms < GROUND_REPLY_MS:
+		return "Waiting for MUME's answer to the last pickup."
 	if command_for(source, {"role": "inventory"}).is_empty():
 		return "Ground target is unclear. Use get with an explicit keyword in the command line."
 	return "Drag to Inventory to pick up."
@@ -775,8 +841,8 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 		_relook.clear()
 	_ground_operation = source.get("role") == "ground" or target.get("role") in ["ground", "drop"]
 	_equipment_dirty = _equipment_dirty or source.get("role") == "equipment" or target.get("role") == "equipment"
-	var original: Dictionary = model.item_at(source).duplicate(true)
-	if confirmed_mode and source.get("role") in ["container", "equipment"] and target.get("role") in ["container", "equipment"]:
+	var original: Dictionary = ground_item(source) if source.get("role") == "ground" else model.item_at(source).duplicate(true)
+	if confirmed_mode and source.get("role") in ["container", "equipment", "ground"] and target.get("role") in ["container", "equipment"]:
 		var destination: Dictionary = target.duplicate(true)
 		var destination_container: Dictionary = model.tab_of(str(target.get("tab", ""))).duplicate(true)
 		_operation_echo = true
@@ -806,6 +872,7 @@ func perform_all(commands: Array, source: Dictionary = {}, target: Dictionary = 
 		dispatch(command, true, true, reply_matches.bind(original) if not original.is_empty() and not command.begins_with("get all ") and not command.begins_with("get all.") else Callable())
 	if source.get("role") == "ground" or target.get("role") in ["ground", "drop"]:
 		_ground_dirty = true
+		_ground_move_ms = Time.get_ticks_msec()
 	_last_command_ms = Time.get_ticks_msec()
 	_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
 	for end: Dictionary in [source, target]:
@@ -833,7 +900,8 @@ func look_in(tab_id: String, source: String = "") -> bool:
 	var into: String = model.container_target(tab_id)
 	if into.is_empty():
 		return false
-	if not may_speak() or (operations.active and _operation_mutates):
+	# The player's Look in goes in a fight too (a corpse is looted while the next mob fights); the window's own waits.
+	if not (may_send() if source.is_empty() else may_speak()) or (operations.active and _operation_mutates):
 		refresh_status()
 		return false
 	if operations.active:
@@ -841,7 +909,8 @@ func look_in(tab_id: String, source: String = "") -> bool:
 		_queued_look_source = source
 		return true
 	_recovery_commands.clear()
-	model.expect_look(tab_id)
+	if model.tab_of(tab_id).get("source") != "room":
+		model.expect_look(tab_id)
 	var query: String = container_query(into)
 	if source.is_empty() or ctx == null:
 		dispatch(query, true)
@@ -1013,7 +1082,9 @@ func copies(source: Dictionary, members: Array, amount: int) -> Array[Dictionary
 		var index: int = int(row)
 		if index < 0 or index >= list.size():
 			continue
-		var what: String = ground_target(index) if role == "ground" else classifier.target_in(list, index)
+		var what: String = ground_target(index) if role == "ground" \
+			else SubjectVerbs.item_target(model.contents_of(str(source.get("tab", ""))), index, classifier) if role == "container" \
+			else classifier.target_in(list, index)
 		if what.is_empty():
 			return []
 		for i: int in range(maxi(1, int((list[index] as Dictionary).get("count", 1)))):
@@ -1021,6 +1092,37 @@ func copies(source: Dictionary, members: Array, amount: int) -> Array[Dictionary
 				return result
 			result.append({"index": index, "what": what})
 	return result
+
+## The Ground row a drag started from, as the window lists it, or {}.
+func ground_item(source: Dictionary) -> Dictionary:
+	var index: int = int(source.get("index", -1))
+	return window.ground_items[index].duplicate(true) if index >= 0 and index < window.ground_items.size() else {}
+
+## MUME's reply to a get off the ground or a drop, applied to the Ground list at once (FIX.819), as the model applies
+## the carried list's: a thing picked up leaves it (one of a stack counts down), one dropped lies first, as MUME lists
+## the newest first. MMapper's targets are then left out, so that each row is named by its place in the list as it is
+## now (ground_target()); the next room listing has the last word.
+func apply_ground_event(event: Dictionary) -> bool:
+	var action: String = str(event.get("action", ""))
+	var name: String = str(event.get("item", "")) if event.get("item") != null else ""
+	var from: String = str(event.get("container", "")) if event.get("container") != null else ""
+	if name.is_empty() or not from.is_empty() or action not in ["get", "drop"]:
+		return false
+	if action == "get":
+		var at: int = model.find_in(window.ground_items, name)
+		if at < 0:
+			return false
+		var line: Dictionary = window.ground_items[at]
+		if int(line.get("count", 1)) > 1:
+			line["count"] = int(line.count) - 1
+		else:
+			window.ground_items.remove_at(at)
+	else:
+		window.ground_items.insert(0, {"name": name, "text": name, "count": 1, "pickup_keyword": classifier.keyword(name)})
+	for item: Dictionary in window.ground_items:
+		item.erase("target")
+	window.refresh_ground()
+	return true
 
 func reply_matches(event: Dictionary, expected: Dictionary) -> bool:
 	for reply: Dictionary in event.get("replies", []):
@@ -1119,7 +1221,8 @@ func pour_liquid(source: Dictionary, destination: Dictionary, room_water: bool =
 
 ## Bulk retrieval is explicit; dragging a stack still retrieves one item.
 func get_all(tab_id: String, keyword: String = "") -> bool:
-	if not confirmed_mode or not may_speak() or operations.active or not _recovery_commands.is_empty():
+	# The player's move: it goes in a fight too (decision 4), as a drag does.
+	if not confirmed_mode or not may_send() or operations.active:
 		return false
 	var into: String = model.container_target(tab_id)
 	if into.is_empty() or bool(model.contents_of(tab_id).get("closed", false)):
@@ -1130,7 +1233,7 @@ func get_all(tab_id: String, keyword: String = "") -> bool:
 		if WordLists.compiled("^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$").search(word) == null:
 			window.say("Enter one keyword, such as flask, or keywords joined with hyphens.", HudStyle.WARNING)
 			return false
-	return perform("get all" + ("." + word if not word.is_empty() else "") + " " + into, {"role": "container", "tab": tab_id}, {"role": "inventory"})
+	return perform(SubjectVerbs.get_all_from(into, word), {"role": "container", "tab": tab_id}, {"role": "inventory"})
 
 func cancel_operation() -> void:
 	operations.cancel()
@@ -1182,6 +1285,9 @@ func on_item_event(event: Dictionary) -> void:
 	if confirmed_mode and event.get("action") == "receive":
 		_received_item_pending = true
 		return
+	apply_ground_event(event)
+	if str(event.get("action", "")) in ["get", "drop", "refused"]:
+		_ground_move_ms = -1
 	var ground_change: bool = event.get("action") == "drop" or (event.get("action") == "get" and str(event.get("container", "") if event.get("container") != null else "").is_empty())
 	if confirmed_mode and ground_change and not operations.active:
 		_external_ground_pending = true
