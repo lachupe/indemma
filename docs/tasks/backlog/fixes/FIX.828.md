@@ -1,11 +1,14 @@
 ---
 id: "FIX.828"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "e70f2506138d 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.828 — #prompt fields (the Report flag's, gtell/reply prompts, the room search) open under windows opened earlier: the prompt is not on the popup layer

@@ -607,6 +607,25 @@
 			"res://src/runtime/hud/vital_bar.gd": 1,
 			"res://src/runtime/hud/zone_card.gd": 5,
 			"res://src/runtime/hud/zone_notice.gd": 2
+		},
+		"net_casts": {
+			"res://src/runtime/features/collector.gd": 2,
+			"res://src/runtime/hud/account_screen.gd": 1,
+			"res://src/runtime/hud/examine_popup.gd": 1,
+			"res://src/runtime/hud/live_capture.gd": 1,
+			"res://src/runtime/hud/log_rule_editor.gd": 1,
+			"res://src/runtime/session/char_affects.gd": 1,
+			"res://src/runtime/session/char_items.gd": 2,
+			"res://src/runtime/session/followers_state.gd": 2,
+			"res://src/runtime/session/group_state.gd": 2,
+			"res://src/runtime/session/known_skills.gd": 1,
+			"res://src/runtime/session/mume_link.gd": 1,
+			"res://src/runtime/session/protocol_frames.gd": 3,
+			"res://src/runtime/session/room_chars.gd": 2,
+			"res://src/runtime/session/room_contents.gd": 3,
+			"res://src/runtime/session/trade_state.gd": 4,
+			"res://src/runtime/session/world_clock.gd": 5,
+			"res://src/runtime/session/zone_scout.gd": 1
 		}
 	},
 	"reasons": {

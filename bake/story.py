@@ -122,8 +122,8 @@ def story_hand(path, rooms):
     across every kind, and the kinds are checked by hand_layers.read(), which stops the bake on a repeated or missing id."""
     valid, refused, rects = [], [], {}
     for raw in hand_layers.statements(path):
-        if not isinstance(raw, dict) or raw.get("kind") == "at":
-            continue                                  # `at` is an absolute floor, applied by hand_floors() after the solve
+        if not isinstance(raw, dict) or raw.get("kind") in ("at", "top"):
+            continue                                  # `at` an absolute floor, `top` a room over its neighbours: hand_floors() after the solve
         if raw.get("kind") == "ledge":
             refused.append(story_ledge(raw, rooms, path))
             continue
@@ -140,12 +140,23 @@ def story_hand(path, rooms):
         entry = {"id": str(raw.get("id", "")), "kind": raw.get("kind"), "rooms": [str(r) for r in (raw.get("rooms") or [])],
                  "by_at_least": raw.get("by_at_least"), "storey": bool(raw.get("storey")), "reason": str(raw.get("reason") or ""),
                  "author": str(raw.get("author") or ""), "made": str(raw.get("made") or ""), "request": str(raw.get("request") or "")}
+        # FIX.798 step 5: a statement carries the whole ask. A `level` names the room that stays (`anchor`: HS.822's high bank came down to its
+        # low one); an `above` may bound the step from over (`by_at_most`: HS.771 asked 3 and got 25).
+        if raw.get("anchor") is not None:
+            entry["anchor"] = str(raw["anchor"])
+        if raw.get("by_at_most") is not None:
+            entry["by_at_most"] = raw["by_at_most"]
         count = len(entry["rooms"])
         why = None
         if entry["kind"] not in ("above", "level", "share") or (entry["kind"] != "share" and count != 2) or count < 2 or len(set(entry["rooms"])) != count:
             why = "malformed"
         elif entry["by_at_least"] is not None and not isinstance(entry["by_at_least"], (int, float)):
             why = "malformed"
+        elif "by_at_most" in entry and (entry["kind"] != "above" or not isinstance(entry["by_at_most"], (int, float))
+                                       or entry["by_at_most"] < (entry["by_at_least"] if entry["by_at_least"] is not None else 0.0)):
+            why = "malformed"
+        elif entry["kind"] == "level" and entry.get("anchor") not in entry["rooms"]:
+            why = "no anchor"                         # which room stays is the ask: a level without it is listed, never met at the middle
         elif not hand_layers.provenance_ok(entry):
             why = "no reason"
         elif any(r not in rooms for r in entry["rooms"]):
@@ -932,6 +943,11 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     before = {a: base[a] for a in base}
     limits = solve.get("limits") or []
     over = lambda h: sum(1 for a, b, limit in limits if a in h and b in h and abs(h[b] - h[a]) > limit + 0.01)
+    # FIX.798 step 5: the room a `level` statement names to stay is held, so its union stands at its height (HS.822: the high bank stays, the low
+    # one comes up to it; story_hand() refuses a level without one)
+    for row in story.get("statements") or ():
+        if row.get("kind") == "level" and row.get("union") and row.get("anchor") in base:
+            held.setdefault(row["anchor"], "anchor")
     moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
     # A step the first solve kept within its limit stays within it (round 1, item 4): the ups push neighbours apart, and the
     # solve above has only springs for the walked steps. Each step that was within its limit before and is over it now becomes
