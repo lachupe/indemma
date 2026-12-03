@@ -1,7 +1,7 @@
 """The side record (BAKE.5 part 6, bake/side_record.py): data/vocab/sides.json is what the module writes, no side-index table
 is left in src/ outside src/shared/map/height_story.gd, and the shipped world's side letters, faces and sides agree (check 6).
 
-    PYTHONHASHSEED=0 python3 -m unittest tests.test_side_record
+    python3 -m unittest tests.test_side_record
 """
 import json
 import os
@@ -9,7 +9,6 @@ import re
 import sys
 import unittest
 
-os.environ.setdefault("PYTHONHASHSEED", "0")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 from bake import face_kinds, side_record  # noqa: E402

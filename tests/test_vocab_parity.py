@@ -1,7 +1,7 @@
 """The shared vocabularies (ARCH.6, data/vocab/*.json): every Python name that holds one is the file's, and no copy of the tables is
 left in the sources. tests/vocab_parity_smoke.gd is the GDScript twin (MapElevation, RoomBorders, FaceDressing).
 
-    PYTHONHASHSEED=0 python3 -m unittest tests.test_vocab_parity
+    python3 -m unittest tests.test_vocab_parity
 """
 import json
 import os
@@ -9,7 +9,6 @@ import re
 import sys
 import unittest
 
-os.environ.setdefault("PYTHONHASHSEED", "0")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake

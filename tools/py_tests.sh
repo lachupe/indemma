@@ -11,8 +11,8 @@
 # (300); one that runs out fails as "timed out". In parallel the run takes about its slowest module; one process for
 # all took 154-189 s (2026-10-21) and the gate's 300 s for all of them was one timeout for 90 modules.
 #
-# A module that skips a case unless PYTHONHASHSEED is 0 (test_shores, test_updown_steps, test_water_bake) runs with PYTHONHASHSEED=0, the seed every bake entry pins (world_bake.py,
-# surface_bake.py, planes_faces_stage.py): its checks of the land code skip without it. Others keep Python's random seed.
+# Every module runs under Python's own random hash seed: the land code gives the same bytes under any seed (FIX.365,
+# tools/planes_seed_identity.py), so a test that comes out differently from one run to the next has found an order that leaks.
 #
 # Writes OUT/MODULE.log each, OUT/times.txt (`seconds module`), OUT/failed.txt (the modules that failed, one a line)
 # and OUT/python.log (every log under a "=== MODULE" line, then the failed ones). The run's times are merged into
@@ -43,8 +43,7 @@ printf '%s\n' "${modules[@]}" | awk '!seen[$0]++' | while read -r module; do
 done | sort -k1,1nr | awk '{ print $2 }' \
   | NICE="$NICE" LIMIT="$limit" xargs -P "$PYTHON_JOBS" -I{} sh -c '
       a=$(date +%s)
-      seed=; grep -q "PYTHONHASHSEED\") != \"0\"" "tests/$1" && seed=0   # the bake pins the seed to 0; a test that names it gets the same
-      ${seed:+env PYTHONHASHSEED=0} nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1" > "$2/$1.log" 2>&1; c=$?
+      nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1" > "$2/$1.log" 2>&1; c=$?
       [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"
       echo "$(( $(date +%s) - a )) $1" >> "$2/times.txt"
       [ "$c" = 0 ] || echo "$1" >> "$2/failed.txt"' _ {} "$out"

@@ -19,13 +19,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
-# planes_faces refuses to load without a pinned hash seed (a bake's order of sets); nothing tested here iterates a set of strings
-_seed, os.environ["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED"), "0"
 from bake import planes_faces as pf  # noqa: E402
-if _seed is None:
-    del os.environ["PYTHONHASHSEED"]
-else:
-    os.environ["PYTHONHASHSEED"] = _seed
 from bake import arda, arda_cache, shapefile, warp  # noqa: E402
 
 
