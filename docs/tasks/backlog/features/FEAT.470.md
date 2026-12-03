@@ -1,13 +1,15 @@
 ---
 id: "FEAT.470"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "cd78c7bed111 2026-12-03"
+stage: "shots"
 branch: "fix/net-fuzz-470"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.470 — ADR 0223 slice 5: a GDScript fuzz of the package decoder and the readers behind it

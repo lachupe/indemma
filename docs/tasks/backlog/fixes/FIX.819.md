@@ -1,13 +1,15 @@
 ---
 id: "FIX.819"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "de598bd2ce9e 2026-12-03"
+stage: "shots"
 branch: "fix/loot-819"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.819 — Looting did not work (live, 2026-12-03)

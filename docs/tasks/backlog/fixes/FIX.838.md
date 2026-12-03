@@ -1,13 +1,15 @@
 ---
 id: "FIX.838"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "cd78c7bed111 2026-12-03"
+stage: "shots"
 branch: "fix/net-fuzz-470"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.838 — Link edge: invalid UTF-8 on the WebSocket decoded without engine noise, dropped and counted (audit A3)

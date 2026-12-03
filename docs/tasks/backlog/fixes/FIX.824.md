@@ -1,13 +1,15 @@
 ---
 id: "FIX.824"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "acdd4bccd32d 2026-12-03"
+stage: "shots"
 branch: "fix/net-decoder-824-825"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.824 — ADR 0223 slice 3: a frame budget and size caps on the WebSocket and core transports
