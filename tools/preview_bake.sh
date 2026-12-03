@@ -226,7 +226,9 @@ fi
 package_wait="${PREVIEW_PACKAGE_WAIT:-7200}"
 # A package waiting for the bake lock (tools/package_locks.sh's marker) goes first: a preview started now waits for it, holding
 # nothing, instead of taking the lock ahead of it; then the running package is waited for below as before.
-waiting_mark="$(dirname "$(python3 tools/store_paths.py storage)/x")/package-waiting"
+# The marker stands beside the bake lock tools/package_locks.sh takes: BAKE_LOCK names it (a test points it at its scratch, FIX.842), else
+# <storage>/bake.lock.
+waiting_mark="$(dirname "${BAKE_LOCK:-$(python3 tools/store_paths.py storage)/bake.lock}")/package-waiting"
 if [[ -f "$waiting_mark" ]] && kill -0 "$(cut -d" " -f1 "$waiting_mark" 2>/dev/null)" 2>/dev/null; then
   if [[ "$package_wait" == 0 ]]; then echo "preview_bake: refused, a landing package waits for the bake lock ($(cut -d" " -f3- "$waiting_mark")); run it again after it" >&2; exit 75; fi
   echo "preview_bake: a landing package waits for the bake lock ($(cut -d" " -f3- "$waiting_mark")); it goes first"
