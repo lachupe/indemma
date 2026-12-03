@@ -236,6 +236,9 @@ if (( ! game )); then
   exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
 fi
 export INDEMMA_RELAUNCH_CODE=75
+# FIX.826: the play game writes no core dump, so a crash closes its window at once (2026-12-03: a 7 GB core took
+# 4 m 46 s, the window frozen); Godot's own backtrace stays in the log. INDEMMA_CORE_DUMPS=1 keeps the system's setting.
+[[ ${INDEMMA_CORE_DUMPS:-0} == 1 ]] || ulimit -c 0
 for argument in "$@"; do
   case "$argument" in
     --rendering-method|--rendering-method=*) export INDEMMA_RENDERER_PINNED=1 ;;
