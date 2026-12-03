@@ -54,9 +54,6 @@ const SCALE: float = 1.0
 ## The opening the Doors stand in (the picture's arch reaches 1.85 either side and 5.65 up), how far their faces stand back
 ## from the face round them, how thick they are, the seam between them, the dark recess behind them, and how far they swing.
 const OPENING := Vector2(4.4, 5.9)
-## The door's own width the face's scale is measured from: the row's leaf.size.x over it is the face's scale (a hand's `door_sizes`, 1 unsaid,
-## is in the row's size; the West-gate's 1.4 is 1).
-const BASE_WIDTH: float = 1.4
 const LEAF_IN: float = 0.15
 const LEAF_THICK: float = 0.3
 const SEAM: float = 0.04
@@ -84,8 +81,8 @@ static func baked_along(room: String, dir: String) -> float:
 	return float(row.get("along", 0.0)) if bool(row.get("laid", false)) else 0.0
 
 ## Builds the slab and its lines on `side` in `holder`, in the side's frame `turn`; returns the height a label stands at.
-static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, width: float = BASE_WIDTH, pictured: bool = true) -> float:
-	var size: float = width / BASE_WIDTH
+static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, door_scale: float = 1.0, pictured: bool = true) -> float:
+	var size: float = door_scale
 	var opening: Vector2 = OPENING * size
 	var ground: float = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)
 	# Which way the room lies across the side, in the side's frame: the face falls back the other way, into the rock.

@@ -50,6 +50,11 @@ func run() -> void:
 		"A hobbit's room with no kit has a hobbit's door")
 	# Caves, 2026-12-03: WayObject reads only the row, so the leaf carries what its look needs, each from its owner.
 	var own: Dictionary = WaySides.row(layout, secret)["leaf"]
+	check(is_equal_approx(float(own.get("scale", 0.0)), 1.0), "A leaf carries its door's own size: %s" % [own.get("scale")])
+	var statuary: Dictionary = secret.duplicate(true)
+	statuary["door"]["leaf"] = "furniture"
+	statuary["door"]["model"] = "res://assets/doors/x.glb"
+	check((WaySides.row(layout, statuary)["leaf"].get("carved", {}) as Dictionary).get("file", "") == "res://assets/doors/x.glb", "A furniture door with a model is carved as it")
 	check(own.get("model") is Dictionary and str(own["model"]["file"]) == WallKitRule.leaf_of("dwarven", "").path, "A kit leaf carries the kit's own model: %s" % [own.get("model")])
 	for case: Array in [["furniture", "a heavy bookcase", "furniture"], ["cloth", "a tapestry", "cloth"], ["thicket", "", "growth"]]:
 		var dressed: Dictionary = secret.duplicate(true)
