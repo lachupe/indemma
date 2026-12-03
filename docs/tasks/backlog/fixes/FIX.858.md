@@ -47,6 +47,11 @@ Measured on the doors package's failed bake (landing gate attempt 8), replaying 
   109117, 109138, 109193, 112028, 112391, 119692, and 5 more of the same kind (list them with heights.json `core` and surface.json
   `plates`).
 
+- A dock room's floor (fix/doors-front-opening @ 6c8d94b70, the release verify's 8557 E): heights.json keeps a dock room's planes floor,
+  11 docks, 5 over 1 from their deck (8557 48.97 against its deck's 47.91, 13452, 96418, 105294, 119474); the game stands the room at
+  its deck (water.json `decks`, GroundHeight.baked_floor()), and the doors' hold and the release check read bake/doors.py game_floors().
+  One floor in heights.json too would take the second copy away.
+
 For a look with it (not chased in the doors package):
 
 - Fronts still moved for want of a spot, another room's land past the line: 1151 E, 18265 W, 972 W.
