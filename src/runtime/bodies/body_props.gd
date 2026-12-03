@@ -26,6 +26,11 @@ const RIGHT_HAND: Array = ["RightHand", "hand.R", "Wrist.R", "Hand.R", "hand_r",
 const LEFT_HAND: Array = ["LeftHand", "hand.L", "Wrist.L", "Hand.L", "hand_l", "arm-left"]
 const HEAD: Array = ["spine.006", "Head", "head"]
 const BACK: Array = ["UpperChest", "Chest", "Torso", "torso", "chest", "Spine"]
+## The hips, where a light worn on the belt hangs (CarriedLight: a lantern or a gem on the belt).
+const HIPS: Array = ["Hips", "hips", "pelvis", "Pelvis", "Root", "root"]
+## The mount of the player's carried light (EntityView.set_carried_light()): one at a time, replaced as MUME lists the
+## equipment again; any other prop's mount is "Worn_<kind>".
+const CARRIED_MOUNT: String = "Worn_carried"
 ## The left forearm, where a shield is strapped (WeaponProps), by the same rigs' names.
 const LEFT_FOREARM: Array = ["LeftLowerArm", "forearm.L", "Elbow.L", "LowerArm.L", "lowerarm_l"]
 
@@ -37,6 +42,8 @@ const SILVER: Color = Color(0.78, 0.80, 0.84)
 const CLOTH: Color = Color(0.24, 0.26, 0.22)
 const FLAME: Color = Color(1.0, 0.62, 0.22)
 const GLOW: Color = Color(1.0, 0.86, 0.52)
+## A lantern's glass with no light in it.
+const UNLIT_GLASS: Color = Color(0.2, 0.2, 0.18)
 ## Weapons' colours (WeaponKinds.tint_of()): worked iron, blackened iron, a leather grip, bone. They and WOOD are
 ## WeaponKinds' (data, which imports nothing), named here for the props.
 const IRON: Color = WeaponKinds.IRON
@@ -61,7 +68,7 @@ static func attach(view: Node3D, skeleton: Skeleton3D, kind: String, params: Dic
 		"staff":
 			bone = first_bone(skeleton, RIGHT_HAND)
 		"light":
-			bone = first_bone(skeleton, LEFT_HAND)
+			bone = first_bone(skeleton, HIPS if str(params.get("at", "hand")) == "belt" else LEFT_HAND)
 		"hat", "crown", "circlet":
 			bone = first_bone(skeleton, HEAD)
 		"cloak":
@@ -69,7 +76,7 @@ static func attach(view: Node3D, skeleton: Skeleton3D, kind: String, params: Dic
 	if bone < 0:
 		return null
 	var mount := BoneAttachment3D.new()
-	mount.name = "Worn_%s" % kind
+	mount.name = CARRIED_MOUNT if TypedRead.flag(params, "carried") else "Worn_%s" % kind
 	mount.bone_name = skeleton.get_bone_name(bone)
 	skeleton.add_child(mount)
 	var prop := Node3D.new()
@@ -88,7 +95,7 @@ static func attach(view: Node3D, skeleton: Skeleton3D, kind: String, params: Dic
 			build_crown(prop, unit, params, head_of(skeleton, bone, place), kind == "circlet" or str(params.get("style", "")) == "circlet")
 		"cloak":
 			build_cloak(prop, unit, params, back_of(skeleton, bone, place, height))
-	if kind == "staff" or kind == "light":
+	if kind == "staff" or kind == "light" and str(params.get("at", "hand")) != "belt":
 		# Placed once the body is first seen standing: see the note at the top. The handler is kept
 		# on the prop, which it finds itself on to disconnect: a lambda captures a copy of a local, not
 		# the local itself. Kept in an array the lambda captured, as it was, the two held each other
@@ -261,17 +268,28 @@ static func build_staff(prop: Node3D, unit: float, params: Dictionary) -> void:
 	var wood: Material = material(wood_tint)
 	piece(prop, ShapeLibrary.make_cylinder(unit * 0.018, unit * 0.014, tall, 8, 1), Vector3(0.0, tall * 0.5, 0.0), wood)
 	var knob := ShapeLibrary.make_sphere(unit * 0.034, unit * 0.06, 8, 4)
-	piece(prop, knob, Vector3(0.0, tall + unit * 0.015, 0.0), wood)
+	var head: Material = wood
+	if params.get("glow") is Color and TypedRead.flag(params, "lit", true):
+		var glow: Color = params["glow"]
+		head = material(glow, true)
+	piece(prop, knob, Vector3(0.0, tall + unit * 0.015, 0.0), head)      # a staff used as light: its head glows (CarriedLight)
 
-## A light held in the hand: a torch, a short handle with a flame on it, or a lantern hanging below
-## the fist. Emissive and unshaded only.
+## A light held in the hand or hung on the belt: a torch, a short handle with a flame on it, a lantern hanging below
+## the fist, or a gem glowing in its colour (a red ruby). Emissive and unshaded only.
 static func build_light(prop: Node3D, unit: float, params: Dictionary) -> void:
+	if str(params.get("at", "hand")) == "belt":
+		prop.position = Vector3(unit * 0.1, -unit * 0.02, unit * 0.04)      # at the belt: on the hip's side, in front of the body (the figure's space at rest)
+	var lit: bool = TypedRead.flag(params, "lit", true)      # not lit (snuffed, covered, out of oil: CarriedLight): the thing, dark
+	if str(params.get("style", "torch")) == "gem":
+		var gem_tint: Color = params.get("tint", GLOW)
+		piece(prop, ShapeLibrary.make_sphere(unit * 0.018, unit * 0.036, 8, 4), Vector3.ZERO, material(gem_tint if lit else gem_tint.darkened(0.7), lit))
+		return
 	if str(params.get("style", "torch")) == "lantern":
 		var frame: Material = material(Color(0.22, 0.2, 0.18))
 		piece(prop, ShapeLibrary.make_cylinder(unit * 0.003, unit * 0.003, unit * 0.05, 4, 1), Vector3(0.0, -unit * 0.025, 0.0), frame)
 		var cage := ShapeLibrary.make_box(Vector3(unit * 0.05, unit * 0.07, unit * 0.05))
 		var glow_tint: Color = params.get("tint", GLOW)
-		piece(prop, cage, Vector3(0.0, -unit * 0.09, 0.0), material(glow_tint, true))
+		piece(prop, cage, Vector3(0.0, -unit * 0.09, 0.0), material(glow_tint, true) if lit else material(UNLIT_GLASS))
 		var lid := ShapeLibrary.make_box(Vector3(unit * 0.06, unit * 0.012, unit * 0.06))
 		piece(prop, lid, Vector3(0.0, -unit * 0.05, 0.0), frame)
 		return
@@ -279,7 +297,9 @@ static func build_light(prop: Node3D, unit: float, params: Dictionary) -> void:
 	# The head of the torch, wrapped and burning, and its flame (FireView), which leaves its sparks behind
 	# as it is carried.
 	var flame_tint: Color = params.get("tint", FLAME)
-	piece(prop, ShapeLibrary.make_cylinder(unit * 0.014, unit * 0.017, unit * 0.04, 8, 1), Vector3(0.0, unit * 0.17, 0.0), material(flame_tint, true))
+	piece(prop, ShapeLibrary.make_cylinder(unit * 0.014, unit * 0.017, unit * 0.04, 8, 1), Vector3(0.0, unit * 0.17, 0.0), material(flame_tint, true) if lit else material(CLOTH))
+	if not lit:
+		return      # a torch snuffed: its wrapped head, no flame
 	var fire: FireView = FireView.make("torch", unit * 0.07, unit * 0.17)
 	fire.position = Vector3(0.0, unit * 0.175, 0.0)
 	prop.add_child(fire)

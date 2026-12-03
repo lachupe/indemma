@@ -691,7 +691,7 @@ func rebody(appearance: Dictionary, title: String) -> void:
 		saddle.hold_saddle(true)
 	# Props a caller hung on the old body, rather than the appearance, go on the new one too.
 	for entry: Dictionary in was_worn:
-		if not _worn.any(func(on: Dictionary) -> bool: return str(on.get("kind", "")) == str(entry.get("kind", ""))):
+		if TypedRead.flag(TypedRead.dict(entry, "params"), "carried") or not _worn.any(func(on: Dictionary) -> bool: return str(on.get("kind", "")) == str(entry.get("kind", ""))):
 			attach_accessory(str(entry.get("kind", "")), TypedRead.dict(entry, "params"))
 	# And what it holds: weapons.
 	weapons.hang_weapons()
@@ -1066,6 +1066,23 @@ func attach_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
 	return prop
+
+## Puts the light the character carries in its hand or on its belt (`look` from CarriedLight.of(): kind and params), in
+## place of the one it carried, or none for {}. Kept through rebody() as any prop.
+func set_carried_light(look: Dictionary) -> void:
+	_worn.assign(_worn.filter(func(on: Dictionary) -> bool: return not TypedRead.flag(TypedRead.dict(on, "params"), "carried")))
+	var old: Node = skeleton.get_node_or_null(BodyProps.CARRIED_MOUNT) if skeleton != null else null
+	if old != null:
+		for prop: Node in old.get_children():
+			var held: Variant = prop.get_meta(&"settle", null)
+			if held is Callable:
+				var settle: Callable = held
+				if skeleton.skeleton_updated.is_connected(settle):
+					skeleton.skeleton_updated.disconnect(settle)
+		skeleton.remove_child(old)
+		old.queue_free()
+	if not look.is_empty():
+		attach_accessory(str(look.get("kind", "")), TypedRead.dict(look, "params").merged({"carried": true}))
 
 # -- Weapons ---------------------------------------------------------------------------
 #

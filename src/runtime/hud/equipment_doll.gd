@@ -30,6 +30,7 @@ extends Control
 # The doll's cells are ItemSlots; whoever is `owner_window` answers their drags and cards (the inventory window), or,
 # view only, this doll itself, which takes no drop.
 
+const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const ItemSlot = preload("res://src/runtime/hud/item_slot.gd")
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 const Model = preload("res://src/runtime/hud/inventory_model.gd")
@@ -245,6 +246,7 @@ func dress_figure() -> void:
 	figure.weapons.set_weapon(str(gear["weapon"]), bool(gear["two_handed"]), str(gear["weapon"]).is_empty())
 	figure.weapons.set_shield(str(gear["shield"]))
 	figure.weapons.set_offhand(str(gear["offhand"]))
+	figure.set_carried_light(CarriedLight.of(items, classifier))      # FIX.844: the light it carries, as in the world
 
 # -- The cells --------------------------------------------------------------------------------------
 
