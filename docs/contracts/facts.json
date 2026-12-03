@@ -1727,6 +1727,32 @@
    "drawn_check": "tests/collector_smoke.gd (the pill's words and its click, mode_checks())",
    "ticket": "FEAT.462",
    "state": "settled"
+  },
+  {
+   "id": "figure.mount",
+   "sees": "who rides what: a rider (the player's own character or anyone in the room) drawn seated on its mount, the mount carrying it, and on its feet again once off",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/room_chars.gd:mount_pairs",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/room_occupants_bodies.gd",
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/session/action_facts.gd",
+    "src/runtime/features/notable_mobs.gd",
+    "src/runtime/world/target_state.gd",
+    "src/runtime/session/friend_rules.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/riding_smoke.gd",
+    "tests/room_chars_smoke.gd"
+   ],
+   "drawn_check": "tests/riding_smoke.gd (the rider measured seated at the mount's saddle point on the drawn figures, from MUME's live Room.Chars frames)",
+   "ticket": "FIX.831",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
