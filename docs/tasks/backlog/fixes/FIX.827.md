@@ -50,11 +50,21 @@ player-running priority and docs 0.5-1 h. Open for the coordinator: whether a la
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-03 (Europe/Berlin)
+Commit: fix/work-slice-827 (the SHA is in the hand-over)
+Implemented: tools/lib/machine.sh work_slice_prepare (systemctl --user set-property indemma-work.slice MemoryHigh = MemTotal -
+PLAYER_RESERVE_GB, CPUWeight/IOWeight WORK_CPU_WEIGHT/WORK_IO_WEIGHT; `systemd-run --user --scope --slice=indemma-work.slice`;
+none inside the slice already, WORK_SLICE=0, or no user systemd, said once a boot), player_playing (a Godot neither headless nor
+`--script` nor a slot's), work_priority (PLAYER_NICE + `ionice -c 3` while the game runs, never below NICE), free_slots, pressure_ok.
+tools/godot_slot.sh runs every command through them; beside a busy slot a start needs (MemAvailable - PLAYER_RESERVE_GB) >=
+GODOT_SLOT_GB, and none starts while `some avg10` > PRESSURE_MAX. The ceiling stays MemTotal / GODOT_SLOT_GB: with the reserve
+in it the test machine (GODOT_SLOT_GB=8) fell from 3 slots to 2, and at 2 nothing starts beside a package (its reserve).
+tools/job.sh run/start wrap their command likewise (its record keeps the bare command). Keys in tools/machine.sh (--show),
+docs/setup.md, docs/manual/store-and-machine.md.
+Validation: tests/test_godot_slot.py (fake meminfo, pressure, systemd-run/systemctl, fake game processes; 7 new tests) and
+tests/test_machine.py green. Live on the test machine: `tools/job.sh run` put its command in
+indemma.slice/indemma-work.slice, `systemctl --user show indemma-work.slice`: MemoryHigh 24154042368 (MemTotal less 8 GB),
+CPUWeight 20, IOWeight 20. The io controller is not delegated to the user manager here (cgroup.controllers: cpu memory pids),
+so IOWeight is a no-op on this machine; the idle I/O class while the user plays holds.
+Next action: none after landing; the open call stays (does a landing bake wait while the user plays: the analysis' step 7).
+Blockers / unverified: the player-running priority was checked on fake processes, not beside the user's real game.
