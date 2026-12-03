@@ -93,6 +93,12 @@ const TOKENS: Dictionary[StringName, String] = {
 	&"map_underwater": "under water",
 	&"map_north": "the N letter",
 	&"map_leader": "the group leader's mark",
+	&"map_mark_herb": "the mapper's herb texts (their ground)",
+	&"map_mark_mob": "the mapper's mob texts (their ground)",
+	&"map_mark_object": "the mapper's object texts (their ground)",
+	&"map_mark_comment": "the mapper's comments (their ground)",
+	&"map_mark_plain": "the ground of the mapper's other texts",
+	&"map_mark_line": "the mapper's own lines and arrows",
 }
 
 const PRESETS: Dictionary[StringName, Dictionary] = {
@@ -161,6 +167,12 @@ const PRESETS: Dictionary[StringName, Dictionary] = {
 		&"map_underwater": Color(0.204, 0.286, 0.373),
 		&"map_north": Color(0.95, 0.90, 0.80, 0.6),
 		&"map_leader": Color(0.878, 0.788, 0.541, 0.95),
+		&"map_mark_herb": Color(0.30, 0.72, 0.30),
+		&"map_mark_mob": Color(0.86, 0.25, 0.22),
+		&"map_mark_object": Color(0.92, 0.84, 0.30),
+		&"map_mark_comment": Color(0.75, 0.75, 0.75),
+		&"map_mark_plain": Color(0.0, 0.0, 0.0),
+		&"map_mark_line": Color(0.95, 0.92, 0.85),
 	},
 	&"classic": {
 		&"text": Color(0.86, 0.88, 0.84),
@@ -227,6 +239,12 @@ const PRESETS: Dictionary[StringName, Dictionary] = {
 		&"map_underwater": Color(0.22, 0.34, 0.50),
 		&"map_north": Color(1, 1, 1, 0.6),
 		&"map_leader": Color(0.95, 0.84, 0.52, 0.95),
+		&"map_mark_herb": Color(0.30, 0.72, 0.30),
+		&"map_mark_mob": Color(0.86, 0.25, 0.22),
+		&"map_mark_object": Color(0.92, 0.84, 0.30),
+		&"map_mark_comment": Color(0.75, 0.75, 0.75),
+		&"map_mark_plain": Color(0.0, 0.0, 0.0),
+		&"map_mark_line": Color(1.0, 1.0, 1.0),
 	},
 }
 

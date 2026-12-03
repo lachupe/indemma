@@ -1944,7 +1944,7 @@
   },
   {
    "id": "minimap.cell",
-   "sees": "where a room stands on the minimap, which rooms share a cell, the exits, names and group marks drawn there",
+   "sees": "where a room stands on the minimap, which rooms share a cell, the exits and lines between rooms, the mapper's texts, lines and arrows, the names and group marks drawn there",
    "stage": "runtime view",
    "owner": "src/runtime/hud/minimap_source.gd:cell",
    "record": "",
@@ -1955,7 +1955,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b)",
+     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
      "paths": [
       "src/runtime/hud/minimap*.gd"
      ],
@@ -1968,7 +1968,8 @@
    ],
    "guards": [
     "tests/minimap_source_smoke.gd",
-    "tests/minimap_smoke.gd"
+    "tests/minimap_smoke.gd",
+    "tests/minimap_lines_smoke.gd"
    ],
    "drawn_check": "tests/minimap_source_smoke.gd (a source whose grid is not the seed's: every square, wall, click, group mark and room-menu id the minimap draws follows the source)",
    "ticket": "FEAT.494",
