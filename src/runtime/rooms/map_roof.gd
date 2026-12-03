@@ -90,6 +90,8 @@ const CHIMNEY_CHANCE: float = 0.45
 ## and areas, data/overlays/regions.json: the Grey Havens, Rivendell, Lorien and Valinor). The list of their names that stood here went with the wall kits
 ## (2026-10-06), which read the same field.
 const ELVEN_CULTURE: String = "elven"
+## The kit cultures of the Elves' peoples (PlacePeople.KIT_CULTURES): the Silvan elves build under the same roofs (O1).
+const ELVEN_CULTURES: Array[String] = ["elven", "silvan"]
 ## The elven covering, kept out of COVERINGS so that nothing choosing among those (TownModel) picks it:
 ## a cool grey-blue slate, muted, with the slate grain, pitched steeper than the Men's slate.
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
@@ -956,7 +958,7 @@ static func place_of(cluster: Dictionary, catalogue: MapCatalogue) -> String:
 ## -- its rooms having no area, as an instance's inner rooms often have none -- the rooms about it do (Settlements.culture_around()). So no
 ## lid over rooms in an elven place comes out the kit's: Naril's Chambers in Rivendell, no area, drew the usual slate (the user, 2026-11-29).
 static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
-	if str(cluster.get("culture", "")) == ELVEN_CULTURE:
+	if str(cluster.get("culture", "")) in ELVEN_CULTURES:
 		return true
 	if catalogue == null or overlay == null:
 		return false
@@ -969,7 +971,7 @@ static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overl
 	var around: Array = cluster.get("rooms", [])
 	if around.is_empty() and not place.is_empty():
 		around = [place]
-	return not around.is_empty() and Settlements.culture_around(catalogue, overlay, around) == ELVEN_CULTURE
+	return not around.is_empty() and Settlements.culture_around(catalogue, overlay, around) in ELVEN_CULTURES
 
 ## Of the rooms `flank` standing beside a mass in a hole, the one whose place the mass stands in: an elven one if any is, else the
 ## first, "" where there is none. The mass's cluster states it as `place` (place_of()), and its lid is built with the window's
@@ -990,7 +992,7 @@ static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Arr
 static func is_elven(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
 		return false
-	return PlacePeople.kit_culture(catalogue, id) == ELVEN_CULTURE
+	return PlacePeople.kit_culture(catalogue, id) in ELVEN_CULTURES
 
 ## How bright the kit's roof colour map is under its roof pieces, once muted (0.56, measured over their UVs): what the plain lid's flat colour is
 ## scaled by to match it.
