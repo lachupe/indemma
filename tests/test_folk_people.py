@@ -1,17 +1,20 @@
-"""bake/folk.py people (facts.json place.people, O1, ADR 0231): one people per room, decided once by the chain.
+"""bake/folk.py people (facts.json place.people, O1, ADR 0231): one people per room, decided once by the chain, before the edge bake,
+from stage 0-2 inputs only; its readers refuse a missing or stale record.
 
     python3 -m unittest tests/test_folk_people.py
 """
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import folk  # noqa: E402
+from bake import folk, manifest, stale  # noqa: E402
 
-LAYERS_EMPTY = {"layout_hand.json": {}, "readings_materials.json": {}, "readings.json": {}, "place_culture.json": {}}
-REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}}, "regions": {"bree": {"culture": "mannish"}}}
+REGIONS = {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
+           "regions": {"bree": {"culture": "mannish"}, "shire": {"culture": "hobbit"}}}
 
 
 def room(area="", server=None):
@@ -21,10 +24,13 @@ def room(area="", server=None):
     return out
 
 
-def people(mm, sites=None, gathered=(), layers=None):
-    got, _census, ids = folk.build_people(mm, sites or {"sites": {}}, list(gathered), layers=dict(LAYERS_EMPTY, **(layers or {})),
-                                          regions_doc=REGIONS)
-    return ids
+def reading(typ, culture, rooms, conf=0.7):
+    return {"type": typ, "conf": conf, "culture": culture, "sites": [{"site": 1, "type": typ, "rooms": rooms}]}
+
+
+def people(mm, docs=None, space_rooms=None):
+    docs = dict({"data/overlays/regions.json": REGIONS}, **(docs or {}))
+    return folk.build_people(mm, docs, space_rooms or {})
 
 
 class Chain(unittest.TestCase):
@@ -47,25 +53,71 @@ class Chain(unittest.TestCase):
             self.assertEqual(folk.size_of(word)["folk"], word)
             self.assertEqual(folk.size_of(word)["door_tall"], folk.size_of(sized)["door_tall"])
 
+
+class Owner(unittest.TestCase):
     def test_the_room_speaks_before_its_place_and_the_region_last(self):
         mm = {1: room("Bree", "1"), 2: room("Bree", "2"), 3: room("Bree", "3")}
-        sites = {"sites": {"space:inn": [{"type": "inn", "by": "reading", "culture": "dwarven", "rooms": ["mume:1", "mume:2"]}]}}
-        layers = {"readings_materials.json": {"rooms": {"mume:1": {"materials": {"culture": "elven"}}}}}
-        got = people(mm, sites, layers=layers)
-        self.assertEqual(got, {"1": "elven", "2": "dwarven", "3": "mannish"})
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:inn": reading("inn", "dwarven", ["mume:1", "mume:2"])}},
+                "data/overlays/readings_materials.json": {"rooms": {"mume:1": {"materials": {"culture": "elven"}}}}}
+        self.assertEqual(people(mm, docs)["ids"], {"1": "elven", "2": "dwarven", "3": "mannish"})
 
     def test_a_camp_or_a_lair_never_names_its_rooms_builders(self):
         mm = {1: room("Bree", "1")}
         for typ in ("orc_camp", "cave", "barrow", "lair"):
-            sites = {"sites": {"space:x": [{"type": typ, "by": "hand", "culture": "orc", "rooms": ["mume:1"]}]}}
-            self.assertEqual(people(mm, sites), {"1": "mannish"}, typ)
+            docs = {"data/overlays/readings_instances.json": {"rows": {"space:x": reading(typ, "orc", ["mume:1"])}}}
+            self.assertEqual(people(mm, docs)["ids"], {"1": "mannish"}, typ)
+
+    def test_a_reading_the_bake_would_not_take_names_no_one(self):
+        mm = {1: room("", "1")}
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:x": reading("house", "dwarven", ["mume:1"], conf=0.2)}}}
+        self.assertEqual(people(mm, docs)["ids"], {})
 
     def test_the_smallest_place_speaks_where_places_nest(self):
         mm = {1: room("", "1"), 2: room("", "2")}
-        gathered = [{"space": "space:city", "members": [1, 2]}, {"space": "space:cellar", "members": [2]}]
-        sites = {"sites": {"space:city": [{"type": "city", "by": "hand", "culture": "dunedain"}],
-                           "space:cellar": [{"type": "cellar", "by": "hand", "culture": "mannish"}]}}
-        self.assertEqual(people(mm, sites, gathered), {"1": "dunedain", "2": "mannish"})
+        hand = {"spaces": {"space:city": {"type": "city", "culture": "dunedain"}, "space:cellar": {"type": "cellar", "culture": "mannish"}}}
+        got = people(mm, {"data/overlays/instances_hand.json": hand}, {"space:city": ["mume:1", "mume:2"], "space:cellar": ["mume:2"]})
+        self.assertEqual(got["ids"], {"1": "dunedain", "2": "mannish"})
+
+    def test_the_hand_site_speaks_before_the_site_reading(self):
+        mm = {1: room("", "1")}
+        docs = {"data/overlays/instances_hand.json": {"spaces": {"space:x": {"sites": [{"type": "house", "culture": "dwarven"}]}}},
+                "data/overlays/readings_instances.json": {"rows": {"space:x": reading("house", "elven", ["mume:1"])}}}
+        self.assertEqual(people(mm, docs)["ids"], {"1": "dwarven"})
+
+    def test_a_hand_line_no_room_takes_is_reported_never_dropped_silently(self):
+        mm = {1: room("", "1")}
+        docs = {"data/overlays/instances_hand.json": {"spaces": {"space:nowhere": {"type": "house", "culture": "dwarven"}}},
+                "data/overlays/layout_hand.json": {"rooms": {"mume:99": {"culture": "elven"}, "mume:1": {"culture": "gnomish"}}}}
+        unseated = people(mm, docs)["unseated"]
+        self.assertEqual(len(unseated), 3, unseated)
+        self.assertTrue(any("space:nowhere" in line for line in unseated))
+        self.assertTrue(any("mume:99" in line for line in unseated))
+        self.assertTrue(any("gnomish" in line for line in unseated))
+
+
+class Freshness(unittest.TestCase):
+    def test_the_step_runs_before_godot_and_its_record_is_a_held_input(self):
+        self.assertEqual(manifest.ARGUMENT_INPUTS["people"], "read")
+        self.assertEqual(stale.CODE_STAGE["people"], "facts")
+        self.assertEqual(stale.stage_of("arg:people"), "read")
+        for rel in folk.INPUTS:
+            self.assertIn(rel, manifest.INPUTS, rel)
+            self.assertEqual(stale.stage_of(rel), "read", rel)
+
+    def test_a_reader_refuses_a_missing_or_stale_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            map_path, record = os.path.join(tmp, "map.xml"), os.path.join(tmp, "people.json")
+            with open(map_path, "w") as handle:
+                handle.write("<map/>")
+            with self.assertRaises(folk.PeopleStale):
+                folk.load_record(record, map_path)
+            with open(record, "w") as handle:
+                json.dump({"inputs": folk.input_sums(map_path), "people": {"mume:1": "elven"}, "ids": {"1": "elven"}}, handle)
+            self.assertEqual(folk.load_record(record, map_path)["people"], {"mume:1": "elven"})
+            with open(map_path, "w") as handle:
+                handle.write("<map moved='1'/>")
+            with self.assertRaises(folk.PeopleStale):
+                folk.load_record(record, map_path)
 
 
 if __name__ == "__main__":

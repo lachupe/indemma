@@ -1077,7 +1077,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     SEATS file. Returns the rows."""
     from bake import mouth_land as ml
     from bake import entrance_fronts
-    people = folk.ids_of(world.load(folk.PEOPLE_FILE) if world.exists(folk.PEOPLE_FILE) else {})    # this bake's (read stage, bake/folk.py)
+    people = folk.ids_of(world.load(folk.PEOPLE_FILE))    # this bake's (the people step's record, held and copied by world_bake.hold_people())
     by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
     culture = lambda key: by_key.get(key, "")      # noqa: E731  the building's people: the near rule's folk (FIX.797 slice 2, O1)
     fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges), size_of, plates=plates, culture_of=culture),

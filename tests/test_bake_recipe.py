@@ -49,23 +49,26 @@ class ReleaseDryRun(unittest.TestCase):
         work, settle, census = self.paths()
         arda = store_paths.arda()
         one = recipe.command("release-land", MAP, work + "/land", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
-                             tiles=work + "/tiles", planes=work + "/planes1")
+                             tiles=work + "/tiles", planes=work + "/planes1", people=recipe.people_file(work))
         self.assertEqual(after(self.steps[5], "python3"), one)
         # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
         two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
                              ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
-                             planes=work + "/planes2", ways=work + "/ways.json.gz")
+                             planes=work + "/planes2", ways=work + "/ways.json.gz", people=recipe.people_file(work))
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
     def test_the_inputs_are_the_recipes(self):
         work, _, _ = self.paths()
         made = recipe.inputs(MAP, work)
-        self.assertEqual(len(made), 3)
-        for number, (_, argv) in zip((2, 3, 4), made):
-            self.assertEqual(after(self.steps[number], argv[0]), argv)
+        self.assertEqual(len(made), 4)
+        for number, (_, argv) in zip((2, 2, 3, 4), made):
+            self.assertIn(argv, [after(words, argv[0]) for words in self.every[number] if argv[0] in words])
+        # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
+        self.assertEqual(made[1][1][:3], ["python3", "bake/folk.py", "write"])
+        self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
         # BAKE.7: the settle input and the census are ONE Godot start, the story off; step 4 is the edge table (borders P1.1)
-        godot = made[1][1]
+        godot = made[2][1]
         self.assertIn("INDEMMA_HEIGHTS=off", godot)
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
         self.assertEqual(after(self.steps[6], "env"), recipe.ledges(MAP, work + "/land", work + "/ledges.json"))

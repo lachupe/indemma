@@ -2055,14 +2055,15 @@
   {
    "id": "place.people",
    "sees": "which people built a room: one row word of data/folk_sizes.json (its house, hut, kit, door and storey follow it)",
-   "stage": "3 bake read",
+   "stage": "3 bake Python (the release's people step, before the Godot steps)",
    "owner": "bake/folk.py:build_people",
    "record": "data/world/people.json",
    "readers": [
     "bake/building_fronts.py",
     "tools/props_bake.py",
     "tools/house_waves.py",
-    "tools/world_bake.py"
+    "tools/world_bake.py:hold_people",
+    "bake/recipe.py:inputs"
    ],
    "mirrors": [],
    "forbid": [
@@ -2074,6 +2075,15 @@
       "tools/readings_materials.py"
      ],
      "removed_by": "O1 (ADR 0231): bake/folk.py decides a room's people; side_houses (Cities) and the materials reading's own vocabulary next"
+    },
+    {
+     "pattern": "\\bgather\\(|load_edges\\(|rule_row\\(|edges\\.json|sites\\.json|sites(_mod)?\\.(build|write|decide|load_edges)\\(",
+     "paths": [
+      "bake/folk.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "O1 (Fable's order, 2026-12-03): the people step runs before the edge bake from stage 0-2 inputs; people never depend on edges or sites"
     }
    ],
    "guards": [
