@@ -28,7 +28,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/edge_menu.gd`, `menu_registry.gd`, `settings_window.gd`, `system_buttons.gd`, `graphics_dialog.gd` | The corner game menu, the registry of every entry, the Settings window, the lower-right system buttons, the Graphics tab |
 | `src/runtime/hud/target_bar.gd`, `action_buttons.gd`, `action_bar.gd`, `variables_line.gd`, `door_row.gd`, `order_bar.gd` | The action block bottom middle: fight line, twelve cells and commands row, selected variables, doors, followers' orders |
 | `src/runtime/hud/smart_panel.gd`, `quick_strip.gd`, `action_notice.gd` | Quick actions (ranking, press, arming) and the strip under the minimap; why a press sent nothing |
-| `src/runtime/hud/effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `mode_letters.gd`, `alias_buttons.gd` | Lower right: effects, change notices, OB/DB/PB, mood/effort/alertness, alias buttons; the mode flags shown in the command row |
+| `src/runtime/hud/status_corner.gd`, `effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `system_buttons.gd`, `mode_letters.gd` | Lower right: the one container (`StatusCorner`), the troubles' column, change notices, OB/DB/PB, mood/effort/alertness, the system buttons; the mode flags shown in the command row |
 | `src/runtime/hud/input_bindings.gd`, `config_includes.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_combos.gd`; `data/profiles/default/`, `data/profiles/presets/`, `data/profiles/include/` | The one resolver of keys and clicks, the shipped bind files, the one-time rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, two-key combos |
 | `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Keys and aliases window |
 | `src/runtime/hud/dialog_stack.gd`, `sheet_host.gd` | The open dialogs, top-most last (Close dialog); the one sheet holding the character's windows as tabs |
@@ -56,14 +56,14 @@ on every resize or shown/hidden panel and emits `laid_out`.
 
 | Where | Region |
 |---|---|
-| top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, watched effects (`CharacterEffects`) |
+| top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, and the good effects' row (`CharacterEffects`), its own child: the frame lays it out and reports its height; `layout()` lays the frame out once |
 | under it | `InfoBar`, the room card; resizable right and bottom edges (`DockGrip`); Autoresize grows it to the log's top |
 | right of the frame | `GroupFrames`, up to the minimap's left |
 | top centre | capture and the MMapper link mark (`LinkStatus`: the one reading of the link; with no link open it says what the start window's port look found, "MMapper ready" or "MMapper not running", and it is hidden while a start window stands, FIX.471) |
 | top right | `GameClockLabel` in the very corner, the `EdgeMenu` glyphs (magnifier, game menu) left of it (FEAT.266); the minimap under them; `QuickStrip` under the minimap when ticked |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
 | bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line wraps within the room symmetric about the middle so the cells never move, the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
-| bottom right, bottom up | `SystemButtons`, the modes as bare words, alias buttons, OB/DB/PB (`StatsBar`), effects (`EffectsStrip`), change notices |
+| bottom right, bottom up | `StatusCorner` (`status_corner.gd`), one container that lays out its own rows: `SystemButtons`, the modes as bare words (`ModeBadges`), a rule, OB/DB/PB (`StatsBar`), the troubles' column (`EffectsStrip`), change notices (`EffectNotices`) over its top; `layout()` gives it one region and reads back `top()` and `left()`. A hidden row leaves no gap. (Alias buttons are cells of the action block since FEAT.60.) |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
 
@@ -436,11 +436,14 @@ comes in bright at the column's foot and the rows over it move up; past the room
 into a "+N" at the top. The icons are the generated pictures, or a lettered mark where none exists yet; spells that
 last are kept in place, struck through when faded; the troubles are ringed, in warm. A ring drains round an icon where a length is known (ADR 0184): this character's own measured lengths as a solid ring, else the community table's cited one dimmed and dashed ("~ community-observed"), none where the sources disagree or only `stat` listed it; MUME's renew line starts it again, and past its time a "!" stands until the line comes. A click on a trouble opens its card (name, what it does, how long on); a click on a good
 spell in the portrait row casts it, asked of the action model first. `EffectNotices` is the change stream, over the
-troubles' column, and a critical moment goes to the alert beside the frame instead
+troubles' column (lying over its top rows where the column is full: the column never gives up rows for it), and a
+critical moment goes to the alert beside the frame instead
 ([HUD v1 §8](../specs/hud-v1.md#8-effects-and-notices)). `StatsBar` shows OB, DB, PB from the last `stat`, `info` or
-`score`, fading with age; a click sends `stat`. `ModeBadges` (bare words) sets mood, spellcasting effort and
-alertness. A click never flips a cell: it fades until MUME answers or five seconds pass. `AliasButtons` is the
-`#button` row over the figures.
+`score`, fading with age; a click sends `stat`; each figure's tooltip is its long name and age ("Offensive bonus ·
+from stat, 2 min ago"). `ModeBadges` (bare words) sets mood, spellcasting effort and alertness. A click never flips a
+cell: it is pending (dimmed, a `partial` line along its foot, `HudStyle.pending()`) until MUME answers or five seconds
+pass. `SystemButtons` are 16 px line glyphs (`assets/ui/icons/system`) in framed 24 px squares, each with its name and
+key as its tooltip, or why it is off ("No shop in this room").
 
 ## Discovery mode
 

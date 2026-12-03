@@ -18,8 +18,10 @@ extends Control
 # height (Hud.layout()) and the bars are a few times as wide; the heights follow the type, which
 # does not scale, as elsewhere in the HUD.
 #
-# Hud adds the compact effects view beneath the bars, alongside the portrait column. The status
-# line keeps its detailed effect words. The group column starts below all rows of effects.
+# The hero frame holds the good effects' row (CharacterEffects, hold_effects()) under its bars, beside the portrait,
+# and lays it out with the rest (docs/current/ui-style.md 13.3): layout_for() places it and the frame's size includes
+# it, so Hud lays the frame out once and reads its height. The troubles stand in their own column at the lower right
+# (ADR 0191). The group column starts below all rows of effects.
 #
 # The frame's own tooltip is the experience's (CharVitals.describe_xp()), which was the bottom
 # strip's; each bar's is its pool's, which was its orb's.
@@ -110,6 +112,8 @@ var with_xp: bool = true
 var hero: bool = false
 ## Where the watched effects' row stands in a hero frame (effects_rect()).
 var _effects_rect := Rect2()
+## The good effects' row the hero frame holds and lays out (hold_effects()); null in a group member's frame.
+var effects: CharacterEffects
 
 func _init() -> void:
 	name = "UnitFrame"
@@ -190,14 +194,28 @@ func layout_hero(side: float, bars: float = -1.0) -> void:
 		y += HERO_THIN + HERO_GAP
 	xp.visible = with_xp
 	_effects_rect = Rect2(column - HERO_MARK, y, bar_width + HERO_MARK, maxf(HERO_EFFECTS, PAD + tall - y))
+	var foot: float = _effects_rect.end.y
+	if effects != null:
+		effects.position = _effects_rect.position
+		effects.size = Vector2(_effects_rect.size.x, effects.icon_height(_effects_rect.size.x))
+		foot = maxf(foot, effects.get_rect().end.y)
+		effects.refresh()
 	hp.centred = true
 	for bar: VitalBar in [hp, mana, moves]:
 		bar.segments = SEGMENTS
 	mana.show_text = false
 	moves.show_text = false
-	size = Vector2(column + bar_width + PAD, maxf(PAD + tall, _effects_rect.end.y) + PAD)
+	size = Vector2(column + bar_width + PAD, maxf(PAD + tall, foot) + PAD)
 	portrait.queue_redraw()
 	queue_redraw()
+
+## Takes in the good effects' row as the frame's own child; layout_for() places it from now on.
+func hold_effects(row: CharacterEffects) -> void:
+	effects = row
+	if row.get_parent() != self:
+		if row.get_parent() != null:
+			row.get_parent().remove_child(row)
+		add_child(row)
 
 ## Where the watched effects' row stands in a hero frame, in the frame's own coordinates: under the bars, from the
 ## pools' marks to the bars' end, inside the portrait's height.
