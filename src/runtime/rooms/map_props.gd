@@ -79,11 +79,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var unplaced: Array[String] = []
 	var shared: Array[String] = []
 	var stood: Array = []   # [holder, item] of each that stood: the room's landmark is found among them (PiecePlacer.landmark_of())
+	var hosts: Dictionary = {}   # FIX.786: name -> holder of each thing that stood on the floor: a guest's host (top_slot())
 	# The hand's exact items first: their places are final, and whatever the rules place afterwards keeps out of their way.
 	for item: Dictionary in exact:
 		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item)
 		if laid == null:
 			continue
+		hosts[str(item["prop"])] = laid
 		var laid_kind: String = RoomProps.kind_of(str(item["prop"]))
 		var footprint: Array[Vector3] = PropSlots.footprints(RoomProps.kinds().get(laid_kind, {}), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
@@ -170,7 +172,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		# (top_slot()); else it is placed as its kind is.
 		var on_host: Dictionary = {}
 		if not seeded and item.has("on") and not item.has("at") and spec.get("on_top") is Dictionary:
-			on_host = top_slot(group, str(item["on"]), spec["on_top"])
+			on_host = top_slot(hosts.get(str(item["on"])), spec["on_top"])
 			if not on_host.is_empty():
 				spec = on_top_spec(spec)
 		var place_kind: String = str(spec.get("place", "edge"))
@@ -320,6 +322,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			seat(holder, room)
 		holder.name = kind
 		holder.set_meta("name", name)
+		if on_host.is_empty():
+			hosts[name] = holder
 		holder.set_meta("kind", kind)
 		holder.set_meta("appearance", appearance)
 		holder.set_meta("index", index)
@@ -350,20 +354,17 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	group.set_meta("cleared_for_art", cleared_for_art)
 	return records
 
-## FIX.786: the slot on the top of the room's thing named `host_name` (a holder of `group` whose meta "name" is it, stood already: hosts go before their guests, so the first so named is the host):
+## FIX.786: the slot on the top of `host` (the holder of the room's thing a guest stands on, stood already; null where none stood):
 ## its top's middle at its top's height, turned as it is; {} where no such thing stands or its top is narrower than the guest's
 ## footprint (`on_top`'s, both ways), so the guest is placed as its kind is. `on_top` slots go down at the given level (place()).
-static func top_slot(group: Node3D, host_name: String, on_top: Dictionary) -> Dictionary:
-	for child: Node in group.get_children():
-		var host := child as Node3D
-		if host == null or str(host.get_meta("name", "")) != host_name:
-			continue
-		var top: AABB = host.transform * extent_of(host)
-		if top.size.x < 2.0 * float(on_top.get("footprint", 0.2)) or top.size.z < 2.0 * float(on_top.get("footprint", 0.2)):
-			return {}
-		var middle: Vector3 = top.get_center()
-		return {"position": Vector3(middle.x, top.end.y, middle.z), "yaw": host.rotation.y, "on_top": true, "side": -1}
-	return {}
+static func top_slot(host: Node3D, on_top: Dictionary) -> Dictionary:
+	if host == null:
+		return {}
+	var top: AABB = host.transform * extent_of(host)
+	if top.size.x < 2.0 * float(on_top.get("footprint", 0.2)) or top.size.z < 2.0 * float(on_top.get("footprint", 0.2)):
+		return {}
+	var middle: Vector3 = top.get_center()
+	return {"position": Vector3(middle.x, top.end.y, middle.z), "yaw": host.rotation.y, "on_top": true, "side": -1}
 
 ## A kind's spec as it stands on another thing's top: its `on_top` form laid over it (rules.json; place "on"), never arranged,
 ## never hung, no indoor form.
