@@ -12,12 +12,18 @@ extends Node3D
 # The state is the game's, never the row's: the door's open or shut as DoorState holds it, and "found" as DiscoveryPolicy holds it, for
 # either face's room and direction. follow() listens to both, so opening or finding from either room changes the window at once,
 # without the room built again (draw_state() swaps only this node's children). A row drawn by a model ("model:<space id>") gets no WayObject.
+# A one-face row (a bent exit's own record, FIX.833) is drawn by its one face. A way the bake left under another room's closed face
+# (SidePieces.over_wall, Fable's calls A and D) is its marker alone (MARKER): the wall stands, the window holds nothing.
 # Door names come from the map at run time (MMapper's exit data), never from the row: nothing here names a door.
 
 ## What fills the window (filling(), `shown`).
 const COVER: String = "cover"
 const LEAF: String = "leaf"
 const NOTHING: String = "none"
+## FIX.833 (Fable's calls A, D): a way whose side another room's closed face stands on (SidePieces.over_wall): the wall stands whole, the
+## window holds nothing, and the way is shown by its marker alone (marker()), the arrow naming the room it leads to (the face's `far`).
+const MARKER: String = "marker"
+const MARKER_NODE: String = "WayMarker"
 ## How much of a segment a kit's wall piece must span to be a cover (cover_node()).
 const COVER_WHOLE: float = 0.75
 ## The children's names, for whoever looks for them.
@@ -53,6 +59,8 @@ var made: int = 0
 var label: Label3D = null
 ## Drawn open whatever DoorState says (hold_open(): a capture's "#doors open"); false in play.
 var held_open: bool = false
+## FIX.833: the key of the closed side this way's window lies under (SidePieces.over_wall), "" for none: drawn as its marker alone.
+var over_wall: String = ""
 
 var _catalogue: MapCatalogue = null
 var _doors: Node = null
@@ -75,14 +83,16 @@ static func make(row_in: Dictionary, f: String) -> WayObject:
 ## Hangs one WayObject per face `view`'s room has in the "sides" rows (WayRecords.sides_of()), under one holder (HOLDER), each at its
 ## window in the room's frame, following the finds at once (DiscoveryPolicy) and the doors once DoorState hands itself over
 ## (follow_doors()). Built once with the room; the state changes only what fills each window, never the room.
-static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue) -> void:
+static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	if catalogue == null:
 		return
 	var holder: Node3D = null
+	var walls: Dictionary = over_walls(catalogue, overlay)
 	for pair: Array in WayRecords.sides_of(catalogue, room_id):
 		var way: WayObject = make(WayRecords.sides(catalogue).get(str(pair[0]), {}), str(pair[1]))
 		if way == null:
 			continue
+		way.over_wall = str(walls.get(str(pair[0]), ""))
 		if holder == null:
 			holder = Node3D.new()
 			holder.name = HOLDER
@@ -95,6 +105,14 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue) -> 
 	if holder != null and view is MapRoomView:
 		for side: int in range(Grid.SIDES.size()):
 			InsideOnly.tag_leaves(view as MapRoomView, side)
+
+## FIX.833: the bake's ways under another room's wall (SidePieces.over_wall), {} with no baked pieces.
+static func over_walls(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	if overlay == null:
+		return {}
+	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	return pieces.over_wall if pieces != null else {}
 
 ## Hands `doors` (DoorState) to every WayObject `view` holds, so opening from either face's room changes its window at once.
 static func follow_doors(view: Node3D, doors: Node) -> void:
@@ -179,7 +197,7 @@ static func hinge_of(row_in: Dictionary) -> String:
 
 ## Draws the window as the state says; swaps the children only when what fills it changes.
 func draw_state(open: bool, found: bool) -> void:
-	var now: String = filling(row, face, open, found)
+	var now: String = MARKER if not over_wall.is_empty() else filling(row, face, open, found)
 	if now == shown:
 		return
 	shown = now
@@ -197,6 +215,23 @@ func draw_state(open: bool, found: bool) -> void:
 			cover_node()
 		LEAF:
 			leaf_node()
+		MARKER:
+			marker()
+
+## FIX.833: the marker of a way the wall stands over (Fable's call A: "the exit is the marker"): an arrow at the window's height naming the
+## room it leads to (the face's `far`, its name on the map), no mesh and no collider in the window.
+func marker() -> Node3D:
+	var far: String = str((row["faces"][face] as Dictionary).get("far", ""))
+	var named: String = str((_catalogue.rooms[far] as Dictionary).get("name", far)) if _catalogue != null and _catalogue.rooms.has(far) else far
+	var sign := Label3D.new()
+	sign.name = MARKER_NODE
+	sign.text = "\u2192 " + (named if not named.is_empty() else "?")
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign.pixel_size = 0.004
+	sign.position = Vector3.UP * (window_size().y * 0.5)
+	sign.modulate = Color("d0c9ae")
+	add_child(sign)
+	return sign
 
 ## Follows the game's state of the way: DoorState's word on either face's door (its `changed`) and the profile's finds (DiscoveryPolicy's
 ## `secrets_changed`), and draws it as it stands now.

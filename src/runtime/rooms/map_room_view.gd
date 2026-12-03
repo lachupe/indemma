@@ -418,7 +418,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	if phases != null: phases.lap(RoomPhases.WAYS)
 	# The ways through its sides: one WayObject per face of each "sides" row it has (FIX.794), the one drawer of their leaf and cover.
 	if not miniature:
-		WayObject.hang_all(self, id, catalogue)
+		WayObject.hang_all(self, id, catalogue, overlay)
 	sides_known = []
 	soil = {}
 	_catalogue = null
