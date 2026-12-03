@@ -498,7 +498,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
     result["land"] = []
     # S4 B4: a twin (two rooms on one cell line, side_compose's `same_as`) shows its twin's pieces laid here, as on the land (K2's `held`)
-    result["held"] = dict({k: v for k, v in result["held"].items() if v == "model"}, **sp.sm.twins_held(world, doc["sides"], {e["key"]: e for e in chosen if e.get("kind") in COURSE_KINDS}, set(result["city"]) | set(result["interface"]), result["pieces"]))     # a model's room keeps its "model" hold (side_small.under_model())
+    result["held"] = dict({k: v for k, v in result["held"].items() if v in ("model", sp.stretches.HELD)}, **sp.sm.twins_held(world, doc["sides"], {e["key"]: e for e in chosen if e.get("kind") in COURSE_KINDS}, set(result["city"]) | set(result["interface"]), result["pieces"]))     # a model's room keeps its "model" hold (side_small.under_model()); a line another key lays keeps "stretch" (FIX.793 S4a)
+    result["held"].update(sp.stretches.held_twins(doc["sides"], result["held"], result["pieces"]))
     result["failures"]["T0"] = [f for f in result["failures"]["T0"] if not str(f[1]).startswith("held ")] + sp.unproven_holds(result, world, chosen)      # B5: the holds as final here
     result["city"] = [k for k in result["city"] if k in kept]
     result["interface"] = [k for k in result["interface"] if k in kept]
@@ -514,7 +515,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if key in drops:
             result["held"][key] = DROP         # FIX.418/439: no floor either side (a deathtrap's, or nobody): nothing laid, the drop shows it
             continue
-        if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) == "model":
+        if result["pieces"].get(key) or (twin and result["pieces"].get(twin)) or key in listed or result["held"].get(key) in ("model", sp.stretches.HELD):
             continue
         if key in ((result.get("ring") or {}).get("tower_sides") or ()):
             continue        # FIX.540: a gate tower stands over it (city_ring.clear_towers()): the tower is its wall
@@ -711,7 +712,8 @@ def unframed_rooms(table, world_rooms):
 
 def empty_result():
     """A storey's result with no side laid (a ring's storey whose rooms' sides are all the rooms' or a city's)."""
-    return {"pieces": {}, "failures": {t: [] for t in ("T0", "T1", "T3", "T7", "T8", "T9")}, "entrances": {}, "land": [], "city": [],
+    from bake import side_pieces as sp
+    return {"pieces": {}, "failures": {t: [] for t in sp.FAILURES}, "entrances": {}, "land": [], "city": [],
             "interface": [], "course": [], "kit": [], "client": [], "ways": [], "plank": [], "left": [], "composed": {}}
 
 
@@ -923,6 +925,7 @@ def encode(result, framed=()):
                        "inside_only": inside, "tiles": tiles,      # MAPEDIT.971: a building model's kit walls, drawn while the body is in one of its rooms (SideKitDraw)
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),      # FIX.666: sides with pieces past their own stretch (none)
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),      # decision 9 (batch D4b): model rooms' sides the drawn model does not reach, laid from their words
+                       "hand_lines": result.get("hand_lines") or {},      # every hand line's sides and what became of each (side_hand.fates(): laid, held, or why not; never dropped)
                        "open_world_kits": "model_inside",      # FEAT.271 step 5: the world's frame lays kit walls only as a building model's inside (side_kits.model_inside())
                        "count": n,
                        "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "

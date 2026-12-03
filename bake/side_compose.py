@@ -102,6 +102,7 @@ BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")           # only w
 FIELD_WALL = "drystone_wall"                                              # a kit's stone side between rooms of the open land (S3.3 Q2)
 FIELD_BUILT = ("drystone_wall", "ruined_wall")                          # ... and the fields' own stone walls (the user, 2026-11-05 overrides D4 for fields)
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}                  # where a field's side meets a forest across it: trees and undergrowth, not a wall
+HAND_BY, HAND_UNFIT = "hand", "hand_unfit"      # a record's `by`: the hand's line laid as its kind, or a kind that cannot stand there laid in its stead (side_hand.fates() reports it)
 FACE_KINDS = ("cliff_face", "earth_bank", "ledge")                      # S4 B1: kinds whose closing element is the land's step (a face, a shelf):
 FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}   # on land with no face, an enclosure's kind of their family
 SECONDARY_ONLY = ("lone_tree",)                                          # §4: a secondary anywhere wooded, never a course by itself
@@ -852,8 +853,12 @@ def compose(world, edges):
             if rock == sh.OPEN or not aloft and e["key"] not in town and unstated(world, e, named):
                 reason(e, rock if rock == sh.OPEN else UNSTATED)         # Fable E1: nothing states a closure on this street's, bridge's or open tunnel's side (or a town side's words name nothing): nothing laid
                 continue
+            hand_kind = next((k for k in sorted(named) if why.get(k) == "hand"), None)
             if aloft:
                 kind, back, by, plate = cn.CANOPY, False, "aloft", False     # a tree room's leaves, a CITY talan's too (no plate: S4c C5)
+            elif hand_kind:         # the hand's line decides over a town's edge, a yard's course, a field wall and a place (side_hand: "above every word"); one that cannot stand here falls back and says so
+                kind, back = choose_fit({hand_kind: weights[hand_kind]}, avail, drop, plate, e["key"], "hand")
+                by = HAND_BY if kind == hand_kind else HAND_UNFIT
             elif e["key"] in town or rock in CATALOGUE:              # a town's outer edge: its stated hedge, fence or low wall, open to the sky (no plate, S4c C5); a town side's words' course (side_houses: its ruins)
                 kind, back, by, plate = town.get(e["key"]) or rock, False, "town_edge" if e["key"] in town else "words", False
             elif plate_course(world, e):         # a fenced or hedged yard between town plates: its course, open to the sky (FIX.440)

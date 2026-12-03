@@ -377,6 +377,38 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     return any(all(mark in points for mark in marks) for points in laid.values())
 
 
+KNOB = "knob"      # the header's `held` reason of a cave way's own face the game draws as the small closed rock (mouth_knobs_of()): the rock is that way
+
+
+def mouth_hold(e, laid, knobs, ends, ground, geo):
+    """(spans, length) of side `e` held "mouth" (under_mouth()): the spans (u0, u1) of its line a laid mouth's footprint covers (mouth_spans()),
+    the one proof of the hold (side_checks.holds_cover(), T4; FIX.799: 266 lines were held whole on three marks, the rest of the line open);
+    None for a way's own face drawn as the knob (`knobs`: no footprint, the game's rock is the way). `geo`: a callable giving the side's Geo;
+    a side with none has no frame on the land and nothing could be laid on it: held whole."""
+    from bake.mouth_land import SIDES
+    points = mouth_face(e, laid)
+    if points is None:
+        face, _, other = str(e.get("key", "")).partition("|")
+        if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in set(knobs or ()):
+            return None
+        points = mouth_points(e, laid, ends, ground.west, ground.north)
+    g = geo()
+    if g is None:
+        return [(0.0, 1.0)], 1.0        # no frame on the land: nothing could be laid there either
+    return (mouth_spans(g, points, ground.west, ground.north) if points is not None else []), g.L
+
+
+def mouth_points(e, laid, ends, west, north):
+    """The footprint (fine points) of the laid mouth that holds closed side `e` (under_mouth()'s three marks on its line), None for none."""
+    if not laid or not ends:
+        return None
+    from bake.grid import CELL_UNITS, FINE
+    (x0, y0), (x1, y1) = ends
+    marks = [(int(math.floor((north + 0.5 - (y0 + (y1 - y0) * t) / CELL_UNITS) * FINE)), int(math.floor(((x0 + (x1 - x0) * t) / CELL_UNITS - west + 0.5) * FINE)))
+             for t in (0.25, 0.5, 0.75)]
+    return next((points for points in laid.values() if all(m in points for m in marks)), None)
+
+
 def mouth_face(e, laid):
     """The footprint (fine points) of the laid mouth whose own way's face edge `e` is ("room:dir|", the portal's way), None for any other
     edge (FEAT.224 E21 rule 2: side_pieces.run() holds such a face only over that footprint)."""

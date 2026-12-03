@@ -339,6 +339,25 @@
    "state": "settled"
   },
   {
+   "id": "side.stretch_owner",
+   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge): one course a stretch, never two",
+   "stage": "3 bake Python",
+   "owner": "bake/side_stretches.py:owners",
+   "record": "data/world/side_pieces.bin#held",
+   "readers": [
+    "bake/side_pieces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_stretches.py",
+    "tests/test_side_small.py"
+   ],
+   "drawn_check": "bake/side_pieces.py verify(): T10 fails any stretch two keys' courses stand on, on the laid pieces the game draws (after the ring, posts and lips)",
+   "ticket": "FIX.793 S4a (one course a stretch; the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "state": "open"
+  },
+  {
    "id": "side.taker_spans",
    "sees": "which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest",
    "stage": "3 bake Python",

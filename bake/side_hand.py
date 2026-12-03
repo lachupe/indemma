@@ -26,8 +26,14 @@ HAND_KINDS = {"cliff": "cliff_face", "chasm": "crevice", "slope": "steep_hillsid
 SIDES = ("north", "east", "south", "west")
 
 
+class HandLineError(ValueError):
+    """A hand line the bake cannot read (a kind tools/side_kinds.py does not write, a side that is not north, east, south or west): the bake stops
+    and names it, never drops it."""
+
+
 def hand_sides(overlays_dir):
-    """{(map room id, side): (kind laid, line name)} of the hand's lines (sides_hand.json in `overlays_dir`), {} without the file."""
+    """{(map room id, side): (kind laid, line name)} of the hand's lines (sides_hand.json in `overlays_dir`), {} without the file. Raises
+    HandLineError on a line whose kind or side it cannot lay (it was dropped silently before 2026-12-03)."""
     path = os.path.join(overlays_dir, "sides_hand.json")
     if not os.path.exists(path):
         return {}
@@ -36,11 +42,55 @@ def hand_sides(overlays_dir):
     out = {}
     for name, line in sorted(lines.items()):
         kind = HAND_KINDS.get(line.get("kind"))
+        if kind is None:
+            raise HandLineError("sides_hand.json line %r: kind %r is none of %s" % (name, line.get("kind"), ", ".join(sorted(HAND_KINDS))))
         for text in line.get("sides") or ():
             rid, _, side = str(text).partition(" ")
-            if kind and side in SIDES:
-                out[(rid, side)] = (kind, name)
+            if side not in SIDES:
+                raise HandLineError("sides_hand.json line %r: side %r is not '<room> north|east|south|west'" % (name, text))
+            out[(rid, side)] = (kind, name)
     return out
+
+
+LAID, HELD_BY = "laid", "held"      # fates(): the hand's kind stands there, or another drawer shows the line (a twin's, another key's stretch)
+
+
+def fates(hand, sides, pieces, held, city=()):
+    """{line name: {"<room> <side>": fate}} of every side of every hand line (hand_sides()): what the side stage made of it, never nothing.
+    `sides` {edge key: composed record} (every storey's and frame's), `pieces` {key: pieces laid}, `held` {key: reason}, `city` the keys a town
+    draws. A fate: "laid <kind>" (the record is the hand's, `by` "hand", and pieces stand), "held <reason>" (the hand's record, shown by
+    another drawer), or why not: "unfit, <kind> laid" (the hand's kind cannot stand there: side_compose HAND_UNFIT), "city", "<by>: <kind>"
+    (another rule decided: a face kind where the floors do not step, a tree's canopy), "no record" (no side composed on that face)."""
+    by_face = {}
+    for key in set(sides) | set(pieces) | set(held) | set(city):
+        for half in key.split("|"):
+            rid, _, side = half.partition(":")
+            if side in SIDES:
+                by_face.setdefault((rid, side), []).append(key)
+    out = {}
+    for (rid, side), (kind, name) in sorted(hand.items()):
+        fate = "no record"
+        for key in sorted(by_face.get((rid, side), ())):
+            rec = sides.get(key) or {}
+            by = rec.get("by") or (rec.get("enclosure") or {}).get("by")
+            if by == "hand":
+                fate = "laid " + str(rec.get("blocker") or kind) if pieces.get(key) else "held " + str(held.get(key) or "nothing laid")
+                break
+            if by == "hand_unfit":
+                fate = "unfit, %s laid" % rec.get("blocker")
+            elif key in city:
+                fate = "city"
+            elif rec:
+                fate = "%s: %s" % (by or rec.get("reason") or "record", rec.get("blocker") or (rec.get("enclosure") or {}).get("kind") or rec.get("reason") or "")
+            elif key in held:
+                fate = "held " + str(held[key])
+        out.setdefault(name, {})["%s %s" % (rid, side)] = fate
+    return out
+
+
+def unapplied(lines):
+    """[(line, side, fate)] of fates() whose hand kind does not stand there."""
+    return [(name, s, f) for name, sides in sorted(lines.items()) for s, f in sorted(sides.items()) if not f.startswith((LAID + " ", HELD_BY + " "))]
 
 
 def hand_of(hand, faces):
