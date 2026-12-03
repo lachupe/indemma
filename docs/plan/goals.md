@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-02
+checked: 2026-12-03
 ---
 # Current goals
 
@@ -29,12 +29,17 @@ Each joins the root-cause ticket that removes its cause; a topic closes when its
 | Caves | ways up and down steps 3-7 (beside pairs under rock, supports, openings on land, arrival, the census as the gate); flicker and torn lids; light | FIX.795, FIX.796 steps 3-4 | Caves |
 | Walls and miniatures | one owner per stretch of side (S3), the closed-side check for mouths and frames; miniatures' walls and ground | FIX.793 S3, FIX.799, blocks B6/B7 folded into FIX.793 | Cities |
 | Doors | the cover of a secret way goes away as soon as it is discovered (the user, 2026-12-02); a door drawn where the map has one, its leaf swung by its state; one key for "discovered" and "open" | FIX.794 (bake side: Cities; the game's one leaf drawer: Caves) | Cities, Caves |
-| Houses | the house sides (landed, denser version queued); bigger houses up close with the door cap (the user's picture call); the five fronts with no house (18265 W, 21446 E, 5284 N, 7816 E, 972 W) | FEAT.271, MAPEDIT.1322-1327, FIX.793 T4 | Blue Mountains |
+| Houses | **The look up close (the user, 2026-12-03: "I think it is very important to improve the looks when zoomed in")**: the near rule (a house fills its plot, height by storeys, door by folk) and the models measured, before the in-place buildings; one model chooser (house_waves folded in); far away the buildings follow the trees (landed) | FEAT.271, FIX.797 (step 3, size slices 2-4), ADR 0215 | Blue Mountains |
 | Models | a building's model chosen by its words and the hand, not a hash; hand models drawn; FEAT.393's design | FIX.797 (visible part first: steps 4+3, then 5+7) | Blue Mountains |
 | Terrain and land | heights against the words (summits, flat hills, Bree hill), hand heights held, cliffs drawn | FIX.798 steps 4+5, then 2+3 | UI Fixes |
 | Storey height by culture | hobbits small, trolls huge (the user, 2026-12-02), replacing the fixed storey that holds trolls to 4.3 m | FEAT.455 | after goal 1's walls |
 | Cities as icons | Bree hill (a FIX.798 case); Rivendell's valley | FEAT.200, MAPEDIT.903, FIX.308 | paused until FIX.798 |
 | Old kits | retire Kenney and Quaternius: 14 groups still drawn, 190 MB of dead files | FEAT.399 | paused |
+| Land textures | gravel, paths and other ground the words name, mixed with the land (the user asked 2026-12-03: "Land textures? (gravel, any others?)") | FEAT.269, MAPEDIT.1197; roadmap "Later: land cover" | to plan |
+| Cave slopes as ways | caves whose way down or up to a neighbour is a slope, not a hole (the user, 2026-12-03: "Caves supporting downward and upward slopes as down exits to the neighbour rooms?") | FIX.795 steps 3-7 | Caves, after the ways look |
+| Cave variety and roughness | more decor and shape variation, rougher walls ("currently they are very smooth", the user, 2026-12-03); hewn drawn as hewn | FEAT.453, FIX.816 | Caves, UI Fixes |
+| World scale | a landscape scale outdoors, scale classes underground (the user asked 2026-12-03: "World scale in general?") | FEAT.104 | to plan |
+| Exits and secrets | every exit and secret drawn where the map has it, covers that go when discovered, no closed side over a through-way (the user asked 2026-12-03: "Exits and secrets in general?") | FIX.794, FEAT.155, FIX.663 | Cities, Caves |
 | Players' finds | apply the gathered examines, looks and exits | FEAT.406 | later |
 
 ## Important fixes
