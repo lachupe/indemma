@@ -110,7 +110,7 @@
 			"res://src/runtime/rooms/portal_icon.gd": 2,
 			"res://src/runtime/rooms/prop_land.gd": 1,
 			"res://src/runtime/rooms/prop_slots.gd": 5,
-			"res://src/runtime/rooms/prop_tooltip.gd": 12,
+			"res://src/runtime/rooms/prop_tooltip.gd": 8,
 			"res://src/runtime/rooms/prop_wall_art.gd": 2,
 			"res://src/runtime/rooms/room_ceiling.gd": 1,
 			"res://src/runtime/rooms/shaped_rooms.gd": 2

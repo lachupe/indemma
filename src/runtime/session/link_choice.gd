@@ -2,7 +2,7 @@ class_name LinkChoice
 extends RefCounted
 
 # Which transport the game's link uses (ADR 0170; docs/current/session-and-protocol.md, "Two transports"), chosen once at
-# start from the command line (after `--`), else the setting `link` in user://map-loader.json (which the start screen's
+# start from the command line (after `--`), else the setting `link` in the user settings (Settings; which the start screen's
 # MMapper picker sets, FEAT.415: picked() for the rest of that run), else the project setting indemma/link/default (a
 # release's override.cfg sets "embedded", ADR 0178), else the WebSocket:
 #
@@ -48,7 +48,7 @@ static func of(arguments: PackedStringArray, setting: String = "", web: bool = O
 		choice.why = "--link=" + flag
 	elif setting in ["embedded", "websocket"]:
 		choice.kind = setting
-		choice.why = "the setting link=%s (user://map-loader.json)" % setting
+		choice.why = "the setting link=%s (the user settings)" % setting
 	else:
 		choice.kind = fallback if fallback in ["embedded", "websocket"] else "websocket"
 		choice.why = "the default" if flag.is_empty() else "--link=%s is not a transport (embedded, websocket)" % flag

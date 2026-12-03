@@ -1,15 +1,17 @@
 ---
 id: "MAPEDIT.1314"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Caves"
+owner: "unassigned"
 request_id: "b40f3a9e49dc3004fa357dfa079d9adb"
 requested_at: "2026-11-28T12:17:50Z"
-stage: "gate"
+landed: "e235b1438112 2026-12-03"
+stage: "shots"
 branch: "fix/tharbad-mouth-1314"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1314 — north lacks an entrance, a cave

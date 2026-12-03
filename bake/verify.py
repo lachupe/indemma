@@ -133,7 +133,12 @@ def _verify_fine(folder, ledges_file):
             # (a laid building front's door stays in the check, and in the thresholds' contest: dropped, a neighbour's door takes the
             # points the front's held, 116167 S beside 14379 N's levelled strip; its own laid land is `keep`'s)
             mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
-        bad = faults(fine, world["box"], [d for d in door_list if "%s:%s" % (d["room"], d["side"]) not in mouths], heights_json["rooms"], wet,
+        from bake.doors import game_floors
+        decks = {}
+        if os.path.exists(os.path.join(folder, "water.json")):
+            with open(os.path.join(folder, "water.json")) as handle:
+                decks = json.load(handle).get("decks") or {}
+        bad = faults(fine, world["box"], [d for d in door_list if "%s:%s" % (d["room"], d["side"]) not in mouths], game_floors(heights_json["rooms"], decks), wet,
                      keep=laid_mask(folder, fine.shape), steps=steps)
         expect(not bad, "the portals' doors: every threshold at its room's floor: %d of %d off %s" % (len(bad), len(door_list), bad[:5]),
                "doors", len(bad))

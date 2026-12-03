@@ -1,11 +1,15 @@
 ---
 id: "FIX.847"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "ui/reader"
 renamed_from: []
 owner: "unassigned"
+landed: "c030849298bc 2026-12-03"
+stage: "shots"
+branch: "fix/viewed-texts-847"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.847 — Viewed texts vanish: MMapper.View.Text (view, help -v, books, mail) reaches the client and nothing shows it
@@ -71,7 +75,10 @@ A headless smoke feeding MMapper.View.Text; quick_gate; live: `help -v rescue` a
 
 Updated: 2026-12-03 CET
 Commit: none
-Implemented: none
-Validation: none
-Next action: build (small)
-Blockers / unverified: what MUME answers to `change viewer external` (spec 34.5: not verified live)
+Implemented: branch fix/viewed-texts-847: ViewedTexts (src/runtime/session/viewed_texts.gd, SessionReaders.viewed) is the one
+reader of MMapper.View.Text, signal `viewed(title, text)`; SessionController writes each into Main through
+ConsolePanel.write_viewed() (header "── title ──", every line in MUME's colours, plus a "· viewed: …" line in the Log);
+TradeState's stub deleted; decoder shape {title, text} added; facts row view.text.
+Validation: tests/viewed_texts_smoke.gd (synthetic frames through the decoder: order, once, whole, size cap); quick_gate.
+Next action: land; then the live check (`help -v rescue`, `view <n>` at a board); FEAT.467's reader connects to ViewedTexts.viewed.
+Blockers / unverified: live MUME (what it answers to `change viewer external`, spec 34.5); the look of the header line.

@@ -39,6 +39,26 @@ stops drawing while it is covered (no world cost under the text). Room info redu
 
 A layout smoke for the mode; the flood run as a perf probe (warns, never a hard red, AGENTS.md principle 2).
 
+## Answer 2026-12-03 (Fable's plan, `<storage>/fable-1203-review/PLAN.md`)
+
+- Ctrl+T: Fable proposed replacing today's opened-up log with Transcript mode. The user: "I'd let the user decide which
+  mode he wants to have on Ctrl+T. Is there space for a little toggle in this additional menu left down next to log
+  area?" Decided: three views stay (World, the opened-up log, Transcript); Ctrl+T toggles World and the one the user
+  picks, with a small toggle in the menu at the lower left beside the log (also in Settings › Keys). `#mode world`,
+  `#mode log`, `#mode transcript` set a view directly and can be bound.
+- After a restart (the user chose the recommended option): the view the user left, the "Transcript · Ctrl+T" chip
+  showing the way back; a view switched on automatically (FEAT.490's PK set later) is never saved.
+- Typing in Transcript (the user chose the recommended option): the command line always has the keyboard; letters
+  type; only the keypad, F keys and Ctrl/Alt chords act as bindings.
+- Fable's other choices (PLAN.md section 3): Escape never leaves the mode; dialogs and the large map open over the
+  transcript; holding Ctrl+T peeks the other view (a second slice).
+
+## Answer 2026-12-03: Ctrl+T cycles (the user; FEAT.478's `cycle` binding)
+
+Ctrl+T tapped toggles World and the last other view chosen; Ctrl held with T tapped steps World → opened-up log →
+Transcript in a small strip by the log, committed when Ctrl is released. This replaces the toggle by the log as the way
+to pick Ctrl+T's partner; that toggle stays optional, as a hint.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
@@ -47,3 +67,16 @@ Implemented: none
 Validation: none
 Next action: measure the flood first (its own slice), then the mode, after the UI package and FEAT.480
 Blockers / unverified: the transcript has never been measured under a flood
+
+Slice 1 (branch perf/transcript-flood-481): the flood measured. Probe tools/transcript_flood_probe.gd (warns, never
+fails; manual: docs/manual/store-and-machine.md "Probes"): MMapper terminal packages on a fake link through the
+session's handler into Main, PK mix in MUME's colours, 200 lines/s for 60 s, 1920x1080 off screen, today's size and
+full window, then each handler's share per package and the label's own costs at 1000/5000/10000 lines. Results and
+verdict: <storage>/flood/RESULT.md. At the shipped 1000-line scrollback it keeps up: delivery ~0.7 ms a line with
+every handler, layout under 1.3 ms p95 a frame even at full width, memory flat over 60 s (static +0.4 MB). Fixed in
+passing: render_new() no longer adds up the whole scrollback's paragraph counts on every chunk (TabView.total), and
+AnsiText.to_bbcode() takes runs between escapes with find() instead of a character loop (0.02-0.04 ms a package now).
+Unverified: absolute frame times (the test machine was loaded all morning, idle frames 44-72 ms). Finding for the next
+slice: the label's top trim, remove_paragraph(0), walks the whole label per line in Godot 4.7: ~0.4 ms a line at 1000
+lines, ~16 ms a package at 5000, ~85 ms at 10000 -- the larger scrollback settings would sink under a flood; the trim
+needs a way that does not cost the label's size per line (writing it whole costs 31/156/496 ms, no better as a hitch).

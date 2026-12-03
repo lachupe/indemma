@@ -59,6 +59,13 @@ STEP_HOLD_PASSES = 400                # story_hold_steps(): sweeps of the exact 
 STEP_HOLD_REACH = 1.0                 # story_hold_steps(): how far it moves a room the hand names not (a correction of the rounds' overshoot, up to
                                       # STORY_SLACK and a little: further would carry a conflict of the solve into the rooms round it)
 STEP_HOLD_TOLERANCE = 0.01            # a kept step over its limit by more than this is brought back (the rounds' own test)
+
+
+def floor_quantum(*floors):
+    """The float16 spacing at the highest of `floors`: heights.json and the fine field store a floor as float16 (SPEC section 3,
+    bake/fine_stage.py), so a step held at its limit in floats reads up to one spacing over it there (0.0625 between 64 and 128: the
+    Redhorn road's 15267-15275, held at 4.604, written 108.375 over 103.6875, 4.69 against rough_step_max 4.6, redhorn_pass_smoke)."""
+    return float(np.spacing(np.float16(max(abs(f) for f in floors))))
 STORY_WEIGHT = 40.0                   # an inequality's weight against the anchors (0.22) and the exits' wires (0.25 to 1)
 STORY_CAP = 2 * STORY_STOREY          # a guard on the automatic rules only (exits, words): no such room moves more than two storeys for the story;
                                       # a room a hand statement names (and the level group it stands in) has no cap at all (the user, 2026-10-17:
@@ -678,10 +685,11 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
         changed = False
         for a, b, limit in steps:
             d = floor(b) - floor(a)
-            if d > limit + STEP_HOLD_TOLERANCE / 2:
-                changed |= apart(b, a, d - limit)
-            elif d < -limit - STEP_HOLD_TOLERANCE / 2:
-                changed |= apart(a, b, -d - limit)
+            aim = limit - floor_quantum(floor(a), floor(b))     # within its limit as written (float16), not only in floats
+            if d > aim + STEP_HOLD_TOLERANCE / 2:
+                changed |= apart(b, a, d - aim)
+            elif d < -aim - STEP_HOLD_TOLERANCE / 2:
+                changed |= apart(a, b, -d - aim)
         for u, l, need in full:
             short = need - (floor(u) - floor(l))
             if short > STORY_TOLERANCE / 2:

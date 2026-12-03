@@ -96,6 +96,17 @@ src/parser/QuietCapture.cpp, src/frontend/, the spec.
 Acceptance added: the reader lists News, Justice and the board in reach; opens a post whole without the pager;
 "Next unseen" walks the unread; help topics open by name; every text also stays in the Transcript.
 
+## Answer 2026-12-03 (Fable's question)
+
+Fable asked whether a text the reader opens should still be written whole into the Transcript. The user (exact words):
+"we need additional transcript setting
+Show boards,
+Show stat
+Show descriptions
+Things we can possibly remove, because we show them well somewhere else.
+
+Per default: boards off, stats on, description off". The settings are FEAT.491; the reader takes boards when the setting is off.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET (study added)

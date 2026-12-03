@@ -428,9 +428,16 @@
     "src/shared/rooms/edge_table.gd",
     "src/shared/rooms/way_sides.gd",
     "bake/side_pieces.py",
-    "bake/side_stretches.py"
+    "bake/side_stretches.py",
+    "bake/instance_rules.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/edge_records.py",
+     "of": "src/shared/rooms/edge_way.gd",
+     "parity": "tests/test_edge_records.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/edge_kinds_smoke.gd"
@@ -2140,6 +2147,213 @@
    "drawn_check": "tests/carried_light_smoke.gd (lantern_need() against each prompt symbol, by night and by day)",
    "ticket": "FIX.844",
    "state": "settled"
+  },
+  {
+   "id": "room.lying_things",
+   "sees": "what lies on the floor of the body's room: the room panel's things, the inventory's Ground drawer and the pile, changed at once by a get or drop MUME confirms",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/room_contents.gd:apply_item_event",
+   "record": "",
+   "readers": [
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/info_bar.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/session/ground_items.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ground_items\\.(insert|remove_at|append|assign)\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/inventory.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.845 (the Ground list is made only from RoomContents' objects, in refresh_room_ground())"
+    }
+   ],
+   "guards": [
+    "tests/room_panel_ground_smoke.gd",
+    "tests/inventory_actions_smoke.gd"
+   ],
+   "drawn_check": "tests/room_panel_ground_smoke.gd (the room panel's drawn things list and the Ground drawer's toggle read after MUME's get and drop replies, same frame)",
+   "ticket": "FIX.845",
+   "state": "settled"
+  },
+  {
+   "id": "view.text",
+   "sees": "a text MUME sent to its viewer (MMapper.View.Text: `view <n>` at a board, `help -v`, a book, a mail): whole in the Transcript under its title, once, in the order it came; FEAT.467's reader opens it from the same signal (FIX.847)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/viewed_texts.gd:ViewedTexts",
+   "record": "",
+   "readers": [
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/viewed_texts_smoke.gd"
+   ],
+   "drawn_check": "tests/viewed_texts_smoke.gd (Main's lines: the header and every line of a board note and a help page between the terminal lines around them, once; the decoder drops one over the link's limit)",
+   "ticket": "FIX.847",
+   "state": "settled"
+  },
+  {
+   "id": "avatar.state",
+   "sees": "each avatar's state as the first item of its status row: the player's (leading the effects' row under the bars) and every group member's (after the name): standing, fighting (danger red), riding, resting, sleeping, incap, dead (held 90 s after a death is seen)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/avatar_state.gd:state",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/unit_frame.gd",
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/avatar_state_smoke.gd"
+   ],
+   "drawn_check": "tests/avatar_state_smoke.gd (the player's frame and two members' frames fed MUME's position words: the state each frame holds for its row's first item, fighting in the danger token, dead held 90 s then released)",
+   "ticket": "FEAT.477",
+   "state": "settled"
+  },
+  {
+   "id": "settings.store",
+   "sees": "every choice the player made that the next run starts from: the HUD's sizes and ticks, the Log's view, the sky, socials, the keys, the camera, the developer menu; and the played profile's own (the room's Autoresize, Spiders as ladybirds, its view)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/settings.gd:section",
+   "record": "user://map-loader.json (Settings.USER_FILE, flat: each section's keys at the top level) and <profile>/profile.json prefs (CHARACTER)",
+   "readers": [
+    "src/runtime/app/explorer_root.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/profiles_controller.gd",
+    "tools/geo_tool.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "map-loader\\.json",
+     "allow": [
+      "src/runtime/app/settings.gd"
+     ],
+     "known": [],
+     "removed_by": "the settings-sections branch (Fable's UI plan step 0): name Settings.USER_FILE, read Settings.read_user_file()"
+    },
+    {
+     "pattern": "IoQueue\\.replace\\(.*(USER_FILE|map-loader|PROFILE_FILE|profile\\.json)",
+     "allow": [
+      "src/runtime/app/settings.gd",
+      "src/runtime/profile/profile_store.gd"
+     ],
+     "known": [],
+     "removed_by": "the settings-sections branch: Settings.save() is the one writer of the user file, ProfileStore of profile.json"
+    },
+    {
+     "pattern": "set_field(_now)?\\([^)]*\"prefs\"|put_field\\([^)]*\"prefs\"|\\[\"prefs\"\\]\\s*=",
+     "allow": [
+      "src/runtime/app/settings.gd",
+      "src/runtime/profile/profile_store.gd"
+     ],
+     "known": [
+      "src/runtime/hud/live_capture.gd",
+      "src/runtime/profile/discovery_options.gd"
+     ],
+     "removed_by": "a later step: Discovery's options and the capture's profile become CHARACTER sections"
+    }
+   ],
+   "guards": [
+    "tests/settings_sections_smoke.gd",
+    "tests/test_settings_store.py"
+   ],
+   "drawn_check": "tests/settings_sections_smoke.gd: every registered section round-trips its defaults through the store and a file written before sections loads back unchanged",
+   "ticket": "Fable's UI plan 2026-12-03, step 0 (settings sections)",
+   "state": "settled"
+  },
+  {
+   "id": "input.binding",
+   "sees": "which command a key, a click or a menu entry runs, and when: on press, on release when a bound combo names the key, a combo once all its keys are up, or as its event word says (press:, release:, hold:)",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/key_presses.gd:press",
+   "record": "data/profiles/default/bindings.txt",
+   "readers": [
+    "src/runtime/hud/input_bindings.gd",
+    "src/runtime/app/input_controller.gd",
+    "src/runtime/app/command_runner.gd",
+    "src/runtime/hud/keys_dialog.gd",
+    "src/runtime/hud/target_bar.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Input\\.is_key_pressed|KEY_ALT|KEY_SPACE|keycode == KEY_",
+     "allow": [
+      "src/runtime/hud/input_bindings.gd",
+      "src/runtime/hud/key_presses.gd",
+      "src/runtime/hud/held_keys.gd",
+      "src/runtime/app/input_controller.gd",
+      "src/runtime/hud/keys_dialog.gd",
+      "src/runtime/features/console_panel.gd"
+     ],
+     "known": [
+      "src/runtime/demo/creature_gallery.gd",
+      "src/runtime/editor/props/overlay_editor.gd",
+      "src/runtime/hud/account_screen.gd",
+      "src/runtime/hud/fight_keys.gd",
+      "src/runtime/hud/gag_editor.gd",
+      "src/runtime/hud/inventory_window.gd",
+      "src/runtime/hud/item_slot.gd",
+      "src/runtime/hud/log_rule_editor.gd",
+      "src/runtime/hud/room_details_window.gd",
+      "src/runtime/hud/thing_card.gd"
+     ],
+     "removed_by": "FEAT.478 follow-ups: each window's own Escape and Shift read becomes a binding (tests/test_input_owner.py holds the line ceiling)"
+    }
+   ],
+   "guards": [
+    "tests/key_presses_smoke.gd",
+    "tests/test_input_owner.py",
+    "tests/test_default_bindings.py",
+    "tests/client_bindings_smoke.gd"
+   ],
+   "drawn_check": "tests/input_routing_smoke.gd (keys pressed in the running game, what each sends and shows)",
+   "ticket": "FEAT.478",
+   "state": "open"
+  },
+  {
+   "id": "input.held",
+   "sees": "what is held down now, and the one release each press gets: its key up, a modifier of its chord up, the window losing the keyboard, a dialog or text field taking it, the link going down (Alt's ghost home, Space's aim, the key hints, the free pointer)",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/held_keys.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/key_presses.gd",
+    "src/runtime/app/input_controller.gd",
+    "src/runtime/hud/key_hints.gd",
+    "src/runtime/app/camera_controller.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "_alt_down|_flee_held|FREE_POINTER_KEY",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.478 slice 1: KeyHints', InputController's and CameraController's own held-key reads deleted"
+    }
+   ],
+   "guards": [
+    "tests/key_presses_smoke.gd"
+   ],
+   "drawn_check": "tests/key_hints_smoke.gd (the hints' bubbles drawn while a hold is down alone, gone at its end or a cut-off)",
+   "ticket": "FEAT.478",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

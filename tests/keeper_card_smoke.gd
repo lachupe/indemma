@@ -731,9 +731,9 @@ func the_inn() -> void:
 	# With the card unable to come up (Space held: the click escapes), the dialog's Rent opens the inn's dialog.
 	card.close()
 	menu_on(51)
-	app.input_controller._flee_held = true
+	app.input_controller._aiming = true
 	press_dialog("Rent")
-	app.input_controller._flee_held = false
+	app.input_controller._aiming = false
 	await settle(2)
 	check(not card.up() and windows.inn.visible and windows.inn.keeper == "Innkeeper" and asked(before) == PackedStringArray(["inn.offer", "inn.rent"]),
 		"where the card cannot come up, the dialog's Rent opens the inn's dialog, which asks before it rents too")

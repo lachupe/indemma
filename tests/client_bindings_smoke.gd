@@ -85,7 +85,9 @@ func pure() -> void:
 			continue
 		checked += 1
 		var event: InputEventKey = spec.chord.event()
-		var got: String = resolver.command_for(str(entry["context"]), event)
+		# A `release:` binding answers the key's release (FEAT.478), the others its press.
+		var got: String = resolver.release_command(str(entry["context"]), event) if spec.event == "release" \
+			else resolver.command_for(str(entry["context"]), event)
 		if got != str(entry["command"]):
 			wrong.append("%s: %s, not %s" % [entry["key"], got, entry["command"]])
 		if spec.chord.physical and str(entry["context"]) == InputBindings.PLAY and resolver.pad_command(event) != got:
