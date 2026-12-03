@@ -348,9 +348,16 @@
     "src/shared/rooms/edge_table.gd",
     "src/shared/rooms/way_sides.gd",
     "bake/side_pieces.py",
-    "bake/side_stretches.py"
+    "bake/side_stretches.py",
+    "bake/instance_rules.py"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/edge_records.py",
+     "of": "src/shared/rooms/edge_way.gd",
+     "parity": "tests/test_edge_records.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/edge_kinds_smoke.gd"
