@@ -258,6 +258,16 @@ func run() -> void:
 				% [window, held])
 			check(held.get_area() >= 0.6 * free, "%s: the inventory takes most of the window area: %.0f of %.0f px²"
 				% [window, held.get_area(), free])
+			# The review of 2026-12-03 (A3): a fight starting (the fight line, the target's line growing the action
+			# block) moves no open window: the floor is the block's resting top (Hud.action_rest_top()).
+			var calm_bars: float = hud.bars.get_global_rect().size.y
+			await fight(true)
+			check(hud.bars.get_global_rect().size.y > calm_bars, "%s: a fight grows the action block: %.0f to %.0f"
+				% [window, calm_bars, hud.bars.get_global_rect().size.y])
+			check(hud.sheet.get_global_rect() == held, "%s: the inventory's rect does not change when a fight starts: %s to %s"
+				% [window, held, hud.sheet.get_global_rect()])
+			await fight(false)
+			check(hud.sheet.get_global_rect() == held, "%s: nor when it ends: %s" % [window, hud.sheet.get_global_rect()])
 			hud.sheet.close_shown()
 			await settle(2)
 		for made: Control in made_windows():
@@ -273,11 +283,91 @@ func run() -> void:
 			check(not rect.intersects(map), "%s: %s stands clear of the minimap: %s, minimap %s" % [window, made.name, rect, map])
 			check(area.grow(1.0).encloses(rect) and not rect.intersects(hp),
 				"%s: %s stands in the window area, off the HP bars: %s, area %s, frame %s" % [window, made.name, rect, area, hp])
+			if made.name == "account_long":
+				await fight(true)
+				check(made.get_global_rect() == rect, "%s: %s's rect does not change when a fight starts: %s to %s"
+					% [window, made.name, rect, made.get_global_rect()])
+				await fight(false)
 			made.hide()
 			hud.windows.taken.erase(made)
 			made.get_parent().queue_free()
+		# The review of 2026-12-03 (A4): with a group (5, 12) its roster runs across the top and the windows stand under
+		# it. Every window and the sheet stays in the area, off the HP bars, the minimap, the line and the action block;
+		# off the roster too, or, where it cannot stand whole under it, over the roster's lower rows only, never over the
+		# menu's row (the review's recommendation for U4, pending the user's answer).
+		for count: int in [5, 12]:
+			await group_of(count)
+			var roster: Rect2 = hud.group_rect()
+			check(hud.group.across and roster.has_area(), "%s: a group of %d across the top: %s" % [window, count, roster])
+			var floor_y: float = hud.window_floor()
+			var menu_foot: float = hud.menu.get_global_rect().end.y
+			check(floor_y <= hud.bars.get_global_rect().position.y, "%s, group of %d: the floor is over the action block" % [window, count])
+			var under: float = floor_y - Hud.MARGIN - (roster.end.y + Hud.MARGIN)
+			var shown: Array[Control] = []
+			for page: String in ["Inventory", "Character"]:
+				var at: int = hud.sheet.pages.find_custom(func(entry: Dictionary) -> bool: return entry["title"] == page)
+				if at < 0:
+					continue
+				hud.sheet.choose(at)
+				await settle(4)
+				shown.append(hud.sheet)
+				in_group_area(window, count, "the sheet's %s" % page, hud.sheet.get_global_rect(), hp, map, line, roster, floor_y, menu_foot, under)
+				hud.sheet.close_shown()
+				await settle(2)
+			check(not shown.is_empty(), "%s, group of %d: the sheet's pages were seen" % [window, count])
+			for made: Control in made_windows():
+				made.visible = false
+				hud.add_popup(made)
+				made.show()
+				if made.name == "account_long":
+					made.set("viewing", true)
+					made.call("update_visible")
+				await settle(2)
+				in_group_area(window, count, made.name, made.get_global_rect(), hp, map, line, roster, floor_y, menu_foot, under)
+				made.hide()
+				hud.windows.taken.erase(made)
+				made.get_parent().queue_free()
+		await group_of(0)
 	line_panel.bind(app.startup)
 	end_test(0)
+
+## A fight starts (`on`) or ends, as MUME's Char.Vitals says it: an opponent and its condition, the player fighting.
+## The fight line shows only while MUME plays (the offline run here does not): the gate is told so for the fight.
+var _playing_before: Callable
+func fight(on: bool) -> void:
+	var gate: SessionGate = app.hud.target.gate
+	if on:
+		_playing_before = gate.playing_source
+		gate.playing_source = func() -> bool: return true
+	else:
+		gate.playing_source = _playing_before
+	app.vitals.receive(Protocol.CHAR_VITALS, {"opponent": "an orc" if on else "", "opponent-hits": "hurt" if on else "",
+		"position": "fighting" if on else "standing"})
+	await settle(4)
+
+## The group: the player and `count` others (0: alone), laid out again.
+func group_of(count: int) -> void:
+	var members: Array = [{"id": 1, "name": "Idwar", "type": "you", "mapid": 100, "hp": 50, "maxhp": 100}]
+	for index: int in count:
+		members.append({"id": 10 + index, "name": "Member%d" % index, "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100,
+			"position": "standing", "race": "elf"})
+	app.hud.group.state.receive(Protocol.GROUP_SET, members if count > 0 else [])
+	await settle(2)
+	app.hud.layout()
+	await settle(4)
+
+## The rule for a window `rect` with a group's `roster` across the top (A4; U4 pending, the review's recommendation): in
+## the area right of the HP bars, under the menu's row, above the floor; off the HP bars, the minimap and the line; off
+## the roster, or over its lower rows only where it is taller than the room `under` the roster.
+func in_group_area(window: Vector2i, count: int, what: String, rect: Rect2, hp: Rect2, map: Rect2, line: Rect2, roster: Rect2,
+		floor_y: float, menu_foot: float, under: float) -> void:
+	var at: String = "%s, group of %d: %s %s" % [window, count, what, rect]
+	check(rect.has_area() and rect.position.x >= hp.end.x - 0.5 and not rect.intersects(hp), "%s stands right of the HP bars, off them" % at)
+	check(rect.end.y <= floor_y + 0.5, "%s ends above the floor %.0f (the action block, the lower right)" % [at, floor_y])
+	check(rect.position.y >= menu_foot - 0.5, "%s stands under the menu's row %.0f" % [at, menu_foot])
+	check(not rect.intersects(map) and not rect.intersects(line), "%s keeps off the minimap %s and the line %s" % [at, map, line])
+	check(not rect.intersects(roster) or rect.size.y > under + 0.5,
+		"%s covers the roster %s only where it cannot stand under it (%.0f px there)" % [at, roster, under])
 
 ## Every window (WindowFrameSmoke.window_scripts()) made bare, and a Characters window with a 24-row list, in viewing.
 func made_windows() -> Array[Control]:

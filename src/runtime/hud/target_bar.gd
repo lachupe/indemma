@@ -892,9 +892,11 @@ func is_folded(part: Control) -> bool:
 	return at >= 0 and at < folded
 
 ## One more of FOLD_ORDER folds while the line on one line is wider than the HUD gives it (it would wrap), each a
-## frame after the last, until it fits or all have folded. Only on a HUD: a line alone is as wide as it likes.
+## frame after the last, until it fits or all have folded. Only on a HUD: a line alone is as wide as it likes. Only in a
+## fight: refresh() drops a fold out of one ("a fold holds for one fight"), so a fold there would come and go every
+## frame (the review of 2026-12-03, A5); out of a fight the line wraps instead.
 func fold_to_fit() -> void:
-	if _hud == null or not visible or size.x <= 0.0 or folded >= FOLD_ORDER.size():
+	if _hud == null or not visible or size.x <= 0.0 or folded >= FOLD_ORDER.size() or not in_fight():
 		return
 	if full_width() > size.x + 0.5:
 		folded += 1

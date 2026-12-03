@@ -973,16 +973,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 	crosshair.centre_on(size * 0.5)
 	var top_band: float = maxf(frame.get_rect().end.y if frame.visible else EDGE_PAD, map_corner.end.y)
-	# The world's free part ends over the action block at rest, the cells and one selected-variable line, whether the
-	# bars show or not and however tall a fight makes them: the camera frames by it, and a target picked (the line
-	# appearing) must not reframe the scene and close a card opened on it (ThingCard.stale()).
-	var rows: float = 2.0 if cell_row.vertical else 1.0
-	if extra_buttons.visible:
-		rows += 1.0
-	var resting: float = rows * ActionButtons.CELL_SIZE + (rows - 1.0) * ActionButtons.CELL_GAP + SELECTED_LINE + VARIABLES_LINE
-	var free_bottom: float = size.y - BOTTOM_INSET - resting
+	# The world's free part ends over the action block at rest (action_rest_top()): the camera frames by it.
+	var free_bottom: float = action_rest_top()
+	# The lower panels' top for a full dialog: the quick strip counted where it stands over the block at rest, so that a
+	# fight growing the block does not move an open dialog (A3).
 	lower_top = size.y - BOTTOM_INSET
-	for top: float in [dock_top if console != null and console.visible else lower_top, strip_top, corner_top]:
+	var strip_rest: float = free_bottom - STRIP_GAP - QuickStrip.HEIGHT
+	for top: float in [dock_top if console != null and console.visible else lower_top, strip_rest, corner_top]:
 		lower_top = minf(lower_top, top)
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
 	grounds.refresh()
@@ -1017,14 +1014,31 @@ static func clear_of_map(area: Rect2, map: Rect2, width: float) -> Rect2:
 	var top: float = map.end.y + MARGIN
 	return Rect2(area.position.x, top, area.size.x, maxf(area.end.y - top, 0.0))
 
+## Where the action block begins at rest: the cells (one row or two, and the extra row while it shows) and one
+## selected-variable line and the variables line over them, standing on the bottom inset; whether the bars show or not
+## and however tall a fight, a target, the followers' orders or the smart panel make them. The one answer to "where does
+## the lower block begin" (the review of 2026-12-03, A3): the camera's free_rect ends here (a target picked must not
+## reframe the scene and close a card opened on it, ThingCard.stale()), and so does every window (window_floor()), so an
+## open window does not move when a fight starts. In a fight the fight line may lie under a tall window's foot: the
+## window is the player's own choice.
+func action_rest_top() -> float:
+	var rows: float = 2.0 if cell_row.vertical else 1.0
+	if extra_buttons.visible:
+		rows += 1.0
+	var resting: float = rows * ActionButtons.CELL_SIZE + (rows - 1.0) * ActionButtons.CELL_GAP + SELECTED_LINE + VARIABLES_LINE
+	return screen.y - BOTTOM_INSET - resting
+
 ## Where windows end at the bottom: the screen's bottom edge, the loading line's top while it shows (its band,
-## WindowPlace.bottom_band(), before play and in play alike), and the action bar's and the lower right's figures and
-## system buttons while they show. Every window region stops here.
+## WindowPlace.bottom_band(), before play and in play alike), the action block at rest (action_rest_top()) while the
+## bars show, and the lower right's fixed rows (StatusCorner.rest_top(): the figures, the modes, the system buttons)
+## while the corner shows. Resting values only: nothing a fight, a target or a trouble brings moves a window. Every
+## window region stops here.
 func window_floor() -> float:
 	var bottom: float = screen.y - WindowPlace.bottom_band()
-	for part: Control in [bars, stats, system]:
-		if part != null and part.is_visible_in_tree():
-			bottom = minf(bottom, part.get_global_rect().position.y)
+	if bars.is_visible_in_tree():
+		bottom = minf(bottom, action_rest_top())
+	if status_corner.is_visible_in_tree():
+		bottom = minf(bottom, status_corner.rest_top())
 	return bottom
 
 ## Where windows begin at the left (ADR 0229; the user, 2026-12-03: "Let inventory dialog take more space. Allow all
@@ -1057,16 +1071,17 @@ func group_rect() -> Rect2:
 	return union
 
 ## The window area for a window of `wanted` size (ADR 0229): right of the player's frame (window_left()), under the
-## menu (window_top()), above window_floor(), over the log, clear of the minimap (clear_of_map()).
-func window_area(wanted: Vector2) -> Rect2:
-	return sheet_region(Vector2(screen.x, window_floor()), Rect2(), window_left(), window_top(), Rect2(), shown_map(), wanted)
+## menu (window_top()), above window_floor(), over the log, clear of the minimap (clear_of_map()). `over_roster`: from
+## under the menu's row, over a group's roster (window_top()).
+func window_area(wanted: Vector2, over_roster: bool = false) -> Rect2:
+	return sheet_region(Vector2(screen.x, window_floor()), Rect2(), window_left(), window_top(over_roster), Rect2(), shown_map(), wanted)
 
 ## The most of the window area a window of `wanted` size may fill (the user, 2026-12-03: "Let inventory dialog take
 ## more space"): of the two sides of the minimap (beside it, full height; under it, full width), the larger that holds
 ## the window.
-func largest_area(wanted: Vector2) -> Rect2:
-	var beside: Rect2 = window_area(wanted)
-	var under: Rect2 = window_area(Vector2(screen.x, wanted.y))
+func largest_area(wanted: Vector2, over_roster: bool = false) -> Rect2:
+	var beside: Rect2 = window_area(wanted, over_roster)
+	var under: Rect2 = window_area(Vector2(screen.x, wanted.y), over_roster)
 	var beside_holds: bool = beside.size.x >= wanted.x and beside.size.y >= wanted.y
 	var under_holds: bool = under.size.x >= wanted.x and under.size.y >= wanted.y
 	if beside_holds and (not under_holds or beside.get_area() >= under.get_area()):
@@ -1083,31 +1098,34 @@ func above_floor(placed: Rect2) -> Rect2:
 	var lifted := Rect2(Vector2(placed.position.x, maxf(floor_y - placed.size.y, 0.0)), placed.size)
 	return placed if lifted.intersects(shown_map()) else lifted
 
+## The sheet (the inventory, the character sheet) fills the most of the window area (ADR 0229), placed by the one
+## window placer (WindowPlace.fill()), which shortens its scrolling bodies to the room as for every window.
 func place_sheet() -> void:
-	if sheet == null:
-		return
-	HudStyle.window_type(sheet)
-	var wanted: Vector2 = sheet.get_combined_minimum_size()
-	# The sheet (the inventory, the character sheet) fills the most of the window area (ADR 0229).
-	var placed: Rect2 = above_floor(SheetHost.place_in(largest_area(wanted), wanted))
-	sheet.position = placed.position
-	sheet.size = placed.size
+	if sheet != null:
+		windows.fill(sheet)
 
 ## Where a window stands (the sheet's region too, sheet_region()), in the window area (ADR 0229): right of the player's
 ## frame and any open left panel (window_left()), under the menu (window_top()), above window_floor(), above the log
 ## where `wanted` fits there, clear of the minimap.
-func dialog_region(wanted: Vector2 = Vector2.ZERO) -> Rect2:
+func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	var log: Rect2 = console.get_rect() if console != null and console.visible and log_layer.visible else Rect2()
-	return sheet_region(Vector2(screen.x, window_floor()), Rect2(), window_left(), window_top(), log, shown_map(), wanted)
+	return sheet_region(Vector2(screen.x, window_floor()), Rect2(), window_left(), window_top(over_roster), log, shown_map(), wanted)
 
-## Where windows begin at the top: under the menu's row (the game time, the corner glyphs; FIX.452).
-func window_top() -> float:
+## Where windows begin at the top: under the menu's row (the game time, the corner glyphs; FIX.452), and under the
+## group's roster where it runs across the top. `over_roster`: under the menu's row only, for a window that cannot stand
+## whole under the roster (WindowPlace.place(): it covers the roster's lower rows, never the HP bars or the action
+## block; the review of 2026-12-03, A4, its recommendation for the user's question U4, pending).
+func window_top(over_roster: bool = false) -> float:
 	var top: float = maxf(MARGIN, menu.get_rect().end.y + 2.0)
 	var members: Rect2 = group_rect()
-	if members.has_area() and group.across:
+	if members.has_area() and group.across and not over_roster:
 		# The group's roster across the top: windows stand under it.
 		top = maxf(top, members.end.y + MARGIN)
 	return top
+
+## Whether a group's roster runs across the top, under the menu's row: window_top() differs over it.
+func roster_across() -> bool:
+	return window_top(true) < window_top()
 
 ## The minimap's corner while it shows, else empty.
 func shown_map() -> Rect2:
