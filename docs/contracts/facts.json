@@ -728,6 +728,17 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.794 slice 2f (Caves: WayObject's looks read only the row): the leaf's model, furniture, slab, cloth, growth, pictured and carved are in the row (WaySides.leaf_details()); RoomDoors.door_of() is the room build's own read (RoomSides)"
+    },
+    {
+     "pattern": "^[^#]*\\badd_piece\\(.*\"DoorLeaf\"",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/dressed_mouth.gd"
+     ],
+     "known": [],
+     "removed_by": "MAPEDIT.1314 (Caves): a cave mouth's own leaf (CaveMouth.inset_leaf_of(), MouthFrame.shut(), PortalIcon.inset_leaf(), the hole's slab) deleted; the way's leaf and a secret's cover are WayObject's. Allowed: a dressed entrance model's own leaf (DressedMouth: its row's drawer is \"model:<space>\")"
     }
    ],
    "guards": [
@@ -737,6 +748,50 @@
    "drawn_check": "tests/way_object_smoke.gd (meshes and colliders in the window by state, from both faces; a find clears the cover at once)",
    "ticket": "FIX.794 step 2: WayObject is the one drawer of a side way's leaf and cover; the old drawers (RoomDoors' leaves, FaceCover, DoorLeafDispatch, FenceDoors' gates, GrowthDoorway, InlayDoor, CaveRubble, BurrowDoor, DoorSlab, RoomHedges.build_gate, DoorArch's swap) deleted in slice 2c. Allowed: a way end's lid and a model's own leaves (WayLid, GemRingGate, RoomExits' hatch) Slice 2d: the old looks are back as WayObject's look library (src/runtime/rooms/way_looks/), which only way_object.gd calls.",
    "state": "open"
+  },
+  {
+   "id": "wayin.drawn",
+   "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
+   "stage": "3 bake Python",
+   "owner": "bake/mouth_choice.py:drawn_table",
+   "record": "mouth_seats.json `drawn` {\"room:side\": {\"drawn\": word, \"why\"?: reason}}",
+   "readers": [
+    "bake/entrance_fronts.py:drawn_word",
+    "src/runtime/rooms/cave_mouth.gd:look_of",
+    "bake/side_small.py:mouth_knobs_of",
+    "tools/entrance_position_census.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*(\\bCaveMouth\\.(undrawn|no_pocket|stands_unlaid|stands_in_water|behind_falls|in_town|stands_outdoors|stands_free|unlaid_of|inset_leaf_of)\\(|\\bUNLAID_UNDRAWN\\b|\\bKNOB_UNDRAWN\\b)",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.gd",
+      "tests/**/*.gd",
+      "bake/**/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1314 / E3 (Caves): the game's deciders of whether and how a way in is drawn (undrawn(), no_pocket(), stands_unlaid(), stands_in_water(), behind_falls(), in_town(), stands_outdoors(), stands_free(), unlaid_of(), UNLAID_UNDRAWN; LocalSpaceRoot.stand_model()'s skip) and side_small's KNOB_UNDRAWN mirror deleted: the bake's word decides, CaveMouth.look_of() reads it"
+    },
+    {
+     "pattern": "^static func (undrawn|no_pocket|stands_unlaid|stands_in_water|behind_falls|in_town|stands_outdoors|stands_free|unlaid_of)\\(",
+     "paths": [
+      "src/runtime/rooms/cave_mouth.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "MAPEDIT.1314 / E3 (Caves): the deciders' definitions deleted (their geometry helpers stay as builders)"
+    }
+   ],
+   "guards": [
+    "tests/test_wayin_drawn.py",
+    "tests/cave_mouths_smoke.gd"
+   ],
+   "drawn_check": "tests/entrance_position_smoke.gd (tools/entrance_position_census.gd: the `undrawn` bucket equals the bake's `none` rows: undrawn_not_none and none_drawn empty)",
+   "ticket": "MAPEDIT.1314 (E3 of the night plan 2026-12-03): Tharbad's 11595 N drew no mouth; whether a way into a place draws anything was decided in the game",
+   "state": "settled"
   },
   {
    "id": "ground.under_point",

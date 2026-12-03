@@ -7,12 +7,12 @@ first, as before: a mouth laid there keeps its seat) it tries every seat along t
 walls stand highest over the water first (bank_seats(): the bank, the shore, the cliff's foot), the pocket cut into the land behind; its
 floor is the door's, the water's level (the threshold is the water: the sill never under it). Where the walks take the stamp's body
 (mouth_land UNLAID["walk"]) a water room's mouth raises nothing and is cut into the land as it stands (the bank of 15674 E). Only where
-no seat's walls stand on land that is nobody else's does the way stay unlaid (the game's free rock at the waterline,
-CaveMouth.stands_in_water()).
+no seat's walls stand on land that is nobody else's does the way stay unlaid (the game's rock at the waterline, CaveMouth.look_of()
+BANK).
 
 Never seated at all (excluded(), `unlaid` with its reason): a room under the water (its edge's class "underwater": 14674 E, 3166 E, 3157
 N; the way is under the surface) and a way behind a waterfall (the room's overlay `waterfall` comes down on that side: 16444 W, the falling
-water and its dark opening are the way in, CaveMouth.behind_falls()). A room under a bridge's deck (the game stands no free rock there)
+water and its dark opening are the way in: the bake's word `fall_opening`, mouth_choice.mouth_word()). A room under a bridge's deck (the game stands the small rock at the waterline under the deck)
 keeps the seats it had before this rule, nothing more (17694 N; 7349 S unlaid "under a bridge").
 Also a bank mouth's shore (shore_of()) and the bank sides of the ways up out of a river into a cave (up_banks(), FIX.636). Pure but falls_sides() (reads the overlays and the map)."""
 from __future__ import annotations
