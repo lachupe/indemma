@@ -68,3 +68,14 @@ Implemented: story_hold_steps(), drops_across(), drop_rows(), their tests.
 Validation: the solve replay above; gate on the branch.
 Next action: the package bake (doors package) runs redhorn_pass_smoke on the whole world; the bush (red 3) a props ticket.
 Blockers / unverified: the land and props stages after the solve on these floors (a bake).
+
+### HS.706 red in the doors package (UI Fixes, 2026-12-03)
+
+The doors release failed its verify: HS.706 (MAPEDIT.721, Wet Grasslands 4296 0.3 over Edge of Marsh 4297) 0.69 short. Traced on the
+failed bake's own snapshots (run 20261203-103916-release-land, the fine stage replayed with probes): keep_statements() raised 4296 to 2.96
+as before; then water_floors() let it down to 1.97. 4296 is a lone reach of shallows; this branch's story raised its bank 3484 (Trail
+below the Scar) from 1.54 to 2.07, so the bank's cut (0.1 under it) came within BANK_DROP_MOST and bank_levels() took the reach down.
+bank_levels() ignored the hand's held floors, which room_reaches() and hand_fall_levels() keep. The fix at the source: bank_levels()
+never lets a reach holding a hand's floor more than HELD_SHORT under it, by its own bank or a reach upstream (tests/test_water_falls.py
+test_a_bank_never_lets_a_hand_floor_down). Replayed on the failed run: exactly one room's water floor changes, 4296 (2.96, the
+statement held at 0.30).
