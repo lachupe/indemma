@@ -74,8 +74,7 @@ def cave_of(folk, doc=None):
 #
 # The chain, first word wins (the Coordinator's call, 2026-12-03; the room's own words before its place's): the hand's `culture` for the
 # room (layout_hand.json, a room's or its materials') > the room's own reading (readings_materials.json, readings.json) > its place's
-# site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2, and the
-# rooms its reading's sites list) > as the site reading set it
+# site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2) > as the site reading set it
 # (readings_instances.json: a row taken as bake/sites.py takes it, its culture over the rooms of its BUILT sites; the smallest place first
 # where places nest) > place_culture's spread (place_culture.json) > the room's area's people, else its region's (regions.json) > "".
 # The site rule's level (bake/sites.py's rule pass, which gathers its spaces from the edge table) is gone (Fable: "people must not depend on
@@ -201,8 +200,8 @@ def hand_space_rooms(hand_rows, index=None):
 
 def _site_words(hand_rows, reading_rows, space_rooms):
     """([(rooms, word, space)] of the hand's sites, the same of the readings' built sites, each the smallest place first, and the hand
-    lines no room takes ([why]). A hand row speaks over its space's rooms (`space_rooms`, hand_space_rooms()) and the rooms its reading's
-    sites list; a reading row over its own built sites' room lists (no gathering from the edge table)."""
+    lines no room takes ([why]). A hand row speaks over its space's rooms (`space_rooms`, hand_space_rooms()); a reading row over its own
+    built sites' room lists (no gathering from the edge table)."""
     from bake import instance_rules as ir
     from bake import sites as sites_mod
     hand, read, unseated = [], [], []
@@ -221,14 +220,14 @@ def _site_words(hand_rows, reading_rows, space_rooms):
         words = [(str(s["culture"]), s.get("type")) for s in rows if s.get("culture")]
         if not words:
             continue
-        reading = (reading_rows or {}).get(space) or {}
-        rooms = sorted(set(space_rooms.get(space) or ()) | {str(r) for d in reading.get("sites") or () if isinstance(d, dict)
-                                                            for r in d.get("rooms") or ()})
+        # the space's own rooms only, never its reading's: a hand row often overrules the reading of its space ("the stored village
+        # reading of this space no longer describes it", a-hollow-ridge, MAPEDIT.693)
+        rooms = sorted(set(space_rooms.get(space) or ()))
         for word, typ in words:
             if word != NATURAL and typ and typ not in BUILT_SITES:
                 continue        # a camp, a cave, a barrow, a lair: who is there now, never who built the rooms (Weathertop)
             if not rooms:
-                unseated.append("instances_hand %s: culture %r has no rooms (no space of that name lists any, nor a reading)" % (space, word))
+                unseated.append("instances_hand %s: culture %r has no rooms (no space of that name lists any)" % (space, word))
                 continue
             hand.append((rooms, word, space))
     order = lambda rows: sorted(rows, key=lambda r: (len(r[0]), r[2]))      # noqa: E731  the most particular place first

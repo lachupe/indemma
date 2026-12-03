@@ -82,7 +82,15 @@ class Owner(unittest.TestCase):
         mm = {1: room("", "1")}
         docs = {"data/overlays/instances_hand.json": {"spaces": {"space:x": {"sites": [{"type": "house", "culture": "dwarven"}]}}},
                 "data/overlays/readings_instances.json": {"rows": {"space:x": reading("house", "elven", ["mume:1"])}}}
-        self.assertEqual(people(mm, docs)["ids"], {"1": "dwarven"})
+        self.assertEqual(people(mm, docs, {"space:x": ["mume:1"]})["ids"], {"1": "dwarven"})
+
+    def test_a_hand_site_speaks_over_its_space_never_its_readings_rooms(self):
+        # the hand often overrules its space's reading (a-hollow-ridge, MAPEDIT.693: "the stored village reading of this space no longer
+        # describes it"): its word goes to the space's own rooms (the found layer's), the reading keeps the rest
+        mm = {1: room("", "1"), 2: room("", "2")}
+        docs = {"data/overlays/instances_hand.json": {"spaces": {"space:x": {"type": "cave", "culture": "natural"}}},
+                "data/overlays/readings_instances.json": {"rows": {"space:x": reading("village", "elven", ["mume:1", "mume:2"])}}}
+        self.assertEqual(people(mm, docs, {"space:x": ["mume:1"]})["ids"], {"2": "elven"})
 
     def test_a_hand_line_no_room_takes_is_reported_never_dropped_silently(self):
         mm = {1: room("", "1")}
