@@ -450,7 +450,7 @@ func setup_gags() -> void:
 	gag_editor.saved.connect(func(rule: String) -> void:
 		console.write_notice("%s saved: %s" % ["Highlight" if gag_editor.mode == "highlight" else "Gag", rule]))
 	setup_highlights()
-	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in map-loader.json.
+	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in the user settings.
 	console.auto_filter_changed.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
 	hud.mount(log_menu, Hud.Mount.ROOT)

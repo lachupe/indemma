@@ -207,7 +207,7 @@ var session_open: Callable
 ## View › HUD panels (set_panels_shown()): the log and command line, the twelve cells, the figures and modes, the
 ## ongoing states and the system strip stand whether or not a character is in the game -- the user, 2026-10-10: "Do
 ## show skills, log window, stat window, buttons etc. There should be a way to disable all in menu, but default is
-## as in the game." -- until this switch is unticked. Kept in map-loader.json under its own key ("hud_panels"), so no
+## as in the game." -- until this switch is unticked. Kept in the user settings under its own key ("hud_panels"), so no
 ## setting saved by an older HUD can hide them. Unticked, the log stands only while it is typed into, opened up (F2,
 ## Ctrl+T) or for NOTICE_SECONDS after a notice ("Hide telnet window offline", the user, 2026-09-30, now the
 ## switch's work), and the rest not at all.
@@ -506,6 +506,32 @@ func bind_console(session: Callable) -> void:
 ## Whether the transcript and command line should stand now.
 func console_wanted() -> bool:
 	return console != null and (gate.transcript_for_login or panels_shown or console.expanded or console.input.has_focus() or notice_left > 0.0)
+
+## The HUD's section of the user settings (Settings, section "hud"): how far the window along the bottom and the room's
+## and log's sides were dragged, the interface's scale, the palette, and the View menu's ticks that are kept.
+func settings() -> Dictionary:
+	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
+		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
+		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown}
+
+## Takes the section back; a missing key gives what ships. "quick_actions" (before FEAT.60) is the old key: read by nobody,
+## dropped at the next save.
+func restore_settings(kept: Dictionary) -> void:
+	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
+	room_width_share = clampf(TypedRead.num(kept, "room_width", 0.0), 0.0, 0.45)
+	log_width_share = clampf(TypedRead.num(kept, "log_width", 0.0), 0.0, 0.45)
+	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
+	# The interface's scale (UiScale, ADR 0225); missing, Auto.
+	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
+	# The palette (HudPalette): the preset and the user's overrides; missing, the default.
+	palette.from_settings(kept.get("palette", {}))
+	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
+	# FEAT.60: the quick strip is hidden as shipped "for now, it needs more work" (the user, 2026-10-17); a new key, so
+	# the "quick_actions": true every earlier run saved does not bring it back. View › Quick actions still shows it.
+	set_quick_actions_shown(TypedRead.flag(kept, "quick_strip", false))
+	# View › HUD panels: shown unless the file says otherwise. Its own key, new with HUD v1's second round, so that no
+	# value an older HUD saved can hide the log, the cells, the figures or the system strip.
+	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
 
 ## View › HUD panels: shows or hides, together, the log, the twelve cells, the figures and modes, the ongoing states
 ## and the system strip (see panels_shown). The room, the frames and the minimap are not among them.

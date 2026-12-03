@@ -12,15 +12,15 @@ extends PanelContainer
 # notes are in plain words; their technical tails (FSR, the tuned kits, a command line's or the environment's override,
 # the model source) show only with the Developer menu on (FIX.454, FIX.458, decided by Fable 2026-11-12, user asleep).
 #
-# Where each value is stored (one owner each): the renderer in map-loader.json's "renderer" and, for the next start,
+# Where each value is stored (one owner each): the renderer in the user settings' "renderer" and, for the next start,
 # user://renderer.cfg (RendererChoice.choose()); the frame cap and the render scale in renderer.cfg as the engine's own
 # settings (RendererChoice); the window, the warm-up, the shadows, the prop detail, the trees and the tree shadows in
 # renderer.cfg too (GraphicsSettings). The dialog shows and writes them; what needs the game (the renderer choice in
-# map-loader.json, the sun) it asks for through its signals, which MainMenu connects.
+# the user settings, the sun) it asks for through its signals, which MainMenu connects.
 
 ## A row's words to show on the info line (MapExplorer.flash()).
 signal said(words: String)
-## The renderer row: `choice` (RendererChoice.CHOICES) is to be kept in map-loader.json.
+## The renderer row: `choice` (RendererChoice.CHOICES) is to be kept in the user settings.
 signal renderer_chosen(choice: String)
 ## The shadows row, or a preset: the sun casts shadows or not, from now on.
 signal shadows_chosen(on: bool)

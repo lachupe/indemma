@@ -12,7 +12,7 @@ extends Control
 # control under `scope` (the HUD) that has one. It never takes the pointer.
 #
 # Shown while Alt alone has been held for `hold_seconds` (3 by default; Game › Key hints, kept in
-# map-loader.json), and gone when it is let go. Alt with another key is not asking: Alt and a walking key
+# the user settings), and gone when it is let go. Alt with another key is not asking: Alt and a walking key
 # send a ghost ahead (docs/current/hud-and-input.md, "Keys, bindings and input contexts"), so any other key pressed while Alt is down puts the hints
 # off until Alt has been let go. `hold_seconds` 0 shows them always; below 0 never.
 #

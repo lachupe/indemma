@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # FEAT.57, the Log & Transcript settings, on the world scene with a link that records what would be sent:
 # - the gear at the far left of the prompt line (before the mode letters) opens the Settings window on its Log and
 #   Transcript tab, which is the dialog (FEAT.59), beside the room info panel and never over it; every setting is a
-#   row; changes apply at once and go to map-loader.json's settings ("log_view"), taken back by restore_hud(); the
+#   row; changes apply at once and go to the user settings ("log_view"), taken back by its section (Settings, "log"); the
 #   registry's "Automatic commands in the Log" and "Room descriptions in the transcript" show and set the same values;
 # - timestamps: off as shipped; switched on, every line shows HH:MM:SS, the older ones too;
 # - the player's own commands in the Log: off as shipped; switched on, the earlier ones show too;
@@ -108,11 +108,11 @@ func gear_and_dialog() -> void:
 	check(DialogStack.top(app.get_tree()) == window, "it is the top-most dialog Escape closes")
 
 	# Defaults, as shipped.
-	var settings: Dictionary = app.saved_settings().get("log_view", {})
+	var settings: Dictionary = app.settings.saved().get("log_view", {})
 	check(settings.get("timestamps") == false and settings.get("echo_in_log") == false and int(settings.get("text_size")) == ConsolePanel.TEXT_SIZE
 		and int(settings.get("scrollback")) == ConsolePanel.SCROLLBACK_LINES and is_equal_approx(float(settings.get("split_share")), 2.0 / 3.0)
 		and is_equal_approx(float(settings.get("log_ground")), HudFade.LOG_ALPHA) and is_equal_approx(float(settings.get("reader_alpha")), HudFade.READER_ALPHA),
-		"map-loader.json's log_view, as shipped: %s" % [settings])
+		"the user settings' log_view, as shipped: %s" % [settings])
 
 	# Changes apply at once and are kept.
 	var size_picker := dialog.controls["text_size"] as OptionButton
@@ -133,15 +133,15 @@ func gear_and_dialog() -> void:
 	share.select(2)
 	share.item_selected.emit(2)
 	check(is_equal_approx(console.split_share, 0.75), "the split's share too")
-	var kept: Dictionary = app.saved_settings()["log_view"]
+	var kept: Dictionary = app.settings.saved()["log_view"]
 	check(int(kept["text_size"]) == 13 and int(kept["scrollback"]) == ConsolePanel.SCROLLBACKS[0] and is_equal_approx(float(kept["split_share"]), 0.75),
-		"kept in map-loader.json's settings: %s" % [kept])
-	app.restore_hud({})
+		"kept in the user settings: %s" % [kept])
+	app.settings.restore_one(&"log", {})
 	check(console.text_size == ConsolePanel.TEXT_SIZE and console.scrollback_lines == ConsolePanel.SCROLLBACK_LINES, "no setting is the shipped values")
-	app.restore_hud(JSON.parse_string(JSON.stringify({"log_view": kept})))
+	app.settings.restore_one(&"log", JSON.parse_string(JSON.stringify({"log_view": kept})))
 	check(console.view_settings() == kept or JSON.stringify(console.view_settings()) == JSON.stringify(kept),
 		"taken back from the file: %s" % [console.view_settings()])
-	app.restore_hud({})
+	app.settings.restore_one(&"log", {})
 
 	# The registry's entries show and set the same values.
 	var registry: MenuRegistry = app.hud.menu.registry
@@ -153,7 +153,7 @@ func gear_and_dialog() -> void:
 	var filter: TranscriptFilter = app.session_controller.transcript
 	var was: bool = filter.shown
 	(dialog.controls["descriptions"] as CheckBox).button_pressed = not was
-	check(filter.shown == not was and app.saved_settings().get("transcript_descriptions") == (not was),
+	check(filter.shown == not was and app.settings.saved().get("transcript_descriptions") == (not was),
 		"Room descriptions in the dialog sets the transcript's switch, kept in the settings")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown == was, "and the registry's entry sets it back")
 	console.gear.pressed.emit()

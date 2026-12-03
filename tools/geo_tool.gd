@@ -104,13 +104,10 @@ func use_world(catalogue_: MapCatalogue, overlay_: MapOverlay, edited_: String) 
 	ops = GeometryOps.new(catalogue, overlay, catalogue.layout, LayoutLand.land_sampler(catalogue.layout))
 	ops.heights_path = heights_path
 
-## The overlay the explorer last opened (user://map-loader.json), else the one it ships with.
+## The overlay the explorer last opened (the user settings' "overlay", Settings), else the one it ships with.
 static func user_overlay() -> String:
-	if FileAccess.file_exists("user://map-loader.json"):
-		var settings: Variant = JSON.parse_string(FileAccess.get_file_as_string("user://map-loader.json"))
-		if settings is Dictionary and not str((settings as Dictionary).get("overlay", "")).is_empty():
-			return str(settings["overlay"])
-	return DEFAULT_OVERLAY
+	var kept: String = TypedRead.text(Settings.read_user_file(), "overlay", "")
+	return kept if not kept.is_empty() else DEFAULT_OVERLAY
 
 ## The files laid over the map for the command line `arguments`, and the one written: --shipped writes the
 ## shipped spaces over the shipped layers; else every --overlay in order over the shipped layers, the last
