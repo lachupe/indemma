@@ -94,7 +94,7 @@ Counts: fixing 83, gate 4, package 0, baking 0, shots 28, live 0, user 15 (130 i
 
 ## gate (4) — branch pushed, waiting for or in the quick gate
 
-- [FEAT.478](../../docs/tasks/backlog/features/FEAT.478.md) Press and release bindings (+cmd / -cmd), combos that fire on the sec… (open, P1) — feat/bindings-478-s1 — no note
+- [FEAT.478](../../docs/tasks/backlog/features/FEAT.478.md) Press and release bindings (+cmd / -cmd), combos that fire on the sec… (open, P1) — feat/bindings-478-s2 — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/shell-lining-high — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
