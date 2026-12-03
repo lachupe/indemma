@@ -427,7 +427,10 @@ func log_filter() -> void:
 	var all_box := dialog.controls.get("auto") as CheckBox
 	check(all_box != null and not all_box.button_pressed, "the settings' All check, unticked")
 	var inv_box := dialog.controls.get("auto:" + AutoCommands.SOURCE_INVENTORY) as CheckBox
-	check(inv_box != null and inv_box.disabled and inv_box.text == "Inventory window", "a source's check, greyed while all are out: %s" % (inv_box.text if inv_box != null else ""))
+	# The words stand in the check's row, not on the box (the settings rows of the UI package, 2026-12-03).
+	var inv_row: SettingsWindow.Row = SettingsWindow.row_of(inv_box) if inv_box != null else null
+	var inv_words: String = inv_row.words.text if inv_row != null else ""
+	check(inv_box != null and inv_box.disabled and inv_words == "Inventory window", "a source's check, greyed while all are out: %s" % inv_words)
 	all_box.button_pressed = true
 	check(console.auto_shown() and count_in(log_tab(), "(auto: ") > 0, "the All check shows them again")
 	(dialog.controls.get("auto:" + AutoCommands.SOURCE_COLLECTOR) as CheckBox).button_pressed = false

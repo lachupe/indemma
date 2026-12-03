@@ -718,7 +718,10 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	settings.open(SettingsWindow.INTERFACE)
 	await settle(2)
 	var box: CheckBox = settings.controls.get(&"view.large_map") as CheckBox
-	check(box != null and box.text.begins_with("Large map") and box.text.contains("[M]"), "Settings › Interface › Large map, with its key")
+	# The words and the key stand in the check's row, not on the box (the settings rows of the UI package, 2026-12-03).
+	var large_row: SettingsWindow.Row = SettingsWindow.row_of(box) if box != null else null
+	var large_words: String = (large_row.words.text + " " + (large_row.key.text if large_row.key != null else "")) if large_row != null else ""
+	check(box != null and large_words.begins_with("Large map") and large_words.contains("M"), "Settings › Interface › Large map, with its key: %s" % large_words)
 	if box != null:
 		box.toggled.emit(true)
 		await settle(2)
