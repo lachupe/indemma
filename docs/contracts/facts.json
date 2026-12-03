@@ -2088,6 +2088,168 @@
    "state": "settled"
   },
   {
+   "id": "building.in_place_model",
+   "sees": "the model a building drawn where it stands takes (its rooms under one model): the census's or a hand's line, else the one chooser's; the bake's Godot step runs the owner and ships it, the game still calls the owner live (FIX.849: the game reads the record)",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/rooms/door_look.gd:building_model",
+   "record": "the settle file's house_floors (bake/steps/bake_facts.gd), read by bake/fine.py attach_house_floors for bake/house_pads.py",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "src/shared/rooms/edge_table.gd",
+    "src/shared/map/map_overlay.gd:house_models",
+    "bake/steps/bake_facts.gd",
+    "bake/house_pads.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "line\\[\"house_model\"\\]\\s*=",
+     "paths": [
+      "tools/house_spaces.py",
+      "tools/house_waves.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3b: the waves write house_in_place, the game's one chooser (DoorLook.in_place_model()) picks the model"
+    }
+   ],
+   "guards": [
+    "tests/test_house_model_owner.py",
+    "tests/entrance_models_smoke.gd"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd",
+   "ticket": "FIX.797 step 3b",
+   "state": "settled"
+  },
+  {
+   "id": "hand.model",
+   "sees": "a model a person chose for a room, a way or a place (the hand layer's model lines; who chose each from a closed list: place_by_hand.who_chose())",
+   "stage": "1 hand",
+   "owner": "tools/place_by_hand.py:write_layer",
+   "record": "data/overlays/layout_hand.json#rooms.house_model, spaces.model",
+   "readers": [
+    "src/shared/rooms/door_look.gd:building_model",
+    "src/shared/map/map_overlay.gd:house_models",
+    "bake/building_fronts.py:fronts_of"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bmodel=row\\[|\\[\"(house_)?model\"\\]\\s*=\\s*row\\[",
+     "paths": [
+      "tools/house_spaces.py",
+      "tools/house_waves.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 H1: a rule's model goes to data/overlays/house_census.json (house_waves.write_census()), never the hand layer; write_layer() refuses a model line with no person's choice"
+    }
+   ],
+   "guards": [
+    "tests/test_fact_owners.py",
+    "tests/test_house_model_owner.py"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every hand model line on the real map)",
+   "ticket": "FIX.797 step 3b, H1 (ADR 0232)",
+   "state": "settled"
+  },
+  {
+   "id": "building.census_model",
+   "sees": "the model the house census froze for a building no hand line names a model for (FEAT.271's rule choice, kept where the one chooser does not yet reach it): under a hand line, over the chooser",
+   "stage": "1 hand",
+   "owner": "tools/house_waves.py:write_census",
+   "record": "data/overlays/house_census.json#rooms.house_model, spaces.model",
+   "readers": [
+    "src/shared/rooms/door_look.gd:building_model",
+    "src/shared/map/map_overlay.gd:house_models",
+    "src/shared/map/space_entries.gd",
+    "bake/steps/bake_facts.gd",
+    "tools/house_waves.py:names_a_model"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "house_census\\.json",
+     "paths": [
+      "tools/*.py",
+      "tools/*.gd",
+      "bake/*.py"
+     ],
+     "allow": [
+      "tools/house_waves.py",
+      "tools/model_census.py",
+      "tools/asset_names.py",
+      "bake/manifest.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.797 H1: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"
+    }
+   ],
+   "guards": [
+    "tests/test_fact_owners.py",
+    "tests/test_house_model_owner.py"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every census line on the real map)",
+   "ticket": "FIX.797 H1 (ADR 0232)",
+   "state": "open"
+  },
+  {
+   "id": "building.pool_pick",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads",
+   "stage": "3 bake Python",
+   "owner": "bake/model_pool.py:pool_pick",
+   "record": "data/world/mouth_seats.json#buildings.model",
+   "readers": [
+    "bake/building_fronts.py:pick",
+    "bake/entrance_fronts.py:piece_of_way",
+    "bake/side_houses.py:record",
+    "tools/props_bake.py:frontage_look"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/rooms/door_look.gd",
+     "of": "bake/model_pool.py",
+     "parity": "tests/test_entrance_fronts.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "zlib\\.crc32\\(|hashlib\\.md5\\(|^def godot_hash\\(",
+     "paths": [
+      "bake/building_*.py",
+      "bake/entrance_fronts.py",
+      "bake/side_houses.py",
+      "bake/town_houses.py",
+      "tools/props_bake.py",
+      "tools/house_*.py"
+     ],
+     "allow": [],
+     "known": [
+      "tools/house_waves.py"
+     ],
+     "removed_by": "FIX.797 step 3c (Fable's night plan O2): one hash, model_pool.pool_pick(); house_waves' VARIANTS go with step 3d"
+    },
+    {
+     "pattern": "^def (numbers|seed_of|pick_piece)\\(",
+     "paths": [
+      "bake/entrance_fronts.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3d: the bake picks no way-in piece and reads no stored number; the edge bake's entrance_piece is the pick"
+    }
+   ],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/test_entrance_fronts.py",
+    "tests/test_gate_not_towers.py",
+    "tests/entrance_models_smoke.gd"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
+   "ticket": "FIX.797 steps 3c, 3d",
+   "state": "open"
+  },
+  {
    "id": "figure.carried_light",
    "sees": "the light the player's figure carries: an item used as light, or a light source held or on the belt, drawn as what it is (lantern, torch, staff, gem in its colour) where it is, glowing only while MUME's words say it gives light (lit; not snuffed, covered or out of oil); the trial's lantern only before any equipment listing",
    "stage": "game runtime",

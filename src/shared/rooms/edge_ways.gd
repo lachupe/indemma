@@ -1305,6 +1305,8 @@ func _portal_facts(edge: EdgeWay, into_space: Dictionary) -> Dictionary:
 		"name": str(record.get("name", "")), "evil": not members.is_empty() and evil * 3 >= members.size(), "front_way": front_way,
 		"region": region if not region.is_empty() else Settlements.region_around(catalogue, _overlay.get_ref() as MapOverlay, [room]),
 		"inside_name": str((catalogue.rooms.get(into, {}) as Dictionary).get("name", "")),
+		# the place's own rooms' names: what a house's look is read by (DoorLook.entrance_model() `own`, FIX.797 step 2)
+		"own_names": " . ".join(members.map(func(id: Variant) -> String: return str((catalogue.rooms.get(str(id), {}) as Dictionary).get("name", "")))),
 		"outside_name": str((catalogue.rooms.get(room, {}) as Dictionary).get("name", "")),
 		"mine_words": RoomWords.joined(catalogue, into) if catalogue.rooms.has(into) else "",
 		"dark_keep": front_way and DoorLook.dark_keep(record), "cave_door": front_way and DoorLook.cave_door(catalogue, record, outside, inside), "hand_icon": str(record.get("icon_by", "")) == "hand",
@@ -1313,6 +1315,7 @@ func _portal_facts(edge: EdgeWay, into_space: Dictionary) -> Dictionary:
 	var way_out: String = outside if front_way else room
 	model.merge(DoorLook.mouth_facts(catalogue, layout, record, room, direction, way_out, inside if front_way else into, _closure))
 	model["hand"] = DoorLook.hand_mouth(str(space), room, direction)      # the hand's site picks the mouth (instances_hand.json: 4957's hump)
+	model["seed"] = SpaceSchema.seed_of(layout, str(space))      # what its look's piece is picked by (DoorLook.pick_piece(), FIX.797 step 3d)
 	# The way-in piece's facts (DoorLook.piece_of()): the Portal's look, who drew it and its icon, and the room entered: dug, under rock.
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
 	model.merge({"look": str(into_space.get("look", "")), "by": str(into_space.get("by", "")), "way_icon": str(into_space.get("icon", "")),

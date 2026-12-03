@@ -13,6 +13,7 @@ data/things/building/x.json). Sources and what each name must resolve to:
                           (else "not a piece": a town-pack or house glb that is no catalogued piece; "missing" when assets/ holds the pack but not the file)
   gems_hand.json          `piece` / parts[].piece keys -> imported_pieces or NatureKit.PIECES; `model` `building:` ids -> a data/things record
   house_waves.json        rows' `model` res:// paths, as for layout_hand
+  house_census.json       the census's `house_model` / `model` res:// paths (FIX.797 H1), as for layout_hand
   props/rules.json        kinds[*].pieces[].piece and .any[] keys -> imported_pieces or NatureKit.PIECES (src/runtime/rooms/nature_kit.gd)
   room-kinds.md           backticked snake_case tokens whose first segment starts a piece key -> imported_pieces or NatureKit.PIECES
 
@@ -119,6 +120,9 @@ def hand_names(root, pieces, nature):
     layout = os.path.join(root, "data", "overlays", "layout_hand.json")
     if os.path.exists(layout):
         paths_of("layout_hand.json res:// paths", res_strings(load(layout)))
+    census = os.path.join(root, "data", "overlays", "house_census.json")      # FIX.797 H1: the models a rule chose, under the hand layer
+    if os.path.exists(census):
+        paths_of("house_census.json res:// paths", res_strings(load(census)))
     from bake import hand_layers       # the one reader of the hand layers (BAKE.8)
     gems = os.path.join(root, "data", "overlays", os.path.basename(hand_layers.path_of("gems")))
     if os.path.exists(gems):
