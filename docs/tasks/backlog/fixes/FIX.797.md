@@ -314,6 +314,14 @@ Hobbit_Stone_Cottage, Hobbit_Thatched_Cottage, Hobbit_Low_Thatch (retagged from 
 Still to price and do: step 3 "whole" (Fable's 2026-12-03 review): 3c building_fronts TOWER/HOUSE/GATE_PICKS and side_houses into the
 one pool; 3d entrance_fronts.pick_piece() to the game's pick through found.json, house_waves VARIANTS/type_of() deleted.
 Look questions for the user: the tree ways drawn as miniatures (1891 N and 7 more) show no tree model.
+Slice 2 fix (w7 verify, 2026-12-03, 3a1fd3821): a rule's portal size is the layout's claim (`claim`: true), never the drawn box; the
+116 sizes are back as claims (the layout had laid whole cells and pushed 118427 W and 13420 N off their floors). FIX.835: a slid front's doorway.
+Slice 3b, H1 (Fable's night plan 2026-12-03): every model line of the hand layer says who chose it (21 traced to their tickets and specs
+and noted); only place_by_hand.py, hand_move.py, geo_tool.gd and mapedit_batch.py write the layer, the rest through
+place_by_hand.write_layer() (tests/test_fact_owners.py HandModels; facts row hand.model). The building chooser moved to the rooms layer
+(DoorLook.building_model(); the map layer marks an in-place room IN_PLACE for the bake's pads).
+Night plan order next: H2b (hand model receipts, ADR 0216 widened), then 3c with props_bake.frontage_look()/stable_pick() and
+town_houses.TOWN_HOUSES added, one hash (`pool_pick(pool, key)`), then 3d.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 

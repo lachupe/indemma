@@ -713,6 +713,7 @@
 			"local": {"at": [215.0, -5.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arassuil's Way (102569), the northern section (Guild Street and everything north of it) moved together four rows south, so that Arassuil's Way stands on the King's Road by the Palisade (102568) and Arnor Square on Narrow Alley (3918); one cell, no longer a long way over 215,-5..-1 (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [213.0, -1.0, 0.0]}
 		},
 		"mume:10020295": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:10026491": {
@@ -1100,6 +1101,7 @@
 			"local": {"at": [383.0, -133.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -133.0, 0.0]}
 		},
 		"mume:10662735": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:1066984": {
@@ -1601,6 +1603,7 @@
 			"elevation": -1.2
 		},
 		"mume:11501908": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:11511820": {
@@ -1639,6 +1642,7 @@
 		"mume:11552335": {
 			"climb": {"along": 0.0, "evidence": "the user, 2026-10-10: \"The behind room should not be touched AND should be higher then the gate. Elevated most likely. The gate must land in the space of the room below it, where the stair is. I would create a miniature with the gate room and stair room, on the ledge. SO that gate also still fits well into the surrounding mountain without standing out like some kind of kubrics monolith.\"; the marble stair up one storey to the terrace of The Great Gates (17903), inside the miniature gate:hand:great-gates; 17903: \"Below, a wide marble staircase leads to the broken road of Durin's way\"; 16350: \"Moria's eastern gate stands proudly at the top of this aged, marble stair\" (docs/great-gates.md)", "kind": "stairs", "origin": "hand", "rise": 4.6, "run": 7.5},
 			"local": {"at": [389.188, -155, 0.0], "evidence": "the user, 2026-10-10: \"The behind room should not be touched AND should be higher then the gate. Elevated most likely. The gate must land in the space of the room below it, where the stair is. I would create a miniature with the gate room and stair room, on the ledge. SO that gate also still fits well into the surrounding mountain without standing out like some kind of kubrics monolith.\": Threshold of Moria (16350), the stair's room, the east 10 m of the miniature's one cell (docs/great-gates.md)", "origin": "hand", "space": "space:the-east-gate-of-moria", "was": [389.0, -155.0, 0.0]},
+			"note": "FIX.160 (the user, 2026-10-10, of the Great Gates: docs/great-gates.md): the marble stair up to the terrace of The Great Gates is this room's way up (moria_marble_stair); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"size": {"cells": [0.625, 1.0], "evidence": "the Threshold, 10 m of the cell's 16 (docs/great-gates.md)", "in": "local", "origin": "hand"},
 			"way_models": {"up": "moria_marble_stair"}
 		},
@@ -1916,6 +1920,7 @@
 			"position": {"at": [376.0, -143.0, 0.0], "evidence": "MAPEDIT.140 with FIX.303 (the user, 2026-10-28: \"slopes are still not finished - finish it together with warp rooms\"): Slopes of Caradhras a plain room of the piece in its own cell (376,-143), north of the Ravine 119157 and east of Rising Mountains 119160; the one-room miniature that kept it out of the Arda warp is gone, the warp now fitted to MMapper's cells with Caradhras on the summit LH.3 (FIX.303) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit138-141-caradhras)", "origin": "hand", "was": [382.0, -138.0, 0.0]}
 		},
 		"mume:11931014": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:11932947": {
@@ -1926,7 +1931,8 @@
 			"position": {"at": [53.0, -88.0, 0.0], "evidence": "FIX.63: the Narrow Stone Bridge (110559, \"a low arc from the top of one cliff-wall to another ... over the narrow rushing river below\") in the world over Beneath a Stone Bridge (110702, 53,-88: \"Stretching overhead, a well-crafted stone bridge crosses the span\"), one cell east of the elven village's instance (footprint 52,-88) and west of Field above a River (110558, 54,-88), which its ways lead to; MMapper drew it at 53,-95 with the village, seven cells south of the river it crosses (the user: outside the instance, over the river, one cell east) (the user, 2026-10-04) (tools/place_by_hand.py, lhun-village-bridge)", "origin": "hand", "was": [53.0, -95.0, 0.0]}
 		},
 		"mume:11945071": {
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "MAPEDIT.878 (the user, 2026-11-16, at the Village Square of Dwaling 17234: \"again, house 1n sealed with walls, though its a model\"): the Bakery 17239 north of the square is drawn as a Shire hobbit house model (the grey thatched round house, the Smial's own pick) but had no house_model of its own, so the side bake laid a ring of kit walls round the model; given the model as its hand house_model (Hobbit_Small_Hole_A, the look now drawn) it counts as a building model (Settlements.building_model(), EdgeTable.building_models(), bake/side_small.py model_rooms()): no wall or course of its own, its ways the model's doors. Undo: drop this line (tools/place_by_hand.py, hand_20261116_dwaling)"
 		},
 		"mume:11975354": {
 			"position": {"at": [467.0, -60.0, -1.0], "evidence": "MAPEDIT.75 round 2 (the user, 2026-10-20: \"8349 really bad place, at least one west one south would be great. 8429 - not a miniature, just a room with storey room below. Or instance room, if needed. 8290 may pretty well be placed like north of 8298. 8346 should probably be an instance ... a small hovel with rock in the mountain leading to some shallow path etc. Just 8346 and one room to the south of it.\"): A Pit (95121), the storey straight under Rocky Plains (8429), its way up", "origin": "hand", "was": [467.0, -59.0, -1.0]}
@@ -2236,6 +2242,7 @@
 		},
 		"mume:12401578": {
 			"local": {"at": [293.0, -194.0, 3.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): the Sheared Observatory, the shaft's top (FEAT.137: the citadel 4 storeys with the Observatory) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -194.0, 2.0]},
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:12405045": {
@@ -2609,6 +2616,7 @@
 			"position": {"at": [362.0, -162.0, 0.0], "evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): The Snow Line 14958 four west with the climb east to the Rimy Cave (\"consequently all rooms to the east\"), (366,-162) to (362,-162). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [366.0, -162.0, 0.0]}
 		},
 		"mume:12925058": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:12945331": {
@@ -3076,6 +3084,7 @@
 			"position": {"at": [248.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): Old East Road 3437 one north (248,-81) to (248,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [248.0, -81.0, 0.0]}
 		},
 		"mume:1380519": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:13822303": {
@@ -3367,7 +3376,8 @@
 			"note": "from ways reading U017 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:14384241": {
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+			"note": "MAPEDIT.807 (the user: \"make this and all rooms W N E and instance\"; the shots after m1115au: \"a plain green block east of the east room\"): the Waterside Inn (17236, with the Inn's Rooms 17237) is a hobbit house under turf with no model; the Shire's thatched hobbit house stands for the village's only inn. Undo: drop this line (tools/place_by_hand.py, hand_20261116_fix)"
 		},
 		"mume:14392795": {
 			"local": {"at": [390.0, -29.0, -1.0], "evidence": "104122 A Graceful Terrace 2 cells west: the user, 2026-11-16: \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -29.0, -1.0]}
@@ -4115,6 +4125,7 @@
 			"position": {"at": [459.0, -61.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [459.0, -65.0, 0.0]}
 		},
 		"mume:15499915": {
+			"note": "MAPEDIT.729 (the user, 2026-11-14, at Castle Yard 5047: \"the stair is specified - cracked stair with missing steps. We have some similar model,\"): the room's words say \"some stairs leading up to the top of the walls. The stairs have many cracks and holes in them, some steps missing completely\"; its way up to On the Castle Walls 5046 stands stacked over the yard, and the weathered grey stone flight with broken edges (stair_flight_weathered, tags crack/broken/worn) draws it instead of the built steps. Undo: drop this line (tools/place_by_hand.py, hand_20261201_place_exits)",
 			"way_models": {"up": "stair_flight_weathered"}
 		},
 		"mume:15502255": {
@@ -6304,6 +6315,7 @@
 		},
 		"mume:4169516": {
 			"local": {"at": [292.0, -194.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): straight over the Emporium (13313), its way down (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [287.0, -194.0, 1.0]},
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:4170396": {
@@ -6589,7 +6601,8 @@
 		},
 		"mume:4657997": {
 			"boundaries": {"east": "none", "north": "none", "south": "none", "west": "none"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb"
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
+			"note": "MAPEDIT.323 (the user, 2026-11-04, East of Hobbiton 2427: \"the hobbit houses should NOT be surrounded by the walls\"): A Comfortable Smial 2431, north of East of Hobbiton 2427 ('A cosy little hobbit hole lies to the north'; 'You are now inside a comfortable hobbit hole'): a hobbit hole of the Shire, so a turf hill with a round door stands over its room (a second small round Shire house model, a different one from 2430's) and its stone walls are not drawn round it, not a walled yard with a gate. Its four sides are drawn bounded by nothing (the street side too: the model's own round door is the way in) (the hand's boundaries, MapPresentation.hand_none()): the stone ring round the hole goes, the shop 2429's own wall is kept by its own line below. Undo: drop this line (tools/place_by_hand.py, hand_20261107_e3_shire)"
 		},
 		"mume:4659826": {
 			"local": {"at": [340.0, -200.0, 0.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Dirty Tunnel 13755 east of Dusty Intersection, top level. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [340.0, -199.0, 0.0]}
@@ -8275,6 +8288,7 @@
 		},
 		"mume:7600984": {
 			"house_model": "res://assets/town/meshy-mannish/Stonewatch_Tower.glb",
+			"note": "MAPEDIT.1320 (the user, 2026-12-01, of the options sheet for the sentry box: \"use ready model show me in acceptance\"; option 2, recommended): Inside a Small Stone Building on the Road to Tharbad is a small square guard post of grey stone, so it stands as the installed Stonewatch_Tower (square, plain), not the waves' Timbered_House. Undo: drop this line (tools/place_by_hand.py, sentry_box_93651)",
 			"position": {"at": [248.0, -172.0, 0.0], "evidence": "MAPEDIT.474 (\"remove this and eastern room from their corresponding instances and place them in the world\"): the small stone building east of Approaching the North Gate (11214), in the world's row -172 beside it; its cellar (93650) stays in the sewers (486) Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "was": [234.0, -182.0, 0.0]}
 		},
 		"mume:7601826": {
@@ -8550,7 +8564,8 @@
 			"local": {"at": [218.0, -13.0, 0.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase one cell north, 218,-13 (the Exercise Yard's old cell), west of the Soldiers Quarters (3864) its way east; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -14.0, 0.0]}
 		},
 		"mume:8008506": {
-			"house_model": "res://assets/town/meshy-elven/Rivendell_House.glb"
+			"house_model": "res://assets/town/meshy-elven/Rivendell_House.glb",
+			"note": "MAPEDIT.875 (the user, 2026-11-16, at Clearing among the Pine Trees 101336: \"why is north some strange model?\"): Silglin's Laboratory 103028, a legend home north of the clearing (an alchemist's laboratory granted by Elrond in a secluded part of the clearing under pines), stood as Moss_Cottage.glb, a Mannish moss cottage, inside a ring of elven kit walls; its house is now Rivendell_House.glb, an elven house, and a legend home under a whole house model has no kit walls round it (LegendHouse.build(), the same ticket). Undo: drop this line (tools/place_by_hand.py, hand_20261116_rivendell)"
 		},
 		"mume:8025616": {
 			"house_in_place": {"icon": "hut", "with": "mume:8025616"}
@@ -8743,6 +8758,7 @@
 			"position": {"at": [593.0, -68.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Steep Wooded Slope 111490 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [611.0, -72.0, 0.0]}
 		},
 		"mume:8361580": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:8364319": {
@@ -9228,6 +9244,7 @@
 			"elevation": -0.3
 		},
 		"mume:9178129": {
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:9190530": {
@@ -9274,6 +9291,7 @@
 		},
 		"mume:9241571": {
 			"local": {"at": [293.0, -195.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): straight over the Grocery (13307), its way down (R.4's stack 13307 -> 13328) (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [288.0, -195.0, 1.0]},
+			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:9247510": {
@@ -9649,7 +9667,8 @@
 		},
 		"mume:9917856": {
 			"boundaries": {"east": "none", "north": "none", "west": "none"},
-			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
+			"house_model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
+			"note": "MAPEDIT.323 (the user, 2026-11-04, East of Hobbiton 2427: \"the hobbit houses should NOT be surrounded by the walls\"): In a Small Hobbit Hole 2430, north of Small Street 2426 (its only way, a door; 'Small round windows set into the front', 'Like most hobbit holes'): a hobbit hole of the Shire, so a turf hill with a round door stands over its room (a small round Shire house model) and its stone walls are not drawn round it, not a walled yard with a gate. Its west, north and east sides are drawn bounded by nothing (the hand's boundaries, MapPresentation.hand_none()): the stone ring round the hole goes. Its south side (the door to the street 2426) keeps the street wall and gate: map_presentation.gd boundary() turns a 'none' on a side with a door back to stone, no hand data changes that (FIX filed: none on a door side of a house_model room); the model's own round door is not yet the way in. Undo: drop this line (tools/place_by_hand.py, hand_20261107_e3_shire)"
 		},
 		"mume:9927301": {
 			"culture": "orcish",
@@ -9697,14 +9716,16 @@
 		},
 		"mume:9982930": {
 			"local": {"at": [28.0, -36.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Kizdin Crafts 1 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [26.0, -39.0, -2.0]},
+			"note": "MAPEDIT.159 (the user, 2026-10-28, at Kizdin Crafts 1: \"Why is this room using stair with ruined look? This is a fully normal dwarven city, alive and kicking\"): the way up to Kizdin Crafts 69 (a slope in a city, stone) drew stair_flight_weathered, a broken-edged ruin, because pick_model() takes any of the untagged 'anywhere' flights by a hash of the room and direction when the words name none; the hand names the intact stair_flight_sandstone, the flight the other end (69, down) already draws, so the two ends agree and no ruin stands in a living dwarven hall. A hand fix for this one room, no new rule. Undo: drop this line (way_models up of mume:9982930) and the room draws as the hash picks (tools/place_by_hand/mapedit159_kizdin_stair.json) (tools/place_by_hand.py, mapedit159_kizdin_stair)",
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"},
 			"way_models": {"up": "stair_flight_sandstone"}
 		},
 		"mume:9991446": {
 			"house_inside": true,
 			"house_model": "res://assets/props/meshy-moria-gate/Durins_Tower.glb",
-			"sky": "roofed",
-			"position": {"at": [377.0, -159.0, 0.0], "evidence": "FIX.627 (the user, 2026-11-24: Durin's Tower drawn inside its own model on the summit): Durin's Tower 38004 on the cell south of Upon the Peak of Zirakzigil 38005 (377,-158), its way north; MMapper draws it in Moria's own rows (105,-242). Its sky is stated roofed: a tower room whose ways lead only to the bare mountain and down into Moria read as under rock (MapBuildings), so it was no building, had no lid and its house_model was never stood (s1124l: the summit showed a bare paved square). Undo: drop this line and put back the instance space:durin-s-tower."}
+			"note": "FIX.627 (the user, 2026-11-24: Durin's Tower drawn inside its own model on the summit): its house_model, Durins_Tower.glb, stands over the room as its walls (house_inside); provenance written by FIX.797 step 3b from its position's evidence",
+			"position": {"at": [377.0, -159.0, 0.0], "evidence": "FIX.627 (the user, 2026-11-24: Durin's Tower drawn inside its own model on the summit): Durin's Tower 38004 on the cell south of Upon the Peak of Zirakzigil 38005 (377,-158), its way north; MMapper draws it in Moria's own rows (105,-242). Its sky is stated roofed: a tower room whose ways lead only to the bare mountain and down into Moria read as under rock (MapBuildings), so it was no building, had no lid and its house_model was never stood (s1124l: the summit showed a bare paved square). Undo: drop this line and put back the instance space:durin-s-tower."},
+			"sky": "roofed"
 		},
 		"mume:9994385": {
 			"position": {"at": [590.0, -67.0, 0.0], "evidence": "MAPEDIT.1148, Emyn-nu-Fuin study: Blighted Slope 111482 in the gap of the zone's heart, on the piece the user found (2 rooms, north, 7 rooms east on the gap's north edge): 27 rooms fill the gap's 27 free cells. Undo: drop this line (the user, 2026-11-22 (MAPEDIT.1148, Emyn-nu-Fuin study)) (tools/place_by_hand.py, hand-20261122-emyn-heart)", "origin": "hand", "was": [608.0, -71.0, 0.0]}

@@ -97,4 +97,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465) (`link.quality`) | game runtime | `src/runtime/session/link_quality.gd:LinkQuality` | none | settled (FEAT.465) |
 | whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically (`collector.mode`) | 6 game | `src/runtime/features/collector.gd:set_mode` | none | settled (FEAT.462) |
 | the model a building drawn where it stands takes (its rooms under one model) (`building.in_place_model`) | 6 game | `src/shared/rooms/door_look.gd:building_model` | none | settled (FIX.797 step 3b) |
+| a model a person chose for a room, a way or a place (the hand layer's model lines) (`hand.model`) | 1 hand | `tools/place_by_hand.py:write_layer` | none | settled (FIX.797 step 3b (Fable's night plan H1, 2026-12-03)) |
 <!-- end of the facts table -->

@@ -1680,6 +1680,27 @@
    "drawn_check": "tests/entrance_models_smoke.gd",
    "ticket": "FIX.797 step 3b",
    "state": "settled"
+  },
+  {
+   "id": "hand.model",
+   "sees": "a model a person chose for a room, a way or a place (the hand layer's model lines)",
+   "stage": "1 hand",
+   "owner": "tools/place_by_hand.py:write_layer",
+   "record": "data/overlays/layout_hand.json#rooms.house_model",
+   "readers": [
+    "src/shared/rooms/door_look.gd:building_model",
+    "src/shared/map/map_overlay.gd:house_models",
+    "bake/building_fronts.py:fronts_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_fact_owners.py",
+    "tests/test_house_model_owner.py"
+   ],
+   "drawn_check": "tests/smial_roofs_smoke.gd (a room's hand house_model stood by MapRoof)",
+   "ticket": "FIX.797 step 3b (Fable's night plan H1, 2026-12-03)",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

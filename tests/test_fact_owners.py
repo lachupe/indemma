@@ -162,3 +162,38 @@ class Registry(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HandModels(unittest.TestCase):
+    """FIX.797 step 3b, Fable's night plan H1 (2026-12-03): the hand layer holds the user's choices only. A model line a rule wrote beat the
+    one chooser as "hand" (farm 648 S, lodge 580 S, shelter 2840 N): every line that names a model says who chose it, and only the hand
+    tools write the layer (others go through place_by_hand.write_layer(), the one path). Rules any tree satisfies."""
+    MODEL_KEYS = ("model", "house_model", "stairwell_model", "way_models")
+    SAID = ("evidence", "note", "hand")
+    WRITERS = {"tools/place_by_hand.py", "tools/hand_move.py", "tools/geo_tool.gd", "tools/mapedit_batch.py"}
+
+    def test_every_model_line_says_who_chose_it(self):
+        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            layer = json.load(handle)
+        silent = ["%s %s" % (section, key) for section in ("rooms", "spaces") for key, line in (layer.get(section) or {}).items()
+                  if isinstance(line, dict) and any(k in line for k in self.MODEL_KEYS) and not any(str(line.get(s) or "").strip() for s in self.SAID)]
+        self.assertEqual(silent, [], "a hand line names a model and not who chose it (evidence, note or hand: the user's words, a ticket)")
+
+    def test_only_the_hand_tools_write_the_layer(self):
+        import re
+        names = re.compile(r"layout_hand|\bhand\.LAYER\b")
+        writes = re.compile(r"""\bopen\(.*["'](?:w|a|r\+|x)b?["']|FileAccess\.open\(.*WRITE|write_text\(""")
+        found = []
+        for base, _dirs, files in os.walk(os.path.join(ROOT, "tools")):
+            for name in files:
+                if not name.endswith((".py", ".gd")):
+                    continue
+                path = os.path.join(base, name)
+                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                if rel in self.WRITERS:
+                    continue
+                with open(path, encoding="utf-8", errors="replace") as handle:
+                    for number, line in enumerate(handle, 1):
+                        if names.search(line) and writes.search(line):
+                            found.append("%s:%d: %s" % (rel, number, line.strip()[:90]))
+        self.assertEqual(found, [], "only %s write data/overlays/layout_hand.json; call place_by_hand.write_layer()" % sorted(self.WRITERS))
