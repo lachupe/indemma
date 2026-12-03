@@ -208,8 +208,11 @@ feed_tied() {   # after LANDED: the tied tickets whose rooms changed go to shots
   python3 tools/task_index.py rebuild > /dev/null 2>&1
   git add docs/tasks TODO.md && git -c user.email=lachupe@gmail.com commit -q -m "Pipeline: tied tickets whose rooms changed in package $name to shots (tools/land_stages.py feed)" \
     || { step "feed: the records commit could not be made (feed.log)"; return 0; }
-  if tools/land.sh --session="Coordinator" --no-tests > "$log_dir/feed-land.log" 2>&1; then
+  tools/land.sh --session="Coordinator" --no-tests > "$log_dir/feed-land.log" 2>&1
+  local code=$?
+  if (( code == 0 || code == 6 )); then   # 6: landed, the shared checkout behind (feed-land.log says why; FIX.740)
     step "feed: records landed $(git rev-parse --short HEAD) (feed-land.log)"
+    (( code == 0 )) || step "feed: $(grep -F 'land.sh: RED: ' "$log_dir/feed-land.log" | tail -n 2 | paste -sd' ')"
   else
     step "feed: the records commit did not land (feed-land.log); land it from $wt: tools/land.sh --session=Coordinator --no-tests"
   fi
@@ -458,6 +461,11 @@ tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--change
 code=$?
 tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
 (( code == 1 && ! resume )) && drop_red_branches
+# 6: landed and pushed, but the shared checkout stayed behind (FIX.740): the package ended; say it, never resume it.
+if (( code == 6 )); then
+  while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
+  code=0
+fi
 (( code == 0 )) || fail "land.sh exit $code (land.log)"
 rm -f "$log_dir/failed-phase"
 room_prints_after
