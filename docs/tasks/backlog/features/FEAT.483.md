@@ -67,6 +67,11 @@ smokes.
 The user (exact words): "Ignore the PK rules for now, we will likely implement a "in case of PK this that and that other thing turn off"". So the Rescue X pill is built as asked now, a click the player makes; the PK
 switch (FEAT.490) turns it off later.
 
+Then (exact words, on the shipped Save key): "Keep both on the quick panel, one asking, one clients things needs resquing".
+So the quick panel (quick actions) shows both, side by side and told apart: one for the member who asked ("Rescue Gandalf ·
+asked", from a heard "resc"/"rescue" call), one for the member the client judges in need (Save's pick,
+GroupState.endangered(): "Rescue Sam · hurt"). Both stay a press the player makes.
+
 ## Acceptance
 
 - A member's "resc" (say, tell, group tell, emote-says) shows "Rescue <member>" beside the banner; one click sends
