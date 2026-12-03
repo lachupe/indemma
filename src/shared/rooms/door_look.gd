@@ -818,7 +818,7 @@ static func entrance_model_of(facts: Dictionary) -> String:
 	var evil: bool = bool(facts.get("evil", false))
 	var region: String = str(facts.get("region", ""))
 	if bool(facts.get("front_way", false)):
-		var chosen: String = entrance_model(icon, kind, dark, evil, region, name, words)
+		var chosen: String = entrance_model(icon, kind, dark, evil, region, name, words, str(facts.get("own_names", "")))
 		# No small cottage stands in a city's street (FEAT.116, ADR 0128; the verifier, 2026-11-26: a three-gabled cottage in Tharbad's yard
 		# by 11565): the icon's own house shape, at the footprint's size, stands instead (PortalIcon.build_house()).
 		# nor a house the words name no family for (house_look()'s fallback by people): the city draws its own houses
@@ -879,6 +879,8 @@ const HOUSE_FAMILIES: Array[Array] = [
 const SHIRE_REGIONS: Array[String] = ["shire", "buckland"]
 ## The Shire's above-ground hobbit house (the pieces of look `hobbit_house`), and the families it stands for there (house_look()).
 const HOBBIT_HOUSE: String = "hobbit_house"
+## A temple drawn as a model (the place's kind, as the census's Temple_Ancient_Stone): the look of the temple pieces.
+const TEMPLE: String = "temple"
 const SHIRE_HOUSE_LOOKS: Array[String] = ["smial", "inn", "cabin"]
 ## The pieces' catalogue (pieces_of()).
 const PIECES_FILE: String = "res://data/props/imported_pieces.json"
@@ -893,16 +895,21 @@ static func fort_gate(kind: String, name: String, inside_name: String, outside_n
 	return WordLists.rx("entrance_models.FORT_DOOR_WORDS").search((inside_name + " " + outside_name).to_lower()) != null
 
 ## The entrance model a place's front way takes by its words, "" for the icon's own shape.
-static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, region: String, name: String, words: String) -> String:
+## `own`: the names of the place's own rooms (EdgeWays' `own_names`): a house or a hut is read by its own words (its name and its rooms', as the
+## census read it, FIX.797 step 2), never by the room it is entered from ("Black Hill Market Square" made the house in it no building).
+static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, region: String, name: String, words: String, own: String = "") -> String:
 	if kind in OWN_SHAPE_KINDS:
 		return ""
 	if icon in ENTRANCE_ICONS["chapel"]:
 		return "chapel"
 	var said: String = (name + " " + words).to_lower()
+	var home: String = (name + " " + own).to_lower() if not own.is_empty() else said
 	if evil or kind == "dark tower" or region in EVIL_REGIONS or _said("entrance_models.EVIL_WORDS", said):
 		return "evil" if icon in ENTRANCE_ICONS["evil"] else ""
-	if _said("entrance_models.RUIN_WORDS", said) and icon in ENTRANCE_ICONS["ruin"]:
-		return "ruined_house" if icon in HOUSE_ICONS else "ruin"
+	if icon in HOUSE_ICONS and (_said("entrance_models.RUIN_WORDS", home) or _said("entrance_models.HOUSE_RUIN_WORDS", home)):
+		return "ruined_house"
+	if _said("entrance_models.RUIN_WORDS", said) and icon in ENTRANCE_ICONS["ruin"] and not icon in HOUSE_ICONS:
+		return "ruin"
 	if icon in ENTRANCE_ICONS["dwarf_portal"] and _said("entrance_models.DWARF_WORDS", said):
 		return "dwarf_portal"
 	if icon in ENTRANCE_ICONS["arch_natural"] and _said("entrance_models.ARCH_WORDS", said):
@@ -919,8 +926,9 @@ static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, r
 		if _said("entrance_models.RUIN_WORDS", said):
 			return "ruined_tower"
 		return "white_tower" if region in WHITE_TOWER_REGIONS or _said("entrance_models.WHITE_TOWER_WORDS", name.to_lower()) else "tower"
-	if icon in ENTRANCE_ICONS["cottage"]:
-		return house_look(region, said)
+	# a house and a hut alike (the census gave a hut its cabin, shed, tree home or hobbit hole: FIX.797 step 2); a temple its temple
+	if icon in HOUSE_ICONS:
+		return TEMPLE if kind == TEMPLE else house_look(region, home)
 	return ""
 
 ## The look of a house a place's words and region give it (the entrance review the user agreed, 2026-12-02: "The cottages for some reason

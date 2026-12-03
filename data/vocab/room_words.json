@@ -21,6 +21,7 @@
 	"entrance_models.FORT_DOOR_WORDS": "\\b(?:castle|fortress|citadel|stronghold|keep|fort|gate|gates|gatehouse|barbican)\\b",
 	"entrance_models.GUARD_WORDS": "\\b(?:guard\\w*|watch ?(?:post|house)s?|outposts?|sentry|sentries|sentinels?|garrisons?|barracks|gatehouses?)\\b",
 	"entrance_models.NOT_TOWER_WORDS": "\\b(?:lighthouse|belfry|minaret|steeple)\\b",
+	"entrance_models.HOUSE_RUIN_WORDS": "\\b(?:rotten|rotting|decaying|deteriorating|dilapi?dated|dilapitated|remnants?|broken-down|blackened|derelict|tumbled-?down)\\b",
 	"entrance_models.RUIN_WORDS": "\\b(?:ruins?|ruined|ruinous|crumbl\\w*|rubble|collapsed|toppled|burn(?:t|ed) (?:down|out))\\b",
 	"entrance_models.WHITE_TOWER_WORDS": "\\b(?:white|elostirion|elven|elvish)\\b",
 	"ground_edges.POND_WORDS": "\\b(?:ponds?|pools?|tarns?|meres?|lakes?|lagoons?)\\b",

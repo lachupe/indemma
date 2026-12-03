@@ -70,7 +70,7 @@ func look_checks() -> void:
 		["tower", "tower", false, false, "shire", "Living Room", "", "cottage"],
 		["gate", "gate", false, false, "shire", "The Guard House", "", "cottage"],
 		["house", "house", false, false, "rivendell", "A House", "", "elven_house"],
-		["hut", "house", false, false, "bree", "A Hut", "", ""],
+		["hut", "house", false, false, "bree", "A Hut", "", "cabin"],      # a hut is a house by its words, as the census drew it (FIX.797 step 2)
 		["tower", "tower", true, false, "eriador", "Black Tower", "", ""],
 		["tower", "tower", false, false, "grey_havens", "The Lighthouse", "", ""],
 		["dark_tower", "dark tower", true, false, "angmar", "Dark Tower", "", ""],
@@ -95,6 +95,12 @@ func look_checks() -> void:
 		check(got == each[7], "%s %s (dark %s, evil %s) in %s, \"%s\" / \"%s\": %s, wanted %s" % [
 			each[0], each[1], each[2], each[3], each[4], each[5], each[6], got if not got.is_empty() else "its own shape",
 			each[7] if not str(each[7]).is_empty() else "its own shape"])
+	# A house is read by its own rooms' words, never by the street it is entered from (FIX.797 step 2: "Black Hill Market Square" made the
+	# house in it no building); without its own words, the way's two rooms as before.
+	check(DoorLook.entrance_model("house", "house", false, false, "bree", "A House", "black hill market square", "a house") == "cottage",
+		"a house in a market square is the town's house, by its own words")
+	check(DoorLook.entrance_model("hut", "house", false, false, "eriador", "A Hut", "path along the stream", "a rotten hut") == "ruined_house",
+		"a rotten hut is a ruined house, by its own words")
 	# The entrance review the user agreed (2026-12-02): a house's words pick its family; with none, its people; the town cottage only in a town.
 	var families: Array = [
 		["house", "house", false, false, "eriador", "Large Tent", "", "tent"],

@@ -6406,7 +6406,12 @@
 			"centre": true,
 			"kit": "mapedits-batch",
 			"item": 2,
-			"what": "an ancient stone temple the size of a small keep: low stone hall with a gaping doorless entrance, a square glassless tower to the left, rusted iron fence on the right, back sunk into a bank"
+			"what": "an ancient stone temple the size of a small keep: low stone hall with a gaping doorless entrance, a square glassless tower to the left, rusted iron fence on the right, back sunk into a bank",
+			"entrance": {
+				"looks": [
+					"temple"
+				]
+			}
 		},
 		"mapedits_village_small_cluster_mannish": {
 			"path": "res://assets/props/meshy-mapedits/Village_Small_Cluster_Mannish.glb",
@@ -10214,7 +10219,12 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 17,
-			"what": "a small plank house on a railed round deck in the fork of an old oak, a rope ladder up to its door"
+			"what": "a small plank house on a railed round deck in the fork of an old oak, a rope ladder up to its door",
+			"entrance": {
+				"looks": [
+					"tree"
+				]
+			}
 		},
 		"houses_large_barn": {
 			"path": "res://assets/props/meshy-houses/Large_Barn.glb",
@@ -10333,7 +10343,12 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 19,
-			"what": "a long low turfed hobbit burrow, a round green door at one end of a white plaster front with three round windows"
+			"what": "a long low turfed hobbit burrow, a round green door at one end of a white plaster front with three round windows",
+			"entrance": {
+				"looks": [
+					"smial"
+				]
+			}
 		},
 		"houses_large_tent": {
 			"path": "res://assets/props/meshy-houses/Large_Tent.glb",
@@ -10662,7 +10677,12 @@
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 25,
-			"what": "a great smial in a long green hill, a round green door under a timber porch, rows of round windows on both sides, two chimneys"
+			"what": "a great smial in a long green hill, a round green door under a timber porch, rows of round windows on both sides, two chimneys",
+			"entrance": {
+				"looks": [
+					"smial"
+				]
+			}
 		},
 		"f1123_fornost_town": {
 			"path": "res://assets/props/meshy-fornost-1123/Fornost_Town_Leaves.glb",
