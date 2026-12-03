@@ -1,69 +1,37 @@
 class_name EffectsStrip
 extends Control
 
-# The effects on the character (docs/current/hud-and-input.md, "Lower right: effects, modes and figures"). Since ADR 0191
-# (the user, 2026-11-30: "The negative effects should go UP on the list, i.e. pop up and move up aligned to the right
-# side of the screen. Positive build the same line as near avatar.") it draws only the troubles, as a column at the
-# right edge over the figures (StatsBar): one trouble a row, its icon at the edge and its word left of it, the newest at
-# the column's foot; a new one comes in bright and the rows over it move up (arrange(), place_row()). The good spells
-# are still tracked here (their places, states, durations and casts) and drawn by the row under the portrait
-# (CharacterEffects), whose click is press() below; which class stands where is the place table's (`frame`, `status`).
-# The rest of this header is the earlier status line's design, kept for the tracking it describes. The user, 2026-10-02: "Probably middle is good for things
-# like permanent positive casts - armour, shield, bless, sanctuary, bob, strength etc etc"; and of the troubles:
-# "I wanted to 'bubble up' the negative effects on the right side and keep them there. This includes thirsty,
-# hungry, wounds, poison, panic etc etc."
+# The effects on the character: the one tracker of them, and the view of the troubles' column (ADR 0191; the user,
+# 2026-11-30: "The negative effects should go UP on the list, i.e. pop up and move up aligned to the right side of the
+# screen. Positive build the same line as near avatar."). The column stands at the right edge in the lower right
+# (StatusCorner places it over the figures): one trouble a row, its icon at the edge and, where the place table's
+# `word` column says so (MessagePlaces.word()), its word left of it; the newest at the column's foot; a new one comes in
+# bright and the rows over it move up (arrange(), place_row()); past max_rows the oldest fold into a "+N" at the top.
+# The good spells are tracked here (places, states, durations, casts) and drawn by the row under the portrait
+# (CharacterEffects, a child of the player's frame), whose click is press() below; which class stands where is the
+# place table's (`frame`, `status`). docs/current/hud-and-input.md, "Lower right: effects, modes and figures".
 #
-#     [armour] [shield] [str] [bless] [sanct] [bob] [sense]           [NQ] [poison] Poisoned [wounds] Wounds 2
+# Tracking. A good spell gets its place once it has been on the character since it came into the game, and keeps it:
+# on, just cast (bright for BRIGHT_SECONDS), just faded (struck through for FADED_SECONDS: the moment to cast it again),
+# off, or waiting (a cast sent, MUME has not answered). MUME does not say who cast a spell, so every good one that was
+# on gets a place; one the character cannot cast again (not in a `prac` table that came whole, or no spell: a potion, a
+# draught) goes after its FADED_SECONDS instead of staying off. The order is data/ui/affects.json's.
 #
-# Every effect is an icon (FEAT.412; shown under the player's bars too, CharacterEffects, until the user's play test
-# picks how the two places split them): its generated picture
-# (HudIcons, assets/ui/generated/v1), or where it has none a drawn mark, its word's first letters in a disc (Mark).
-# The important troubles carry their word beside the icon; which ones is the place table's `word` column
-# (MessagePlaces.word(): poison, blindness, bleeding, hunger, thirst, panic, a critical or grievous wound...), never
-# this view's. From the left, the good spells as switches, in the switches' own colours (ModeLetters.colour()):
+# The troubles come from the live flags (EffectBubbles: the group's own member, Char.Vitals, a fresh `stat`, the wounds)
+# and from CharAffects' bad and lock entries; where a flag and an effect say the same thing (blind and blindness) it is
+# one cell, and noquit and novoid are one "No quit". Their order is fixed, the most pressing nearest the figures (RANK).
 #
-#   on            the picture whole, in the "on" green
-#   just cast     bright for BRIGHT_SECONDS after MUME's line said it took hold or was renewed, then green
-#   just faded    dimmed and struck through, warm, for FADED_SECONDS: the moment to cast it again
-#   off           dimmed, grey, in its place, until the character leaves the game
-#   waiting       a cast sent, MUME has not answered: faded, a dotted bar under it
-#
-# A word gets its place once the spell has been on the character since it came into the game, and keeps it: the
-# strip becomes the list of what this character keeps up. MUME does not say who cast a spell, so every good one
-# that was on gets a place; one the character cannot cast again (not in a `prac` table that came whole, or no
-# spell at all: a potion, a draught) goes after its FADED_SECONDS instead of staying grey. The words are
-# data/ui/affects.json's `short`, their order is that file's, and a cell is as wide as its word, so nothing moves
-# when a state changes. A name the file does not know stands after them while it is on. Before anything is known
-# of the character's effects (no line, no `stat`) the strip says "—".
-#
-# A click on any cell opens its card (the effect's name, what it does, how long it has been on; it stays until clicked
-# away). A double click on a good one casts the spell on the character, whatever its state (the user: "Recasting is ok when
-# spell is still on. restoring hp pools, refreshing duration etc."): the command is the spell's own in
-# data/ui/skills.json, asked of the spells' row beside the fight line (ActionButtons: `cast '<name>'` by default),
-# and the action model is asked first under the same name a slot uses (`slot.<name>`), so mana, position and the
-# fight's rules stop it with their reason on the line over the band. The word then fades and takes no click until
-# MUME's line for the spell comes, a cast is refused, or ModeLetters.AWAIT_SECONDS pass. A spell the character
-# does not know is not cast. Nothing is sent but by a double click.
-#
-# At the right end, right-aligned before the figures, every trouble while it lasts, in the warm colour, hungry
-# and thirsty no dimmer than the rest. A word that begins comes in bright and settles to warm over
-# BUBBLE_SECONDS; nothing else moves. Their order is fixed, the most pressing nearest the figures (RANK):
-#
-#     Hungry · Thirsty · the after-effects · No quit · Panic · Snared · Asleep · Blind · Poisoned · Bleeding · Wounds N
-#
-# They come from the live flags (EffectBubbles: the group's own member, Char.Vitals, a fresh `stat`, the wounds)
-# and from CharAffects' bad and lock entries; where a flag and an effect say the same thing (blind and blindness)
-# it is one cell, and noquit and novoid are one "No quit". The troubles cast nothing and are never folded: where
-# the middle is too narrow the good spells at the table's end fold into "+N" first.
-#
-# What a word is about is its hint (KeyHints, while Alt is held): "armour · on 14 min", "armour · faded",
-# "armour · off", "armour · from stat" where only `stat` told; a trouble's full name where its word is short for
-# one ("Tired": "tiredness"). Each word carries the effect's tooltip (round 4, requested: FEAT.20).
+# A click on a cell opens its card (the effect's name, what it does, how long it has been on; it stays until clicked
+# away). A double click on a good one casts the spell on the character whatever its state (the user: "Recasting is ok
+# when spell is still on"): the command is the spell's own in data/ui/skills.json, asked of the spells' row
+# (ActionButtons), and the action model is asked first under the name a slot uses (`slot.<name>`), so mana, position
+# and the fight's rules stop it with their reason on the line over the band. The cell then waits and takes no click
+# until MUME's line for the spell comes, a cast is refused, or ModeLetters.AWAIT_SECONDS pass. Nothing is sent but by a
+# double click. A cell's hint (KeyHints, while Alt is held) and tooltip name the effect and its state.
 #
 # How long a spell lasted, from its last line to its end, is written to the profile by character and spell
-# (`durations`, the last DURATIONS_KEPT), and nothing is drawn from it (docs/current/hud-and-input.md, "Lower right: effects, modes and figures"). An end `stat`
-# told rather than a line counts too, since CharAffects does not say which it was: such a length is too long.
-# tests/effects_strip_smoke.gd.
+# (`durations`, the last DURATIONS_KEPT), and nothing is drawn from it. An end `stat` told rather than a line counts
+# too, since CharAffects does not say which it was: such a length is too long. tests/effects_strip_smoke.gd.
 
 const BRIGHT_SECONDS: float = 2.0
 const FADED_SECONDS: float = 15.0

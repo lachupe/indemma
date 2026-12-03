@@ -454,6 +454,17 @@ given up after `PENDING_SECONDS`, nothing resent); done is `good`; a quote (the 
 words in `warning`. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
 stays as it was while its action is pending. tests/action_receipt_smoke.gd holds the rules.
 
+**Laid out by task** (FEAT.434, the dialogs review page 4; FIX.820): the inventory's doll always stands beside the
+carried list, in every size, tab and state (the user, 2026-12-03: "I wanted character silhoute to always be there");
+dragging onto the doll wears, off it removes. A narrow sheet shrinks both columns to their least widths
+(`InventoryWindow.DOLL_LEAST`, `CARRIED_LEAST`; the list's tool rows wrap); narrower still the sheet runs on over the
+minimap, never over the room info panel. FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
+it goes: the chooser's title names the item, its line "item → destination", its button Wear here, Move here, Pour here
+or Give N; Get all names its count and container ("Get all 5 from Pouch"), Grab all its count; Cancel remaining names
+the steps left, in `warning`, apart from the sheet's "×". The character sheet leads with name, level, class and vitals,
+then "Combat and survival", then "Character"; only a part out of date shows its freshness dot, and a line under the lead
+names those parts. tests/inventory_layout_smoke.gd holds it.
+
 ## 15. Tests that hold it
 
 `tests/window_frame_smoke.gd` (8.1), `tests/window_fit_smoke.gd` and `tests/window_region_smoke.gd` (8.2-8.4, 8.7:
