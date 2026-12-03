@@ -69,3 +69,12 @@ stands on the floor; a word two kinds claim (a desk) goes to the kind the regist
 prop.on (open until the game stands it and props_smoke checks the drawn nodes). Tests: StandOn in tests/test_props_bake.py.
 Next (after the coordinator's "hold over"): step 2, MapProps stands an item with `on` on its host's top (a guest wider than the top
 stands beside it); step 3, props_smoke checks the drawn nodes. NEEDS the props bake, then pictures of 116785 and 1012420.
+
+### Slice 2+3: the game stands it there, and the check (written 2026-12-03 under the coordinator's HOLD, not yet run)
+
+MapProps.build(): items with `on` go down after the rest; one whose kind has an `on_top` form (rules.json: lamp, a lantern 0.45 tall;
+candle_stand, a candlestick; pottery, a jar and a pot) and whose host stood takes top_slot() (the host's top middle at its height, its
+turn) and on_top_spec() (never arranged, never hung), placed at that level (place(): HANG footing at the given level), not seated on
+the ground; a top narrower than the guest's footprint, or a kind with no `on_top` (notices, signs on a counter), is placed as its kind is.
+props_smoke: check_on_fixture() (a kitchen 96 with a table and a lantern `on` it) and check_on_on_map() (every room of the layer with
+`on`, on the drawn nodes; reports only until the props bake writes `on`). To run when the hold is over: props_smoke, then quick_gate.

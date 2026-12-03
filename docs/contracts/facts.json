@@ -1499,7 +1499,8 @@
    "owner": "tools/props_bake.py:stand_on",
    "record": "data/overlays/props.json.gz (a baked prop's `on`)",
    "readers": [
-    "src/shared/map/overlay_schema.gd"
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -1522,7 +1523,7 @@
    "guards": [
     "tests/test_props_bake.py"
    ],
-   "drawn_check": "tests/props_smoke.gd (every prop with `on` stands within its host's footprint on its top, read from the drawn nodes: FIX.786 step 3)",
+   "drawn_check": "tests/props_smoke.gd (check_on_on_map(): every thing with `on` and an on_top form stands within its host's top at its height, hanging nothing, read from the drawn nodes)",
    "ticket": "FIX.786",
    "state": "open"
   }
