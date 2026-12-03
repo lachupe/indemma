@@ -328,14 +328,27 @@ def edges_of(by_key, pieces):
     out = {}
     for key in pieces:
         e = by_key.get(key)
-        if e is None and not key.startswith(("ring:", "lip:", "rest:")) and ":" in key:
-            faces = [f.split(":") for f in key.split("|") if ":" in f]
-            e = {"key": key, "a": faces[0][0], "dir_a": faces[0][1]}
-            if len(faces) > 1:
-                e.update(b=faces[1][0], dir_b=faces[1][1])
+        if e is None:
+            faces = faces_of(key)
+            if faces:
+                e = {"key": key, "a": faces[0][0], "dir_a": faces[0][1]}
+                if len(faces) > 1:
+                    e.update(b=faces[1][0], dir_b=faces[1][1])
         if e is not None:
             out[key] = e
     return out
+
+
+def faces_of(key):
+    """The faces [(room, side)] a side's key names ("a:north|b:south", a lone face "a:north|"), or None for any other key. One rule instead of
+    a list of pseudo-key prefixes: a pseudo side the run lays beside a real one ("dress:<key>:top", "steps:<key>", "ring:...", "lip:...",
+    "rest:...") names no face of its own, so it is no second key on its side's line (exits3's release bake, 2026-12-03: 90 T10 were sides
+    read against their own canyon dress and bank steps)."""
+    parts = [f for f in key.split("|") if f]
+    faces = [f.split(":") for f in parts]
+    if not faces or len(faces) > 2 or any(len(f) != 2 or not f[0] or f[1] not in cb.SIDES for f in faces):
+        return None
+    return faces
 
 
 def held_twins(sides, held, pieces, ceded=()):
