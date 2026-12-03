@@ -105,6 +105,9 @@ for argument in "$@"; do
     --changelog-file=*) changelog_file="${argument#--changelog-file=}" ;;
     --mmapper=*) mmapper_flag="${argument#--mmapper=}" ;;
     --cleanup|--remove-worktree) cleanup=1 ;;
+    # A value option written with a space (`--sha d8380d815`; FIX.856, land-847c) is named as such, not as "unknown".
+    --sha|--name|--session|--tests|--bake-from|--bake-from-tip|--wait|--queue-wait|--changelog|--changelog-file|--mmapper)
+      echo "land.sh: $argument takes its value as $argument=VALUE (one word; quote the whole: \"$argument=two words\")" >&2; exit 5 ;;
     *) echo "land.sh: unknown argument $argument" >&2; exit 5 ;;
   esac
 done

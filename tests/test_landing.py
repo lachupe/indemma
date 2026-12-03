@@ -270,6 +270,16 @@ class LandShTest(LandBase):
         self.assertNotIn("a", git(self.main, "branch", "--list", "a").stdout.split())
         self.assertIn("verifier", (self.main / ".git/landing.log").read_text())
 
+    def test_a_value_option_with_a_space_is_named_before_anything_runs(self):
+        """FIX.856 (land-847c): `--sha d8380d815 --session "Release train"` was refused as an unknown argument with no hint."""
+        wt = self.worktree("spaced")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        for args in (("--sha", "abc", "--name=x", "--session=t", "--gate"), ("--session", "Release train", "--gate")):
+            done = subprocess.run(["bash", "tools/land.sh", *args], cwd=wt, capture_output=True, text=True, env=self.env)
+            self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+            self.assertIn(f"{args[0]} takes its value as {args[0]}=VALUE", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
         # FIX.791: only a `Fixes:` trailer lands a ticket; an id in the subject or body (FIX.4, FIX.3) lands nothing.
