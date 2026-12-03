@@ -39,7 +39,7 @@ pair after the package bake; the whole room judged in pictures.
   wherever its own face has no exit (86 of the 88; the user on 93651 east: "there is NO exit leading east. Walls are completelly broken"; FIX.532
   holds). FIX.793's stretch sentence is narrowed: a way's opening counts for its own key and the same exit's mirror face, for another key on
   that line only where that key's face has an exit there; never opens a face with no exit. The other 2 open from their own record.
-- Measured on the FIX.793 S4a side trial (Cities, 2026-12-03, edges of the S3 trial, `<storage>/tmp/s4/over_ways.txt`): 88 pairs, the 20
+- Measured on the FIX.793 S4a side trial (Cities, 2026-12-03, edges of the S3 trial, over_ways.txt in the storage scratch of the S4a trial): 88 pairs, the 20
   where the crossing way is an edge of two rooms first (the way's both rooms agree, so the wall is the one out of place), then the 68 lone
   ways.
 
