@@ -543,10 +543,8 @@
      "allow": [
       "src/shared/map/room_ways.gd"
      ],
-     "known": [
-      "src/runtime/rooms/room_ways_builder.gd"
-     ],
-     "removed_by": "FIX.795 B2 (WayMouth): a way up's trapdoor frame under the floor above reads RoomWays.hole(), as a way down's does"
+     "known": [],
+     "removed_by": "FIX.795 step 5 (a way up's trapdoor frame reads RoomWays.hatch(), the lid's one place)"
     }
    ],
    "guards": [

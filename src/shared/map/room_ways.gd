@@ -781,7 +781,9 @@ static func hole(anchor: Dictionary) -> Rect2:
 		"climb":
 			return Rect2(-size.x / 2.0 + 0.2, back - 1.05, size.x - 0.4, 1.0)
 		"hole":
-			return Rect2(-0.7, -0.7, 1.4, 1.4)
+			# 1.4 at its own size; smaller with a smaller size (WayRules.small_kind(): a natural room's small hole, 1.1 x 0.95).
+			var cut := Vector2(minf(size.x - HOLE_RIM, 1.4), minf(size.y - HOLE_RIM, 1.4))
+			return Rect2(-cut / 2.0, cut)
 		"tree":
 			return Rect2(-0.8, -0.8, 1.6, 1.6)
 		"winding":
@@ -791,6 +793,9 @@ static func hole(anchor: Dictionary) -> Rect2:
 		"water":
 			return Rect2()
 	return Rect2(-size / 2.0, size)
+
+## How much wider a hole's size is than its opening (hole()).
+const HOLE_RIM: float = 0.6
 
 ## The middle of a way down's opening in the floor, in the way's frame, at the floor: where its door lies (hatch()) and the ring of
 ## stones round its mouth in the land stands (MapRoomView.build_vertical_exit()), so the two are one object.
@@ -906,6 +911,38 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 	# cut, WayMouth's ring) and the record's `opening` is cut OPENING_MARGIN past. Shut or hidden it covers the whole of it, never a part.
 	var cut: Rect2 = hole(anchor)
 	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
+
+## A room's finish, as its walls have it (FIX.795 B2 step 1, WayMouth; moved here in step 5 so the bake's rules read the same one): rock
+## cut by hand is rough; the rock as found natural; worked stone under rock finished; elsewhere natural ground unless a city's, a
+## building's or a built space's. `hewn` and `masonry` from the owner of the walls' masonry (MasonryRule.of(), through MapOverlay.resolve()).
+const FINISH_NATURAL: String = "natural"
+const FINISH_ROUGH: String = "rough"
+const FINISHED: String = "finished"
+
+static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: bool) -> String:
+	if hewn:
+		return FINISH_ROUGH
+	if masonry == "natural":
+		return FINISH_NATURAL
+	if in_rock:
+		return FINISHED
+	return FINISH_NATURAL if natural_ground else FINISHED
+
+## finish() of room `id` asked of the map as MapRoomView builds it (its resolved `masonry` and `hewn`, PlaceFloor's terrain, the look
+## sky, the space it stands in): the bake's rules read a room's finish here (WayRules.small_kind()).
+static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
+	var in_rock: bool = terrain in ["TUNNEL", "CAVERN"] or RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND
+	return finish(bool(patch.get("hewn", false)), str(patch.get("masonry", CaveRule.default_family(terrain))), in_rock,
+		natural_ground(catalogue, id, terrain))
+
+## Whether room `id` (of terrain `terrain`, PlaceFloor's) is natural ground, not a city's, a building's or a built space's: the one rule
+## (MapRoomView.natural_rock() asks it).
+static func natural_ground(catalogue: MapCatalogue, id: String, terrain: String) -> bool:
+	if terrain in ["CITY", "INDOORS"] or catalogue == null:
+		return false
+	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in BUILT_SPACES
 
 ## Whether a value is a room's `ways`, as an overlay may write it: {"up": kind, "down": kind}.
 static func valid_ways(value: Variant) -> bool:

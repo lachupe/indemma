@@ -131,6 +131,10 @@ def take_in(world_dir, given=None, say=print):
     say("way records: %d ends; %d ways down on a plate (the rules' spot kept %d, moved onto the plate %d, no spot holds the opening %d; "
         "the small kind taken where the plate held only its opening %d)" % (
         len(ends(doc)), len(fits), fits.count("kept"), fits.count("moved"), fits.count("nowhere"), small))
+    for k, d, e in ends(doc):
+        if e.get("plate_fit") == "nowhere":
+            say("way records: no spot of its plate holds %s's way %s (%s, %s): tests/way_plate_ratchet.json, FIX.731" % (
+                k, d, e.get("room_name", ""), e.get("way", "")))
     return len(ends(doc))
 
 

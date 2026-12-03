@@ -303,7 +303,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		# FIX.518, FIX.606: the way down of a room of the land where its plate holds its opening, the outline as it is turned.
 		if fit_pending:
 			anchor["way"] = kind
-			anchor = fit_on_plate(layout, id, anchor)
+			anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
 			kind = str(anchor["way"])     # the small kind, where the plate held only its opening (FIX.795 step 5)
 		anchor["way"] = kind
 		anchor["way_origin"] = way["origin"]
@@ -838,7 +838,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 					var moved: Dictionary = moved_against(anchor, direction, side, doorways, depths, other)
 					if not moved.is_empty() and bool(moved.get("fit_plate", false)):
 						# A way down on the land's plate stands where the plate holds its opening (fit_on_plate()), still against the face.
-						moved = fit_on_plate(layout, id, moved)
+						moved = fit_on_plate(catalogue, overlay, layout, id, moved)
 						if not against(moved, direction, side, depths[side]):
 							moved = {}
 					if moved.is_empty():
@@ -855,7 +855,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			if direction == "down" and bool(anchor.get("fit_plate", false)):
 				# A flight's opening is larger than the climb's: on the land's plate it stands where the plate holds it, or takes the
 				# small kind (fit_on_plate(); FIX.795 step 5), so that no way down's opening hangs off its plate.
-				anchor = fit_on_plate(layout, id, anchor)
+				anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
 		else:
 			anchor["support"] = support
 		result[direction] = anchor
@@ -1191,31 +1191,53 @@ const HOLE_STEP: float = 0.1
 ## south of the middle), else anywhere; where none does, the same with SMALL_KIND's opening (`small_kind` the kind it was); where that
 ## fits nowhere either, its own spot kept and `plate_fit` NOWHERE, a bake error (bake_ways.gd). `fit_plate` and `plate_fit` ("kept" |
 ## "moved" | "nowhere") say so on the way's record. As it was where the room has no plate with a rim.
-static func fit_on_plate(layout: MapLayout, id: String, placed: Dictionary) -> Dictionary:
+static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, placed: Dictionary) -> Dictionary:
 	var ground: GroundHeight = layout.ground
 	if ground == null or not ground.owns_any() or ground.surface == null or not placed.has("at"):
 		return placed
 	var entry: Variant = ground.surface.plates.get(id)
 	if not entry is Dictionary or ((entry as Dictionary).get("rim", []) as Array).size() != PlateRim.BEARINGS:
 		return placed
-	return fit_on(RoomGround.plate_from(entry, layout.centre_of(id)), placed)
+	var plate: Dictionary = RoomGround.plate_from(entry, layout.centre_of(id))
+	var fitted: Dictionary = _fit_on(plate, placed)
+	if str(fitted["plate_fit"]) != NOWHERE:
+		return fitted
+	# The room's finish is asked only of a way its plate does not hold.
+	return fit_on(plate, placed, small_kind(RoomWays.finish_of_room(catalogue, overlay, id) if catalogue != null and catalogue.rooms.has(id) \
+		else RoomWays.FINISHED), fitted)
 
-## The kind a way down on a plate too small for its own opening takes (fit_on_plate()): the smallest opening a way down has.
+## The kind a way down on a plate too small for its own opening takes (fit_on_plate(), small_kind()) in a rough or built room: a trapdoor,
+## the smallest opening a way down has (1.1 x 0.95).
 const SMALL_KIND: String = "trapdoor"
+## The same in a natural room: a hole with the same opening (RoomWays.hole() of a hole of SMALL_HOLE's size), drawn by WayMouth as an
+## irregular dark ring with a knotted rope (the user, 2026-12-02: "the bad things are - square form, unnatural"; "Cave probably needs just
+## a dark opening, with some ornament, stones, rope hanging").
+const SMALL_NATURAL: String = "hole"
+const SMALL_HOLE: Vector2 = Vector2(1.1 + RoomWays.HOLE_RIM, 0.95 + RoomWays.HOLE_RIM)
+
+## {"way", "size"} of the small kind for a room of finish `finish` (RoomWays.finish(): the walls' masonry's owner).
+static func small_kind(finish: String) -> Dictionary:
+	if finish == RoomWays.FINISH_NATURAL:
+		return {"way": SMALL_NATURAL, "size": SMALL_HOLE}
+	return {"way": SMALL_KIND, "size": RoomWays.SIZES[SMALL_KIND]}
+
 ## A way down whose plate holds no opening, not even SMALL_KIND's (fit_on_plate()): a bake error with the room named (bake_ways.gd),
 ## never a spot at the plate's middle.
 const NOWHERE: String = "nowhere"
 
-## fit_on_plate() on the plate `plate` (RoomGround.plate_from()).
-static func fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
-	var fitted: Dictionary = _fit_on(plate, placed)
-	if str(fitted.get("plate_fit", "")) != NOWHERE or str(placed.get("way", "")) == SMALL_KIND:
+## fit_on_plate() on the plate `plate` (RoomGround.plate_from()), `small_way` the room's small kind (small_kind(); a built room's without), `own` the fit of
+## its own kind where it was already asked.
+static func fit_on(plate: Dictionary, placed: Dictionary, small_way: Dictionary = {}, own: Dictionary = {}) -> Dictionary:
+	var fitted: Dictionary = own if not own.is_empty() else _fit_on(plate, placed)
+	if small_way.is_empty():
+		small_way = small_kind(RoomWays.FINISHED)
+	if str(fitted.get("plate_fit", "")) != NOWHERE or bool(placed.has("small_kind")):
 		return fitted
-	# FIX.795 step 5 (7211): a plate too small for the way's own opening takes the kind with the small opening (a trapdoor's hatch, 1.1 x
-	# 0.95), recorded (`small_kind`: the kind it was), never a spot at the plate's middle.
+	# FIX.795 step 5 (7211): a plate too small for the way's own opening takes the kind with the small opening (1.1 x 0.95: a natural room's
+	# hole, a rough or built room's trapdoor; small_kind()), recorded (`small_kind`: the kind it was), never a spot at the plate's middle.
 	var small: Dictionary = placed.duplicate()
-	small["way"] = SMALL_KIND
-	var size: Vector2 = RoomWays.SIZES[SMALL_KIND]
+	small["way"] = str(small_way["way"])
+	var size: Vector2 = small_way["size"]
 	small["size"] = [size.x, size.y]
 	var shrunk: Dictionary = _fit_on(plate, small)
 	if str(shrunk.get("plate_fit", "")) == NOWHERE:

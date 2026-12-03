@@ -545,7 +545,10 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 			var foot: float = 0.0 if up else -h
 			m.ladder(Vector3(0.0, foot, back - 0.12), Vector3(0.0, top, back - 0.12), 0.54)
 			if up:
-				m.frame(Rect2(-0.55, back - 1.05, 1.1, 0.93), h - 0.15, "wood")
+				# Round the lid under the floor above (RoomWays.hatch(), the one place a lid lies).
+				var lid: Dictionary = RoomWays.hatch(anchor, "up")
+				var over: Vector2 = lid["size"]
+				m.frame(Rect2((lid["center"] as Vector3).x - over.x / 2.0, (lid["center"] as Vector3).z - over.y / 2.0, over.x, over.y), h - 0.15, "wood")
 			if not up and not door:
 				# Shut by nobody: the leaf stands open against the wall behind it.
 				m.slab(Vector3(0.0, 0.45, back - 0.2), Vector3(1.1, 0.9, 0.07), "wood", -0.2)

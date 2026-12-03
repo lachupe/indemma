@@ -922,9 +922,7 @@ func way_arrow(direction: String) -> Label3D:
 ## Whether the room is natural ground, not a city's or a building's (its terrain, the space it stands in): its ways over the ground
 ## are cut in the face's rock (GroundWayBuilder.build()'s `rock`), not laid in dressed stone.
 func natural_rock() -> bool:
-	if terrain in ["CITY", "INDOORS"] or _catalogue == null:
-		return false
-	return not _catalogue.layout.family_of(_catalogue.layout.space_of(id)) in RoomWays.BUILT_SPACES
+	return RoomWays.natural_ground(_catalogue, id, terrain)
 
 ## Whether the land hides a way (under `frame`): its middle lies below the land (not wholly: a top tread is at the floor, FIX.430).
 func buried_way(frame: Node3D) -> bool:

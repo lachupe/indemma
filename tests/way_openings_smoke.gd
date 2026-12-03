@@ -2,7 +2,8 @@
 extends "res://tests/test_support.gd"
 
 # FIX.795 step 5: a way down's opening, the rules every map satisfies (no map numbers).
-#   - a way down whose plate cannot hold its own opening takes the small kind (WayRules.SMALL_KIND, a trapdoor's 1.1 x 0.95 hatch), recorded
+#   - a way down whose plate cannot hold its own opening takes the small kind (1.1 x 0.95: a natural room's hole, a rough or built room's
+#     trapdoor, WayRules.small_kind()), recorded
 #     as `small_kind`, and its opening then fits the plate; a plate too small even for that keeps the way's own spot (never the plate's
 #     middle) and says WayRules.NOWHERE, which bake_ways.gd names as a bake error;
 #   - a way down's lid (RoomWays.hatch(), the one owner, facts.json way.lid) lies over exactly the opening the throat is built on
@@ -28,6 +29,14 @@ func run() -> void:
 	var at: Array = small["at"]
 	check(RoomGround.opening_on(disc(2.0), WayRules.opening_outline(small, Vector2(float(at[0]), float(at[1])))),
 		"and the small kind's opening fits the plate")
+	# A natural room's small kind is a hole with the same small opening (no square frame, the user's "square form, unnatural").
+	var natural: Dictionary = WayRules.fit_on(disc(2.0), stairs, WayRules.small_kind(RoomWays.FINISH_NATURAL))
+	var natural_cut: Rect2 = RoomWays.hole(natural)
+	check(str(natural["way"]) == "hole" and str(natural.get("small_kind", "")) == "stairs"
+			and natural_cut.size.is_equal_approx(RoomWays.hole({"way": WayRules.SMALL_KIND}).size),
+		"A natural room's small kind is a hole with the trapdoor's small opening: %s, opening %s" % [natural, natural_cut])
+	check(str(WayRules.small_kind(RoomWays.FINISH_ROUGH)["way"]) == WayRules.SMALL_KIND
+			and str(WayRules.small_kind(RoomWays.FINISHED)["way"]) == WayRules.SMALL_KIND, "A rough or built room's is the trapdoor")
 	var none: Dictionary = WayRules.fit_on(disc(0.9), stairs)
 	check(str(none["plate_fit"]) == WayRules.NOWHERE and not none.has("small_kind") and str(none["way"]) == "stairs",
 		"A plate that holds no opening says so (a bake error): %s" % [none])
