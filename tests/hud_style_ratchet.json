@@ -1,0 +1,16 @@
+{
+ "what": "Ceilings of the UI guide's ratchets (docs/current/ui-style.md 15; tests/test_hud_style_contract.py and tests/tooltips_smoke.gd). Counts may only fall: lower a ceiling in the branch that removes cases; never raise one without the user's word. Started 2026-12-03 at the day's counts (the Fable review, slice A).",
+ "ceilings": {
+  "colour_literal": 103,
+  "hover_override": 2,
+  "separator_node": 7,
+  "odd_gap": 82,
+  "odd_font_size": 0,
+  "own_width": 16,
+  "tooltip_sentence": 2
+ },
+ "tooltips": {
+  "icon_only_unnamed": 90,
+  "disabled_unexplained": 9
+ }
+}

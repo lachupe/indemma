@@ -1,0 +1,124 @@
+"""The UI guide's ratchets (docs/current/ui-style.md, section 15; the Fable review of 2026-12-03, slice A).
+
+Each rule forbids an old way in the HUD's code (src/runtime/hud) outside the files that own it. Where code still holds
+the old way, its count is capped in tests/hud_style_ratchet.json: a count may only fall (lower the ceiling in the
+branch that removes cases), never rise without the user's word (AGENTS.md, "Verify"). A ceiling of 0 is the rule held.
+
+- colour_literal: a `Color(<number>...` outside hud_palette_presets.gd and hud_style.gd's constants (guide 3.2 (3));
+- hover_override: `add_theme_stylebox_override("hover", ...)` outside hud_style.gd (guide 5.3: the theme draws hover);
+- separator_node: `HSeparator.new()` / `VSeparator.new()` outside hud_style.gd (guide 4.4: HudStyle.rule());
+- odd_gap: a `separation` constant override whose value is not in the spacing scale (guide 4.1, HudStyle.GAPS);
+- odd_font_size: a literal font size override outside the type scale (guide 2.2);
+- own_width: `custom_minimum_size.x = <CONSTANT>` or `custom_minimum_size = Vector2(<CONSTANT>, ...)` on a window's
+  root (guide 8.2: the window names its class, WindowPlace.fit());
+- tooltip_sentence: a tooltip literal that explains instead of naming (guide 7.2-7.3, ADR 0226): over 80 characters,
+  or two sentences.
+
+    python3 -m unittest tests.test_hud_style_contract
+    python3 tests/test_hud_style_contract.py --counts     # today's counts per rule and file
+"""
+import glob
+import json
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FOLDER = os.path.join(ROOT, "src", "runtime", "hud")
+RATCHET = os.path.join(ROOT, "tests", "hud_style_ratchet.json")
+
+## The files that own a rule's old way: they may hold it.
+OWNERS = {
+    "colour_literal": {"hud_palette_presets.gd", "hud_style.gd"},
+    "hover_override": {"hud_style.gd"},
+    "separator_node": {"hud_style.gd"},
+    "odd_gap": set(),
+    "odd_font_size": {"hud_style.gd"},
+    "own_width": {"window_place.gd"},
+    "tooltip_sentence": set(),
+}
+
+GAPS = {0, 2, 4, 8, 12, 16, 24}
+## HUD sizes 10/11/12/14/16/20 and the windows' 11/12/13/14/16 (ADR 0224); 28 the action cells' glyphs.
+FONT_SIZES = {10, 11, 12, 13, 14, 16, 20}
+
+PATTERNS = {
+    "colour_literal": re.compile(r"\bColor\(\s*[0-9.]"),
+    "hover_override": re.compile(r"add_theme_stylebox_override\(\s*&?\"hover\""),
+    "separator_node": re.compile(r"\b[HV]Separator\.new\(\)"),
+    "own_width": re.compile(r"^\s*(?:self\.)?custom_minimum_size(?:\.x\s*=\s*[A-Z][A-Z_0-9]*\b|\s*=\s*Vector2\(\s*[A-Z][A-Z_0-9]*\b)"),
+}
+GAP = re.compile(r"add_theme_constant_override\(\s*&?\"separation\"\s*,\s*(-?\d+)\s*\)")
+FONT = re.compile(r"add_theme_font_size_override\(\s*&?\"font_size\"\s*,\s*(\d+)\s*\)")
+TOOLTIP = re.compile(r"tooltip_text\s*=\s*\"((?:[^\"\\]|\\.)*)\"")
+SENTENCES = re.compile(r"[a-z]\.\s+[A-Z]|;\s")
+
+
+def code(line):
+    return line.split("#", 1)[0]
+
+
+def findings():
+    """{rule: {file: [lines]}} for every rule."""
+    found = {rule: {} for rule in OWNERS}
+    for path in sorted(glob.glob(os.path.join(FOLDER, "**", "*.gd"), recursive=True)):
+        name = os.path.basename(path)
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read().splitlines()
+        for number, raw in enumerate(text, 1):
+            line = code(raw)
+            hits = []
+            for rule, pattern in PATTERNS.items():
+                if pattern.search(line):
+                    hits.append(rule)
+            for match in GAP.finditer(line):
+                if int(match.group(1)) not in GAPS:
+                    hits.append("odd_gap")
+            for match in FONT.finditer(line):
+                if int(match.group(1)) not in FONT_SIZES:
+                    hits.append("odd_font_size")
+            for match in TOOLTIP.finditer(raw):
+                words = match.group(1)
+                if len(words) > 80 or SENTENCES.search(words):
+                    hits.append("tooltip_sentence")
+            for rule in hits:
+                if name in OWNERS[rule]:
+                    continue
+                found[rule].setdefault(os.path.relpath(path, ROOT), []).append("%d: %s" % (number, raw.strip()))
+    return found
+
+
+def counts():
+    return {rule: sum(len(lines) for lines in files.values()) for rule, files in findings().items()}
+
+
+class HudStyleContract(unittest.TestCase):
+    def test_ratchets_do_not_rise(self):
+        with open(RATCHET, encoding="utf-8") as handle:
+            ceilings = json.load(handle)["ceilings"]
+        found = findings()
+        for rule, files in found.items():
+            with self.subTest(rule=rule):
+                total = sum(len(lines) for lines in files.values())
+                ceiling = int(ceilings.get(rule, 0))
+                listing = "\n".join("%s:%s" % (path, line) for path, lines in files.items() for line in lines[:3])
+                self.assertLessEqual(total, ceiling,
+                                     "%s: %d found, ceiling %d (docs/current/ui-style.md; lower the ceiling when you "
+                                     "remove cases, never raise it):\n%s" % (rule, total, ceiling, listing))
+
+    def test_every_rule_has_a_ceiling(self):
+        with open(RATCHET, encoding="utf-8") as handle:
+            ceilings = json.load(handle)["ceilings"]
+        self.assertEqual(sorted(ceilings), sorted(OWNERS))
+
+
+if __name__ == "__main__":
+    if "--counts" in sys.argv:
+        for rule, files in findings().items():
+            print("%s: %d" % (rule, sum(len(lines) for lines in files.values())))
+            if "-v" in sys.argv:
+                for path, lines in files.items():
+                    print("   %s %d" % (path, len(lines)))
+        sys.exit(0)
+    unittest.main()
