@@ -339,6 +339,27 @@
    "state": "settled"
   },
   {
+   "id": "exit.record",
+   "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
+   "stage": "4 edges",
+   "owner": "src/shared/rooms/edge_ways.gd:_faces",
+   "record": "data/world/edges.json.gz#edges",
+   "readers": [
+    "src/shared/rooms/edge_table.gd",
+    "src/shared/rooms/way_sides.gd",
+    "bake/side_pieces.py",
+    "bake/side_stretches.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/edge_kinds_smoke.gd"
+   ],
+   "drawn_check": "src/shared/rooms/edge_table.gd exit_problems() (T10): every exit flagged on exactly one record naming its room, none on a closed record, a void only unmapped; the edge bake stops on it",
+   "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
+   "state": "open"
+  },
+  {
    "id": "side.stretch_owner",
    "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge): one course a stretch, never two",
    "stage": "3 bake Python",

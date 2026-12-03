@@ -13,8 +13,9 @@ extends RefCounted
 #
 # A row (storage spec agreed with Caves 2026-12-02; the fields' meaning):
 #   key       the edge's full key ("15000:east|15001:west"), also the map key; cross-frame ways keep it (no one-face re-key)
-#   faces     {"a": face, "b": face}: one per room that has the side ("b" absent for a one-room side)
-#     face    {room, frame, dir, exit, secret, window, cover, wall}
+#   faces     {"a": face, "b": face}: one per room that has the side ("b" absent for a one-room side); a face's `far` the room its exit leads
+#             to (FIX.833), "" for none or an unmapped exit
+#     face    {room, frame, dir, exit, far, secret, window, cover, wall}
 #       window  {"at": [east, north], "width", "height", "depth"}: in the room's own frame from its middle, on its floor (like an end's
 #               `at`): `at` the window's middle on the wall's face line (RectIndex.door_local(), where the game's ways leave a room);
 #               `depth` the wall's thickness there, which leaf and cover fill through
@@ -142,12 +143,21 @@ static func face_of(layout: MapLayout, e: Dictionary, f: String, id: String, doo
 		"frame": "world" if frame == MapLayout.WORLD else str(frame),
 		"dir": direction,
 		"exit": bool(e.get("exit_" + f, false)),
+		"far": far_of(e, f),
 		"secret": secret_on(e, f, door),
 		"window": {"at": [snappedf(at.x, 0.001), snappedf(-at.z, 0.001)], "width": float(size[0]) * scale, "height": float(size[1]),
 				"depth": float(DEPTHS.get(family, 0.0)) if walled else 0.0},
 		"cover": cover_of(wear, door) if secret_on(e, f, door) else null,
 		"wall": "kit" if walled else "none",
 	}
+
+## The room face `f`'s exit leads to (FIX.833, fact exit.record: every exit's record names it), "" for a face with no exit or an exit that leads
+## to no room of the map (the record's `unmapped`): the other face of a pair, a one-face record's `far`.
+static func far_of(e: Dictionary, f: String) -> String:
+	if not bool(e.get("exit_" + f, false)):
+		return ""
+	var other: String = str(e.get("b" if f == "a" else "a", ""))
+	return other if not other.is_empty() else str(e.get("far", ""))
 
 ## Whether the way is hidden from face `f`: MUME's HIDDEN as that face's exit has it (the edge's discovery, MapPresentation.secret_door()),
 ## unless the words describe the door openly (ADR 0145, DoorLook.described_openly(): the door record's `described`).

@@ -78,5 +78,14 @@ class StandIns(unittest.TestCase):
         self.assertEqual((list(weights), why), (["cliff_face"], {"cliff_face": sc.HAND_BY}))      # with its step: the cliff itself
 
 
+class OverWall(unittest.TestCase):
+    def test_a_hand_closed_face_under_a_one_way_stands(self):
+        world = {"hand_sides": {("1199", "north"): ("cliff_face", "river")}, "rooms": {"1197": {}, "1199": {}}}
+        way = {"key": "1197:south|1199:north", "a": "1197", "dir_a": "south", "b": "1199", "dir_b": "north", "kind": "opening", "exit_a": True}
+        self.assertTrue(sc.hand_walled(world, way))                                     # Fable's call D: the cliff stands, the way is a marker
+        self.assertFalse(sc.hand_walled(world, dict(way, exit_b=True)))                  # its own exit there: the way opens it
+        self.assertFalse(sc.hand_walled(dict(world, hand_sides={}), way))
+
+
 if __name__ == "__main__":
     unittest.main()

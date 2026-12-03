@@ -459,7 +459,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             planks[face_key(*plank[:2])] = (plank_pieces(world, plank[0], plank[1], plank[2], face_key(*plank[:2])), plank_look(e))
             continue
         how = kit_edge(world, e)
-        if (e.get("kind") in COURSE_KINDS or sc.hand_bordered(world, e)) and e["key"] not in city and side_hand.hand_of(world.get("hand_sides"), [(r, None, d) for r, d in faces(e) if r]):
+        if (e.get("kind") in COURSE_KINDS or sc.hand_bordered(world, e) or sc.hand_walled(world, e)) and e["key"] not in city and side_hand.hand_of(world.get("hand_sides"), [(r, None, d) for r, d in faces(e) if r]):
             course.add(e["key"])        # a hand line decides the side over the room's kit wall (MAPEDIT.914: the Rocky Crag's cave walls); over the layout hand's border-off too (Fable's call C)
         elif how == "lay" and e["key"] not in city:
             kit.add(e["key"])
@@ -925,7 +925,8 @@ def encode(result, framed=()):
                        "inside_only": inside, "tiles": tiles,      # MAPEDIT.971: a building model's kit walls, drawn while the body is in one of its rooms (SideKitDraw)
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),      # FIX.666: sides with pieces past their own stretch (none)
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),      # decision 9 (batch D4b): model rooms' sides the drawn model does not reach, laid from their words
-                       "hand_lines": result.get("hand_lines") or {},      # every hand line's sides and what became of each (side_hand.fates(): laid, held, or why not; never dropped)
+                       "hand_lines": result.get("hand_lines") or {},
+                       "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),      # FIX.833: {way key: the wall's key}: a way drawn as its marker, the wall whole      # every hand line's sides and what became of each (side_hand.fates(): laid, held, or why not; never dropped)
                        "open_world_kits": "model_inside",      # FEAT.271 step 5: the world's frame lays kit walls only as a building model's inside (side_kits.model_inside())
                        "count": n,
                        "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "

@@ -796,6 +796,17 @@ def hand_bordered(world, e):
     return bool(hand) and hand[0] not in BUILT
 
 
+def hand_walled(world, e):
+    """Whether way `e` (an opening, a drawn or an open way, the exit on one face only: a one-way into the other room) crosses a face a sides_hand
+    line closes and whose room has no exit there (Fable's call D, 2026-12-03, river-1199-steep-slopes 1199 N under 1197's one-way south): the
+    face stands closed as the hand says (call A: a closed face with no exit of its own stays whole), the way keeps its record (FIX.833) and is
+    drawn as its marker (`over_wall`, side_pieces' header)."""
+    if e.get("kind") not in ("opening", "drawn", "open") or not (e.get("exit_a") or e.get("exit_b")) or not e.get("b"):
+        return False
+    shut = [(r, d) for r, d, x in ((e.get("a"), e.get("dir_a"), e.get("exit_a")), (e.get("b"), e.get("dir_b"), e.get("exit_b"))) if not x]
+    return any((r, d) in (world.get("hand_sides") or {}) for r, d in shut) and e.get("a") in world["rooms"]
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
@@ -812,6 +823,8 @@ def compose(world, edges):
             continue
         if hand_bordered(world, e):       # Fable's call C: the layout hand's border-off takes the rules' closing away, never a sides_hand line's
             e = dict(e, kind="closed")
+        elif hand_walled(world, e):       # Fable's call D (FIX.833): the hand closes a face with no exit of its own: the wall stands whole, the way is a marker
+            e = dict(e, kind="closed", through=False, over_wall=True)
         if e.get("kind") == "closed":
             if e.get("through") or fc.in_air(faces_of(world, e)):
                 reason(e, "through_way" if e.get("through") else "fall_air")
@@ -940,6 +953,8 @@ def compose(world, edges):
                    "secondary": sec, "seed": seed_of(e["key"], kind)}
             if moved:
                 rec["moved"] = moved        # a hand line laid as its family's kind, and why (side_hand.fates())
+            if e.get("over_wall"):
+                rec["over_wall"] = True     # call D: a way crosses this hand-closed face; it is drawn as its marker
             if e.get("coarse_why"):
                 rec["handed"] = e["coarse_why"]
             if e.get("void"):

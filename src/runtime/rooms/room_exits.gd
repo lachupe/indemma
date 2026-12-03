@@ -133,6 +133,18 @@ static func marker_label(view: MapRoomView, text: String, point: Vector3, color:
 	parent.add_child(label)
 	return label
 
+## FIX.833 (Fable's calls A, D): the marker of a way the wall stands over (the bake's `over_wall`): the room it leads to by name after an arrow
+## that says "leads to", over the window, as every exit's words (marker_label()), kept with the view's exit labels. The one drawer of an exit's
+## marker; WayObject decides a way is one and calls it.
+const WAY_MARKER_COLOR: Color = Color("d0c9ae")
+
+static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
+	var named: String = str((catalogue.rooms[far] as Dictionary).get("name", far)) if catalogue != null and catalogue.rooms.has(far) else far
+	var label: Label3D = marker_label(view, "\u2192 " + (named if not named.is_empty() else "?"), point, WAY_MARKER_COLOR, parent)
+	if view != null:
+		view.exit_labels.append(label)
+	return label
+
 ## Where each way out of a room stands its marker, {direction: point in the view}, kept for every side and way built
 ## whether it has a marker or not (meta of the view): where third person shows the letter that walks it (ThirdPersonKeys).
 const EXIT_POINTS: StringName = &"exit_points"

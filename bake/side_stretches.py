@@ -237,3 +237,27 @@ def covered(rooms, by_key, pieces, key, share):
         if o is not None and o[0] == line:
             spans += cover(line[0], ps, lo, hi)
     return sum(b - a for a, b in merged(spans)) >= share * (hi - lo) - SHARE_SLACK * (hi - lo)
+
+def closed_lines(rooms, edges):
+    """{line: [(lo, hi, edge)]} of the closed sides with no exit (`edges`), by their line (line_of()): wall_over()'s index."""
+    out = {}
+    for e in edges:
+        ln = line_of(rooms, e)
+        if ln is not None:
+            out.setdefault(ln[0], []).append((ln[1], ln[2], e))
+    return out
+
+
+def wall_over(world, lines, e):
+    """The key of another room's closed side with no exit that stands on bent way `e`'s line where it is (FIX.833, Fable's call A: "a bent exit
+    opens its side only where no other room's closed face lies on that line; otherwise the wall wins and the exit is the marker"), on its
+    storey (side_small.storey_apart()); "" where none does."""
+    from bake import side_small as sm
+    ln = line_of(world["rooms"], e)
+    if ln is None:
+        return ""
+    mine = sm.rooms_of(e)
+    for lo, hi, other in lines.get(ln[0], ()):
+        if min(hi, ln[2]) - max(lo, ln[1]) > LEAST and not (sm.rooms_of(other) & mine) and not sm.storey_apart(world, e, other):
+            return other["key"]
+    return ""

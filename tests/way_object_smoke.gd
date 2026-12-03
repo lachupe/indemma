@@ -6,6 +6,7 @@ extends "res://tests/test_support.gd"
 # with a mesh or a collider is in the window, from either face; unknown (the face secret, the way found by neither room), the cover fills
 # the window across and up; found or not secret and shut, the leaf, drawn by the hinge face only; a model's row gets no WayObject. The user (2026-12-02): "The cover of
 # the secret should go away as soon as its discovered": finding from either room clears it at once, the same node, no room built again.
+# FIX.833: a bent exit's one-face row is drawn by its face; a way under another room's wall (SidePieces.over_wall) is its marker alone.
 # And on a built room (the looks need its view): a kit, slab, thicket and plug row each draws its look's pieces, not a plain board.
 #
 #   ./run.sh --headless --script tests/way_object_smoke.gd
@@ -103,6 +104,25 @@ func run() -> void:
 	doors.opened.clear()
 	doors.changed.emit()
 	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
+	# FIX.833 (Fable's calls A, D): a bent exit's own one-face row is drawn by its one face; under another room's wall it is its marker
+	# alone, the arrow naming the room it leads to: nothing with a mesh or a collider in the window, whatever the door's state.
+	var bent: Dictionary = (rows["3:north|4:south"] as Dictionary).duplicate(true)
+	bent["key"] = "3:north|"
+	(bent["faces"] as Dictionary).erase("b")
+	(bent["faces"]["a"] as Dictionary)["far"] = "4"
+	catalogue.rooms["4"]["name"] = "A Far Room"
+	var one: WayObject = WayObject.make(bent, "a")
+	check(one != null and WayObject.make(bent, "b") == null, "a one-face row: its one face draws it")
+	holder.add_child(one)
+	one.over_wall = "5:south|"
+	one.follow(catalogue, doors, catalogue.discovery)
+	var signs: Array[Node] = one.find_children("*", "Label3D", true, false)
+	var sign: Label3D = signs[0] as Label3D if not signs.is_empty() else null
+	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO and sign != null and sign.text.contains("A Far Room"),
+			"under another room's wall: RoomExits' marker alone, naming the far room (%s)" % (sign.text if sign != null else "no marker"))
+	doors.opened["S3:north"] = true
+	doors.changed.emit()
+	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
 	holder.free()
 	check_looks()
 	end_test(0)
