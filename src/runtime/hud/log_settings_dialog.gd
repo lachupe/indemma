@@ -9,7 +9,7 @@ extends PanelContainer
 # the Gags, labelled ones each a switch (they are `#gag` actions, FEAT.368: `#gag` lists them all); the Highlight groups
 # with their rules and hits; reload the rules, open their folder) and Transcript (room descriptions). Every change
 # applies at once; the console keeps its values (ConsolePanel.set_view_setting(), saved by its settings_changed), the
-# transcript filter its own (`changed` here, for map-loader.json), the Gags the rules files (actions.txt), the
+# transcript filter its own (`changed` here, for the user settings), the Gags the rules files (actions.txt), the
 # Highlight list its own (highlights-state.json). The registry's "Automatic commands in the Log" and "Room descriptions in the
 # transcript" (Settings/Log and Transcript) are the same values.
 #
@@ -19,7 +19,7 @@ extends PanelContainer
 # the menu, over the lower panels, followed on every layout), never covering the room info panel or the lower panels;
 # Escape (Close dialog: DialogStack) or its x closes it.
 
-## A setting the console does not keep changed (the transcript's descriptions): whoever keeps map-loader.json writes it.
+## A setting the console does not keep changed (the transcript's descriptions): the settings store (Settings) writes it.
 signal changed
 ## A line for the player (Reload's count), as the Log's menu said it.
 signal reported(text: String)
@@ -42,14 +42,14 @@ var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectS
 ## viewport.
 var region: Callable
 
-var title := HudStyle.label("Log & Transcript", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Log & Transcript", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
 ## The sections, one under another, each a heading and its rows; `column` is the one being filled.
 var rows := VBoxContainer.new()
 var column: VBoxContainer
 ## Each row's control by its key, for whoever reads or presses them (a test): "text_size", "log_ground",
-## "reader_alpha", "scrollback", "timestamps", "split_share", "auto", "auto:<source>", "echo_in_log", "gag:<label>",
+## "reader_alpha", "scrollback", "always_times", "split_share", "auto", "auto:<source>", "echo_in_log", "gag:<label>",
 ## "highlight:<group>", "reload", "folder", "descriptions".
 var controls: Dictionary[String, Control] = {}
 ## What the last action said (Reload's count).
@@ -135,7 +135,8 @@ func fill_both() -> void:
 	var lengths: Array = Array(ConsolePanel.SCROLLBACKS)
 	choice("scrollback", "Scrollback", lengths, lengths.map(func(lines: int) -> String: return "%d lines" % lines),
 		console.scrollback_lines)
-	check("timestamps", "Timestamps", console.timestamps, func(on: bool) -> void: console.set_view_setting("timestamps", on))
+	# FEAT.485: the times at the lines' left show while Alt is held; ticked, always.
+	check("always_times", "Always show times", console.always_times, func(on: bool) -> void: console.set_view_setting("always_times", on))
 	choice("split_share", "Split scrollback", Array(SHARES), Array(SHARE_NAMES), console.split_share)
 
 func fill_log() -> void:
@@ -197,7 +198,7 @@ func fill_gags(rules: CommandEngine) -> void:
 
 ## A list's groups as checks, each with its rules and hits.
 func groups(list: LineRuleList, kind: String, heading: String, none: String) -> void:
-	column.add_child(HudStyle.label(heading, HudStyle.TINY_SIZE, HudStyle.DIM))
+	column.add_child(HudStyle.label(heading, HudStyle.TINY_SIZE, &"text_dim"))
 	var names: PackedStringArray = list.groups()
 	for group: String in names:
 		var count: int = 0
@@ -208,7 +209,7 @@ func groups(list: LineRuleList, kind: String, heading: String, none: String) -> 
 		check("%s:%s" % [kind, group], "%s (%d, %d hits)" % [group if not group.is_empty() else "no group", count, hit],
 			list.group_on(group), func(on: bool) -> void: list.set_group_on(group, on), 1)
 	if names.is_empty():
-		var empty: Label = HudStyle.label(none, HudStyle.SMALL_SIZE, HudStyle.DIM)
+		var empty: Label = HudStyle.label(none, HudStyle.SMALL_SIZE, &"text_dim")
 		column.add_child(empty)
 
 ## Reload rules: both files read again, the count said (as the Log's menu said it).

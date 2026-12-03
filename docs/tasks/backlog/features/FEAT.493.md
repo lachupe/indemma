@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/theme-493-s2"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice
@@ -63,3 +65,47 @@ Implemented: nothing yet; ticket filed.
 Validation: none
 Next action: after FEAT.475 lands, slice 1 of THEME.md's migration (the Look owner and the census ratchet).
 Blockers / unverified: none
+
+Slice 1 (2026-12-03, branch feat/theme-493-s1): theme files and loader, THEME.md 5.5 slice 1; no visible change but the
+menu's name of today's palette, now "Claude". `data/ui/tokens.json` (every token, what it colours, the contrast floors
+of THEME.md 5.4 and their grounds, the colour-blind pairs), `data/ui/metrics.json` (type scale, gaps, radii, hits, rows,
+pads, as hud_style.gd holds them), `data/ui/themes/claude.json` (the former preset "charcoal", label "Claude",
+`exempt_floors: true`) and `classic.json` (also exempt: historical), value for value the presets' literals.
+`UiTheme` (src/runtime/hud/ui_theme.gd) reads `res://data/ui/themes/*.json` then `user://themes/*.json` (a user file
+that fails the schema is skipped; Hud writes one Log line each), resolves `extends`, and is the one writer of the Godot
+Theme (HudPalette's write and base-control code moved in, pads and radii from metrics.json). HudPalette keeps the
+chosen palette, overrides and settings; a kept "charcoal" finds "claude". `hud_palette_presets.gd` deleted.
+Facts row `ui.look`. Tests: tests/test_ui_theme_files.py (schema, extends, floors for non-exempt files, floors bite on
+synthetic palettes), tests/hud_palette_smoke.gd (each file's colours reach the HUD exactly; Claude's tokens equal the
+baked hud_theme.tres; metrics.json equals HudStyle's constants). Left for slice 2: HudStyle's fixed colour constants
+and `tint()`'s default-palette colour on a Button; for slice 4: the three new palettes, `ornament`/`rubric`, the
+"look" section of the settings store.
+Slice 1 checks: a throwaway probe compared origin/main's HudPalette (presets and theme writer) with UiTheme for both
+palettes: 64 tokens and 616 theme items each, 0 differences. assets/ui/hud_theme.tres (the project theme,
+project.godot gui/theme/custom, loaded before Hud applies the palette) was stale against main's own writer (67 items)
+and is refreshed with tools/hud_theme_bake.gd. tests/hud_palette_smoke.gd passes.
+
+Slice 2 (2026-12-03, branch feat/theme-493-s2): the helpers read the live palette, THEME.md 5.5 slice 2; no visible
+change under Claude, more controls follow a switch to Classic. hud_style.gd: panel() and soft_panel() take a token
+(or a Color the caller worked out) and an alpha; a token or an edge makes a `HudStyle.TokenBox`, a StyleBoxFlat that
+paints itself again at every change of the project theme. label() and help_label() take a token (tint()). tint() on
+a Button with a token other than `text` takes the live colour and follows theme_changed (was the default palette's).
+soft_button()'s copied grounds (a radius other than ROUND: bare_button, close_button, status_cell) follow the
+HudButton variation at every theme change (were fixed at build: the swap found them in some 25 files). ink()'s
+fallback and minimap.gd's ink() read the live palette (`UiTheme.live()`, the palette write() last put in the project
+theme), not the default. UiTheme's own boxes no longer come from HudStyle. 32 callers changed mechanically (constant
+to token in label(), panel(), soft_panel()). Ratchet `fixed_colour_constant` (tests/test_hud_style_contract.py, all of
+src/runtime; constant reads, bare reads inside hud_style.gd but the definitions, and default-palette lookups outside
+ui_theme.gd and hud_palette.gd): 346 before, 240 after, ceiling 240, 42 files. tests/hud_palette_smoke.gd's swap: the
+helpers alone, then the whole HUD with every window, claude -> classic -> claude; known stale files (STALE_KNOWN, for
+slice 3): console_panel, discovery_section, door_row, effects_strip (ink() once, no constant), info_bar, stats_bar,
+target_bar (ink() once). Left for slice 3: the 240 reads, vital_bar's trough and quick_strip's cells (recoloured or
+copied boxes, not mechanical), Color(DIM, a) labels in info_bar.
+
+Slice 3a (2026-12-03, branch feat/theme-493-s3a): hover_card, item_tooltip, thing_card, examine_popup read tokens, not
+HudStyle's constants (THEME.md 5.5 slice 3a); no visible change under Claude. HoverCard.add() and ItemTooltip.wrapped()
+take a token name (or a Color) for the words; the card lines carry tokens. examine_popup's labels use tint(); the
+tooltip's rule follows theme_changed; thing_card's marks use `MARK_TOKEN` (&"text_dim", via tint()) in place of
+MARK_COLOUR (thing_card_smoke reads the token's ink). Ratchet `fixed_colour_constant`: 240 before, 180 after, ceiling
+180. None of the four files was in STALE_KNOWN. Left: examine_popup's health trough, `HudStyle.DENSE.darkened(0.3)`
+(a darkened token: no exact token; not mechanical).

@@ -490,7 +490,7 @@ func in_the_game() -> void:
 	# FIX.776 T1: plain Examine leads unlit; a primary only for a keeper's role or a container's verb.
 	check(card.lead_verb() == -1 and card.button_of(&"examine").get_meta(HudStyle.ROLE, &"") != &"primary",
 		"a card whose first verb is Examine lights none")
-	check(card.buttons[3].get_theme_color("font_color") == ThingCard.MARK_COLOUR and card.buttons[0].get_theme_color("font_color") == HudStyle.TEXT,
+	check(card.buttons[3].get_theme_color("font_color") == HudStyle.ink(null, ThingCard.MARK_TOKEN) and card.buttons[0].get_theme_color("font_color") == HudStyle.TEXT,
 		"and the marks' row is the dimmer")
 	var taken: Rect2 = card.card.get_global_rect()
 	var subject: Rect2 = card.subject_rect()
@@ -749,10 +749,10 @@ func in_the_game() -> void:
 	await click_at(row_point(things, CHEST))
 	check(not card.up(), "nor a thing's")
 	await key(KEY_SHIFT, false)
-	app.input_controller._flee_held = true
+	app.input_controller._aiming = true
 	await click_at(row_point(people, ORC))
 	check(not card.up() and app.combat.targets.shown == ORC, "with Space held, none either")
-	app.input_controller._flee_held = false
+	app.input_controller._aiming = false
 	await click_at(row_point(people, ORC2))
 	check(card.up(), "let go, a click opens one")
 	app.camera_controller.set_large_map(true)

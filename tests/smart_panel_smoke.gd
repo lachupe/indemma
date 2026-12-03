@@ -367,7 +367,7 @@ func the_menu() -> void:
 		check(not app.hud.quick_actions_shown() and not app.hud.smart.wanted and not app.hud.band_panel_shown(),
 			"View › Quick actions unticked: nothing is ranked, and the panel on the band did not come instead")
 		app.hud.set_band_panel_shown(true)
-		check(app.hud.smart.band and app.hud.smart.wanted and not app.saved_settings().has("band_panel"),
+		check(app.hud.smart.band and app.hud.smart.wanted and not app.settings.saved().has("band_panel"),
 			"the panel on the band is asked for by set_band_panel_shown() alone, and is not kept")
 		entry.action.call()
 		app.hud.set_band_panel_shown(false)

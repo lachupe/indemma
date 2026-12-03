@@ -168,9 +168,9 @@ func run() -> void:
 		check(lines.has_area() and log_ground.size.y <= (row_top - lines.position.y) + HudCorners.LOG_TOP + 0.5
 			and row_top - lines.end.y <= ROW_GAP, "%s: the log's ground is as tall as its lines + %d: %s over %s" % [said, HudCorners.LOG_TOP, log_ground, lines])
 		# (e) Contrast over daylight sand, in each palette.
-		for which: StringName in HudPalette.presets():
-			var text: Color = HudPalette.preset_colour(which, &"text")
-			var ground_colour: Color = HudPalette.preset_colour(which, &"surface_corner")
+		for which: StringName in UiTheme.names():
+			var text: Color = UiTheme.colour(which, &"text")
+			var ground_colour: Color = UiTheme.colour(which, &"surface_corner")
 			for ground: Dictionary in grounds.shown:
 				var name: StringName = ground["name"]
 				var corner: Vector2 = ground["corner"]
@@ -189,15 +189,15 @@ func run() -> void:
 				check(at_far >= 4.5, "%s %s: text reads 4.5:1 at the %s ground's farthest words %s: %.2f" % [said, which, name, far, at_far])
 			# The flat grounds: a group card's state word (dim) on GROUP_ALPHA, the Target/Door line's dim names on its pill,
 			# the fight line's words on its pill.
-			var surface: Color = HudPalette.preset_colour(which, &"surface_corner")
-			var dim_word: Color = HudPalette.preset_colour(which, &"text_dim")
+			var surface: Color = UiTheme.colour(which, &"surface_corner")
+			var dim_word: Color = UiTheme.colour(which, &"text_dim")
 			for flat: Array in [["a group card's state word", dim_word, HudFade.GROUP_ALPHA], ["the Target line's name", dim_word,
 					HudFade.TARGET_PILL_ALPHA], ["the fight line's words", text, HudFade.FIGHT_PILL_ALPHA]]:
 				var reads_flat: float = contrast(flat[1], over_sand(surface, float(flat[2])))
 				figures.append("%s %s %s: %.1f" % [said, which, flat[0], reads_flat])
 				check(reads_flat >= 4.5, "%s %s: %s reads 4.5:1 on its ground: %.2f" % [said, which, flat[0], reads_flat])
 			# text_dim only where it reaches 4.5: every dim word standing on a ground.
-			var dim: Color = HudPalette.preset_colour(which, &"text_dim")
+			var dim: Color = UiTheme.colour(which, &"text_dim")
 			for block: Control in [hud.frame, hud.info, console, hud.stats, hud.mode_row, hud.system]:
 				for node: Node in block.find_children("*", "Label", true, false):
 					var label := node as Label
@@ -211,7 +211,7 @@ func run() -> void:
 					var alpha: float = grounds.alpha_at(point)
 					if alpha <= 0.0 or in_centre(grounds, point):
 						continue
-					var reads: float = contrast(dim, over_sand(HudPalette.preset_colour(which, &"surface_corner"), alpha))
+					var reads: float = contrast(dim, over_sand(UiTheme.colour(which, &"surface_corner"), alpha))
 					check(reads >= 4.5, "%s %s: the dim words \"%s\" reach 4.5:1 on their ground: %.2f" % [said, which, label.text, reads])
 	for line: String in figures:
 		print("  ", line)

@@ -54,7 +54,7 @@ HAND_COMMENT = [
     'The user\'s lines of closed sides (FEAT.91 package 17, the user 2026-10-25: "I will sometimes give my opinion on '
     'what this or the other line (a set of neighbouring sides) should be ... And this should then be prefered"). '
     'Read by tools/side_kinds.py: the strongest evidence, above a room\'s own words; a line\'s sides are one run.',
-    'lines: {"<name>": {"kind": one of tools/side_kinds.py KINDS, "sides": ["<map room id> <north|east|south|west>", '
+    'lines: {"<name>": {"kind": one of bake/side_hand.py HAND_KINDS, "sides": ["<map room id> <north|east|south|west>", '
     '...], "origin": "hand", "evidence": who said it, when, their words}}. Write with tools/side_kinds.py --add-line.',
 ]
 WORLD = os.path.join(rr.ROOT, 'data', 'world')
@@ -592,9 +592,11 @@ def refuse_parapet(mm, name, sides, bridges):
 
 
 def add_line(path, name, kind, sides, evidence):
-    """Write one hand line into the layer at `path` (replacing a line of that name)."""
-    if kind not in KINDS:
-        raise ValueError('not a side kind: %s (%s)' % (kind, ', '.join(KINDS)))
+    """Write one hand line into the layer at `path` (replacing a line of that name). Only a kind the bake lays (bake/side_hand.py HAND_KINDS): a
+    line of another kind (`mist`, a word's barrier) was dropped by the bake without a word (2026-12-03)."""
+    from bake.side_hand import HAND_KINDS
+    if kind not in HAND_KINDS:
+        raise ValueError('not a kind the bake lays on a side: %s (%s)' % (kind, ', '.join(sorted(HAND_KINDS))))
     data = {'_comment': HAND_COMMENT, 'lines': {}}
     if os.path.exists(path):
         with open(path, encoding='utf-8') as f:

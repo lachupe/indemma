@@ -1,0 +1,110 @@
+{
+ "name": "fix834-layout-2",
+ "who": "Fix.834 worker, Fable call A 2026-12-03",
+ "rooms": [
+  {
+   "room": "map:1602",
+   "frame": "space:elven-village-2",
+   "at": [
+    101.0,
+    -82.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Council Room (1602), behind the hidden door north of the Elven Village's west end (1591), stood two cells north of 1591 with the Warrior Barracks (1601) between, so the way 1591 north ran across 1601's south wall, which has no exit (over_ways 1601:south over 1591:north|1602:south). Both rooms need the one cell north of 1591 and west of the Guards' Room (1598): the Council Room takes its south half (y -82.5..-82), its south side on 1591's north side with no room between; its only way, south into 1591, kept. Undo: drop this line."
+  },
+  {
+   "room": "map:1601",
+   "frame": "space:elven-village-2",
+   "at": [
+    101.0,
+    -81.75,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Warrior Barracks (1601) in the north half of the cell north of the Elven Village's west end (y -82..-81.5), over the Council Room (1602, the line above): its only way, east into the Guards' Room (1598), meets 1598's west side (y -82..-81.5); its south wall now stands between it and 1602, on no way. Undo: drop this line."
+  },
+  {
+   "room": "map:21428",
+   "frame": "space:parlour",
+   "at": [
+    378.75,
+    -183.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Parlour (21429), behind the door south of A Small Square (21424), stood a cell south-east of the square (corner to corner) with the Kitchen (21428) right under the square, so the way 21424 south ran across the Kitchen's north wall, which has no exit (over_ways 21428:north over 21424:south|21429:north). The house keeps its two cells between the Hunter's Lodge (21426, west) and nothing east; the Kitchen takes their west half cell (x 379.5..380), its only way, east into the Parlour, kept. Undo: drop this line."
+  },
+  {
+   "room": "map:21429",
+   "frame": "space:parlour",
+   "at": [
+    379.75,
+    -183.0,
+    0
+   ],
+   "size": [
+    1.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Parlour (21429) east of the Kitchen (21428, the line above) over the rest of the house's two cells (x 380..381.5): its door north now meets 21424's south side (x 380..380.5) with no room's closed side between, its way west meets the Kitchen, and the Bedroom (21430, its way up) still stands over it; the Shabby Stone Well (21425, no way south) keeps a closed side over its east part. Undo: drop this line."
+  },
+  {
+   "room": "map:108515",
+   "frame": "space:fornost-erain",
+   "at": [
+    221.75,
+    -9.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the hidden door west of Wall Street (3879) into A Hunting Lodge (18858, a legend home drawn only as a door, taking no cell) opened onto the Herb Shop's (108515) east wall, which has no exit (over_ways 108515:east over 3879:west). The Herb Shop drawn half a cell wide in the west half of its cell (x 221.5..222): its only way, north into At the Well (3890), kept; the lodge's door now opens onto the free half cell behind Wall Street, the Herb Shop's east wall half a cell from it. Undo: drop this line."
+  },
+  {
+   "room": "map:112185",
+   "frame": "space:nether-route",
+   "at": [
+    612.25,
+    -60.0,
+    -2
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Fungal Cavern's (112162) door east out of the Nether Route to the Lumbering Oaks (112161) opened onto the Bat Trainer's Cave's (112185) west wall, which has no exit (over_ways 112185:west over 112162:east). The Bat Trainer's Cave drawn half a cell wide in the east half of its cell (x 612..612.5): still over the Irregular, Malodorous Corridor (112184, its way down) and north of the Spacious Cage (112186, its way south); the door east of 112162 now opens onto the free half cell, the cave's west wall half a cell from it. Undo: drop this line."
+  }
+ ],
+ "watch": [
+  1591,
+  1592,
+  1594,
+  1598,
+  1599,
+  1587,
+  21424,
+  21425,
+  21426,
+  21430,
+  3879,
+  3890,
+  3926,
+  3888,
+  112162,
+  112184,
+  112186,
+  112166
+ ]
+}

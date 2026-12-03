@@ -7,7 +7,7 @@ import hashlib
 import heapq
 
 from bake import landform_field, solver, water_rules
-from bake.area_solve import solve_area
+from bake.area_solve import drops_across, solve_area
 from bake.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.readings import area_reading_facts, order_states, reading_pass
 from bake.room_graph import RoomGraph
@@ -692,7 +692,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                        "rooms": len(ids), "md5": table.hexdigest(), "outside": {"rooms": count, "md5": outside.hexdigest()}}
     forms = {i: {"landform": form, "hill_lift": round(hill_lift.get(i, 0.0), 3)} for i, form in landform_field.side_forms(land).items() if i in height}
     return height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
-                                        "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids))}
+                                        "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
+                                        "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids))}
 
 
 # How far a footprint's level may stand off the land the rooms shape without it before it is seated on that land instead

@@ -22,6 +22,10 @@ const OFF_MOST: float = 1.0
 const FACING_MOST: float = 20.0
 ## A foot of rock, or a base over the room's floor, higher than this (units) is a spike (bake/building_fronts.py FILL_MOST: the face).
 const SPIKE_MOST: float = 3.1
+## Land under a model's box (its inner 5 x 5 samples) higher than this over its base stands IN the model: a front the bake MOVED (no seat
+## laid, ADR 0216) is never drawn inside the land (FIX.797, 7816 E: the Ruined_Cabin's body in a face 13 over its floor; the bake's
+## building_fronts.FACE_KEEP 1.0, and half a unit for the samples at the box's edge).
+const BURIED_MOST: float = 1.5
 
 func _initialize() -> void:
 	var map_path: String = HeadlessWorld.require()
@@ -77,6 +81,8 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		else:
 			row.merge(front_of(made, shown, layout, room, dir))
 			var stood: Variant = shown.get_meta(&"front_stand", {})
+			if stood is Dictionary and (stood as Dictionary).has("moved"):
+				row["moved"] = true
 			if stood is Dictionary and bool((stood as Dictionary).get("inside", false)):
 				row["inside"] = true
 				row["depth"] = float((stood as Dictionary)["depth"])
@@ -87,7 +93,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				row["off"] = float(row["off"]) - float(row["gap"])
 		made.free()
 		rows.append(row)
-	var counts: Dictionary = {"fronts": rows.size(), "off_line": 0, "inside": 0, "turned": 0, "spikes": 0, "no_gate": 0, "by_piece": {}}
+	var counts: Dictionary = {"fronts": rows.size(), "off_line": 0, "inside": 0, "turned": 0, "spikes": 0, "no_gate": 0, "buried_moved": 0, "by_piece": {}}
 	for row: Dictionary in rows:
 		var by: Array = (counts["by_piece"] as Dictionary).get(row["piece"], [0, 0, 0])
 		by[0] += 1
@@ -105,6 +111,8 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		counts["turned"] += int(turned)
 		counts["spikes"] += int(spike)
 		counts["no_gate"] += int(row["piece"] == "town" and not bool(row.get("gate", false)))
+		row["buried"] = float(row.get("land_over_base", 0.0)) > BURIED_MOST
+		counts["buried_moved"] += int(bool(row["buried"]) and bool(row.get("moved", false)))
 		by[1] += int(off or turned)
 		by[2] += int(spike)
 		counts["by_piece"][row["piece"]] = by
@@ -129,8 +137,14 @@ static func front_of(made: LocalSpaceRoot, icon: PortalIcon, layout: MapLayout, 
 		bottom = minf(bottom, (placed * box.get_endpoint(corner)).y)
 	var footing: Dictionary = icon.get_meta("footing", {})
 	var back: Vector3 = placed * Vector3(box.get_center().x, box.position.y, box.end.z)
+	# the land under the box's inner samples over its base: a model drawn inside a face (the window's frame is the world's, origin zero)
+	var over_base: float = -INF
+	for i: int in range(5):
+		for k: int in range(5):
+			var at: Vector3 = placed * Vector3(lerpf(box.position.x, box.end.x, 0.1 + 0.2 * i), box.position.y, lerpf(box.position.z, box.end.z, 0.1 + 0.2 * k))
+			over_base = maxf(over_base, layout.ground.at_local(Vector2(at.x, at.z), Vector3i.ZERO) - bottom)
 	return {"off": snappedf((front - line).dot(normal), 0.01), "back_off": snappedf((back - line).dot(normal), 0.01), "aside": snappedf((front - line).dot(tangent), 0.01),
 		"half": snappedf(half.y if dir in ["east", "west"] else half.x, 0.01),
 		"facing_error": snappedf(rad_to_deg(door.normalized().angle_to(-normal)), 0.1) if door.length() > 0.001 else 180.0,
-		"foot": snappedf(float(footing.get("foot", 0.0)), 0.01), "base_over_floor": snappedf(bottom - placed_room.origin.y, 0.01),
+		"foot": snappedf(float(footing.get("foot", 0.0)), 0.01), "land_over_base": snappedf(over_base, 0.01), "base_over_floor": snappedf(bottom - placed_room.origin.y, 0.01),
 		"size": [snappedf(box.size.x, 0.1), snappedf(box.size.y, 0.1), snappedf(box.size.z, 0.1)]}

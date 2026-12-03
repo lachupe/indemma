@@ -1,13 +1,15 @@
 ---
 id: "FEAT.475"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "749bf731cf5f 2026-12-03"
+stage: "shots"
 branch: "feat/ux-a-foundations"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.475 — UI foundations: UI scale, one highlight, tooltips that name, list rows, size classes (UX review slice A)

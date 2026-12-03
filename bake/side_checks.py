@@ -214,7 +214,7 @@ def entrance_off(uc, width, length, ent, rooms, cell):
 # its line, in the room's frame and storey, at the room's floor, and is shown to a body in that room; an unproven hold is laid instead.
 
 HOLDERS = ("model", "twin")     # the held reasons that name another drawer of the side (all other reasons state why nothing stands: a fall, open)
-SPAN_HOLDERS = ("icon", "gem")  # T4: the held reasons whose drawer is a model on the land, proven by the spans it stands on (holds_cover(); bake/side_takers.py)
+SPAN_HOLDERS = ("icon", "gem", "mouth")  # T4: the held reasons whose drawer is a model or a cave mouth's land, proven by the spans it stands on (holds_cover(); bake/side_takers.py; FIX.799 side_small.mouth_hold())
 TAKEN_OFF = ("building", "storey", "portal")    # side_small.model_rooms() kinds whose model the client takes off with the body inside (MapRoof.take_off())
 COVER_MOST = 0.6            # share of a side's length its closers cover, at least, for the side to read closed
 ACROSS = 2.5                # units off the side's line a closing piece may stand (a course set in, a wall's thickness)

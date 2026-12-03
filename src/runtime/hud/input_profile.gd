@@ -49,6 +49,8 @@ var aliases: Dictionary[String, String] = {}
 ## InputBindings.key_of() -> command; "" is an input this layer leaves unbound.
 var bindings: Dictionary[String, String] = {}
 var vars: Dictionary[String, String] = {}
+## `#list NAME=options` (FEAT.478): name -> the options as written; slice 2's `#cycle` reads them. Kept with the bindings.
+var lists: Dictionary[String, String] = {}
 ## Label -> Command, in the order the buttons stand.
 var buttons: Dictionary[String, String] = {}
 ## Label -> the icon its button shows (an AliasButtons.ICONS name); a button with none is not here.
@@ -105,6 +107,7 @@ func clear() -> void:
 	aliases.clear()
 	bindings.clear()
 	vars.clear()
+	lists.clear()
 	buttons.clear()
 	button_icons.clear()
 	actions.clear()
@@ -197,6 +200,11 @@ func define(line: String) -> String:
 			if assignment.size() < 2 or not CommandEngine.valid_name(assignment[0]):
 				return "#var wants name=value"
 			vars[assignment[0]] = assignment[1]
+		"list":
+			# FEAT.478 slice 2 gives a list its use (`#cycle`); kept now so that the line is not refused.
+			if assignment.size() < 2 or not CommandEngine.valid_name(assignment[0].strip_edges()):
+				return "#list wants name=option, option ..."
+			lists[assignment[0].strip_edges()] = assignment[1].strip_edges()
 		"bind":
 			if assignment.size() < 2:
 				return "#bind wants input=command"
@@ -237,6 +245,8 @@ func _entries_text(kind: String) -> String:
 		"bindings":
 			for key: String in bindings:
 				lines.append("#bind %s=%s" % [InputBindings.shown_key(key), bindings[key]])
+			for named: String in lists:
+				lines.append("#list %s=%s" % [named, lists[named]])
 		"actions":
 			for key: String in actions:
 				lines.append(action_line(actions[key]))

@@ -84,7 +84,7 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	where.box = box
 	var water: float = door_floor(root, origin) if icon.has_meta(CaveMouth.WATER) else NAN
 	if not is_nan(water):
-		# The free rock in a room of water (CaveMouth.stands_in_water()): its sill (its base, MouthFrame.FLOOR_CLIP) KNOB_SINK under the
+		# The rock at the water (CaveMouth.look_of() BANK): its sill (its base, MouthFrame.FLOOR_CLIP) KNOB_SINK under the
 		# room's floor, which is its water's surface (GroundHeight.baked_floor(): a room of water stands at its reach's level), so the
 		# opening sits at the waterline; sunk only, no foot of rock (one showed through the water as a pale slab, 116953 W, 15674 E).
 		# (its bounds reach under the sill to the wet rock it stands on, BankMouth.UNDER: that rock goes under the water, the base stays)
@@ -464,7 +464,8 @@ static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 		var mouth: Vector3 = icon.transform * Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
 		front = mouth.z
 		middle = mouth.x
-	var inside: bool = bool(record.get("inside", false))
+	# a mouth before a town's footprint (CaveMouth.look_of() `clear`) stands as an inside piece: its back on the line, clear of the roofs
+	var inside: bool = bool(record.get("inside", false)) or icon.has_meta(CaveMouth.CLEAR)
 	# inside: only toward the line; a piece deeper than its spot (a hut under its eaves) already stands with its back past it
 	var move := Vector3(line.x - middle, 0.0, maxf(line.z - SIDE_BACK - box.end.z, 0.0) if inside else (line.z - front))
 	if icon.kind == PortalIcon.WAYMARK:
@@ -531,7 +532,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 		return false
 	var layout: MapLayout = root.catalogue.layout
 	var placed: Transform3D = root.transform * icon.transform
-	# Across the opening: a dressed model's stands `aside` along the front (CaveMouth.dress(), its meta), not at the footprint's middle, which
+	# Across the opening: a dressed model's stands `aside` along the front (DressedMouth.dress(), its meta), not at the footprint's middle, which
 	# on a footprint of two cells is a cell along the side from the room (5800: read 8 off, where the knoll the bake raised was not).
 	var mid: float = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
 	var rise := func(z: float) -> Vector2:
@@ -564,7 +565,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 				dressed = false
 				icon.earthen = false
 				icon.remove_meta("mouth_front")
-			if not dressed: icon.build_inset(look, CaveMouth.inset_leaf_of(root.catalogue, root.record, root.icon.way_in(), root.overlay), mouth != "hump",
+			if not dressed: icon.build_inset(look, mouth != "hump",
 					CaveMouth.crawl_of(root.catalogue, record, way), CaveMouth.frame_of(root.catalogue, record, way))
 			var across: float = float(icon.get_meta(CaveMouth.MIDDLE, 0.0))
 			var ahead: float = at_side.z + seat.x + CaveMouth.SEAT_FRONT - (front if dressed else 0.0)
@@ -587,7 +588,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 		icon.position += icon.transform.basis * Vector3(0.0, 0.0, stand - front)
 		return false
 	# CaveMouth's keeps its own model: its front, not the origin (the inset's front), meets the foot.
-	if not dressed: icon.build_inset(look, CaveMouth.inset_leaf_of(root.catalogue, root.record, root.icon.way_in(), root.overlay))
+	if not dressed: icon.build_inset(look)
 	icon.position += icon.transform.basis * Vector3(0.0, 0.0, foot + (DRESSED_INTO - front if dressed else INSET_INTO))
 	icon.set_meta("inset", foot)
 	return true

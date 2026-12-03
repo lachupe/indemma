@@ -83,6 +83,27 @@ class JobsWait(unittest.TestCase):
         code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=1", "again")
         self.assertEqual(code, 124, said)
 
+    def test_an_argument_with_a_space_reaches_the_job_whole_and_the_record_says_so(self):
+        """FIX.856: `--session "Release train"` must arrive as one argument, and the record and the log must show it so."""
+        script = self.tmp / "args.sh"
+        script.write_text('#!/usr/bin/env bash\nfor a in "$@"; do echo "ARG<$a>"; done\nexit 5\n')
+        script.chmod(0o755)
+        self.tool("job.sh", "start", "spaced", "--", str(script), "--session", "Release train", "--gate")
+        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=20", "spaced")
+        self.assertEqual(code, 1, said)
+        log = (self.tmp / "spaced.log").read_text()
+        self.assertEqual([line for line in log.splitlines() if line.startswith("ARG<")],
+                         ["ARG<--session>", "ARG<Release train>", "ARG<--gate>"])
+        self.assertIn("--session Release\\ train --gate", (self.tmp / "spaced.job").read_text())
+
+    def test_a_job_that_dies_at_once_without_output_leaves_its_end_in_the_log(self):
+        """FIX.856: a command refused in 0 s with nothing on stdout or stderr still leaves a line: its code and command."""
+        self.tool("job.sh", "start", "silent", "--", "sh", "-c", "exit 5")
+        self.tool("wait_for.sh", "--poll=1", "--timeout=20", "silent")
+        log = (self.tmp / "silent.log").read_text()
+        self.assertIn("silent ended with exit 5", log)
+        self.assertIn("sh -c exit\\ 5", log)
+
     def test_no_tool_waits_with_pgrep_f(self):
         """wait_gone.sh is the one place a command-line match is allowed (it leaves its own chain out)."""
         found = []

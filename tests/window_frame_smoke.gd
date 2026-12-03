@@ -72,7 +72,7 @@ func run() -> void:
 		WindowPlace.popup(dialog)
 		await process_frame
 		check(dialog.get_ok_button().get_meta(HudStyle.ROLE, &"") == &"primary"
-			and dialog.get_ok_button().theme_type_variation == HudPalette.PRIMARY_VARIATION,
+			and dialog.get_ok_button().theme_type_variation == UiTheme.PRIMARY_VARIATION,
 			"%s: its OK, the agreeable choice, takes the default mark as WindowPlace.popup() opens it" % dialog.get_class())
 		dialog.free()
 	if not failed:
@@ -197,4 +197,4 @@ func check_foot(id: String, foot: HBoxContainer) -> void:
 	if primary_at >= 0:
 		check(primary_at == buttons.size() - 1, "%s: the primary is rightmost: %s" % [id, buttons[primary_at].text])
 		check(dismiss_at < primary_at, "%s: the dismiss stands left of the primary" % id)
-		check(buttons[primary_at].theme_type_variation == HudPalette.PRIMARY_VARIATION, "%s: the primary has the focus edge" % id)
+		check(buttons[primary_at].theme_type_variation == UiTheme.PRIMARY_VARIATION, "%s: the primary has the focus edge" % id)

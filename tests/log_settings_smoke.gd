@@ -4,9 +4,10 @@ extends "res://tests/test_support.gd"
 # FEAT.57, the Log & Transcript settings, on the world scene with a link that records what would be sent:
 # - the gear at the far left of the prompt line (before the mode letters) opens the Settings window on its Log and
 #   Transcript tab, which is the dialog (FEAT.59), beside the room info panel and never over it; every setting is a
-#   row; changes apply at once and go to map-loader.json's settings ("log_view"), taken back by restore_hud(); the
+#   row; changes apply at once and go to the user settings ("log_view"), taken back by its section (Settings, "log"); the
 #   registry's "Automatic commands in the Log" and "Room descriptions in the transcript" show and set the same values;
-# - timestamps: off as shipped; switched on, every line shows HH:MM:SS, the older ones too;
+# - always show times (FEAT.485): off as shipped; ticked, the time gutter shows every line's HH:MM:SS at its left, the
+#   older ones too, and the lines' text carries none;
 # - the player's own commands in the Log: off as shipped; switched on, the earlier ones show too;
 # - text size, scrollback length, the split's share apply at once;
 # - a Log line's right-click menu has Gag, Highlight, Rank only, and nothing off a line;
@@ -87,7 +88,7 @@ func gear_and_dialog() -> void:
 	var hp: Rect2 = app.hud.frame.get_global_rect()
 	check(not app.hud.frame.visible or not window.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [window.get_global_rect(), hp])
-	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "timestamps", "split_share", "auto",
+	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
 			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	# FEAT.432: Gags and Highlights one section, its heading with their counts, the rules files' buttons in it.
@@ -108,11 +109,11 @@ func gear_and_dialog() -> void:
 	check(DialogStack.top(app.get_tree()) == window, "it is the top-most dialog Escape closes")
 
 	# Defaults, as shipped.
-	var settings: Dictionary = app.saved_settings().get("log_view", {})
-	check(settings.get("timestamps") == false and settings.get("echo_in_log") == false and int(settings.get("text_size")) == ConsolePanel.TEXT_SIZE
+	var settings: Dictionary = app.settings.saved().get("log_view", {})
+	check(settings.get("always_times") == false and settings.get("echo_in_log") == false and int(settings.get("text_size")) == ConsolePanel.TEXT_SIZE
 		and int(settings.get("scrollback")) == ConsolePanel.SCROLLBACK_LINES and is_equal_approx(float(settings.get("split_share")), 2.0 / 3.0)
 		and is_equal_approx(float(settings.get("log_ground")), HudFade.LOG_ALPHA) and is_equal_approx(float(settings.get("reader_alpha")), HudFade.READER_ALPHA),
-		"map-loader.json's log_view, as shipped: %s" % [settings])
+		"the user settings' log_view, as shipped: %s" % [settings])
 
 	# Changes apply at once and are kept.
 	var size_picker := dialog.controls["text_size"] as OptionButton
@@ -133,15 +134,15 @@ func gear_and_dialog() -> void:
 	share.select(2)
 	share.item_selected.emit(2)
 	check(is_equal_approx(console.split_share, 0.75), "the split's share too")
-	var kept: Dictionary = app.saved_settings()["log_view"]
+	var kept: Dictionary = app.settings.saved()["log_view"]
 	check(int(kept["text_size"]) == 13 and int(kept["scrollback"]) == ConsolePanel.SCROLLBACKS[0] and is_equal_approx(float(kept["split_share"]), 0.75),
-		"kept in map-loader.json's settings: %s" % [kept])
-	app.restore_hud({})
+		"kept in the user settings: %s" % [kept])
+	app.settings.restore_one(&"log", {})
 	check(console.text_size == ConsolePanel.TEXT_SIZE and console.scrollback_lines == ConsolePanel.SCROLLBACK_LINES, "no setting is the shipped values")
-	app.restore_hud(JSON.parse_string(JSON.stringify({"log_view": kept})))
+	app.settings.restore_one(&"log", JSON.parse_string(JSON.stringify({"log_view": kept})))
 	check(console.view_settings() == kept or JSON.stringify(console.view_settings()) == JSON.stringify(kept),
 		"taken back from the file: %s" % [console.view_settings()])
-	app.restore_hud({})
+	app.settings.restore_one(&"log", {})
 
 	# The registry's entries show and set the same values.
 	var registry: MenuRegistry = app.hud.menu.registry
@@ -153,7 +154,7 @@ func gear_and_dialog() -> void:
 	var filter: TranscriptFilter = app.session_controller.transcript
 	var was: bool = filter.shown
 	(dialog.controls["descriptions"] as CheckBox).button_pressed = not was
-	check(filter.shown == not was and app.saved_settings().get("transcript_descriptions") == (not was),
+	check(filter.shown == not was and app.settings.saved().get("transcript_descriptions") == (not was),
 		"Room descriptions in the dialog sets the transcript's switch, kept in the settings")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown == was, "and the registry's entry sets it back")
 	console.gear.pressed.emit()
@@ -197,18 +198,18 @@ func timestamps_and_echo() -> void:
 	console.clock = func() -> float: return 1760000000.0
 	console.write("An old line of MUME's.\n")
 	await settle(2)
-	check(stamp.search(shown_text(console.transcript)) == null, "no timestamps as shipped")
-	console.set_view_setting("timestamps", true)
+	check(stamp.search(shown_text(console.transcript)) == null and not console.gutter.visible, "no times as shipped")
+	console.set_view_setting("always_times", true)
 	await settle(2)
-	var expected: String = console.clock_text(1760000000.0)
-	check(shown_text(console.transcript).contains(expected + " An old line of MUME's."), "switched on, an older line shows its time: %s" % shown_text(console.transcript).right(120))
+	check(console.gutter.visible and drawn_times().has(1760000000.0), "ticked, an older line shows its time: %s" % [drawn_times()])
 	console.clock = func() -> float: return 1760000005.0
 	console.write("A new line.\n")
 	await settle(2)
-	check(shown_text(console.transcript).contains(console.clock_text(1760000005.0) + " A new line."), "and a new line its own")
-	console.set_view_setting("timestamps", false)
-	await settle(2)
-	check(stamp.search(shown_text(console.transcript)) == null, "switched off, none")
+	check(drawn_times().has(1760000005.0), "and a new line its own")
+	check(stamp.search(shown_text(console.transcript)) == null, "the lines' text carries no time")
+	console.set_view_setting("always_times", false)
+	await create_timer(TimeGutter.BLEND + 0.1).timeout
+	check(not console.gutter.visible, "switched off, none")
 	console.clock = func() -> float: return Time.get_unix_time_from_system()
 
 	# The player's own commands in the Log: off as shipped, the earlier ones shown once on.
@@ -221,6 +222,13 @@ func timestamps_and_echo() -> void:
 	check(shown_text(console.transcript).contains("> look at the old oak"), "switched on, the earlier command shows in the Log")
 	console.set_view_setting("echo_in_log", false)
 	await settle(1)
+
+## The times the gutter draws now.
+func drawn_times() -> Array[float]:
+	var out: Array[float] = []
+	for row: Dictionary in console.gutter.rows():
+		out.append(float(row["time"]))
+	return out
 
 func line_menu() -> void:
 	var menu: LogMenu = app.session_controller.log_menu

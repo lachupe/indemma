@@ -136,6 +136,10 @@ var group_shown: bool = true
 ## (KeyHints): buttons carry no key labels of their own.
 var hints := KeyHints.new()
 var hints_layer := CanvasLayer.new()
+## What a held key shows (Peeks, FEAT.478; `#peek NAME`): the key hints are its first row.
+var peeks := Peeks.new()
+## The strip a held `#cycle` shows (KeyCycles, FEAT.478), over everything as the hints are.
+var cycle_strip := CycleStrip.new()
 ## The one resolver of every key and click (InputBindings, FEAT.365): which command a key is, which key a command is on.
 ## Laid by MainMenu.load_key_layers(); as shipped until then.
 var bindings: InputBindings = InputBindings.as_shipped()
@@ -207,7 +211,7 @@ var session_open: Callable
 ## View › HUD panels (set_panels_shown()): the log and command line, the twelve cells, the figures and modes, the
 ## ongoing states and the system strip stand whether or not a character is in the game -- the user, 2026-10-10: "Do
 ## show skills, log window, stat window, buttons etc. There should be a way to disable all in menu, but default is
-## as in the game." -- until this switch is unticked. Kept in map-loader.json under its own key ("hud_panels"), so no
+## as in the game." -- until this switch is unticked. Kept in the user settings under its own key ("hud_panels"), so no
 ## setting saved by an older HUD can hide them. Unticked, the log stands only while it is typed into, opened up (F2,
 ## Ctrl+T) or for NOTICE_SECONDS after a notice ("Hide telnet window offline", the user, 2026-09-30, now the
 ## switch's work), and the rest not at all.
@@ -381,6 +385,13 @@ func _ready() -> void:
 	add_child(hints_layer)
 	hints_layer.add_child(hints)
 	hints.scope = self
+	add_child(peeks)
+	peeks.add(hints.peek())
+	# FEAT.485: the times at the Transcript's and the Log's lines, in Alt's reveal before the hints.
+	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
+	hints_layer.add_child(cycle_strip)
+	cycle_strip.follow(bindings.cycles)
+	stats.own_cycles(bindings.cycles)
 	# The frame first, so that everything added to the layer later draws over it: the transcript,
 	# the room panel and the left and side panels (the editor).
 	mode_row = stats.split_modes()
@@ -459,6 +470,11 @@ func bind_clock(clock: WorldClock) -> void:
 ## Takes in the transcript and the side panels, which are built by their owners.
 func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	console = transcript
+	# The view `#cycle view` steps through (KeyCycles, FEAT.478): the world, or the opened-up log (FEAT.481 adds the
+	# Transcript mode as one more option), applied by `#mode`; its strip by the log.
+	bindings.cycles.own("view", func() -> String: return "log" if console.expanded else "world",
+		func(option: String) -> String: return "#mode " + option,
+		func() -> Rect2: return console.get_global_rect() if console.is_visible_in_tree() else Rect2())
 	# Escape dismisses foreground Details before taking the caret away from the command line.
 	console.dismiss_foreground = info.details.dismiss
 	for panel: Control in panels:
@@ -506,6 +522,36 @@ func bind_console(session: Callable) -> void:
 ## Whether the transcript and command line should stand now.
 func console_wanted() -> bool:
 	return console != null and (gate.transcript_for_login or panels_shown or console.expanded or console.input.has_focus() or notice_left > 0.0)
+
+## The HUD's section of the user settings (Settings, section "hud"): how far the window along the bottom and the room's
+## and log's sides were dragged, the interface's scale, the palette, and the View menu's ticks that are kept.
+func settings() -> Dictionary:
+	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
+		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
+		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown}
+
+## Takes the section back; a missing key gives what ships. "quick_actions" (before FEAT.60) is the old key: read by nobody,
+## dropped at the next save.
+func restore_settings(kept: Dictionary) -> void:
+	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
+	room_width_share = clampf(TypedRead.num(kept, "room_width", 0.0), 0.0, 0.45)
+	log_width_share = clampf(TypedRead.num(kept, "log_width", 0.0), 0.0, 0.45)
+	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
+	# The interface's scale (UiScale, ADR 0225); missing, Auto.
+	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
+	# The palette (HudPalette): the palette's name and the user's overrides; missing, the default. A palette file of the
+	# user's own that UiTheme skipped says why in the Log, one line each.
+	palette.from_settings(kept.get("palette", {}))
+	if console != null:
+		for line: String in UiTheme.problems():
+			console.write_notice(line)
+	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
+	# FEAT.60: the quick strip is hidden as shipped "for now, it needs more work" (the user, 2026-10-17); a new key, so
+	# the "quick_actions": true every earlier run saved does not bring it back. View › Quick actions still shows it.
+	set_quick_actions_shown(TypedRead.flag(kept, "quick_strip", false))
+	# View › HUD panels: shown unless the file says otherwise. Its own key, new with HUD v1's second round, so that no
+	# value an older HUD saved can hide the log, the cells, the figures or the system strip.
+	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
 
 ## View › HUD panels: shows or hides, together, the log, the twelve cells, the figures and modes, the ongoing states
 ## and the system strip (see panels_shown). The room, the frames and the minimap are not among them.

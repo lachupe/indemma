@@ -3,7 +3,7 @@ the coordinator: 13045 S's boxy mound alone on a plain), beside bake/mouth_land.
 
 One definition (tools/entrance_report.py --census reads it too): the land past the side round the mouth (FLAT_REACH units out and along)
 stands under FLAT_LAND over the door's floor (its median and its 75th percentile). There a raising mouth raises no mound: it is `unlaid`
-("raised alone on flat land") and the game draws the small closed rock at its side (CaveMouth.stands_unlaid(), build_knob()); a raise is
+("raised alone on flat land") and the game draws the small closed rock at its side (CaveMouth.look_of() KNOB, build_knob()); a raise is
 kept only where it extends relief already there (a slope, a bank or a hill at or behind the side: relief_behind(), the band the mouth
 faces, which the round's median missed where a cliff face or a hill stood narrow in it: 7972 N, 8743 W, FIX.548's re-check). The one
 exception (MAPEDIT.574, the user on 12836 S: "The cave 1s states this is a Hillside cave. There got to be a hill, at least small one

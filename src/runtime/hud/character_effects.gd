@@ -72,7 +72,7 @@ func _init() -> void:
 	more.flat = true
 	more.visible = false
 	more.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	more.theme_type_variation = HudPalette.BUTTON_VARIATION
+	more.theme_type_variation = UiTheme.BUTTON_VARIATION
 	HudStyle.keep_keys_away(more)
 	more.pressed.connect(list_all)
 	add_child(more)

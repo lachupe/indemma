@@ -521,12 +521,12 @@ func option_checks() -> void:
 	await process_frame
 	await process_frame
 	app.commands.run_typed("#socials quiet")
-	check(app.socials.mode == "quiet" and str(app.saved_settings().get("socials", "")) == "quiet",
-		"the command line sets quiet, and the settings keep it: %s" % app.saved_settings().get("socials"))
+	check(app.socials.mode == "quiet" and str(app.settings.saved().get("socials", "")) == "quiet",
+		"the command line sets quiet, and the settings keep it: %s" % app.settings.saved().get("socials"))
 	app.commands.run_typed("#socials off")
-	check(str(app.saved_settings().get("socials", "")) == "off", "and off")
+	check(str(app.settings.saved().get("socials", "")) == "off", "and off")
 	app.commands.run_typed("#socials on")
-	check(str(app.saved_settings().get("socials", "")) == "on", "and on")
+	check(str(app.settings.saved().get("socials", "")) == "on", "and on")
 	# With a link open, the `#` commands stay the client's: not one reaches MUME. "socials" typed bare goes to MUME.
 	var link := OfflineLink.new()
 	app.link.free()

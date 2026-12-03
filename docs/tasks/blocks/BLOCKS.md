@@ -116,7 +116,7 @@ a way-in piece, a mouth in the river instead of cut into the bank's cliff (12721
 
 **Mechanism:** `bake/mouth_land.py` (`mouths_of()`, `lay()`, `pocket()`, `terrace()`, `seats_to_try()` in mouth_choice.py) picks the seat
 and cuts the pocket; `bake/mouth_relief.py` refuses a raise on flat land (`ALONE`, the game then draws the small closed rock,
-`CaveMouth.stands_unlaid()`); `bake/mouth_frames.py` / `mouth_choice.py` pick the frame model; the game's `ModelFooting.seat()` adds the
+`CaveMouth.look_of()`); `bake/mouth_frames.py` / `mouth_choice.py` pick the frame model; the game's `ModelFooting.seat()` adds the
 plinth where the land was never levelled (FIX.538). The model size is the frame's own (e.g. 5.0 x 2.4 bare, 4.4 top for arches) and is
 not fitted to the room's floor, its wall height or the face it sits in.
 

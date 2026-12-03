@@ -19,6 +19,7 @@ extends "res://tests/test_support.gd"
 # stands once its way in is known, and not through a secret door still to find.
 
 const MapSource = preload("res://tests/map_source.gd")
+const WayFixture = preload("res://tests/way_fixture.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 
 var failed: bool = false
@@ -203,6 +204,10 @@ func reread_rooms(knowledge: ProfileKnowledge) -> Dictionary:
 
 func explorer_checks() -> void:
 	var map: MapCatalogue = small_map()
+	# The secret door's way as the bake's "sides" rows give it (FIX.794: WayObject draws every side's leaf, cover and name; this made-up
+	# map has no bake): a slab, both faces secret.
+	var slab_row: Dictionary = WayFixture.row_between("2", 2, "3", {"kind": "slab", "material": "stone"}, true, 1.4, 2.4, 0.6, true)
+	WayRecords.sides(map)[str(slab_row["key"])] = slab_row
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -257,7 +262,8 @@ func explorer_checks() -> void:
 	check(not map.discovery.secret_unknown(map, "3", "west"), "the same door is found from the room beyond")
 	check(app.results.item_count == 2, "what the search found stays")
 	# A door with its leaf, and its name over it with a ◇ (the user, 2026-09-30).
-	check(app.window.views.has("2") and not RoomDoors.door_leaves(app.window.views["2"] as MapRoomView, "east").is_empty()
+	var found_ways: Array[WayObject] = WayObject.of_view(app.window.views["2"]) if app.window.views.has("2") else ([] as Array[WayObject])
+	check(found_ways.any(func(way: WayObject) -> bool: return way.direction() == "east" and way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null)
 		and labels_of(app.window.views["2"]).any(func(text: String) -> bool: return text == "◇ slab"),
 		"the secret door found is drawn with its name at once: %s" % [labels_of(app.window.views.get("2"))])
 	app.discovery.toggle_discovery()
