@@ -811,6 +811,20 @@ def free_line(key, rec, trimmed):
     return fr.free_arch(rec) and key not in trimmed
 
 
+def kit_bare(world, by_key, key, rec, g, ground, index, small=True):
+    """Whether kit way `rec` of `key` lays nothing on its line: its modules cannot stand clear of the ways (side_kits.stands(), the predicate
+    side_kits.lay() lays by) and, being a way, it has no course to fall back on (a closed kit wall gets kit_course()). Such a key has no reason
+    to own its line (owners_before())."""
+    if rec.get("blocker") != sk.KIT or "entrance" not in rec or ground is None:
+        return False
+    e = by_key.get(key) or {"key": key, "a": key.split(":")[0]}
+    shared, apart = (lambda w: sm.same_place(world, e, w)), (lambda w: sm.storey_apart(world, e, w))
+    if small and sm.scale_of(world, e) < sm.FULL:         # a room drawn smaller than its cell lays its kit on its own rectangle (side_small.lay_at()): asked there
+        gv, rv, land, own = sm.room_units_side(sys.modules[__name__], world, e, g, rec, ground, corridors_near(index, *box_of(g)))
+        return not sk.stands(sys.modules[__name__], gv, rv, land, sm.kit_index(sys.modules[__name__], own), shared, apart)
+    return not sk.stands(sys.modules[__name__], g, rec, ground, index, shared, apart)
+
+
 def off_given(ps, spans):
     """`ps` laid round the stretches `spans` (u0, u1) another key owns (owners_before()): a kit module by its centre (off_centres()), any other
     piece by its reach, as round a plot model (side_small.off_spans())."""
@@ -837,7 +851,7 @@ def built(rec):
     return bool((SPEC.get(kind) or (False,) * 6)[5])
 
 
-def owners_before(world, by_key, sides, geos, trimmed, taken, inside, over, edges, laid_inside, held, wall_extra, counts):
+def owners_before(world, by_key, sides, geos, trimmed, taken, inside, over, edges, laid_inside, held, wall_extra, counts, ground=None, index=None):
     """FIX.793 S4b (Fable's review, the coordinator's call 2026-12-03): the owner of every stretch two keys would lay, decided before laying
     (side_stretches.plan(), on the records of the keys run() lays, `geos`): (ceded {key: lattice spans}, given {key: side spans (u0, u1) it
     leaves to their owner: laid round them, off_given(): a kit module by its centre, any other piece by its reach, a corner post on one not
@@ -846,8 +860,9 @@ def owners_before(world, by_key, sides, geos, trimmed, taken, inside, over, edge
     rooms = world["rooms"]
     together = stretches.drawn_together(world, sm.seen_inside(world, sm.whole_buildings(inside, over, edges), laid_inside))
     eo = stretches.edges_of(by_key, {k: () for k in geos})
-    spared = {k: stretches.to_line(geos[k], rooms, eo[k], [(0.0, geos[k].L)] if free_line(k, sides[k], trimmed) else list(trimmed.get(k, ())) + list(taken.get(k, ())))
-              for k in geos if k in eo and (k in trimmed or k in taken or free_line(k, sides[k], trimmed))}      # a free arch lays no course past its gap: no reason to own its line
+    bare = {k for k in geos if k in eo and (free_line(k, sides[k], trimmed) or kit_bare(world, by_key, k, sides[k], geos[k], ground, index, k not in trimmed and k not in taken))}
+    spared = {k: stretches.to_line(geos[k], rooms, eo[k], [(0.0, geos[k].L)] if k in bare else list(trimmed.get(k, ())) + list(taken.get(k, ())))
+              for k in geos if k in eo and (k in trimmed or k in taken or k in bare)}      # a free arch lays no course past its gap: no reason to own its line
     ceded = stretches.plan(rooms, eo, {k: sides[k] for k in geos if k in eo}, built, spared, together)
     given, whole = {}, set()
     for key, spans in sorted(ceded.items()):
@@ -995,7 +1010,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     pieces, failures = {}, {t: [] for t in FAILURES}
     by_kind, by_role, bodies = Counter(), Counter(), {}
     materials = sb.wall_materials(sys.modules[__name__], world, [e for e in edges if e["key"] not in city])
-    ceded, given, whole = owners_before(world, by_key, sides, geos, trimmed, taken, inside, over, edges, laid_inside, held, wall_extra, counts)      # FIX.793 S4b: one owner a stretch, decided before laying; a key lays only what it owns
+    ceded, given, whole = owners_before(world, by_key, sides, geos, trimmed, taken, inside, over, edges, laid_inside, held, wall_extra, counts, ground, index)      # FIX.793 S4b: one owner a stretch, decided before laying; a key lays only what it owns
     queue, retried, small_gaps, over_ways = sorted(k for k in geos if k not in whole), set(), {}, {"over": {}, "twin": {}}      # over_ways (FIX.532, side_kits.lay()): "over" {a wall with no exit: the ways the layout draws across it; T3 skips those pairs}, "twin" {one opened for a twin's way}; small_gaps: each small room's side's widest gap in its own units (side_small.lay())
     while queue:
         key = queue.pop(0)

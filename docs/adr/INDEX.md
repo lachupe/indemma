@@ -107,6 +107,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Land, layout and sides
 
+- [0234 — One owner a stretch of a side, decided before laying; a miniature or instance behind a stretch always owns it](0234-one-owner-a-stretch-decided-before-laying.md) · accepted · bake, sides, walls, miniatures
 - [0180 — A village on a slope steps with the land: each house at the hill's height under it](0180-a-village-on-a-slope-steps-with-the-land-each-house-at-the-hill-s-heig.md) · accepted · miniatures, layout, land, bake, heights
 - [0174 — Rivendell gets a house look of its own: white tile roofs, dark wood on pavilions, white stone and pale wood walls](0174-rivendell-house-kit-white-tile-roofs-and-pale-wood.md) · accepted · cities, roofs, kits, culture, elven
 - [0004 — Where the Pandora map has the rooms, follow its layout](0004-follow-pandora-layout.md) · superseded by 0020 · layout, pandora, mountains
@@ -269,7 +270,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208
 - **audio**: 0213
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0234
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
@@ -319,7 +320,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
 - **menus**: 0165
 - **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153
-- **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187
+- **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
 - **mmapper**: 0009, 0034, 0120, 0121, 0122, 0123, 0169, 0170, 0172, 0176, 0188
 - **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216
 - **mountains**: 0004, 0054, 0102
@@ -348,7 +349,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145
 - **security**: 0207
-- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135
+- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234
 - **skills**: 0160, 0161
 - **spaces**: 0002, 0110, 0138, 0144, 0147
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
@@ -364,6 +365,6 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
-- **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218
+- **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0234
 - **water**: 0033, 0050, 0099, 0108, 0171
 - **ways**: 0185

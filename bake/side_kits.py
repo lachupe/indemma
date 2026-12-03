@@ -486,6 +486,32 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     if rec.get("row"):          # a settlement's own side on the land: its row of houses or the town wall's modules, never kit modules (FEAT.271 1b)
         from bake import side_houses
         return side_houses.lay(P, g, rec, ground, index)
+    plan = layout(P, g, rec, ground, index, shared, apart)
+    if plan is None:
+        return []
+    out, gaps, ignored = plan
+    if ignored and over is not None:
+        over.setdefault("over", {})[g.key] = sorted(ignored)
+    if left is not None:
+        left.extend((max(0.0, c - h), min(g.L, c + h)) for c, h in gaps.values())
+    if gaps and over is not None and not rec.get("doorway"):
+        over.setdefault("twin", {})[g.key] = sorted(gaps)
+    return out
+
+
+def stands(P, g, rec, ground, index=None, shared=None, apart=None):
+    """Whether kit edge `rec` lays any module on side frame `g` (lay()'s answer before it lays: layout()): False where every module would stand in
+    an exit's way (a way along the side, a bridge's: `kit_in_way`). The one predicate lay() and side_stretches' owners (side_pieces.owners_before():
+    a kit way that lays nothing has no reason to own its line) ask; it reads the corridors (`index`) and the modules, both known before laying."""
+    if rec.get("row"):
+        return True
+    plan = layout(P, g, rec, ground, index, shared, apart)
+    return plan is not None and bool(plan[0])
+
+
+def layout(P, g, rec, ground, index=None, shared=None, apart=None):
+    """(modules, gaps {way key: (at, half)}, ignored way keys) of kit edge `rec` on side frame `g` (lay()'s rule, below), or None where the wall
+    cannot stand clear of the ways (lay() []). Pure: no list or dict of the caller is written."""
     ignored = set()
 
     def hits_of(ps):
@@ -496,35 +522,29 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
                    and not (shared is not None and shared(w))}
-        if ignored and over is not None:
-            over.setdefault("over", {})[g.key] = sorted(ignored)
         hit = [w for w in hit if w["key"] not in ignored]
     if hit and not rec.get("doorway") and all(not w.get("bridge") and crossing(g, w) is None for w in hit):
         split = split_near(g, hit)
         halved = modules(P, g, rec, ground, split=split) if split else []
         if halved and not hits_of(halved):
-            return halved
+            return halved, {}, ignored
     gaps: dict = {}
     for _ in range(GAP_TRIES):
         if not hit:
             break
         if any(w.get("bridge") or crossing(g, w) is None for w in hit):
             if rec.get("low") and out and not any(w.get("bridge") for w in hit) and all(crossing(g, w) is None for w in hit):
-                return out        # FIX.441: a waist-high parapet stands beside a way that runs along it (3779's arches): no wall in its way
-            return []
+                return out, {}, ignored        # FIX.441: a waist-high parapet stands beside a way that runs along it (3779's arches): no wall in its way
+            return None
         for w in hit:
             gaps[w["key"]] = (crossing(g, w), gaps.get(w["key"], (0.0, WAY_GAP / 2.0 - GAP_STEP))[1] + GAP_STEP)
         if sum(min(g.L, c + h) - max(0.0, c - h) for c, h in gaps.values()) > g.L * GAP_MOST:
-            return []           # the way runs along the side: more gap than wall
+            return None           # the way runs along the side: more gap than wall
         out = modules(P, g, rec, ground, list(gaps.values()))
         hit = hits_of(out)
     if hit:
-        return []
-    if left is not None:
-        left.extend((max(0.0, c - h), min(g.L, c + h)) for c, h in gaps.values())
-    if gaps and over is not None and not rec.get("doorway"):
-        over.setdefault("twin", {})[g.key] = sorted(gaps)
-    return out
+        return None
+    return out, gaps, ignored
 
 
 def split_near(g, ways):

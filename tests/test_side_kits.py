@@ -556,6 +556,13 @@ class InAWay(unittest.TestCase):
             self.assertEqual(left, [], u)                                      # nothing for FIX.496's census to exempt
             self.assertEqual(over, {"over": {self.KEY: ["other"]}} if self.hits(ps, w).size else {}, u)
 
+    def test_stands_is_the_predicate_lay_lays_by(self):
+        """FIX.793 S4b: side_kits.stands() answers before laying what lay() lays (a wall a way runs along lays nothing), and writes nothing."""
+        for w in (corridor(self.g, self.g.L / 2.0, along_side=True), corridor(self.g, self.g.L / 2.0), corridor(self.g, 2.0, bridge=True)):
+            index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+            for shared in (None, lambda way: True):
+                self.assertEqual(sk.stands(sp, self.g, self.rec, self.ground, index, shared), bool(sk.lay(sp, self.g, self.rec, self.ground, index, [], {}, shared)))
+
     def test_a_side_with_no_exit_opens_for_the_way_of_a_room_on_its_own_rectangle(self):
         # two rooms the layout draws as one place (a twin): the other's exit is a real way out of the place the wall stands in
         w = corridor(self.g, self.g.L / 2.0)

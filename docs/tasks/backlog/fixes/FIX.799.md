@@ -69,3 +69,9 @@ builders keep this side", but the client takes every held key but `sea_cliff` (S
 nothing there; the 98 others are closed by other keys' pieces on their line by chance. Next (approved by the coordinator): DRAWER holds
 are proven at the stage as COVERED (another key's pieces cover the line, side_stretches.covered()); one not covered is laid as its own
 side by the stage (the room's kit wall or its course), never held; the census's `held` cause fails in the after-bake tests.
+
+coordinator, 12-03, (A); (B) refused per Fable's review
+
+user, 12-03 (rule): a miniature or instance (space/place logo or entrance front) behind a stretch of a side always owns it; precedence at
+the top of plan(). The user's words: "It just is a bit more complicated sometimes - there might be a miniature or instance logo behind. In
+this case the miniatore or instance should always take ownership though" (ADR 0234).
