@@ -350,13 +350,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	group.set_meta("cleared_for_art", cleared_for_art)
 	return records
 
-## FIX.786: the slot on the top of the room's thing named `host_name` (a holder of `group` whose meta "name" is it, stood already):
+## FIX.786: the slot on the top of the room's thing named `host_name` (a holder of `group` whose meta "name" is it, stood already: hosts go before their guests, so the first so named is the host):
 ## its top's middle at its top's height, turned as it is; {} where no such thing stands or its top is narrower than the guest's
 ## footprint (`on_top`'s, both ways), so the guest is placed as its kind is. `on_top` slots go down at the given level (place()).
 static func top_slot(group: Node3D, host_name: String, on_top: Dictionary) -> Dictionary:
 	for child: Node in group.get_children():
 		var host := child as Node3D
-		if host == null or str(host.get_meta("name", "")) != host_name or host.has_meta("on"):
+		if host == null or str(host.get_meta("name", "")) != host_name:
 			continue
 		var top: AABB = host.transform * extent_of(host)
 		if top.size.x < 2.0 * float(on_top.get("footprint", 0.2)) or top.size.z < 2.0 * float(on_top.get("footprint", 0.2)):
