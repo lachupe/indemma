@@ -75,7 +75,17 @@ func drag(from: Vector2, to: Vector2) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
+## A key pressed and let go; with `ctrl`, inside Ctrl's own press and release, as a keyboard sends it (a `#cycle` on a
+## Ctrl chord commits on Ctrl's release, FEAT.478).
 func key(code: Key, ctrl: bool = false) -> void:
+	var modifier := InputEventKey.new()
+	modifier.keycode = KEY_CTRL
+	modifier.physical_keycode = KEY_CTRL
+	modifier.ctrl_pressed = true
+	modifier.pressed = true
+	if ctrl:
+		Input.parse_input_event(modifier)
+		await settle(1)
 	var down := InputEventKey.new()
 	down.keycode = code
 	down.physical_keycode = code
@@ -87,6 +97,12 @@ func key(code: Key, ctrl: bool = false) -> void:
 	up.pressed = false
 	Input.parse_input_event(up)
 	await settle(1)
+	if ctrl:
+		var let_go: InputEventKey = modifier.duplicate()
+		let_go.pressed = false
+		let_go.ctrl_pressed = false
+		Input.parse_input_event(let_go)
+		await settle(1)
 
 func run() -> void:
 	var map_path: String = real_map_path()

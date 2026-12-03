@@ -11,12 +11,11 @@ extends Control
 # is asked of the owner. While the hints are shown this overlay draws one small bubble over every visible
 # control under `scope` (the HUD) that has one. It never takes the pointer.
 #
-# Shown while a key bound to `#hints` (shipped: `hold:Alt=#hints`) has been held alone for `hold_seconds` (3 by
-# default; Game › Key hints, kept in the user settings), and gone when it is let go. Nothing here reads a key: the
-# binding hands its Hold over (watch(); HeldKeys, FEAT.478), which knows when it ends and whether another key came
-# while it was down. Alt with another key is not asking: Alt and a walking key send a ghost ahead
-# (docs/current/hud-and-input.md, "Keys, bindings and input contexts"), so any other key pressed while Alt is down
-# spoils the hold. `hold_seconds` 0 shows them always; below 0 never.
+# Shown while the peek `keys` is (Peeks, FEAT.478: the shipped `Alt=#peek reveal`, Alt held alone for `hold_seconds`,
+# 3 by default; Game › Key hints, kept in the user settings), and gone when it is let go. Nothing here reads a key or
+# times a hold: Peeks does, and calls peek_shown(). Alt with another key is not asking: Alt and a walking key send a
+# ghost ahead (docs/current/hud-and-input.md, "Keys, bindings and input contexts"), so the row is spoiled by another
+# key. `hold_seconds` 0 shows them always; below 0 never.
 #
 # Why Alt: it is free by itself everywhere. First person takes no modifier (Escape frees the pointer), the
 # overlay editor snaps with Ctrl, the command line edits with Ctrl, and Shift is typing. Alt's one use is
@@ -38,9 +37,8 @@ var hold_seconds: float = DEFAULT_HOLD
 ## Whether the bubbles are drawn now.
 var shown: bool = false
 
-## The key held that asks for the hints (its binding ran `#hints`), null for none; and how long it is held alone.
-var _hold: HeldKeys.Hold = null
-var _held: float = 0.0
+## The peek `keys` shows them now (Peeks).
+var peeked: bool = false
 var _found: Array[Dictionary] = []
 var _since_lookup: float = LOOKUP_SECONDS
 var _style: StyleBoxFlat = HudStyle.soft_panel(Color(0.04, 0.05, 0.07, 0.92), 5, PAD.x, PAD.y)
@@ -65,20 +63,21 @@ static func hint_of(control: Control) -> String:
 static func worded(key: String, note: String = "") -> String:
 	return key if note.is_empty() else note if key.is_empty() else "%s · %s" % [key, note]
 
-## A held key asks for the hints (`#hints`): they show once it has been held alone `hold_seconds`, until its end.
-func watch(hold: HeldKeys.Hold) -> void:
-	_hold = hold
-	_held = 0.0
+## The hints' row of Peeks: `keys`, after the setting's hold, spoiled by another key.
+func peek() -> Peeks.Peek:
+	var row := Peeks.Peek.new()
+	row.name = "keys"
+	row.delay = func() -> float: return hold_seconds if hold_seconds > 0.0 else -1.0
+	row.spoiled_by_other_key = true
+	row.show = func() -> void: peek_shown(true)
+	row.hide = func() -> void: peek_shown(false)
+	return row
 
-## Whether a hold asks now: down, and no other key came.
-func asking() -> bool:
-	return _hold != null and not _hold.ended and not _hold.spoiled
+func peek_shown(on: bool) -> void:
+	peeked = on
+	set_shown(wanted())
 
 func _process(delta: float) -> void:
-	if _hold != null and _hold.ended:
-		_hold = null
-	if asking():
-		_held += delta
 	set_shown(wanted())
 	if shown:
 		_since_lookup += delta
@@ -91,7 +90,7 @@ func wanted() -> bool:
 		return false
 	if hold_seconds == 0.0:
 		return true
-	return asking() and _held >= hold_seconds
+	return peeked
 
 func set_shown(on: bool) -> void:
 	if on == shown:

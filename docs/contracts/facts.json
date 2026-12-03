@@ -2254,7 +2254,7 @@
    "readers": [
     "src/runtime/hud/key_presses.gd",
     "src/runtime/app/input_controller.gd",
-    "src/runtime/hud/key_hints.gd",
+    "src/runtime/hud/peeks.gd",
     "src/runtime/app/camera_controller.gd",
     "src/runtime/app/map_explorer.gd",
     "src/runtime/app/session_controller.gd"
@@ -2272,6 +2272,65 @@
     "tests/key_presses_smoke.gd"
    ],
    "drawn_check": "tests/key_hints_smoke.gd (the hints' bubbles drawn while a hold is down alone, gone at its end or a cut-off)",
+   "ticket": "FEAT.478",
+   "state": "open"
+  },
+  {
+   "id": "input.cycle",
+   "sees": "which option a key bound to #cycle NAME chooses: a tap toggles the current option and the last other one chosen, the modifier held steps through the #list (a strip shows it, the candidate marked), its release commits, Escape cancels; the view, mood, spellcasting effort and alertness lists",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/key_cycles.gd",
+   "record": "data/profiles/default/bindings.txt",
+   "readers": [
+    "src/runtime/hud/key_presses.gd",
+    "src/runtime/hud/input_bindings.gd",
+    "src/runtime/hud/cycle_strip.gd",
+    "src/runtime/hud/mode_badges.gd",
+    "src/runtime/hud/stats_bar.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"transcript\": ports\\.ui\\.console\\.set_expanded",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.478 slice 2: Ctrl+T's own toggle (#window transcript) deleted; Ctrl+T is #cycle view, applied by #mode"
+    }
+   ],
+   "guards": [
+    "tests/key_cycles_smoke.gd",
+    "tests/test_default_bindings.py"
+   ],
+   "drawn_check": "tests/key_cycles_smoke.gd (the strip drawn beside the setting's row with the candidate marked, gone at the commit or Escape)",
+   "ticket": "FEAT.478",
+   "state": "open"
+  },
+  {
+   "id": "hud.peek",
+   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing)",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/peeks.gd",
+   "record": "data/profiles/default/bindings.txt",
+   "readers": [
+    "src/runtime/hud/key_hints.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "hints\\.watch\\(|_held >= hold_seconds",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.478 slice 2: KeyHints' own hold timer deleted; the hints are Peeks' row `keys`"
+    }
+   ],
+   "guards": [
+    "tests/peeks_smoke.gd"
+   ],
+   "drawn_check": "tests/peeks_smoke.gd (every peek's show and hide against the held key's time; the key hints' bubbles drawn through the row, the HUD's rects unchanged)",
    "ticket": "FEAT.478",
    "state": "open"
   },
