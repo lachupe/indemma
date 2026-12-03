@@ -349,12 +349,13 @@
    "evidence": "MAPEDIT.641 (the user, 2026-11-14, at Bend in a Narrow Track 117289: \"East is covered, north should get a better side\"): 117287:south|117289:north carried 4 filler rocks on part of the side, the rest left to the land (picture o641, 2026-11-22); its words \"Dense thickets at the edge of a steep slope guide the stony track to the west and south\", and 117287 across: \"To the south and west the upward slope becomes too steep for travel\": dense thickets along the side. 2026-11-22, fix/miniature-walls. Undo: delete this line."
   },
   "mapedit690-5245-south": {
-   "kind": "rock",
+   "kind": "cliff",
    "sides": [
     "5245 south"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.690 (the user, 2026-11-13, at 5245: \"south here is NOT AN EXIT. looks very sloppy and easylly walkable\"): the floors differ 3.2 across the side, a walkable slope of scree; for tonight a line of rock along it (decided by Fable, 2026-11-22: the better fix is the land, a level step with a cut face, its own ticket). 2026-11-22, fix/walls-2. Undo: delete this line."
+   "evidence": "MAPEDIT.690 (the user, 2026-11-13, at 5245: \"south here is NOT AN EXIT. looks very sloppy and easylly walkable\"): the floors differ 3.2 across the side, a walkable slope of scree. Fable, 2026-11-22: the better fix is the land, a level step with a cut face. FIX.615 (2026-12-03): a face line, way `down` (5245 stands over 5257 south of it), the face's default height (side_hand.FACE_HEIGHT, the cut's least: word_cliffs.HEIGHT_LEAST), so the land is cut, not smeared; it was a rock line laid on the slope. Undo: kind rock, no way.",
+   "way": "down"
   },
   "mapedit703-5806-east": {
    "kind": "growth",
