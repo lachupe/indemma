@@ -93,6 +93,8 @@ func show(items: Array) -> void:
 	view.refresh_equipment()
 
 func run() -> void:
+	# First, on a fresh tree: the state the game was in (FIX.818).
+	await layout_loop()
 	view = View.new()
 	view.controller = recorder
 	view.size = Vector2(1100, 640)
@@ -347,6 +349,72 @@ func run() -> void:
 	print("Equipment doll smoke: %d checks, %d failures" % [checks_run, failures])
 	end_test(1 if failures else 0)
 
+
+## FIX.818: a loot while the inventory opens laid the doll's columns out without end within one frame (fit_doll()
+## read the columns' rounded widths it had just set: 657 and 658 pixels in turn), until the message queue was full
+## and the game crashed. The sheet placed as the HUD places it (Hud.place_sheet(), on its minimum's change), through
+## the sizes that looped (from 1060 x 720 to 1060 x 860 among them); at each, the loot (Char.Items' lists) and the
+## inventory opened in the same frame: each frame ends with a few resizes of the doll (the old code crashed here; with
+## LayoutOnce's cap alone it took 8 laps a frame), no freed cell.
+func layout_loop() -> void:
+	var sheet := SheetHost.new()
+	root.add_child(sheet)
+	var window := View.new()
+	sheet.add_page("Inventory", window, func() -> void: window.visible = true, 20)
+	# Held in an array: a lambda captures a local Rect2 by value.
+	var region: Array[Rect2] = [Rect2()]
+	var place_sheet := func() -> void:
+		sheet.fit_width(region[0].size.x)
+		var placed: Rect2 = SheetHost.place_in(region[0], sheet.get_combined_minimum_size())
+		sheet.position = placed.position
+		sheet.size = placed.size
+	var placing := LayoutOnce.new(place_sheet, "smoke sheet")
+	sheet.minimum_size_changed.connect(func() -> void:
+		if sheet.visible:
+			placing.request())
+	sheet.visibility_changed.connect(func() -> void:
+		if sheet.visible:
+			place_sheet.call())
+	var resizes: Array[int] = [0]
+	window.doll.resized.connect(func() -> void: resizes[0] += 1)
+	var loot: Array = full_set()
+	loot.append(worn("a third ring", "finger", "worn on finger"))
+	var most: int = 0
+	var worst: String = ""
+	for width: int in [500, 640, 700, 760, 820, 900, 980, 1060, 1150, 1300, 1500]:
+		for height: int in [380, 460, 540, 620, 720, 860, 1000]:
+			region[0] = Rect2(400, 40, width, height)
+			window.visible = false
+			await process_frame
+			var carried_list: Array = []
+			for i: int in range(3 + (width + height) % 17):
+				carried_list.append(carried("a looted thing number %d with a long name" % i))
+			window.model.set_inventory(carried_list)
+			if width == 1500 and height == 1000:
+				window.model.set_equipment(loot)
+			window.visible = true
+			window.refresh()
+			for frame: int in range(12):
+				resizes[0] = 0
+				await process_frame
+				if resizes[0] > most:
+					most = resizes[0]
+					worst = "%dx%d frame %d: %d resizes" % [width, height, frame, resizes[0]]
+			var freed: int = window.doll.cells.filter(func(found: Control) -> bool: return not is_instance_valid(found)).size()
+			check(freed == 0, "%dx%d: no freed cell in the doll's cells" % [width, height])
+	check(most <= 6, "a frame resizes the doll a few times at most, not without end: %s" % worst)
+	# One size change places the cells once; the same size again places nothing.
+	var head: Control = window.doll.cell("head")
+	var moves: Array[int] = [0]
+	head.item_rect_changed.connect(func() -> void: moves[0] += 1)
+	window.doll.place_cells()
+	check(moves[0] == 0, "the same size again places nothing (%d moves)" % moves[0])
+	window.doll.size += Vector2(0, 40)
+	var after_one: int = moves[0]
+	window.doll.place_cells()
+	check(after_one > 0 and moves[0] == after_one, "one size change places the cells once (%d, then %d)" % [after_one, moves[0]])
+	sheet.queue_free()
+	await process_frame
 
 ## A picture with one opaque diagonal: from the upper left to the lower right (`falling`), or the other way.
 static func diagonal(falling: bool) -> Texture2D:

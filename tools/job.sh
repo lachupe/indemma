@@ -13,12 +13,15 @@
 #                                           what a session left when the job it waited for died without its DONE line (nine
 #                                           stood on the test machine for days, 2026-11-15). --stop ends each by pid (SIGTERM);
 #                                           never pkill -f, which once killed the caller's own ssh.
+# run and start put COMMAND in the machine's one work slice and lower it while the user plays (FIX.827: tools/lib/machine.sh
+# work_slice_prepare, work_priority; a bake or gate yields memory, CPU and disk to the player's game).
 # Exit 0, 2 for usage; run returns the command's code.
 set -uo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 source "$here/tools/lib/job.sh"
+source "$here/tools/lib/machine.sh"
 command="${1:-}"; (( $# )) && shift
-usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 older="" stop=0 name=""
 case "$command" in
   run|start)
@@ -26,8 +29,12 @@ case "$command" in
     [[ "${1:-}" == -- ]] && shift
     job_name_ok "$name" && (( $# )) || usage
     dir="$(job_dir)"; mkdir -p "$dir"
+    what="$*"
+    work_slice_prepare
+    work_priority
+    set -- "${work_wrap[@]}" "${work_prio[@]}" "$@"
     if [[ "$command" == run ]]; then
-      job_record "$name" - "$*"
+      job_record "$name" - "$what"
       "$@"
       exit $?
     fi
@@ -36,11 +43,11 @@ case "$command" in
     # the job is taken at once: the child is stopped too and the status says 143, not a late 0.
     for f in "$dir/$name.job" "$dir/$name.status"; do [[ ! -e "$f" ]] || mv -f "$f" "$f.old"; done
     # shellcheck disable=SC2016
-    JOBS_DIR="$dir" detach bash -c 'source "$1/tools/lib/job.sh"; name="$2"; log="$3"; shift 3; job_begin "$name" "$log" "$*" || exit 2
+    JOBS_DIR="$dir" detach bash -c 'source "$1/tools/lib/job.sh"; name="$2"; log="$3"; what="$4"; shift 4; job_begin "$name" "$log" "$what" || exit 2
       "$@" & child=$!
       trap "kill -TERM $child 2>/dev/null; job_end 143; exit 143" TERM INT HUP
       wait "$child"; code=$?; job_end "$code"; exit "$code"' \
-      job "$here" "$name" "$dir/$name.log" "$@" > "$dir/$name.log" 2>&1
+      job "$here" "$name" "$dir/$name.log" "$what" "$@" > "$dir/$name.log" 2>&1
     for _ in 1 2 3 4 5 6 7 8 9 10; do [[ "$(job_state "$name")" == NONE ]] || break; sleep 0.1; done
     echo "job.sh: started $name (log $dir/$name.log); wait with tools/wait_for.sh $name"
     exit 0 ;;

@@ -41,6 +41,11 @@ func set_value(value: float, top: float, state_word: String = "") -> void:
 	word.visible = not state_word.is_empty()
 	bar.queue_redraw()
 
+## Shows a share given in percent (a skill's or a trophy's knowledge): the bar filled that far, "34 %" beside it.
+func set_percent(percent: float, state_word: String = "") -> void:
+	set_value(percent, 100.0, state_word)
+	figures.text = "%d %%" % roundi(percent)
+
 ## The share filled, 0..1.
 func share() -> float:
 	return clampf(now / most, 0.0, 1.0) if most > 0.0 else 0.0
