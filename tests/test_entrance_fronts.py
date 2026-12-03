@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import building_fronts as bf  # noqa: E402
 from bake import entrance_fronts as ef  # noqa: E402
+from bake import model_pool  # noqa: E402
 
 RECS = {"a_house": {"path": "res://x/a.glb", "width": 2.0, "depth": 1.0, "height": 1.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}},
         "b_house": {"path": "res://x/b.glb", "width": 1.0, "depth": 1.0, "height": 3.0, "entrance": {"looks": ["cottage", "ruin"], "tallest": 6.0}},
@@ -46,10 +47,10 @@ class Pick(unittest.TestCase):
 
     def test_the_hash_is_godots_djb2(self):
         # the vectors the GDScript smoke (tests/entrance_models_smoke.gd choice_checks()) holds for String.hash()
-        self.assertEqual(ef.godot_hash("space:test:1"), 4283141494)
-        self.assertEqual(ef.godot_hash("space:a-small-stall"), 217860255)
-        self.assertEqual(ef.godot_hash("238"), 193433186)
-        self.assertEqual(ef.godot_hash(""), 5381)
+        self.assertEqual(model_pool.godot_hash("space:test:1"), 4283141494)
+        self.assertEqual(model_pool.godot_hash("space:a-small-stall"), 217860255)
+        self.assertEqual(model_pool.godot_hash("238"), 193433186)
+        self.assertEqual(model_pool.godot_hash(""), 5381)
 
     def test_pool_is_the_installed_pieces_of_the_look_sorted(self):
         self.assertEqual(ef.pieces_of("cottage", RECS, self.tmp.name), ["a_house", "b_house", "c_house"])     # `gone` is not installed

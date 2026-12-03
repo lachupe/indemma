@@ -1701,6 +1701,52 @@
    "drawn_check": "tests/smial_roofs_smoke.gd (a room's hand house_model stood by MapRoof)",
    "ticket": "FIX.797 step 3b (Fable's night plan H1, 2026-12-03)",
    "state": "settled"
+  },
+  {
+   "id": "building.pool_pick",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\")",
+   "stage": "3 bake Python",
+   "owner": "bake/model_pool.py:pool_pick",
+   "record": "data/world/mouth_seats.json#buildings.model",
+   "readers": [
+    "bake/building_fronts.py:pick",
+    "bake/entrance_fronts.py:pick_piece",
+    "bake/side_houses.py:record",
+    "tools/props_bake.py:frontage_look"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/rooms/door_look.gd",
+     "of": "bake/model_pool.py",
+     "parity": "tests/test_entrance_fronts.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "zlib\\.crc32\\(|hashlib\\.md5\\(|^def godot_hash\\(",
+     "paths": [
+      "bake/building_*.py",
+      "bake/entrance_fronts.py",
+      "bake/side_houses.py",
+      "bake/town_houses.py",
+      "tools/props_bake.py",
+      "tools/house_*.py"
+     ],
+     "allow": [],
+     "known": [
+      "tools/house_waves.py"
+     ],
+     "removed_by": "FIX.797 step 3c (Fable's night plan O2): one hash, model_pool.pool_pick(); house_waves' VARIANTS go with step 3d"
+    }
+   ],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/test_entrance_fronts.py",
+    "tests/test_gate_not_towers.py"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
+   "ticket": "FIX.797 step 3c",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

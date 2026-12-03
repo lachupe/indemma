@@ -845,7 +845,7 @@ static func dark_keep(record: Dictionary) -> bool:
 const FORT_GATE: String = "fort_gate"
 ## The icons each entrance model may stand in for. No look draws a gate as towers: the castle's keep and its wall between towers
 ## stood for a keep's or a castle's gate until FIX.522 (the user, 2026-11-14: "THIS IS NOT A TOWER. ITS JUST A GATE"); a gate takes
-## its culture's gate in a wall (bake/building_fronts.py GATE_PICKS) or the icon's own wall and arch. tests/gate_not_towers_smoke.gd.
+## its culture's gate in a wall (bake/building_fronts.py GATE_LOOK) or the icon's own wall and arch. tests/gate_not_towers_smoke.gd.
 const ENTRANCE_ICONS: Dictionary[String, Array] = {
 	"ruin": ["door", "gate", "house", "hut", "stair"], "evil": ["door", "gate"], "guardpost": ["gate", "house", "hut"],
 	"tower": ["tower"], "cottage": ["house"], "chapel": ["chapel"], "dwarf_portal": ["cave", "door", "gate"], "arch_natural": ["cave"],

@@ -2212,7 +2212,12 @@
 			"centre": true,
 			"kit": "mapedits-generated",
 			"item": 5,
-			"what": "a ruined square three-storey Dunedain watchtower of weathered grey ashlar: open to the sky, its crown broken and battlements mostly fallen, ivy climbing two walls and over the top, moss in the joints, fallen blocks at its foot, one round-arched doorless doorway, narrow empty windows; decayed, not stormed"
+			"what": "a ruined square three-storey Dunedain watchtower of weathered grey ashlar: open to the sky, its crown broken and battlements mostly fallen, ivy climbing two walls and over the top, moss in the joints, fallen blocks at its foot, one round-arched doorless doorway, narrow empty windows; decayed, not stormed",
+			"entrance": {
+				"looks": [
+					"ruined_tower_mannish"
+				]
+			}
 		},
 		"memorial_durin": {
 			"path": "res://assets/props/meshy-memorials/Durin_Deathless.glb",
@@ -2282,7 +2287,12 @@
 			"centre": true,
 			"kit": "moria-east-gate",
 			"item": 3,
-			"what": "Durin's Tower on the peak of Zirakzigil: a low round turret growing out of a knob of rock, a round-arched doorway, one window, a band of knotwork, a shallow stone cap, snow; its front +Z"
+			"what": "Durin's Tower on the peak of Zirakzigil: a low round turret growing out of a knob of rock, a round-arched doorway, one window, a band of knotwork, a shallow stone cap, snow; its front +Z",
+			"entrance": {
+				"looks": [
+					"tower_dwarven"
+				]
+			}
 		},
 		"moria_graven_throne": {
 			"path": "res://assets/props/meshy-moria-gate/Graven_Throne.glb",
@@ -6062,7 +6072,8 @@
 			"what": "an Elven stone arch, tall and slim, 4.5 m wide and 5 m tall with a pointed opening",
 			"entrance": {
 				"looks": [
-					"arch_elven"
+					"arch_elven",
+					"city_gate_elven"
 				],
 				"tallest": 5.0
 			}
@@ -6078,7 +6089,8 @@
 			"what": "a Mannish stone arch, 5 m wide, round-headed opening about 2.6 m wide, flat back and bottom",
 			"entrance": {
 				"looks": [
-					"arch_mannish"
+					"arch_mannish",
+					"city_gate_mannish"
 				],
 				"tallest": 4.2
 			}
@@ -6547,7 +6559,12 @@
 			"centre": true,
 			"kit": "p1-batch",
 			"item": 5,
-			"what": "a great gate arch in a Numenorean wall, 6 m long, 6.5 m tall, round-headed gateway 4 x 5 m"
+			"what": "a great gate arch in a Numenorean wall, 6 m long, 6.5 m tall, round-headed gateway 4 x 5 m",
+			"entrance": {
+				"looks": [
+					"city_gate_dunedain"
+				]
+			}
 		},
 		"p1_hall_dwarven": {
 			"path": "res://assets/props/meshy-p1/Hall_Dwarven.glb",
@@ -6567,7 +6584,12 @@
 			"centre": true,
 			"kit": "p1-batch",
 			"item": 7,
-			"what": "a ruined two-storey Mannish village house 8 m wide, collapsed upper floor and half the roof, chimney standing"
+			"what": "a ruined two-storey Mannish village house 8 m wide, collapsed upper floor and half the roof, chimney standing",
+			"entrance": {
+				"looks": [
+					"front_ruined_house"
+				]
+			}
 		},
 		"p1_tower_intact": {
 			"path": "res://assets/props/meshy-p1/Tower_Intact.glb",
@@ -6577,7 +6599,12 @@
 			"centre": true,
 			"kit": "p1-batch",
 			"item": 6,
-			"what": "an intact round Numenorean watch tower 6 m across and 14 m tall with a crenellated top and a small door"
+			"what": "an intact round Numenorean watch tower 6 m across and 14 m tall with a crenellated top and a small door",
+			"entrance": {
+				"looks": [
+					"tower_dunedain"
+				]
+			}
 		},
 		"p1_wall_ashlar_corner": {
 			"path": "res://assets/props/meshy-p1/Wall_Ashlar_Corner.glb",
@@ -6775,7 +6802,12 @@
 			"centre": true,
 			"kit": "kits-study2-props",
 			"item": 8,
-			"what": "a whole small round elven tower (Entrances session, TW6): pale stone, lancet arch door on the front (+Z), conical silver-grey roof with a finial; origin at the centre of the footprint on the ground; 7.9 m wide, 10.0 m tall"
+			"what": "a whole small round elven tower (Entrances session, TW6): pale stone, lancet arch door on the front (+Z), conical silver-grey roof with a finial; origin at the centre of the footprint on the ground; 7.9 m wide, 10.0 m tall",
+			"entrance": {
+				"looks": [
+					"tower_elven"
+				]
+			}
 		},
 		"ks2_tower_small_mannish": {
 			"path": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb",
@@ -6785,7 +6817,12 @@
 			"centre": true,
 			"kit": "kits-study2-props",
 			"item": 10,
-			"what": "a whole small round stone tower of common men: fieldstone, plank door in a round arch on the front (+Z), conical shingle roof; scaled so the door opening is 3 m tall; origin at the centre of the footprint on the ground; about 7.9 m wide and tall"
+			"what": "a whole small round stone tower of common men: fieldstone, plank door in a round arch on the front (+Z), conical shingle roof; scaled so the door opening is 3 m tall; origin at the centre of the footprint on the ground; about 7.9 m wide and tall",
+			"entrance": {
+				"looks": [
+					"tower_mannish"
+				]
+			}
 		},
 		"ks2_tower_small_numenorean": {
 			"path": "res://assets/props/meshy-ks2/Tower_Small_Numenorean.glb",
@@ -6795,7 +6832,12 @@
 			"centre": true,
 			"kit": "kits-study2-props",
 			"item": 9,
-			"what": "a whole small Numenorean watch tower: grey ashlar on a stepped plinth, ornate round-arched door on the front (+Z), crenellated top on a corbelled parapet; origin at the centre of the footprint on the ground; about 8.0 m wide, 8.4 m tall"
+			"what": "a whole small Numenorean watch tower: grey ashlar on a stepped plinth, ornate round-arched door on the front (+Z), crenellated top on a corbelled parapet; origin at the centre of the footprint on the ground; about 8.0 m wide, 8.4 m tall",
+			"entrance": {
+				"looks": [
+					"tower_dunedain"
+				]
+			}
 		},
 		"carcass_animal": {
 			"path": "res://assets/props/meshy-corpses/Carcass_Animal.glb",
@@ -6896,7 +6938,12 @@
 			"centre": true,
 			"kit": "mapedit-models-1115",
 			"item": 10,
-			"what": "a ruined round Numenorean tower shell, three storeys open to the sky, breach at the foot"
+			"what": "a ruined round Numenorean tower shell, three storeys open to the sky, breach at the foot",
+			"entrance": {
+				"looks": [
+					"ruined_tower_dunedain"
+				]
+			}
 		},
 		"mapedit_models_numenorean_wall_ruined_run": {
 			"path": "res://assets/props/meshy-mapedit-models/Numenorean_Wall_Ruined_Run.glb",
@@ -8036,7 +8083,12 @@
 			"centre": true,
 			"kit": "desolation-models-1119",
 			"item": 9,
-			"what": "a burned-out Dunlending long hall 6 x 4 m: charred posts and wattle on a stone footing, floor of charred debris, open to the sky"
+			"what": "a burned-out Dunlending long hall 6 x 4 m: charred posts and wattle on a stone footing, floor of charred debris, open to the sky",
+			"entrance": {
+				"looks": [
+					"front_burned_house"
+				]
+			}
 		},
 		"desolation_models_post_rail_fence_fallen": {
 			"path": "res://assets/props/meshy-desolation-models/Post_Rail_Fence_Fallen.glb",

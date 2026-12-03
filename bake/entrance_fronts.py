@@ -18,10 +18,10 @@ import json
 import os
 import re
 
-from bake import vocab
+from bake import model_pool, vocab
+from bake.model_pool import installed, pieces_of, records  # noqa: F401  (the one pool: FIX.797 step 3c)
 from bake.paths import ROOT
 
-PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
 TOWER_LOOKS = ("tower", "ruined_tower", "white_tower")       # EntranceModels.TOWER_LOOKS
 TALLEST = 8.0                                                # EntranceModels.TALLEST: how tall a piece stands where it names nothing
 TOWER_TALL = 10.0                                            # building_fronts.TOWER_TALL
@@ -33,7 +33,6 @@ KIND_OF_LOOK = {"cottage": "house", "named_house": "house", "ruin": "house", "to
                 "elven_house": "house"}      # the looks of DoorLook.house_look() (the entrance review, 2026-12-02)
 BOXES = {"tower": (8.0, 8.0), "dark_tower": (10.0, 10.0), "house": (10.0, 8.0), "hut": (7.0, 6.0), "chapel": (9.0, 9.0), "gate": (12.0, 6.0)}
 SEAT_DEEPEST = 2.1       # units: a model shallower than this (a doorway 1.97 deep) is seated as this deep: seat() lays no footprint under LEAST (4) deep with BACK_PAD (2) behind it
-_PIECES = {}
 
 
 TOWER_STOREY, TOWER_LOWEST, TOWER_TALLEST, TOWER_SHARE, TOWER_WIDEST, TOWER_SLENDER = 1.8, 7.0, 11.0, 0.86, 7.0, 1.2   # PortalIcon's
@@ -56,44 +55,9 @@ def tower_height(levels, across=CELL, deep=CELL, inside=False):
     return tower_size(across, deep, levels, inside)[1]
 
 
-def godot_hash(text):
-    """GDScript String.hash() of `text`: djb2 over its code points, 32 bits (never negative, so absi() leaves it)."""
-    h = 5381
-    for ch in text:
-        h = (h * 33 + ord(ch)) & 0xFFFFFFFF
-    return h
-
-
-def records(path=PIECES):
-    """{piece: its imported_pieces.json record} (read once)."""
-    if path not in _PIECES:
-        try:
-            with open(path, encoding="utf-8") as handle:
-                _PIECES[path] = json.load(handle).get("pieces") or {}
-        except OSError:
-            _PIECES[path] = {}
-    return _PIECES[path]
-
-
-def installed(record, root=ROOT):
-    """Whether the piece's file stands in the project (the game's ResourceLoader.exists(path_of(piece)); a res:// path is under the project)."""
-    path = str(record.get("path") or "")
-    return path.startswith("res://") and os.path.exists(os.path.join(root, path[len("res://"):]))
-
-
-def pieces_of(look, recs=None, root=ROOT):
-    """The installed pieces that may draw a place of `look` (DoorLook.pieces_of()), sorted by name."""
-    recs = records() if recs is None else recs
-    return sorted(p for p, r in recs.items()
-                  if look in ((r.get("entrance") or {}).get("looks") or ()) and installed(r, root))
-
-
 def pick_piece(look, seed, recs=None, root=ROOT):
-    """The piece of `look` for a space seeded `seed` ("" for none): the game's EntranceModels.pick(), pool[hash(seed) % size]."""
-    if not look:
-        return ""
-    pool = pieces_of(look, recs, root)
-    return pool[godot_hash(str(seed)) % len(pool)] if pool else ""
+    """The piece of `look` for a space seeded `seed` ("" for none): model_pool.pick(), the one pick the game makes too."""
+    return model_pool.pick(look, seed, recs, root)
 
 
 def numbers(found=None, hand=None):

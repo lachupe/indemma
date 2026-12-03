@@ -364,8 +364,9 @@ class Fronts(unittest.TestCase):
         self.assertEqual((float(out[0]), float(along[0])), (0.0, 0.0), "the side line is the room's rectangle's")
 
     def test_the_tower_model_is_the_cultures(self):
-        self.assertEqual(bf.pick("tower", "dwarven", "intact"), "moria_durins_tower")
-        self.assertEqual(bf.pick("tower", "mannish", "ruined"), "mapedit_roofless_watchtower")
+        from bake import model_pool
+        self.assertIn(bf.pick("tower", "dwarven", "intact"), model_pool.pieces_of("tower_dwarven"))
+        self.assertIn(bf.pick("tower", "mannish", "ruined"), model_pool.pieces_of("ruined_tower_mannish"))
         self.assertEqual(bf.pick("house", "dwarven", ""), "")
 
     def test_every_word_for_a_people_takes_that_peoples_picks(self):
@@ -374,7 +375,7 @@ class Fronts(unittest.TestCase):
             self.assertEqual(bf.culture_of(word), "dunedain", word)
             self.assertEqual(bf.pick("tower", word, "ruined"), bf.pick("tower", "dunedain", "ruined"), word)
             self.assertEqual(bf.pick("tower", word, "intact", "", "9:north|10:south"), bf.pick("tower", "dunedain", "intact", "", "9:north|10:south"), word)
-            self.assertEqual(bf.pick("gate", word, ""), bf.GATE_PICKS["dunedain"], word)
+            self.assertEqual(bf.look_of("gate", word, ""), bf.GATE_LOOK["dunedain"], word)
         self.assertEqual(bf.culture_of("elven"), "elven")
         self.assertEqual(bf.culture_of(None), "")
         self.assertTrue(bf.pick("tower", "numenorean", "intact", "", "9:north|10:south"), "an intact Numenorean tower has a model")
@@ -385,25 +386,36 @@ class Fronts(unittest.TestCase):
 
     def test_every_pick_key_is_a_picks_key(self):
         # no table keeps a synonym row beside the real one: the words meet in CULTURE_OF only
-        for table in (bf.TOWER_PICKS, bf.HOUSE_PICKS, bf.GATE_PICKS):
+        for table in (bf.TOWER_LOOK, bf.HOUSE_LOOK, bf.GATE_LOOK):
             for word in table:
                 self.assertEqual(bf.culture_of(word), word, "%s is a synonym; key the row by %s" % (word, bf.culture_of(word)))
 
-    def test_a_set_of_tower_variants_gives_one_by_the_fronts_key(self):
-        # the user, 2026-11-19: several models of one people's tower are all used, each front keeps its own in every bake
-        sets = {culture: got for culture, row in bf.TOWER_PICKS.items() for got in row.values() if isinstance(got, tuple)}
-        self.assertTrue(sets, "some people has a set of tower variants")
-        for culture, choices in sets.items():
-            state = next(s for s, got in bf.TOWER_PICKS[culture].items() if got == choices)
-            seen = {bf.pick("tower", culture, state, "", "%d:east|%d:west" % (n, n + 1)) for n in range(64)}
-            self.assertEqual(seen, set(choices), culture)
-            self.assertEqual(bf.pick("tower", culture, state, "", "7:north|8:south"), bf.pick("tower", culture, state, "", "7:north|8:south"))
+    def test_a_look_with_several_models_gives_one_by_the_fronts_key(self):
+        # the user, 2026-11-19: several models of one people's tower are all used, each front keeps its own in every bake; FIX.797 step 3c: the
+        # rule names the look, the catalogue's pool holds its models and model_pool.pool_pick() is the one pick
+        from bake import model_pool
+        pools = {look: model_pool.pieces_of(look) for row in bf.TOWER_LOOK.values() for look in row.values() if look}
+        several = {look: pool for look, pool in pools.items() if len(pool) > 1}
+        self.assertTrue(several, "some people's tower has several models")
+        for look, pool in several.items():
+            seen = {model_pool.pick(look, "%d:east|%d:west" % (n, n + 1)) for n in range(64)}
+            self.assertEqual(seen, set(pool), look)
+            self.assertEqual(model_pool.pick(look, "7:north|8:south"), model_pool.pick(look, "7:north|8:south"))
+
+    def test_every_look_a_rule_names_has_a_model(self):
+        # a look with no installed piece draws nothing: every look the tables name is a pool of at least one installed model
+        from bake import model_pool
+        named = {look for row in list(bf.TOWER_LOOK.values()) + list(bf.HOUSE_LOOK.values()) for look in row.values() if look}
+        named |= set(bf.GATE_LOOK.values()) | {bf.BURNED_LOOK}
+        for look in sorted(named):
+            self.assertTrue(model_pool.pieces_of(look), look)
 
     def test_a_gate_is_the_cultures_gate_in_a_wall(self):
-        # FIX.522: a gate front takes the city's gate pick by its culture, any culture; a way with a look of its own (a skull gate) keeps it
-        self.assertEqual(bf.pick("gate", "elven", ""), bf.GATE_PICKS["elven"])
-        self.assertEqual(bf.pick("gate", "dunedain", "ruined"), bf.GATE_PICKS["dunedain"])
-        self.assertEqual(bf.pick("gate", "orc", ""), bf.GATE_PICKS[""])
+        # FIX.522: a gate front takes the city's gate by its culture, any culture; a way with a look of its own (a skull gate) keeps it
+        from bake import model_pool
+        self.assertIn(bf.pick("gate", "elven", ""), model_pool.pieces_of(bf.GATE_LOOK["elven"]))
+        self.assertIn(bf.pick("gate", "dunedain", "ruined"), model_pool.pieces_of(bf.GATE_LOOK["dunedain"]))
+        self.assertIn(bf.pick("gate", "orc", ""), model_pool.pieces_of(bf.GATE_LOOK[""]))
         self.assertEqual(bf.pick("gate", "mannish", "", "evil"), "")
 
     def test_fronts_of_takes_the_building_fronts_and_walled_towns_with_a_model(self):

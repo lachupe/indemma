@@ -70,7 +70,7 @@ EXCEPTIONS = ("no name on the map",)     # why a building has no model here: too
 EXCEPTION_FILE = os.path.join(HERE, "place_by_hand", "house_exceptions.json")     # {room: why}: a building there keeps its look, whatever the rule finds
 # Every building of the open land stands as a model on a level pad at its main way's floor, its inside an instance (the user, 2026-11-25: "if a house sits
 # on a socket, the walls should not drift around and down the hill"). Besides the measured house types (tools/house_models.py) a building may stand as:
-TOWER = "tower"                 # the bake's tower front: its model picked by its people and state (bake/building_fronts.py TOWER_PICKS), building_fronts.SIZES
+TOWER = "tower"                 # the bake's tower front: its model picked by its people and state (bake/building_fronts.py TOWER_LOOK, model_pool), building_fronts.SIZES
 # an installed piece with no cut leaf, its way in an opening of its own (a trunk's hollow, a temple's doorless entrance): {type: (piece key, longest side in
 # units, None for the piece's own size)}. The temple is the stand-in until building:temple-elven exists (docs/model-requests.md; the user, 2026-11-25).
 PIECE_TYPES = {"Temple_Ancient_Stone": ("mapedits_temple_ancient_stone", house_spaces.SHARE["temple"] * CELL),

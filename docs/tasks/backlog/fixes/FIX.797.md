@@ -322,6 +322,13 @@ place_by_hand.write_layer() (tests/test_fact_owners.py HandModels; facts row han
 (DoorLook.building_model(); the map layer marks an in-place room IN_PLACE for the bake's pads).
 Night plan order next: H2b (hand model receipts, ADR 0216 widened), then 3c with props_bake.frontage_look()/stable_pick() and
 town_houses.TOWN_HOUSES added, one hash (`pool_pick(pool, key)`), then 3d.
+Slice 3c-1 (fix/one-pool-3c): bake/model_pool.py pool_pick(pool, key), the one hash (the game's String.hash over the sorted pool),
+owner of facts row building.pool_pick; building_fronts' TOWER/HOUSE/GATE/BURNED tables name looks (tower_<people>, ruined_tower_<people>,
+city_gate_<people>, front_ruined_house, front_burned_house) whose models are the catalogue's (imported_pieces `entrance.looks`); crc32 and
+md5 picks gone from building_fronts, side_houses and props_bake (forbid; house_waves known until 3d). Visible: 13 frontage houses swap
+between their two looks, 4 Shire town rows start on another hobbit house; towers, gates, ruined houses none
+(<storage>/houses-sides-1202/pool-3c/variant-changes.json). Left for 3c-2: side_houses' 6 town-kit files and props_bake's rules looks
+into the one catalogue pool; town_houses.TOWN_HOUSES (empty, its models requested) to a look.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
