@@ -1,14 +1,16 @@
 ---
 id: "FEAT.468"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "d775ca3c4097 2026-12-03"
+stage: "shots"
 branch: "feat/tied-feed-1"
-stage_note: "slice 1 gated, PLEASE LAND"
+stage_note: "landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)"
+prove_by: "test_fixes_trailer.py,test_landing.py,test_room_changes.py,test_stage_evidence.py,test_tied_feed.py,test_verify_tickets.py"
 ---
 
 # FEAT.468 — The verification feed, slice 1: tied edits feed themselves from the package's prints; pass or fail only; test-only tickets close on their gate; per-root report
