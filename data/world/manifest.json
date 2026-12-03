@@ -1,13 +1,13 @@
 {
  "code": {
-  "census": "34d44c1a02267a8ce92df5507994f1b75776fd3c6ca0a594517cbaaa2846ce12",
-  "edges": "24c7b2350800870d5be94c663a52c844290c176e3f1cda88a51cc25f35307e34",
+  "census": "057dbf5afe2821f31e306fb6037256dd1c7c274ae984f464b385328f5cd730ca",
+  "edges": "2d74ce972d0264383f6da5e79c86d43125d2d37103f68d00a20adcfa5b32de4b",
   "facts": "22f79afd39f564f25f5d82da718160cc329d3e79108eadb8550c9d1662dac26e",
-  "ledges": "d2715badd1abfaab97aca200dc5a179740e7184b863262ce07b169f57f7b9ef6",
-  "planes": "2c57859f542ee4df784f8c8dd798c5f6f92747edab9d2f9a11caaebd34a2e948",
-  "settle": "34d44c1a02267a8ce92df5507994f1b75776fd3c6ca0a594517cbaaa2846ce12",
-  "ways": "76e36279356224d9f650c330eee07c4de8533a8a2d201d73747435bb18acf9d9",
-  "world": "681c170e66cb8161d35b7aba8febc18dfaf13e0664a078549d21ff66b64c27ea"
+  "ledges": "ff526ba55f148c79b179544efe9dc1be7076ec55d22a5cf60f01c314d023e26e",
+  "planes": "f4586688b341c5d3ff9e27526e6452d09c0abf7ead68029d0b0f7fdc522d5f48",
+  "settle": "057dbf5afe2821f31e306fb6037256dd1c7c274ae984f464b385328f5cd730ca",
+  "ways": "d834d7b7f8e3ad430fe660d7d2b800a91fa016b2bb7c52489d2e919ef8a24d76",
+  "world": "424267560ebf9a6061afe2acdea1e48a72d9c997c8d1f8c8f2e1728ddcf8f9fc"
  },
  "code_files": {
   "census": {
@@ -18,7 +18,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "ecc7d86669002ec9dd3476052ab48d114fe9696ab982b9d64316819173946f62",
+   "data/overlays/found.json": "05a410969d5b1e9f78c3865ac62e3751d95054f434fe80072783f0550d9c7426",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "37a22c679e037611737393c431a4b9fef289c5b11635a20ddda2a5990789a791",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
@@ -191,7 +191,7 @@
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
    "data/folk_sizes.json": "ee253fc6dd7557612de7b1b8fa3ca86d2ac67b28f94c9d4e2e588eedb578c2c8",
-   "data/overlays/found.json": "ecc7d86669002ec9dd3476052ab48d114fe9696ab982b9d64316819173946f62",
+   "data/overlays/found.json": "05a410969d5b1e9f78c3865ac62e3751d95054f434fe80072783f0550d9c7426",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "37a22c679e037611737393c431a4b9fef289c5b11635a20ddda2a5990789a791",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
@@ -401,7 +401,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "ecc7d86669002ec9dd3476052ab48d114fe9696ab982b9d64316819173946f62",
+   "data/overlays/found.json": "05a410969d5b1e9f78c3865ac62e3751d95054f434fe80072783f0550d9c7426",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "37a22c679e037611737393c431a4b9fef289c5b11635a20ddda2a5990789a791",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
@@ -710,7 +710,7 @@
    "bake/side_hand.py": "6ded24c1e0254d0ca8fa09d160a1d1354049d6afa45b9cc9ed8092d0049899bc",
    "bake/side_houses.py": "78a68e3daf48406fd0e23b37ea34a2efe502b66e426766fc8ca0591ff4350cdc",
    "bake/side_kits.py": "b5470713d0d9226b898283e7cb48c8c4c8470655935a533a04907a38604b2844",
-   "bake/side_land.py": "b3be5c7275e72ddfc37f51412480536d388496609dfce147e1848c604cba0ca8",
+   "bake/side_land.py": "201f0f9e0818f020a759a5ad10e35cfbf52f147e43c0670617b717e935f9fbd2",
    "bake/side_marsh.py": "95b1f9f9b03ed791bf6bc776d91902bda2abb026a71703b9843abd3c876d8df0",
    "bake/side_miniature.py": "561b9881f038070b52bc416014fb6ef483f3f1b206a2ee8de625fbd17feab11b",
    "bake/side_open.py": "54628e4836a1c7af18605e43bea8dbfda24d5c64335ddcde5531e67cd268b983",
@@ -798,7 +798,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "ecc7d86669002ec9dd3476052ab48d114fe9696ab982b9d64316819173946f62",
+   "data/overlays/found.json": "05a410969d5b1e9f78c3865ac62e3751d95054f434fe80072783f0550d9c7426",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "37a22c679e037611737393c431a4b9fef289c5b11635a20ddda2a5990789a791",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
@@ -970,7 +970,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "ecc7d86669002ec9dd3476052ab48d114fe9696ab982b9d64316819173946f62",
+   "data/overlays/found.json": "05a410969d5b1e9f78c3865ac62e3751d95054f434fe80072783f0550d9c7426",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "37a22c679e037611737393c431a4b9fef289c5b11635a20ddda2a5990789a791",
    "data/overlays/pandora_seed.json": "b66242c8cb0dc3bbc5020d3cbd6d70c6586a5ef6a310beb325f070e0fae6ebfb",
@@ -1281,7 +1281,7 @@
    "bake/side_hand.py": "6ded24c1e0254d0ca8fa09d160a1d1354049d6afa45b9cc9ed8092d0049899bc",
    "bake/side_houses.py": "78a68e3daf48406fd0e23b37ea34a2efe502b66e426766fc8ca0591ff4350cdc",
    "bake/side_kits.py": "b5470713d0d9226b898283e7cb48c8c4c8470655935a533a04907a38604b2844",
-   "bake/side_land.py": "b3be5c7275e72ddfc37f51412480536d388496609dfce147e1848c604cba0ca8",
+   "bake/side_land.py": "201f0f9e0818f020a759a5ad10e35cfbf52f147e43c0670617b717e935f9fbd2",
    "bake/side_marsh.py": "95b1f9f9b03ed791bf6bc776d91902bda2abb026a71703b9843abd3c876d8df0",
    "bake/side_miniature.py": "561b9881f038070b52bc416014fb6ef483f3f1b206a2ee8de625fbd17feab11b",
    "bake/side_open.py": "54628e4836a1c7af18605e43bea8dbfda24d5c64335ddcde5531e67cd268b983",
@@ -1631,21 +1631,21 @@
   "arg:edges": "b6ec8e51dd626733e8154b64f185947c218c37a4e40ae6846063bdff766ccdfb",
   "arg:facts": "bcee67859de0e96df18ad0e15fdeb2f1bbbf9acee5fda6d5eb3862d2b61db0cc",
   "arg:facts_hand": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
-  "arg:found": "read:e838f206477a131f21f473403b83db29d076aafd13242d54ff1d4fc2ec44e80a",
+  "arg:found": "read:3271a03917aa0a2f07bb23572dd0dea5a86286796e8c0ca431cab4436443fa54",
   "arg:ledges": "d7d9e89493fd4d3690e9c3943aa4c53cd7fea24a09aa21caa657f6f912a168bc",
   "arg:map": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
   "arg:pandora_areas": "c4c8316c2fc3cc110d1a02df78865441d238eb08271ec26e7124f76c2ae02fc1",
   "arg:pandora_match": "8563cc9622d53d0ad4906829366670c7cecca30060a8d1a3d5823e70f429ff0f",
   "arg:readings": "58ed00624462ae522ed129c4d6ea28ce438b483f85241217fb1cdae7db7dabe1",
   "arg:recipe": "83174f47f379dbfe1fec557d5196879df7870406dfbeee2fa131cfd8710f736c",
-  "arg:settle": "6723866e5a0b00ea7fac79579b6ea286a11d93f6140a8fd5313ab1c4f9b0e96a",
+  "arg:settle": "1727bc184eb0512a5ab30b8883016c89a750bb50f7cdf9fba5ab0df73832d74d",
   "arg:statements": "77c53857c1420b629b6754c1f368588c8f568489b666cd5ce90c4f4bcce11a5a",
   "arg:ways": "23961e0b26a23c4a2d111242a1992a9744b4b6ec99b84cf3a04a95b758273283",
   "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
   "data/cave_shell_waves.json": "92ae85fcb51d3d95885ab04a03887ee33edb485ac8005e012c0a9bf95510316d",
   "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
   "data/overlays/*.json": "sides:b979205ed94beef873f272e3f242ad9c8fb2d3c4a8483197214e745d752f984e",
-  "data/overlays/found.json": "read:e838f206477a131f21f473403b83db29d076aafd13242d54ff1d4fc2ec44e80a",
+  "data/overlays/found.json": "read:3271a03917aa0a2f07bb23572dd0dea5a86286796e8c0ca431cab4436443fa54",
   "data/overlays/gems_hand.json": "ebcc1d01ee72a9c1cf870825ba12d0a5e9d7c016a294131a32b5df4342febd91",
   "data/overlays/heights_hand.json": "77c53857c1420b629b6754c1f368588c8f568489b666cd5ce90c4f4bcce11a5a",
   "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
@@ -1685,7 +1685,7 @@
   "data/world/terrain_facts.json": "bcee67859de0e96df18ad0e15fdeb2f1bbbf9acee5fda6d5eb3862d2b61db0cc",
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b"
  },
- "key": "ed581c9450ce2b9f1015a3c1da1e6ee0fb5226928ea43962281aedba847ce78c",
+ "key": "4b8cc1d4cc37bd59760f79e3105c8401149ec0fcd4f6eb2697bd490893fc0d3c",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -1700,8 +1700,8 @@
    "sha256": "a9355d5e4ffcf1a6f6a34765b541e82d5f50519e872c7f404986e964afd0cfdc"
   },
   "corridors.bin": {
-   "bytes": 2453857,
-   "sha256": "86a2bb5681a7b936ac631721750e2256e3f4f472b565fc34e7d6f8e39b3cf8ca"
+   "bytes": 2453853,
+   "sha256": "f3bb8a853bee9b9f1bfec662157783db62a1e1f2b545e06e6b3e2cc724a9e15c"
   },
   "cover.bin": {
    "bytes": 196826,
@@ -1720,8 +1720,8 @@
    "sha256": "252097866fcc4b9e51651353a3a54ea0dcf7b39c04c5c1a6162853d5743d07a8"
   },
   "faces.bin": {
-   "bytes": 73488,
-   "sha256": "dbe606bfe8dc524fa382ef91215b9272fe12b0511a093717d1d9d74a55b2d6ef"
+   "bytes": 73484,
+   "sha256": "2eb39f2f9a99a8e62a7e7418e095f395d266342479bba4afd6dba3887555ff54"
   },
   "far_rivers.bin": {
    "bytes": 140492,
@@ -1729,7 +1729,7 @@
   },
   "found_land.json": {
    "bytes": 181461,
-   "sha256": "5b5505fda4ba1c1a8c8dfcc96f5249a4c554550605d37c9b48c98da0d08583c7"
+   "sha256": "a9030ead41e4a039af73cada85cff17bf22667c9574a87a89f401ecacc93a7ef"
   },
   "frame_land.bin": {
    "bytes": 120174,
@@ -1740,16 +1740,16 @@
    "sha256": "0d8e0de69e904fd15f2a376a10b7b73f7568930bc094381c9c74015e910930b6"
   },
   "height.bin": {
-   "bytes": 3711799,
-   "sha256": "54d9c2e85d0548bbfc6cb1c2ce0dbde85882df34096c1f1cc72ebcfd1c83518c"
+   "bytes": 3711787,
+   "sha256": "929af45614d9d63ecc2d20f3c5f872ccd976c989314fc3822f613c9784a34059"
   },
   "height_fine.bin": {
-   "bytes": 52447566,
-   "sha256": "441a2ff5a977fc5ccc0f0562d19112e20bce8de54ee3046fa28bdce1159c6a3e"
+   "bytes": 52447532,
+   "sha256": "f5c4d9cb742984437a2e6f95cfb4af3978f1ed774c64cc1ba180781b0b3d8b12"
   },
   "heights.json": {
-   "bytes": 3064478,
-   "sha256": "a4b1203e9cbe0b90e4ae38f7e2d762829586f5eba33c2c80058039a6a1dcc71a"
+   "bytes": 3064481,
+   "sha256": "af6292330dc59b4f167a69b3b62cfa26f9e73f0615715913699b39e1e71b52a4"
   },
   "landform_groups.json": {
    "bytes": 1120502,
@@ -1768,8 +1768,8 @@
    "sha256": "4e8b5ec1197b40de6680bce1ac26f78ae48f6b5a63c291639a20291af7d42be2"
   },
   "mouth_seats.json": {
-   "bytes": 283286,
-   "sha256": "1bf3a7a771e8f6f806c5b83ca08f60bafed11038da562a7c0c282b46b6d155fa"
+   "bytes": 283285,
+   "sha256": "96534a2a40d3da1b28a5fbe79ff6fb299c48f74085326dc8b595f43032c48a9c"
   },
   "paint.bin": {
    "bytes": 2740518,
@@ -1784,8 +1784,8 @@
    "sha256": "839aa2eff5da8b357baab41d113c8f80e3910b4302ca9a81acca2d158fb0a71d"
   },
   "planes_faces.json": {
-   "bytes": 642977,
-   "sha256": "2f89a054dd52e5009b31f31e3d2160141c375ae81afe377f322622dac2492b81"
+   "bytes": 642970,
+   "sha256": "76ec0b976a9fa6b40ebb7ea3ad371333bf6c2d9f367a256ec0c7958e32f09d3b"
   },
   "play_zones.json": {
    "bytes": 1104719,
@@ -1796,8 +1796,8 @@
    "sha256": "e73da5cd1893c9f211808df6135144db4e32913a7d5e97643328c6817b948a24"
   },
   "rock.bin": {
-   "bytes": 977792,
-   "sha256": "89f3daed634657cdefe2ab011fcdc7e14b006d72419cd33264693798e04b42a9"
+   "bytes": 977790,
+   "sha256": "e396b1f37e01d4c7257833fff9ae1fefec0079c7b5a00262142c0fc014cd8432"
   },
   "room_floors.json": {
    "bytes": 39128,
@@ -1805,7 +1805,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248367,
-   "sha256": "f80c7afc93595f0f2290f43755a78a87ca8433eaf9767ee7c398b189d54ef39f"
+   "sha256": "94ce15478b2e0012cb9fff5dc4de3ddde317630a415b0c7589b99ca1463eab2e"
   },
   "sea_mask.bin": {
    "bytes": 10376,
@@ -1820,12 +1820,12 @@
    "sha256": "d7f0d3b0c78215c13204c2938247c96ec3b4a19e2bc085dc21c3b7e73d691b70"
   },
   "side_land.json": {
-   "bytes": 4880,
-   "sha256": "05f7bfc9bcd848d5212a74b4b438f420221b73bb9db89f43ebd3c8e224535ca7"
+   "bytes": 3412,
+   "sha256": "43af7e6ac3a66ee2b63304be757f7ce0c8b097c2e77de7f452e3e85c803344ab"
   },
   "side_pieces.bin": {
-   "bytes": 10906015,
-   "sha256": "e5425be94e88ef5e008ee67afc68003c3c4f2fe060b1dd93fa4575d750d8e2a1"
+   "bytes": 10906017,
+   "sha256": "a01d400e3e1ebaa099ebcc10a4361c5d7116c8df849a0c0b038805016969c0cf"
   },
   "side_probes.json": {
    "bytes": 447933,
@@ -1844,8 +1844,8 @@
    "sha256": "39d5ebbc9876808217e7c481a6d65be33d78080620ce38e02b7fd9f9c8014012"
   },
   "surface.json": {
-   "bytes": 9550970,
-   "sha256": "72d57135a0b2046370e3c8a9eede142f1b48b79a86145feaccd13f9f7317abcc"
+   "bytes": 9550972,
+   "sha256": "1306a82b66ff2f1559c5917a162a112e6f8cc0014e84cda02e30c3b13a301b01"
   },
   "surface_mask.bin": {
    "bytes": 3090,
@@ -1869,11 +1869,11 @@
   },
   "ways.json.gz": {
    "bytes": 2824013,
-   "sha256": "02fd5986cd2f9d261f9f180c49929e19377005fa89935b2ceda8f3d666adcb77"
+   "sha256": "9b95f6028375c68ac68696a9538294025ae9519718428ef9786cb870bf1a8f59"
   },
   "world.json": {
-   "bytes": 562653,
-   "sha256": "8ceeb3b1273dbec6adeb038cc81d67b5b2e22d944afd34edb6eff64870897283"
+   "bytes": 562652,
+   "sha256": "76a23f7df80275009bd3ac2b806b837b7fd5ca6761f4c88a8b68fe7bc8841d74"
   }
  },
  "schema": 1,
