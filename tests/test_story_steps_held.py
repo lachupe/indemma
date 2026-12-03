@@ -1,0 +1,69 @@
+"""The story keeps the walked steps the first solve kept, exactly, and a hand drop with a room across stays a cliff (FIX.841).
+
+Rules, not map state: story_hold_steps() brings every kept step within its limit together with the full bounds, never moves a held
+room, moves a union as one, and lets a full bound win where the two cannot both hold; drops_across() finds the room across a drop's
+side and drop_rows() keeps the drop at least a cliff where it stands one.
+"""
+import unittest
+
+from bake import area_solve, story
+
+
+class HoldSteps(unittest.TestCase):
+
+    def test_step_over_its_limit_is_brought_within_it(self):
+        moved = {"a": 10.0, "b": 5.1}
+        report = story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [], {}, [], dict(moved), set())
+        self.assertLessEqual(abs(moved["a"] - moved["b"]), 4.6 + story.STEP_HOLD_TOLERANCE)
+        self.assertEqual((report["over_before"], report["over_after"]), (1, 0))
+
+    def test_a_held_room_does_not_move(self):
+        moved = {"a": 10.0, "b": 5.0}
+        story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [], {"a": "water"}, [], dict(moved), set())
+        self.assertEqual(moved["a"], 10.0)
+        self.assertAlmostEqual(moved["b"], 5.4, places=2)
+
+    def test_the_floors_shift_is_what_is_measured(self):
+        moved = {"a": 10.0, "b": 6.0}
+        story.story_hold_steps(moved, {"b": -1.0}, [("a", "b", 4.6)], [], {"a": "held"}, [], dict(moved), set())
+        self.assertAlmostEqual(moved["b"] - 1.0, 5.4, places=2)
+
+    def test_a_union_moves_as_one(self):
+        moved = {"a": 10.0, "b": 5.0, "c": 5.0}
+        story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [], {"a": "held"}, [["b", "c"]], dict(moved), set())
+        self.assertAlmostEqual(moved["b"], moved["c"], places=6)
+
+    def test_the_full_bounds_hold_with_the_steps(self):
+        # a chain: c at least 0.1 over b (a statement), b within a walk of a; nothing short or over at the end
+        moved = {"a": 10.0, "b": 5.1, "c": 5.0}
+        story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [("c", "b", 0.1)], {"a": "held"}, [], dict(moved), {"b", "c"})
+        self.assertLessEqual(moved["a"] - moved["b"], 4.6 + story.STEP_HOLD_TOLERANCE)
+        self.assertGreaterEqual(moved["c"] - moved["b"], 0.1 - story.STORY_TOLERANCE)
+
+    def test_a_weighted_bound_is_not_a_full_one(self):
+        moved = {"a": 10.0, "b": 0.0}
+        story.story_hold_steps(moved, {}, [], [("b", "a", 1.0, 0.3)], {}, [], dict(moved), set())
+        self.assertEqual(moved, {"a": 10.0, "b": 0.0})
+
+    def test_a_room_the_hand_names_not_moves_at_most_the_reach(self):
+        moved = {"a": 20.0, "b": 5.0}
+        story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [], {"a": "held"}, [], dict(moved), set())
+        self.assertAlmostEqual(moved["b"], 5.0 + story.STEP_HOLD_REACH, places=6)
+
+
+class DropsAcross(unittest.TestCase):
+
+    ROOMS = {"1": {"x": 0, "y": 0, "z": 0}, "2": {"x": -1, "y": 0, "z": 0}, "3": {"x": 0, "y": 1, "z": 1}}
+
+    def test_the_room_across_a_drops_side(self):
+        areas = [{"settings": {"drops": [{"room": 1, "side": "west"}, {"room": 1, "side": "north"}, {"room": 1, "side": "east"}]}}]
+        self.assertEqual(area_solve.drops_across(areas, self.ROOMS, set(self.ROOMS)), [("1", "2")])
+
+    def test_a_standing_drop_is_kept_a_cliff_and_a_short_one_not_pulled(self):
+        pairs = [("1", "2")]
+        self.assertEqual(area_solve.drop_rows(pairs, {"1": 20.0, "2": 7.0}), [("1", "2", area_solve.DROP_ACROSS_LEAST)])
+        self.assertEqual(area_solve.drop_rows(pairs, {"1": 20.0, "2": 17.0}), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

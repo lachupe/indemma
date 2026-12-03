@@ -330,24 +330,24 @@ def inside_kit(rec):
     return rec.get("blocker") == sk.KIT or bool(rec.get("kit")) or rec.get("reason") == "kit_client"
 
 
-KNOB_UNDRAWN = ("water", "under", "falls", "bridge")   # mouth_land.UNLAID's keys whose way the game draws no small closed rock on the land for
-                                                        # (CaveMouth.stands_unlaid(), stands_in_water(): the water's own)
+KNOB_DRAWN = ("knob", "free_rock", "water_rock")    # the words of a way the game draws as the rock with its hole (fact wayin.drawn,
+                                                    # bake/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
 
 
 def mouth_knobs_of(folder):
-    """{(room, side letter)} of the cave ways the bake left unlaid that the game draws as the small closed rock (mouth_seats.json `unlaid`,
-    any reason but the water's: KNOB_UNDRAWN): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
+    """{(room, side letter)} of the cave ways the game draws as the rock with its hole (mouth_seats.json `drawn`, a word of KNOB_DRAWN: the
+    bake's one decision, fact wayin.drawn): their own face lays no side pieces either, as a laid mouth's (under_mouth(); FIX.548, 106051 W:
     the side's green bank stood along the line under and before the rock). Empty without the file."""
     import json
     import os
-    from bake import mouth_land
+    from bake import mouth_choice, mouth_land
     path = os.path.join(folder, mouth_land.SEATS)
     if not os.path.exists(path):
         return set()
     with open(path, encoding="utf-8") as handle:
-        unlaid = json.load(handle).get("unlaid") or {}
-    water = {mouth_land.UNLAID[k] for k in KNOB_UNDRAWN}
-    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")) for key, why in unlaid.items() if why not in water}
+        drawn = json.load(handle).get(mouth_choice.DRAWN_KEY) or {}
+    return {(key.rsplit(":", 1)[0], mouth_land.SIDES.get(key.rsplit(":", 1)[1], "")) for key, row in drawn.items()
+            if row.get("drawn") in KNOB_DRAWN}
 
 
 def under_mouth(e, laid, ends, west, north, knobs=()):
@@ -357,7 +357,7 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     land stage drew that rock (a lip on the side line where the cell beyond is another room's), so the side lays no stones and no course,
     and stays listed. A way's side is never held here (only closed sides), but the side a laid mouth opens in: its own face ("room:dir|",
     the portal's way) is held whatever its kind and line where the footprint covers it (side_pieces.run() lays its course past the footprint,
-    mouth_spans(), E21 rule 2): the mouth's terrace, pocket and inset (its leaf too, CaveMouth.inset_leaf_of()) are that way, no enclosure
+    mouth_spans(), E21 rule 2): the mouth's terrace, pocket and inset are that way, no enclosure
     of rocks and no heap leaf across the opening (5533 W, 7645 N, re-check 2026-11-12). `knobs` (mouth_knobs_of()): the ways the game draws as
     the small closed rock: their own face is held alike (the rock is that way, no course or bank along the line under it)."""
     from bake.mouth_land import SIDES
@@ -375,6 +375,38 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
         marks.append((int(math.floor((north + 0.5 - y / CELL_UNITS) * FINE)), int(math.floor((x / CELL_UNITS - west + 0.5) * FINE))))
     return any(all(mark in points for mark in marks) for points in laid.values())
+
+
+KNOB = "knob"      # the header's `held` reason of a cave way's own face the game draws as the small closed rock (mouth_knobs_of()): the rock is that way
+
+
+def mouth_hold(e, laid, knobs, ends, ground, geo):
+    """(spans, length) of side `e` held "mouth" (under_mouth()): the spans (u0, u1) of its line a laid mouth's footprint covers (mouth_spans()),
+    the one proof of the hold (side_checks.holds_cover(), T4; FIX.799: 266 lines were held whole on three marks, the rest of the line open);
+    None for a way's own face drawn as the knob (`knobs`: no footprint, the game's rock is the way). `geo`: a callable giving the side's Geo;
+    a side with none has no frame on the land and nothing could be laid on it: held whole."""
+    from bake.mouth_land import SIDES
+    points = mouth_face(e, laid)
+    if points is None:
+        face, _, other = str(e.get("key", "")).partition("|")
+        if ":" in face and not other and (face.split(":")[0], SIDES.get(face.split(":")[1], "")) in set(knobs or ()):
+            return None
+        points = mouth_points(e, laid, ends, ground.west, ground.north)
+    g = geo()
+    if g is None:
+        return [(0.0, 1.0)], 1.0        # no frame on the land: nothing could be laid there either
+    return (mouth_spans(g, points, ground.west, ground.north) if points is not None else []), g.L
+
+
+def mouth_points(e, laid, ends, west, north):
+    """The footprint (fine points) of the laid mouth that holds closed side `e` (under_mouth()'s three marks on its line), None for none."""
+    if not laid or not ends:
+        return None
+    from bake.grid import CELL_UNITS, FINE
+    (x0, y0), (x1, y1) = ends
+    marks = [(int(math.floor((north + 0.5 - (y0 + (y1 - y0) * t) / CELL_UNITS) * FINE)), int(math.floor(((x0 + (x1 - x0) * t) / CELL_UNITS - west + 0.5) * FINE)))
+             for t in (0.25, 0.5, 0.75)]
+    return next((points for points in laid.values() if all(m in points for m in marks)), None)
 
 
 def mouth_face(e, laid):
@@ -673,6 +705,20 @@ def in_way(world, e, way, g=None):
 STOREY_APART = 2.0          # floors this far apart are two storeys: a way of the one is no way through the other's wall
 
 
+def storey_apart(world, e, way):
+    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands STOREY_APART or
+    more from every room of `e` (their floors), so their height ranges do not meet and the way never crosses the wall (the coordinator's rule,
+    2026-12-03, from FIX.834's batch 1: a closed face counts against a way only on the way's own storey; 101441 west, the Tower Workshop a
+    storey up over the Dusty Hall's way, the user's own miniature; 102847 east, Angmar's keep balcony over the Burning Stakes). False where a
+    floor is unknown."""
+    every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
+    mine = [(every.get(r) or {}).get("floor") for r in rooms_of(e)]
+    theirs = [(every.get(r) or {}).get("floor") for r in rooms_of(way) - rooms_of(e)]
+    if not mine or not theirs or any(f is None for f in mine + theirs):
+        return False
+    return all(abs(float(a) - float(b)) >= STOREY_APART for a in mine for b in theirs)
+
+
 def stand_of(world, rid):
     """(west, south, east, north) in cells of room `rid` where the game draws it (world["stands"], side_city.stands_of()), else its own cell; None
     for a room the world does not hold."""
@@ -774,7 +820,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         for w in own:
             index.setdefault((int(math.floor(w["cx"] / P.CELL)), int(math.floor(w["cy"] / P.CELL))), []).append(w)
         clear = []
-        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w)), s, land.z0)
+        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w), lambda w: storey_apart(world, e, w)), s, land.z0)
         if left is not None:        # the spans the wall leaves clear for another room's way across its line, on the real side (FIX.496's census exempts them)
             left.extend((lo * s, hi * s) for lo, hi in clear)
         counts["small_kit_sides"] += 1

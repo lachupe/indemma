@@ -6,10 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-landed: "2cacd5c18407 2026-12-03"
 stage: "shots"
 branch: "feat/report-button-463"
 stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+landed: "2cacd5c18407 2026-12-03"
 ---
 
 # FEAT.463 — Report button in the top bar runs #createticket; a wizard page explains map requests

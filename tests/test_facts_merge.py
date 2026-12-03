@@ -111,6 +111,62 @@ class InAGitMerge(unittest.TestCase):
             self.assertIn("`way`", page)
             self.assertNotIn("<<<<<<<", page)
 
+    def test_two_merge_bases_merge_by_a_real_base(self):
+        """FIX.836: main merged into a branch that had main merged before, each side resolving the rows in its own
+        order, leaves two merge bases; git's stage 1 is then a virtual base with conflict markers, which does not parse."""
+        with tempfile.TemporaryDirectory() as repo:
+            def git(*args, check=True):
+                return subprocess.run(["git", "-C", repo, "-c", "user.email=t@t", "-c", "user.name=t", *args],
+                                      check=check, capture_output=True, text=True)
+
+            def write(rows):
+                os.makedirs(os.path.join(repo, "docs", "contracts"), exist_ok=True)
+                os.makedirs(os.path.join(repo, "docs", "architecture"), exist_ok=True)
+                data = registry(*rows)
+                with open(os.path.join(repo, facts.REGISTRY), "w") as handle:
+                    handle.write(json.dumps(data, indent=1) + "\n")
+                with open(os.path.join(repo, facts.MAP_PAGE), "w") as handle:
+                    handle.write(facts.page_with_table(Page.PAGE, data))
+
+            def merge_by_hand(other, rows):
+                git("merge", "--no-edit", other, check=False)
+                write(rows)
+                git("add", facts.REGISTRY, facts.MAP_PAGE)
+                git("commit", "-qm", "merge " + other)
+            git("init", "-q", "-b", "main")
+            write([row("a")])
+            git("add", "-A")
+            git("commit", "-qm", "base")
+            git("checkout", "-qb", "side")
+            write([row("a"), row("x")])
+            git("commit", "-qam", "x")
+            git("checkout", "-q", "main")
+            write([row("a"), row("y")])
+            git("commit", "-qam", "y")
+            git("tag", "y")
+            git("checkout", "-q", "side")
+            git("tag", "x")
+            merge_by_hand("y", [row("a"), row("x"), row("y")])
+            git("checkout", "-q", "main")
+            git("merge", "--no-edit", "x", check=False)
+            write([row("a"), row("y"), row("x"), row("y2", sees="main's own y2")])
+            git("add", facts.REGISTRY, facts.MAP_PAGE)
+            git("commit", "-qm", "merge x, other order")
+            write([row("a"), row("y"), row("x"), row("y2", sees="main's own y2"), row("q")])
+            git("commit", "-qam", "q")
+            git("checkout", "-q", "side")
+            write([row("a"), row("x"), row("y"), row("p")])
+            git("commit", "-qam", "p")
+            self.assertGreater(len(git("merge-base", "--all", "side", "main").stdout.split()), 1)
+            self.assertNotEqual(git("merge", "--no-edit", "main", check=False).returncode, 0)
+            facts.merge_in_tree(repo)
+            git("add", facts.REGISTRY, facts.MAP_PAGE)
+            self.assertEqual(git("diff", "--name-only", "--diff-filter=U").stdout, "")
+            with open(os.path.join(repo, facts.REGISTRY)) as handle:
+                self.assertEqual(sorted(r["id"] for r in json.load(handle)["rows"]), ["a", "p", "q", "x", "y", "y2"])
+            with open(os.path.join(repo, facts.MAP_PAGE)) as handle:
+                self.assertNotIn("<<<<<<<", handle.read())
+
 
 if __name__ == "__main__":
     unittest.main()

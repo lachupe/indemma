@@ -228,32 +228,40 @@ func falls_and_gates(map: MapCatalogue) -> void:
 	check(str(door["kind"]) == "rock" and bool(door["door"]) and not bool(door["mouth"]), "The looserocks door is a door in a bank of rock, no cave's mouth: %s" % door)
 	# A door named for several rocks is a heap (RoomDoors.heap_named()). MUME hides it from 15257 only (its way north is HIDDEN, 15279's way
 	# south is not), so the bake names the face states (FIX.434, side_pieces.bin entrances[key][4].secret_faces): until 15257 finds it,
-	# a cover of the bake's word stands on 15257's face over the doorway (FaceCover), and the doorway hangs 15279's own leaf, the heap.
+	# a cover of the bake's word stands on 15257's face over the doorway (WayObject), and the doorway hangs 15279's own leaf, the heap.
 	# The game decides only the state; the cover's word and the leaf are the bake's, read here, not repeated.
 	app.navigator.confirm_room(BOULDERS, true)
 	if not await await_until(func() -> bool: return app.window.drawn_whole(), 60.0, "15257's rooms built"):
 		return
-	# The bake's row for the doorway, read from the shipped sides (a view's RoomBuild is gone once it is built): either room's side of it.
-	var ways: EdgeWays = EdgeWays.of(map, app.overlay)
-	var pieces: SidePieces = SidePieces.of(ways)
-	var faces: Dictionary = FaceCover.faces_of_look(pieces.look_of(ways, BOULDERS, 1))
-	if faces.is_empty():
-		faces = FaceCover.faces_of_look(pieces.look_of(ways, "15279", MapPresentation.SIDES.find("south")))
-	check(not faces.is_empty(), "The looserocks door, hidden from 15257 only, has the bake's face states (FIX.434, side_pieces.bin secret_faces)")
-	if faces.is_empty():
+	# The bake's row for the doorway, from the shipped sides: either room's face of it (WayObject draws it, one to a face).
+	var way_row: Dictionary = {}
+	for key: String in WayRecords.sides(map):
+		var candidate: Dictionary = WayRecords.sides(map)[key]
+		var rooms: Array = (candidate.get("faces", {}) as Dictionary).values().map(func(face: Dictionary) -> String: return str(face.get("room", "")))
+		if BOULDERS in rooms and "15279" in rooms:
+			way_row = candidate
+	check(not way_row.is_empty() and str(way_row.get("drawer", "")) == WayObject.DRAWER, "The looserocks door has the bake's row, drawn by WayObject")
+	if way_row.is_empty():
 		return
-	var hidden: Dictionary = faces["hidden"]
-	check(str(hidden["room"]) == BOULDERS and not str(hidden["cover"]).is_empty(),
-		"The looserocks door is hidden from 15257, with a cover the bake names: %s" % hidden)
-	var covers: Array[String] = []
+	var hidden_face: String = ""
+	for f: String in way_row["faces"]:
+		if bool(way_row["faces"][f].get("secret", false)):
+			hidden_face = f
+	check(not hidden_face.is_empty() and str(way_row["faces"][hidden_face]["room"]) == BOULDERS and way_row["faces"][hidden_face].get("cover") is Dictionary,
+		"The looserocks door is hidden from 15257, with a cover the bake names: %s" % [way_row["faces"].get(hidden_face)])
+	if hidden_face.is_empty():
+		return
+	var found_now: bool = map.discovery.secret_found(BOULDERS, str(way_row["faces"][hidden_face]["dir"])) \
+		or map.discovery.secret_found("15279", str(way_row["faces"]["b" if hidden_face == "a" else "a"]["dir"]))
+	var covers: Array[Node] = []
 	for holder: String in [BOULDERS, "15279"]:
-		var view: MapRoomView = app.window.view_of(holder)
-		for node: Node in view.find_children(FaceCover.NODE, "Node3D", true, false):
-			covers.append(str(node.get_meta("cover", "")))
-	if FaceCover.found(map, hidden):
-		check(covers.is_empty(), "The looserocks door, found, stands no cover: %s" % [covers])
+		for way: WayObject in WayObject.of_view(app.window.view_of(holder)):
+			if str(way.row.get("key", "")) == str(way_row["key"]):
+				covers.append_array(way.find_children(WayObject.COVER_NODE, "Node3D", true, false))
+	if found_now:
+		check(covers.is_empty(), "The looserocks door, found, stands no cover: %d" % covers.size())
 	else:
-		check(covers.size() == 1 and covers[0] == str(hidden["cover"]), "The hidden looserocks door stands one cover of the bake's word %s on 15257's face: %s" % [hidden["cover"], covers])
+		check(covers.size() == 1, "The hidden looserocks door stands one cover on 15257's face: %d" % covers.size())
 
 ## FIX.81: the level bed of every road and trail of hill and mountain country, from the map alone.
 func ways(map: MapCatalogue) -> void:
@@ -496,16 +504,17 @@ func drawn(map: MapCatalogue) -> void:
 			else:
 				check(scree >= 4 and stones >= 10, "15161's south side is drawn as scree (\"a steep slope covered by fallen boulders\"): %d batches, %d stones" % [scree, stones])
 		else:
-			# The hidden looserocks door north: the rock screen's half (BarrierOpening.hang_rock_screen(), FEAT.91 package 18) on the
-			# ground drawn under it. In the side's shell (DoorFrame) or its wall group.
+			# The hidden looserocks door north: the rock screen (WayObject's cover, or its leaf once found) on the ground drawn under it.
 			var leaf: MeshInstance3D = null
-			for holder: Node in [view.wall_shells[1] if view.wall_shells.size() > 1 else null, view.wall_groups[1] if view.wall_groups.size() > 1 else null]:
-				if leaf == null and holder != null:
-					leaf = holder.find_child("DoorLeaf", true, false) as MeshInstance3D
+			for way: WayObject in WayObject.of_view(view):
+				if leaf == null and way.direction() == "north":
+					var drawn: Array[Node] = way.find_children("*", "MeshInstance3D", true, false)
+					if not drawn.is_empty():
+						leaf = drawn[0] as MeshInstance3D
 			if not EdgeWays.door_on(map, app.overlay, "15257", 1).has("leaf"):
 				print("Redhorn: no baked door look yet (FEAT.217): 15257's screen is not checked")
 				continue
-			check(leaf != null, "15257's way north is closed by its leaf (DoorLeaf, the rock screen's half)")
+			check(leaf != null, "15257's way north is closed by its rock screen (WayObject's cover or leaf)")
 			if leaf != null:
 				var box: AABB = leaf.global_transform * leaf.mesh.get_aabb()
 				var centre: Vector3 = box.get_center()

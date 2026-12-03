@@ -21,7 +21,7 @@ extends RefCounted
 ## - brush (hedge): scattered low bushes and scrub, with gaps.
 ## - wood_edge (hedge): a line of trees with undergrowth and masses of wood scrub between their trunks, a log now and then.
 ## - fence (hedge): wooden post-and-rail sections laid end to end along the line, small bends where it wanders, a section
-##   missing or leaning now and then; a gate in it is RoomHedges.build_gate().
+##   missing or leaning now and then; a gate in it is its WayObject's leaf (FIX.794).
 ## - bank (hedge): where the words say slope or bank (the user, 2026-10-04: "a grassy or earthen rise, no rock, height from
 ##   the words; the land still decides the real drop"): a soft mound strip in the two rooms' ground colour, laid on the
 ##   drawn ground along the line, its top uneven, gaps in stretches, tapering to nothing at free ends and openings; never

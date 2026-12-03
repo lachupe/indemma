@@ -1,11 +1,14 @@
 ---
 id: "FIX.814"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UI Fixes (tests)"
+owner: "unassigned"
+landed: "fe9b90e92cbe 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.814 — test_bake_stale takes ~200 s and times out at py_tests.sh's 300 s whenever gates share the test machine

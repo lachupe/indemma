@@ -103,6 +103,8 @@ var role: String = "observing"
 var transport: LinkTransport = null
 ## The map loaded in the game (use_map()), which a transport may give its MMapper (the built-in core's position sync).
 var map: MapCatalogue = null
+## The one gate every package passes before a reader sees it (receive_package()); its counts are the session's drops.
+var decoder := ProtocolDecoder.new()
 
 func _ready() -> void:
 	set_process(true)
@@ -206,20 +208,12 @@ func receive(frame: String) -> void:
 	else:
 		receive_package(frame, "")
 
-## One package, its JSON still text (the core's packages come this way, the WebSocket's frames through receive()).
+## One package, its JSON still text (the core's packages come this way, the WebSocket's frames through receive()). The
+## link's one decoder (ProtocolDecoder, ADR 0223) checks its name, size and shape first: only a valid package is
+## dispatched; any other is counted and dropped there.
 func receive_package(package: String, body: String) -> void:
-	var payload: Variant = null
-	body = body.strip_edges()
-	if not body.is_empty():
-		# JSON.parse rather than JSON.parse_string: a malformed frame is a protocol
-		# problem to report once, not something to log through the engine's error
-		# channel on every packet.
-		var reader := JSON.new()
-		if reader.parse(body) != OK:
-			push_warning("MumeLink: unparsable payload for %s: %s" % [package, reader.get_error_message()])
-			return
-		payload = reader.data
-	dispatch(package, payload)
+	if decoder.decode(package, body):
+		dispatch(package, decoder.payload)
 
 func dispatch(package: String, payload: Variant) -> void:
 	package_received.emit(package, payload)

@@ -106,6 +106,8 @@ func _ready() -> void:
 	router.on_session_state(on_session_state)
 	# A room built after its doors became known is given them once it is standing.
 	ctx.map.window().child_entered_tree.connect(func(node: Node) -> void:
+		if node is MapRoomView:
+			WayObject.follow_doors.call_deferred(node, self)   # its ways' windows follow this state (FIX.794)
 		if node is MapRoomView and not room.is_empty():
 			dress_view.call_deferred(node))
 
@@ -423,7 +425,7 @@ func swing(direction: String) -> void:
 ## shares the wall, or for a hatch the room up or down the way leads to.
 func draw(direction: String, value: bool, animate: bool) -> void:
 	for pair: Array in leaves_of(direction):
-		RoomDoors.set_door_open(pair[0] as MapRoomView, str(pair[1]), value, animate, bool(pair[2]))
+		WayLid.set_door_open(pair[0] as MapRoomView, str(pair[1]), value, animate, bool(pair[2]))
 
 ## The key a room is known by here (`room`, is_open()): MUME's server id, else -- a room the map knows no MUME id for, which only
 ## the offline game (OfflineDoors) can stand in -- RoomKey.MAP_PREFIX and its map id. Without it such a room's doors were never
@@ -486,7 +488,7 @@ func dress_view(view: MapRoomView) -> void:
 			continue
 		for pair: Array in leaves_of(direction):
 			if pair[0] == view:
-				RoomDoors.set_door_open(view, str(pair[1]), true, false, bool(pair[2]))
+				WayLid.set_door_open(view, str(pair[1]), true, false, bool(pair[2]))
 
 ## The body has left the room, or the link has gone: its doors settle shut where they stand, with
 ## no swing, and nothing known of them is kept.

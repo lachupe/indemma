@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #   - an instance front AWAY from the room it is entered from is drawn by that room (the row's `carrier`) and is its space's outside
 #     (WorldSurface.socket_of_space()); its palisade ring is the bake's, its gate on the side the row names, on the bed;
 #   - FIX.604: a gate of a gem's ring whose way in has a door hangs the ring gate's leaf in the view of the room it is entered from, a hidden
-#     door's too (shut until opened), at the gate, where that room's door state turns it (RoomDoors.door_leaves()); it opens outward,
+#     door's too (shut until opened), at the gate, where that room's door state turns it (WayLid.door_leaves()); it opens outward,
 #     away from the gem, whichever way the body pushes it (Door.fixed); a way in with no door hangs none.
 #
 #   - a gate's leaf stands in its gate whichever room's view hangs it: for a turned, scaled gem whose carrier is not the entering room, and
@@ -229,13 +229,13 @@ func _gate_leaves() -> void:
 		view.queue_free()
 		return
 	# (the fixture's room hangs its own side's door too: its exit leads to a room off on its own, no gem's way in)
-	var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, "south").filter(func(leaf: MeshInstance3D) -> bool:
+	var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, "south").filter(func(leaf: MeshInstance3D) -> bool:
 		return str(leaf.get_parent().name) == Door.GEM_GATE + "south")
 	check(leaves.size() == 1 and Door.of(leaves[0]).fixed, "the room's door state finds the gate's leaf on its exit south (%d)" % leaves.size())
 	if leaves.size() == 1:
 		var gem: Transform3D = GemStand.spot(row, Vector3i(0, 1, 0), map.layout.ground.room_floor("31"))
 		var shut: Vector3 = gem.affine_inverse() * view.global_transform.affine_inverse() * leaves[0].global_transform * leaves[0].get_aabb().get_center()
-		RoomDoors.set_door_open(view, "south", true, false, true)
+		WayLid.set_door_open(view, "south", true, false, true)
 		var opened: Vector3 = gem.affine_inverse() * view.global_transform.affine_inverse() * leaves[0].global_transform * leaves[0].get_aabb().get_center()
 		check(Vector2(opened.x, opened.z).length() > Vector2(shut.x, shut.z).length() + 0.5,
 			"opened as from the room (away), it swings outward, away from the gem: %.2f to %.2f" % [Vector2(shut.x, shut.z).length(), Vector2(opened.x, opened.z).length()])
@@ -303,7 +303,7 @@ func _leaves_in_their_gates() -> void:
 			gates.append(ring.global_transform.affine_inverse() * (node as MeshInstance3D).global_transform * (node as MeshInstance3D).get_aabb().get_center())
 	check(gates.size() == 3, "three gates (%d)" % gates.size())
 	for each: Array in [["31", "south"], ["32", "west"], ["34", "north"]]:
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(views[each[0]], each[1]).filter(func(leaf: MeshInstance3D) -> bool:
+		var leaves: Array[MeshInstance3D] = WayLid.door_leaves(views[each[0]], each[1]).filter(func(leaf: MeshInstance3D) -> bool:
 			return str(leaf.get_parent().name) == Door.GEM_GATE + each[1])
 		if leaves.size() != 1:
 			check(leaves.is_empty(), "the gate leaf's model set is not installed here (%s: %d)" % [each[0], leaves.size()])
