@@ -635,6 +635,18 @@ class Gate(Scratch):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.engine_ran(), ["alpha_smoke", "gamma_smoke", "scripts_compile_smoke"])
 
+    def test_a_compile_check_without_a_slot_is_not_a_compile_failure(self):
+        """FIX.385: NOSLOT on the compile check says nothing of the scripts: the other tests still run, nothing says the
+        scripts do not compile, and the run is 75 (no slot), not 1."""
+        slot = self.repo / "tools/godot_slot.sh"
+        slot.write_text("#!/bin/sh\nexit 75\n")
+        done, results = self.run_all("alpha_smoke", "gamma_smoke", "scripts_compile_smoke")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertEqual(set(results), {"alpha_smoke", "gamma_smoke", "scripts_compile_smoke"}, results)
+        for name in results:
+            self.assertIn("NOSLOT", results[name])
+        self.assertNotIn("do not compile", done.stdout + done.stderr)
+
     def test_a_worktree_that_is_not_ready_runs_no_test(self):
         """FIX.384: a worktree without what the main checkout has (a native library here) stops run_all with one NOT READY
         line and exit 75 (not a failure) before any test runs."""

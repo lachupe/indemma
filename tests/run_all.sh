@@ -395,7 +395,8 @@ if printf '%s\n' "${names[@]}" | grep -qx scripts_compile_smoke && (( ${#names[@
   left=()
   for name in "${names[@]}"; do [[ "$name" == scripts_compile_smoke ]] || left+=("$name"); done
   names=("${left[@]}")
-  if awk '$1 == "scripts_compile_smoke" && $2 != 0 { bad = 1 } END { exit !bad }' "$out/results.txt"; then
+  # Red only: a compile check that got no slot (NOSLOT, code 75) says nothing of the scripts, and the others run.
+  if awk '$1 == "scripts_compile_smoke" && $2 != 0 && $4 != "NOSLOT" { bad = 1 } END { exit !bad }' "$out/results.txt"; then
     not_compiled=${#names[@]}
     printf '%s\n' "${names[@]}" > "$out/not-compiled.txt"
     awk 'FILENAME == ARGV[1] { skip[$1] = 1; next } !($1 in skip)' "$out/not-compiled.txt" "$out/wanted.txt" > "$out/wanted.txt.new"

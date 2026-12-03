@@ -1,7 +1,7 @@
 ---
 id: "FIX.373"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -40,8 +40,8 @@ KeyError: 'rim'. The trial's branch touches neither the quick bake nor `shape_ch
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: branch fix/test-infra-wide
-Implemented: tests/test_support.gd refuses a quick bake that is missing or not current (bake_refused, bake_ready(); height_quick_world.sh --check is the one test); height_invariants_smoke and ways_ends_smoke stop at once on it; tests/test_surface_rim_both_modes.py
-Validation: test_surface_rim_both_modes; the scratch quick world is from 2026-10-28 (plates keyed `r`), its 2026-11-06 remake stopped after the inputs
-Next action: land with fix/test-infra-wide
-Blockers / unverified: the @quick tests on a current quick world (the nightly remakes it; ~10 min quick bake, not run by a worker)
+Commit: branch fix/test-infra-wide (part only; this ticket stays open, not in the branch's Fixes trailer)
+Implemented: tests/test_support.gd refuses a quick bake that is missing or not current (bake_refused, bake_ready(); tools/height_quick_world.sh --check is the one test), so the @quick tests say "not current" in one line instead of a KeyError deep in the shape checks; height_invariants_smoke and ways_ends_smoke stop at once on it. tests/test_surface_rim_both_modes.py: both modes write every blob plate's rim through the one writer (surface_documents()).
+Validation: test_surface_rim_both_modes; the shared quick world (<git common dir>/height-quick-world) is from 2026-10-28, plates keyed `r` (older code), and is NOT current today (height_quick_world.sh --check exit 1, 2026-12-03)
+Next action: make the quick world current (tools/height_quick_world.sh, ~10 min, the nightly's or the coordinator's run) and run `tests/run_all.sh height_checks` on the test machine: 4 of 4 closes this ticket
+Blockers / unverified: why the 2026-11-06 remake stopped is unknown (height-quick-world.work holds the inputs and their logs, no bake.log: the bake step never started or its log was not written); the @quick tests have not run through their checks on a current quick world

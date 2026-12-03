@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/test-infra-wide"
 ---
 
 # FIX.384 — Tests: check worktree prerequisites once at the start of a run (native build, store pull, water bins) instead of 15 smokes going red

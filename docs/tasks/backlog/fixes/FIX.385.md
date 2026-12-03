@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/test-infra-wide"
 ---
 
 # FIX.385 — Tests: one compile pass first, and stop the run when it fails
