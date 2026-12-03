@@ -49,6 +49,13 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › HUD palette › Charcoal, parchment and metal",
 	"Settings › Interface › HUD palette › Classic (cool grey)",
 	"Settings › Interface › HUD palette › Reset palette",
+	# ADR 0225: the one UI scale (UiScale), drawn in Settings by the settings row (the UX review's ST6).
+	"Settings › Interface › UI scale › Auto",
+	"Settings › Interface › UI scale › 85 %",
+	"Settings › Interface › UI scale › 100 %",
+	"Settings › Interface › UI scale › 115 %",
+	"Settings › Interface › UI scale › 130 %",
+	"Settings › Interface › UI scale › 150 %",
 	"Settings › Interface › See-through walls",
 	"Settings › Interface › Exit lines",
 	"Settings › Interface › Room grid",
