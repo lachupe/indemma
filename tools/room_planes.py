@@ -58,6 +58,16 @@ SHORE_CAP_SHARE = 1.2
 SHORE_WEIGHT_MOST = 1e3
 
 
+
+WAY_IN_SIDES = {"north": (0.0, 0.5), "east": (0.5, 0.0), "south": (0.0, -0.5), "west": (-0.5, 0.0)}
+
+
+def way_in_door(rect, direction):
+    """The middle of the side of `rect` (west, south, width, height in cells) a compass way leaves by (FIX.798 step 4's way-in meets)."""
+    west, south, wide, deep = rect
+    fx, fy = WAY_IN_SIDES[direction]
+    return west + wide * (0.5 + fx), south + deep * (0.5 + fy)
+
 def shore_cap(land_cls):
     """How far over a room of water a land room of class `land_cls` that walks into it stands at most (units, room middles)."""
     return SHORE_CAP_SHARE * 8.0 * max(sb.G_WALK.get(land_cls, sb.G_WALK["field"]), sb.G_WALK["water"])
@@ -116,6 +126,8 @@ def step_rivers(level, land_beside, joined, keep=(), flows=()):
 
 WALK_CAP = 4.6                  # a walked step's rise at most (relief_read's rough_step_max, Grid.LEVEL_HEIGHT), unless the story solve's
                                 # floors already step more there: the plane solve never makes a walked step steeper than both (redhorn_pass_smoke)
+WAY_IN_CAP = "way-in walk cap"  # a compass way into a miniature's land room steps WALK_CAP at most (FIX.798 step 4), an agreed wall's upper
+                                # room's too: the agreed wall frees its sides' walk caps (WALL_WALK), not its doorway (105535 into 119914)
 SET_IN_LEAST = 0.05             # cells: a set_in orders only the rooms sharing its side over this length (16291 touches 16350's
                                 # north side over 0.0005 of a cell, its rect's rounding: a road the walks hold, not the hill)
 W_FACT_STAY = 8.0               # the room whose words state the wall (or the drop) keeps its floor: the room across moves (20 of the
@@ -217,6 +229,13 @@ def story_orders(map_path, reading_path=None):
 # mouth_land.py tilted(): a plate more than LIP under the door's floor at the side is E15's `tilted`), with a margin for the plate's middle
 DOOR_FALL = 0.8
 LEVEL_PIN = 1e4          # weight of the row holding a miniature's on-ground room at its level in the second solve
+
+
+def wall_freed(ineq, uppers):
+    """`ineq` without the walked sides' caps of an agreed wall's upper rooms (`uppers`: they walk to their neighbours by WALL_WALK,
+    FEAT.71); a way in's cap (WAY_IN_CAP) stays: the agreed wall frees the sides, not the doorway (105535 stood 5.08 over its way into
+    119914 when it went too, test_way_in_walk)."""
+    return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
 def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=()):
@@ -328,7 +347,8 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     base = Rows()
     for i in free:
         c = col[i]
-        base.add({c: 1.0}, rooms[i]["f"], pf.W_PRIOR)
+        if not rooms[i].get("land_room"):      # a land room's prior waits for its group's ways in (below)
+            base.add({c: 1.0}, rooms[i]["f"], pf.W_PRIOR)
         base.add({c + 1: 8.0}, 8.0 * slope[i][0], pf.W_TILT)
         base.add({c + 2: 8.0}, 8.0 * slope[i][1], pf.W_TILT)
 
@@ -352,7 +372,39 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             wm = pf.W_BRIDGE if (rooms[a].get("kind") == "bridge" or rooms[b].get("kind") == "bridge") else (
                 pf.W_MEET_CLIMB if pr["climb"] else pf.W_MEET)
             base.add(coef, -k, wm)
+    # FIX.798 step 4: a walked way between a room of the world and a miniature's land room it enters meets as a walked side does, though
+    # the two share no side here (the miniature's rooms are drawn small off the front room's edge): without it the land rooms kept the
+    # floor they were seated at before the planes (surface_io.land_rooms_of(): their front room's then) while the front room solved
+    # elsewhere (space:dense-forest 17534-17538 stood 41.3 over 757's 30.95, its way in east a 10-unit wall). The front room's doorway (the
+    # middle of its side the way leaves by) meets the land room's middle.
+    rep["way_in_meets"] = 0
+    met, way_ins = set(), []
+    for a in ids:
+        for d, ts, fl in rooms[a]["exits"]:
+            if d not in WAY_IN_SIDES or "NO_EXIT" in fl:
+                continue
+            for t_ in ts:
+                if (t_ not in plates or t_ == a or (a, t_) in pairs or (t_, a) in pairs or bool(rooms[a].get("land_room")) == bool(rooms[t_].get("land_room"))
+                        or (a not in col and t_ not in col) or tuple(sorted((a, t_))) in met):
+                    continue
+                met.add(tuple(sorted((a, t_))))
+                coef, k = diff(a, *way_in_door(rooms[a]["rect"], d), t_, rooms[t_]["cx"], rooms[t_]["cy"])
+                base.add(coef, -k, pf.W_MEET_CLIMB if "CLIMB" in fl else pf.W_MEET)
+                rep["way_in_meets"] += 1
+                if "CLIMB" not in fl:           # a climb is no walk: met, not capped (as a walked side's climb)
+                    way_ins.append((a, t_))
+    rep["way_ins"] = sorted(way_ins)
+    # a land room's prior is its seat (surface_io.land_rooms_of(): its way in's floor THEN, the story's): a group a compass way in ties above
+    # stands where that way in solves, and the seat is only the prior of a group no such way places (one up or down, or none). With the seat
+    # as a prior too, space:dense-forest hung at the walk cap 4.6 over 757 (pulled to 31.0 by the Nan Duin's shore), 10 below its seat 41.3
+    entered = {rooms[r]["space"] for pair in way_ins for r in pair if rooms[r].get("land_room")}
+    for i in free:
+        if rooms[i].get("land_room") and rooms[i].get("space") not in entered:
+            base.add({col[i]: 1.0}, rooms[i]["f"], pf.W_PRIOR)
     ineq = []                                   # (hi, lo, step, why, most weight)
+    for a, t_ in way_ins:                       # ... and is walkable: within WALK_CAP each way, as a walked side's cap (its own name: an
+        ineq.append((a, t_, -WALK_CAP, WAY_IN_CAP, 1e6))     # agreed wall's upper room loses its sides' walk caps, never its doorway's)
+        ineq.append((t_, a, -WALK_CAP, WAY_IN_CAP, 1e6))
     # a walked step no steeper than WALK_CAP, or than the story solve's floors step there where they step more (both ways: a negative
     # step is a cap); not across a bridge's deck (its banks meet it) nor a climb. The plane solve's meets (W_MEET) split the story's
     # 4-4.5 a room of a mountain road between flat road planes and piled them up beside the held rooms: 15263-15264 6.2 (story 4.4)
@@ -571,8 +623,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     rep["updown_neighbours"] = {"pairs": len(steps), "steps": dict(collections.Counter(r["step"] for r in steps.values())),
                                 "said": sum(1 for r in steps.values() if "said" in r)}
     # an agreed wall's upper room walks to its neighbours by WALL_WALK, not WALK_CAP (FEAT.71: its neighbours follow it up)
-    wall_uppers = {a_["hi"] for a_ in agreed}
-    ineq[:] = [q for q in ineq if not (q[3] == "walk cap" and (q[0] in wall_uppers or q[1] in wall_uppers))]
+    ineq[:] = wall_freed(ineq, {a_["hi"] for a_ in agreed})
     rep["walk_caps"] = sum(1 for q in ineq if q[3] == "walk cap") // 2
     if WALL_WALK > 0:
         uppers = {a_["hi"] for a_ in agreed}

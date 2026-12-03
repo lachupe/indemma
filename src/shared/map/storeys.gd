@@ -692,22 +692,35 @@ static func vertical_seating(layout: MapLayout) -> Array[StringName]:
 ## of it: a room shared by two ways is placed once. The cache goes with the loop, so nothing kept outlives it. The
 ## rooms are read of this layout, whether or not it is the catalogue's yet (prepare_vertical()).
 ##
-## `stored` is found.json's seats (MapLayout.found_placed, R.4 landing 6), which prepare_vertical() passes at the end of a
-## load or a relayout, where the layout stands as it stood when the tool took them: a space's two way spots are taken
-## from it where its `was` holds (FoundLayer.placed_holds()), and RoomLayout is asked for the rest.
-static func resolve_vertical(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverlay, seating: Array[StringName],
-		stored: Dictionary = {}) -> Dictionary[StringName, Dictionary]:
+## The one way a seat's two spots are had, for a load, a relayout and a seat alike: RoomLayout, which reads the way records
+## (fact way.vertical) on the map laid out. No stored copy of them is read (found_land.json kept one until 2026-12-03: a
+## load took it, a relayout the records, and the two layouts differed).
+static func resolve_vertical(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverlay,
+		seating: Array[StringName]) -> Dictionary[StringName, Dictionary]:
 	var ways: Dictionary[StringName, Dictionary] = {}
 	var placed: Dictionary = {}
 	for id: StringName in seating:
-		var kept: Variant = stored.get(id)
-		if kept is Dictionary and FoundLayer.placed_holds(layout, layout.frames.spaces[id], kept):
-			var taken: Variant = FoundLayer.seat_ways(kept)
-			if taken is Dictionary:
-				ways[id] = taken
-				continue
 		ways[id] = vertical_ways(catalogue, overlay, layout.frames.spaces[id], placed, layout)
 	return ways
+
+## The way spots of prepare_vertical()'s `vertical` as one text, each space's ends to the bit, in id order: two such texts
+## are equal where the spots are (the seat reads nothing else of a way: place_vertical()).
+static func spots_text(vertical: Dictionary) -> String:
+	var ways: Dictionary = vertical.get("ways", {})
+	var ids: Array = ways.keys()
+	ids.sort()
+	var lines: PackedStringArray = []
+	for id: Variant in ids:
+		var exact := PackedFloat64Array()
+		var ends: PackedStringArray = []
+		for end: String in ["outside", "inside"]:
+			var at: Array = ((ways[id] as Dictionary).get(end, {}) as Dictionary).get("at", [])
+			if not at.is_empty():
+				ends.append(end)
+				exact.append(float(at[0]))
+				exact.append(float(at[1]))
+		lines.append("%s|%s|%s" % [id, ",".join(ends), exact.to_byte_array().hex_encode()])
+	return "\n".join(lines)
 
 ## The ways seat_vertical() asks for, worked out ahead of it for `on` as it stands (the catalogue's layout where null),
 ## so that the frame which seats the spaces need not: {"key": what they were worked out for (prepared_key()), "seating":
@@ -724,17 +737,13 @@ static func resolve_vertical(layout: MapLayout, catalogue: MapCatalogue, overlay
 ## behind locks (RoomWays' derived ways, RoomFacts' rooms climbed into, RoomSky's skies), while the RegExes and rule
 ## files are made by warm() beforehand and only read after (package 1.12b). With Discovery mode configured on, the
 ## catalogue's exits are the character's, which only the main thread may ask: {} then, as said.
-##
-## Where found.json keeps the spaces' way spots for this layout (MapLayout.found_placed, R.4 landing 6) they are taken
-## from it (resolve_vertical()), and RoomLayout is asked only for a space whose answer does not hold.
 static func prepare_vertical(catalogue: MapCatalogue, overlay: MapOverlay, on: MapLayout = null) -> Dictionary:
 	var layout: MapLayout = on if on != null else catalogue.layout
 	if layout == null or catalogue.discovery.enabled:
 		return {}
 	var seating: Array[StringName] = Storeys.vertical_seating(layout)
-	var stored: Dictionary = layout.found_placed.get("seats", {})
 	return {"key": Storeys.prepared_key(layout, catalogue, overlay), "seating": seating,
-		"ways": Storeys.resolve_vertical(layout, catalogue, overlay, seating, stored)}
+		"ways": Storeys.resolve_vertical(layout, catalogue, overlay, seating)}
 
 ## What prepared ways were worked out for: the map, the overlay and this layout by instance, what the overlay says
 ## (a hash of its data, since an overlay edited in place keeps its instance and counts no change), the layout's
