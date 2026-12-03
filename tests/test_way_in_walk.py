@@ -26,6 +26,17 @@ FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
 TOLERANCE = 0.1         # a floor as heights.json rounds it, against the plane's middle the cap binds
 
 
+class WallFreed(unittest.TestCase):
+    """Rules over synthetic rows (room_planes.wall_freed()): an agreed wall's upper room loses its sides' walk caps, never its way in's."""
+
+    def test_a_way_in_keeps_its_cap_under_an_agreed_wall(self):
+        import room_planes
+        ineq = [("1", "2", -4.6, "walk cap", 1e6), ("1", "9", -4.6, room_planes.WAY_IN_CAP, 1e6), ("9", "1", -4.6, room_planes.WAY_IN_CAP, 1e6),
+                ("3", "4", -4.6, "walk cap", 1e6)]
+        kept = room_planes.wall_freed(ineq, {"1"})
+        self.assertEqual([q[:2] for q in kept], [("1", "9"), ("9", "1"), ("3", "4")])
+
+
 class WayInWalk(unittest.TestCase):
 
     @classmethod

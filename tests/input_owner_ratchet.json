@@ -1,0 +1,4 @@
+{
+ "what": "Key reads outside the bindings owner (tests/test_input_owner.py; the pattern and the files are facts row input.binding's). Only falls: lower it in the branch that removes a read; never raise it without the user's word. Started 2026-12-03 at 23 lines (FEAT.478 slice 1 took 9 away: InputController's Space, Alt, Tab, Escape repeat and fallback, the explorer's per-frame Alt, the key hints' Alt, the camera's free-pointer Ctrl).",
+ "ceiling": 23
+}

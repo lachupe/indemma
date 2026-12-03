@@ -12,6 +12,7 @@ import json
 import os
 import re
 
+from bake import edge_records
 from bake import paths as store_paths
 from bake import room_reading as rr
 from bake import vocab
@@ -158,9 +159,10 @@ def space_ways(edges, members, spaces=None):
             of_room[i].add(space)
     out = collections.defaultdict(list)
     for x in edges['edges']:
-        if 'a' not in x or 'b' not in x:
+        pair = edge_records.rooms_of(x)      # a one-face record (a bent exit, FIX.833) names its room across in `far`
+        if pair is None:
             continue
-        a, b = int(x['a']), int(x['b'])
+        a, b = int(pair[0]), int(pair[1])
         p = x.get('portal') or {}
         rows = {}
         if p.get('space'):
@@ -180,7 +182,7 @@ def space_ways(edges, members, spaces=None):
             row = rows.get(space, {})
             if row.get('face') in ('a', 'b'):
                 face = row['face']
-                outside, inside = int(x[face]), int(x['b' if face == 'a' else 'a'])
+                outside, inside = (a, b) if face == 'a' else (b, a)
             elif space in crossing:
                 outside, inside = crossing[space]
                 face = 'a' if outside == a else 'b'

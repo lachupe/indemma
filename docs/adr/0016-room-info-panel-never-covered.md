@@ -1,5 +1,5 @@
 # 0016 — No window or dialog covers the room info panel
-Status: accepted
+Status: superseded by 0235
 Date: 2026-10-16; exception 2026-11-12   Decided by: the user
 Tags: ui, hud   Tickets: FEAT.25, FIX.451
 

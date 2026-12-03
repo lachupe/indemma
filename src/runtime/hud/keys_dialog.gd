@@ -28,7 +28,6 @@ const _TradeWindow = preload("res://src/runtime/hud/trade_window.gd")
 ## What the footer asks of the game: "folder" (the rules files' folder), "import", "export", "reload", "reset".
 signal asked(what: String)
 
-const WIDTH: float = 760.0
 ## The tabs, in order, and their words.
 const TABS: Array[String] = ["bindings", "aliases", "vars", "actions", "gags", "buttons"]
 const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Variables", "Actions", "Gags", "Buttons"]
@@ -46,6 +45,8 @@ const CONTEXT_HEADS: Dictionary[String, String] = {
 	InputBindings.PLAY: "Play", InputBindings.TEXT: "While typing in a field", InputBindings.DIALOG: "In a window",
 	InputBindings.GLOBAL: "Everywhere (before text fields)",
 }
+## The head the play context's combos stand under (W+E), apart from the single keys.
+const COMBOS: String = "combos"
 ## The New action's words on each tab.
 const NEW_WORDS: Dictionary[String, String] = {"bindings": "New binding", "aliases": "New alias", "vars": "New variable",
 	"actions": "New action", "gags": "New gag", "buttons": "New button"}
@@ -99,8 +100,8 @@ var on_close: Callable
 var _head: HBoxContainer
 ## Waiting for a press to take as the input.
 var capturing: bool = false
-## The editor's row of fields, and the row its pickers move to with less room than WIDTH beside the room panel
-## (FIX.739): [context] [icon] [layer] above [input] [Press…] [command].
+## The editor's row of fields, and the row its pickers move to with less room than HudStyle.NARROW_WIDTH (FIX.739):
+## [context] [icon] [layer] above [input] [Press…] [command].
 var editor_line := HBoxContainer.new()
 var picker_line := HBoxContainer.new()
 var narrowed: bool = false
@@ -113,10 +114,13 @@ var conflict_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 func _init() -> void:
 	name = "KeysDialog"
 	visible = false
-	custom_minimum_size = Vector2(WIDTH, 560.0)
+	# A Workspace window (guide 8.2) that folds its editor's pickers onto a row of their own where narrow (fit_room()),
+	# so beside the room panel it may narrow below the class's least; its height by its content; the rules list shows
+	# six rows at least (guide 8.3) and takes what the window has beyond.
+	WindowPlace.fit(self, &"workspace", true)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	close_button.name = "Close"
 	_head = HudStyle.window_head(title, close, [], close_button)
@@ -137,7 +141,7 @@ func _init() -> void:
 	column.add_child(filter)
 	list.name = "Rules"
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.custom_minimum_size.y = 160.0
+	list.custom_minimum_size.y = HudStyle.LIST_ROW * WindowPlace.LEAST_ROWS
 	for at: int in range(3):
 		list.set_column_clip_content(at, true)
 	list.item_selected.connect(func() -> void:
@@ -155,15 +159,15 @@ func _init() -> void:
 ## Unbind or Remove, Reset to shipped or Switch off, and the note.
 func editor_rows() -> VBoxContainer:
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 4)
+	rows.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	state_label.name = "EditorState"
 	state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(state_label)
-	picker_line.add_theme_constant_override("separation", 6)
+	picker_line.add_theme_constant_override("separation", HudStyle.GAP)
 	picker_line.visible = false
 	rows.add_child(picker_line)
 	var row := editor_line
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", HudStyle.GAP)
 	rows.add_child(row)
 	for context: String in InputBindings.CONTEXTS:
 		context_picker.add_item(context)
@@ -199,11 +203,12 @@ func editor_rows() -> VBoxContainer:
 	context_picker.item_selected.connect(func(_i: int) -> void: show_conflict())
 	layer_picker.item_selected.connect(func(_i: int) -> void: show_state())
 	var edit := HBoxContainer.new()
-	edit.add_theme_constant_override("separation", 6)
+	edit.add_theme_constant_override("separation", HudStyle.GAP)
 	rows.add_child(edit)
 	for pair: Array in [[new_button, "New binding", new_entry], [save_button, "Save", save_entry], [remove_button, "Unbind", remove_entry],
 			[reset_button, "Reset to shipped", reset_entry], [switch_button, "Switch off", switch_entry]]:
-		HudStyle.window_button(pair[0], pair[1], &"", pair[2])
+		# Save is the editor's agreeable choice: the default mark (ADR 0227, amended by the user 2026-12-03).
+		HudStyle.window_button(pair[0], pair[1], &"primary" if pair[0] == save_button else &"", pair[2])
 		edit.add_child(pair[0])
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -235,14 +240,14 @@ func footer() -> HBoxContainer:
 	made.move_child(words, made.get_node("Gap").get_index() + 1)
 	return made
 
-## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()): its width within a list's
-## size class, never wider than the room where it can be, and with less room than WIDTH the editor's pickers on a
-## row of their own above the input and the command, the input field narrower. Not as the Settings window's tab.
+## Fits the window's editor to the room beside the room panel (FIX.739, WindowPlace.place(), which gives the width by
+## the Workspace class): with less room than HudStyle.NARROW_WIDTH the editor's pickers on a row of their own above the
+## input and the command, the input field narrower. Not as the Settings window's tab. (It was 760 of its own: beside the
+## minimap at 1280x800 the row fits, but the folded window grew past the room; 2026-12-03.)
 func fit_room(room: Vector2) -> void:
 	if on_close.is_valid():
 		return
-	custom_minimum_size.x = HudStyle.fitted_width(WIDTH, room.x, HudStyle.LIST_WIDTH.x)
-	var narrow_now: bool = room.x < WIDTH
+	var narrow_now: bool = room.x < HudStyle.NARROW_WIDTH
 	if narrow_now == narrowed:
 		return
 	narrowed = narrow_now
@@ -275,7 +280,8 @@ func embed(closing: Callable) -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_head.visible = false
 	# The tab's width and height, not the window's: no sideways scroll in the Settings window.
-	custom_minimum_size = Vector2.ZERO
+	custom_minimum_size.x = 0.0
+	remove_meta(WindowPlace.SIZE_CLASS)
 
 ## Every entry of the tab as shown, filtered by the search: [input, context, command, source, extra]; extra is a
 ## button's icon or an action's dictionary. Bindings come by context (CONTEXT_HEADS' order), then by input.
@@ -399,13 +405,21 @@ func fill_table() -> void:
 		var none: TreeItem = head_item(top, "None yet: %s adds one." % NEW_WORDS[tab] if filter.text.strip_edges().is_empty() else "Nothing matches the search.")
 		none.set_custom_color(0, HudStyle.ink(list, &"text_dim"))
 	var heads: Dictionary[String, TreeItem] = {}
+	var turned: Dictionary[String, String] = {}
+	if tab == "bindings":
+		turned = on_release_warnings()
 	for index: int in range(shown.size()):
 		var row: Array = shown[index]
 		var parent: TreeItem = top
 		if tab == "bindings":
 			var context: String = str(row[1])
+			# Combos stand under their own head, which first lists the keys they turn to on-release.
+			if context == InputBindings.PLAY and InputBindings.is_combo(InputBindings.parse(str(row[0]))):
+				context = COMBOS
 			if not heads.has(context):
-				heads[context] = head_item(top, CONTEXT_HEADS.get(context, context))
+				heads[context] = head_item(top, CONTEXT_HEADS.get(context, context) if context != COMBOS else "Combos")
+				if context == COMBOS and not turned.is_empty():
+					warning_item(heads[context], "Run on release now, as a combo uses them: " + ", ".join(turned.keys()))
 			parent = heads[context]
 		var item: TreeItem = list.create_item(parent)
 		item.set_metadata(0, index)
@@ -419,6 +433,28 @@ func fill_table() -> void:
 		for at: int in range(3):
 			var dim: bool = at == 2 or off or (command.is_empty() and tab == "bindings")
 			item.set_custom_color(at, HudStyle.ink(list, &"text_dim" if dim else &"text"))
+		if tab == "bindings" and str(row[1]) == InputBindings.PLAY and turned.has(str(row[0])):
+			warning_item(item, turned[str(row[0])])
+
+## The play keys a bound combo turns to on-release (InputBindings.on_release_keys(); the user, 2026-12-03: "warn in
+## case of switch to on-release"): input -> "W now runs on release: W+E uses it".
+func on_release_warnings() -> Dictionary[String, String]:
+	var out: Dictionary[String, String] = {}
+	if bindings == null:
+		return out
+	for entry: Dictionary in bindings.on_release_keys():
+		out[str(entry["input"])] = "%s now runs on release: %s uses it" % [entry["input"], entry["combo"]]
+	return out
+
+## A warning line under `parent`: not selectable, in the warning colour.
+func warning_item(parent: TreeItem, words: String) -> TreeItem:
+	var line: TreeItem = list.create_item(parent)
+	line.set_text(0, words)
+	line.set_tooltip_text(0, words)
+	line.set_custom_color(0, HudStyle.ink(list, &"warning"))
+	for at: int in range(3):
+		line.set_selectable(at, false)
+	return line
 
 ## A context's head row: not selectable, in the accent.
 func head_item(top: TreeItem, words: String) -> TreeItem:

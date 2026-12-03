@@ -8,9 +8,10 @@ extends "res://tests/test_support.gd"
 # Get all names its count and container first, the keyword dialog its keyword and container; the chooser names its
 # source in the title, "source → destination" once one is chosen, and its action by what it does (Wear here, Move
 # here, Pour here, Give N); Cancel remaining names the steps left. The loot dialog's Grab all names how many it takes,
-# fixtures not counted, under the list that scrolls. The character sheet: the lead line names the character, level
-# and class; the parts stand in the groups' order; only a part not fresh shows its dot and the freshness line names
-# the parts out of date.
+# fixtures not counted, under the list that scrolls. The character sheet: the lead block names the character, level,
+# class and race beside the pools' meters; the columns stand under it and fold when narrow; figures are meters,
+# tiles and key/value rows; only a part not fresh shows its dot and the line beside Refresh names the parts out of
+# date; a press that asks waits for the reply.
 #
 #   ./run.sh --headless --script tests/inventory_layout_smoke.gd
 
@@ -133,23 +134,50 @@ func sheet_by_task() -> void:
 	sheet.show_sheet(null, null, {})
 	await settle()
 	check_eq(sheet.lead.text, Sheet.NONE, "nothing known: the lead is a dash")
-	check(sheet.freshness_line.text.begins_with("Not said yet:"), "the freshness line names what was never said")
-	check_eq(Sheet.lead_words("Idwar", 30, "ranger"), "Idwar · Level 30 · Ranger", "the lead names name, level, class")
-	# The order: the lead, the freshness line, who and vitals, then combat and survival, then the character.
-	var order: Array[float] = []
-	for part: String in ["who", "abilities", "fight", "person"]:
-		order.append((sheet.bodies[part] as Control).global_position.y)
-	check(sheet.lead.global_position.y < order[0] and order[0] < order[1] and order[1] < order[2] and order[2] < order[3],
-		"lead, then who, then the ability grid and the fight, then the person: %s" % [order])
-	var vitals: Control = sheet.bodies["pools"]
-	check(absf(vitals.global_position.y - order[0]) < 1.0, "the vitals beside who the character is")
+	check(not sheet.freshness_line.visible, "nothing out of date: no freshness line (a part never said shows dashes)")
+	check_eq(Sheet.lead_words(30, "ranger", "Man", "Eriadoran"), "Level 30 Ranger · Man (Eriadoran)",
+		"the lead's line names level, class and race")
+	check_eq(Sheet.lead_words(-1, "", "", ""), "", "nothing known: no line")
+	# The order: the lead block (who, the pools' meters) across the top, then the columns: the fight and the ability
+	# grid left, progress, skills and the person right; wounds, effects and burden are rows of the fight.
+	var who_y: float = (sheet.bodies["who"] as Control).global_position.y
+	check(absf((sheet.bodies["pools"] as Control).global_position.y - who_y) < 1.0, "the vitals beside who the character is")
+	for part: String in ["fight", "abilities", "progress", "skills", "person"]:
+		check((sheet.bodies[part] as Control).global_position.y > who_y + Sheet.PORTRAIT_SIDE - 1.0,
+			"%s stands under the lead block" % part)
+	check((sheet.bodies["fight"] as Control).global_position.y < (sheet.bodies["abilities"] as Control).global_position.y,
+		"the fight, then the abilities")
+	check((sheet.bodies["progress"] as Control).global_position.y < (sheet.bodies["person"] as Control).global_position.y,
+		"progress first, the person last")
 	for part: String in ["wounds", "effects", "burden"]:
-		check((sheet.bodies[part] as Control).global_position.y < order[3], "%s stands with combat and survival" % part)
+		check((sheet.bodies["fight"] as Control).is_ancestor_of(sheet.bodies[part]), "%s is a row of the fight" % part)
+	# Data, not prose (S1-S3, S5): pools and progress are Meters, OB to Armour tiles, the rest key/value rows.
+	for pool: String in ["hp", "mana", "mp", "xp", "tp"]:
+		check(sheet.meters[pool] is Meter, "%s is a Meter" % pool)
+	check_eq(sheet.tile_figures.size(), 4, "OB, DB, PB and Armour are tiles")
+	for part: String in ["fight", "skills", "person"]:
+		check((sheet.bodies[part] as GridContainer).columns == 2, "%s is key/value rows" % part)
+	# Folded: under two columns' width the columns stand one over the other, and the page asks no more than it has.
+	sheet.fit_width(560.0)
+	await settle()
+	check(sheet.columns.vertical and sheet.get_combined_minimum_size().x <= 560.0 + 0.5,
+		"a narrow sheet folds its columns: %s" % sheet.get_combined_minimum_size())
+	sheet.fit_width(1400.0)
+	await settle()
+	check(not sheet.columns.vertical and sheet.custom_minimum_size.x <= WindowPlace.CLASSES[&"workspace"]["most"],
+		"a wide one keeps two, within the Workspace class")
 	# Only what is not fresh shows its dot.
 	sheet.set_part("fight", ["OB 100%"], "fresh")
 	sheet.set_part("purse", ["Gold 1"], "stale")
 	sheet.say_freshness()
 	check(not (sheet.dots["fight"] as Control).visible and (sheet.dots["purse"] as Control).visible,
 		"a fresh part hides its dot, a stale one shows it")
-	check(sheet.freshness_line.text.begins_with("Out of date: Purse"), "the line names what is out of date: %s" % sheet.freshness_line.text)
+	check(sheet.freshness_line.visible and sheet.freshness_line.text.begins_with("Out of date: Purse"),
+		"the line names what is out of date: %s" % sheet.freshness_line.text)
+	check(sheet.head_actions.is_ancestor_of(sheet.freshness_line), "beside Refresh")
+	# A press that asks waits until the reply (guide 6.1).
+	sheet.waiting(Sheet.REFRESH)
+	check(sheet.refresh_button.disabled and sheet.refresh_button.has_meta(HudStyle.PENDING), "Refresh waits for MUME")
+	sheet.answered()
+	check(not sheet.refresh_button.disabled, "and is pressable again once MUME answered")
 	sheet.queue_free()

@@ -64,7 +64,7 @@ func minimap_checks() -> void:
 	mini.show_all = true
 	mini.invalidate()
 	check(mini.drawn(Vector3i(2, 0, 0)) == "2" and mini.shows("2"), "Everything draws the room not entered as well")
-	check(Minimap.extents(map, true)[0].size.x == 2 and Minimap.extents(map)[0].size.x == 1, "and the level's extent follows it")
+	check(mini.source.extents()[0].size.x == 2 and mini.source.extents(mini.source.shown)[0].size.x == 1, "and the level's extent follows it")
 	mini.free()
 
 func registry_entry(id: StringName) -> MenuRegistry.Entry:

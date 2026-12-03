@@ -24,7 +24,14 @@ extends Node
 # `index`), and MMapper.Char.Container with where "here" (matched to the object by its `target`).
 # It is only as good as its moment, as MMapper's own cache is: a new room display, and any
 # successful MMapper.Char.Item (a get, a put, anything moved), drop it, as does a get or put
-# aimed at that container. The client never edits a listing on its own guess.
+# aimed at that container. The client never edits a container's listing on its own guess.
+#
+# The room's own objects are the one list of what lies here (FIX.845): the room panel's things, the
+# Ground drawer and the pile all read `objects`. MUME's confirmed get off the ground and drop
+# (MMapper.Char.Item) change it at once (apply_item_event(), FIX.819's rule moved here), and
+# contents_changed tells every reader in the same frame; the next MMapper.Room.Contents has the last
+# word. MUME's other ways of moving a thing off the floor (a mob picking it up, sacrifice, junk) have no
+# MMapper event yet, so they wait for that listing.
 #
 # It can stand on its own -- listen(link) -- or join the explorer through add_feature(), which
 # gives it the typed contexts (bind_contexts()); it then listens to the explorer's link itself, and
@@ -34,7 +41,7 @@ extends Node
 # src/runtime/features/container_view.gd, which brings this node into the explorer and follows its signals;
 # the functions marked Stub below are left for anything that would rather override them.
 
-## MMapper.Room.Contents arrived: the room's MUME id (-1 when MUME gave none) and its objects,
+## MMapper.Room.Contents arrived, or a confirmed get or drop changed the objects (`from_event`): the room's MUME id (-1 when MUME gave none) and its objects,
 ## each a Dictionary as the protocol spec describes: index, line, name, count, container,
 ## keyword, target and state.
 signal contents_changed(server_id: int, objects: Array)
@@ -61,6 +68,10 @@ var looked: Dictionary = {}
 ## How many of each package arrived, for the stubs and the tests.
 var contents_received: int = 0
 var events_received: int = 0
+## True while contents_changed is told of a get or drop applied from MMapper.Char.Item rather than a listing.
+var from_event: bool = false
+## Names the things MUME's replies name (ItemClassifier.keyword()); set by the readers' composition.
+var classifier: ItemClassifier = null
 
 var _link: MumeLink = null
 
@@ -87,6 +98,7 @@ func receive(package: String, payload: Variant) -> void:
 			# Something moved: what a container here was seen to hold may no longer be so.
 			if str((payload as Dictionary).get("action", "")) != "refused":
 				looked.clear()
+			apply_item_event(payload)
 
 func on_contents(payload: Dictionary) -> void:
 	server_id = MumeLink.server_id(payload)
@@ -141,6 +153,55 @@ func on_char_container(payload: Dictionary) -> void:
 		return
 	looked[index] = {"items": _listed(payload.get("items")),
 		"listingMode": str(payload.get("listingMode", "unknown")), "target": target}
+
+## MUME's reply to a get off the ground or a drop (MMapper.Char.Item), applied to `objects` at once (FIX.819, FIX.845):
+## a thing picked up leaves it (one of a stack counts down), one dropped lies first, as MUME lists the newest first.
+## Every object is then numbered by its place again and MMapper's targets are left out, so that each is named by its
+## place in the list as it is now (LootRows.plain_target()). False where the event moved nothing on the floor.
+func apply_item_event(event: Dictionary) -> bool:
+	var action: String = str(event.get("action", ""))
+	var name: String = "" if event.get("item") == null else str(event.get("item"))
+	var from: String = "" if event.get("container") == null else str(event.get("container"))
+	if name.is_empty() or not from.is_empty() or action not in ["get", "drop"]:
+		return false
+	if action == "get":
+		var at: int = _find(name)
+		if at < 0:
+			return false
+		var count: int = int(objects[at].get("count", 1))
+		if count > 1:
+			objects[at]["count"] = count - 1
+		else:
+			objects.remove_at(at)
+	else:
+		objects.insert(0, _object({"index": 0, "line": "", "name": name, "count": 1,
+			"keyword": classifier.keyword(name) if classifier != null else null}))
+	for place: int in range(objects.size()):
+		objects[place]["index"] = place
+		objects[place]["target"] = null
+	from_event = true
+	contents_changed.emit(server_id, objects)
+	from_event = false
+	return true
+
+## The object MUME's reply names: by its whole name, else the first that answers to its keyword. -1 for none.
+func _find(name: String) -> int:
+	var wanted: String = name.strip_edges().to_lower()
+	for place: int in range(objects.size()):
+		if _named(objects[place]).to_lower() == wanted:
+			return place
+	if classifier == null:
+		return -1
+	var word: String = classifier.keyword(name)
+	for place: int in range(objects.size()):
+		if classifier.answers(_named(objects[place]), word):
+			return place
+	return -1
+
+## An object's name as MUME gave it, else its line.
+static func _named(object: Dictionary) -> String:
+	var given: Variant = object.get("name")
+	return str(given) if given != null and not str(given).is_empty() else str(object.get("line", ""))
 
 ## The container here a listing is about: the one whose target is `target`, or, with no target,
 ## the only container whose keyword is in MUME's own (a corpse keeps its whole phrase, "the corpse

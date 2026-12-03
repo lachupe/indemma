@@ -2,7 +2,7 @@ class_name LabelKinds
 extends RefCounted
 ## The words drawn over the world, by kind (FEAT.316; the user, 2026-11-18: "make these labels and texts appearing on the screen
 ## in third person configurable ... distance and dial"). Each kind has an on/off and a size (Settings > Interface > Labels in
-## third person; kept in map-loader.json), and one show-distance rule: how far from the figure its words show is
+## third person; kept in the user settings), and one show-distance rule: how far from the figure its words show is
 ## DistanceDial.label_reach() (the kind's base, scaled by the dial's tier and by the camera's zoom). The words ask here, each
 ## frame: SteadyLabel (the exits' words, the way arrows, the letters, the place names), Nameplate (a figure's name, a corpse's
 ## words, the flee marks) and GroundItemsView (the names of what lies about) each carry their `kind` and call share().
@@ -111,7 +111,7 @@ static func share(kind: StringName, point: Vector3) -> float:
 	var away: float = Vector2(point.x - live.focus.x, point.z - live.focus.z).length()
 	return 1.0 - smoothstep(reach * (1.0 - live.fade), reach, away)
 
-## The rows of the client's settings file (map-loader.json): "label_kinds": {kind: {"on", "size"}}.
+## The rows of the client's settings file (the user settings): "label_kinds": {kind: {"on", "size"}}.
 static func saved() -> Dictionary:
 	var rows: Dictionary = {}
 	for kind: StringName in ORDER:

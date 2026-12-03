@@ -1,5 +1,5 @@
 # 0195 — Windows use a larger type scale than the in-play HUD
-Status: accepted
+Status: accepted; numbers superseded by 0224 (the split stands)
 Date: 2026-11-30   Decided by: the user
 Tags: ui, hud   Tickets: FEAT.431
 

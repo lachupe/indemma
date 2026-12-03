@@ -634,7 +634,7 @@ func rebinding() -> void:
 	check(not bar.escape.visible and bar.escape.text.is_empty() and KeyHints.hint_of(bar.flee) == "Space + click: escape"
 		and bar.escape.tooltip_text.is_empty() and bar.flee.tooltip_text.is_empty(),
 		"in a fight what Space held does is Flee's hint, no label over it, no tooltip: %s" % KeyHints.hint_of(bar.flee))
-	check(hud.fight_row.get_global_rect().end.x <= hud.corner.get_global_rect().position.x
+	check(hud.fight_row.get_global_rect().end.x <= hud.status_corner.left()
 		and hud.fight_row.get_global_rect().position.x >= hud.left_row.get_global_rect().end.x,
 		"and the row still stands between the corners: %s" % hud.fight_row.get_global_rect())
 	var own := InputProfile.new()

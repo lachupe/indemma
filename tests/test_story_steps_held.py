@@ -21,12 +21,22 @@ class HoldSteps(unittest.TestCase):
         moved = {"a": 10.0, "b": 5.0}
         story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [], {"a": "water"}, [], dict(moved), set())
         self.assertEqual(moved["a"], 10.0)
-        self.assertAlmostEqual(moved["b"], 5.4, places=2)
+        self.assertAlmostEqual(moved["b"], 10.0 - 4.6 + story.floor_quantum(10.0), places=2)     # the whole on the free one
 
     def test_the_floors_shift_is_what_is_measured(self):
         moved = {"a": 10.0, "b": 6.0}
         story.story_hold_steps(moved, {"b": -1.0}, [("a", "b", 4.6)], [], {"a": "held"}, [], dict(moved), set())
-        self.assertAlmostEqual(moved["b"] - 1.0, 5.4, places=2)
+        self.assertAlmostEqual(moved["b"] - 1.0, 10.0 - 4.6 + story.floor_quantum(10.0), places=2)
+
+    def test_a_step_held_is_within_its_limit_as_written(self):
+        """heights.json stores a floor as float16 (bake/fine_stage.py): near 100 a floor is a multiple of 0.0625, so a step held at its
+        limit in floats read over it (the Redhorn road's 15267-15275: held 4.604, written 4.69, redhorn_pass_smoke)."""
+        import numpy as np
+        for top in (9.93, 52.37, 64.81, 108.31, 140.11):      # (64.81, 108.31, 140.11 read over before)
+            moved = {"a": top, "b": top - 4.75}
+            story.story_hold_steps(moved, {}, [("a", "b", 4.6)], [], {}, [], dict(moved), set())
+            written = float(np.float16(moved["a"])) - float(np.float16(moved["b"]))
+            self.assertLessEqual(written, 4.6 + 1e-9, top)
 
     def test_a_union_moves_as_one(self):
         moved = {"a": 10.0, "b": 5.0, "c": 5.0}

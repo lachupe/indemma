@@ -529,8 +529,8 @@ func run() -> void:
 	var at: Rect2 = effects.get_global_rect()
 	var right_edge: float = hud.screen.x - Hud.EDGE_PAD
 	var column_top: float = at.end.y - effects.column_height()
-	check(effects.get_parent() == hud.base and is_equal_approx(at.end.x, right_edge)
-		and is_equal_approx(at.end.y, hud.stats.get_global_rect().position.y - Hud.STATUS_GUTTER * 4.0)
+	check(effects.get_parent() == hud.status_corner and is_equal_approx(at.end.x, right_edge)
+		and is_equal_approx(at.end.y, hud.stats.get_global_rect().position.y - StatusCorner.GROUP_GAP)
 		and is_equal_approx(hud.stats.get_global_rect().end.x, right_edge) and at.position.y >= hud.map_corner.end.y + Hud.MARGIN - 0.5
 		and at.position.x >= console.get_rect().end.x and effects.rows_used == 2
 		and hud.notices.get_global_rect().end.y <= column_top + 0.5,
@@ -596,8 +596,8 @@ func run() -> void:
 
 	# -- Nothing in the band's corner; the group beside the frame --
 	var named: Array = hud.base.get_children().map(func(child: Node) -> String: return str(child.name))
-	check(hud.corner.get_child_count() == 0 and not hud.corner.visible and not "AffectsRow" in named and not "EffectBubbles" in named,
-		"the band's right corner is empty and takes no room; no affects row, no bubbles")
+	check(hud.get("corner") == null and not "AffectsRow" in named and not "EffectBubbles" in named,
+		"the band has no right corner of its own (StatusCorner holds the lower right); no affects row, no bubbles")
 	# Since b8b3b0b05 (docs/current/hud-and-input.md, "HUD regions") the group begins under the top status row, not at the screen's edge.
 	var group_at := func() -> Vector2: return Vector2(hud.frame.get_rect().end.x + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
 	check(hud.group.position == group_at.call(),
@@ -639,7 +639,7 @@ func run() -> void:
 	# HUD v1: the band runs from the log to the lower right, so the row is centred on the screen's middle as far as the
 	# band lets it be (at 1280 the log reaches past the half-row's room and it stands against the band's left end).
 	var centre: float = clampf(640.0, band.position.x + row.size.x * 0.5, band.end.x - row.size.x * 0.5)
-	check(not hud.corner.visible and absf(row.get_center().x - centre) < 0.5 and not row.intersects(effects.get_global_rect())
+	check(absf(row.get_center().x - centre) < 0.5 and not row.intersects(effects.get_global_rect())
 		and not row.intersects(hud.stats.get_global_rect()) and not row.intersects(hud.modes.get_global_rect())
 		and not row.intersects(console.get_rect()) and not row.intersects(hud.info.get_rect()),
 		"centred as far as the band allows, with nothing in the corner to give way to, clear of the lower right, the log and the room: %s" % row)

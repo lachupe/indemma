@@ -16,6 +16,7 @@ Godot can import them as Texture2D assets. Transparent backgrounds, parchment in
 | `defense.svg` | Defensive equipment role (shield) | 24 px | FEAT.27 |
 | `offense.svg` | Offensive equipment role (sword) | 24 px | FEAT.27 |
 | `casting.svg` | Casting equipment role (wand/spark) | 24 px | FEAT.27 |
+| `system/account.svg` … `system/guild.svg` | The lower right's system buttons: Account (head and shoulders), Inventory (pack), Info (sheet), Skills (open book), Trading (balance), Inn (bed), Guild (banner); white strokes, tinted by the button (`text`, `focus` under the pointer) | 16 px | UX review 2026-12-03, finding C5 |
 | `buttons/aggressive.svg` | Aggressive mood (crossed swords) | 16 px | FEAT.46 icons |
 | `buttons/wimpy.svg` | Wimpy mood (feather) | 16 px | FEAT.46 icons |
 | `buttons/berserk.svg` | Berserk mood (flame) | 16 px | FEAT.46 icons |
@@ -29,7 +30,8 @@ Godot can import them as Texture2D assets. Transparent backgrounds, parchment in
 
 The FEAT.27 artwork was prepared on 2026-10-13 and wired in the same round: `copy.svg`
 replaces the room card's "Copy" word on the title line (FEAT.27), and the role glyphs stand
-beside the equipment buttons' item pictures. `casting.svg` prepares the requested role but
+beside the equipment buttons' item pictures (those placeholder buttons were removed on 2026-12-03; the glyphs stay
+offered to the alias buttons). `casting.svg` prepares the requested role but
 has no Casting button and no equipment swap command.
 The `buttons/` glyphs were drawn on 2026-10-16 after the user's first live play-test, for the
 alias row in the stats corner (AliasButtons): a button may carry one, picked in Keys and aliases ›
