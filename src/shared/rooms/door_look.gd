@@ -939,14 +939,15 @@ static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, r
 ## burrow, bank, smial -> smial; house, cottage, inn -> the hobbit house family)"): words of a hole (smial.HOLE_WORDS, the one list
 ## Settlements.is_smial() reads) make it a smial; a house, a cottage, an inn or no word of its own the above-ground hobbit house
 ## (SHIRE_HOUSE_LOOKS -> "hobbit_house"); a mill, a barn, a farm, a tent keep their families.
-static func house_look(region: String, said: String) -> String:
+## `building`: the hand says it is a building (a house drawn in place): no word makes it none.
+static func house_look(region: String, said: String, building: bool = false) -> String:
 	var shire: bool = region in SHIRE_REGIONS
 	if shire and WordLists.rx("smial.HOLE_WORDS").search(said) != null:
 		return "smial"
 	for family: Array in HOUSE_FAMILIES:
 		if _said(str(family[0]), said):
 			return HOBBIT_HOUSE if shire and str(family[1]) in SHIRE_HOUSE_LOOKS else str(family[1])
-	if _said("entrance_models.NOT_BUILDING_WORDS", said):
+	if not building and _said("entrance_models.NOT_BUILDING_WORDS", said):
 		return ""
 	if shire:
 		return HOBBIT_HOUSE
@@ -963,9 +964,11 @@ static func house_look(region: String, said: String) -> String:
 ## of that look's installed pieces (pieces_of()) the one `seed` hashes to (the building's least room id: every room of it the same). ""
 ## where its words make it no building. The one chooser: tools/house_waves.py picks no model any more.
 static func in_place_model(icon: String, region: String, name: String, words: String, seed: String) -> String:
-	var look: String = entrance_model(icon, "", false, false, region, name, words)
+	# its rooms' names first, as a way in's own words (FIX.797 step 2: read with the descriptions' "road", "path", "field", 254 of 258 in-place
+	# buildings were "no building" and drew none); then names and words, never "no building": the hand's line says it is one
+	var look: String = entrance_model(icon, "", false, false, region, name, "", name)
 	if look.is_empty():
-		look = house_look(region, (name + " " + words).to_lower())
+		look = house_look(region, (name + " " + words).to_lower(), true)
 	var piece: String = pick_piece(look, seed)
 	return path_of_piece(piece) if not piece.is_empty() else ""
 
