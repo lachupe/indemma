@@ -15,21 +15,26 @@ extends PanelContainer
 # In a Highlight a word MUME showed in a colour or in bold offers it as a condition (a toggle: "Gandalf: bold").
 # The action is ignore (keep the line out of the Log). A Gag may be given a label, a Highlight a group (none by default).
 # The preview shows the rule's text and whether it matches the clicked line; Save writes it, and it gags the next
-# matching line at once. Escape or Cancel closes. Small, restrained text, no tooltips (play mode).
+# matching line at once. Escape or Cancel closes. Small, restrained text.
 #
 # Opened by "Highlight this line…" (open_highlight_for(), FEAT.43) the same editor makes a Highlight instead and saves it
 # to highlights.txt (HighlightList): the action row becomes the style -- the part drawn (the whole line, or a word or
 # placeholder of the rule), a colour of HighlightRule.PALETTE, bold, and the attention (colour only, pulse, notice).
 
 signal closed
-## A step's small heading (FEAT.432).
-static func step(words_shown: String) -> Label:
-	return HudStyle.text(words_shown, HudStyle.TINY_SIZE, &"text_dim")
+## A step's heading (FEAT.432; HudStyle.group_heading(), the guide's 2.4), its help under it where the words carry
+## one after ": ".
+static func step(column: Container, words_shown: String) -> void:
+	var parts: PackedStringArray = words_shown.split(": ", true, 1)
+	HudStyle.group_heading(column, parts[0])
+	if parts.size() > 1:
+		var help: Label = HudStyle.text(parts[1].left(1).to_upper() + parts[1].substr(1), HudStyle.TINY_SIZE, &"text_dim")
+		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(help)
 
 ## A rule was saved: the Gag's pattern, or the Highlight's text as written to highlights.txt.
 signal saved(rule: String)
 
-const WIDTH: float = 460.0
 ## What a click cycles a word through; `%d` only for a number.
 const FORMS: PackedStringArray = ["text", "word", "number", "any"]
 
@@ -88,10 +93,11 @@ var attention_button := OptionButton.new()
 func _init() -> void:
 	name = "GagEditor"
 	visible = false
-	custom_minimum_size.x = WIDTH
+	# The Compact class's width (guide 8.2), without WindowPlace.fit()'s two sizes: an editor of one line has one size.
+	custom_minimum_size.x = WindowPlace.class_width(&"compact", Vector2.ZERO)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	close_button.name = "Close"
 	column.add_child(HudStyle.window_head(title, close, [], close_button))
@@ -99,7 +105,7 @@ func _init() -> void:
 	span_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	span_field.gui_input.connect(on_span_input)
 	# In the review's order (FEAT.432, page 6): the selected Line, the Match, the Effect, the Preview.
-	column.add_child(step("Line"))
+	step(column, "Line")
 	column.add_child(span_field)
 	var spans_row := HBoxContainer.new()
 	spans_row.add_child(HudStyle.label("Drag over text to make it *", HudStyle.SMALL_SIZE, HudStyle.DIM))
@@ -109,20 +115,20 @@ func _init() -> void:
 	clear_button.text = "Clear spans"
 	spans_row.add_child(clear_button)
 	column.add_child(spans_row)
-	word_row.add_theme_constant_override("h_separation", 3)
-	word_row.add_theme_constant_override("v_separation", 3)
-	column.add_child(step("Match: click a word to make it a word, a number or anything"))
+	word_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
+	word_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	step(column, "Match: click a word to make it a word, a number or anything")
 	column.add_child(word_row)
 	choice_field.placeholder_text = "one|other"
 	choice_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	choice_field.visible = false
 	choice_field.text_changed.connect(func(text: String) -> void: set_choice(choosing, text))
 	column.add_child(choice_field)
-	colour_row.add_theme_constant_override("h_separation", 6)
+	colour_row.add_theme_constant_override("h_separation", HudStyle.GAP)
 	column.add_child(colour_row)
-	column.add_child(step("Effect"))
+	step(column, "Effect")
 	var group_row := HBoxContainer.new()
-	group_row.add_theme_constant_override("separation", 6)
+	group_row.add_theme_constant_override("separation", HudStyle.GAP)
 	group_row.add_child(action_label)
 	var gap2 := Control.new()
 	gap2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -136,7 +142,7 @@ func _init() -> void:
 	build_style_row()
 	column.add_child(style_row)
 	rule_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(step("Preview"))
+	step(column, "Preview")
 	column.add_child(rule_label)
 	column.add_child(verdict_label)
 	# The advanced detail: the rule as written, to change by hand.
@@ -176,8 +182,8 @@ func _init() -> void:
 
 ## The highlight mode's style controls: part, colour, bold, attention.
 func build_style_row() -> void:
-	style_row.add_theme_constant_override("h_separation", 6)
-	style_row.add_theme_constant_override("v_separation", 4)
+	style_row.add_theme_constant_override("h_separation", HudStyle.GAP)
+	style_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	style_row.visible = false
 	style_row.add_child(HudStyle.label("Part", HudStyle.SMALL_SIZE, HudStyle.TEXT))
 	style_row.add_child(part_button)

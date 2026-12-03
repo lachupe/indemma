@@ -58,16 +58,19 @@ func run() -> void:
 	window.call("bind_skills", skills)
 	window.call("open")
 	var titles: PackedStringArray = window.call("group_titles")
-	check(titles == PackedStringArray(["Skills (3)", "Spells (2)"]), "the groups: %s" % [titles])
+	check(titles == PackedStringArray(["SKILLS (3)", "SPELLS (2)"]), "the groups: %s" % [titles])
 	var names: PackedStringArray = window.call("shown_names")
 	check(names == PackedStringArray(["bash", "concussion weapons", "rescue", "armour", "magic missile"]),
 		"sorted by name: %s" % [names])
-	check(window.call("cell", "bash", 2) == "68%", "the exact figure: %s" % window.call("cell", "bash", 2))
-	check(window.call("cell", "rescue", 2) == "101%+", "Superb: %s" % window.call("cell", "rescue", 2))
-	check(window.call("cell", "magic missile", 2) == "46–60%", "a band: %s" % window.call("cell", "magic missile", 2))
+	check(window.call("cell", "bash", 2) == "68 %", "the exact figure: %s" % window.call("cell", "bash", 2))
+	check(window.call("cell", "rescue", 2) == "101 %+", "Superb: %s" % window.call("cell", "rescue", 2))
+	check(window.call("cell", "magic missile", 2) == "46–60 %", "a band: %s" % window.call("cell", "magic missile", 2))
 	check(window.call("cell", "armour", 3) == "20" and window.call("cell", "armour", 4) == "Short", "mana and casting")
 	check(window.call("cell", "bash", 3) == "", "no mana for a skill")
-	check(str(window.call("cell", "concussion weapons", 1)).contains("not training"), "the `*` is said")
+	var untrained: ListRow = window.call("row_of", "concussion weapons")
+	check(untrained.state == &"text_dim", "the `*` is said: the row is dim")
+	check(window.call("shown_rows")[0] is ListRow and window.get_meta(WindowPlace.SIZE_CLASS, &"") == &"list",
+		"ListRows (guide 9.1), the window a List (WindowPlace.fit())")
 	check(str(window.get("summary").text).contains("3 practice sessions left"), "the summary: %s" % window.get("summary").text)
 	# Tooltips (the user, 2026-10-18): the name, then the help file's book values, then the character's `prac`.
 	var tip: String = window.call("tip", "magic missile")
@@ -75,12 +78,12 @@ func run() -> void:
 	check(tip_lines[0] == "Magic missile", "the tooltip starts with the name: %s" % tip)
 	check(tip.contains("Min. Mana: 3") and tip.contains("Level: Level 1") and tip.contains("Class: Magic User"),
 		"the book values from the help file: %s" % tip)
-	check(tip.contains("Your prac: Average (46–60%), mana 10, casting Very short"), "the prac figures: %s" % tip)
+	check(tip.contains("Your prac: Average (46–60 %), mana 10, casting Very short"), "the prac figures: %s" % tip)
 	check(tip.find("Min. Mana") < tip.find("Your prac"), "the book before the prac")
 	var bash_tip: String = window.call("tip", "bash")
 	check(bash_tip.begins_with("Bash\nWarrior Skill") and bash_tip.contains("knock a person down"),
 		"a skill's category and what it does: %s" % bash_tip)
-	check(bash_tip.contains("Fair (68%)") and not bash_tip.contains("mana "), "a skill has no mana: %s" % bash_tip)
+	check(bash_tip.contains("Fair (68 %)") and not bash_tip.contains("mana "), "a skill has no mana: %s" % bash_tip)
 	for tip_line: String in bash_tip.split("\n"):
 		check(tip_line.length() <= 80, "tooltip lines are wrapped: %s" % tip_line)
 	check(str(window.call("tip", "concussion weapons")).contains("not training"), "the `*` in the tooltip")
@@ -100,23 +103,16 @@ func run() -> void:
 	card.free()
 	bare.free()
 	var prac: Button = window.get("refresh_button")
-	check(prac.text == "Refresh skills" and prac.name == "RefreshSkills", "the action is named Refresh skills (FEAT.435): %s" % prac.text)
-	# Narrow (FEAT.435): skill and knowledge stay, the other columns fold into the selected line's details.
-	window.call("fit_room", Vector2(560, 700))
-	check(window.call("cell", "bash", 1) != "" and window.call("cell", "magic missile", 3) == "" and (window.get("list") as Tree).get_column_title(3) == "",
-		"narrow: the word stays, mana folds away")
-	var missile: TreeItem = null
-	for head: TreeItem in (window.get("list") as Tree).get_root().get_children():
-		for item: TreeItem in head.get_children():
-			if item.get_text(0).begins_with("magic missile"):
-				missile = item
-	missile.select(0)
-	var details: Label = window.get("details")
-	check(details.visible and details.text.begins_with("magic missile: mana "), "the selected line's figures on the details line: %s" % details.text)
-	window.call("fit_room", Vector2(1000, 700))
-	check(window.call("cell", "magic missile", 3) != "" and not details.visible, "wide again, the columns are back")
+	check(prac.text == "Refresh" and prac.name == "RefreshSkills" and prac.get_parent() == window.get("head_row"),
+		"Refresh stands in the head (T4): %s" % prac.text)
+	# The picked row's difficulty and class stand under the list (K2).
+	var missile: ListRow = window.call("row_of", "magic missile")
+	missile.picked.emit(missile)
+	var details: Control = window.get("details")
+	var facts: Node = details.get_node_or_null("Facts")
+	check(details.visible and facts != null and missile.is_picked, "the picked row's facts under the list")
 
-	window.call("sort_by", 2)
+	window.call("sort_by", &"pct")
 	names = window.call("shown_names")
 	check(names == PackedStringArray(["rescue", "bash", "concussion weapons", "armour", "magic missile"]),
 		"sorted by percentage, highest first: %s" % [names])
@@ -124,7 +120,7 @@ func run() -> void:
 	window.call("rebuild")
 	names = window.call("shown_names")
 	check(names == PackedStringArray(["magic missile"]), "the search: %s" % [names])
-	check(window.call("group_titles") == PackedStringArray(["Spells (1)"]), "an empty group is not shown")
+	check(window.call("group_titles") == PackedStringArray(["SPELLS (1)"]), "an empty group is not shown")
 
 	# Kept between sessions, per character.
 	var dir: String = OS.get_user_data_dir().path_join("test_skills_%d" % OS.get_process_id())
@@ -152,7 +148,7 @@ func run() -> void:
 	check(shown.visible, "the window opens")
 	names = shown.call("shown_names")
 	check(names.size() == 5, "the kept table is shown before MUME's: %s" % [names])
-	check(shown.call("cell", "bash", 2) == "68%", "with its kept figure: %s" % shown.call("cell", "bash", 2))
+	check(shown.call("cell", "bash", 2) == "68 %", "with its kept figure: %s" % shown.call("cell", "bash", 2))
 	check(str(shown.get("summary").text).contains("kept from"), "and says it is kept: %s" % shown.get("summary").text)
 	check(not fresh.known and fresh.knows("bash") == ActionFacts.UNSAID, "nothing is known from the file")
 	check(int(fresh.pct.get("bash", -1)) == 68, "the kept figures join KnownSkills'")

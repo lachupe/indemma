@@ -367,7 +367,7 @@ func play(result: Dictionary) -> bool:
 	cache_report("cache_end_")
 	return true
 
-## The main thread's time for the ground's work (GroundModel.Meter, docs/current/world-streaming.md, "Level 0 residency") since the
+## The main thread's time for the ground's work (GroundModel.FrameMeter, docs/current/world-streaming.md, "Level 0 residency") since the
 ## meter was last started over, as <tag>level0_main_ms (the sum), <tag>level0_frame_most_ms (the most in one frame) and
 ## <tag>level0_frames_over_25 (how many frames gave it more than 25 ms); then started over. n/a on a commit without it.
 func ground_meter(window: Node, tag: String) -> void:
