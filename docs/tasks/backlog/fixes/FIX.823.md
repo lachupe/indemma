@@ -41,6 +41,7 @@ indemma-libs ctest with the two inputs; the embedded-core smokes; MMapper ctest.
 
 Updated: 2026-12-03 CET
 Commit: indemma-libs fix/net-crash-823 c1952498ac78; this branch fix/native-guards-823
+MMapper: https://github.com/lachupe/MMapper.git fix/net-crash-823 e8e9d879a7c2ecd76386b008773277c9886057db
 Implemented: libs: TTABLE-IS ignored, corrupt MCCP2 ends compression (IAC DONT COMPRESS2, refused for the connection),
 empty/short subnegotiations, a 4 MiB subnegotiation cap, proxy go-ahead asserts and an empty s.back(), sanitizer
 control characters, the ZBLAM std::regex -> a prefix/suffix test; all counted (global/IgnoredInput.h). Binding: one
