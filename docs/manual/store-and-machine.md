@@ -129,6 +129,11 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
 | `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
 | `GODOT_SLOT_GB` | GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this (4.5; 0 for no memory budget) |
+| `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop (FIX.827): the work slice's MemoryHigh is MemTotal less this; beside a busy slot another Godot starts only while MemAvailable less this holds one more (8) |
+| `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (10; 0 turns it off) |
+| `WORK_SLICE` | 1: `godot_slot.sh` and `job.sh` run their commands in the systemd user slice `indemma-work.slice` (`systemctl --user status indemma-work.slice`); 0: outside it (1; without user systemd it runs outside and says so) |
+| `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT` | the slice's CPUWeight and IOWeight, the desktop's being 100 (20 each; IOWeight only where the user manager has the io controller) |
+| `PLAYER_NICE` | niceness, with the idle I/O class, of tests and jobs started while the user's game runs (a Godot neither headless nor a slot's); never below NICE (15) |
 | `GODOT_BIN` | the Godot 4.7.2 executable (run.sh, `tools/headless_gpu_run.sh`) (under the home folder's `.local/share`) |
 | `BLENDER_BIN` | the Blender executable (the `tools/blender` scripts, skill indemma-blender) (`~/opt/blender/blender`) |
 | `SCREEN` | `ask`\|`ok`: may an agent open a window, browser or viewer on the user's screen (`ask`: ask first and wait) |

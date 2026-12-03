@@ -36,14 +36,18 @@ class GodotSlot(unittest.TestCase):
         # under test is the real one and the lock holder is everyone (m1115s, 2026-11-15).
         self.env = {k: v for k, v in os.environ.items() if k not in ("BAKE_LOCK_HELD", "GODOT_SLOT_PACKAGE", "LANDING_QUEUE_HELD")}
         for name in list(self.env):
-            if name.startswith(("GODOT_SLOT", "MUME_MACHINE", "STAGGER", "GODOT_BIN")) or name == "NICE":
+            if name.startswith(("GODOT_SLOT", "MUME_MACHINE", "STAGGER", "GODOT_BIN", "PLAYER_", "WORK_")) or name in ("NICE", "PRESSURE_MAX"):
                 del self.env[name]
+        # FIX.827: no slice, no player and a calm machine, unless a test says otherwise.
+        self.pressure = self.root / "pressure"
+        self.pressure.write_text("some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n")
         self.conf = self.root / "machine.conf"
         self.settings = {}
         self.env.update(
             PATH=f"{self.bin}:{self.env['PATH']}", GODOT_SLOT_DIR=str(self.slots), MUME_MACHINE_CONF=str(self.conf),
             GODOT_SLOT_THERMAL_DIR=str(self.thermal), GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0",
-            STAGGER="0", GODOT_SLOT_POLL="0.1", GODOT_SLOT_WAIT="30")
+            STAGGER="0", GODOT_SLOT_POLL="0.1", GODOT_SLOT_WAIT="30", WORK_SLICE="0", GODOT_SLOT_PLAYER="0",
+            GODOT_SLOT_PRESSURE=str(self.pressure))
 
     def tearDown(self):
         for process in self.started:
@@ -153,10 +157,99 @@ class GodotSlot(unittest.TestCase):
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   20000000 kB\n")
         self.limit(12)
+        # The ceiling only: the player's reserve (FIX.827) is asked of MemAvailable at each start, not of the ceiling.
         for gb, want in (("4.5", "6"), ("6", "5"), ("2", "12"), ("0", "12"), ("64", "1")):
             out = subprocess.run([HELPER, "--limit"], env={**self.env, "GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": gb},
                                  capture_output=True, text=True)
             self.assertEqual(out.stdout.strip(), want, f"GODOT_SLOT_GB={gb}: {out.stderr}")
+
+    def test_beside_a_busy_slot_another_starts_only_into_free_memory(self):
+        """FIX.827: the second Godot waits while MemAvailable less the player's reserve holds no GODOT_SLOT_GB, and starts once it
+        does; into empty slots one always starts."""
+        meminfo = self.root / "meminfo"
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   12582912 kB\n")   # 12 GB free: 8 kept, 4 left
+        self.limit(3)
+        env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "4.5"}
+        first = self.marked("first", 3, **env)
+        deadline = time.time() + 10
+        while not self.log.exists():
+            self.assertLess(time.time(), deadline, "the first never started")
+            time.sleep(0.05)
+        second = self.marked("second", 0, **env)
+        time.sleep(1.0)
+        self.assertNotIn(("second", "start"), self.events(), "the second started into 4 GB beside the player's 8")
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   15728640 kB\n")   # 15 GB: 7 left
+        self.finish(first, second)
+        got = self.events()
+        self.assertLess(got[("second", "start")], got[("first", "end")], "the second waited for the first instead of the memory")
+
+    def test_no_start_while_the_memory_pressure_is_high(self):
+        """FIX.827: /proc/pressure/memory `some avg10` over PRESSURE_MAX (10 unless set) holds every start; 0 turns it off."""
+        self.limit(2)
+        self.pressure.write_text("some avg10=42.50 avg60=10.00 avg300=1.00 total=9\nfull avg10=30.00 avg60=1 avg300=1 total=9\n")
+        held = self.marked("held", 0)
+        time.sleep(0.8)
+        self.assertFalse(self.log.exists(), "a Godot started under memory pressure 42.5")
+        self.pressure.write_text("some avg10=2.00 avg60=10.00 avg300=1.00 total=9\n")
+        self.finish(held)
+        free = self.marked("free", 0, PRESSURE_MAX="0")
+        self.finish(free)
+        self.assertIn(("free", "end"), self.events())
+
+    def fake_systemd(self):
+        """systemd-run and systemctl that write what they were asked to a log; systemd-run then runs the command."""
+        calls = self.root / "systemd-calls"
+        (self.bin / "systemctl").write_text(f'#!/bin/sh\necho "systemctl $*" >> "{calls}"\n')
+        (self.bin / "systemd-run").write_text(f'#!/bin/sh\necho "systemd-run $*" >> "{calls}"\n'
+                                              'while [ "$1" != "--" ]; do shift; done; shift; exec "$@"\n')
+        for name in ("systemctl", "systemd-run"):
+            (self.bin / name).chmod(0o755)
+        return calls
+
+    def test_the_command_runs_in_the_work_slice(self):
+        """FIX.827: the slice is set (MemoryHigh = MemTotal less PLAYER_RESERVE_GB, the weights) and the command runs in it; WORK_SLICE=0
+        runs it as before."""
+        calls = self.fake_systemd()
+        meminfo = self.root / "meminfo"
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   20000000 kB\n")
+        self.limit(1)
+        self.setting("WORK_CPU_WEIGHT", 30)
+        run = self.start("sh", "-c", "echo ran", WORK_SLICE="1", GODOT_SLOT_MEMINFO=str(meminfo), PLAYER_RESERVE_GB="6")
+        out, err = run.communicate(timeout=30)
+        self.assertEqual((run.returncode, out.strip()), (0, "ran"), err)
+        lines = calls.read_text().splitlines()
+        self.assertIn(f"systemctl --user set-property --runtime indemma-work.slice MemoryHigh={31457280 - 6 * 1048576}K CPUWeight=30 IOWeight=20", lines)
+        self.assertTrue(any(l.startswith("systemd-run --user --scope --quiet --collect --slice=indemma-work.slice -- ") for l in lines), lines)
+        calls.unlink()
+        run = self.start("sh", "-c", "echo ran", WORK_SLICE="0")
+        run.communicate(timeout=30)
+        self.assertFalse(calls.exists(), "WORK_SLICE=0 still went through systemd")
+
+    def test_job_sh_runs_its_command_in_the_work_slice(self):
+        calls = self.fake_systemd()
+        jobs = self.root / "jobs"
+        done = subprocess.run([str(ROOT / "tools" / "job.sh"), "run", "slice-test", "--", "sh", "-c", "exit 4"],
+                              env={**self.env, "WORK_SLICE": "1", "JOBS_DIR": str(jobs)},
+                              capture_output=True, text=True, timeout=30)
+        self.assertEqual(done.returncode, 4, done.stderr)
+        self.assertIn("--slice=indemma-work.slice", calls.read_text())
+
+    def test_while_the_user_plays_work_runs_lower(self):
+        """FIX.827: a game running (GODOT_SLOT_PLAYER=1 stands for one) puts the command at PLAYER_NICE (never below NICE);
+        else at NICE."""
+        own = os.nice(0)
+        self.limit(1)
+        for env, want in (({"GODOT_SLOT_PLAYER": "0", "NICE": "3"}, 3), ({"GODOT_SLOT_PLAYER": "1", "NICE": "3", "PLAYER_NICE": "12"}, 12),
+                          ({"GODOT_SLOT_PLAYER": "1", "NICE": "14", "PLAYER_NICE": "12"}, 14)):
+            run = self.start("sh", "-c", "nice", **env)
+            out, err = run.communicate(timeout=30)
+            self.assertEqual(int(out.strip()), min(19, own + want), f"{env}: {err}")
+
+    def test_no_niceness_is_written_into_the_tools(self):
+        """Nice comes from machine.conf (NICE, PLAYER_NICE), never a number in the slot or job tools."""
+        for name in ("tools/godot_slot.sh", "tools/job.sh", "tools/lib/machine.sh"):
+            text = (ROOT / name).read_text()
+            self.assertNotRegex(text, r"nice -n [0-9]", name)
 
     def test_no_more_at_once_than_the_limit(self):
         self.limit(2)
@@ -602,7 +695,8 @@ SCREEN=bogus
 
 class MachineLib(unittest.TestCase):
     """tools/lib/machine.sh, the helpers the gate scripts share (AGT.7): a fixture machine.conf, made-up processes."""
-    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "DISK_FLOOR_GB", "GATE_JOBS", "STAGGER", "PYTHON_JOBS", "NICE", "SCRATCH", "BAKE_WORKERS", "BAKE_JOBS", "DEV_MODE", "GODOT_BIN", "BLENDER_BIN", "SCREEN", "CAPTURES", "ROLE", "TEST_HOST")
+    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "PLAYER_RESERVE_GB", "PRESSURE_MAX", "WORK_SLICE", "WORK_CPU_WEIGHT", "WORK_IO_WEIGHT",
+            "PLAYER_NICE", "DISK_FLOOR_GB", "GATE_JOBS", "STAGGER", "PYTHON_JOBS", "NICE", "SCRATCH", "BAKE_WORKERS", "BAKE_JOBS", "DEV_MODE", "GODOT_BIN", "BLENDER_BIN", "SCREEN", "CAPTURES", "ROLE", "TEST_HOST")
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="machine-lib-test-"))
@@ -632,6 +726,29 @@ class MachineLib(unittest.TestCase):
         while time.time() < deadline and Path(f"/proc/{process.pid}/comm").read_text().strip() != name[:15]:
             time.sleep(0.02)
         return process
+
+    def test_player_playing_is_a_godot_neither_headless_nor_a_slots(self):
+        """FIX.827: the user's game is a Godot that is not headless, runs no --script and has no GODOT_SLOT_HELD."""
+        self.assertEqual(self.sh("player_playing && echo yes || echo no", GODOT_SLOT_PLAYER="1"), "yes")
+        self.assertEqual(self.sh("player_playing && echo yes || echo no", GODOT_SLOT_PLAYER="0"), "no")
+        for args, env, want in ((["--headless"], {}, "no"), (["--script", "x.gd"], {}, "no"), ([], {"GODOT_SLOT_HELD": "1"}, "no"), ([], {}, "yes")):
+            script = self.tmp / "Godot_v4.7.2-fake"
+            script.write_text("#!/bin/sh\nsleep 60\n")
+            script.chmod(0o755)
+            process = subprocess.Popen([str(script), *args], env={**self.env, **env})
+            self.procs.append(process)
+            deadline = time.time() + 5
+            while time.time() < deadline and Path(f"/proc/{process.pid}/comm").read_text().strip() != "Godot_v4.7.2-fa":
+                time.sleep(0.02)
+            got = self.sh("player_playing && echo yes || echo no")
+            process.kill()
+            process.wait()
+            self.procs.remove(process)
+            # Another Godot of this machine (a real game) would say yes on its own: only a "no" that says yes here is wrong.
+            if want == "yes":
+                self.assertEqual(got, "yes", args)
+            elif not self.sh("player_playing && echo yes || echo no").startswith("yes"):
+                self.assertEqual(got, "no", (args, env))
 
     def test_conf_get_reads_the_fixture(self):
         self.assertEqual(self.sh("conf_get GODOT_SLOTS"), "5")

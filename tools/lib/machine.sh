@@ -24,6 +24,19 @@
 #   power_profile            `powerprofilesctl get`, or nothing
 #   godot_count              the Godot processes running now (comm Godot*/godot*, any version, not godot_slot.sh);
 #                            godot_young S: one younger than S seconds runs; proc_parent PID: its parent
+#   work_slice_prepare       FIX.827: sets $work_wrap, the words that run a command in the machine's one work slice
+#                            (`systemd-run --user --scope ... --slice=indemma-work.slice`), after setting the slice's MemoryHigh
+#                            (MemTotal less PLAYER_RESERVE_GB), CPUWeight and IOWeight; empty where WORK_SLICE is 0, the caller is
+#                            in the slice already, or the machine has no user systemd (said once a boot)
+#   player_playing           succeeds while the user's game runs: a Godot (or an exported game) that is not headless, runs
+#                            no --script and was not started through the slots (no GODOT_SLOT_HELD); GODOT_SLOT_PLAYER=1|0 says so
+#                            instead (tests)
+#   work_priority            sets $work_prio, the words that lower a command while the user plays: `nice -n PLAYER_NICE
+#                            ionice -c 3` (never below NICE), else `nice -n NICE`
+#   free_slots GB            how many more Godots of GB each fit beside the player's reserve now: (MemAvailable -
+#                            PLAYER_RESERVE_GB) / GB (meminfo: GODOT_SLOT_MEMINFO, else /proc/meminfo)
+#   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
+#                            is over PRESSURE_MAX percent; no file or PRESSURE_MAX 0: no gate
 #   ready_or_stop FILE       in a worktree: the import cache, the packs and the native libraries must be there, else run
 #                            tools/worktree_setup.sh once, else exit 75 ("NOT READY", not a test failure)
 machine_lib_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -47,7 +60,7 @@ conf_get() {
     END { gsub(/^[ \t"\047]+|[ \t"\047]+$/, "", v); print v }' "$file"
 }
 
-machine_keys="GODOT_SLOTS GODOT_SLOT_GB DISK_FLOOR_GB GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
+machine_keys="GODOT_SLOTS GODOT_SLOT_GB PLAYER_RESERVE_GB PRESSURE_MAX WORK_SLICE WORK_CPU_WEIGHT WORK_IO_WEIGHT PLAYER_NICE DISK_FLOOR_GB GATE_JOBS STAGGER PYTHON_JOBS NICE SCRATCH BAKE_WORKERS BAKE_JOBS DEV_MODE GODOT_BIN BLENDER_BIN SCREEN CAPTURES ROLE TEST_HOST"
 machine_default() {
   case "$1" in
     GODOT_SLOTS) echo 2 ;;
@@ -56,6 +69,11 @@ machine_default() {
     ROLE) echo worker ;;
     PYTHON_JOBS) echo 6 ;;
     GODOT_SLOT_GB) echo 4.5 ;;
+    PLAYER_RESERVE_GB) echo 8 ;;
+    PRESSURE_MAX) echo 10 ;;
+    WORK_SLICE) echo 1 ;;
+    WORK_CPU_WEIGHT|WORK_IO_WEIGHT) echo 20 ;;
+    PLAYER_NICE) echo 15 ;;
     DISK_FLOOR_GB) echo 40 ;;
     SCRATCH)
       # A caller's TMPDIR other than /tmp; else the storage beside the checkout, never /tmp (a RAM tmpfs).
@@ -75,6 +93,10 @@ machine_valid() {
     GODOT_SLOTS|PYTHON_JOBS) [[ "$2" =~ ^[1-9][0-9]*$ ]] ;;
     GATE_JOBS|BAKE_WORKERS|BAKE_JOBS) [[ -z "$2" || "$2" =~ ^[1-9][0-9]*$ ]] ;;
     STAGGER|NICE) [[ "$2" =~ ^[0-9]+$ ]] ;;
+    PLAYER_NICE) [[ "$2" =~ ^[0-9]+$ ]] && (( $2 <= 19 )) ;;
+    PLAYER_RESERVE_GB|PRESSURE_MAX) [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] ;;
+    WORK_SLICE) [[ "$2" == 0 || "$2" == 1 ]] ;;
+    WORK_CPU_WEIGHT|WORK_IO_WEIGHT) [[ "$2" =~ ^[1-9][0-9]*$ ]] && (( $2 <= 10000 )) ;;
     GODOT_SLOT_GB) [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] ;;
     DISK_FLOOR_GB) [[ "$2" =~ ^[0-9]+$ ]] ;;
     DEV_MODE) [[ "$2" == 0 || "$2" == 1 ]] ;;
@@ -142,6 +164,68 @@ proc_parent() {
   s="${s##*) }"
   set -- $s
   echo "$2"
+}
+# THE PLAYER'S GAME IS THE PROTECTED PROCESS (FIX.827; 2026-12-03 the user's game swapped to death on the test machine beside a
+# bake and test Godots): tests, gates and bakes yield memory, CPU and disk to it, never the other way round.
+work_slice_name=indemma-work.slice
+work_wrap=()
+work_slice_prepare() {
+  work_wrap=()
+  machine_resolve WORK_SLICE; [[ "$machine_value" == 1 ]] || return 0
+  grep -q "/$work_slice_name/" /proc/self/cgroup 2>/dev/null && return 0
+  local total reserve cpu io high
+  total="$(awk '/^MemTotal:/ { print $2 }' "${GODOT_SLOT_MEMINFO:-/proc/meminfo}" 2>/dev/null)"
+  machine_resolve PLAYER_RESERVE_GB; reserve="$machine_value"
+  machine_resolve WORK_CPU_WEIGHT; cpu="$machine_value"
+  machine_resolve WORK_IO_WEIGHT; io="$machine_value"
+  high="$(awk -v t="${total:-0}" -v r="$reserve" 'BEGIN { h = int(t - r * 1048576); print (h > 1048576 ? h : 1048576) }')"
+  if command -v systemd-run > /dev/null 2>&1 && command -v systemctl > /dev/null 2>&1 && [[ "${total:-0}" =~ ^[0-9]+$ ]] && (( total > 0 )) \
+      && systemctl --user set-property --runtime "$work_slice_name" "MemoryHigh=${high}K" "CPUWeight=$cpu" "IOWeight=$io" > /dev/null 2>&1; then
+    work_wrap=(systemd-run --user --scope --quiet --collect "--slice=$work_slice_name" --)
+    return 0
+  fi
+  local said="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/indemma-work-slice.said"
+  if [[ ! -e "$said" ]]; then
+    : > "$said" 2>/dev/null
+    echo "machine: no user systemd here (systemd-run --user, systemctl --user set-property): work runs outside $work_slice_name, as before FIX.827" >&2
+  fi
+}
+player_playing() {
+  case "${GODOT_SLOT_PLAYER:-}" in 1) return 0 ;; 0) return 1 ;; esac
+  local p comm args
+  for p in /proc/[0-9]*; do
+    [[ -O "$p" ]] || continue
+    { comm="$(< "$p/comm")"; } 2>/dev/null || continue
+    case "$comm" in godot_slot*) continue ;; Godot*|godot*|indemma_*) ;; *) continue ;; esac
+    args="$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null)" || continue
+    [[ " $args " == *" --headless "* || " $args " == *" --script "* ]] && continue
+    tr '\0' '\n' < "$p/environ" 2>/dev/null | grep -q '^GODOT_SLOT_HELD=' && continue
+    return 0
+  done
+  return 1
+}
+work_priority() {
+  local base n
+  machine_resolve NICE; base="$machine_value"
+  work_prio=(nice -n "$base")
+  player_playing || return 0
+  machine_resolve PLAYER_NICE; n="$machine_value"
+  (( n < base )) && n=$base
+  work_prio=(nice -n "$n")
+  command -v ionice > /dev/null 2>&1 && work_prio+=(ionice -c 3)
+  return 0
+}
+free_slots() {
+  machine_resolve PLAYER_RESERVE_GB
+  awk -v gb="$1" -v r="$machine_value" '/^MemAvailable:/ { if (gb > 0) { n = int(($2 - r * 1048576) / (gb * 1048576)); print (n < 0 ? 0 : n) } }' \
+    "${GODOT_SLOT_MEMINFO:-/proc/meminfo}" 2>/dev/null
+}
+pressure_ok() {
+  machine_resolve PRESSURE_MAX
+  local file="${GODOT_SLOT_PRESSURE:-/proc/pressure/memory}"
+  [[ -r "$file" ]] || return 0
+  awk -v max="$machine_value" '$1 == "some" { for (i = 2; i <= NF; i++) if ($i ~ /^avg10=/) { v = substr($i, 7) + 0 } }
+    END { exit !(max == 0 || v <= max) }' "$file"
 }
 ready_or_stop() {
   [[ -z "${WORKTREE_READY_SKIP:-}" && -x tools/worktree_setup.sh ]] || return 0
