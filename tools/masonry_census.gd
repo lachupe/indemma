@@ -7,25 +7,21 @@ extends SceneTree
 
 const FoundTool = preload("res://bake/steps/found_tool.gd")
 
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
 func _initialize() -> void:
-	var options: Dictionary = {"--all-layers": ""} if "--all-layers" in OS.get_cmdline_user_args() else {}
-	for argument: String in OS.get_cmdline_user_args():
-		var at: int = argument.find("=")
-		if at > 0:
-			options[argument.substr(0, at)] = argument.substr(at + 1)
 	var tool := FoundTool.new()
 	tool.echo = false
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--ids="):
-			tool.debug_ids.assign(argument.substr(6).split(","))
-	if options.has("--all-layers"):
+	tool.debug_ids.assign(HeadlessWorld.list("ids"))
+	if HeadlessWorld.flag("all-layers"):
 		tool.layer_paths.assign(MapOverlay.DEFAULTS)
-	var error: String = tool.load_map(str(options.get("--map", "")))
-	if not error.is_empty() or not options.has("--out"):
+	var out: String = HeadlessWorld.argument("out")
+	var error: String = tool.load_map(HeadlessWorld.argument("map"))
+	if not error.is_empty() or out.is_empty():
 		printerr(error if not error.is_empty() else "masonry_census needs --out=FILE")
 		quit(2)
 		return
-	var file := FileAccess.open(str(options["--out"]), FileAccess.WRITE)
+	var file := FileAccess.open(out, FileAccess.WRITE)
 	file.store_string(JSON.stringify(tool.masonries(), "\t", true) + "\n")
 	file.close()
 	quit(0)

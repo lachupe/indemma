@@ -95,22 +95,15 @@ static func wet(terrain: String) -> bool:
 
 static func cave_terrain(terrain: String) -> bool:
 	return terrain in Vocab.terrain("enclosed") and not wet(terrain)
-const INDOOR_CAVE: String = "\\b(caves?|caverns?|grotto|grot|tunnels?|burrows?|den|lair|hole|pits?|mines?|hollow|chasm|crevice|fissure|cleft|warrens?|delvings?|passages?|excavations?|shafts?|crawlway)\\b"
-## A name that says cave: the name wins over a people's kit (the user, 2026-11-26, at 116341 A Secret Cave in Men's walls: "Name wins: rock").
-const CAVE_NAME: String = "\\b(caves?|caverns?|grottos?|grottoes)\\b"
-const DUG_WORDS: String = "\\b(hewn|carved|chiselled|chiseled|dug|delved|excavat\\w*|mines?|mining|quarr(y|ies)|worked|cut)\\b"
-## Standing water of the cave's own in a room's words (FIX.655, 110036 Landing: "a small underground lake").
-const CAVE_WATER: String = "\\bunderground (?:lake|pool|pond|mere)s?\\b"
-## A people's named road through the rock (Durin's Way): hewn clean and square.
-const ROAD_WORDS: String = "(\\w's Way|^The \\w+ Way)$"
+## The words each rule reads are data/vocab/room_words.json `masonry_rule.*` (WordLists): INDOOR_CAVE (a kitless indoor room is a cave by its
+## name), CAVE_NAME (the user, 2026-11-26, at 116341 A Secret Cave in Men's walls: "Name wins: rock"), HAND_WORKED (dug by hands), CAVE_WATER
+## (the cave's own standing water, FIX.655, 110036 Landing: "a small underground lake"), ROAD_NAME (a people's named road through the rock,
+## Durin's Way: hewn clean and square).
 const SHELL: String = "shell"
 const BUILDER: String = "builder"
-static var _words: Dictionary = {}
 
-static func _has(pattern: String, text: String) -> bool:
-	if not _words.has(pattern):
-		_words[pattern] = RegEx.create_from_string("(?i)" + pattern)
-	return (_words[pattern] as RegEx).search(text) != null
+static func _has(key: String, text: String) -> bool:
+	return WordLists.rx("masonry_rule." + key).search(text) != null
 
 ## Who draws the room of `answer` (of()'s) and in what form: {"drawer": SHELL or BUILDER, "finish": "natural" | "rough" | "finished" | ""}.
 ## `terrain` MMapper's, `name` and `description` its words, `under_rock` whether its sky is the rock's (RoomSky "underground"), `kit` its
@@ -121,11 +114,11 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 	# A room of water is the cave's where it lies under the rock or its name says cave: an underground lake, stream or rapids (12546, 9447,
 	# FIX.626) is a bed in the hollow; a swamp, a harbour or a channel between a dungeon's built walls under the sky keeps its look.
 	if wet(terrain):
-		if not under_rock and not _has(INDOOR_CAVE, name):
+		if not under_rock and not _has("INDOOR_CAVE", name):
 			return built
 	# Only rooms under the rock; an indoor room with no kit is a cave only where its name says so (the Prancing Pony, a hobbit's kitchen
 	# are not rock).
-	elif not cave_terrain(terrain) or (terrain == "INDOORS" and kit.is_empty() and not _has(INDOOR_CAVE, name)):
+	elif not cave_terrain(terrain) or (terrain == "INDOORS" and kit.is_empty() and not _has("INDOOR_CAVE", name)):
 		return built
 	var finish: String = ""
 	if kit.is_empty():
@@ -134,14 +127,14 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 		# Rock cut by hand, or a people's kit on rock nobody built: the dwarves' cut rock runs clean and square, the rest rough (the orcs':
 		# "signs of crude toolwork", the Troll Caves 118903; the user, 2026-11-25: "orc wall kit - that's also caves, isn't it?").
 		finish = "finished" if kit.begins_with("dwarven") else "rough"
-	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has(CAVE_NAME, name):
+	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has("CAVE_NAME", name):
 		finish = "natural"                   # "Name wins: rock"
-	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has(CAVE_WATER, description):
-		return {"drawer": SHELL, "finish": "rough" if _has(DUG_WORDS, description) else "natural"}   # the cave's own lake: its builders' work a finish
+	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has("CAVE_WATER", description):
+		return {"drawer": SHELL, "finish": "rough" if _has("HAND_WORKED", description) else "natural"}   # the cave's own lake: its builders' work a finish
 	if finish.is_empty():
 		return built                          # masonry, timber, houses: their kit
-	if finish == "natural" and _has(ROAD_WORDS, name):
+	if finish == "natural" and _has("ROAD_NAME", name):
 		finish = "finished"
-	elif finish == "natural" and _has(DUG_WORDS, name):
+	elif finish == "natural" and _has("HAND_WORKED", name):
 		finish = "rough"                      # dug by hands: runs nearly straight
 	return {"drawer": SHELL, "finish": finish}
