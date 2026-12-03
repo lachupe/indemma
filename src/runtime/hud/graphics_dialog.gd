@@ -5,7 +5,10 @@ extends PanelContainer
 # knobs, plus renderer selection. I guess the usual resolution, fullscreen, windowed? We also have the trees work").
 # It replaces the Renderer, Frame rate cap and Render scale submenus of the Game menu. One row a setting, each a
 # drop-down with a short note of what the player sees change and when it applies; a Presets row on top that sets six of
-# them, and names Custom once the rows match none. Small, restrained text, no tooltips; Escape or Close closes. The
+# them, and names Custom once the rows match none. The rows are the Settings window's settings rows (SettingsWindow.row(),
+# the UX review's ST3): words left, the drop-down in the one control column, the note under the words at full width;
+# groups headed by HudStyle.group_heading(). A change that waits for a restart says so under its row in the `partial`
+# colour, summed over the rows (ST5). Small, restrained text; Escape or Close closes. The
 # notes are in plain words; their technical tails (FSR, the tuned kits, a command line's or the environment's override,
 # the model source) show only with the Developer menu on (FIX.454, FIX.458, decided by Fable 2026-11-12, user asleep).
 #
@@ -24,7 +27,6 @@ signal shadows_chosen(on: bool)
 ## A Lighting row (FEAT.373) changed: the rows as stored now are to be drawn (MapLighting.refresh_lighting()).
 signal lighting_chosen()
 
-const WIDTH: float = 460.0
 const NOTE_RENDERER: String = "Applies on restart"
 const NOTE_AT_ONCE: String = "Applies at once"
 const NOTE_PRESET: String = "Sets scale, frame cap, shadows, props, trees, land detail and sky clouds at once"
@@ -93,7 +95,8 @@ var renderer_choice: String = "auto"
 var path: String = RendererChoice.CFG
 
 var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
-var grid := GridContainer.new()
+## The groups' headings and rows, in order.
+var row_box := VBoxContainer.new()
 var close_button := Button.new()
 ## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "scale",
 ## "textures", "characters", "full_textures", "warm", "shadows", "props", "trees", "tree_shadows", "water", "features", "barrier",
@@ -106,7 +109,9 @@ var notes: Dictionary[String, Label] = {}
 const RESTART_ROWS: PackedStringArray = ["renderer", "textures", "characters", "full_textures", "warm"]
 var running: Dictionary[String, Variant] = {}
 ## Over the rows: the changes waiting for a restart, hidden while there are none.
-var restart_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
+var restart_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"partial")
+## Each row's words, by the row's key.
+var row_labels: Dictionary[String, Label] = {}
 ## The values behind each drop-down's items, by row.
 var values: Dictionary[String, Array] = {}
 ## Set while the rows are filled from the store, so that filling them changes nothing.
@@ -118,25 +123,25 @@ var _head: HBoxContainer
 func _init() -> void:
 	name = "GraphicsDialog"
 	visible = false
-	custom_minimum_size.x = WIDTH
+	# The List class's width (guide 8.2) on its own; as the Settings window's page (embed()) the page's width.
+	custom_minimum_size.x = WindowPlace.class_width(&"list", Vector2.ZERO)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	close_button.name = "Close"
 	_head = HudStyle.window_head(title, close, [], close_button)
 	column.add_child(_head)
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 5)
+	row_box.name = "Rows"
+	row_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	restart_line.name = "RestartLine"
 	restart_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	restart_line.visible = false
 	column.add_child(restart_line)
 	# The rows scroll where the window is taller than its room (FEAT.431); the head stays.
-	column.add_child(HudStyle.scroll_body(grid))
+	column.add_child(HudStyle.scroll_body(row_box))
 	# Grouped as the dialogs review page 6 asks (FEAT.432): Display and Preset, then Performance, then Advanced quality;
-	# one grid, so the values stand in one column.
+	# every row's drop-down in the one control column.
 	add_heading("Display and Preset")
 	add_row("preset", "Preset")
 	add_row("renderer", "Renderer")
@@ -165,36 +170,34 @@ func _init() -> void:
 	for row: String in GraphicsSettings.LIGHTING_ROWS:
 		add_row(row, LIGHTING_NAMES[row])
 
-## A groups heading across the grids three columns (FEAT.432).
+## A group's heading (FEAT.432; HudStyle.group_heading()), a group's gap above all but the first.
 func add_heading(words: String) -> void:
-	var heading := HudStyle.text(words, HudStyle.BODY_SIZE, &"title")
-	heading.name = "Heading" + words.replace(" ", "")
-	if grid.get_child_count() > 0:
-		heading.custom_minimum_size.y = 28.0
-		heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	grid.add_child(heading)
-	grid.add_child(Control.new())
-	grid.add_child(Control.new())
+	var group := VBoxContainer.new()
+	group.name = "Group" + words.replace(" ", "")
+	group.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	if row_box.get_child_count() > 0:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = float(HudStyle.GAP)
+		row_box.add_child(gap)
+	row_box.add_child(group)
+	HudStyle.group_heading(group, words)
 
+## A settings row (SettingsWindow.row()): its words, its drop-down, its note under the words, in the last group.
 func add_row(key: String, words: String) -> void:
-	grid.add_child(HudStyle.label(words, HudStyle.SMALL_SIZE, HudStyle.TEXT))
 	var picker := OptionButton.new()
 	picker.name = key.capitalize().replace(" ", "")
 	picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	picker.custom_minimum_size.x = 150.0
 	picker.fit_to_longest_item = false
+	picker.clip_text = true
 	HudStyle.keep_keys_away(picker)
 	picker.item_selected.connect(func(index: int) -> void: picked(key, index))
 	picker.item_selected.connect(func(_index: int) -> void: mark_restart.call_deferred())
-	grid.add_child(picker)
-	var note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
-	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x = 150.0
-	# The note takes the width the page has, so it stays one line where it fits (the user: wrapped notes made rows tall).
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_child(note)
+	var made: SettingsWindow.Row = SettingsWindow.row(words, picker)
+	made.name = "Row" + picker.name
+	row_box.get_child(row_box.get_child_count() - 1).add_child(made)
 	pickers[key] = picker
-	notes[key] = note
+	notes[key] = made.note
+	row_labels[key] = made.words
 
 ## Shows the dialog with the rows as they stand.
 func open(choice: String) -> void:
@@ -216,6 +219,13 @@ func embed(closing: Callable) -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	title.visible = false
 	_head.visible = false
+	# The Settings window's page scrolls, not this body: not scrolling, the page asks for its rows' full height, which
+	# sizes the window (SettingsWindow.place(), as the Log and Transcript page does: FIX.678).
+	for body: Node in find_children("*", "ScrollContainer", true, false):
+		(body as ScrollContainer).vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		body.remove_from_group(HudStyle.SCROLL_BODY_GROUP)
+	custom_minimum_size.x = 0.0
+	add_to_group(SettingsWindow.ROWS_PAGE)
 
 ## The Developer menu on or off: the notes are written again.
 func set_developer(on: bool) -> void:
@@ -325,6 +335,8 @@ func refresh() -> void:
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
 	notes["water"].text = NOTE_WATER_COMPATIBILITY if RenderPath.method() == "gl_compatibility" else NOTE_WATER
 	fill_lighting()
+	for key: String in notes:
+		notes[key].visible = not notes[key].text.is_empty()
 	_filling = false
 	mark_restart()
 
@@ -475,7 +487,7 @@ func choose_preset(name: String) -> void:
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
 
 ## The row `key`'s selected value, for the tests.
-## Marks each restart row changed since the run began (its note, in the warning colour) and sums them over the rows.
+## Marks each restart row changed since the run began (its note, in the `partial` colour) and sums them over the rows.
 ## The first fill records what the game runs with.
 func mark_restart() -> void:
 	var waiting: PackedStringArray = []
@@ -493,16 +505,14 @@ func mark_restart() -> void:
 				note.text = CHANGED + note.text
 		elif note.text.begins_with(CHANGED):
 			note.text = note.text.trim_prefix(CHANGED)
-		HudStyle.tint(note, &"warning" if changed else &"text_dim")
+		HudStyle.tint(note, &"partial" if changed else &"text_dim")
 	restart_line.text = "" if waiting.is_empty() else "%s waiting for a restart: %s." % [
 		"1 change" if waiting.size() == 1 else "%d changes" % waiting.size(), ", ".join(waiting)]
 	restart_line.visible = not waiting.is_empty()
 
 ## A row's words, as its label shows them.
 func row_words(key: String) -> String:
-	var at: int = pickers[key].get_index() - 1
-	var words := grid.get_child(at) as Label if at >= 0 else null
-	return words.text if words != null else key
+	return row_labels[key].text if row_labels.has(key) else key
 
 func selected(key: String) -> Variant:
 	var at: int = pickers[key].selected

@@ -3,10 +3,12 @@ extends "res://tests/test_support.gd"
 
 # The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven tabs in their
 # order; a tab's rows drawn from the registry's "Settings/<tab>" entries -- a check box per check, one drop-down per
-# submenu of choices with its other entries as buttons, a button per item, a labelled separator a new column headed by
-# its label -- each with its key; a row does what its entry does and every row then shows its value; a greyed entry's
-# row is off (a drop-down too); a page stands as a whole tab in place of rows; toggle() on the open tab closes, on another switches;
-# the window fills the region it is given; an entry registered after a tab was drawn is there the next time it opens.
+# submenu of choices with its other entries as buttons, a button per item, a labelled separator a new group headed by
+# its label -- each one settings row (words left, the control in one column, the key at the far right); a row does what
+# its entry does and every row then shows its value; a greyed entry's row is off (a drop-down too); a page stands as a
+# whole tab in place of rows; toggle() on the open tab closes, on another switches; the window takes the Workspace
+# class's width within the region given, from its top, no taller than its tallest page (the UX review's ST1), one size
+# whichever category shows; an entry registered after a tab was drawn is there the next time it opens.
 #
 #   ./run.sh --headless --script tests/settings_window_smoke.gd
 
@@ -69,17 +71,28 @@ func run() -> void:
 	check(not window.tabs.tabs_visible and window.rail.visible and not window.selector.visible
 		and window.rail.get_child_count() == SettingsWindow.TABS.size(), "a wide window shows the category rail, not tabs")
 	check(window.rail_buttons[SettingsWindow.INTERFACE].button_pressed, "the rail marks the category shown")
+	await process_frame
+	var interface_rect: Rect2 = window.get_rect()
 	window.rail_buttons[SettingsWindow.COMFORT].pressed.emit()
 	await process_frame
+	await process_frame
+	check(window.get_rect().is_equal_approx(interface_rect), "the window keeps its size and place across categories: %s, was %s"
+		% [window.get_rect(), interface_rect])
 	check(window.current() == SettingsWindow.COMFORT and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.COMFORT),
 		"a rail button shows its category, and the selector follows")
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
-	# A short page (this registry's few rows) keeps the region's top, left and width and ends under its rows (FEAT.432).
+	# ST1: the Workspace class's width within the region, from its top left; short pages leave the rest to the game.
 	var rect: Rect2 = window.get_rect()
-	check(rect.position.is_equal_approx(area.position) and is_equal_approx(rect.size.x, area.size.x) and rect.size.y <= area.size.y,
-		"and stands in the region it is given, from its top: %s" % rect)
-	check(rect.size.y < area.size.y, "a short page leaves the rest of the region to the game: %s of %s" % [rect.size.y, area.size.y])
+	var width: float = minf(WindowPlace.class_width(&"workspace", area.size), area.size.x)
+	check(rect.position.is_equal_approx(area.position) and is_equal_approx(rect.size.x, width)
+		and rect.size.y <= area.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
+		"and stands in the region it is given, from its top, at the Workspace width: %s" % rect)
+	check(rect.size.y < area.size.y * 0.8, "short pages leave the rest of the region to the game: %s of %s" % [rect.size.y, area.size.y])
+	region_now[0] = Rect2(400, 40, 1400, 900)
+	window.place()
+	check(is_equal_approx(window.size.x, WindowPlace.CLASSES[&"workspace"]["preferred"]),
+		"a wide region does not stretch it past the class's preferred width: %s" % window.size)
 	# Narrow: the selector in place of the rail; each page keeps its place (its own scroll) when another is shown.
 	region_now[0] = Rect2(400, 40, 600, 300)
 	window.place()
@@ -114,13 +127,23 @@ func run() -> void:
 	check(window.controls.get(&"game.hints.1s") == hints and hints.item_count == 2 and hints.get_item_text(hints.selected) == "never",
 		"the submenu's choices are one drop-down, showing the one chosen")
 	var map_key: String = menu.bindings.hint("#window map")
-	check(not map_key.is_empty() and large.text == "Large map   [%s]" % map_key, "a row shows the key bound to its command as the menus do: %s" % large.text)
+	var large_row: SettingsWindow.Row = SettingsWindow.row_of(large)
+	check(not map_key.is_empty() and large_row != null and large_row.key.text == map_key and large_row.words.text == "Large map",
+		"a row shows its words and, at its right, the key bound to its command: %s" % (large_row.key.text if large_row != null else "none"))
 	var box: Container = window._boxes[SettingsWindow.INTERFACE]
 	var headings: Array[String] = []
 	for column: Node in box.get_children():
-		headings.append((column.get_child(0) as Label).text if column.get_child(0) is Label else "")
-	check(headings == ["HUD", "View"], "a labelled separator starts a column headed by it: %s" % [headings])
-	check(panels.get_parent() == box.get_child(0) and walls.get_parent() == box.get_child(1), "each row in its column")
+		var words := column.get_node_or_null(^"GroupHeading/Words") as Label
+		headings.append(words.text if words != null else "")
+	check(headings == ["HUD", "VIEW"], "a labelled separator starts a group headed by it (HudStyle.group_heading()): %s" % [headings])
+	check(SettingsWindow.row_of(panels).get_parent() == box.get_child(0) and SettingsWindow.row_of(walls).get_parent() == box.get_child(1),
+		"each row in its group")
+	await process_frame
+	var ends: Array[float] = []
+	for control: Control in [panels, walls, large, hints]:
+		ends.append(roundf(SettingsWindow.row_of(control).cell.get_global_rect().end.x))
+	check(ends.count(ends[0]) == ends.size(), "the controls stand in one column, right-aligned: %s" % [ends])
+	check(box.size.x <= SettingsWindow.ROW_MOST + 0.5, "the rows' column is at most %d wide: %s" % [SettingsWindow.ROW_MOST, box.size.x])
 
 	walls.toggled.emit(true)
 	check(state["walls"] and walls.button_pressed, "a check row does what its entry does, and shows it")
@@ -167,5 +190,5 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not failed:
-		print("PASS: seven tabs; rows drawn from the registry, in columns, with their keys; a row does its entry and shows its value; greyed rows off; pages; toggle and close; the region filled")
+		print("PASS: seven tabs; settings rows drawn from the registry, in headed groups, controls in one column, keys right; a row does its entry and shows its value; greyed rows off; pages; toggle and close; the Workspace size")
 	end_test(1 if failed else 0)

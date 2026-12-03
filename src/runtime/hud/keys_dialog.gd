@@ -28,7 +28,8 @@ const _TradeWindow = preload("res://src/runtime/hud/trade_window.gd")
 ## What the footer asks of the game: "folder" (the rules files' folder), "import", "export", "reload", "reset".
 signal asked(what: String)
 
-const WIDTH: float = 760.0
+## The room under which the editor's pickers go on a row of their own (fit_room()).
+const NARROW_ROOM: float = 760.0
 ## The tabs, in order, and their words.
 const TABS: Array[String] = ["bindings", "aliases", "vars", "actions", "gags", "buttons"]
 const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Variables", "Actions", "Gags", "Buttons"]
@@ -99,7 +100,7 @@ var on_close: Callable
 var _head: HBoxContainer
 ## Waiting for a press to take as the input.
 var capturing: bool = false
-## The editor's row of fields, and the row its pickers move to with less room than WIDTH beside the room panel
+## The editor's row of fields, and the row its pickers move to with less room than NARROW_ROOM beside the room panel
 ## (FIX.739): [context] [icon] [layer] above [input] [Press…] [command].
 var editor_line := HBoxContainer.new()
 var picker_line := HBoxContainer.new()
@@ -113,10 +114,13 @@ var conflict_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 func _init() -> void:
 	name = "KeysDialog"
 	visible = false
-	custom_minimum_size = Vector2(WIDTH, 560.0)
+	# A Workspace window (guide 8.2) that folds its editor's pickers onto a row of their own where narrow (fit_room()),
+	# so beside the room panel it may narrow below the class's least; its height by its content; the rules list shows
+	# six rows at least (guide 8.3) and takes what the window has beyond.
+	WindowPlace.fit(self, &"workspace", true)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	close_button.name = "Close"
 	_head = HudStyle.window_head(title, close, [], close_button)
@@ -137,7 +141,7 @@ func _init() -> void:
 	column.add_child(filter)
 	list.name = "Rules"
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.custom_minimum_size.y = 160.0
+	list.custom_minimum_size.y = HudStyle.LIST_ROW * WindowPlace.LEAST_ROWS
 	for at: int in range(3):
 		list.set_column_clip_content(at, true)
 	list.item_selected.connect(func() -> void:
@@ -155,15 +159,15 @@ func _init() -> void:
 ## Unbind or Remove, Reset to shipped or Switch off, and the note.
 func editor_rows() -> VBoxContainer:
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 4)
+	rows.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	state_label.name = "EditorState"
 	state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	rows.add_child(state_label)
-	picker_line.add_theme_constant_override("separation", 6)
+	picker_line.add_theme_constant_override("separation", HudStyle.GAP)
 	picker_line.visible = false
 	rows.add_child(picker_line)
 	var row := editor_line
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", HudStyle.GAP)
 	rows.add_child(row)
 	for context: String in InputBindings.CONTEXTS:
 		context_picker.add_item(context)
@@ -199,7 +203,7 @@ func editor_rows() -> VBoxContainer:
 	context_picker.item_selected.connect(func(_i: int) -> void: show_conflict())
 	layer_picker.item_selected.connect(func(_i: int) -> void: show_state())
 	var edit := HBoxContainer.new()
-	edit.add_theme_constant_override("separation", 6)
+	edit.add_theme_constant_override("separation", HudStyle.GAP)
 	rows.add_child(edit)
 	for pair: Array in [[new_button, "New binding", new_entry], [save_button, "Save", save_entry], [remove_button, "Unbind", remove_entry],
 			[reset_button, "Reset to shipped", reset_entry], [switch_button, "Switch off", switch_entry]]:
@@ -235,14 +239,13 @@ func footer() -> HBoxContainer:
 	made.move_child(words, made.get_node("Gap").get_index() + 1)
 	return made
 
-## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()): its width within a list's
-## size class, never wider than the room where it can be, and with less room than WIDTH the editor's pickers on a
-## row of their own above the input and the command, the input field narrower. Not as the Settings window's tab.
+## Fits the window's editor to the room beside the room panel (FIX.739, WindowPlace.place(), which gives the width by
+## the Workspace class): with less room than NARROW_ROOM the editor's pickers on a row of their own above the input and
+## the command, the input field narrower. Not as the Settings window's tab.
 func fit_room(room: Vector2) -> void:
 	if on_close.is_valid():
 		return
-	custom_minimum_size.x = HudStyle.fitted_width(WIDTH, room.x, HudStyle.LIST_WIDTH.x)
-	var narrow_now: bool = room.x < WIDTH
+	var narrow_now: bool = room.x < NARROW_ROOM
 	if narrow_now == narrowed:
 		return
 	narrowed = narrow_now
@@ -275,7 +278,8 @@ func embed(closing: Callable) -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_head.visible = false
 	# The tab's width and height, not the window's: no sideways scroll in the Settings window.
-	custom_minimum_size = Vector2.ZERO
+	custom_minimum_size.x = 0.0
+	remove_meta(WindowPlace.SIZE_CLASS)
 
 ## Every entry of the tab as shown, filtered by the search: [input, context, command, source, extra]; extra is a
 ## button's icon or an action's dictionary. Bindings come by context (CONTEXT_HEADS' order), then by input.

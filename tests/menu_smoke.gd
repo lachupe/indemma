@@ -51,6 +51,13 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › HUD palette › Charcoal, parchment and metal",
 	"Settings › Interface › HUD palette › Classic (cool grey)",
 	"Settings › Interface › HUD palette › Reset palette",
+	# ADR 0225: the one UI scale (UiScale), drawn in Settings by the settings row (the UX review's ST6).
+	"Settings › Interface › UI scale › Auto",
+	"Settings › Interface › UI scale › 85 %",
+	"Settings › Interface › UI scale › 100 %",
+	"Settings › Interface › UI scale › 115 %",
+	"Settings › Interface › UI scale › 130 %",
+	"Settings › Interface › UI scale › 150 %",
 	"Settings › Interface › See-through walls",
 	"Settings › Interface › Exit lines",
 	"Settings › Interface › Room grid",
@@ -551,9 +558,9 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 		"the Key hints drop-down shows the hold in use")
 	# Never over the room info panel: the window is the HUD's free region beside it.
 	var area: Rect2 = app.hud.settings_region()
-	# In the free region from its top; a short page ends under its rows (FEAT.432), a full one fills it.
+	# In the free region from its top, at the Workspace width (the UX review's ST1).
 	var shown: Rect2 = settings.get_rect()
-	check(shown.position.is_equal_approx(area.position) and is_equal_approx(shown.size.x, area.size.x) and shown.size.y <= area.size.y + 0.5,
+	check(shown.position.is_equal_approx(area.position) and shown.size.x <= area.size.x + 0.5 and shown.size.y <= area.size.y + 0.5,
 		"the window stands in the free region, from its top: %s" % shown)
 	check(area.size.y >= app.hud.full_dialog_region().size.y and is_equal_approx(area.end.y, app.hud.screen.y - Hud.MARGIN),
 		"down over the lower panels to the screen's bottom (2026-10-21): %s" % area)
