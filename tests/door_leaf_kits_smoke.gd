@@ -50,6 +50,7 @@ func run() -> void:
 	check_furniture()
 	OS.remove_logger(warnings)
 	print("Door leaf kits smoke: " + ("FAILED" if failed else "ok"))
+	PlacePeople.reset()
 	end_test(1 if failed else 0)
 
 func check_registry() -> void:
@@ -140,6 +141,8 @@ func build_overlay() -> MapOverlay:
 		overlay.set_room_entry(id, {"props": ["table", "chair", "chest"]})
 	for id: String in ["4", "24"]:
 		overlay.set_room_entry(id, {"props": ["bench", "bed"]})
+	# Who built each room: the people step's record (bake/folk.py; made up here as its chain reads the delving's region, O1).
+	PlacePeople.use_record({"rooms": {"1": ["dwarven", "region"], "2": ["dwarven", "region"], "3": ["dwarven", "region"], "4": ["dwarven", "region"]}})
 	return overlay
 
 func build_view(map: MapCatalogue, overlay: MapOverlay, id: String) -> MapRoomView:

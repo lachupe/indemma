@@ -344,6 +344,12 @@ where the one chooser picks that same model; every other keeps it with a note of
 space lines: 23 drop, 88 keep once fix/restore-house-models merges). Waits on the trial bake's 30 before/after views
 (<storage>/houses-sides-1202/step2/views.md); then 3d-2 deletes type_of, VARIANTS and their crc32.
 
+Slice O1 (place.people, 2026-12-03, branch fix/place-people; ADR 0231): who built a room has one owner, bake/folk.py, the release's
+people step before every Godot step (slice 1: the Python readers); slice 2: the game and the Godot bake steps read it through PlacePeople
+(--people on bake facts, edges, ways), MapOverlay.place_culture/area_culture and WallKitRule.culture_of deleted and forbidden; the six tree
+houses' culture lines in readings.json; drawn check tests/place_people_drawn_smoke.gd (needs the bake). Lands after H1, both slices in one
+package. Hand-over: <storage>/houses-sides-1202/o1/PLEASE-LAND-draft.md.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

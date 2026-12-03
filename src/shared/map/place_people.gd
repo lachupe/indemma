@@ -26,7 +26,6 @@ const KIT_CULTURES: Dictionary = {"mannish": "mannish", "dunland": "dunlending",
 const PLACE_LEVELS: Array[String] = ["area", "region", "shire"]
 
 static var _lock: Mutex = Mutex.new()
-static var _given: Dictionary = {}
 static var _record: Dictionary = {}
 static var _read: bool = false
 ## {map id: [people, level]} of one catalogue (_index_of: its instance id and room count).
@@ -44,8 +43,7 @@ static func path() -> String:
 ## map's rooms by their map ids ({"rooms": {map id: [people, level]}}: no keys to resolve).
 static func use_record(record: Dictionary) -> void:
 	_lock.lock()
-	_given = record.duplicate(true)
-	_record = _given
+	_record = record.duplicate(true)
 	_read = true
 	_index_of = []
 	_lock.unlock()
@@ -53,7 +51,6 @@ static func use_record(record: Dictionary) -> void:
 ## Back to the file (a test that gave its own record).
 static func reset() -> void:
 	_lock.lock()
-	_given = {}
 	_record = {}
 	_read = false
 	_index_of = []

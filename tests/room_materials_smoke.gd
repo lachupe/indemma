@@ -32,6 +32,7 @@ func run() -> void:
 		check_models()
 		check_earth_shades()
 		check_rooms()
+		PlacePeople.reset()
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
 			check_towns(argument.trim_prefix("--map="))
@@ -338,6 +339,11 @@ func check_rooms() -> void:
 	overlay.set_room_entry("30", entry({"floor": "carpet", "rug": "Dark coloured carpeting serves"}))
 	overlay.set_room_entry("31", entry({"floor": "carpet", "rug": "A rug lies before the hearth"}))
 	map.layout.apply_spaces({}, null, {})
+	# Who built each room: the people step's record (bake/folk.py; made up here from the readings above, O1): the kits read it.
+	var rooms: Dictionary = {"26": ["orc", "room reading"], "40": ["elven", "room reading"], "41": ["elven", "room reading"]}
+	for id: String in ["21", "22", "23", "24", "25"]:
+		rooms[id] = ["dwarven", "room reading"]
+	PlacePeople.use_record({"rooms": rooms})
 
 	check(str(overlay.resolve(map, "20").get("masonry", "")) == "natural", "A room of the warrens with nothing said is the region's natural rock")
 	check(str(overlay.resolve(map, "21").get("masonry", "")) == "worked", "A dwarven room there is worked: the culture beats the region")

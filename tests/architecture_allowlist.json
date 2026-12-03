@@ -22,6 +22,7 @@
 			"res://src/runtime/rooms/room_sides.gd": 2
 		},
 		"static_var": {
+			"res://src/shared/map/place_people.gd": 5,
 			"res://src/shared/core/prof.gd": 3,
 			"res://src/shared/map/way_records.gd": 1,
 			"res://src/shared/map/way_rules.gd": 2,
@@ -670,6 +671,7 @@
 			"res://tools/band_body_probe.gd": "A measuring probe (native-bands, 2026-10-09): it times the band bodies on 1 to 3 workers with the main thread waiting for them on purpose; it ships nothing."
 		},
 		"static_var": {
+			"res://src/shared/map/place_people.gd": "The people step's record (data/world/people.json or --people, facts.json place.people) read once a process, and its index by map id of one catalogue, built once per catalogue: PlacePeople is asked by MapOverlay.resolve() on any thread with no context to carry it; written behind the file's own Mutex (_lock), then only read; a test's own record (use_record()) until reset().",
 			"res://src/shared/map/way_records.gd": "The rules' mode (FIX.795): set once a process by a bake step before it lays the map out (BakeLoad.load(), bake_ways.gd; the layout places the ways while the catalogue is made, so no catalogue exists to carry it yet), read after; the game never sets it and reads the way records.",
 			"res://src/shared/map/way_rules.gd": "The cave shell's rooms (shell_rooms, shell_given) bake_ways.gd reads from --shell-rooms: set once, on the main thread, before the map is laid out, read after; only the way bake sets them (FIX.795).",
 			"res://src/shared/core/prof.gd": "Whether Tracy profiling is on (INDEMMA_TRACY) and its MumeTracy object: decided once a process, on the first call from any thread, behind the file's own Mutex (_lock); after that only read. Never reset: the environment does not change within a process.",
