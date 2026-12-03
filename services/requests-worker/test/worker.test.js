@@ -163,7 +163,7 @@ test("export pages by cursor and needs the admin token", async () => {
   const rest = await call(env, "GET", `/v1/export?after=${page.body.next_after}`, { token: "admin" });
   assert.deepEqual(rest.body.records.map((r) => r.id), [records[2].id]);
   const done = await call(env, "GET", `/v1/export?after=${rest.body.next_after}`, { token: "admin" });
-  assert.deepEqual(done.body, { records: [], next_after: rest.body.next_after });
+  assert.deepEqual(done.body, { ok: true, records: [], next_after: rest.body.next_after });
 });
 
 test("done deletes filed records: export never serves them again, a retry is a no-op, the admin token is needed", async () => {
@@ -289,4 +289,79 @@ test("pictures: total-size cap and daily cap refuse the picture with 507, never 
   assert.equal((await putPicture(day, rs[1].id, webp(64), t)).status, 200);
   assert.equal((await putPicture(day, rs[2].id, webp(64), t)).status, 507);
   assert.equal((await call(day, "POST", "/v1/records", { body: { records: [request("4")] }, token: t })).status, 200);
+});
+
+// FIX.822 (ADR 0223): every answer is one JSON shape, application/json: {"ok": bool, ...fields, "error"?: "..."},
+// errors and throws included; only the admin's picture fetch answers bytes.
+async function raw(env, method, path, { body, token, headers = {} } = {}) {
+  const all = { "cf-connecting-ip": "10.9.9.9", ...headers };
+  if (token) all.authorization = `Bearer ${token}`;
+  return worker.fetch(new Request(BASE + path, { method, headers: all, body }), env);
+}
+
+async function shape(response, fields = []) {
+  assert.equal(response.headers.get("content-type"), "application/json");
+  const body = JSON.parse(await response.text());
+  assert.equal(typeof body, "object");
+  assert.equal(body.ok, response.status >= 200 && response.status < 300, `ok for HTTP ${response.status}`);
+  if (!body.ok) assert.equal(typeof body.error, "string");
+  for (const field of fields) assert.ok(field in body, `${field} in ${JSON.stringify(body)}`);
+  return body;
+}
+
+test("one answer shape: health, register, records, pictures, export, done, block, not found", async () => {
+  const env = freshEnv();
+  await shape(await raw(env, "GET", "/v1/health"));
+  const reg = await shape(await raw(env, "POST", "/v1/register", { body: '{"client_version":"0.9.0"}' }), ["install_id", "token"]);
+  const token = `${reg.install_id}.${reg.token}`;
+  await shape(await raw(env, "POST", "/v1/register", { body: "<html>" }));
+  const mine = request("shape");
+  await shape(await raw(env, "POST", "/v1/records", { body: JSON.stringify({ records: [mine, update("shape")] }), token }),
+    ["accepted", "duplicate", "rejected"]);
+  await shape(await raw(env, "POST", "/v1/records", { body: "{}", token }));
+  await shape(await raw(env, "POST", "/v1/records", { body: "{}" }));
+  await shape(await raw(env, "PUT", `/v1/pictures/${mine.id}`, { body: webp(64), token }), ["bytes"]);
+  await shape(await raw(env, "PUT", `/v1/pictures/${mine.id}`, { body: new Uint8Array(20), token }));
+  await shape(await raw(env, "GET", "/v1/export?after=0", { token: "admin" }), ["records", "next_after"]);
+  await shape(await raw(env, "GET", "/v1/export"));
+  await shape(await raw(env, "POST", "/v1/admin/done", { body: JSON.stringify({ ids: [mine.id] }), token: "admin" }), ["deleted", "missing"]);
+  await shape(await raw(env, "POST", "/v1/admin/block", { body: JSON.stringify({ install_id: reg.install_id }), token: "admin" }));
+  await shape(await raw(env, "POST", "/v1/admin/block", { body: JSON.stringify({ install_id: "f".repeat(32) }), token: "admin" }));
+  await shape(await raw(env, "GET", "/v1/admin/pictures/" + mine.id));
+  await shape(await raw(env, "GET", "/nothing/here"));
+  await shape(await raw(freshEnv({ TOKEN_SECRET: "" }), "GET", "/v1/health"));
+});
+
+test("a throw is answered with the JSON shape, never Cloudflare's HTML page: the missing taken_updates table", async () => {
+  // The live D1 missed migration 0003 (FIX.822): every batch with an update threw and Cloudflare answered HTML.
+  const env = freshEnv();
+  const token = await register(env);
+  env.DB.db.exec("DROP TABLE taken_updates");
+  const errors = [];
+  const logged = console.error;
+  console.error = (...words) => errors.push(words.join(" "));
+  try {
+    const response = await raw(env, "POST", "/v1/records", { body: JSON.stringify({ records: [update("throws")] }), token });
+    assert.equal(response.status, 500);
+    const body = await shape(response);
+    assert.equal(body.error, "the server had an error");
+    const broken = { ...freshEnv(), DB: { prepare() { throw new Error("D1 is down"); } } };
+    assert.equal((await raw(broken, "POST", "/v1/register", { body: '{"client_version":"1"}' })).status, 500);
+    await shape(await raw(broken, "POST", "/v1/register", { body: '{"client_version":"1"}' }));
+  } finally {
+    console.error = logged;
+  }
+  assert.ok(errors.some((line) => line.includes("taken_updates")), errors.join("\n"));
+});
+
+test("a full batch of updates asks D1 about taken updates once, not once a record", async () => {
+  const env = freshEnv();
+  const token = await register(env);
+  let queries = 0;
+  const prepare = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => { queries += 1; return prepare(sql); };
+  const records = Array.from({ length: MAX_BATCH }, (_, i) => update(`batch ${i}`));
+  const result = await call(env, "POST", "/v1/records", { body: { records }, token });
+  assert.equal(result.body.accepted.length, MAX_BATCH);
+  assert.ok(queries <= MAX_BATCH + 5, `${queries} D1 queries for ${MAX_BATCH} records`);
 });

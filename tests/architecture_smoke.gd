@@ -55,6 +55,11 @@ const ArchText = preload("res://tests/architecture_text.gd")
 #                   JSON.parse_string(FileAccess.get_file_as_string( / JSON.parse_string(file.get_as_text( /
 #                   .parse(FileAccess.get_file_as_string( / .parse(FileAccess.get_file_as_bytes(...).get_string_from_utf8(.
 #                   src/ only (tools/ and tests/ read their own files as they like).
+#   json_parse_string  JSON.parse_string( anywhere in src/ (FIX.822, ADR 0223): it prints an engine error for every text that
+#                   does not parse, so nothing from the network may reach it. Network answers go through their channel's one
+#                   decoder (FindsShare.read_answer(), MumeLink.receive_package(), ReleaseManifest.parse()), which parse with a
+#                   JSON instance. What is left are local files the game or the bake wrote, allowlisted by path with a reason
+#                   (new code reads files with JsonFile); a new file counts from 0.
 #   json_write      a JSON text written to a file outside src/shared/core/json_file.gd (ARCH.10): IoQueue.replace / AtomicFile.write_text /
 #                   .store_string of a JSON.stringify on the line. JsonFile.write() and text() lay a file out in one of three
 #                   styles; what is left ratchets down. src/ only.
@@ -234,7 +239,7 @@ const OWNERS: Dictionary[String, String] = {
 }
 ## The directories a kind is counted in, where it is not counted everywhere under ROOTS.
 const COUNTED_DIRS: Dictionary[String, Array] = {
-	"json_read": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
+	"json_read": ["res://src/"], "json_parse_string": ["res://src/"], "json_write": ["res://src/"], "file_write": ["res://src/"],
 	"profile_write": ["res://src/"], "window_internal": ["res://src/"], "space_anchor": ["res://src/"],
 	"gpu_readback": ["res://src/"], "kit_read": ["res://src/"], "session_parse": ["res://src/"], "package_gate": ["res://src/"],
 	"room_id": ["res://src/"],
@@ -342,6 +347,8 @@ const KINDS: Dictionary[String, String] = {
 	"hud_director": "\\bCombatDirector\\b",
 	# R1 (2026-10-22): JSON files are read by JsonFile, the bake's documents and overrides by BakeFolder.
 	"json_read": "JSON\\.parse_string\\(\\s*(?:FileAccess\\.get_file_as_string|\\w+\\.get_as_text)\\(|\\.parse\\(\\s*FileAccess\\.get_file_as_string\\(|\\.parse\\(\\s*FileAccess\\.get_file_as_bytes\\([^)]*\\)\\.get_string_from_utf8\\(",
+	# FIX.822, ADR 0223 (2026-12-03): no JSON.parse_string on what came over the network; local files by path only.
+	"json_parse_string": "\\bJSON\\.parse_string\\(",
 	# ARCH.10 (2026-10-29): a JSON text written to a file (IoQueue.replace, AtomicFile.write_text, store_string of a stringify) goes
 	# through JsonFile.write()/text(); what is left ratchets down.
 	"json_write": "(?:IoQueue\\.replace|AtomicFile\\.write_text|\\.store_string)\\(.*JSON\\.stringify\\(",
