@@ -355,6 +355,11 @@
      "pattern": "\\b(side_reached|model_reach)\\b",
      "known": [],
      "removed_by": "FEAT.271 plot phase A (decision 9 by spans)"
+    },
+    {
+     "pattern": "\\bgem_box\\(",
+     "known": [],
+     "removed_by": "MAPEDIT.1322 (a gem's taker is what it stands: its model, ring and parts, never its socket's rectangle)"
     }
    ],
    "guards": [
@@ -561,6 +566,42 @@
    "drawn_check": "tests/stairs_smoke.gd (a way up reaches one storey, measured on the built pieces)",
    "ticket": "FIX.795 round 4 (a way's height on a cave shell's floor; the land's sunk() height stays RoomWaysBuilder.way_floor(), next slice)",
    "state": "settled"
+  },
+  {
+   "id": "door.size",
+   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
+   "stage": "shared data",
+   "owner": "data/folk_sizes.json",
+   "record": "data/world/ways.json.gz#sides (a door's window)",
+   "readers": [
+    "src/shared/map/way_sides.gd:door_window",
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "src/runtime/rooms/room_doors.gd",
+    "src/runtime/rooms/growth_doorway.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
+     "allow": [],
+     "known": [
+      "bake/side_frame.py",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/growth_doorway.gd",
+      "src/runtime/rooms/map_room_view.gd",
+      "src/runtime/rooms/portal_icon.gd"
+     ],
+     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
+    }
+   ],
+   "guards": [
+    "tests/way_sides_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
+   "state": "open"
   },
   {
    "id": "way.side",
@@ -1091,6 +1132,27 @@
    "state": "open"
   },
   {
+   "id": "room.hollow",
+   "sees": "what is over or around a tree-nest room: rock, earth, trunk or web",
+   "stage": "2 found layer",
+   "owner": "",
+   "record": "",
+   "readers": [
+    "data/overlays/readings_skies.json",
+    "data/overlays/readings_places.json",
+    "data/cave_shell_waves.json",
+    "bake/cave_shell/tone.py",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/shared/map/room_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "",
+   "ticket": "FEAT.453 step 7b (owner to be decided there: one hollow.kind per room, decided once in the bake; six deciders as known copies, removed_by FEAT.453 step 7b: readings_skies sky/up_a_tree (RoomFacts.up_a_tree); readings_places look_sky; cave_shell_waves.json plus terrain TUNNEL; tone.py tree_of_text; room_ways_builder.gd lining_of terrain tuple; room_ways.gd material_for terrain tuple)",
+   "state": "open"
+  },
+  {
    "id": "service.addresses",
    "sees": "where the game sends finds and map requests and where the launcher fetches releases",
    "stage": "shared settings",
@@ -1120,39 +1182,6 @@
    "drawn_check": "tests/test_service_addresses.py",
    "ticket": "FEAT.424",
    "state": "settled"
-  },
-  {
-   "id": "door.size",
-   "sees": "how tall and wide a doorway, its lintel and its leaf are, per people (S1)",
-   "stage": "4 bake Godot steps",
-   "owner": "data/folk_sizes.json",
-   "record": "data/world/edges.json.gz doors[face].opening",
-   "readers": [
-    "bake/folk.py",
-    "src/shared/core/folk_size.gd",
-    "src/runtime/rooms/room_doors.gd",
-    "src/runtime/rooms/growth_doorway.gd",
-    "src/runtime/rooms/portal_icon.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
-     "allow": [],
-     "known": [
-      "bake/side_frame.py",
-      "src/runtime/rooms/cave_kit.gd",
-      "src/runtime/rooms/growth_doorway.gd",
-      "src/runtime/rooms/map_room_view.gd",
-      "src/runtime/rooms/portal_icon.gd"
-     ],
-     "removed_by": "FIX.794 (the opening size in the way record); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9; per-people sizes: a new ticket once the record carries them"
-    }
-   ],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.794",
-   "state": "open"
   },
   {
    "id": "figure.size",
@@ -1491,6 +1520,90 @@
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
    "state": "open"
+  },
+  {
+   "id": "building.far_size",
+   "sees": "how small a building is drawn far off or zoomed out (it follows the trees)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/distance_dial.gd:size_far",
+   "record": "data/render/distance_dial.json#classes.structure.follows",
+   "readers": [
+    "src/runtime/world/building_front.gd:structure_t",
+    "src/runtime/world/dial_follow.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"structure\":\\s*\\{\"size_far\"",
+     "paths": [
+      "data/render/*.json"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 3 (ADR 0215): the buildings follow the trees' number"
+    },
+    {
+     "pattern": "current == root\\.outside_room\\(\\)",
+     "paths": [
+      "src/runtime/world/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 slice 3: no hold for the building beside the figure"
+    }
+   ],
+   "guards": [
+    "tests/structure_dial_smoke.gd"
+   ],
+   "drawn_check": "tests/structure_dial_smoke.gd (BuildingFront's own size factor, the scale the game draws a building at, equal to a tree's at every t)",
+   "ticket": "FIX.797 slice 3",
+   "state": "settled"
+  },
+  {
+   "id": "link.quality",
+   "sees": "the link to MUME's quality on the link mark beside capture: ping's average, jitter, min, max and loss over the last minute, or that ping is blocked (FEAT.465)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/link_quality.gd:LinkQuality",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/link_status.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/link_quality_smoke.gd"
+   ],
+   "drawn_check": "tests/link_quality_smoke.gd (the mark's words, colour band and tooltip, built-in core and separate MMapper)",
+   "ticket": "FEAT.465",
+   "state": "settled"
+  },
+  {
+   "id": "collector.mode",
+   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
+   "stage": "6 game",
+   "owner": "src/runtime/features/collector.gd:set_mode",
+   "record": "map-loader.json collect {mode, last, kinds}",
+   "readers": [
+    "src/runtime/hud/collector_pill.gd",
+    "src/runtime/app/main_menu.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "collector\\.(enabled|set_enabled)\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.462"
+    }
+   ],
+   "guards": [
+    "tests/collector_smoke.gd"
+   ],
+   "drawn_check": "tests/collector_smoke.gd (the pill's words and its click, mode_checks())",
+   "ticket": "FEAT.462",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

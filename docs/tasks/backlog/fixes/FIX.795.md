@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/shell-lining-high"
 ---
 
 # FIX.795 — One record per way up or down decided once in the bake; the game only draws it (holes, arrows, arrival; root cause 2026-12-02)
@@ -241,3 +243,9 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.795"
 
 - FIX.725: stairs_smoke red on main: ways up in tunnels and caverns reach about 5, not a storey (105740, 105370, 100835)
 - FIX.780: Cave way-down openings drawn as flat dark straight-edged rectangles on the floor (Troll Warrens hall 6860)
+
+## The user's words (2026-12-02)
+
+2026-12-02: "I only reported two, but the issue was general. All exits up and down were like that. And the bad things are - square form, unnatural. No connection between up and down. Cave probably needs just a dark opening, with some ornament, stones, rope hanging or ladder visibly going down and arrow down pointing towards it."
+
+Planned as B2 (one drawer of a way's end: an irregular dark opening, a broken ring of stones, rope or ladder over the rim, a floor arrow at it; then the pair as one object with one outline), Fable's review <storage>/fable-1202-trunk-ways/REPORT.md B2; priced before it starts.

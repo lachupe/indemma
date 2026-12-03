@@ -7,7 +7,8 @@ extends "res://tests/test_support.gd"
 # under which keys; the next word after "You do not see that here."; a look in the dark; the
 # shared capture's prompt counting and twiddlers; a guessed word a creature answers to; carried
 # items last; a typed look filed as the collector's would be; the stores' files; `collect` and
-# the default; the word index of the carried things and the room's objects following them.
+# the default; the modes, Careful's shunning after a fight, the per-kind switches, the pill and what is kept
+# (FEAT.462); the word index of the carried things and the room's objects following them.
 #
 #   ./run.sh --headless --script tests/collector_smoke.gd
 #
@@ -21,14 +22,14 @@ class FakeApp extends Node:
 	var vitals: CharVitals = null
 	var capture: ExamineCapture
 	var sent: Array[String] = []
-	var announced: Array[bool] = []
+	var announced: Array[String] = []
 	func send_to_mume(text: String) -> bool:
 		sent.append(text)
 		if remote_echo:
 			capture.command_sent(text)
 		return true
-	func collecting_changed(on: bool) -> void:
-		announced.append(on)
+	func collecting_changed(mode: String) -> void:
+		announced.append(mode)
 
 const CHEST: String = "A wooden chest stands in the corner."
 const CORPSE: String = "The corpse of a giant rat is lying here."
@@ -73,7 +74,9 @@ func run() -> void:
 	db.listen(chars)
 	app = FakeApp.new()
 	collector = Collector.new(SessionReaders.new().classifier())
-	check(collector.enabled, "The collector is on by default")
+	check(collector.mode == Collector.CAREFUL and collector.active(), "The collector is Careful by default")
+	# Today's behaviour, which the checks below hold, is Developer's; Careful's own are mode_checks().
+	collector.set_mode(Collector.DEVELOPER, false)
 	collector.exits.persist = false
 	collector.items.persist = false
 	# No shipped base here: the stores' own files are all they have (FEAT.417).
@@ -104,6 +107,7 @@ func run() -> void:
 	typed_checks()
 	file_checks()
 	toggle_checks()
+	mode_checks()
 	index_checks()
 
 	collector.free()
@@ -277,7 +281,7 @@ func answer_next(command: String, reply: String) -> void:
 func capture_checks() -> void:
 	package("Room.Info", {"id": 400, "exits": {}})
 	package("MMapper.Room.Contents", {"serverId": 400, "objects": [object(0, "A black anvil stands here."), object(1, "An iron chest is here.", "chest")]})
-	collector.set_enabled(false, false)
+	collector.set_mode(Collector.DISABLED, false)
 	app.send_to_mume("n")
 	app.send_to_mume("examine chest")
 	collector.capture.output_received("Village Square\r\nA busy square, full of people.\r\nExits: north.\r\n", "mud", false)
@@ -313,7 +317,7 @@ func capture_checks() -> void:
 	collector.capture.output_received("*** Ret:cont, b:back, r:redisp, q:quit, <:top, >:bot (21%) *** ", "mud", true)
 	check(collector.capture.pager_open and ExamineCapture.is_pager("*** Return: continue, b: back, r: redisplay, q: quit ***"),
 		"MUME's pager line is told from a prompt and a twiddler")
-	collector.set_enabled(true, false)
+	collector.set_mode(Collector.DEVELOPER, false)
 	check(collector.blocked() == "pager open", "Nothing is asked while the pager waits: " + collector.blocked())
 	collector.capture.output_received("* HP:Fine> ", "mud", true)
 	check(not collector.capture.pager_open and collector.blocked() == "", "and the next prompt frees it")
@@ -362,7 +366,7 @@ func collision_checks() -> void:
 func typed_checks() -> void:
 	package("Room.Info", {"id": 600, "exits": {"d": {"id": 601, "name": "trapdoor"}}})
 	package("MMapper.Room.Contents", {"serverId": 600, "objects": [object(0, "A barrel of ale stands here.", "barrel")]})
-	collector.set_enabled(false, false)
+	collector.set_mode(Collector.DISABLED, false)
 	app.send_to_mume("look d")
 	answer("A ladder leads down into the cellar.")
 	app.send_to_mume("exa barrel")
@@ -374,7 +378,7 @@ func typed_checks() -> void:
 	app.send_to_mume("say look at the barrel")
 	answer("You say 'look at the barrel'")
 	check(not collector.capture.examining(), "Anything else is not a look")
-	collector.set_enabled(true, false)
+	collector.set_mode(Collector.DEVELOPER, false)
 
 ## The stores' files: sorted, one-space indent, what another run wrote kept, a broken file left alone.
 func file_checks() -> void:
@@ -414,24 +418,136 @@ func file_checks() -> void:
 func toggle_checks() -> void:
 	var shown: Array[String] = []
 	collector.status_changed.connect(func(text: String) -> void: shown.append(text))
-	var switched: Array[bool] = []
-	collector.toggled.connect(func(on: bool) -> void: switched.append(on))
+	var switched: Array[String] = []
+	collector.mode_changed.connect(func(mode: String) -> void: switched.append(mode))
 	var said: String = collector.command("collect off")
-	check(not collector.enabled and said.begins_with("Collecting is off"), "collect off switches it off: " + said)
-	check(shown.back() == "collecting: off" and str(switched) == str([false]), "and the status line and the setting follow")
+	check(not collector.active() and said.begins_with("Collecting is off"), "collect off switches it off: " + said)
+	check(shown.back() == "collecting: off" and str(switched) == str([Collector.DISABLED]), "and the status line and the setting follow")
 	var before: int = app.sent.size()
 	package("Room.Info", {"id": 700, "exits": {"n": {"id": 701}}})
 	tick()
 	check(app.sent.size() == before, "Off, nothing is asked")
 	said = collector.command("collect on")
-	check(collector.enabled and said.begins_with("Collecting is on"), "collect on switches it on: " + said)
+	check(collector.mode == Collector.DEVELOPER and said.begins_with("Collecting is on (Developer)"), "collect on brings back the last mode: " + said)
 	check(collector.command("collect").begins_with("Collecting is on"), "collect alone says how it stands")
 	collector.toggle()
-	check(not collector.enabled and app.announced.back() == false, "F8 toggles it and says so in the transcript")
+	check(not collector.active() and app.announced.back() == Collector.DISABLED, "A toggle switches it off and says so in the transcript")
 	collector.toggle()
+	check(collector.mode == Collector.DEVELOPER and app.announced.back() == Collector.DEVELOPER, "and on again in the last mode")
 	var another := Collector.new(SessionReaders.new().classifier())
-	check(another.enabled, "A new collector is on")
+	check(another.mode == Collector.CAREFUL and another.last_mode == Collector.CAREFUL, "A new collector is Careful")
 	another.free()
+
+## FEAT.462: the modes, Careful's shunning (on a driven clock: no real waits), the per-kind switches with doors apart
+## from exits, the pill and its click, and what the explorer keeps.
+func mode_checks() -> void:
+	var now: Array[int] = [5000000]
+	collector.clock = func() -> int: return now[0]
+	chars.apply_set([])
+	package("Room.Info", {"id": 900, "exits": {"n": {"id": 901}, "e": {"id": 902, "name": "hatch", "flags": ["door"]},
+		"s": {"id": 903, "flags": ["door", "closed"]}}})
+	package("MMapper.Room.Contents", {"serverId": 900, "objects": [object(0, "A rusty anvil stands here.")]})
+	collector.set_mode(Collector.CAREFUL, false)
+	var pill := CollectorPill.new()
+	pill.bind(collector)
+	check(pill.text == "examine: Careful" and collector.pill_text() == "Careful", "The pill shows Careful: " + pill.text)
+
+	# The per-kind switches: doors apart from exits.
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["look north", "look east", "look south", "examine anvil"]),
+		"All switches on: exits, doors and objects: %s" % str(collector.commands()))
+	collector.set_kind("doors", false)
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["look north", "examine anvil"]),
+		"Doors off: the named and the flagged door are skipped, the plain exit is not: %s" % str(collector.commands()))
+	collector.set_kind("doors", true)
+	collector.set_kind("exits", false)
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["look east", "look south", "examine anvil"]),
+		"Exits off: only the doors are asked: %s" % str(collector.commands()))
+	collector.set_kind("exits", true)
+	collector.set_kind("items_objects", false)
+	chars.apply_set([{"id": 91, "name": "a cave bat", "type": "npc"}])
+	collector.rebuild()
+	check(collector.commands() == PackedStringArray(["examine bat", "look north", "look east", "look south"]),
+		"Items and objects off: no object: %s" % str(collector.commands()))
+	collector.set_kind("mobs", false)
+	collector.rebuild()
+	check(not "examine bat" in collector.commands(), "Mobs off: no creature: %s" % str(collector.commands()))
+	collector.set_kind("mobs", true)
+	collector.set_kind("items_objects", true)
+	chars.apply_set([])
+
+	# Careful: from the first sign of a fight nothing goes, and for SHUN_SECONDS after the last.
+	var before: int = app.sent.size()
+	chars.apply_set([{"id": 92, "name": "a cave troll", "type": "npc", "fighting": "you"}])
+	tick()
+	pill.refresh()
+	check(app.sent.size() == before and collector.shunned() and pill.text == "examine: Shunned 1:30",
+		"A fight shuns Careful at once, and the pill counts from 1:30: " + pill.text)
+	now[0] += 20000
+	tick()
+	pill.refresh()
+	check(pill.text == "examine: Shunned 1:30", "While the fight goes on the count stays full: " + pill.text)
+	chars.apply_set([])
+	now[0] += 30000
+	tick()
+	pill.refresh()
+	check(app.sent.size() == before and collector.blocked() == "shunned" and pill.text == "examine: Shunned 1:00",
+		"The fight over, it stays shunned and counts down: " + pill.text)
+	check(collector.report().begins_with("Collecting is on (Shunned 1:00)"), "collect says so too: " + collector.report())
+	now[0] += 59000
+	tick()
+	check(app.sent.size() == before and collector.shunned(), "Still shunned a second before the end")
+	now[0] += 1000
+	tick()
+	pill.refresh()
+	check(not collector.shunned() and pill.text == "examine: Careful" and app.sent.size() == before + 1,
+		"90 s after the fight it resumes by itself: %s, %s" % [pill.text, str(app.sent.slice(before))])
+	collector.capture.abort("test")
+
+	# Developer: a fight pauses only while it lasts, no shunning.
+	collector.set_mode(Collector.DEVELOPER, false)
+	chars.apply_set([{"id": 93, "name": "a cave troll", "type": "npc", "fighting": "you"}])
+	tick()
+	chars.apply_set([])
+	tick()
+	pill.refresh()
+	check(not collector.shunned() and collector.blocked() == "" and pill.text == "examine: Developer",
+		"Developer is never shunned: " + pill.text)
+	collector.capture.abort("test")
+
+	# The pill's click: an active mode gives Disabled, Disabled the last mode.
+	pill.pressed.emit()
+	pill.refresh()
+	check(collector.mode == Collector.DISABLED and pill.text == "examine: Disabled", "A click on Developer: Disabled: " + pill.text)
+	pill.pressed.emit()
+	pill.refresh()
+	check(collector.mode == Collector.DEVELOPER and pill.text == "examine: Developer", "a click on Disabled: Developer again: " + pill.text)
+	collector.set_mode(Collector.CAREFUL, false)
+	pill.pressed.emit()
+	pill.pressed.emit()
+	check(collector.mode == Collector.CAREFUL, "and Careful after Careful")
+	pill.free()
+
+	# What the explorer keeps, and a settings file from before.
+	collector.set_kind("doors", false)
+	collector.set_mode(Collector.DISABLED, false)
+	var kept: Dictionary = JSON.parse_string(JSON.stringify(collector.settings()))
+	var again := Collector.new(SessionReaders.new().classifier())
+	again.restore(kept)
+	check(again.mode == Collector.DISABLED and again.last_mode == Collector.CAREFUL and not again.kind_on("doors") and again.kind_on("exits"),
+		"The mode, the last mode and the switches survive a restart: %s" % str(again.settings()))
+	again.toggle()
+	check(again.mode == Collector.CAREFUL, "and a click brings back the kept last mode")
+	again.restore(false)
+	check(again.mode == Collector.DISABLED, "An old file's collect: false is Disabled")
+	again.restore(true)
+	check(again.mode == Collector.CAREFUL, "and true is Careful")
+	again.free()
+	collector.set_kind("doors", true)
+	collector.set_mode(Collector.DEVELOPER, false)
+	collector.clock = func() -> int: return Time.get_ticks_msec()
 
 ## The words the carried things and the room's objects answer to are read once, and again whenever
 ## either changes, however it changes.

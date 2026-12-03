@@ -28,6 +28,10 @@ extends RefCounted
 
 ## The found layer's path, the lowest of MapOverlay.DEFAULTS since R.4's landing 4 (SpaceRulesLoad.for_load() reads it).
 const PATH: String = "res://data/overlays/found.json"
+## A find's fields for the matcher alone (same_family()): once a space has its stored id, renamed() (the file) and
+## renamed_entries() (a load's spaces, the found tool's reference) leave them out, so the stored and the computed spaces
+## are equal field by field (FIX.746: the rules' `family_read` made 40 fresh spaces read as changed).
+const MATCHER_ONLY: Array[String] = ["family_read"]
 ## The version of this format, in the header's `format`. A file of a later format is refused.
 const FORMAT: int = 1
 ## The sections a found file may have besides `world` and `schema`.
@@ -406,7 +410,8 @@ static func renamed(finds: Dictionary, matched: Dictionary) -> Dictionary:
 			entry["parent"] = str(parents.get(id, entry.get("parent", "")))
 		if families.has(id):
 			entry["family"] = str(families[id])
-		entry.erase("family_read")
+		for field: String in MATCHER_ONLY:
+			entry.erase(field)
 		result[id] = entry
 	return result
 
@@ -433,7 +438,8 @@ static func renamer(matched: Dictionary, portable: Callable = Callable(), bind: 
 
 ## The rules' `entries` (SpaceRules.entries, by StringName id) under the ids `rename` (renamer()) gives them, each
 ## `parent_id` renamed too and the `family` `families` keeps for its new id (match_ids()' "families", by the ids
-## `rename` gives), in the same order; each entry a shallow copy, the given ones left as they were.
+## `rename` gives), in the same order, without the matcher's fields (MATCHER_ONLY); each entry a shallow copy, the given
+## ones left as they were.
 static func renamed_entries(entries: Dictionary, rename: Callable, families: Dictionary = {}) -> Dictionary:
 	var result: Dictionary = {}
 	for id: Variant in entries:
@@ -444,6 +450,8 @@ static func renamed_entries(entries: Dictionary, rename: Callable, families: Dic
 		var given: String = str(rename.call(str(id)))
 		if families.has(given):
 			entry["family"] = str(families[given])
+		for field: String in MATCHER_ONLY:
+			entry.erase(field)
 		result[StringName(given)] = entry
 	return result
 

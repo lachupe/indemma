@@ -72,7 +72,7 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 	LabelKinds.dial_frame(held_rule(dial, focus, zoom) if holding else Callable())
 	hold_landmarks(window, dial, focus, zoom, camera if holding else null)
 	if window != null:
-		BuildingFront.hold_structures(window.space_roots_drawn().values(), dial, focus, zoom, window.current)
+		BuildingFront.hold_structures(window.space_roots_drawn().values(), dial, focus, zoom)
 	if absf(zoom - _zoom_sent) > 0.0005:
 		_zoom_sent = zoom
 		window.set_meta(ZOOM_META, zoom)

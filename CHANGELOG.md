@@ -6,6 +6,24 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — A package stages the tied tickets whose rooms it changed for pictures itself; weak verdicts become retakes; test-only tickets close on their gate (FEAT.468)
+
+## 2026-12-03 — With the built-in MMapper the link mark at the top shows MUME's ping and packet loss ("Connected 28ms and 3%"), with jitter, min and max in its tooltip
+
+## 2026-12-03 — A side with no exit beside a place built from parts (the ruins west of Fornost, Bree's hedge, the Old Castle of the Lone-lands)
+
+is closed by the land's hedge, fence or wall wherever the place itself stands nothing on it.
+
+## 2026-12-03 — Far off and zoomed out, houses now shrink as much as the trees around them, the house beside you too
+
+## 2026-12-03 — The automatic examining has three modes, Disabled, Developer and Careful (which stops in a fight and waits 90 s after it), switches for exits, doors, mobs and items, and a mark at the top that shows and switches it.
+
+## 2026-12-03 — The plan for cave rooms in tree crowns (silk tubes, not caves) is agreed and recorded.
+
+## 2026-12-03 — A way up in a cave no longer shows half a cylinder of rock hanging in the air in the map view.
+
+## 2026-12-03 — A door's opening is as tall and wide as its people's doors (a hobbit's lower, a troll's higher), from the folk sizes table
+
 ## 2026-12-02 — A gate's fence and a town's fence stand as tall as the fence along the side (2 m, the user's MAPEDIT.901), from one table
 
 ## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)
@@ -279,21 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Cellars under huts and houses now stand below them, so their ways down climb a real step.
 
 ## 2026-11-30 — Tharbad sentry box (93651) is walled on the south from inside again: a building beside a placed gem keeps its own wall.
-
-## 2026-11-30 — Blue Mountains: smithies, the tavern and the inn keep all their furniture beside the new pieces; one throne and one feast table per hall
-
-## 2026-11-30 — Room curation: a skill and two tools to dress a zone room by room and find the models we already have
-
-## 2026-11-30 — Cave rooms that lie side by side now open into each other straight, so a side passage is no longer hidden behind a rock overhang when you stand in the room (118889 and four more).
-
-## 2026-11-30 — A tree platform, a talan or a tree top now stands above the room its way up leaves from, and a sunken room below the room its way down leaves from, instead of a little under or over it.
-
-## 2026-11-30 — A cellar under a hut or a house (A Hidden Cellar, A Storage Cellar, Below the Tree) now stands a storey below the room its way up leads to, instead of on the same floor.
-
-## 2026-11-30 — Cobbled and flagstone roads on open land, wooden bridges and boardwalks, rush-strewn stables and marble halls now show the floor their description names, wherever the room stands.
-
-## 2026-11-30 — The Very Deep Crevice in the Misty Mountains west is an open cleft again: the ledge stays high and the crevice floor and the steep slope lie far below it, instead of one flat rock block; the Troll Caves' Stone Staircase and its two rooms stand in the cave's rock again after their move.
-
-## 2026-11-30 — Windows and dialogs use larger text (18 titles, 14 text, 13 controls) and 28 px buttons; the in-play HUD keeps its small text. A window taller than the screen scrolls its body. The shop shows Buy N with the total beside the count, and Log off says Rent and log off.
-
-## 2026-11-30 — Recorded the user's choice for Rivendell: a deeper gorge, with higher rims and a lower Bruinen, so the falls and rapids drop far more.

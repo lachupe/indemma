@@ -39,9 +39,10 @@ def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
-def fixes(root: Path, base: str, head: str = "HEAD") -> dict[str, str]:
-    """Per ticket id: the newest commit of base..head whose `Fixes:` trailer names it (git's own trailer parsing)."""
-    log = git(root, "log", "--format=%x01%H%x02%(trailers:key=Fixes,valueonly,unfold)", f"{base}..{head}")
+def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
+    """Per ticket id: the newest commit of base..head whose `Fixes:` trailer (or `key`'s) names it (git's own trailer
+    parsing)."""
+    log = git(root, "log", f"--format=%x01%H%x02%(trailers:key={key},valueonly,unfold)", f"{base}..{head}")
     found: dict[str, str] = {}
     for entry in log.split("\x01")[1:]:
         sha, values = entry.split("\x02", 1)
@@ -61,6 +62,24 @@ def landed(rows: list[dict], fixed: dict[str, str]) -> list[dict]:
     return [row for row in rows if row["id"] in fixed and row["status"] not in task_index.FINAL]
 
 
+def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str) -> None:
+    """The one writer of a landing's stage on a record (move() for `Fixes:` tickets, feed() for tied ones): `landed:`, an
+    open record to needs-verification, and the stage when the record has not reached it (never backwards, FIX.585)."""
+    task_index.set_landed(root, row, f"{sha[:12]} {day}")
+    row = next(r for r in task_index.load(root) if r["id"] == row["id"])
+    if row["status"] == "open":
+        task_index.set_status(root, row, "needs-verification")
+    if before(row.get("stage", ""), stage):
+        task_index.set_stage(root, row, stage, note=note)
+
+
+def queue_quietly(ids: list[str], sha: str, day: str) -> None:
+    try:
+        queue_landing(ids, sha, day)
+    except Exception as error:  # noqa: BLE001  the queue never fails a landing; the debt line shows what waits
+        print(f"land_stages: the verify queue was not written ({error})", file=sys.stderr)
+
+
 def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: bool = False,
          day: str | None = None) -> list[dict]:
     rows = task_index.load(root)
@@ -69,19 +88,160 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
     if not dry:
         day = day or datetime.date.today().isoformat()
         note = f"landed {day}; next: tools/verify_tickets.py capture --stage={stage}, a verifier's verdicts, apply"
+        pictured = []
         for row in chosen:
-            task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
-            row = next(r for r in task_index.load(root) if r["id"] == row["id"])
-            if row["status"] == "open":
-                task_index.set_status(root, row, "needs-verification")
-            if before(row.get("stage", ""), stage):
-                task_index.set_stage(root, row, stage, note=note)
-        if chosen and stage == "shots":   # FIX.791 step 10: this landing's own tickets wait for pictures, oldest first
-            try:
-                queue_landing([row["id"] for row in chosen], git(root, "rev-parse", head).strip(), day)
-            except Exception as error:  # noqa: BLE001  the queue never fails a landing; the debt line shows what waits
-                print(f"land_stages: the verify queue was not written ({error})", file=sys.stderr)
+            tests = test_only(root, row, base, fixed[row["id"]])
+            if tests and stage == "shots":   # ADR 0222: test- and tool-only tickets close on their evidence, no picture
+                gate = gate_proof(root, head, tests, branch_files(root, base, fixed[row["id"]]))
+                if gate:
+                    task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
+                    task_index.close_proven(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
+                                            f"{gate[:12]} {day} {','.join(tests)}")
+                    continue
+                stage_one(root, row, fixed[row["id"]], day, stage,
+                          f"landed {day}, test-only: python3 tools/verify_tickets.py prove {row['id']} (no pictures)")
+                task_index.set_field(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
+                                     PROVE_FIELD, ",".join(tests))
+                continue
+            stage_one(root, row, fixed[row["id"]], day, stage, note)
+            pictured.append(row["id"])
+        if pictured and stage == "shots":   # FIX.791 step 10: this landing's own tickets wait for pictures, oldest first
+            queue_quietly(pictured, git(root, "rev-parse", head).strip(), day)
     return chosen
+
+
+# ---- Test-only tickets (ADR 0222: a ticket whose change is only tests, tools or records closes on its evidence and never
+# reaches the acceptance page; FIX.786 went to the page with a room and the user looked for a lamp nobody had drawn).
+PROVE_FIELD = "prove_by"   # a landed test-only ticket the gate did not prove: its tests; capture skips it, `prove` closes it
+TEXT_OR_TEST = re.compile(r"^(tests/|tools/|docs/)|\.md$")
+
+
+def tests_of(text: str) -> list[str]:
+    """The tests a record names: its *_smoke and test_*.py words (the one reader; verify_tickets.prove runs them)."""
+    names = set(re.findall(r"\b([a-z0-9_]+_smoke)\b", text)) | set(re.findall(r"\b(test_[a-z0-9_]+\.py)\b", text))
+    return sorted(names)
+
+
+def branch_files(root: Path, base: str, sha: str) -> set[str]:
+    """The files the commits of base..sha changed (the fixing branch's own commits up to its `Fixes:` commit)."""
+    out = subprocess.run(["git", "-C", str(root), "log", "--format=", "--name-only", f"{base}..{sha}"],
+                         capture_output=True, text=True)
+    return {line for line in out.stdout.split("\n") if line.strip()}
+
+
+def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
+    """The tests a landed ticket is proven by when it is test-only, else []: no map edit, its record names tests (a
+    *_smoke or test_*.py word), and its branch's commits (base..its Fixes: commit) changed only tests, tools or text. In
+    doubt (a changed src/, bake/ or data/ file, no test named) the ticket goes to pictures (ADR 0222 rule 3)."""
+    if row.get("kind") == "mapedit":
+        return []
+    tests = tests_of((root / row["path"]).read_text())
+    files = branch_files(root, base, sha)
+    if not tests or not files or any(not TEXT_OR_TEST.search(f) for f in files):
+        return []
+    return tests
+
+
+def gate_record(root: Path, head: str = "HEAD", depth: int = 8) -> dict | None:
+    """The newest passed, clean quick-gate record (<git common dir>/gate-results/<sha>.json) among head's last `depth`
+    commits: the landing's own gate (land.sh --gate records the merge result it tested, the CHANGELOG commit comes after)."""
+    common = subprocess.run(["git", "-C", str(root), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            capture_output=True, text=True).stdout.strip()
+    if not common:
+        return None
+    shas = subprocess.run(["git", "-C", str(root), "rev-list", f"--max-count={depth}", head], capture_output=True,
+                          text=True).stdout.split()
+    for sha in shas:
+        path = Path(common) / "gate-results" / f"{sha}.json"
+        if path.is_file():
+            try:
+                record = json.loads(path.read_text())
+            except ValueError:
+                continue
+            if str(record.get("status")) == "0" and not record.get("dirty"):
+                return record
+    return None
+
+
+def gate_proof(root: Path, head: str, tests: list[str], changed: set[str]) -> str:
+    """The gated commit's sha when the landing's passed gate holds every named test: none red, and each one passed by
+    name (the record's `passed`) or a test file the branch changed (the quick gate runs every changed test). '' when not."""
+    record = gate_record(root, head)
+    if not record:
+        return ""
+    reds = set(record.get("reds") or [])
+    passed = set(record.get("passed") or [])
+    for test in tests:
+        stem = test[:-3] if test.endswith(".py") else test
+        ran = stem in passed or any(f in changed for f in (f"tests/{stem}.gd", f"tests/{stem}.py"))
+        if stem in reds or not ran:
+            return ""
+    return str(record.get("head") or "")
+
+
+# ---- Tied tickets (the verification feed, slice 1; the review of 2026-12-03, 3.A): a map edit whose record says
+# "Covered by FIX.n" is fixed by FIX.n's work, not by a trailer of its own. A package prints the rooms of every active
+# ticket tied to the roots its branches name, and those whose print changed are staged for pictures by feed(), not by a
+# person's trailer (5 of 148 tied edits had ever reached pictures).
+COVERED_LINE = re.compile(r"^Covered by ((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b", re.M)
+
+
+def covered_by(row: dict, text: str) -> list[str]:
+    """The root tickets a record is tied to: its `covered_by:` field and each body line starting "Covered by ID"."""
+    found = [str(row["covered_by"])] if row.get("covered_by") else []
+    found += [ident for ident in COVERED_LINE.findall(text) if ident not in found]
+    return found
+
+
+def branch_roots(rows: list[dict], branch: str) -> list[str]:
+    """The tickets whose record's `branch:` field names the branch (`name` or `name@sha`)."""
+    return sorted(r["id"] for r in rows if str(r.get("branch") or "").split("@", 1)[0] == branch)
+
+
+def roots(root: Path, base: str, ref: str, branch: str, rows: list[dict]) -> list[str]:
+    """The ONE rule for the root tickets a branch names: its own commits' `Root:` trailers (base..ref), else the tickets
+    whose record's `branch:` field names it; its `Fixes:` tickets are roots as well (what they cover is tied to them)."""
+    named = sorted(fixes(root, base, ref, key="Root")) or branch_roots(rows, branch)
+    return named + sorted(i for i in fixes(root, base, ref) if i not in named)
+
+
+def tied(root: Path, rows: list[dict], root_ids: list[str]) -> dict[str, str]:
+    """Active ticket id -> the first of `root_ids` its record is covered by (a root itself is not tied to another)."""
+    wanted = set(root_ids)
+    out: dict[str, str] = {}
+    for row in rows:
+        if row["status"] in task_index.FINAL or row["id"] in wanted:
+            continue
+        hits = [r for r in covered_by(row, (root / row["path"]).read_text()) if r in wanted]
+        if hits:
+            out[row["id"]] = sorted(hits, key=root_ids.index)[0]
+    return out
+
+
+def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool = False) -> dict[str, list[str]]:
+    """Stage the tied tickets of a landing from the judged prints (tools/room_changes.py judge --feed: id -> {"root",
+    "changed"}): a changed one gets `landed: <sha> <day>` and stage shots (stage_one(); never backwards) and is queued for
+    pictures; an unchanged one stays where it is and is listed. {"staged", "already", "unchanged", "gone"}."""
+    day = day or datetime.date.today().isoformat()
+    rows = {r["id"]: r for r in task_index.load(root)}
+    out: dict[str, list[str]] = {"staged": [], "already": [], "unchanged": [], "gone": []}
+    for ident, entry in sorted(judged.items()):
+        row = rows.get(ident)
+        if row is None or row["status"] in task_index.FINAL:
+            out["gone"].append(ident)
+        elif not entry.get("changed"):
+            out["unchanged"].append(ident)
+        elif not before(row.get("stage", ""), "shots"):
+            out["already"].append(ident)
+        else:
+            out["staged"].append(ident)
+            if not dry:
+                stage_one(root, row, sha, day, "shots",
+                          f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
+                          "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
+    if out["staged"] and not dry:
+        queue_quietly(out["staged"], sha, day)
+    return out
 
 
 def queue_dir() -> Path:
@@ -108,6 +268,9 @@ def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None
 
 
 def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["feed"]:
+        return main_feed(argv[1:])
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", required=True, help="the main that was merged (base..head are the landed commits)")
     parser.add_argument("--head", default="HEAD")
@@ -117,6 +280,26 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     for row in move(Path(args.root), args.base, args.head, args.stage, args.dry_run):
         print(row["id"], row["path"])
+    return 0
+
+
+def main_feed(argv: list[str]) -> int:
+    """`feed --judged=FEED.json [--dry-run]`: stage the package's tied tickets (feed()), then let the trial verdicts stand
+    whose prints equal the landing's (tools/room_changes.py trial; verify_tickets.py apply --trial). Prints what it did."""
+    parser = argparse.ArgumentParser(prog="land_stages.py feed")
+    parser.add_argument("--judged", type=Path, required=True)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--root", default=str(task_index.ROOT), help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    doc = json.loads(args.judged.read_text())
+    root = Path(args.root)
+    result = feed(root, doc.get("tied", {}), doc["head"], dry=args.dry_run)
+    for key in ("staged", "already", "unchanged", "gone"):
+        print(f"{key}: {len(result[key])}" + (f" {' '.join(result[key])}" if result[key] else ""))
+    if not args.dry_run:
+        import room_changes  # noqa: PLC0415
+        for line in room_changes.apply_standing_trials(root, {**doc.get("fixes", {}), **doc.get("tied", {})}):
+            print(line)
     return 0
 
 
