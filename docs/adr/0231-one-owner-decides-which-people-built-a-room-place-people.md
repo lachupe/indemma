@@ -67,7 +67,9 @@ One answer per room, decided where its inputs are, so the house, the hut, the ki
   complex" (ADR 0104, ADR 0218) for rooms whose people differ; rooms of the complex's own people keep the one dressing. No ticket: on
   the 2026-12-03 map no walled Blue Mountains room's people differ from its complex's.
 - Slice 3 (2026-12-03, the Coordinator's answer): MaterialRule.masonry_of (a culture's masonry), wall_tint (the elves' pale stone) and
-  street_floor (the Dunlendings' earth streets), and Settlements' orc-camp count, take PlacePeople.read_culture() instead of the reading's
-  own `materials.culture`; facts.json place.people forbids a `.get("culture"` read in GDScript outside the files that read no room's
+  street_floor (the Dunlendings' earth streets), and Settlements' orc-camp count, take PlacePeople.said_culture() (the record's people
+  where the room's own words named them: a hand's line or its reading, the levels its `materials.culture` came from) instead of the
+  reading's own `materials.culture`, so the move changes nothing drawn; widening them to a site's or a spread's people (read_culture())
+  would change ~700 rooms' masonry and ~200 tints and is a design call of its own; facts.json place.people forbids a `.get("culture"` read in GDScript outside the files that read no room's
   people, and a Python read of `materials`' culture outside bake/folk.py (known, to move next: bake/road_surfaces.py street_surface,
   tools/readings_places.py materials_masonry).

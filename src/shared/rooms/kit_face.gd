@@ -95,7 +95,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var look: String = str(wears["look"])
 	var stated: String = str(wears["walls"])
 	var materials: Variant = patch.get("materials")
-	var tint: Color = MaterialRule.wall_tint(materials, PlacePeople.read_culture(catalogue, id))
+	var tint: Color = MaterialRule.wall_tint(materials, PlacePeople.said_culture(catalogue, id))
 	var face: Dictionary = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", false)),
 		"plain": kit.is_empty() and look.is_empty() and tint == Color.WHITE, "built": built, "kit": kit, "roofed": roofed, "look": look,
 		"tint": rgb(tint), "palette": str(patch.get("palette", "")), "saturation": float(patch.get("saturation", -1.0))}

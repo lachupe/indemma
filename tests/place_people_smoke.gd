@@ -8,6 +8,7 @@ extends "res://tests/test_support.gd"
 # - resolve()'s `culture` and wall kit follow the record alone: not a region's culture, not an area's, not a room reading's, not a
 #   layer's `culture` (the game's own deciders, MapOverlay.place_culture/area_culture and WallKitRule.culture_of, are deleted);
 # - read_culture() is the record's people where a word of the room or its site named them, none where only its place did;
+#   said_culture() only where the room's own words did (a hand, its reading): its masonry, tint, earth streets (O1 slice 3);
 # - the shipped record reads, with the level of every room it names.
 #
 #   ./run.sh --headless --script tests/place_people_smoke.gd
@@ -47,6 +48,11 @@ func run() -> void:
 	check(PlacePeople.read_culture(map, "1") == "dwarven" and PlacePeople.read_culture(map, "3") == "mannish"
 		and PlacePeople.read_culture(map, "2").is_empty() and PlacePeople.read_culture(map, "4").is_empty(),
 		"read_culture(): the room's or its site's words, never its place's")
+	check(PlacePeople.said_culture(map, "1") == "dwarven" and PlacePeople.said_culture(map, "3").is_empty()
+		and PlacePeople.said_culture(map, "2").is_empty() and PlacePeople.said_culture(map, "4").is_empty(),
+		"said_culture(): the room's own words (a hand, its reading) only, never a spread's, a site's or its place's")
+	check(str(one.get("masonry", "")) == "worked" and str(overlay.resolve(map, "3").get("masonry", "")) != "natural",
+		"Its builders' masonry follows the record's said people, not the reading's own culture word (orcs' natural rock for 3)")
 	check(PlacePeople.by(map, "2") == "region" and PlacePeople.of(map, "4").is_empty(), "by() is the chain's level, of() the people")
 	check(MapRoof.is_elven(map, overlay, "2") and not MapRoof.is_elven(map, overlay, "1") and not MapRoof.is_elven(map, overlay, "4"),
 		"The elven roofs follow the record, not the region")

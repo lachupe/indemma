@@ -72,8 +72,8 @@ static func texture_kind(floor: String) -> int:
 	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)
 
 ## The masonry `materials` gives a room, or "" where it gives none: its walls' family first (the stone they are said to
-## be), then its builders' (CULTURE_MASONRY of `culture`: who built the room as the kits know them where a word of the room or
-## its site named them, PlacePeople.read_culture(), facts.json place.people; never the reading's own `materials.culture`).
+## be), then its builders' (CULTURE_MASONRY of `culture`: who built the room as the kits know them where the room's own words
+## (a hand's line, its reading) named them, PlacePeople.said_culture(), facts.json place.people; never the reading's own `materials.culture`).
 ## MapOverlay.resolve() lays it over the region's and the terrain's, under a
 ## hand's `masonry` (the user: "the culture overrides the region's masonry"). A crude culture's natural rock only where
 ## `rock_or_region`: in a cave, or over a region that names a masonry; above ground elsewhere a wall of orcs' or trolls'
@@ -138,7 +138,7 @@ static func tent_look(evidence: String) -> String:
 	return CANVAS
 
 ## The tint the kit's pieces of a room's walls take over the room's own colours: its kind's colour, times its tone's,
-## or its builders' (CULTURE_TINTS of `culture`, PlacePeople.read_culture() as for masonry_of()) where the words give neither.
+## or its builders' (CULTURE_TINTS of `culture`, PlacePeople.said_culture() as for masonry_of()) where the words give neither.
 ## White where nothing is said.
 static func wall_tint(materials: Variant, culture: String) -> Color:
 	if not materials is Dictionary:
@@ -165,7 +165,7 @@ const STREET_ROADS: Dictionary = {"earth": "dirt", "sand": "gravel"}
 
 ## What a street is laid in where it is not the paving every street has: "earth", "sand", "cobbles" or "broken", else
 ## "". `terrain` the room's, `area` its area's entry of the overlay and `room` its own (either may be null), `culture` who
-## built it where a word of the room or its site named them (PlacePeople.read_culture(), facts.json place.people). In order:
+## built it where the room's own words named them (PlacePeople.said_culture(), facts.json place.people). In order:
 ## - only a room of terrain CITY is a street;
 ## - the room's own `streets` wins ("paved" keeps its paving, cobbles where its words name cobbles);
 ## - its own words (the readings' `materials.floor`), in any town (FIX.116 (b), (d)): earth, sand, cobbles or broken

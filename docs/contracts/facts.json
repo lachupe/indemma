@@ -2182,7 +2182,7 @@
       "src/runtime/rooms/prop_wall_art.gd"
      ],
      "known": [],
-     "removed_by": "O1 slice 3 (the Coordinator, 2026-12-03): no `culture` word of a room's patch or readings (`materials.culture`) decides a room's look; MaterialRule.masonry_of/wall_tint/street_floor and Settlements' orc-camp count take PlacePeople.read_culture(). Allowed, none a room's people: map_overlay.gd (the resolved culture, PlacePeople's), complex_rule.gd (the complex's AREA culture and the basis word `how.culture`), map_roof.gd (a house cluster's culture, LegendHouse from PlacePeople), palisade_ring.gd (the bake's enclosure record), prop_looks.gd and prop_wall_art.gd (a thing's own culture)"
+     "removed_by": "O1 slice 3 (the Coordinator, 2026-12-03): no `culture` word of a room's patch or readings (`materials.culture`) decides a room's look; MaterialRule.masonry_of/wall_tint/street_floor and Settlements' orc-camp count take PlacePeople.said_culture() (the record's people where the room's own words, a hand's line or its reading, named them). Allowed, none a room's people: map_overlay.gd (the resolved culture, PlacePeople's), complex_rule.gd (the complex's AREA culture and the basis word `how.culture`), map_roof.gd (a house cluster's culture, LegendHouse from PlacePeople), palisade_ring.gd (the bake's enclosure record), prop_looks.gd and prop_wall_art.gd (a thing's own culture)"
     },
     {
      "pattern": "materials\\b.*(\\.get\\(\\s*[\"']culture[\"']|\\[\\s*[\"']culture[\"']\\s*\\])",
