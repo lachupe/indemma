@@ -251,9 +251,9 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 	check(bare_drawn.is_empty(), "No model stands at a front the bake gave no ground: %s" % [bare_drawn.slice(0, 12)])
 	check(built > 250, "The portal models of the world are built: %d" % built)
 	# Known reds, reported and not failed (the user, 2026-11-25: exact checks that block landings become warnings), each until its
-	# ticket is fixed; any other model on the lists fails: FIX.648 the Entranceway floats 1.1, FIX.649 the Fish Farm on the River by its words (a design question). The rock at
+	# ticket is fixed; any other model on the lists fails: FIX.649 the Fish Farm on the River by its words (a design question). The rock at
 	# the water (the bake's word water_rock, CaveMouth.look_of() BANK: a cave entered from a river, BankMouth) stands in the water by its rule.
-	var known: Dictionary[String, String] = {"space:entranceway-home": "FIX.648", "space:house-17240": "FIX.649"}
+	var known: Dictionary[String, String] = {"space:house-17240": "FIX.649"}
 	var hard_floating: Array = []
 	for name: String in floating:
 		if known.has(name.get_slice(" ", 0)):
