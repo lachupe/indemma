@@ -200,6 +200,7 @@ OUTPUTS = {
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
+    "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
     "water.bin": ("world", True),
     "water.json": ("world", True),
     "water_sheet.bin": ("world", True),         # the water's sheet and falls (water S2+S3): the client's WorldSurface.load_water_sheet()

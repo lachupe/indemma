@@ -1,0 +1,49 @@
+"""After the bake, every hand row of the fields slice a answers has its receipt (FIX.832, Fable H2 contract test 2).
+
+The bake's data/world/hand_receipts.json (bake/hand_receipts.py) against the hand layers: each room's `elevation` line of
+layout_hand.json and readings.json and each `set_in` statement of heights_hand.json has exactly one receipt, its verdict one of taken,
+moved, waiting, dropped, and every one but `taken` says why. Skipped where the bake has not written the file yet (before the first bake
+with FIX.832); a rule, not map state: no count is held.
+"""
+import json
+import os
+import unittest
+
+from bake import hand_layers, hand_receipts
+from bake.story import read_elevation_entries
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BAKED = os.path.join(ROOT, "data", "world", hand_receipts.FILE)
+
+
+class HandReceiptsBaked(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        if not os.path.exists(BAKED):
+            raise unittest.SkipTest("data/world holds no %s yet (the package bake writes it)" % hand_receipts.FILE)
+        with open(BAKED, encoding="utf-8") as handle:
+            cls.receipts = json.load(handle)["receipts"]
+        cls.by_field = {}
+        for entry in cls.receipts:
+            cls.by_field.setdefault(entry["field"], {})[(entry["file"], entry["row"])] = entry
+
+    def test_every_receipt_is_an_answer_with_its_why(self):
+        bad = [e for e in self.receipts if e["verdict"] not in hand_receipts.VERDICTS or (e["verdict"] != "taken" and not e["why"])]
+        self.assertEqual(bad, [])
+
+    def test_every_elevation_line_is_answered(self):
+        lines = {(name, key) for name, key, _value in read_elevation_entries(hand_layers.OVERLAYS)}
+        missing = sorted(lines - set(self.by_field.get("elevation", {})))
+        self.assertEqual(missing, [], "elevation lines with no receipt")
+
+    def test_every_set_in_statement_is_answered(self):
+        path = hand_layers.path_of("heights")
+        name = os.path.basename(path)
+        ids = {(name, str(s.get("id"))) for s in hand_layers.statements(path) if isinstance(s, dict) and s.get("kind") == "set_in"}
+        missing = sorted(ids - set(self.by_field.get("set_in", {})))
+        self.assertEqual(missing, [], "set_in statements with no receipt")
+
+
+if __name__ == "__main__":
+    unittest.main()

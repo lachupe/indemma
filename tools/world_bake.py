@@ -107,7 +107,7 @@ from bake.fine import (FineLand, attach_house_floors, attach_natural, derived_co
 from bake import landform_field, paint_stage; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
-from bake import call_cache, cave_shell, coarse_bodies, hand_layers, horns, side_hand, side_pieces, snapshots, stale  # noqa: E402
+from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, stale  # noqa: E402
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
@@ -1074,6 +1074,7 @@ def write_stage(ctx):
         handle.write("\n")
     mark("write_fine")
     if finished:
+        hand_receipts.write(args.out, finished.get("receipts") or {})      # FIX.832: every elevation line and set_in statement answered
         with open(os.path.join(args.out, "unstacked_ups.json"), "w") as handle:
             json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "tools/world_bake.py",
                        "what": "SPEC section 4: every way up or down between two rooms of the world frame that is not stacked (the two rects share "

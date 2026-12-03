@@ -82,6 +82,7 @@ data/mapedit_requests/
 /data/world/surface.json
 /data/world/surface_mask.bin
 /data/world/unstacked_ups.json
+/data/world/hand_receipts.json
 /data/world/water.bin
 /data/world/water.json
 /data/world/water_sheet.bin

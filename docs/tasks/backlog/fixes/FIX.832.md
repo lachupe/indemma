@@ -56,3 +56,21 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+### Slice a (UI Fixes, 2026-12-03)
+
+- Contract test 1: tests/test_hand_room_keys.py (preflight tier). Every overlay key and bare room id of every hand layer names a map room.
+- The 25 dead `fp:` elevation lines of layout_hand.json are deleted, not re-keyed (the coordinator's call, refining Fable's "none
+  deleted"). They were stale copies from the first write of tools/place_by_hand/bree_hill_1129.json, the one holder of those values. All 178 of
+  its elevation rows hold in the rooms' live lines, and Godot and Python key the 25 rooms alike; re-keying would have written older
+  values over the spec's. Restore file: <storage>/hand-receipts/dead-fp-elevation-25.json.
+- bake/hand_receipts.py: note() (the one writer), the book kept in the story; story_clues() gives each `elevation` line an outcome,
+  story_finish() answers them and the `set_in` statements; the write stage writes data/world/hand_receipts.json (bake/manifest.py
+  OUTPUTS, kept "bake": not in the store's pack). Facts row hand.receipt; drawn check tests/test_hand_receipts_baked.py (Fable's test 2
+  for these two fields).
+- Proof, the solve-to-write stages replayed on release run 20261203-055829-release-land with this code:
+  - elevation: 3 taken, 4 moved (2 unpaired, 2 short by 0.08 and 0.70), 594 waiting (rooms in a space or on another storey: their frame lifts them);
+  - set_in: 9 taken, 3 waiting (HS.38, HS.118, HS.604: no room across their sides on the land, the side facts' face alone; before, no row at all).
+  The after-bake test passes on that output.
+- Left for later slices: the Godot layout's own receipt for the 594 `waiting` elevation lines of rooms in spaces (found.gd's `hand`
+  section, merged by this module), and slices b and c.

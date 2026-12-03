@@ -249,6 +249,41 @@
    "state": "settled"
   },
   {
+   "id": "hand.receipt",
+   "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
+   "stage": "3 heights (the story), then each stage that reads a hand row",
+   "owner": "bake/hand_receipts.py:note",
+   "record": "data/world/hand_receipts.json (the bake's folder; bake/manifest.py OUTPUTS)",
+   "readers": [
+    "bake/story.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\"']hand_receipts\\.json[\"']",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/hand_receipts.py",
+      "bake/manifest.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.832 (one writer from the start)"
+    }
+   ],
+   "guards": [
+    "tests/test_hand_receipts.py",
+    "tests/test_hand_room_keys.py"
+   ],
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line and set_in statement of the hand layers has one receipt, each verdict with its why)",
+   "ticket": "FIX.832",
+   "state": "open"
+  },
+  {
    "id": "side_pieces.read",
    "sees": "what stands on every side as the bake laid it (side_pieces.bin), as every Python check, census and room print reads it",
    "stage": "5 world files",
