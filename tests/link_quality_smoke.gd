@@ -53,6 +53,8 @@ func run() -> void:
 	var quality: LinkQuality = link.quality
 	quality.set_process(false)
 	quality.listen(offline)
+	var sink: CommandSink = CommandSink.over(offline)
+	quality.send_package = sink.send_package
 	check(not quality.make_probe.is_valid(), "an OfflineLink gets no native probe")
 	var probes: Array[FakeProbe] = []
 	var said: Array[String] = ["ok"]

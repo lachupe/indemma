@@ -205,7 +205,8 @@ func setup_link() -> void:
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: on_group_changed())
 	group.group_reset.connect(on_group_changed)
 	hud.group.watch(group, PackageRouter.of(ports.session.link_now()))
-	# The link mark's quality (FEAT.466): MMapper.Link.Ping in, MMapper.Input.Ping out, the ICMP probe on a real link.
+	# The link mark's quality (FEAT.466): MMapper.Link.Ping in (MMapper.Input.Ping goes out through the sink, below), the
+	# ICMP probe on a real link.
 	hud.link.quality.listen(ports.session.link_now())
 	# Follow and protect (TODO 12.9): a frame's menu, the figure's (RoomMenu.add_figure_items()) and the two keys send their one command through here; who leads is fed to the minimap.
 	hud.group.send = sink.send
@@ -236,6 +237,7 @@ func setup_link() -> void:
 	ports.ui.add_node(quiet)
 	quiet.may_send = func() -> bool: return sink.driving() and not ports.ui.trade_running()
 	quiet.send_package = sink.send_package
+	hud.link.quality.send_package = sink.send_package
 	quiet.listen(ports.session.link_now())
 	# What the transcript leaves out (TranscriptFilter): the filter asked of MMapper at every attach, and nothing
 	# said of what was hidden; a quiet read that was refused or failed is one line in the Info tab.

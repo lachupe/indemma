@@ -61,6 +61,8 @@ var network: Array[float] = []
 var make_probe: Callable = Callable()
 ## The probe while live.
 var probe: Object = null
+## (package: String, payload: Variant) -> bool: the one sender's (CommandSink.send_package), which the session sets.
+var send_package: Callable = Callable()
 
 var _link: MumeLink = null
 var _wait: float = 0.0
@@ -69,8 +71,8 @@ var _probe_state: String = PROBE_MISSING
 func _init() -> void:
 	name = "LinkQuality"
 
-## Reads MMapper.Link.Ping from `link` and asks it for Core.Ping; a real link (not the OfflineLink stand-in) gets the native
-## probe.
+## Reads MMapper.Link.Ping from `link` (MMapper.Input.Ping goes through send_package); a real link (not the OfflineLink
+## stand-in) gets the native probe.
 func listen(link: MumeLink) -> void:
 	if _link == link:
 		return
@@ -130,8 +132,8 @@ func tick(delta: float) -> void:
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = INTERVAL
-		if _link != null:
-			_link.send_package(Protocol.MMAPPER_INPUT_PING, {})
+		if send_package.is_valid():
+			send_package.call(Protocol.MMAPPER_INPUT_PING, {})
 
 ## The probe's new echoes and its state.
 func read_probe() -> void:

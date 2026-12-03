@@ -3061,7 +3061,7 @@ is ignored; any frontend may send it, driving or observing; Indemma: every 5 s w
 - With no MUME connection, or before GMCP is on, nothing is sent and nothing is published; a request while a Core.Ping
   is already out answers nothing (the one out answers). A frontend does not wait for an answer.
 - MUME's `Core.Ping` answer is never forwarded to the player's own client, which did not ask.
-- The embedded core (MumeCore) times out on its `tick()`.
+- The embedded core (MumeCoreGodot) times out on its `tick()`.
 - An MMapper without the feature ignores the request; the frontend then shows its own ICMP round trip instead (Indemma's
   LinkQuality).
 
