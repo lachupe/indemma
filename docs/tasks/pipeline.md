@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 85, gate 3, package 0, baking 0, shots 20, live 0, user 13 (121 in flight).
+Counts: fixing 85, gate 3, package 0, baking 0, shots 25, live 0, user 15 (128 in flight).
 
 ## fixing (85) — a worker is on it
 
@@ -108,26 +108,31 @@ none
 
 none
 
-## shots (20) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (25) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.470](../../docs/tasks/backlog/features/FEAT.470.md) ADR 0223 slice 5: a GDScript fuzz of the package decoder and the read… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.480](../../docs/tasks/backlog/features/FEAT.480.md) Fight line reads like MUME's prompt: your HP, the target and its cond… (needs-verification, P1) — feat/fight-line-prompt-480 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.814](../../docs/tasks/backlog/fixes/FIX.814.md) test_bake_stale takes ~200 s and times out at py_tests.sh's 300 s whe… (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.819](../../docs/tasks/backlog/fixes/FIX.819.md) Looting did not work (live, 2026-12-03) (needs-verification, P1) — fix/loot-819 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.820](../../docs/tasks/backlog/fixes/FIX.820.md) Inventory: the character figure (equipment doll) must always be there… (needs-verification, P1) — fix/inventory-rework-820 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.824](../../docs/tasks/backlog/fixes/FIX.824.md) ADR 0223 slice 3: a frame budget and size caps on the WebSocket and c… (needs-verification, P1) — fix/net-decoder-824-825 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.825](../../docs/tasks/backlog/fixes/FIX.825.md) ADR 0223 slice 4: one validating decoder at MumeLink.receive_package;… (needs-verification, P1) — fix/net-decoder-824-825 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.826](../../docs/tasks/backlog/fixes/FIX.826.md) A crashed game closes at once: no core dump for the play game (ulimit… (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.828](../../docs/tasks/backlog/fixes/FIX.828.md) #prompt fields (the Report flag's, gtell/reply prompts, the room sear… (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.829](../../docs/tasks/backlog/fixes/FIX.829.md) Items lying in a room (loot, a corpse's contents) float above the gro… (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FIX.831](../../docs/tasks/backlog/fixes/FIX.831.md) Riding players are not drawn on their mounts: MUME says who rides onl… (needs-verification, P1) — fix/riding-players — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.829](../../docs/tasks/backlog/fixes/FIX.829.md) Items lying in a room (loot, a corpse's contents) float above the gro… (needs-verification, P1) — no branch — landed n1203a; picture a cave floor with loot: 8513, 13038, 118630
+- [FIX.831](../../docs/tasks/backlog/fixes/FIX.831.md) Riding players are not drawn on their mounts: MUME says who rides onl… (needs-verification, P1) — fix/riding-players — needs a live ride (money or the user)
 - [FIX.838](../../docs/tasks/backlog/fixes/FIX.838.md) Link edge: invalid UTF-8 on the WebSocket decoded without engine nois… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.839](../../docs/tasks/backlog/fixes/FIX.839.md) Link edge: every field a package reader reads typed in the decoder's… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [MAPEDIT.1356](../../docs/tasks/backlog/mapedits/MAPEDIT.1356.md) riding a horse does not work. i am riding this pack horse (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.844](../../docs/tasks/backlog/fixes/FIX.844.md) The player figure draws a lantern it does not carry in the real game (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.845](../../docs/tasks/backlog/fixes/FIX.845.md) Room panel keeps listing an item after get or drop: it must follow th… (needs-verification, P1) — fix/room-panel-contents-845 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.847](../../docs/tasks/backlog/fixes/FIX.847.md) Viewed texts vanish: MMapper.View.Text (view, help -v, books, mail) r… (needs-verification, P1) — fix/viewed-texts-847 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.1356](../../docs/tasks/backlog/mapedits/MAPEDIT.1356.md) riding a horse does not work. i am riding this pack horse (needs-verification, P1) — no branch — needs a live ride (money or the user)
 - [FEAT.462](../../docs/tasks/backlog/features/FEAT.462.md) Collector modes Disabled, Developer, Careful (shunned after a fight),… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
-- [FEAT.463](../../docs/tasks/backlog/features/FEAT.463.md) Report button in the top bar runs #createticket; a wizard page explai… (needs-verification, P2) — feat/report-button-463 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.463](../../docs/tasks/backlog/features/FEAT.463.md) Report button in the top bar runs #createticket; a wizard page explai… (needs-verification, P2) — feat/report-button-463 — flag passes live; the map-requests page still to be seen
 - [FEAT.465](../../docs/tasks/backlog/features/FEAT.465.md) Link mark: with the built-in MMapper show MUME's link quality (ping,… (needs-verification, P2) — feat/link-quality-465 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.477](../../docs/tasks/backlog/features/FEAT.477.md) Avatar state first in each status row: standing, fighting (red), rest… (needs-verification, P2) — feat/avatar-state — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.817](../../docs/tasks/backlog/fixes/FIX.817.md) Character select: the loading panel covers it (wider, shorter); the w… (needs-verification, P2) — feat/ux-b-startup — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.836](../../docs/tasks/backlog/fixes/FIX.836.md) facts.py merge: two merge bases give a virtual base with conflict mar… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.837](../../docs/tasks/backlog/fixes/FIX.837.md) A pattern that does not compile prints a Godot ERROR beside its own n… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
@@ -135,7 +140,7 @@ none
 
 none
 
-## user (13) — waiting for the user's own check
+## user (15) — waiting for the user's own check
 
 - [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
 - [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
@@ -143,7 +148,9 @@ none
 - [FIX.647](../../docs/tasks/backlog/fixes/FIX.647.md) A Small Water Cave: its stairwell head drawn standing in the Green Ri… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
 - [FIX.648](../../docs/tasks/backlog/fixes/FIX.648.md) Entranceway (space:entranceway-home): its portal model floats 1.1 ove… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
 - [FIX.651](../../docs/tasks/backlog/fixes/FIX.651.md) Bree: the displaced rule's 191 rooms not as the smoke expects for a w… (open, P1) — no branch — verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close
+- [FIX.820](../../docs/tasks/backlog/fixes/FIX.820.md) Inventory: the character figure (equipment doll) must always be there… (needs-verification, P1) — fix/inventory-rework-820 — live shots pass (figure always there); drag by the user's hand
 - [FIX.822](../../docs/tasks/backlog/fixes/FIX.822.md) finds_share parses every Worker answer as JSON: a picture upload's em… (needs-verification, P1) — no branch — proven live 2026-12-03 (Worker answers; ADR 0222)
+- [FIX.828](../../docs/tasks/backlog/fixes/FIX.828.md) #prompt fields (the Report flag's, gtell/reply prompts, the room sear… (needs-verification, P1) — no branch — live shot passes (prompt over a window)
 - [FIX.29](../../docs/tasks/backlog/fixes/FIX.29.md) Butchering the second corpse from the inventory (needs-verification, P2) — no branch — verified by shots 2026-11-22: Code on main: Inventory.ground_target() builds the numbered target (inventory.gd:664-690), Butcher is a corpse verb (subject_verbs.gd:78); inventory_smoke check
 - [FIX.145](../../docs/tasks/backlog/fixes/FIX.145.md) Character select does not come up after a rent (needs-verification, P2) — no branch — verified by shots 2026-11-22: Code on main: AccountScreen.MENU_WORDS = menu, rented, quit (account_screen.gd:79); account_screen_smoke pins rented and quit showing the window.
 - [FIX.219](../../docs/tasks/backlog/fixes/FIX.219.md) Info sheet loses sentences MUME wraps over two lines (needs-verification, P2) — no branch — verified by shots 2026-11-22: MMapper db/frontend-protocol-impl carries the join of wrapped lines (e5c546f6) with infoWrappedTest (TestCharLines.cpp:410) holding the user's two lines.

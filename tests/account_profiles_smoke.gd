@@ -35,10 +35,7 @@ func cell(character: String, index: int) -> String:
 
 func click_row(character: String) -> void:
 	var row: Control = (screen.get("row_panels") as Dictionary)[character]
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	row.gui_input.emit(press)
+	(row as ListRow).click()
 	await settle()
 
 func run() -> void:
@@ -62,7 +59,7 @@ func run() -> void:
 	await settle()
 	check(screen.visible, "the character select shows")
 	# FEAT.436: the profile stands on the selection panel.
-	check(profile_words("Idwar").contains("profile Idwar") and profile_words("Gorbag").contains("no profile yet"),
+	check(profile_words("Idwar").contains("Profile: Idwar") and profile_words("Gorbag").contains("Profile: none yet"),
 		"the selection names its profile, or none yet: '%s' '%s'" % [profile_words("Idwar"), profile_words("Gorbag")])
 
 	# -- A character with a profile --
@@ -100,7 +97,7 @@ func run() -> void:
 	var gorbag: Dictionary = app.profiles.find_character("Gorbag")
 	check(not gorbag.is_empty() and str(gorbag.get("mode", "")) == "explorer" and str((gorbag.get("prefs", {}) as Dictionary).get("view_mode", "")) == "first",
 		"its settings were loaded from Idwar's: %s" % [gorbag])
-	check(profile_words("Gorbag").contains("profile Gorbag"), "and its selection names it now: '%s'" % profile_words("Gorbag"))
+	check(profile_words("Gorbag").contains("Profile: Gorbag"), "and its selection names it now: '%s'" % profile_words("Gorbag"))
 
 	# -- Cancel --
 	link.sent.clear()
@@ -154,4 +151,4 @@ func run() -> void:
 ## The selection panel's line for `character`, selected for it (FEAT.436).
 func profile_words(character: String) -> String:
 	screen.call("select", character)
-	return str((screen.get("details_line") as Label).text)
+	return str(screen.call("details_text"))

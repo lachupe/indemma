@@ -237,10 +237,16 @@ func check_state() -> void:
 	link.feed([["Room.Info", {"id": null, "exits": {"n": {"id": 1}}}]])
 	check(doors.room.is_empty(), "nor does one whose id is null")
 	link.feed([["Room.Info", {"id": 100, "exits": {"n": {"id": 101}}}]])
+	# ADR 0223: a body of the wrong shape is dropped and counted by the link's one decoder and reaches no reader, so
+	# the doors keep the room they knew (FIX.825; before the decoder, DoorState read it as a room with no id).
+	var dropped_before: int = link.decoder.dropped()
 	link.feed([["Room.Info", "not a dictionary"]])
-	check(doors.room.is_empty() and doors.open.is_empty(), "or one that is no dictionary")
+	check(doors.room == "100" and doors.listed.has("north") and link.decoder.dropped() == dropped_before + 1,
+		"one that is no dictionary is dropped at the edge and changes nothing")
+	link.feed([["Room.Info", {"id": 102}]])
+	check(doors.room == "102" and doors.open.is_empty() and doors.listed.is_empty(), "A Room.Info with no exits is a room with no way known")
 	link.feed([["Room.Info", {"id": 100}]])
-	check(doors.room == "100" and doors.open.is_empty() and doors.listed.is_empty(), "A Room.Info with no exits is a room with no way known")
+	check(doors.room == "100" and doors.open.is_empty() and doors.listed.is_empty(), "and so is the room before, come back to with none")
 	before = doors.swings
 	link.feed([["Room.Info", {"id": 100, "exits": {"e": {"id": 103, "name": "gate", "flags": ["door"]}}}]])
 	check(doors.is_open("100", "east") and doors.swings == before + 1, "whose gate, said open after, swings")

@@ -50,6 +50,8 @@ const ALPHA_OLD: float = 0.72
 ## The three figures while they wait for the answer to a click.
 const ALPHA_WAITING: float = 0.2
 const FIGURES: PackedStringArray = ["ob", "db", "pb"]
+## The figures' long names, for their tooltips.
+const LONG_NAMES: Dictionary = {"ob": "Offensive bonus", "db": "Defensive bonus", "pb": "Parry bonus"}
 ## Reserve every three-digit value, signed or unsigned, measured with the actual font.
 ## Larger live values extend the reserve rather than clipping.
 const FIGURE_WIDEST: PackedStringArray = ["—"]
@@ -455,7 +457,11 @@ func refresh() -> void:
 			var tint: Color = value_colour(figure)
 			if value.get_theme_color("font_color") != tint:
 				value.add_theme_color_override("font_color", tint)
+		HudStyle.pending(cell, reading)
 		cell.disabled = reading
+		var tip: String = figure_tooltip(figure)
+		if cell.tooltip_text != tip:
+			HudStyle.game_info(cell, tip)
 		cell.modulate.a = ALPHA_WAITING if reading else figure_alpha(figure_age(figure), sheet != null and sheet.doubtful(figure))
 	badges.refresh()
 	var words: String = effort_text()
@@ -473,7 +479,9 @@ func refresh() -> void:
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		if effort.get_theme_color(which) != colour:
 			effort.add_theme_color_override(which, colour)
+	HudStyle.pending(effort, waiting("spell-effort"))
 	effort.disabled = waiting("spell-effort")
+	effort.tooltip_text = "Spellcasting"
 	effort.modulate.a = ModeBadges.WAITING_ALPHA if waiting("spell-effort") else 1.0
 	# What a click does is the cell's hint; it names the cell where the line does not.
 	KeyHints.set_hint(effort, ModeBadges.PICK_EFFORT if badges.bare else ModeBadges.SWAP_HINT if effort_named() else "cast: " + ModeBadges.SWAP_HINT)
@@ -506,6 +514,11 @@ func describe() -> String:
 	var said: String = effort_now()
 	lines.append("Spellcasting: %s" % (said if not said.is_empty() else "?"))
 	return "\n".join(lines)
+
+## A figure's tooltip (guide 7.2 e): its long name and its age, "Offensive bonus · from stat, 2 min ago".
+func figure_tooltip(figure: String) -> String:
+	var age: float = figure_age(figure)
+	return "%s · %s" % [str(LONG_NAMES.get(figure, figure.to_upper())), "not said yet" if age < 0.0 else "from stat, %s ago" % span(age)]
 
 func effort_now() -> String:
 	return modes.word("spell-effort") if modes != null else ""

@@ -35,7 +35,8 @@ extends HBoxContainer
 # No click changes a pill: the command goes out once, the pill fades and takes no further click until MUME
 # answers -- a Char.Vitals carrying the mood or the alertness (CharModes.serial()), a package stating the
 # wimpy (CharSheet.wimpy_serial: MMapper.Char.Stat, .Score, or .Wimpy once MMapper sends it) -- or
-# AWAIT_SECONDS have passed. No tooltips (play mode gets no new ones): the words and the fade are the feedback.
+# AWAIT_SECONDS have passed: meanwhile the pill is pending (HudStyle.pending(): faded, a `partial` line along its foot;
+# docs/current/ui-style.md 6.1). Each pill's tooltip names what its word is ("Mood", "Alertness", "Wimpy"; guide 7.2 b).
 #
 # Before a command goes the action model is asked, as the fight band asks it (TODO 8.13 step 2c; bind_actions(),
 # allowed()): a block the rules have checked holds the first press and says why on the line over the band (berserk
@@ -59,6 +60,8 @@ extends HBoxContainer
 
 const AWAIT_SECONDS: float = 5.0
 const WAITING_ALPHA: float = 0.45
+## What each pill's tooltip names it.
+const PILL_NAMES: Dictionary = {"mood": "Mood", "alertness": "Alertness", "wimpy": "Wimpy"}
 const SHARE_FIELD: String = "wimpy_share"
 ## What stands before MUME's word on the mood's and the alertness' pill.
 const MOOD_LABEL: String = "Mood: "
@@ -552,8 +555,10 @@ func show_pill(pill: Button, key: String, text: String, colour: Color) -> void:
 	pill.visible = not text.is_empty()
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		pill.add_theme_color_override(which, colour)
+	HudStyle.pending(pill, awaiting)
 	pill.disabled = awaiting
 	pill.modulate = HudStyle.fade(WAITING_ALPHA if awaiting else 1.0)
+	pill.tooltip_text = str(PILL_NAMES.get(key, ""))
 
 # -- The share, kept in the profile ---------------------------------------------------------------
 

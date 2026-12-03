@@ -72,6 +72,7 @@ var first_person: bool:
 var fps := FirstPersonView.new()
 ## The horizon beyond the rooms: the distant ranges and the landmarks MUME's words say can be seen
 ## from where the character stands, drawn in the first-person view. See docs/current/water-sky-weather.md, "The horizon".
+const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const HorizonViewScript = preload("res://src/runtime/world/horizon_view.gd") # horizon
 ## Raised rooms, solved with the spaces at every load (docs/current/map-layout.md, "The layout of one map").
 const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
@@ -391,9 +392,10 @@ func _ready() -> void:
 	add_child(actor)
 	# Nothing floats over the player's own head: the camera already says which figure it is.
 	actor.configure(Color(0.24, 0.8, 0.82), "")
-	# The trial's lantern in the character's hand (FEAT.373), kept through every rebody().
+	# The trial's lantern in the character's hand (FEAT.373) until MUME lists the equipment: from then on the light it
+	# really carries, or none (CarriedLight, RoomOccupantsBodies.set_player_equipment()).
 	if GraphicsSettings.trial_lantern():
-		actor.attach_accessory("light", {"style": "lantern"})
+		actor.set_carried_light(CarriedLight.TRIAL)
 	actor.visible = false
 	add_child(ghost)
 	ghost.configure(Color(0.62, 0.9, 1.0), "")
@@ -601,6 +603,8 @@ func restore_hud(settings: Dictionary) -> void:
 	hud.room_width_share = clampf(TypedRead.num(settings, "room_width", 0.0), 0.0, 0.45)
 	hud.log_width_share = clampf(TypedRead.num(settings, "log_width", 0.0), 0.0, 0.45)
 	hud.room_height_share = clampf(TypedRead.num(settings, "room_height", Hud.ROOM_HEIGHT), 0.05, 0.95)
+	# The interface's scale (UiScale, ADR 0225); missing, Auto.
+	UiScale.apply(get_tree().root, StringName(TypedRead.text(settings, "ui_scale", String(UiScale.DEFAULT))))
 	# The HUD's palette (HudPalette): the preset and the user's overrides; missing, the default.
 	hud.palette.from_settings(settings.get("palette", {}))
 	hud.info.set_description_shown(TypedRead.flag(settings, "room_description", false))
@@ -623,7 +627,7 @@ func saved_settings() -> Dictionary:
 	var kept_mode: StringName = view_mode if profiles_controller.loader_view_mode == null else StringName(TypedRead.text_of(profiles_controller.loader_view_mode))
 	return {"map": map_path, "overlay": overlay_path, "view_mode": String(kept_mode),
 		"dock": hud.dock_share, "room_width": hud.room_width_share, "log_width": hud.log_width_share,
-		"room_height": hud.room_height_share, "palette": hud.palette.to_settings(), "room_description": hud.info.description_shown(),
+		"room_height": hud.room_height_share, "palette": hud.palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)), "room_description": hud.info.description_shown(),
 		"quick_strip": hud.quick_actions_shown(), "hud_panels": hud.panels_shown, "transcript_descriptions": session_controller.transcript.shown,
 		"log_auto": console.auto_filter_settings(), "log_view": console.view_settings(),
 		"flashes": lighting.flashes, "ground_mist": lighting.ground_mist,

@@ -143,6 +143,7 @@ const SHAPES: Dictionary = {
 	Protocol.MMAPPER_TIME_STATE: {"dawnHour": NUMBER, "day": NUMBER, "duskHour": NUMBER, "hour": NUMBER,
 		"minute": NUMBER, "month": NUMBER, "monthName": TEXT, "moon": {"level": WHOLE, "waxing": FLAG, "zenithMinute": WHOLE},
 		"phase": TEXT, "precision": TEXT, "season": TEXT, "secondsPerHour": NUMBER, "weekday": TEXT, "year": NUMBER},
+	Protocol.MMAPPER_VIEW_TEXT: {"title": TEXT, "text": TEXT},
 	Protocol.MMAPPER_WEATHER_EVENT: {"changing": BOOL, "direction": TEXT, "kind": TEXT, "level": TEXT, "text": TEXT},
 	Protocol.MMAPPER_WEATHER_GROUND: {"entered": BOOL, "frost": TEXT, "ice": TEXT, "room": OBJECT, "snow": TEXT},
 	Protocol.MMAPPER_XML_ELEMENT: {"attributes": OBJECT, "category": TEXT, "children": LIST, "tag": TEXT,

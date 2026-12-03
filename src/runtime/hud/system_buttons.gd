@@ -14,9 +14,12 @@ extends HBoxContainer
 #   Guild       Character › Guild        the room's guild, off where there is none
 #   …           a small menu of the rest: Trophies, Profile… (also the avatar) and Log off… (also the game menu)
 #
-# Right-aligned by the HUD; each button's name is its tooltip (round 4, asked for), the keys are the menu's. Since HUD v1's third round they
-# are framed buttons, not bare words (the user, 2026-10-10: "Inventory etc. should be buttons, not text"; "System
-# buttons are missing"): a dense ground and an aged-metal edge (HudStyle.framed_button()).
+# Right-aligned in the lower right (StatusCorner). Each button is a 16 px line glyph (assets/ui/icons/system, single
+# colour: drawn in `text`, `focus` under the pointer; docs/current/ui-style.md 11.1-11.2; the item pictures before them
+# read as inventory items, not controls) in a framed 24 x 24 square, its name and key its tooltip
+# ("Inventory · I"); a button its menu entry greys is dim with the reason as its tooltip ("No shop in this room").
+# Framed buttons since HUD v1's third round (the user, 2026-10-10: "Inventory etc. should be buttons, not text"),
+# pictures since round 4 (the user, 2026-10-11: "replace 'Account' 'Inventory' etc with buttons with icons").
 
 const ENTRIES: Array = [
 	["Account", &"game.characters"],
@@ -27,16 +30,23 @@ const ENTRIES: Array = [
 	["Inn", &"character.inn"],
 	["Guild", &"character.guild"],
 ]
-## Round 4 (the user, 2026-10-11: "Status bar may be smaller, replace 'Account' 'Inventory' etc with buttons with icons,
-## make the status bar smaller"): each button is a picture, its name its tooltip (asked for). The pictures are the item
-## icons the game has (assets/items/icons); "…" keeps its glyph. A missing picture keeps the word.
-const PICTURES: Dictionary = {"Account": "Crown", "Inventory": "Backpack", "Info": "Book1_Open", "Skills": "Scroll",
-	"Trading": "Coin", "Inn": "ChickenLeg", "Guild": "Book2_Closed"}
-const ICON_SIDE: float = 20.0
+## Each button's glyph, by its name.
+const GLYPHS: Dictionary = {"Account": "account", "Inventory": "inventory", "Info": "info", "Skills": "skills",
+	"Trading": "trading", "Inn": "inn", "Guild": "guild"}
+const GLYPH_PATH: String = "res://assets/ui/icons/system/%s.svg"
+## Why a button is off where its entry gives no reason of its own.
+const OFF_REASONS: Dictionary = {"Trading": "No shop in this room", "Inn": "No inn in this room",
+	"Guild": "No guild in this room"}
+const OFF_REASON: String = "Not available here"
+const ICON_SIDE: float = 16.0
+## The button's square (HudStyle.HIT, guide 5.7).
+const SIDE: float = HudStyle.HIT
 const MORE: Array = [&"character.trophies", &"game.profile", &"character.log_off"]
 const REFRESH_SECONDS: float = 0.5
 
 var registry: MenuRegistry
+## The key shown for a menu entry's command ("" for none): the menu's own bindings (Hud binds it).
+var key_of: Callable = Callable()
 var more := Button.new()
 var menu := PopupMenu.new()
 var _since: float = 0.0
@@ -47,7 +57,7 @@ var _entries: Array = []
 func _init() -> void:
 	name = "SystemButtons"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 4)
+	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	alignment = BoxContainer.ALIGNMENT_END
 	for pair: Array in ENTRIES:
 		var button := Button.new()
@@ -60,7 +70,7 @@ func _init() -> void:
 		_entries.append([button, id])
 	HudStyle.framed_button(more, "…", HudStyle.SMALL_SIZE)
 	more.tooltip_text = "More"
-	more.custom_minimum_size = Vector2(ICON_SIDE + 6.0, ICON_SIDE + 4.0)
+	more.custom_minimum_size = Vector2(SIDE, SIDE)
 	more.name = "More"
 	more.pressed.connect(open_more)
 	add_child(more)
@@ -71,21 +81,34 @@ func _init() -> void:
 			run(_more_ids[index]))
 	add_child(menu)
 
-## Makes `button` its picture alone, square, its name the tooltip.
+## Makes `button` its glyph alone, square, its name the tooltip; a missing glyph keeps the word.
 static func pictured(button: Button, words: String) -> void:
 	button.tooltip_text = words
-	var path: String = "res://assets/items/icons/%s.png" % str(PICTURES.get(words, ""))
-	if not PICTURES.has(words) or not ResourceLoader.exists(path):
+	var path: String = GLYPH_PATH % str(GLYPHS.get(words, ""))
+	if not GLYPHS.has(words) or not ResourceLoader.exists(path):
 		return
 	button.text = ""
 	button.icon = load(path)
-	button.expand_icon = true
+	button.expand_icon = false
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.custom_minimum_size = Vector2(ICON_SIDE + 6.0, ICON_SIDE + 4.0)
+	button.custom_minimum_size = Vector2(SIDE, SIDE)
+	tint(button)
 	HudStyle.frame_grounds(button)
 
-func bind(source: MenuRegistry) -> void:
+## The glyph's ink: `text` at rest, `focus` under the pointer and pressed, `text_dim` while off (guide 5.1).
+static func tint(button: Button) -> void:
+	var rest: Color = HudStyle.ink(button, &"text")
+	var lit: Color = HudStyle.ink(button, &"focus")
+	button.add_theme_color_override("icon_normal_color", rest)
+	button.add_theme_color_override("icon_focus_color", rest)
+	button.add_theme_color_override("icon_hover_color", lit)
+	button.add_theme_color_override("icon_pressed_color", lit)
+	button.add_theme_color_override("icon_hover_pressed_color", lit)
+	button.add_theme_color_override("icon_disabled_color", Color(HudStyle.ink(button, &"text_dim"), 0.7))
+
+func bind(source: MenuRegistry, keys: Callable = Callable()) -> void:
 	registry = source
+	key_of = keys
 	refresh()
 
 ## Runs the menu's entry `id`; false where it is unknown or greyed.
@@ -109,12 +132,25 @@ func open_more() -> void:
 	var at: Vector2 = more.get_global_rect().position - Vector2(0.0, float(menu.get_contents_minimum_size().y) + 4.0)
 	menu.popup(Rect2i(Vector2i(at), Vector2i.ZERO))
 
-## Each button is off where its menu entry is unknown or greyed (Trading, Inn and Guild where the room has none).
+## Each button is off where its menu entry is unknown or greyed (Trading, Inn and Guild where the room has none); its
+## tooltip names it and its key, or says why it is off (guide 7.2 a, c).
 func refresh() -> void:
 	for pair: Array in _entries:
 		var button: Button = pair[0]
 		var entry: MenuRegistry.Entry = registry.find(pair[1]) if registry != null else null
 		button.disabled = entry == null or not entry.is_enabled()
+		var tip: String = tooltip_for(str(button.name), entry, button.disabled)
+		if button.tooltip_text != tip:
+			button.tooltip_text = tip
+
+## A button's tooltip: "Inventory · I", or the reason it is off.
+func tooltip_for(words: String, entry: MenuRegistry.Entry, off: bool) -> String:
+	if off:
+		if entry != null and not entry.off_reason.is_empty():
+			return entry.off_reason
+		return str(OFF_REASONS.get(words, OFF_REASON))
+	var key: String = str(key_of.call(entry.key)) if entry != null and key_of.is_valid() and not entry.key.is_empty() else ""
+	return words if key.is_empty() else "%s · %s" % [words, key]
 
 ## The grounds follow a palette change.
 func _notification(what: int) -> void:
@@ -122,6 +158,8 @@ func _notification(what: int) -> void:
 		for child: Node in get_children():
 			if child is Button:
 				HudStyle.frame_grounds(child as Button)
+				if (child as Button).icon != null:
+					tint(child as Button)
 
 func _process(delta: float) -> void:
 	_since += delta

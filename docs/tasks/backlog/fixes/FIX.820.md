@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "adbfbb82cf9e 2026-12-03"
-stage: "shots"
+stage: "user"
 branch: "fix/inventory-rework-820"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "live shots pass (figure always there); drag by the user's hand"
 ---
 
 # FIX.820 — Inventory: the character figure (equipment doll) must always be there; dragging onto it to wear and off it to the inventory
@@ -52,6 +52,12 @@ A smoke for the rule, and the user's look online.
   wrap, HFlowContainer); narrower still the sheet runs over the minimap as Hud.sheet_region() already allows, never
   over the room panel. A drop on the figure between the cells goes to the first free cell the item is made for
   (EquipmentDoll.figure_cell(), the window's hints()); the command mapping (inventory_model.gd) is unchanged.
+
+## Live evidence 2026-12-03
+
+Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
+PASS: the inventory shows the figure beside the carried list with the Ground drawer open and listing a torch in Market Square #119803 (<storage>/play-test/runs/2026-12-03-shots/01-inventory-market.png, 03-ground-open.png); after `get torch` and `hold torch` the torch stands in the figure's right hand and the drawer reads Ground (0) (<storage>/play-test/runs/2026-12-03-shots/05-torch-held.png).
+Not driven: drag to and from the figure (the live driver has no drag, FEAT.264); a click selects and the window says "Drag to Inventory to pick up". The user's hand for drags.
 
 ## Handoff / resume
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- System strip: Inventory, a pack with a flap. Original Indemma line glyph, drawn in white so the button tints it (text, focus under the pointer). -->
+  <g fill="none" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.5 4.2V3a2.5 2.5 0 0 1 5 0v1.2"/>
+    <rect x="2.8" y="4.2" width="10.4" height="10" rx="2"/>
+    <path d="M2.8 8.2h10.4M6.8 8.2v1.8h2.4V8.2"/>
+  </g>
+</svg>
