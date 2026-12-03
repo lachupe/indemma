@@ -51,6 +51,12 @@ var _records: Dictionary[String, EdgeWay] = {}
 ## holds (look_on()'s fallback: a way to a room off the map, a legend home's way with no DOOR, a seen gate).
 var _doors: Dictionary[String, Dictionary] = {}
 var _loose_looks: Dictionary[String, String] = {}
+## FIX.833 (Fable's review, hole 1): "far:face" -> the rooms whose exit leads into room far through that face, sorted (_leaders()); built once
+## a stamp, so _pairs() decides who holds a face from the map alone, never from the order the faces are asked in.
+var _into: Dictionary = {}
+## FIX.833: a face record() found held by another exit's record although _pairs() gave it to this exit: a problem line (the edge bake's
+## T10, bake_edges.gd), never a silent second path.
+var clashes: PackedStringArray = []
 ## The in-process look table of a map with no baked file (looked(), FEAT.217): EdgeTable.door_of() of each face, made once.
 var _looks: Dictionary[String, Dictionary] = {}
 var _stamp: PackedInt64Array = []
@@ -218,11 +224,10 @@ func record(id: String, direction: String) -> EdgeWay:
 		held = _records.get(made.b + ":" + made.dir_b, null)
 	_lock.unlock()
 	if held != null and held.key != made.key and held.far_of(id).is_empty() and not made.far_of(id).is_empty():
-		# FIX.833: the face across is another exit's record already (several rooms' ways up into one room, a free face two ways lead into):
-		# this exit is its own one-face record, never handed the other's (the old "first kept wins" lost it).
-		made = _compute(id, direction, true)
-		if made == null:
-			return null
+		# FIX.833: _pairs() decides who holds a face from the map; a face held by another exit's record here means it decided twice.
+		_lock.lock()
+		clashes.append("%s: record() found its face across held by %s, which _pairs() gave to this exit (FIX.833)" % [face, held.key])
+		_lock.unlock()
 	_carry_looks(made)
 	_lock.lock()
 	# Another thread may have made it meanwhile: the first kept wins, so both rooms share one.
@@ -294,6 +299,7 @@ func _check_stamp() -> void:
 	_lock.lock()
 	if stamp != _stamp:
 		_records.clear()
+		_into.clear()
 		_doors.clear()
 		_loose_looks.clear()
 		_looks.clear()
@@ -417,17 +423,15 @@ func _door_across(id: String, direction: String, key: String) -> Dictionary:
 ## face of a one-way edge, the edge of the room across whose way leads here. Empty where no way leads to a room.
 func _faces(id: String, direction: String) -> PackedStringArray:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	var layout: MapLayout = _layout.get_ref() as MapLayout
 	if catalogue == null or not catalogue.rooms.has(id):
 		return []
 	var far: String = RoomWays.far_end(catalogue, id, direction)
-	if far.is_empty() and direction in SIDE_DIRS:
-		# The far face of a one-way edge: the room across whose way leads here and holds this face (_pairs(); T2: whichever face asks first).
-		var back_to: String = MapPresentation.opposite(direction)
-		for neighbour: Variant in layout.beside(id, SIDE_DIRS.find(direction)):
-			if catalogue.rooms.has(str(neighbour)) and _leads(str(neighbour), back_to, id):
-				return _faces(str(neighbour), back_to) if _pairs(str(neighbour), back_to, id) else PackedStringArray()
 	if far.is_empty():
+		# The far face of a one-way edge: the room whose way leads in through this face and holds it (_claimer(), the map's choice).
+		var back_to: String = MapPresentation.opposite(direction)
+		var claimer: String = _claimer(id, direction, back_to)
+		if not claimer.is_empty() and _pairs(claimer, back_to, id):
+			return _faces(claimer, back_to)
 		return []
 	var back: String = MapPresentation.opposite(direction)
 	if far == id:
@@ -445,19 +449,60 @@ func _faces(id: String, direction: String) -> PackedStringArray:
 ## record: the face across leads elsewhere (a maze's bent way, 603 S -> 602 whose N leads to 605) or another room's way holds it.
 func _pairs(id: String, direction: String, far: String) -> bool:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	var layout: MapLayout = _layout.get_ref() as MapLayout
 	var back: String = MapPresentation.opposite(direction)
 	var entry: Dictionary = catalogue.exits_of(far).get(back, {})
 	if MapPresentation.visible_exit(entry) and not RoomWays.far_end(catalogue, far, back).is_empty():
 		return RoomWays.far_end(catalogue, far, back) == id      # its mirror: the face across leads back here first (an exit to two rooms pairs with its first)
+	return _claimer(far, back, direction) in ["", id]
+
+## FIX.833 (Fable's review, hole 1): the room whose exit `direction` holds room `far`'s face `back` when far has no way back through it,
+## chosen from the map alone: a room drawn beside far on that side whose way leads in, first; else the lowest id of the rooms whose way
+## leads in through it (several rooms' ways up into one room, a way into a free face from afar); "" for none. _pairs() and _faces() ask
+## it alike, so the face's record is the same whichever face is asked first.
+func _claimer(far: String, back: String, direction: String) -> String:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var layout: MapLayout = _layout.get_ref() as MapLayout
 	var side: int = SIDE_DIRS.find(back)
-	if side < 0 or layout == null:
-		return true
-	for neighbour: Variant in layout.beside(far, side):
-		var other: String = str(neighbour)
-		if other != far and catalogue.rooms.has(other) and _leads(other, direction, far):
-			return other == id
-	return true
+	if side >= 0 and layout != null:
+		for neighbour: Variant in layout.beside(far, side):
+			var other: String = str(neighbour)
+			if other != far and catalogue.rooms.has(other) and _leads(other, direction, far):
+				return other
+	var leaders: PackedStringArray = _leaders(far, back, direction)
+	return leaders[0] if not leaders.is_empty() else ""
+
+## The rooms whose exit `direction` leads into room `far` (through its face `back`), sorted: the face's claimers (_pairs()). The index of
+## every face is built in one pass over the map's exits, once a stamp.
+func _leaders(far: String, back: String, direction: String) -> PackedStringArray:
+	_lock.lock()
+	var built: bool = not _into.is_empty()
+	_lock.unlock()
+	if not built:
+		var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+		var index: Dictionary = {}
+		for room: Variant in catalogue.rooms.keys():
+			var exits: Dictionary = catalogue.exits_of(str(room))
+			for d: Variant in exits.keys():
+				var entry: Dictionary = exits[d]
+				if not MapPresentation.visible_exit(entry):
+					continue
+				for target: Variant in entry.get("outgoing", []):
+					var at: String = str(target) + ":" + MapPresentation.opposite(str(d)) + ":" + str(d)
+					var list: Array = index.get(at, [])
+					list.append(str(room))
+					index[at] = list
+		var sorted_index: Dictionary = {"": PackedStringArray()}
+		for at: Variant in index.keys():
+			var list: Array = index[at]
+			list.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x).naturalnocasecmp_to(str(y)) < 0)      # the lowest id as a number reads it
+			sorted_index[at] = PackedStringArray(list)
+		_lock.lock()
+		_into = sorted_index
+		_lock.unlock()
+	_lock.lock()
+	var found: PackedStringArray = _into.get(far + ":" + back + ":" + direction, PackedStringArray())
+	_lock.unlock()
+	return found
 
 ## The look of a door on a face no edge holds (look_on()), asked once a face.
 func loose_look(id: String, side: int) -> String:
@@ -475,17 +520,12 @@ func loose_look(id: String, side: int) -> String:
 
 # --- The record ------------------------------------------------------------------------------------------------------
 
-func _compute(id: String, direction: String, own_face: bool = false) -> EdgeWay:
+func _compute(id: String, direction: String) -> EdgeWay:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
 	var layout: MapLayout = _layout.get_ref() as MapLayout
 	if catalogue == null or not catalogue.rooms.has(id):
 		return null
 	var faces: PackedStringArray = _faces(id, direction)
-	if own_face:        # FIX.833: record(): the face across is another exit's; this exit's own record, decided as the pair it crosses into
-		var far: String = RoomWays.far_end(catalogue, id, direction)
-		if far.is_empty():
-			return null
-		faces = PackedStringArray([id, direction, far, MapPresentation.opposite(direction), LOOP if far == id else BENT])
 	if faces.is_empty():
 		return null
 	var edge := EdgeWay.new()
