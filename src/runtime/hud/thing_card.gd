@@ -156,7 +156,7 @@ func _init() -> void:
 	visible = false
 	card.name = "Card"
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 6.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
 	HudStyle.keep_keys_away(card)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 1)

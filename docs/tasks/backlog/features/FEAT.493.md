@@ -7,7 +7,7 @@ area: "feature"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "feat/theme-493-s1"
+branch: "feat/theme-493-s2"
 ---
 
 # FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice
@@ -84,3 +84,20 @@ Slice 1 checks: a throwaway probe compared origin/main's HudPalette (presets and
 palettes: 64 tokens and 616 theme items each, 0 differences. assets/ui/hud_theme.tres (the project theme,
 project.godot gui/theme/custom, loaded before Hud applies the palette) was stale against main's own writer (67 items)
 and is refreshed with tools/hud_theme_bake.gd. tests/hud_palette_smoke.gd passes.
+
+Slice 2 (2026-12-03, branch feat/theme-493-s2): the helpers read the live palette, THEME.md 5.5 slice 2; no visible
+change under Claude, more controls follow a switch to Classic. hud_style.gd: panel() and soft_panel() take a token
+(or a Color the caller worked out) and an alpha; a token or an edge makes a `HudStyle.TokenBox`, a StyleBoxFlat that
+paints itself again at every change of the project theme. label() and help_label() take a token (tint()). tint() on
+a Button with a token other than `text` takes the live colour and follows theme_changed (was the default palette's).
+soft_button()'s copied grounds (a radius other than ROUND: bare_button, close_button, status_cell) follow the
+HudButton variation at every theme change (were fixed at build: the swap found them in some 25 files). ink()'s
+fallback and minimap.gd's ink() read the live palette (`UiTheme.live()`, the palette write() last put in the project
+theme), not the default. UiTheme's own boxes no longer come from HudStyle. 32 callers changed mechanically (constant
+to token in label(), panel(), soft_panel()). Ratchet `fixed_colour_constant` (tests/test_hud_style_contract.py, all of
+src/runtime; constant reads, bare reads inside hud_style.gd but the definitions, and default-palette lookups outside
+ui_theme.gd and hud_palette.gd): 346 before, 240 after, ceiling 240, 42 files. tests/hud_palette_smoke.gd's swap: the
+helpers alone, then the whole HUD with every window, claude -> classic -> claude; known stale files (STALE_KNOWN, for
+slice 3): console_panel, discovery_section, door_row, effects_strip (ink() once, no constant), info_bar, stats_bar,
+target_bar (ink() once). Left for slice 3: the 240 reads, vital_bar's trough and quick_strip's cells (recoloured or
+copied boxes, not mechanical), Color(DIM, a) labels in info_bar.

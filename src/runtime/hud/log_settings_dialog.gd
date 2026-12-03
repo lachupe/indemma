@@ -42,7 +42,7 @@ var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectS
 ## viewport.
 var region: Callable
 
-var title := HudStyle.label("Log & Transcript", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Log & Transcript", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
 ## The sections, one under another, each a heading and its rows; `column` is the one being filled.
@@ -198,7 +198,7 @@ func fill_gags(rules: CommandEngine) -> void:
 
 ## A list's groups as checks, each with its rules and hits.
 func groups(list: LineRuleList, kind: String, heading: String, none: String) -> void:
-	column.add_child(HudStyle.label(heading, HudStyle.TINY_SIZE, HudStyle.DIM))
+	column.add_child(HudStyle.label(heading, HudStyle.TINY_SIZE, &"text_dim"))
 	var names: PackedStringArray = list.groups()
 	for group: String in names:
 		var count: int = 0
@@ -209,7 +209,7 @@ func groups(list: LineRuleList, kind: String, heading: String, none: String) -> 
 		check("%s:%s" % [kind, group], "%s (%d, %d hits)" % [group if not group.is_empty() else "no group", count, hit],
 			list.group_on(group), func(on: bool) -> void: list.set_group_on(group, on), 1)
 	if names.is_empty():
-		var empty: Label = HudStyle.label(none, HudStyle.SMALL_SIZE, HudStyle.DIM)
+		var empty: Label = HudStyle.label(none, HudStyle.SMALL_SIZE, &"text_dim")
 		column.add_child(empty)
 
 ## Reload rules: both files read again, the count said (as the Log's menu said it).

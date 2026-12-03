@@ -374,7 +374,7 @@ func _ready() -> void:
 ## opened up to read (HUD v1 §7, "Full transcript can have a substantially darker reading surface").
 func ground_style() -> void:
 	if expanded:
-		add_theme_stylebox_override("panel", HudStyle.panel(Color(HudStyle.DENSE, reader_alpha), 8.0, false))
+		add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, reader_alpha))
 	else:
 		add_theme_stylebox_override("panel", HudStyle.margins(8.0))
 

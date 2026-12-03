@@ -194,7 +194,7 @@ func list_aliases(found: Dictionary) -> void:
 	names_sorted.sort()
 	var box := VBoxContainer.new()
 	box.name = "AliasSection"
-	box.add_child(HudStyle.label(ALIASES_WORDS, HudStyle.SMALL_SIZE, HudStyle.TITLE))
+	box.add_child(HudStyle.label(ALIASES_WORDS, HudStyle.SMALL_SIZE, &"title"))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 6)
 	flow.add_theme_constant_override("v_separation", 4)
@@ -252,7 +252,7 @@ func fill(library: HudIcons, own: PackedStringArray = [], guild: String = "", pa
 	for key: String in ["yours"] + Array(GUILDS):
 		if not by_guild.has(key):
 			continue
-		var heading_label := HudStyle.label("Yours" if key == "yours" else key.capitalize(), HudStyle.SMALL_SIZE, HudStyle.TITLE)
+		var heading_label := HudStyle.label("Yours" if key == "yours" else key.capitalize(), HudStyle.SMALL_SIZE, &"title")
 		sections.add_child(heading_label)
 		var block := GridContainer.new()
 		block.columns = COLUMNS
@@ -285,7 +285,7 @@ func make_cell(id: String, entry_name: String) -> Control:
 		picked.emit(entry_name)
 		hide())
 	cell.add_child(button)
-	var words := HudStyle.label(entry_name.capitalize(), NAME_SIZE, HudStyle.DIM)
+	var words := HudStyle.label(entry_name.capitalize(), NAME_SIZE, &"text_dim")
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.custom_minimum_size.x = ICON + 14.0
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
