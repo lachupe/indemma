@@ -163,6 +163,12 @@ for name in "${names[@]}"; do
     echo "run_all.sh: no variant named $name" >&2; exit 5
   fi
 done
+# FIX.384: in a worktree, what every test needs is there first (tools/worktree_setup.sh --check: the import cache, the
+# store's packs and the world pack, the native libraries built from this tree's sources), else the setup runs once, else
+# the run stops with one NOT READY line and exit 75 (not a test failure) instead of a dozen reds (native_*, gag_*,
+# water_*: 15 in the 2026-11-07 audit). quick_gate.sh checks the same before it calls this (ready_or_stop, tools/lib/machine.sh).
+mkdir -p "$out" || exit 1
+ready_or_stop "$out/ready.txt" run_all.sh
 # A test on the quick bake (`-- --bake=quick` in tiers.txt) reads tools/height_quick_world.sh's world: made current first
 # (nothing to do when its stamp is the release's; about 4 minutes when data/world or the bake tools changed).
 if printf '%s\n' "${names[@]}" | grep -q '@quick$'; then
@@ -378,6 +384,27 @@ group() {
 export -f group
 work() { if [[ "$1" == @* ]]; then group "${1#@}"; else one "$1"; fi; }
 export -f work
+# FIX.385: the compile check first. A script that does not compile turned dozens of tests red at once (42 tests of the
+# 2026-11-07 audit were only ever red on such a head), each with the same SCRIPT ERROR. When scripts_compile_smoke is
+# among the tests to run, it runs alone before the other Godot tests; red, those are not run (each would only repeat its
+# error), are left out of wanted.txt and the count, and the run reports the compile errors and nothing else of Godot's.
+# The Python modules do not compile GDScript and run as asked.
+not_compiled=0
+if printf '%s\n' "${names[@]}" | grep -qx scripts_compile_smoke && (( ${#names[@]} > 1 )); then
+  one scripts_compile_smoke
+  left=()
+  for name in "${names[@]}"; do [[ "$name" == scripts_compile_smoke ]] || left+=("$name"); done
+  names=("${left[@]}")
+  if awk '$1 == "scripts_compile_smoke" && $2 != 0 { bad = 1 } END { exit !bad }' "$out/results.txt"; then
+    not_compiled=${#names[@]}
+    printf '%s\n' "${names[@]}" > "$out/not-compiled.txt"
+    awk 'FILENAME == ARGV[1] { skip[$1] = 1; next } !($1 in skip)' "$out/not-compiled.txt" "$out/wanted.txt" > "$out/wanted.txt.new"
+    mv "$out/wanted.txt.new" "$out/wanted.txt"
+    total=$(( total - not_compiled ))
+    names=()
+    echo "run_all.sh: the scripts do not compile (scripts_compile_smoke); $not_compiled other Godot test(s) not run (listed in $out/not-compiled.txt)" >&2
+  fi
+fi
 together=() alone=() pooled=() idle=()
 for name in "${names[@]}"; do
   if idle_of "$name"; then idle+=("$name")
@@ -501,6 +528,7 @@ if [[ -n "$noslot" ]]; then
   echo "$noslot"
 fi
 (( incomplete == 0 )) || exit 1
+(( not_compiled == 0 )) || echo "Not run: $not_compiled Godot test(s), the scripts do not compile (scripts_compile_smoke below)"
 if [[ -n "$failed" ]]; then
   echo "Failed:"
   echo "$failed"

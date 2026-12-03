@@ -165,17 +165,9 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   exit 5
 fi
 
-# S1b: in a worktree, the import cache, the packs and the native libraries must be there; else set up once, or stop.
-ready_or_stop() {
-  [[ -z "${WORKTREE_READY_SKIP:-}" && -x tools/worktree_setup.sh ]] || return 0
-  tools/worktree_setup.sh --check > "$1" 2>&1 && return 0
-  echo "land.sh: $(cat "$1"); running tools/worktree_setup.sh once"
-  tools/worktree_setup.sh > "$1.setup" 2>&1
-  tools/worktree_setup.sh --check > "$1" 2>&1 && return 0
-  echo "land.sh: NOT READY (not a test failure): $(cat "$1")" >&2
-  exit 75
-}
-ready_or_stop "$TMPDIR/land-ready-$$.txt"
+# S1b: in a worktree, the import cache, the packs and the native libraries must be there; else set up once, or stop
+# (ready_or_stop, tools/lib/machine.sh: the gate's and run_all.sh's one check).
+ready_or_stop "$TMPDIR/land-ready-$$.txt" land.sh
 
 # The branch on the remote must be in HEAD: a worktree whose local branch is behind (or beside) its pushed copy would
 # land the old commits and then delete the branch (2026-11-25: FIX.632 shots landed nothing). Pull or rebase first.

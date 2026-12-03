@@ -620,6 +620,37 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, "a fresh world: the map test's red is a failure")
 
+    def test_a_compile_error_is_one_report_and_the_other_godot_tests_do_not_run(self):
+        """FIX.385: scripts_compile_smoke runs first and alone; red, the other Godot tests are not run nor counted."""
+        (self.repo / "tests/scripts_compile_smoke.gd").write_text("# FAIL\n# log: SCRIPT ERROR: Parse Error: x\n")
+        done, results = self.run_all("alpha_smoke", "gamma_smoke", "scripts_compile_smoke", "python_unittests")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(set(results), {"scripts_compile_smoke", "python_unittests"}, results)
+        self.assertEqual(self.engine_ran(), ["scripts_compile_smoke"])
+        self.assertIn("Not run: 2 Godot test(s), the scripts do not compile", done.stdout)
+        self.assertIn("  scripts_compile_smoke: SCRIPT ERROR: Parse Error: x", done.stdout)
+        self.assertIn("1 of 2 passed", done.stdout)
+        (self.repo / "tests/scripts_compile_smoke.gd").write_text("# fine\n")
+        done, results = self.run_all("--no-cache", "alpha_smoke", "gamma_smoke", "scripts_compile_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["alpha_smoke", "gamma_smoke", "scripts_compile_smoke"])
+
+    def test_a_worktree_that_is_not_ready_runs_no_test(self):
+        """FIX.384: a worktree without what the main checkout has (a native library here) stops run_all with one NOT READY
+        line and exit 75 (not a failure) before any test runs."""
+        (self.repo / ".gitignore").write_text(".godot/\n__pycache__/\nnative/bin/\n")
+        self.commit("ignore native")
+        (self.repo / "native/bin").mkdir(parents=True)
+        (self.repo / "native/bin/libx.so").write_text("so")
+        wt = self.tmp / "wt"
+        self.git("worktree", "add", "-q", "-b", "side", str(wt))
+        done = self.run_in("tests/run_all.sh", "--jobs=1", f"--out={self.tmp / 'out-wt'}", "alpha_smoke", "python_unittests", cwd=wt)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("run_all.sh: NOT READY (not a test failure)", done.stderr)
+        self.assertIn("libx.so", done.stderr)
+        self.assertEqual(self.engine_ran(), [])
+        self.assertFalse((self.tmp / "out-wt/results.txt").exists())
+
     def test_run_all_names_the_error_lines_of_a_failed_test(self):
         (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n")
         done, results = self.run_all("beta_smoke")
@@ -629,6 +660,8 @@ class Gate(Scratch):
     def test_a_pass_with_errors_is_explained(self):
         self.git("checkout", "-q", "-b", "work")
         (self.repo / "tests/beta_smoke.gd").write_text("# log: ERROR: the pack is missing\n# log: ERROR: again\n")
+        # two tests besides the compile check (which runs first and alone, FIX.385), so that they share a Godot
+        (self.repo / "tests/alpha_smoke.gd").write_text("# alpha, changed\n")
         code, said = self.gate()
         self.assertEqual(code, 0, said)
         warns = [line for line in said.splitlines() if "WARN beta_smoke" in line]
