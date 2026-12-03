@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/one-answer-822"
 ---
 
 # FIX.822 — finds_share parses every Worker answer as JSON: a picture upload's empty or non-JSON reply prints 'Parse JSON failed' errors in the console
@@ -51,11 +53,25 @@ finds_share_smoke: a picture answer with an empty body, and a records answer wit
 - 2026-12-03, the network audit (ADR 0223, AUDIT.md path C): finds_share.gd:505, the outbox re-sent forever in some
   answer; folds in here. FindsShare's one reader is the first decoder under ADR 0223.
 
+- 2026-12-03, the source found (worker, fix/one-answer-822): the live D1 `mume3d-finds` misses migration 0003
+  (`wrangler d1 migrations list mume3d-finds --remote`: 0003_taken_updates.sql to be applied). Every batch with an
+  `update` record ran `SELECT ... FROM taken_updates`, threw, and Cloudflare answered its HTML 1101 page (HTTP 500):
+  the console's "Unexpected character". The user's install had sent 94 records, all requests, never one update; its
+  outbox held 22 records and 5 pictures stuck behind them. A throwaway install's request record and picture went
+  through (JSON 200). Each new learned entry cut the back-off to 5 s, hence 13 lines in 8 minutes. Notes:
+  `<storage>/fix822/NOTES.md`.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: right after FIX.818: find the non-JSON source (wrangler tail), then the Worker's one answer shape and FindsShare's one reader
-Blockers / unverified: none
+Commit: fix/one-answer-822
+Implemented: Worker: one JSON shape {ok, ...fields, error?} for every answer, a top-level catch answering 500 JSON
+  (cause logged for wrangler tail), one taken_updates query per batch (D1 counts queries per invocation). Client:
+  FindsShare.read_answer() the one reader (result, empty body, content type, size cap, quiet JSON instance, object),
+  typed reads of the records answer (AUDIT C1), a 200 naming no record sent backs off, new records no longer cut a
+  back-off, body_size_limit; ReleaseManifest.parse quiet; architecture_smoke kind json_parse_string (src/: local files
+  by path only).
+Validation: node worker tests (tests/test_requests_worker.py), finds_share_smoke with each answer, quick_gate.
+Next action: coordinator: `npx wrangler d1 migrations apply mume3d-finds --remote` (the real fix of the source), then
+  deploy the Worker; reject the probe record 3a2364b34dadbf16b03912772154fd17 at the next intake.
+Blockers / unverified: the deploy and the migration on the live Worker (not done by the worker session).
