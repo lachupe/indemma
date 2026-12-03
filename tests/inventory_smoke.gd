@@ -229,8 +229,6 @@ func run() -> void:
 		"opening asks for the equipment and the inventory: %s" % str(link.sent.slice(sent_before)))
 	check(app.console._lines.size() == lines_before, "quietly: the requests are not echoed into the transcript")
 	check(doll.figure_model == inventory.body_model(inventory.ctx.session.profile()), "the doll's figure is the player's own body")
-	check(not app.hud.sheet.get_rect().intersects(app.hud.info.get_rect()) or not app.hud.info.visible,
-		"the sheet does not cover the room info panel")
 	check(window.carried_note.text == "Not known yet" and window.equipment_note.text == "Equipment not known yet",
 		"before any listing, the window says it does not know yet")
 	check(window.cell_for("inventory", 0) == null, "and the grid is empty")

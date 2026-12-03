@@ -307,13 +307,12 @@ func run() -> void:
 	var screen := Vector2(1280, 800)
 	var room := Rect2(0, 120, 380, 420)
 	var log := Rect2(8, 560, 400, 232)
-	var map := Rect2(1040, 24, 240, 240)
 	for wanted: Vector2 in [Vector2(600, 380), Vector2(820, 600), Vector2(1000, 700)]:
-		var placed: Rect2 = SheetHost.place_in(Hud.sheet_region(screen, room, 0.0, 30.0, log, map, wanted), wanted)
+		var placed: Rect2 = SheetHost.place_in(Hud.sheet_region(screen, room, 0.0, 30.0, log, wanted), wanted)
 		check(not placed.intersects(room), "the sheet %s never covers the room info panel: %s" % [wanted, placed])
 		check(placed.size.x >= wanted.x and placed.size.y >= wanted.y, "it is never smaller than it needs")
 		check(not placed.intersects(log) or wanted.y <= 0.0, "nor the log: %s" % placed)
-	var region := Hud.sheet_region(screen, room, 0.0, 30.0, log, map, Vector2(600, 380))
+	var region := Hud.sheet_region(screen, room, 0.0, 30.0, log, Vector2(600, 380))
 	check(SheetHost.place_in(region, Vector2(600, 380)) == region, "a sheet smaller than its room fills it, for the doll")
 	sheet.queue_free()
 

@@ -361,7 +361,8 @@ class Miniatures(unittest.TestCase):
         self.assertEqual(held(self.through(), {"h:north|n:south": "city"}), ["city"])
         self.assertEqual(held([self.piece(8.0, 16.0, "t:west|", d=4.0)]), ["twin"])
         self.assertEqual(held([self.piece(8.0, 16.0, "x:east|", d=4.0)]), ["neighbour"])
-        self.assertEqual(held(self.through(), e=dict(edge, discovery={"secret": True})), ["secret"])
+        # FIX.793 S3: a secret is no reason for a wall across its way any more (the bake lays none; the game draws its cover)
+        self.assertEqual(held(self.through(), e=dict(edge, discovery={"secret": True})), [""])
         landing = dict(edge, one_way=True, exit_a=None, exit_b=True)           # B5 step 5: n's one-way way lands in h, h has no exit north
         self.assertEqual(held(self.through(), e=landing), ["landing"])
         self.assertEqual(held(self.through(), e=dict(landing, exit_a=True, exit_b=None)), [""])     # h's own way out: a course across it is a fault

@@ -1,0 +1,113 @@
+---
+id: "FEAT.492"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "Release build"
+---
+
+# FEAT.492 — Group manager window: core avatars, small bars, hidden, capacity, scale and where each card stands
+
+## Goal and scope
+
+The user, 2026-12-03 (exact words), answering Fable's question about a large group and a window at 1280x800: "for the group
+we need a manager dialog window, where you can select who is shown and not.
+You can setup how many may be shown as big avatar plus notification bar (core group)
+Who will be shown as little hp, mana bars
+Who eill not be shown.
+And how much to show max.
+
+New joiners are checked against max capacity.
+User can set up capacity, scale and setup whete each card appears.
+All in this one dialog."
+
+Today GroupFrames decides the tiers by group size (up to 3 full, 4-5 compact, 6+ list) with pinned / auto / hidden per member
+by right-click. One Group window replaces that choice: each member is core (a big avatar with its status row), small (thin HP
+and mana bars), or hidden; the number of core places and the most shown are set there; a new joiner takes the first free
+place within capacity, else small, else hidden; the cards' scale and where each card stands (the column, or placed) are set
+there. Kept per profile (profile_group_frames.gd). The window area (ADR 0235) keeps windows clear of the cards as placed.
+
+## Design (Fable, 2026-12-03)
+
+The user, 2026-12-03 (exact words): "Let fable review and dwsign this one. Settings are permanent for the user, stored".
+The whole design, with the review of today's code, the window's layout, the deletions and the slices:
+`<storage>/fable-1203-review/GROUP-MANAGER.md`. In short:
+
+- **One owner.** `GroupView` (new, `src/runtime/session/group_view.gd`) owns the settings in play and the decision "how
+  is member X shown". Its `arrange()` is a pure function of the group's player members in the group's own order, the
+  stored settings and what fits on screen. `GroupFrames`, the Group window and `Hud` only ask it. New registry row
+  `group.shown_as` in the same branch.
+- **Per member**: core (the card with the big avatar and the status row), small (name, state word, thin HP and mana
+  bars), hidden, or nothing stored (automatic). **Capacity**: core places (shipped 3) and most shown (shipped 11),
+  each cut to what fits.
+- **The rule.** Hidden members out; the rest ranked, hand choices in their stored order, then automatic members in the
+  group's order; core takes from the rank until its places are full (a member stored small never), small until most
+  shown, the rest have no place and are counted on a "+N" chip. So a joiner takes a free core place, else a small bar,
+  else no place; a hand choice is never displaced by an automatic member; when a core member leaves the group the next
+  automatic member moves up; out of the room or dead changes no tier and no place.
+- **Followers** (NPC) keep their own block after the small bars, outside the capacity and the window.
+- **Stored** per profile, by the member's character name (GMCP's ids last one session; MUME gives no account), in
+  `profile.json` field `group_view`: `core_places`, `most_shown`, `size`, `stands`, and `members` as an ordered list
+  of hand choices (the order is the order of places). Written through `ProfileStore`'s save by
+  `profile_group_frames.gd`, which only `GroupView` calls. The old `group_frames` field migrates once (pinned to core,
+  hidden to hidden) and is erased. "Someone" is never stored.
+- **The window** "Group": size class List, one column. A LAYOUT group (Core places and Most shown as steppers, Card
+  size Small / Normal / Large, Stands Across the top / Left column), then the members as `ListRow`s under group
+  headings with counts (CORE · 3 of 3 places, SMALL, NO PLACE, HIDDEN, NOT IN THE GROUP folded): Name, State, and
+  Shown as with four segments Auto / Core / Small / Hidden. Rows drag between and within sections; the order is the
+  places' order. Every change shows at once; no Apply, so no default mark outside the Reset step. Tooltips name only.
+- **Scale** is three card sizes (steps of the design sizes, text from the type scale, never a transform): an
+  exception to the guide's 1.1 by the user's word; ADR with the build.
+- **Where each card appears**: the row order gives each member a place; "Stands" puts the places across the top or in
+  a column at the left. Places, not pixels (see the question).
+- **Opens** from View › Group…, from "Group…" at the head of a frame's right-click menu (at that member; Follow /
+  Protect and FEAT.482's entries stay in the menu), from the "+N" chip, and from a bindable command with no shipped key.
+- **Frames.** `GroupFrames` draws the owner's arrangement only. Deleted: the size tiers (`FULL_MOST`, `COMPACT_MOST`,
+  `plan()`, `plan_for()`), the all-cards-or-all-roster switch (`cards_fit()`), `across` and the dead column path,
+  the pin menu. The window area (ADR 0235) reads `stands` and keeps clear of the cards as drawn.
+- Hiding is display only: heard calls, Save's pick and FEAT.483's offer read `GroupState`, not the view.
+
+## Acceptance
+
+- One window lists every member with Auto / Core / Small / Hidden, the two capacity numbers, the card size and where
+  the block stands; every change shows on the cards at once.
+- Never more cards than core places and never more shown than most shown; a joiner beyond capacity does not grow the
+  block, the "+N" chip counts them and the window lists them under NO PLACE.
+- A hand choice outlives a regroup (new ids, another joining order) and a restart; an automatic member never takes a
+  hand-chosen member's tier.
+- A member leaving the room or dying keeps tier and place.
+- The frame's right-click menu opens the same window at that member.
+- `GroupFrames` holds no rule of its own: the registry row's forbids are at zero; the old pin field is gone after the
+  first save.
+- With a group of 5 and of 12 at 1280x800 every window, the inventory too, stands in the window area and covers no
+  card.
+- Tests: `tests/group_view_smoke.gd`, `tests/group_frames_smoke.gd`, `tests/group_window_smoke.gd` as the design's
+  section 5 lists them; rules only, no pictures of a state.
+
+## Question for the user
+
+"Where each card appears": places set in the window, or dragging cards on the screen?
+Recommended: places. The order of the rows says which place each member takes, and "Stands" puts the places across the
+top or in a column at the left; windows stay clear of the cards and a joiner has a place without being asked. Dragging
+every card anywhere on the HUD and keeping its position is about twice the work (a position per person, joiners with
+none, windows dodging loose cards, other window sizes) and is not built unless the user says so.
+
+Decided by Fable meanwhile, the user may overturn: kept per profile (per character played), not for all the user's
+characters; a freed core place goes to the next automatic member; followers stay outside the window.
+
+## The user's answer on places (2026-12-03)
+
+Asked "Group cards: set places or free drag?", the user, exact words: "Mmmm, free drag would be nice too. Colours assigned. Visible on the minimap too."
+So: cards keep set places as the base and may also be dragged freely; every group member gets an assigned colour, used
+on the card and for the member's mark on the minimap (the minimap's group marks read the same colour from GroupView).
+
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: after the UI package lands (group_frames.gd, the window area): slice 1 of the design (the owner, the store, its smoke), then frames, window, drag and sizes
+Blockers / unverified: none

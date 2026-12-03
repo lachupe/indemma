@@ -259,10 +259,13 @@ func bind_room() -> void:
 			window.refresh_ground())
 	refresh_room_people()
 
+## The Ground list, made again from RoomContents' objects whenever they change: a listing, or a get or drop MUME
+## confirmed (RoomContents.apply_item_event(), FIX.845). Only a listing counts as the room looked at.
 func refresh_room_ground(_server_id: int, objects: Array) -> void:
-	_ground_ms = Time.get_ticks_msec()
-	_ground_move_ms = -1
-	_ground_dirty = false
+	if room_contents == null or not room_contents.from_event:
+		_ground_ms = Time.get_ticks_msec()
+		_ground_move_ms = -1
+		_ground_dirty = false
 	window.ground_items.clear()
 	if room_contents != null and room_contents.seen:
 		for object: Dictionary in FixedObjects.new().without(objects):
@@ -632,7 +635,9 @@ func close() -> void:
 	_refresh_due_ms = 0
 
 ## The doll's figure is the player's own body: the profile's model, or the race's first body for the class and sex
-## where the profile names none or it is no longer installed (as ProfilesController.apply_appearance()).
+## where the profile names none or it is no longer installed (as ProfilesController.apply_appearance()); with no
+## profile or race, a stand-in body (ProfileRaces.stand_in_body()), so the silhouette always stands behind the slots
+## (the user, 2026-12-03: "Can we restore the silhouette behind?").
 func show_body() -> void:
 	window.doll.set_body(body_model(ctx.session.profile() if ctx != null else {}))
 
@@ -640,12 +645,10 @@ func body_model(profile: Dictionary) -> String:
 	var model: String = str(profile.get("model", ""))
 	if not model.is_empty() and ResourceLoader.exists(model):
 		return model
-	if profile.is_empty():
-		return ""
 	if _races == null:
 		_races = ProfileRacesScript.new()
 	var bodies: PackedStringArray = _races.bodies(str(profile.get("race", "")), str(profile.get("class", "")), str(profile.get("sex", "")))
-	return bodies[0] if not bodies.is_empty() else ""
+	return bodies[0] if not bodies.is_empty() else _races.stand_in_body()
 
 func refresh_if_open() -> void:
 	if window.visible:
@@ -749,7 +752,7 @@ func command_for(source: Dictionary, target: Dictionary, preview: bool = false) 
 			return model.command_for(source, {"role": "inventory", "index": -1})
 		return model.command_for(source, target)
 	# A pickup goes at once by what the Ground list says (FIX.819: never waiting for a fresh room listing, which the
-	# window does not ask for in a fight); MUME's replies keep the list right (apply_ground_event()). Onto the figure,
+	# window does not ask for in a fight); MUME's replies keep the list right (RoomContents.apply_item_event()). Onto the figure,
 	# the get is the first step of the move (perform_all()), the wear, wield or hold its last.
 	if target.get("role") != "inventory" and not (confirmed_mode and target.get("role") == "equipment"):
 		return ""
@@ -763,7 +766,7 @@ func command_for(source: Dictionary, target: Dictionary, preview: bool = false) 
 
 ## What a command names the thing at `index` of the ground by: the room menu's rule (LootRows.plain_target(), FIX.29:
 ## with two corpses on the ground every Butcher went to the first), counted over the Ground list as MUME's replies
-## have left it (apply_ground_event()). "" where no word is sure. A stack of identical things is named by its first.
+## have left it (RoomContents.apply_item_event()). "" where no word is sure. A stack of identical things is named by its first.
 func ground_target(index: int) -> String:
 	if index < 0 or index >= window.ground_items.size():
 		return ""
@@ -1090,33 +1093,6 @@ func ground_item(source: Dictionary) -> Dictionary:
 	var index: int = int(source.get("index", -1))
 	return window.ground_items[index].duplicate(true) if index >= 0 and index < window.ground_items.size() else {}
 
-## MUME's reply to a get off the ground or a drop, applied to the Ground list at once (FIX.819), as the model applies
-## the carried list's: a thing picked up leaves it (one of a stack counts down), one dropped lies first, as MUME lists
-## the newest first. MMapper's targets are then left out, so that each row is named by its place in the list as it is
-## now (ground_target()); the next room listing has the last word.
-func apply_ground_event(event: Dictionary) -> bool:
-	var action: String = str(event.get("action", ""))
-	var name: String = str(event.get("item", "")) if event.get("item") != null else ""
-	var from: String = str(event.get("container", "")) if event.get("container") != null else ""
-	if name.is_empty() or not from.is_empty() or action not in ["get", "drop"]:
-		return false
-	if action == "get":
-		var at: int = model.find_in(window.ground_items, name)
-		if at < 0:
-			return false
-		var line: Dictionary = window.ground_items[at]
-		if int(line.get("count", 1)) > 1:
-			line["count"] = int(line.count) - 1
-		else:
-			window.ground_items.remove_at(at)
-	else:
-		window.ground_items.insert(0, {"name": name, "text": name, "count": 1, "object_name": name,
-			"pickup_keyword": classifier.keyword(name)})
-	for item: Dictionary in window.ground_items:
-		item.erase("target")
-	window.refresh_ground()
-	return true
-
 func reply_matches(event: Dictionary, expected: Dictionary) -> bool:
 	for reply: Dictionary in event.get("replies", []):
 		if str(reply.get("item", "")).to_lower() == str(expected.get("name", "")).to_lower():
@@ -1278,7 +1254,7 @@ func on_item_event(event: Dictionary) -> void:
 	if confirmed_mode and event.get("action") == "receive":
 		_received_item_pending = true
 		return
-	apply_ground_event(event)
+	# What lies here follows a get or a drop through RoomContents.apply_item_event() (FIX.845), which refills the list.
 	if str(event.get("action", "")) in ["get", "drop", "refused"]:
 		_ground_move_ms = -1
 	var ground_change: bool = event.get("action") == "drop" or (event.get("action") == "get" and str(event.get("container", "") if event.get("container") != null else "").is_empty())

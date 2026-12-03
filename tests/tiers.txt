@@ -146,6 +146,7 @@ weapon_assets_smoke fast
 weapons_smoke fast
 grip_hold_smoke fast
 attachment_teardown_smoke fast
+carried_light_smoke fast
 weather_smoke fast
 call_lightning_smoke fast
 xml_stream_smoke fast
@@ -256,7 +257,6 @@ action_cutover_smoke fast
 smart_panel_smoke fast
 armed_actions_smoke fast
 door_row_smoke fast
-inlay_door_smoke fast
 zigzag_ledge_smoke fast
 region_rock_smoke fast
 place_actions_smoke fast
@@ -296,6 +296,8 @@ relief_scale_smoke fast own
 quick_strip_smoke fast
 # What the transcript leaves out (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"): synthetic, no map.
 transcript_filter_smoke fast
+# MUME's viewer in the Transcript (FIX.847): synthetic, no map.
+viewed_texts_smoke fast
 quiet_read_smoke fast
 important_log_smoke fast
 line_assembly_smoke fast
@@ -476,7 +478,7 @@ hud_palette_smoke fast
 hud_top_band_smoke fast
 input_layer_smoke fast
 item_artwork_smoke fast
-key_combos_smoke fast
+key_presses_smoke fast
 last_teller_smoke fast
 ledge_rock_smoke fast
 lockpick_examine_smoke fast
@@ -640,12 +642,9 @@ elven_ways_smoke fast
 earth_bank_smoke fast
 wall_fade_same_smoke fast
 offline_doors_smoke fast
-door_leaf_dispatch_smoke fast
 door_rebake_smoke fast
 door_look_smoke fast
-face_cover_smoke map
 mouth_rule_smoke fast
-face_cover_made_up_smoke fast
 frame_land_made_up_smoke fast
 room_notes_smoke fast
 hand_lines_fresh_smoke map
@@ -740,10 +739,18 @@ sky_parity_smoke fast
 folk_sizes_smoke fast
 way_sides_smoke fast
 building_front_row_smoke fast
+way_object_rows_smoke map
 tt_language_smoke fast
 launcher_chunks_smoke fast
 course_heights_smoke fast
 link_quality_smoke fast
+plants_bed_smoke fast
+list_row_smoke fast
+tooltips_smoke fast
+avatar_state_smoke fast
 protocol_decoder_smoke fast own
 net_fuzz_smoke fast own
 ground_items_ground_smoke map
+fight_prompt_smoke fast
+room_panel_ground_smoke fast
+settings_sections_smoke fast

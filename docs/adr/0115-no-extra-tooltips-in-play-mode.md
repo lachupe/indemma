@@ -1,5 +1,5 @@
 # 0115 — No extra tooltips in play mode; explanations belong in the editor
-Status: accepted
+Status: accepted; superseded in part by 0226 (tooltips that name are allowed in play)
 Date: recorded 2026-09-24; exceptions 2026-10-01, 2026-10-06   Decided by: the user
 Tags: ui, hud
 

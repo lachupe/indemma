@@ -170,8 +170,39 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 					bank = LayoutLand.bank_side(layout, river)
 			var planned: Dictionary = GroundWays.plan(layout, id, far, RoomWays.hand_kind(catalogue, overlay, id, direction), laid, bank,
 				pair_words(catalogue, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far))
+			# FIX.795 step 3: two rooms of a cave shell side by side on two storeys: the branch "side passage" (side_passage()).
+			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, id, far)
+			var landing: float = NAN
+			if passing:
+				# The piece by the kind of the pair's lower id's end, so that both ends plan the one piece.
+				var pair_kind: String = kind if id == str(planned["lo"]) \
+					else str(RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction))["kind"])
+				var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
+				landing = passage_landing(layout, through)
+				passing = not is_nan(landing)
+				if passing:
+					planned = through
 			if not planned.is_empty():
 				anchor = GroundWays.anchor_for(layout, id, planned)
+				if passing:
+					anchor["branch"] = "side passage"
+					var upper: bool = layout.ground.stand_height(id) > layout.ground.stand_height(far)
+					# The stretch this room's storey opens: the whole way in the lower room's, from the landing on in the upper's.
+					anchor["passage"] = GroundWays.passage_ends(layout, id, planned, landing if upper else 0.0)
+					# The lower end draws the piece; the upper end draws its landing, the stretch its storey opens (a cave draws one
+					# storey at a time, Storeys.shown_storeys(), so the lower room's piece is never seen from the upper room), where
+					# that stretch is a step long at least.
+					if upper and (1.0 - landing) * float(planned["run"]) >= LANDING_LEAST:
+						anchor["landing"] = not bool(anchor.get("drawn_here", false))
+						anchor["drawn_here"] = true
+						anchor["landing_from"] = snappedf(landing, 0.001)
+						anchor["facing_way"] = "ground"
+					elif upper:
+						# Its storey's rock holds a room right by it (over the lower room): nothing of the way shows from here but its
+						# arrow, and the shell opens nothing on this storey.
+						anchor["drawn_here"] = false
+						anchor["facing_way"] = "arrow"
+						anchor.erase("passage")
 				if not deck.is_empty():
 					anchor["beside_deck"] = bank >= 0
 					anchor["beneath"] = bank < 0
@@ -368,6 +399,38 @@ static func shell_owns(catalogue: MapCatalogue, id: String) -> bool:
 		return shell_rooms.has(id)
 	var file: CaveShellFile = CaveShellFile.of(catalogue)
 	return file != null and file.owns(id)
+
+## Whether the way between `id` and `far` takes the branch "side passage" (FIX.795 step 3): both rooms are the cave shell's
+## (shell_owns()), in one frame, on two storeys, side by side (a way over the ground joins them, GroundWays.applies(); not one right over
+## the other, shell_stacked()). The rock between their storeys is opened along the way (GroundWays.passage(), bake/cave_shell).
+static func side_passage(catalogue: MapCatalogue, layout: MapLayout, id: String, far: String) -> bool:
+	if layout == null or far.is_empty() or not layout.rooms.has(id) or not layout.rooms.has(far):
+		return false
+	if layout.frame_of(id) != layout.frame_of(far) or layout.storey_of(id) == layout.storey_of(far):
+		return false
+	if shell_stacked(layout, id, far, "up" if layout.storey_of(far) > layout.storey_of(id) else "down"):
+		return false
+	return shell_owns(catalogue, id) and shell_owns(catalogue, far)
+
+## The shortest stretch of a side passage the upper room draws as its landing (units of run): less, it draws its arrow alone.
+const LANDING_LEAST: float = 1.0
+
+## Where a side passage's upper room's landing begins (GroundWays.passage() `way`; FIX.795 step 3): the share of the way from its foot
+## at which the upper room's storey opens it (GroundWays.passage_open(); 0 the whole way); NAN where the lower room's storey cannot open
+## the whole of it (a room under the upper room, beside the lower: the rock between is not free) or `way` is none: then the pair is no
+## side passage.
+static func passage_landing(layout: MapLayout, way: Dictionary) -> float:
+	if way.is_empty():
+		return NAN
+	var a: Vector3 = way["a"]
+	var b: Vector3 = way["b"]
+	var low: String = str(way["lo"]) if a.y <= b.y else str(way["hi"])
+	var high: String = str(way["hi"]) if low == str(way["lo"]) else str(way["lo"])
+	var foot: Vector3 = a if a.y <= b.y else b
+	var head: Vector3 = b if a.y <= b.y else a
+	if GroundWays.passage_open(layout, low, high, foot, head) < 1.0:
+		return NAN
+	return 1.0 - GroundWays.passage_open(layout, high, low, head, foot)
 
 ## Whether `far` stands right over (`direction` "up") or under ("down") `id` in a cave, one storey off in one cell, where a hand centred
 ## one of them between cells (a sized room, 118902 Lofty Cavern under 118904 Long Slope, s1130k): the other is in its cell where its

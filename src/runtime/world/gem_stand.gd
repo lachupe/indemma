@@ -128,7 +128,7 @@ static func old_spot(row: Dictionary, cell: Vector3i, id: String) -> Transform3D
 	return Transform3D(Basis(Vector3.UP, FRONT_YAW + deg_to_rad(float(row.get("turn", 0.0)))), at)
 
 ## FIX.604 (design section 3.4, step S7 early): hangs a leaf in each gate of gem `row`'s ring (PalisadeRing.gate_frames()) whose way comes from
-## room `view` and whose game exit has a door (PalisadeRing.gate_doors()): the ring gate's own leaf (FenceDoors.build_fence_doorway(), `ring`: the leaf a
+## room `view` and whose game exit has a door (PalisadeRing.gate_doors()): the ring gate's own leaf (GemRingGate.hang(): the leaf a
 ## palisade ring's gate hangs in a miniature, RoomDoors.GATE_HALF wide, which the ring's gate model is built to take), in the room's view so
 ## it turns with the room's door: hung shut, opened by the exit's state (DoorState), always outward (the user, 2026-11-19: Door.fixed); a
 ## hidden door is a gate anyone sees (DoorLook.SEEN_FAMILIES, FIX.512), shut until found and opened. An exit with no door hangs none: the
@@ -138,10 +138,10 @@ static func hang_gates(view: MapRoomView, catalogue: MapCatalogue, row: Dictiona
 	var hung: int = 0
 	for gate: Dictionary in PalisadeRing.gate_doors(catalogue, row, view.id):
 		var holder := Node3D.new()
-		holder.name = Door.GEM_GATE + str(gate["direction"])   # where RoomDoors.door_leaves() finds it: DoorState turns it
+		holder.name = Door.GEM_GATE + str(gate["direction"])   # where WayLid.door_leaves() finds it: DoorState turns it
 		holder.transform = spot_in(row, layout, view.id) * (gate["frame"] as Transform3D)   # the gem's frame as its carrier's holder stands it
 		view.add_child(holder)
-		FenceDoors.build_fence_doorway(view, holder, Transform3D.IDENTITY, Grid.SIDES.find(str(gate["direction"])), false, "palisade", true, true)
+		GemRingGate.hang(view, holder, Transform3D.IDENTITY)
 		for leaf: Node in holder.get_children():
 			if Door.of(leaf) != null:
 				Door.of(leaf).fixed = true

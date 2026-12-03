@@ -198,7 +198,7 @@ func any_open() -> bool:
 
 ## For the explorer's keypad: whether a search field here is being typed in.
 func typing() -> bool:
-	for field: LineEdit in [shop.search, shop.narrow, trophies.search]:
+	for field: LineEdit in [shop.narrow, trophies.search]:
 		if field.is_visible_in_tree() and field.has_focus():
 			return true
 	return false

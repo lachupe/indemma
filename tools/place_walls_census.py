@@ -755,15 +755,6 @@ def natural_front(e, rid, side, entrances, near):
 NATURAL_MESHES = ("thicket", "tree", "tuft", "reed", "stone", "rock", "bush", "shrub", "boulder")
 
 
-def secret_whole(e, room, entrances):
-    """Whether way `e` is a secret whose course runs whole over it at `room`'s face (D4, FIX.512: side_frame.runs_whole(), no entrance row): a
-    hidden way whose leaf is no built door (a thicket, a slab of the wall), closed until found by design."""
-    disc = e.get("discovery") or {}
-    k = "a" if e.get("a") == room else "b"
-    secret = bool(disc.get("secret_" + k, disc.get("secret"))) or bool((e.get("door") or {}).get("secret"))
-    return secret and row_of(e, room, entrances) is None
-
-
 def twin_piece(p, rid, rect, rect_of):
     """Whether piece `p` is another room's side standing on room `rid`'s rectangle `rect`: a face of its key that is not `rid` drawn over it
     (rect_of(): their rectangles overlap by more than a sliver), so the layout draws two rooms on one place (the census's `twin`: a fault of the
@@ -849,8 +840,6 @@ def sides_checks(mini, by_face, entrances, index, frame_ix, rect_of=None, named=
                           and on_walk(along(line, p.x, p.y)[0], p, lo, hi, ws)]
                 if across:
                     held = sorted({named[k] for k in {p.key for p in across} | {e["key"]} if k in named})
-                    if not held and secret_whole(e, rid, entrances):
-                        held = ["secret"]
                     if not held and landing_face(e, rid):
                         held = ["landing"]
                     other = e.get("b") if e.get("a") == rid else e.get("a")

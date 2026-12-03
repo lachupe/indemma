@@ -2,7 +2,7 @@ class_name InputController
 extends RefCounted
 
 # Where the keys and the mouse go in the explorer (src/runtime/app/map_explorer.gd): the keys read ahead of the GUI (the
-# movement pad, Tab, Space), every other key's bound command run (InputBindings, CommandRunner.run_bound(); FEAT.365),
+# contexts over play, the global keys, the movement pad), every other key's bound command run (InputBindings, CommandRunner.run_bound(); FEAT.365),
 # the built-ins that need the camera and the windows (#walk, #ghost, #view, #turn, #window, #target ...), Escape's order, the
 # clicks on the world -- a target picked, an escape that way --, the keys on an open menu, and the help text that
 # lists them. Moved out of the explorer as it was (docs/current/architecture.md, "Split files"), with the state only it keeps,
@@ -38,12 +38,14 @@ func _init(explorer_ports: Contexts) -> void:
 ## user, 2026-09-30: the right button to look around was a bad idea; holding Ctrl is an idea, 9.11).
 var _right_hold: bool = false
 
-## Space is down, and whether a click came while it was: its binding (shipped: flee) runs when the key is let go;
-## a hold with a click on a room escapes that way instead, and the binding does not run (the user, 2026-10-01).
-var _flee_held: bool = false
-var _flee_clicked: bool = false
-var _flee_key: Key = KEY_NONE
-var _flee_command: String = ""
+## A held key aims (`#aim`, shipped `hold:Space=#aim flee`), and whether a click came while it was: let go, its command
+## (flee) runs; a hold with a click on a room escapes that way instead, and the command does not run (the user,
+## 2026-10-01). A hold cut off (the window lost the keyboard) flees nobody.
+var _aiming: bool = false
+var _aim_clicked: bool = false
+
+## When each key's command runs and the one release each press gets (FEAT.478): every key event goes through it.
+var presses := KeyPresses.new()
 
 ## The word of the door row's current door (DoorRow, the door the player picked or the room's first: one current
 ## door for the keys and the buttons alike), for the followers' order row: its name or MUME's own word for any door,
@@ -87,26 +89,11 @@ func pickers_open() -> bool:
 	return map_picker.visible or overlay_picker.visible or save_picker.visible
 
 func _input(event: InputEvent) -> void:
-	# Letting go of Alt brings a ghost home. Read here, ahead of everything, because the release
-	# can land on any control, and a ghost left out would keep the view away from the body.
+	# Every release is read here, ahead of everything: it can land on any control, and a held key's release (Alt's
+	# ghost home, Space's flee, a combo) must never be lost (KeyPresses, HeldKeys).
 	var released := event as InputEventKey
 	if released != null and not released.pressed:
-		# A two-key combo, or a Shift+key that starts one, acts once its keys are up (FEAT.45, KeyCombos).
-		var combo: Dictionary = commands.combos.release(released)
-		if combo.has("command"):
-			commands.run(str(combo["command"]))
-		elif combo.has("single"):
-			var single_key: InputEventKey = combo["single"]
-			var single: String = bindings().command_for(InputBindings.PLAY, single_key)
-			if not single.is_empty():
-				commands.run_bound(single)
-		if released.keycode == KEY_ALT:
-			navigator.end_peek()
-		elif _flee_held and released.keycode == _flee_key:
-			# Space let go: a tap runs its binding (flee); a hold that was used for a click has done its work.
-			_flee_held = false
-			if not _flee_clicked:
-				commands.run_bound(_flee_command)
+		run_presses(presses_of().release(released))
 		return
 	# A mouse press on the view that a Binding of the play context names (TODO 9.7): "Left on mob", "Mouse 4" ...,
 	# ahead of the view's own handling; one no Binding names goes on to it (the camera, the room menu).
@@ -119,61 +106,97 @@ func _input(event: InputEvent) -> void:
 		if not pickers_open() and commands.mouse(press):
 			ports.ui.viewport().set_input_as_handled()
 		return
-	# Runs ahead of the GUI, which is the only place a key can be taken away from a text
-	# field. The keypad is read by physical position so that it means the same with Num Lock
-	# off, and it keeps moving the character while the command line is being typed into: in
-	# a MUD the hands stay on the command line and the keypad is the movement pad, so the
-	# field never sees these keys. The search field is the exception -- a room id is typed
-	# there, keypad digits included. Tab does nothing, whatever has focus: left to the engine it
-	# would move focus to the next control and take the caret out of the command line. Modal file
-	# pickers keep everything. Which keys are the pad's is the resolver's word (InputBindings.pad_command()):
-	# the keypad chords the play context binds, each with exactly its modifiers.
+	# Runs ahead of the GUI, which is the only place a key can be taken away from a text field: the contexts over
+	# play (the top-most dialog's, the field typed into's), the global keys, which work while a field is typed into,
+	# and the movement pad. The keypad is read by physical position so that it means the same with Num Lock off, and it
+	# keeps moving the character while the command line is being typed into: in a MUD the hands stay on the command line
+	# and the keypad is the movement pad, so the field never sees these keys. The search field is the exception -- a
+	# room id is typed there, keypad digits included. Modal file pickers keep everything. Which keys are the pad's is
+	# the resolver's word (InputBindings.pad_command()): the keypad chords the play context binds.
 	if not event is InputEventKey or not event.is_pressed(): return
 	if pickers_open(): return
 	var key: InputEventKey = event
-	# Held, the dismissal key closes one window, not one a repeat (it would leave the command line next).
-	if event.is_echo():
-		if key.keycode == KEY_ESCAPE:
+	# A repeat never runs; one of a key held here is swallowed (held, Escape closes one window, not one a repeat).
+	if key.is_echo():
+		if presses_of().held.of_key(key) != null:
 			ports.ui.viewport().set_input_as_handled()
 		return
-	# The Locked fallback (CONTEXT.md): never a Binding's, always the keys and aliases window.
-	if key.keycode == KEY_ESCAPE and key.ctrl_pressed and key.shift_pressed and not key.alt_pressed:
-		commands.open_dialog()
-		ports.ui.viewport().set_input_as_handled()
-		return
-	# The Input contexts over play, top-most first: the top-most open dialog, then a text field typed into. Escape is
-	# #dismiss in one and #leave in the other (data/profiles/default/bindings.txt); whatever else they bind runs here.
-	if commands.context_key(key):
-		ports.ui.viewport().set_input_as_handled()
-		return
-	# The global context's keys work while a field is typed into.
-	var global: String = bindings().global_command(key)
-	if not global.is_empty():
-		commands.run_bound(global)
-		ports.ui.viewport().set_input_as_handled()
-		return
+	for context: String in commands.input_contexts() + [InputBindings.GLOBAL]:
+		if press_in(key, context):
+			return
 	var pad: String = bindings().pad_command(key)
-	# While the profile screen is open the movement pad acts on nothing, and its digits are no
-	# part of a MUME name.
+	# While the profile screen is open the movement pad acts on nothing, and its digits are no part of a MUME name.
 	if ports.ui.profile_open() and not pad.is_empty():
-		ports.ui.viewport().set_input_as_handled()
-		return
-	if key.keycode == KEY_TAB:
-		# Never the engine's: left to it, Tab would move focus to the next control and take the caret
-		# out of the command line. In the line a plain Tab completes the word being typed; anywhere
-		# else, and with Shift or Ctrl anywhere, it runs its binding: the next target, the one
-		# before, the next ally (the user, 2026-10-01).
-		if ports.ui.console.is_typing() and not modified(key) and not key.shift_pressed:
-			ports.ui.console.complete()
-		else:
-			commands.run_bound(bindings().command_for(InputBindings.PLAY, key))
 		ports.ui.viewport().set_input_as_handled()
 		return
 	# The editor's fields take numbers, keypad digits included, as the search field does.
 	if editing_field(): return
-	if not pad.is_empty():
-		commands.run_bound(pad)
+	if bindings().on_pad(key):
+		press_in(key, InputBindings.PLAY)
+
+## A key press in one context through KeyPresses: what it runs run, and true when the context took it (the GUI then
+## never sees it). `guarded`: a play key off the pad, whose press waits while a window shades the world (may_press()).
+func press_in(key: InputEventKey, context: String, guarded: bool = false) -> bool:
+	var result: Dictionary = presses_of().press(key, context, keyboard_owner())
+	var runs: Array = result["run"]
+	for entry: Dictionary in runs:
+		if guarded and entry["hold"] != null and not may_press(str(entry["command"]), key):
+			continue
+		run_one(entry)
+	var taken: bool = result["taken"] == true
+	if taken:
 		ports.ui.viewport().set_input_as_handled()
+	return taken
+
+## Runs what KeyPresses said, in order.
+func run_presses(runs: Array[Dictionary]) -> void:
+	for entry: Dictionary in runs:
+		run_one(entry)
+
+## One command of a key, with its Hold as the running binding's (CommandRunner.holding: `#aim`, `#hints` read it).
+func run_one(entry: Dictionary) -> void:
+	commands.holding = entry["hold"]
+	commands.run_bound(str(entry["command"]))
+	commands.holding = null
+
+## KeyPresses with the one resolver.
+func presses_of() -> KeyPresses:
+	presses.bindings = bindings()
+	return presses
+
+## Who has the keyboard: the top-most dialog and the text field with the caret, as one word. A change while keys are
+## held ends them (watch_holds()).
+func keyboard_owner() -> String:
+	var top: Control = DialogStack.top(ports.ui.viewport().get_tree())
+	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
+	var field: bool = focused is LineEdit or focused is TextEdit
+	return "%d/%d" % [top.get_instance_id() if top != null else 0, focused.get_instance_id() if field else 0]
+
+## Every held key let go as cancelled (FEAT.478): the window lost the keyboard, the link went down. Each Hold's end
+## runs once, told it was cut off; `release:` bindings run (Alt's: the ghost home); nothing collected fires.
+func cancel_holds() -> void:
+	run_presses(presses_of().cancel())
+
+## Once a frame while a key is held: a dialog or a text field that took the keyboard since ends every hold.
+func watch_holds() -> void:
+	if presses.held.is_empty() or ports.ui.hud == null:
+		return
+	if keyboard_owner() != presses.owner:
+		cancel_holds()
+
+## #aim COMMAND, from a held key: while it is down a left click escapes towards the room clicked; at its end COMMAND
+## runs, unless a click came or the hold was cut off. Says what was wrong, "" when it aims.
+func aim(args: String, hold: HeldKeys.Hold) -> String:
+	if hold == null:
+		return "bind it to a held key (hold:Space=#aim flee)"
+	_aiming = true
+	_aim_clicked = false
+	var command: String = args.strip_edges()
+	hold.on_end(func(ended: HeldKeys.Hold) -> void:
+		_aiming = false
+		if not ended.cancelled and not _aim_clicked and not command.is_empty():
+			commands.run_bound(command))
+	return ""
 
 ## The one resolver of keys and clicks (the HUD's).
 func bindings() -> InputBindings:
@@ -332,7 +355,7 @@ func rescue(worst: bool) -> void:
 ## Space held and a left click at a point of the window: escape towards the room under it. Looking out
 ## of the eyes with the pointer taken there is no point to click, and the way the eyes face is meant.
 func escape_click(point: Vector2) -> void:
-	_flee_clicked = true
+	_aim_clicked = true
 	if ports.body.look.looking and not ports.body.first_person():
 		# Third person with the pointer held: towards the room in the middle of the screen, where the crosshair is.
 		escape_towards(room_menu.room_at_screen(ports.ui.viewport().get_visible_rect().get_center()))
@@ -346,7 +369,7 @@ func escape_click(point: Vector2) -> void:
 ## `escape` for the character's own room, `escape <direction>` for another: the direction of the exit
 ## that leads there, or for a room that is no neighbour the compass direction it lies in.
 func escape_towards(picked: String) -> void:
-	_flee_clicked = true
+	_aim_clicked = true
 	var here: String = ports.body_view.body_room if not ports.body_view.body_room.is_empty() else ports.body_view.current
 	if picked.is_empty() or here.is_empty():
 		ports.ui.flash("No room there to escape towards.")
@@ -386,8 +409,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			ports.ui.viewport().set_input_as_handled()
 		return
 	if not button.pressed: return
-	# Space held: the click is where to escape to, not whom to pick.
-	if _flee_held and button.button_index == MOUSE_BUTTON_LEFT:
+	# A key aiming (Space held): the click is where to escape to, not whom to pick.
+	if _aiming and button.button_index == MOUSE_BUTTON_LEFT:
 		ports.ui.viewport().gui_release_focus()
 		escape_click(button.position)
 		ports.ui.viewport().set_input_as_handled()
@@ -443,9 +466,9 @@ func row_clicked(kind: StringName, key: Variant) -> void:
 		var thing: int = key
 		thing_card.click_thing(thing)
 
-## Whether Space is held: a click then says where to escape to, and opens no card (ThingCard.held).
+## Whether a key aims (Space held): a click then says where to escape to, and opens no card (ThingCard.held).
 func flee_held() -> bool:
-	return _flee_held
+	return _aiming
 
 static func modified(key: InputEventKey) -> bool:
 	return key.ctrl_pressed or key.alt_pressed or key.meta_pressed
@@ -477,32 +500,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if ports.ui.profile_open(): return
 	if not event is InputEventKey or not event.is_pressed() or event.is_echo(): return
 	var key: InputEventKey = event
-	# Which command a key is, is the resolver's word (InputBindings, FEAT.365): no key code is compared here. The
-	# movement pad is not repeated: _input claims it by physical position ahead of the GUI, which is the one reading
-	# that survives Num Lock, and what it left alone (a field being typed into) is not a step.
+	# Which command a key is, and when it runs, is the resolver's and KeyPresses' word (FEAT.365, FEAT.478): no key
+	# code is compared here. The movement pad is not repeated: _input claims it by physical position ahead of the GUI,
+	# which is the one reading that survives Num Lock, and what it left alone (a field being typed into) is not a step.
 	if bindings().on_pad(key): return
-	# A Shift+key that starts a two-key combo waits for its release (FEAT.45); the plain letters never wait.
-	if commands.combos.press(key):
-		ports.ui.viewport().set_input_as_handled()
-		return
 	# This handler only runs for events the GUI did not consume, so a field that is taking a keystroke has already
 	# stopped it from arriving. Function keys and Ctrl chords a field refuses reach here even while the command line
 	# is being typed into.
-	var command: String = bindings().command_for(InputBindings.PLAY, key)
-	if command.is_empty():
-		return
-	if key.keycode == KEY_SPACE and not modified(key) and not key.shift_pressed:
-		# Space: nothing yet. Letting go runs its binding (_input), unless a click came first (escape_click()).
-		_flee_held = true
-		_flee_clicked = false
-		_flee_key = key.keycode
-		_flee_command = command
-		ports.ui.viewport().set_input_as_handled()
-		return
-	if not may_press(command, key):
-		return
-	commands.run_bound(command)
-	ports.ui.viewport().set_input_as_handled()
+	press_in(key, InputBindings.PLAY, true)
 
 ## The groups whose keys always answer: moving, the camera and the windows. The others (a game line, the fight's
 ## cells and targets) wait while a window shades the world, and a key that would type a character waits while a

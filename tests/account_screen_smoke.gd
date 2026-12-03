@@ -19,6 +19,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/account_screen_smoke.gd
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
+const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
 
 const CHARS: Dictionary = {"account": "dmitry", "chars": [
 	{"name": "Porien", "lvl": "Mc", "logon": "8 days", "playing": false, "area": "Valinor", "rent": "free", "delete": "never"},
@@ -74,14 +75,15 @@ func pager(screen: Control, rows: VBoxContainer) -> void:
 	var races: PackedStringArray = []
 	for character: String in ["Agronom", "Lator", "Burunduk", "Kolbasjenish"]:
 		screen.call("select", character)
-		races.append(str((screen.get("details_line") as Label).text))
+		races.append(str(screen.call("details_text")))
 	var said: String = " | ".join(races)
 	check(said.contains("Man · Dúnadan") and said.contains("Half-elf") and said.contains("Troll · Cave") and said.contains("Black Númenórean"),
 		"the selection gives the race with its subrace, and the half-elf's race: %s" % said.left(400))
 	screen.call("select", "")
 	var scroll: ScrollContainer = screen.get("rows_scroll")
-	check(scroll.custom_minimum_size.y < 20 * 30.0 and scroll.custom_minimum_size.y >= 10 * 30.0,
-		"the rows scroll where they are more than the window holds: %s" % scroll.custom_minimum_size.y)
+	check(scroll.is_in_group(HudStyle.SCROLL_BODY_GROUP) and scroll.custom_minimum_size.y <= 20 * (HudStyle.LIST_ROW + HudStyle.GAP_LIST_ROW)
+		and screen.get_global_rect().end.y <= root.get_visible_rect().size.y,
+		"the rows scroll in the window's body, the window on the screen: %s" % scroll.custom_minimum_size.y)
 	more_button.pressed.emit()
 	check(link.sent.size() == before + 1 and more_button.disabled, "More sends nothing more while the rest is on its way")
 	link.feed([["MMapper.Account.Chars", long_list(24, false)]])
@@ -155,7 +157,7 @@ func run() -> void:
 	await settle()
 	check(screen.visible and not (screen.get("row_panels") as Dictionary).is_empty()
 		and not (screen.get("play_selected") as Button).visible and not (screen.get("create_button") as Button).visible
-		and not (screen.get("sort_row") as Control).visible and (screen.get("refresh_account") as Button).visible
+		and not (screen.get("order_menu") as Control).visible and (screen.get("refresh_account") as Button).visible
 		and (screen.get("viewing_line") as Control).visible, "in the game: the rows read only, Refresh and the rent line, no Play, sorts or Create")
 	check(str((screen.get("viewing_line") as Label).text).begins_with("Gjurza is in the game: this list only shows"),
 		"it names the character in the game and why it only shows (FEAT.436): %s" % (screen.get("viewing_line") as Label).text)
@@ -182,6 +184,19 @@ func run() -> void:
 	await settle()
 	check(sent_count("list") == 1, "and not again when the state repeats")
 
+	# -- "retired" is MUME's own word in its Delete column, a rent state of a character that still plays (the live list
+	# of 2026-12-03: every character read it); "13 days" is the time until MUME deletes an idle character. A mixed list --
+	var mixed: Array[Dictionary] = [{"name": "Never", "delete": "never"}, {"name": "Gone", "delete": "retired"},
+		{"name": "Idle", "delete": "13 days"}, {"name": "Months", "delete": "11 mths"}, {"name": "Blank"},
+		{"name": "Playing", "delete": "retired", "playing": true}, {"name": "Upper", "delete": " Retired "}]
+	var marked: Array = mixed.filter(func(entry: Dictionary) -> bool: return AccountScreenScript.retired(entry)) \
+		.map(func(entry: Dictionary) -> String: return str(entry["name"]))
+	check(marked == ["Gone", "Upper"], "only MUME's \"retired\" reads retired, never a time or a character in the game: %s" % [marked])
+	check(AccountScreenScript.deletion(mixed[2]) == "13 days" and AccountScreenScript.deletion(mixed[0]).is_empty()
+		and AccountScreenScript.deletion(mixed[1]).is_empty(), "a time in the Delete column is when MUME deletes the idle character")
+	check(AccountScreenScript.delete_words(mixed[2]) == "in 13 days" and AccountScreenScript.delete_words(mixed[1]) == "retired"
+		and AccountScreenScript.delete_words(mixed[4]) == "—", "the pane says MUME's Delete column as MUME does")
+
 	# -- The rows --
 	link.feed([["MMapper.Account.Chars", CHARS]])
 	await settle()
@@ -191,30 +206,38 @@ func run() -> void:
 	for label: Node in rows.find_children("*", "Label", true, false):
 		texts.append((label as Label).text)
 	var all: String = " | ".join(texts)
-	# FEAT.436: name, level and availability in the list; the rest on the selection panel.
-	check(all.contains("Azazello") and all.contains("100") and all.contains("ready") and not all.contains("DolGldr"),
-		"Azazello's row: name, level, availability: %s" % all)
-	check(all.contains("Warrior 40") and all.contains("Gjurza ●") and all.contains("in the game"),
-		"Gjurza's class and level, marked in the game")
+	# FIX.817: name, class and level, race, last on and status in the list; where, rent and profile in the pane.
+	check(all.contains("Azazello") and all.contains("100") and all.contains("7 mo") and all.contains("retired") and not all.contains("DolGldr"),
+		"Azazello's row: name, level, last on, retired: %s" % all)
+	check(all.contains("Warrior 40") and all.contains("● in the game") and all.contains("Orc"),
+		"Gjurza's class and level and race, marked in the game")
+	var order: Array = (screen.get("row_panels") as Dictionary).keys()
+	check(order == ["Porien", "Azazello", "Gjurza"] and ((screen.get("row_panels") as Dictionary)["Azazello"] as ListRow).state != &"text_dim",
+		"MUME's order kept, its \"retired\" neither sorted last nor dimmed (a rent state, 2026-12-03): %s" % [order])
+	for row: Node in rows.get_children():
+		check(row is ListRow and (row as Control).custom_minimum_size.y == HudStyle.LIST_ROW, "every row is a ListRow at the list's height")
 	check(all.contains("Porien") and all.contains("Mc"), "Porien's row keeps MUME's own Lvl letters")
-	check(str((screen.get("account_label") as Label).text).contains("dmitry"), "the account's name is shown")
+	check(str((screen.get("account_label") as Label).text).contains("dmitry"), "the account's name is shown in the head")
 	var play: Button = screen.get("play_selected")
 	screen.call("select", "Gjurza")
 	check(play.disabled and play.text == "Play Gjurza", "the playing character's Play is off")
 	screen.call("select", "Azazello")
-	var details: String = (screen.get("details_line") as Label).text
-	check(not play.disabled and play.text == "Play Azazello" and details.contains("Orc") and details.contains("DolGldr")
-		and details.contains("7 mths") and details.contains("retired"),
-		"the others' on, one Play naming it, and the selection panel has race, area, logon, delete: %s" % details)
+	var details: String = str(screen.call("details_text"))
+	check(not play.disabled and play.text == "Play Azazello" and details.contains("Orc") and details.contains("Where: DolGldr")
+		and details.contains("Last on: 7 mths") and details.contains("Delete: retired"),
+		"the others' on, one Play naming it, and the details pane has race, where, last on, retired: %s" % details)
+	var pane: Control = screen.get("details_pane")
+	var listed: Control = rows.get_parent().get_parent()
+	check(pane.get_global_rect().position.x >= listed.get_global_rect().end.x,
+		"the details pane stands right of the list (A1): %s, the list %s" % [pane.get_global_rect(), listed.get_global_rect()])
 	var foot: Node = play.get_parent()
-	check(foot.get_children().filter(func(child: Node) -> bool: return child is Button and (child as Button).visible).size() == 1,
-		"one foot action at the menu: Play [name]")
-	var sort_row: HBoxContainer = screen.get("sort_row")
-	var level_sort: Button = sort_row.get_node_or_null("Sort_level")
-	check(level_sort != null, "a button per sort the menu names")
-	if level_sort != null:
-		level_sort.pressed.emit()
-		check(link.sent.back() == "list level", "a sort sends `list level`: %s" % [link.sent])
+	check(play == foot.get_children().filter(func(child: Node) -> bool: return child is Button and (child as Button).visible).back()
+		and (screen.get("create_button") as Button).get_parent() == foot, "the foot: Create character… apart, Play [name] rightmost")
+	var head: ListRow.Head = screen.get("list_head")
+	check(head.columns.any(func(column: Dictionary) -> bool: return column.get("sort_key") == &"level"),
+		"the column heads sort where the menu names the sort (A4)")
+	head.sort.emit(&"level")
+	check(link.sent.back() == "list level", "a column head sends `list level`: %s" % [link.sent])
 
 	# -- Play --
 	play.pressed.emit()
@@ -232,7 +255,7 @@ func run() -> void:
 		and str(screen.get("selected")) == "Azazello",
 		"a wait reply stands beside the selection, for the character played: %s" % restriction.text)
 	all = " | ".join(PackedStringArray(rows.find_children("*", "Label", true, false).map(func(label: Node) -> String: return (label as Label).text)))
-	check(all.contains("wait 6 min"), "and its availability says so: %s" % all)
+	check(all.contains("wait 6 min"), "and its status says so: %s" % all)
 	# FIX.776 A2: the wait counts down and goes when it has passed.
 	var start_ms: int = int((screen.get("clock_ms") as Callable).call())
 	screen.set("clock_ms", func() -> int: return start_ms + 300 * 1000)

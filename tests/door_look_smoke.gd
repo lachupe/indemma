@@ -220,7 +220,7 @@ func run() -> void:
 		and DoorLook.door_named("flimsydoor", ["flimsydoor", "boards"], false) == "flimsydoor",
 		"the leaf's name unless it says nothing where the other does; never a name of a piece of wall")
 
-	# A way into a place (PlaceFronts.look_of(), CaveMouth.leaf_of(), the bake's ramp).
+	# A way into a place (PlaceFronts.look_of(), DressedMouth.leaf_of(), the bake's ramp).
 	var hollow: Dictionary = DoorLook.portal_of({"words": "at the base of a large tree . a hollow in the old tree", "open": true, "front": true})
 	check(str(hollow["front"]) == "hollow" and str(hollow["leaf"]).is_empty() and not bool(hollow["ramp"]), "a hollow in a tree, no door, no ramp")
 	check(str(DoorLook.portal_of({"words": "a gap in the hedge", "front": true})["front"]) == "gap", "a gap in a hedge")

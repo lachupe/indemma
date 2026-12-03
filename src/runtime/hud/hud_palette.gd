@@ -17,8 +17,8 @@ extends RefCounted
 # apply() ends with NOTIFICATION_THEME_CHANGED sent down the whole tree, because Godot's own notice of a changed
 # theme stops at CanvasLayers.
 #
-# Hud owns the one instance (Hud.palette); features reach it through Contexts.ui.palette. Kept in map-loader.json
-# with the client's other look settings (map_explorer.gd saved_settings(), "palette": to_settings()): the preset's
+# Hud owns the one instance (Hud.palette); features reach it through Contexts.ui.palette. Kept in the user settings
+# with the client's other look settings (the HUD's section of the settings store, Hud.settings(): "palette": to_settings()): the preset's
 # name and the overridden tokens as html strings. The palette changes nothing of a profile or of what commands do.
 
 signal changed
@@ -110,7 +110,7 @@ func reset() -> void:
 	overrides.clear()
 	_rebuild()
 
-## What map-loader.json keeps: the preset and the overrides as html strings.
+## What the user settings keep: the preset and the overrides as html strings.
 func to_settings() -> Dictionary:
 	var kept: Dictionary = {}
 	for token: StringName in overrides:
@@ -144,7 +144,7 @@ func _rebuild() -> void:
 ## is held while its fifty-odd colours and boxes are written and given once at the end. Each write used to be a change
 ## of its own, and every control in the window answers a change of the project theme: the start's first apply took 26 s
 ## of the 30 the user waited on the boot splash (2026-10-10, "Starting screen took like half a minute without any
-## progress"; measured headless, restore_hud()'s from_settings()).
+## progress"; measured headless, Hud.restore_settings()'s from_settings()).
 func write_theme(theme: Theme) -> void:
 	if theme == null:
 		return
@@ -177,6 +177,12 @@ func _write_theme(theme: Theme) -> void:
 			box = HudStyle.soft_panel(Color.BLACK, HudStyle.ROUND, 7.0, 1.0)
 			theme.set_stylebox(pair[0], BUTTON_VARIATION, box)
 		box.bg_color = colour(pair[1])
+		# The one highlight (guide 5.1): a 1 px `focus` edge under the pointer and while pressed, none at rest.
+		var lit: bool = pair[0] in [&"hover", &"pressed", &"hover_pressed"]
+		box.border_color = colour(&"focus")
+		box.set_border_width_all(1 if lit else 0)
+	theme.set_color(&"font_pressed_color", BUTTON_VARIATION, colour(&"title"))
+	theme.set_color(&"font_hover_pressed_color", BUTTON_VARIATION, colour(&"title"))
 	if not theme.has_stylebox(&"focus", BUTTON_VARIATION):
 		theme.set_stylebox(&"focus", BUTTON_VARIATION, StyleBoxEmpty.new())
 	# Every plain tooltip: small words on the dense ground, not Godot's large default (the room details window's
@@ -185,13 +191,16 @@ func _write_theme(theme: Theme) -> void:
 	theme.set_color(&"font_color", &"TooltipLabel", colour(&"text"))
 	var tip := theme.get_stylebox(&"panel", &"TooltipPanel") as StyleBoxFlat \
 		if theme.has_stylebox(&"panel", &"TooltipPanel") else null
+	# The one tooltip look (guide 7.1): `surface_window` ground, 1 px `outline`, radius 4, padding 8 x 4.
 	if tip == null:
-		tip = HudStyle.panel(Color.BLACK, 6.0, true)
-		tip.content_margin_left = 9.0
-		tip.content_margin_right = 9.0
+		tip = HudStyle.panel(Color.BLACK, 4.0, true)
 		theme.set_stylebox(&"panel", &"TooltipPanel", tip)
-	tip.bg_color = colour(&"map_ground")
-	tip.border_color = HudStyle.EDGE
+	tip.content_margin_left = 8.0
+	tip.content_margin_right = 8.0
+	tip.content_margin_top = 4.0
+	tip.content_margin_bottom = 4.0
+	tip.bg_color = colour(&"surface_window")
+	tip.border_color = colour(&"outline")
 	_write_base_controls(theme)
 
 ## The control types every window is made of, so that no Godot default grey shows (FEAT.233,
@@ -213,10 +222,12 @@ func _write_base_controls(theme: Theme) -> void:
 	var accent: Color = colour(&"accent")
 	var outline: Color = colour(&"outline")
 	var window: Color = colour(&"surface_window")
-	# Buttons: the HudButton grounds with an edge; a pressed toggle has an accent edge and title words.
+	# Buttons, one state table for every kind (docs/current/ui-style.md 5.1; ADR 0227, F3): rest a plain ground; hover
+	# the brass highlight, `button_hover` ground + 1 px `focus` edge + `focus` words; pressed and on (a toggle, a tab) the
+	# pressed ground with an `accent` edge and `title` words, the edge `focus` again under the pointer.
 	for type: StringName in [&"Button", &"MenuButton", &"OptionButton"]:
 		_box(theme, &"normal", type, colour(&"button"), Color.TRANSPARENT, 0, 4, 8.0, 3.0)
-		_box(theme, &"hover", type, colour(&"button_hover"), Color.TRANSPARENT, 0, 4, 8.0, 3.0)
+		_box(theme, &"hover", type, colour(&"button_hover"), focus, 1, 4, 8.0, 3.0)
 		_box(theme, &"pressed", type, colour(&"button_pressed"), accent, 1, 4, 8.0, 3.0)
 		_box(theme, &"hover_pressed", type, colour(&"button_pressed"), focus, 1, 4, 8.0, 3.0)
 		_box(theme, &"disabled", type, Color(colour(&"button"), colour(&"button").a * 0.5), Color.TRANSPARENT, 0, 4, 8.0, 3.0)
@@ -232,7 +243,11 @@ func _write_base_controls(theme: Theme) -> void:
 	# docs/current/ui-style.md, its button order); both are plain Buttons otherwise.
 	theme.set_type_variation(PRIMARY_VARIATION, &"Button")
 	_box(theme, &"normal", PRIMARY_VARIATION, colour(&"button"), focus, 1, 4, 8.0, 3.0)
-	_box(theme, &"hover", PRIMARY_VARIATION, colour(&"button_hover"), focus, 1, 4, 8.0, 3.0)
+	# Its hover brightens the standing edge to `title`, so the highlight still shows on it (guide 5.1).
+	_box(theme, &"hover", PRIMARY_VARIATION, colour(&"button_hover"), title, 1, 4, 8.0, 3.0)
+	# The default mark (ADR 0227, amended by the user 2026-12-03): a disabled default keeps its edge at half strength,
+	# so the dialog's default still reads while it waits for its input.
+	_box(theme, &"disabled", PRIMARY_VARIATION, Color(colour(&"button"), colour(&"button").a * 0.5), Color(focus, focus.a * 0.5), 1, 4, 8.0, 3.0)
 	theme.set_type_variation(DANGER_VARIATION, &"Button")
 	var danger: Color = colour(&"danger")
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -300,11 +315,12 @@ func _write_base_controls(theme: Theme) -> void:
 	for type: StringName in [&"Tree", &"ItemList"]:
 		theme.set_stylebox(&"panel", type, StyleBoxEmpty.new())
 		theme.set_stylebox(&"focus", type, StyleBoxEmpty.new())
-		_box(theme, &"selected", type, Color(accent, 0.30), Color.TRANSPARENT, 0, 2, 0.0, 0.0)
-		_box(theme, &"selected_focus", type, Color(accent, 0.30), Color.TRANSPARENT, 0, 2, 0.0, 0.0)
-		_box(theme, &"hovered", type, colour(&"button_hover"), Color.TRANSPARENT, 0, 2, 0.0, 0.0)
-		_box(theme, &"hovered_selected", type, Color(accent, 0.40), Color.TRANSPARENT, 0, 2, 0.0, 0.0)
-		_box(theme, &"hovered_selected_focus", type, Color(accent, 0.40), Color.TRANSPARENT, 0, 2, 0.0, 0.0)
+		# The rows of a Tree or an ItemList look as ListRow's (guide 9.3, F5): `row_hover` under the pointer, `row_picked`
+		# with a 2 px `accent` bar at the left when chosen.
+		for item: StringName in [&"selected", &"selected_focus", &"hovered_selected", &"hovered_selected_focus"]:
+			var picked: StyleBoxFlat = _box(theme, item, type, colour(&"row_picked"), accent, 0, 2, 0.0, 0.0)
+			picked.border_width_left = 2
+		_box(theme, &"hovered", type, colour(&"row_hover"), Color.TRANSPARENT, 0, 2, 0.0, 0.0)
 		_box(theme, &"cursor", type, Color.TRANSPARENT, focus, 1, 2, 0.0, 0.0)
 		_box(theme, &"cursor_unfocused", type, Color.TRANSPARENT, outline, 1, 2, 0.0, 0.0)
 		theme.set_color(&"font_color", type, text)

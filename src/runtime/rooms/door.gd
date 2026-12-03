@@ -13,9 +13,9 @@ extends RefCounted
 ## The meta a leaf keeps its Door under.
 const META: StringName = &"door"
 ## The node a gem's gate leaf hangs under in the view of the room its way comes from, and the way's direction (GemStand.hang_gates(), FIX.604):
-## RoomDoors.door_leaves() finds it there, so the room's door state turns it.
+## WayLid.door_leaves() finds it there, so the room's door state turns it.
 const GEM_GATE: String = "GemGate_"
-## How long any hung leaf (RoomDoors.hang_leaf()) swings shut to open, easing out (FIX.433: 0.4 s eased in and out felt slow).
+## How long any hung leaf (WayLid.hang_leaf()) swings shut to open, easing out (FIX.433: 0.4 s eased in and out felt slow).
 const SWING_SECONDS: float = 0.5
 ## A DELAYED door's leaf (MapPresentation.delayed_door()): a slow, heavy opening, a boulder rolled or a slab ground aside.
 const DELAYED_SWING_SECONDS: float = 2.2

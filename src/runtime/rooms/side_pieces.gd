@@ -37,6 +37,9 @@ var land_edges: PackedStringArray = []
 ## FEAT.67 S4 K2, or "drop" (a frame's side with no floor either side, a deathtrap's hole, FIX.418)): no piece of their own, and still the bake's
 ## (the old builders stand down).
 var held: Dictionary = {}
+## FIX.833 (Fable's calls A, D): the ways whose side another room's closed face stands on (the header's `over_wall`, {way key: the wall's key}):
+## the wall stands whole, the way is drawn as its marker alone (WayObject: no opening, no leaf).
+var over_wall: Dictionary = {}
 ## The keys of both lists, for by_city().
 var city_edges: Dictionary[String, bool] = {}
 ## The keys of the header's `city` alone (city_draws()).
@@ -475,6 +478,7 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	kit_looks = kits.get("looks", []) as Array if kits.get("looks", []) is Array else []
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
+	over_wall = header.get("over_wall", {}) as Dictionary if header.get("over_wall", {}) is Dictionary else {}
 	var shown_elsewhere := PackedStringArray()
 	for key: Variant in held:
 		if not str(held[key]) in CLIENT_HELD:
