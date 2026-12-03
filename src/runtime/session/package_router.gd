@@ -23,7 +23,7 @@ const META: StringName = &"package_router"
 
 ## Package handlers in registration order: {"handler": Callable, "every": bool, "packages": Dictionary[String, bool]}.
 var _entries: Array[Dictionary] = []
-## Package -> its handlers in order, made from _entries on first use and dropped on any change.
+## Package -> its handlers in order, made from _entries on first use and dropped on any change; known names only.
 var _routes: Dictionary[String, Array] = {}
 ## MMapper.Session.State as the last one said it (SessionState), applied before the package's handlers run: a handler
 ## of that package, and of any package after it, reads the state it announces. Empty until one has come.
@@ -105,15 +105,18 @@ func handler_count() -> int:
 func route(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_SESSION_STATE:
 		session = SessionState.of(payload)
+	var handlers: Array = _routes.get(package, [])
 	if not _routes.has(package):
-		var handlers: Array[Callable] = []
 		for entry: Dictionary in _entries:
 			if bool(entry["every"]) or (entry["packages"] as Dictionary).has(package):
 				handlers.append(entry["handler"])
-		_routes[package] = handlers
+		# Only a known name is kept (ADR 0223): a name the decoder would drop, routed by a test or a stand-in link, is
+		# looked up each time and leaves nothing behind.
+		if ProtocolDecoder.knows(package):
+			_routes[package] = handlers
 	var freed: bool = false
 	# The list of the package's start: one registered or taken out on the way changes _routes, not this.
-	for handler: Callable in _routes[package]:
+	for handler: Callable in handlers:
 		if handler.is_valid():
 			handler.call(package, payload)
 		else:

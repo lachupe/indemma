@@ -10,9 +10,10 @@ var _want_connection: bool = false
 
 func _init() -> void:
 	kind = "websocket"
-	# Before any connect_to_url: the defaults close the link with code 1009 on a frame over 64 KiB (Protocol.MAX_FRAME_BYTES).
-	_socket.inbound_buffer_size = Protocol.MAX_FRAME_BYTES
-	_socket.max_queued_packets = Protocol.MAX_QUEUED_FRAMES
+	# Before any connect_to_url: the defaults close the link with code 1009 on a frame over 64 KiB (LinkLimits). The
+	# socket's buffer and packet count bound what waits; a full buffer stops reading, which holds MMapper back.
+	_socket.inbound_buffer_size = LinkLimits.SOCKET_BUFFER_BYTES
+	_socket.max_queued_packets = LinkLimits.SOCKET_QUEUED_FRAMES
 
 func open(url: String) -> void:
 	var result: Error = _socket.connect_to_url(url)
@@ -43,13 +44,31 @@ func poll() -> void:
 		WebSocketPeer.STATE_OPEN:
 			if link.state != "connected":
 				link.transport_opened()
-			while _socket.get_available_packet_count() > 0:
-				link.receive(_socket.get_packet().get_string_from_utf8())
+			take_frames()
 		WebSocketPeer.STATE_CLOSED:
 			if link.state != "disconnected":
 				var code: int = _socket.get_close_code()
 				_want_connection = false
 				link.transport_closed("Connection closed (code %d)" % code if code != -1 else "Connection failed")
+
+## This frame's share of the waiting frames (LinkLimits: so many packages and bytes, at least one); the rest stay in
+## the socket, in order, for the next frame. A binary frame or one over the message cap is dropped and counted by the
+## link's decoder, never read as text.
+func take_frames() -> void:
+	var taken: int = 0
+	var bytes: int = 0
+	while _socket.get_available_packet_count() > 0 and is_open() and link != null:
+		if taken > 0 and (taken >= LinkLimits.PACKAGES_PER_FRAME or bytes >= LinkLimits.BYTES_PER_FRAME):
+			return
+		var packet: PackedByteArray = _socket.get_packet()
+		taken += 1
+		bytes += packet.size()
+		if not _socket.was_string_packet():
+			link.decoder.drop(ProtocolDecoder.DROP_BINARY, "%d bytes" % packet.size())
+		elif packet.size() > LinkLimits.MAX_MESSAGE_BYTES:
+			link.decoder.drop(ProtocolDecoder.DROP_TOO_BIG, "%d bytes" % packet.size())
+		else:
+			link.receive(packet.get_string_from_utf8())
 
 func target(url: String) -> String:
 	return "MMapper at " + url

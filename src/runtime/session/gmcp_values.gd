@@ -24,8 +24,11 @@ var holders: Dictionary[String, Callable] = {}
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_every(receive)
 
+## Kept for known packages only (ADR 0223): the link's decoder lets no other through, and a stand-in that does leaves
+## nothing here.
 func receive(package: String, payload: Variant) -> void:
-	last[package] = payload
+	if ProtocolDecoder.knows(package):
+		last[package] = payload
 
 func forget() -> void:
 	last.clear()
