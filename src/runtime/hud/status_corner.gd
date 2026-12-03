@@ -36,6 +36,7 @@ var notices: EffectNotices
 ## The one rule of the in-play HUD (guide 4.5): between the figures and the modes, while both show.
 var rule: Control = HudStyle.rule()
 var _top: float = 0.0
+var _rest_top: float = INF
 var _left: float = 0.0
 var _area := Rect2()
 
@@ -97,6 +98,11 @@ func place(area: Rect2) -> void:
 	if figures.visible:
 		foot = figures.position.y - GROUP_GAP
 		widest = maxf(widest, figures_width)
+	# The corner at rest ends here: the rows over it (troubles, letters, notices) come and go with the play.
+	_rest_top = INF
+	for row: Control in [system, modes, rule, figures]:
+		if row.visible:
+			_rest_top = minf(_rest_top, row.position.y)
 	# The troubles' column: its foot here, the newest trouble there, reaching up to the region's top.
 	var column_top: float = area.position.y
 	troubles.size = Vector2(width, maxf(foot - column_top, ROW))
@@ -126,6 +132,13 @@ func set_row(row: Control, right: float, top: float, width: float, height: float
 ## Where the corner begins from the top: the action block's, the side panels' and the windows' floor.
 func top() -> float:
 	return _top
+
+## Where the corner's fixed rows begin from the top (the figures, the modes, the system buttons; not the troubles'
+## column, the letters or the notices, which come and go with the play): the windows' floor (Hud.window_floor()), so
+## that no open window moves when a trouble, a fight or a peek changes the corner (the review of 2026-12-03, A3). INF
+## while none of them shows.
+func rest_top() -> float:
+	return _rest_top
 
 ## Where the corner begins from the left: the action block keeps clear of it.
 func left() -> float:

@@ -89,6 +89,7 @@ func run() -> void:
 	await you_tank()
 	await fits_at_1280()
 	await fight_over()
+	await wide_out_of_fight()
 	hud.queue_free()
 	await settle(2)
 	print("fight prompt smoke " + ("FAILED" if failed else "OK"))
@@ -187,3 +188,27 @@ func fight_over() -> void:
 	check(not bar.own_health.visible and not bar.buffer.visible and bar.folded == 0,
 		"the fight over: no own hit points or tank, nothing folded")
 	check(bar.get_theme_stylebox("panel").get_border_width_min() == 0, "and the fight edge is gone")
+
+## The review of 2026-12-03 (A5): out of a fight a line wider than its room does not fold (a fold holds for one fight,
+## so it would fold and unfold every frame): `folded` stays 0 over ten frames and the line keeps showing.
+func wide_out_of_fight() -> void:
+	say("Room.Chars.Set", [
+		{"id": GANDALF, "name": "*Gandalf*", "type": "ally", "position": "standing"},
+		{"id": ORC, "name": "a huge black uruk-hai of the White Hand", "type": "npc", "position": "standing"},
+	])
+	director.targets.select(ORC)
+	await settle(2)
+	check(bar.visible and not bar.in_fight(), "a target picked out of a fight: the line shows")
+	var folds: Array[int] = []
+	var shown: Array[bool] = []
+	for frame: int in 10:
+		bar.size.x = 10.0
+		bar.fold_to_fit()
+		folds.append(bar.folded)
+		shown.append(bar.visible)
+		await process_frame
+	check(bar.full_width() > 10.0, "the line is wider than its room: %.0f" % bar.full_width())
+	check(folds.count(0) == folds.size() and shown.count(true) == shown.size(),
+		"out of a fight the fold is stable over ten frames: nothing folds, the line stays: %s %s" % [folds, shown])
+	director.targets.select(-1)
+	await settle(2)

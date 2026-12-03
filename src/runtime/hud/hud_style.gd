@@ -112,6 +112,8 @@ const WINDOW_TYPED: StringName = &"hud_window_typed"
 ## The group of a window's scrolling body (scroll_body()): WindowPlace shortens it where the window is taller than its
 ## room, the head and foot staying (FEAT.431, the dialogs review page 2: "a fixed header and footer, a scrolling body").
 const SCROLL_BODY_GROUP: StringName = &"hud_window_scroll_body"
+## A body's meta: its height at full (shrinkable()), for a body that is not a ScrollContainer.
+const BODY_FULL: StringName = &"hud_window_body_full"
 
 ## The close "×" glyph size and its hit area (FIX.693; FIX.696, the user 2026-11-29: "the cross could be a bit bigger"):
 ## the hero size inside the same 28 px target, the head no taller.
@@ -280,6 +282,14 @@ static func scroll_body(content: Control) -> ScrollContainer:
 	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(content)
 	return body
+
+## Makes `body` a window's body that WindowPlace may shorten like a scroll_body() (FEAT.431; the review of 2026-12-03,
+## A4): `full` tall at most, down to WindowPlace.SHORTEST_BODY where the window's room is short. For a body that scrolls
+## inside (a split of two lists, a list), not a ScrollContainer.
+static func shrinkable(body: Control, full: float) -> void:
+	body.add_to_group(SCROLL_BODY_GROUP)
+	body.set_meta(BODY_FULL, full)
+	body.custom_minimum_size.y = full
 
 ## The widest a help card's text runs before it wraps, in pixels.
 const HELP_WIDTH: float = 340.0

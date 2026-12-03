@@ -315,7 +315,7 @@ func in_play() -> bool:
 	return above_of != null and above_of.is_visible_in_tree()
 
 ## Before play, along the bottom edge, full width less MARGIN either side; in play, at most IN_PLAY_WIDTH wide,
-## centred over the action block. In both, its band to the windows (WindowPlace.set_bottom_band()): the screen's height
+## centred over the action block at rest. In both, its band to the windows (WindowPlace.set_bottom_band()): the screen's height
 ## less its top, so that no window lies under it; a change places the HUD's windows again. The Details window in the
 ## middle above the band.
 func place() -> void:
@@ -328,7 +328,10 @@ func place() -> void:
 	var playing: bool = in_play()
 	if playing:
 		width = minf(IN_PLAY_WIDTH, width)
-		floor_y = minf(floor_y, above_of.get_global_rect().position.y)
+		# Over the action block at rest (Hud.action_rest_top()), not its height of the moment: a fight growing the block
+		# must not move the line, its band, and with them every open window (the review of 2026-12-03, A3).
+		var board: Hud = WindowPlace.hud_of(self)
+		floor_y = minf(floor_y, board.action_rest_top() if board != null else above_of.get_global_rect().position.y)
 	# In play the title takes its words' own width, not its widest words', so the line holds IN_PLAY_WIDTH.
 	title.custom_minimum_size.x = 0.0 if playing else _title_width
 	custom_minimum_size.x = maxf(width, 0.0)

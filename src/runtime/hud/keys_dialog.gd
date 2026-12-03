@@ -28,8 +28,6 @@ const _TradeWindow = preload("res://src/runtime/hud/trade_window.gd")
 ## What the footer asks of the game: "folder" (the rules files' folder), "import", "export", "reload", "reset".
 signal asked(what: String)
 
-## The room under which the editor's pickers go on a row of their own (fit_room()).
-const NARROW_ROOM: float = 760.0
 ## The tabs, in order, and their words.
 const TABS: Array[String] = ["bindings", "aliases", "vars", "actions", "gags", "buttons"]
 const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Variables", "Actions", "Gags", "Buttons"]
@@ -100,8 +98,8 @@ var on_close: Callable
 var _head: HBoxContainer
 ## Waiting for a press to take as the input.
 var capturing: bool = false
-## The editor's row of fields, and the row its pickers move to with less room than NARROW_ROOM beside the room panel
-## (FIX.739): [context] [icon] [layer] above [input] [Press…] [command].
+## The editor's row of fields, and the row its pickers move to with less room than HudStyle.NARROW_WIDTH (FIX.739):
+## [context] [icon] [layer] above [input] [Press…] [command].
 var editor_line := HBoxContainer.new()
 var picker_line := HBoxContainer.new()
 var narrowed: bool = false
@@ -241,12 +239,13 @@ func footer() -> HBoxContainer:
 	return made
 
 ## Fits the window's editor to the room beside the room panel (FIX.739, WindowPlace.place(), which gives the width by
-## the Workspace class): with less room than NARROW_ROOM the editor's pickers on a row of their own above the input and
-## the command, the input field narrower. Not as the Settings window's tab.
+## the Workspace class): with less room than HudStyle.NARROW_WIDTH the editor's pickers on a row of their own above the
+## input and the command, the input field narrower. Not as the Settings window's tab. (It was 760 of its own: beside the
+## minimap at 1280x800 the row fits, but the folded window grew past the room; 2026-12-03.)
 func fit_room(room: Vector2) -> void:
 	if on_close.is_valid():
 		return
-	var narrow_now: bool = room.x < NARROW_ROOM
+	var narrow_now: bool = room.x < HudStyle.NARROW_WIDTH
 	if narrow_now == narrowed:
 		return
 	narrowed = narrow_now

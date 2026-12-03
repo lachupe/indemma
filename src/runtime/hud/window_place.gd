@@ -221,57 +221,109 @@ func place(panel: Control) -> void:
 		hud.layout()
 	HudStyle.window_type(panel)
 	# The room under the minimap's foot, the whole width; where the window is then too tall for it, the narrower and
-	# taller room left of the minimap (Hud.clear_of_map()), so that a window that narrows stands whole beside it.
-	var rooms: Array[Vector2] = [room()]
-	var beside: Vector2 = room_beside_map()
-	if beside.x > 0.0 and beside != rooms[0]:
-		rooms.append(beside)
-	var wanted: Vector2 = fit_to(panel, rooms[0])
-	var area: Rect2 = region(wanted)
-	if rooms.size() > 1 and not fits(wanted, area):
-		var narrow: Vector2 = fit_to(panel, rooms[1])
-		var narrow_area: Rect2 = region(narrow)
-		if fits(narrow, narrow_area):
-			wanted = narrow
-			area = narrow_area
-		else:
-			wanted = fit_to(panel, rooms[0])
+	# taller room left of the minimap (Hud.clear_of_map()), so that a window that narrows stands whole beside it. Where
+	# it stands whole in neither under a group's roster, the same two over the roster's lower rows (Hud.window_top()).
+	var wanted := Vector2.ZERO
+	var area := Rect2()
+	var over: bool = false
+	for over_roster: bool in [false, true]:
+		over = over_roster
+		var rooms: Array[Vector2] = [room(over)]
+		var beside: Vector2 = room_beside_map(over)
+		if beside.x > 0.0 and beside != rooms[0]:
+			rooms.append(beside)
+		var found: bool = false
+		for room_now: Vector2 in rooms:
+			wanted = fit_to(panel, room_now)
+			area = region(wanted, over)
+			if fits(wanted, area):
+				found = true
+				break
+		if found:
+			break
+		if not hud.roster_across():
+			# No roster across the top: the area is the same over it.
+			break
+	if not fits(wanted, area):
+		wanted = fit_to(panel, room(over))
+		area = region(wanted, over)
+	if over:
+		area = low_in(area, wanted)
 	var placed: Rect2 = window_rect(area, wanted, float(panel.get_meta(LIFT, 0.0)))
 	placed = hud.above_floor(placed)
+	panel.position = placed.position
+	panel.size = placed.size
+
+## Places a window that fills the most of the window area (the sheet: Hud.place_sheet(), ADR 0229): its scrolling
+## bodies given their content's height, then shortened to the largest room that holds it (fit_bodies(), as place() does
+## for every window), then as large as that room (SheetHost.place_in()), kept above the floor (Hud.above_floor()).
+func fill(panel: Control) -> void:
+	if not is_instance_valid(panel):
+		return
+	HudStyle.window_type(panel)
+	fit_bodies(panel, INF)
+	var area: Rect2 = hud.largest_area(panel.get_combined_minimum_size())
+	fit_bodies(panel, area.size.y)
+	var wanted: Vector2 = panel.get_combined_minimum_size()
+	area = hud.largest_area(wanted)
+	if not fits(wanted, area) and hud.roster_across():
+		# Too tall under a group's roster, its bodies shortened: over the roster's lower rows, as few as it needs (U4's
+		# recommendation, pending the user's answer).
+		area = low_in(hud.largest_area(wanted, true), wanted)
+	var placed: Rect2 = hud.above_floor(SheetHost.place_in(area, wanted))
 	panel.position = placed.position
 	panel.size = placed.size
 
 ## Where a window of `wanted` size stands: Hud.dialog_region() where it fits there (above the log, or beside it); else
 ## over the log, in the window area (ADR 0229: right of the player's frame, under the menu's row, above Hud.window_floor(),
 ## clear of the minimap).
-func region(wanted: Vector2) -> Rect2:
-	var area: Rect2 = hud.dialog_region(wanted)
+func region(wanted: Vector2, over_roster: bool = false) -> Rect2:
+	var area: Rect2 = hud.dialog_region(wanted, over_roster)
 	if area.size.x >= wanted.x and area.size.y >= wanted.y:
 		return area
-	return hud.window_area(wanted)
+	return hud.window_area(wanted, over_roster)
 
-## Gives `panel`'s scrolling bodies (HudStyle.scroll_body()) their content's height, then shortens them, alike, by what
-## the window is taller than `tall` (FEAT.431), never below SHORTEST_BODY.
+## `area` cut from the top to `wanted`'s height, standing on its foot: a window over a group's roster covers its lower
+## rows only, as few as it needs (U4's recommendation, pending the user's answer).
+static func low_in(area: Rect2, wanted: Vector2) -> Rect2:
+	var top: float = maxf(area.position.y, area.end.y - wanted.y)
+	return Rect2(area.position.x, top, area.size.x, area.end.y - top)
+
+## Gives `panel`'s scrolling bodies (HudStyle.scroll_body(), HudStyle.shrinkable()) their content's (or full) height,
+## then shortens them, alike, by what the window is taller than `tall` (FEAT.431), never below SHORTEST_BODY.
 func fit_bodies(panel: Control, tall: float) -> void:
-	var bodies: Array[ScrollContainer] = []
-	for found: Node in panel.find_children("*", "ScrollContainer", true, false):
-		if found.is_in_group(HudStyle.SCROLL_BODY_GROUP) and (found as ScrollContainer).get_child_count() > 0:
-			bodies.append(found as ScrollContainer)
+	var bodies: Array[Control] = []
+	for found: Node in panel.find_children("*", "Control", true, false):
+		if not found.is_in_group(HudStyle.SCROLL_BODY_GROUP) or not shown_within(found as Control, panel):
+			continue
+		if found.has_meta(HudStyle.BODY_FULL) or (found is ScrollContainer and found.get_child_count() > 0):
+			bodies.append(found as Control)
 	if bodies.is_empty():
 		return
-	for body: ScrollContainer in bodies:
-		body.custom_minimum_size.y = (body.get_child(0) as Control).get_combined_minimum_size().y
+	for body: Control in bodies:
+		body.custom_minimum_size.y = float(body.get_meta(HudStyle.BODY_FULL)) if body.has_meta(HudStyle.BODY_FULL) \
+			else (body.get_child(0) as Control).get_combined_minimum_size().y
 	var over: float = panel.get_combined_minimum_size().y - tall
 	if over <= 0.0:
 		return
 	var each: float = ceilf(over / float(bodies.size()))
-	for body: ScrollContainer in bodies:
+	for body: Control in bodies:
 		body.custom_minimum_size.y = maxf(body.custom_minimum_size.y - each, SHORTEST_BODY)
+
+## Whether `node` shows within `panel` (it and every parent up to the panel visible): a hidden page's body (a sheet's
+## other page) takes no share of what fit_bodies() shortens.
+static func shown_within(node: Control, panel: Control) -> bool:
+	var up: Node = node
+	while up != null and up != panel:
+		if up is CanvasItem and not (up as CanvasItem).visible:
+			return false
+		up = up.get_parent()
+	return true
 
 ## The most room a window has (FIX.739): region() for a window as large as the screen, the whole window area (ADR
 ## 0229), the log covered.
-func room() -> Vector2:
-	return region(hud.screen).size
+func room(over_roster: bool = false) -> Vector2:
+	return region(hud.screen, over_roster).size
 
 ## Fits `panel` to `room_now` (its fit_room(), its class's width, its bodies' height) and gives the size it wants.
 func fit_to(panel: Control, room_now: Vector2) -> Vector2:
@@ -290,10 +342,10 @@ static func fits(wanted: Vector2, area: Rect2) -> bool:
 
 ## The room left of the minimap, from under the menu to the window floor (Hud.clear_of_map()'s first choice), or
 ## Vector2.ZERO where the minimap does not show.
-func room_beside_map() -> Vector2:
+func room_beside_map(over_roster: bool = false) -> Vector2:
 	if not hud.shown_map().has_area():
 		return Vector2.ZERO
-	return region(Vector2(1.0, hud.screen.y)).size
+	return region(Vector2(1.0, hud.screen.y), over_roster).size
 
 ## Places every open window again (Hud.layout()).
 func place_all() -> void:
