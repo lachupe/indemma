@@ -1807,7 +1807,7 @@
   },
   {
    "id": "collector.mode",
-   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
+   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game \u203a Examine automatically",
    "stage": "6 game",
    "owner": "src/runtime/features/collector.gd:set_mode",
    "record": "map-loader.json collect {mode, last, kinds}",
@@ -2309,7 +2309,7 @@
   },
   {
    "id": "hud.peek",
-   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing)",
+   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game \u203a Key hints' time; AltGr shows nothing)",
    "stage": "6 game",
    "owner": "src/runtime/hud/peeks.gd",
    "record": "data/profiles/default/bindings.txt",
@@ -2336,7 +2336,7 @@
   },
   {
    "id": "console.line",
-   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript › Always show times)",
+   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript \u203a Always show times)",
    "stage": "6 game",
    "owner": "src/runtime/features/console_lines.gd",
    "record": "",
@@ -2438,6 +2438,29 @@
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",
    "state": "open"
+  },
+  {
+   "id": "frame.vacated_cell",
+   "sees": "what stands at a cell of a frame (the world or a space) that a room left on MMapper's grid: a closed building only where the room was taken into a frame of its own (an instance) in a town; the frame's open ground where the frame itself draws the room elsewhere (moved, or a miniature's realised into it)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/space_nesting.gd:left_for_another_frame",
+   "record": "",
+   "readers": [
+    "src/shared/map/space_nesting.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/discovery_neighbours.gd",
+    "src/runtime/map/map_measures.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/moved_room_no_trace_smoke.gd",
+    "tests/rules_build_smoke.gd"
+   ],
+   "drawn_check": "tests/local_spaces_smoke.gd (every closed building the window stands in Bree's street is on a hole of its frame; every hole of every frame is a cell a room drawn in another frame left)",
+   "ticket": "FIX.565 (ADR 0187 extended from the world to every frame)",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
