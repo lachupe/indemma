@@ -884,7 +884,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
         if key in plots:        # a model on the land takes the spans it stands on; the line is held whole only where they close it (T4)
             spans = st.spans_on(g, takers)
             plot_spans[key] = (spans, round(g.L, 3))
-            if chk.holds_cover(spans, g.L):
+            if chk.holds_cover(spans, g.L) and rec.get("blocker") != sk.KIT:      # a building's own kit wall stays its own, whatever stands outside it (side_city.gem_keys(): 93651 south)
                 held[key] = plots[key]; counts["plot_sides_held"] += 1; continue
             taken[key] = spans; counts["plot_sides_coursed"] += 1
         geos[key] = g

@@ -64,10 +64,21 @@ func run() -> void:
 	share.batch = share.outbox()
 	share.took_records(429, {"accepted": [], "duplicate": [], "rejected": [{"id": first, "reason": "rate limit", "retry": true}]})
 	check(share.outbox().size() == 2 and share.wait == FindsShare.BACKOFF[0], "over the rate limit: kept, and a wait")
+	check(share.said[-1].contains("busy") and share.said[-1].contains("2 map request(s)"),
+		"FEAT.464: the log says why (busy) and what waits: %s" % share.said[-1])
+	var told: int = share.said.size()
+	share.batch = share.outbox()
+	share.took_records(429, {"accepted": [], "duplicate": [], "rejected": []})
+	check_eq(share.said.size(), told, "the same reason again is not said twice")
+	share.took_answer(HTTPRequest.RESULT_CANT_RESOLVE, 0, PackedStringArray(), PackedByteArray())
+	check(share.said.size() == told + 1 and share.said[-1].contains("address cannot be found"),
+		"another reason is said: %s" % share.said[-1])
 
 	share.batch = share.outbox()
 	share.took_records(200, {"accepted": [first], "duplicate": [], "rejected": [{"id": second, "reason": "too many links"}]})
 	check(share.outbox().is_empty(), "taken and refused records leave the outbox")
+	check(share.said[-1] == "the Indemma project answers again.", "after failures a send that goes through is said: %s"
+		% share.said[-1])
 	var refused: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(root.path_join("rejected").path_join(second + ".json")))
 	check(refused["reason"] == "too many links" and refused["record"]["id"] == second, "a refused record is kept with its reason")
 

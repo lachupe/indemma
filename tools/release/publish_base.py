@@ -30,7 +30,9 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
+sys.path.insert(0, os.path.dirname(HERE))
 import compress  # noqa: E402
+import service_addresses  # noqa: E402
 import delta as delta_tool  # noqa: E402
 import sign  # noqa: E402
 from bake import paths  # noqa: E402
@@ -39,7 +41,7 @@ ASSET_LIMIT = 1000
 ASSET_BYTES = 2 << 30
 LAUNCHER_FILES = ("launcher.x86_64", "launcher.sh", "launcher.exe", "launcher.pck", "launcher.cfg")
 SUMS = "SHA256SUMS"
-DEFAULT_REPO = os.environ.get("RELEASE_REPOSITORY", "lachupe/indemma")
+DEFAULT_REPO = os.environ.get("RELEASE_REPOSITORY") or service_addresses.address("releases_repository")
 
 
 class Refused(SystemExit):
