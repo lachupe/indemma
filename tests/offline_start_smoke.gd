@@ -26,7 +26,7 @@ func click(list: OfflineScreen, slug: String, twice: bool = false) -> void:
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
 	press.double_click = twice
-	list.row_panels[slug].gui_input.emit(press)
+	list.row_panels[slug]._gui_input(press)
 	await settle()
 
 func run() -> void:

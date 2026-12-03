@@ -10,7 +10,7 @@ extends PanelContainer
 # `play <name>`. The sorts MMapper.Account.Menu names send `list <sort>`, and "Create character"
 # asks a name and sends `create <name>`: MUME's questions after that are plain terminal text, answered
 # on the command line. MMapper.Account.Reply says why a play was refused (the rent cooldown) or that
-# MUME did not know a command, in a line under the rows.
+# MUME did not know a command, in a line under the list.
 #
 # A list longer than MUME's screen stops at MUME's pager ("*** Return: continue, b: back, r: redisplay,
 # q: quit (84%) ***"): Chars then comes with `more`. Since 2026-10-03 MMapper tells MUME of a screen
@@ -23,19 +23,24 @@ extends PanelContainer
 # where they are more than the window holds.
 #
 # A click on a row selects it, and the one Play [name] in the foot plays the character selected; a double click plays it
-# at once (FIX.24). FEAT.436 (the dialogs review page 3): the rows hold the name, the level and whether the character
-# can be played now (availability); what else MUME lists -- race, profile, where, logon, rent, delete -- and a rent
-# wait MUME gave for it stand on the selection panel under the rows, with Info; Create character… stands at the list's
-# head and opens its own step; while playing, the window names the character in the game and why it only shows.
+# at once (FIX.24). FIX.817 (the Fable review of 2026-12-03, A1-A6; the user: "Info for character appears BELOW, while
+# there is plenty of space to the right", "dropped important information from the original list - last login, retired
+# or not", "Char seletion screen uses too big font"): a Workspace window, the list pane | a rule | the details pane.
+# The list keeps MUME's columns a player chooses by (Name, Class and level, Race, Last on, Status: in the game, a rent
+# wait, retired), in ListRows at the list size, the retired last and dim (Q5); its column heads sort by MUME's
+# `list <sort>`, the sorts no column stands for in the head's Order menu, Refresh in the head. The pane holds the
+# selected character's facts (Level, Where, Last on, Rent, Retired, Profile) and MUME's `info` reply. Narrower than a
+# Workspace, the pane folds under the list. Create character… stands apart in the foot and opens its own step; while
+# playing, the window names the character in the game and why it only shows.
 #
 # Window 2 of the start (TODO 11.10, docs/current/hud-and-input.md, "Start screen, login and characters"): each row names the profile stored for
 # its character (one profile per MUME character, ProfileStore.find_character(); `profile_of` says which), or "new".
 # Play asks `before_play` first: the profiles controller loads the character's profile and lets the play go, or,
 # where the character has none, has one made first and plays it once made (play_now()).
 #
-# Info beside Play (FIX.61, the user's pick of 2026-10-03) sends the account menu's `info <name>` for the selected
-# character and shows MUME's reply, as MUME printed it up to its next prompt, in a small panel under the rows; a
-# click on the panel, Play or another Info closes or replaces it. Nothing of the reply is read here: it is shown.
+# "More from MUME" (FIX.61's Info, the user's pick of 2026-10-03) sends the account menu's `info <name>` for the selected
+# character and shows MUME's reply, as MUME printed it up to its next prompt, in the details pane; a click on it, Play or
+# another ask closes or replaces it. Nothing of the reply is read here: it is shown.
 #
 # At the menu with no Chars yet it sends `list` once, through the one send path (echoed once, as
 # anything typed is); again only after MUME connects anew. The window goes when the game starts: `game`
@@ -53,11 +58,12 @@ signal closed
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 
-const WIDTH: float = 520.0
-## The columns under the header: [title, width] (FEAT.436: name, level and availability; the rest on the selection panel).
-const COLUMNS: Array = [["Name", 170.0], ["Level", 110.0], ["Availability", 150.0]]
-## The most lines of MUME's reply to `info` the panel keeps.
+## The details pane's width beside the list (guide 8.5: 280-360).
+const PANE_WIDTH: float = 320.0
+## The most lines of MUME's reply to `info` the pane keeps.
 const INFO_LINES: int = 40
+## The height the pane gives MUME's `info` reply before it scrolls.
+const INFO_HEIGHT: float = 140.0
 ## MUME's race columns, as its list prints them (the spec's values seen), in words; `bn` read as Black
 ## Númenórean and `zau` as Zaugurz (data/races.json), neither checked against a current list. Others stay
 ## as MUME prints them.
@@ -67,13 +73,18 @@ const RACES: Dictionary = {"orc": "Orc", "dwa": "Dwarf", "elf": "Elf", "bn": "Bl
 ## data/races.json's subraces); another stays as MUME prints it.
 const SUBRACES: Dictionary = {"dún": "Dúnadan", "roh": "Rohir", "eri": "Eriadoran", "fir": "Firebeard",
 	"nol": "Noldo", "sil": "Sinda", "tar": "Tarkhnarb", "cav": "Cave"}
-## How many rows the window shows before its list scrolls, and a row's height.
-const ROWS_SHOWN: int = 14
-const ROW_HEIGHT: float = 30.0
 ## The class letters of the Lvl column.
 const CLASSES: Dictionary = {"W": "Warrior", "M": "Mage", "C": "Cleric", "T": "Thief", "R": "Ranger"}
 ## The character in the game: the palette's `good` (FIX.453).
 const PLAYING: StringName = &"good"
+## The list's columns (guide 9.2, 9.5; FIX.817, the user 2026-12-03: "dropped important information from the original
+## list - last login, retired or not"), with the sort of MUME's `list <sort>` a column's head sends where the menu names
+## it. Where, Rent and Profile are the details pane's.
+const COLUMN_TITLES: Array[String] = ["Name", "Class and level", "Race", "Last on", "Status"]
+const COLUMN_SORTS: Array[String] = ["alphabetic", "level", "race", "", ""]
+## MUME's age units, as its Logon column writes them, to the list's short ones ("2 d", "5 w").
+const AGE_UNITS: Dictionary = {"sec": "s", "min": "min", "hour": "h", "hr": "h", "day": "d", "week": "w", "wk": "w",
+	"month": "mo", "mth": "mo", "year": "y", "yr": "y"}
 
 ## MMapper.Session.State's `game` words for MUME waiting at its account menu, with the session up: after
 ## the pass phrase, after a rent and after a quit (FIX.145). Anything else -- "playing", "unknown", or ""
@@ -107,18 +118,25 @@ var held: bool = false
 ## FIX.470 (decided by Fable, 2026-11-12): opened in the game by the Account button, which sends MUME's `account`: the
 ## list of that reply read only (no Play, Info, sorts or Create: they are the menu's commands), with Refresh.
 var viewing: bool = false
-## The column titles.
-var header := HBoxContainer.new()
+## The list's head (guide 9.2): its columns sort by MUME's `list <sort>` where the menu names one (A4).
+var list_head: ListRow.Head
+## Refresh, in the window's head (P3): `list` at the menu, `account` in the game; pending until the list comes.
 var refresh_account := Button.new()
+## MUME's other sorts, those no column stands for ("side", "custom"), in one small menu at the head (A4).
+var order_menu := MenuButton.new()
 ## While playing (FEAT.436): which character is in the game and why the list only shows (viewing_words()).
 var viewing_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
-## The selection panel under the rows (FEAT.436): the selected character's other columns, a rent wait MUME gave for it,
-## and Info.
-var details_panel := VBoxContainer.new()
-var details_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+## The list pane | a rule | the details pane (guide 8.5; A1); folded under the list where the window is narrow.
+var body := BoxContainer.new()
+var pane_rule: Control
+## The details pane (A1): the selected character's name, race and class, its facts, a rent wait, MUME's `info`.
+var details_pane := VBoxContainer.new()
+var pane_name := HudStyle.text("", HudStyle.TITLE_SIZE, &"title")
+var pane_sub := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+var facts: GridContainer
 var restriction_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 ## The rent waits MUME gave, by character: when each ends, on clock_ms (FIX.776 A2: it was the words MUME said, which
-## never counted down or went). The availability and the selection show the time left; a wait that has passed goes.
+## never counted down or went). The status column and the pane show the time left; a wait that has passed goes.
 var waits: Dictionary[String, int] = {}
 var clock_ms: Callable = func() -> int: return Time.get_ticks_msec()
 ## What the waits said when last shown: the rows are built again only when a word of it changes.
@@ -135,18 +153,20 @@ var create_foot: HBoxContainer
 var create_title := HudStyle.text("Create a character", HudStyle.SMALL_SIZE, &"title")
 
 var title := HudStyle.text("Characters", HudStyle.WINDOW_SIZE, &"title")
+## The account's name, dim beside the title (A6).
 var account_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var close_button := Button.new()
-var sort_row := HBoxContainer.new()
 var rows := VBoxContainer.new()
-## The rows' window: as tall as they are up to ROWS_SHOWN, scrolling beyond.
-var rows_scroll := ScrollContainer.new()
+## The rows' scrolling body: as tall as they are, shortened by WindowPlace to the room (guide 8.3).
+var rows_scroll: ScrollContainer
+## The count under the list (guide 9.6).
+var count_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 ## MUME's pager waits: what it says, and the two answers.
 var more_row := HBoxContainer.new()
 var more_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var more_button := Button.new()
 var stop_button := Button.new()
-var empty_label := HudStyle.text("Asking MUME for the account's characters…", HudStyle.SMALL_SIZE, &"text_dim")
+var empty_label := HudStyle.text("Asking MUME…", HudStyle.SMALL_SIZE, &"text_dim")
 var notice := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var create_button := Button.new()
 var create_row := HBoxContainer.new()
@@ -154,17 +174,16 @@ var create_field := LineEdit.new()
 var create_go := Button.new()
 var create_cancel := Button.new()
 var create_problem := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
-## The rows, by character name, and the one a click selected ("" none): Play under the rows plays it.
-var row_panels: Dictionary[String, PanelContainer] = {}
+## The rows, by character name, in the order shown, and the one a click selected ("" none): Play plays it.
+var row_panels: Dictionary[String, ListRow] = {}
 var selected: String = ""
 ## The character played last, () -> String ("" for none): preselected when the list comes (FIX.772 A1).
 var last_played: Callable = Callable()
 var play_selected := Button.new()
-## Info beside Play (FIX.61), and the panel MUME's reply fills; the character asked about ("" none).
+## "More from MUME" at the pane's foot (FIX.61), and the part of the pane MUME's reply fills; the character asked about.
 var info_selected := Button.new()
-var info_panel := PanelContainer.new()
-var info_title := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
-var info_lines := HudStyle.text("", HudStyle.TINY_SIZE, &"text")
+var info_panel := VBoxContainer.new()
+var info_lines := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var info_scroll := ScrollContainer.new()
 var info_asked: String = ""
 ## MUME's reply to `info` gathered so far, while it is awaited.
@@ -181,65 +200,65 @@ var _answered_rows: int = -1
 ## when that page has come (send_waiting()).
 var _waiting_line: String = ""
 
-## FEAT.220: stands MapGate.CHARACTER_LIFT above the middle of the region Hud.add_popup() places it in.
-func _ready() -> void:
-	WindowPlace.lift(self, MapGate.CHARACTER_LIFT)
-
 func _init() -> void:
 	name = "AccountScreen"
 	visible = false
-	custom_minimum_size.x = WIDTH
+	custom_minimum_size.x = WindowPlace.class_width(&"workspace", Vector2.ZERO)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	close_button.name = "Close"
-	column.add_child(HudStyle.window_head(title, dismiss, [], close_button))
-	column.add_child(account_label)
-	sort_row.add_theme_constant_override("separation", 4)
-	column.add_child(sort_row)
+	# The head (A6, P3, A4): Characters · the account, then the other sorts, Refresh, the size button and ×.
+	var head_gap := Control.new()
+	head_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.window_button(order_menu, "Order ▾")
+	order_menu.name = "Order"
+	order_menu.tooltip_text = "MUME's other orders for the list"
+	order_menu.get_popup().id_pressed.connect(func(id: int) -> void:
+		sort_by(str(order_menu.get_popup().get_item_metadata(order_menu.get_popup().get_item_index(id)))))
+	refresh_account.name = "Refresh"
+	HudStyle.window_button(refresh_account, "Refresh", &"", refresh)
+	column.add_child(HudStyle.window_head(title, dismiss, [account_label, head_gap, order_menu, refresh_account] as Array[Control],
+		close_button))
+	title.size_flags_horizontal = Control.SIZE_FILL
+	# The list's page: the read-only line, then the list pane | rule | details pane.
+	list_page.name = "ListPage"
+	list_page.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_child(list_page)
 	viewing_line.name = "ViewingLine"
 	viewing_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	viewing_line.visible = false
-	column.add_child(viewing_line)
-	column.add_child(HSeparator.new())
-	header.add_theme_constant_override("separation", 6)
-	for entry: Array in COLUMNS:
-		var cell := HudStyle.text(str(entry[0]), HudStyle.TINY_SIZE, &"text_dim")
-		cell.custom_minimum_size.x = float(entry[1])
-		header.add_child(cell)
-	# Indented as the rows' text is, inside their grounds.
-	var header_margin := MarginContainer.new()
-	header_margin.add_theme_constant_override("margin_left", 6)
-	header_margin.add_theme_constant_override("margin_right", 6)
-	header_margin.add_child(header)
-	column.add_child(header_margin)
-	rows.add_theme_constant_override("separation", 2)
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rows_scroll.add_child(rows)
-	column.add_child(rows_scroll)
-	column.add_child(empty_label)
-	# The selection panel: the selected character's other columns, a rent wait, Info (FEAT.436).
-	details_panel.name = "Selection"
-	details_panel.add_theme_constant_override("separation", 2)
-	var details_row := HBoxContainer.new()
-	details_row.add_theme_constant_override("separation", 8)
-	details_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	details_row.add_child(details_line)
-	info_selected.name = "InfoSelected"
-	HudStyle.window_button(info_selected, "Info", &"", info_selection)
-	info_selected.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	details_row.add_child(info_selected)
-	details_panel.add_child(details_row)
-	restriction_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	restriction_line.visible = false
-	details_panel.add_child(restriction_line)
-	column.add_child(details_panel)
+	list_page.add_child(viewing_line)
+	body.name = "Body"
+	body.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list_page.add_child(body)
+	var list_pane := VBoxContainer.new()
+	list_pane.name = "ListPane"
+	list_pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_pane.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	body.add_child(list_pane)
+	list_head = HudStyle.list_head(columns()) as ListRow.Head
+	list_head.sort.connect(func(key: StringName) -> void: sort_by(String(key)))
+	var head_margin := MarginContainer.new()
+	# Indented as the rows' words are inside their grounds.
+	head_margin.add_theme_constant_override("margin_left", HudStyle.GAP)
+	head_margin.add_theme_constant_override("margin_right", HudStyle.GAP)
+	head_margin.add_child(list_head)
+	list_pane.add_child(head_margin)
+	list_pane.add_child(HudStyle.rule())
+	rows.name = "Rows"
+	rows.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
+	rows_scroll = HudStyle.scroll_body(rows)
+	list_pane.add_child(rows_scroll)
+	list_pane.add_child(empty_label)
+	count_label.name = "Count"
+	list_pane.add_child(count_label)
 	more_row.name = "More"
 	more_row.visible = false
-	more_row.add_theme_constant_override("separation", 6)
+	more_row.add_theme_constant_override("separation", HudStyle.GAP)
 	more_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	more_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	more_row.add_child(more_label)
@@ -248,74 +267,100 @@ func _init() -> void:
 	more_row.add_child(more_button)
 	HudStyle.window_button(stop_button, "Stop", &"", func() -> void: answer_pager("q"))
 	more_row.add_child(stop_button)
-	column.add_child(more_row)
+	list_pane.add_child(more_row)
+	pane_rule = HudStyle.rule(true)
+	body.add_child(pane_rule)
+	build_pane()
+	body.add_child(details_pane)
+	# MUME's notice stays on both pages: a name MUME refuses is said there while Create shows.
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.visible = false
 	column.add_child(notice)
-	info_panel.name = "InfoPanel"
-	info_panel.visible = false
-	info_panel.add_theme_stylebox_override("panel", HudStyle.soft_panel(Color(0.2, 0.22, 0.24, 0.3), 6, 8.0, 4.0))
-	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	info_panel.gui_input.connect(on_info_input)
-	var info_column := VBoxContainer.new()
-	info_column.add_theme_constant_override("separation", 2)
-	info_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info_column.add_child(info_title)
-	info_scroll.custom_minimum_size.y = 150.0
-	info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	info_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	info_scroll.add_child(info_lines)
-	info_column.add_child(info_scroll)
-	info_panel.add_child(info_column)
-	column.add_child(info_panel)
-	column.add_child(HSeparator.new())
-	# Create character's own step (FEAT.436): its title, then [field] [Cancel] [Create], the list's parts hidden.
+	# Create character's own step (FEAT.436): its title, then [field], its problem, and [Cancel] [Create] in its foot.
 	create_title.visible = false
 	column.add_child(create_title)
 	create_row.visible = false
-	create_row.add_theme_constant_override("separation", 8)
-	create_row.alignment = BoxContainer.ALIGNMENT_END
+	create_row.add_theme_constant_override("separation", HudStyle.GAP)
 	create_field.placeholder_text = "The new character's name"
-	create_field.custom_minimum_size.x = 200.0
 	create_field.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	create_field.text_submitted.connect(func(_text: String) -> void: create_character())
 	create_field.text_changed.connect(func(_text: String) -> void: check_name())
 	create_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	create_row.add_child(create_field)
-	HudStyle.window_button(create_cancel, "Cancel", &"", hide_create)
-	HudStyle.window_button(create_go, "Create character", &"primary", create_character)
 	column.add_child(create_row)
-	# One foot action, Play [name] (FEAT.436); Refresh in its place while playing.
-	play_selected.name = "PlaySelected"
-	HudStyle.window_button(play_selected, "Play", &"primary", play_selection)
-	HudStyle.window_button(create_button, "Create character…", &"", show_create)
-	HudStyle.window_button(refresh_account, "Refresh", &"", send_account)
-	list_foot = HudStyle.window_foot([refresh_account, play_selected] as Array[Button])
-	column.add_child(list_foot)
 	create_problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	create_problem.visible = false
 	column.add_child(create_problem)
-	column.move_child(create_problem, create_row.get_index() + 1)
+	HudStyle.window_button(create_cancel, "Cancel", &"", hide_create)
+	HudStyle.window_button(create_go, "Create character", &"primary", create_character)
+	# The foot (A1): Create character… apart at the left, Play [name] right.
+	play_selected.name = "PlaySelected"
+	HudStyle.window_button(play_selected, "Play", &"primary", play_selection)
+	HudStyle.window_button(create_button, "Create character…", &"", show_create)
+	list_foot = HudStyle.window_foot([play_selected] as Array[Button])
+	list_foot.add_child(create_button)
+	list_foot.move_child(create_button, 0)
+	column.add_child(list_foot)
 	create_foot = HudStyle.window_foot([create_cancel, create_go] as Array[Button])
 	create_foot.name = "CreateFoot"
 	create_foot.visible = false
 	column.add_child(create_foot)
-	# The list's page: every part between the head and the Create title, moved into one box shown or hidden whole.
-	list_page.name = "ListPage"
-	list_page.add_theme_constant_override("separation", column.get_theme_constant("separation"))
-	var parts: Array[Node] = []
-	for at: int in range(1, create_title.get_index()):
-		# MUME's notice stays on both pages: a name MUME refuses is said there while Create shows.
-		if column.get_child(at) != notice:
-			parts.append(column.get_child(at))
-	column.add_child(list_page)
-	column.move_child(list_page, 1)
-	for part: Node in parts:
-		part.reparent(list_page, false)
 	build_sorts()
+
+## The details pane (A1): name, race and class, the facts (fact_rows), a rent wait, MUME's `info` reply once asked, and
+## "More from MUME" at its foot.
+func build_pane() -> void:
+	details_pane.name = "Selection"
+	details_pane.custom_minimum_size.x = PANE_WIDTH
+	details_pane.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	pane_name.name = "PaneName"
+	pane_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	details_pane.add_child(pane_name)
+	pane_sub.name = "PaneSub"
+	pane_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_pane.add_child(pane_sub)
+	facts = HudStyle.fact_rows([])
+	details_pane.add_child(facts)
+	restriction_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	restriction_line.visible = false
+	details_pane.add_child(restriction_line)
+	info_panel.name = "InfoPanel"
+	info_panel.visible = false
+	info_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	info_panel.gui_input.connect(on_info_input)
+	info_panel.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	info_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	info_panel.add_child(HudStyle.rule())
+	info_scroll.custom_minimum_size.y = INFO_HEIGHT
+	info_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	info_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	info_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	info_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info_lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	info_scroll.add_child(info_lines)
+	info_panel.add_child(info_scroll)
+	details_pane.add_child(info_panel)
+	var gap := Control.new()
+	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	details_pane.add_child(gap)
+	info_selected.name = "InfoSelected"
+	HudStyle.window_button(info_selected, "More from MUME", &"", info_selection)
+	info_selected.size_flags_horizontal = Control.SIZE_SHRINK_END
+	details_pane.add_child(info_selected)
+
+## The list's columns (guide 9.2): the name expands; every other column as wide as its widest value (column_widths());
+## a head sorts where MUME's menu names its sort and the list is MUME's menu, not `account`'s reply.
+func columns(widths: Array[float] = []) -> Array[Dictionary]:
+	var sorts: Array = menu.get("sorts", []) if menu.get("sorts") is Array else []
+	var made: Array[Dictionary] = []
+	for at: int in COLUMN_TITLES.size():
+		var sort: String = COLUMN_SORTS[at]
+		made.append({"title": COLUMN_TITLES[at], "width": widths[at] if at < widths.size() else (0.0 if at == 0 else 72.0),
+			"align": HORIZONTAL_ALIGNMENT_RIGHT if at == 3 else HORIZONTAL_ALIGNMENT_LEFT,
+			"sort_key": StringName(sort) if not sort.is_empty() and sort in sorts and not viewing else &""})
+	return made
 
 ## Listens to MMapper's packages on `router` and speaks through `sender`, (text: String) -> bool.
 func bind(router: PackageRouter, sender: Callable, speaking: Callable = Callable()) -> void:
@@ -411,23 +456,47 @@ func say_auto(said: String) -> void:
 	if note.is_valid():
 		note.call(said, AutoCommands.SOURCE_CHARACTER_SELECT)
 
-## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()): its list width where the room
-## allows it, else the room, never below a compact window's; the three columns fit either way (FEAT.436).
+## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()): a Workspace window (guide 8.2),
+## its preferred width where the room allows it, else the room, never below a Compact window's; under the Workspace's
+## least the details pane folds under the list (guide 8.5).
 func fit_room(room: Vector2) -> void:
-	custom_minimum_size.x = HudStyle.fitted_width(WIDTH, room.x, HudStyle.COMPACT_WIDTH.x) if room.x > 0.0 else WIDTH
+	var workspace: Dictionary = WindowPlace.CLASSES[&"workspace"]
+	var width: float = WindowPlace.class_width(&"workspace", Vector2.ZERO)
+	if room.x > 0.0:
+		width = HudStyle.fitted_width(float(workspace["preferred"]), room.x, float(WindowPlace.CLASSES[&"compact"]["least"]))
+	custom_minimum_size.x = width
+	fold(width < float(workspace["least"]))
 
-## A column's width.
-func column_width(index: int) -> float:
-	return float((COLUMNS[index] as Array)[1])
+## The details pane beside the list (`folded` false), or under it.
+func fold(folded: bool) -> void:
+	body.vertical = folded
+	pane_rule.visible = not folded
+	details_pane.custom_minimum_size.x = 0.0 if folded else PANE_WIDTH
+	details_pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL if folded else Control.SIZE_FILL
+
+## Refresh in the head (P3): the menu's `list`, or MUME's `account` in the game; pending until the list comes.
+func refresh() -> void:
+	if viewing:
+		send_account()
+	elif not send_line("list"):
+		return
+	HudStyle.pending(refresh_account, true)
+
+## A column head's press, or the Order menu's: MUME's `list <sort>`, the column shown sorted.
+func sort_by(word: String) -> void:
+	if word.is_empty() or viewing:
+		return
+	send_line("list " + word)
+	list_head.set_sorted(StringName(word) if word in COLUMN_SORTS else &"")
 
 func update_visible() -> void:
 	var show: bool = (game in MENU_WORDS or viewing) and not dismissed and not held
-	for part: Control in [sort_row, info_selected, play_selected, create_button]:
+	for part: Control in [info_selected, play_selected, create_button]:
 		part.visible = not viewing and not creating
+	order_menu.visible = not viewing and order_menu.get_popup().item_count > 0
 	list_page.visible = not creating
-	list_foot.visible = not creating
+	list_foot.visible = not creating and not viewing
 	create_foot.visible = creating
-	refresh_account.visible = viewing
 	viewing_line.visible = viewing
 	viewing_line.text = viewing_words()
 	if visible == show:
@@ -476,27 +545,19 @@ func typing() -> bool:
 
 # -- Building ------------------------------------------------------------------------------
 
+## MUME's sorts (Account.Menu): the column heads that stand for one sort by it (A4); the rest go in the Order menu.
 func build_sorts() -> void:
-	for child: Node in sort_row.get_children():
-		sort_row.remove_child(child)
-		# Create character… is kept: it is placed again at the end.
-		if child != create_button:
-			child.queue_free()
-	sort_row.add_child(HudStyle.text("List by", HudStyle.SMALL_SIZE, &"text_dim"))
-	var refresh := Button.new()
-	HudStyle.window_button(refresh, "Refresh", &"", func() -> void: send_line("list"))
-	sort_row.add_child(refresh)
+	var popup: PopupMenu = order_menu.get_popup()
+	popup.clear()
 	for sort: Variant in menu.get("sorts", []):
 		var word: String = str(sort)
-		var button := Button.new()
-		button.name = "Sort_" + word
-		HudStyle.window_button(button, word, &"", func() -> void: send_line("list " + word))
-		sort_row.add_child(button)
-	# Create character… at the list's head, apart at the right (FEAT.436).
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sort_row.add_child(gap)
-	sort_row.add_child(create_button)
+		if word in COLUMN_SORTS:
+			continue
+		popup.add_item(word.capitalize())
+		popup.set_item_metadata(popup.item_count - 1, word)
+	order_menu.visible = not viewing and popup.item_count > 0
+	list_head.columns = columns(column_widths())
+	list_head.build()
 
 func build_rows() -> void:
 	for child: Node in rows.get_children():
@@ -505,13 +566,15 @@ func build_rows() -> void:
 	row_panels.clear()
 	more_button.disabled = false
 	stop_button.disabled = false
+	HudStyle.pending(refresh_account, false)
 	viewing_line.text = viewing_words()
 	var account: String = str(chars.get("account", ""))
-	account_label.text = "Account %s" % account if not account.is_empty() else "MUME's account menu"
-	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
-	for entry: Variant in listed:
-		if entry is Dictionary:
-			rows.add_child(build_row(entry))
+	account_label.text = "· %s" % account if not account.is_empty() else ""
+	var listed: Array = shown_entries()
+	list_head.columns = columns(column_widths())
+	list_head.build()
+	for entry: Dictionary in listed:
+		rows.add_child(build_row(entry, rows.get_child_count()))
 	# The selection outlives a new list where its character is still in it.
 	# A first list preselects (FIX.772 A1); a selection whose character left the list is dropped, not replaced.
 	if not row_panels.has(selected):
@@ -519,10 +582,13 @@ func build_rows() -> void:
 	show_selection()
 	empty_label.visible = listed.is_empty()
 	if chars.has("chars") and listed.is_empty():
-		empty_label.text = "No characters on this account yet: create one."
+		empty_label.text = "No characters on this account yet · Create character…"
 	else:
-		empty_label.text = "Reading the account…" if viewing else "Asking MUME for the account's characters…"
-	rows_scroll.custom_minimum_size.y = minf(listed.size(), ROWS_SHOWN) * (ROW_HEIGHT + 2.0)
+		empty_label.text = "Asking MUME…"
+	count_label.text = "%d character%s" % [listed.size(), "" if listed.size() == 1 else "s"]
+	count_label.visible = not listed.is_empty()
+	# As tall as the rows; WindowPlace.fit_bodies() shortens it to the room (guide 8.3).
+	rows_scroll.custom_minimum_size.y = listed.size() * (HudStyle.LIST_ROW + HudStyle.GAP_LIST_ROW)
 	more_row.visible = paging()
 	if paging():
 		var percent: Variant = chars.get("percent")
@@ -534,6 +600,36 @@ func build_rows() -> void:
 		bar.changed.connect(func() -> void: rows_scroll.scroll_vertical = int(bar.max_value), CONNECT_ONE_SHOT)
 	else:
 		rows_scroll.scroll_vertical = 0
+
+## MUME's rows in the order shown: as MUME listed them, the retired ones last (Q5).
+func shown_entries() -> Array[Dictionary]:
+	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
+	var active: Array[Dictionary] = []
+	var gone_by: Array[Dictionary] = []
+	for entry: Variant in listed:
+		if entry is Dictionary:
+			(gone_by if retired(entry) else active).append(entry)
+	active.append_array(gone_by)
+	return active
+
+## A row's cells' words, in column order.
+func cells_of(entry: Dictionary) -> Array[String]:
+	return [str(entry.get("name", "")), class_word(entry), race_word(str(entry.get("race", ""))),
+		short_age(str(entry.get("logon", ""))), status_of(entry)]
+
+## Each column's width but the name's: its widest value or its title, at the window's sizes (guide 9.2).
+func column_widths() -> Array[float]:
+	var font: Font = get_theme_font(&"font", &"Label")
+	var widths: Array[float] = [0.0]
+	for at: int in range(1, COLUMN_TITLES.size()):
+		var widest: float = text_width(font, COLUMN_TITLES[at] + " ▾", HudStyle.WINDOW_META_SIZE)
+		for entry: Dictionary in shown_entries():
+			widest = maxf(widest, text_width(font, cells_of(entry)[at], HudStyle.WINDOW_CONTROL_SIZE))
+		widths.append(ceilf(widest))
+	return widths
+
+static func text_width(font: Font, words: String, size: int) -> float:
+	return font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if font != null else words.length() * size * 0.6
 
 ## Whether MUME's pager waits in the middle of the list (Chars' `more`).
 func paging() -> bool:
@@ -580,18 +676,6 @@ func answer_page() -> void:
 
 # -- Choosing a row (FIX.24) ----------------------------------------------------------------
 
-## A left click on a row selects it; a double click plays it. Other buttons and the wheel pass on (the
-## rows' scroll takes the wheel).
-func on_row_input(character: String, row: Control, event: InputEvent) -> void:
-	var click := event as InputEventMouseButton
-	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
-		return
-	select(character)
-	# The character already in the game is not played again.
-	if click.double_click and not bool(row.get_meta("playing", false)):
-		play_character(character)
-	row.accept_event()
-
 ## The row to begin with (FIX.772 A1): the character played last where it is listed and not in the game, else the only
 ## one that can be played, else none.
 func preselected() -> String:
@@ -618,47 +702,105 @@ func select(character: String) -> void:
 	selected = character if row_panels.has(character) else ""
 	show_selection()
 
-## The selected row's ground lit, and Play under the rows naming it; off with nothing selected or the
-## selected character already in the game.
+## The selected row picked, and Play in the foot naming it; off with nothing selected or the selected character already
+## in the game.
 func show_selection() -> void:
 	for character: String in row_panels:
-		var row: PanelContainer = row_panels[character]
-		row.add_theme_stylebox_override("panel", row_ground(bool(row.get_meta("playing", false)), character == selected))
+		row_panels[character].set_picked(character == selected)
 	var playing: bool = not selected.is_empty() and bool(row_panels[selected].get_meta("playing", false))
 	play_selected.text = "Play %s" % selected if not selected.is_empty() else "Play"
 	play_selected.disabled = selected.is_empty() or playing
-	play_selected.tooltip_text = "" if not selected.is_empty() else "Click a character to choose it; a double click plays it."
+	play_selected.tooltip_text = ("Choose a character" if selected.is_empty() else "%s is in the game" % selected) \
+		if play_selected.disabled else ""
 	info_selected.disabled = selected.is_empty()
+	info_selected.tooltip_text = "Choose a character" if selected.is_empty() else ""
 	show_details()
 
-## The selection panel: the selected character's other columns in a line, and a rent wait MUME gave for it.
+## The details pane (A1): the selected character's name, race and class, its facts, and a rent wait MUME gave for it.
 func show_details() -> void:
 	var entry: Dictionary = row_entry(selected) if not selected.is_empty() else {}
+	var at: int = facts.get_index()
+	details_pane.remove_child(facts)
+	facts.queue_free()
 	if entry.is_empty():
-		details_line.text = "Click a character to see the rest of MUME's list; a double click plays it." if not row_panels.is_empty() else ""
-		details_line.add_theme_color_override("font_color", HudStyle.DIM)
+		pane_name.text = ""
+		pane_sub.text = "Choose a character; a double click plays it." if not row_panels.is_empty() else ""
+		facts = HudStyle.fact_rows([])
+		details_pane.add_child(facts)
+		details_pane.move_child(facts, at)
 		restriction_line.visible = false
 		return
-	details_line.remove_theme_color_override("font_color")
+	pane_name.text = selected
+	pane_name.tooltip_text = selected
+	var kind: String = race_word(str(entry.get("race", "")), str(entry.get("sub", "")))
+	var job: String = str(CLASSES.get(str(entry.get("class", "")), ""))
+	pane_sub.text = " · ".join(PackedStringArray([kind, job].filter(func(word: String) -> bool: return not word.is_empty())))
 	var stored: String = str(profile_of.call(selected)) if profile_of.is_valid() else ""
-	var parts: PackedStringArray = [race_word(str(entry.get("race", "")), str(entry.get("sub", "")))]
-	parts.append("profile %s" % stored if not stored.is_empty() else "no profile yet (made on its first play)")
-	for pair: Array in [["area", "in %s"], ["logon", "last on %s ago"], ["rent", "rent %s"], ["delete", "deleted %s"]]:
-		var value: String = str(entry.get(pair[0], "")).strip_edges()
-		if not value.is_empty() and not (pair[0] == "delete" and value == "never"):
-			parts.append(str(pair[1]) % value)
-	details_line.text = "%s: %s." % [selected, ", ".join(parts)]
-	restriction_line.text = ("MUME says %s must wait %s more before it can log in again (its rent)." % [selected, wait_words(wait_left(selected))]) if waits.has(selected) else ""
+	var gone_since: String = str(entry.get("delete", "")).strip_edges()
+	facts = HudStyle.fact_rows([
+		["Level", known(class_word(entry))],
+		["Where", known(str(entry.get("area", "")))],
+		["Last on", known(str(entry.get("logon", "")))],
+		["Rent", known(str(entry.get("rent", "")))],
+		["Retired", "yes" if gone_since == "retired" else ("no" if gone_since in ["", "never"] else gone_since),
+			&"text_dim" if retired(entry) else &"text"],
+		["Profile", stored if not stored.is_empty() else "none yet (made on its first play)",
+			&"text" if not stored.is_empty() else &"text_dim"],
+	])
+	details_pane.add_child(facts)
+	details_pane.move_child(facts, at)
+	HudStyle.window_type(facts)
+	restriction_line.text = ("Must wait %s more before logging in again (its rent)" % wait_words(wait_left(selected))) \
+		if waits.has(selected) else ""
 	restriction_line.visible = not restriction_line.text.is_empty()
 
-## Whether `entry`'s character can be played now, in a word: in the game, waiting out its rent, or ready.
-func availability(entry: Dictionary) -> String:
+## The details pane's words, a line each: the name, race and class, then "Key: value" (the tests read it).
+func details_text() -> String:
+	var lines: PackedStringArray = [pane_name.text, pane_sub.text]
+	var cells: Array[Node] = facts.get_children()
+	for at: int in range(0, cells.size() - 1, 2):
+		lines.append("%s: %s" % [(cells[at] as Label).text, (cells[at + 1] as Label).text])
+	if restriction_line.visible:
+		lines.append(restriction_line.text)
+	return "\n".join(lines)
+
+## An unknown value is "—" (guide 2.5).
+static func known(value: String) -> String:
+	return value.strip_edges() if not value.strip_edges().is_empty() else "—"
+
+## Whether MUME's Delete column says the character is retired (Q5).
+static func retired(entry: Dictionary) -> bool:
+	var word: String = str(entry.get("delete", "")).strip_edges()
+	return not word.is_empty() and word != "never"
+
+## The Status column (A2, guide 9.4): empty for ready; "● in the game", "wait 4 min", "retired".
+func status_of(entry: Dictionary) -> String:
 	var character: String = str(entry.get("name", ""))
 	if bool(entry.get("playing", false)):
-		return "in the game"
+		return "● in the game"
 	if waits.has(character):
 		return "wait %s" % wait_words(wait_left(character))
-	return "ready"
+	if retired(entry):
+		return "retired"
+	return ""
+
+## The Status column's colour (guide 3.2): in the game `good`, a wait `warning`, retired `text_dim`.
+func status_token(entry: Dictionary) -> StringName:
+	if bool(entry.get("playing", false)):
+		return PLAYING
+	if waits.has(str(entry.get("name", ""))):
+		return &"warning"
+	return &"text_dim"
+
+## MUME's Logon words, short: "2 days" -> "2 d", "7 mths" -> "7 mo"; words it does not know stay.
+static func short_age(words: String) -> String:
+	var parts: PackedStringArray = words.strip_edges().split(" ", false)
+	if parts.size() != 2 or not parts[0].is_valid_int():
+		return words.strip_edges()
+	for unit: String in AGE_UNITS:
+		if parts[1].to_lower().begins_with(unit):
+			return "%s %s" % [parts[0], AGE_UNITS[unit]]
+	return words.strip_edges()
 
 ## While playing: the character in the game, and why the list only shows.
 func viewing_words() -> String:
@@ -668,48 +810,42 @@ func viewing_words() -> String:
 			return "%s is in the game: this list only shows. Rent or quit to play another character." % str((entry as Dictionary).get("name", ""))
 	return "A character is in the game: this list only shows. Rent or quit to play another character."
 
-static func row_ground(playing: bool, chosen: bool) -> StyleBoxFlat:
-	var tint := Color(0.3, 0.45, 0.25, 0.28) if playing else Color(0.2, 0.22, 0.24, 0.3)
-	if chosen:
-		tint = Color(0.42, 0.38, 0.22, 0.55)
-	var ground := HudStyle.soft_panel(tint, 6, 6.0, 3.0)
-	if chosen:
-		ground.border_color = HudStyle.TITLE
-		ground.set_border_width_all(1)
-	return ground
-
-## Play under the rows: the character selected.
+## Play in the foot: the character selected.
 func play_selection() -> void:
 	if not selected.is_empty() and not play_selected.disabled:
 		play_character(selected)
 
-func build_row(entry: Dictionary) -> Control:
+## A character's row (ListRow, guide 9.3): its name in `title`, class and level, race, last on, status; a retired one
+## dimmed (Q5). A click selects it; a double click plays it (FIX.24).
+func build_row(entry: Dictionary, index: int) -> ListRow:
 	var character: String = str(entry.get("name", ""))
 	var playing: bool = bool(entry.get("playing", false))
-	var row := PanelContainer.new()
+	var words: Array[String] = cells_of(entry)
+	var cells: Array = []
+	var name_cell := HudStyle.text(words[0], HudStyle.SMALL_SIZE, &"text_dim" if retired(entry) else &"title")
+	name_cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	name_cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_cell.tooltip_text = words[0]
+	cells.append(name_cell)
+	for at: int in range(1, words.size()):
+		cells.append(words[at])
+	var row := ListRow.new(cells, list_head.columns)
 	row.name = "Row_" + character
-	row.custom_minimum_size.y = ROW_HEIGHT
-	row.add_theme_stylebox_override("panel", row_ground(playing, character == selected))
+	row.index = index
 	row.set_meta("playing", playing)
 	# Clicks are the row's (select, play); the wheel passes on to the rows' scroll.
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.gui_input.connect(func(event: InputEvent) -> void: on_row_input(character, row, event))
+	if retired(entry):
+		row.set_state(&"text_dim")
+	HudStyle.tint(row.cells()[4], status_token(entry))
+	row.picked.connect(func(_row: ListRow) -> void: select(character))
+	row.activated.connect(func(_row: ListRow) -> void:
+		select(character)
+		# The character already in the game is not played again.
+		if not playing:
+			play_character(character))
 	row_panels[character] = row
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 6)
-	row.add_child(line)
-	var free: String = availability(entry)
-	var cells: Array = [
-		[character + (" ●" if playing else ""), HudStyle.BODY_SIZE, HudStyle.ink(self, PLAYING) if playing else HudStyle.TITLE],
-		[class_word(entry), HudStyle.SMALL_SIZE, HudStyle.TEXT],
-		[free, HudStyle.SMALL_SIZE, HudStyle.ink(self, PLAYING) if playing else (HudStyle.WARNING if free.begins_with("wait") else HudStyle.DIM)],
-	]
-	for index: int in range(cells.size()):
-		var cell: Array = cells[index]
-		var label := HudStyle.label(str(cell[0]), int(cell[1]), cell[2])
-		label.custom_minimum_size.x = column_width(index)
-		label.clip_text = true
-		line.add_child(label)
+	row.paint()
 	return row
 
 ## The race in words, with the subrace after it where the list gives one: "Man · Dúnadan", "Half-elf".
@@ -789,8 +925,8 @@ func refresh_profiles() -> void:
 
 # -- Info (FIX.61) ---------------------------------------------------------------------------
 
-## Info beside Play: MUME's `info <name>` for the selected character; its reply, up to MUME's next prompt, fills
-## the panel under the rows.
+## "More from MUME" at the pane's foot: MUME's `info <name>` for the selected character; its reply, up to MUME's next
+## prompt, fills the pane's lower part (A1).
 func info_selection() -> void:
 	if selected.is_empty() or info_selected.disabled:
 		return
@@ -798,9 +934,8 @@ func info_selection() -> void:
 	if not send_line("info " + character):
 		return
 	info_asked = character
-	info_title.text = "Info: %s" % character
 	info_lines.text = "Asking MUME…"
-	info_lines.add_theme_color_override("font_color", HudStyle.DIM)
+	HudStyle.tint(info_lines, &"text_dim")
 	info_panel.visible = true
 	_info_capturing = true
 	_info_text = ""
@@ -842,7 +977,7 @@ func show_info_text(text: String) -> void:
 		kept = kept.slice(0, INFO_LINES)
 		kept.append("…")
 	info_lines.text = "\n".join(kept) if not kept.is_empty() else "MUME said nothing."
-	info_lines.add_theme_color_override("font_color", HudStyle.TEXT if not kept.is_empty() else HudStyle.DIM)
+	HudStyle.tint(info_lines, &"text" if not kept.is_empty() else &"text_dim")
 	info_panel.visible = true
 
 func show_create() -> void:
@@ -876,7 +1011,7 @@ func create_character() -> void:
 		return
 	if send_line("create " + typed):
 		hide_create()
-		show_notice("MUME asks about the new character in the terminal: answer on the command line.", HudStyle.DIM)
+		show_notice("MUME asks about the new character in the terminal: answer on the command line.", &"text_dim")
 
 func show_reply(fields: Dictionary) -> void:
 	match str(fields.get("kind", "")):
@@ -893,15 +1028,15 @@ func show_reply(fields: Dictionary) -> void:
 				select(_played)
 				build_rows()
 			else:
-				show_notice("You must wait %s before that character can log in again (its rent)." % wait_words(seconds), HudStyle.WARNING)
+				show_notice("You must wait %s before that character can log in again (its rent)." % wait_words(seconds), &"warning")
 		"unknown":
 			var command: String = str(fields.get("command", ""))
 			show_notice("MUME's account menu does not know '%s'." % command if not command.is_empty()
-				else str(fields.get("text", "MUME did not know that command.")), HudStyle.WARNING)
+				else str(fields.get("text", "MUME did not know that command.")), &"warning")
 		_:
 			var text: String = str(fields.get("text", ""))
 			if not text.is_empty():
-				show_notice(text, HudStyle.DIM)
+				show_notice(text, &"text_dim")
 
 ## The seconds left of `character`'s rent wait, 0 for none.
 func wait_left(character: String) -> int:
@@ -934,9 +1069,9 @@ static func wait_words(seconds: int) -> String:
 	var minutes: int = ceili(seconds / 60.0)
 	return "%d min" % minutes
 
-func show_notice(text: String, colour: Color) -> void:
+func show_notice(text: String, token: StringName) -> void:
 	notice.text = text
-	notice.add_theme_color_override("font_color", colour)
+	HudStyle.tint(notice, token)
 	notice.visible = true
 
 func _unhandled_key_input(event: InputEvent) -> void:

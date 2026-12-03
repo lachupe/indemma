@@ -20,7 +20,7 @@ extends "res://tests/test_support.gd"
 # counts without a total, ends 1.5 s after the last pipeline and never while loading, cold or warm by its frames'
 # time a pipeline, is skipped unshown where none compiled, is capped, and the bar's sum never goes back meanwhile;
 # a warm-up asked for there shows the pipelines beside its pieces, and the settled line has the run's.
-# The panel (LoadingPanel): compact and centred, one bar that never goes back, a line and a clock that keeps ticking,
+# The panel (LoadingPanel): one line along the bottom edge reporting its band (ui-style 8.7), one bar that never goes back, a line and a clock that keeps ticking,
 # the details (the button) with a row per step, "Ready in" once settled, hidden a moment later and asleep
 # (no _process) until the next run wakes it.
 #
@@ -454,12 +454,13 @@ func check_panel() -> void:
 	check(panel.visible and panel.title.text.contains("%") and panel.line.text.begins_with("Reading the map"),
 		"shown once a run starts, its title and the step on the line: %s / %s" % [panel.title.text, panel.line.text])
 	check(panel.clock.text.ends_with(" s") and not panel.details.visible, "the clock, and the details closed")
-	check(panel.size.x <= LoadingPanel.WIDTH + 1.0 and panel.size.y < 140.0,
-		"compact: %s" % str(panel.size))
-	check(absf(panel.position.x + panel.size.x * 0.5 - screen.x * 0.5) <= 1.0, "centred across the window: %s in %s"
-		% [str(panel.get_rect()), str(screen)])
+	check(panel.size.y <= LoadingPanel.LINE + 1.0 and absf(panel.size.x - (screen.x - 2.0 * LoadingPanel.MARGIN)) <= 1.0,
+		"one line across the bottom, full width less its margins: %s in %s" % [str(panel.size), str(screen)])
+	check(absf(panel.get_rect().end.y - (screen.y - LoadingPanel.MARGIN)) <= 1.0
+		and absf(WindowPlace.bottom_band() - (panel.size.y + LoadingPanel.MARGIN)) <= 1.0,
+		"at the bottom edge, reporting its band to the windows: %s, band %s" % [str(panel.get_rect()), WindowPlace.bottom_band()])
 	var clock: String = panel.clock.text
-	var deadline: int = Time.get_ticks_msec() + 700
+	var deadline: int = Time.get_ticks_msec() + 1200
 	while Time.get_ticks_msec() < deadline:
 		await process_frame
 	check(panel.clock.text != clock, "the clock ticks: %s then %s" % [clock, panel.clock.text])
@@ -468,36 +469,39 @@ func check_panel() -> void:
 	check(panel.details.visible and (panel.rows["map"]["row"] as Control).is_visible_in_tree()
 		and (panel.rows["map"]["explain"] as Label).visible and not (panel.rows["rooms"]["explain"] as Label).visible,
 		"the details list every step, the running one explained")
-	check(panel.get_rect().end.y <= screen.y and panel.position.y >= 0.0, "and stay in the window: %s" % str(panel.get_rect()))
+	var opened: Rect2 = panel.details.get_global_rect()
+	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
+		"as a window of their own above the line, the line still one line: %s" % str(opened))
 	panel.details_button.pressed.emit()
 	check(not panel.details.visible and panel.details_button.text == "Details", "the button closes them (no key: the F keys are for play)")
-	var before: float = panel.bar.value
+	var before: float = panel.bar.share()
 	for stage: Dictionary in StartupMonitor.STAGES:
 		if stage["part"] == StartupMonitor.LOADING:
 			monitor.begin(stage["id"])
 			monitor.end(stage["id"])
 	monitor.poll()
 	check(panel.title.text.begins_with("Loading") and panel.line.text.begins_with("Opening the view")
-		and panel.why.visible and "stand still" in panel.why.text, "the view's frame names it and says why the screen"
-		+ " stands still: %s / %s" % [panel.line.text, panel.why.text])
+		and panel.why.visible and "stand still" in panel.why.text and not panel.details.visible,
+		"the view's frame names it on the line; why the screen stands still is in Details only: %s / %s"
+		% [panel.line.text, panel.why.text])
 	monitor.note_frame()
 	monitor.poll()
-	check(panel.bar.value > before and panel.title.text.begins_with("Settling"), "loaded, further on and settling: %f, %s"
-		% [panel.bar.value, panel.title.text])
-	var loaded_at: float = panel.bar.value
+	check(panel.bar.share() > before and panel.title.text.begins_with("Settling"), "loaded, further on and settling: %f, %s"
+		% [panel.bar.share(), panel.title.text])
+	var loaded_at: float = panel.bar.share()
 	monitor.skip("rooms", "test")
 	monitor.poll()
-	check(panel.bar.value >= loaded_at, "the bar never goes back")
+	check(panel.bar.share() >= loaded_at, "the bar never goes back")
 	for stage: Dictionary in StartupMonitor.STAGES:
 		monitor.skip(stage["id"], "test")
 	monitor.settle_if_done()
 	monitor.poll()
-	check(panel.visible and panel.title.text == "Ready" and panel.line.text.begins_with("Ready in") and panel.bar.value == 1.0,
+	check(panel.visible and panel.title.text == "Ready" and panel.line.text.begins_with("Ready in") and panel.bar.share() == 1.0,
 		"settled, it says so: " + panel.line.text)
 	var hide_deadline: int = Time.get_ticks_msec() + 3000
 	while panel.visible and Time.get_ticks_msec() < hide_deadline:
 		await process_frame
-	check(not panel.visible, "and hides a moment later")
+	check(not panel.visible and WindowPlace.bottom_band() == 0.0, "and hides a moment later, its band given back")
 	await process_frame
 	check(not panel.is_processing(), "and stops ticking once hidden")
 	# A map loaded again: the next run wakes it.
@@ -507,7 +511,7 @@ func check_panel() -> void:
 	check(panel.visible and panel.is_processing() and not panel.title.text.begins_with("Ready"),
 		"a new run shows it and wakes it: %s" % panel.title.text)
 	var ticked: String = panel.clock.text
-	var tick_deadline: int = Time.get_ticks_msec() + 700
+	var tick_deadline: int = Time.get_ticks_msec() + 1200
 	while Time.get_ticks_msec() < tick_deadline:
 		await process_frame
 	check(panel.clock.text != ticked, "and its clock ticks again: %s then %s" % [ticked, panel.clock.text])

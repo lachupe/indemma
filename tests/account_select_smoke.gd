@@ -33,7 +33,7 @@ func click_row(character: String, twice: bool = false) -> void:
 	press.pressed = true
 	press.double_click = twice
 	press.position = row.size * 0.25
-	row.gui_input.emit(press)
+	(row as ListRow)._gui_input(press)
 	await settle()
 
 func run() -> void:
@@ -65,8 +65,8 @@ func run() -> void:
 	check(not play.disabled and play.text == "Play Idwar", "Play under the rows names it: '%s'" % play.text)
 	var lit: StyleBoxFlat = ((screen.get("row_panels") as Dictionary)["Idwar"] as Control).get_theme_stylebox("panel") as StyleBoxFlat
 	var plain: StyleBoxFlat = ((screen.get("row_panels") as Dictionary)["Porien"] as Control).get_theme_stylebox("panel") as StyleBoxFlat
-	check(lit != null and plain != null and lit.bg_color != plain.bg_color and lit.border_width_top > 0,
-		"the selected row's ground is lit, the others' not")
+	check(lit != null and plain != null and lit.bg_color != plain.bg_color and lit.border_width_left > 0 and plain.border_width_left == 0,
+		"the selected row is picked (ground and the bronze bar), the others not")
 	play.pressed.emit()
 	await settle()
 	check(link.sent.slice(before) == ["play Idwar"], "Play under the rows plays the selected character: %s" % [link.sent.slice(before)])
