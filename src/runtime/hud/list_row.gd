@@ -29,7 +29,8 @@ var index: int = 0
 func _init(cells: Array = [], columns: Array[Dictionary] = []) -> void:
 	name = "ListRow"
 	add_to_group(ROW_GROUP)
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	# PASS: the row takes the left press (_gui_input) and lets the wheel through to the list's ScrollContainer.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	custom_minimum_size.y = HudStyle.LIST_ROW
 	cells_box.name = "Cells"
 	cells_box.mouse_filter = Control.MOUSE_FILTER_IGNORE

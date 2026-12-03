@@ -70,7 +70,8 @@ Window controls keep the 28 px target (`WINDOW_HIT`).
 name in `title` colour at SMALL, the other columns at SMALL in `text`, metadata at TINY in `text_dim`. Emphasis in a
 row is colour and weight, never a larger size.
 
-2.4 A group heading inside a window is TINY, capitals, `text_dim`, letter-spaced 1 px, with a rule under it (4.4).
+2.4 A group heading inside a window is TINY, capitals, `text_dim`, letter-spaced 1 px, with a rule under it (4.4):
+`HudStyle.group_heading(column, words)`.
 
 2.5 Figures in columns are right-aligned with tabular digits; a unit is `text_dim` after a thin space ("12 lb",
 "34 %"). An unknown figure is "—", never "0", "?" or empty.
@@ -260,7 +261,8 @@ title. Step screens whose dismiss is navigation keep that word in the foot and h
 
 8.2 **Three size classes**, declared by the window, fitted by one place (`WindowPlace.fit(panel, &"compact" |
 &"list" | &"workspace")`, the classes in `WindowPlace.CLASSES`); no window sets `custom_minimum_size.x` from a constant
-of its own.
+of its own. A window that folds a pane where narrow (8.5) passes `may_fold`: it may then narrow to the compact class's
+least.
 
 | Class | Width (least - preferred - most) | Height | Windows |
 |---|---|---|---|
@@ -340,7 +342,7 @@ label, never a "·"-joined line of four facts where a grid fits.
 10.2 **A pool or a progress is a meter**: a 6 px bar (radius 2, `bar_back` ground, the pool's fill token) with its
 figures right-aligned over or beside it ("94 / 120") and its state word after ("Hurt"). Used for hit points, mana,
 moves, experience and travel points to the next level, a skill's knowledge, a trophy's knowledge, the burden, the
-start-up bar. One component in windows (`Meter.new(fill_token)`, `set_value(now, most, word)`); the frame's
+start-up bar. One component in windows (`Meter.new(fill_token)`, `set_value(now, most, word)`, `set_percent(percent)`); the frame's
 `VitalBar` draws the same bar.
 
 10.3 **A headline figure is a tile**: the figure at TITLE bold over its name at TINY `text_dim`, 64 wide, in a row
