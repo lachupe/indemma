@@ -649,7 +649,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 	node.position = Vector3(-mesh.get_aabb().get_center().x * 0.85, -mesh.get_aabb().position.y, -mesh.get_aabb().get_center().z * 0.85)
 	holder.add_child(node)
 	holder.set_meta("extent", extent_of(holder))
-	holder.set_meta("stone", true)
+	holder.set_meta("bed", BED_STONE)
 
 ## The place's pillar in three parts (CaveKit.pillar_parts()): its wall kit's, or its walls' look's, or none.
 static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array[Mesh]:
@@ -676,7 +676,7 @@ static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], h
 		node.position = Vector3(-middle.x * 0.85, float(piece[1]), -middle.z * 0.85)
 		holder.add_child(node)
 	holder.set_meta("extent", extent_of(holder))
-	holder.set_meta("stone", true)
+	holder.set_meta("bed", BED_STONE)
 
 ## Stands a column up to the ceiling over it (RoomCeiling.height_over()) in a room under a roof or rock: taller, no
 ## thicker (the user's coordinator, 2026-10-09: a 17-tall column is not half again as thick), or shorter under a low ceiling. The rooms'
@@ -789,6 +789,13 @@ static func waterfront_item(room: MapRoomView, items: Array[Dictionary]) -> Dict
 ## into the slope to its low side's ground, its top still over the ground at its middle (FIX.268: 0.6 left a boulder 0.4 over a
 ## bank falling 1.7 under its 0.9 units at 15161, where the land's face now wanders through its slot).
 const SEAT_SINK := Vector2(0.3, 0.9)
+## What a prop beds into the ground as (seat(), the holder's meta "bed", by the kind of every piece it holds): a stone breaks
+## through the turf (seat_stone()); a plant (NatureKit.is_plant(): a bush, a hedge, grass, ferns, flowers, scrub) grows out of it,
+## its base let into sloping ground as far as a stone's (SEAT_SINK.y), so its low side stands on the ground (FIX.841, the
+## coordinator 2026-12-03: "a plant's base goes into sloping ground, as roots do"; a bush at 15257 stood 0.25 over its way's slope,
+## SEAT_SINK.x of its height let down at most). Anything else, furniture, a tree on its trunk, is set down (SEAT_SINK.x).
+const BED_STONE: String = "stone"
+const BED_PLANT: String = "plant"
 ## The built shapes that are stone (seat()).
 const STONE_SHAPES: Array[String] = ["rubble", "stone_blocks"]
 ## How far round its middle a prop's foot is read at the most (seat()), along each of its own axes.
@@ -841,7 +848,8 @@ static func seat(holder: Node3D, room: MapRoomView) -> void:
 		where.box = AABB(Vector3(extent.position.x, 0.0, extent.position.z), Vector3(extent.size.x, 0.001, extent.size.z))
 		Placement.place(holder, where, Placement.Footing.LEVEL)
 		return
-	if bool(holder.get_meta("stone", false)):
+	var bed: String = str(holder.get_meta("bed", ""))
+	if bed == BED_STONE:
 		seat_stone(holder, extent, ground, lift, reach_x, reach_z)
 		return
 	var lowest: float = here
@@ -849,9 +857,14 @@ static func seat(holder: Node3D, room: MapRoomView) -> void:
 		# on the prop's own axes (its basis carries its turn and its size): the footprint's edges, not a square round its middle
 		var at: Vector3 = holder.position + holder.basis * Vector3(centre.x + offset.x * reach_x, 0.0, centre.z + offset.y * reach_z)
 		lowest = minf(lowest, float(ground.call(Vector3(at.x, 0.0, at.z))))
-	var most: float = extent.size.y * size * SEAT_SINK.x
+	var most: float = extent.size.y * size * sink_share(bed)
 	# SLOPE: on the ground under it, let down by what the lowest ground under its footprint lies under its origin's.
 	Placement.place(holder, Placement.spot(ground, Vector2.INF, lift - clampf(here - lowest, 0.0, most)), Placement.Footing.SLOPE)
+
+## How much of its height seat() lets a prop of bed `bed` down into sloping ground: a plant's base as far as a stone (SEAT_SINK.y), a
+## thing set down SEAT_SINK.x.
+static func sink_share(bed: String) -> float:
+	return SEAT_SINK.y if bed == BED_PLANT else SEAT_SINK.x
 
 ## seat() of a stone (STONE_LEAN): on the ground under its origin (`lift` over it, the slot's own), turned to the ground's normal
 ## under its footprint (the ground read SEAT_EDGE of its half width out along its own axes, `reach_x`, `reach_z` in its own units),
@@ -960,6 +973,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	# Whether everything it draws is rock (seat()): a stone beds into a slope further than a thing set down on it. By
 	# the model standing or the piece its kind names: a kind's other models (`any`) are rocks of other packs.
 	var stone: bool = not pieces.is_empty()
+	var plant: bool = not pieces.is_empty()
 	# What it laid, for whoever reads a drawn room back (the freeze of hand items, ADR 0210): each piece's model and its dye.
 	var laid: Array[String] = []
 	var tint: String = "none"
@@ -1042,10 +1056,12 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		stone = stone and (piece.has("procedural") and str(piece["procedural"]) in STONE_SHAPES
 			or not piece.has("procedural") and not piece.has("town")
 			and (NatureKit.is_rock(str(piece.get("piece", ""))) or NatureKit.is_rock(str((entry as Dictionary).get("piece", "")))))
+		plant = plant and not piece.has("procedural") and not piece.has("town") \
+			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
 	var extent: AABB = extent_of(holder)
 	holder.set_meta("extent", extent)
-	holder.set_meta("stone", stone)
+	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	# Small clutter casts no shadow and fades out with distance (PropDetail; the user's decisions, TODO P.1 L2).
