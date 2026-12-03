@@ -73,10 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1349](docs/tasks/backlog/mapedits/MAPEDIT.1349.md) move the entrance into the room to the north. Room to the north must be part of the much bigger clif (open, P1)
 - [MAPEDIT.1350](docs/tasks/backlog/mapedits/MAPEDIT.1350.md) this, 1n, 1u is an instance. a tower apparentlz (open, P1)
 - [MAPEDIT.1351](docs/tasks/backlog/mapedits/MAPEDIT.1351.md) Fix the road 2w, it twists unexpectedly (open, P1)
-- [MAPEDIT.1352](docs/tasks/backlog/mapedits/MAPEDIT.1352.md) the door east wont open on open exit east. doorleaf does not move (open, P1)
-- … 5 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 6 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2719 records; blocked=7; done=1355; needs-decision=8; needs-review=6; needs-verification=22; open=1147; parked=17; superseded=157.
-Accounting: 2693 records; blocked=7; done=1355; needs-decision=8; needs-review=6; needs-verification=23; open=1120; parked=17; superseded=157.
+Accounting: 2725 records; blocked=7; done=1355; needs-decision=8; needs-review=6; needs-verification=23; open=1152; parked=17; superseded=157.
