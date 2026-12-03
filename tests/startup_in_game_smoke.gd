@@ -303,6 +303,8 @@ func run() -> void:
 			var menu_foot: float = hud.menu.get_global_rect().end.y
 			check(floor_y <= hud.bars.get_global_rect().position.y, "%s, group of %d: the floor is over the action block" % [window, count])
 			var under: float = floor_y - Hud.MARGIN - (roster.end.y + Hud.MARGIN)
+			var marks: Dictionary = {"hp": hp, "map": map, "line": line, "roster": roster, "floor": floor_y,
+				"menu_foot": menu_foot, "under": under}
 			var shown: Array[Control] = []
 			for page: String in ["Inventory", "Character"]:
 				var at: int = hud.sheet.pages.find_custom(func(entry: Dictionary) -> bool: return entry["title"] == page)
@@ -311,7 +313,7 @@ func run() -> void:
 				hud.sheet.choose(at)
 				await settle(4)
 				shown.append(hud.sheet)
-				in_group_area(window, count, "the sheet's %s" % page, hud.sheet.get_global_rect(), hp, map, line, roster, floor_y, menu_foot, under)
+				in_group_area("%s, group of %d: the sheet's %s" % [window, count, page], hud.sheet.get_global_rect(), marks)
 				hud.sheet.close_shown()
 				await settle(2)
 			check(not shown.is_empty(), "%s, group of %d: the sheet's pages were seen" % [window, count])
@@ -323,7 +325,7 @@ func run() -> void:
 					made.set("viewing", true)
 					made.call("update_visible")
 				await settle(2)
-				in_group_area(window, count, made.name, made.get_global_rect(), hp, map, line, roster, floor_y, menu_foot, under)
+				in_group_area("%s, group of %d: %s" % [window, count, made.name], made.get_global_rect(), marks)
 				made.hide()
 				hud.windows.taken.erase(made)
 				made.get_parent().queue_free()
@@ -356,12 +358,19 @@ func group_of(count: int) -> void:
 	app.hud.layout()
 	await settle(4)
 
-## The rule for a window `rect` with a group's `roster` across the top (A4; U4 pending, the review's recommendation): in
+## The rule for a window `rect` with a group's roster across the top (A4; U4 pending, the review's recommendation): in
 ## the area right of the HP bars, under the menu's row, above the floor; off the HP bars, the minimap and the line; off
-## the roster, or over its lower rows only where it is taller than the room `under` the roster.
-func in_group_area(window: Vector2i, count: int, what: String, rect: Rect2, hp: Rect2, map: Rect2, line: Rect2, roster: Rect2,
-		floor_y: float, menu_foot: float, under: float) -> void:
-	var at: String = "%s, group of %d: %s %s" % [window, count, what, rect]
+## the roster, or over its lower rows only where it is taller than the room under the roster. `marks`: hp, map, line,
+## roster (rects), floor, menu_foot, under (heights).
+func in_group_area(what: String, rect: Rect2, marks: Dictionary) -> void:
+	var hp: Rect2 = marks["hp"]
+	var map: Rect2 = marks["map"]
+	var line: Rect2 = marks["line"]
+	var roster: Rect2 = marks["roster"]
+	var floor_y: float = marks["floor"]
+	var menu_foot: float = marks["menu_foot"]
+	var under: float = marks["under"]
+	var at: String = "%s %s" % [what, rect]
 	check(rect.has_area() and rect.position.x >= hp.end.x - 0.5 and not rect.intersects(hp), "%s stands right of the HP bars, off them" % at)
 	check(rect.end.y <= floor_y + 0.5, "%s ends above the floor %.0f (the action block, the lower right)" % [at, floor_y])
 	check(rect.position.y >= menu_foot - 0.5, "%s stands under the menu's row %.0f" % [at, menu_foot])
