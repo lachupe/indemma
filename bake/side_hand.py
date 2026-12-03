@@ -31,7 +31,6 @@ FACE_KINDS = ("cliff_face", "earth_bank", "ledge")    # S4 B1: kinds whose closi
 # laid it only where the floors already stepped BANK_STEP (Cities' "moved: no step yet": 5555 N stood 0.7 the wrong way, 1199 N 2.2).
 FACE_WAYS = ("up", "down")
 FACE_HEIGHT = 6.0
-STEP_OF_SIDE = {"north": (0, 1), "east": (1, 0), "south": (0, -1), "west": (-1, 0)}
 
 
 def hand_sides(overlays_dir):
@@ -83,12 +82,15 @@ def faces_across(lines, rooms, ids):
     on the same storey (`rooms`: {id: {"x", "y", "z", "exits" [(direction, [targets], flags)]}}): `up`, the room across over the line's room
     by the line's height; `down`, under it. A way between the two (either way, as a `set_in` against an exit) wins: no bound (1197's one-way
     south into the river 1199 across 1199's north face line)."""
+    from bake import vocab
+    from bake.face_line import OUT                       # a side's letter -> its step out of the room (east, north)
+    letter_of = vocab.letters(4)
     at = {(rooms[i]["x"], rooms[i]["y"], rooms[i]["z"]): i for i in ids if i in rooms}
     out = set()
     for rid, side, way, by, _name in lines:
         if rid not in rooms or rid not in ids:
             continue
-        room, (dx, dy) = rooms[rid], STEP_OF_SIDE[side]
+        room, (dx, dy) = rooms[rid], (int(v) for v in OUT[letter_of[side]])
         across = at.get((room["x"] + dx, room["y"] + dy, room["z"]))
         if across is None or across == rid or any(t == other for a, other in ((rid, across), (across, rid))
                                                   for _d, targets, _f in rooms[a].get("exits") or () for t in targets):

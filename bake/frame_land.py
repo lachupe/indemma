@@ -169,7 +169,6 @@ def needs_land(rows, faces=None):
 
 FACE_HOLD = 16.0             # units past a face line's lip the land holds the line's step (a cell), then ...
 FACE_BACK = 0.75             # ... eases back toward the land at this a unit (tools/word_cliffs.py BACK: no wall with a straight back)
-LETTER_OF = {"north": "n", "east": "e", "south": "s", "west": "w"}
 
 
 def faces_of_frame(lines, rows):
@@ -186,7 +185,8 @@ def lay_faces(faces, rows, rects, tops, kind, height, px, py):
     the room's floor (`up`) or under it (`down`), from the natural face line (bake/face_line.py toward(): the lip wanders, never on the cell
     line) out FACE_HOLD units, then eases back at FACE_BACK; a room's own points and water are never moved, and the land is only raised
     (up) or only let down (down). In place."""
-    from bake import face_line
+    from bake import face_line, vocab
+    letter_of = vocab.letters(4)
     gx, gy = np.meshgrid(px, py)
     for rid, lines in sorted(faces.items()):
         if rid not in rects:
@@ -195,7 +195,7 @@ def lay_faces(faces, rows, rects, tops, kind, height, px, py):
         faced = {side for side, _way, _by in lines}
         cell = grid.FINE * grid.UNIT                           # units a cell (the frame's points are in cells)
         for side, way, by in lines:
-            letter = LETTER_OF[side]
+            letter = letter_of[side]
             run = (FACE_HOLD + by / FACE_BACK) / cell          # cells the step reaches out: a face runs on that far past a corner whose
             if side in ("north", "south"):                     # other side is a face too (no notch in the rim where two walls meet)
                 along = (gx >= x0 - (run if "west" in faced else 0.0)) & (gx <= x1 + (run if "east" in faced else 0.0))
