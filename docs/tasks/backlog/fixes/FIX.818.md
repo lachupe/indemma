@@ -31,6 +31,17 @@ A smoke for the rule, and the user's look online.
 
 - Crash log and the session's lines: <storage>/crash-1203/godot-0053.log (main 932113188, 2026-12-03 00:53).
 
+- 2026-12-03, the user pasted the console tail before the crash: "Failed method: CanvasItem::_redraw_callback. Message
+  queue out of memory. ... Try increasing 'memory/limits/message_queue/max_size_mb'", then about 150 lines of "Object
+  was deleted while awaiting a callback.", then signal 11 in place_cells (equipment_doll.gd:291), run.sh "Aborted (core
+  dumped)". So the crash follows a flood of queued calls. The likely loop, to prove first: EquipmentDoll connects
+  `resized` to place_cells (equipment_doll.gd:132); place_cells sets every cell's custom_minimum_size and size, the
+  figure frame's and both_target's, then queue_redraw(); if a cell's or the doll's new minimum makes its parent
+  container resize the doll again, resized fires again, every frame or faster, filling the message queue, until a cell
+  freed by the inventory's rebuild after the loot is touched. The fix removes the loop at its source (place_cells
+  must not change what decides the doll's own size; lay out once per size change, guarded against re-entry), and a smoke
+  asserts that one size change calls place_cells once and the message queue stays flat.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
