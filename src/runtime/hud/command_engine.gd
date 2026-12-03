@@ -59,7 +59,8 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unalias": "#unalias [-char] name",
 	"var": "#var name=value (this session) · #var -core|-char name=value (also its starting value) · #var lists them",
 	"unvar": "#unvar [-core|-char] name",
-	"bind": "#bind [-char] [context:]input=command · contexts: dialog, text, play, global · Shift+W+E: both keys, run on release · #bind lists them",
+	"bind": "#bind [-char] [context:]input=command · contexts: dialog, text, play, global · press:KEY, release:KEY, hold:KEY:"
+		+ " when it runs (none: on press; on release when a combo names the key) · W+E: both keys, run once all are up · #bind lists them",
 	"unbind": "#unbind [-char] [context:]input",
 	"button": "#button [-char] [-icon NAME] label=command: a button, moved onto the action bar's free cells once (-icon none: no icon) · #button |name: a section · #button lists them",
 	"unbutton": "#unbutton [-char] label",

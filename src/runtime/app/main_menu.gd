@@ -192,7 +192,7 @@ func build_menu() -> void:
 		if not on and editor.enabled:
 			editor.toggle())
 	# Space held and a room clicked on the minimap: escape towards it, as on the map.
-	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller._flee_held
+	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller.flee_held()
 	ports.ui.hud.minimap.room_pressed.connect(input_controller.escape_towards)
 	# The followers' orders ask here for the room's door: Open and Close stand on the order row only in a room with one
 	# (OrderBar.door). `$door` is the player's own variable now (a click on a door, #var), shown on the variables line.
