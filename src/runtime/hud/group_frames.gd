@@ -717,8 +717,10 @@ func on_room_changed(_id: int, _mob: Dictionary) -> void:
 func on_room_updated(_id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
 	if has_followers() and ("labels" in changed or RoomChars.mount_changed(changed)):
 		refresh()
-	elif avatar != null and not shown.is_empty() and ("fighting" in changed or "position" in changed):
-		# A member's fight that Room.Chars shows and the group's word does not (AvatarState.member_engaged()).
+	elif avatar != null and not shown.is_empty() and ("fighting" in changed or "position" in changed
+			or RoomChars.mount_changed(changed)):
+		# A member's fight or mount that Room.Chars shows and the group's word does not (AvatarState.member_engaged(),
+		# member_mounted()).
 		refresh()
 
 func has_followers() -> bool:

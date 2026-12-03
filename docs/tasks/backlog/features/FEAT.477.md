@@ -19,7 +19,7 @@ standring, fighting, resting, sleeping, incap, dead (just died, up to at least a
 So this fighting status has to be red and this together with the probably reddish highlight in the room info will
 show, that you are being attacked."
 
-Each avatar's state is the first item of its status row: the player's (leading the effects' row under the bars,
+Each avatar's state (standing, fighting, riding, resting, sleeping, incap, dead) is the first item of its status row: the player's (leading the effects' row under the bars,
 UnitFrame) and every group member's (after the name, GroupFrames). Six states from MUME's position word
 (Char.Vitals, Group.*), the fight (an opponent; a member's figure fighting or fought in Room.Chars) and a death seen
 (Char.Vitals or Group `dead`, MMapper.Combat.Event `death`), held 90 s.
@@ -40,7 +40,10 @@ tests/avatar_state_smoke.gd; tools/quick_gate.sh. A look at the frames in play i
 
 - Mapping and its sources: AvatarState.WORDS (MMapper mmapper2character.h positions, recorded Room.Chars frames in the
   smokes, MUME's lines in data/ui/action_rules.json helpless.*). Sitting reads as resting, riding as standing.
-- Precedence: dead > incap > fighting > sleeping > resting > standing (attacked asleep shows red).
+- Riding is its own state (the user, 2026-12-03, on "riding counts as standing": "Riding may be riding - do we have
+  this stte in gmcp?"): the player's Char.Vitals `ride`, a member's Room.Chars mount link (RoomChars.mount_of(), FIX.831)
+  while in the player's room; MMapper's position list has none, so elsewhere a member's MUME word stands. Calm colour.
+- Precedence: dead > incap > fighting > riding > sleeping > resting > standing (attacked asleep or mounted shows red).
 - The room info panel already marks an attacker red (InfoBar.person_row: name and "fighting you" in `danger`, sorted
   first, pulsing on each hit), so no ticket for it.
 
