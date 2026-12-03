@@ -788,6 +788,29 @@
    "state": "settled"
   },
   {
+   "id": "wayin.seat",
+   "sees": "where a cave's mouth is cut into the land and at what floor: the pocket's seat (units past the room's side and along it) at its door's floor, a way up out of a river's in its bank side at its sill over the water (FIX.645)",
+   "stage": "3 bake Python",
+   "owner": "bake/mouth_land.py:lay_all",
+   "record": "data/world/mouth_seats.json#seats",
+   "readers": [
+    "bake/verify.py:mouth_faults",
+    "bake/mouth_choice.py:drawn_table",
+    "src/runtime/rooms/cave_mouth.gd:seat_of",
+    "src/runtime/world/model_footing.gd:inset",
+    "src/runtime/rooms/room_exits.gd:mouth_approaches"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_mouth_land.py",
+    "tests/test_wayin_drawn.py"
+   ],
+   "drawn_check": "tests/rules_build_smoke.gd check_portals (every portal model built as drawn: none on water but the bake's rock at the water, none floating, none buried)",
+   "ticket": "FIX.645 (the bank way's seat; the seats themselves FEAT.224)",
+   "state": "settled"
+  },
+  {
    "id": "ground.under_point",
    "sees": "the ground under a point: what a figure, prop or way stands on",
    "stage": "3-4 bake",
