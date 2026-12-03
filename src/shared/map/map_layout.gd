@@ -710,12 +710,14 @@ func built_or_dug(id: String) -> bool:
 ## The catalogue the layout was made over (weakly: the catalogue holds the layout), for what is read of the rooms as a whole.
 var _catalogue_ref: WeakRef = null
 
-## Whether room `id` is a room of the world's land a hand stands a building model over (MapCatalogue.house_floors, a room's `house_model`;
-## not a miniature's): its floor is the land's, levelled by the bake under the model's drawn footprint (bake/house_pads.py; FIX.668), never a
-## built floor plate (GroundHeight.built_floor()), and the model stands on it with no turf apron (MapRoof.build_turf_model()).
+## Whether room `id` is a room of the world's frame a hand stands a building model over (MapCatalogue.house_floors, a room's `house_model`),
+## on the world's own land or in a miniature standing on it (FIX.703, FIX.689: one rule for every house model): its floor is the land's,
+## levelled by the bake under the model (bake/house_pads.py: a pad on the world's land; a miniature's terrace is flat already, FIX.668),
+## in the land's own surface (bake/surface_io.py), never a built floor plate (GroundHeight.built_floor()), and the model stands on it with no
+## turf apron (MapRoof.build_turf_model()).
 func house_floor(id: String) -> bool:
 	var map: MapCatalogue = _catalogue_ref.get_ref() as MapCatalogue if _catalogue_ref != null else null
-	return map != null and map.house_floors.has(id) and rooms.has(id) and frame_of(id) == WORLD and not realised(id)
+	return map != null and map.house_floors.has(id) and rooms.has(id) and frame_of(id) == WORLD
 
 ## The land a natural place's floor is (PlaceFloor: a sunlit INDOORS room of the land, 8551 Below a Ledge), "" for every other room.
 func natural_terrain(id: String) -> String:

@@ -75,6 +75,27 @@ class Rooms(unittest.TestCase):
         self.assertEqual(house_pads.land_terrain("1", rooms(("north", "FOREST"), ("south", "FOREST"), ("west", "HILLS"))), "FOREST")
 
 
+class Miniature(unittest.TestCase):
+    """FIX.703, FIX.689: one rule for every house model (MapLayout.house_floor()): a miniature's house keeps its terrace, the land
+    levelled flat under the whole miniature already; no model-sized socket cut into it."""
+
+    def test_a_miniatures_terrace_is_kept(self):
+        rooms = {"1": {"rect": (3.5, 3.5, 1.0, 1.0), "cx": 4.0, "cy": 4.0, "exits": exits(("north", "2", "DOOR"))},
+                 "2": {"rect": (3.5, 4.5, 1.0, 1.0), "cx": 4.0, "cy": 5.0, "exits": exits(("south", "1"))}}
+        plates = {"1": {"kind": "built", "f": 5.0, "tilt": (0.0, 0.0), "reach": 20.0}, "2": {"kind": "built", "f": 5.0, "tilt": (0.0, 0.0), "reach": 20.0}}
+        rows = house_pads.lay(rooms, plates, {"1": CABIN}, size_of=lambda _path: SIZE)
+        self.assertFalse(rows[0]["laid"])
+        self.assertEqual(plates["1"]["kind"], "built", "the terrace stays the miniature's plate")
+        self.assertNotIn("socket", plates["1"])
+
+    def test_a_world_house_is_laid(self):
+        rooms = {"1": {"rect": (3.5, 3.5, 1.0, 1.0), "cx": 4.0, "cy": 4.0, "exits": exits(("north", "2", "DOOR"))}, "2": {"exits": []}}
+        plates = {"1": {"kind": "blob", "f": 5.0, "tilt": (0.1, 0.0), "reach": 20.0}}
+        rows = house_pads.lay(rooms, plates, {"1": CABIN}, size_of=lambda _path: SIZE)
+        self.assertTrue(rows[0]["laid"])
+        self.assertEqual(plates["1"]["kind"], "socket")
+
+
 class Hilltop(unittest.TestCase):
     """A small made-up hilltop (room 1, 2.5 over its four neighbours) with a cabin stood over it, solved by the surface (quick)."""
 

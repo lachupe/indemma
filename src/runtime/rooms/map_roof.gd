@@ -470,10 +470,10 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		# Set into the land: a turf apron round the model's foot, banked against its sides, worn bare at its door (Smial.apron_mesh()); the rooms' floor
 		# is put away while it stands. None round a model that is its room's inside (ADR 0093): it stood as a dark box on a grey slab round Durin's Tower.
 		# The apron is a hole's only (`dug_in`: Settlements.is_smial()), the hill it is dug into. A building model stands on its own ground,
-		# world land or a miniature's: on the land the ground is levelled under it and keeps its own surface (MapLayout.house_floor(),
-		# bake/house_pads.py, FIX.668); in a miniature it is the miniature's floor. The apron was a flat green square of the rooms' size at the
+		# world land or a miniature's: the ground is levelled under it and keeps the land's own surface (MapLayout.house_floor(),
+		# bake/house_pads.py, FIX.668; a miniature's house too, FIX.703/FIX.689). The apron was a flat green square of the rooms' size at the
 		# floor, which hung in the air over a small hill and tore the land at its edge (the user, 2026-11-26, west of 692), and stood as pale
-		# square pads under Bree's miniature houses (FIX.703: house_floor() is false for a miniature's rooms).
+		# square pads under Bree's miniature houses (FIX.703).
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not house_inside and dug_in and not on_house_floor()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),

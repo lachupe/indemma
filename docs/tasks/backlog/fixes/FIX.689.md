@@ -45,3 +45,12 @@ Implemented: nothing (ticket)
 Validation: none
 Next action: the coordinator places it (cellar-gaps worker or block B6)
 Blockers / unverified: whether FIX.668 and this are one class
+
+### Slice 2026-12-03 (lane 5B, fix/lane5b-minis): same class as FIX.703, fixed there
+
+Answer to "whether FIX.668 and this are one class": yes. 98919 (Barn) and 78443/79965 (Village_Timber) carry hand models (edges.json.gz
+`models`) and are miniature rooms; MapLayout.house_floor() excluded realised rooms, so their floor was a built plate painted in the
+room's own terrain (city ground). One rule now: see FIX.703's slice (house_floor() for every world-frame room under a building model;
+house_pads.lay() keeps the miniature's terrace; facts row room.house_floor; tests local_spaces_synthetic_smoke check_house_floor,
+smial_roofs_smoke building_checks, test_house_pads Miniature). The map-wide detector asked for is the smial_roofs_smoke check (rooms
+under a model with a built plate: must be none). NEEDS BAKE (surface paint). Pictures of 14379 and 98914 after the bake.

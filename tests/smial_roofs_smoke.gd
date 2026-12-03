@@ -86,6 +86,8 @@ func run() -> void:
 		roof.queue_free()
 	print("Building models not dug in: %d, with a turf apron: %s" % [buildings, aproned])
 	check(buildings > 0 and aproned.is_empty(), "No building model but a hole's stands in a turf apron (FIX.703): %d, %s" % [buildings, aproned])
+	check(plated.is_empty(), "No room under a hand's building model in the world's frame, on the world's land or a miniature's, lays a built "
+		+ "plate of its own: the land's floor, levelled under the model, is its ground (MapLayout.house_floor(), FIX.703, FIX.689): %s" % [plated.slice(0, 12)])
 	print("Hobbit houses drawn as rooms: %d; with a model %d, the hill %d (%d of them with other ways out kept open); %d ms"
 		% [holes, modelled.size(), hills.size(), open_hills, Time.get_ticks_msec() - started])
 	print("  models: %s" % [chosen])
@@ -103,6 +105,7 @@ func run() -> void:
 
 var buildings: int = 0
 var aproned: Array[String] = []
+var plated: Array[String] = []
 
 ## A building that is no hole and carries a building model (a hand's `house_model`, world land or a miniature's): no turf apron under it,
 ## one rule (FIX.703: Bree's miniature houses stood on pale square pads; FIX.668 had covered the world land's only).
@@ -110,6 +113,11 @@ func building_checks(building: Dictionary, holder: MapHolder, laid: LayoutPipeli
 	if not (building["rooms"] as Array).any(func(id: Variant) -> bool:
 			return not Settlements.building_model(laid.catalogue, laid.overlay, str(id)).is_empty()):
 		return
+	var layout: MapLayout = laid.catalogue.layout
+	for id: Variant in building["rooms"]:
+		var room: String = str(id)
+		if laid.catalogue.house_floors.has(room) and layout.frame_of(room) == MapLayout.WORLD and GroundHeight.built_floor(layout, room):
+			plated.append(room)
 	var roof := MapRoof.new()
 	roof.map_catalogue = holder.get("catalogue")
 	roof.map_overlay = holder.get("overlay")

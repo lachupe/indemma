@@ -54,6 +54,23 @@ Validation: data read and pictures
 Next action: confirm the apron is the square (a capture with the apron off), then one rule for house_floor()
 Blockers / unverified: see above
 
+### Slice 2026-12-03 (lane 5B, fix/lane5b-minis): one rule for house_floor(), with FIX.689
+
+Cause: the apron half was fixed 2026-11-30 (MapRoof.build_turf_model(): dug holes only). The square that stayed is the built plate:
+MapLayout.house_floor() was false for a realised (miniature) room, so GroundHeight.built_floor() kept it a built floor (its own square
+plate, the land not drawing it), the bake never got it in settle `house_floors`, and surface_io painted its terrace in the room's own
+terrain (INDOORS/CITY ground), not the land's. FIX.668's rule covered the world's land only.
+Fix (one owner, MapLayout.house_floor(), facts row room.house_floor): every room of the world's frame a hand stands a building model
+over is a house floor, on the world's land or in a miniature. So: no built plate (GroundHeight.built_floor() false), the land holds it
+(GroundHeight.land_holds()), the bake receives it (bake_facts.gd house_floors) and paints it the land's terrain (surface_io,
+house_pads.land_terrain()). bake/house_pads.py lay() keeps a miniature's `built` terrace plate (already the land laid flat under the
+whole miniature; a model-sized socket would cut it), row `why` "a miniature's terrace: flat already".
+Tests: tests/local_spaces_synthetic_smoke.gd check_house_floor() (rule on the made-up map: a miniature's and a world room's house
+model are house floors, no built plate; a tower's frame is not); tests/smial_roofs_smoke.gd building_checks() (map tier: no room
+under a hand's building model in the world's frame lays a built plate; no TurfApron); tests/test_house_pads.py Miniature.
+NEEDS BAKE for the paint (surface stage: the terrace's terrain becomes the land's); the client's plate goes with the code.
+Next look after the bake: 118170, 118088, 9904, 14379, 98914 play view.
+
 ## Work 2026-11-30 (Cities Icons session, branch fix/bree-pads-terraces-1130)
 
 One rule (MapRoof.build_turf_model()): a turf apron is a hole's only (`dug_in`, Settlements.is_smial()); a building model, on world

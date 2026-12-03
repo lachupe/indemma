@@ -773,6 +773,21 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(OverlayEditorPanel.space_line(layout, "3").contains("house:test") or OverlayEditorPanel.space_line(layout, "3").contains("Front Room")
 		or OverlayEditorPanel.space_line(layout, "3").contains("miniature at 1.00"), "The editor says what is entered from a room: " + OverlayEditorPanel.space_line(layout, "3"))
 	check(OverlayEditorPanel.space_line(layout, "53").contains("tower:test"), "and which space a room is in: " + OverlayEditorPanel.space_line(layout, "53"))
+	check_house_floor(map)
+
+## FIX.703, FIX.689: one rule for every house model (MapLayout.house_floor()): a room of the world's frame a hand stands a building
+## model over, on the world's own land or a miniature's, is the land's floor (no built plate of its own, GroundHeight.built_floor());
+## a room drawn in another frame (an instance's, a tower's) is not on the land.
+func check_house_floor(map: MapCatalogue) -> void:
+	var layout: MapLayout = map.layout
+	var kept: Dictionary = map.house_floors
+	map.house_floors = {"21": "res://a.glb", "41": "res://a.glb", "53": "res://a.glb"}
+	check(layout.realised("41") and layout.frame_of("41") == MapLayout.WORLD, "Room 41 is a miniature's, drawn in the world's frame")
+	check(layout.house_floor("21") and layout.house_floor("41"), "A house model's room is the land's floor, on the world's land and in a miniature")
+	check(not GroundHeight.built_floor(layout, "41"), "so a miniature's house lays no built plate of its own")
+	check(not layout.house_floor("53"), "A room drawn in a tower's frame is no house floor")
+	check(not layout.house_floor("30") and not layout.house_floor("40"), "nor a room with no house model")
+	map.house_floors = kept
 
 ## The made-up map in the explorer: the window, the miniatures and the model, picking, stepping in
 ## and out, the parent hidden and shown, the storeys, relocating and the distant map.
