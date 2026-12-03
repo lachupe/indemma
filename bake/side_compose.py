@@ -830,6 +830,8 @@ def compose(world, edges):
         if e.get("kind") == "closed":
             if e.get("through") or fc.in_air(faces_of(world, e)):
                 reason(e, "through_way" if e.get("through") else "fall_air")
+                if not e.get("through"):
+                    sides[e["key"]]["open_by"] = "fall"      # FIX.799 E4: its decider (fall_cliff.in_air()) states why nothing closes it
             elif e.get("dir_a") not in SIDES:
                 reason(e, "diagonal")
             elif any((rid, sd) in (world.get("sea_cliffs") or ()) for rid, _, sd in faces_of(world, e)): reason(e, "sea_cliff")     # the client's cliff face (SeaCliffs), no course (FIX.597)

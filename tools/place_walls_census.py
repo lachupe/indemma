@@ -18,7 +18,7 @@ Buckets (one per side with no exit, the first that fits):
   reason       nothing laid, with a stated reason (held: a twin on the line, a way-in model's room, a drop, a bridge's parapet, a mouth,
                a ring, the land closes it, an `open_by` on the edge's closure)
   interface    nothing laid: the side lies beside a town's footprint (the header's `interface`): WRONG
-  bare         nothing laid and no reason (held `unstated` with no open_by, `frame_left`, `open`, or no row at all): WRONG
+  bare         nothing laid and no reason (held `unstated` with no open_by, `open`, or no row at all): WRONG
 Groups: towns (a space with a town or village way in, or mostly CITY rooms; a town's CITY rooms on the land), the land beside a town
 (the interface's sides of rooms that are no town's), other places (every other space; a building's room drawn in place on the land).
 
@@ -68,7 +68,7 @@ OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
 WRONG = ("kit_gap", "interface", "bare")     # held at 0 by tests/test_place_walls.py
 LISTED = ("twin", "course_gap")                 # printed with examples: the layout's and the land's
 BUCKETS = ("kit", "kit_gap", "twin", "course", "course_gap", "city", "reason", "interface", "bare")
-NO_REASON = ("unstated", "frame_left", "open")      # held rows that state no reason by themselves
+NO_REASON = ("unstated", "open")      # held rows that state no reason by themselves
 TOWN_ICONS = ("town", "village")
 CITY = "CITY"
 BUILT = ("INDOORS",)            # a room of the land in no space and no town that is a building of its own (a house drawn in place)

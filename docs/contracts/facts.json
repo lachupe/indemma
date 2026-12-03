@@ -448,21 +448,66 @@
   },
   {
    "id": "side.stretch_owner",
-   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge): one course a stretch, never two",
+   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; nothing laid is taken away",
    "stage": "3 bake Python",
-   "owner": "bake/side_stretches.py:owners",
+   "owner": "bake/side_stretches.py:plan",
    "record": "data/world/side_pieces.bin#held",
    "readers": [
+    "bake/city_ring.py",
     "bake/side_pieces.py"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "(stretches\\.owned\\(|def owned\\()",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S4b"
+    },
+    {
+     "pattern": "clear_towers\\(|pieces\\[key\\] = \\[p for p in pieces|unrested\\(pieces\\[",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S4b (A): a gate tower's footprint is a span laid round (city_ring.tower_spans()), the gate side's enclosure a candidate rule, the stack's rest checked inside candidates()"
+    }
+   ],
    "guards": [
     "tests/test_side_stretches.py",
     "tests/test_side_small.py"
    ],
-   "drawn_check": "bake/side_pieces.py verify(): T10 fails any stretch two keys' courses stand on, on the laid pieces the game draws (after the ring, posts and lips)",
-   "ticket": "FIX.793 S4a (one course a stretch; the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "drawn_check": "bake/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close",
+   "ticket": "FIX.793 S4b (owners before laying; S4a one course a stretch, the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "state": "open"
+  },
+  {
+   "id": "side.hold",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own \"not\" fate, `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_checks.py:HOLD_PROOFS",
+   "record": "data/world/side_pieces.bin (header held)",
+   "readers": [
+    "bake/side_frames.py",
+    "bake/side_hand.py",
+    "bake/side_pieces.py",
+    "bake/side_small.py",
+    "src/runtime/rooms/side_pieces.gd",
+    "tools/side_closers_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "CLIENT_HELD|\"(frame_left|kit_in_way)\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.799 E4"
+    }
+   ],
+   "guards": [
+    "tests/test_side_holds.py",
+    "tests/test_side_closers_census.py"
+   ],
+   "drawn_check": "tools/side_closers_census.py (a held side's line read on the drawn files: a DRAWER hold on a side it finds open is its `held` cause); side_frames.unproven_holds() in the stage's report",
+   "ticket": "FIX.799",
    "state": "open"
   },
   {
