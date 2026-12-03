@@ -10,8 +10,9 @@ The rule, decided here once for a storey of a frame (side_pieces.run(): one call
   the room's storey) and [lo, hi] along it;
 - the keys whose stretches overlap on one line cut it into pieces at every key's ends; each piece has ONE owner among the keys that laid a
   closing piece there: a kit wall before a course, a room drawn smaller than its cell before a full one (a miniature, a house: the
-  building owns the stretch its walls stand on, the room around it the rest, FIX.663's Rushey front), a two-face key (an edge with both rooms:
-  its faces are both rooms' walls) before a lone face, then the lower key; every other key's pieces there are taken away (owned()), never laid
+  building owns the stretch its walls stand on, the room around it the rest, FIX.663's Rushey front), the course covering more of the
+  stretch before a sparser one, a two-face key (an edge with both rooms: its faces are both rooms' walls) before a lone face, then the lower
+  key; every other key's pieces there are taken away (owned()), never laid
   twice;
 - a way's own furniture (its frame, lintel, kit doorway, the mouth) stays its key's whatever the line: a way is its door's (FIX.793 S4a, the
   windows of bake/way_records.py), and the other keys' courses already keep out of its corridor (side_pieces.clear_ways()).
@@ -25,8 +26,9 @@ from bake import coarse_bodies as cb
 EPS = 1e-6
 WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))      # a way's own furniture (place_walls_census.OPENING_ROLES)
 KIT_ROLES = frozenset(("kit_wall", "kit_seam", "kit_post"))
+SHARE_SLACK = 0.05         # covered(): the share another key's course may fall short of the ceded key's own (stones laid at other places)
 HELD = "stretch"           # the header's `held` reason of a key whose whole line another key lays (side_pieces.run())
-LEAST = 0.25 / cb.CELL     # the shortest stretch (lattice units: a quarter world unit) two keys' courses can double on; shorter is two pieces' ends meeting
+LEAST = 1.0 / cb.CELL      # the shortest stretch (lattice units: one world unit) two keys' courses can double on; shorter is two courses' end pieces meeting
 SHIFT = cb.CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT) / CELL
 
 
@@ -51,17 +53,21 @@ def along(axis, p):
     return ((p.x if axis == "x" else p.y) + SHIFT) / cb.CELL
 
 
-def rank(e, rooms, ps):
-    """The owner order of a key (higher first): a kit wall, a room drawn smaller than its cell, a two-face edge, then the lower key."""
+def rank(e, rooms, ps, axis=None, a=0.0, b=0.0):
+    """The owner order of a key on stretch (a, b) of a line of `axis` (higher first): a kit wall, a room drawn smaller than its cell, the
+    course that covers more of the stretch (the denser course stands), a two-face edge, then the lower key."""
     shared = bool(e.get("a")) and bool(e.get("b"))
     kit = any(p.role in KIT_ROLES for p in ps)
     scale = min([(rooms.get(r) or {}).get("scale", 1.0) for r in (e.get("a"), e.get("b")) if r] or [1.0])
-    return (kit, -scale, shared, tuple(-ord(c) for c in e["key"]))
+    dense = round(sum(y - x for x, y in cover(axis, ps, a, b)) / max(b - a, EPS), 2) if axis else 0.0
+    return (kit, -scale, dense, shared, tuple(-ord(c) for c in e["key"]))
 
 
-def owners(rooms, by_key, pieces):
+def owners(rooms, by_key, pieces, together=lambda a, b: True):
     """{key: [(lo, hi)]}: the spans of each key's line (lattice units along it) that another key owns, where that key laid closing pieces too.
-    `pieces`: {key: [Piece]} as side_pieces.run() laid them; only keys with an edge in `by_key` and a line take part."""
+    `pieces`: {key: [Piece]} as side_pieces.run() laid them; only keys with an edge in `by_key` and a line take part. `together(e1, e2)`:
+    whether two edges' rooms are drawn together at one floor (drawn_together()); keys apart each keep their own course there (a cellar's wall
+    under its house's, a tower's top over its inside: side_small.untwinned()'s rule)."""
     lines = {}
     for key, ps in pieces.items():
         e = by_key.get(key)
@@ -74,20 +80,29 @@ def owners(rooms, by_key, pieces):
     for line, keys in lines.items():
         if len(keys) < 2:
             continue
-        laid = {k: cover(line[0], pieces[k], lo, hi) for k, lo, hi in keys}
-        cuts = sorted({t for spans in laid.values() for span in spans for t in span})
+        laid = {k: reach(line[0], pieces[k], lo, hi) for k, lo, hi in keys}
+        cuts = sorted({t for span in laid.values() if span for t in span})
         for a, b in zip(cuts, cuts[1:]):
             if b - a <= LEAST:
-                continue        # two pieces' ends touching where their keys' stretches meet: no second course
-            mid = (a + b) / 2.0
-            laying = [k for k in laid if any(lo < mid < hi for lo, hi in laid[k])]
+                continue        # two courses' end pieces meeting where their keys' stretches meet: no second course
+            laying = [k for k, span in laid.items() if span and span[0] <= a + EPS and span[1] >= b - EPS
+                      and any(a < along(line[0], p) < b for p in pieces[k] if p.role not in WAY_ROLES)]
             if len(laying) < 2:
                 continue
-            best = max(laying, key=lambda k: rank(by_key[k], rooms, pieces[k]))
-            for k in laying:
-                if k != best:
+            kept = []       # the owners of this stretch: one for every set of keys drawn together (together())
+            for k in sorted(laying, key=lambda k: rank(by_key[k], rooms, pieces[k], line[0], a, b), reverse=True):
+                if any(together(by_key[k], by_key[o]) for o in kept):
                     ceded.setdefault(k, []).append((a, b))
+                else:
+                    kept.append(k)
     return {k: merged(v) for k, v in ceded.items()}
+
+
+def reach(axis, ps, lo, hi):
+    """(lo, hi): the stretch of a line (lattice units) a key's pieces `ps` reach from end to end (its outermost pieces' half lengths), its way's
+    furniture left out, inside the key's own stretch; None where it laid none. A course's own small gaps between its stones are its course."""
+    spans = cover(axis, ps, lo, hi)
+    return (spans[0][0], spans[-1][1]) if spans else None
 
 
 def cover(axis, ps, lo, hi):
@@ -107,15 +122,51 @@ def merged(spans):
     return out
 
 
-def owned(rooms, by_key, pieces):
-    """(pieces, ceded): `pieces` with every key's pieces taken off the spans another key owns (owners()), a way's own furniture kept; `ceded`
-    {key: [(lo, hi)]} in lattice units along each key's line, the stretches it left to their owner."""
-    ceded = owners(rooms, by_key, pieces)
-    out = dict(pieces)
-    for key, spans in ceded.items():
-        axis = line_of(rooms, by_key[key])[0][0]
-        out[key] = [p for p in pieces[key] if p.role in WAY_ROLES or not any(a < along(axis, p) < b for a, b in spans)]
-    return out, ceded
+def owned(rooms, by_key, pieces, together=lambda a, b: True):
+    """(pieces, ceded, shares): `pieces` with every key's pieces taken off the spans another key owns (owners()), a way's own furniture kept,
+    again until no stretch is laid twice (a piece taken off can leave another key's end piece over the owner's); `ceded` {key: [(lo, hi)]} in
+    lattice units along each key's line, the stretches it left to their owner; `shares` {key: the share of its line its own pieces covered
+    before} for the ceded keys (covered(): the proof of a key that laid nothing of its own)."""
+    out, ceded = dict(pieces), {}
+    shares = {}
+    for _ in range(4):
+        more = owners(rooms, by_key, out, together)
+        if not more:
+            break
+        for key, spans in more.items():
+            ln = line_of(rooms, by_key[key])
+            if key not in shares:
+                shares[key] = share_of(ln, out[key])
+            out[key] = [p for p in out[key] if p.role in WAY_ROLES or not any(a < along(ln[0][0], p) < b for a, b in spans)]
+            ceded[key] = merged(ceded.get(key, []) + spans)
+    return out, ceded, shares
+
+
+def drawn_together(world, inside=None):
+    """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one's stand under the
+    other's on one rectangle (side_small.below(), for the same side of stacked rooms; two rooms back to back stand side by side, their courses
+    on one ground) or another storey of one miniature holds them (side_small.twin_unseen()), the rule side_small.untwinned()
+    lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`: side_pieces.run()'s `inside`, {key: the
+    rooms it is shown to})."""
+    from bake import side_small as sm
+    rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
+
+    def shown(a, b):        # b's pieces are shown to every room of a: b is no building's inside, or a's rooms are among those it is shown to
+        return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
+
+    def stacked(a, b):      # one room over the other (the same side of rooms on one rectangle), not two rooms side by side on one ground
+        return bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
+
+    def together(a, b):
+        return not (stacked(a, b) and (sm.below(rooms, a, b) or sm.below(rooms, b, a))) \
+            and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
+    return together
+
+
+def share_of(ln, ps):
+    """The share of line `ln` (line_of()) pieces `ps` cover."""
+    (line, lo, hi) = ln
+    return sum(b - a for a, b in cover(line[0], ps, lo, hi)) / max(hi - lo, EPS)
 
 
 def on_side(g, rooms, e, spans):
@@ -149,7 +200,28 @@ def edges_of(by_key, pieces):
     return out
 
 
-def held_twins(sides, held, pieces):
-    """{key: HELD} of the twins (side_compose's `same_as`: a side that shows its twin's pieces) whose twin laid nothing because its whole line is
-    another key's course (held HELD): they show that course too, never "twin" of a twin with no pieces."""
-    return {k: HELD for k, rec in sides.items() if rec.get("same_as") and held.get(rec["same_as"]) == HELD and not pieces.get(k) and not pieces.get(rec["same_as"])}
+def held_twins(sides, held, pieces, ceded=()):
+    """{key: HELD} of the twins (side_compose's `same_as`: a side that shows its twin's pieces) whose twin left its line, or part of it, to
+    another key's course (held HELD, or in `ceded`), or that left their own line to one (laid as their own, side_small.untwinned(), then
+    ceded): they show the courses on their line (proven by covered()), never "twin" of a twin that does not stand there."""
+    return {k: HELD for k, rec in sides.items() if rec.get("same_as") and not pieces.get(k)
+            and (held.get(rec["same_as"]) == HELD or rec["same_as"] in (ceded or ()) or k in (ceded or ()))}
+
+
+def covered(rooms, by_key, pieces, key, share):
+    """Whether key `key`'s line (its stretch) is closed by the other keys' pieces on it as much as by its own before it ceded (`share`: that
+    share, at most side_checks.COVER_MOST, the twin's rule): the proof of a HELD side (side_pieces.unproven_holds(), T4: a hold names its
+    taker; a sparse course of a few stones ceded to another sparse course is as closed as it was)."""
+    e = by_key.get(key)
+    ln = line_of(rooms, e) if e else None
+    if ln is None:
+        return False
+    (line, lo, hi), spans = ln, []
+    for k, ps in pieces.items():
+        other = by_key.get(k)
+        if k == key or not ps or other is None:
+            continue
+        o = line_of(rooms, other)
+        if o is not None and o[0] == line:
+            spans += cover(line[0], ps, lo, hi)
+    return sum(b - a for a, b in merged(spans)) >= share * (hi - lo) - SHARE_SLACK * (hi - lo)
