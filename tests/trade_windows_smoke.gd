@@ -119,10 +119,31 @@ func check_words() -> void:
 func run() -> void:
 	check_money()
 	check_words()
+	await unopened_windows_free_whole()
 	await bare_explorer()
 	await real_explorer()
 	print("trade_windows_smoke: %d checks, %s" % [checks, "FAILED" if failed else "all passed"])
 	end_test(1 if failed else 0)
+
+## A window put up and taken down without ever being opened leaves no node behind: every member Control is parented
+## when the window is built, never first when used (the guild's hint leaked so, 2026-12-03). Each window alone in the
+## tree, freed, and the engine's orphan nodes counted before and after.
+func unopened_windows_free_whole() -> void:
+	for script: GDScript in [TradeWindows.ShopWindowScript, TradeWindows.GuildWindowScript, TradeWindows.InnDialogScript,
+			TradeWindows.TrophiesWindowScript]:
+		var before: int = Node.get_orphan_node_ids().size()
+		var window: Control = script.new()
+		root.add_child(window)
+		await process_frame
+		window.free()
+		var left: Array[int] = Node.get_orphan_node_ids()
+		var names: PackedStringArray = []
+		for id: int in left:
+			var node := instance_from_id(id) as Node
+			if node != null:
+				names.append("%s (%s)" % [node.name, node.get_class()])
+		check(left.size() == before, "%s, freed unopened, leaves no orphan node: %s"
+			% [script.resource_path.get_file(), ", ".join(names)])
 
 func check_money() -> void:
 	check(TradeState.money(0) == "0c", "no money is 0c")

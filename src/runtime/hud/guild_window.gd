@@ -88,6 +88,9 @@ func _init() -> void:
 	details.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	column.add_child(details)
 	hint.name = "Hint"
+	# Parented here, never later: a member Control left out of the tree until first used leaks when it never is.
+	hint.visible = false
+	details.add_child(hint)
 	count_field.name = "PractiseCount"
 	count_field.min_value = 1
 	count_field.max_value = MOST_TIMES
@@ -368,8 +371,6 @@ func show_picked() -> void:
 		if child != hint:
 			details.remove_child(child)
 			child.queue_free()
-	if hint.get_parent() == null:
-		details.add_child(hint)
 	var row: Dictionary = chosen_row()
 	hint.visible = row.is_empty() and not row_controls.is_empty()
 	hint.text = "Pick a skill or spell to practise." if hint.visible else ""
