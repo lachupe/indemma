@@ -216,12 +216,12 @@ def lining(f, box, direction):
 def lined(f, parts, rects, direction):
     """`parts` with the linings (lining()) of the openings `rects` added to its walls (a way up's to walls_high, as the wall above the rock's top), their far ends a part of their own ("lid", drawn as
     the dark sheet: packing.BATCHES)."""
-    from bake.cave_shell import mesh
+    from bake.cave_shell import mesh, packing
     out = dict(parts)
     for box in rects:
         for name, (v, tri) in lining(f, box, direction).items():
-            if direction == "up" and name == "walls":
-                name = "walls_high"      # a way up's lining stands over the ceiling, over the rock's top: seen only from inside (the map view's cap hides nothing of it)
+            if name == "walls":
+                name = packing.LINING_PARTS[direction]      # which batch the camera sees it in: packing's (BATCHES)
             if name in out:
                 ov, _on, ot = out[name]
                 v, tri = np.concatenate([ov, v]), np.concatenate([ot, tri + len(ov)])

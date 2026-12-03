@@ -245,6 +245,13 @@ own end). The shell's seat keeps a climbed way up against its rock (bake/cave_sh
 tests/test_way_supports.py, tests/way_placement_smoke.gd lean_checks(). Needs the package bake to show; look notes for B2 step 2 in
 <storage>/caves/fix795s4/STATE.md.
 
+Slice B2-1 "the mouth" (2026-12-03, branch fix/way-mouth-795): one drawer of a way's end, WayMouth (src/runtime/rooms/way_mouth.gd,
+facts.json way.mouth): natural rooms get an irregular dark ring (the shell's ring generator in GDScript), 5-9 rim stones open toward the
+mouth, a knotted rope from a spike for a natural hole/climb (up: out of the roof, no rock block), an arrow on the floor at RoomWays.mouth();
+rough and built rooms keep the straight kerbed well; shell_cut ways get no second well. GroundWayBuilder.mouth() and WayBuilder.throat()'s
+dark take the ring. Row shell.batches (packing.LINING_PARTS). Not done: B2 step 2 (the pair as one object), a way up's roof opening in
+rooms without a shell (RoomCeiling's), side ways' rim (Mesher.rim()). Needs the package bake and a picture round.
+
 Slice step 5 (branch fix/way-openings-795, 2026-12-03): a way down whose land plate cannot hold its own opening takes the small kind
 (WayRules.SMALL_KIND, a trapdoor's 1.1 x 0.95 hatch) where that fits, recorded `small_kind` (the kind it was); a climb freed to a flight
 on a plate (step 4's "no support") is fitted again. One that fits nowhere keeps its own spot (never the plate's middle) and is named by
