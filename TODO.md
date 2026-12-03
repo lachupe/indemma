@@ -13,6 +13,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FEAT.468](docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the package's prints; pass or fail… (needs-verification, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
+- [FIX.818](docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting (needs-verification, P0)
+- [FIX.823](docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreGodot method, MCCP's throw and… (open, P0)
 - [FIX.833](docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exits with none of their own) (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 
@@ -69,7 +71,10 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
 - [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
 - [MAPEDIT.1348](docs/tasks/backlog/mapedits/MAPEDIT.1348.md) move this room 1west (open, P1)
+- [MAPEDIT.1349](docs/tasks/backlog/mapedits/MAPEDIT.1349.md) move the entrance into the room to the north. Room to the north must be part of the much bigger clif (open, P1)
+- [MAPEDIT.1350](docs/tasks/backlog/mapedits/MAPEDIT.1350.md) this, 1n, 1u is an instance. a tower apparentlz (open, P1)
+- … 7 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2695 records; blocked=7; done=1355; needs-decision=8; needs-review=6; needs-verification=22; open=1123; parked=17; superseded=157.
+Accounting: 2727 records; blocked=7; done=1355; needs-decision=8; needs-review=6; needs-verification=23; open=1154; parked=17; superseded=157.
