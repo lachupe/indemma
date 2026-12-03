@@ -9,7 +9,7 @@ The level of a space (the answer's `levels`, bake/steps/bake_answer.gd):
            (the land under them: the game's old settle_on_land());
   "none"   a space nested in another is one with its outermost space: the answer names that one (a room's `space`).
 Every room of it STANDS at level + its offset (the lift the spaces' solve gave it, a hand's raising, the relief inside the front room).
-The land (the planes) follows only the rooms within LIFT_OFF_LAND of their ground: a room lifted off it (a perch over its foot, a loft,
+The land (the planes) follows only the rooms within LIFT_OFF_LAND of their ground (on_ground(): the answer's `lift`, never the offset): a room lifted off it (a perch over its foot, a loft,
 a step up a storey) floats over the land and keeps the plane the solve gave it, as on main -- else its plane raises the land under the
 held rooms beside and under it (the perches' foot sank 4.6, the alley's HILLS 3.3, the built lofts were covered).
 A stand that does not fit the land (below the room's solved plane: the room would sink under its ground) is not written: the room keeps its
@@ -40,11 +40,25 @@ def dug(entry):
     return int((entry or {}).get("storey") or 0) < 0
 
 
+def lift_of(entry):
+    """How far a room of the answer's `levels` stands off its space's ground: its `lift` (GroundHeight.band_lift(), the number the game's
+    GroundHeight.lifted_off_land() reads), 0 for a room the answer does not name. Not its `offset`, which also holds the relief inside its
+    front room (the land's own height there, not a lift): read as a lift, a relief of 0.28 made the bake call a room lifted the game
+    holds on the land, so the bake never laid the land at its floor and it stood 0.8 over it (FIX.366, Entering a Damp Chamber)."""
+    return float(entry["lift"]) if entry else 0.0
+
+
+def on_ground(entry):
+    """Whether a room of the answer's `levels` stands on its space's ground (lift_of() within LIFT_OFF_LAND): the land is laid at its floor.
+    The one test of it in the bake; GroundHeight.lifted_off_land() is the game's, on the same number."""
+    return abs(lift_of(entry)) <= LIFT_OFF_LAND
+
+
 def lifted_off(entry):
-    """Whether a room of the answer's `levels` stands off its space's ground by its offset (the stand miniature_levels() writes for it): lifted over
-    it by more than LIFT_OFF_LAND, or dug() under it by more."""
-    offset = float((entry or {}).get("offset", 0.0))
-    return offset > LIFT_OFF_LAND or (dug(entry) and offset < -LIFT_OFF_LAND)
+    """Whether a room of the answer's `levels` stands off its space's ground (lift_of()): lifted over it by more than LIFT_OFF_LAND, or dug()
+    under it by more."""
+    lift = lift_of(entry)
+    return lift > LIFT_OFF_LAND or (dug(entry) and lift < -LIFT_OFF_LAND)
 
 
 def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
@@ -88,7 +102,7 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
             if front is not None:
                 level = front
         if level is None:
-            near = [m for m in mine if abs(rooms[m]["offset"]) <= LIFT_OFF_LAND] or mine
+            near = [m for m in mine if on_ground(rooms[m])] or mine
             # land rooms keep their own floors (FEAT.118): when the space has any on its ground, its level is theirs, so the
             # land under every on-ground room is one height and the props on the built rooms stand on it (Hobbiton Square)
             near = [m for m in near if m in land_set] or near
@@ -103,7 +117,7 @@ def miniature_levels(levels, planes, land_rooms=(), steps=None, rects=None):
             if room in land_set:
                 continue
             stand = round(level + rooms[room]["offset"] + steps.get(room, 0.0), 4)
-            if abs(rooms[room]["offset"]) <= LIFT_OFF_LAND:
+            if on_ground(rooms[room]):
                 floors[room] = stand
             elif stand < planes[room][0] - STAND_SINK_TOL and not dug(rooms[room]):
                 continue            # lifted by its offset yet the space's level puts it under its own land: it keeps its plane
@@ -157,7 +171,7 @@ def off_storey_rows(realised, levels, ground_at, held=(), under=None):
             row["realised_storey"] = storey
         if host is not None:
             row["under_water"] = host
-        if abs(offset) > LIFT_OFF_LAND:
+        if not on_ground(levels[room]):
             row["stand"] = round(ground + offset, 4)
         rows[room] = row
     return rows

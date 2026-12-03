@@ -66,6 +66,25 @@ For the log jam: should the three logs stand at the river bed (2.9-4.25) or at t
 raised under them)?
 Blockers / unverified: no bake run; C's carve not traced
 
+### Slice 2026-12-03 (lane 5B, fix/lane5b-minis): the five named spaces are fixed or moved out; one more cause found and fixed (NEEDS BAKE)
+
+Measured on main 859f3b20c with the shipped bake (tests/miniature_census_smoke.gd, log <storage>/wide-1203/l5b-measure/): 2 spaces
+over 0.25: space:entering-a-damp-chamber +0.80 (new, not one of the five) and space:log-jam-in-the-anduin-river +1.56 (MAPEDIT.327).
+small-street, the east gate of Moria, chieftain's lodge and below the cliff wall are no longer over 0.25 (the bake-owned level landed).
+Built rooms the land stands over: 0 (was 44); rooms lifted off their ground: 41 (was 61).
+Cause of the damp chamber (101674-101676, front room 101581 at 9.9055): two tests of "on its ground" on two numbers. The game's
+GroundHeight.lifted_off_land() reads the room's band lift (0 here); the bake (bake/miniature_levels.py) read the answer's `offset`,
+which is band lift + the relief inside the front room (0.281). Over LIFT_OFF_LAND, so the bake called the rooms lifted, kept their
+plane 9.38 and wrote stand 10.19; the game held them on the land (9.38) and stood the body at 10.19.
+Fix (one number, the band lift): the answer's levels carry `lift` (bake_answer.gd, schema bake_answer.json, bake/spaces.py);
+miniature_levels.lift_of()/on_ground()/lifted_off() are the bake's one test and read it, used by miniature_levels(), off_storey_rows(),
+fine.water_of_the_land() and spaces.drawn_floors(). Test: tests/test_miniature_levels.py
+test_on_the_ground_is_read_from_the_lift_not_the_offset (+ the other synthetic tests carry `lift`).
+NEEDS BAKE: found.gd bake-input (found.json `bake` gains `lift`; until then tests/found_fresh_smoke.gd is red and bake/spaces.py
+refuses an answer without `lift`), then the planes stage (heights.json floors/stands). Checks that wait for it: found_fresh_smoke,
+miniature_census_smoke (the damp chamber under 0.25; only the log jam, MAPEDIT.327, left), ground_height_smoke, miniature_ground_smoke.
+Acceptance "OFF_MOST lowered to 0" waits for MAPEDIT.327 (log jam); OFF_MOST is a report-only number since 2026-11-15.
+
 ## State 2026-11-04 (second worker; stopped before code, the job is more than one problem)
 
 Decision (the user, 2026-11-04): one height source, the bake. The user looked at small-street and the east gate on main and says they sit
