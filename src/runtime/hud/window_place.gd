@@ -33,6 +33,8 @@ const SIZE_BUTTON: StringName = &"SizeButton"
 
 ## A window's meta: its size class (fit(), guide 8.2).
 const SIZE_CLASS: StringName = &"hud_window_class"
+## A window's meta: it folds a pane where narrow, so its least is the compact class's (fit()).
+const MAY_FOLD: StringName = &"hud_window_may_fold"
 ## The three size classes (docs/current/ui-style.md 8.2): least, preferred and most width, and the most share of the
 ## room's height the window may take. A window names its class (fit()); place() fits it; the content gives the height.
 const CLASSES: Dictionary[StringName, Dictionary] = {
@@ -96,9 +98,16 @@ func take(panel: Control, blocking: bool) -> void:
 ## and most, preferred where the room allows, the content giving the height up to the class's share of the room. The one
 ## way a window sizes itself: no window sets custom_minimum_size.x from a constant of its own
 ## (tests/test_hud_style_contract.py). Called once when the window is built; place() applies it at every placing.
-static func fit(panel: Control, size_class: StringName) -> void:
+##
+## `may_fold`: the window folds a pane where it is narrow (guide 8.5: details under the list below 720), so beside the
+## room panel it may narrow below its class's least, down to the compact class's least.
+static func fit(panel: Control, size_class: StringName, may_fold: bool = false) -> void:
 	assert(CLASSES.has(size_class), "WindowPlace.fit(%s): no size class %s" % [panel.name, size_class])
 	panel.set_meta(SIZE_CLASS, size_class)
+	if may_fold:
+		panel.set_meta(MAY_FOLD, true)
+	else:
+		panel.remove_meta(MAY_FOLD)
 	apply_class(panel, Vector2.ZERO)
 
 ## Gives `panel` its class's width for `room` (Vector2.ZERO: no room known yet, the preferred width): the preferred,
@@ -109,7 +118,8 @@ static func apply_class(panel: Control, room_size: Vector2) -> void:
 		return
 	var size_class: Dictionary = CLASSES[StringName(panel.get_meta(SIZE_CLASS))]
 	var preferred: float = float(size_class["preferred"])
-	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, float(size_class["least"]), preferred)
+	var least: float = float(CLASSES[&"compact"]["least"]) if panel.has_meta(MAY_FOLD) else float(size_class["least"])
+	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, least, preferred)
 	panel.custom_minimum_size.x = roundf(width)
 
 ## The width of `size_class` for `room_size` (apply_class()'s rule), for a window that lays out its parts by it.

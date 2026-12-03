@@ -76,6 +76,8 @@ func run() -> void:
 	meter.set_value(94.0, 120.0, "Hurt")
 	check(meter.figures.text == "94 / 120" and meter.word.visible and is_equal_approx(meter.share(), 94.0 / 120.0),
 		"a meter: figures, word and share")
+	meter.set_percent(34.0)
+	check(meter.figures.text == "34 %" and is_equal_approx(meter.share(), 0.34), "a meter in percent: %s" % meter.figures.text)
 	meter.set_value(5.0, 0.0)
 	check(meter.share() == 0.0 and meter.figures.text == "5" and not meter.word.visible, "an unknown most: the figure alone")
 	meter.free()
@@ -87,7 +89,16 @@ func run() -> void:
 	HudStyle.pending(go, false)
 	await settle()
 	check(not go.disabled and not go.has_meta(HudStyle.PENDING) and go.modulate == Color.WHITE, "answered: given back as it was")
+	HudStyle.pending(go, true)
 	go.free()
+	await settle()
+	check(true, "a control freed while pending takes its give-up clock with it")
+	var column := VBoxContainer.new()
+	var heading: Control = HudStyle.group_heading(column, "Combat")
+	check(heading.get_parent() == column and (heading.get_child(0) as Label).text == "COMBAT" and heading.get_child(1).name == "Rule",
+		"a group heading: capitals over a rule, in its column")
+	column.free()
+	check(row.mouse_filter == Control.MOUSE_FILTER_PASS, "a row lets the wheel through to its list")
 
 	check(is_equal_approx(UiScale.total(&"auto", Vector2(1280, 800)), 1.0), "auto at the design size: 100 %")
 	check(is_equal_approx(UiScale.total(&"auto", Vector2(1920, 1080)), 1.15), "auto in a 1080 px window: 115 %%, %s" % UiScale.total(&"auto", Vector2(1920, 1080)))

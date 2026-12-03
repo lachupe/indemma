@@ -402,6 +402,24 @@ static func rule(vertical: bool = false) -> Control:
 static func list_head(columns: Array[Dictionary]) -> HBoxContainer:
 	return ListRow.Head.new(columns)
 
+## A group heading inside a window (guide 2.4): TINY capitals in `text_dim`, letter-spaced 1 px, with a rule under it;
+## added to `column` when one is given. Returns the heading (its label and its rule in one box).
+static func group_heading(column: Container, words: String) -> Control:
+	var box := VBoxContainer.new()
+	box.name = "GroupHeading"
+	box.add_theme_constant_override("separation", GAP_ROW)
+	var label := text(words.to_upper(), TINY_SIZE, &"text_dim")
+	label.name = "Words"
+	var spaced := FontVariation.new()
+	spaced.base_font = label.get_theme_default_font()
+	spaced.spacing_glyph = 1
+	label.add_theme_font_override(&"font", spaced)
+	box.add_child(label)
+	box.add_child(rule())
+	if column != null:
+		column.add_child(box)
+	return box
+
 ## Key and value rows (guide 10.1): `pairs` is [key, value] or [key, value, token]; keys `text_dim` left, values in one
 ## aligned column GAP_GROUP to the right of the longest key, the value in `token` (default `text`).
 static func fact_rows(pairs: Array) -> GridContainer:
@@ -447,6 +465,7 @@ static func pending(control: Control, on: bool) -> void:
 	if control == null or not is_instance_valid(control):
 		return
 	var line: ColorRect = control.get_node_or_null(^"PendingLine") as ColorRect
+	var timer: Timer = control.get_node_or_null(^"PendingTimer") as Timer
 	if not on:
 		if not control.has_meta(PENDING):
 			return
@@ -457,12 +476,13 @@ static func pending(control: Control, on: bool) -> void:
 			control.remove_meta(&"hud_pending_was_disabled")
 		if line != null:
 			line.queue_free()
+		if timer != null:
+			timer.stop()
 		return
-	var serial: int = int(control.get_meta(PENDING, 0)) + 1
 	if not control.has_meta(PENDING) and control is BaseButton:
 		control.set_meta(&"hud_pending_was_disabled", (control as BaseButton).disabled)
 		(control as BaseButton).disabled = true
-	control.set_meta(PENDING, serial)
+	control.set_meta(PENDING, true)
 	control.modulate = Color(1.0, 1.0, 1.0, 0.7)
 	if line == null:
 		line = ColorRect.new()
@@ -472,10 +492,18 @@ static func pending(control: Control, on: bool) -> void:
 		line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		line.offset_top = -2.0
 		control.add_child(line, false, Node.INTERNAL_MODE_BACK)
-	if control.is_inside_tree():
-		control.get_tree().create_timer(PENDING_SECONDS).timeout.connect(func() -> void:
-			if is_instance_valid(control) and int(control.get_meta(PENDING, -1)) == serial:
-				pending(control, false))
+	# The give-up clock is the control's own child, so it goes with the control (no callback outlives it); a new
+	# pending() starts it again.
+	if timer == null:
+		timer = Timer.new()
+		timer.name = "PendingTimer"
+		timer.one_shot = true
+		timer.timeout.connect(HudStyle.pending.bind(control, false))
+		control.add_child(timer, false, Node.INTERNAL_MODE_BACK)
+	timer.wait_time = PENDING_SECONDS
+	timer.autostart = true
+	if timer.is_inside_tree():
+		timer.start()
 
 ## The alphas of a picked row's ground (`accent`) and of a row's flash (`partial`) under ground() (FIX.453).
 const PICKED_ALPHA: float = 0.30
