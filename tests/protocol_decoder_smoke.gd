@@ -71,8 +71,8 @@ func decoder_checks() -> void:
 	check(link.decoder.drops.get(ProtocolDecoder.DROP_UNKNOWN, 0) == 1002, "each is counted: %s" % link.decoder.drops)
 	check(link.decoder.unknown_names.size() <= LinkLimits.UNKNOWN_NAMES_KEPT + 1,
 		"the names counted are bounded: %d" % link.decoder.unknown_names.size())
-	check(router._routes.size() <= 1 and values.last.is_empty(), "the router and GmcpValues keep nothing for them: %d, %d"
-		% [router._routes.size(), values.last.size()])
+	check(router.route_count() <= 1 and values.last.is_empty(), "the router and GmcpValues keep nothing for them: %d, %d"
+		% [router.route_count(), values.last.size()])
 
 	var bad: Array[String] = [
 		Protocol.MMAPPER_CHAR_NEEDS + ' {"hungry":"yes"}',
@@ -111,7 +111,7 @@ func decoder_checks() -> void:
 		"valid packages go through in order, a name MMapper's table knows among them: %s" % str(heard))
 	check(states.size() == 1 and not (states[0] as Dictionary).has("role") and link.role == "observing",
 		"a null where the readers read a field is taken out: %s" % str(states))
-	check(ProtocolDecoder.knows(Protocol.MMAPPER_LOG_LINE) and not ProtocolDecoder.knows(Protocol.SUBSCRIBE_CHAR),
+	check(link.decoder.knows(Protocol.MMAPPER_LOG_LINE) and not link.decoder.knows(Protocol.SUBSCRIBE_CHAR),
 		"Protocol's package names are known, its subscriptions are not names")
 	link.free()
 
@@ -214,9 +214,9 @@ func core_flood() -> void:
 	heard.clear()
 	every.clear()
 	for i: int in LinkLimits.QUEUE_CAP + 500:
-		transport._waiting.append([Protocol.MMAPPER_TERMINAL_OUTPUT, '{"text":"%d"}' % i])
+		transport.hold(Protocol.MMAPPER_TERMINAL_OUTPUT, '{"text":"%d"}' % i)
 		if i % 10 == 0:
-			transport._waiting.append([Protocol.CHAR_VITALS, '{"hp": %d}' % i])
+			transport.hold(Protocol.CHAR_VITALS, '{"hp": %d}' % i)
 	var queued: int = transport.waiting()
 	transport.pump()
 	check(transport.waiting() <= LinkLimits.QUEUE_CAP, "the queue is bounded: %d" % transport.waiting())

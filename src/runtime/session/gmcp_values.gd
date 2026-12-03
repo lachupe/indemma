@@ -20,14 +20,17 @@ const ROOT: String = "gmcp"
 var last: Dictionary[String, Variant] = {}
 ## Package -> Callable() -> Variant: where a merging reader holds it.
 var holders: Dictionary[String, Callable] = {}
+## The link's decoder (listen()): only the names it knows are kept.
+var _decoder: ProtocolDecoder = null
 
 func listen(link: MumeLink) -> void:
+	_decoder = link.decoder
 	PackageRouter.of(link).on_every(receive)
 
 ## Kept for known packages only (ADR 0223): the link's decoder lets no other through, and a stand-in that does leaves
 ## nothing here.
 func receive(package: String, payload: Variant) -> void:
-	if ProtocolDecoder.knows(package):
+	if _decoder == null or _decoder.knows(package):
 		last[package] = payload
 
 func forget() -> void:

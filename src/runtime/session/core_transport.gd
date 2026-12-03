@@ -214,6 +214,10 @@ func _make_core() -> bool:
 	take_sync_map()
 	return true
 
+## The test seam: `package` with the JSON text `body` waits as if the core had made it.
+func hold(package: String, body: String) -> void:
+	_waiting.append([package, body])
+
 ## How many of the core's packages wait for a frame.
 func waiting() -> int:
 	return _waiting.size() - _head

@@ -72,17 +72,15 @@ const SHAPES: Dictionary = {
 		"severity": TEXT, "target": TEXT, "text": TEXT, "verb": TEXT}, 0],
 	Protocol.MMAPPER_COMM_GROUP: [OBJECT, {"line": TEXT, "speaker": TEXT, "text": TEXT}, 0],
 	Protocol.MMAPPER_MAP_POSITION: [OBJECT, {"area": TEXT, "exits": OBJECT, "name": TEXT, "terrain": TEXT,
-		"serverId": NUMBER | TEXT, "id": NUMBER, "externalId": NUMBER, "fingerprint": TEXT, "layout": OBJECT}, 0],
-	Protocol.MMAPPER_ROOM_CONTENTS: [OBJECT, {"entered": BOOL, "objects": LIST, "seen": BOOL, "serverId": NUMBER | TEXT,
-		"externalId": NUMBER}, 0],
+		"serverId": NUMBER | TEXT}, 0],
+	Protocol.MMAPPER_ROOM_CONTENTS: [OBJECT, {"entered": BOOL, "objects": LIST, "seen": BOOL, "serverId": NUMBER | TEXT}, 0],
 	Protocol.MMAPPER_ROOM_HAND_RAISED: [OBJECT, {"keyword": TEXT, "name": TEXT, "text": TEXT}, 0],
 	Protocol.MMAPPER_ROOM_LOOK: [OBJECT, {"command": TEXT, "dir": TEXT, "door": OBJECT, "dropped": LIST, "kind": TEXT,
 		"lines": LIST, "raw": LIST, "reasons": LIST, "room": NUMBER | TEXT, "text": TEXT, "uncertain": BOOL}, 0],
 	Protocol.MMAPPER_ROOM_SOCIAL: [OBJECT, {"actor": TEXT, "form": TEXT, "social": TEXT, "target": TEXT, "text": TEXT}, 0],
 	Protocol.MMAPPER_SESSION_ERROR: [OBJECT, {"code": TEXT, "message": TEXT}, 0],
 	Protocol.MMAPPER_SESSION_STATE: [OBJECT, {"echo": BOOL, "game": TEXT, "hidden": NUMBER, "itemCommands": NUMBER,
-		"log": NUMBER, "packages": LIST, "quiet": NUMBER, "role": TEXT, "trade": NUMBER, "upstream": TEXT, "viewer": TEXT,
-		"mapGeneration": NUMBER, "mapLoaded": BOOL, "mapName": TEXT, "mapRooms": NUMBER}, 0],
+		"log": NUMBER, "packages": LIST, "quiet": NUMBER, "role": TEXT, "trade": NUMBER, "upstream": TEXT, "viewer": TEXT}, 0],
 	Protocol.MMAPPER_TERMINAL_OUTPUT: [OBJECT, {"text": TEXT, "source": TEXT, "goAhead": BOOL, "format": TEXT,
 		"encoding": TEXT}, 0],
 	Protocol.MMAPPER_TIME_STATE: [OBJECT, {"dawnHour": NUMBER, "day": NUMBER, "duskHour": NUMBER, "hour": NUMBER,
@@ -100,7 +98,10 @@ const VOCAB_FILE: String = "res://data/protocol/protocol_vocab.json"
 ## Protocol constants that are not package names.
 const NOT_NAMES: PackedStringArray = ["SUBSCRIBE_", "COMBAT_KIND_", "XML_TAG_"]
 
-static var _known: Dictionary[String, bool] = {}
+## The known names (known_names()), made on first use.
+var _known: Dictionary[String, bool] = {}
+## The clock of the log's rate limit (the session's one clock; a test freezes and moves it).
+var clock := SessionClock.new()
 
 ## The body of the last package decode() let through.
 var payload: Variant = null
@@ -113,7 +114,7 @@ var _said_at: Dictionary[String, int] = {}
 var _since: Dictionary[String, int] = {}
 
 ## Whether `package` is a name the client knows (Protocol's, or MMapper's table).
-static func knows(package: String) -> bool:
+func knows(package: String) -> bool:
 	if _known.is_empty():
 		_known = known_names()
 	return _known.has(package)
@@ -124,16 +125,20 @@ static func known_names() -> Dictionary[String, bool]:
 	var constants: Dictionary = (Protocol as Script).get_script_constant_map()
 	for constant: String in constants:
 		var value: Variant = constants[constant]
-		if not value is String or NOT_NAMES.any(func(prefix: String) -> bool: return constant.begins_with(prefix)):
-			continue
-		names[value] = true
-	var vocab: Variant = JSON.parse_string(FileAccess.get_file_as_string(VOCAB_FILE)) \
-		if FileAccess.file_exists(VOCAB_FILE) else null
+		if value is String and not _is_wire_word(constant):
+			names[value] = true
+	var vocab: Variant = JsonFile.read_if_exists(VOCAB_FILE)
 	if vocab is Dictionary and (vocab as Dictionary).get("packages") is Array:
 		for entry: Variant in (vocab as Dictionary)["packages"]:
 			if entry is Dictionary and (entry as Dictionary).get("name") is String:
 				names[(entry as Dictionary)["name"]] = true
 	return names
+
+static func _is_wire_word(constant: String) -> bool:
+	for prefix: String in NOT_NAMES:
+		if constant.begins_with(prefix):
+			return true
+	return false
 
 ## Whether the package `package` with the JSON text `body` may go to the readers; its body is then `payload`.
 func decode(package: String, body: String) -> bool:
@@ -236,7 +241,7 @@ func drop(kind: String, detail: String, count: int = 1) -> void:
 			else "(other)"
 		unknown_names[name] = unknown_names.get(name, 0) + count
 	_since[kind] = _since.get(kind, 0) + count
-	var now: int = Time.get_ticks_msec()
+	var now: int = clock.msec()
 	if _said_at.has(kind) and now - _said_at[kind] < LinkLimits.LOG_EVERY_MSEC:
 		return
 	push_warning("MumeLink: dropped %d package(s), %s (latest: %s); %d of this kind this session"

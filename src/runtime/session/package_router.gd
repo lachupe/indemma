@@ -33,6 +33,8 @@ var _events: Dictionary[StringName, Array] = {}
 ## `observer(handler: Callable)`, where valid, is called just before each handler of the link's other signals runs (and
 ## by SessionLifecycle before each of its listeners): tests record the order of the reactions through it.
 var observer := Callable()
+## The link's decoder (MumeLink.decoder), which says which names are known; null for a stand-in link.
+var decoder: ProtocolDecoder = null
 
 ## The link's router, made and subscribed to the link's signals the first time it is asked for. `link` is a
 ## MumeLink, or a test's stand-in with a package_received signal: the signals it lacks are not subscribed.
@@ -42,6 +44,7 @@ static func of(link: Object) -> PackageRouter:
 	if link.has_meta(META):
 		return link.get_meta(META) as PackageRouter
 	var router := PackageRouter.new()
+	router.decoder = link.get("decoder") as ProtocolDecoder
 	link.set_meta(META, router)
 	router.subscribe(link)
 	return router
@@ -97,6 +100,10 @@ func reads(handler: Callable, package: String = "") -> bool:
 			return package.is_empty() or bool(entry["every"]) or (entry["packages"] as Dictionary).has(package)
 	return false
 
+## How many package names have their handlers cached (known names only).
+func route_count() -> int:
+	return _routes.size()
+
 ## How many package handlers are registered.
 func handler_count() -> int:
 	return _entries.size()
@@ -110,9 +117,9 @@ func route(package: String, payload: Variant) -> void:
 		for entry: Dictionary in _entries:
 			if bool(entry["every"]) or (entry["packages"] as Dictionary).has(package):
 				handlers.append(entry["handler"])
-		# Only a known name is kept (ADR 0223): a name the decoder would drop, routed by a test or a stand-in link, is
-		# looked up each time and leaves nothing behind.
-		if ProtocolDecoder.knows(package):
+		# Only a name the link's decoder knows is kept (ADR 0223): any other (a stand-in link without a decoder routes
+		# everything this way) is looked up each time and leaves nothing behind.
+		if decoder != null and decoder.knows(package):
 			_routes[package] = handlers
 	var freed: bool = false
 	# The list of the package's start: one registered or taken out on the way changes _routes, not this.
