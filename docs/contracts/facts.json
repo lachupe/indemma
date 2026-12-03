@@ -2440,6 +2440,25 @@
    "state": "open"
   },
   {
+   "id": "building.one_house",
+   "sees": "which ways into a place are doors of one house (one model, the others stand nothing) and which stand a building of their own: a way with its own model (a hand's) is never another's door",
+   "stage": "3 bake Python",
+   "owner": "bake/building_fronts.py:house_of",
+   "record": "data/world/mouth_seats.json#buildings (a door's `with`)",
+   "readers": [
+    "bake/house_faults.py",
+    "src/runtime/world/building_front.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_building_fronts.py"
+   ],
+   "drawn_check": "tests/entrances_smoke.gd check_all(): a portal way standing no model is a door of one house only where the bake's row names (`with`) a front that stands one; bake/verify.py house faults `double` and `no_model`",
+   "ticket": "FIX.707",
+   "state": "settled"
+  },
+  {
    "id": "prop.wall_seat",
    "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock)",
    "stage": "runtime props",

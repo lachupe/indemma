@@ -34,8 +34,6 @@ const BURIED_KNOWN_TICKETS: Dictionary[String, String] = {
 const FLOAT_KNOWN_TICKETS: Dictionary[String, String] = {
 }
 const BARE_KNOWN_TICKETS: Dictionary[String, String] = {
-	"space:escape-passage 107213 east": "FIX.707",
-	"space:jasper-s-tavern 11964 west": "FIX.707",
 }
 ## The hand's exceptions to the cave-mouth rule (bake/verify.py MOUTHS_HAND): raising mouths the land stamp cannot hold, by "room:side"; their
 ## doors are not asked (the one list the bake's verify reads too).
@@ -120,7 +118,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var window: MapWindow = app.window
 	var holder := Node3D.new()
 	window.add_child(holder)
-	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0}
+	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0, "one_house": 0}
 	var hand: Variant = JsonFile.read_if_exists(MOUTHS_HAND)
 	var excepted: Dictionary = (hand as Dictionary).get("mouths", {}) if hand is Dictionary else {}
 	var floating: Array[String] = []
@@ -181,6 +179,17 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				# A front row the bake gave no ground (its `no_ground`: water under the model, FIX.659): the one reader that stands no
 				# model there (BuildingFront.stand_front()) says so, and so it is drawn as the rule wants: nothing (house-1152 at 1151 E).
 				counts["no_ground"] += 1
+				made.queue_free()
+				continue
+			var house_door: String = str(BuildingFront.of(way).get("with", ""))
+			if made.icon == null and not house_door.is_empty():
+				# A door of one house (ADR 0163, bake/building_fronts.py house_of()): the house's one model stands at the front its row names
+				# (`with`), which must stand one; a way with a model of its own is never such a door (ADR 0216; FIX.707: Jasper's stables at 11964 W).
+				var house: Dictionary = BuildingFront.of({"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
+				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and CaveMouth.front_no_ground(house).is_empty():
+					counts["one_house"] += 1
+				else:
+					bare.append("%s, a door of the house at %s" % [label, house_door])
 				made.queue_free()
 				continue
 			var word: String = str(CaveMouth.drawn_of(catalogue, made.record, way).get("drawn", ""))
