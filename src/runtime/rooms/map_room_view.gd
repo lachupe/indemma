@@ -403,8 +403,9 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		# On a spiral stair the steps are the way (SpiralStair.lay_ways()), and an outside piece's door (RoomExits.in_piece(): the cairn's
 		# slab) has the piece: no piece, no door; only the usual arrow (the user, 2026-10-25: "add usual up down arrows").
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, overlay, id, direction):
-			build_vertical_exit(direction)
-			RoomExits.build_vertical_door(self, MapPresentation.named_door(catalogue, id, direction, exits.get(direction, {})), direction)
+			var entry: Dictionary = MapPresentation.named_door(catalogue, id, direction, exits.get(direction, {}))
+			build_vertical_exit(direction, RoomExits.hidden_down(self, entry, direction))
+			RoomExits.build_vertical_door(self, entry, direction)
 		else:
 			var arrow: Label3D = way_arrow(direction)
 			arrow.position = RoomLayout.point(anchors["exit:" + direction]) + Vector3.UP * 0.35
@@ -881,7 +882,10 @@ func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
 
 ## Where a stairwell stands in the room, with everything built in it, as the room's layout says:
 ## the pieces are laid out at the default place, inside a frame that carries them there.
-func build_vertical_exit(direction: String) -> void:
+## `hidden`: a hidden way down not found yet (RoomExits.hidden_down()): its frame only, for the cover the lid lays over its opening, and
+## no piece, throat, ring or arrow (FIX.795 step 5b, the ways trial 2026-12-03: 12926's hidden stair showed whole, its cover nowhere).
+## Found, RoomExits.cover_until_found() builds it again, whole.
+func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	var well := Node3D.new()
 	well.name = "Ascent" if direction == "up" else "Descent"
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
@@ -899,6 +903,8 @@ func build_vertical_exit(direction: String) -> void:
 	stairs.position = -RoomLayout.exit_pivot(direction)
 	well.add_child(stairs)
 	stair_frames[direction] = stairs
+	if hidden:
+		return
 	# The way itself -- a way over the ground, a ladder, rope, winding stair, slope, hole and the rest -- whichever planner made it:
 	# the one builder (WayBuilder), which says where its arrow stands.
 	var arrow: Label3D = way_arrow(direction)

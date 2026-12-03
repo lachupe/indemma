@@ -495,6 +495,11 @@ static func hidden_hatch(view: MapRoomView, entry: Dictionary, direction: String
 	var owner: EdgeWays = EdgeWays.of(catalogue, view.room_build.overlay if view.room_build != null else null)
 	return owner == null or not owner.baked_described(view.id, direction)
 
+## Whether the way down `direction` of `view`'s room is hidden and not found (hidden_hatch(), a way down only): it is drawn as its cover
+## alone until found (MapRoomView.build_vertical_exit(), cover_until_found()).
+static func hidden_down(view: MapRoomView, entry: Dictionary, direction: String) -> bool:
+	return direction == "down" and "DOOR" in entry.get("flags", []) and hidden_hatch(view, entry, direction)
+
 ## `found_lid`: the lid's record once a hidden way down is found after its room was built (cover_until_found(): the view no longer holds
 ## its build), drawn found.
 static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
@@ -595,6 +600,14 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 			return
 		hatch.get_parent().remove_child(hatch)
 		hatch.queue_free()
+		# The way was built as its frame alone (hidden_down()): built again whole, then its lid.
+		if view.stair_frames.has(direction):
+			var well: Node = view.stair_frames[direction].get_parent()
+			view.stair_frames.erase(direction)
+			if well != null:
+				well.get_parent().remove_child(well)
+				well.queue_free()
+		view.build_vertical_exit(direction)
 		build_vertical_door(view, entry, direction, lid if not lid.is_empty() else {"found": true})
 	catalogue.discovery.secrets_changed.connect(found_it)
 	hatch.tree_exiting.connect(func() -> void:

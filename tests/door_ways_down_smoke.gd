@@ -200,10 +200,17 @@ func run() -> void:
 		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
 			"12926's hidden way down shows its cover and no leaf until found")
 		covers_opening(field, RoomExits.COVER_NODE)
+		# Until found the cover is all of it: no piece, throat, ring or arrow in the way's frame (RoomExits.hidden_down(); the ways trial
+		# 2026-12-03 showed 12926's stair, its trench and its arrow, and no cover).
+		check(field.stair_frames.has("down") and field.stair_frames["down"].get_child_count() == 0,
+			"12926's hidden way down draws nothing but its cover until found: %s" % [field.stair_frames["down"].get_children() \
+				if field.stair_frames.has("down") else "no frame"])
 		catalogue.discovery.learn("12926", "down")
 		await process_frame
 		check(lid_node(field, RoomExits.COVER_NODE) == null and lid_node(field, "DoorLeaf") != null,
 			"found, its cover goes at once and its lid lies there")
+		check(field.stair_frames.has("down") and field.stair_frames["down"].get_child_count() > 0,
+			"found, the way is built whole: its piece and its arrow")
 	covers_opening(field, "DoorLeaf")
 	check(RoomDoors.set_door_open(field, "down", true, false) or RoomDoors.door_open(field, "down"), "12926's trapdoor opens")
 	check(str(field.anchors.get("exit:down", {}).get("way", "")) == "stairs", "12926's way down is the edge's stairs")
