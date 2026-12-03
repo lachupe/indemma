@@ -300,7 +300,7 @@ def smial_paths(path=None):
     return frozenset(str(m.get("path", "")) for m in models.values() if m.get("path") and "pool_only" not in m)
 
 
-def fit_models(fronts, caps=None, measure=None, smials=None):
+def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, culture_of=None):
     """`fronts` (fronts_of()) with the box of each front a hand's model stands at (`model_file`) cut to that model's own fit (model_fit()) inside
     the box it stood in (size_of()): the one place the drawn box of a front's model is decided. The land is levelled under it (seat()), the side
     pass's spans are its (side_takers.boxes_of(): the row), and the game's fit of the model into the row draws it at the row
@@ -309,7 +309,7 @@ def fit_models(fronts, caps=None, measure=None, smials=None):
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
     (smial_paths(): stood at its own size), and a model file that does not read keep their box. Pure but for reading the files
     (`measure`: side_small.model_size)."""
-    from bake import side_small
+    from bake import side_small, building_size, entrance_fronts
     caps = hand_caps() if caps is None else caps
     measure = side_small.model_size if measure is None else measure
     smials = smial_paths() if smials is None else smials
@@ -319,7 +319,12 @@ def fit_models(fronts, caps=None, measure=None, smials=None):
         fitted = path and path not in smials and not f.get("course") and caps.get(space, math.inf) is not None
         size = measure(path) if fitted else None
         if size:
-            w, d = model_fit(*size_of(f), size, caps.get(space, math.inf))
+            facts = None if entrance_fronts.said_box(f) else building_size.facts_of(model_path=path)
+            if facts:          # the near rule (FIX.797 slice 2): 0.8 of its plot, its storeys, its folk's door; a person's box wins
+                near = building_size.near_of(facts, culture_of(f["key"]) if culture_of else "", building_size.plot_of(f, plates), size)
+                w, d = model_fit(near[0], near[1], size, caps.get(space, math.inf))
+            else:
+                w, d = model_fit(*size_of(f), size, caps.get(space, math.inf))
             f = dict(f, hand=dict(f.get("hand") or {}, width=w, depth=d))
         out.append(f)
     return out
@@ -902,6 +907,9 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
         stepped = {n: st for n, (st, at) in steps.items() if laid is not None and (at & laid).any()}
         if stepped:
             row["steps"] = dict(sorted(stepped.items()))   # the other doors its house's land was levelled over: each steps into it (doors.faults())
+        if m.get("near_tall") and "tall" not in row:      # the piece's near height (FIX.797 slice 2), shrunk as the seat shrank its width
+            wide = float(size_of(m)[0]) or 1.0
+            row["tall"] = round(float(m["near_tall"]) * min(1.0, float(row.get("width", wide)) / wide), 2)
         culture, state = site_of(sites, m["key"])
         model = "" if m.get("only") else pick(m["piece"], culture, state, m.get("look", ""), m["key"])
         if model:
@@ -966,7 +974,7 @@ def one_house(fronts):
 # (facts.json `building.front_row`): a whitelist of the written ones dropped `on_water`, so the boathouse of 21446 E stood on the river
 # bed under the water (FIX.785 slice 2 never reached the game; MAPEDIT.1122, the user 2026-12-01: "Now it's gone again").
 INTERNAL = frozenset(("key", "room", "side", "dir", "look", "into", "space", "by", "lean", "only", "size", "model_file", "footprint",
-                      "unlaid", "by_land"))
+                      "unlaid", "by_land", "near_tall"))
 
 
 def written(row):
@@ -1060,7 +1068,9 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     from bake import mouth_land as ml
     from bake import entrance_fronts
     numbers = entrance_fronts.numbers()
-    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of))    # a house's seat is its model's own fit (113777 N)
+    culture = lambda key: site_of(sites, key)[0]      # noqa: E731  the site's people: the near rule's folk (FIX.797 slice 2)
+    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of, plates=plates, culture_of=culture),
+                        plates=plates, culture_of=culture)    # a house's seat is its model's own fit (113777 N), near its plot's size
     rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
                 for x, y in (ml.middle(plate),)}
     exits = {(str(e[f]), str(e.get("dir_" + f, "")).lower()) for e in edges for f in ("a", "b") if e.get("exit_" + f) and e.get(f)}
@@ -1072,7 +1082,8 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
     fronts += entrance_fronts.extra_fronts(edges, {(f["room"], f["side"]) for f in fronts} | mouth_keys
                                            | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows}, numbers,
-                                           storeys=entrance_fronts.levels(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("frames") if world.exists("edges.json.gz") else {}))
+                                           storeys=entrance_fronts.levels(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("frames") if world.exists("edges.json.gz") else {}),
+                                           plates=plates, culture_of=culture)
     held = np.zeros(fine.shape, bool)
     for r in mouths_rows:
         for j, a, b in r.get("footprint") or ():

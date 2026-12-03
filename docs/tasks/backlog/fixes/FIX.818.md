@@ -1,13 +1,15 @@
 ---
 id: "FIX.818"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "27796cedc0d9 2026-12-03"
+stage: "shots"
 branch: "fix/doll-crash-818"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting
@@ -67,3 +69,11 @@ Implemented: fit_doll's input; LayoutOnce for deferring layout handlers; place_c
 Validation: equipment_doll_smoke (red on main: the crash; green here); test_layout_signals_contract
 Next action: land; the user's look online (loot, then open the inventory)
 Blockers / unverified: hud.gd's synchronous layout() handlers (frame_effects, effects, console) are unchanged
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: read equipment_doll.gd around place_cells and who frees cells; reproduce in a smoke
+Blockers / unverified: none

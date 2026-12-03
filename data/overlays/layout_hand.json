@@ -10126,16 +10126,16 @@
 			"rooms": ["fp:772f1256c0e8", "fp:ee3c949c12bf", "fp:4d6a3c099a97"]
 		},
 		"space:a-prison-cell": {
-			"walls": "dungeon",
-			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"display": "instance",
 			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 10966 A Prison Cell is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
 			"front": "mume:12328766 north",
 			"house_apart": true,
 			"house_model": true,
 			"icon": "tower",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"origin": "hand",
-			"portals": {"mume:12328766 north": {"size": [0.5, 0.5]}}
+			"portals": {"mume:12328766 north": {"claim": true, "size": [0.5, 0.5]}},
+			"walls": "dungeon"
 		},
 		"space:a-ruined-stable": {
 			"evidence": "MAPEDIT.838 (the user, 2026-11-15, at An Overgrown Stone Well 77054: \"77054 north should not be a miniature, part of the instance, west too.\"): the ruined stable west of the well (Overgrown Castle Yard 77055 and its other room), a house of its own in the rules, is turned down: its rooms are rooms of the Savage Garden instance (space:savage-garden), no door standing free at 77054 west. Undo: drop this line (spec hand-20261116-savage-garden) (the user, 2026-11-15 (MAPEDIT.838)) (tools/place_by_hand.py, hand-20261116-savage-garden)",
@@ -10160,9 +10160,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"origin": "hand",
-			"portals": {"mume:16535410 west": {"at": [386.3441, -181.25], "size": [0.312, 0.338]}}
+			"portals": {"mume:16535410 west": {"at": [386.3441, -181.25], "claim": true, "size": [0.312, 0.338]}}
 		},
 		"space:a-short-hall": {
 			"display": "instance",
@@ -10193,9 +10192,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"origin": "hand",
-			"portals": {"mume:1502503 north": {"size": [0.402, 0.7]}}
+			"portals": {"mume:1502503 north": {"claim": true, "size": [0.402, 0.7]}}
 		},
 		"space:a-small-barn-2": {
 			"evidence": "A Small Barn and A Toolshed are part of the miniature of the fields of Scary (enclosed:mume:10336210), as the user asked (2026-09-26): rejected by hand",
@@ -10270,9 +10268,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"origin": "hand",
-			"portals": {"mume:1450549 south": {"size": [0.65, 0.552]}}
+			"portals": {"mume:1450549 south": {"claim": true, "size": [0.65, 0.552]}}
 		},
 		"space:a-small-landing": {
 			"note": "from Pandora 2015 (pandora.json, retired 2026-10-24): state -- pandora:mume2015: the client's rules find this space among rooms of the area tharbad, which keep:mume:6049569 holds and Pandora places; turned down so that Pandora's layout of them is drawn (tools/pandora_place.py, place.rejects). the rules' house of A Small Landing: a room of the area, a barrow the client fitted over Pandora's rooms (the user, 2026-10-04: Pandora wins)",
@@ -10285,9 +10282,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"origin": "hand",
-			"portals": {"mume:15525023 west": {"size": [0.414, 0.45]}}
+			"portals": {"mume:15525023 west": {"claim": true, "size": [0.414, 0.45]}}
 		},
 		"space:a-small-water-cave": {
 			"display": "instance",
@@ -10713,9 +10709,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"origin": "hand",
-			"portals": {"mume:15947050 east": {"size": [0.414, 0.45]}}
+			"portals": {"mume:15947050 east": {"claim": true, "size": [0.414, 0.45]}}
 		},
 		"space:an-ancient-cellar": {
 			"display": "instance",
@@ -10788,9 +10783,8 @@
 			"front": "mume:8325376 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Old_Mill.glb",
 			"origin": "hand",
-			"portals": {"mume:8325376 west": {"size": [0.594, 0.7]}}
+			"portals": {"mume:8325376 west": {"claim": true, "size": [0.594, 0.7]}}
 		},
 		"space:an-old-mountain-hut": {
 			"display": "instance",
@@ -12819,9 +12813,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Great.glb",
 			"origin": "hand",
-			"portals": {"mume:16717883 south": {"size": [0.8, 0.381]}}
+			"portals": {"mume:16717883 south": {"claim": true, "size": [0.8, 0.381]}}
 		},
 		"space:ground-floor-of-a-guard-tower": {
 			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower keep (8 rooms fitted west of the gate) turned down: its rooms stand over the rooms the user named (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)",
@@ -12836,7 +12829,7 @@
 			"house_model": true,
 			"icon": "tower",
 			"origin": "hand",
-			"portals": {"mume:8486014 west": {"at": [370.7656, -87.0], "size": [0.5, 0.5]}}
+			"portals": {"mume:8486014 west": {"at": [370.7656, -87.0], "claim": true, "size": [0.5, 0.5]}}
 		},
 		"space:ground-floor-of-a-tower": {
 			"evidence": "MAPEDIT.623 (the user, 2026-11-13: \"the tower should be a bit smaller and sit a bit more to the north, but still in this room\"): the black tower's look in Black Tower on an Isolated Badland 117141 made smaller and moved north; see the portal. Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)",
@@ -13177,11 +13170,10 @@
 			"front": "mume:307338 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"name": "A Shelter Cluttered with Goods",
 			"number": 1761,
 			"origin": "hand",
-			"portals": {"mume:307338 south": {"size": [0.65, 0.649]}},
+			"portals": {"mume:307338 south": {"claim": true, "size": [0.65, 0.649]}},
 			"rooms": ["mume:8268949"]
 		},
 		"space:house-107232": {
@@ -13190,11 +13182,10 @@
 			"front": "mume:3020706 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-instances/Trunk_Bee_Hollow.glb",
 			"name": "Inside the Hive",
 			"number": 1762,
 			"origin": "hand",
-			"portals": {"mume:3020706 south": {"size": [0.262, 0.261]}},
+			"portals": {"mume:3020706 south": {"claim": true, "size": [0.262, 0.261]}},
 			"rooms": ["fp:f2b8358e5f23"]
 		},
 		"space:house-107236": {
@@ -13203,11 +13194,10 @@
 			"front": "mume:9078098 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
 			"name": "Huge, Rotten Trunk",
 			"number": 1763,
 			"origin": "hand",
-			"portals": {"mume:9078098 south": {"size": [0.324, 0.322]}},
+			"portals": {"mume:9078098 south": {"claim": true, "size": [0.324, 0.322]}},
 			"rooms": ["mume:5056315"]
 		},
 		"space:house-108347": {
@@ -13216,11 +13206,10 @@
 			"front": "mume:11788172 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Winemaker's Hut",
 			"number": 1764,
 			"origin": "hand",
-			"portals": {"mume:11788172 north": {"size": [0.45, 0.352]}},
+			"portals": {"mume:11788172 north": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:829777", "fp:1412929b1154"]
 		},
 		"space:house-108540": {
@@ -13229,11 +13218,10 @@
 			"front": "mume:2572513 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Large_Barn.glb",
 			"name": "Large Barn",
 			"number": 1634,
 			"origin": "hand",
-			"portals": {"mume:2572513 north": {"size": [0.455, 0.8]}},
+			"portals": {"mume:2572513 north": {"claim": true, "size": [0.455, 0.8]}},
 			"rooms": ["mume:10020939"]
 		},
 		"space:house-10960": {
@@ -13242,11 +13230,10 @@
 			"front": "mume:15667775 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "A Small Cottage",
 			"number": 1727,
 			"origin": "hand",
-			"portals": {"mume:15667775 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:15667775 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:12450983"]
 		},
 		"space:house-10991": {
@@ -13255,11 +13242,10 @@
 			"front": "mume:969594 west",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "A Dirty Cabin",
 			"number": 1728,
 			"origin": "hand",
-			"portals": {"mume:969594 west": {"size": [0.352, 0.45]}},
+			"portals": {"mume:969594 west": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:14917937"]
 		},
 		"space:house-109988": {
@@ -13268,11 +13254,10 @@
 			"front": "mume:1230253 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
 			"name": "Hideout inside a Tree",
 			"number": 1765,
 			"origin": "hand",
-			"portals": {"mume:1230253 north": {"size": [0.645, 0.641]}},
+			"portals": {"mume:1230253 north": {"claim": true, "size": [0.645, 0.641]}},
 			"rooms": ["mume:8275471"]
 		},
 		"space:house-110144": {
@@ -13281,11 +13266,10 @@
 			"front": "mume:7180177 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"name": "Pawn Shop",
 			"number": 1635,
 			"origin": "hand",
-			"portals": {"mume:7180177 south": {"size": [0.591, 0.6]}},
+			"portals": {"mume:7180177 south": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["mume:2186047"]
 		},
 		"space:house-11030": {
@@ -13294,11 +13278,10 @@
 			"front": "mume:10840861 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Large_Barn.glb",
 			"name": "Inside a Large Barn",
 			"number": 1729,
 			"origin": "hand",
-			"portals": {"mume:10840861 south": {"size": [0.455, 0.8]}},
+			"portals": {"mume:10840861 south": {"claim": true, "size": [0.455, 0.8]}},
 			"rooms": ["mume:4134669"]
 		},
 		"space:house-11099": {
@@ -13308,11 +13291,10 @@
 			"house_model": true,
 			"house_under": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"name": "Ruined Inn",
 			"number": 1730,
 			"origin": "hand",
-			"portals": {"mume:14244999 west": {"size": [0.552, 0.65]}},
+			"portals": {"mume:14244999 west": {"claim": true, "size": [0.552, 0.65]}},
 			"rooms": ["mume:9622723", "mume:9289724"]
 		},
 		"space:house-11106": {
@@ -13321,11 +13303,10 @@
 			"front": "mume:14425029 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "Collapsed Barn",
 			"number": 1731,
 			"origin": "hand",
-			"portals": {"mume:14425029 south": {"size": [0.402, 0.7]}},
+			"portals": {"mume:14425029 south": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:2939701"]
 		},
 		"space:house-11110": {
@@ -13335,11 +13316,10 @@
 			"house_model": true,
 			"house_under": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Farmhouse.glb",
 			"name": "Decayed Farm House",
 			"number": 1732,
 			"origin": "hand",
-			"portals": {"mume:14425029 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:14425029 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:12002102", "mume:6600749"]
 		},
 		"space:house-11230": {
@@ -13348,11 +13328,10 @@
 			"front": "mume:6251962 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Boat_House.glb",
 			"name": "The Boat House",
 			"number": 1613,
 			"origin": "hand",
-			"portals": {"mume:6251962 west": {"size": [0.464, 0.65]}},
+			"portals": {"mume:6251962 west": {"claim": true, "size": [0.464, 0.65]}},
 			"rooms": ["mume:11217153"]
 		},
 		"space:house-112678": {
@@ -13361,11 +13340,10 @@
 			"front": "mume:4286690 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Hunter's Cabin",
 			"number": 1766,
 			"origin": "hand",
-			"portals": {"mume:4286690 south": {"size": [0.45, 0.352]}},
+			"portals": {"mume:4286690 south": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:1391170"]
 		},
 		"space:house-11288": {
@@ -13374,11 +13352,10 @@
 			"front": "mume:3416374 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "Farmer's House",
 			"number": 1733,
 			"origin": "hand",
-			"portals": {"mume:3416374 east": {"size": [0.544, 0.65]}},
+			"portals": {"mume:3416374 east": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:8777954", "mume:13987116"]
 		},
 		"space:house-11289": {
@@ -13387,11 +13364,10 @@
 			"front": "mume:5858811 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Large_Barn.glb",
 			"name": "Large Red Barn",
 			"number": 1734,
 			"origin": "hand",
-			"portals": {"mume:5858811 east": {"size": [0.8, 0.455]}},
+			"portals": {"mume:5858811 east": {"claim": true, "size": [0.8, 0.455]}},
 			"rooms": ["mume:3509656"]
 		},
 		"space:house-113042": {
@@ -13401,11 +13377,10 @@
 			"house_model": true,
 			"house_under": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"name": "Common Room of The Foaming Mug",
 			"number": 1768,
 			"origin": "hand",
-			"portals": {"mume:14199635 north": {"size": [0.65, 0.649]}},
+			"portals": {"mume:14199635 north": {"claim": true, "size": [0.65, 0.649]}},
 			"rooms": ["mume:12584555", "mume:659024", "mume:7471384", "mume:11536433", "mume:12943356", "mume:16222597", "mume:10564975", "mume:1902576"]
 		},
 		"space:house-113059": {
@@ -13414,11 +13389,10 @@
 			"front": "mume:5094572 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "Blacksmith's Workshop",
 			"number": 1769,
 			"origin": "hand",
-			"portals": {"mume:5094572 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:5094572 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:831950"]
 		},
 		"space:house-113070": {
@@ -13427,11 +13401,10 @@
 			"front": "mume:11907467 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"name": "In a Pigsty",
 			"number": 1770,
 			"origin": "hand",
-			"portals": {"mume:11907467 south": {"size": [0.45, 0.416]}},
+			"portals": {"mume:11907467 south": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["mume:15052001"]
 		},
 		"space:house-113072": {
@@ -13440,11 +13413,10 @@
 			"front": "mume:1700673 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Low Stone Cabin",
 			"number": 1771,
 			"origin": "hand",
-			"portals": {"mume:1700673 south": {"size": [0.45, 0.352]}},
+			"portals": {"mume:1700673 south": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:14532233"]
 		},
 		"space:house-11308": {
@@ -13453,11 +13425,10 @@
 			"front": "mume:4857854 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
 			"name": "Inside a Decaying Tree",
 			"number": 1735,
 			"origin": "hand",
-			"portals": {"mume:4857854 south": {"size": [0.324, 0.322]}},
+			"portals": {"mume:4857854 south": {"claim": true, "size": [0.324, 0.322]}},
 			"rooms": ["mume:14689290"]
 		},
 		"space:house-113080": {
@@ -13466,11 +13437,10 @@
 			"front": "mume:9297128 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"name": "Pungent Herbal Store",
 			"number": 1772,
 			"origin": "hand",
-			"portals": {"mume:9297128 east": {"size": [0.649, 0.65]}},
+			"portals": {"mume:9297128 east": {"claim": true, "size": [0.649, 0.65]}},
 			"rooms": ["mume:4207237"]
 		},
 		"space:house-11323": {
@@ -13479,11 +13449,10 @@
 			"front": "mume:4400979 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Treehouse.glb",
 			"name": "Village Clothery",
 			"number": 1736,
 			"origin": "hand",
-			"portals": {"mume:4400979 south": {"size": [0.65, 0.519]}},
+			"portals": {"mume:4400979 south": {"claim": true, "size": [0.65, 0.519]}},
 			"rooms": ["mume:1968641"]
 		},
 		"space:house-11331": {
@@ -13492,11 +13461,10 @@
 			"front": "mume:12517272 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
 			"name": "Inside a Cosy Hut",
 			"number": 1614,
 			"origin": "hand",
-			"portals": {"mume:12517272 north": {"size": [0.55, 0.412]}},
+			"portals": {"mume:12517272 north": {"claim": true, "size": [0.55, 0.412]}},
 			"rooms": ["mume:1571916"]
 		},
 		"space:house-11360": {
@@ -13505,11 +13473,10 @@
 			"front": "mume:13140326 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Inside a Small Cabin",
 			"number": 1615,
 			"origin": "hand",
-			"portals": {"mume:13140326 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:13140326 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:6701556"]
 		},
 		"space:house-113683": {
@@ -13518,11 +13485,10 @@
 			"front": "mume:14199635 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"name": "Black Hill Stables",
 			"number": 1773,
 			"origin": "hand",
-			"portals": {"mume:14199635 east": {"size": [0.416, 0.45]}},
+			"portals": {"mume:14199635 east": {"claim": true, "size": [0.416, 0.45]}},
 			"rooms": ["mume:4555180"]
 		},
 		"space:house-113693": {
@@ -13531,11 +13497,10 @@
 			"front": "mume:4830377 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "Simple Home",
 			"number": 1774,
 			"origin": "hand",
-			"portals": {"mume:4830377 west": {"size": [0.544, 0.65]}},
+			"portals": {"mume:4830377 west": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:3326800"]
 		},
 		"space:house-113698": {
@@ -13544,11 +13509,10 @@
 			"front": "mume:11088389 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Farmhouse.glb",
 			"name": "Wooden Farm House",
 			"number": 1775,
 			"origin": "hand",
-			"portals": {"mume:11088389 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:11088389 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:15571698"]
 		},
 		"space:house-113702": {
@@ -13557,11 +13521,10 @@
 			"front": "mume:6679010 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Farmhouse.glb",
 			"name": "One-room Farmhouse",
 			"number": 1776,
 			"origin": "hand",
-			"portals": {"mume:6679010 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:6679010 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:2782772"]
 		},
 		"space:house-113703": {
@@ -13570,11 +13533,10 @@
 			"front": "mume:13228177 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "Inside an Old Windmill",
 			"number": 1777,
 			"origin": "hand",
-			"portals": {"mume:13228177 north": {"size": [0.65, 0.544]}},
+			"portals": {"mume:13228177 north": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:8934570", "mume:14071736", "mume:2094758"]
 		},
 		"space:house-113706": {
@@ -13583,11 +13545,10 @@
 			"front": "mume:2430124 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Large_Barn.glb",
 			"name": "Lofty Timbered Barn",
 			"number": 1778,
 			"origin": "hand",
-			"portals": {"mume:2430124 west": {"size": [0.8, 0.455]}},
+			"portals": {"mume:2430124 west": {"claim": true, "size": [0.8, 0.455]}},
 			"rooms": ["mume:14732662", "mume:6402152"]
 		},
 		"space:house-113742": {
@@ -13596,11 +13557,10 @@
 			"front": "mume:2548007 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Ruined Hut",
 			"number": 1779,
 			"origin": "hand",
-			"portals": {"mume:2548007 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:2548007 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:11929459"]
 		},
 		"space:house-11394": {
@@ -13609,11 +13569,10 @@
 			"front": "mume:15217377 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Farmhouse.glb",
 			"name": "Inside a Small Farmhouse",
 			"number": 1616,
 			"origin": "hand",
-			"portals": {"mume:15217377 east": {"size": [0.358, 0.7]}},
+			"portals": {"mume:15217377 east": {"claim": true, "size": [0.358, 0.7]}},
 			"rooms": ["mume:3073758"]
 		},
 		"space:house-11404": {
@@ -13622,11 +13581,10 @@
 			"front": "mume:7149962 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "Inside the Barn",
 			"number": 1617,
 			"origin": "hand",
-			"portals": {"mume:7149962 north": {"size": [0.402, 0.7]}},
+			"portals": {"mume:7149962 north": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:10204550"]
 		},
 		"space:house-114942": {
@@ -13635,11 +13593,10 @@
 			"front": "mume:16648027 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
 			"name": "Lomek's Warm And Cozy Smial",
 			"number": 1636,
 			"origin": "hand",
-			"portals": {"mume:16648027 north": {"size": [0.45, 0.346]}},
+			"portals": {"mume:16648027 north": {"claim": true, "size": [0.45, 0.346]}},
 			"rooms": ["mume:14095793"]
 		},
 		"space:house-1152": {
@@ -13648,11 +13605,10 @@
 			"front": "mume:5682098 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"name": "Shelter",
 			"number": 1712,
 			"origin": "hand",
-			"portals": {"mume:5682098 east": {"size": [0.649, 0.65]}},
+			"portals": {"mume:5682098 east": {"claim": true, "size": [0.649, 0.65]}},
 			"rooms": ["mume:930646"]
 		},
 		"space:house-117262": {
@@ -13661,11 +13617,10 @@
 			"front": "mume:11497114 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Wooden Hut",
 			"number": 1780,
 			"origin": "hand",
-			"portals": {"mume:11497114 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:11497114 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:13686114"]
 		},
 		"space:house-11814": {
@@ -13674,11 +13629,10 @@
 			"front": "mume:11699004 north",
 			"house_model": true,
 			"icon": "chapel",
-			"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
 			"name": "Inside the Ruined Building",
 			"number": 1737,
 			"origin": "hand",
-			"portals": {"mume:11699004 north": {"size": [0.8, 0.75]}},
+			"portals": {"mume:11699004 north": {"claim": true, "size": [0.8, 0.75]}},
 			"rooms": ["mume:169408"]
 		},
 		"space:house-118419": {
@@ -13687,11 +13641,10 @@
 			"front": "mume:13482726 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
 			"name": "Ruined Farmhouse",
 			"number": 1781,
 			"origin": "hand",
-			"portals": {"mume:13482726 south": {"size": [0.55, 0.479]}},
+			"portals": {"mume:13482726 south": {"claim": true, "size": [0.55, 0.479]}},
 			"rooms": ["mume:3688564"]
 		},
 		"space:house-11935": {
@@ -13700,11 +13653,10 @@
 			"front": "mume:4644741 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "In a Dusty Barn",
 			"number": 1738,
 			"origin": "hand",
-			"portals": {"mume:4644741 north": {"size": [0.402, 0.7]}},
+			"portals": {"mume:4644741 north": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:11599596"]
 		},
 		"space:house-119766": {
@@ -13713,11 +13665,10 @@
 			"front": "mume:5094572 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"name": "Retired Warrior's Home",
 			"number": 1782,
 			"origin": "hand",
-			"portals": {"mume:5094572 west": {"size": [0.649, 0.65]}},
+			"portals": {"mume:5094572 west": {"claim": true, "size": [0.649, 0.65]}},
 			"rooms": ["mume:4694941"]
 		},
 		"space:house-119768": {
@@ -13726,11 +13677,10 @@
 			"front": "mume:14199635 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "Cluttered Traveller's Shop",
 			"number": 1783,
 			"origin": "hand",
-			"portals": {"mume:14199635 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:14199635 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:2165804"]
 		},
 		"space:house-120206": {
@@ -13739,11 +13689,10 @@
 			"front": "mume:12106306 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "Old Barn",
 			"number": 1784,
 			"origin": "hand",
-			"portals": {"mume:12106306 east": {"size": [0.7, 0.402]}},
+			"portals": {"mume:12106306 east": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:15894075"]
 		},
 		"space:house-12035": {
@@ -13752,11 +13701,10 @@
 			"front": "mume:12756085 west",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"name": "Inside the Shed",
 			"number": 1739,
 			"origin": "hand",
-			"portals": {"mume:12756085 west": {"size": [0.416, 0.45]}},
+			"portals": {"mume:12756085 west": {"claim": true, "size": [0.416, 0.45]}},
 			"rooms": ["mume:8470341"]
 		},
 		"space:house-12198": {
@@ -13765,11 +13713,10 @@
 			"front": "mume:14656763 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
 			"name": "Inside an Abandoned House",
 			"number": 1740,
 			"origin": "hand",
-			"portals": {"mume:14656763 north": {"size": [0.55, 0.479]}},
+			"portals": {"mume:14656763 north": {"claim": true, "size": [0.55, 0.479]}},
 			"rooms": ["mume:14431154"]
 		},
 		"space:house-12344": {
@@ -13778,11 +13725,10 @@
 			"front": "mume:12526473 north",
 			"house_model": true,
 			"icon": "chapel",
-			"model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
 			"name": "Alkarambar",
 			"number": 1741,
 			"origin": "hand",
-			"portals": {"mume:12526473 north": {"at": [285.875, -172.1719], "size": [0.7, 0.656]}},
+			"portals": {"mume:12526473 north": {"at": [285.875, -172.1719], "claim": true, "size": [0.7, 0.656]}},
 			"rooms": ["mume:16271220", "mume:2304897"]
 		},
 		"space:house-12558": {
@@ -13791,11 +13737,10 @@
 			"front": "mume:16240485 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "A Downcast Shelter",
 			"number": 1742,
 			"origin": "hand",
-			"portals": {"mume:16240485 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:16240485 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:6587230"]
 		},
 		"space:house-126": {
@@ -13804,11 +13749,10 @@
 			"front": "mume:15142102 west",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Inside a Hunter's Cabin",
 			"number": 1707,
 			"origin": "hand",
-			"portals": {"mume:15142102 west": {"size": [0.352, 0.45]}},
+			"portals": {"mume:15142102 west": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:12852454"]
 		},
 		"space:house-12686": {
@@ -13817,11 +13761,10 @@
 			"front": "mume:9336703 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Hut in the Grasslands",
 			"number": 1743,
 			"origin": "hand",
-			"portals": {"mume:9336703 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:9336703 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:1870742"]
 		},
 		"space:house-12893": {
@@ -13830,11 +13773,10 @@
 			"front": "mume:470455 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Large_Tent.glb",
 			"name": "The Chief's Tent",
 			"number": 1744,
 			"origin": "hand",
-			"portals": {"mume:470455 north": {"size": [0.339, 0.7]}},
+			"portals": {"mume:470455 north": {"claim": true, "size": [0.339, 0.7]}},
 			"rooms": ["mume:10259622", "mume:8178697"]
 		},
 		"space:house-12969": {
@@ -13846,7 +13788,7 @@
 			"name": "A Ruined Watchtower",
 			"number": 1745,
 			"origin": "hand",
-			"portals": {"mume:3736581 west": {"size": [0.5, 0.5]}},
+			"portals": {"mume:3736581 west": {"claim": true, "size": [0.5, 0.5]}},
 			"rooms": ["mume:7686856", "mume:9623216"]
 		},
 		"space:house-13125": {
@@ -13855,11 +13797,10 @@
 			"front": "mume:10096613 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "A Hunter's Cabin",
 			"number": 1746,
 			"origin": "hand",
-			"portals": {"mume:10096613 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:10096613 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:15313940"]
 		},
 		"space:house-13150": {
@@ -13868,11 +13809,10 @@
 			"front": "mume:2868470 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "An Abandoned Tavern",
 			"number": 1747,
 			"origin": "hand",
-			"portals": {"mume:2868470 north": {"size": [0.45, 0.414]}},
+			"portals": {"mume:2868470 north": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:5508354"]
 		},
 		"space:house-13880": {
@@ -13881,11 +13821,10 @@
 			"front": "mume:8376571 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Inside an Old Cabin",
 			"number": 1748,
 			"origin": "hand",
-			"portals": {"mume:8376571 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:8376571 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:14721531"]
 		},
 		"space:house-1389": {
@@ -13894,11 +13833,10 @@
 			"front": "mume:8784039 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "Hay Storage",
 			"number": 1713,
 			"origin": "hand",
-			"portals": {"mume:8784039 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:8784039 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["fp:cc7b2a607928"]
 		},
 		"space:house-1390": {
@@ -13907,11 +13845,10 @@
 			"front": "mume:3455366 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"name": "A Small Stable",
 			"number": 1714,
 			"origin": "hand",
-			"portals": {"mume:3455366 south": {"size": [0.45, 0.416]}},
+			"portals": {"mume:3455366 south": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["fp:88d1c215e518"]
 		},
 		"space:house-1396": {
@@ -13920,11 +13857,10 @@
 			"front": "mume:9089232 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"name": "An Outhouse",
 			"number": 1715,
 			"origin": "hand",
-			"portals": {"mume:9089232 east": {"size": [0.416, 0.45]}},
+			"portals": {"mume:9089232 east": {"claim": true, "size": [0.416, 0.45]}},
 			"rooms": ["mume:2413392"]
 		},
 		"space:house-14358": {
@@ -13933,11 +13869,10 @@
 			"front": "mume:4465538 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "A Poorly Built Hideaway",
 			"number": 1749,
 			"origin": "hand",
-			"portals": {"mume:4465538 west": {"size": [0.544, 0.65]}},
+			"portals": {"mume:4465538 west": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:12853317"]
 		},
 		"space:house-1483": {
@@ -13946,11 +13881,10 @@
 			"front": "mume:11568071 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Farmhouse.glb",
 			"name": "Elven Farm House",
 			"number": 1716,
 			"origin": "hand",
-			"portals": {"mume:11568071 south": {"size": [0.7, 0.358]}},
+			"portals": {"mume:11568071 south": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["fp:8e7b3303d013"]
 		},
 		"space:house-15120": {
@@ -13959,11 +13893,10 @@
 			"front": "mume:12999277 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "The Huge Wooden Building",
 			"number": 1750,
 			"origin": "hand",
-			"portals": {"mume:12999277 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:12999277 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:5438541", "mume:8996269"]
 		},
 		"space:house-15920": {
@@ -13972,11 +13905,10 @@
 			"front": "mume:938740 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Abandoned Farm",
 			"number": 1751,
 			"origin": "hand",
-			"portals": {"mume:938740 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:938740 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:15667012"]
 		},
 		"space:house-16852": {
@@ -13985,11 +13917,10 @@
 			"front": "mume:15560317 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "Inside the Barn",
 			"number": 1752,
 			"origin": "hand",
-			"portals": {"mume:15560317 west": {"size": [0.7, 0.402]}},
+			"portals": {"mume:15560317 west": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:10047903"]
 		},
 		"space:house-17240": {
@@ -13998,11 +13929,10 @@
 			"front": "mume:14860182 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"name": "Fish Farm",
 			"number": 1631,
 			"origin": "hand",
-			"portals": {"mume:14860182 north": {"size": [0.45, 0.416]}},
+			"portals": {"mume:14860182 north": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["mume:6841668", "mume:4917511"]
 		},
 		"space:house-17330": {
@@ -14011,11 +13941,10 @@
 			"front": "mume:3176509 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
 			"name": "Inside of an Ancient Tree",
 			"number": 1753,
 			"origin": "hand",
-			"portals": {"mume:3176509 east": {"at": [200.7806, -80.0], "size": [0.561, 0.564]}},
+			"portals": {"mume:3176509 east": {"at": [200.7806, -80.0], "claim": true, "size": [0.561, 0.564]}},
 			"rooms": ["fp:affa9db2ed0a"]
 		},
 		"space:house-17336": {
@@ -14024,11 +13953,10 @@
 			"front": "mume:9004985 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Timbered_House.glb",
 			"name": "The Entrance to the Flower Garden",
 			"number": 1754,
 			"origin": "hand",
-			"portals": {"mume:9004985 south": {"size": [0.65, 0.649]}},
+			"portals": {"mume:9004985 south": {"claim": true, "size": [0.65, 0.649]}},
 			"rooms": ["mume:8695404"]
 		},
 		"space:house-18120": {
@@ -14037,11 +13965,10 @@
 			"front": "mume:2996534 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
 			"name": "In a Small Hut",
 			"number": 1632,
 			"origin": "hand",
-			"portals": {"mume:2996534 east": {"size": [0.542, 0.55]}},
+			"portals": {"mume:2996534 east": {"claim": true, "size": [0.542, 0.55]}},
 			"rooms": ["fp:ee5b20b9ed4c"]
 		},
 		"space:house-18541": {
@@ -14050,11 +13977,10 @@
 			"front": "mume:2097167 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "A Small Barn",
 			"number": 1755,
 			"origin": "hand",
-			"portals": {"mume:2097167 west": {"size": [0.7, 0.402]}},
+			"portals": {"mume:2097167 west": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:4097591", "mume:3914986", "mume:11190163"]
 		},
 		"space:house-18573": {
@@ -14063,11 +13989,10 @@
 			"front": "mume:10610220 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "Weed-filled Courtyard",
 			"number": 1756,
 			"origin": "hand",
-			"portals": {"mume:10610220 west": {"size": [0.7, 0.402]}},
+			"portals": {"mume:10610220 west": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:15589429", "mume:14134314", "mume:4002899"]
 		},
 		"space:house-18765": {
@@ -14077,11 +14002,10 @@
 			"house_model": true,
 			"house_under": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Inside a Decrepit Dwelling",
 			"number": 1757,
 			"origin": "hand",
-			"portals": {"mume:2868095 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:2868095 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:9931435", "mume:6255777"]
 		},
 		"space:house-18767": {
@@ -14090,11 +14014,10 @@
 			"front": "mume:13430445 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "A Large Dwelling",
 			"number": 1758,
 			"origin": "hand",
-			"portals": {"mume:13430445 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:13430445 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:16760879"]
 		},
 		"space:house-18769": {
@@ -14103,11 +14026,10 @@
 			"front": "mume:13430445 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Farmhouse.glb",
 			"name": "In a Small Farm House",
 			"number": 1759,
 			"origin": "hand",
-			"portals": {"mume:13430445 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:13430445 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:9028567"]
 		},
 		"space:house-1983": {
@@ -14116,11 +14038,10 @@
 			"front": "mume:11619540 west",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Treehouse.glb",
 			"name": "In a Tree House",
 			"number": 1717,
 			"origin": "hand",
-			"portals": {"mume:11619540 west": {"size": [0.519, 0.65]}},
+			"portals": {"mume:11619540 west": {"claim": true, "size": [0.519, 0.65]}},
 			"rooms": ["mume:11902029"]
 		},
 		"space:house-2044": {
@@ -14129,11 +14050,10 @@
 			"front": "mume:15050969 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "A Hut",
 			"number": 1718,
 			"origin": "hand",
-			"portals": {"mume:15050969 south": {"size": [0.45, 0.352]}},
+			"portals": {"mume:15050969 south": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:2780329"]
 		},
 		"space:house-2069": {
@@ -14142,11 +14062,10 @@
 			"front": "mume:3168872 west",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "A Crumbling House",
 			"number": 1719,
 			"origin": "hand",
-			"portals": {"mume:3168872 west": {"size": [0.414, 0.45]}},
+			"portals": {"mume:3168872 west": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:8869275"]
 		},
 		"space:house-2176": {
@@ -14155,11 +14074,10 @@
 			"front": "mume:15472712 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"name": "A Small Farmhouse",
 			"number": 1618,
 			"origin": "hand",
-			"portals": {"mume:15472712 north": {"size": [0.591, 0.6]}},
+			"portals": {"mume:15472712 north": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["fp:58a1d3df66e9"]
 		},
 		"space:house-2389": {
@@ -14168,11 +14086,10 @@
 			"front": "mume:4592482 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Large_Barn.glb",
 			"name": "A Large Barn",
 			"number": 1619,
 			"origin": "hand",
-			"portals": {"mume:4592482 west": {"size": [0.8, 0.455]}},
+			"portals": {"mume:4592482 west": {"claim": true, "size": [0.8, 0.455]}},
 			"rooms": ["fp:6f515430b98a"]
 		},
 		"space:house-2410": {
@@ -14181,11 +14098,10 @@
 			"front": "mume:11673690 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "A Wooden Cabin",
 			"number": 1620,
 			"origin": "hand",
-			"portals": {"mume:11673690 north": {"size": [0.45, 0.352]}},
+			"portals": {"mume:11673690 north": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:16655318", "mume:1646662"]
 		},
 		"space:house-2459": {
@@ -14194,11 +14110,10 @@
 			"front": "mume:10497036 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
 			"name": "A Poor Smial",
 			"number": 1621,
 			"origin": "hand",
-			"portals": {"mume:10497036 east": {"size": [0.346, 0.45]}},
+			"portals": {"mume:10497036 east": {"claim": true, "size": [0.346, 0.45]}},
 			"rooms": ["fp:bbb4ec1d53ca"]
 		},
 		"space:house-2800": {
@@ -14207,11 +14122,10 @@
 			"front": "mume:4912132 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
 			"name": "Small Hobbit Farm",
 			"number": 1622,
 			"origin": "hand",
-			"portals": {"mume:4912132 south": {"size": [0.65, 0.291]}},
+			"portals": {"mume:4912132 south": {"claim": true, "size": [0.65, 0.291]}},
 			"rooms": ["mume:561336", "mume:11281330", "mume:9264197", "mume:3683365", "mume:15033643", "mume:13868506"]
 		},
 		"space:house-2803": {
@@ -14220,11 +14134,10 @@
 			"front": "mume:5703246 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"name": "A Pig Pen",
 			"number": 1623,
 			"origin": "hand",
-			"portals": {"mume:5703246 south": {"size": [0.45, 0.416]}},
+			"portals": {"mume:5703246 south": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["mume:10158290"]
 		},
 		"space:house-2825": {
@@ -14233,11 +14146,10 @@
 			"front": "mume:6275827 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"name": "General Store",
 			"number": 1624,
 			"origin": "hand",
-			"portals": {"mume:6275827 north": {"size": [0.591, 0.6]}},
+			"portals": {"mume:6275827 north": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["mume:1447595"]
 		},
 		"space:house-2841": {
@@ -14246,11 +14158,10 @@
 			"front": "mume:6275827 east",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"name": "The Taproom of the Tipsy Cat Tavern",
 			"number": 1625,
 			"origin": "hand",
-			"portals": {"mume:6275827 east": {"size": [0.6, 0.591]}},
+			"portals": {"mume:6275827 east": {"claim": true, "size": [0.6, 0.591]}},
 			"rooms": ["mume:5930962"]
 		},
 		"space:house-2890": {
@@ -14259,11 +14170,10 @@
 			"front": "mume:14973717 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "Tuckborough Barn",
 			"number": 1626,
 			"origin": "hand",
-			"portals": {"mume:14973717 south": {"size": [0.402, 0.7]}},
+			"portals": {"mume:14973717 south": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:10277334"]
 		},
 		"space:house-2897": {
@@ -14272,11 +14182,10 @@
 			"front": "mume:2757047 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
 			"name": "Brenon Took's Shop of Pipes and Pipeweed",
 			"number": 1627,
 			"origin": "hand",
-			"portals": {"mume:2757047 north": {"size": [0.591, 0.6]}},
+			"portals": {"mume:2757047 north": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["mume:78470"]
 		},
 		"space:house-2917": {
@@ -14286,11 +14195,10 @@
 			"house_model": true,
 			"house_under": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "A Rotten Hut",
 			"number": 1628,
 			"origin": "hand",
-			"portals": {"mume:14048581 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:14048581 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:14073320", "mume:8981516"]
 		},
 		"space:house-2920": {
@@ -14299,11 +14207,10 @@
 			"front": "mume:6305969 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Treehouse.glb",
 			"name": "A Tree House",
 			"number": 1629,
 			"origin": "hand",
-			"portals": {"mume:6305969 south": {"size": [0.65, 0.519]}},
+			"portals": {"mume:6305969 south": {"claim": true, "size": [0.65, 0.519]}},
 			"rooms": ["mume:8349165"]
 		},
 		"space:house-3079": {
@@ -14312,11 +14219,10 @@
 			"front": "mume:6696610 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
 			"name": "Old Captain's Home",
 			"number": 1630,
 			"origin": "hand",
-			"portals": {"mume:6696610 west": {"size": [0.542, 0.55]}},
+			"portals": {"mume:6696610 west": {"claim": true, "size": [0.542, 0.55]}},
 			"rooms": ["mume:11987493"]
 		},
 		"space:house-3304": {
@@ -14325,11 +14231,10 @@
 			"front": "mume:12112135 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "The Pony Stall",
 			"number": 1720,
 			"origin": "hand",
-			"portals": {"mume:12112135 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:12112135 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:6933192"]
 		},
 		"space:house-438": {
@@ -14338,11 +14243,10 @@
 			"front": "mume:11057767 east",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Inside a Small Shack",
 			"number": 1708,
 			"origin": "hand",
-			"portals": {"mume:11057767 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:11057767 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:15661896"]
 		},
 		"space:house-4644": {
@@ -14351,11 +14255,10 @@
 			"front": "mume:3833039 south",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Blackened Hut",
 			"number": 1721,
 			"origin": "hand",
-			"portals": {"mume:3833039 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:3833039 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:15171240"]
 		},
 		"space:house-4750": {
@@ -14364,11 +14267,10 @@
 			"front": "mume:16132122 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "Farmer's Hut",
 			"number": 1722,
 			"origin": "hand",
-			"portals": {"mume:16132122 north": {"size": [0.45, 0.352]}},
+			"portals": {"mume:16132122 north": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:1594453"]
 		},
 		"space:house-4975": {
@@ -14378,11 +14280,10 @@
 			"house_model": true,
 			"house_under": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"name": "The Entrance Hall",
 			"number": 1723,
 			"origin": "hand",
-			"portals": {"mume:6439163 south": {"size": [0.65, 0.552]}},
+			"portals": {"mume:6439163 south": {"claim": true, "size": [0.65, 0.552]}},
 			"rooms": ["mume:2544433", "mume:4693922", "mume:3322875"]
 		},
 		"space:house-5497": {
@@ -14392,11 +14293,10 @@
 			"house_model": true,
 			"house_under": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Sagging Shack",
 			"number": 1724,
 			"origin": "hand",
-			"portals": {"mume:6119135 west": {"size": [0.414, 0.45]}},
+			"portals": {"mume:6119135 west": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:14850669", "mume:6467612"]
 		},
 		"space:house-5514": {
@@ -14405,11 +14305,10 @@
 			"front": "mume:6119135 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"name": "Sagging Shack",
 			"number": 1725,
 			"origin": "hand",
-			"portals": {"mume:6119135 north": {"size": [0.45, 0.414]}},
+			"portals": {"mume:6119135 north": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:4058990"]
 		},
 		"space:house-7360": {
@@ -14418,11 +14317,10 @@
 			"front": "mume:3697318 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "Troll's Hideout",
 			"number": 1726,
 			"origin": "hand",
-			"portals": {"mume:3697318 south": {"at": [401.9375, -71.7719], "size": [0.65, 0.544]}},
+			"portals": {"mume:3697318 south": {"at": [401.9375, -71.7719], "claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:6537452"]
 		},
 		"space:house-856": {
@@ -14431,11 +14329,10 @@
 			"front": "mume:4413849 north",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"name": "Inside the Barn",
 			"number": 1709,
 			"origin": "hand",
-			"portals": {"mume:4413849 north": {"size": [0.402, 0.7]}},
+			"portals": {"mume:4413849 north": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:8176968"]
 		},
 		"space:house-878": {
@@ -14444,11 +14341,10 @@
 			"front": "mume:13814403 west",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"name": "A Dwarven Home",
 			"number": 1710,
 			"origin": "hand",
-			"portals": {"mume:13814403 west": {"size": [0.544, 0.65]}},
+			"portals": {"mume:13814403 west": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:2600327"]
 		},
 		"space:house-973": {
@@ -14457,11 +14353,10 @@
 			"front": "mume:3545923 west",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Small_Cabin.glb",
 			"name": "A Small Hut",
 			"number": 1711,
 			"origin": "hand",
-			"portals": {"mume:3545923 west": {"size": [0.352, 0.45]}},
+			"portals": {"mume:3545923 west": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:16420778"]
 		},
 		"space:house-99026": {
@@ -14470,11 +14365,10 @@
 			"front": "mume:13748363 north",
 			"house_model": true,
 			"icon": "hut",
-			"model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
 			"name": "A Very Small House",
 			"number": 1633,
 			"origin": "hand",
-			"portals": {"mume:13748363 north": {"size": [0.45, 0.346]}},
+			"portals": {"mume:13748363 north": {"claim": true, "size": [0.45, 0.346]}},
 			"rooms": ["mume:12342787"]
 		},
 		"space:house-of-mirdain": {
@@ -14567,9 +14461,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
 			"origin": "hand",
-			"portals": {"mume:13592503 north": {"size": [0.65, 0.321]}}
+			"portals": {"mume:13592503 north": {"claim": true, "size": [0.65, 0.321]}}
 		},
 		"space:in-a-small-encampment": {
 			"evidence": "MAPEDIT.973 (the user, 2026-11-18, at In Front of a Gate 13935: \"the apparently default HUGE stone gate is used there instead of the palisade gate\"): the camp's way in, south from In Front of a Gate 13935 (\"A large wooden gate stands before you, made from the massive hardwood trunks ... The gate forms a break in a tall palisade, extending east and west\"), drawn as the palisade gate (the villages' Dunland palisade gate, Settlements.RING_GATE_DUNLAND) instead of the bake's stone gate. Undo: drop this line (the user, 2026-11-18 (MAPEDIT.973 at In Front of a Gate 13935; map-edit worker, 2026-12-01)) (tools/place_by_hand.py, hand-20261201-land-rest)",
@@ -14692,7 +14585,7 @@
 			"house_model": true,
 			"icon": "tower",
 			"origin": "hand",
-			"portals": {"mume:3893664 north": {"at": [289.0, -76.7656], "size": [0.5, 0.5]}}
+			"portals": {"mume:3893664 north": {"at": [289.0, -76.7656], "claim": true, "size": [0.5, 0.5]}}
 		},
 		"space:inside-a-run-down-mill": {
 			"display": "instance",
@@ -14860,9 +14753,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"origin": "hand",
-			"portals": {"mume:2725688 north": {"size": [0.65, 0.552]}}
+			"portals": {"mume:2725688 north": {"claim": true, "size": [0.65, 0.552]}}
 		},
 		"space:inside-the-tree-trunk": {
 			"display": "instance",
@@ -17258,7 +17150,7 @@
 			"house_model": true,
 			"icon": "tower",
 			"origin": "hand",
-			"portals": {"mume:5846612 north": {"size": [0.5, 0.5]}}
+			"portals": {"mume:5846612 north": {"claim": true, "size": [0.5, 0.5]}}
 		},
 		"space:ruins-of-a-building": {
 			"display": "instance",
@@ -17267,9 +17159,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"origin": "hand",
-			"portals": {"mume:703813 north": {"size": [0.65, 0.552]}}
+			"portals": {"mume:703813 north": {"claim": true, "size": [0.65, 0.552]}}
 		},
 		"space:ruins-of-a-keep": {
 			"evidence": "MAPEDIT.981 (the user, 2026-11-19 list): the ruined keep's second way in, from A Hidden Trail 17932, is drawn without a piece; see the portal. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.981)) (tools/place_by_hand.py, hand-20261119-hidden-trail)",
@@ -17475,9 +17366,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"origin": "hand",
-			"portals": {"mume:8346773 south": {"at": [34.0, -56.7379], "size": [0.569, 0.476]}}
+			"portals": {"mume:8346773 south": {"at": [34.0, -56.7379], "claim": true, "size": [0.569, 0.476]}}
 		},
 		"space:silglin-s-laboratory": {
 			"display": "instance",
@@ -17720,9 +17610,8 @@
 			"house_apart": true,
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
 			"origin": "hand",
-			"portals": {"mume:5810410 north": {"size": [0.55, 0.412]}}
+			"portals": {"mume:5810410 north": {"claim": true, "size": [0.55, 0.412]}}
 		},
 		"space:stone-walled-corridor-2": {
 			"display": "instance",
