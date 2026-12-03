@@ -313,11 +313,12 @@ the details dialog, the Log rule and Gag editors, Settings, the login, account, 
 Log off dialog, Keys and aliases; by their owners: the inventory window, character sheet, skills list, trade
 windows, loot dialog and Zone card. `SheetHost` shows the character sheet and the inventory as tabs of one sheet, one open at a
 time. Popups use `Hud.add_popup()`, which places each in `Hud.dialog_region()` (over the log where it does not fit
-beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows the region right of the room card (`Hud.settings_region()`). No window
-covers the room card except the large map (M) (FIX.451; `tests/window_region_smoke.gd`) and a window at its large size
-(ADR 0194): a window that narrows itself (`fit_room()`, FIX.739: the account screen, the shop, Keys and aliases) is small,
-fitted beside the room card, or large, fitted to the screen and free to cover it; a drawn button left of its "×" switches
-them, small being the default in the game online, large offline and before login (`tests/window_fit_smoke.gd`). Every window's ground is
+beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows in `Hud.settings_region()`. Every window stands
+in one window area (ADR 0229, the user 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): right of
+the player's frame (`Hud.window_left()`), under the menu's row, above the action bar, the lower right and the loading
+line (`Hud.window_floor()`), clear of the minimap (`Hud.clear_of_map()`); it may cover the room card, never the HP
+bars. The sheet fills the larger side of the area (`Hud.largest_area()`). A window that narrows itself (`fit_room()`,
+FIX.739) is fitted to it (`tests/window_fit_smoke.gd`, `tests/startup_in_game_smoke.gd`). Every window's ground is
 `HudStyle.window_ground()`, the palette's `surface_window` (FEAT.232); Godot's base controls are themed in
 `HudPalette.write_theme()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
 target; the sheet's head is its tab row with the shown page's actions), its buttons `HudStyle.window_button()` and its

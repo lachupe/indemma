@@ -212,7 +212,7 @@ func _init() -> void:
 	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	close_button.name = "Close"
-	# The head (A6, P3, A4): Characters · the account, then the other sorts, Refresh, the size button and ×.
+	# The head (A6, P3, A4): Characters · the account, then the other sorts, Refresh and ×.
 	var head_gap := Control.new()
 	head_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE

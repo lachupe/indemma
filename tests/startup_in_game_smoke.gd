@@ -15,7 +15,9 @@ extends "res://tests/test_support.gd"
 #   - FEAT.237: a real run with no start window (--no-profile) is logged in once MMapper speaks, and gated the same;
 #   - a run with no start window (a test, --profile=) is in from the start;
 #   - with the loading line showing in play (1280x800, 1280x1040): at most 560 wide, its band reported, over no part of
-#     the action block or the lower right; every window (and a 24-row Characters window) clear of it and of the minimap.
+#     the action block or the lower right; every window (and a 24-row Characters window) clear of it and of the minimap,
+#     inside the window area (ADR 0229: right of the HP bars, above the action bar) and off the player's frame; the
+#     inventory fills most of the area.
 #
 #   ./run.sh --headless --script tests/startup_in_game_smoke.gd
 
@@ -234,6 +236,30 @@ func run() -> void:
 		check(map.has_area(), "%s: the minimap shows" % window)
 		check(not hud.full_dialog_region(Vector2(700.0, 0.0)).intersects(map),
 			"%s: the examine card's region keeps clear of the minimap: %s" % [window, hud.full_dialog_region(Vector2(700.0, 0.0))])
+		# ADR 0229 (the user, 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
+		# avatars HP bars."): the window area, right of the player's frame, under the menu's row, above the action bar,
+		# the lower right and the line; the inventory fills most of it.
+		var hp: Rect2 = hud.frame.get_global_rect()
+		check(hud.frame.is_visible_in_tree() and hp.has_area(), "%s: the player's frame shows" % window)
+		var left: float = hud.window_left()
+		var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
+		check(left >= hp.end.x and hud.window_floor() <= line.position.y and hud.window_floor() <= hud.bars.get_global_rect().position.y,
+			"%s: the window area starts right of the HP bars and ends above the line and the action bar: %s" % [window, area])
+		var sheet_pages: Array = hud.sheet.pages
+		var inventory_at: int = sheet_pages.find_custom(func(page: Dictionary) -> bool: return page["title"] == "Inventory")
+		check(inventory_at >= 0, "%s: the inventory is a page of the sheet" % window)
+		if inventory_at >= 0:
+			hud.sheet.choose(inventory_at)
+			await settle(4)
+			var held: Rect2 = hud.sheet.get_global_rect()
+			var free: float = area.get_area() - area.intersection(map).get_area()
+			check(hud.sheet.visible and area.grow(1.0).encloses(held) and not held.intersects(hp) and not held.intersects(map)
+				and not held.intersects(line), "%s: the inventory stands in the window area, off the HP bars, the minimap and the line: %s"
+				% [window, held])
+			check(held.get_area() >= 0.6 * free, "%s: the inventory takes most of the window area: %.0f of %.0f px²"
+				% [window, held.get_area(), free])
+			hud.sheet.close_shown()
+			await settle(2)
 		for made: Control in made_windows():
 			made.visible = false
 			hud.add_popup(made)
@@ -245,6 +271,8 @@ func run() -> void:
 			var rect: Rect2 = made.get_global_rect()
 			check(not rect.intersects(line), "%s: %s stands clear of the loading line in play: %s, line %s" % [window, made.name, rect, line])
 			check(not rect.intersects(map), "%s: %s stands clear of the minimap: %s, minimap %s" % [window, made.name, rect, map])
+			check(area.grow(1.0).encloses(rect) and not rect.intersects(hp),
+				"%s: %s stands in the window area, off the HP bars: %s, area %s, frame %s" % [window, made.name, rect, area, hp])
 			made.hide()
 			hud.windows.taken.erase(made)
 			made.get_parent().queue_free()

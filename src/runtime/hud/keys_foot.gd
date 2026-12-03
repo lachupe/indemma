@@ -35,7 +35,8 @@ func _init() -> void:
 	head.pressed.connect(func() -> void: set_open(not open))
 	add_child(head)
 	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.custom_minimum_size.y = 150.0
+	# Four lines' room, scrolling (ADR 0229: the keys window stands whole beside the minimap at 1280x800).
+	body.custom_minimum_size.y = 96.0
 	add_child(body)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL

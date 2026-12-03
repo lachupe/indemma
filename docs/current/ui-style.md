@@ -24,8 +24,8 @@ that every control, window and line of text must pass:
 5. **It is the same everywhere.** One row, one button, one frame, one separator, one tooltip; a second look is a bug.
 
 Standing choices that win over this page ([decisions](../decisions/current-project-decisions.md),
-[HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; no window covers the room
-info panel at its small size, the large map (M) and a window made large by the player excepted (ADR 0016, 0194); the
+[HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; every window stands in
+the window area right of the player's frame and its HP bars, which it never covers (ADR 0229, superseding 0016 and 0194); the
 Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay; effects are split by ADR 0191; letter keys are
 for play (ADR 0117). Three older choices met the user's words of 2026-12-03 and were decided anew (section 16): tooltips in play (ADR 0226
 supersedes ADR 0115 in part), the windows' larger type (ADR 0224 supersedes ADR 0195's numbers), and the interface
@@ -261,8 +261,7 @@ tooltip literal of two sentences or over 80 characters.
 ## 8. Windows
 
 8.1 **One frame** (`HudStyle.window_ground()`, `window_head()`, `window_foot()`): `surface_window` ground, 1 px
-`outline`, radius 4, margin 12. Head: title (WINDOW, `title`) left, head actions, the size button where there are two
-sizes, "×" right in a 28 x 28 hit; a rule under it. Body. A rule, then the foot: the receipt left, buttons right
+`outline`, radius 4, margin 12. Head: title (WINDOW, `title`) left, head actions, "×" right in a 28 x 28 hit; a rule under it. Body. A rule, then the foot: the receipt left, buttons right
 (5.4). No "Close" button elsewhere. Tabs are a TabBar in the head row or directly under it, never a second window
 title. Step screens whose dismiss is navigation keep that word in the foot and have no "×".
 
@@ -282,9 +281,11 @@ content, between the class's least and most; then clamped to its region. A body 
 (`HudStyle.scroll_body()`), head and foot staying; a window never scrolls sideways. A list shows at least 6 rows and
 at most what fits; it does not reserve height for rows it does not have.
 
-8.4 **A window never covers what the player needs:** in play, the room info panel (ADR 0016), the command row and
-the vitals; before a character is in, another window's rows or its primary button. Windows stand in
-`Hud.dialog_region()`; small beside the room panel, large by the size button (ADR 0194).
+8.4 **A window never covers what the player needs:** in play, the player's frame with its HP bars, the action bar,
+the lower right, the minimap and the loading line; before a character is in, another window's rows or its primary
+button. Windows stand in the one window area (ADR 0229, the user 2026-12-03: "Let inventory dialog take more space.
+Allow all dialogs to take space up to avatars HP bars."): `Hud.window_area()`, through `Hud.dialog_region()`; it may
+cover the room info panel. The sheet (the inventory) fills the larger side of it (`Hud.largest_area()`).
 
 8.5 **Details stand to the right** of the list they describe wherever the window is at least 720 wide (the user,
 2026-12-03: "Info for character appears BELOW, while there is plenty of space to the right"): list pane, a vertical
@@ -467,7 +468,7 @@ stays as it was while its action is pending. tests/action_receipt_smoke.gd holds
 carried list, in every size, tab and state (the user, 2026-12-03: "I wanted character silhoute to always be there");
 dragging onto the doll wears, off it removes. A narrow sheet shrinks both columns to their least widths
 (`InventoryWindow.DOLL_LEAST`, `CARRIED_LEAST`; the list's tool rows wrap); narrower still the sheet runs on over the
-minimap, never over the room info panel. FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
+minimap, never over the player's frame (ADR 0229). FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
 it goes: the chooser's title names the item, its line "item → destination", its button Wear here, Move here, Pour here
 or Give N; Get all names its count and container ("Get all 5 from Pouch"), Grab all its count; Cancel remaining names
 the steps left, in `warning`, apart from the sheet's "×". The character sheet leads with name, level, class and vitals,
