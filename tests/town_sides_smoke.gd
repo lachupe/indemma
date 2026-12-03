@@ -346,9 +346,9 @@ func town_edge_checks() -> void:
 	# here, as the camera of a walk does, so that the pieces are met.
 	var towers: int = 0
 	if west != null:
-		for group: Node3D in west.wall_groups:
-			for piece: Node in Chamber.wall_meshes(group):
-				towers += 1 if str(piece.name).begins_with("GateTower") else 0
+		# The towers are the gate's frame, drawn by the gate's one drawer (WayObject.frame_node(), FIX.861), each with its opaque material.
+		for piece: Node in west.find_children("GateTower*", "MeshInstance3D", true, false):
+			towers += 1 if (piece as MeshInstance3D).has_meta("opaque_material") else 0
 		var eye := Camera3D.new()
 		app.add_child(eye)
 		eye.global_position = west.global_position + Vector3(-20.0, 6.0, 0.0)
