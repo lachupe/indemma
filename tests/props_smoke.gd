@@ -401,6 +401,7 @@ func run() -> void:
 	check_bridge_looks()
 	check_stone_tables()
 	await check_placement()
+	PlacePeople.reset()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -909,6 +910,8 @@ func check_placement() -> void:
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("89", {"add": ["drawbridge@north"]})
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
+	# The den's builders: the people step's record (bake/folk.py; made up here from its reading, O1), which MapRoomView reads.
+	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})
 	PropsLayerFixture.lay(overlay, map)
 	var expected: Array[String] = overlay.room_props(map, "4")
 	check("fountain" in expected and "chest" in expected and "lamp" in expected and "herbs" in expected,

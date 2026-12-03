@@ -10,7 +10,8 @@ extends "res://tests/test_support.gd"
 # - every face the edge bake drew for the room (data/world/edges.json.gz `kit_a`/`kit_b`: the walls and doorways as drawn) wears the kit
 #   and look the game's own KitFace gives it today from that record -- so the bake read the same people, not a culture of its own.
 #
-# Red until the edge bake has run on the record (a bake from before O1 slice 2 read the patch culture): NEEDS BAKE.
+# A bake made before the record (O1 slice 2 read the patch culture) may disagree where a picked room's people changed: then it waits for the
+# package's bake.
 #
 #   ./run.sh --headless --script tests/place_people_drawn_smoke.gd -- --map=$(tools/store_paths.py map)
 
