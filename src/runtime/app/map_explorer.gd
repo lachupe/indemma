@@ -601,6 +601,8 @@ func restore_hud(settings: Dictionary) -> void:
 	hud.room_width_share = clampf(TypedRead.num(settings, "room_width", 0.0), 0.0, 0.45)
 	hud.log_width_share = clampf(TypedRead.num(settings, "log_width", 0.0), 0.0, 0.45)
 	hud.room_height_share = clampf(TypedRead.num(settings, "room_height", Hud.ROOM_HEIGHT), 0.05, 0.95)
+	# The interface's scale (UiScale, ADR 0225); missing, Auto.
+	UiScale.apply(get_tree().root, StringName(TypedRead.text(settings, "ui_scale", String(UiScale.DEFAULT))))
 	# The HUD's palette (HudPalette): the preset and the user's overrides; missing, the default.
 	hud.palette.from_settings(settings.get("palette", {}))
 	hud.info.set_description_shown(TypedRead.flag(settings, "room_description", false))
@@ -623,7 +625,7 @@ func saved_settings() -> Dictionary:
 	var kept_mode: StringName = view_mode if profiles_controller.loader_view_mode == null else StringName(TypedRead.text_of(profiles_controller.loader_view_mode))
 	return {"map": map_path, "overlay": overlay_path, "view_mode": String(kept_mode),
 		"dock": hud.dock_share, "room_width": hud.room_width_share, "log_width": hud.log_width_share,
-		"room_height": hud.room_height_share, "palette": hud.palette.to_settings(), "room_description": hud.info.description_shown(),
+		"room_height": hud.room_height_share, "palette": hud.palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)), "room_description": hud.info.description_shown(),
 		"quick_strip": hud.quick_actions_shown(), "hud_panels": hud.panels_shown, "transcript_descriptions": session_controller.transcript.shown,
 		"log_auto": console.auto_filter_settings(), "log_view": console.view_settings(),
 		"flashes": lighting.flashes, "ground_mist": lighting.ground_mist,

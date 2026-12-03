@@ -31,6 +31,22 @@ const SHORTEST_BODY: float = 160.0
 ## The size button's name in the window head (ADR 0194).
 const SIZE_BUTTON: StringName = &"SizeButton"
 
+## A window's meta: its size class (fit(), guide 8.2).
+const SIZE_CLASS: StringName = &"hud_window_class"
+## The three size classes (docs/current/ui-style.md 8.2): least, preferred and most width, and the most share of the
+## room's height the window may take. A window names its class (fit()); place() fits it; the content gives the height.
+const CLASSES: Dictionary[StringName, Dictionary] = {
+	&"compact": {"least": 320.0, "preferred": 400.0, "most": 480.0, "tall": 0.7},
+	&"list": {"least": 480.0, "preferred": 640.0, "most": 760.0, "tall": 0.8},
+	&"workspace": {"least": 720.0, "preferred": 920.0, "most": 1080.0, "tall": 0.8},
+}
+## A list in a window shows at least this many rows (guide 8.3).
+const LEAST_ROWS: int = 6
+
+## The height of the band the loading line holds along the screen's bottom edge while it shows (guide 8.7), set by the
+## loading panel (set_bottom_band()), else 0. Windows before play stand above it.
+static var _bottom_band: float = 0.0
+
 var hud: Hud
 ## Every window taken in, in the order they came.
 var taken: Array[Control] = []
@@ -49,7 +65,7 @@ func take(panel: Control, blocking: bool) -> void:
 	host.mouse_filter = Control.MOUSE_FILTER_STOP if blocking else Control.MOUSE_FILTER_IGNORE
 	if blocking:
 		var shade := ColorRect.new()
-		shade.color = Color(0.0, 0.0, 0.0, 0.25)
+		shade.color = HudStyle.ground(null, &"surface_corner", 0.25)
 		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 		host.add_child(shade)
@@ -62,7 +78,7 @@ func take(panel: Control, blocking: bool) -> void:
 		elif panel.has_meta(LARGE):
 			# The choice lasts while the window is open (ADR 0194).
 			panel.remove_meta(LARGE))
-	if panel.has_method(&"fit_room"):
+	if panel.has_method(&"fit_room") or panel.has_meta(SIZE_CLASS):
 		add_size_button(panel)
 	panel.minimum_size_changed.connect(func() -> void:
 		if panel.visible:
@@ -71,6 +87,40 @@ func take(panel: Control, blocking: bool) -> void:
 	hud.popup_layer.add_child(host)
 	if panel.visible:
 		place(panel)
+
+## Names `panel`'s size class (&"compact", &"list", &"workspace"; guide 8.2): its width runs between the class's least
+## and most, preferred where the room allows, the content giving the height up to the class's share of the room. The one
+## way a window sizes itself: no window sets custom_minimum_size.x from a constant of its own
+## (tests/test_hud_style_contract.py). Called once when the window is built; place() applies it at every placing.
+static func fit(panel: Control, size_class: StringName) -> void:
+	assert(CLASSES.has(size_class), "WindowPlace.fit(%s): no size class %s" % [panel.name, size_class])
+	panel.set_meta(SIZE_CLASS, size_class)
+	apply_class(panel, Vector2.ZERO)
+
+## Gives `panel` its class's width for `room` (Vector2.ZERO: no room known yet, the preferred width): the preferred,
+## else the room, never under the least (a window narrower than its least runs off the screen's edge rather than over
+## the room panel, as window_rect() rules), never over the most.
+static func apply_class(panel: Control, room_size: Vector2) -> void:
+	if not panel.has_meta(SIZE_CLASS):
+		return
+	var size_class: Dictionary = CLASSES[StringName(panel.get_meta(SIZE_CLASS))]
+	var preferred: float = float(size_class["preferred"])
+	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, float(size_class["least"]), preferred)
+	panel.custom_minimum_size.x = roundf(width)
+
+## The width of `size_class` for `room_size` (apply_class()'s rule), for a window that lays out its parts by it.
+static func class_width(size_class: StringName, room_size: Vector2) -> float:
+	var row: Dictionary = CLASSES.get(size_class, CLASSES[&"list"])
+	var preferred: float = float(row["preferred"])
+	return roundf(preferred if room_size.x <= 0.0 else clampf(room_size.x, float(row["least"]), preferred))
+
+## The loading line's band along the bottom edge while it shows, else 0 (guide 8.7).
+static func bottom_band() -> float:
+	return _bottom_band
+
+## Sets the band the loading line holds (its height plus its margin; 0 when it hides). The loading panel alone calls it.
+static func set_bottom_band(height: float) -> void:
+	_bottom_band = maxf(height, 0.0)
 
 ## Lifts a window `by` pixels above the middle of its region (FEAT.220: the character windows stand above the loading
 ## panel along the bottom). Taken at the window's next placing.
@@ -169,7 +219,11 @@ func place(panel: Control) -> void:
 		button.queue_redraw()
 	if panel.has_method(&"fit_room"):
 		panel.call(&"fit_room", room(large))
-	fit_bodies(panel, room(large).y)
+	apply_class(panel, room(large))
+	var tall: float = room(large).y
+	if panel.has_meta(SIZE_CLASS):
+		tall *= float(CLASSES[StringName(panel.get_meta(SIZE_CLASS))]["tall"])
+	fit_bodies(panel, tall)
 	var wanted: Vector2 = panel.get_combined_minimum_size()
 	var area: Rect2 = large_region(wanted) if large else region(wanted)
 	var placed: Rect2 = window_rect(area, wanted, float(panel.get_meta(LIFT, 0.0)))
@@ -216,10 +270,12 @@ func large_region(wanted: Vector2) -> Rect2:
 			left_edge = maxf(left_edge, side.get_rect().end.x)
 	var top: float = maxf(Hud.MARGIN, hud.menu.get_rect().end.y + 2.0)
 	var log: Rect2 = hud.console.get_rect() if hud.console != null and hud.console.visible and hud.log_layer.visible else Rect2()
-	var area: Rect2 = Hud.sheet_region(hud.screen, Rect2(), left_edge, top, log, hud.shown_map(), wanted)
+	# The loading line's band along the bottom edge is no window's (guide 8.7).
+	var screen := Vector2(hud.screen.x, hud.screen.y - bottom_band())
+	var area: Rect2 = Hud.sheet_region(screen, Rect2(), left_edge, top, log, hud.shown_map(), wanted)
 	if area.size.x >= wanted.x and area.size.y >= wanted.y:
 		return area
-	return Hud.sheet_region(hud.screen, Rect2(), left_edge, Hud.MARGIN, Rect2(), hud.shown_map(), wanted)
+	return Hud.sheet_region(screen, Rect2(), left_edge, Hud.MARGIN, Rect2(), hud.shown_map(), wanted)
 
 ## The most room a window has (FIX.739): region() for a window as large as the screen, the free area right of the room
 ## panel and any open left panel, from under the menu to the bottom edge, the log covered; at the large size

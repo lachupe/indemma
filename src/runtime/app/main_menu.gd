@@ -314,6 +314,14 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.hud.hints.hold_seconds = hold
 				ports.ui.remember_settings(),
 			func() -> bool: return is_equal_approx(ports.ui.hud.hints.hold_seconds, hold))
+	# The interface's one scale (UiScale, ADR 0225): Auto grows half as fast as the window; a step is held to the window.
+	entries.add_submenu(interface, "UI scale", 32)
+	for setting: StringName in UiScale.SETTINGS:
+		entries.add_radio(StringName("view.ui_scale.%s" % setting), interface + "/UI scale", UiScale.setting_name(setting),
+			func() -> void:
+				UiScale.apply(ports.ui.viewport().get_tree().root, setting)
+				ports.ui.remember_settings(),
+			func() -> bool: return UiScale.setting_of(ports.ui.viewport().get_tree().root) == setting)
 	# The views: what is looked at, and how. The camera presets are the minimap's (Minimap/View).
 	entries.add_separator(interface, 40, "View")
 	entries.add_check(&"view.large_map", interface, "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 24, "#window map")
