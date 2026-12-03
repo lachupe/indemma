@@ -227,7 +227,8 @@ def build_constraints(inputs, workers, say, caller=None):
     C.rooms, C.traps, C.bridges = rooms, traps, bridges
     C.beds = {}                             # FEAT.349: the AWAY gems' own beds, pseudo rooms beside the bridges (socket_bed.lay(), bed_room())
     # FEAT.349: a side named in a fitting gem's exit table is the gem's way in, no portal's: out of the portal sides before the plates read them
-    for side in socket_bed.entered_sides(inputs.get("sockets") or [], rooms, [rv["points"] for rv in inputs.get("rivers") or []]):
+    C.gem_sides = set(socket_bed.entered_sides(inputs.get("sockets") or [], rooms, [rv["points"] for rv in inputs.get("rivers") or []]))
+    for side in C.gem_sides:
         C.portal_sides.pop(side, None)
     C.index = RectIndex(rooms)
     C.all_index = RectIndex({**rooms, **traps, **bridges})
