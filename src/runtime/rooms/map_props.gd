@@ -609,10 +609,14 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
 				# A thing that is not a wall's own (a table, a statue) stands clear of the wall by its own width.
 				var inset: float = PropSlots.ROUGH_INSET if rough else PropSlots.WALL_INSET
+				var keep: float = CaveRoomField.WALL_KEEP
 				if str(spec.get("place", "edge")) != "wall":
 					inset = maxf(inset, radius + 0.3)
-				slots.append({"position": normal * (Grid.SIZE / 2 - inset / absf(normal.dot(grow))) + tangent * offset,
-					"yaw": PropSlots.facing(-normal), "side": side, "lane_ok": true})
+					keep = maxf(keep, radius + 0.3)
+				# On a cave shell's rock, or none where the rock fills the line (FIX.667: the set stood at the cell's wall, inside the rock).
+				var slot: Dictionary = PropSlots.wall_slot(room, normal, offset, inset / absf(normal.dot(grow)), {"side": side, "lane_ok": true}, keep)
+				if not slot.is_empty():
+					slots.append(slot)
 		by_side.append(slots)
 	var stood: int = 0
 	var round: int = 0

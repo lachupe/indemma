@@ -114,13 +114,14 @@ static func room_for(room: MapRoomView, sides: Array[Dictionary], spec: Dictiona
 		# posts of 108617 and 109559: chains hung from nothing). The next spot where that wall is a way's gap or taken; {} when none is left.
 		while PropSlots.hangs(spec) and not slot.is_empty():
 			var walled: Dictionary = on_nearest_wall(room, slot)
-			if PropSlots.clear_of_opening(room, sides, walled, float(spec.get("footprint", 0.5))) and PropSlots.usable(room, walled, spec, firm):
+			if not walled.is_empty() and PropSlots.clear_of_opening(room, sides, walled, float(spec.get("footprint", 0.5))) \
+					and PropSlots.usable(room, walled, spec, firm):
 				return walled
 			slot = strewn_slot(room, spec, firm, item, key, memo)
 	return slot
 
 ## `slot` carried to the side of the room nearest it, facing in: at the wall props' line of a built room (PropSlots.WALL_INSET; a cave's
-## ROUGH_INSET), on the rock of a cave shell's room (CaveRoomField.on_wall()).
+## ROUGH_INSET), on the rock of a cave shell's room (PropSlots.wall_slot()); {} where the shell's rock fills that wall's line.
 static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:
 	var at: Vector3 = slot["position"]
 	var side: int = 0
@@ -129,8 +130,7 @@ static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:
 	var normal: Vector3 = room.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
 	var inset: float = PropSlots.ROUGH_INSET if CaveRule.applies_to(room.terrain) else PropSlots.WALL_INSET
-	var walled: Dictionary = {"position": normal * (Grid.SIZE / 2 - inset) + tangent * at.dot(tangent), "yaw": PropSlots.facing(-normal), "side": side}
-	return CaveRoomField.on_wall(room, tangent * at.dot(tangent), normal, walled)   # from the middle out, as PropSlots.wall_slots()
+	return PropSlots.wall_slot(room, normal, at.dot(tangent), inset, {"side": side})   # {} where a shell's rock fills that wall's line
 
 ## An item that found no place (`why`): named among the room's `unplaced` unless a spare copy, its fate kept. A counted copy that
 ## finds none is a placement error (FEAT.306 step 2b: a counted number is exact), said so in its fate.

@@ -2438,6 +2438,26 @@
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",
    "state": "open"
+  },
+  {
+   "id": "prop.wall_seat",
+   "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock)",
+   "stage": "runtime props",
+   "owner": "src/runtime/rooms/prop_slots.gd:wall_slot",
+   "record": "",
+   "readers": [
+    "src/shared/map/cave_room_field.gd",
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/prop_amounts.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/props_smoke.gd"
+   ],
+   "drawn_check": "tests/props_smoke.gd check_hung_on_map(): every hung piece of the sample hangs with its back on its shell room's rock (check_hung()), every wall slot of a shell room in its hollow (check_shell_wall_slots())",
+   "ticket": "FIX.667",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
