@@ -21,9 +21,9 @@ Evidence: test audit 2026-11-07 (arch:~/mume/storage/test-audit-2026-11-07/REPOR
 
 ## Handoff / resume
 
-Updated: 2026-11-07 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: pick it up as part of a test-cleanup track
+Updated: 2026-12-03 CET
+Commit: branch fix/test-infra-wide
+Implemented: tools/lib/machine.sh ready_or_stop FILE [WHO] is the one readiness check (land.sh's copy deleted); tests/run_all.sh calls it before any test; tools/native_libs.py ready names a library built from other sources and worktree_setup.sh --check counts it
+Validation: test_quick_gate Runner (not-ready worktree: exit 75, no test ran), tests/test_native_ready.py, test_worktree_setup
+Next action: land with fix/test-infra-wide
 Blockers / unverified: none

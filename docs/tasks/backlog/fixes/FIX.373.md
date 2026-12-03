@@ -39,9 +39,9 @@ KeyError: 'rim'. The trial's branch touches neither the quick bake nor `shape_ch
 
 ## Handoff / resume
 
-Updated: 2026-11-06 (Europe)
-Commit: none
-Implemented: nothing (ticket only)
-Validation: not run
-Next action: choose the side (quick bake writes rims, or a quick-bake-only skip) and fix
-Blockers / unverified: whether the quick bake ever wrote rims (a regression or always so) is not checked
+Updated: 2026-12-03 CET
+Commit: branch fix/test-infra-wide
+Implemented: tests/test_support.gd refuses a quick bake that is missing or not current (bake_refused, bake_ready(); height_quick_world.sh --check is the one test); height_invariants_smoke and ways_ends_smoke stop at once on it; tests/test_surface_rim_both_modes.py
+Validation: test_surface_rim_both_modes; the scratch quick world is from 2026-10-28 (plates keyed `r`), its 2026-11-06 remake stopped after the inputs
+Next action: land with fix/test-infra-wide
+Blockers / unverified: the @quick tests on a current quick world (the nightly remakes it; ~10 min quick bake, not run by a worker)

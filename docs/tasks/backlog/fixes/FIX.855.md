@@ -30,8 +30,8 @@ Filed by the coordinator, 2026-12-03; evidence: Caves' gate logs for fix/hewn-81
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: build the fix with the tools test
-Blockers / unverified: none
+Commit: branch fix/test-infra-wide
+Implemented: the cause is the test harness: lay_beside() started its two loads with raw WorkerThreadPool.add_task(), so the process's first parse ran read_nodes() on two pool threads at once (godot#124010; the crash log's propagate_notification ERROR is the crash handler's, from the pool thread). It now starts them through Workers.start() under one key (the first load alone, the later pairs side by side). tests/parse_stress_smoke.gd (nightly) has a side-by-side phase started the same way
+Validation: see storage wide-1203/laneB/REVIEW-ME.md (repro with raw pool threads, the same rounds through Workers)
+Next action: land with fix/test-infra-wide
+Blockers / unverified: the live/stored branches a first pair did not take still first-run side by side in later pairs (Workers' documented limit)
