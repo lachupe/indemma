@@ -8,13 +8,16 @@ extends "res://tests/test_support.gd"
 # offline profiles) are measured with no room panel up, as they stand; the account screen's read-only view during play
 # (FIX.470) beside it. The size button switches a window between its sizes. Where a window's contents want more than
 # the room there is, it reflows or scrolls; nothing runs off the screen. Synthetic, no map. The windows are those
-# tests/window_region_smoke.gd finds by their ground.
+# tests/window_region_smoke.gd finds by their ground. At 1920x1080 it runs at two UI scales (UiScale, ADR 0225): 100 %
+# (the most logical room) and the 150 % step (held to the stretch: the least room, about the design size).
 #
 #   ./run.sh --headless --script tests/window_fit_smoke.gd
 
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080)]
 ## The room panel's width shares: the standard one, and the widest (Hud.window_width(): 45 % of the viewport).
 const ROOM_SHARES: Array[float] = [Hud.ROOM_SHARE, 0.45]
+## The UI scales tried on the larger screen (ADR 0225).
+const SCALES: Array[StringName] = [&"100", &"150"]
 ## Windows drawn before a character is in the game (the user, 2026-11-30): no room panel stands beside them.
 const BEFORE_LOGIN: Array[String] = ["account_screen", "offline_screen"]
 
@@ -44,9 +47,15 @@ func run() -> void:
 					break
 	scripts.sort()
 	var toggled: bool = false
-	for screen: Vector2i in SIZES:
+	var cases: Array[Array] = [[SIZES[0], &"100"]]
+	for scale: StringName in SCALES:
+		cases.append([SIZES[1], scale])
+	for case: Array in cases:
+		var screen: Vector2i = case[0]
+		var scale: StringName = case[1]
 		for share: float in ROOM_SHARES:
 			root.size = screen
+			UiScale.apply(root, scale)
 			var hud := Hud.new()
 			hud.room_width_share = share
 			root.add_child(hud)
@@ -55,7 +64,7 @@ func run() -> void:
 			await settle()
 			var room: Rect2 = hud.room_panel_rect()
 			check(room.has_area(), "the room panel stands at %s, %.0f %%" % [screen, share * 100.0])
-			var label: String = "%s, room %.0f %%" % [screen, share * 100.0]
+			var label: String = "%s at %s %%, room %.0f %%" % [screen, scale, share * 100.0]
 			# Fresh windows for each Hud, as tests/window_region_smoke.gd makes them.
 			var made: Array[Control] = []
 			for path: String in scripts:
@@ -97,6 +106,7 @@ func run() -> void:
 			hud.windows.taken.clear()
 			hud.queue_free()
 			await settle()
+	UiScale.apply(root, UiScale.DEFAULT)
 	check(toggled, "the size button was tried on the shop window")
 	for line: String in over:
 		print("OVER: " + line)
