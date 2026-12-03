@@ -2142,6 +2142,58 @@
    "drawn_check": "tests/avatar_state_smoke.gd (the player's frame and two members' frames fed MUME's position words: the state each frame holds for its row's first item, fighting in the danger token, dead held 90 s then released)",
    "ticket": "FEAT.477",
    "state": "settled"
+  },
+  {
+   "id": "settings.store",
+   "sees": "every choice the player made that the next run starts from: the HUD's sizes and ticks, the Log's view, the sky, socials, the keys, the camera, the developer menu; and the played profile's own (the room's Autoresize, Spiders as ladybirds, its view)",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/settings.gd:section",
+   "record": "user://map-loader.json (Settings.USER_FILE, flat: each section's keys at the top level) and <profile>/profile.json prefs (CHARACTER)",
+   "readers": [
+    "src/runtime/app/explorer_root.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/profiles_controller.gd",
+    "tools/geo_tool.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "map-loader\\.json",
+     "allow": [
+      "src/runtime/app/settings.gd"
+     ],
+     "known": [],
+     "removed_by": "the settings-sections branch (Fable's UI plan step 0): name Settings.USER_FILE, read Settings.read_user_file()"
+    },
+    {
+     "pattern": "IoQueue\\.replace\\(.*(USER_FILE|map-loader|PROFILE_FILE|profile\\.json)",
+     "allow": [
+      "src/runtime/app/settings.gd",
+      "src/runtime/profile/profile_store.gd"
+     ],
+     "known": [],
+     "removed_by": "the settings-sections branch: Settings.save() is the one writer of the user file, ProfileStore of profile.json"
+    },
+    {
+     "pattern": "set_field(_now)?\\([^)]*\"prefs\"|put_field\\([^)]*\"prefs\"|\\[\"prefs\"\\]\\s*=",
+     "allow": [
+      "src/runtime/app/settings.gd",
+      "src/runtime/profile/profile_store.gd"
+     ],
+     "known": [
+      "src/runtime/hud/live_capture.gd",
+      "src/runtime/profile/discovery_options.gd"
+     ],
+     "removed_by": "a later step: Discovery's options and the capture's profile become CHARACTER sections"
+    }
+   ],
+   "guards": [
+    "tests/settings_sections_smoke.gd",
+    "tests/test_settings_store.py"
+   ],
+   "drawn_check": "tests/settings_sections_smoke.gd: every registered section round-trips its defaults through the store and a file written before sections loads back unchanged",
+   "ticket": "Fable's UI plan 2026-12-03, step 0 (settings sections)",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

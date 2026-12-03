@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — Settings are kept by one store of sections; an older settings file loads as it was.
+
 ## 2026-12-03 — Open windows hold still when a fight starts; with a group the inventory and windows fit under (or just over) the roster
 
 ## 2026-12-03 — The avatar's state row says "riding" while on a mount, for the player and for group members in the same room
@@ -293,7 +295,5 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-12-01 — The chasm bottom east of the Emyn-nu-Fuin is closed by its cliff walls, the Old Forest Road's obstruction stands at the road's east end, the Broken Trail climbs west without a scramble, and the camp's gate south of In Front of a Gate is a wooden palisade gate.
 
 ## 2026-12-01 — The release build ships a launcher: launcher.x86_64 (launcher.exe) installs or updates the release from its manifest and starts the game, with Play, Retry and Offline start.
-
-## 2026-12-01 — Rooms with a tinted light no longer come out darker than their country.
 
 ## 2026-12-01 — Rooms with a tinted light no longer come out darker than their country.

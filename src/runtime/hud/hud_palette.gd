@@ -17,8 +17,8 @@ extends RefCounted
 # apply() ends with NOTIFICATION_THEME_CHANGED sent down the whole tree, because Godot's own notice of a changed
 # theme stops at CanvasLayers.
 #
-# Hud owns the one instance (Hud.palette); features reach it through Contexts.ui.palette. Kept in map-loader.json
-# with the client's other look settings (map_explorer.gd saved_settings(), "palette": to_settings()): the preset's
+# Hud owns the one instance (Hud.palette); features reach it through Contexts.ui.palette. Kept in the user settings
+# with the client's other look settings (the HUD's section of the settings store, Hud.settings(): "palette": to_settings()): the preset's
 # name and the overridden tokens as html strings. The palette changes nothing of a profile or of what commands do.
 
 signal changed
@@ -110,7 +110,7 @@ func reset() -> void:
 	overrides.clear()
 	_rebuild()
 
-## What map-loader.json keeps: the preset and the overrides as html strings.
+## What the user settings keep: the preset and the overrides as html strings.
 func to_settings() -> Dictionary:
 	var kept: Dictionary = {}
 	for token: StringName in overrides:
@@ -144,7 +144,7 @@ func _rebuild() -> void:
 ## is held while its fifty-odd colours and boxes are written and given once at the end. Each write used to be a change
 ## of its own, and every control in the window answers a change of the project theme: the start's first apply took 26 s
 ## of the 30 the user waited on the boot splash (2026-10-10, "Starting screen took like half a minute without any
-## progress"; measured headless, restore_hud()'s from_settings()).
+## progress"; measured headless, Hud.restore_settings()'s from_settings()).
 func write_theme(theme: Theme) -> void:
 	if theme == null:
 		return

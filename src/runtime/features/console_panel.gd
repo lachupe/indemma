@@ -1435,18 +1435,26 @@ func refresh_live() -> void:
 # -- Setting the Log & Transcript settings (FEAT.57) -----------------------------------------------------------------
 #
 # Each applies at once and says so (settings_changed); the dialog (LogSettingsDialog) and the View menu's shortcuts set
-# them here, and map-loader.json keeps them under "log_view" (view_settings()), log_auto and transcript_descriptions
-# under their own keys.
+# them here, and the user settings keep them in the Log's section (settings(): "log_view" and "log_auto"; Settings).
 
 const TEXT_SIZES: PackedInt32Array = [9, 10, 11, 12, 13, 14, 16]
 const SCROLLBACKS: PackedInt32Array = [500, 1000, 2000, 5000, 10000]
 
-## The settings as map-loader.json keeps them.
+## The Log's section of the user settings (Settings, section "log"): the (auto) lines' filter and the view settings.
+func settings() -> Dictionary:
+	return {"log_auto": auto_filter_settings(), "log_view": view_settings()}
+
+## Takes the section back; a missing key gives what ships.
+func restore_settings(kept: Dictionary) -> void:
+	restore_auto_filter(kept.get("log_auto", {}))
+	restore_view_settings(kept.get("log_view", {}))
+
+## The view settings as the user settings keep them ("log_view").
 func view_settings() -> Dictionary:
 	return {"text_size": text_size, "log_ground": log_alpha, "reader_alpha": reader_alpha, "scrollback": scrollback_lines,
 		"timestamps": timestamps, "split_share": split_share, "echo_in_log": echo_in_log}
 
-## Takes the settings from map-loader.json (view_settings()); a missing or unreadable key keeps what ships.
+## Takes the view settings back (view_settings()); a missing or unreadable key keeps what ships.
 func restore_view_settings(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
 	text_size = clampi(int(kept.get("text_size", TEXT_SIZE)), TEXT_SIZES[0], TEXT_SIZES[-1])
