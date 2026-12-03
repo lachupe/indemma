@@ -1,0 +1,74 @@
+"""A room's masonry and who draws it, in Python: the one accessor (FIX.816 step 2, registry row `room.masonry`).
+
+The owner is MasonryRule (src/shared/map/masonry_rule.gd:of()). Python cannot ask it, so it reads what the found run recorded of it:
+data/overlays/found.json `facts.masonry`, by room key, for every room the shell draws (its `drawer` "shell"); a room it does not list
+is drawn by its builder (its kit, its look). Each answer: {"drawer": "shell", "masonry": "natural" | "worked", "hewn": bool,
+"cut_kit": the kit for cut rock or ""}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks
+here (the cave shell's rooms.owned_rooms(), the frame's land), never word rules or a share of its own (FIX.816: the shell's
+CAVE_WORDS / BUILDER_WORDS / HAND_CUT_WORDS rules and its CAVE_PLACE_SHARE are gone into the owner).
+
+The shell's form of an answer (shell_form()) is how the shell draws it, not a decision of what the room is: rock nobody cut is
+the cave's own (natural); rock cut by hand runs straight (the user, 2026-12-02: "very straight lines, rough but flat floor and rough
+ceiling"; 2026-12-03: "Straight, off the grid"): finished, or rough where the cut kit is the orcs' (the user, 2026-11-25: "orc wall
+kit - that's also caves, isn't it?").
+"""
+import functools
+import json
+import os
+
+from bake import keys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
+
+SHELL = "shell"
+BUILDER = "builder"
+DRAWERS = (SHELL, BUILDER)
+BUILT = "built"
+FORMS = ("natural", "rough", "finished")
+NO_ANSWER = {"drawer": BUILDER, "masonry": "", "hewn": False, "cut_kit": ""}
+
+
+def recorded(found_path=FOUND):
+    """The found layer's masonry answers, by room key: those of the rooms the shell draws."""
+    with open(found_path, encoding="utf-8") as handle:
+        return dict(json.load(handle).get("facts", {}).get("masonry", {}))
+
+
+def answer_of(key, answers):
+    """The owner's answer for the room of overlay key `key`: its record, else drawn by its builder."""
+    found = answers.get(key)
+    return dict(NO_ANSWER, **found) if isinstance(found, dict) else dict(NO_ANSWER)
+
+
+def shell_form(answer):
+    """How the cave shell draws a room of answer `answer` (field.FINISHES): "built" where its builder draws it, else its finish."""
+    if answer.get("drawer") != SHELL:
+        return BUILT
+    if not answer.get("hewn"):
+        return "natural"
+    return "rough" if str(answer.get("cut_kit", "")).startswith("orcish") else "finished"
+
+
+class Masonries:
+    """The answers of one map, asked by MMapper id: `Masonries.for_map(mm).of(i)` (mm as bake/room_reading.load() reads it)."""
+
+    def __init__(self, keys_by_id, answers):
+        self.keys, self.answers = keys_by_id, answers
+
+    @classmethod
+    def for_map(cls, mm, found_path=FOUND, source_hash=""):
+        return cls(keys.overlay_keys(mm, source_hash), recorded(found_path))
+
+    def of(self, i):
+        return answer_of(self.keys.get(int(i), self.keys.get(i, "")), self.answers)
+
+    def form(self, i):
+        return shell_form(self.of(i))
+
+
+@functools.lru_cache(maxsize=4)
+def for_path(map_path, found_path=FOUND):
+    """Masonries.for_map() of the map at `map_path`, read once a run (the shell asks it for every frame)."""
+    from bake import room_reading as rr
+    return Masonries.for_map(rr.load(map_path), found_path)

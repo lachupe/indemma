@@ -1,0 +1,52 @@
+"""bake/masonry.py (FIX.816 step 2): the found layer's record of MasonryRule's answer, read by the Python bake; the shell's form of it."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake import masonry  # noqa: E402
+
+
+def room(server, name="A Room", terrain="TUNNEL"):
+    return {"server": server, "name": name, "desc": "", "terrain": terrain, "exs": {}, "xf": {}}
+
+
+class Record(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.found = os.path.join(self.dir.name, "found.json")
+        with open(self.found, "w", encoding="utf-8") as handle:
+            json.dump({"facts": {"masonry": {
+                "mume:35": {"drawer": "shell", "masonry": "natural", "hewn": True, "cut_kit": ""},
+                "mume:118903": {"drawer": "shell", "masonry": "worked", "hewn": True, "cut_kit": "orcish_hewn"},
+                "mume:12546": {"drawer": "shell", "masonry": "natural", "hewn": False, "cut_kit": ""}}}}, handle)
+        self.mm = {35: room("35"), 118903: room("118903"), 12546: room("12546", terrain="CAVERN"), 7: room("7", "Inn", "INDOORS")}
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_hewn_rock_is_drawn_straight_and_the_orcs_rough(self):
+        m = masonry.Masonries.for_map(self.mm, self.found)
+        self.assertEqual(m.form(35), "finished")       # the dwarves' cut rock: straight (the user: "very straight lines")
+        self.assertEqual(m.form(118903), "rough")      # the orcs' cut rock is a cave (the user, 2026-11-25)
+        self.assertEqual(m.form(12546), "natural")     # rock nobody cut
+
+    def test_a_room_the_record_does_not_list_is_its_builders(self):
+        m = masonry.Masonries.for_map(self.mm, self.found)
+        self.assertEqual(m.of(7)["drawer"], masonry.BUILDER)
+        self.assertEqual(m.form(7), masonry.BUILT)
+
+    def test_an_answer_with_a_builder_is_never_the_shells(self):
+        self.assertEqual(masonry.shell_form({"drawer": "builder", "masonry": "natural", "hewn": True}), masonry.BUILT)
+
+    def test_no_record_no_shell(self):
+        with open(self.found, "w", encoding="utf-8") as handle:
+            json.dump({"facts": {}}, handle)
+        self.assertEqual(masonry.Masonries.for_map(self.mm, self.found).form(35), masonry.BUILT)
+
+
+if __name__ == "__main__":
+    unittest.main()
