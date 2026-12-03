@@ -1523,7 +1523,7 @@ class Listed(unittest.TestCase):
         world["plates"] = {}
         composed = sc.compose(world, edges)
         doc = {"sides": {k: dict(r, blocker=sp.sk.KIT) for k, r in composed["sides"].items()}, "runs": composed["runs"]}
-        with mock.patch.object(sp.sk, "lay", lambda P, g, rec, ground, index=None, left=None, over=None, shared=None: []):
+        with mock.patch.object(sp.sk, "lay", lambda P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None: []):
             result = sp.run(world, edges, doc, flat_ground())
         self.assertEqual(set(result["why"].values()), {"kit_in_way"})
 

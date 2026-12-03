@@ -705,6 +705,20 @@ def in_way(world, e, way, g=None):
 STOREY_APART = 2.0          # floors this far apart are two storeys: a way of the one is no way through the other's wall
 
 
+def storey_apart(world, e, way):
+    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands STOREY_APART or
+    more from every room of `e` (their floors), so their height ranges do not meet and the way never crosses the wall (the coordinator's rule,
+    2026-12-03, from FIX.834's batch 1: a closed face counts against a way only on the way's own storey; 101441 west, the Tower Workshop a
+    storey up over the Dusty Hall's way, the user's own miniature; 102847 east, Angmar's keep balcony over the Burning Stakes). False where a
+    floor is unknown."""
+    every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
+    mine = [(every.get(r) or {}).get("floor") for r in rooms_of(e)]
+    theirs = [(every.get(r) or {}).get("floor") for r in rooms_of(way) - rooms_of(e)]
+    if not mine or not theirs or any(f is None for f in mine + theirs):
+        return False
+    return all(abs(float(a) - float(b)) >= STOREY_APART for a in mine for b in theirs)
+
+
 def stand_of(world, rid):
     """(west, south, east, north) in cells of room `rid` where the game draws it (world["stands"], side_city.stands_of()), else its own cell; None
     for a room the world does not hold."""
@@ -806,7 +820,7 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         for w in own:
             index.setdefault((int(math.floor(w["cx"] / P.CELL)), int(math.floor(w["cy"] / P.CELL))), []).append(w)
         clear = []
-        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w)), s, land.z0)
+        ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w), lambda w: storey_apart(world, e, w)), s, land.z0)
         if left is not None:        # the spans the wall leaves clear for another room's way across its line, on the real side (FIX.496's census exempts them)
             left.extend((lo * s, hi * s) for lo, hi in clear)
         counts["small_kit_sides"] += 1

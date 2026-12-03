@@ -52,15 +52,15 @@ def hand_sides(overlays_dir):
     return out
 
 
-LAID, HELD_BY = "laid", "held"      # fates(): the hand's kind stands there, or another drawer shows the line (a twin's, another key's stretch)
+TAKEN, MOVED = "taken", "moved"      # fates(): the hand's kind stands there, or its family's kind with the reason (Fable's call C, 2026-12-03)
 
 
 def fates(hand, sides, pieces, held, city=()):
     """{line name: {"<room> <side>": fate}} of every side of every hand line (hand_sides()): what the side stage made of it, never nothing.
     `sides` {edge key: composed record} (every storey's and frame's), `pieces` {key: pieces laid}, `held` {key: reason}, `city` the keys a town
-    draws. A fate: "laid <kind>" (the record is the hand's, `by` "hand", and pieces stand), "held <reason>" (the hand's record, shown by
-    another drawer), or why not: "unfit, <kind> laid" (the hand's kind cannot stand there: side_compose HAND_UNFIT), "city", "<by>: <kind>"
-    (another rule decided: a face kind where the floors do not step, a tree's canopy), "no record" (no side composed on that face)."""
+    draws. A fate: "taken <kind>" (the record is the hand's and stands: its pieces, or another drawer shows the line, `held`), "moved <kind>:
+    <why>" (its family's kind in its stead: no step yet, unfit), or why not: "unlaid: nothing of its family fits", "city", "<by>: <kind>"
+    (another rule decided: a way's side), "border off" (the layout hand's, against a built kind: the one contradiction), "no record"."""
     by_face = {}
     for key in set(sides) | set(pieces) | set(held) | set(city):
         for half in key.split("|"):
@@ -74,10 +74,14 @@ def fates(hand, sides, pieces, held, city=()):
             rec = sides.get(key) or {}
             by = rec.get("by") or (rec.get("enclosure") or {}).get("by")
             if by == "hand":
-                fate = "laid " + str(rec.get("blocker") or kind) if pieces.get(key) else "held " + str(held.get(key) or "nothing laid")
+                laid = str(rec.get("blocker") or kind)
+                if pieces.get(key) or held.get(key):
+                    fate = "%s %s" % (MOVED, laid) + (": " + str(rec["moved"])) if rec.get("moved") else "%s %s" % (TAKEN, laid)
+                else:
+                    fate = "laid nothing (%s)" % laid
                 break
-            if by == "hand_unfit":
-                fate = "unfit, %s laid" % rec.get("blocker")
+            if rec.get("reason") == "hand_unlaid":
+                fate = "unlaid: nothing of its family fits"
             elif key in city:
                 fate = "city"
             elif rec:
@@ -89,8 +93,8 @@ def fates(hand, sides, pieces, held, city=()):
 
 
 def unapplied(lines):
-    """[(line, side, fate)] of fates() whose hand kind does not stand there."""
-    return [(name, s, f) for name, sides in sorted(lines.items()) for s, f in sorted(sides.items()) if not f.startswith((LAID + " ", HELD_BY + " "))]
+    """[(line, side, fate)] of fates() neither taken nor moved."""
+    return [(name, s, f) for name, sides in sorted(lines.items()) for s, f in sorted(sides.items()) if not f.startswith((TAKEN + " ", MOVED + " "))]
 
 
 def hand_of(hand, faces):

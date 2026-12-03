@@ -15,7 +15,7 @@ class P:
     def __init__(self, t, fixed, axis="x", role="core", ar=0.125):
         w, f = t * cb.CELL - st.SHIFT, fixed * cb.CELL - st.SHIFT
         self.x, self.y = (w, f) if axis == "x" else (f, w)
-        self.role, self.ar = role, ar * cb.CELL
+        self.role, self.ar, self.z, self.h = role, ar * cb.CELL, 0.0, 1.0
 
 
 def row(t0, t1, fixed, axis="x", role="core", step=0.25):
@@ -134,6 +134,16 @@ class OneCourse(unittest.TestCase):
         by = {e["key"]: e for e in (e1, e2)}
         out, ceded, _ = st.owned(rs, by, {e1["key"]: row(0, 1, 1, "y"), e2["key"]: row(0, 1, 1, "y")}, st.drawn_together({"rooms": rs}))
         self.assertEqual(len(ceded), 1)
+
+    def test_two_storeys_on_one_line_keep_their_own_walls(self):
+        rs = rooms(**{"96": (0, 0, 2, 1), "97": (0, 0, 2, 1)})
+        e1, e2 = lone("96", "north"), lone("97", "north")
+        by = {e["key"]: e for e in (e1, e2)}
+        upper = row(0, 2, 1)
+        for p in upper:
+            p.z = 2.3                                                          # a storey up (101441 over the Dusty Hall's way)
+        _, ceded, _ = st.owned(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: upper})
+        self.assertEqual(ceded, {})
 
     def test_a_key_the_run_made_names_its_faces(self):
         self.assertEqual(st.edges_of({}, {"5:north|": []})["5:north|"], {"key": "5:north|", "a": "5", "dir_a": "north"})

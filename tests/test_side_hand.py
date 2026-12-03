@@ -9,6 +9,7 @@ import json
 import os
 import tempfile
 import unittest
+import unittest.mock
 
 from bake import side_hand as sh
 from bake import side_compose as sc
@@ -43,16 +44,38 @@ class Read(unittest.TestCase):
 
 
 class Fates(unittest.TestCase):
-    HAND = {("5", "north"): ("fence", "a"), ("6", "east"): ("cliff_face", "b"), ("7", "west"): ("hedgerow", "c"), ("8", "south"): ("fence", "d"),
-            ("9", "north"): ("fence", "e")}
+    HAND = {("5", "north"): ("fence", "a"), ("6", "east"): ("cliff_face", "b"), ("7", "west"): ("boulder_field", "c"), ("8", "south"): ("fence", "d"),
+            ("9", "north"): ("fence", "e"), ("10", "west"): ("boulder_field", "f")}
 
-    def test_every_side_has_a_fate(self):
-        sides = {"5:north|": {"blocker": "fence", "by": "hand"}, "6:east|60:west": {"blocker": "boulder_field", "by": "words"},
-                 "7:west|": {"blocker": "drystone_wall", "by": sc.HAND_UNFIT}, "8:south|80:north": {"blocker": "fence", "by": "hand"}}
-        got = sh.fates(self.HAND, sides, {"5:north|": [1]}, {"8:south|80:north": "stretch"})
-        self.assertEqual(got, {"a": {"5 north": "laid fence"}, "b": {"6 east": "words: boulder_field"}, "c": {"7 west": "unfit, drystone_wall laid"},
-                               "d": {"8 south": "held stretch"}, "e": {"9 north": "no record"}})
-        self.assertEqual([r[0] for r in sh.unapplied(got)], ["b", "c", "e"])
+    def test_every_side_ends_taken_or_moved_or_says_why(self):
+        sides = {"5:north|": {"blocker": "fence", "by": "hand"}, "6:east|60:west": {"blocker": "scree", "by": "hand", "moved": sc.NO_STEP},
+                 "7:west|": {"blocker": "scree", "by": "hand", "moved": sc.UNFIT}, "8:south|80:north": {"blocker": "fence", "by": "hand"},
+                 "10:west|": {"reason": sc.HAND_UNLAID}}
+        got = sh.fates(self.HAND, sides, {"5:north|": [1], "6:east|60:west": [1], "7:west|": [1]}, {"8:south|80:north": "stretch"})
+        self.assertEqual(got, {"a": {"5 north": "taken fence"}, "b": {"6 east": "moved scree: no step yet"}, "c": {"7 west": "moved scree: unfit"},
+                               "d": {"8 south": "taken fence"}, "e": {"9 north": "no record"}, "f": {"10 west": "unlaid: nothing of its family fits"}})
+        self.assertEqual([r[0] for r in sh.unapplied(got)], ["e", "f"])
+
+
+class StandIns(unittest.TestCase):
+    """Fable's call C (2026-12-03): "a stand-in is always the same family: rock for a cliff, earth for a bank"; a face kind with no step is
+    never handed to the words."""
+
+    def test_a_stand_in_is_of_the_hands_family(self):
+        self.assertEqual(sc.stand_ins("cliff_face")[0], "scree")                 # the lowest rock that is no face
+        self.assertTrue(all(sc.CATALOGUE[k][0] == "rock" and k not in sc.FACE_KINDS for k in sc.stand_ins("cliff_face")))
+        self.assertEqual(sc.stand_ins("boulder_field")[:2], ["boulder_field", "scree"])
+        self.assertTrue(all(sc.CATALOGUE[k][0] == "bank" for k in sc.stand_ins("earth_bank")))
+
+    def test_a_cliff_with_no_step_is_its_familys_kind_not_the_words(self):
+        world = {"hand_sides": {("1", "north"): ("cliff_face", "gorge")}, "rooms": {"1": {}, "2": {}}}
+        e = {"key": "1:north|2:south", "a": "1", "dir_a": "north", "b": "2", "dir_b": "south"}
+        with unittest.mock.patch.object(sc, "faces_of", lambda w, e: [("1", {}, "north"), ("2", {}, "south")]):
+            weights, why = sc.candidates(world, e, drop=0.0)
+        self.assertEqual((list(weights), why), (["scree"], {"scree": sc.HAND_MOVED}))
+        with unittest.mock.patch.object(sc, "faces_of", lambda w, e: [("1", {}, "north"), ("2", {}, "south")]):
+            weights, why = sc.candidates(world, e, drop=3.0)
+        self.assertEqual((list(weights), why), (["cliff_face"], {"cliff_face": sc.HAND_BY}))      # with its step: the cliff itself
 
 
 if __name__ == "__main__":

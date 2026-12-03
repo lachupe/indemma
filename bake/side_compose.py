@@ -102,7 +102,10 @@ BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")           # only w
 FIELD_WALL = "drystone_wall"                                              # a kit's stone side between rooms of the open land (S3.3 Q2)
 FIELD_BUILT = ("drystone_wall", "ruined_wall")                          # ... and the fields' own stone walls (the user, 2026-11-05 overrides D4 for fields)
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}                  # where a field's side meets a forest across it: trees and undergrowth, not a wall
-HAND_BY, HAND_UNFIT = "hand", "hand_unfit"      # a record's `by`: the hand's line laid as its kind, or a kind that cannot stand there laid in its stead (side_hand.fates() reports it)
+HAND_BY, HAND_MOVED = "hand", "hand_moved"      # why's word for a hand line's kind laid as it says, or its family's stand-in (a face with no step: Fable's call C)
+HAND_UNLAID = "hand_unlaid"                      # a side's reason where no kind of the hand line's family fits: nothing laid, listed (side_hand.fates())
+NO_STEP = "no step yet"                          # a record's `moved`: a hand face kind where the floors do not step, its family's kind until the land owes the step (FIX.798)
+UNFIT = "unfit"                                  # a record's `moved`: the hand's kind does not fit the side's band, its family's nearest that does
 FACE_KINDS = ("cliff_face", "earth_bank", "ledge")                      # S4 B1: kinds whose closing element is the land's step (a face, a shelf):
 FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}   # on land with no face, an enclosure's kind of their family
 SECONDARY_ONLY = ("lone_tree",)                                          # §4: a secondary anywhere wooded, never a course by itself
@@ -485,8 +488,11 @@ def candidates(world, e, touch=(), drop=None):
     """{kind: weight} for a closed edge, the design's order: words, the stated closure, then terrain pair (or the rooms' landforms), drop.
     `drop`: the drop across the side, when the final land says it (on_flat(): none), else the floors'. Returns (weights, why)."""
     drop = drop_across(world, e) if drop is None else drop
-    if (hand := hand_of(world.get("hand_sides"), faces_of(world, e))) and (hand[0] not in FACE_KINDS or drop >= BANK_STEP):
-        return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}      # the user's line decides (MAPEDIT.902)
+    if hand := hand_of(world.get("hand_sides"), faces_of(world, e)):      # the user's line decides (MAPEDIT.902), never the words, the terrain or the run
+        if hand[0] not in FACE_KINDS or drop >= BANK_STEP or words_of(world, e)[0].get(hand[0], 0.0) > 0.0:      # a face the room's own words name stands, as theirs did (5555 N: "A sheer cliff, forming the northern bank")
+            return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}
+        stand = stand_ins(hand[0])[0]      # Fable's call C (2026-12-03): no paper face where the floors do not step; its family's kind until the land owes the step (FIX.798)
+        return defaultdict(float, {stand: 20.0}), {stand: HAND_MOVED}
     words, _ = words_of(world, e)
     terr = terrain_pair(world, e)
     forms = landform_pair(world, e) if drop >= LANDFORM_DROP else []      # FIX.546: a landform speaks only where the land steps across the side
@@ -569,6 +575,20 @@ def fits(kind, avail, drop, plate):
     return avail >= least
 
 
+def stand_ins(kind):
+    """The kinds that may stand for a hand line's `kind` (Fable's call C, 2026-12-03: "a stand-in is always the same family: rock for a cliff,
+    earth for a bank"): `kind` itself unless it is a face kind (FACE_KINDS: its step is the land's), then its family's other kinds (CATALOGUE),
+    the lowest first (the band's depth, then the catalogue's order); no tree canopy, building back or wet hand kind."""
+    fam = CATALOGUE[kind][0]
+    order = list(CATALOGUE)
+    others = sorted((k for k, row in CATALOGUE.items() if row[0] == fam and k != kind and k not in FACE_KINDS + SECONDARY_ONLY + STAND_IN_NEVER),
+                    key=lambda k: (CATALOGUE[k][1], order.index(k)))
+    return ([] if kind in FACE_KINDS else [kind]) + others
+
+
+STAND_IN_NEVER = ("canopy", "building_back", "rapids", "ice", "snow", "dune")     # kinds a hand line names, never one that stands for another
+
+
 def choose_fit(weights, avail, drop, plate, *seed, fallbacks=FALLBACKS):
     """The kind by weight among those that fit; when none fits, the first of `fallbacks` that does (never nothing). Returns (kind, fell back)."""
     ok = {k: v for k, v in weights.items() if k in CATALOGUE and fits(k, avail, drop, plate)}
@@ -598,7 +618,13 @@ def on_flat(world, e, rec, touch=()):
     def kind_of(*seed):
         return choose_fit(flat, avail, 0.0, plate, e["key"], "flat", *seed, fallbacks=hills)
 
-    if rec.get("blocker") in FACE_KINDS:
+    if rec.get("blocker") in FACE_KINDS and rec.get("by") == HAND_BY:      # a hand line keeps its family on the flat (Fable's call C): never the words' or a fallback
+        kind = next((k for k in stand_ins(rec["blocker"]) if fits(k, avail, 0.0, plate)), None)
+        if kind is None:
+            return {"reason": HAND_UNLAID}
+        fam, _, land, closing = CATALOGUE[kind]
+        rec.update(blocker=kind, family=fam, closing=closing, land=land and not plate, moved=NO_STEP, fallback=False, seed=seed_of(e["key"], kind))
+    elif rec.get("blocker") in FACE_KINDS:
         kind, back = kind_of("main")
         fam, _, land, closing = CATALOGUE[kind]
         rec.update(blocker=kind, family=fam, closing=closing, land=land and not plate, by="flat" if not back else "fallback", fallback=bool(back),
@@ -760,6 +786,16 @@ def kit_of(world, e):
     return None
 
 
+def hand_bordered(world, e):
+    """Whether edge `e` is a side the layout hand switched off (EdgeWay kind open "hand layer: border off", no exit) that a sides_hand line
+    names with a kind of the land (shore, reeds, a slope, rock: no built course): the line gets its record (Fable's call C, 2026-12-03: "a
+    sides_hand line always gets its record"; border-off against a built kind is the one contradiction, side_hand.fates() lists it)."""
+    if e.get("kind") != "open" or not str(e.get("kind_by") or "").startswith("hand") or e.get("exit_a") or e.get("exit_b"):
+        return False
+    hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if e.get("a") in world["rooms"] else None
+    return bool(hand) and hand[0] not in BUILT
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
@@ -774,6 +810,8 @@ def compose(world, edges):
     for e in edges:
         if e["key"] in sides:
             continue
+        if hand_bordered(world, e):       # Fable's call C: the layout hand's border-off takes the rules' closing away, never a sides_hand line's
+            e = dict(e, kind="closed")
         if e.get("kind") == "closed":
             if e.get("through") or fc.in_air(faces_of(world, e)):
                 reason(e, "through_way" if e.get("through") else "fall_air")
@@ -838,7 +876,7 @@ def compose(world, edges):
         for i, (s, forward) in enumerate(order):
             e = by_key[s["key"]]
             weights, why, avail, drop, plate = compose_closed(world, e, ctx)
-            named = {k for k, v in why.items() if v in ("words", "hand") and weights.get(k, 0) >= 5}
+            named = {k for k, v in why.items() if v in ("words", HAND_BY, HAND_MOVED) and weights.get(k, 0) >= 5}
             aloft = cn.platform_of(world, faces_of(world, e))     # a room up a tree: its side is the tree's canopy at the platform (S3.1)
             place = next((places[f] for f, _, _ in faces_of(world, e) if f in places), None)
             if place and place[1] == "place" and (hill_edge(world, e) or any(lexicon.separator().search(r.get("name") or "") or
@@ -853,12 +891,18 @@ def compose(world, edges):
             if rock == sh.OPEN or not aloft and e["key"] not in town and unstated(world, e, named):
                 reason(e, rock if rock == sh.OPEN else UNSTATED)         # Fable E1: nothing states a closure on this street's, bridge's or open tunnel's side (or a town side's words name nothing): nothing laid
                 continue
-            hand_kind = next((k for k in sorted(named) if why.get(k) == "hand"), None)
+            hand_kind = next((k for k in sorted(named) if why.get(k) in (HAND_BY, HAND_MOVED)), None)
+            moved = None
             if aloft:
                 kind, back, by, plate = cn.CANOPY, False, "aloft", False     # a tree room's leaves, a CITY talan's too (no plate: S4c C5)
-            elif hand_kind:         # the hand's line decides over a town's edge, a yard's course, a field wall and a place (side_hand: "above every word"); one that cannot stand here falls back and says so
-                kind, back = choose_fit({hand_kind: weights[hand_kind]}, avail, drop, plate, e["key"], "hand")
-                by = HAND_BY if kind == hand_kind else HAND_UNFIT
+            elif hand_kind:         # the hand's line decides over a town's edge, a yard's course, a field wall and a place (side_hand: "above every word")
+                tries = [hand_kind] + [k for k in stand_ins(hand_kind) if k != hand_kind]      # the hand's kind (or its face's first stand-in), then its family
+                kind = next((k for k in tries if fits(k, avail, drop, plate)), None)      # Fable's call C: the hand's kind, else its own family's nearest that fits, never another family's
+                if kind is None:
+                    reason(e, HAND_UNLAID)
+                    continue
+                back, by = False, HAND_BY
+                moved = NO_STEP if why.get(hand_kind) == HAND_MOVED else UNFIT if kind != hand_kind else None
             elif e["key"] in town or rock in CATALOGUE:              # a town's outer edge: its stated hedge, fence or low wall, open to the sky (no plate, S4c C5); a town side's words' course (side_houses: its ruins)
                 kind, back, by, plate = town.get(e["key"]) or rock, False, "town_edge" if e["key"] in town else "words", False
             elif plate_course(world, e):         # a fenced or hedged yard between town plates: its course, open to the sky (FIX.440)
@@ -894,6 +938,8 @@ def compose(world, edges):
                    "fallback": bool(back), "run": rid, "i": i, "at": [lo, hi], "forward": bool(forward),
                    "depth": band_depth(world, e, avail),
                    "secondary": sec, "seed": seed_of(e["key"], kind)}
+            if moved:
+                rec["moved"] = moved        # a hand line laid as its family's kind, and why (side_hand.fates())
             if e.get("coarse_why"):
                 rec["handed"] = e["coarse_why"]
             if e.get("void"):

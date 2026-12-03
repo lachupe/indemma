@@ -53,6 +53,18 @@ def along(axis, p):
     return ((p.x if axis == "x" else p.y) + SHIFT) / cb.CELL
 
 
+def heights(ps):
+    """(lo, hi): the height range pieces `ps` stand in (their bases to their tops), None for none."""
+    zs = [(getattr(p, "z", 0.0), getattr(p, "z", 0.0) + getattr(p, "h", 0.0)) for p in ps]
+    return (min(z for z, _ in zs), max(t for _, t in zs)) if zs else None
+
+
+def meet(r, q):
+    """Whether two height ranges meet (two courses a storey apart on one line are two storeys' walls, never one course laid twice: the
+    coordinator's rule, 2026-12-03)."""
+    return r is None or q is None or (min(r[1], q[1]) - max(r[0], q[0])) > 0.0
+
+
 def rank(e, rooms, ps, axis=None, a=0.0, b=0.0):
     """The owner order of a key on stretch (a, b) of a line of `axis` (higher first): a kit wall, a room drawn smaller than its cell, the
     course that covers more of the stretch (the denser course stands), a two-face edge, then the lower key."""
@@ -89,9 +101,9 @@ def owners(rooms, by_key, pieces, together=lambda a, b: True):
                       and any(a < along(line[0], p) < b for p in pieces[k] if p.role not in WAY_ROLES)]
             if len(laying) < 2:
                 continue
-            kept = []       # the owners of this stretch: one for every set of keys drawn together (together())
+            kept = []       # the owners of this stretch: one for every set of keys drawn together (together()) at one height (heights())
             for k in sorted(laying, key=lambda k: rank(by_key[k], rooms, pieces[k], line[0], a, b), reverse=True):
-                if any(together(by_key[k], by_key[o]) for o in kept):
+                if any(together(by_key[k], by_key[o]) and meet(heights(pieces[k]), heights(pieces[o])) for o in kept):
                     ceded.setdefault(k, []).append((a, b))
                 else:
                     kept.append(k)

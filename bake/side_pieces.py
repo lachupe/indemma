@@ -917,7 +917,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
             pieces[key], wall_extra[key] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {}); continue
         if rec.get("blocker") == sk.KIT:       # the cave kit's modules (bake/side_kits.py, S3.3 B1) stand as laid: closed by themselves, on the lowest ground
-            pieces[key] = sk.lay(sys.modules[__name__], g, rec, ground, index, wall_extra.setdefault(key, []), over_ways, lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w)); counts["kit_left_for_ways"] += not pieces[key]; by_kind[sk.KIT] += len(pieces[key]); by_role.update(p.role for p in pieces[key])
+            pieces[key] = sk.lay(sys.modules[__name__], g, rec, ground, index, wall_extra.setdefault(key, []), over_ways, lambda w, e=by_key.get(key) or {"key": key}: sm.same_place(world, e, w), lambda w, e=by_key.get(key) or {"key": key}: sm.storey_apart(world, e, w)); counts["kit_left_for_ways"] += not pieces[key]; by_kind[sk.KIT] += len(pieces[key]); by_role.update(p.role for p in pieces[key])
             why.update({} if pieces[key] else {key: "kit_in_way"})      # the room's builders keep a kit wall that would stand in a way (S4b B5)
             continue
         gnd = ground       # FIX.792: one course on the support surface (bake/support.py: the drawn land, which holds a drawn floor): a wall on its room's floor, a rock on a hillside on the hillside
@@ -1031,14 +1031,14 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
             why.update({} if sb.face_shown(g, ground) or beside else {key: "foot_unlaid"})
         pieces[key] = ps
     ring = city_ring.lay(sys.modules[__name__], world, edges, by_key, geos, pieces, ground, index, city, held, counts, why, wall_extra); sb.lay_lips(sys.modules[__name__], lips, ground, index, counts, pieces, geos, by_kind, by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, by_kind, by_role, index); sk.lay_posts(sys.modules[__name__], sides, geos, ground, index, pieces, by_kind, by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}); cd.lay(sys.modules[__name__], world, edges, ground, index, counts, pieces, geos, by_kind, by_role)       # the lips of ridges and cliffs (bake/ridge_lips.py); the high banks' treads (P1.8)
-    pieces, ceded, ceded_shares = stretches.owned(world["rooms"], stretches.edges_of(by_key, pieces), pieces, stretches.drawn_together(world, sm.seen_inside(world, sm.whole_buildings(inside, over, edges), laid_inside)))      # FIX.793 S4a: one course a stretch, its one owner's; last, once every layer laid (the ring, lips, steps, a kit's posts)
+    counts["kit_drawn_to_support"] += sk.seat(pieces, ground)     # FIX.792: the one seat of every kit piece, on the support under its own length
+    pieces, ceded, ceded_shares = stretches.owned(world["rooms"], stretches.edges_of(by_key, pieces), pieces, stretches.drawn_together(world, sm.seen_inside(world, sm.whole_buildings(inside, over, edges), laid_inside)))      # FIX.793 S4a: one course a stretch, its one owner's; last, once every layer laid (the ring, lips, steps, a kit's posts) and seated (the pieces' heights)
     for key, spans in ceded.items():
         counts["stretch_sides_ceded"] += 1
         if not pieces.get(key):
             held[key] = stretches.HELD; counts["stretch_sides_held"] += 1      # its whole line another key's course: the header's `held`, the room's builders stand down
         if key in geos:
             wall_extra.setdefault(key, []).extend(stretches.on_side(geos[key], world["rooms"], stretches.edges_of(by_key, {key: ()})[key], spans))
-    counts["kit_drawn_to_support"] += sk.seat(pieces, ground)     # FIX.792: the one seat of every kit piece, on the support under its own length
     for key in sorted(pieces):      # FIX.792: no upper course left over a stone a later pass dropped (the ring's, a way's, the water's)
         pieces[key], fell = ss.unrested(pieces[key])
         counts["stones_unrested"] += fell
@@ -1118,7 +1118,7 @@ def verify(result, world, edges, doc, ground):
             idx = np.array(idx)
             hits = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
                                      w["hl"], w.get("h", chk.CLEAR_H))      # FEAT.210: a small room's way as low as its scale (side_small.shrink_ways())
-            hits = [i for i in idx[hits] if ps[i].role not in NONBLOCK_ROLES and ps[i].lift <= 0 and key not in (result.get("over_ways") or {}).get(keys[c["edge"][i]], ()) and sm.in_way(world, edge_of.get(keys[c["edge"][i]]) or {"key": keys[c["edge"][i]]}, w, result["geos"].get(keys[c["edge"][i]]))]
+            hits = [i for i in idx[hits] if ps[i].role not in NONBLOCK_ROLES and ps[i].lift <= 0 and key not in (result.get("over_ways") or {}).get(keys[c["edge"][i]], ()) and not sm.storey_apart(world, edge_of.get(keys[c["edge"][i]]) or {"key": keys[c["edge"][i]]}, w) and sm.in_way(world, edge_of.get(keys[c["edge"][i]]) or {"key": keys[c["edge"][i]]}, w, result["geos"].get(keys[c["edge"][i]]))]
             if hits:
                 fails["T3"].append((key, "piece:" + ps[hits[0]].mesh))
         if chk.way_land_bad(ground, w["cx"], w["cy"], w["ax"], w["ay"], w["hl"]):
@@ -1347,8 +1347,9 @@ def hand_report(lines):
     from bake import side_hand
     off = side_hand.unapplied(lines)
     total = sum(len(v) for v in lines.values())
-    return "hand lines: %d sides of %d lines, %d as the hand says, %d not%s\n" % (total, len(lines), total - len(off), len(off),
-                                                                                  "".join("\n  %s %s: %s" % row for row in off))
+    moved = sum(1 for sides in lines.values() for f in sides.values() if f.startswith(side_hand.MOVED + " "))
+    return "hand lines: %d sides of %d lines, %d taken, %d moved, %d not%s\n" % (total, len(lines), total - len(off) - moved, moved, len(off),
+                                                                                 "".join("\n  %s %s: %s" % row for row in off))
 
 
 def after_planes(map_path, out_dir, overlays_dir, log):
