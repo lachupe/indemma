@@ -97,7 +97,12 @@ AIR_KEEP = 0.5                           # units: a seat that hangs no more than
 CLASS_WET_LARGEST = 12.0                 # units: the widest model the game moves off water (ModelFooting.OFF_WATER_LARGEST); a front no wider reads classes.bin's water
 CLASS_WATER = 127                        # classes.bin blue over this is water (LandClasses.is_water(): blue over READ_RIVER 0.5)
 WATER_UNDER = "water under the model"   # a front's box on water (ground_of()): no seat, and no model where none is left (FIX.659)
-NO_SPOT = "no spot outside its doorway along the side"   # no_ground of a front no seat beyond its side line holds anywhere along it (ADR 0163)
+NO_SPOT = "no spot outside its doorway along the side"
+# A hand's model whose doorway room the land has no plate for (a place inside another place's frame: the Broken Windmill 120664 E in its
+# village, the lighthouses 1647 N and 1732 S) or whose window leaves the map: the bake lays nothing, the game stands it at its side in
+# that room's own frame (LocalSpaceRoot.stand_model(): ModelFooting.at_side()). Never silent (ADR 0216 widened, Fable's night plan H2b,
+# 2026-12-03): the row says it was moved and why, as every other front no seat held.
+AT_ITS_SIDE = "stood at its side in its room's own frame, no land laid"   # no_ground of a front no seat beyond its side line holds anywhere along it (ADR 0163)
 BACK_IN = 0.25                           # units: a front inside its room (the last resort, rim_seat()) stands its back this far short of the side line
 BACKS = (BACK_IN, BACK_IN + POINT)       # ... tried in this order: at the edge, then a fine point short of it (the land past the line, which falls away, is
                                          # then out of the samples' reach)
@@ -821,6 +826,14 @@ def deck_plate(plate, decks, room):
     return dict(plate, f=float(plate["f"]) + float(deck) - ml.door_floor(plate))
 
 
+def aside(row):
+    """`row` of a front the bake lays no land for: a hand's model (`model_file`) is moved to its side and says so (`moved`, AT_ITS_SIDE), never
+    left unlaid with no word of where it went (ADR 0216: "We should never drop hand crafted models, unless hand-dropped"). Pure."""
+    if row.get("model_file") and not row.get("moved"):
+        row["moved"] = "%s: %s" % (row.get("unlaid", ""), AT_ITS_SIDE)
+    return row
+
+
 def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, front_doors=(), states=None, classes_wet=None, decks=None, houses=()):
     """Every front on the land `fine` (in place): rows. `held`: bool over the grid of land no front moves (the mouths' laid land, kept
     growing with each front laid); `wet`, `cores`, `corridors` as mouth_land.lay_all(). Each row: key, room, side, piece, along, width,
@@ -859,14 +872,14 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
         plate = plates.get(m["room"])
         if plate is None or "c" not in plate or "f" not in plate:
             w, d = size_of(m)
-            rows.append(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid=ml.UNLAID["land"]))
+            rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid=ml.UNLAID["land"])))
             continue
         plate = deck_plate(plate, decks, m["room"])
         win = ml.window_of(plate, m["side"], box, WINDOW_IN)
         j0, j1, i0, i1 = win
         if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
             w, d = size_of(m)
-            rows.append(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map"))
+            rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map")))
             continue
         wet_here = wet[j0:j1, i0:i1]
         if classes_wet is not None and max(size_of(m)) <= CLASS_WET_LARGEST:

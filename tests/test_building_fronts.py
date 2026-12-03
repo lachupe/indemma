@@ -217,6 +217,18 @@ class Fronts(unittest.TestCase):
         self.assertIn("another's land", rows[0]["unlaid"])
         self.assertIn("footprint", both([(("100", letter), win, mask)])[0], "a front's own door is no obstacle to it")
 
+    def test_a_hand_model_with_no_plate_is_moved_and_named(self):
+        # ADR 0216 widened (Fable's night plan H2b, 2026-12-03): a hand's model whose doorway room the land has no plate for (a place inside
+        # another's frame: 120664 E, 1647 N) is moved to its side and says so; a front with no hand model keeps its plain unlaid row
+        fine = np.full((40, 40), 15.0, np.float32)
+        hand = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "hut", "model_file": "res://a.glb", "hand": {"width": 7.0, "depth": 4.0}}
+        plain = dict(hand, key="101:e|3:x", room="101", model_file="")
+        rows = bf.lay_all([hand, plain], {}, fine, BOX, np.zeros(fine.shape, bool), [], [], np.zeros(fine.shape, bool), None, ())
+        self.assertIn(bf.AT_ITS_SIDE, rows[0]["moved"])
+        self.assertIn("moved", bf.census(rows))
+        self.assertTrue(any(line.startswith("100:e") for line in bf.census(rows)["moved"]))
+        self.assertNotIn("moved", rows[1])
+
     def test_a_front_on_water_has_no_ground_and_says_so(self):
         # FIX.659 (Shelter 1152 off the lake at 1151 E): water beyond the line and over the room's floor by the side, at the floor's own height:
         # no seat beyond, no strip inside: never dropped (ADR 0216), the model is moved to its doorway on the water, the row says why
