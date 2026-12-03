@@ -266,7 +266,7 @@ func side_passage_checks() -> void:
 		var start := Vector2(float(stretch[0]), float(stretch[1])) + layout.rect_of("170").get_center() * Grid.SIZE
 		var over: Rect2 = Rect2((layout.rect_of("172").get_center() - Vector2(0.5, 0.5)) * Grid.SIZE, Vector2.ONE * Grid.SIZE)
 		clear = not over.grow(GroundWays.PASSAGE_KEEP - 0.01).has_point(start)
-	check(clear and (bool(crowded_up.get("drawn_here", false)) == not stretch.is_empty()),
+	check(clear and bool(crowded_up.get("drawn_here", false)) != stretch.is_empty(),
 		"the upper room draws and opens only what its storey's rock holds clear of the room over the lower: %s" % [stretch])
 	WayRules.shell_given = was_given
 	WayRules.shell_rooms = was_rooms
