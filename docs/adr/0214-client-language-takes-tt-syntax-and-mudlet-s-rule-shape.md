@@ -62,4 +62,4 @@ The user's words: the modern clients MUME players know are the model, and the us
 
 ## Sources
 <storage>/line-engine-1202/modern-clients.md; ADR 0148, 0156, 0159, 0213; docs/current/hud-and-input.md;
-github.com/Khazdul/mumecockpit, github.com/Khazdul/webcockpit (spec.md §3), github.com/Mudlet/Mudlet (src/TTrigger.h).
+github.com/Khazdul/mumecockpit, github.com/Khazdul/webcockpit (its spec, section 3), github.com/Mudlet/Mudlet (src/TTrigger.h).
