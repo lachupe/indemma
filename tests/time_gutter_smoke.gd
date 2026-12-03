@@ -1,0 +1,157 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+# The console's line store and its time gutter (FEAT.485; facts row console.line). The user: "timestamp on keypress in
+# transcript and log", "press a key and timestamps blend in on the left side, release they are gone. Or tick a box in
+# the settings. to show always". On a bare ConsolePanel, no map, no MUME:
+#   - the store: every line keeps its arrival beside it, in order; trimming the scrollback drops a line and its time
+#     together, and the label shows exactly the lines kept (Main, a sorted tab, the Log);
+#   - the gutter: hidden and 0 wide as shipped; the peek blends it in and the release out; it draws the times of the
+#     lines in view, each its own line's, top to bottom, standing on the lines whether the label is full or not; the
+#     label's text never carries a time;
+#   - the setting "always show times" (log_view.always_times) keeps it shown and round-trips; the old key
+#     log_view.timestamps is read once and not written again.
+#
+#   ./run.sh --headless --script tests/time_gutter_smoke.gd
+
+const BASE: float = 1760000000.0
+const STAMP: String = "[0-9][0-9]:[0-9][0-9]:[0-9][0-9]"
+
+var failed: bool = false
+var console: ConsolePanel
+var now: float = BASE
+var stamp := RegEx.create_from_string(STAMP)
+var numbered := RegEx.create_from_string("(?:line|log|note) (\\d+)")
+
+func _initialize() -> void:
+	call_deferred("run")
+
+## The n of a test line ("line n", "log n", "note n", in whatever markup), -1 for none.
+func number_of(line: String) -> int:
+	var found: RegExMatch = numbered.search(line)
+	return int(found.get_string(1)) if found != null else -1
+
+func run() -> void:
+	var holder := Control.new()
+	holder.size = Vector2(640, 320)
+	root.add_child(holder)
+	console = ConsolePanel.new()
+	console.clock = func() -> float: return now
+	holder.add_child(console)
+	console.position = Vector2.ZERO
+	console.size = holder.size
+	await settle(2)
+	store_keeps_times()
+	await settle(2)
+	await gutter_blends()
+	await short_label()
+	setting_round_trip()
+	holder.queue_free()
+	await settle(1)
+	if not failed:
+		print("PASS: each line keeps its time beside it and loses it with it; the gutter blends in on the peek and out on"
+			+ " the release, draws each shown line's own time and never writes one into the text; the setting keeps it")
+	end_test(1 if failed else 0)
+
+## Main, the Log and Info, filled past a short scrollback: line n carries "line n" and the time BASE + n.
+func store_keeps_times() -> void:
+	console.set_view_setting("scrollback", 500)
+	check_eq(console.scrollback_lines, 500, "the scrollback set short")
+	for n: int in 1200:
+		now = BASE + float(n)
+		console.write("line %d\n" % n)
+		console.write_log_note("log %d" % n, "", {"received": now, "local": true})
+		console.write_notice("note %d" % n)
+	for tab: String in ["main", "log", "info"]:
+		var lines: PackedStringArray = console.lines_of(tab)
+		var times: PackedFloat64Array = console.times_of(tab)
+		check(lines.size() == 500 and times.size() == 500, "%s: lines and times trimmed together to 500 (%d, %d)" % [tab, lines.size(), times.size()])
+		var aligned: bool = true
+		var ordered: bool = true
+		for index: int in lines.size():
+			var number: int = number_of(lines[index])
+			if number < 0 or not is_equal_approx(times[index], BASE + float(number)):
+				aligned = false
+			if index > 0 and times[index] < times[index - 1]:
+				ordered = false
+		check(aligned, "%s: each kept line's time is its own after trimming" % tab)
+		check(ordered, "%s: the times are in order" % tab)
+	console.show_channel("main")
+	check_eq(console.transcript.get_paragraph_count(), console.lines_of("main").size() + (0 if console.shown_pending().is_empty() else 1),
+		"the label shows exactly the lines the store keeps")
+	check(stamp.search(console.transcript.get_parsed_text()) == null, "no time in the label's text")
+
+func gutter_blends() -> void:
+	var gutter: TimeGutter = console.gutter
+	check(not gutter.visible and gutter.custom_minimum_size.x == 0.0, "the gutter is hidden and takes no room as shipped")
+	var width_before: float = console.transcript.size.x
+	console.peek_times(true)
+	await settle(2)
+	check(gutter.visible and gutter.custom_minimum_size.x > 0.0, "the peek shows it, as wide as a time")
+	await create_timer(TimeGutter.BLEND + 0.1).timeout
+	check(is_equal_approx(gutter.modulate.a, 1.0), "blended in after %.2f s" % TimeGutter.BLEND)
+	check(console.transcript.size.x < width_before, "the lines make room for it")
+	var rows: Array[Dictionary] = gutter.rows()
+	check(not rows.is_empty(), "times drawn for the lines in view")
+	var mine: bool = true
+	var down: bool = true
+	var lines: PackedStringArray = console.lines_of("main")
+	var first: int = console.lines_of("main").size() - console.transcript.get_paragraph_count()
+	for at: int in rows.size():
+		var paragraph: int = int(rows[at]["paragraph"])
+		var line: String = lines[first + paragraph] if first + paragraph < lines.size() else ""
+		if number_of(line) != int(float(rows[at]["time"]) - BASE):
+			mine = false
+		if at > 0 and float(rows[at]["y"]) <= float(rows[at - 1]["y"]):
+			down = false
+	check(mine, "each time drawn is its own line's")
+	check(down, "top to bottom")
+	var last: Dictionary = rows[-1]
+	check(is_equal_approx(float(last["time"]), console.times_of("main")[-1]), "the newest line in view shows the newest time")
+	var line_height: float = float(console.line_height())
+	var bottom: float = float(last["y"]) + line_height
+	var label_bottom: float = console.transcript.global_position.y - gutter.global_position.y + console.transcript.size.y
+	check(absf(bottom - label_bottom) <= line_height, "the newest time stands on the newest line, at the label's foot (%.1f, %.1f)" % [bottom, label_bottom])
+	check(stamp.search(console.transcript.get_parsed_text()) == null, "the label's text still carries no time")
+	console.peek_times(false)
+	await create_timer(TimeGutter.BLEND + 0.1).timeout
+	await settle(2)
+	check(not gutter.visible and gutter.custom_minimum_size.x == 0.0, "released, blended out and takes no room again")
+	check(is_equal_approx(console.transcript.size.x, width_before), "the lines have their width back")
+
+## Two lines in a tall label, which draws them at its foot: their times stand beside them, not at the top.
+func short_label() -> void:
+	console.show_channel("combat")
+	now = BASE + 5000.0
+	console.write_to("combat", "a short tab's first line")
+	now = BASE + 5001.0
+	console.write_to("combat", "and its second")
+	console.set_view_setting("always_times", true)
+	await settle(3)
+	var gutter: TimeGutter = console.gutter
+	var rows: Array[Dictionary] = gutter.rows()
+	check_eq(rows.size(), 2, "two lines, two times")
+	if rows.size() == 2:
+		var label: RichTextLabel = console.transcript
+		var label_bottom: float = label.global_position.y - gutter.global_position.y + label.size.y
+		var line_height: float = float(console.line_height())
+		check(absf(float(rows[1]["y"]) + line_height - label_bottom) <= line_height, "at the label's foot beside their lines (%.1f, %.1f)" % [float(rows[1]["y"]) + line_height, label_bottom])
+		check(is_equal_approx(float(rows[0]["time"]), BASE + 5000.0) and is_equal_approx(float(rows[1]["time"]), BASE + 5001.0), "each its own time")
+	console.set_view_setting("always_times", false)
+	await create_timer(TimeGutter.BLEND + 0.1).timeout
+	check(not gutter.visible, "the setting off, they go")
+	console.show_channel("main")
+
+func setting_round_trip() -> void:
+	check(console.view_settings().get("always_times") == false, "off as shipped")
+	console.set_view_setting("always_times", true)
+	check(console.gutter.visible and console.view_settings().get("always_times") == true, "ticked, the gutter stays")
+	var kept: Dictionary = console.view_settings()
+	console.restore_view_settings({})
+	check(console.always_times == false, "a missing key gives what ships")
+	console.restore_view_settings(kept)
+	check(console.always_times == true, "and the saved value comes back")
+	console.restore_view_settings({"timestamps": true})
+	check(console.always_times == true and not console.view_settings().has("timestamps"),
+		"the old key (log_view.timestamps) is read once and not written again")
+	console.restore_view_settings({})

@@ -2558,6 +2558,40 @@
    "state": "open"
   },
   {
+   "id": "console.line",
+   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript › Always show times)",
+   "stage": "6 game",
+   "owner": "src/runtime/features/console_lines.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/features/time_gutter.gd",
+    "src/runtime/hud/hud.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "get_time_string_from_unix_time|stamped\\(|shown_line\\(",
+     "paths": [
+      "src/runtime/features/*.gd",
+      "src/runtime/hud/*.gd"
+     ],
+     "allow": [
+      "src/runtime/features/console_panel.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.485: a time is drawn by the gutter beside the label, never written into a line's text (ConsolePanel.clock_text() is the one formatter)"
+    }
+   ],
+   "guards": [
+    "tests/time_gutter_smoke.gd",
+    "tests/peeks_smoke.gd"
+   ],
+   "drawn_check": "tests/time_gutter_smoke.gd: the gutter's drawn rows, each its own line's time at its line's height, top to bottom, at the label's foot whether full or short; the label's text never carries a time",
+   "ticket": "FEAT.485",
+   "state": "settled"
+  },
+  {
    "id": "minimap.cell",
    "sees": "where a room stands on the minimap, which rooms share a cell, the exits, names and group marks drawn there",
    "stage": "runtime view",

@@ -387,6 +387,8 @@ func _ready() -> void:
 	hints.scope = self
 	add_child(peeks)
 	peeks.add(hints.peek())
+	# FEAT.485: the times at the Transcript's and the Log's lines, in Alt's reveal before the hints.
+	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
 	hints_layer.add_child(cycle_strip)
 	cycle_strip.follow(bindings.cycles)
 	stats.own_cycles(bindings.cycles)
