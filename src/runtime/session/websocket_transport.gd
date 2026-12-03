@@ -52,8 +52,10 @@ func poll() -> void:
 				link.transport_closed("Connection closed (code %d)" % code if code != -1 else "Connection failed")
 
 ## This frame's share of the waiting frames (LinkLimits: so many packages and bytes, at least one); the rest stay in
-## the socket, in order, for the next frame. A binary frame or one over the message cap is dropped and counted by the
-## link's decoder, never read as text.
+## the socket, in order, for the next frame. A binary frame, one over the message cap or one that is not UTF-8 is
+## dropped and counted by the link's decoder, never read as text (the decoder's frame_text() is the one place a
+## frame's bytes become text). The engine's WebSocket itself refuses a text frame of invalid UTF-8 and closes the link
+## (code 1007) before this reads it; frame_text() still decides, so no frame becomes text by the engine's lossy decoder.
 func take_frames() -> void:
 	var taken: int = 0
 	var bytes: int = 0
@@ -67,8 +69,8 @@ func take_frames() -> void:
 			link.decoder.drop(ProtocolDecoder.DROP_BINARY, "%d bytes" % packet.size())
 		elif packet.size() > LinkLimits.MAX_MESSAGE_BYTES:
 			link.decoder.drop(ProtocolDecoder.DROP_TOO_BIG, "%d bytes" % packet.size())
-		else:
-			link.receive(packet.get_string_from_utf8())
+		elif link.decoder.frame_text(packet):
+			link.receive(link.decoder.text)
 
 func target(url: String) -> String:
 	return "MMapper at " + url

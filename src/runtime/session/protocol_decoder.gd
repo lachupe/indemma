@@ -27,6 +27,7 @@ const DROP_TOO_BIG: String = "too-big"
 const DROP_TOO_DEEP: String = "too-deep"
 const DROP_BINARY: String = "binary"
 const DROP_FLOOD: String = "flood"
+const DROP_BAD_UTF8: String = "bad-utf8"
 
 ## The types of a value, as bits.
 const TEXT: int = 1
@@ -98,11 +99,21 @@ const VOCAB_FILE: String = "res://data/protocol/protocol_vocab.json"
 ## Protocol constants that are not package names.
 const NOT_NAMES: PackedStringArray = ["SUBSCRIBE_", "COMBAT_KIND_", "XML_TAG_"]
 
+## A multi-byte UTF-8 sequence as RFC 3629 allows it (no overlong form, no surrogate, nothing past U+10FFFF), over a
+## frame's bytes read as one character each (frame_text()).
+const UTF8_SEQUENCE: String = "[\\x{C2}-\\x{DF}][\\x{80}-\\x{BF}]|\\x{E0}[\\x{A0}-\\x{BF}][\\x{80}-\\x{BF}]" \
+	+ "|[\\x{E1}-\\x{EC}\\x{EE}\\x{EF}][\\x{80}-\\x{BF}]{2}|\\x{ED}[\\x{80}-\\x{9F}][\\x{80}-\\x{BF}]" \
+	+ "|\\x{F0}[\\x{90}-\\x{BF}][\\x{80}-\\x{BF}]{2}|[\\x{F1}-\\x{F3}][\\x{80}-\\x{BF}]{3}|\\x{F4}[\\x{80}-\\x{8F}][\\x{80}-\\x{BF}]{2}"
+
 ## The known names (known_names()), made on first use.
 var _known: Dictionary[String, bool] = {}
 ## The clock of the log's rate limit (the session's one clock; a test freezes and moves it).
 var clock := SessionClock.new()
 
+## UTF8_SEQUENCE compiled, on first use.
+var _utf8: RegEx = null
+## The text of the last frame frame_text() let through.
+var text: String = ""
 ## The body of the last package decode() let through.
 var payload: Variant = null
 ## Kind (DROP_*) -> how many were dropped this session.
@@ -139,6 +150,27 @@ static func _is_wire_word(constant: String) -> bool:
 		if constant.begins_with(prefix):
 			return true
 	return false
+
+## Whether a text frame's bytes are UTF-8 (FIX.838, audit A3); its text is then `text`. The bytes are checked here
+## without the engine's decoder, which prints an error for every frame it has to repair and passes a lossy string on:
+## a frame that is not UTF-8, or holds a NUL (no JSON text does), is dropped and counted (DROP_BAD_UTF8) instead. The
+## check is native work: the bytes as one character each (Latin-1, silent), the valid multi-byte sequences taken
+## out by one expression, and what is left must be ASCII; an ASCII frame, nearly every one, needs only the first step.
+func frame_text(packet: PackedByteArray) -> bool:
+	text = ""
+	var bytes: String = packet.get_string_from_ascii()
+	if bytes.length() != packet.size():
+		drop(DROP_BAD_UTF8, "a NUL byte at %d of %d" % [bytes.length(), packet.size()])
+		return false
+	if bytes.to_utf8_buffer().size() != packet.size():
+		if _utf8 == null:
+			_utf8 = RegEx.create_from_string(UTF8_SEQUENCE)
+		var rest: String = _utf8.sub(bytes, "", true)
+		if rest.to_utf8_buffer().size() != rest.length():
+			drop(DROP_BAD_UTF8, "%d bytes" % packet.size())
+			return false
+	text = packet.get_string_from_utf8()
+	return true
 
 ## Whether the package `package` with the JSON text `body` may go to the readers; its body is then `payload`.
 func decode(package: String, body: String) -> bool:

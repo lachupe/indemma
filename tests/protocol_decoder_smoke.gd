@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 # rest; both transports hand the readers at most a frame's budget (LinkLimits) and keep the order.
 #   - Decoder: unknown names, wrong types, bad JSON, a huge body, deep nesting: none reaches a reader, each is counted,
 #     the router and GmcpValues keep nothing for them, a known name MMapper's table has (and nobody reads) goes through,
-#     a null in a field the readers read is taken out.
+#     a null in a field the readers read is taken out; bytes that are not UTF-8 never become text (FIX.838).
 #   - WebSocket: a local server floods 1,000 frames with unknown names, a binary frame and an over-size one among them:
 #     each frame of the game hands at most PACKAGES_PER_FRAME on; every known one arrives, in order.
 #   - Core (where its library is built): 1,000 Char.Vitals from MUME in one go come out a budget a frame, in order; an
@@ -113,7 +113,27 @@ func decoder_checks() -> void:
 		"a null where the readers read a field is taken out: %s" % str(states))
 	check(link.decoder.knows(Protocol.MMAPPER_LOG_LINE) and not link.decoder.knows(Protocol.SUBSCRIBE_CHAR),
 		"Protocol's package names are known, its subscriptions are not names")
+	utf8_checks(link.decoder)
 	link.free()
+
+## FIX.838: a frame's bytes become text in the decoder alone, without the engine's decoder and its error per frame.
+func utf8_checks(decoder: ProtocolDecoder) -> void:
+	var good: Array[String] = ["Char.Vitals {}", 'Comm.Channel.Text {"text":"Ýrë Ölórin ♥ 𝄞 \u00e9"}', ""]
+	for frame: String in good:
+		check(decoder.frame_text(frame.to_utf8_buffer()) and decoder.text == frame, "valid UTF-8 goes through: %s" % frame)
+	var before: int = decoder.drops.get(ProtocolDecoder.DROP_BAD_UTF8, 0)
+	var bad: Array[PackedByteArray] = [
+		PackedByteArray([0x41, 0xFF, 0x42]),  # never a UTF-8 byte
+		PackedByteArray([0x41, 0xC3]),  # cut short
+		PackedByteArray([0xC0, 0xAF]),  # overlong
+		PackedByteArray([0xED, 0xA0, 0x80]),  # a surrogate
+		PackedByteArray([0xF4, 0x90, 0x80, 0x80]),  # past U+10FFFF
+		PackedByteArray([0x80, 0x41]),  # a continuation alone
+		PackedByteArray([0x41, 0x00, 0x42]),  # a NUL
+	]
+	for bytes: PackedByteArray in bad:
+		check(not decoder.frame_text(bytes) and decoder.text.is_empty(), "not UTF-8, dropped: %s" % bytes)
+	check(decoder.drops.get(ProtocolDecoder.DROP_BAD_UTF8, 0) - before == bad.size(), "each is counted: %s" % decoder.drops)
 
 # -- The WebSocket ----------------------------------------------------------------------------------------------------
 
@@ -153,7 +173,8 @@ func websocket_flood() -> void:
 	server.stop()
 	link.free()
 
-## The server: once open, every frame at once (a flood), then a binary frame and one over the message cap.
+## The server: once open, every frame at once (a flood), then a binary frame and one over the message cap. (No text frame
+## of bad UTF-8: the engine's WebSocket refuses one itself and closes the link, code 1007, before any script reads it.)
 func serve() -> void:
 	if peer == null:
 		if server.is_connection_available():
