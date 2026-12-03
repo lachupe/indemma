@@ -134,6 +134,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Ground, cover and roads
 
+- [0213 — One line engine: every MUME line is recognised, ruled and routed once, in indemma-libs](0213-one-line-engine-recognise-the-player-s-rules-destinations.md) · accepted · log, ui, input, architecture, audio
+- [0214 — Client language takes tt++ syntax and Mudlet's rule shape](0214-client-language-takes-tt-syntax-and-mudlet-s-rule-shape.md) · accepted · input, ui, log
 - [0065 — Land cover comes from the readings; no seasons but snow; plants as patches](0065-land-cover-from-readings.md) · accepted · land-cover, readings, art
 - [0066 — Grounds blend in bands at the room edges](0066-ground-blend-edge-bands.md) · superseded by 0067 · land-cover, ground
 - [0067 — Grounds blend radially from room centres over a regional ground; fields keep strict borders](0067-ground-blends-radially.md) · accepted · land-cover, ground, art
@@ -262,9 +264,10 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064
 - **agents**: 0160, 0206
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208
+- **audio**: 0213
 - **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bugs**: 0019
@@ -301,7 +304,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187
@@ -309,7 +312,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200
 - **launcher**: 0209, 0221
 - **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203
-- **log**: 0001, 0125, 0156
+- **log**: 0001, 0125, 0156, 0213, 0214
 - **lore**: 0124
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
 - **menus**: 0165
@@ -355,7 +358,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218
