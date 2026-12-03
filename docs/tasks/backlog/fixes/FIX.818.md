@@ -1,13 +1,15 @@
 ---
 id: "FIX.818"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "27796cedc0d9 2026-12-03"
+stage: "shots"
 branch: "fix/doll-crash-818"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting
