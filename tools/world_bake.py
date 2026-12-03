@@ -420,6 +420,13 @@ def read_stage(ctx):
         if not os.path.exists(needed):
             sys.exit("missing %s (see the sources in %s)" % (needed, args.recipe))
     log("reading %s" % args.map)
+    # The site per space (FEAT.224) and the people of every room (O1, bake/folk.py, the one owner of place.people): first, from the map,
+    # the edge table the bake was given and the hand's and readers' layers, so every stage after (the land's fronts and props, the sides)
+    # reads this bake's, never the last one's.
+    from bake import sites as site_step, folk
+    os.makedirs(args.out, exist_ok=True)
+    gathered = []
+    folk.write_people(args.map, args.out, site_step.write(args.map, args.edges, args.out, log, gathered_out=gathered), gathered, say=log)
     rooms = read_map(args.map)
     log("  %d rooms (%.0fs)" % (len(rooms), time.time() - started))
     # the client's natural places (PlaceFloor, through bake_facts.gd: the rule's one owner, BAKE.5)
@@ -1217,9 +1224,9 @@ def write_stage(ctx):
 
 
 def planes_stage(ctx):
-    """The sites (bake/sites.py), the planes-and-faces stage on the world written (--planes-faces), and readings_sides.json again after a release bake."""
+    """The planes-and-faces stage on the world written (--planes-faces), and readings_sides.json again after a release bake."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
-    from bake import sites as site_step, play_zones, room_floors; site_step.write(args.map, args.edges, args.out, log); play_zones.write(args.out, log); room_floors.write(args.map, args.edges, args.out, log)   # noqa: E702  the site per space (FEAT.224), before the land and sides read it; the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444)
+    from bake import play_zones, room_floors; play_zones.write(args.out, log); room_floors.write(args.map, args.edges, args.out, log)   # noqa: E702  the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444); the sites and the people: read_stage()
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
         # The planes-and-faces stage (tools/planes_faces_stage.py): the land solved again tile by tile from the rooms' planes, the faces and the water, the world's files rewritten in place.

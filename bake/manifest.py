@@ -75,8 +75,8 @@ INPUTS = {
     "data/overlays/readings_land.json.gz": "read",         # land_compile (the bake's start): the land reading's form, rock and sides
     "data/overlays/readings_places_over.json": "planes",
     "data/overlays/readings_skies.json": "planes",
-    "data/overlays/readings_instances.json": "planes",     # bake/sites.py (the instances group reading, between hand and rule)
-    "data/overlays/regions.json": "fine_field",            # bake/regions.py
+    "data/overlays/readings_instances.json": "read",       # bake/sites.py (the instances group reading, between hand and rule), at the read stage (O1)
+    "data/overlays/regions.json": "read",                  # bake/regions.py; bake/folk.py (a room's area's and region's people, the read stage)
     "data/world/pandora_areas.json": "solve",
     "data/world/pandora_match.json": "solve",
     "data/world/terrain_facts.json": "solve",
@@ -88,7 +88,7 @@ INPUTS = {
     "data/overlays/massifs.json": "planes",                # the planes stage (planes_faces_stage.py, massifs.py)
     "data/sides/barrier_words.json": "planes",             # the planes stage's side-kinds stage (tools/side_kinds.py stage(), BAKE.12):
     "data/overlays/sides_hand.json": "planes",             # the table is made on the bake's own land, not read from a file; these are
-    "data/overlays/place_culture.json": "planes",          # tools/place_culture.py: the kit a room wears (the edge bake)
+    "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/folk.py (a room's people, the read stage)
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     "data/props/imported_pieces.json": "solve",            # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
@@ -100,7 +100,7 @@ INPUTS = {
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/room_floors.py: the table of the floors the game has a texture for
-    "data/overlays/readings_materials.json": "planes",     # bake/room_floors.py: the floor a room's words state (also under data/overlays/*.json)
+    "data/overlays/readings_materials.json": "read",       # bake/folk.py (a room's own reading of its people, the read stage); bake/room_floors.py
 }
 # the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
 # (FEAT.137 P3: the landmarks layer is an input since its `fall` facts compile into the story's solve and the water stage, world_bake.py
@@ -108,9 +108,9 @@ INPUTS = {
 NOT_YET_INPUTS = ()
 # each layer with the stage that first opens it (the 2026-10-30 audit; `read` for a layer not seen; land and sea_sides `read`: land_compile
 # at the bake's start keeps a canyon wall off their open-water sides, FEAT.289)
-HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "solve",
+HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "read",
                "readings": "solve", "landmarks": "solve",
-               "instances": "planes",     # bake/sites.py, at the start of the planes stage
+               "instances": "read",       # bake/sites.py and bake/folk.py, at the start of the read stage (O1)
                "gems": "solve",
                "play_zones": "planes"}    # FEAT.268: bake/play_zones.py, at the start of the planes stage (beside the sites)           # FEAT.287: an AWAY gem's bed is a node of the height solve (bake/gem_nodes.py), the beds plates of the surface
 INPUTS.update({os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in _HAND_LAYERS
@@ -211,6 +211,8 @@ OUTPUTS = {
     "massifs.json": ("git", True),
     "sites.json": ("git", False),               # the site per space (bake/sites.py, FEAT.224 package 5): hand > reading > rule pass, written at the
                                                 # start of the planes stage from the edge table the bake read; the land and side steps will read it
+    "people.json": ("git", True),               # which people built each room (bake/folk.py write_people(), O1 place.people, ADR 0225): written at the
+                                                # start of the read stage with sites.json; read by bake/folk.py people_of() and the game's PlacePeople
     "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone
     "room_floors.json": ("git", True),          # the floor each room's words state, on every terrain (bake/room_floors.py, B9 FIX.444): read by RoomFloors
     "mouth_seats.json": ("git", True),          # the cave mouths' seats on the land the planes stage raised for them (bake/mouth_land.py, FEAT.224):

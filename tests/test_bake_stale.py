@@ -108,8 +108,8 @@ class Earliest(unittest.TestCase):
         self.assertEqual(stale.earliest(["arg:ledges"]), "fine_field")
         self.assertEqual(stale.earliest(["code:ledges"]), "fine_field")       # the ledges feed stage 2's fine_field
         self.assertEqual(stale.earliest(["code:settle"]), "read")              # the settle input is read by `read`
-        # first opened in fine_field, but the story passes read it before the bake: it counts from read
-        self.assertEqual(manifest.INPUTS["data/overlays/regions.json"], "fine_field")
+        # read at the bake's start (bake/folk.py, a room's area's and region's people, O1): it counts from read
+        self.assertEqual(manifest.INPUTS["data/overlays/regions.json"], "read")
         self.assertEqual(stale.earliest(["data/overlays/regions.json"]), "read")
         self.assertEqual(stale.earliest(["arg:census"]), "write")
         # read by land_compile at the bake's start (FEAT.226) as well as the planes stage: it counts from read
