@@ -87,6 +87,10 @@ and leader lines, quick_gate; the user's live look with a real group.
   group leadership to X." 7.
 - Related: FEAT.42 (raised hand, built), FEAT.395 (heard calls as a shipped action).
 
+## Answer 2026-12-03 (Fable's question)
+
+Display of the group (who shows how) is the group manager window, FEAT.492 (the user, 2026-12-03).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
