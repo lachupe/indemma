@@ -248,8 +248,8 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 		occ.face_foe(id)
 	if "weapon" in changed:
 		RoomOccupants.arm(view, mob, usual_gear(occ, mob))
-	if "riding" in changed or "driving" in changed or "position" in changed:
-		# Someone mounted, dismounted, or changed who they ride: the rows close up or open for it.
+	if RoomChars.mount_changed(changed):
+		# Someone mounted, dismounted, or changed who they ride (RoomChars.mount_pairs()): the rows close up or open for it.
 		var riders_before: int = occ.riders()
 		var own_before: EntityView = occ.own_mount_view()
 		occ.sync_pairs()

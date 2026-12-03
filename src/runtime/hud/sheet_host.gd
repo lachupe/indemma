@@ -104,14 +104,6 @@ func choose(at: int) -> void:
 	if open.is_valid():
 		open.call()
 
-## The width the sheet's region gives (Hud.place_sheet()), passed to each page that lays itself out by width
-## (`fit_width(width)`: the inventory's wide or narrow, FEAT.434), less the sheet's own margins.
-func fit_width(width: float) -> void:
-	for page: Dictionary in pages:
-		var panel: Control = page["panel"]
-		if panel.has_method(&"fit_width"):
-			panel.call(&"fit_width", maxf(width - 2.0 * HudStyle.WINDOW_MARGIN, 0.0))
-
 ## Where the sheet stands in `region` (Hud.sheet_region()): the whole region, so that the doll has all the room there
 ## is (the user, 2026-10-16: "we need a bit more space"); never smaller than the sheet needs, never past the
 ## region's left edge (the room panel's side): a sheet wider than the region runs on to the right.

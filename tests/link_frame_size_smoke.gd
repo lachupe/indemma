@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # FIX.311 (PERF L1): MumeLink receives a frame over Godot's default 65,535-byte inbound buffer whole, instead of the link
 # closing with code 1009. A local WebSocket server (TCPServer on a free port, WebSocketPeer.accept_stream) sends a
-# 70,000-byte frame, one of Protocol.MAX_FRAME_BYTES - 1024, and a burst of 40 x 10 KB; a real MumeLink receives them.
+# 70,000-byte frame, one of LinkLimits.MAX_MESSAGE_BYTES - 1024, and a burst of 40 x 10 KB; a real MumeLink receives them.
 #
 #   ./run.sh --headless --script tests/link_frame_size_smoke.gd        (no map)
 
@@ -22,7 +22,7 @@ func run() -> void:
 	link = MumeLink.new()
 	link.package_received.connect(on_package)
 	link.open("ws://127.0.0.1:%d" % server.get_local_port())
-	var frames: Array[int] = [70000, Protocol.MAX_FRAME_BYTES - 1024]
+	var frames: Array[int] = [70000, LinkLimits.MAX_MESSAGE_BYTES - 1024]
 	for i: int in 40:
 		frames.append(10000)
 	var deadline: int = Time.get_ticks_msec() + 10000
@@ -43,7 +43,7 @@ func serve(frames: Array[int]) -> void:
 	if peer == null:
 		if server.is_connection_available():
 			peer = WebSocketPeer.new()
-			peer.outbound_buffer_size = Protocol.MAX_FRAME_BYTES + 4096
+			peer.outbound_buffer_size = LinkLimits.MAX_MESSAGE_BYTES + 4096
 			peer.accept_stream(server.take_connection())
 		return
 	peer.poll()

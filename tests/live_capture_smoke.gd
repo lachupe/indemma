@@ -127,6 +127,10 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(capture.enabled and not capture.mark.visible, "a profile that says nothing has the mode on; the small mark is the Developer menu's only (no HUD here)")
+	# FEAT.463: the mark's tooltip says what capture is and what a click does.
+	check(capture.mark.text == LiveCapture.ON_WORDS and capture.mark.tooltip_text.begins_with("Developer capture:")
+		and capture.mark.tooltip_text.contains("nothing is sent anywhere") and capture.mark.tooltip_text.ends_with("Click to stop."),
+		"the mark keeps its name and has its tooltip: %s" % capture.mark.tooltip_text)
 	check(capture.status_words() == "capturing: all" and LiveCapture.MENU_WORDS == "Capture everything MUME sends",
 		"with its words for the console's header, and the menu's")
 	var panel := ConsolePanel.new()

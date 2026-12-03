@@ -1,0 +1,116 @@
+"""Fact wayin.drawn (E3, MAPEDIT.1314): what every way into a place draws is ONE word the bake writes on the way's row of
+mouth_seats.json `drawn` (bake/mouth_choice.py drawn_table(): cave mouths; bake/entrance_fronts.py drawn_word(): models and fronts), and
+the game only reads it (CaveMouth.look_of()). Before, seven yes/no tests in the game chose at load and an unmatched end drew nothing
+(Tharbad's 11595 N, under its bridge and in its town).
+
+Rules any map satisfies: every way into a place (an edge of kind `drawn` with its portal row) has exactly one word of DRAWN; `none` only
+with a reason of the closed list WHY_NONE, and no other word carries one; the rules on made-up rows (a seated mouth a pocket, an unlaid
+one the rock, at the water the water's rock, in a place's own frame the whole rock unless a town's, behind a waterfall its opening, a gem's
+front or a hand's outside none nothing, a building's row its front, any other look a model). The world's file is the map tier: it is
+checked where the baked world holds the word.
+
+    python3 -m unittest tests/test_wayin_drawn.py
+"""
+import gzip
+import json
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake import mouth_choice as mc  # noqa: E402
+
+
+def edge(room, side, portal, cls="land", into="under", kind="drawn"):
+    other = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
+    return {"a": room, "b": "9" + room, "dir_a": side, "dir_b": other, "key": "%s:%s|9%s:%s" % (room, side, room, other), "kind": kind,
+            "class_pair": "%s>%s/into-space" % (cls, into), "portal": dict({"face": "a", "space": "space:" + room}, **portal)}
+
+
+CAVE = {"icon": "cave", "piece": "cut", "mouth": "outcrop"}
+
+
+class Rules(unittest.TestCase):
+    def word(self, e, doc=None, **kw):
+        return mc.drawn_table([e], doc or {}, **kw)["%s:%s" % (e["a"], e["dir_a"])]
+
+    def test_a_seated_mouth_is_its_pocket_and_an_unlaid_one_the_rock(self):
+        self.assertEqual(self.word(edge("1", "north", CAVE), {"seats": {"1:north": [2.0, 0.0]}}), {"drawn": "pocket"})
+        self.assertEqual(self.word(edge("1", "north", CAVE), {"seats": {"1:north": [2.0, 0.0]}, "unlaid": {"1:north": "a walk across"}}),
+                         {"drawn": "knob"})
+        self.assertEqual(self.word(edge("1", "north", CAVE)), {"drawn": "knob"}, "no seat: the rock on the land as it is")
+        self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth=""), cls="indoors")), {"drawn": "pocket"},
+                         "no setting value in a walled room: the opening in its wall")
+        self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth="hole"))), {"drawn": "pocket"}, "the bake's hole: cut into the land")
+
+    def test_water_and_frames(self):
+        self.assertEqual(self.word(edge("1", "north", CAVE, cls="water")), {"drawn": "water_rock"}, "a room of water, under a bridge too")
+        self.assertEqual(self.word(edge("1", "north", CAVE), {"unlaid": {"1:north": "water before the side"}}), {"drawn": "water_rock"})
+        frames = {"space:place": {"rooms": {"1": []}}}
+        self.assertEqual(self.word(edge("1", "north", CAVE), frames=frames), {"drawn": "free_rock"})
+        town = edge("2", "east", {"icon": "town", "piece": "town", "space": "space:place"})
+        table = mc.drawn_table([edge("1", "north", CAVE), town], {}, frames=frames)
+        self.assertEqual(table["1:north"], {"drawn": "knob"}, "in a town's own frame the small rock, never the whole one")
+        self.assertEqual(self.word(edge("1", "north", CAVE, cls="water"), frames=frames), {"drawn": "water_rock"})
+
+    def test_falls_and_none(self):
+        self.assertEqual(self.word(edge("1", "west", CAVE), falls={"1": "w"}), {"drawn": "fall_opening"})
+        self.assertEqual(self.word(edge("1", "west", CAVE), {"unlaid": {"1:west": "behind a waterfall"}}), {"drawn": "fall_opening"})
+        self.assertEqual(self.word(edge("1", "west", CAVE), {"unlaid": {"1:west": "under the water"}}), {"drawn": "none", "why": "under water"})
+        self.assertEqual(self.word(edge("1", "west", CAVE, cls="water"), {"unlaid": {"1:west": "the room has no plate on the land"}}),
+                         {"drawn": "water_rock"}, "a room of a place's own frame has no plate on the land: its rock all the same (11595 N)")
+        self.assertEqual(self.word(edge("1", "west", {"icon": "town", "piece": "", "gem": "gem.x"})), {"drawn": "none", "why": "a gem is its front"})
+        self.assertEqual(self.word(edge("1", "west", dict(CAVE, piece="", gem="gem.x"))), {"drawn": "none", "why": "a gem is its front"})
+        self.assertEqual(self.word(edge("1", "west", CAVE), outside={"space:1"}), {"drawn": "none", "why": "a hand's outside: none"})
+
+    def test_models_and_fronts(self):
+        self.assertEqual(self.word(edge("1", "east", {"icon": "hut", "piece": "hut"})), {"drawn": "model"})
+        self.assertEqual(self.word(edge("1", "east", {"icon": "ship", "piece": "ship"}, cls="underwater")), {"drawn": "model"},
+                         "a sunken ship's model stands under the water all the same")
+        self.assertEqual(self.word(edge("1", "east", {"icon": "hut", "piece": "hut"}), {"buildings": {"1:east": {"piece": "hut"}}}),
+                         {"drawn": "front"})
+        for piece in ("window", "door", "course"):
+            self.assertEqual(self.word(edge("1", "east", {"icon": "house", "piece": piece})), {"drawn": "front"}, piece)
+        self.assertEqual(self.word(edge("1", "east", {"icon": "cave", "piece": "window", "mouth": "hump"})), {"drawn": "front"},
+                         "a miniature's window is its rooms', never a mouth")
+
+    def test_a_bank_way_up_is_the_waters_rock_and_one_way_edges_have_no_row(self):
+        table = mc.drawn_table([], {"banks": {"5:up": {"side": "east", "sill": 0.5}}})
+        self.assertEqual(table, {"5:east": {"drawn": "water_rock"}})
+        lone = edge("1", "north", {})
+        lone["portal"] = {}
+        self.assertEqual(mc.drawn_table([lone], {}), {})
+        self.assertEqual(mc.one_ways([lone]), [lone["key"]])
+
+
+WORLD = os.path.join(ROOT, "data", "world")
+
+
+class World(unittest.TestCase):
+    """The baked world's file: every way into a place has exactly one word, `none` only with a reason of the closed list."""
+
+    def setUp(self):
+        seats, edges = os.path.join(WORLD, "mouth_seats.json"), os.path.join(WORLD, "edges.json.gz")
+        if not (os.path.exists(seats) and os.path.exists(edges)):
+            self.skipTest("no baked world")
+        with open(seats, encoding="utf-8") as handle:
+            self.drawn = json.load(handle).get(mc.DRAWN_KEY)
+        if self.drawn is None:
+            self.skipTest("the world was baked before fact wayin.drawn (NEEDS BAKE)")
+        with gzip.open(edges) as handle:
+            self.edges = json.load(handle).get("edges") or []
+
+    def test_every_way_in_has_exactly_one_word(self):
+        missing = [k for k, _e, _p in mc.ways_in(self.edges) if k not in self.drawn]
+        self.assertEqual(missing[:12], [], "ways into a place with no word")
+        bad = {k: r for k, r in self.drawn.items() if not isinstance(r, dict) or r.get("drawn") not in mc.DRAWN}
+        self.assertEqual(bad, {}, "rows whose word is none of DRAWN")
+
+    def test_none_only_with_a_reason_of_the_closed_list(self):
+        bad = {k: r for k, r in self.drawn.items() if (r.get("drawn") == "none") != (r.get("why") in mc.WHY_NONE)}
+        self.assertEqual(bad, {}, "a `none` without its reason, or a reason on a drawn way")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -8,116 +8,122 @@
    "house_model": true,
    "front": "map:11180 west",
    "icon": "house",
-   "model": "res://assets/props/meshy-houses/Boat_House.glb",
    "portals": {
     "map:11180 west": {
      "size": [
       0.464,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11230 The Boat House is one model outside on a level pad at its main way's floor, its inside an instance (boat, 0.65 of a room)",
    "name": "The Boat House",
    "rooms": [
     "map:11230"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Boat_House.glb"
   },
   "space:house-11331": {
    "display": "instance",
    "house_model": true,
    "front": "map:11229 north",
    "icon": "house",
-   "model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
    "portals": {
     "map:11229 north": {
      "size": [
       0.55,
       0.412
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11331 Inside a Cosy Hut is one model outside on a level pad at its main way's floor, its inside an instance (cottage, 0.55 of a room)",
    "name": "Inside a Cosy Hut",
    "rooms": [
     "map:11331"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
   },
   "space:an-old-mill": {
    "display": "instance",
    "house_model": true,
    "front": "map:11345 west",
    "icon": "house",
-   "model": "res://assets/props/meshy-houses/Old_Mill.glb",
    "portals": {
     "map:11345 west": {
      "size": [
       0.594,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
-   "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11344 An Old Mill is one model outside on a level pad at its main way's floor, its inside an instance (mill, 0.70 of a room)"
+   "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11344 An Old Mill is one model outside on a level pad at its main way's floor, its inside an instance (mill, 0.70 of a room)",
+   "model": "res://assets/props/meshy-houses/Old_Mill.glb"
   },
   "space:house-11360": {
    "display": "instance",
    "house_model": true,
    "front": "map:101065 east",
    "icon": "hut",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "portals": {
     "map:101065 east": {
      "size": [
       0.352,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11360 Inside a Small Cabin is one model outside on a level pad at its main way's floor, its inside an instance (cabin, 0.45 of a room)",
    "name": "Inside a Small Cabin",
    "rooms": [
     "map:11360"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-11394": {
    "display": "instance",
    "house_model": true,
    "front": "map:11398 east",
    "icon": "house",
-   "model": "res://assets/props/meshy-houses/Farmhouse.glb",
    "portals": {
     "map:11398 east": {
      "size": [
       0.358,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11394 Inside a Small Farmhouse is one model outside on a level pad at its main way's floor, its inside an instance (farm, 0.70 of a room)",
    "name": "Inside a Small Farmhouse",
    "rooms": [
     "map:11394"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-11404": {
    "display": "instance",
    "house_model": true,
    "front": "map:11401 north",
    "icon": "house",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "portals": {
     "map:11401 north": {
      "size": [
       0.402,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11404 Inside the Barn is one model outside on a level pad at its main way's floor, its inside an instance (barn, 0.70 of a room)",
    "name": "Inside the Barn",
    "rooms": [
     "map:11404"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-126": {
    "display": "instance",
@@ -129,15 +135,16 @@
      "size": [
       0.352,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 126 Inside a Hunter's Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "Inside a Hunter's Cabin",
    "rooms": [
     "map:126"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-438": {
    "display": "instance",
@@ -149,15 +156,16 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 438 Inside a Small Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "Inside a Small Shack",
    "rooms": [
     "map:438"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:shepherdess-home": {
    "display": "instance",
@@ -166,19 +174,20 @@
    "icon": "house",
    "portals": {
     "map:580 south": {
+     "at": [
+      34.0,
+      -56.7379
+     ],
      "size": [
       0.569,
       0.476
      ],
-     "at": [
-      34.0,
-      -56.7379
-     ]
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 581 Shepherdess' Home is a Village_Timber outside on a level pad at its main way's floor (smaller), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:inside-the-old-lodge": {
    "display": "instance",
@@ -190,12 +199,13 @@
      "size": [
       0.65,
       0.552
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 825 Inside the Old Lodge is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/House_Ruined.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-856": {
    "display": "instance",
@@ -207,15 +217,16 @@
      "size": [
       0.402,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 856 Inside the Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "Inside the Barn",
    "rooms": [
     "map:856"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-878": {
    "display": "instance",
@@ -227,15 +238,16 @@
      "size": [
       0.544,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 878 A Dwarven Home is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "A Dwarven Home",
    "rooms": [
     "map:878"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-973": {
    "display": "instance",
@@ -247,15 +259,16 @@
      "size": [
       0.352,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 973 A Small Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "A Small Hut",
    "rooms": [
     "map:973"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-1152": {
    "display": "instance",
@@ -267,15 +280,16 @@
      "size": [
       0.649,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1152 Shelter is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Timbered_House.glb",
    "name": "Shelter",
    "rooms": [
     "map:1152"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-1389": {
    "display": "instance",
@@ -287,15 +301,16 @@
      "size": [
       0.65,
       0.544
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1389 Hay Storage is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "Hay Storage",
    "rooms": [
     "map:1389"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-1390": {
    "display": "instance",
@@ -307,15 +322,16 @@
      "size": [
       0.45,
       0.416
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1390 A Small Stable is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
    "name": "A Small Stable",
    "rooms": [
     "map:1390"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-1396": {
    "display": "instance",
@@ -327,15 +343,16 @@
      "size": [
       0.416,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1396 An Outhouse is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
    "name": "An Outhouse",
    "rooms": [
     "map:1396"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-1483": {
    "display": "instance",
@@ -347,15 +364,16 @@
      "size": [
       0.7,
       0.358
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1483 Elven Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Farmhouse.glb",
    "name": "Elven Farm House",
    "rooms": [
     "map:1483"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-1983": {
    "display": "instance",
@@ -367,15 +385,16 @@
      "size": [
       0.519,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 1983 In a Tree House is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Treehouse.glb",
    "name": "In a Tree House",
    "rooms": [
     "map:1983"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Treehouse.glb"
   },
   "space:house-2044": {
    "display": "instance",
@@ -387,15 +406,16 @@
      "size": [
       0.45,
       0.352
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 2044 A Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "A Hut",
    "rooms": [
     "map:2044"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-2069": {
    "display": "instance",
@@ -407,15 +427,16 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 2069 A Crumbling House is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "A Crumbling House",
    "rooms": [
     "map:2069"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:in-a-hobbit-hole": {
    "display": "instance",
@@ -427,12 +448,13 @@
      "size": [
       0.65,
       0.321
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 2205 In a Hobbit Hole is a Hobbit_Two_Wing outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
   },
   "space:house-3304": {
    "display": "instance",
@@ -444,15 +466,16 @@
      "size": [
       0.65,
       0.544
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 3304 The Pony Stall is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "The Pony Stall",
    "rooms": [
     "map:3304"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-4644": {
    "display": "instance",
@@ -464,15 +487,16 @@
      "size": [
       0.45,
       0.414
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4644 Blackened Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "Blackened Hut",
    "rooms": [
     "map:4644"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-4750": {
    "display": "instance",
@@ -484,15 +508,16 @@
      "size": [
       0.45,
       0.352
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4750 Farmer's Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "Farmer's Hut",
    "rooms": [
     "map:4750"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-4975": {
    "display": "instance",
@@ -504,18 +529,19 @@
      "size": [
       0.65,
       0.552
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 4975 The Entrance Hall is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/House_Ruined.glb",
    "house_under": true,
    "name": "The Entrance Hall",
    "rooms": [
     "map:4975",
     "map:17988",
     "map:119718"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-5497": {
    "display": "instance",
@@ -527,17 +553,18 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 5497 Sagging Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "house_under": true,
    "name": "Sagging Shack",
    "rooms": [
     "map:5497",
     "map:5498"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-5514": {
    "display": "instance",
@@ -549,15 +576,16 @@
      "size": [
       0.45,
       0.414
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 5514 Sagging Shack is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "Sagging Shack",
    "rooms": [
     "map:5514"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-7360": {
    "display": "instance",
@@ -566,22 +594,23 @@
    "icon": "house",
    "portals": {
     "map:7366 south": {
+     "at": [
+      401.9375,
+      -71.7719
+     ],
      "size": [
       0.65,
       0.544
      ],
-     "at": [
-      401.9375,
-      -71.7719
-     ]
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 7360 Troll's Hideout is a Village_Timber outside on a level pad at its main way's floor (slid along the side), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "Troll's Hideout",
    "rooms": [
     "map:7360"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:an-abandoned-hut": {
    "display": "instance",
@@ -593,12 +622,13 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 7817 An Abandoned Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-10960": {
    "display": "instance",
@@ -610,15 +640,16 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 10960 A Small Cottage is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "A Small Cottage",
    "rooms": [
     "map:10960"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:a-prison-cell": {
    "display": "instance",
@@ -630,7 +661,8 @@
      "size": [
       0.5,
       0.5
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 10966 A Prison Cell is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance",
@@ -646,15 +678,16 @@
      "size": [
       0.352,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 10991 A Dirty Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "A Dirty Cabin",
    "rooms": [
     "map:10991"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-11030": {
    "display": "instance",
@@ -666,15 +699,16 @@
      "size": [
       0.455,
       0.8
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11030 Inside a Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Large_Barn.glb",
    "name": "Inside a Large Barn",
    "rooms": [
     "map:11030"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-11099": {
    "display": "instance",
@@ -686,17 +720,18 @@
      "size": [
       0.552,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11099 Ruined Inn is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/House_Ruined.glb",
    "house_under": true,
    "name": "Ruined Inn",
    "rooms": [
     "map:11099",
     "map:11146"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-11106": {
    "display": "instance",
@@ -708,15 +743,16 @@
      "size": [
       0.402,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11106 Collapsed Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "Collapsed Barn",
    "rooms": [
     "map:11106"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-11110": {
    "display": "instance",
@@ -728,17 +764,18 @@
      "size": [
       0.7,
       0.358
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11110 Decayed Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Farmhouse.glb",
    "house_under": true,
    "name": "Decayed Farm House",
    "rooms": [
     "map:11110",
     "map:11145"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-11288": {
    "display": "instance",
@@ -750,16 +787,17 @@
      "size": [
       0.544,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11288 Farmer's House is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "Farmer's House",
    "rooms": [
     "map:11288",
     "map:11350"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-11289": {
    "display": "instance",
@@ -771,15 +809,16 @@
      "size": [
       0.8,
       0.455
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11289 Large Red Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Large_Barn.glb",
    "name": "Large Red Barn",
    "rooms": [
     "map:11289"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-11308": {
    "display": "instance",
@@ -791,15 +830,16 @@
      "size": [
       0.324,
       0.322
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11308 Inside a Decaying Tree is a Single_Tree_Hollow_Old outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
    "name": "Inside a Decaying Tree",
    "rooms": [
     "map:11308"
-   ]
+   ],
+   "model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb"
   },
   "space:house-11323": {
    "display": "instance",
@@ -811,15 +851,16 @@
      "size": [
       0.65,
       0.519
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11323 Village Clothery is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Treehouse.glb",
    "name": "Village Clothery",
    "rooms": [
     "map:11323"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Treehouse.glb"
   },
   "space:house-11814": {
    "display": "instance",
@@ -831,15 +872,16 @@
      "size": [
       0.8,
       0.75
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11814 Inside the Ruined Building is a Temple_Ancient_Stone outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
    "name": "Inside the Ruined Building",
    "rooms": [
     "map:11814"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
   },
   "space:house-11935": {
    "display": "instance",
@@ -851,15 +893,16 @@
      "size": [
       0.402,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 11935 In a Dusty Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "In a Dusty Barn",
    "rooms": [
     "map:11935"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-12035": {
    "display": "instance",
@@ -871,15 +914,16 @@
      "size": [
       0.416,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12035 Inside the Shed is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
    "name": "Inside the Shed",
    "rooms": [
     "map:12035"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-12198": {
    "display": "instance",
@@ -891,15 +935,16 @@
      "size": [
       0.55,
       0.479
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12198 Inside an Abandoned House is a Ruined_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
    "name": "Inside an Abandoned House",
    "rooms": [
     "map:12198"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
   },
   "space:house-12344": {
    "display": "instance",
@@ -908,23 +953,24 @@
    "icon": "chapel",
    "portals": {
     "map:12343 north": {
+     "at": [
+      285.875,
+      -172.1719
+     ],
      "size": [
       0.7,
       0.656
      ],
-     "at": [
-      285.875,
-      -172.1719
-     ]
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12344 Alkarambar is a Temple_Ancient_Stone outside on a level pad at its main way's floor (smaller), its inside an instance",
-   "model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb",
    "name": "Alkarambar",
    "rooms": [
     "map:12344",
     "map:12345"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
   },
   "space:house-12558": {
    "display": "instance",
@@ -936,15 +982,16 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12558 A Downcast Shelter is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "A Downcast Shelter",
    "rooms": [
     "map:12558"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-12686": {
    "display": "instance",
@@ -956,15 +1003,16 @@
      "size": [
       0.352,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12686 Hut in the Grasslands is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "Hut in the Grasslands",
    "rooms": [
     "map:12686"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-12893": {
    "display": "instance",
@@ -976,16 +1024,17 @@
      "size": [
       0.339,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12893 The Chief's Tent is a Large_Tent outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Large_Tent.glb",
    "name": "The Chief's Tent",
    "rooms": [
     "map:12893",
     "map:12892"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Tent.glb"
   },
   "space:house-12969": {
    "display": "instance",
@@ -997,7 +1046,8 @@
      "size": [
       0.5,
       0.5
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 12969 A Ruined Watchtower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance",
@@ -1017,15 +1067,16 @@
      "size": [
       0.352,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13125 A Hunter's Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "A Hunter's Cabin",
    "rooms": [
     "map:13125"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-13150": {
    "display": "instance",
@@ -1037,15 +1088,16 @@
      "size": [
       0.45,
       0.414
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13150 An Abandoned Tavern is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "An Abandoned Tavern",
    "rooms": [
     "map:13150"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-13880": {
    "display": "instance",
@@ -1057,15 +1109,16 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 13880 Inside an Old Cabin is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "Inside an Old Cabin",
    "rooms": [
     "map:13880"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:ruined-tower-2": {
    "display": "instance",
@@ -1077,7 +1130,8 @@
      "size": [
       0.5,
       0.5
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 14034 Ruined Tower is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance",
@@ -1093,15 +1147,16 @@
      "size": [
       0.544,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 14358 A Poorly Built Hideaway is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "A Poorly Built Hideaway",
    "rooms": [
     "map:14358"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-15120": {
    "display": "instance",
@@ -1113,16 +1168,17 @@
      "size": [
       0.65,
       0.544
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15120 The Huge Wooden Building is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "The Huge Wooden Building",
    "rooms": [
     "map:15120",
     "map:15121"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:ground-floor-of-a-ruined-tower": {
    "display": "instance",
@@ -1131,14 +1187,15 @@
    "icon": "tower",
    "portals": {
     "map:15687 west": {
+     "at": [
+      370.7656,
+      -87.0
+     ],
      "size": [
       0.5,
       0.5
      ],
-     "at": [
-      370.7656,
-      -87.0
-     ]
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 15697 Ground Floor of a Ruined Tower is a tower outside on a level pad at its main way's floor (inside the doorstep room), its inside an instance",
@@ -1154,15 +1211,16 @@
      "size": [
       0.45,
       0.414
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15920 Abandoned Farm is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "Abandoned Farm",
    "rooms": [
     "map:15920"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-16852": {
    "display": "instance",
@@ -1174,15 +1232,16 @@
      "size": [
       0.7,
       0.402
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 16852 Inside the Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "Inside the Barn",
    "rooms": [
     "map:16852"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-17330": {
    "display": "instance",
@@ -1191,22 +1250,23 @@
    "icon": "hut",
    "portals": {
     "map:17329 east": {
+     "at": [
+      200.7806,
+      -80.0
+     ],
      "size": [
       0.561,
       0.564
      ],
-     "at": [
-      200.7806,
-      -80.0
-     ]
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 17330 Inside of an Ancient Tree is a Tree_Trunk_Giant_Chamber outside on a level pad at its main way's floor (smaller), its inside an instance",
-   "model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
    "name": "Inside of an Ancient Tree",
    "rooms": [
     "map:17330"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
   },
   "space:house-17336": {
    "display": "instance",
@@ -1218,15 +1278,16 @@
      "size": [
       0.65,
       0.649
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 17336 The Entrance to the Flower Garden is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Timbered_House.glb",
    "name": "The Entrance to the Flower Garden",
    "rooms": [
     "map:17336"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:a-small-rotten-hut": {
    "display": "instance",
@@ -1238,12 +1299,13 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 17933 A Small Rotten Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-18541": {
    "display": "instance",
@@ -1255,17 +1317,18 @@
      "size": [
       0.7,
       0.402
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18541 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "A Small Barn",
    "rooms": [
     "map:18541",
     "map:18542",
     "map:18543"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-18573": {
    "display": "instance",
@@ -1277,17 +1340,18 @@
      "size": [
       0.7,
       0.402
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18573 Weed-filled Courtyard is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "Weed-filled Courtyard",
    "rooms": [
     "map:18573",
     "map:18766",
     "map:18822"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-18765": {
    "display": "instance",
@@ -1299,17 +1363,18 @@
      "size": [
       0.45,
       0.414
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18765 Inside a Decrepit Dwelling is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "house_under": true,
    "name": "Inside a Decrepit Dwelling",
    "rooms": [
     "map:18765",
     "map:96195"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-18767": {
    "display": "instance",
@@ -1321,15 +1386,16 @@
      "size": [
       0.65,
       0.544
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18767 A Large Dwelling is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "A Large Dwelling",
    "rooms": [
     "map:18767"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-18769": {
    "display": "instance",
@@ -1341,15 +1407,16 @@
      "size": [
       0.7,
       0.358
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 18769 In a Small Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Farmhouse.glb",
    "name": "In a Small Farm House",
    "rooms": [
     "map:18769"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:a-shabby-stone-well": {
    "display": "instance",
@@ -1358,19 +1425,20 @@
    "icon": "hut",
    "portals": {
     "map:21270 west": {
+     "at": [
+      386.3441,
+      -181.25
+     ],
      "size": [
       0.312,
       0.338
      ],
-     "at": [
-      386.3441,
-      -181.25
-     ]
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 21418 A Shabby Stone Well is a Small_Shed outside on a level pad at its main way's floor (smaller), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:inside-a-ruined-tower": {
    "display": "instance",
@@ -1379,14 +1447,15 @@
    "icon": "tower",
    "portals": {
     "map:5284 north": {
+     "at": [
+      289.0,
+      -76.7656
+     ],
      "size": [
       0.5,
       0.5
      ],
-     "at": [
-      289.0,
-      -76.7656
-     ]
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 75954 Inside a Ruined Tower is a tower outside on a level pad at its main way's floor (inside the doorstep room), its inside an instance",
@@ -1402,12 +1471,13 @@
      "size": [
       0.402,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 78446 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:a-small-house-2": {
    "display": "instance",
@@ -1419,12 +1489,13 @@
      "size": [
       0.65,
       0.552
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 98916 A Small House is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/House_Ruined.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-103449": {
    "display": "instance",
@@ -1436,15 +1507,16 @@
      "size": [
       0.65,
       0.649
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 103449 A Shelter Cluttered with Goods is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Timbered_House.glb",
    "name": "A Shelter Cluttered with Goods",
    "rooms": [
     "map:103449"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:ruins-of-a-building": {
    "display": "instance",
@@ -1456,12 +1528,13 @@
      "size": [
       0.65,
       0.552
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 105523 Ruins of a Building is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/House_Ruined.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-107232": {
    "display": "instance",
@@ -1473,15 +1546,16 @@
      "size": [
       0.262,
       0.261
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 107232 Inside the Hive is a Trunk_Bee_Hollow outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-instances/Trunk_Bee_Hollow.glb",
    "name": "Inside the Hive",
    "rooms": [
     "map:107232"
-   ]
+   ],
+   "model": "res://assets/props/meshy-instances/Trunk_Bee_Hollow.glb"
   },
   "space:house-107236": {
    "display": "instance",
@@ -1493,15 +1567,16 @@
      "size": [
       0.324,
       0.322
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 107236 Huge, Rotten Trunk is a Single_Tree_Hollow_Old outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
    "name": "Huge, Rotten Trunk",
    "rooms": [
     "map:107236"
-   ]
+   ],
+   "model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb"
   },
   "space:house-108347": {
    "display": "instance",
@@ -1513,16 +1588,17 @@
      "size": [
       0.45,
       0.352
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 108347 Winemaker's Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "Winemaker's Hut",
    "rooms": [
     "map:108347",
     "map:108348"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-109988": {
    "display": "instance",
@@ -1534,15 +1610,16 @@
      "size": [
       0.645,
       0.641
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 109988 Hideout inside a Tree is a Tree_Trunk_Giant_Chamber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
    "name": "Hideout inside a Tree",
    "rooms": [
     "map:109988"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
   },
   "space:house-112678": {
    "display": "instance",
@@ -1554,15 +1631,16 @@
      "size": [
       0.45,
       0.352
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 112678 Hunter's Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "Hunter's Cabin",
    "rooms": [
     "map:112678"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-113042": {
    "display": "instance",
@@ -1574,11 +1652,11 @@
      "size": [
       0.65,
       0.649
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113042 Common Room of The Foaming Mug is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Timbered_House.glb",
    "house_under": true,
    "name": "Common Room of The Foaming Mug",
    "rooms": [
@@ -1590,7 +1668,8 @@
     "map:113048",
     "map:113049",
     "map:113050"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-113059": {
    "display": "instance",
@@ -1602,15 +1681,16 @@
      "size": [
       0.65,
       0.544
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113059 Blacksmith's Workshop is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "Blacksmith's Workshop",
    "rooms": [
     "map:113059"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-113070": {
    "display": "instance",
@@ -1622,15 +1702,16 @@
      "size": [
       0.45,
       0.416
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113070 In a Pigsty is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
    "name": "In a Pigsty",
    "rooms": [
     "map:113070"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-113072": {
    "display": "instance",
@@ -1642,15 +1723,16 @@
      "size": [
       0.45,
       0.352
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113072 Low Stone Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "Low Stone Cabin",
    "rooms": [
     "map:113072"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-113080": {
    "display": "instance",
@@ -1662,15 +1744,16 @@
      "size": [
       0.649,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113080 Pungent Herbal Store is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Timbered_House.glb",
    "name": "Pungent Herbal Store",
    "rooms": [
     "map:113080"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-113683": {
    "display": "instance",
@@ -1682,15 +1765,16 @@
      "size": [
       0.416,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113683 Black Hill Stables is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
    "name": "Black Hill Stables",
    "rooms": [
     "map:113683"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-113693": {
    "display": "instance",
@@ -1702,15 +1786,16 @@
      "size": [
       0.544,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113693 Simple Home is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "Simple Home",
    "rooms": [
     "map:113693"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-113698": {
    "display": "instance",
@@ -1722,15 +1807,16 @@
      "size": [
       0.7,
       0.358
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113698 Wooden Farm House is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Farmhouse.glb",
    "name": "Wooden Farm House",
    "rooms": [
     "map:113698"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-113702": {
    "display": "instance",
@@ -1742,15 +1828,16 @@
      "size": [
       0.7,
       0.358
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113702 One-room Farmhouse is a Farmhouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Farmhouse.glb",
    "name": "One-room Farmhouse",
    "rooms": [
     "map:113702"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-113703": {
    "display": "instance",
@@ -1762,17 +1849,18 @@
      "size": [
       0.65,
       0.544
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113703 Inside an Old Windmill is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "Inside an Old Windmill",
    "rooms": [
     "map:113703",
     "map:113704",
     "map:113705"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-113706": {
    "display": "instance",
@@ -1784,16 +1872,17 @@
      "size": [
       0.8,
       0.455
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113706 Lofty Timbered Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Large_Barn.glb",
    "name": "Lofty Timbered Barn",
    "rooms": [
     "map:113706",
     "map:113707"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-113742": {
    "display": "instance",
@@ -1805,15 +1894,16 @@
      "size": [
       0.414,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 113742 Ruined Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "name": "Ruined Hut",
    "rooms": [
     "map:113742"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:stone-cottage": {
    "display": "instance",
@@ -1825,12 +1915,13 @@
      "size": [
       0.55,
       0.412
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 113778 Stone Cottage is a Cosy_Hut outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
   },
   "space:green-street": {
    "display": "instance",
@@ -1842,12 +1933,13 @@
      "size": [
       0.8,
       0.381
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 116579 Green Street is a Hobbit_Great outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Great.glb",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Hobbit_Great.glb"
   },
   "space:house-117262": {
    "display": "instance",
@@ -1859,15 +1951,16 @@
      "size": [
       0.352,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 117262 Wooden Hut is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "Wooden Hut",
    "rooms": [
     "map:117262"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-118419": {
    "display": "instance",
@@ -1879,15 +1972,16 @@
      "size": [
       0.55,
       0.479
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 118419 Ruined Farmhouse is a Ruined_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
    "name": "Ruined Farmhouse",
    "rooms": [
     "map:118419"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
   },
   "space:house-119766": {
    "display": "instance",
@@ -1899,15 +1993,16 @@
      "size": [
       0.649,
       0.65
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 119766 Retired Warrior's Home is a Timbered_House outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Timbered_House.glb",
    "name": "Retired Warrior's Home",
    "rooms": [
     "map:119766"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-119768": {
    "display": "instance",
@@ -1919,15 +2014,16 @@
      "size": [
       0.65,
       0.544
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 119768 Cluttered Traveller's Shop is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Village_Timber.glb",
    "name": "Cluttered Traveller's Shop",
    "rooms": [
     "map:119768"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-120206": {
    "display": "instance",
@@ -1939,15 +2035,16 @@
      "size": [
       0.7,
       0.402
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 120206 Old Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "Old Barn",
    "rooms": [
     "map:120206"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-2176": {
    "display": "instance",
@@ -1959,15 +2056,16 @@
      "size": [
       0.591,
       0.6
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2176 A Small Farmhouse is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
    "name": "A Small Farmhouse",
    "rooms": [
     "map:2176"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2389": {
    "display": "instance",
@@ -1979,15 +2077,16 @@
      "size": [
       0.8,
       0.455
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2389 A Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Large_Barn.glb",
    "name": "A Large Barn",
    "rooms": [
     "map:2389"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-2410": {
    "display": "instance",
@@ -1999,16 +2098,17 @@
      "size": [
       0.45,
       0.352
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2410 A Wooden Cabin is a Small_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Cabin.glb",
    "name": "A Wooden Cabin",
    "rooms": [
     "map:2410",
     "map:2411"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-2459": {
    "display": "instance",
@@ -2020,15 +2120,16 @@
      "size": [
       0.346,
       0.45
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2459 A Poor Smial is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
    "name": "A Poor Smial",
    "rooms": [
     "map:2459"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
   },
   "space:house-2800": {
    "display": "instance",
@@ -2040,11 +2141,11 @@
      "size": [
       0.65,
       0.291
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2800 Small Hobbit Farm is a Hobbit_Long_Burrow outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
    "name": "Small Hobbit Farm",
    "rooms": [
     "map:2800",
@@ -2053,7 +2154,8 @@
     "map:2806",
     "map:2811",
     "map:2814"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb"
   },
   "space:house-2803": {
    "display": "instance",
@@ -2065,15 +2167,16 @@
      "size": [
       0.45,
       0.416
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2803 A Pig Pen is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
    "name": "A Pig Pen",
    "rooms": [
     "map:2803"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-2825": {
    "display": "instance",
@@ -2085,15 +2188,16 @@
      "size": [
       0.591,
       0.6
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2825 General Store is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
    "name": "General Store",
    "rooms": [
     "map:2825"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2841": {
    "display": "instance",
@@ -2105,15 +2209,16 @@
      "size": [
       0.6,
       0.591
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2841 The Taproom of the Tipsy Cat Tavern is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
    "name": "The Taproom of the Tipsy Cat Tavern",
    "rooms": [
     "map:2841"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2890": {
    "display": "instance",
@@ -2125,15 +2230,16 @@
      "size": [
       0.402,
       0.7
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2890 Tuckborough Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Barn.glb",
    "name": "Tuckborough Barn",
    "rooms": [
     "map:2890"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-2897": {
    "display": "instance",
@@ -2145,15 +2251,16 @@
      "size": [
       0.591,
       0.6
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2897 Brenon Took's Shop of Pipes and Pipeweed is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
    "name": "Brenon Took's Shop of Pipes and Pipeweed",
    "rooms": [
     "map:2897"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2917": {
    "display": "instance",
@@ -2165,17 +2272,18 @@
      "size": [
       0.45,
       0.414
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2917 A Rotten Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
    "house_under": true,
    "name": "A Rotten Hut",
    "rooms": [
     "map:2917",
     "map:2924"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-2920": {
    "display": "instance",
@@ -2187,15 +2295,16 @@
      "size": [
       0.65,
       0.519
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 2920 A Tree House is a Treehouse outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Treehouse.glb",
    "name": "A Tree House",
    "rooms": [
     "map:2920"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Treehouse.glb"
   },
   "space:house-3079": {
    "display": "instance",
@@ -2207,15 +2316,16 @@
      "size": [
       0.542,
       0.55
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 3079 Old Captain's Home is a Hobbit_Thatched_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
    "name": "Old Captain's Home",
    "rooms": [
     "map:3079"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb"
   },
   "space:house-17240": {
    "display": "instance",
@@ -2227,16 +2337,17 @@
      "size": [
       0.45,
       0.416
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 17240 Fish Farm is a Small_Shed outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Small_Shed.glb",
    "name": "Fish Farm",
    "rooms": [
     "map:17240",
     "map:17241"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-18120": {
    "display": "instance",
@@ -2248,15 +2359,16 @@
      "size": [
       0.542,
       0.55
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 18120 In a Small Hut is a Hobbit_Thatched_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
    "name": "In a Small Hut",
    "rooms": [
     "map:18120"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb"
   },
   "space:house-99026": {
    "display": "instance",
@@ -2268,15 +2380,16 @@
      "size": [
       0.45,
       0.346
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 99026 A Very Small House is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
    "name": "A Very Small House",
    "rooms": [
     "map:99026"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
   },
   "space:house-108540": {
    "display": "instance",
@@ -2288,15 +2401,16 @@
      "size": [
       0.455,
       0.8
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 108540 Large Barn is a Large_Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Large_Barn.glb",
    "name": "Large Barn",
    "rooms": [
     "map:108540"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-110144": {
    "display": "instance",
@@ -2308,15 +2422,16 @@
      "size": [
       0.591,
       0.6
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 110144 Pawn Shop is a Hobbit_Stone_Cottage outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
    "name": "Pawn Shop",
    "rooms": [
     "map:110144"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-114942": {
    "display": "instance",
@@ -2328,15 +2443,16 @@
      "size": [
       0.45,
       0.346
-     ]
+     ],
+     "claim": true
     }
    },
    "evidence": "FEAT.271 wave shire, by rule (tools/house_waves.py): 114942 Lomek's Warm And Cozy Smial is a Hobbit_Hole outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb",
    "name": "Lomek's Warm And Cozy Smial",
    "rooms": [
     "map:114942"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
   }
  }
 }

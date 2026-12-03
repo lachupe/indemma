@@ -1050,6 +1050,37 @@ def texel_runs(cells):
     return rows
 
 
+DROP_ACROSS_LEAST = 5.0      # MapElevation.CLIFF: two rooms side by side further apart than this, with no exit, meet at a face of rock
+DROP_SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
+
+
+def drops_across(areas, rooms, ids):
+    """[(room, room across)] of every hand drop of the surface areas `areas` (their settings' `drops`) whose side has a room of `ids` standing
+    across it on the same storey (FIX.841). drop_land() lets down only the land beyond a side, never a room: where a room stands there the
+    drop carved nothing, and the story's solve was free to pull the room over it down to a walked step (the Redhorn's 15269, "Beyond the
+    western edge of the trail, the ground slopes very sharply down to the lip of a deep gorge", stood 13.2 over 15262 after the first solve
+    and 4.1 after the story, to meet HS.699). drop_rows() keeps such a drop a cliff."""
+    at = {(rooms[i]["x"], rooms[i]["y"], rooms[i]["z"]): i for i in ids if i in rooms}
+    out = set()
+    for area in areas:
+        for entry in area["settings"].get("drops") or ():
+            room_id, side = str(entry.get("room")), entry.get("side")
+            if room_id not in rooms or side not in DROP_SIDES:
+                continue
+            room, (dx, dy) = rooms[room_id], DROP_SIDES[side]
+            across = at.get((room["x"] + dx, room["y"] + dy, room["z"]))
+            if across is not None and across != room_id:
+                out.add((room_id, across))
+    return sorted(out)
+
+
+def drop_rows(pairs, height, least=DROP_ACROSS_LEAST):
+    """The story's inequalities (upper, lower, need) that keep each drop of drops_across() a cliff (`least` at the least) where it stands
+    one in `height` (the first solve's): full bounds, as the hand's statements are (the drop is the hand's reading of the words). A drop
+    the first solve already left short is not pulled (as landform_field.face_rows())."""
+    return [(i, j, least) for i, j in pairs or () if i in height and j in height and height[i] - height[j] >= least]
+
+
 def drop_land(surface, drops, rooms, height, rooms_height, box, texels, width, rows):
     """The hand drops of an area (LAYER_DEFAULTS["drops"]): the land beyond a room's side let down `depth` under the
     room over a strip `reach` cells out and as wide as the side, its edge wandering by a slow noise so the canyon's lip

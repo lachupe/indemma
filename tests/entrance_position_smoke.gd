@@ -6,7 +6,8 @@ extends "res://tests/test_support.gd"
 # tools/entrance_position_census.gd measures every horizontal way from a room of the world into an instance (its front and its side
 # doors) and every miniature's main way as the window builds them, and the counts of the ways off their side may only fall
 # (tests/entrance_position_ratchet.json): `middle` (the front further inside the room than a facade's depth), `outside` (a gap between
-# room and piece, or past the side's ends), `wrong_side` (turned away), `undrawn` (no piece at all). A fall prints "lower it".
+# room and piece, or past the side's ends), `wrong_side` (turned away), `undrawn` (no piece at all). A fall prints "lower it". The ways
+# that draw nothing are exactly the bake's `none` rows (fact wayin.drawn, mouth_seats.json `drawn`).
 #
 #   ./run.sh --headless --script tests/entrance_position_smoke.gd -- --map=/path/to/arda.xml
 
@@ -30,6 +31,10 @@ func run() -> void:
 	var census: Dictionary = Census.measure(self, loaded["catalogue"], loaded["overlay"])
 	var counts: Dictionary = census["counts"]
 	check(int(counts["ways"]) > 0, "the map has ways in to measure")
+	# fact wayin.drawn's drawn check: what draws nothing is exactly what the bake wrote `none` for (bake/mouth_choice.py drawn_table())
+	check((counts["undrawn_not_none"] as Array).is_empty() and (counts["none_drawn"] as Array).is_empty(),
+		"the ways that draw nothing are the bake's none rows: undrawn but worded %s; none but drawn %s" % [
+			(counts["undrawn_not_none"] as Array).slice(0, 12), (counts["none_drawn"] as Array).slice(0, 12)])
 	var held: Dictionary = JsonFile.read(RATCHET)
 	for key: String in HELD:
 		var most: int = int(held.get(key, 0))

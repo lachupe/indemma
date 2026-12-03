@@ -819,3 +819,36 @@ class RowsReread(unittest.TestCase):
             self.assertEqual(got['mume:1']['items']['f3']['place'], 'far')
             self.assertEqual(got['mume:1']['reader']['rows'], {'model': 'm2', 'prompt': 'rr-7', 'date': 'd2'})
             self.assertEqual(rr7.check(out), [])
+
+
+class StandOn(unittest.TestCase):
+    """FIX.786: a thing the words put on a piece of furniture the room holds stands on it (`on`), never hung or along the walls."""
+    def setUp(self):
+        reg = pr.load()
+        self.tops, self.aliases = pb.tops_of(reg), pb.aliases_of(reg)
+
+    def on(self, items):
+        return {it['prop']: it.get('on') for it in pb.stand_on(copy.deepcopy(items), self.tops, self.aliases)}
+
+    def test_the_lantern_on_the_cart(self):
+        got = self.on([{'prop': 'mine_cart'}, {'prop': 'lamp', 'where': 'on the cart'}, {'prop': 'rubble', 'where': 'entrance'}])
+        self.assertEqual(got, {'mine_cart': None, 'lamp': 'mine_cart', 'rubble': None})
+
+    def test_only_the_first_phrase_names_the_host(self):
+        got = self.on([{'prop': 'shelf'}, {'prop': 'wall_painting', 'where': 'on the wall before the bookshelves'}])
+        self.assertIsNone(got['wall_painting'])
+
+    def test_an_alias_names_the_host_and_its_look_stays(self):
+        got = self.on([{'prop': 'counter'}, {'prop': 'notice', 'where': 'on the bar'}, {'prop': 'table:marble'},
+                       {'prop': 'lectern', 'where': 'on the desk'}])
+        self.assertEqual((got['notice'], got['lectern']), ('counter', 'table:marble'))
+
+    def test_no_host_in_the_room_no_furniture_on_furniture(self):
+        got = self.on([{'prop': 'lamp', 'where': 'on the table'}, {'prop': 'table'}, {'prop': 'barrel', 'where': 'on the table'}])
+        self.assertEqual((got['lamp'], got['barrel']), ('table', None))
+        self.assertIsNone(self.on([{'prop': 'lamp', 'where': 'on the table'}])['lamp'])
+
+    def test_every_top_is_a_drawn_kind(self):
+        reg = pr.load()
+        for kind in self.tops:
+            self.assertEqual(reg[kind]['decision'], 'draw', kind)

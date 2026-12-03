@@ -11,10 +11,9 @@ extends RefCounted
 ##   cleft    rocks, a lip, cairns: two tall rocks leaning in toward the way, unlike each other, scree at their feet;
 ##   gap      growth (a wood's edge, brush): GrowthBarrier's own exit gap and taller flanks (package 4), nothing more here;
 ##   ford     a way into or out of water, or through reeds: stepping stones down to the water, reeds either side;
-##   door     a door: RoomDoors builds it (its frame, its leaf), the run closing on it as before;
-##   hidden   a hidden door of rock or a lichen curtain (the record's `cover`): it reads as its barrier until it opens, a screen of the barrier's
-##            rocks across the gap (hang_rock_screen()) whose halves part when the door opens, as package 4's growth screen; the run
-##            closes on it (a hidden door of growth keeps that screen, GrowthDoorway).
+##   door     a door: its leaf is its WayObject's (FIX.794), the run closing on it as before;
+##   hidden   a hidden door of rock or a lichen curtain (the record's `cover`): it reads as its barrier until found, its cover the
+##            WayObject's (FIX.794); the run closes on it.
 ##   arch     a doorway the room's words stand on the side (an archway, a portcullis: doorway_on()): the doorway is the opening, so
 ##            nothing more is built and the run closes in to it as to a gate's posts; in a barrier of growth the archway itself is
 ##            grown of the barrier's green (the bake's arch kind "growth", the archway prop's look "growth": the user, 2026-10-25, at 4590);
@@ -180,7 +179,7 @@ static func _piece(piece: String, role: String, along: float, depth: float, tall
 ## The colour of a gate's and its posts' timber (RoomDoors.GATE_TIMBER).
 const TIMBER := RoomDoors.GATE_TIMBER
 
-## A made piece's mesh ("post": one unit tall, 0.26 thick, standing on the origin; "gate": FenceDoors.gate_mesh(), hinged at its
+## A made piece's mesh ("post": one unit tall, 0.26 thick, standing on the origin; "gate": WayObject.gate_mesh(), hinged at its
 ## origin and reaching along -X, `width` across), made once and shared, in the timber's material, so a batch draws it as a kit piece.
 static func made_mesh(piece: String, width: float = 2.8) -> Mesh:
 	var key: String = "barrier_opening:%s:%.1f" % [piece, width]
@@ -191,7 +190,7 @@ static func made_mesh(piece: String, width: float = 2.8) -> Mesh:
 		if piece == "post":
 			tool.append_from(BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.26, 1.0, 0.26)), Vector3(0.0, 0.5, 0.0)))
 		else:
-			tool.append_from(FenceDoors.gate_mesh(width, 1.2), 0, Transform3D.IDENTITY)
+			tool.append_from(WayObject.gate_mesh(width, 1.2), 0, Transform3D.IDENTITY)
 		tool.generate_normals()
 		return tool.commit())
 
@@ -275,93 +274,3 @@ static func plan_site(site: BorderSite) -> int:
 		stood += 1
 	node.free()
 	return stood
-
-## A hidden door of rock or a lichen curtain (RoomDoors.build_doorway(), the record's `cover` "rocks" or "curtain") reads as its barrier until it
-## opens (the user, 2026-10-25, on package 18's first round: no dark patch, no rocks lying about), as package 4's growth screen does
-## (GrowthDoorway.hang_screen_leaves()): in each half of the gap, from its jamb toward the middle and a little past it, three rocks of the
-## barrier's own (RoomBorders.ACCENTS "rocks"), as tall as its tallest, overlapping, leaning on each other; for a curtain lichen strands
-## hang over their faces from their tops. Each half one mesh, hung as a leaf ("DoorLeaf" on the +X jamb, "DoorLeafB" on the -X one,
-## RoomDoors.hang_leaf()), so DoorState parts them when the door opens and closes them again. Seeded by the edge: both rooms alike.
-const LICHEN := Color(0.46, 0.52, 0.34)
-## Half the gap the screen closes (the clear way's widest and its flanks: the run's rocks close in beyond it), how tall its rocks
-## stand, how wide and deep (FIX.492, the user at 15257 The Redhorn Pass, 2026-11-13: "You can see the room behind the rocks! Make
-## boulders higher and bigger ... more massive and the entrance like a small crevice between them"): over a man's head by far, as
-## massive as the bank's biggest, where knee-to-hip rocks of 1.5 to 2.5 let the room behind show over them.
-const SCREEN_HALF: float = 2.6
-const SCREEN_TALL := Vector2(3.4, 4.2)
-const SCREEN_WIDE := Vector2(1.8, 2.4)
-const SCREEN_DEPTH := Vector2(1.8, 2.4)
-## The crevice between the two halves, shut: half its width at the foot; the inner rocks lean toward it (CREVICE_LEAN), so their tops
-## close over a dark slit instead of a gap one sees through.
-const CREVICE_HALF: float = 0.18
-const CREVICE_LEAN: float = 0.12
-## The rocks of a half: the outer one by the jamb, the middle one, the inner one at the crevice (the tallest), and one behind them
-## beyond the side (out of the room), which closes the view between their shoulders.
-const SCREEN_ROCKS: int = 4
-## Each of those rocks' height, of the screen's tall.
-const SCREEN_SHARE: Array[float] = [0.85, 0.95, 1.0, 0.9]
-## The rocks a screen is never made of: a flat slab reads as a grey block, not a rockfall (the user's "flat grey block" at 15257).
-const SCREEN_NOT: Array[String] = ["rock_flat", "rock_slice", "rock_ledge", "cobble_b"]
-static func hang_rock_screen(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, cover: String) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = (view.edge_key(side) + ":rock-screen").hash()
-	var pieces: Array[String] = []
-	for piece: String in RoomBorders.ACCENTS["rocks"]["pieces"]:
-		if not piece in SCREEN_NOT:
-			pieces.append(piece)
-	var pool: Array[String] = NatureKit.present(pieces)
-	if pool.is_empty():
-		return
-	var lichen: StandardMaterial3D = MaterialLibrary.standard(LICHEN)
-	var strand := ShapeLibrary.make_cylinder(0.03, 0.09, 1.0, 5, 1)
-	var key: String = view.edge_key(side) + ":rock-screen"
-	for i: int in range(2):
-		var toward: float = -1.0 if i == 0 else 1.0
-		var jamb: float = -toward * SCREEN_HALF
-		# the half on the lowest ground under it, so no rock hangs where the ground falls along the side
-		var foot: float = INF
-		for t: float in [0.0, 0.5, 1.0]:
-			foot = minf(foot, RoomDoors.ground_at(view, holder, turn, Vector3(jamb + toward * SCREEN_HALF * 1.1 * t, 0.0, 0.0)))
-		var heap := ArrayMesh.new()
-		var tops: Array[Vector2] = []
-		for k: int in range(SCREEN_ROCKS):
-			var name: String = pool[rng.randi() % pool.size()]
-			var mesh: Mesh = NatureKit.mesh(name)
-			if mesh == null:
-				continue
-			var box: AABB = mesh.get_aabb()
-			var tall: float = rng.randf_range(SCREEN_TALL.x, SCREEN_TALL.y) * SCREEN_SHARE[k]
-			var wide: float = rng.randf_range(SCREEN_WIDE.x, SCREEN_WIDE.y)
-			var deep: float = rng.randf_range(SCREEN_DEPTH.x, SCREEN_DEPTH.y)
-			var stretch := Vector3(wide / maxf(box.size.x, 0.01), tall / maxf(box.size.y, 0.01), deep / maxf(box.size.z, 0.01))
-			# From the jamb toward the crevice: the outer rock's middle half its width in from the jamb, the inner rock's edge at the
-			# crevice, the middle one between them overlapping both; the one behind them over the middle, out beyond the side.
-			var middle: float = -toward * (CREVICE_HALF + wide * 0.5)
-			var outer: float = jamb + toward * wide * 0.5
-			var spots: Array[float] = [outer, lerpf(outer, middle, 0.5), middle, lerpf(outer, middle, 0.5)]
-			var along: float = spots[k] + rng.randf_range(-0.1, 0.1)
-			var out: float = deep * 0.55 if k == 3 else rng.randf_range(-0.25, 0.25)
-			var at := Vector3(along - jamb, -0.3, out)
-			var inward: float = CREVICE_LEAN * toward if k == 2 else rng.randf_range(-0.08, 0.08)
-			var lean := Basis(Vector3.BACK, -inward) * Basis(Vector3.RIGHT, rng.randf_range(-0.08, 0.08))
-			var shaded: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), RoomBorders.bank_tone(view, side, key, k))
-			RoomDoors.append_mesh(heap, mesh, Transform3D(lean * Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stretch), at)
-				* Transform3D(Basis(), -Vector3(box.get_center().x, box.position.y, box.get_center().z)), shaded)
-			tops.append(Vector2(at.x, tall - 0.35))
-		if cover == "curtain":
-			# lichen hanging from the rocks' tops over both faces, uneven, thick enough to read as an overgrown rockslide
-			for face: float in [-1.0, 1.0]:
-				for top: Vector2 in tops:
-					for n: int in range(rng.randi_range(3, 5)):
-						var length: float = top.y * rng.randf_range(0.45, 0.85)
-						var x: float = top.x + rng.randf_range(-0.6, 0.6)
-						var sway := Basis(Vector3.BACK, rng.randf_range(-0.12, 0.12))
-						RoomDoors.append_mesh(heap, strand, Transform3D(sway * Basis.from_scale(Vector3(rng.randf_range(0.9, 1.6), length,
-							rng.randf_range(0.9, 1.6))), Vector3(x, top.y - length * 0.5, face * rng.randf_range(0.55, 0.8))), lichen)
-		var leaf := MeshInstance3D.new()
-		leaf.name = "DoorLeaf" if i == 0 else "DoorLeafB"
-		leaf.mesh = heap
-		leaf.set_meta("made", "rock")
-		holder.add_child(leaf)
-		RoomDoors.hang_leaf(view, leaf, turn, Vector3.DOWN if i == 0 else Vector3.UP, Vector3(jamb, foot, 0.0), Vector3.ONE,
-			Transform3D.IDENTITY, RoomDoors.GROWTH_PART)

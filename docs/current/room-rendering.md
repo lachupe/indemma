@@ -21,7 +21,7 @@ how large is in [map-layout.md](map-layout.md); its floor and the ground under i
 | `src/runtime/rooms/sea_cliffs.gd` | `SeaCliffs`: a cliff top's open side onto the sea, a face of rock down into the water |
 | `src/runtime/rooms/room_doors.gd` | `RoomDoors`: doorways cut in a side and every kind of leaf hung in them; swing |
 | `src/runtime/rooms/door.gd` | `Door`: one leaf's hinge and swing state, kept on the leaf under the meta `door` |
-| `src/runtime/rooms/growth_doorway.gd` | `GrowthDoorway`: the tall flanks either side of a door through growth |
+| `src/runtime/rooms/way_looks/growth_look.gd` | `WayGrowthLook`: the tall flanks either side of a door through growth (WayObject's look) |
 | `src/runtime/features/door_state.gd` | `DoorState`: opens and shuts the leaves of the body's room from MUME's Room.Info |
 | `src/shared/map/map_presentation.gd` | `MapPresentation`: what bounds a side (`boundary()`), door families, `door_look()` for outdoor doors |
 | `src/runtime/rooms/cave_kit.gd`, `src/shared/map/cave_rule.gd` | `CaveKit`: the modular wall pieces in two families, natural rock and worked stone; `CaveRule` chooses |

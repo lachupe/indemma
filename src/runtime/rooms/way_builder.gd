@@ -35,6 +35,11 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 	if bool(anchor.get("drawn_here", false)):
 		var planned: Dictionary = anchor["ground_way"]
 		var points: PackedVector3Array = GroundWays.local_profile(catalogue.layout, view.id, planned)
+		# A side passage's upper room draws its landing alone: the stretch from its head down to the record's `landing_from` (a share of
+		# the way from its foot), what its storey opens (FIX.795 step 3, WayRules.passage_landing()). The profile runs from this end.
+		var from: float = float(anchor.get("landing_from", 0.0))
+		if from > 0.0 and points.size() > 2:
+			points = points.slice(0, int(floorf((1.0 - from) * (points.size() - 1))) + 1)
 		# The way's points are world units off the rectangle's middle (GroundWays.local_points()): built at the land's scale
 		# (land_frame()), not in the Ground the room's rectangle stretches (the 101918 ladder to 101929 drawn 1.77 short of its
 		# rim and 2.4 over the land, 2026-10-19).

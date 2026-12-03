@@ -67,28 +67,9 @@ STONE_GATE = ("wall", "ruin")                # ... whose posts are square stones
 BUILT_WALLS = ("front",)                     # the only families a FRAMED entrance gets posts and a lintel in: a built wall (S4c C3; a low wall or hedge never)
 OPEN_GAP = ("wall", "ruin", "front")         # a gap in these keeps its low posts; anywhere else a gap is a break with a worn path (R1)
 HUNG_LEAVES = ("closed", "locked")                  # the leaves the client hangs in a door
-# FIX.512 (the user, 2026-11-14: "the door being still covered by the wall -- there is both wall and door"): the leaves of a secret that are a
-# piece of the wall itself (a slab flush with it, a cupboard, a hanging, a smooth rock face's inlay): only under these does a secret's kit wall
-# run whole; every other leaf hangs in the kit's doorway, the client covering it while Discovery mode has not shown it (FaceCover.secret_wall()).
-WALL_LEAVES = ("slab", "furniture", "cloth", "inlay", "rockdoor")
-# ... and the built doors (DoorLook.LEAVES): on the land a secret's course runs whole over anything else (a thicket in its hedge, a boulder in its
-# bank: the course's own stuff), but a built door hangs in a gap of it.
-DOOR_LEAVES = ("plank", "pair", "field_gate", "palisade_gate", "timber_gate", "iron_gate", "portcullis", "kit")
-
-
-def whole_of(secret, door, kit=True):
-    """Whether a secret way's wall runs whole over it (D4, FIX.512): through a kit wall only where its door's leaf is a piece of the wall
-    (WALL_LEAVES); on the land unless its leaf is a built door (DOOR_LEAVES)."""
-    leaf = str((door or {}).get("leaf") or "none")
-    return bool(secret) and (leaf in WALL_LEAVES if kit else leaf not in DOOR_LEAVES)
-
-
-def runs_whole(rec):
-    """Whether side record `rec`'s wall or course runs whole over its way: a kit way's `whole` (side_kits.way_through(): whole_of()), else a
-    land secret's."""
-    if "whole" in rec:
-        return bool(rec["whole"])
-    return bool(rec.get("secret")) or (rec.get("entrance") or {}).get("state") == "secret"
+# FIX.793 S3 (the user, 2026-12-02: "The cover of the secret should go away as soon as its discovered"): no wall or course runs whole over a
+# secret way any more (whole_of(), runs_whole(), WALL_LEAVES, DOOR_LEAVES deleted). The bake keeps every way's window open like any door; the
+# game's one drawer (WayObject, FIX.794) draws the cover in it until found, then the leaf, from the way's side row.
 FIELD_GATE_H = 1.4                           # a field gate's posts
 PALISADE = "palisade"                        # a gate in a palisade hangs on log posts taller than the palisade's stakes
 PALISADE_POST_H = 3.0
@@ -102,8 +83,6 @@ def lay_enclosure(sp, g, rng, rec):
         return []           # an arch standing free between two open squares (side_compose: `free`, MAPEDIT.807): no run either side
     kind = enc["kind"] if enc["kind"] in sp.SPEC else sp.DEFAULT_KIND
     ent = rec["entrance"]
-    if runs_whole(rec):
-        return sp.lay_course(g, rng, kind, 0.0, g.L, "enclosure")
     uc, w = sp.entrance_gap(g, rec)
     a, b = max(0.0, uc - w / 2.0), min(g.L, uc + w / 2.0)
     flank = enc.get("flank")
@@ -227,7 +206,7 @@ def entrance_look(door, ent, family, flank=None, kind="", secret=False):
     out = {"frame": frame, "leaf": leaf, "material": material, "leaf_size": fitted(opening) if leaf != "none" and state != "secret" else []}
     if opening:
         out["opening"] = opening
-    if state == "secret" and (whole_of(True, door, False) or (door or {}).get("found_leaf")):     # FIX.512: a built door's own found leaf only
+    if state == "secret" and (door or {}).get("found_leaf"):     # FIX.512: a door's own found leaf only (DoorLook)
         found = (door or {}).get("found_leaf") or FOUND_OF.get(family, "stonedoor")
         out.update(found_leaf=found, found_material=(door or {}).get("found_material") or FOUND_MATERIAL.get(found, "stone"))
     return out

@@ -697,7 +697,7 @@ func on_room_changed(_id: int, _mob: Dictionary) -> void:
 		refresh()
 
 func on_room_updated(_id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
-	if has_followers() and ("labels" in changed or "riding" in changed or "driving" in changed or "position" in changed):
+	if has_followers() and ("labels" in changed or RoomChars.mount_changed(changed)):
 		refresh()
 
 func has_followers() -> bool:

@@ -38,9 +38,13 @@ tests/test_side_takers.py style contract tests; a side_pieces dry run (report) b
 
 ## Handoff / resume
 
-Updated: 2026-12-02
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: read under_mouth()/face_spans() and measure how many of the 266 the mouth's laid land covers within ACROSS.
-Blockers / unverified: whether the mouth's land reaching the line closes it in play (a lip may be walkable).
+Updated: 2026-12-03 (Cities, fix/walls-s4-793)
+Commit: fix/walls-s4-793 (with FIX.793 S4a)
+Implemented: side_small.mouth_hold(): a side held "mouth" carries the spans the mouth's laid land stands on (mouth_spans(), the face's
+footprint or the closed side's), proven by holds_cover() (SPAN_HOLDERS gains "mouth": unproven_holds() fails one left open); where the land
+leaves more than GAP_MOST open the side is laid as its course past the spans (the `trimmed` path of E21 rule 2, one path for both). A cave
+way's own face drawn as the knob is held "knob" (the rock is that way; no footprint to prove).
+Validation: side trial on the S3 edges: held "mouth" 160 -> 115, the rest laid as their course past the mouth; T0-T10 0; tests MouthHold in
+tests/test_side_small.py.
+Next action: none (lands with S4a).
+Blockers / unverified: whether a lip the land lays on the line is walkable in play (the census reads it closed).

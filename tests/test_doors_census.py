@@ -43,29 +43,6 @@ class Rule(unittest.TestCase):
         self.assertEqual(dc.classify("1:west", exit_(), dict(EDGE, kind="closed"), {"leaf": "kit"})[0], "a_not_a_way")
         self.assertEqual(dc.classify("1:west", exit_(to="9"), dict(EDGE, kind="closed"), {"leaf": "kit"})[0], "", "a far way is the arrows'")
 
-    def test_a_door_on_a_wall_laid_whole(self):
-        # FIX.512 (the user, 2026-11-14: "there is both wall and door"): over a kit wall laid whole only a piece of the wall may hang; over a land
-        # course laid whole only the course's own stuff, never a built door.
-        self.assertEqual(dc.hung_on_whole({"leaf": "kit"}, True), ["kit"])
-        self.assertEqual(dc.hung_on_whole({"leaf": "boulder"}, True), ["boulder"])
-        for leaf in ("slab", "furniture", "cloth", "inlay", "rockdoor", "none"):
-            self.assertEqual(dc.hung_on_whole({"leaf": leaf}, True), [], leaf)
-        self.assertEqual(dc.hung_on_whole({"leaf": "field_gate"}, False), ["field_gate"])
-        self.assertEqual(dc.hung_on_whole({"leaf": "thicket"}, False), [])
-
-    def test_the_census_and_the_bake_keep_one_list(self):
-        sys.path.insert(0, ROOT)
-        from bake import side_frame as fr
-        self.assertEqual(dc.WALL_LEAVES, set(fr.WALL_LEAVES))
-        self.assertEqual(dc.DOOR_LEAVES, set(fr.DOOR_LEAVES))
-        for leaf in fr.WALL_LEAVES:
-            self.assertFalse(fr.whole_of(False, {"leaf": leaf}), "no secret, no whole wall")
-            self.assertTrue(fr.whole_of(True, {"leaf": leaf}), leaf)
-        for leaf in fr.DOOR_LEAVES + ("boulder", "thicket", "none"):
-            self.assertFalse(fr.whole_of(True, {"leaf": leaf}), "a secret's kit wall has its doorway under %s" % leaf)
-        self.assertTrue(fr.whole_of(True, {"leaf": "thicket"}, kit=False))
-        self.assertFalse(fr.whole_of(True, {"leaf": "field_gate"}, kit=False))
-
     def test_an_exit_across_a_closed_edge(self):
         self.assertEqual(dc.classify("1:west", exit_(door=False), dict(EDGE, kind="closed"), None)[0], "c_exit_closed")
 

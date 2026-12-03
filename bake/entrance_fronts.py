@@ -157,7 +157,27 @@ def fit_of(piece, kind, recs=None, levels=1, box=None):
     return round(w * s, 2), round(d * s, 2), tall
 
 
-def fit_fronts(fronts, pieces, size_of, recs=None):
+def near_fit(piece, kind, front, recs=None, plates=None, folk_word=""):
+    """(width, depth, tall) units a house, hut or chapel piece is drawn at near its front (building_size.near_of(): 0.8 of its plot, its
+    storeys and its folk's door; FIX.797 slice 2), None for any other piece or one the catalogue does not size (fit_of() keeps its box). Pure."""
+    from bake import building_size
+    if kind not in ("house", "hut", "chapel"):
+        return None
+    rec = (records() if recs is None else recs).get(piece) or {}
+    if any(l in TOWER_LOOKS for l in ((rec.get("entrance") or {}).get("looks") or ())):
+        return None
+    facts = building_size.facts_of(piece, recs=recs) if recs is not None else building_size.facts_of(piece)
+    return building_size.near_of(facts, folk_word, building_size.plot_of(front, plates)) if facts else None
+
+
+def said_box(front):
+    """The box a person's hand stated for the front (its `hand` width and depth), None where it states none: a hand's size always wins
+    (MAPEDIT.623). No rule writes one any more (FIX.797 slice 2: house_spaces' shares were migrated out)."""
+    hand = front.get("hand") or {}
+    return (float(hand["width"]), float(hand["depth"])) if "width" in hand and "depth" in hand else None
+
+
+def fit_fronts(fronts, pieces, size_of, recs=None, plates=None, culture_of=None):
     """`fronts` (building_fronts.fronts_of()) with the footprint of each house, hut or chapel whose way has a piece (`pieces`, table()) cut to the piece's own
     fit inside the box the front stood in (size_of(): the hand's or its kind's), so the land the seat levels is exactly under the model the game draws there
     (PortalIcon.place_model() fits the model inside the row's width x depth, its front on the row's front: a row wider or deeper than the model left its
@@ -167,8 +187,11 @@ def fit_fronts(fronts, pieces, size_of, recs=None):
     for f in fronts:
         piece = pieces.get("%s:%s" % (f["room"], f["dir"])) if f.get("piece") in ("house", "hut", "chapel") and not f.get("only") else None
         if piece and f.get("look") not in TOWER_LOOKS:
-            fit = seat_size(fit_of(piece, f["piece"], recs, 1, size_of(f)))
+            near = None if said_box(f) else near_fit(piece, f["piece"], f, recs, plates, culture_of(f["key"]) if culture_of else "")
+            fit = seat_size(near or fit_of(piece, f["piece"], recs, 1, size_of(f)))
             f = dict(f, hand=dict(f.get("hand") or {}, width=fit[0], depth=fit[1]))
+            if near:
+                f["near_tall"] = near[2]
         out.append(f)
     return out
 
@@ -220,7 +243,7 @@ def table(edges, numbers, recs=None, root=ROOT, homes_of=None):
     return dict(sorted(out.items()))
 
 
-def extra_fronts(edges, taken, numbers, recs=None, root=ROOT, storeys=None, homes_of=None):
+def extra_fronts(edges, taken, numbers, recs=None, root=ROOT, storeys=None, homes_of=None, plates=None, culture_of=None):
     """The ways drawn as a model that building_fronts.fronts_of() leaves to the game: [{key, room, side, dir, piece, look, size, hand?, only}]
     one per (room, side) not in `taken` (those fronts and the cave mouths' ways), for the edge portals with an `entrance_model` look that has an
     installed piece, its box fitted to the piece's own bounds. Ways with a hand's `model` are none. `only`: no tower or house pick of the reading."""
@@ -235,10 +258,52 @@ def extra_fronts(edges, taken, numbers, recs=None, root=ROOT, storeys=None, home
         if not piece:                       # no installed piece of the look: the game's icon stands as it did, no row
             continue
         kind = KIND_OF_LOOK.get(look, "house")
-        front = {"key": "%s:%s" % (room, name), "room": room, "side": letters[name], "dir": name, "look": look, "only": True, "piece": kind,
-                 "size": seat_size(fit_of(piece, kind, recs, (storeys or {}).get(space, 1)))}
+        front = {"key": "%s:%s" % (room, name), "room": room, "side": letters[name], "dir": name, "look": look, "only": True, "piece": kind}
+        near = near_fit(piece, kind, front, recs, plates, culture_of(front["key"]) if culture_of else "")
+        front["size"] = seat_size(near or fit_of(piece, kind, recs, (storeys or {}).get(space, 1)))
+        if near:
+            front["near_tall"] = near[2]
         hand = bf.hand_of({"key": front["key"]}, p.get("hand_front"))
         if hand:
             front["hand"] = hand
         out.append(front)
     return out
+
+
+FRONT_PIECES = ("window", "door", "course")   # the pieces whose way the place's own front draws: a miniature's window (its rooms), a door in
+                                              # its wall (a legend's home, a house's), the land's course gate (DoorLook.PIECE_COURSE)
+
+
+def outside_none(found=None, hand=None):
+    """{space id} a hand or the found layer says draw nothing outside (`outside`: "none", or `display` "hidden"; SpaceEntries): Avallone
+    over the sea off the White Ship's deck."""
+    out = set()
+    for path in (found or os.path.join(ROOT, "data", "overlays", "found.json"), hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")):
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as handle:
+                for id, entry in (json.load(handle).get("spaces") or {}).items():
+                    if isinstance(entry, dict) and (entry.get("outside") == "none" or entry.get("display") == "hidden"):
+                        out.add(id)
+    return out
+
+
+def drawn_none(portal, outside):
+    """The reason (mouth_choice.WHY_NONE) nothing of the place stands at the way `portal`, "" where something does: a hand's outside none
+    (`outside`, outside_none()), a drawn gem that is its front (the gem fit kept: `gem` with no piece; GemStand.way_piece())."""
+    if str(portal.get("space") or "") in outside:
+        return "a hand's outside: none"
+    if portal.get("gem") and not portal.get("piece"):
+        return "a gem is its front"
+    return ""
+
+
+def drawn_word(key, _edge, portal, doc, outside):
+    """(word, why) of a way into a place that is no cave's mouth (fact wayin.drawn, mouth_choice.drawn_table()): none with drawn_none()'s
+    reason (a sunken ship's model stands under the water all the same); front where the place's own front draws it (its
+    building row in `doc`'s `buildings`, FRONT_PIECES, a legend's home); else model (the entrance piece, a hand's model, the place's icon)."""
+    why = drawn_none(portal, outside)
+    if why:
+        return "none", why
+    if key in (doc.get("buildings") or {}) or portal.get("piece") in FRONT_PIECES or portal.get("icon") == "legend_home":
+        return "front", ""
+    return "model", ""

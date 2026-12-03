@@ -108,6 +108,8 @@ var figure_camera := Camera3D.new()
 var figure: EntityView = null
 var figure_model: String = ""
 var _belt_count: int = 0
+## What the cells were last placed for (the doll's size and the belt's cells): place_cells() runs once per real change.
+var _placed_for: Array = []
 ## upright_angle()'s answers by picture, so that each is measured once.
 var _uprights: Dictionary = {}
 
@@ -140,10 +142,39 @@ func _ready() -> void:
 func attach(answering: Object, only_view: bool = false) -> void:
 	owner_window = answering
 	view_only = only_view or answering == null
+	# The figure itself takes a drop where it falls between the cells (FIX.820): only an answering doll.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if view_only else Control.MOUSE_FILTER_PASS
 	for found: Control in cells + [both_target]:
 		found.window = self if view_only else answering
 		if found != both_target:
 			found.role = "view" if view_only else "equipment"
+
+## The cell a drop on the figure, between the cells, goes to (FIX.820; the user, 2026-12-03: "to drag on it"): the
+## first cell the item is made for (the window's hints()) that is free, else the first it is made for; null where
+## nothing says (an unknown thing: the player drops it on a cell). Dragging the doll's own item onto it is no move.
+func figure_cell(data: Dictionary) -> Control:
+	if view_only or owner_window == null or not owner_window.has_method(&"hints") or str(data.get("role", "")) == "equipment":
+		return null
+	var made_for: Control = null
+	for found: Control in cells:
+		if not is_instance_valid(found) or not found.visible or not bool(owner_window.call(&"hints", found, data)):
+			continue
+		if found.item.is_empty():
+			return found
+		if made_for == null:
+			made_for = found
+	return made_for
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	var found: Control = figure_cell(data)
+	return found != null and bool(owner_window.call(&"can_drop", found, data))
+
+func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	var found: Control = figure_cell(data) if data is Dictionary else null
+	if found != null:
+		owner_window.call(&"drop", found, data)
 
 # -- The figure -------------------------------------------------------------------------------------
 
@@ -279,7 +310,13 @@ func centre_of(found: Control) -> Vector2:
 			return spec[2]
 	return Vector2.ZERO
 
+## Places the cells, the figure and the both-Hands target for the doll's size; nothing again for the same size and
+## belt (FIX.818: each placing queues a redraw and a minimum update per cell, which multiplied a layout loop).
 func place_cells() -> void:
+	var placing: Array = [size, custom_minimum_size, _belt_count]
+	if placing == _placed_for:
+		return
+	_placed_for = placing
 	var scale: float = design_scale()
 	figure_frame.position = to_doll(FIGURE_RECT.position)
 	figure_frame.size = FIGURE_RECT.size * scale

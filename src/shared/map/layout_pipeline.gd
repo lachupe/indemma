@@ -477,14 +477,14 @@ static func _lay_out(result: LayoutResult, opts: Options, ground: bool = false) 
 		push_warning("found.json, the rule's moves: %s; %s" % [moves["state"], moves["why"]])
 	layout.found_moves = {"detached": moves["detached"], "under": moves["under"]} if moves["state"] == "stored" else {}
 	result.moves = {"state": moves["state"], "why": moves["why"]}
-	# The answers of the placement searches (each space's fit beside its anchor, the way spots a space entered up or down
-	# is seated by) from found.json where it holds them for this map, these moves and every statement of the layers as it
+	# The answers of the placement searches (each space's fit beside its anchor; a way's spots are the way records', never
+	# stored here) from found.json where it holds them for this map, these moves and every statement of the layers as it
 	# was made with (FoundLayer.stored_placements(), R.4 landing 6); else the searches run, as before.
 	var placed: Dictionary = FoundLayer.stored_placements(overlay, moves, opts.live_edits, FoundLayer.bound_land(opts.found_land, catalogue) if not opts.found_land.is_empty() else {}) if opts.use_found and opts.hand_spaces and not opts.search_placements \
 		else {"state": "computed", "why": "found.json not read", "warn": false}
 	if bool(placed.get("warn", false)) and not bool(moves.get("warn", false)) and not bool(rules.found_state.get("warn", false)):
 		push_warning("found.json, the placements: %s; %s" % [placed["state"], placed["why"]])
-	layout.found_placed = {"fits": placed["fits"], "seats": placed["seats"]} if placed["state"] == "stored" else {}
+	layout.found_placed = {"fits": placed["fits"]} if placed["state"] == "stored" else {}
 	result.placed = {"state": placed["state"], "why": placed["why"]}
 	if opts.hand_spaces:
 		layout.apply_spaces(overlay.spaces(), rules, overlay.room_positions())

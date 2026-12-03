@@ -32,6 +32,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
+from bake import way_records
 from bake import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals, lexicon
 from bake.side_hand import MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
@@ -52,7 +53,6 @@ WAVE = (8.0, 20.0)            # ... over 8-20 units
 SWELL = 40.0
 ENTRANCE_RUN_LEAST = 3.0      # T8: the enclosure runs at least this far each side of the entrance, or to the corner
 JOIN_UNITS = 6.0              # D6: an enclosure runs on into the closed course beside it by this many units
-ALONG_MOST = 2.5              # the entrance's centre moves at most this far off the side's middle
 PLATE_TERRAINS = ("CITY", "BUILDING", "INDOORS", "TUNNEL", "CAVERN")
 WATER = cb.WET_TERRAINS
 SEED_NAMES = {"gate": 3.0, "gateway": 3.2}
@@ -102,6 +102,10 @@ BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")           # only w
 FIELD_WALL = "drystone_wall"                                              # a kit's stone side between rooms of the open land (S3.3 Q2)
 FIELD_BUILT = ("drystone_wall", "ruined_wall")                          # ... and the fields' own stone walls (the user, 2026-11-05 overrides D4 for fields)
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}                  # where a field's side meets a forest across it: trees and undergrowth, not a wall
+HAND_BY, HAND_MOVED = "hand", "hand_moved"      # why's word for a hand line's kind laid as it says, or its family's stand-in (a face with no step: Fable's call C)
+HAND_UNLAID = "hand_unlaid"                      # a side's reason where no kind of the hand line's family fits: nothing laid, listed (side_hand.fates())
+NO_STEP = "no step yet"                          # a record's `moved`: a hand face kind where the floors do not step, its family's kind until the land owes the step (FIX.798)
+UNFIT = "unfit"                                  # a record's `moved`: the hand's kind does not fit the side's band, its family's nearest that does
 FACE_KINDS = ("cliff_face", "earth_bank", "ledge")                      # S4 B1: kinds whose closing element is the land's step (a face, a shelf):
 FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}   # on land with no face, an enclosure's kind of their family
 SECONDARY_ONLY = ("lone_tree",)                                          # §4: a secondary anywhere wooded, never a course by itself
@@ -173,12 +177,29 @@ CLOSURE_HINT = {"hedge": "hedgerow", "fence": "fence", "rock": "crag", "stone": 
 TOWN_EDGE_KINDS = {"hedge": ("hedge", "hedgerow"), "fence": ("hedge", "fence"), "low_wall": ("stone", "drystone_wall")}    # S4c C5: a town's stated edge on
                                                                                          # the closure it restyles (MapPresentation.side_style()) -> the bake's kind; a town_wall is the city's
 TOWN_CLOSURE_KINDS = {"hedge": "hedgerow", "fence": "fence"}                             # ... and an open street's outer side the edge bake closes with a hedge or fence
-ENTRANCES = {                                                              # way_kind -> (type, width, state)
-    "door": ("doorway", 1.4, "closed"), "gate": ("gate", 3.0, "closed"), "gateway": ("gateway", 3.2, "none"), "arch": ("archway", 2.8, "none"),
-    "portal": ("portal", 2.4, "closed"), "hidden": ("secret", 1.4, "secret"), "gap": ("gap", 2.6, "none"), "cleft": ("cleft", 2.2, "none"),
-    "stile": ("stile", 1.0, "none"), "ford": ("ford", 3.0, "none"), "open": ("gap", 2.6, "none"),
+# way_kind -> (type, state). The way's WIDTH is not here: it is its window's (FIX.793 S3: the edge step's side rows, WaySides; read from
+# world["way_sides"], set by land_world()), the one size the game's drawer hangs the leaf in.
+ENTRANCES = {
+    "door": ("doorway", "closed"), "gate": ("gate", "closed"), "gateway": ("gateway", "none"), "arch": ("archway", "none"),
+    "portal": ("portal", "closed"), "hidden": ("secret", "secret"), "gap": ("gap", "none"), "cleft": ("cleft", "none"),
+    "stile": ("stile", "none"), "ford": ("ford", "none"), "open": ("gap", "none"),
 }
-ENTRANCE_DEFAULT = ("gap", 2.6, "none")
+ENTRANCE_DEFAULT = ("gap", "none")
+
+
+class NoWindow(ValueError):
+    """FIX.793 S3: a way the side plan opens has no window in the edge table's side rows (WaySides): the plan does not guess a width."""
+
+
+def window_for(world, e, rid):
+    """The window of way `e` on the face of room `rid` (bake/way_records.py window_of() on the edge step's row: the table's key, `edge` for a
+    one-face way); NoWindow where there is none."""
+    key = e.get("edge") or e["key"]
+    row = (world.get("way_sides") or {}).get(key)
+    window = way_records.window_of(row, rid) if row else None
+    if not window:
+        raise NoWindow("FIX.793 S3: way %s has no window on the face of %s in the edge table's side rows (bake the edges again: WaySides)" % (key, rid))
+    return window
 # The user's entrance rules (2026-11-08, storage-notes ENTRANCE-RULES-2026-11-08.md; entrance_rule()):
 #   R1  a way through a hedge, a fence or into a wood is a break in the course, nothing built (a door's leaf gets field-gate posts; side_frame); a field
 #       gate (posts in the course) or a stile only where the way's words name one (the door's names, the side's sentences)
@@ -467,8 +488,11 @@ def candidates(world, e, touch=(), drop=None):
     """{kind: weight} for a closed edge, the design's order: words, the stated closure, then terrain pair (or the rooms' landforms), drop.
     `drop`: the drop across the side, when the final land says it (on_flat(): none), else the floors'. Returns (weights, why)."""
     drop = drop_across(world, e) if drop is None else drop
-    if (hand := hand_of(world.get("hand_sides"), faces_of(world, e))) and (hand[0] not in FACE_KINDS or drop >= BANK_STEP):
-        return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}      # the user's line decides (MAPEDIT.902)
+    if hand := hand_of(world.get("hand_sides"), faces_of(world, e)):      # the user's line decides (MAPEDIT.902), never the words, the terrain or the run
+        if hand[0] not in FACE_KINDS or drop >= BANK_STEP or words_of(world, e)[0].get(hand[0], 0.0) > 0.0:      # a face the room's own words name stands, as theirs did (5555 N: "A sheer cliff, forming the northern bank")
+            return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}
+        stand = stand_ins(hand[0])[0]      # Fable's call C (2026-12-03): no paper face where the floors do not step; its family's kind until the land owes the step (FIX.798)
+        return defaultdict(float, {stand: 20.0}), {stand: HAND_MOVED}
     words, _ = words_of(world, e)
     terr = terrain_pair(world, e)
     forms = landform_pair(world, e) if drop >= LANDFORM_DROP else []      # FIX.546: a landform speaks only where the land steps across the side
@@ -551,6 +575,20 @@ def fits(kind, avail, drop, plate):
     return avail >= least
 
 
+def stand_ins(kind):
+    """The kinds that may stand for a hand line's `kind` (Fable's call C, 2026-12-03: "a stand-in is always the same family: rock for a cliff,
+    earth for a bank"): `kind` itself unless it is a face kind (FACE_KINDS: its step is the land's), then its family's other kinds (CATALOGUE),
+    the lowest first (the band's depth, then the catalogue's order); no tree canopy, building back or wet hand kind."""
+    fam = CATALOGUE[kind][0]
+    order = list(CATALOGUE)
+    others = sorted((k for k, row in CATALOGUE.items() if row[0] == fam and k != kind and k not in FACE_KINDS + SECONDARY_ONLY + STAND_IN_NEVER),
+                    key=lambda k: (CATALOGUE[k][1], order.index(k)))
+    return ([] if kind in FACE_KINDS else [kind]) + others
+
+
+STAND_IN_NEVER = ("canopy", "building_back", "rapids", "ice", "snow", "dune")     # kinds a hand line names, never one that stands for another
+
+
 def choose_fit(weights, avail, drop, plate, *seed, fallbacks=FALLBACKS):
     """The kind by weight among those that fit; when none fits, the first of `fallbacks` that does (never nothing). Returns (kind, fell back)."""
     ok = {k: v for k, v in weights.items() if k in CATALOGUE and fits(k, avail, drop, plate)}
@@ -580,7 +618,13 @@ def on_flat(world, e, rec, touch=()):
     def kind_of(*seed):
         return choose_fit(flat, avail, 0.0, plate, e["key"], "flat", *seed, fallbacks=hills)
 
-    if rec.get("blocker") in FACE_KINDS:
+    if rec.get("blocker") in FACE_KINDS and rec.get("by") == HAND_BY:      # a hand line keeps its family on the flat (Fable's call C): never the words' or a fallback
+        kind = next((k for k in stand_ins(rec["blocker"]) if fits(k, avail, 0.0, plate)), None)
+        if kind is None:
+            return {"reason": HAND_UNLAID}
+        fam, _, land, closing = CATALOGUE[kind]
+        rec.update(blocker=kind, family=fam, closing=closing, land=land and not plate, moved=NO_STEP, fallback=False, seed=seed_of(e["key"], kind))
+    elif rec.get("blocker") in FACE_KINDS:
         kind, back = kind_of("main")
         fam, _, land, closing = CATALOGUE[kind]
         rec.update(blocker=kind, family=fam, closing=closing, land=land and not plate, by="flat" if not back else "fallback", fallback=bool(back),
@@ -742,6 +786,27 @@ def kit_of(world, e):
     return None
 
 
+def hand_bordered(world, e):
+    """Whether edge `e` is a side the layout hand switched off (EdgeWay kind open "hand layer: border off", no exit) that a sides_hand line
+    names with a kind of the land (shore, reeds, a slope, rock: no built course): the line gets its record (Fable's call C, 2026-12-03: "a
+    sides_hand line always gets its record"; border-off against a built kind is the one contradiction, side_hand.fates() lists it)."""
+    if e.get("kind") != "open" or not str(e.get("kind_by") or "").startswith("hand") or e.get("exit_a") or e.get("exit_b"):
+        return False
+    hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if e.get("a") in world["rooms"] else None
+    return bool(hand) and hand[0] not in BUILT
+
+
+def hand_walled(world, e):
+    """Whether way `e` (an opening, a drawn or an open way, the exit on one face only: a one-way into the other room) crosses a face a sides_hand
+    line closes and whose room has no exit there (Fable's call D, 2026-12-03, river-1199-steep-slopes 1199 N under 1197's one-way south): the
+    face stands closed as the hand says (call A: a closed face with no exit of its own stays whole), the way keeps its record (FIX.833) and is
+    drawn as its marker (`over_wall`, side_pieces' header)."""
+    if e.get("kind") not in ("opening", "drawn", "open") or not (e.get("exit_a") or e.get("exit_b")) or not e.get("b"):
+        return False
+    shut = [(r, d) for r, d, x in ((e.get("a"), e.get("dir_a"), e.get("exit_a")), (e.get("b"), e.get("dir_b"), e.get("exit_b"))) if not x]
+    return any((r, d) in (world.get("hand_sides") or {}) for r, d in shut) and e.get("a") in world["rooms"]
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
@@ -756,6 +821,10 @@ def compose(world, edges):
     for e in edges:
         if e["key"] in sides:
             continue
+        if hand_bordered(world, e):       # Fable's call C: the layout hand's border-off takes the rules' closing away, never a sides_hand line's
+            e = dict(e, kind="closed")
+        elif hand_walled(world, e):       # Fable's call D (FIX.833): the hand closes a face with no exit of its own: the wall stands whole, the way is a marker
+            e = dict(e, kind="closed", through=False, over_wall=True)
         if e.get("kind") == "closed":
             if e.get("through") or fc.in_air(faces_of(world, e)):
                 reason(e, "through_way" if e.get("through") else "fall_air")
@@ -820,7 +889,7 @@ def compose(world, edges):
         for i, (s, forward) in enumerate(order):
             e = by_key[s["key"]]
             weights, why, avail, drop, plate = compose_closed(world, e, ctx)
-            named = {k for k, v in why.items() if v in ("words", "hand") and weights.get(k, 0) >= 5}
+            named = {k for k, v in why.items() if v in ("words", HAND_BY, HAND_MOVED) and weights.get(k, 0) >= 5}
             aloft = cn.platform_of(world, faces_of(world, e))     # a room up a tree: its side is the tree's canopy at the platform (S3.1)
             place = next((places[f] for f, _, _ in faces_of(world, e) if f in places), None)
             if place and place[1] == "place" and (hill_edge(world, e) or any(lexicon.separator().search(r.get("name") or "") or
@@ -835,8 +904,18 @@ def compose(world, edges):
             if rock == sh.OPEN or not aloft and e["key"] not in town and unstated(world, e, named):
                 reason(e, rock if rock == sh.OPEN else UNSTATED)         # Fable E1: nothing states a closure on this street's, bridge's or open tunnel's side (or a town side's words name nothing): nothing laid
                 continue
+            hand_kind = next((k for k in sorted(named) if why.get(k) in (HAND_BY, HAND_MOVED)), None)
+            moved = None
             if aloft:
                 kind, back, by, plate = cn.CANOPY, False, "aloft", False     # a tree room's leaves, a CITY talan's too (no plate: S4c C5)
+            elif hand_kind:         # the hand's line decides over a town's edge, a yard's course, a field wall and a place (side_hand: "above every word")
+                tries = [hand_kind] + [k for k in stand_ins(hand_kind) if k != hand_kind]      # the hand's kind (or its face's first stand-in), then its family
+                kind = next((k for k in tries if fits(k, avail, drop, plate)), None)      # Fable's call C: the hand's kind, else its own family's nearest that fits, never another family's
+                if kind is None:
+                    reason(e, HAND_UNLAID)
+                    continue
+                back, by = False, HAND_BY
+                moved = NO_STEP if why.get(hand_kind) == HAND_MOVED else UNFIT if kind != hand_kind else None
             elif e["key"] in town or rock in CATALOGUE:              # a town's outer edge: its stated hedge, fence or low wall, open to the sky (no plate, S4c C5); a town side's words' course (side_houses: its ruins)
                 kind, back, by, plate = town.get(e["key"]) or rock, False, "town_edge" if e["key"] in town else "words", False
             elif plate_course(world, e):         # a fenced or hedged yard between town plates: its course, open to the sky (FIX.440)
@@ -872,6 +951,10 @@ def compose(world, edges):
                    "fallback": bool(back), "run": rid, "i": i, "at": [lo, hi], "forward": bool(forward),
                    "depth": band_depth(world, e, avail),
                    "secondary": sec, "seed": seed_of(e["key"], kind)}
+            if moved:
+                rec["moved"] = moved        # a hand line laid as its family's kind, and why (side_hand.fates())
+            if e.get("over_wall"):
+                rec["over_wall"] = True     # call D: a way crosses this hand-closed face; it is drawn as its marker
             if e.get("coarse_why"):
                 rec["handed"] = e["coarse_why"]
             if e.get("void"):
@@ -1037,7 +1120,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         secret = bool((e.get("discovery") or {}).get("secret") or door.get("secret")) and not door.get("described")
         if wk == "hidden" and not secret:
             wk = "door"         # FIX.434: a door hidden from the other face only, laid on this face alone (side_portals.one_face()): a door here
-        etype, width, state = ENTRANCES.get(wk, ENTRANCE_DEFAULT)
+        etype, state = ENTRANCES.get(wk, ENTRANCE_DEFAULT)
+        width = float(window_for(world, e, rid)["width"])         # the window's (its folk's door, WaySides), the size the game hangs the leaf in
         if secret:
             state = "secret"
         elif "NEED_KEY" in flags:
@@ -1059,9 +1143,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if walled != "lay" and (bf.beyond(e, rid) or fc.between_drops(rid, side, drops)):      # or a platform's way between two drops (38005): nothing to run on to
             flank, free = None, True        # a building drawn as a model stands beyond the side (bake/building_fronts.py): the side is its front, no wall
                                             # runs either side of its way (the Dunland camp's hide hut 12858, the user 2026-11-16: "cut off the village like twice")
-        width = round(width * float(door.get("size", 1.0) or 1.0), 2) if wk in ("door", "hidden") else width
-        width = small.front_width(world, e, max(0.8, min(width, 3.2)), length)     # FIX.663: a miniature's front at the full room's width
-        jitter = 0.0 if e["kind"] == "drawn" or etype in ("ford",) + ARCH_TYPES or walled == "lay" else (unit(e["key"], "along") * 2 - 1) * max(0.0, min(ALONG_MOST, (length - width) / 2 - ENTRANCE_RUN_LEAST))
+        width = small.front_width(world, e, width, length)     # FIX.663: a miniature's front at the full room's width
+        # FIX.793 S3: the opening stands at the window, the side's middle where the game's ways leave the room (RectIndex.door_local(), which
+        # the walker walks through too); no shift of its own along the side (the old `jitter`), or the leaf would hang beside the gap.
+        jitter = 0.0
         mx, my = (p[0] + q[0]) / 2.0 * CELL, (p[1] + q[1]) / 2.0 * CELL
         ax, ay = (0.0, 1.0) if side in ("east", "west") else (1.0, 0.0)             # along the side, from p toward q
         at = [round(mx + ax * jitter, 3), round(my + ay * jitter, 3)]
@@ -1095,7 +1180,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                                               "run": {"left": left, "right": right, "to_corner": not free}, "joins": joins},
                "frame": frame, "entrance": {"type": etype, "width": width, "at": at, "along": round(jitter, 3), "profile": profile, "state": state,
                             "ornament": orn[0] if orn else "", "faces": face},
-               "secret": secret, "whole": fr.whole_of(secret, door, kit=False), "plate": plate_pair(world, e)}
+               "secret": secret, "plate": plate_pair(world, e)}
         if flank:
             rec["enclosure"]["flank"] = flank
         if e.get("through"):
@@ -1170,6 +1255,7 @@ def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
     `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
     from bake.spaces import land_floors
     world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
+    world["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows, WaySides): plan_openings() opens them
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)       # where the table's rooms stand, frames included (side_city.stacked_town())
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)      # the towns'' stated edges: their course (town_courses(), S4c C5)
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)

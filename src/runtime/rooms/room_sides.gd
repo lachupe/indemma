@@ -241,7 +241,6 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	# a wall; a door its words call a gate in a fence or hedge side stands in that band as a wooden gate
 	# (RoomHedges.build_gate()), not in an arch.
 	var style: Dictionary = RoomBands.side_style(view, side, kind) if kind in ["stone", "hedge"] else {}
-	var gate: bool = (baked or builds) and door and opening and kind == "hedge" and RoomBands.open_country(view, side) and (home == "garden" or (str(RoomDoors.door_of(view, side).get("leaf", "")) in ["field_gate", "palisade_gate"] if baked else bool(style.get("gate", false))))   # a baked side: the bake's leaf, not the words
 	if str(style.get("kind", "")) == "ruin_wall" and kind == "stone" and not door and not face and RoomBands.open_country(view, side):
 		kind = "rock"
 	# A wall top's parapet (FIX.71) and a town's low garden wall (FIX.57's rest): a row of low pieces from corner to corner
@@ -261,7 +260,6 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	# A door that is a piece of the wall, a bookcase or a tapestry stands in a plain gap in rock or dressed stone,
 	# with no arch round it (build_doorway()): the wall reads unbroken while it is shut. Not in a cave's mouth,
 	# which is the hole in the rock whatever hangs in it.
-	var wall_kind: String = family if kit else ""
 	var plain: bool = door and opening and str(RoomDoors.door_of(view, side).get("leaf", "")) in ["slab", "furniture", "cloth"] \
 		and not (side < view.mouth_sides.size() and view.mouth_sides[side])
 	# Both rooms sharing an edge build the same back-to-back pair, and the window hides one
@@ -366,16 +364,8 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 	clock = BuildClock.lap(&"side.face", clock)
 	if opening and not door and side < view.climb_sides.size() and view.climb_sides[side] and not view.aloft and not view.bridge:
 		RoomExits.build_scramble(view, surface, side, plane, lift)
-	var at: Vector3 = plane + (Vector3(0, 0, slot) if side % 2 == 0 else Vector3(slot, 0, 0))
-	if opening and door and gate:
-		RoomHedges.build_gate(view, shell, side, at, baked, framed.y)
-	elif opening and door and not stated_open(view, side) and framed.y != 0.0 and not CaveSecretFaces.hidden_in_shell(view, side):   # (0: a way-in model's side, its own leaf)
-		var walled: String = DoorArch.hold(view, surface, side, at) if baked else ""   # a kit wall the bake draws: its doorway held for the leaf (S3.3 C)
-		var arched: bool = (kit or not walled.is_empty()) and surface.has_node("DoorArch")
-		if (natural or baked) and not arched:   # a door in a bank of rock or a hedge stands on the ground drawn at its place (door_seat(), TODO FIX.82)
-			at.y += door_seat(view, side, at, lift)
-		RoomDoors.build_doorway(view, shell, surface, side, at, arched, free_door and natural, walled if not walled.is_empty() else wall_kind, baked, framed.y); InsideOnly.tag_leaves(view, side)
-	FaceCover.model_cover(view, shell, side, plane); RoomArches.stand(view, view.room_build.catalogue if view.room_build != null else null, surface, side, plane, lift, opening, door); PlaceFronts.stand(view, view.room_build.catalogue if view.room_build != null else null, surface, side, plane, lift)   # an arch the words name on an open way (FEAT.144 T10); what a place with no model shows at its way in (T14)
+	# A door's leaf and a secret's cover on this side are its WayObject's (FIX.794), hung with the room (WayObject.hang_all()).
+	RoomArches.stand(view, view.room_build.catalogue if view.room_build != null else null, surface, side, plane, lift, opening, door); PlaceFronts.stand(view, view.room_build.catalogue if view.room_build != null else null, surface, side, plane, lift)   # an arch the words name on an open way (FEAT.144 T10); what a place with no model shows at its way in (T14)
 	BuildClock.lap(&"side.doorway", clock)
 
 ## Whether a hand states a hidden door's side open (`boundaries`: "none" on it, for this room): no leaf hangs there and no
@@ -408,7 +398,7 @@ static func side_top(view: MapRoomView, side: int, roof: bool) -> float:
 ## RoomGroundFrame.ground_side()) -- where the window shows the copy the room across built (EdgeLayer.owns_side(), ARCH.15): 10-17 % of a
 ## window's room nodes were such copies, built and hidden. The shell and the wall group stay, empty, so that the side keeps its place in
 ## the per-side lists; what the window's passes read of the side afterwards is kept first (`freed_sides`: side_top(),
-## RoomDoors.door_middle()). Every pass of the room's own build has read it by then (build_corner_masses() the hips, SoilSkirt the
+## WayObject.middle_of()). Every pass of the room's own build has read it by then (build_corner_masses() the hips, SoilSkirt the
 ## faces, RoomMaterials, raise_walls(), PropWallArt): it is freed from the window, after the build. Not a long side's pieces (each is
 ## shown against the room across it), nor a side whose bands are still to be laid (RoomPlans). Whether it was freed now.
 static func free_side(view: MapRoomView, side: int) -> bool:
@@ -416,7 +406,7 @@ static func free_side(view: MapRoomView, side: int) -> bool:
 			or not (view.long_sides[side] as Array).is_empty():
 		return false
 	var group: Node3D = view.wall_groups[side]
-	view.freed_sides[side] = {"top": side_top(view, side, false), "roof": side_top(view, side, true), "door": RoomDoors.door_middle(view, side)}
+	view.freed_sides[side] = {"top": side_top(view, side, false), "roof": side_top(view, side, true), "door": WayObject.middle_of(view, side)}
 	var holders: Array[Node3D] = [view.wall_shells[side], group]
 	var twin: Node3D = view.ground_twins.get(group.get_instance_id())
 	if twin != null and is_instance_valid(twin):
@@ -834,32 +824,6 @@ static func plain_of(piece: MeshInstance3D) -> Mesh:
 	if plain == null or plain == piece.mesh or CaveKit.kit_of(plain) != kit:
 		return null
 	return plain
-
-## How far off the room's floor a door in a natural side -- a bank of boulders, a hedge: no wall, no arch -- stands
-## (build_side()), `at` its place on the side and `lift` its shell's: on the lowest ground drawn under the whole footprint of its
-## leaf (RoomDoors.BOULDER_WIDTH along the side, BOULDER_DEPTH across it, corners and all), this room's and past the side's line
-## the room's across or the land (RoomGroundFrame.foot_ground(): the land as drawn, GroundHeight.at(), the function ring 0 of the
-## land is laid on and LandHeight.drawn_at() reads; R.3 P3's lower-ground rule), as the stones of its bank do. Its frame, its
-## leaf and its label hang from that (RoomDoors.build_doorway() lays them out from `at`; a boulder stands no higher). It hung at
-## the floor's own height, as a door in a wall on a level floor does: the boulder closing the way north of the Redhorn Pass
-## (15257, "looserocks") stood 1.5 over the ground there, which falls 1.5 from the room's middle to that side -- "boulders
-## floating in the air" (the user, 2026-10-05, MAPEDIT.10). Read 1.3 along and 0.65 across, less than the leaf's 3.0 by 2.2, with
-## the boulder then stood on the ground under its middle again, it hung 0.35 over the low corner where the ground falls steeply
-## past the line (FIX.255). 0 on a level floor. Both rooms of the
-## side read the same ground under the same place, so their two copies stand alike.
-static func door_seat(view: MapRoomView, side: int, at: Vector3, lift: float) -> float:
-	if not RoomGroundFrame.shaped_ground(view):
-		return 0.0
-	var normal: Vector3 = view.normals[side]
-	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var middle := Vector3(at.x, 0.0, at.z)
-	var lowest: float = INF
-	var reach := Vector2(RoomDoors.BOULDER_WIDTH, RoomDoors.BOULDER_DEPTH) * 0.5
-	for along: float in [-1.0, 0.0, 1.0]:
-		for across: float in [-1.0, 0.0, 1.0]:
-			lowest = minf(lowest, RoomGroundFrame.foot_ground(view, middle + tangent * along * reach.x + normal * across * reach.y))
-	var ground: float = lowest - lift
-	return ground if absf(ground) > 0.02 else 0.0
 
 ## Whether a side's door is a free door (build_side()): on open ground, leading elsewhere than into the room across,
 ## with no building beside it, built as a doorway in a short piece of wall or bank at a slot along the side.

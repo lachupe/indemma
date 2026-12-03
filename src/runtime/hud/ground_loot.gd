@@ -115,9 +115,9 @@ func take(word: String, context: Dictionary = {}) -> bool:
 		var row: Variant = context.get("loot", {})
 		var guess: String = str((row as Dictionary).get("word", "")) if row is Dictionary else ""
 		if propose.is_valid():
-			propose.call("get " + guess if not guess.is_empty() else "get ")
+			propose.call(SubjectVerbs.pick_up(guess))
 		return false
-	return send_get(target)
+	return send_get(SubjectVerbs.pick_up(target))
 
 func take_row(row: Dictionary) -> bool:
 	# A fixture (a board, a mailbox, a fountain, a chest too heavy to take) is looked at, not taken (FIX.349).
@@ -133,11 +133,12 @@ func examine_row(row: Dictionary) -> bool:
 	return ctx != null and not word.is_empty() and ctx.commands.send_to_mume("examine " + word)
 
 func take_everything() -> bool:
-	return send_get("all")
+	return send_get(SubjectVerbs.pick_up_all())
 
-## `get <target>`, asked of the action model, through the one sender; then a quiet look after it.
-func send_get(target: String) -> bool:
-	if ctx == null or not ctx.commands.press(&"get") or not ctx.commands.send_to_mume("get " + target):
+## A take off the floor (SubjectVerbs.pick_up()), asked of the action model, through the one sender; then a quiet look
+## after it.
+func send_get(command: String) -> bool:
+	if ctx == null or not ctx.commands.press(&"get") or not ctx.commands.send_to_mume(command):
 		return false
 	_look_in = LOOK_AFTER
 	return true

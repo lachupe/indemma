@@ -49,7 +49,7 @@ func _initialize() -> void:
 		var icon: PortalIcon = made.icon
 		if icon != null and icon.has_meta("inset"):
 			insets.append({"space": str(id), "from": str(layout.front_way(id).get("room", "")), "dir": str(layout.front_way(id).get("dir", "")),
-				"icon": icon.kind, "back": snappedf(float(icon.get_meta("inset")), 0.01), "leaf": inset_leaf(icon), "way": "main"})
+				"icon": icon.kind, "back": snappedf(float(icon.get_meta("inset")), 0.01), "way": "main"})
 		if icon != null and not icon.pieces.is_empty() and ModelFooting.applies(made):
 			seen += 1
 			var box: AABB = ModelFooting.bounds(icon)
@@ -78,7 +78,7 @@ func _initialize() -> void:
 			doors_seen += 1
 			if door.icon != null and door.icon.has_meta("inset"):
 				insets.append({"space": str(layout.side_portal(room, side).get("space", "")), "from": room, "dir": MapPresentation.SIDES[side],
-					"icon": door.icon.kind, "back": snappedf(float(door.icon.get_meta("inset")), 0.01), "leaf": inset_leaf(door.icon), "way": "side"})
+					"icon": door.icon.kind, "back": snappedf(float(door.icon.get_meta("inset")), 0.01), "way": "side"})
 			door.free()
 	listed.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["bottom"]) - float(a["low"]) > float(b["bottom"]) - float(b["low"]))
 	var file: FileAccess = FileAccess.open(out, FileAccess.WRITE)
@@ -92,13 +92,5 @@ func _initialize() -> void:
 	print("entrance_seating: set into a rock wall (insets): %d of %d main-way models, %d of %d side doors" % [mains, seen,
 		insets.size() - mains, doors_seen])
 	for row: Dictionary in insets:
-		print("  inset %-44s from %-7s %-5s %-5s back %.2f leaf %s" % [row["space"], row["from"], row["dir"], row["icon"], row["back"], row["leaf"]])
+		print("  inset %-44s from %-7s %-5s %-5s back %.2f" % [row["space"], row["from"], row["dir"], row["icon"], row["back"]])
 	quit(0)
-
-## The leaf an inset holds, by its pieces (PortalIcon.inset_leaf()): "roots", "stone", "timber" or "" for the dark.
-static func inset_leaf(icon: PortalIcon) -> String:
-	var leaves: int = 0
-	for piece: MeshInstance3D in icon.pieces:
-		if str(piece.get_meta("label", "")) == "DoorLeaf":
-			leaves += 1
-	return "" if leaves == 0 else ("roots" if leaves > 8 else ("timber" if leaves > 1 else "stone"))
