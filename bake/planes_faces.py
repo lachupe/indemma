@@ -766,11 +766,12 @@ def opening_sides(C):
     return out
 
 
-def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before):
+def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before, decked=()):
     """The openings of the portals' doors in a window (the user, 2026-10-21: "Doors beat side facts"): for every way of opening_sides() on a
     compass side of a room of the world's storey 0 (a portal's door in a face, DOOR_ICONS; a building's front, its pad), a box round its door (surface_bake.door_point(): on the side's line,
     at the footprint's middle along it) DOOR_OPEN_HALF either way along the side, from DOOR_OPEN_IN inside the side to the footprint's middle (DOOR_OPEN_OUT at least) past
-    it, fading out over DOOR_OPEN_FADE. Returns (weight 0..1, target: the door's floor, the records). One rule:
+    it, fading out over DOOR_OPEN_FADE; no building's front of a room in `decked` (its floor a deck). Returns (weight 0..1, target: the
+    door's floor, the records). One rule:
     in an opening no side fact's strip, catalogue wall or footprint hold stands; the facts keep the rest of their side."""
     w = np.zeros(ex_c.shape)
     t = np.full(ex_c.shape, np.inf)
@@ -780,6 +781,11 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before)
         if rid not in rooms or rid not in planes or any(len(c) > 2 and int(c[2]) != 0 for c in e.get("cells") or []):
             continue
         front = e.get("icon") in bf.PIECES
+        if front and rid in decked:
+            # a front off a room whose floor is a deck (a bridge's, a dock's or a pier's: `decked`) is the seat's own (building_fronts: a gap
+            # past a bridge's line, a dock's deck_plate()); the land past its side is the water's bank, not a pad (118836 E's house off its
+            # bridge stood 1.6 under the land the pad raised before it, entrances_smoke)
+            continue
         half = max(DOOR_OPEN_HALF, bf.SIZES[e["icon"]][0] / 2.0 + bf.SIDE_PAD) if front else DOOR_OPEN_HALF
         r = rooms[rid]
         dx, dy = surface_cuts.door_point(C, r, letter)

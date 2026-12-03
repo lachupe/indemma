@@ -28,12 +28,13 @@ def context(entrances, gem_sides=()):
     return types.SimpleNamespace(entrances=entrances, portal_sides={}, gem_sides=set(gem_sides))
 
 
-def opening(C, land):
+def opening(C, land, decked=()):
     """door_openings() over a window of cells 8..14 (8 points a cell) round room 1, the cell x 10..11, y 10..11."""
     xs = np.arange(8.0, 14.0, 1.0 / 8)
     ex_c, ny_c = np.meshgrid(xs, xs)
     rooms = {"1": {"id": "1", "cx": 10.5, "cy": 10.5, "w": 16.0, "h": 16.0}}
-    return pf.door_openings(C, rooms, {"1": (FLOOR, 0.0, 0.0)}, None, {"1"}, ex_c, ny_c, np.full(ex_c.shape, -1), np.full(ex_c.shape, land)), ex_c, ny_c
+    return pf.door_openings(C, rooms, {"1": (FLOOR, 0.0, 0.0)}, None, {"1"}, ex_c, ny_c, np.full(ex_c.shape, -1), np.full(ex_c.shape, land),
+                            decked), ex_c, ny_c
 
 
 class Sides(unittest.TestCase):
@@ -60,6 +61,13 @@ class Pad(unittest.TestCase):
             self.assertTrue(np.all(w[at] == 1.0), land)
             self.assertTrue(np.allclose(t[at], FLOOR + 0.05), land)
             self.assertEqual(recs[0]["front"], "hut")
+
+    def test_a_front_off_a_deck_is_the_seats_own(self):
+        """A bridge's, a dock's or a pier's front (`decked`) gets no pad: building_fronts seats it by its own deck rules (118836 E's house off its
+        bridge stood under the land a pad raised before it)."""
+        (w, _, recs), _, _ = opening(context([entrance("portal", "house")]), FLOOR - 6.0, decked={"1"})
+        self.assertFalse(np.any(w > 0))
+        self.assertEqual(recs, [])
 
     def test_a_cave_keeps_its_mouth_not_a_pad(self):
         (w, _, _), ex_c, ny_c = opening(context([entrance("portal", "cave")]), FLOOR + 12.0)
