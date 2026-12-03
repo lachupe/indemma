@@ -998,8 +998,8 @@ def decode(data, shells=None):
 def run(table, facts, folder=None, world_rooms=None, out=None):
     """The side pass's call (side_frames.lay(), before the frames' sides): every frame's Land on the map's `facts`, the world water's kinds read
     from `folder` (world_kinds(), none when None); with `out` (a folder) writes frame_land.bin there. Returns {frame id: Land}."""
-    kinds = world_kinds(folder, world_rooms or {}, wanted_rooms(table)) if folder else {}
     facts = with_decks(facts, folder)
+    kinds = world_kinds(folder, world_rooms or {}, wanted_rooms(table)) if folder else {}
     shells = {}
     lands = make_all(table, facts, kinds, folder, shells)
     if out:
