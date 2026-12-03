@@ -5,6 +5,7 @@
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
 Counts: fixing 84, gate 4, package 0, baking 0, shots 21, live 0, user 15 (124 in flight).
+Counts: fixing 85, gate 3, package 0, baking 0, shots 25, live 0, user 15 (128 in flight).
 
 ## fixing (84) — a worker is on it
 
@@ -108,11 +109,13 @@ none
 
 none
 
-## shots (21) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (25) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.470](../../docs/tasks/backlog/features/FEAT.470.md) ADR 0223 slice 5: a GDScript fuzz of the package decoder and the read… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.480](../../docs/tasks/backlog/features/FEAT.480.md) Fight line reads like MUME's prompt: your HP, the target and its cond… (needs-verification, P1) — feat/fight-line-prompt-480 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.814](../../docs/tasks/backlog/fixes/FIX.814.md) test_bake_stale takes ~200 s and times out at py_tests.sh's 300 s whe… (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.819](../../docs/tasks/backlog/fixes/FIX.819.md) Looting did not work (live, 2026-12-03) (needs-verification, P1) — fix/loot-819 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.824](../../docs/tasks/backlog/fixes/FIX.824.md) ADR 0223 slice 3: a frame budget and size caps on the WebSocket and c… (needs-verification, P1) — fix/net-decoder-824-825 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -129,6 +132,8 @@ none
 - [FEAT.462](../../docs/tasks/backlog/features/FEAT.462.md) Collector modes Disabled, Developer, Careful (shunned after a fight),… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.463](../../docs/tasks/backlog/features/FEAT.463.md) Report button in the top bar runs #createticket; a wizard page explai… (needs-verification, P2) — feat/report-button-463 — flag passes live; the map-requests page still to be seen
 - [FEAT.465](../../docs/tasks/backlog/features/FEAT.465.md) Link mark: with the built-in MMapper show MUME's link quality (ping,… (needs-verification, P2) — feat/link-quality-465 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.477](../../docs/tasks/backlog/features/FEAT.477.md) Avatar state first in each status row: standing, fighting (red), rest… (needs-verification, P2) — feat/avatar-state — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.817](../../docs/tasks/backlog/fixes/FIX.817.md) Character select: the loading panel covers it (wider, shorter); the w… (needs-verification, P2) — feat/ux-b-startup — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.836](../../docs/tasks/backlog/fixes/FIX.836.md) facts.py merge: two merge bases give a virtual base with conflict mar… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.837](../../docs/tasks/backlog/fixes/FIX.837.md) A pattern that does not compile prints a Godot ERROR beside its own n… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 

@@ -176,7 +176,7 @@ func run() -> void:
 
 	# -- Out of the game: the log stands on the bottom inset already --
 	# HUD v1's second round: the figures stand out of the game too, as in it (the user, 2026-10-10); the switches do not.
-	check(stats.visible and not modes.visible and not hud.status_strip.visible, "out of the game the figures stand, as in it; no switch, no strip")
+	check(stats.visible and not modes.visible and hud.get("status_strip") == null, "out of the game the figures stand, as in it; no switch, no strip")
 	check(is_equal_approx(Hud.STATUS_HEIGHT, HudStyle.HIT) and is_equal_approx(hud.dock_bottom(), screen.y)
 		and absf(console.get_rect().end.y - screen.y) < 0.5 and hud.info.get_rect().end.y <= console.position.y,
 		"the log stands on the bottom edge, the room panel above it: %s of %s" % [console.get_rect(), screen])
@@ -187,14 +187,14 @@ func run() -> void:
 	link.feed([["Char.StatusVars", {"name": "Tester", "level": 10}]])
 	link.feed([["Char.Vitals", {"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90}]])
 	await settle(5)
-	check(stats.visible and modes.visible and not hud.status_strip.visible, "both groups show once the character is in the game, with no strip across the bottom")
+	check(stats.visible and modes.visible and hud.get("status_strip") == null, "both groups show once the character is in the game, with no strip across the bottom")
 	check(console.get_rect() == dock and hud.info.get_rect() == room, "and the bottom window does not move: %s" % console.get_rect())
 	# HUD v1: the switches are the prompt's flags in the console's command row (slice 5); the settings (Mood, Alert,
 	# Cast) are their own row (Hud.mode_row, StatsBar.split_modes()) under the figures, over the system strip.
 	var mode_row: ModeBadges = hud.mode_row
-	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.base and mode_row == badges and mode_row.get_parent() == hud.base
-		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.base and hud.corner.get_child_count() == 0 and not hud.corner.visible,
-		"the switches stand in the command row, the figures and the settings in rows of their own; the band's corner is empty")
+	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.status_corner and mode_row == badges and mode_row.get_parent() == hud.status_corner
+		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.status_corner and hud.get("corner") == null,
+		"the switches stand in the command row, the figures and the settings in rows of their own in the lower right's one container")
 	var left: Rect2 = modes.get_global_rect()
 	var right: Rect2 = stats.get_global_rect()
 	var settings_at: Rect2 = mode_row.get_global_rect()
@@ -203,9 +203,9 @@ func run() -> void:
 	check(hud.system.visible and absf(system_at.end.x - right_edge) < 0.01 and absf(system_at.end.y - (screen.y - Hud.EDGE_PAD * 0.5)) < 0.01
 		and absf(settings_at.end.x - right_edge) < 0.01 and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.01
 		and badges.alertness.get_index() < badges.mood.get_index() and badges.mood.get_index() < stats.effort.get_index()
-		and not hud.equip.visible and settings_at.end.y <= system_at.position.y - Hud.STATUS_GUTTER and not hud.corner_rule.visible
+		and settings_at.end.y <= system_at.position.y - StatusCorner.GROUP_GAP
 		and absf(right.end.x - right_edge) < 0.01 and absf(right.end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - 1.0)) < 0.01
-		and hud.stats_rule.visible and hud.stats_rule.get_global_rect().position.y >= right.end.y and hud.stats_rule.get_global_rect().end.y <= settings_at.position.y,
+		and hud.status_corner.rule.visible and hud.status_corner.rule.get_global_rect().position.y >= right.end.y and hud.status_corner.rule.get_global_rect().end.y <= settings_at.position.y,
 		"right-aligned bottom up (HUD v1 round 3, the mockup): the system strip on the bottom inset, the settings (mood, spellcasting), a thin rule (2026-10-15), the figures: %s, %s, %s on %s"
 		% [system_at, settings_at, right, screen])
 	var console_at: Rect2 = console.get_global_rect()
@@ -229,7 +229,7 @@ func run() -> void:
 		check(not rect.intersects(console.get_rect()) and rect.position.x >= console.get_rect().end.x and not rect.intersects(hud.bars.get_rect()),
 			"the lower right's rows clear of the log and the bars: %s by %s and %s" % [rect, console.get_rect(), hud.bars.get_rect()])
 	check(stats.mouse_filter == Control.MOUSE_FILTER_IGNORE and badges.mouse_filter == Control.MOUSE_FILTER_IGNORE
-		and modes.mouse_filter == Control.MOUSE_FILTER_IGNORE and hud.status_strip.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		and modes.mouse_filter == Control.MOUSE_FILTER_IGNORE and hud.status_corner.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"neither group nor the strip takes the pointer: only the cells do")
 
 	# -- Every cell before MUME has said anything --
@@ -544,9 +544,12 @@ func run() -> void:
 	hud.hints.hold_seconds = KeyHints.DEFAULT_HOLD
 	var keyed: PackedStringArray = []
 	for cell: Button in cells():
-		if RegEx.create_from_string("(?i)click|twice|\\bF\\d+").search(cell.text) != null or not cell.tooltip_text.is_empty():
+		var said: RegEx = RegEx.create_from_string("(?i)click|twice|\\bF\\d+")
+		# A tooltip only names (guide 7.2 b, e; 7.3): never what a click does, never the cell's own words again.
+		if said.search(cell.text) != null or said.search(cell.tooltip_text) != null \
+				or (not cell.text.is_empty() and cell.tooltip_text.strip_edges().to_lower() == cell.text.strip_edges().to_lower()):
 			keyed.append(cell.text)
-	check(keyed.is_empty(), "no cell says what a click does, and none has a tooltip: %s" % [keyed])
+	check(keyed.is_empty(), "no cell says what a click does, and a tooltip only names its cell: %s" % [keyed])
 
 	# -- The action model is asked before `stat` goes --
 	await asked()
@@ -554,7 +557,7 @@ func run() -> void:
 	# -- Out of the game again --
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "rented", "echo": true}]])
 	await settle(4)
-	check(stats.visible and not modes.visible and not hud.status_strip.visible and console.get_rect() == dock,
+	check(stats.visible and not modes.visible and console.get_rect() == dock,
 		"leaving the game hides the switches, the figures stand as in the game, and the log stays where it stood")
 
 	if failed:

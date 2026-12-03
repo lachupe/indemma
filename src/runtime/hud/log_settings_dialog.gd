@@ -13,16 +13,17 @@ extends PanelContainer
 # Highlight list its own (highlights-state.json). The registry's "Automatic commands in the Log" and "Room descriptions in the
 # transcript" (Settings/Log and Transcript) are the same values.
 #
-# It fills all the free area (`region`: the HUD's full_dialog_region(): right of the room info panel, under the menu, over
-# the lower panels, followed on every layout), never covering the room info panel or the lower panels; the sections
-# stand side by side as columns, restrained, no tooltips; Escape (Close dialog: DialogStack) or its x closes it.
+# Its rows are the Settings window's settings rows (SettingsWindow.row(): words left, the control in the one control
+# column, a note under the words) in groups headed by HudStyle.group_heading(), one column (the UX review of 2026-12-03,
+# ST2). On its own it fills the free area (`region`: the HUD's full_dialog_region(): right of the room info panel, under
+# the menu, over the lower panels, followed on every layout), never covering the room info panel or the lower panels;
+# Escape (Close dialog: DialogStack) or its x closes it.
 
 ## A setting the console does not keep changed (the transcript's descriptions): whoever keeps map-loader.json writes it.
 signal changed
 ## A line for the player (Reload's count), as the Log's menu said it.
 signal reported(text: String)
 
-const COLUMN_WIDTH: float = 300.0
 const ALPHAS: PackedFloat32Array = [0.0, 0.15, 0.30, 0.45, 0.55, 0.60, 0.75, 0.86, 0.95, 1.0]
 const SHARES: PackedFloat32Array = [0.5, 2.0 / 3.0, 0.75]
 const SHARE_NAMES: PackedStringArray = ["1/2 history", "2/3 history", "3/4 history"]
@@ -44,9 +45,8 @@ var region: Callable
 var title := HudStyle.label("Log & Transcript", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
 var close_button := Button.new()
 var scroll := ScrollContainer.new()
-## The sections' columns side by side, flowing under one another where the tab is too narrow for them (FEAT.367: the
-## Transcript column ran off the tab at 1280 x 800); `column` is the one being filled.
-var rows := HFlowContainer.new()
+## The sections, one under another, each a heading and its rows; `column` is the one being filled.
+var rows := VBoxContainer.new()
 var column: VBoxContainer
 ## Each row's control by its key, for whoever reads or presses them (a test): "text_size", "log_ground",
 ## "reader_alpha", "scrollback", "timestamps", "split_share", "auto", "auto:<source>", "echo_in_log", "gag:<label>",
@@ -65,7 +65,7 @@ func _init() -> void:
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var frame := VBoxContainer.new()
-	frame.add_theme_constant_override("separation", 8)
+	frame.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(frame)
 	close_button.name = "Close"
 	_head = HudStyle.window_head(title, close, [], close_button)
@@ -73,8 +73,7 @@ func _init() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.add_child(scroll)
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("h_separation", 28)
-	rows.add_theme_constant_override("v_separation", 16)
+	rows.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
 	scroll.add_child(rows)
 
 ## Shows the dialog with the values as they stand, where it may stand.
@@ -99,6 +98,7 @@ func embed(closing: Callable) -> void:
 	# the page got 0 px and the tab looked empty; not scrolling, it asks for its rows' full height.
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_to_group(SettingsWindow.ROWS_PAGE)
 
 ## Exactly `region`; the columns scroll where they do not fit.
 func place() -> void:
@@ -148,6 +148,7 @@ func fill_log() -> void:
 		var box: CheckBox = check("auto:" + source, source.left(1).to_upper() + source.substr(1), console.auto_shown(source),
 			func(on: bool) -> void: console.set_auto_shown(source, on), 1)
 		box.disabled = not all_shown
+		SettingsWindow.row_of(box).set_enabled(all_shown)
 	check("echo_in_log", "Your own commands", console.echo_in_log, func(on: bool) -> void:
 		console.set_view_setting("echo_in_log", on))
 	var rules: CommandEngine = engine.call() if engine.is_valid() else null
@@ -166,7 +167,7 @@ func fill_log() -> void:
 		groups(highlights, "highlight", "Highlight groups", "No Highlights yet")
 	if rules != null or highlights != null:
 		var buttons := HBoxContainer.new()
-		buttons.add_theme_constant_override("separation", 8)
+		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
 		buttons.add_child(button("folder", "Open rules folder", func() -> void:
 			show_folder.call(highlights.folder if highlights != null else InputProfile.ROOT)))
@@ -182,7 +183,7 @@ func fill_transcript() -> void:
 
 ## The Gags (`#gag` actions): how many, and each labelled one a switch (`#action +label` / `-label`).
 func fill_gags(rules: CommandEngine) -> void:
-	column.add_child(HudStyle.text("Gags (#gag lists them)", HudStyle.TINY_SIZE, &"text_dim"))
+	column.add_child(HudStyle.text("Gags · #gag lists them", HudStyle.TINY_SIZE, &"text_dim"))
 	var all: Array[Dictionary] = rules.gags()
 	var hits: int = 0
 	for gag: Dictionary in all:
@@ -224,25 +225,20 @@ func reload() -> void:
 	reported.emit(said)
 	refresh()
 
-## Starts the next column, headed `words`.
+## Starts the next section, headed `words` (HudStyle.group_heading()).
 func section(words: String) -> void:
 	column = VBoxContainer.new()
-	column.custom_minimum_size.x = COLUMN_WIDTH
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 4)
+	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	rows.add_child(column)
-	column.add_child(HudStyle.label(words, HudStyle.BODY_SIZE, HudStyle.TITLE))
+	HudStyle.group_heading(column, words)
 
 ## A row with a drop-down of `values` named `names`, `current` chosen (the nearest where none is equal).
 func choice(key: String, words: String, values: Array, names: Array, current: Variant) -> OptionButton:
-	var row := HBoxContainer.new()
-	var label: Label = HudStyle.label(words, HudStyle.SMALL_SIZE, HudStyle.TEXT)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
 	var picker := OptionButton.new()
 	picker.name = key.capitalize().replace(" ", "")
 	picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	picker.custom_minimum_size.x = 150.0
+	picker.clip_text = true
 	HudStyle.keep_keys_away(picker)
 	var nearest: int = 0
 	for index: int in values.size():
@@ -253,36 +249,31 @@ func choice(key: String, words: String, values: Array, names: Array, current: Va
 	picker.item_selected.connect(func(index: int) -> void:
 		if not _filling:
 			console.set_view_setting(key, values[index]))
-	row.add_child(picker)
-	column.add_child(row)
+	column.add_child(SettingsWindow.row(words, picker))
 	controls[key] = picker
 	return picker
 
 ## A check row; `indent` steps in under the row above.
 func check(key: String, words: String, on: bool, toggled: Callable, indent: int = 0) -> CheckBox:
 	var box := CheckBox.new()
-	box.text = words
 	box.button_pressed = on
 	box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(box)
 	box.toggled.connect(func(pressed: bool) -> void:
 		if not _filling:
 			toggled.call(pressed))
+	var made: SettingsWindow.Row = SettingsWindow.row(words, box)
 	if indent > 0:
 		var margin := MarginContainer.new()
-		margin.add_theme_constant_override("margin_left", 16 * indent)
-		margin.add_child(box)
+		margin.add_theme_constant_override("margin_left", HudStyle.GAP_COLUMN * indent)
+		margin.add_child(made)
 		column.add_child(margin)
 	else:
-		column.add_child(box)
+		column.add_child(made)
 	controls[key] = box
 	return box
 
 func button(key: String, words: String, pressed: Callable) -> Button:
-	var made := Button.new()
-	made.text = words
-	made.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	HudStyle.keep_keys_away(made)
-	made.pressed.connect(pressed)
+	var made: Button = HudStyle.window_button(null, words, &"", pressed)
 	controls[key] = made
 	return made

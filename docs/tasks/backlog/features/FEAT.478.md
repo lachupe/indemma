@@ -52,6 +52,60 @@ all are released, the collected set fires as one binding: W alone is W's binding
 Alt+W are combos of their own. Check today's movement keys against "release by default" and say in the slice how W
 keeps feeling instant.
 
+## Answer 2026-12-03 (Fable's plan, `<storage>/fable-1203-review/PLAN.md`)
+
+Fable proposed keys on press by default, on release only for a key the player puts in a combo. The user:
+> But exactly W+E and W for movement on press will not work. But you probably mean for all the other keys, right?
+> Will we be able to sort them out and warn in case of switch to on-release? May be as a warn in keybinding dialog?
+
+Decided: a key fires on press, unless it belongs to a combo; then it fires on release, and the combo fires once all its
+keys are up (with W+E bound, W moves on release). The bindings dialog warns where a binding turns a key to on-release
+("W now fires on release: W+E uses it") and lists the keys that changed so. The PLAN's key table (section 2) is the
+default map; the user's own words above override any line of it that differs.
+
+The user, same day: "All keys have to be redefinable". Decided: every key the game reacts to is a binding in the one
+bindings owner and can be rebound in the bindings dialog: movement, the F keys, Alt's reveal, Ctrl+T, Keypad Enter's
+stat peek, Escape's close, the keys-window fallback (PLAN.md's fixed Ctrl+Shift+Esc becomes a default too; a reset to
+defaults stays reachable from Settings by mouse). A contract test forbids a key read outside the bindings owner
+(ratchet to 0).
+
+## Answer 2026-12-03: cycle bindings (the user)
+
+> Another idea. Holding CTRL and then pressing T cycles through the modes. Ctrl + T both released switches between the
+> world and previous or "selected" mode. Can we do that?
+> This would be also interesting for mood, alertness and spellcasting modes - anywhere where we have this list of
+> options and toggling between two variants
+
+Decided: a binding kind `cycle` in the bindings owner, over a named list of options (the views of FEAT.481, mood,
+alertness, the spellcasting mode). A quick tap of the chord (both keys released) toggles between the current option
+and the last other one chosen ("selected"). Holding the modifier and tapping the key again steps through the whole
+list, shown in a small strip beside where that setting shows (the views by the log, mood and alertness in the lower
+right); releasing the modifier commits the highlighted one, which becomes the toggle's partner. Each list has one
+owner (its setting); the cycle binding only names it. Rebindable like every key.
+
+## Answer 2026-12-03: the bindings language (the user)
+
+> But this requires an additional handling of the key presses, also in the bindings language
+
+Proposed in the session and recorded as the language to build (the user may still change it):
+
+```
+press:F1      = #cast 1             # event words override the default rule
+release:W     = north
+hold:KP_Enter = #peek stat          # shown while held, at least 3 s
+W+E           = wield pounding weapon
+#list view    = world, log, transcript
+#list mood    = wimpy, normal, aggressive, berserk
+Ctrl+T        = #cycle view         # tap: toggle the last two; hold Ctrl + tap T: step; release Ctrl: commit
+```
+
+- The events: press, release, hold, combo (A+B), cycle. No event word: the default rule (on press; on release when
+  the key is part of a combo).
+- The engine (the one bindings owner) tracks held modifiers, taps while a modifier is held, and the modifier's release
+  as the commit.
+- A list is owned by its setting (the views, mood, alertness, the spellcasting mode); `#cycle` only names it.
+- The bindings dialog edits the same thing as fields (key, event, command), with the combo warning; the text form stays.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET

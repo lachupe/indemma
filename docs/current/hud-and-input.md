@@ -28,7 +28,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/edge_menu.gd`, `menu_registry.gd`, `settings_window.gd`, `system_buttons.gd`, `graphics_dialog.gd` | The corner game menu, the registry of every entry, the Settings window, the lower-right system buttons, the Graphics tab |
 | `src/runtime/hud/target_bar.gd`, `action_buttons.gd`, `action_bar.gd`, `variables_line.gd`, `door_row.gd`, `order_bar.gd` | The action block bottom middle: fight line, twelve cells and commands row, selected variables, doors, followers' orders |
 | `src/runtime/hud/smart_panel.gd`, `quick_strip.gd`, `action_notice.gd` | Quick actions (ranking, press, arming) and the strip under the minimap; why a press sent nothing |
-| `src/runtime/hud/effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `mode_letters.gd`, `alias_buttons.gd` | Lower right: effects, change notices, OB/DB/PB, mood/effort/alertness, alias buttons; the mode flags shown in the command row |
+| `src/runtime/hud/status_corner.gd`, `effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `system_buttons.gd`, `mode_letters.gd` | Lower right: the one container (`StatusCorner`), the troubles' column, change notices, OB/DB/PB, mood/effort/alertness, the system buttons; the mode flags shown in the command row |
 | `src/runtime/hud/input_bindings.gd`, `config_includes.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_combos.gd`; `data/profiles/default/`, `data/profiles/presets/`, `data/profiles/include/` | The one resolver of keys and clicks, the shipped bind files, the one-time rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, two-key combos |
 | `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Keys and aliases window |
 | `src/runtime/hud/dialog_stack.gd`, `sheet_host.gd` | The open dialogs, top-most last (Close dialog); the one sheet holding the character's windows as tabs |
@@ -56,16 +56,25 @@ on every resize or shown/hidden panel and emits `laid_out`.
 
 | Where | Region |
 |---|---|
-| top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, watched effects (`CharacterEffects`) |
+| top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, and the good effects' row (`CharacterEffects`), its own child: the frame lays it out and reports its height; `layout()` lays the frame out once |
 | under it | `InfoBar`, the room card; resizable right and bottom edges (`DockGrip`); Autoresize grows it to the log's top |
 | right of the frame | `GroupFrames`, up to the minimap's left |
 | top centre | capture and the MMapper link mark (`LinkStatus`: the one reading of the link; with no link open it says what the start window's port look found, "MMapper ready" or "MMapper not running", and it is hidden while a start window stands, FIX.471) |
 | top right | `GameClockLabel` in the very corner, the `EdgeMenu` glyphs (magnifier, game menu) left of it (FEAT.266); the minimap under them; `QuickStrip` under the minimap when ticked |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
-| bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line wraps within the room symmetric about the middle so the cells never move, the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
-| bottom right, bottom up | `SystemButtons`, the modes as bare words, alias buttons, OB/DB/PB (`StatsBar`), effects (`EffectsStrip`), change notices |
+| bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line stands within the room symmetric about the middle so the cells never move (folding its least needed readings before it would wrap, FEAT.480), the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
+| bottom right, bottom up | `StatusCorner` (`status_corner.gd`), one container that lays out its own rows: `SystemButtons`, the modes as bare words (`ModeBadges`), a rule, OB/DB/PB (`StatsBar`), the troubles' column (`EffectsStrip`), change notices (`EffectNotices`) over its top; `layout()` gives it one region and reads back `top()` and `left()`. A hidden row leaves no gap. (Alias buttons are cells of the action block since FEAT.60.) |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
+
+The fight line (`TargetBar`, `target_bar.gd`; FEAT.480) keeps its buttons (Flee, Hit, Assist, the rescue pill, Rescue,
+the moods, Calls) and, in a fight, reads like MUME's classic prompt, left to right: the player's own hit points (a small
+bar and "66/66", or MUME's word where it gave no figures; `CharVitals`), the target and its condition (Char.Vitals
+`opponent-hits`, the six-step bar and MUME's word), and the tank (`buffer`, `buffer-hits`): "→ Gandalf wounded", or
+"→ you" in the `danger` colour. The opponent's and the tank's health are MUME's words only; no figure is made up. In a
+fight the line's ground has a thin `danger` edge; out of a fight it is as before. Where the HUD gives it less than its
+one-line width (1280 wide), it folds `FOLD_ORDER` one by one (the player's pose, pinned, the target's own state), never a
+button or a prompt piece, and unfolds when the fight ends or the window is resized (`tests/fight_prompt_smoke.gd`).
 
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
@@ -313,11 +322,12 @@ the details dialog, the Log rule and Gag editors, Settings, the login, account, 
 Log off dialog, Keys and aliases; by their owners: the inventory window, character sheet, skills list, trade
 windows, loot dialog and Zone card. `SheetHost` shows the character sheet and the inventory as tabs of one sheet, one open at a
 time. Popups use `Hud.add_popup()`, which places each in `Hud.dialog_region()` (over the log where it does not fit
-beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows the region right of the room card (`Hud.settings_region()`). No window
-covers the room card except the large map (M) (FIX.451; `tests/window_region_smoke.gd`) and a window at its large size
-(ADR 0194): a window that narrows itself (`fit_room()`, FIX.739: the account screen, the shop, Keys and aliases) is small,
-fitted beside the room card, or large, fitted to the screen and free to cover it; a drawn button left of its "×" switches
-them, small being the default in the game online, large offline and before login (`tests/window_fit_smoke.gd`). Every window's ground is
+beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows in `Hud.settings_region()`. Every window stands
+in one window area (ADR 0235, the user 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): right of
+the player's frame (`Hud.window_left()`), under the menu's row, above the action bar, the lower right and the loading
+line (`Hud.window_floor()`), clear of the minimap (`Hud.clear_of_map()`); it may cover the room card, never the HP
+bars. The sheet fills the larger side of the area (`Hud.largest_area()`). A window that narrows itself (`fit_room()`,
+FIX.739) is fitted to it (`tests/window_fit_smoke.gd`, `tests/startup_in_game_smoke.gd`). Every window's ground is
 `HudStyle.window_ground()`, the palette's `surface_window` (FEAT.232); Godot's base controls are themed in
 `HudPalette.write_theme()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
 target; the sheet's head is its tab row with the shown page's actions), its buttons `HudStyle.window_button()` and its
@@ -436,11 +446,14 @@ comes in bright at the column's foot and the rows over it move up; past the room
 into a "+N" at the top. The icons are the generated pictures, or a lettered mark where none exists yet; spells that
 last are kept in place, struck through when faded; the troubles are ringed, in warm. A ring drains round an icon where a length is known (ADR 0184): this character's own measured lengths as a solid ring, else the community table's cited one dimmed and dashed ("~ community-observed"), none where the sources disagree or only `stat` listed it; MUME's renew line starts it again, and past its time a "!" stands until the line comes. A click on a trouble opens its card (name, what it does, how long on); a click on a good
 spell in the portrait row casts it, asked of the action model first. `EffectNotices` is the change stream, over the
-troubles' column, and a critical moment goes to the alert beside the frame instead
+troubles' column (lying over its top rows where the column is full: the column never gives up rows for it), and a
+critical moment goes to the alert beside the frame instead
 ([HUD v1 §8](../specs/hud-v1.md#8-effects-and-notices)). `StatsBar` shows OB, DB, PB from the last `stat`, `info` or
-`score`, fading with age; a click sends `stat`. `ModeBadges` (bare words) sets mood, spellcasting effort and
-alertness. A click never flips a cell: it fades until MUME answers or five seconds pass. `AliasButtons` is the
-`#button` row over the figures.
+`score`, fading with age; a click sends `stat`; each figure's tooltip is its long name and age ("Offensive bonus ·
+from stat, 2 min ago"). `ModeBadges` (bare words) sets mood, spellcasting effort and alertness. A click never flips a
+cell: it is pending (dimmed, a `partial` line along its foot, `HudStyle.pending()`) until MUME answers or five seconds
+pass. `SystemButtons` are 16 px line glyphs (`assets/ui/icons/system`) in framed 24 px squares, each with its name and
+key as its tooltip, or why it is off ("No shop in this room").
 
 ## Discovery mode
 

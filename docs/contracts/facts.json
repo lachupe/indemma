@@ -2121,6 +2121,27 @@
    "drawn_check": "tests/viewed_texts_smoke.gd (Main's lines: the header and every line of a board note and a help page between the terminal lines around them, once; the decoder drops one over the link's limit)",
    "ticket": "FIX.847",
    "state": "settled"
+  },
+  {
+   "id": "avatar.state",
+   "sees": "each avatar's state as the first item of its status row: the player's (leading the effects' row under the bars) and every group member's (after the name): standing, fighting (danger red), riding, resting, sleeping, incap, dead (held 90 s after a death is seen)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/avatar_state.gd:state",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/unit_frame.gd",
+    "src/runtime/hud/group_frames.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/avatar_state_smoke.gd"
+   ],
+   "drawn_check": "tests/avatar_state_smoke.gd (the player's frame and two members' frames fed MUME's position words: the state each frame holds for its row's first item, fighting in the danger token, dead held 90 s then released)",
+   "ticket": "FEAT.477",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

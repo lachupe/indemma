@@ -268,8 +268,10 @@ func run() -> void:
 		check(not last.contains("> " + command), "and is not echoed")
 	check(feature.sent.slice(1) == asked, "the feature counts them: %s" % str(feature.sent))
 	check(window.status.visible and window.status.text.contains("info MMAB reference"), "the window says what was asked")
+	check(window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "and its button waits for MUME (guide 6.1)")
 	link.receive(SCORE_FRAME)
 	check(not window.status.visible, "until the reply comes")
+	check(not window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "the reply ends the wait")
 
 	# -- Escape closes; P toggles; the menu toggles --
 	await key(KEY_ESCAPE)
@@ -322,6 +324,25 @@ func run() -> void:
 	feature.open()
 	check(window.part_text("fight").begins_with("OB —") and window.dot_state("fight") == "never", "cleared, the sheet is dashes again")
 	feature.close()
+
+	# -- The rule: the sheet's width is its size class's, never its data's (the 2026-12-03 verdict) --
+	var bare: Control = load("res://src/runtime/hud/character_sheet_window.gd").new()
+	root.add_child(bare)
+	bare.fit_width(1000.0)
+	bare.visible = true
+	await settle()
+	var empty_width: float = bare.get_combined_minimum_size().x
+	bare.freshness_line.text = "Out of date: Purse, Abilities, Languages and skills, Person, Progress, Fight, Vitals"
+	bare.freshness_line.visible = true
+	bare.purse_money.set_coins(26200, 1400, 5900)
+	(bare.meters["xp"] as Meter).set_value(45370716.0, 46400000.0, "1,029,284 to level 57 and a long word after it")
+	for id: String in bare.values:
+		for shown: Label in (bare.values[id] as Dictionary).values():
+			shown.text = "a long value that a filled sheet shows, longer than any column of the sheet has room for"
+	await settle()
+	check(is_equal_approx(bare.get_combined_minimum_size().x, empty_width),
+		"the sheet's width does not follow its data: %s filled, %s empty" % [bare.get_combined_minimum_size().x, empty_width])
+	bare.queue_free()
 
 	if failed:
 		print("character sheet smoke FAILED")
