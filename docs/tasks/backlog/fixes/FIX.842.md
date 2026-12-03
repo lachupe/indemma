@@ -1,11 +1,13 @@
 ---
 id: "FIX.842"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UI Fixes session (the test machine)"
+owner: "unassigned"
+landed: "3e3ea7a8d9c2 2026-12-03"
+proven: "baab3058aa04 2026-12-03 test_preview_bake.py"
 ---
 
 # FIX.842 — test_preview_bake reads the machine's real package queue: every gate fails while a landing package waits
