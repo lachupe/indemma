@@ -58,6 +58,16 @@ SHORE_CAP_SHARE = 1.2
 SHORE_WEIGHT_MOST = 1e3
 
 
+
+WAY_IN_SIDES = {"north": (0.0, 0.5), "east": (0.5, 0.0), "south": (0.0, -0.5), "west": (-0.5, 0.0)}
+
+
+def way_in_door(rect, direction):
+    """The middle of the side of `rect` (west, south, width, height in cells) a compass way leaves by (FIX.798 step 4's way-in meets)."""
+    west, south, wide, deep = rect
+    fx, fy = WAY_IN_SIDES[direction]
+    return west + wide * (0.5 + fx), south + deep * (0.5 + fy)
+
 def shore_cap(land_cls):
     """How far over a room of water a land room of class `land_cls` that walks into it stands at most (units, room middles)."""
     return SHORE_CAP_SHARE * 8.0 * max(sb.G_WALK.get(land_cls, sb.G_WALK["field"]), sb.G_WALK["water"])
@@ -352,7 +362,30 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
             wm = pf.W_BRIDGE if (rooms[a].get("kind") == "bridge" or rooms[b].get("kind") == "bridge") else (
                 pf.W_MEET_CLIMB if pr["climb"] else pf.W_MEET)
             base.add(coef, -k, wm)
+    # FIX.798 step 4: a walked way between a room of the world and a miniature's land room it enters meets as a walked side does, though
+    # the two share no side here (the miniature's rooms are drawn small off the front room's edge): without it the land rooms kept the
+    # floor they were seated at before the planes (surface_io.land_rooms_of(): their front room's then) while the front room solved
+    # elsewhere (space:dense-forest 17534-17538 stood 41.3 over 757's 30.95, its way in east a 10-unit wall). The front room's doorway (the
+    # middle of its side the way leaves by) meets the land room's middle.
+    rep["way_in_meets"] = 0
+    met, way_ins = set(), []
+    for a in ids:
+        for d, ts, fl in rooms[a]["exits"]:
+            if d not in WAY_IN_SIDES or "NO_EXIT" in fl:
+                continue
+            for t_ in ts:
+                if (t_ not in plates or t_ == a or (a, t_) in pairs or (t_, a) in pairs or bool(rooms[a].get("land_room")) == bool(rooms[t_].get("land_room"))
+                        or (a not in col and t_ not in col) or tuple(sorted((a, t_))) in met):
+                    continue
+                met.add(tuple(sorted((a, t_))))
+                coef, k = diff(a, *way_in_door(rooms[a]["rect"], d), t_, rooms[t_]["cx"], rooms[t_]["cy"])
+                base.add(coef, -k, pf.W_MEET)
+                rep["way_in_meets"] += 1
+                way_ins.append((a, t_))
     ineq = []                                   # (hi, lo, step, why, most weight)
+    for a, t_ in way_ins:                       # ... and is walkable: within WALK_CAP each way, as a walked side's cap
+        ineq.append((a, t_, -WALK_CAP, "walk cap", 1e6))
+        ineq.append((t_, a, -WALK_CAP, "walk cap", 1e6))
     # a walked step no steeper than WALK_CAP, or than the story solve's floors step there where they step more (both ways: a negative
     # step is a cap); not across a bridge's deck (its banks meet it) nor a climb. The plane solve's meets (W_MEET) split the story's
     # 4-4.5 a room of a mountain road between flat road planes and piled them up beside the held rooms: 15263-15264 6.2 (story 4.4)

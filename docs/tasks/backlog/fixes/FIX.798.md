@@ -272,3 +272,12 @@ for a room across; the land beyond let down), then step 5's rest (at -> top by r
 Call C, decided by the coordinator with Cities (2026-12-03): when frame_land gives a frame land for a hand face line, it WRITES the
 frame rooms' floors from that land; the side stage's side_compose.drop_across() reads only the rooms' `floor`, so it measures the step
 unchanged. The side stage does not read frame_land.
+
+### Step 4 WIP (UI Fixes, 2026-12-03, tools/room_planes.py)
+
+The cause, measured on the release's surface inputs (`<storage>/tmp/redhorn/planes_probe.py`, room_planes.solve() with no side facts,
+nothing held): 757's east exit enters 17538, but the two share no side in the solve's `pairs` (the miniature's rooms are drawn small off the
+front room's edge), so no meet ties them; the land rooms kept their seated floor 41.31 while 757 solved to 30.99.
+WIP: a way-in meet (the front room's doorway, its side's middle, to the land room's middle, W_MEET) and the walk cap (WALK_CAP each way,
+hard) for every compass way between a room of the world and a land room that share no side. The probe: the land rooms 35.57-35.70, 757
+30.98 (within 4.6). Next: the gate's tests, a look at the other way-in groups (rep `way_in_meets`), then call C.
