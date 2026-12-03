@@ -5,6 +5,9 @@ extends "res://tests/test_support.gd"
 # unless char is holding a lantern for real. Other light sources are magic staff, red ruby (on belt for example)").
 # Rules any equipment satisfies (CarriedLight.of(), EntityView.set_carried_light()):
 # - nothing used as light, held as a light or worn on the belt as one: no light drawn (a dagger held, a pouch on the belt);
+# - it glows only while MUME's words say it gives light (ItemClassifier.light_of(): lit, a ruby's aura; covered, snuffed, out
+#   of oil: drawn dark where it is; the user: "And chars light may be on the belt, but covered, snuff, out of oil etc");
+# - the room's light is the prompt's symbol alone (MapLighting.lantern_need(); the user: "The symbol in the promot is the truth");
 # - MUME's light slot draws what the item is: a lantern, a torch, a staff whose head glows, a gem glowing in its colour;
 # - a light on the belt hangs at the hips, one in the hand in the hand;
 # - one carried light at a time: a new listing replaces it, an empty one takes it away, and a new body keeps it.
@@ -35,6 +38,42 @@ func run() -> void:
 	check(ruby["params"]["style"] == "gem" and red.r > 0.8 and red.g < 0.4, "used as light, a red ruby: a red gem (%s)" % ruby)
 	var belt: Dictionary = CarriedLight.of([{"name": "a brass lantern", "slot": "belt"}], sorter)
 	check(belt["params"].get("at") == "belt", "a lantern on the belt hangs at the belt (%s)" % belt)
+	# MUME's words on its light sources (the census of the kept logs, <storage>/cities-icons/fix844-light-study.md): lit, unlit
+	# (snuffed, out of oil), covered; a red ruby on the belt lights by its glowing aura; a staff held and lit.
+	var lines: Array = [
+		[{"name": "a lantern", "slot": "belt", "flags": ["it is lit"]}, "light", true],
+		[{"name": "a lit lantern", "slot": "belt", "flags": []}, "light", true],
+		[{"name": "a lantern", "slot": "belt", "flags": []}, "light", false],
+		[{"name": "a lit, covered lantern", "slot": "belt", "flags": []}, "light", false],
+		[{"name": "a red ruby", "slot": "belt", "flags": ["it has a soft glowing aura"]}, "light", true],
+		[{"name": "a red ruby", "slot": "belt", "flags": ["it glows blue", "it has a soft glowing aura, but is covered"]}, "light", false],
+		[{"name": "a torch", "slot": "held", "flags": ["it is lit"]}, "light", true],
+		[{"name": "a bejewelled oak staff", "slot": "held", "flags": ["it is lit"]}, "staff", true],
+	]
+	for line: Array in lines:
+		var item: Dictionary = line[0]
+		var got: Dictionary = CarriedLight.of([item], sorter)
+		check(got.get("kind") == line[1] and TypedRead.flag(TypedRead.dict(got, "params"), "lit", true) == bool(line[2]),
+				"%s %s: %s, %s (%s)" % [item["name"], item["flags"], line[1], "lit" if line[2] else "dark", got])
+	check(CarriedLight.of([{"name": "a red ruby", "slot": "belt", "flags": ["it glows blue"]}], sorter).is_empty(),
+			"a ruby with no light of its own (only the magic's blue): no light")
+	var both: Dictionary = CarriedLight.of([{"name": "a lantern", "slot": "belt", "flags": []}, {"name": "a torch", "slot": "held", "flags": ["it is lit"]}], sorter)
+	check(both["params"]["style"] == "torch", "a lit torch held before an unlit lantern on the belt (%s)" % both)
+	# The room's light is the prompt's symbol alone, whoever carries the light, the trial's lantern on or not.
+	var lighting := MapLighting.new()
+	root.add_child(lighting)
+	lighting.weather = WeatherState.new()
+	root.add_child(lighting.weather)
+	lighting.hours["daylight"] = 0.0
+	check(lighting.lantern_need() == 1.0, "no symbol yet (offline): lit")
+	for pair: Array in [["artificial", 1.0], ["dark", 0.0], ["moon", 0.25], ["sun", 0.7]]:
+		lighting.weather.light = str(pair[0])
+		check(is_equal_approx(lighting.lantern_need(), float(pair[1])), "the symbol %s at night: %s (%s)" % [pair[0], pair[1], lighting.lantern_need()])
+	lighting.hours["daylight"] = 1.0
+	lighting.weather.light = "sun"
+	check(lighting.lantern_need() == 0.0, "the sun by day: no light needed")
+	lighting.weather.free()
+	lighting.free()
 	var view := EntityView.new()
 	root.add_child(view)
 	view.configure_creature({"model": BODY, "height": 1.8}, "")

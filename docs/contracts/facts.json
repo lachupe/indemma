@@ -1827,15 +1827,18 @@
   },
   {
    "id": "figure.carried_light",
-   "sees": "the light the player's figure carries: what MUME lists it using as light (or a light held or on the belt), drawn as what it is (lantern, torch, glowing staff, gem in its colour); none where it carries none; the trial's lantern only before any equipment listing",
+   "sees": "the light the player's figure carries: an item used as light, or a light source held or on the belt, drawn as what it is (lantern, torch, staff, gem in its colour) where it is, glowing only while MUME's words say it gives light (lit; not snuffed, covered or out of oil); the trial's lantern only before any equipment listing",
    "stage": "game runtime",
    "owner": "src/runtime/bodies/carried_light.gd:of",
    "record": "",
    "readers": [
-    "src/runtime/world/room_occupants_bodies.gd",
-    "src/runtime/hud/equipment_doll.gd",
+    "data/items/categories.json",
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/bodies/entity_view.gd"
+    "src/runtime/bodies/body_props.gd",
+    "src/runtime/bodies/entity_view.gd",
+    "src/runtime/data/item_classifier.gd",
+    "src/runtime/hud/equipment_doll.gd",
+    "src/runtime/world/room_occupants_bodies.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -1843,6 +1846,24 @@
     "tests/carried_light_smoke.gd"
    ],
    "drawn_check": "tests/carried_light_smoke.gd (the carried light's mount counted on a built figure: one per listing, none for no light, kept through rebody)",
+   "ticket": "FIX.844",
+   "state": "settled"
+  },
+  {
+   "id": "room.light",
+   "sees": "how lit the character's room is by a light (the light pool around the figure): MUME's prompt light symbol alone (* sun, ! artificial light: anyone's in the room, ) moon, o dark), never what our figure carries; lit before any symbol (offline, the demo)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:lantern_need",
+   "record": "src/runtime/session/weather_state.gd",
+   "readers": [
+    "src/runtime/render/sky_model.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/carried_light_smoke.gd"
+   ],
+   "drawn_check": "tests/carried_light_smoke.gd (lantern_need() against each prompt symbol, by night and by day)",
    "ticket": "FIX.844",
    "state": "settled"
   }

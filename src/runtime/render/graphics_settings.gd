@@ -94,9 +94,9 @@ const SSAO_INTENSITY: float = 1.2
 const SSAO_RADIUS: float = 1.0
 const SSIL_INTENSITY: float = 0.8
 ## The trial's lantern (FEAT.373; the user, 2026-11-27: "give the char a default lighting item ... for the trial give the
-## player a lantern"): the character carries a lit lantern (EntityView.attach_accessory("light", lantern)) and its light
-## (MapLighting.lantern_need()) wherever the sun does not make one needless, whatever MUME's light symbol says. Until light
-## sources come from what the character really holds. On; INDEMMA_TRIAL_LANTERN=0 takes it away for a run.
+## player a lantern"): the character carries a lit lantern (CarriedLight.TRIAL) until MUME lists its equipment (FIX.844:
+## then the light it really carries). The room's light is MUME's prompt symbol's alone (MapLighting.lantern_need()). On;
+## INDEMMA_TRIAL_LANTERN=0 takes the figure's lantern away for a run.
 const TRIAL_LANTERN_ENV: String = "INDEMMA_TRIAL_LANTERN"
 ## Graphics > Sky clouds (FEAT.378; the user, 2026-11-27): the open sky's clouds drawn flat (the dome's one noise layer) or
 ## volumetric (the same clouds ray-marched in the sky's half-resolution pass, SkyDome: about 4-7 ms more a frame on a
