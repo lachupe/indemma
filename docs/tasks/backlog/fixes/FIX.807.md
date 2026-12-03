@@ -65,9 +65,27 @@ Proposed fix: one owner, the copies deleted, the forbid test above. Evidence: st
 
 ## Handoff / resume
 
-Updated: 2026-12-02 (CET)
-Commit: none (filed from the one-writer sweep 2)
-Implemented: nothing yet; the registry row room.deck lists the copies.
-Validation: none
-Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
-Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.
+Updated: 2026-12-04 (CET), UI Fixes, lane 6 of the wide session
+Commit: fix/deck-owner-807
+Implemented:
+- Owner: src/shared/map/map_presentation.gd deck_over_water(): a waterfront deck's kind (waterfront_deck(): pier, jetty, dock, landing,
+  vessel under the sky) or "wharf" (wharf(): a quay of planks, a timber wharf on pilings). bake/steps/bake_facts.gd ships it as settle
+  `deck_fronts`; bake/fine.py attach_deck_fronts() puts it on the rooms (`deck_front`), the surface inputs carry it, water.json writes it
+  for the frames (bake/frame_land.py with_decks()). One reader: bake/water_verdict.py is_deck_room() (dock_water.pier_decks(), water_bake's
+  docks and closed sides, frame_land's sea under decks, lay_decks(), tools/two_surfaces_census.py). DOCK_WORDS deleted; forbid row
+  room.deck has no copy left. A settle file or water.json without the key stops the bake (made before the key: every deck would vanish).
+- Readings by hand (data/overlays/readings.json, the piers the stored readings named no waterfront for): 1731 Short Pier, 7989 Pier on the
+  Bruinen, 9739 Abandoned Jetty (ruined), 15903 Abandoned Landing (a ruined pier), 119475 Landing in the Forest (a landing), 1732 Windblown
+  Jetty (stone; the Grey Havens frame's sea stands under its decks, frame_land.make()).
+- Judged, no deck: 9619 River by a Ruined Pier (the room is the river; the landing stage's remains float beside, the character swims),
+  1720 Ferry Dock ("You have reached the end of the quay": the quay's end, a stone edge, not a deck). Rooms that lose the bake's deck and
+  are right to (Fable's review): stair and hall landings (5118, 5615, 11640, 11671, 17227, 17921, 38106, 38121, 66718, 112622, 113368,
+  119393), An Excavated Landing x3, Wharf Inn x2, Dark Webbed Landing, Near a Dock, bank landings with no structure (8557, 96418,
+  119474), ruins of pillars only (99150, 99152).
+- Kept as decks through the owner: the wharves 119659 On the Docks (Tharbad), 110637 Broad Pier, 1721 Small Ship Dock.
+Validation: tests/test_deck_owner.py (rules over records; the baked world both ways: every deck the bake drew is the client's, every
+client deck beside water has water under it; both wait for the bake, NEEDS BAKE skip). Gate on the branch.
+Pictures for shots (after the bake): 119659 On the Docks, 110637 Broad Pier, 1731 Short Pier, 7989 Pier on the Bruinen, 1732 Windblown
+Jetty with the Grey Havens' sea, 9739, 15903, 119475; and two that lost the deck: 8557 (a bank landing) and 5615 On a Landing.
+Next action: the package's bake, then the pictures above.
+Blockers / unverified: the bake not run on it (workers do not bake).
