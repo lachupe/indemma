@@ -639,7 +639,8 @@ enum Mount {
 	SKILL,
 	## On the HUD's own layer, over the bars (a part that places itself; singleton()'s home for the notices).
 	BASE,
-	## A plain child of the HUD, with no layout of its own (a prompt, a timer, a button the feature places).
+	## A plain child of the HUD, with no layout of its own (a timer, a button the feature places). Never a field that asks the
+	## player (FIX.828: it would stand under the windows): that is OVERLAY.
 	ROOT,
 }
 
