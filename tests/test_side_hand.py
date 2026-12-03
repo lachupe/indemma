@@ -86,6 +86,22 @@ class OverWall(unittest.TestCase):
         self.assertFalse(sc.hand_walled(world, dict(way, exit_b=True)))                  # its own exit there: the way opens it
         self.assertFalse(sc.hand_walled(dict(world, hand_sides={}), way))
 
+    def test_a_frames_way_into_a_land_rooms_hand_face_is_laid_apart_and_still_walled(self):
+        """FIX.843: 119686 (a local frame's room) has a one-way south into 12379, whose north the hand closes (mapedit470-forglanduin-north):
+        the way is laid as two faces (side_portals.split()); the land's face stands closed, the frame's face is the wall's marker."""
+        from bake import side_portals as portals
+        world = {"hand_sides": {("12379", "north"): ("ruin", "ford")}, "rooms": {"12379": {}}}
+        way = {"key": "12379:north|119686:south", "a": "12379", "dir_a": "north", "b": "119686", "dir_b": "south", "kind": "opening",
+               "exit_b": True}
+        land, frame = portals.one_face(way, "a"), portals.one_face(way, "b")
+        self.assertTrue(sc.hand_walled(world, land))                                    # the land's face: the hand's wall
+        self.assertIsNone(sc.hand_marked(world, land))
+        frame_world = dict(world, rooms={"119686": {}})
+        self.assertFalse(sc.hand_walled(frame_world, frame))                            # the frame's face has its exit: no wall of its own
+        self.assertEqual(sc.hand_marked(frame_world, frame), "12379:north|")            # it is the wall's marker
+        self.assertIsNone(sc.hand_marked(dict(frame_world, hand_sides={}), frame))
+        self.assertFalse(sc.hand_walled(world, portals.one_face(dict(way, exit_a=True), "a")))      # 12379's own exit north: the way opens it
+
 
 if __name__ == "__main__":
     unittest.main()

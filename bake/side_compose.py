@@ -796,15 +796,37 @@ def hand_bordered(world, e):
     return bool(hand) and hand[0] not in BUILT
 
 
+def hand_shut(world, e):
+    """The faces of way `e` a sides_hand line closes and whose room has no exit there, as [(room, side)]: its own faces a and b, and for a
+    one-face way (side_portals.one_face(): a way between a local frame and the land, laid apart) the face across it too (FIX.843: 119686's
+    one-way south from its frame into 12379, whose north the hand closes). Empty where no face of the way has an exit (no way crosses)."""
+    hand = world.get("hand_sides") or {}
+    faces = [(e.get("a"), e.get("dir_a"), e.get("exit_a")), (e.get("b"), e.get("dir_b"), e.get("exit_b"))]
+    if e.get("across"):
+        faces.append((e["across"], opposite(e.get("dir_a")), e.get("exit_across")))
+    if not any(x for _, _, x in faces):
+        return []
+    return [(r, d) for r, d, x in faces if r and not x and (r, d) in hand]
+
+
 def hand_walled(world, e):
-    """Whether way `e` (an opening, a drawn or an open way, the exit on one face only: a one-way into the other room) crosses a face a sides_hand
-    line closes and whose room has no exit there (Fable's call D, 2026-12-03, river-1199-steep-slopes 1199 N under 1197's one-way south): the
+    """Whether way `e` (an opening, a drawn or an open way, the exit on one face only: a one-way into the other room) crosses a face of its own
+    room a sides_hand line closes and whose room has no exit there (Fable's call D, 2026-12-03, river-1199-steep-slopes 1199 N under 1197's
+    one-way south; FIX.843 the same where the way comes from a local frame's room and is laid as two faces: 12379 N under 119686's way): the
     face stands closed as the hand says (call A: a closed face with no exit of its own stays whole), the way keeps its record (FIX.833) and is
-    drawn as its marker (`over_wall`, side_pieces' header)."""
-    if e.get("kind") not in ("opening", "drawn", "open") or not (e.get("exit_a") or e.get("exit_b")) or not e.get("b"):
+    drawn as its marker (`over_wall`, side_pieces' header; hand_marked() for the face across)."""
+    if e.get("kind") not in ("opening", "drawn", "open") or not (e.get("b") or e.get("across")) or e.get("a") not in world["rooms"]:
         return False
-    shut = [(r, d) for r, d, x in ((e.get("a"), e.get("dir_a"), e.get("exit_a")), (e.get("b"), e.get("dir_b"), e.get("exit_b"))) if not x]
-    return any((r, d) in (world.get("hand_sides") or {}) for r, d in shut) and e.get("a") in world["rooms"]
+    return any(r in (e.get("a"), e.get("b")) for r, _ in hand_shut(world, e))
+
+
+def hand_marked(world, e):
+    """The key of the hand-closed face across one-face way `e` (FIX.843: 119686:south| in its frame, the hand's wall 12379:north| on the
+    land), or None: that way is drawn as the wall's marker (call D), held OVER_WALL with its record kept."""
+    if not e.get("across") or not e.get("exit_a"):
+        return None
+    shut = [(r, d) for r, d in hand_shut(world, e) if r == e["across"]]
+    return portals.face_key(*shut[0]) if shut else None
 
 
 def compose(world, edges):

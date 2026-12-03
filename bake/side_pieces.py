@@ -882,6 +882,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
         g = sb.geo_of(sys.modules[__name__], world, e, body) if body else geo_of(world, e, rec, runs)
         if g is None and body:
             why[key] = "indoor_body"            # K2: a body's side of a room under the ground or indoors: the room's own walls (S4b B2)
+        if e and "entrance" in rec and (wall := sc.hand_marked(world, e)):
+            over_wall[key] = wall; held[key] = OVER_WALL; counts["ways_over_hand_walls"] += 1; continue      # FIX.843 call D: a frame's way into a land room's hand-closed face is its marker
         if g is None or ("entrance" in rec and rec.get("frame") == "plate" and portals.laid_apart(world, e)):
             if "entrance" in rec:
                 counts["entrances_without_frame"] += 1                      # a plate room's or a local space's: the kit builders' (P1.6, P1.7)
