@@ -116,9 +116,10 @@ func run() -> void:
 	holder.add_child(one)
 	one.over_wall = "5:south|"
 	one.follow(catalogue, doors, catalogue.discovery)
-	var sign: Label3D = one.find_child(WayObject.MARKER_NODE, true, false) as Label3D
+	var signs: Array[Node] = one.find_children("*", "Label3D", true, false)
+	var sign: Label3D = signs[0] as Label3D if not signs.is_empty() else null
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO and sign != null and sign.text.contains("A Far Room"),
-			"under another room's wall: the marker alone, naming the far room (%s)" % (sign.text if sign != null else "no marker"))
+			"under another room's wall: RoomExits' marker alone, naming the far room (%s)" % (sign.text if sign != null else "no marker"))
 	doors.opened["S3:north"] = true
 	doors.changed.emit()
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")

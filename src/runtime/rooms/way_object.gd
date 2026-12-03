@@ -218,20 +218,15 @@ func draw_state(open: bool, found: bool) -> void:
 		MARKER:
 			marker()
 
-## FIX.833: the marker of a way the wall stands over (Fable's call A: "the exit is the marker"): an arrow at the window's height naming the
-## room it leads to (the face's `far`, its name on the map), no mesh and no collider in the window.
+## FIX.833: the marker of a way the wall stands over (Fable's call A: "the exit is the marker"): RoomExits.way_marker(), the one drawer of an
+## exit's marker, naming the room it leads to (the face's `far`) at the window's middle; no mesh and no collider in the window.
 func marker() -> Node3D:
-	var far: String = str((row["faces"][face] as Dictionary).get("far", ""))
-	var named: String = str((_catalogue.rooms[far] as Dictionary).get("name", far)) if _catalogue != null and _catalogue.rooms.has(far) else far
-	var sign := Label3D.new()
-	sign.name = MARKER_NODE
-	sign.text = "\u2192 " + (named if not named.is_empty() else "?")
-	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sign.pixel_size = 0.004
-	sign.position = Vector3.UP * (window_size().y * 0.5)
-	sign.modulate = Color("d0c9ae")
-	add_child(sign)
-	return sign
+	var holder := Node3D.new()
+	holder.name = MARKER_NODE
+	add_child(holder)
+	var view: MapRoomView = room_view()
+	RoomExits.way_marker(view, _catalogue, str((row["faces"][face] as Dictionary).get("far", "")), Vector3.UP * (window_size().y * 0.5), holder)
+	return holder
 
 ## Follows the game's state of the way: DoorState's word on either face's door (its `changed`) and the profile's finds (DiscoveryPolicy's
 ## `secrets_changed`), and draws it as it stands now.
