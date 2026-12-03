@@ -114,9 +114,10 @@ var conflict_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 func _init() -> void:
 	name = "KeysDialog"
 	visible = false
-	# A Workspace window (guide 8.2): its width by the class, its height by its content; the rules list shows six rows
-	# at least (guide 8.3) and takes what the window has beyond.
-	WindowPlace.fit(self, &"workspace")
+	# A Workspace window (guide 8.2) that folds its editor's pickers onto a row of their own where narrow (fit_room()),
+	# so beside the room panel it may narrow below the class's least; its height by its content; the rules list shows
+	# six rows at least (guide 8.3) and takes what the window has beyond.
+	WindowPlace.fit(self, &"workspace", true)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP)
