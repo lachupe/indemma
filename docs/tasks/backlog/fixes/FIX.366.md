@@ -80,8 +80,9 @@ Fix (one number, the band lift): the answer's levels carry `lift` (bake_answer.g
 miniature_levels.lift_of()/on_ground()/lifted_off() are the bake's one test and read it, used by miniature_levels(), off_storey_rows(),
 fine.water_of_the_land() and spaces.drawn_floors(). Test: tests/test_miniature_levels.py
 test_on_the_ground_is_read_from_the_lift_not_the_offset (+ the other synthetic tests carry `lift`).
-NEEDS BAKE: found.gd bake-input (found.json `bake` gains `lift`; until then tests/found_fresh_smoke.gd is red and bake/spaces.py
-refuses an answer without `lift`), then the planes stage (heights.json floors/stands). Checks that wait for it: found_fresh_smoke,
+NEEDS BAKE: found.gd bake-input (found.json `bake` gains `lift`; until then tests/found_fresh_smoke.gd is red; bake/spaces.py
+reads an answer without `lift` by its offset, the old reading, so the shipped found.json keeps working until then; that fallback
+in spaces_of() goes once the bake has written `lift`), then the planes stage (heights.json floors/stands). Checks that wait for it: found_fresh_smoke,
 miniature_census_smoke (the damp chamber under 0.25; only the log jam, MAPEDIT.327, left), ground_height_smoke, miniature_ground_smoke.
 Acceptance "OFF_MOST lowered to 0" waits for MAPEDIT.327 (log jam); OFF_MOST is a report-only number since 2026-11-15.
 
