@@ -2474,7 +2474,7 @@
    "guards": [
     "tests/props_smoke.gd"
    ],
-   "drawn_check": "tests/props_smoke.gd check_hung_on_map(): every hung piece of the sample hangs with its back on its shell room's rock (check_hung()), every wall slot of a shell room in its hollow (check_shell_wall_slots())",
+   "drawn_check": "tests/props_smoke.gd check_hung_on_map(): every hung piece of the sample hangs with its back on its shell room's rock (check_hung()), and check_sets_on_map(): a set along the walls of a shell room stands at its rock",
    "ticket": "FIX.667",
    "state": "settled"
   }
