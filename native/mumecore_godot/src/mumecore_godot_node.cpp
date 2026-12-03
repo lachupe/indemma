@@ -1,5 +1,7 @@
 #include "mumecore_godot_node.h"
 
+#include "guard.h"
+
 #include "core/MumeCore.h"
 #include "global/IgnoredInput.h"
 
@@ -36,14 +38,10 @@ void MumeCoreGodot::record_fault(const char *method, const String &why) {
 
 template <typename R, typename F>
 R MumeCoreGodot::guarded(const char *method, R fallback, F &&body) {
-	try {
-		return body();
-	} catch (const std::exception &e) {
-		record_fault(method, String::utf8(e.what()));
-	} catch (...) {
-		record_fault(method, "an exception of an unknown type");
-	}
-	return fallback;
+	return guarded_call([&body]() -> R { return body(); }, [this, method, &fallback](const String &why) -> R {
+		record_fault(method, why);
+		return fallback;
+	});
 }
 
 template <typename F>
@@ -107,10 +105,10 @@ void MumeCoreGodot::connection_failed(const String &reason) {
 }
 
 void MumeCoreGodot::feed_from_mud(const PackedByteArray &bytes) {
-	if (bytes.is_empty() || faulted) {
-		return;
-	}
 	guarded("feed_from_mud", [this, &bytes]() {
+		if (bytes.is_empty() || faulted) {
+			return;
+		}
 		if (auto *c = get_core()) {
 			c->feedFromMud(std::string_view(reinterpret_cast<const char *>(bytes.ptr()), static_cast<size_t>(bytes.size())));
 		}
@@ -214,13 +212,15 @@ String MumeCoreGodot::load_sync_map(const String &path) {
 }
 
 String MumeCoreGodot::take_fault() {
-	const String out = fault;
-	fault = String();
-	return out;
+	return guarded("take_fault", String(), [this]() {
+		const String out = fault;
+		fault = String();
+		return out;
+	});
 }
 
 int64_t MumeCoreGodot::ignored_inputs() {
-	return static_cast<int64_t>(ignored_input::total());
+	return guarded("ignored_inputs", int64_t(-1), []() { return static_cast<int64_t>(ignored_input::total()); });
 }
 
 void MumeCoreGodot::simulate_fault(const String &reason) {

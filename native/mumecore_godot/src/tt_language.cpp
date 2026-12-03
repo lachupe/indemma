@@ -1,5 +1,7 @@
 #include "tt_language.h"
 
+#include "guard.h"
+
 #include "mumeproto/TtKeys.h"
 #include "mumeproto/TtScript.h"
 
@@ -72,16 +74,10 @@ Dictionary pattern_of(const mumeproto::TtRulePattern &pattern) {
 // Runs `body`; an exception pushes one error and gives `fallback(why)` instead (FIX.823: nothing escapes into Godot).
 template <typename F, typename G>
 auto guarded(const char *method, F &&body, G &&fallback) -> decltype(body()) {
-	String why;
-	try {
-		return body();
-	} catch (const std::exception &e) {
-		why = String::utf8(e.what());
-	} catch (...) {
-		why = "an exception of an unknown type";
-	}
-	UtilityFunctions::push_error("TtLanguage.", method, " failed: ", why);
-	return fallback(why);
+	return guarded_call(body, [method, &fallback](const String &why) -> decltype(body()) {
+		UtilityFunctions::push_error("TtLanguage.", method, " failed: ", why);
+		return fallback(why);
+	});
 }
 
 Dictionary rule_of(const mumeproto::TtRule &rule) {
