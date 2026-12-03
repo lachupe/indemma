@@ -60,7 +60,6 @@ def big_of(name, desc):
 def folk_of(name, area):
     """Who a room was dug for: "troll" where its area or its name names trolls, else ""."""
     return "troll" if TROLL_WORDS.search(area or "") or TROLL_WORDS.search(name or "") else ""
-OWNED_KITS = {"": "natural", "cut_rock": "rough"}
 FINISHES = ("natural", "rough", "finished")
 CAVE_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
 WET_TERRAINS = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")     # a room of water of any depth or speed: the shell lays a bed under its face
@@ -71,19 +70,9 @@ TOUCH = 1e-3          # cells: two rectangles this close share a side
 SHARED_LEAST = 0.2    # cells: the least length of a shared side
 
 
-INDOOR_CAVE = re.compile(r"\b(caves?|caverns?|grotto|grot|tunnels?|burrows?|den|lair|hole|pits?|mines?|hollow|chasm|crevice|fissure|cleft|warrens?|delvings?|passages?|excavations?|shafts?|crawlway)\b", re.I)
-CAVE_NAME = re.compile(r"\b(caves?|caverns?|grottos?|grottoes)\b", re.I)   # a name that says cave: the name wins over a people's kit (the user, 2026-11-26)
-DUG_WORDS = re.compile(r"\b(hewn|carved|chiselled|chiseled|dug|delved|excavat\w*|mines?|mining|quarr(y|ies)|worked|cut)\b", re.I)
-CAVE_WATER = re.compile(r"\bunderground (?:lake|pool|pond|mere)s?\b", re.I)   # standing water of the cave's own in a room's words (FIX.655)
-ROAD_WORDS = re.compile(r"(\w's Way|^The \w+ Way)$")
-# The words-first owner rule in a cave place (block B2, decided by Fable 2026-11-28, ADR 0136's name rule widened): a room under the rock whose
-# NAME holds a cave word and whose name and words name no builder is the shell's, rough where hands cut it (cave_words_owner()).
-CAVE_WORDS = re.compile(r"\b(caves?|caverns?|grottos?|grottoes|burrows?|tunnels?|passages?|passageways?|crevasses?|crevices?|dens?|lairs?"
-                        r"|pits?|holes?|warrens?)\b", re.I)
-BUILDER_WORDS = re.compile(r"\b(marble|bricks?|brickwork|masonry|masons?|ashlar|built|cellars?|dwarven|dwarf|dwarves|dwarvish|halls?|pillars?"
-                           r"|pillared|columns?|colonnade|stonework|flagstones?|paved|mosaic|statues?|throne|lined|walled)\b", re.I)   # "lined", "walled": 120321 Stone-lined Passage
-HAND_CUT_WORDS = re.compile(r"\b(hewn|carved|chisell?ed|chisel|mines?|mining|delved|excavat\w*|quarr(?:y|ies))\b", re.I)
-CAVE_PLACE_SHARE = 0.5      # share of a place's rooms the shell draws, at least, for it to be a cave place (cave_place())
+# Who draws a room, the shell or its builder, and in which form, is MasonryRule's (src/shared/map/masonry_rule.gd drawer(), FIX.816), read
+# from found.json `facts.masonry` (bake/masonry.py): the shell's own word rules (a cave name, the cave's lake, a named road, dug words, the
+# cave-words rule of a cave place) and its CAVE_PLACE_SHARE are gone into it.
 ROCK_DOORS = ("boulder", "heap", "kit", "slab")   # a door of rock: rubble in the arch the shell carves, with no frame
 
 
@@ -255,16 +244,6 @@ def shared_side(a: Room, b: Room):
     return None
 
 
-def carved_finish(kit: str, facts: dict) -> str:
-    """The shell's finish for a kit whose rock is cut, or a people's kit on a natural cave (the bake's kit facts: `hewn`, `family`), "" for a kit
-    of real walls. The orcs' (orcish, orcish_hewn: "signs of crude toolwork", the Troll Caves 118903) are caves, rough; the dwarves' cut rock
-    (dwarven_cut) runs clean and square, finished. Masonry, timber and houses (dwarven, mannish, elven_house, the ruined ones: family worked,
-    not hewn) keep their kit (the user, 2026-11-25: "orc wall kit - that's also caves, isn't it?")."""
-    if not kit or not (kit.startswith("orcish") or facts.get("hewn") or facts.get("family") == "natural"):
-        return ""
-    return "finished" if kit.startswith("dwarven") else "rough"
-
-
 HALL_POCKET = 4   # rooms: an orc pocket this small inside a people's halls is the halls' own rooms the orcs hold
 
 
@@ -295,51 +274,6 @@ def hold_with_the_hall(rooms: dict, by_orcs: set) -> None:
         if hall and not cave and len(group) <= HALL_POCKET:
             for k in group:
                 rooms[k].owner = "built"
-
-
-def cave_place(rooms) -> bool:
-    """Whether a place is a cave with people's rooms in it rather than a people's halls with caves in them: CAVE_PLACE_SHARE of its rooms or more
-    are the shell's (frame_rooms()'s answer without the cave-words rule): the Troll Caves, a smugglers' burrow; not Moria (18%). The share STANDS IN
-    for a place-level builder sign (who built the place as a whole), which no reading gives yet (decided by Fable, 2026-11-28): a halls place keeps
-    its "Passage" and "Tunnel" rooms' kits until that sign, or the user's word on Moria's plain tunnels, decides them."""
-    return sum(r.shell for r in rooms.values()) >= CAVE_PLACE_SHARE * max(1, len(rooms))
-
-
-def cave_words_owner(kit: str, terrain: str, name: str, sky: str, desc: str) -> str:
-    """The cave-words rule of a cave place: "rough" or "natural" for a kitted room under the rock (CAVE_TERRAINS) whose name holds a cave word
-    (CAVE_WORDS) and whose name and words name no builder (BUILDER_WORDS), rough where they say it was cut by hand (HAND_CUT_WORDS); else ""."""
-    text = "%s . %s" % (name or "", desc or "")
-    if not kit or terrain not in CAVE_TERRAINS or sky != "underground" or not CAVE_WORDS.search(name or "") or BUILDER_WORDS.search(text):
-        return ""
-    return "rough" if HAND_CUT_WORDS.search(text) else "natural"
-
-
-def owner_of(kit: str, terrain: str = "CAVERN", name: str = "", sky: str = "underground", carved: str = "", desc: str = "",
-             in_cave_place: bool = False) -> str:
-    """Who draws a room: the shell ("natural", "rough") or its builder ("built"). An indoor room with no kit is a cave only where its name
-    says so: kitless rooms of an inn, a house or an office (the Prancing Pony, a hobbit's kitchen) are not rock. A room of water is the cave's
-    where the bake lays it under the rock (its sky, the game's own RoomSky) or its name says cave: an underground lake, stream or rapids
-    (12546, 9447, FIX.626) is a bed in the hollow; a swamp, a harbour or a channel between a dungeon's built walls under the sky keeps its look.
-    A cavern or tunnel whose words (`desc`) hold the cave's own standing water is the cave's hollow too, whatever people's kit its place gives
-    it (FIX.655, 110036 Landing: "a small underground lake", a wooden landing at its edge, under the rock): its hand-worked walls are a finish.
-    `in_cave_place`: the room's place is a cave place (cave_place()), where cave words beat a kit (cave_words_owner())."""
-    if terrain in WET_TERRAINS:
-        if sky != "underground" and not INDOOR_CAVE.search(name):
-            return "built"
-    elif terrain not in CAVE_TERRAINS or (terrain == "INDOORS" and not kit and not INDOOR_CAVE.search(name)):
-        return "built"
-    owner = OWNED_KITS.get(kit) or carved or "built"
-    if owner == "built" and in_cave_place and cave_words_owner(kit, terrain, name, sky, desc):
-        return cave_words_owner(kit, terrain, name, sky, desc)     # in a cave place a cave by its words is the shell's (cave_place())
-    if owner == "built" and terrain in ("CAVERN", "TUNNEL") and CAVE_NAME.search(name):
-        owner = "natural"     # "Name wins: rock" (the user, 2026-11-26, at 116341 A Secret Cave in Men's walls): a cave by its name is the shell's
-    if owner == "built" and terrain in ("CAVERN", "TUNNEL") and CAVE_WATER.search(desc):
-        return "rough" if DUG_WORDS.search(desc) else "natural"     # the cave's own lake: rock round it, its builders' work a finish
-    if owner == "natural" and ROAD_WORDS.search(name):
-        return "finished"     # a people's named road through the rock (Durin's Way): hewn clean and square
-    if owner == "natural" and DUG_WORDS.search(name):
-        return "rough"        # dug by hands: runs nearly straight
-    return owner
 
 
 def walking_path(a: Room, b: Room):
@@ -406,36 +340,28 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
-def frame_rooms(table, rows, names, pilot, cave_words=True) -> dict:
-    """{room: Room} of one frame's rows with their kit and owner (who draws them: owner_of(), the pilot's finishes, a built room holding
-    a cave room's spot, hold_with_the_hall()): the one rule the shell (load()) and the frame's land (bake/frame_land.py shelled()) read.
-    In a cave place (cave_place() of that answer) the rooms are owned again with the cave-words rule (owner_of() `in_cave_place`);
-    `cave_words` False leaves that out (the cave owner census's before)."""
-    rooms = owned_rooms(table, rows, names, pilot, False)
-    if cave_words and cave_place(rooms):
-        rooms = owned_rooms(table, rows, names, pilot, True)
-    return rooms
-
-
-def owned_rooms(table, rows, names, pilot, in_cave_place) -> dict:
-    """frame_rooms() with owner_of()'s `in_cave_place` given."""
+def frame_rooms(table, rows, names, pilot, forms=None) -> dict:
+    """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/masonry.py: `forms`
+    a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given), over it the pilot's finishes (a
+    hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
+    shell (load()) and the frame's land (bake/frame_land.py shelled()) read."""
+    if forms is None:
+        from bake import masonry
+        forms = masonry.forms()
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
     mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
     kits = collections.defaultdict(collections.Counter)
-    kit_facts = {}
     for e in mine:
         for s in "ab":
             facts = e.get("kit_" + s)
             if e.get(s) in rows and isinstance(facts, dict):
                 kits[e[s]][facts.get("kit") or ""] += 1
-                kit_facts.setdefault((e[s], facts.get("kit") or ""), facts)
     rooms = {}
     for k, r in rows.items():
         kit = kits[k].most_common(1)[0][0] if kits[k] else ""
         name = names[k]["name"] if k in names else ""
-        desc = names[k].get("desc", "") if k in names else ""
-        owner = finish.get(k) or owner_of(kit, r[9], name, r[8], carved_finish(kit, kit_facts.get((k, kit), {})), desc, in_cave_place)
+        owner = finish.get(k) or forms(k)
         rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, is_chamber(name, r[9]), shapes.get(k, "rect"),
                         sides=str(r[7]) if len(r) > 7 else "")
     for room in rooms.values():      # two rooms laid on one spot: a built one holds it, and the cave room is drawn with it

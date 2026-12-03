@@ -20,15 +20,15 @@ class Record(unittest.TestCase):
         self.found = os.path.join(self.dir.name, "found.json")
         with open(self.found, "w", encoding="utf-8") as handle:
             json.dump({"facts": {"masonry": {
-                "mume:35": {"drawer": "shell", "masonry": "natural", "hewn": True, "cut_kit": ""},
-                "mume:118903": {"drawer": "shell", "masonry": "worked", "hewn": True, "cut_kit": "orcish_hewn"},
-                "mume:12546": {"drawer": "shell", "masonry": "natural", "hewn": False, "cut_kit": ""}}}}, handle)
+                "mume:35": {"drawer": "shell", "masonry": "natural", "hewn": True, "cut_kit": "dwarven_cut", "finish": "finished"},
+                "mume:118903": {"drawer": "shell", "masonry": "worked", "hewn": True, "cut_kit": "orcish_hewn", "finish": "rough"},
+                "mume:12546": {"drawer": "shell", "masonry": "natural", "hewn": False, "cut_kit": "", "finish": "natural"}}}}, handle)
         self.mm = {35: room("35"), 118903: room("118903"), 12546: room("12546", terrain="CAVERN"), 7: room("7", "Inn", "INDOORS")}
 
     def tearDown(self):
         self.dir.cleanup()
 
-    def test_hewn_rock_is_drawn_straight_and_the_orcs_rough(self):
+    def test_the_form_is_the_owners_finish(self):
         m = masonry.Masonries.for_map(self.mm, self.found)
         self.assertEqual(m.form(35), "finished")       # the dwarves' cut rock: straight (the user: "very straight lines")
         self.assertEqual(m.form(118903), "rough")      # the orcs' cut rock is a cave (the user, 2026-11-25)

@@ -64,3 +64,62 @@ static func of_words(masonry: String, materials: Variant, description: String) -
 ## worked), and no hand states the room the mountain's natural rock (the user's override).
 static func cuts_caves(complex: String, room_stated: String) -> bool:
 	return room_stated != "natural" and ComplexRule.masonry_of(complex) == "worked"
+
+# WHO DRAWS A ROOM (FIX.816 step 2: the answer's other half, asked by the found tool for every room, bake/steps/found_tool.gd masonries()):
+# the cave shell (the rock round the hollow, its form one of natural, rough, finished: bake/cave_shell/field.FINISHES) or its builder (its wall
+# kit, its look). Until FIX.816 the shell decided this itself from word rules of its own (bake/cave_shell/rooms.py owner_of()) and a share of
+# its place's rooms (CAVE_PLACE_SHARE, gone: the user, 2026-12-02, "There should be no such strange limits"); the rules live here now,
+# each with its reason, and the shell reads the answer (bake/masonry.py).
+const CAVE_TERRAINS: Array[String] = ["TUNNEL", "CAVERN", "INDOORS"]
+## A room of water of any depth or speed: the shell lays a bed under its face where it is the cave's.
+const WET_TERRAINS: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
+const INDOOR_CAVE: String = "\\b(caves?|caverns?|grotto|grot|tunnels?|burrows?|den|lair|hole|pits?|mines?|hollow|chasm|crevice|fissure|cleft|warrens?|delvings?|passages?|excavations?|shafts?|crawlway)\\b"
+## A name that says cave: the name wins over a people's kit (the user, 2026-11-26, at 116341 A Secret Cave in Men's walls: "Name wins: rock").
+const CAVE_NAME: String = "\\b(caves?|caverns?|grottos?|grottoes)\\b"
+const DUG_WORDS: String = "\\b(hewn|carved|chiselled|chiseled|dug|delved|excavat\\w*|mines?|mining|quarr(y|ies)|worked|cut)\\b"
+## Standing water of the cave's own in a room's words (FIX.655, 110036 Landing: "a small underground lake").
+const CAVE_WATER: String = "\\bunderground (?:lake|pool|pond|mere)s?\\b"
+## A people's named road through the rock (Durin's Way): hewn clean and square.
+const ROAD_WORDS: String = "(\\w's Way|^The \\w+ Way)$"
+const SHELL: String = "shell"
+const BUILDER: String = "builder"
+static var _words: Dictionary = {}
+
+static func _has(pattern: String, text: String) -> bool:
+	if not _words.has(pattern):
+		_words[pattern] = RegEx.create_from_string("(?i)" + pattern)
+	return (_words[pattern] as RegEx).search(text) != null
+
+## Who draws the room of `answer` (of()'s) and in what form: {"drawer": SHELL or BUILDER, "finish": "natural" | "rough" | "finished" | ""}.
+## `terrain` MMapper's, `name` and `description` its words, `under_rock` whether its sky is the rock's (RoomSky "underground"), `kit` its
+## walls' kit ("" for none) and `family` their family (natural or worked), as its sides wear them (KitFace.room_kit(), KitFace.of()).
+static func drawer(answer: Dictionary, terrain: String, name: String, description: String, under_rock: bool, kit: String,
+		family: String) -> Dictionary:
+	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
+	# A room of water is the cave's where it lies under the rock or its name says cave: an underground lake, stream or rapids (12546, 9447,
+	# FIX.626) is a bed in the hollow; a swamp, a harbour or a channel between a dungeon's built walls under the sky keeps its look.
+	if terrain in WET_TERRAINS:
+		if not under_rock and not _has(INDOOR_CAVE, name):
+			return built
+	# Only rooms under the rock; an indoor room with no kit is a cave only where its name says so (the Prancing Pony, a hobbit's kitchen
+	# are not rock).
+	elif not terrain in CAVE_TERRAINS or (terrain == "INDOORS" and kit.is_empty() and not _has(INDOOR_CAVE, name)):
+		return built
+	var finish: String = ""
+	if kit.is_empty():
+		finish = "natural"                   # the cave's own rock, nobody's kit
+	elif bool(answer.get("hewn", false)) or kit.begins_with("orcish") or family == "natural":
+		# Rock cut by hand, or a people's kit on rock nobody built: the dwarves' cut rock runs clean and square, the rest rough (the orcs':
+		# "signs of crude toolwork", the Troll Caves 118903; the user, 2026-11-25: "orc wall kit - that's also caves, isn't it?").
+		finish = "finished" if kit.begins_with("dwarven") else "rough"
+	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has(CAVE_NAME, name):
+		finish = "natural"                   # "Name wins: rock"
+	if finish.is_empty() and terrain in ["CAVERN", "TUNNEL"] and _has(CAVE_WATER, description):
+		return {"drawer": SHELL, "finish": "rough" if _has(DUG_WORDS, description) else "natural"}   # the cave's own lake: its builders' work a finish
+	if finish.is_empty():
+		return built                          # masonry, timber, houses: their kit
+	if finish == "natural" and _has(ROAD_WORDS, name):
+		finish = "finished"
+	elif finish == "natural" and _has(DUG_WORDS, name):
+		finish = "rough"                      # dug by hands: runs nearly straight
+	return {"drawer": SHELL, "finish": finish}

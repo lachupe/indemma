@@ -3,14 +3,13 @@
 The owner is MasonryRule (src/shared/map/masonry_rule.gd:of()). Python cannot ask it, so it reads what the found run recorded of it:
 data/overlays/found.json `facts.masonry`, by room key, for every room the shell draws (its `drawer` "shell"); a room it does not list
 is drawn by its builder (its kit, its look). Each answer: {"drawer": "shell", "masonry": "natural" | "worked", "hewn": bool,
-"cut_kit": the kit for cut rock or ""}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks
+"cut_kit": the kit for cut rock or "", "finish": "natural" | "rough" | "finished"}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks
 here (the cave shell's rooms.owned_rooms(), the frame's land), never word rules or a share of its own (FIX.816: the shell's
 CAVE_WORDS / BUILDER_WORDS / HAND_CUT_WORDS rules and its CAVE_PLACE_SHARE are gone into the owner).
 
-The shell's form of an answer (shell_form()) is how the shell draws it, not a decision of what the room is: rock nobody cut is
-the cave's own (natural); rock cut by hand runs straight (the user, 2026-12-02: "very straight lines, rough but flat floor and rough
-ceiling"; 2026-12-03: "Straight, off the grid"): finished, or rough where the cut kit is the orcs' (the user, 2026-11-25: "orc wall
-kit - that's also caves, isn't it?").
+The form (`finish`) is the owner's too (MasonryRule.drawer()): rock nobody cut is the cave's own (natural); rock cut by hand runs straight
+(the user, 2026-12-02: "very straight lines, rough but flat floor and rough ceiling"; 2026-12-03: "Straight, off the grid"): finished
+where the dwarves cut it, rough where others did (the user, 2026-11-25: "orc wall kit - that's also caves, isn't it?").
 """
 import functools
 import json
@@ -42,12 +41,10 @@ def answer_of(key, answers):
 
 
 def shell_form(answer):
-    """How the cave shell draws a room of answer `answer` (field.FINISHES): "built" where its builder draws it, else its finish."""
+    """How the cave shell draws a room of answer `answer` (field.FINISHES): "built" where its builder draws it, else the owner's finish."""
     if answer.get("drawer") != SHELL:
         return BUILT
-    if not answer.get("hewn"):
-        return "natural"
-    return "rough" if str(answer.get("cut_kit", "")).startswith("orcish") else "finished"
+    return answer.get("finish") if answer.get("finish") in FORMS else "natural"
 
 
 class Masonries:
@@ -72,3 +69,11 @@ def for_path(map_path, found_path=FOUND):
     """Masonries.for_map() of the map at `map_path`, read once a run (the shell asks it for every frame)."""
     from bake import room_reading as rr
     return Masonries.for_map(rr.load(map_path), found_path)
+
+
+def forms(map_path=None, found_path=FOUND):
+    """The shell's form of each room by MMapper id, `forms()(i)`: of the store map unless `map_path` (bake/cave_shell/rooms.frame_rooms())."""
+    if map_path is None:
+        from bake import paths
+        map_path = paths.map_path()
+    return for_path(map_path, found_path).form
