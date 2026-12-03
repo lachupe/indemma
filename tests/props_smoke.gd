@@ -913,8 +913,10 @@ func check_placement() -> void:
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
 	PropsLayerFixture.lay(overlay, map)
 	for held: Dictionary in [overlay.data, overlay.base]:
-		(held["rooms"]["96"]["baked_props"] as Array).append({"prop": "lamp", "origin": "reading", "builder": "props",
-			"evidence": "reading: lamp \"a lantern on the table\"", "where": "on the table", "on": "table"})
+		(held["rooms"] as Dictionary)["96"] = {"baked_props": [
+			{"prop": "table", "origin": "reading", "builder": "props", "evidence": "reading: table \"a small table\""},
+			{"prop": "lamp", "origin": "reading", "builder": "props", "evidence": "reading: lamp \"a lantern on the table\"",
+				"where": "on the table", "on": "table"}]}
 	overlay.forget_resolved()
 	var expected: Array[String] = overlay.room_props(map, "4")
 	check("fountain" in expected and "chest" in expected and "lamp" in expected and "herbs" in expected,
