@@ -146,6 +146,7 @@ weapon_assets_smoke fast
 weapons_smoke fast
 grip_hold_smoke fast
 attachment_teardown_smoke fast
+carried_light_smoke fast
 weather_smoke fast
 call_lightning_smoke fast
 xml_stream_smoke fast

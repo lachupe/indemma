@@ -72,6 +72,7 @@ var first_person: bool:
 var fps := FirstPersonView.new()
 ## The horizon beyond the rooms: the distant ranges and the landmarks MUME's words say can be seen
 ## from where the character stands, drawn in the first-person view. See docs/current/water-sky-weather.md, "The horizon".
+const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const HorizonViewScript = preload("res://src/runtime/world/horizon_view.gd") # horizon
 ## Raised rooms, solved with the spaces at every load (docs/current/map-layout.md, "The layout of one map").
 const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
@@ -391,9 +392,10 @@ func _ready() -> void:
 	add_child(actor)
 	# Nothing floats over the player's own head: the camera already says which figure it is.
 	actor.configure(Color(0.24, 0.8, 0.82), "")
-	# The trial's lantern in the character's hand (FEAT.373), kept through every rebody().
+	# The trial's lantern in the character's hand (FEAT.373) until MUME lists the equipment: from then on the light it
+	# really carries, or none (CarriedLight, RoomOccupantsBodies.set_player_equipment()).
 	if GraphicsSettings.trial_lantern():
-		actor.attach_accessory("light", {"style": "lantern"})
+		actor.set_carried_light(CarriedLight.TRIAL)
 	actor.visible = false
 	add_child(ghost)
 	ghost.configure(Color(0.62, 0.9, 1.0), "")
