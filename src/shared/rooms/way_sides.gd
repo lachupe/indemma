@@ -262,7 +262,10 @@ static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree
 ## (WallKitRule.hangs_leaf() false: DoorArch swaps the doorway's shut and open meshes, "model:kit:<kit>").
 static func drawer_of(layout: MapLayout, e: Dictionary, portal: Dictionary, by: Dictionary) -> String:
 	var model: String = str(portal.get("entrance_model", "")) if not portal.is_empty() else ""
-	if model.is_empty() and not portal.is_empty():
+	# A hand's model at a way whose piece is an opening set into the land (DoorLook.PIECE_CUT, PIECE_INSET) is drawn as the cave's mouth
+	# (CaveMouth: its knob or the inset, CaveMouth.front_shown()), which draws no leaf: WayObject draws it (MAPEDIT.1314, 106051 W:
+	# a hand-chosen mouth model's secret cover, never dropped).
+	if model.is_empty() and not portal.is_empty() and not str(portal.get("piece", "")) in [DoorLook.PIECE_CUT, DoorLook.PIECE_INSET]:
 		model = str(portal.get("model", ""))
 	if not model.is_empty():
 		by["drawer"] = "the portal's entrance model draws leaf, cover and frame"

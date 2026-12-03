@@ -23,8 +23,7 @@ const LOGIN_TRANSCRIPT: bool = false
 
 ## Whether a character is in the game (a run with no start window is in from the start).
 var in_game: bool = true
-## Whether a profile is played offline, without MUME (StartController's "offline" phases): windows open at their large
-## size then (WindowPlace.default_large(), ADR 0194).
+## Whether a profile is played offline, without MUME (StartController's "offline" phases).
 var offline: bool = false
 ## Online and not yet in, with LOGIN_TRANSCRIPT on: the transcript stands for the login prompts.
 var transcript_for_login: bool = false
@@ -68,7 +67,7 @@ func refresh() -> void:
 	hud.game_clock.visible = in_game
 	apply_minimap_option(minimap_option)
 	hud.refresh_console()
-	# The windows' default size follows the state (ADR 0194).
+	# The window area follows the state (the player's frame, the action bar; ADR 0235).
 	hud.windows.place_all()
 
 ## The minimap is shown where the option says so and a character is in the game.

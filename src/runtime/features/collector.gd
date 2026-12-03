@@ -55,7 +55,7 @@ extends Node
 #
 # and one switch per kind, each on or off: exits (without a door), doors (exits with one), mobs, items_objects (the
 # room's objects and the carried things). A click on an active mode gives disabled, a click on disabled the last
-# mode. The explorer keeps all of it in its settings (map-loader.json "collect").
+# mode. The explorer keeps all of it in its settings (the user settings' "collect", Settings).
 
 signal status_changed(text: String)
 ## The mode or a switch changed, by any means: the explorer keeps the choice.

@@ -202,8 +202,10 @@ func the_mood() -> void:
 	say("Char.Vitals", {"hp": 90, "maxhp": 100, "mood": "normal", "alertness": "normal"})
 	check(badges.visible and badges.mood.visible and badges.mood.text == "Mood: Normal"
 		and badges.mood.get_theme_color("font_color") == HudStyle.TEXT, "the mood shows while it is normal too, plain: %s" % badges.mood.text)
-	check(badges.mood.tooltip_text.is_empty() and badges.alertness.tooltip_text.is_empty() and badges.wimpy.tooltip_text.is_empty(),
-		"no tooltips: play mode gets no new ones")
+	# ADR 0226 (amended by the user 2026-12-03): a plain control's tooltip only names it, never explains.
+	check(badges.mood.tooltip_text == "Mood" and badges.alertness.tooltip_text == "Alertness" and badges.wimpy.tooltip_text == "Wimpy",
+		"each pill's tooltip names what its word is, and says nothing more: %s / %s / %s"
+		% [badges.mood.tooltip_text, badges.alertness.tooltip_text, badges.wimpy.tooltip_text])
 	check(badges.mood.focus_mode == Control.FOCUS_NONE and badges.mood.mouse_filter == Control.MOUSE_FILTER_STOP,
 		"a pill takes the mouse, never the keyboard")
 	var colours: Dictionary = {"wimpy": HudStyle.ink(null, &"mood_cool"), "prudent": HudStyle.ink(null, &"mood_cool"), "normal": HudStyle.ink(null, &"text"),
@@ -486,9 +488,9 @@ func the_buffer() -> void:
 	check(bar.waiting("rescue"), "somebody else's rescue does not")
 	say("Char.Vitals", {"buffer": "Tester", "buffer-hits": "fine"})
 	check(not bar.waiting("rescue") and bar.buffer.text == "→ you" and bar.buffer.disabled
-		and bar.buffer.get_theme_color("font_disabled_color") == HudStyle.WARNING
+		and bar.buffer.get_theme_color("font_disabled_color") == HudStyle.ink(bar.buffer, &"danger")
 		and bar.buffer.mouse_filter == Control.MOUSE_FILTER_IGNORE and not faded(bar.buffer),
-		"the buffer changing ends the wait; on the player it is \"→ you\", warm, nothing to click: %s" % bar.buffer.text)
+		"the buffer changing ends the wait; on the player it is \"→ you\", in the danger colour, nothing to click: %s" % bar.buffer.text)
 	mark = sent.size()
 	bar.press_rescue()
 	check(since(mark).is_empty(), "nobody rescues themselves")

@@ -39,6 +39,26 @@ stops drawing while it is covered (no world cost under the text). Room info redu
 
 A layout smoke for the mode; the flood run as a perf probe (warns, never a hard red, AGENTS.md principle 2).
 
+## Answer 2026-12-03 (Fable's plan, `<storage>/fable-1203-review/PLAN.md`)
+
+- Ctrl+T: Fable proposed replacing today's opened-up log with Transcript mode. The user: "I'd let the user decide which
+  mode he wants to have on Ctrl+T. Is there space for a little toggle in this additional menu left down next to log
+  area?" Decided: three views stay (World, the opened-up log, Transcript); Ctrl+T toggles World and the one the user
+  picks, with a small toggle in the menu at the lower left beside the log (also in Settings › Keys). `#mode world`,
+  `#mode log`, `#mode transcript` set a view directly and can be bound.
+- After a restart (the user chose the recommended option): the view the user left, the "Transcript · Ctrl+T" chip
+  showing the way back; a view switched on automatically (FEAT.490's PK set later) is never saved.
+- Typing in Transcript (the user chose the recommended option): the command line always has the keyboard; letters
+  type; only the keypad, F keys and Ctrl/Alt chords act as bindings.
+- Fable's other choices (PLAN.md section 3): Escape never leaves the mode; dialogs and the large map open over the
+  transcript; holding Ctrl+T peeks the other view (a second slice).
+
+## Answer 2026-12-03: Ctrl+T cycles (the user; FEAT.478's `cycle` binding)
+
+Ctrl+T tapped toggles World and the last other view chosen; Ctrl held with T tapped steps World → opened-up log →
+Transcript in a small strip by the log, committed when Ctrl is released. This replaces the toggle by the log as the way
+to pick Ctrl+T's partner; that toggle stays optional, as a hint.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET

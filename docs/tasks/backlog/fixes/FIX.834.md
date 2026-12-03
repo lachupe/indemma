@@ -42,6 +42,11 @@ pair after the package bake; the whole room judged in pictures.
 - Measured on the FIX.793 S4a side trial (Cities, 2026-12-03, edges of the S3 trial, over_ways.txt in the storage scratch of the S4a trial): 88 pairs, the 20
   where the crossing way is an edge of two rooms first (the way's both rooms agree, so the wall is the one out of place), then the 68 lone
   ways.
+- The coordinator, 2026-12-03 04:25, Bear Market 113272 (pair `113265:west` over `113272:east|113276:west`): KEEP the hand placement under
+  General 113256 (a hand line wins; the trapdoor way up is the deliberate link); its four circle ways are bent exits that get the
+  exit.record 'bent' marker from FIX.833; no layout change.
+- The coordinator, 2026-12-03: pairs `101441:west` and `102847:east` are the storey class (an upper storey's wall counted against a way
+  below it), handed to the side stage (Cities); no layout change.
 
 ### The 20 crossings by a way of two rooms (first)
 

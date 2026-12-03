@@ -15,7 +15,7 @@ const CFG: String = "user://renderer.cfg"
 ## Where run.sh moves CFG when the start again with it died within 10 s.
 const FAILED: String = "user://renderer.cfg.failed"
 const METHODS: Array[String] = ["forward_plus", "mobile", "gl_compatibility"]
-## The saved setting's values (map-loader.json's "renderer"), as Game > Renderer lists them.
+## The saved setting's values (the user settings' "renderer"), as Game > Renderer lists them.
 const CHOICES: Array[String] = ["auto", "forward_plus", "mobile", "gl_compatibility"]
 const NAMES: Dictionary[String, String] = {"auto": "Auto", "forward_plus": "Forward+", "mobile": "Mobile",
 	"gl_compatibility": "Compatibility"}
@@ -415,7 +415,7 @@ static func normal(value: Variant) -> String:
 	var choice: String = str(value)
 	return choice if choice in CHOICES else "auto"
 
-## The game's start, right after map-loader.json was read (`settings`, its parsed contents or anything else):
+## The game's start, right after the user settings were read (`settings`, its parsed contents or anything else):
 ## takes the saved choice into `host`'s renderer_choice and, for a game that keeps settings (persist_settings), in a
 ## window (not headless) and not on the web, decides. Where the start must begin again on another method it says so
 ## on `host` (flash()), quits two frames on and returns true: the caller then loads nothing.

@@ -72,12 +72,12 @@ static func window_ground(window: Control, margin: float) -> StyleBoxFlat:
 ## Every window title's size, and the margin inside every window.
 const WINDOW_SIZE: int = 16
 const WINDOW_MARGIN: float = 12.0
-## A window's size class (FIX.739, the dialogs review page 2), its least and its preferred width in logical px: compact
-## decisions (login, rent, reconnect, consent, confirmations), lists and inspectors (bounded by the room beside the room
-## panel), workspaces (Settings, Character/Inventory, trade, the transcript).
-const COMPACT_WIDTH := Vector2(360.0, 480.0)
-const LIST_WIDTH := Vector2(520.0, 760.0)
-const WORKSPACE_WIDTH := Vector2(760.0, 1040.0)
+## A window's size class's least and preferred width (FIX.739; docs/current/ui-style.md 8.2), for the windows that still
+## fit themselves in fit_room(): the same numbers as WindowPlace.CLASSES, which owns the classes. A new window calls
+## WindowPlace.fit(panel, class) instead (tests/test_hud_style_contract.py, own_width).
+const COMPACT_WIDTH := Vector2(320.0, 400.0)
+const LIST_WIDTH := Vector2(480.0, 640.0)
+const WORKSPACE_WIDTH := Vector2(720.0, 920.0)
 ## Below this much room a window collapses what is optional: side previews, secondary columns (FIX.739).
 const NARROW_WIDTH: float = 680.0
 ## The smallest hit area of anything pressed in play, and the height of a list row.
@@ -95,23 +95,25 @@ const UNDER_FLOOR: StringName = &"under_hit_floor"
 ## to HIT (the user, 2026-11-12, FIX.452); a new exception needs a reason here.
 const TARGET_EXCEPTIONS: Dictionary[StringName, String] = {}
 
-## The windows' type scale (FEAT.431, the dialogs review page 2; the user, 2026-11-30: windows only, the in-play HUD
-## keeps its small sizes): 18 titles, 14 reading text, 13 controls, 12 metadata, and 28 px click targets. A window's
-## parts are made with the HUD's sizes; window_type() maps them (WINDOW_TYPE) when WindowPlace places the window, so
-## every window takes the scale in one place, rows built later included.
-const WINDOW_TITLE_SIZE: int = 18
-const WINDOW_BODY_SIZE: int = 14
-const WINDOW_CONTROL_SIZE: int = 13
-const WINDOW_META_SIZE: int = 12
+## The windows' type scale (FEAT.431; ADR 0224, decided by Fable 2026-12-03, superseding ADR 0195's numbers): one step
+## over the HUD's, not two: 16 window titles, 14 titles, 13 reading text, 12 controls and list rows, 11 metadata, and
+## 28 px click targets. A window's parts are made with the HUD's sizes; window_type() maps them (WINDOW_TYPE) when
+## WindowPlace places the window, so every window takes the scale in one place, rows built later included.
+const WINDOW_TITLE_SIZE: int = 16
+const WINDOW_BODY_SIZE: int = 13
+const WINDOW_CONTROL_SIZE: int = 12
+const WINDOW_META_SIZE: int = 11
 const WINDOW_HIT: float = 28.0
 ## A HUD size in a window -> its window size.
 const WINDOW_TYPE: Dictionary[int, int] = {TINY_SIZE: WINDOW_META_SIZE, SMALL_SIZE: WINDOW_CONTROL_SIZE,
-	BODY_SIZE: WINDOW_BODY_SIZE, TITLE_SIZE: 16, WINDOW_SIZE: WINDOW_TITLE_SIZE}
+	BODY_SIZE: WINDOW_BODY_SIZE, TITLE_SIZE: TITLE_SIZE, WINDOW_SIZE: WINDOW_TITLE_SIZE}
 ## A control's meta: window_type() has set its size.
 const WINDOW_TYPED: StringName = &"hud_window_typed"
 ## The group of a window's scrolling body (scroll_body()): WindowPlace shortens it where the window is taller than its
 ## room, the head and foot staying (FEAT.431, the dialogs review page 2: "a fixed header and footer, a scrolling body").
 const SCROLL_BODY_GROUP: StringName = &"hud_window_scroll_body"
+## A body's meta: its height at full (shrinkable()), for a body that is not a ScrollContainer.
+const BODY_FULL: StringName = &"hud_window_body_full"
 
 ## The close "×" glyph size and its hit area (FIX.693; FIX.696, the user 2026-11-29: "the cross could be a bit bigger"):
 ## the hero size inside the same 28 px target, the head no taller.
@@ -149,7 +151,7 @@ static func pad_to_hit(button: Button, drawn: Vector2) -> Vector2:
 		box.content_margin_bottom = pad.y
 	return pad
 
-## A window's head (FEAT.234): `title` at WINDOW_SIZE in the `title` colour on the left, then `actions`, then the "×"
+## A window's head (FEAT.234), with its rule under it (draw_rule_beside()): `title` at WINDOW_SIZE in the `title` colour on the left, then `actions`, then the "×"
 ## that calls `close` (none when `close` is not valid: a step screen whose dismiss is a word in its foot). `button`: the
 ## caller's own close button to dress, else a new one. Every window builds its head here.
 static func window_head(title: Label, close: Callable, actions: Array[Control] = [], button: Button = null) -> HBoxContainer:
@@ -173,7 +175,17 @@ static func window_head(title: Label, close: Callable, actions: Array[Control] =
 		x.pressed.connect(close)
 		head.add_child(x)
 		head.set_meta(&"close_button", x)
+	draw_rule_beside(head, false)
 	return head
+
+## Draws the window's rule (guide 4.4 a, b) along `part`'s bottom (a head) or top (`above`: a foot), full width, in the
+## middle of the gap its VBoxContainer leaves: the head and the foot draw their own, so no window adds a separator.
+static func draw_rule_beside(part: Control, above: bool) -> void:
+	part.draw.connect(func() -> void:
+		var holder := part.get_parent() as VBoxContainer
+		var gap: float = float(holder.get_theme_constant(&"separation")) if holder != null else float(GAP)
+		var y: float = -roundf(gap * 0.5) - 1.0 if above else part.size.y + roundf(gap * 0.5)
+		part.draw_rect(Rect2(0.0, y, part.size.x, 1.0), ink(part, &"rule")))
 
 ## A window's button (FEAT.239): `role` &"" a plain one, &"primary" the window's main action (the `focus` edge,
 ## rightmost in its foot), &"danger" a destructive one (Quit, Delete, Reset: `danger` words, apart at the foot's left).
@@ -202,7 +214,7 @@ static func set_role(button: Button, role: StringName) -> void:
 		_:
 			button.theme_type_variation = &""
 
-## A window's foot (FEAT.239): `destructive` apart at the far left, then a gap, then `buttons` right-aligned in the
+## A window's foot (FEAT.239), with its rule over it (draw_rule_beside()): `destructive` apart at the far left, then a gap, then `buttons` right-aligned in the
 ## order given, which is [Cancel/Close] [secondary] [Primary]: dismiss left of the primary, the primary rightmost.
 static func window_foot(buttons: Array[Button], destructive: Array[Button] = []) -> HBoxContainer:
 	var foot := HBoxContainer.new()
@@ -220,6 +232,7 @@ static func window_foot(buttons: Array[Button], destructive: Array[Button] = [])
 	foot.add_child(gap)
 	for button: Button in buttons:
 		foot.add_child(button)
+	draw_rule_beside(foot, true)
 	return foot
 
 static func label(text: String = "", size: int = BODY_SIZE, colour: Color = TEXT) -> Label:
@@ -270,6 +283,14 @@ static func scroll_body(content: Control) -> ScrollContainer:
 	body.add_child(content)
 	return body
 
+## Makes `body` a window's body that WindowPlace may shorten like a scroll_body() (FEAT.431; the review of 2026-12-03,
+## A4): `full` tall at most, down to WindowPlace.SHORTEST_BODY where the window's room is short. For a body that scrolls
+## inside (a split of two lists, a list), not a ScrollContainer.
+static func shrinkable(body: Control, full: float) -> void:
+	body.add_to_group(SCROLL_BODY_GROUP)
+	body.set_meta(BODY_FULL, full)
+	body.custom_minimum_size.y = full
+
 ## The widest a help card's text runs before it wraps, in pixels.
 const HELP_WIDTH: float = 340.0
 
@@ -287,6 +308,19 @@ static func help_card(words: String, size: int = SMALL_SIZE) -> Control:
 	var wide: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if font != null else HELP_WIDTH
 	text.custom_minimum_size.x = minf(ceilf(wide) + 1.0, HELP_WIDTH)
 	return text
+
+## The marker of a game-information hover (ADR 0226 as the user amended it, 2026-12-03: "keep things like item stats,
+## spells info, additional effect info"): a hover about a game thing (an item's stats, a spell's or skill's book values,
+## an effect's words and time, a mob, a figure) may explain freely; a plain UI control's tooltip only names
+## (docs/current/ui-style.md 7). The tooltip checks (tests/tooltips_smoke.gd, tests/test_hud_style_contract.py) pass
+## over a control so marked, and over nothing else.
+const GAME_INFO: StringName = &"game_info"
+
+## Marks `control`'s hover as game information (GAME_INFO) and sets `words` as its tooltip: the one way a hover may
+## explain. A control that builds its card in _make_custom_tooltip() passes the text Godot needs to show one.
+static func game_info(control: Control, words: String) -> void:
+	control.set_meta(GAME_INFO, true)
+	control.tooltip_text = words
 
 ## A label whose tooltip is a help card (help_card()), for long tooltips such as a room's description.
 class HelpLabel extends Label:
@@ -346,6 +380,153 @@ static func fade(alpha: float) -> Color:
 
 ## Nothing: a ground or a fill that is not drawn.
 const CLEAR := Color(0.0, 0.0, 0.0, 0.0)
+
+# -- The guide's helpers (docs/current/ui-style.md; FEAT.UX slice A, the Fable review of 2026-12-03) ------------------
+
+## The spacing scale (guide 4.1): between rows, the standard gap (a label and its control, a card's margin), between
+## groups, between columns; list rows stand LIST_ROW_GAP apart. No other gap exists in a window.
+const GAP_ROW: int = 4
+const GAP: int = 8
+const GAP_GROUP: int = 12
+const GAP_COLUMN: int = 16
+const GAP_LIST_ROW: int = 2
+## Every gap the guide allows (tests/test_hud_style_contract.py reads this list's values).
+const GAPS: Array[int] = [0, GAP_LIST_ROW, GAP_ROW, GAP, GAP_GROUP, GAP_COLUMN, 24]
+## A list row's height in a window (guide 9.3), and with a picture.
+const LIST_ROW: float = 24.0
+const LIST_ROW_PICTURE: float = 28.0
+## The alpha of a row's ground under the pointer (`accent`, guide 3.1 `row_hover`) and of a rule (`outline`).
+const HOVER_ALPHA: float = 0.12
+const RULE_ALPHA: float = 0.45
+## How long a control stays pending (pending()) when nothing answers.
+const PENDING_SECONDS: float = 8.0
+## The meta pending() keeps on a control while it waits.
+const PENDING: StringName = &"hud_pending"
+
+## The one rule (guide 4.4): a 1 px line in the `rule` token, horizontal unless `vertical`. Window heads and feet draw
+## their own; a window adds one only under a group heading or between two panes.
+static func rule(vertical: bool = false) -> Control:
+	var line := ColorRect.new()
+	line.name = "Rule"
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.color = ink(null, &"rule")
+	if vertical:
+		line.custom_minimum_size = Vector2(1.0, 0.0)
+		line.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	else:
+		line.custom_minimum_size = Vector2(0.0, 1.0)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.theme_changed.connect(func() -> void: line.color = ink(line, &"rule"))
+	return line
+
+## A list's head (guide 9.2): one TINY `text_dim` cell per column, {title, width (0 = expands), align, sort_key}; a
+## column with a sort_key is pressable and its press emits ListRow.Head.sort(sort_key). Rows made by ListRow.new() with
+## the same `columns` line up under it.
+static func list_head(columns: Array[Dictionary]) -> HBoxContainer:
+	return ListRow.Head.new(columns)
+
+## A group heading inside a window (guide 2.4): TINY capitals in `text_dim`, letter-spaced 1 px, with a rule under it;
+## added to `column` when one is given. Returns the heading (its label and its rule in one box).
+static func group_heading(column: Container, words: String) -> Control:
+	var box := VBoxContainer.new()
+	box.name = "GroupHeading"
+	box.add_theme_constant_override("separation", GAP_ROW)
+	var label := text(words.to_upper(), TINY_SIZE, &"text_dim")
+	label.name = "Words"
+	var spaced := FontVariation.new()
+	spaced.base_font = label.get_theme_default_font()
+	spaced.spacing_glyph = 1
+	label.add_theme_font_override(&"font", spaced)
+	box.add_child(label)
+	box.add_child(rule())
+	if column != null:
+		column.add_child(box)
+	return box
+
+## Key and value rows (guide 10.1): `pairs` is [key, value] or [key, value, token]; keys `text_dim` left, values in one
+## aligned column GAP_GROUP to the right of the longest key, the value in `token` (default `text`).
+static func fact_rows(pairs: Array) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.name = "FactRows"
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", GAP_GROUP)
+	grid.add_theme_constant_override("v_separation", GAP_ROW)
+	for pair: Variant in pairs:
+		var row: Array = pair as Array
+		if row == null or row.size() < 2:
+			continue
+		var key := text(str(row[0]), SMALL_SIZE, &"text_dim")
+		key.name = "Key"
+		var value := text(str(row[1]), SMALL_SIZE, StringName(row[2]) if row.size() > 2 else &"text")
+		value.name = "Value"
+		value.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(key)
+		grid.add_child(value)
+	return grid
+
+## A headline figure (guide 10.3): `figure` at TITLE bold over its `name` at TINY `text_dim`, 64 wide, centred.
+static func tile(name_of: String, figure: String) -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Tile"
+	box.custom_minimum_size.x = 64.0
+	box.add_theme_constant_override("separation", 0)
+	var value := text(figure, TITLE_SIZE, &"title")
+	value.name = "Figure"
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	embolden(value)
+	var key := text(name_of, TINY_SIZE, &"text_dim")
+	key.name = "Name"
+	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(value)
+	box.add_child(key)
+	return box
+
+## Marks `control` as waiting for MUME (guide 6.1) while `on`: its words dim, a 2 px `partial` line runs along its
+## bottom, a button is not pressable; cleared by pending(control, false) or after PENDING_SECONDS.
+static func pending(control: Control, on: bool) -> void:
+	if control == null or not is_instance_valid(control):
+		return
+	var line: ColorRect = control.get_node_or_null(^"PendingLine") as ColorRect
+	var timer: Timer = control.get_node_or_null(^"PendingTimer") as Timer
+	if not on:
+		if not control.has_meta(PENDING):
+			return
+		control.remove_meta(PENDING)
+		control.modulate = Color.WHITE
+		if control is BaseButton:
+			(control as BaseButton).disabled = bool(control.get_meta(&"hud_pending_was_disabled", false))
+			control.remove_meta(&"hud_pending_was_disabled")
+		if line != null:
+			line.queue_free()
+		if timer != null:
+			timer.stop()
+		return
+	if not control.has_meta(PENDING) and control is BaseButton:
+		control.set_meta(&"hud_pending_was_disabled", (control as BaseButton).disabled)
+		(control as BaseButton).disabled = true
+	control.set_meta(PENDING, true)
+	control.modulate = Color(1.0, 1.0, 1.0, 0.7)
+	if line == null:
+		line = ColorRect.new()
+		line.name = "PendingLine"
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.color = ink(control, &"partial")
+		line.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		line.offset_top = -2.0
+		control.add_child(line, false, Node.INTERNAL_MODE_BACK)
+	# The give-up clock is the control's own child, so it goes with the control (no callback outlives it); a new
+	# pending() starts it again.
+	if timer == null:
+		timer = Timer.new()
+		timer.name = "PendingTimer"
+		timer.one_shot = true
+		timer.timeout.connect(HudStyle.pending.bind(control, false))
+		control.add_child(timer, false, Node.INTERNAL_MODE_BACK)
+	timer.wait_time = PENDING_SECONDS
+	timer.autostart = true
+	if timer.is_inside_tree():
+		timer.start()
 
 ## The alphas of a picked row's ground (`accent`) and of a row's flash (`partial`) under ground() (FIX.453).
 const PICKED_ALPHA: float = 0.30

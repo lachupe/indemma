@@ -191,6 +191,13 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 			row[flag] = true
 	if place.has("plate_fit"):
 		row["plate_fit"] = str(place["plate_fit"])
+	# The rule that placed it (RoomWays.PLACED_BY), or the branch its pair took (FIX.795 step 3: "side passage", a ramp through the rock
+	# between two storeys of a cave shell: its foot and head, `passage`, are what the shell opens; `landing`, the upper end drawing it too).
+	row["branch"] = str(place.get("branch", place.get("placed_by", "")))
+	if place.has("passage"):
+		row["passage"] = place["passage"]
+	if bool(place.get("landing", false)):
+		row["landing"] = true
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = RoomWays.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))

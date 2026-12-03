@@ -9,7 +9,7 @@ only where the room lacks it, as the props proposal does) and one short line on 
 editor or as an opt-in, never a floating label in play.
 
 Signs: a prop with a `text` (notice, signpost): the words go on the existing `notice`/`signpost` prop's hover (the
-PropTooltip already shows a prop's evidence) and, read aloud by `look sign` in MUME, never invented.
+prop's evidence itself stands in the room's details only, ADR 0226) and, read aloud by `look sign` in MUME, never invented.
 
   python3 tools/readings_dryrun_forage_signs.py [--area=shire]
 writes <storage>/readings-proposals/dryrun-forage.tsv, dryrun-signs.tsv (map-wide) and dryrun-forage-signs.json.

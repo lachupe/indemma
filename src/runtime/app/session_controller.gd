@@ -25,6 +25,8 @@ var hud: Hud
 var group: GroupState
 var vitals: CharVitals
 var room_chars: RoomChars
+## The avatars' states (FEAT.477): the first item of the player's status row and of each member's.
+var avatar_state := AvatarState.new()
 var occupants: RoomOccupants
 var collector: Collector
 var combat_feed: CombatFeed
@@ -230,6 +232,12 @@ func setup_link() -> void:
 	var show_vitals := func() -> void: hud.frame.show_vitals(vitals)
 	vitals.vitals_changed.connect(show_vitals)
 	vitals.status_changed.connect(show_vitals)
+	# The avatar's state (FEAT.477): one owner, AvatarState, from Char.Vitals, the group, Room.Chars and the death line;
+	# the player's frame leads its status row with it, the group's frames put it after each name.
+	ports.ui.add_node(avatar_state)
+	avatar_state.watch(vitals, group, room_chars)
+	avatar_state.listen(ports.session.link_now())
+	hud.bind_avatar(avatar_state)
 	# The client's own reads go through one helper (QuietRead): only while this client drives and no trade runs, as
 	# MMapper's quiet command where it has one (the reply hidden, its pager answered), else typed and never echoed.
 	# It hears the session's state ahead of those who ask through it.
@@ -442,7 +450,7 @@ func setup_gags() -> void:
 	gag_editor.saved.connect(func(rule: String) -> void:
 		console.write_notice("%s saved: %s" % ["Highlight" if gag_editor.mode == "highlight" else "Gag", rule]))
 	setup_highlights()
-	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in map-loader.json.
+	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in the user settings.
 	console.auto_filter_changed.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
 	hud.mount(log_menu, Hud.Mount.ROOT)
@@ -1062,6 +1070,9 @@ func on_link_state(state: String) -> void:
 		_login_ended = false
 		update_account_hold()
 		console.set_read_only(true, "Not connected to MMapper")
+		# Every key held ends, cut off (FEAT.478): a held Space flees nobody on a dead link.
+		if commands != null and commands.input_controller != null:
+			commands.input_controller.cancel_holds()
 		navigator.end_peek()
 		ports.body_view.confirm_body(false)
 		update_body_look()
@@ -1077,6 +1088,7 @@ func on_link_state(state: String) -> void:
 ## observed, too, as the readers have been asked.
 func forget_features() -> void:
 	hud.group_calls().forget()
+	avatar_state.forget()
 	ground_cover.forget()
 	for feature: Node in ports.ui.features:
 		if feature.has_method("forget") and not readers.owns(feature):

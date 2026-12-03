@@ -16,7 +16,7 @@ extends SceneTree
 # accept and reject write data/overlays/found.json (and a rejected new space data/overlays/layout_hand.json). The load does
 # not read found.json before R.4's landing 4.
 #
-# The placement answers (each space's fit, the way spots a space entered up or down is seated by) are the `land` verb's, not
+# The placement answers (each space's fit; a way's spots are the way records', never stored) are the `land` verb's, not
 # a run's: they are searched ON THE BAKED LAND of the bake folder (FIX.217: a way's spot may depend on a cliff's rock), which the
 # world bake writes from this file's spaces, and written as found_land.json into that folder (a bake output of the world pack,
 # BAKE.16 step 1); the game reads the answers and searches nothing. bake/release.sh runs `land` once after the bake.

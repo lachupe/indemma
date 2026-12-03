@@ -27,7 +27,7 @@ Today GroupFrames decides the tiers by group size (up to 3 full, 4-5 compact, 6+
 by right-click. One Group window replaces that choice: each member is core (a big avatar with its status row), small (thin HP
 and mana bars), or hidden; the number of core places and the most shown are set there; a new joiner takes the first free
 place within capacity, else small, else hidden; the cards' scale and where each card stands (the column, or placed) are set
-there. Kept per profile (profile_group_frames.gd). The window area (ADR 0229) keeps windows clear of the cards as placed.
+there. Kept per profile (profile_group_frames.gd). The window area (ADR 0235) keeps windows clear of the cards as placed.
 
 ## Design (Fable, 2026-12-03)
 
@@ -66,7 +66,7 @@ The whole design, with the review of today's code, the window's layout, the dele
   Protect and FEAT.482's entries stay in the menu), from the "+N" chip, and from a bindable command with no shipped key.
 - **Frames.** `GroupFrames` draws the owner's arrangement only. Deleted: the size tiers (`FULL_MOST`, `COMPACT_MOST`,
   `plan()`, `plan_for()`), the all-cards-or-all-roster switch (`cards_fit()`), `across` and the dead column path,
-  the pin menu. The window area (ADR 0229) reads `stands` and keeps clear of the cards as drawn.
+  the pin menu. The window area (ADR 0235) reads `stands` and keeps clear of the cards as drawn.
 - Hiding is display only: heard calls, Save's pick and FEAT.483's offer read `GroupState`, not the view.
 
 ## Acceptance
@@ -96,6 +96,12 @@ none, windows dodging loose cards, other window sizes) and is not built unless t
 
 Decided by Fable meanwhile, the user may overturn: kept per profile (per character played), not for all the user's
 characters; a freed core place goes to the next automatic member; followers stay outside the window.
+
+## The user's answer on places (2026-12-03)
+
+Asked "Group cards: set places or free drag?", the user, exact words: "Mmmm, free drag would be nice too. Colours assigned. Visible on the minimap too."
+So: cards keep set places as the base and may also be dragged freely; every group member gets an assigned colour, used
+on the card and for the member's mark on the minimap (the minimap's group marks read the same colour from GroupView).
 
 ## Handoff / resume
 

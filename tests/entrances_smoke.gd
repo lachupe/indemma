@@ -124,7 +124,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var window: MapWindow = app.window
 	var holder := Node3D.new()
 	window.add_child(holder)
-	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "unlaid": 0, "gem": 0, "course": 0, "no_ground": 0}
+	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0}
 	var hand: Variant = JsonFile.read_if_exists(MOUTHS_HAND)
 	var excepted: Dictionary = (hand as Dictionary).get("mouths", {}) if hand is Dictionary else {}
 	var floating: Array[String] = []
@@ -169,13 +169,6 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 			else:
 				counts["side"] += 1
 				made.configure_portal(catalogue, overlay, way, window.buildings, Vector3i.ZERO)
-			if made.icon == null and CaveMouth.no_pocket(catalogue, made.record, way, overlay):
-				# A cave mouth the bake laid no land for: a plain way of its side (LocalSpaceRoot.stand_model()), an exit of its room.
-				counts["unlaid"] += 1
-				if not catalogue.exits_of(room).has(str(way["dir"])):
-					no_exit.append(label + " (unlaid mouth)")
-				made.queue_free()
-				continue
 			if made.icon == null and GemStand.fronts(layout, id):
 				# A space whose front is a special place's gem (FEAT.287, the Dunlending camp south of 12998): the gem in its socket is
 				# the model (GemStand.stand()), LocalSpaceRoot draws no icon there.
@@ -192,6 +185,13 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				# A front row the bake gave no ground (its `no_ground`: water under the model, FIX.659): the one reader that stands no
 				# model there (BuildingFront.stand_front()) says so, and so it is drawn as the rule wants: nothing (house-1152 at 1151 E).
 				counts["no_ground"] += 1
+				made.queue_free()
+				continue
+			var word: String = str(CaveMouth.drawn_of(catalogue, made.record, way).get("drawn", ""))
+			if (made.icon == null or made.icon.pieces.is_empty()) and word in ["fall_opening", "none"]:
+				# the bake's word (fact wayin.drawn): the waterfall draws the way in (its falling water and the opening behind it), or
+				# nothing stands by the bake's reason (tests/test_wayin_drawn.py holds the reasons to their closed list)
+				counts["by_word"] += 1
 				made.queue_free()
 				continue
 			if made.icon == null or made.icon.pieces.is_empty():

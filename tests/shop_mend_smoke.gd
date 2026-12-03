@@ -49,18 +49,22 @@ func check_mend() -> void:
 	check(shop.mend_rows.get_child_count() == 2, "only what the keeper could mend or resize: no sword, no apple (%d)" % shop.mend_rows.get_child_count())
 	var cracked: Dictionary = shop.yours_controls["helm"]
 	var whole: Dictionary = shop.yours_controls["2.helm"]
-	check(cracked.has("mend_button") and cracked.has("resize_button") and not whole.has("mend_button") and whole.has("resize_button"),
-		"Mend only on what is damaged, Resize on armour")
-	check((shop.mend_rows.get_child(0).get_node("ItemCondition") as Label).text == "cracked", "the condition stands beside the name")
+	check(cracked["verbs"] == ["mend", "resize"] and whole["verbs"] == ["resize"], "Mend only on what is damaged, Resize on armour")
+	check(shop.mend_rows.get_child(0) is ListRow and (shop.mend_rows.get_child(0).find_child("ItemCondition", true, false) as Label).text == "cracked",
+		"ListRows (SH6), the condition beside the name")
+	check(shop.mend_button.disabled and shop.mend_button.get_parent() == shop.foot, "Mend in the foot, waiting for a picked row")
+	shop.pick_mend("2.helm")
+	check(shop.mend_button.disabled and not shop.resize_button.disabled, "a whole helm: Resize, no Mend")
 	var before: int = mark()
-	(cracked["mend_button"] as Button).pressed.emit()
-	# FEAT.435: Mend asks first, beside the rows, then goes; its receipt stands under the confirmation.
+	shop.pick_mend("helm")
+	shop.mend_button.pressed.emit()
+	# FEAT.435: Mend asks first, a step in the foot (guide 8.6), then goes; its receipt stands at the foot's left.
 	check(requests(before).is_empty() and shop.mend_confirm.visible and shop.mend_confirm_text.text.begins_with("Mend a great helm"),
 		"Mend asks first: %s" % shop.mend_confirm_text.text)
 	shop.mend_confirm_yes.pressed.emit()
 	check(requests(before) == [{"action": "shop.mend", "item": "helm"}], "Mend names the item: %s" % str(requests(before)))
-	check(not shop.mend_confirm.visible and shop.mend_receipt.is_pending() and shop.mend_receipt.get_index() == shop.mend_confirm.get_index() + 1,
-		"the confirmation goes and the receipt under it waits for the answer")
+	check(not shop.mend_confirm.visible and shop.mend_receipt.is_pending() and shop.mend_receipt.get_parent() == shop.foot,
+		"the confirmation goes and the receipt in the foot waits for the answer")
 	check(not shop.receipts_label.visible, "no receipt before the keeper took it")
 	# The reply as the user's logs show it (keep/info/logs, Angdil at the Grand Hallway).
 	var billed: String = "Angdil tells you 'That will be three silver, please.'\nAngdil tells you 'It should be done shortly. If you don't come back after ten hours, I'll be forced to sell it!'"
@@ -79,12 +83,14 @@ func check_mend() -> void:
 	check(shop.receipts_label.text == "Receipt for helm: not collected in time, sold.", "and at last sold: %s" % shop.receipts_label.text)
 	trade.receipts.clear()
 	# A mend answered with no money took nothing: no receipt.
-	(cracked["mend_button"] as Button).pressed.emit()
+	shop.pick_mend("helm")
+	shop.mend_button.pressed.emit()
 	shop.mend_confirm_yes.pressed.emit()
 	feed("MMapper.Shop.Deal", {"kind": "mend", "item": "helm", "request": trade.current, "text": "You don't have that."})
 	finish()
 	check(trade.receipts.is_empty() and shop.words.text == "You don't have that.", "words without money make no receipt; MUME's line is shown: %s" % shop.words.text)
-	(shop.yours_controls["2.helm"]["resize_button"] as Button).pressed.emit()
+	shop.pick_mend("2.helm")
+	shop.resize_button.pressed.emit()
 	check(shop.mend_confirm_yes.text == "Resize" and shop.mend_confirm_text.text.ends_with("for the keeper's price?"),
 		"Resize asks too, naming no price it does not know: %s" % shop.mend_confirm_text.text)
 	shop.mend_confirm_yes.pressed.emit()
@@ -92,17 +98,17 @@ func check_mend() -> void:
 	finish()
 	# An Offer's mending quote stands on the Mend row as coins, and offers Mend on a whole piece too.
 	feed("MMapper.Shop.Deal", {"kind": "value", "keeper": "Angdil", "item": "helm", "amount_copper": 40, "mend_copper": 6, "said": "Forty copper."})
-	var quote: MoneyView = shop.mend_rows.get_child(0).get_node("MendQuote")
+	var quote: MoneyView = shop.mend_rows.get_child(0).find_child("MendQuote", true, false)
 	check(quote.visible and quote.copper == 6, "the mending quote of the last Offer stands on the Mend row")
 	feed("MMapper.Shop.Deal", {"kind": "value", "keeper": "Angdil", "item": "2.helm", "amount_copper": 90, "mend_copper": 2, "said": "Ninety copper."})
-	check(shop.yours_controls["2.helm"].has("mend_button"), "a flawless helm the keeper quoted for gets Mend")
+	check("mend" in shop.yours_controls["2.helm"]["verbs"], "a flawless helm the keeper quoted for gets Mend")
 	# A new inventory listing: the answers asked by the old selectors go.
 	carry([{"name": "a great helm", "count": 1, "condition": "cracked", "flags": []},
 		{"name": "a pot helm", "count": 1, "condition": "flawless", "flags": []}, "a long sword", "an apple"])
-	check(trade.values.is_empty() and not shop.yours_controls["2.helm"].has("mend_button"), "a new listing forgets the Offers' answers")
+	check(trade.values.is_empty() and not "mend" in shop.yours_controls["2.helm"]["verbs"], "a new listing forgets the Offers' answers")
 	feed("MMapper.Shop.Deal", {"kind": "closed", "keeper": "Angdil", "said": "Sorry, we are closed."})
-	var live: Button = shop.mend_rows.get_child(0).get_node("MendButton") as Button
-	check(live.text == "Mend" and live.disabled, "closed turns Mend off, after a value's answer as well")
-	check((shop.mend_rows.get_child(1).get_node("ResizeButton") as Button).disabled, "and Resize")
+	shop.pick_mend("helm")
+	check(shop.mend_button.text == "Mend" and shop.mend_button.disabled, "closed turns Mend off, after a value's answer as well")
+	check(shop.resize_button.disabled, "and Resize")
 	trade.receipts.clear()
 	feature.close_all()

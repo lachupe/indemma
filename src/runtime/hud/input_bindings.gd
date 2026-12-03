@@ -23,8 +23,11 @@ extends RefCounted
 # none is given). "Keypad 0" to "Keypad 9" are read by the key's position (the same with Num Lock off); everything
 # else by the key's meaning on the player's layout. A chord matches only with exactly its modifiers.
 #
-# A two-key combo (FEAT.45) is written with Shift and two keys, "Shift+W+E": Shift held, both keys pressed, the
-# command runs once both are let go (KeyCombos). Shift is required, so that the plain letters keep walking at once.
+# When a key's command runs (FEAT.478; the user's rule, KeyPresses): on press, unless the key belongs to a bound combo;
+# then on release, and the combo ("W+E", "Shift+W+E": two keys with any modifiers) runs once all its keys are up. An
+# event word before the input overrides the rule: `press:F1` (on press always), `release:Alt` (on its release),
+# `hold:Space` (on press, and its command is told the release: HeldKeys, the Hold's end). A press binding and a
+# release binding of one key are two slots: `hold:Alt` and `release:Alt` stand together.
 #
 # Contexts stack, top-most first: the top-most open dialog, a text field being typed into, play (the 3D view and the
 # HUD over it), global (read ahead of text fields). Keypad play keys are read ahead of the GUI by position, so they
@@ -72,9 +75,6 @@ const NATIVE: Dictionary[String, String] = {
 	"play:Wheel Up": "zoom in",
 	"play:Wheel Down": "zoom out",
 	"play:Left": "Shift+drag pans; on the minimap, drag pans",
-	"play:Space": "held with a left click: escape towards the room clicked (its binding then does not run)",
-	"play:Alt": "let go: a ghost step returns",
-	"text:Tab": "completes the word being typed in the command line",
 	"text:Ctrl+U": "clear the line", "text:Ctrl+W": "delete a word", "text:Ctrl+H": "backspace",
 	"text:Up": "earlier commands", "text:Down": "later commands", "text:Ctrl+C": "copy from the transcript",
 	"text:Ctrl+V": "paste", "text:Shift+PageUp": "scroll the transcript back", "text:Shift+PageDown": "scroll the transcript on",
@@ -92,8 +92,11 @@ class Chord extends RefCounted:
 	var meta: bool = false
 
 	func matches(event: InputEventKey) -> bool:
-		if event.ctrl_pressed != ctrl or event.shift_pressed != shift or event.alt_pressed != alt \
-				or event.meta_pressed != meta:
+		# A modifier key's own press carries its own flag (Alt down: alt_pressed), its release not: a bare "Alt" chord
+		# matches either way.
+		var own: Key = Chord.modifier_of(keycode)
+		if (event.ctrl_pressed != ctrl and own != KEY_CTRL) or (event.shift_pressed != shift and own != KEY_SHIFT) \
+				or (event.alt_pressed != alt and own != KEY_ALT) or (event.meta_pressed != meta and own != KEY_META):
 			return false
 		if physical:
 			return event.physical_keycode == keycode
@@ -102,6 +105,10 @@ class Chord extends RefCounted:
 		if Chord.on_keypad(event.physical_keycode) and not Chord.on_keypad(keycode):
 			return false
 		return event.keycode == keycode
+
+	## The modifier a key is (KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META), KEY_NONE for any other key.
+	static func modifier_of(code: Key) -> Key:
+		return code if code in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META] else KEY_NONE
 
 	## Whether a key is one of the number pad's (Godot's KEY_KP_* run, Enter included).
 	static func on_keypad(code: Key) -> bool:
@@ -193,6 +200,8 @@ var developer: bool = true
 var preset: String = "indemma"
 ## key ("context|Input") -> {"command", "source", "spec"}, in the order the layers gave them.
 var _bound: Dictionary[String, Dictionary] = {}
+## slot_of(key) -> the key that holds the slot now.
+var _slots: Dictionary[String, String] = {}
 var _refused: PackedStringArray = []
 var _taken: Array[Dictionary] = []
 ## The shipped layers, read once per preset.
@@ -237,6 +246,7 @@ static func as_shipped() -> InputBindings:
 func lay(own: Array, preset_name: String = preset) -> PackedStringArray:
 	preset = preset_name if preset_name in PRESETS else "indemma"
 	_bound.clear()
+	_slots.clear()
 	_refused = []
 	_taken.clear()
 	var layers: Array = []
@@ -259,8 +269,14 @@ func lay_one(layer: InputProfile) -> void:
 		if not why.is_empty():
 			_refused.append("%s: %s" % [layer.name, why])
 			continue
-		if _bound.has(key) and not str(_bound[key]["command"]).is_empty() and str(_bound[key]["command"]) != command:
-			_taken.append({"input": shown_key(key), "from": _bound[key]["command"], "by": command, "layer": layer.name})
+		# One slot, one binding: `press:W` over a lower layer's `W` takes it (slot_of()).
+		var slot: String = slot_of(key)
+		var holding: String = str(_slots.get(slot, key))
+		if _bound.has(holding) and not str(_bound[holding]["command"]).is_empty() and str(_bound[holding]["command"]) != command:
+			_taken.append({"input": shown_key(key), "from": _bound[holding]["command"], "by": command, "layer": layer.name})
+		if holding != key:
+			_bound.erase(holding)
+		_slots[slot] = key
 		_bound[key] = {"command": command, "source": layer.name, "spec": spec}
 
 ## Why a binding may not be, "" when it may: a Camera or Windows command on a function key, a key a text field keeps,
@@ -332,8 +348,7 @@ func pad_command(event: InputEventKey) -> String:
 	for key: String in _bound:
 		var entry: Dictionary = _bound[key]
 		var spec: Spec = entry["spec"]
-		if key.begins_with(PLAY + "|") and not spec.mouse and spec.combo.is_empty() and spec.chord.physical \
-				and spec.chord.matches(event):
+		if key.begins_with(PLAY + "|") and key_matches(spec, event) and spec.chord.physical:
 			return str(entry["command"]) if live(str(entry["command"])) else ""
 	return ""
 
@@ -341,13 +356,41 @@ func pad_command(event: InputEventKey) -> String:
 func on_pad(event: InputEventKey) -> bool:
 	for key: String in _bound:
 		var spec: Spec = _bound[key]["spec"]
-		if key.begins_with(PLAY + "|") and not spec.mouse and spec.combo.is_empty() and spec.chord.physical \
-				and spec.chord.matches(event) and not str(_bound[key]["command"]).is_empty():
+		if key.begins_with(PLAY + "|") and key_matches(spec, event) and spec.chord.physical \
+				and not str(_bound[key]["command"]).is_empty():
 			return true
 	return false
 
 func global_command(event: InputEventKey) -> String:
 	return command_for(GLOBAL, event)
+
+## A key press's binding in a context, for KeyPresses: {"command", "when": "" (the default rule), "press" or "hold"},
+## {} for none (an unbound entry, or a developer command with the switch off, gives "" as its command).
+func press_binding(context: String, event: InputEventKey) -> Dictionary:
+	for key: String in _bound:
+		if key.begins_with(context + "|") and key_matches(_bound[key]["spec"], event):
+			var command: String = _bound[key]["command"]
+			return {"command": command if live(command) else "", "when": (_bound[key]["spec"] as Spec).event}
+	return {}
+
+## A key's `release:` command in a context, "" for none.
+func release_command(context: String, event: InputEventKey) -> String:
+	for key: String in _bound:
+		if key.begins_with(context + "|") and release_matches(_bound[key]["spec"], event):
+			var command: String = _bound[key]["command"]
+			return command if live(command) else ""
+	return ""
+
+## The play context's bound combos (FEAT.45, FEAT.478): {keys: [Key, Key], ctrl, alt, shift, meta, command, text}.
+func combos() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for key: String in _bound:
+		var spec: Spec = _bound[key]["spec"]
+		var command: String = _bound[key]["command"]
+		if key.begins_with(PLAY + "|") and is_combo(spec) and not command.is_empty():
+			out.append({"keys": spec.combo.duplicate(), "ctrl": spec.ctrl, "alt": spec.alt, "shift": spec.shift,
+				"meta": spec.meta, "command": command if live(command) else "", "text": spec.text})
+	return out
 
 ## [bound at all, command] for a mouse input in the play context.
 func mouse_binding(input: String) -> Array:
@@ -373,7 +416,7 @@ func chords_of(command: String) -> Array[Chord]:
 	for key: String in _bound:
 		var spec: Spec = _bound[key]["spec"]
 		if (key.begins_with(PLAY + "|") or key.begins_with(GLOBAL + "|")) and not spec.mouse and spec.combo.is_empty() \
-				and normal(str(_bound[key]["command"])) == wanted:
+				and spec.event != "release" and normal(str(_bound[key]["command"])) == wanted:
 			found.append(spec.chord)
 	return found
 
@@ -430,6 +473,8 @@ class Spec extends RefCounted:
 	var on: String = ""
 	## A two-key combo's keys (FEAT.45), in the order written; empty for any other input. `chord` is null then.
 	var combo: Array[Key] = []
+	## The event word written before the input (FEAT.478): "" (the default rule), "press", "release" or "hold".
+	var event: String = ""
 	## As written canonically: "Ctrl+Shift+Double Left on mob", "Ctrl+Keypad 8".
 	var text: String = ""
 
@@ -444,9 +489,28 @@ static func split_context(written: String) -> Array[String]:
 			return [head, text.substr(colon + 1).strip_edges()]
 	return [PLAY, text]
 
-## An input as a Spec, or null when it is none.
+## The event words (FEAT.478) a binding's input may start with.
+const EVENTS: Array[String] = ["press", "release", "hold"]
+
+## An input as a Spec, or null when it is none. An event word ("release:Alt") is taken off first: a key's only (not
+## a click's, not a combo's).
 static func parse(text: String) -> Spec:
 	var written: String = text.strip_edges()
+	var event: String = ""
+	var colon: int = written.find(":")
+	if colon > 0 and written.substr(0, colon).strip_edges().to_lower() in EVENTS:
+		event = written.substr(0, colon).strip_edges().to_lower()
+		written = written.substr(colon + 1).strip_edges()
+	var spec: Spec = _parse_input(written)
+	if spec == null or event.is_empty():
+		return spec
+	if spec.mouse or is_combo(spec):
+		return null
+	spec.event = event
+	spec.text = event + ":" + spec.text
+	return spec
+
+static func _parse_input(written: String) -> Spec:
 	if written.is_empty():
 		return null
 	var spec := Spec.new()
@@ -508,7 +572,8 @@ static func keys_named(parts: PackedStringArray) -> int:
 			count += 1
 	return count
 
-## A two-key combo (FEAT.45): modifiers including Shift, then exactly two different keys; null when it is not one.
+## A two-key combo (FEAT.45, FEAT.478): any modifiers, then exactly two different keys off the pad; null when it is
+## not one.
 static func parse_combo(parts: PackedStringArray, spec: Spec) -> Spec:
 	var names: Array[String] = []
 	for part: String in parts:
@@ -525,12 +590,12 @@ static func parse_combo(parts: PackedStringArray, spec: Spec) -> Spec:
 					return null
 				spec.combo.append(chord.keycode)
 				names.append(OS.get_keycode_string(chord.keycode))
-	if spec.combo.size() != 2 or not spec.shift:
+	if spec.combo.size() != 2:
 		return null
 	var mods: Array[String] = []
 	if spec.ctrl: mods.append("Ctrl")
 	if spec.alt: mods.append("Alt")
-	mods.append("Shift")
+	if spec.shift: mods.append("Shift")
 	if spec.meta: mods.append("Meta")
 	spec.text = "+".join(mods + names)
 	return spec
@@ -578,9 +643,22 @@ static func of_mouse(event: InputEventMouseButton, on: String = "") -> String:
 		return ""
 	return canonical_of(spec)
 
-## Whether a key press is the input `spec` (a key's).
+## Whether a key press is the input `spec` (a key's, on its press side: a `release:` binding is not).
 static func key_matches(spec: Spec, event: InputEventKey) -> bool:
-	return spec != null and not spec.mouse and spec.combo.is_empty() and spec.chord.matches(event)
+	return spec != null and not spec.mouse and spec.combo.is_empty() and spec.event != "release" and spec.chord.matches(event)
+
+## Whether a key's release is the input `spec` (a `release:` binding).
+static func release_matches(spec: Spec, event: InputEventKey) -> bool:
+	return spec != null and not spec.mouse and spec.combo.is_empty() and spec.event == "release" and spec.chord.matches(event)
+
+## The slot a binding fills in its context (FEAT.478): a key's press side ("", press, hold: one slot, the later layer
+## takes it) and its release side are two; a click and a combo one each.
+static func slot_of(key: String) -> String:
+	var spec: Spec = parse(key.substr(key.find("|") + 1))
+	if spec == null:
+		return key
+	var input: String = spec.chord.text if spec.chord != null else spec.text
+	return "%s|%s|%s" % [key.get_slice("|", 0), "release" if spec.event == "release" else "press", input]
 
 ## Whether an input is a two-key combo (FEAT.45).
 static func is_combo(spec: Spec) -> bool:

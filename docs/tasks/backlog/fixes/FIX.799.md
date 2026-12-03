@@ -1,11 +1,14 @@
 ---
 id: "FIX.799"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "d87dd699b719 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.799 — Cave mouth holds: 266 lines held 'mouth' with no piece, prove them by spans (T4)

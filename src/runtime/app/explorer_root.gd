@@ -69,6 +69,68 @@ static func add_features(explorer: MapExplorer) -> void:
 	demo_entry.app = explorer
 	explorer.add_feature(demo_entry) # Game > Demo studio…, a process of its own (TODO 7.14)
 
+## The settings store's sections (Settings, facts row settings.store), in the order they are restored. Each owner keeps
+## its keys, their defaults and their old names in its own code (to/from); a new setting goes in its owner's section, a
+## new section is one line here. USER: the client's settings file; CHARACTER: the played profile's prefs.
+static func register_settings(explorer: MapExplorer) -> void:
+	var store: Settings = explorer.settings
+	store.profile = func() -> Dictionary: return explorer.profile
+	store.profiles = func() -> ProfileStore: return explorer.profiles
+	explorer.profiles_controller.settings = store
+	# The map and overlay the explorer last opened (the command line's --map= and --overlay= win for their run).
+	store.section(&"map", Settings.USER, func() -> Dictionary: return {"map": explorer.map_path, "overlay": explorer.overlay_path},
+		func(kept: Dictionary) -> void:
+			explorer.map_path = TypedRead.text(kept, "map", "")
+			explorer.overlay_path = TypedRead.text(kept, "overlay", OverlaySchema.GAME_OVERLAY))
+	# The view mode to start in; a file from before FEAT.291 says "first_person" (CameraController.mode_in()).
+	store.section(&"view", Settings.USER, explorer.view_settings,
+		func(kept: Dictionary) -> void: explorer.start_view_mode = CameraController.mode_in(kept), PackedStringArray(["first_person"]))
+	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
+		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
+	# View › Room descriptions in the transcript: left out unless the file says shown.
+	store.section(&"transcript", Settings.USER,
+		func() -> Dictionary: return {"transcript_descriptions": explorer.session_controller.transcript.shown},
+		func(kept: Dictionary) -> void: explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false)))
+	store.section(&"log", Settings.USER, func() -> Dictionary: return explorer.console.settings(),
+		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
+	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
+		func(kept: Dictionary) -> void: explorer.lighting.restore_settings(kept))
+	store.section(&"socials", Settings.USER, func() -> Dictionary: return {"socials": explorer.socials.mode},
+		func(kept: Dictionary) -> void: explorer.socials.set_mode(TypedRead.text(kept, "socials", "on")))
+	# The collector; a test run, which keeps no state, starts it disabled.
+	store.section(&"collect", Settings.USER, func() -> Dictionary: return {"collect": explorer.collector.settings()},
+		func(kept: Dictionary) -> void: explorer.collector.restore(kept.get("collect", {}) if explorer.persist_settings else false))
+	store.section(&"camera", Settings.USER, func() -> Dictionary: return explorer.camera_controller.saved_settings(),
+		func(kept: Dictionary) -> void: explorer.camera_controller.load_settings(kept))
+	store.section(&"keys", Settings.USER, func() -> Dictionary: return explorer.main_menu.key_settings(),
+		func(kept: Dictionary) -> void: explorer.main_menu.load_keys(kept))
+	# Game > Developer menu, as it was left, or on where the machine says so (FEAT.77).
+	store.section(&"developer", Settings.USER, func() -> Dictionary: return {"developer": explorer.hud.menu.registry.developer},
+		func(kept: Dictionary) -> void: explorer.hud.menu.registry.set_developer(TypedRead.flag(kept, "developer", false) or MenuRegistry.machine_developer()))
+	# Game > Key hints: how long Alt is held before the hints show.
+	store.section(&"hints", Settings.USER, func() -> Dictionary: return {"hint_hold": explorer.hud.hints.hold_seconds},
+		func(kept: Dictionary) -> void: explorer.hud.hints.hold_seconds = TypedRead.num(kept, "hint_hold", KeyHints.DEFAULT_HOLD))
+	# Game > Mobs where they belong: off unless the file says on.
+	store.section(&"theory_mobs", Settings.USER, func() -> Dictionary: return {"theory_mobs": explorer.theory_mobs()},
+		func(kept: Dictionary) -> void: explorer.set_theory_mobs(TypedRead.flag(kept, "theory_mobs", false)))
+	# The room grid as last chosen (FEAT.385); an older true/false reads as full/off.
+	store.section(&"room_grid", Settings.USER, func() -> Dictionary: return {"room_grid": explorer.window.grid_mode},
+		func(kept: Dictionary) -> void: explorer.window.set_grid_mode(MapWindow.grid_mode_of(kept.get("room_grid", false))))
+	# Game > Renderer (RendererChoice.check_at_start() acts on it at the start).
+	store.section(&"renderer", Settings.USER, func() -> Dictionary: return {"renderer": explorer.renderer_choice},
+		func(kept: Dictionary) -> void: explorer.renderer_choice = RendererChoice.normal(kept.get("renderer", "auto")))
+	# The link's transport (LinkChoice, ADR 0170): read first of all, before the link is made (MapExplorer._ready()).
+	store.section(&"link", Settings.USER, func() -> Dictionary: return {"link": explorer.link_setting},
+		func(kept: Dictionary) -> void: explorer.link_setting = TypedRead.text(kept, "link", ""))
+	# The played profile's own (ProfilesController.apply_profile()): the room's Autoresize (HUD v1 §4), on unless it
+	# said off; Spiders as ladybirds (FEAT.10), off unless it said on; the view mode and the orbit modes' poses (FEAT.291).
+	store.section(&"room_autoresize", Settings.CHARACTER, func() -> Dictionary: return {"room_autoresize": explorer.hud.info.autoresize},
+		func(kept: Dictionary) -> void: explorer.hud.info.set_autoresize(TypedRead.flag(kept, "room_autoresize", true)))
+	store.section(&"spiders", Settings.CHARACTER, func() -> Dictionary: return {SpiderComfort.PREF: SpiderComfort.ladybirds},
+		func(kept: Dictionary) -> void: explorer.profiles_controller.set_spiders_as_ladybirds(TypedRead.flag(kept, SpiderComfort.PREF, false)))
+	store.section(&"profile_view", Settings.CHARACTER, explorer.profiles_controller.view_prefs,
+		explorer.profiles_controller.restore_view_prefs, PackedStringArray(["first_person"]))
+
 ## The peers each controller moved onto its ports calls (ARCH.17, docs/current/architecture.md, "Controllers take ports"),
 ## handed over typed once every one of them is made (MapExplorer._ready(), after the contexts are filled).
 static func wire_controllers(explorer: MapExplorer) -> void:

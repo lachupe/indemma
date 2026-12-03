@@ -221,6 +221,56 @@ def read_at_statements(path, rooms):
     return valid, refused
 
 
+def read_top_statements(path, rooms):
+    """FIX.798 step 5: the hand's tops (heights_hand.json, kind `top`: {id, kind "top", rooms [X], by_at_least B, reason, author, made}): room X stands
+    over every room round it (the rooms whose rects touch its own) by at least B, the ask "the local top" that an `at` number met only on the day
+    it was written (HS.756: held, and its neighbour passed it). Returns (valid entries, refused rows)."""
+    valid, refused = [], []
+    for raw in hand_layers.statements(path):
+        if not isinstance(raw, dict) or raw.get("kind") != "top":
+            continue
+        entry = {"id": str(raw.get("id", "")), "kind": "top", "rooms": [str(r) for r in (raw.get("rooms") or [])], "by_at_least": raw.get("by_at_least"),
+                 "reason": str(raw.get("reason") or ""), "author": str(raw.get("author") or ""), "made": str(raw.get("made") or ""), "request": str(raw.get("request") or "")}
+        why = None
+        if len(entry["rooms"]) != 1 or not isinstance(entry["by_at_least"], (int, float)) or entry["by_at_least"] < 0:
+            why = "malformed"
+        elif not hand_layers.provenance_ok(entry):
+            why = "no reason"
+        elif entry["rooms"][0] not in rooms:
+            why = "no such room"
+        if why:
+            refused.append(dict(entry, held=False, why=why))
+        else:
+            valid.append(entry)
+    return valid, refused
+
+
+def top_floors(specs, tops, pinned=()):
+    """Each hand top's room raised to the highest of the rooms round it (rects touching) plus its `by_at_least`; never lowered, and no neighbour
+    moved (a top asks of its own room). A top whose room is pinned (an `at` floor) and short is listed, held false. `specs` changed in place.
+    Rows for heights.json `hand_floors`: {id, kind "top", rooms, by_at_least, neighbours, was, now, held[, why]}."""
+    by_id = {spec["id"]: spec for spec in specs}
+    rows = []
+    for entry in tops:
+        room = entry["rooms"][0]
+        spec = by_id.get(room)
+        if spec is None:
+            rows.append(dict(entry, held=False, why="not on storey 0 of the world frame"))
+            continue
+        near = sorted(other["id"] for other in specs if other["id"] != room and rects_touch(spec["rect"], other["rect"]))
+        if not near:
+            rows.append(dict(entry, held=False, why="no room round it"))
+            continue
+        want = f16_at_least(max(by_id[n]["f"] for n in near) + float(entry["by_at_least"]))
+        was = spec["f"]
+        if was < want and room in pinned:
+            rows.append(dict(entry, neighbours=near, was=round(was, 3), now=was, held=False, why="its floor is an `at` floor"))
+            continue
+        spec["f"] = max(was, want)
+        rows.append(dict(entry, neighbours=near, was=round(was, 3), now=spec["f"], held=True))
+    return rows
+
+
 def flows_let_down(specs, flows):
     """The FLOW exits from the springs down: each stamped room no higher than the room upstream of it (float16). Returns how many were let down."""
     by_floor = {spec["id"]: spec for spec in specs}
@@ -314,6 +364,9 @@ def hand_floors(specs, rooms, statements_path, land_extras):
         was = spec["f"]
         spec["f"] = float(np.float16(entry["height"]))
         rows.append(dict(entry, was=round(was, 3), now=spec["f"], held=True))
+    tops, refused_tops = read_top_statements(statements_path, rooms)
+    rows.extend(refused_tops)
+    rows.extend(top_floors(specs, tops, {entry["rooms"][0] for entry in valid}))
     from bake import horns as horns_
     hand_horns = horns_.read_hand_horns()        # (a horn's seat stands its room at its height: 38005 on Celebdil's, FEAT.227 Ridges B)
     rows.extend(summit_floors(specs, read_hand_summits() + horns_.seat_summits(hand_horns)))
@@ -365,7 +418,7 @@ def summit_floors(specs, summits):
     return rows
 
 
-def keep_statements(specs, fixed, edges, unions, pinned=(), steps=()):
+def keep_statements(specs, fixed, edges, unions, pinned=(), steps=(), anchors=(), caps=None):
     """The hand's statements have the last word over the floors (the user, 2026-10-17: "Just move whatever is needed wherever needed, esp if I
     asked to do so"): the story solves them, but later passes move floors again (the settle's bridges between their banks, the coarse land's
     change, the rivers' let-down), so after them every `above` statement (x, y, by) that is short moves a free end by what it lacks: x up,
@@ -375,7 +428,9 @@ def keep_statements(specs, fixed, edges, unions, pinned=(), steps=()):
     {id, kind "kept", room, was, now} and {id, kind "kept", held False, why} where both ends are pinned.
     `steps` ((upper, lower, need): the ways up and down the story enforces): a room a statement lowers takes the rooms under it by those ways
     down with it as far as their steps need (HS.9: the ledge 8207 lowered under the deck takes its river 8194 down, so the way up from the
-    water keeps its step; the rivers' let-down after it keeps the water from rising downstream), never a pinned room."""
+    water keeps its step; the rivers' let-down after it keeps the water from rising downstream), never a pinned room.
+    FIX.798 step 5: `anchors` (the rooms a `level` statement names to stay) hold their group's level as a pinned member does; `caps` ({statement
+    id: by_at_most}) bound an `above` from over: x more than that over y comes down to it (or y up, where x is pinned)."""
     by_id = {spec["id"]: spec for spec in specs}
     pinned = set(pinned) | set(fixed)
 
@@ -402,6 +457,19 @@ def keep_statements(specs, fixed, edges, unions, pinned=(), steps=()):
         changed = False
         for x, y, by, sid in edges:
             fx, fy = floor(x), floor(y)
+            most = (caps or {}).get(sid)
+            if fx is not None and fy is not None and most is not None and fx - fy > float(most) + STORY_TOLERANCE:
+                if x in by_id and x not in pinned:
+                    room, now = x, f16_at_most(fy + float(most))
+                elif y in by_id and y not in pinned:
+                    room, now = y, f16_at_least(fx - float(most))
+                else:
+                    stuck[sid] = {"id": sid, "kind": "kept", "rooms": [x, y], "held": False, "why": "both ends pinned"}
+                    continue
+                moved.setdefault((sid, room), by_id[room]["f"])
+                by_id[room]["f"] = now
+                changed = True
+                continue
             if fx is None or fy is None or fx - fy >= by - STORY_TOLERANCE:
                 continue
             if x in by_id and x not in pinned:
@@ -420,7 +488,7 @@ def keep_statements(specs, fixed, edges, unions, pinned=(), steps=()):
             values = [floor(r) for r in group]
             if any(v is None for v in values) or max(values) - min(values) <= STORY_LEVEL_TOLERANCE:
                 continue
-            held = [floor(r) for r in group if r in pinned or r not in by_id]
+            held = [floor(r) for r in group if r in pinned or r not in by_id] + [floor(r) for r in group if r in set(anchors)]
             level = float(np.float16(held[0] if held else (max(values) + min(values)) / 2.0))
             for r in group:
                 if r in by_id and r not in pinned and by_id[r]["f"] != level:
