@@ -159,9 +159,9 @@ func gear_and_dialog() -> void:
 	await settle(1)
 	check(not window.visible, "the gear again closes it")
 
-## The dialog fills the Settings region, at two window sizes and with the HUD panels off, and never meets the room
-## panel. Since 0e4bde048 (FEAT.75, the user 2026-10-21: "make the setting dialog bigger vertically") it reaches down
-## over the lower panels to the screen's bottom (Hud.settings_region()).
+## The window stands in the Settings region (Hud.settings_region(), the room panel never covered), at two window sizes
+## and with the HUD panels off: from the region's top left, the Workspace class's width within it, at most the class's
+## share of its height (the UX review of 2026-12-03, ST1: no longer the whole region for a short page).
 func full_size() -> void:
 	var dialog: SettingsWindow = app.main_menu.settings
 	var hud: Hud = app.hud
@@ -171,18 +171,19 @@ func full_size() -> void:
 		hud.set_panels_shown(shown)
 		for window: Vector2 in [Vector2(1920, 1080), Vector2(1280, 720)] if shown else [Vector2(1600, 900)]:
 			hud.layout(window)
+			await settle(1)
 			var want: Rect2 = hud.settings_region()
 			var got: Rect2 = dialog.get_global_rect()
 			var label: String = "%s, panels %s: %s vs %s" % [window, shown, got, want]
-			check(want.has_area() and got.position.is_equal_approx(want.position) and got.size.is_equal_approx(want.size),
-				"the dialog is the Settings region, %s" % label)
-			check(is_equal_approx(got.end.x, window.x - Hud.MARGIN) and got.position.y >= Hud.MARGIN - 0.5,
-				"to the right edge, %s" % label)
+			var width: float = minf(WindowPlace.class_width(&"workspace", want.size), want.size.x)
+			check(want.has_area() and got.position.is_equal_approx(want.position) and is_equal_approx(got.size.x, width),
+				"the dialog stands in the Settings region at the Workspace width, %s" % label)
+			check(got.end.x <= window.x - Hud.MARGIN + 0.5 and got.end.y <= want.end.y + 0.5
+				and got.size.y <= want.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
+				"inside it, at most its share of the height, %s" % label)
 			if hud.info.visible:
 				check(got.position.x >= hud.info.get_rect().end.x and not got.intersects(hud.info.get_global_rect()),
 					"clear of the room panel, %s" % label)
-			check(is_equal_approx(got.end.y, window.y - Hud.MARGIN) and got.size.y >= hud.full_dialog_region().size.y,
-				"down over the lower panels to the bottom edge, %s" % label)
 	hud.set_panels_shown(true)
 	hud.layout()
 	await settle(2)
