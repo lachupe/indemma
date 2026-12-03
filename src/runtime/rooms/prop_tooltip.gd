@@ -1,7 +1,9 @@
 class_name PropTooltip
 extends CanvasLayer
 
-# Names the prop under the mouse, and says which of the room's words it was read from.
+# Names the prop under the mouse. It never says where the prop came from (the rule, the hand line or the room's words
+# that placed it): that lives only in the room's details (RoomDossier.props(); ADR 0226 as the user amended it,
+# 2026-12-03: "remove the tooltip that shows info where the props came from. Keep that for the room info details").
 #
 # Props carry no collision shapes -- a room is built to be looked at, not bumped into -- so
 # the pick is done on screen: each placed prop's extent is projected through the camera and
@@ -160,7 +162,7 @@ static func screen_rect(camera: Camera3D, placement: Transform3D, extent: AABB) 
 		rect = Rect2(point, Vector2.ZERO) if i == 0 else rect.expand(point)
 	return rect
 
-## What the tooltip says: the kind, in plain words, and the evidence behind it.
+## What the tooltip says: the kind, in plain words, and where it stands; never why it is there (the room's details).
 static func describe(holder: Node3D, _room_id: String, _catalogue: MapCatalogue, _overlay: MapOverlay) -> String:
 	# Something that brought its own words, rather than a prop read out of the map.
 	if holder.has_meta("tooltip"):
@@ -168,10 +170,7 @@ static func describe(holder: Node3D, _room_id: String, _catalogue: MapCatalogue,
 	var kind: String = str(holder.get_meta("kind", holder.name))
 	# Scenery says so first, so that nobody takes it for something to be looked at or picked up.
 	if bool(holder.get_meta("scenery", false)):
-		var line: String = "Scenery: %s" % kind.replace("_", " ")
-		if bool(holder.get_meta("pinned", false)):
-			line += ", placed by hand"
-		return line + "\nnot a thing in the game; " + origin_line(holder)
+		return "Scenery: %s\nnot a thing in the game" % kind.replace("_", " ")
 	var appearance: String = str(holder.get_meta("appearance", ""))
 	var title: String = kind.replace("_", " ").capitalize()
 	if not appearance.is_empty():
@@ -183,26 +182,4 @@ static func describe(holder: Node3D, _room_id: String, _catalogue: MapCatalogue,
 			title += ", running %s" % ("west-east" if side in ["west", "east"] else "north-south")
 		else:
 			title += ", %s side" % side
-	if bool(holder.get_meta("pinned", false)):
-		title += ", placed by hand"
-	return title + "\n" + origin_line(holder)
-
-## Why a prop is in the room, in words: which of the ways it got there -- scattered at random,
-## read out of the room's words, added by hand -- and what earned it where anything did. The
-## node carries this from the room's items (MapProps.build), so what is shown is what the
-## overlay and the room's text say, not a guess made again here.
-static func origin_line(holder: Node3D) -> String:
-	var evidence: String = str(holder.get_meta("evidence", ""))
-	var detail: String = "" if evidence.is_empty() else ": " + evidence
-	match str(holder.get_meta("origin", "")):
-		"words":
-			return "from the room's words" + detail
-		"reading":
-			return "from a reading of the room" + detail
-		"hand":
-			return "added by hand"
-		"seeded":
-			return "seeded at random" + detail
-		MapOverlay.LISTED:
-			return "listed in the overlay, origin not recorded"
-	return "from the map's own words"
+	return title

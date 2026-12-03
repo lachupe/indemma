@@ -26,8 +26,6 @@ signal link_chosen(kind: String)
 ## The picker's kinds, by item index.
 const LINK_KINDS: Array[String] = ["websocket", "embedded"]
 
-const WIDTH: float = 380.0
-
 ## Play offline's outcome, beside its button.
 const OFFLINE_OUTCOME: String = "Walk the map with a stored profile. Nothing goes to MUME."
 
@@ -36,9 +34,9 @@ var phase: String = "choose"
 
 var title := HudStyle.text("MUME", HudStyle.HERO_SIZE, &"title")
 ## Whether MMapper is there, or how far logging in has come.
-var status := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var status := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 ## Why the window came back (MUME or MMapper gone), or why logging in failed; hidden when there is nothing to say.
-var notice := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var notice := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var log_in_button := Button.new()
 var offline_button := Button.new()
 var try_again_button := Button.new()
@@ -46,7 +44,7 @@ var cancel_button := Button.new()
 ## Which MMapper to play through (FEAT.415): a separate patched MMapper, or the core built into the game.
 var link_picker := OptionButton.new()
 ## Why the built-in core cannot be chosen here; hidden where it can.
-var link_reason := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var link_reason := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var link_row: HBoxContainer
 ## The foot: Cancel while connecting.
 var choices: HBoxContainer
@@ -59,29 +57,30 @@ var mmapper_absent: bool = false
 func _init() -> void:
 	name = "StartScreen"
 	visible = false
-	custom_minimum_size.x = WIDTH
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
+	# A Compact window (guide 8.2; the Fable review of 2026-12-03, A7): its width by the class, the rules its head's and foot's.
+	WindowPlace.fit(self, &"compact")
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	# A step screen: its dismiss is the word "Cancel" in the foot, no "×" (decided by Fable, 2026-11-12). The one HERO
 	# title (docs/current/ui-style.md, "Type").
 	column.add_child(HudStyle.window_head(title, Callable()))
 	title.add_theme_font_size_override("font_size", HudStyle.HERO_SIZE)
-	column.add_child(HSeparator.new())
 	online_choice.name = "OnlineChoice"
 	offline_choice.name = "OfflineChoice"
 	for box: VBoxContainer in [online_choice, offline_choice]:
-		box.add_theme_constant_override("separation", 4)
+		box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	column.add_child(online_choice)
-	column.add_child(HSeparator.new())
+	# The two choices are two groups: one rule between them (guide 4.4).
+	column.add_child(HudStyle.rule())
 	column.add_child(offline_choice)
 	HudStyle.window_button(log_in_button, "Play online", &"primary", func() -> void: log_in_pressed.emit())
 	HudStyle.window_button(offline_button, "Play offline", &"", func() -> void: offline_pressed.emit())
 	offline_choice.add_child(choice_head(offline_button, OFFLINE_OUTCOME))
 	link_row = HBoxContainer.new()
 	link_row.name = "ProxyRow"
-	link_row.add_theme_constant_override("separation", 6)
+	link_row.add_theme_constant_override("separation", HudStyle.GAP)
 	var proxy_words := HudStyle.text("Proxy", HudStyle.SMALL_SIZE, &"text_dim")
 	link_row.add_child(proxy_words)
 	link_picker.add_item("MMapper")
@@ -100,7 +99,7 @@ func _init() -> void:
 	link_reason.visible = false
 	online_choice.add_child(link_reason)
 	var status_row := HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", 6)
+	status_row.add_theme_constant_override("separation", HudStyle.GAP)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status_row.add_child(status)
@@ -123,7 +122,7 @@ func _init() -> void:
 ## A choice's head: its outcome in a dim line at the left, its button at the right.
 static func choice_head(button: Button, outcome: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", HudStyle.GAP)
 	var words := HudStyle.text(outcome, HudStyle.SMALL_SIZE, &"text_dim")
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -152,7 +151,7 @@ func close() -> void:
 func show_connecting(text: String) -> void:
 	phase = "connecting"
 	status.text = text
-	status.add_theme_color_override("font_color", HudStyle.DIM)
+	HudStyle.tint(status, &"text_dim")
 	say_notice("")
 	refresh()
 
@@ -162,8 +161,8 @@ func show_mmapper(state: String) -> void:
 	if phase != "choose":
 		return
 	var said: Array = LinkStatus.PROBE_WORDS.get(state, LinkStatus.PROBE_WORDS["probing"])
-	status.text = str(said[0]) + {"absent": " (start it, or play offline)", "core-missing": " (build it, or play offline)"}.get(state, "")
-	status.add_theme_color_override("font_color", HudStyle.ink(self, said[1]))
+	status.text = str(said[0]) + {"absent": " (start it, or play offline)", "core-missing": " (play offline)"}.get(state, "")
+	HudStyle.tint(status, StringName(said[1]))
 	try_again_button.visible = state == "absent"
 	try_again_button.disabled = false
 	mmapper_absent = state in ["absent", "core-missing"]

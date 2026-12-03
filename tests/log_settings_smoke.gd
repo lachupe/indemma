@@ -84,26 +84,27 @@ func gear_and_dialog() -> void:
 	await settle(3)
 	check(window.visible and window.current() == SettingsWindow.LOG and dialog.is_visible_in_tree(),
 		"the gear opens the Settings window on Log and Transcript, the Log & Transcript settings")
-	var info: Rect2 = app.hud.info.get_global_rect()
-	check(not app.hud.info.visible or not window.get_global_rect().intersects(info),
-		"it stands clear of the room info panel: %s vs %s" % [window.get_global_rect(), info])
+	var hp: Rect2 = app.hud.frame.get_global_rect()
+	check(not app.hud.frame.visible or not window.get_global_rect().intersects(hp),
+		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [window.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "timestamps", "split_share", "auto",
 			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	# FEAT.432: Gags and Highlights one section, its heading with their counts, the rules files' buttons in it.
 	var headings: PackedStringArray = []
 	for column: Node in dialog.rows.get_children():
-		if column.get_child_count() > 0 and column.get_child(0) is Label:
-			headings.append((column.get_child(0) as Label).text)
+		var words := column.get_node_or_null(^"GroupHeading/Words") as Label
+		if words != null:
+			headings.append(words.text)
 	var gags_heading: String = ""
 	for heading: String in headings:
-		if heading.begins_with("Gags and highlights · "):
+		if heading.begins_with("GAGS AND HIGHLIGHTS · "):
 			gags_heading = heading
-	check(not gags_heading.is_empty() and gags_heading.contains("Gags") and gags_heading.contains("Highlights"),
+	check(not gags_heading.is_empty() and gags_heading.contains("GAGS") and gags_heading.contains("HIGHLIGHTS"),
 		"Gags and Highlights stand in one section, its heading with their counts: %s" % [headings])
 	var reload: Control = dialog.controls.get("reload")
-	check(reload != null and reload.get_parent().get_parent().get_child(0) is Label
-		and (reload.get_parent().get_parent().get_child(0) as Label).text == gags_heading, "the rules files' buttons stand in it")
+	var reload_heading := reload.get_parent().get_parent().get_node_or_null(^"GroupHeading/Words") as Label if reload != null else null
+	check(reload_heading != null and reload_heading.text == gags_heading, "the rules files' buttons stand in it")
 	check(DialogStack.top(app.get_tree()) == window, "it is the top-most dialog Escape closes")
 
 	# Defaults, as shipped.
@@ -159,9 +160,9 @@ func gear_and_dialog() -> void:
 	await settle(1)
 	check(not window.visible, "the gear again closes it")
 
-## The dialog fills the Settings region, at two window sizes and with the HUD panels off, and never meets the room
-## panel. Since 0e4bde048 (FEAT.75, the user 2026-10-21: "make the setting dialog bigger vertically") it reaches down
-## over the lower panels to the screen's bottom (Hud.settings_region()).
+## The window stands in the Settings region (Hud.settings_region(), right of the player's frame, ADR 0235), at two window sizes
+## and with the HUD panels off: from the region's top left, the Workspace class's width within it, at most the class's
+## share of its height (the UX review of 2026-12-03, ST1: no longer the whole region for a short page).
 func full_size() -> void:
 	var dialog: SettingsWindow = app.main_menu.settings
 	var hud: Hud = app.hud
@@ -171,18 +172,20 @@ func full_size() -> void:
 		hud.set_panels_shown(shown)
 		for window: Vector2 in [Vector2(1920, 1080), Vector2(1280, 720)] if shown else [Vector2(1600, 900)]:
 			hud.layout(window)
+			await settle(1)
 			var want: Rect2 = hud.settings_region()
 			var got: Rect2 = dialog.get_global_rect()
 			var label: String = "%s, panels %s: %s vs %s" % [window, shown, got, want]
-			check(want.has_area() and got.position.is_equal_approx(want.position) and got.size.is_equal_approx(want.size),
-				"the dialog is the Settings region, %s" % label)
-			check(is_equal_approx(got.end.x, window.x - Hud.MARGIN) and got.position.y >= Hud.MARGIN - 0.5,
-				"to the right edge, %s" % label)
-			if hud.info.visible:
-				check(got.position.x >= hud.info.get_rect().end.x and not got.intersects(hud.info.get_global_rect()),
-					"clear of the room panel, %s" % label)
-			check(is_equal_approx(got.end.y, window.y - Hud.MARGIN) and got.size.y >= hud.full_dialog_region().size.y,
-				"down over the lower panels to the bottom edge, %s" % label)
+			var width: float = minf(WindowPlace.class_width(&"workspace", want.size), want.size.x)
+			check(want.has_area() and got.position.is_equal_approx(want.position) and is_equal_approx(got.size.x, width),
+				"the dialog stands in the Settings region at the Workspace width, %s" % label)
+			check(got.end.x <= window.x - Hud.MARGIN + 0.5 and got.end.y <= want.end.y + 0.5
+				and got.size.y <= want.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
+				"inside it, at most its share of the height, %s" % label)
+			if hud.frame.visible:
+				# ADR 0235: the window area begins right of the player's frame (its HP bars), not of the room panel.
+				check(got.position.x >= hud.frame.get_rect().end.x and not got.intersects(hud.frame.get_global_rect()),
+					"clear of the player's frame, %s" % label)
 	hud.set_panels_shown(true)
 	hud.layout()
 	await settle(2)

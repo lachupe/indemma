@@ -24,7 +24,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/runtime/world/model_footing.gd` | `ModelFooting`: the footing of every portal model |
 | `src/runtime/world/room_occupants.gd` (+ `_floor`, `_crowd`, `_fight`, `_party`, `_bodies`, `_departure`, `_hints`) | `RoomOccupants`: the room's people around the player |
 | `src/runtime/features/container_view.gd` | Containers from MUME's live object list (`MMapper.Room.Contents`) |
-| `src/runtime/rooms/prop_tooltip.gd` | Names the prop under the mouse and its evidence |
+| `src/runtime/rooms/prop_tooltip.gd` | Names the prop under the mouse (never its evidence: that is the room's details', ADR 0226) |
 | `src/runtime/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | The pack pieces kinds are made of (`NatureKit` names, `TownKit` pieces) |
 | `data/overlays/readings.json`, `data/overlays/props.json.gz`, `data/overlays/regions.json` | Shipped layers: hand readings, the props layer (FEAT.126), region accents |
 | `tools/bake_props.gd` | The props bake's word dump (`--dump`): what the word rules say of every room, an input of `props_bake.py` |
@@ -214,7 +214,7 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 ## Contracts
 
 1. Every prop keeps its reason: `origin` and `evidence` on its item and its node (`MapOverlay.room_items()`,
-   `MapProps.build()`), shown by `PropTooltip`.
+   `MapProps.build()`), shown in the room's details (`RoomDossier.props()`), never in a hover (ADR 0226 as amended).
 2. Derived props never win over an author: a room's own `props` replace them, `add`/`suppress`/`remove`/`place` edit
    them (`MapOverlay.collect_items()`).
 3. Placement is deterministic, seeded from the room's stable identity (`MapProps.slot_seed()`; `tools/room_fingerprint.gd --against` proves a refactor keeps it).

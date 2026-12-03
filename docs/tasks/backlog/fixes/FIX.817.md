@@ -1,11 +1,15 @@
 ---
 id: "FIX.817"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "f8a007b0c32c 2026-12-03"
+stage: "shots"
+branch: "feat/ux-b-startup"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.817 — Character select: the loading panel covers it (wider, shorter); the window too narrow (last login, retired lost); the character's info to the right, not below
@@ -45,8 +49,15 @@ showing (1280x1040 like the user's); the user's look online.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: a client slice when a worker slot is free
-Blockers / unverified: none
+Commit: branch feat/ux-b-startup (UX slice B of the Fable review of 2026-12-03, findings L1-L3, A1-A7)
+Implemented: the loading panel is one 28 px line along the bottom edge before play, reporting its band
+(WindowPlace.set_bottom_band()) so the windows before play stand above it; in play the same line, at most 560 wide, over
+the action block; the slow step's reason only in Details (a Compact window of its own). The Characters window is a
+Workspace window: list | rule | details pane on the right (name, race and class, Level, Where, Last on, Rent, Retired,
+Profile; MUME's `info` reply under them, "More from MUME" at its foot); columns Name, Class and level, Race, Last on,
+Status (in the game, a rent wait, retired), ListRows at 24 px, the retired last and dim (Q5); the column heads sort,
+MUME's other sorts in "Order ▾", Refresh in the head.
+Validation: account_select_smoke (no row, details or Play under the loading line at 1280x1040 and 1280x800),
+account_screen_smoke, account_profiles_smoke, account_pager_smoke, startup_monitor_smoke, offline_start_smoke.
+Next action: land; then the off-screen picture at 1280x1040 and the user's look online.
+Blockers / unverified: no picture taken (packages ran); the pane's fold under 720 wide is not seen on a picture.

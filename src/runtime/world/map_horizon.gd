@@ -182,8 +182,8 @@ signal ground_started(table: GroundModel.GroundTable)
 ## with its rooms and not some frames after the tiles. Not valid where nobody draws over it.
 var ground_wait: Callable = Callable()
 const GROUND_WAIT_USEC: int = 1500000
-## How much of each frame the ground's work on the main thread takes, here and in the land (GroundModel.Meter).
-var meter := GroundModel.Meter.new()
+## How much of each frame the ground's work on the main thread takes, here and in the land (GroundModel.FrameMeter).
+var meter := GroundModel.FrameMeter.new()
 ## How many times a level 0 was made from a table on a worker, how many times a table handed over no longer held, how
 ## long the last worker took and how long its take-up, for the perf probe and the tests.
 var level0_batches: int = 0
