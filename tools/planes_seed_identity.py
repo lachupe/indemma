@@ -11,8 +11,9 @@ on the run's surface inputs (its `fine_field` snapshot's surface_inputs.pkl), an
 it compares the seeds: exit 0 when every file is the same, 1 naming each file that differs (planes_faces.json is compared without its
 timings). The bake's folders are only read; one process at a time, one core, about 5 GB and 5 minutes a block of four tiles.
 
-Measured 2026-12-03 on the release of that day (seeds 0, 1, 2, 3; blocks 134..203 x -118..-49, 29..98 x -83..-14, 449..518 x -188..-119):
-the same bytes, so the planes stage's PYTHONHASHSEED pin can go once a bake without it is accepted (FIX.365's acceptance)."""
+Measured 2026-12-03 on the release of that day: seeds 0, 1 and 2 over 134..203 x -118..-49, seeds 0 and 3 over 29..98 x -83..-14 and
+449..518 x -188..-119 (12 of 64 tiles): the same bytes. The planes stage's PYTHONHASHSEED pin can go once a bake without it is accepted
+(FIX.365's acceptance)."""
 from __future__ import annotations
 
 import argparse
