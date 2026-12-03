@@ -35,10 +35,7 @@ func cell(character: String, index: int) -> String:
 
 func click_row(character: String) -> void:
 	var row: Control = (screen.get("row_panels") as Dictionary)[character]
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	(row as ListRow)._gui_input(press)
+	(row as ListRow).click()
 	await settle()
 
 func run() -> void:

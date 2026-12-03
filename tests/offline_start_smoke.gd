@@ -22,11 +22,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func click(list: OfflineScreen, slug: String, twice: bool = false) -> void:
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	press.double_click = twice
-	list.row_panels[slug]._gui_input(press)
+	list.row_panels[slug].click(twice)
 	await settle()
 
 func run() -> void:

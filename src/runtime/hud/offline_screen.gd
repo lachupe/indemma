@@ -71,11 +71,7 @@ func _init() -> void:
 	column.add_child(list)
 	header_margin.name = "Header"
 	header_margin.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	var indent := MarginContainer.new()
-	indent.add_theme_constant_override("margin_left", HudStyle.GAP)
-	indent.add_theme_constant_override("margin_right", HudStyle.GAP)
-	indent.add_child(HudStyle.list_head(COLUMNS))
-	header_margin.add_child(indent)
+	header_margin.add_child(HudStyle.list_head(COLUMNS))
 	header_margin.add_child(HudStyle.rule())
 	list.add_child(header_margin)
 	rows.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)

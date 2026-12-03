@@ -60,6 +60,8 @@ const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 
 ## The details pane's width beside the list (guide 8.5: 280-360).
 const PANE_WIDTH: float = 320.0
+## The least the Name column is given beside the pane before the pane folds under the list.
+const LEAST_NAME: float = 96.0
 ## The most lines of MUME's reply to `info` the pane keeps.
 const INFO_LINES: int = 40
 ## The height the pane gives MUME's `info` reply before it scrolls.
@@ -242,12 +244,7 @@ func _init() -> void:
 	body.add_child(list_pane)
 	list_head = HudStyle.list_head(columns()) as ListRow.Head
 	list_head.sort.connect(func(key: StringName) -> void: sort_by(String(key)))
-	var head_margin := MarginContainer.new()
-	# Indented as the rows' words are inside their grounds.
-	head_margin.add_theme_constant_override("margin_left", HudStyle.GAP)
-	head_margin.add_theme_constant_override("margin_right", HudStyle.GAP)
-	head_margin.add_child(list_head)
-	list_pane.add_child(head_margin)
+	list_pane.add_child(list_head)
 	list_pane.add_child(HudStyle.rule())
 	rows.name = "Rows"
 	rows.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
@@ -465,7 +462,16 @@ func fit_room(room: Vector2) -> void:
 	if room.x > 0.0:
 		width = HudStyle.fitted_width(float(workspace["preferred"]), room.x, float(WindowPlace.CLASSES[&"compact"]["least"]))
 	custom_minimum_size.x = width
-	fold(width < float(workspace["least"]))
+	fold(width < maxf(float(workspace["least"]), side_by_side_width()))
+
+## The least width the list and the pane need side by side: the list's fixed columns, its name's least and the row
+## padding, the rule and its gaps, the pane and the window's margins.
+func side_by_side_width() -> float:
+	var widths: Array[float] = column_widths()
+	var list: float = LEAST_NAME + 4.0 * HudStyle.GAP + HudStyle.GAP_COLUMN * (widths.size() - 1)
+	for width: float in widths:
+		list += width
+	return ceilf(list + 2.0 * HudStyle.GAP_GROUP + 1.0 + PANE_WIDTH + 2.0 * HudStyle.WINDOW_MARGIN)
 
 ## The details pane beside the list (`folded` false), or under it.
 func fold(folded: bool) -> void:
@@ -750,7 +756,7 @@ func show_details() -> void:
 	details_pane.add_child(facts)
 	details_pane.move_child(facts, at)
 	HudStyle.window_type(facts)
-	restriction_line.text = ("Must wait %s more before logging in again (its rent)" % wait_words(wait_left(selected))) \
+	restriction_line.text = ("%s must wait %s more before logging in again (its rent)" % [selected, wait_words(wait_left(selected))]) \
 		if waits.has(selected) else ""
 	restriction_line.visible = not restriction_line.text.is_empty()
 
