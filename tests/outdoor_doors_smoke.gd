@@ -233,7 +233,11 @@ func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 		check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null and not WayFixture.pieces(way).is_empty(),
 			"Found, the cover is gone and the leaf stands in %s: %s" % [id, way.shown])
 		if id != "100":
-			check(label_text(way) == "◇ burrow" and way.label.visible, "and the map's name stands over it with a ◇ in %s: %s" % [id, label_text(way)])
+			# Where the room's words show the door from one face only (`shown_face`), no words stand over it (WayObject.labelled()).
+			var side: int = 2 if int(id) % 2 == 0 else 0
+			var one_face: bool = int(MapPresentation.door_entry(map, id, side).get("shown_face", 0)) != 0
+			check((label_text(way) == "") if one_face else (label_text(way) == "◇ burrow" and way.label.visible),
+				"and the map's name stands over it with a ◇ unless the words show one face only, in %s: %s" % [id, label_text(way)])
 		check_state(map, way, id)
 		free_view(way)
 	map.discovery.configure(map, {}, false)
