@@ -69,8 +69,7 @@ from bake.surface_window import block_of  # noqa: E402,F401
 from bake.surface_solve import lap, quick_solve, release_solve  # noqa: E402,F401
 from bake.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT, BLADE_WAYS, CRAG_CLEAR, CRAG_HIGH,  # noqa: E402,F401
                                  CRAG_HIGH_MOST, CRAG_MOST, CRAG_SCALES, CRAG_STEEP, FIN_WAYS, GLOBAL_BLADE_DROP,
-                                 GLOBAL_BLADE_WIDTH, NOTCH_BACK, NOTCH_FLAT, NOTCH_OUT, NOTCH_SIDE, NOTCH_UNDER,
-                                 NOTCH_WALL, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, notch_ledges, unblade,
+                                 GLOBAL_BLADE_WIDTH, WATER_FIN_DROP, _keep_job, blade_skirt, crag_all, held_points, unblade,
                                  unblade_all)
 from bake.surface_tile import VERSION, tile_digest, tile_job  # noqa: E402,F401
 from bake.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
@@ -481,7 +480,7 @@ def keep_tiles(C, inputs, keep, say):
         return
     C.keep_only = only
     if keep.get("touched"):
-        # the area, for the planes stage of this bake and of stage 2 (world_bake.py --touched, bake/planes_keep.py)
+        # the area, for the planes stage of this bake (world_bake.py --touched, bake/planes_keep.py)
         with open(keep["touched"], "w") as handle:
             json.dump({"rooms": sorted(rooms), "rects": [list(r) for r in rects]}, handle)
     say("  surface: %d rooms moved by 1 mm or more or reached by the edit (%d reached); %d of %d tiles solved again, the rest read back from the "
@@ -507,7 +506,8 @@ def reach_touched(C, inputs, keep, say):
 
 
 def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
-    """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
+    """build() up to its outputs: the solved land, the state the rest of build() goes on from and --surface-resume keeps (FEAT.107; the name is
+    from when the ledges' notch followed it: bake/ledge_notch.py cuts it now, after the planes stage)."""
     C = constraints(inputs, workers, say, "surface")
     pairs = C.pairs
     C.cache_dir = cache
@@ -564,8 +564,8 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
 def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None, resume=None, keep=None):
     """The surface of the whole map. inputs: see world_bake.surface_inputs(). Returns {"fine" (float16), "cuts" (uint8 bits: 1 cut to the east,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
-    resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/surface_resume.py,
-    world_bake.py --surface-resume: a release's stage 2 solves only the notch and what follows it)."""
+    resume: a folder where the solved land (before_notch()) is kept by its inputs' hash and read back (bake/surface_resume.py,
+    world_bake.py --surface-resume: a bake of the same inputs by the same code solves no tile again)."""
     C = ctx.fork_context()                  # build_constraints() fills it, the forked workers inherit it
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")
@@ -581,11 +581,11 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         if resume:
             t = time.time()
             surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts)
-            say("  surface: the state before the notch kept for stage 2 (%s, %.1fs)" % (key[:12], time.time() - t))
+            say("  surface: the solved land kept (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))
         state["t"] = time.time()
-        say("  surface: the state before the notch read back (%s, made by the same code from the same inputs but the ledges)" % key[:12])
+        say("  surface: the solved land read back (%s, made by the same code from the same inputs)" % key[:12])
         if keep and keep.get("from") and keep.get("touched"):
             reach_touched(C, inputs, keep, say)
     h, cutbits, stats, pairs, borders, rivers_report, timing, water, held, t = (state[k] for k in (
@@ -595,12 +595,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         for name in ("context", "plates", "features", "corridors", "cuts", "keep_tiles", "solve", "borders", "rivers", "water", "crags, unblade"):
             timing.pop(name, None)
     laps = CpuLaps({} if read_back else state.get("cpu"))
-    t_notch = time.time()
-    notch_ledges(C, h, inputs.get("ledges") or [], held, water.get("label"), say)
-    trace(say, "notches", h)
     timing["blades"] = round(time.time() - t, 1)
-    timing["notch"] = round(time.time() - t_notch, 1)
-    laps.lap("notch")
     trace(say, "blades", h)
     fine = h.astype(np.float16)
     t = time.time()
@@ -657,8 +652,8 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     solved_tiles = len(stats) - timing["tiles_cached"] if only is None else len(only & set(C.active))
     shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "keep_tiles", "solve", "borders", "rivers", "water",
                                               "crags, unblade")
-    say(durations_line("surface (%s; %s)" % (mode, "the state before the notch read back" if read_back else "%d of %d tiles solved" % (solved_tiles, len(C.active))), {
-        k: timing.get(k) for k in shown + ("notch", "outputs", "paint")}, timing["total"], laps.cpu, None))
+    say(durations_line("surface (%s; %s)" % (mode, "the solved land read back" if read_back else "%d of %d tiles solved" % (solved_tiles, len(C.active))), {
+        k: timing.get(k) for k in shown + ("outputs", "paint")}, timing["total"], laps.cpu, None))
     return {"fine": fine, "cuts": cutbits, "rock": rock, "owned": owned, "paint": paint, "document": doc, "corridors": corridors, "timing": timing, "tiles": stats,
             "water": {"runs": water["runs"], "document": water["document"], "label": water.get("label")}}
 

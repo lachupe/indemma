@@ -50,13 +50,6 @@ class Cache(unittest.TestCase):
         self.assertEqual(self.builds, 1)
         self.assertEqual(pickle.dumps(again.snapshot()), built)
 
-    def test_the_ledges_are_not_read(self):
-        self.take(inputs())
-        other = inputs()
-        other["ledges"] = [{"x": 1}]
-        self.take(other, "room_planes")
-        self.assertEqual(self.builds, 1)
-
     def test_a_consumer_that_mutates_its_copy_changes_no_other(self):
         first = self.take(inputs())
         first.plates[0]["f"] += 5.0

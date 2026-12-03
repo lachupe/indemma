@@ -66,7 +66,7 @@ bake/release.sh --run --from=3 --out=$SCRATCH/trial --no-found           # rerun
 bake/release.sh --run                                                    # the real release: steps 1-10
 ```
 
-**See** (dry run with `--out`): `[1] found pass 1: left out (a trial --out)` ... `[7] world bake (stage 2 ...)`,
+**See** (dry run with `--out`): `[1] found pass 1: left out (a trial --out)` ... `[7] finish (the ledges notched ...)`,
 `[8] verify`, `[9]`/`[10] left out`. `--out=DIR` makes it a trial: no found refreshes, no store push, and
 `readings_sides.json` is not rebuilt. `--no-found` leaves out both refreshes (found.json fresh already, or another
 session owns it). `--no-push` leaves out `store.sh push`. `--from=N` accepts 1, 2, 3, 8, 9 or 10; steps 3-7 share the

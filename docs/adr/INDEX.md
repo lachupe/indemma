@@ -105,6 +105,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
 - [0217 — Releases come from the release branch and v tags; main builds nothing](0217-releases-come-from-the-release-branch-and-v-tags-main-builds-nothing.md) · accepted · release, tooling
 - [0239 — The bake builds only what a change reaches, kept by everything it reads](0239-the-bake-builds-only-what-a-change-reaches-kept-by-everything-it-reads.md) · accepted · bake, architecture, process
+- [0240 — The land is baked once: the ledges' notch is cut into the finished land](0240-the-land-is-baked-once-the-ledges-notch-is-cut-into-the-finished-land.md) · accepted · bake, ways, architecture
 
 ## Land, layout and sides
 
@@ -273,11 +274,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064
 - **agents**: 0160, 0206
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0240
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208
 - **audio**: 0213
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0239
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0239, 0240
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
@@ -374,4 +375,4 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218
 - **water**: 0033, 0050, 0099, 0108, 0171
-- **ways**: 0185
+- **ways**: 0185, 0240

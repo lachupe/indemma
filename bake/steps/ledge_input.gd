@@ -4,13 +4,13 @@ extends SceneTree
 # real notch needs the bake to cut the land under each ledge lane"): every way over the ground drawn as a ledge -- a way up or down
 # between two rooms (RoomLayout.placed_ways(), GroundWays) and a steep path's climb (PathClimbs) -- with its course
 # (GroundLedges.ledge_course(): world units, x east, y up, z south; the foot, the lanes zigzagging up the face, the top), as the client
-# plans it on the land of data/world. tools/world_bake.py --ledges FILE hands them to surface_bake.notch_ledges(). Headless; writes
+# plans it on the land of data/world. tools/world_bake.py --ledges FILE hands them to the finish stage's notch (bake/ledge_notch.py cut()). Headless; writes
 # only --out.
 #
 #   ./run.sh --headless --script bake/steps/ledge_input.gd -- --map=MAP.xml --out=FILE
 #
 # The map is laid out by BakeLoad.load() with the ledges planned on the land (never the shipped ones read back), on the land of
-# BakeFolder (the trial bake MUME_WORLD_FINE names, release.sh's stage 1).
+# BakeFolder (the trial bake MUME_WORLD_FINE names: release.sh's land, as the planes stage left it).
 
 func _initialize() -> void:
 	var map_path: String = BakeLoad.map_argument()

@@ -1034,7 +1034,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None, record
     stand on the world's land: bake/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
     massifs) and the landmarks. `drawn`: the edge bake's `world` (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper
     cell); such a room stands where it is drawn (drawn_at()). `record_dir`: the folder whose cover.json holds the desolation record (default
-    `land_dir`): a release's stage 1 names stage 2's folder, so that both stages plan on one record (world_bake.py --desolation-of)."""
+    `land_dir`): a release's land bake names the folder the world is finished in (world_bake.py --desolation-of)."""
     from bake import mapxml
     from bake import room_reading as rr
     from bake import sky as room_sky

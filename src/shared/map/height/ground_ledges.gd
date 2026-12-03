@@ -135,7 +135,7 @@ const LEDGE_BAND_LEAST: float = 1.0
 const LEDGE_BAND_MARGIN: float = 0.3
 const LEDGE_LANES_MOST: int = 8
 ## How far into the face past where the land reaches a tread's height the tread's line stands (solid ground for the bake's notch,
-## surface_blades.notch_ledges(), which only cuts), and how far under a tread the land may lie at its point (never a tread in the air).
+## bake/ledge_notch.py lower(), which only cuts), and how far under a tread the land may lie at its point (never a tread in the air).
 const LEDGE_SHELF_IN: float = 0.5
 const LEDGE_HOLD: float = 0.15
 ## How far inside the face's two ends its land is read (zigzag(), ledge_band()): before the foot the land lies about at its height, and

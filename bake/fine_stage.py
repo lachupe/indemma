@@ -30,7 +30,7 @@ STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions",
 
 def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settling_file=None, flows=None, solved=None):
     """fine_stage() up to the surface: the rooms stamped, settled, the hand's floors and the mountains' field (FEAT.107: kept by
-    bake/surface_resume.py for a release's stage 2, whose inputs are the same up to the surface). What the rest of fine_stage() reads,
+    bake/surface_resume.py for a bake of the same inputs). What the rest of fine_stage() reads,
     and under "solved" what it adds to `solved` for the surface (the rooms of the sea's water, the mountains' field): fine_stamp() reads
     `solved` (STAMP_READS) and never writes it, so a state read back hands the surface the same (BAKE.4)."""
     from bake.common import Clock, log as _log
@@ -253,7 +253,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     key = None
     if resume:
         # the key: everything fine_stamp() reads (its arguments, what of `solved` it reads, STAMP_READS, the settle and statements files,
-        # the code), not the surface's own settings nor the ledges, which count only in the surface's notch
+        # the code), not the surface's own settings
         files = [settling_file, (solved or {}).get("statements") or hand_layers.path_of("heights")]
         parts = surface_resume.key_parts("fine stamp", {
             "rooms": rooms, "height": height, "rooms_height": rooms_height, "surface": surface, "water": water, "in_spaces": in_spaces,

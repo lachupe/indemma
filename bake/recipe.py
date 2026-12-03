@@ -5,18 +5,17 @@ tools/height_quick_world.sh run what this returns (and `release.sh --dry-run` pr
 recipe is added here once; docs/current/bake-pipeline.md points at `release.sh --dry-run`.
 
 Tiers of command():
-  release-land   the release's stage 1: the land before any notch (--snapshots, --surface-resume), into `out`; an incremental
-                 release (FEAT.163) runs it --from-stage S on the kept stage-1 run
-  release-world  stage 2: the same inputs with the ledges, from stage 1's snapshot (--from-stage fine_field), or an incremental
-                 release's --from-stage S on the kept stage-2 run
+  release-land   the release's land: every stage through the planes stage (--until planes, --snapshots), into `out`, the land the ledges and
+                 the way records are planned on; an incremental release (FEAT.163) runs it --from-stage S on the kept run
+  release-finish the finish stage on that land (--from-stage finish --land LAND): the ledges' notch, paint, way records, cover, side pieces
+                 and cave shell, into `out` (ADR 0240: one pass, no second planes stage)
   baseline-fast  bake/baseline.sh fast: --surface quick, one story pass, no planes/faces stage
-  baseline-full  baseline.sh full: the release's settings in ONE stage (no --ledges: the baseline's reference was made so;
-                 the shipped two-stage recipe is release-land + release-world, which no check runs yet)
+  baseline-full  baseline.sh full: the release's settings in one run (no --ledges: the baseline's reference was made so)
   quick          tools/height_quick_world.sh: the release's settings with --surface quick
 
 From a shell, one argument per line (read with `mapfile -t`), and the input steps one shell-quoted command per line:
   python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
-                               [--resume DIR] [--ledges L] [--snapshots] [--label NAME] [--snapshot-run RUN] [--from-stage S]
+                               [--resume DIR] [--land DIR] [--ledges L] [--snapshots] [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
   python3 bake/recipe.py inputs --map MAP --work DIR [--facts-out FILE]
   python3 bake/recipe.py ledges --map MAP --land DIR --out FILE
@@ -28,21 +27,20 @@ import sys
 
 PYTHON = "python3"
 WORLD_BAKE = "tools/world_bake.py"
-TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "quick")
+TIERS = ("release-land", "release-finish", "baseline-fast", "baseline-full", "quick")
 # The release's settings, shared by every tier but the fast baseline.
 STORY_PASSES = "3"
 STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 
-def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
+def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None, land=None,
             snapshots=False, label=None, snapshot_run=None, workers=None, dump=None, from_stage=None, tiles=None, tiles_from=None, incremental_from=None,
-            planes=None, planes_from=None, planes_of=None, touched=None, reach=None, ways=None, world=None):
+            planes=None, planes_from=None, touched=None, reach=None, ways=None, world=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
-    does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's). `world` (release-land): the folder stage 2 bakes
-    into, whose desolation record stage 1 reads too (--desolation-of), so that both stages plan one land before the notch."""
+    does not take are ignored (`workers` and `dump` are the baseline's, `resume` the land's). `world` (release-land): the folder the world is finished in,
+    whose desolation record the land is planned on (--desolation-of). `land` (release-finish): the folder release-land wrote."""
     if tier not in TIERS:
         raise ValueError("no tier %s: %s" % (tier, ", ".join(TIERS)))
-    release = tier.startswith("release")
     argv = [PYTHON, WORLD_BAKE, "--map", map]
     if tier.startswith("baseline"):
         # the baseline's order of flags (bake/baseline.sh before BAKE.7): the arda, the frozen inputs, a pinned worker count
@@ -58,29 +56,28 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     argv += ["--planes-faces=all", "--arda", arda]
     if readings:
         argv += ["--readings", readings]
-    if resume:
-        argv += ["--surface-resume", resume]
-    # FEAT.163 step 3: the planes tiles' outcomes kept (and, after a hand height edit alone, replayed where the touched area is not)
-    argv += ["--planes-tiles", planes] if planes else []
-    argv += ["--planes-tiles-from", planes_from] if planes_from else []
-    argv += ["--planes-tiles-of", planes_of] if planes_of else []
-    argv += ["--touched", touched] if touched else []
     if tier == "release-land":
+        argv += ["--surface-resume", resume] if resume else []     # the stamp, the solved land and the constraints kept by what they read (ADR 0239)
+        # FEAT.163 step 3: the planes tiles' outcomes kept (and, after a hand height edit alone, replayed where the touched area is not)
+        argv += ["--planes-tiles", planes] if planes else []
+        argv += ["--planes-tiles-from", planes_from] if planes_from else []
+        argv += ["--touched", touched] if touched else []
         # ... and the surface's tiles (read back where the edit touches nothing; the surface writes the touched area, --touched)
         argv += ["--surface-tiles", tiles] if tiles else []
         argv += ["--surface-tiles-from", tiles_from, "--incremental-from", incremental_from] if tiles_from and incremental_from else []
         argv += ["--touched-reach", reach] if reach and tiles_from and incremental_from else []
-        # FEAT.223 J3: no paint and no side pieces in stage 1; stage 2 (release-world) makes them on the world it ships
         argv += ["--desolation-of", world] if world else []
-        argv += ["--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
+        # the land the planner plans on: no notch, no paint, no side pieces (the finish stage's, on the world it ships)
+        argv += ["--until", "planes", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
         return argv + (["--from-stage", from_stage, "--snapshot-run", snapshot_run] if from_stage else [])
     if snapshots:
-        argv += ["--snapshots", "--snapshot-label", label or "release-world"]
+        argv += ["--snapshots", "--snapshot-label", label or "release-finish"]
     argv += ["--ledges", ledges]
-    argv += ["--ways", ways] if ways else []      # FIX.795: the way records planned on stage 1's land (bake/steps/bake_ways.gd)
+    argv += ["--ways", ways] if ways else []      # FIX.795: the way records planned on the same land (bake/steps/bake_ways.gd)
+    argv += ["--land", land] if land else []
     if out:
         argv += ["--out", out]
-    return argv + ["--from-stage", from_stage or "fine_field", "--snapshot-run", snapshot_run]
+    return argv + ["--from-stage", "finish", "--snapshot-run", snapshot_run]
 
 
 def inputs(map, work, facts_out=None):
@@ -102,12 +99,12 @@ def inputs(map, work, facts_out=None):
 
 
 def ledges(map, land, out):
-    """The ledges' courses planned on stage 1's land."""
+    """The ledges' courses planned on the land release-land wrote."""
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out]
 
 
 def ways(map, land, out, shell, edges):
-    """The way records planned on stage 1's land (FIX.795: bake/steps/bake_ways.gd), the cave shell's rooms as `shell` names them; the ways
+    """The way records planned on the land release-land wrote (FIX.795: bake/steps/bake_ways.gd), the cave shell's rooms as `shell` names them; the ways
     through a side (FIX.794, the "sides" section) of this bake's edge table `edges`."""
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
             "--shell-rooms=%s" % shell, "--edges=%s" % edges]
@@ -118,8 +115,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="what", required=True)
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
-    for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "tiles", "tiles-from", "incremental-from", "planes", "planes-from", "planes-of", "touched", "reach", "ways", "world"):
+    for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "land", "ledges", "label", "snapshot-run", "workers", "dump",
+                 "from-stage", "tiles", "tiles-from", "incremental-from", "planes", "planes-from", "touched", "reach", "ways", "world"):
         one.add_argument("--" + name)
     one.add_argument("--snapshots", action="store_true")
     two = sub.add_parser("inputs")
@@ -133,10 +130,10 @@ def main(argv=None):
         four.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
-        lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
+        lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume, land=a.land,
                         ledges=a.ledges, snapshots=a.snapshots, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, tiles=a.tiles, tiles_from=a.tiles_from, incremental_from=a.incremental_from,
-                        planes=a.planes, planes_from=a.planes_from, planes_of=a.planes_of, touched=a.touched, reach=a.reach, ways=a.ways, world=a.world)
+                        planes=a.planes, planes_from=a.planes_from, touched=a.touched, reach=a.reach, ways=a.ways, world=a.world)
         print("\n".join(lines))
     elif a.what == "inputs":
         for name, line in inputs(a.map, a.work, a.facts_out):

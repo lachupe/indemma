@@ -11,11 +11,9 @@ so 32 gives margin). Rectangles are (i0, i1, j0, j1), columns and rows of the fi
 `surface_tiles()` names the surface tiles (ty, tx) whose window meets a rectangle; `planes_tiles()` the planes tiles (cell rects as
 planes_faces_stage.tiles_of() makes them) that do. Pure functions of the two files: no bake state.
 
-FEAT.223 J5, two more kinds of touched area, each one rule here:
+FEAT.223 J5, one more kind of touched area:
   `moved_planes()` / `plane_rects()`: the rooms whose room plane (room_planes.solve's {id: (h, gx, gy)}) differs from the kept one by 1e-4 or
   more are touched too, so a planes tile under a moved plane is solved again, never replayed (bake/planes_keep.py adds them to touched.json).
-  `ledge_rects()` / `stage2_touched()`: the ledge courses that differ between two ledges files (a course added, removed or moved) are touched
-  for stage 2, beside stage 1's area (release.sh: `touched.py stage2 ...`).
 """
 from __future__ import annotations
 
@@ -28,7 +26,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.grid import FINE  # noqa: E402  (fine points a cell)
 MARGIN_CELLS = 32
 PLANE_TOLERANCE = 1e-4                  # a room plane (h, gx, gy) that moved by this much or more
-NOTCH_MARGIN_CELLS = 10                 # a ledge's notch reaches this far (the planes tile's held margin 3 + SUB_EXTRA + 4: bake-speed step 3)
 TOLERANCE = 0.001                       # a floor change under 1 mm is the solve's 1e-4 noise everywhere
 
 
@@ -157,42 +154,6 @@ def plane_rects(rooms, cores, margin=MARGIN_CELLS):
     return [grow(tuple(cores[r]), margin) for r in have], sorted(r for r in rooms if not cores.get(r))
 
 
-def _ledge_key(ledge):
-    return (tuple(str(r) for r in ledge.get("rooms", [])), tuple((round(p[0], 3), round(p[1], 3), round(p[2], 3)) for p in ledge.get("course", [])))
-
-
-def _ledge_rect(ledge, box):
-    """The fine-point rectangle (i0, i1, j0, j1) holding a ledge course (world units: x east, y up, z south)."""
-    from bake.grid import CELL_UNITS
-    pts = ledge.get("course", [])
-    i = [((p[0] / CELL_UNITS) - box["west"] + 0.5) * FINE - 0.5 for p in pts]
-    j = [(box["north"] + 0.5 + p[2] / CELL_UNITS) * FINE - 0.5 for p in pts]
-    return (int(min(i)) - 1, int(max(i)) + 1, int(min(j)) - 1, int(max(j)) + 1)
-
-
-def ledge_rects(old, new, box, margin=MARGIN_CELLS):
-    """The rectangles (grown by `margin`) of the ledge courses that differ between two ledges documents ({"ledges": [...]}, the planner's
-    file or the shipped ledges.json): a course in one and not the other, by its rooms and its course points at 1 mm. `old` None: all differ."""
-    a = {} if old is None else {_ledge_key(x): x for x in old.get("ledges", [])}
-    b = {_ledge_key(x): x for x in new.get("ledges", [])}
-    differ = [b[k] for k in b if k not in a] + [a[k] for k in a if k not in b]
-    return [grow(_ledge_rect(x, box), margin) for x in differ if x.get("course")]
-
-
-def stage2_touched(touched_doc, old_ledges, new_ledges, box, margin=MARGIN_CELLS):
-    """Stage 2's touched document: stage 1's {rooms, rects} plus the differing ledge courses' rects."""
-    doc = dict(touched_doc)
-    doc["rects"] = [list(r) for r in touched_doc.get("rects", [])] + [list(r) for r in ledge_rects(old_ledges, new_ledges, box, margin)]
-    return doc
-
-
-def notches_touched(ledges, box, margin=NOTCH_MARGIN_CELLS):
-    """Release stage 2's touched area against stage 1 of the same run (bake-speed step 3): stage 2 is stage 1's land with the ledges' notches,
-    so a planes tile no notch (grown by `margin`) meets is replayed from stage 1's outcome; the room planes that moved are added by the
-    planes keep itself (bake/planes_keep.py, FEAT.223 J5)."""
-    return {"rooms": [], "rects": [list(r) for r in ledge_rects(None, ledges, box, margin)]}
-
-
 def plan(old_dir, new_dir, margin=MARGIN_CELLS):
     """The touched area between two bake folders (the new one needs heights.json; world.json and water.json come from the old):
     {rooms, rects, surface_tiles, grid: (rows, columns), box}."""
@@ -206,32 +167,6 @@ def plan(old_dir, new_dir, margin=MARGIN_CELLS):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv and argv[0] == "stage2":       # touched.py stage2 TOUCHED LEDGES LEDGES_BEFORE WORLD_JSON OUT
-        touched_file, ledges, before, world, out = argv[1:6]
-        with open(touched_file) as handle:
-            doc = json.load(handle)
-        with open(ledges) as handle:
-            new = json.load(handle)
-        with open(before) as handle:
-            old = json.load(handle)
-        with open(world) as handle:
-            box = json.load(handle)["box"]
-        merged = stage2_touched(doc, old, new, box)
-        with open(out, "w") as handle:
-            json.dump(merged, handle)
-        print("stage 2 touched: %d rectangles (%d from the ledge courses that differ)" % (len(merged["rects"]), len(merged["rects"]) - len(doc.get("rects", []))))
-        return 0
-    if argv and argv[0] == "notches":      # touched.py notches LEDGES WORLD_JSON OUT
-        ledges, world, out = argv[1:4]
-        with open(ledges) as handle:
-            new = json.load(handle)
-        with open(world) as handle:
-            box = json.load(handle)["box"]
-        doc = notches_touched(new, box)
-        with open(out, "w") as handle:
-            json.dump(doc, handle)
-        print("stage 2 touched by the notches: %d rectangles (%d ledge courses, %d cells about each)" % (len(doc["rects"]), len(new.get("ledges", [])), NOTCH_MARGIN_CELLS))
-        return 0
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("old")
     ap.add_argument("new")

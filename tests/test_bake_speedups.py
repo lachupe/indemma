@@ -631,11 +631,11 @@ class Noise(unittest.TestCase):
 
 
 class SurfaceResume(unittest.TestCase):
-    """FEAT.107: surface_bake.build() with --surface-resume: stage 1 (no ledges) keeps the state before the notch, stage 2 (the ledges)
-    reads it back and makes the same surface as a build of stage 2's inputs from the start; other inputs miss the key."""
+    """FEAT.107: surface_bake.build() with --surface-resume keeps the solved land; a build of the same inputs reads it back and makes the
+    same surface as a build from the start; other inputs miss the key."""
 
     @staticmethod
-    def inputs(ledges, land=32.0):
+    def inputs(land=32.0):
         from bake import surface_bake as sb
 
         def room(i, x, y, terrain, f, exits=()):
@@ -643,15 +643,13 @@ class SurfaceResume(unittest.TestCase):
         box = {"west": 0, "east": 15, "south": 0, "north": 9}
         rooms = [room("1", 4, 5, "MOUNTAINS", 30.0, [("east", ["2"], [])]), room("2", 5, 5, "MOUNTAINS", 36.0, [("west", ["1"], [])]),
                  room("3", 6, 5, "FIELD", 31.0), room("4", 4, 4, "FIELD", 29.0), room("5", 9, 6, "WATER", 25.0)]
-        made = sb.synthetic(box, rooms, land=land)
-        made["ledges"] = ledges
-        return made
+        return sb.synthetic(box, rooms, land=land)
 
     def test_the_key_does_not_hold_the_worker_count(self):
         import inspect
         from bake import surface_resume
         self.assertNotIn("workers", inspect.signature(surface_resume.key_of).parameters)
-        inputs = self.inputs([])
+        inputs = self.inputs()
         self.assertEqual(surface_resume.key_of(inputs, "quick", None), surface_resume.key_of(dict(inputs), "quick", None))
         self.assertNotEqual(surface_resume.key_of(inputs, "quick", None), surface_resume.key_of(inputs, "release", None))
 
@@ -661,7 +659,7 @@ class SurfaceResume(unittest.TestCase):
         spaces = {"7": {"rooms": ["30", "10"]}, "2": {"rooms": ["20", "5"]}}
         restored = {"2": {"rooms": ["5", "20"]}, "7": {"rooms": ["10", "30"]}}
         self.assertEqual(surface_resume.miniatures_of(spaces), {"5": "2", "10": "7", "20": "2", "30": "7"})
-        first, second = self.inputs([]), self.inputs([])
+        first, second = self.inputs(), self.inputs()
         first["miniatures"], second["miniatures"] = surface_resume.miniatures_of(spaces), surface_resume.miniatures_of(restored)
         self.assertEqual(surface_resume.key_of(first, "release", None), surface_resume.key_of(second, "release", None))
         self.assertEqual(surface_resume.parts_of(first, "release", None), surface_resume.parts_of(second, "release", None))
@@ -669,7 +667,7 @@ class SurfaceResume(unittest.TestCase):
     def test_a_miss_names_the_parts(self):
         import tempfile
         from bake import surface_resume
-        inputs = self.inputs([])
+        inputs = self.inputs()
         parts = surface_resume.parts_of(inputs, "quick", None)
         said = []
         with tempfile.TemporaryDirectory() as folder:
@@ -679,24 +677,20 @@ class SurfaceResume(unittest.TestCase):
             self.assertIsNone(surface_resume.load(folder, surface_resume.key_of_parts(moved), moved, said.append))
         self.assertTrue(said and "sea_level" in said[0], said)
 
-    def test_stage_two_read_back(self):
+    def test_the_same_inputs_are_read_back_and_other_inputs_miss(self):
         import pickle
         from bake import surface_bake as sb
         quiet = lambda m: None
-        ledges = [{"course": [[72.0, 30.0, -82.0], [74.0, 31.0, -84.0], [77.0, 32.5, -84.0], [80.0, 34.0, -84.0], [82.0, 36.0, -86.0]]}]
-        whole = pickle.dumps(sb.build(self.inputs(ledges), "quick", 2, quiet)["fine"])
+        whole = pickle.dumps(sb.build(self.inputs(), "quick", 2, quiet)["fine"])
         with tempfile.TemporaryDirectory() as folder:
-            said = []
-            first = sb.build(self.inputs([]), "quick", 2, said.append, resume=folder)
-            self.assertTrue(any("kept for stage 2" in m for m in said))
-            self.assertNotEqual(pickle.dumps(first["fine"]), whole)          # the notch cuts: the ledges count after the state
-            said.clear()
-            again = sb.build(self.inputs(ledges), "quick", 2, said.append, resume=folder)
-            self.assertTrue(any("read back" in m for m in said))
+            first = sb.build(self.inputs(), "quick", 2, quiet, resume=folder)
+            self.assertNotIn("read_back", first["timing"])
+            self.assertEqual(pickle.dumps(first["fine"]), whole)
+            again = sb.build(self.inputs(), "quick", 2, quiet, resume=folder)
+            self.assertIn("read_back", again["timing"])
             self.assertEqual(pickle.dumps(again["fine"]), whole)
-            said.clear()
-            sb.build(self.inputs(ledges, land=33.0), "quick", 2, said.append, resume=folder)
-            self.assertFalse(any("read back" in m for m in said))
+            other = sb.build(self.inputs(land=33.0), "quick", 2, quiet, resume=folder)
+            self.assertNotIn("read_back", other["timing"])
 
 
 class SurfaceWorkers(unittest.TestCase):
@@ -717,7 +711,6 @@ class SurfaceWorkers(unittest.TestCase):
                 seen.add((x, y))
                 rooms.append({"id": str(i), "x": x, "y": y, "terrain": terrain, "f": f, "exits": [], "sides": "FFFF", "name": "room"})
         made = sb.synthetic(box, rooms, land=32.0)
-        made["ledges"] = []
         return made
 
     def test_one_process_and_four_leave_the_same_bytes(self):
@@ -753,7 +746,7 @@ class StampResume(unittest.TestCase):
         water = np.zeros((rows, width), np.float32)
         water[6:10, 18:22] = 1.0
         solved = {"hand": True, "mode": "quick", "workers": 1, "resume": None, "land_extras": {"lakes": []}, "sea_rooms": ["5"], "sea_level": 20.0,
-                  "statements": os.devnull, "statement_edges": [], "unions": [], "steps": [], "entrances": [], "falls": [], "ledges": [], "land_rooms": {}}
+                  "statements": os.devnull, "statement_edges": [], "unions": [], "steps": [], "entrances": [], "falls": [], "land_rooms": {}}
         return [rooms, {i: 25.0 for i in rooms}, {}, surface, water, {"7"}, {}, box, texels, width, rows, 1.0, None, None], solved
 
     @staticmethod

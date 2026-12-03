@@ -120,9 +120,9 @@ INPUTS.update({os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/"):
 NOT_READ = ("data/overlays/readings_sides.json",) + tuple(os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/")
                                                           for layer in NOT_YET_INPUTS)
 # world_bake.py's arguments that name an input (a file or a folder), and the stage that first reads it: the map, the Arda folder,
-# the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
-# it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
-ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "ledges": "fine_field", "ways": "planes",
+# the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan and the way records, which the
+# finish stage alone reads), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
+ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "ledges": "finish", "ways": "finish",
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
 }
@@ -151,7 +151,7 @@ GODOT_CODE = {
     "ledges": ("bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
     # the edge bake (tools/edges_bake.sh, borders P1.1): EdgeWays run headless on the map; data/world/edges.json.gz is made by it
     "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd"),   # + every way through a side (FIX.793 S3)
-    # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
+    # the way bake (FIX.795): every way up or down placed by the rules on the land the planes stage left; the finish stage takes them in (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
 }

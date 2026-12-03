@@ -1,5 +1,5 @@
 """A bake call kept by what it reads (bake-speed, 2026-11-10). A release makes some plans more than once with the same inputs: the side plan
-(side_compose.extras) in stage 1's real pass and again in stage 2, whose notch moves no floor the plan reads; each such call costs seconds.
+(side_compose.extras) in more than one bake of the same inputs (a release's passes, a rerun); each such call costs seconds.
 kept() returns the kept result when nothing the call reads changed, else calls it and keeps the result.
 
 The key: the code the call runs (bake/manifest.py code_key() of `code`, the import graph), the call's arguments (`args`, canonical JSON), and
@@ -245,7 +245,7 @@ def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=Non
 
 def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir, record_dir=None):
     """coarse_bodies.extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
-    records, report) returned. Stage 2 plans on stage 1's floors: read back."""
+    records, report) returned."""
     from bake import coarse_bodies
     return kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field"), [floors], [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + [record_file(out_dir, record_dir)],
                 [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],

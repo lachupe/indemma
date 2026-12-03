@@ -231,7 +231,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
         water = np.zeros_like(coarse)
     extras = {"summits": solved.get("summits") or [], "rivers": solved.get("rivers") or [], "open_sides": solved.get("open_sides") or {},
               "ridges": (solved.get("land_extras") or {}).get("ridges", []), "lakes": (solved.get("land_extras") or {}).get("lakes", []),
-              "entrances": solved.get("entrances"), "falls": solved.get("falls") or [], "ledges": solved.get("ledges") or [],
+              "entrances": solved.get("entrances"), "falls": solved.get("falls") or [],
               "waded": solved.get("waded") or [],
               "canyon_members": solved.get("canyon_members") or [], "canyon_gorges": solved.get("canyon_gorges") or [], "mountain": solved.get("mountain"),
               # the sea (FIX.271): the hand's rooms of the sea, its level, the rooms of water the floor stage stood at it (water_floors())

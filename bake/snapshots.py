@@ -42,7 +42,7 @@ from bake.snapshot_retention import (STATE_FILES, keep_count, named_runs, needed
                                      resumable, runs, runs_root)
 
 # the stages world_bake.py runs, in order (STAGES); --from-stage takes any but the first
-ORDER = ("read", "fit", "solve", "land", "fine_field", "write", "planes")
+ORDER = ("read", "fit", "solve", "land", "fine_field", "write", "planes", "finish")
 SKIP_FIELDS = ("args", "fine")      # the new run's own flags; the fine grid goes to height.npz
 ACTIVE = None                       # the run of this process (probe() writes into it)
 
@@ -142,7 +142,7 @@ def _array(value, rows=None, width=None):
 
 def field_of(ctx, stage):
     """(key, array) of the height field `stage` left: the fine grid where there is one, else the coarse land, the prior, Arda's level."""
-    if stage == "planes":
+    if stage in ("planes", "finish"):
         from bake.world_io import WorldFolder
         return "fine", WorldFolder(ctx.args.out).fine
     if getattr(ctx, "fine", None) is not None:
@@ -248,7 +248,7 @@ class Run:
             if field not in SKIP_FIELDS and value is not None and field not in self.seen:
                 self.seen[field] = True
                 fields[field] = _size(value)
-        resumable = name != "planes"
+        resumable = name not in ("planes", "finish")     # both leave the world folder, no field of the context: --from-stage finish starts on `write`
         if resumable:
             save_ctx(ctx, os.path.join(where, "ctx.pkl"))
         if name == "fine_field" and ctx.planes_dump and os.path.exists(ctx.planes_dump):

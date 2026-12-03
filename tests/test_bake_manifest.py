@@ -272,12 +272,14 @@ class Declaration(unittest.TestCase):
             self.assertNotIn("land", said["layers"])
             self.assertEqual(said["layers"]["bake"], "L")
 
-    def test_from_fine_field_holds_what_was_read_before_it_and_not_the_ledges(self):
+    def test_a_start_holds_what_was_read_before_it_and_the_ledges_only_past_the_finish(self):
         held = stale.read_before("fine_field")
         for name in ("data/overlays/found.json", "data/overlays/heights_hand.json", "arg:map", "arg:settle", "arg:readings"):
             self.assertIn(name, held)
-        self.assertNotIn("arg:ledges", held)
-        self.assertIn("arg:ledges", stale.read_before("write"))
+        # the ledges and the way records are read by the finish stage alone, the last: no start holds them
+        for stage in stale.WORLD:
+            self.assertNotIn("arg:ledges", stale.read_before(stage))
+            self.assertNotIn("arg:ways", stale.read_before(stage))
 
 
 class OutputsOff(unittest.TestCase):

@@ -1,16 +1,15 @@
-"""The surface's state before the ledges' notch (and the fine grid's stamping before it), kept by its inputs' hash, so that a release's
-stage 2 does not stamp the rooms nor solve the surface again (FEAT.107).
+"""The fine grid's stamping and the surface's solved land, kept by their inputs' hash, so that a bake of the same inputs by the same code
+neither stamps the rooms nor solves the surface again (FEAT.107, ADR 0239), and the key helpers the bake's other stores share.
 
-A release bakes twice (bake/release.sh): stage 1 the land without ledges, stage 2 the same inputs with the ledges' courses the
-client planned on stage 1's land. The courses count only in surface_bake.build()'s notch (notch_ledges(), after the crags and the blades)
-and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. With
-`world_bake.py --surface-resume DIR` build() keeps that state in DIR (stage 1) and reads it back (stage 2) when the key matches, then
-runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
+With `world_bake.py --surface-resume DIR` surface_bake.build() keeps the solved land (before_notch(): everything up to its outputs) in DIR and
+reads it back when the key matches; fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
 60 s) is kept the same way in DIR/stamp. The bytes are the same: the state is a pickle of exact values (the grid in float32, the cut bits,
 the water, the held points, the tiles' stats and the fork context surface_bake's modules read, the SurfaceContext), restored into the same objects.
+Until 2026-12-03 a release baked the surface twice, with the ledges' notch at the end of the second; the notch is bake/ledge_notch.py's now,
+after the planes stage (ADR 0240), and a release solves the surface once.
 
 The key is the sha256 of the surface's code (the import graph of surface_bake, water_bake and bake.fine_stage, BAKE.2), the Python and
-numpy versions, the mode, the tiles asked for, and the inputs (a pickle) without `ledges`.
+numpy versions, the mode, the tiles asked for, and the inputs (a pickle).
 Any change makes a new entry; the folder keeps the newest KEEP. The values are keyed as canonical() reads them (a set by its members,
 not its order, which a stage snapshot's restore changes), part by part (key_parts()): an entry keeps its parts beside it, and a miss
 logs which parts changed (BAKE.4). The stamp's key holds of `solved` only what fine_stamp() reads (fine_stage.STAMP_READS), and the
@@ -36,12 +35,12 @@ VERSION = b"surface-resume 4"
 def parts_of(inputs, mode, tiles):
     """key_parts() of the surface state: one part per input, so a miss names the inputs that changed."""
     values = {"mode": repr((mode, None if tiles is None else sorted(tiles)))}
-    values.update({k: v for k, v in inputs.items() if k != "ledges"})
+    values.update(inputs)
     return key_parts("surface", values)
 
 
 def key_of(inputs, mode, tiles):
-    """The sha256 of everything build() reads before the notch (the module's docstring). Not the worker count: the bytes do not
+    """The sha256 of everything build() reads (the module's docstring). Not the worker count: the bytes do not
     depend on it (tests.test_bake_speedups.SurfaceWorkers), so a resume made with other workers hits."""
     return key_of_parts(parts_of(inputs, mode, tiles))
 

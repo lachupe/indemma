@@ -194,8 +194,9 @@ class RealGraph(unittest.TestCase):
     def test_every_stage_has_a_count_and_the_late_ones_are_not_empty(self):
         counts = code_stages.counts(self.stages)
         print("modules per stage: " + ", ".join("%s %d" % kv for kv in counts.items()))
-        self.assertEqual(list(counts), ["read", "fit", "solve", "land", "fine_field", "write", "planes"])
+        self.assertEqual(list(counts), ["read", "fit", "solve", "land", "fine_field", "write", "planes", "finish"])
         self.assertGreater(counts["planes"], 0)
+        self.assertGreater(counts["finish"], 0)
         self.assertGreater(counts["fine_field"], 0)
         self.assertEqual(sum(counts.values()), len(self.stages))
 

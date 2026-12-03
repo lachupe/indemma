@@ -54,12 +54,8 @@ class Touched(unittest.TestCase):
 BOX = {"west": 0, "north": 100}
 
 
-def ledge(x, z, rooms=("1", "2")):
-    return {"rooms": list(rooms), "course": [[x, 0.0, z], [x + 4.0, 1.0, z + 4.0]]}
-
-
-class PlanesAndLedges(unittest.TestCase):
-    """FEAT.223 J5: moved room planes and changed ledge courses are touched too."""
+class MovedPlanes(unittest.TestCase):
+    """FEAT.223 J5: moved room planes are touched too."""
 
     def test_planes_moved_by_tolerance(self):
         old = {"1": [1.0, 0.1, 0.2], "2": [2.0, 0.0, 0.0], "3": [3.0, 0.0, 0.0]}
@@ -71,36 +67,6 @@ class PlanesAndLedges(unittest.TestCase):
         rects, missing = touched.plane_rects({"1", "9"}, {"1": [10, 20, 30, 40]})
         self.assertEqual(rects, [touched.grow((10, 20, 30, 40), touched.MARGIN_CELLS)])
         self.assertEqual(missing, ["9"])
-
-    def test_ledge_courses_added_removed_moved(self):
-        a = {"ledges": [ledge(800.0, -800.0), ledge(1600.0, -800.0, ("3", "4"))]}
-        self.assertEqual(touched.ledge_rects(a, a, BOX), [])
-        added = {"ledges": a["ledges"] + [ledge(2400.0, -800.0)]}
-        self.assertEqual(len(touched.ledge_rects(a, added, BOX)), 1)
-        self.assertEqual(len(touched.ledge_rects(added, a, BOX)), 1)       # removed
-        moved = {"ledges": [ledge(800.0, -800.0), ledge(1600.0, -792.0, ("3", "4"))]}
-        self.assertEqual(len(touched.ledge_rects(a, moved, BOX)), 2)        # where it was and where it is
-        self.assertEqual(len(touched.ledge_rects(None, a, BOX)), 2)
-
-    def test_ledge_rect_in_fine_points(self):
-        (i0, i1, j0, j1), = touched.ledge_rects({"ledges": []}, {"ledges": [ledge(800.0, -800.0)]}, BOX, margin=0)
-        # x 800 = cell 50 east -> point (50.5)*8-0.5 = 403.5; z -800 = cell 50 north -> row (100.5-50)*8-0.5 = 403.5
-        self.assertTrue(i0 <= 403 <= i1 and j0 <= 403 <= j1 and i1 - i0 < 10)
-
-    def test_stage_two_touched_is_stage_one_plus_the_ledges(self):
-        stage1 = {"rooms": ["1"], "rects": [[1, 2, 3, 4]]}
-        same = {"ledges": [ledge(800.0, -800.0)]}
-        self.assertEqual(touched.stage2_touched(stage1, same, same, BOX)["rects"], [[1, 2, 3, 4]])
-        more = {"ledges": same["ledges"] + [ledge(1600.0, -800.0)]}
-        self.assertEqual(len(touched.stage2_touched(stage1, same, more, BOX)["rects"]), 2)
-        self.assertEqual(stage1["rects"], [[1, 2, 3, 4]])
-
-    def test_stage_two_against_its_own_stage_one_is_every_notch(self):
-        both = {"ledges": [ledge(800.0, -800.0), ledge(1600.0, -800.0, ("3", "4"))]}
-        doc = touched.notches_touched(both, BOX)
-        self.assertEqual(len(doc["rects"]), 2)
-        (i0, i1, _, _), = touched.ledge_rects(None, {"ledges": both["ledges"][:1]}, BOX, margin=0)
-        self.assertEqual(doc["rects"][0][0], i0 - touched.NOTCH_MARGIN_CELLS * touched.FINE)
 
     def test_reach_cells_as_points_round_trip(self):
         rect = touched.points_of([50, 49, 51, 50], BOX)

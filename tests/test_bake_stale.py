@@ -105,8 +105,9 @@ class Earliest(unittest.TestCase):
         self.assertEqual(stale.earliest(["code:planes"]), "planes")
         self.assertEqual(stale.earliest(["code:world"]), "read")
         self.assertEqual(stale.earliest(["knob:PF_STEPS"]), "read")
-        self.assertEqual(stale.earliest(["arg:ledges"]), "fine_field")
-        self.assertEqual(stale.earliest(["code:ledges"]), "fine_field")       # the ledges feed stage 2's fine_field
+        self.assertEqual(stale.earliest(["arg:ledges"]), "finish")
+        self.assertEqual(stale.earliest(["code:ledges"]), "finish")            # the ledges feed the finish stage's notch (ADR 0240)
+        self.assertEqual(stale.earliest(["arg:ways"]), "finish")
         self.assertEqual(stale.earliest(["code:settle"]), "read")              # the settle input is read by `read`
         # first opened in fine_field, but the story passes read it before the bake: it counts from read
         self.assertEqual(manifest.INPUTS["data/overlays/regions.json"], "fine_field")
@@ -238,7 +239,7 @@ class PrunedKeep(PlanFixture):
     def test_pruning_keeps_the_planes_restart(self):
         from bake import snapshots
         before = (self.plan(1), self.plan(2))
-        self.assertEqual(before, (("planes", self.runs["stage1"]), ("planes", self.runs["stage2"])))
+        self.assertEqual(before, (("planes", self.runs["stage1"]), ("full", None)))       # (the finish stage has one start: stage 1's land)
         os.replace(os.path.join(self.keep, "state.json"), os.path.join(self.keep, "state.json.running"))   # a release has started
         snapshots.prune(1, os.path.join(self.keep, "runs"), say=lambda _m: None)
         os.replace(os.path.join(self.keep, "state.json.running"), os.path.join(self.keep, "state.json"))
@@ -272,25 +273,25 @@ class Plan(PlanFixture):
         self.assertEqual(self.plan(1), ("skip", self.runs["stage1"]))
         self.assertEqual(self.plan(2), ("skip", self.runs["stage2"]))
 
-    def test_a_missing_check_only_output_runs_stage_two_from_planes(self):
+    def test_a_missing_output_runs_the_finish_stage_on_the_kept_land(self):
         """FIX.358: inputs unchanged, but an output the manifest records is not on disk: the stage is not fresh."""
         write(os.path.join(self.world, "rock.bin"), "x")
         manifest.write(self.world, {"settle": self.settle, "ledges": self.ledges}, project=self.project)
         self.assertEqual(self.plan(2), ("skip", self.runs["stage2"]))
         os.remove(os.path.join(self.world, "rock.bin"))
         self.assertEqual(self.plan(1), ("skip", self.runs["stage1"]))
-        self.assertEqual(self.plan(2), ("planes", self.runs["stage2"]))
+        self.assertEqual(self.plan(2), ("full", None))          # the finish stage copies the land's files in and writes its own
 
-    def test_another_missing_output_runs_all_of_stage_two(self):
+    def test_another_missing_output_runs_the_finish_stage_too(self):
         os.remove(os.path.join(self.world, "height.bin"))
         self.assertEqual(self.plan(2), ("full", None))
 
-    def test_a_planes_input_starts_both_stages_at_planes(self):
+    def test_a_planes_input_starts_the_land_at_planes_and_the_finish_stage_follows(self):
         write(os.path.join(self.project, "data", "overlays", "massifs.json"), '{"massifs": 1}\n')
         self.assertEqual(self.plan(1), ("planes", self.runs["stage1"]))
-        self.assertEqual(self.plan(2), ("planes", self.runs["stage2"]))
+        self.assertEqual(self.plan(2), ("full", None))
 
-    def test_new_ledges_start_stage_two_from_stage_one_land(self):
+    def test_new_ledges_leave_the_land_and_run_the_finish_stage(self):
         write(self.ledges, "other courses")
         self.assertEqual(self.plan(1), ("skip", self.runs["stage1"]))
         self.assertEqual(self.plan(2), ("full", None))

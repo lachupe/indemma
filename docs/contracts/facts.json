@@ -2404,6 +2404,35 @@
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",
    "state": "open"
+  },
+  {
+   "id": "ledge.notch",
+   "sees": "the cut in the land under each lane of a ledge (the shelf lies in the face, not on it as a rib), and which ledges a bake ships",
+   "stage": "3 bake Python",
+   "owner": "bake/ledge_notch.py:cut",
+   "record": "ledges.json and world.json `ledges` of the world folder; the cut itself is height_fine.bin",
+   "readers": [
+    "src/shared/map/world_surface.gd",
+    "src/shared/map/height/ground_ways.gd",
+    "bake/verify.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "def notch_ledges\\b|NOTCH_(FLAT|BACK|WALL|UNDER|SIDE|OUT)\\s*=",
+     "allow": [
+      "bake/ledge_notch.py"
+     ],
+     "known": [],
+     "removed_by": "FEAT.207 (ADR 0240): the surface's notch_ledges() deleted"
+    }
+   ],
+   "guards": [
+    "tests/test_finish_stage.py"
+   ],
+   "drawn_check": "src/shared/map/height/ground_ways.gd between(): a shipped course is drawn only where its lanes seat whole on the baked land (GroundLedges.seated_whole()), else a ladder, `chosen_by` `notch lost`; tests/ways_ends.gd reads the ways as drawn",
+   "ticket": "FEAT.207",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

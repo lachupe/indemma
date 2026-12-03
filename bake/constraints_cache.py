@@ -7,9 +7,7 @@ the context's state (SurfaceContext.snapshot()) as a pickle, every other reads i
 context (paint_stage.final_plates()).
 
 The key is surface_resume.key_parts(): the code of SURFACE_CODE's import graph (which holds everything build_constraints() runs; a comment
-or docstring edit keeps the key), the Python and numpy versions, and every field of the inputs but `ledges`. build_constraints() never reads
-the ledges (they count from the notch on: surface_resume's docstring), so a release's stage 2, whose inputs differ from stage 1's in the ledges
-alone, hits stage 1's entry. The workers and the caller are not in it: the bytes do not depend on them.
+or docstring edit keeps the key), the Python and numpy versions, and every field of the inputs. The workers and the caller are not in it: the bytes do not depend on them.
 
 The folder is announced by the surface stage in the environment (announce(): the bake's --surface-resume folder, else the folder of the
 surface's inputs dump), which the processes it starts inherit. Without it nothing is kept and every call builds."""
@@ -22,7 +20,6 @@ from bake import ctx, surface_resume
 from bake.common import log
 
 ENV = "MUME_CONSTRAINTS_DIR"
-NOT_READ = ("ledges",)
 
 
 def announce(resume, dump):
@@ -36,7 +33,7 @@ def announce(resume, dump):
 
 def key_parts(inputs):
     """The key's parts of `inputs` (surface_resume.key_parts(): one per input field, one per code file)."""
-    return surface_resume.key_parts("constraints", {k: v for k, v in inputs.items() if k not in NOT_READ})
+    return surface_resume.key_parts("constraints", dict(inputs))
 
 
 def constraints(inputs, workers, say, caller):

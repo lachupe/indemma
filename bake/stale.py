@@ -25,8 +25,9 @@ compare.py's header, release.sh's incremental start. Nothing else compares a bak
 The stages, in the order a release runs them (snapshots.ORDER for the world bake's own):
   facts   tools/terrain_facts.py (release step 2): its output is world_bake.py's --readings
   godot   bake_facts.gd and the found tool that writes it (step 3): its outputs are --settle and --census
-  read .. planes                   the world bake's stages; an input is tagged with the first that opens it (manifest.INPUTS)
-  ledges  ledge_input.gd on stage 1's land (step 6): its output is --ledges, first counted in fine_field
+  read .. finish                   the world bake's stages; an input is tagged with the first that opens it (manifest.INPUTS)
+  ledges  ledge_input.gd and bake_ways.gd on the land the planes stage left (step 6): their outputs are --ledges and --ways, read by the
+          finish stage alone (the notch, then what reads the notched land)
 The land objects (FEAT.226: landform_groups.json, room_land.json.gz) are compiled by tools/land_compile.py at the start of every
 bake run into its folder (world_bake.py land_objects()): their inputs (the map, data/world/readings/, readings_ceilings.json,
 readings_places.json, data/vocab/landform_words.json) are tagged `read` in manifest.INPUTS and the land_*.py modules are the
@@ -56,7 +57,7 @@ if PROJECT not in sys.path:
 from bake import manifest  # noqa: E402
 from bake.snapshot_retention import resumable  # noqa: E402  (no numpy: the planner stays light)
 
-WORLD = ("read", "fit", "solve", "land", "fine_field", "write", "planes")   # snapshots.ORDER (that module needs numpy)
+WORLD = ("read", "fit", "solve", "land", "fine_field", "write", "planes", "finish")   # snapshots.ORDER (that module needs numpy)
 ORDER = ("facts", "godot") + WORLD
 # a code step -> the stage it runs as (manifest.CODE, GODOT_CODE)
 CODE_STAGE = {"facts": "facts", "world": "read", "planes": "planes", "settle": "godot", "census": "godot", "edges": "godot", "ledges": "ledges", "ways": "ledges"}
@@ -68,7 +69,7 @@ RUN_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
 GODOT_STEPS = tuple(manifest.GODOT_CODE)                           # settle, census, ledges, edges
 GODOT_CODE_NAMES = {"code:" + step for step in GODOT_STEPS}      # a change of these alone is judged by a probe, not a bake
 STORY_THROUGH = "fine_field"         # the story passes bake read..fine_field (world_bake.py --story-passes: they stop after it)
-NO_STORY = ("arg:ledges", "arg:ways")            # read only by stage 2, which bakes from a snapshot without story passes
+NO_STORY = ("arg:ledges", "arg:ways")            # read only by the finish stage, which runs after the story passes
 
 
 def count_from(name, tag):
@@ -113,7 +114,7 @@ def earliest(names, regenerated=(), code=None, stages=None):
     code = code or {}
     first = [code_stage(n[5:], code.get(n[5:]), stages) if n[5:] in ("world", "planes") and n.startswith("code:") else stage_of(n) for n in names]
     stages = [s for s in first if s not in regenerated]
-    feed = {"facts": "read", "godot": "read", "ledges": "fine_field"}
+    feed = {"facts": "read", "godot": "read", "ledges": "finish"}
     stages = [feed.get(s, s) for s in stages]
     return min(stages, key=WORLD.index) if stages else None
 
@@ -350,10 +351,6 @@ def _runs_ok(state, *names):
     return all(state.get(n) and _run_ok(state[n]) for n in names)
 
 
-# The outputs only the planes stage writes that a fresh worktree lacks (not in the store's pack): see plan()
-PLANES_OUTPUTS = frozenset(manifest.CHECK_ONLY | {"side_kinds.json"})
-
-
 def missing_outputs(record, folder):
     """The outputs `record` (a bake's manifest) names that are not in `folder`."""
     return sorted(n for n in record.get("outputs", {}) if not os.path.exists(os.path.join(folder, n)))
@@ -381,10 +378,11 @@ def mixed_outputs(record, folder):
 
 def plan(world, keep, arguments, stage=1, environ=None, project=None, state_path=None):
     """Where a release into `world` starts, given the keep folder of world's last release (its snapshots and scratch inputs) and the
-    arguments the new run passes (the scratch inputs made again: readings, settle, census, and for stage 2 the ledges).
-    Stage 1 (the land, no ledges): ("full", None) when the bake must start at read..land or nothing is kept, ("skip", run) when nothing it
-    reads changed, else (stage, the kept stage-1 run) to run --from-stage. Stage 2 (the ledges notched): the same against the kept
-    stage-2 run, never earlier than fine_field (it starts from stage 1's land snapshot)."""
+    arguments the new run passes (the scratch inputs made again: readings, settle, census, and for stage 2 the ledges and the way records).
+    Stage 1 (the land: read..planes, `--until planes`): ("full", None) when the bake must start at read..land or nothing is kept, ("skip", run)
+    when nothing it reads changed (a change the finish stage alone reads included), else (stage, the kept stage-1 run) to run --from-stage.
+    Stage 2 (the finish stage on stage 1's land: the ledges' notch, paint, way records, cover, side pieces, cave shell): ("skip", run) when
+    nothing any stage reads changed and every output is there, else ("full", None): it has no later start of its own."""
     record = load(world)
     state = None
     state_path = state_path or (os.path.join(keep, "state.json") if keep else None)
@@ -398,35 +396,32 @@ def plan(world, keep, arguments, stage=1, environ=None, project=None, state_path
     found = diff(record, dict(now, inputs=held), os.path.join(world, "manifest.json"))
     names = found["changed"]
     if stage == 1:
-        names = [n for n in names if n != "arg:ledges" and n != "code:ledges"]
+        names = [n for n in names if n not in ("arg:ledges", "code:ledges", "arg:ways", "code:ways")]
     start = earliest(names, regenerated=("facts", "godot", "ledges"), code=found["code"], stages=code_stage_map(record, now))
     why = reason(found, start) if names else "fresh"
+    if stage == 1 and start == "finish":
+        start = None                                # only the finish stage reads what changed: the land stands
     run = "stage1" if stage == 1 else "stage2"
-    # stage 2's own start is fine_field on stage 1's land snapshot (release.sh's usual stage 2): "full" for it
     if not _runs_ok(state, run):
         return ("full", None, why + "; the kept %s run is gone" % run)
     if stage == 2:
         # fresh only if every output the bake records is on disk (FIX.358): rock.bin and corridors.bin are gitignored check-only outputs
-        # a fresh worktree lacks. The planes stage writes them (and side_kinds.json), so it alone reruns for them; any other missing
-        # output has no known stage: the whole stage 2.
+        # a fresh worktree lacks. The finish stage copies the land's files in and writes its own, so it puts any of them back.
         mixed = mixed_outputs(record, world)
         if mixed:
             return ("full", None, why + "; not one bake: %s" % ", ".join(mixed))
         missing = missing_outputs(record, world)
         if missing:
-            why = "outputs missing: %s" % ", ".join(missing)
-            if not set(missing) <= PLANES_OUTPUTS:
-                return ("full", None, why)
-            if start is None or WORLD.index(start) > WORLD.index("planes"):
-                start = "planes"
+            return ("full", None, "outputs missing: %s" % ", ".join(missing))
+        return ("skip", state[run], why) if start is None else ("full", None, why)
     if start is None:
         return ("skip", state[run], why)
     # --from-stage=S loads the snapshot of the stage before S: where that one cannot be loaded (its ctx.pkl gone), start earlier,
     # on the same readiness check snapshots.find() makes (the Codex review, 2026-11-28)
-    while WORLD.index(start) >= WORLD.index("fine_field") + (stage == 2) and not resumable(state[run], WORLD[WORLD.index(start) - 1]):
+    while WORLD.index(start) >= WORLD.index("fine_field") and not resumable(state[run], WORLD[WORLD.index(start) - 1]):
         why += "; no resumable %s snapshot" % WORLD[WORLD.index(start) - 1]
         start = WORLD[WORLD.index(start) - 1]
-    if WORLD.index(start) < WORLD.index("fine_field") + (stage == 2):
+    if WORLD.index(start) < WORLD.index("fine_field"):
         return ("full", None, why)
     return (start, state[run], why)
 

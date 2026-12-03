@@ -45,28 +45,26 @@ class ReleaseDryRun(unittest.TestCase):
         work = [word for word in self.steps[3] if word.startswith("--facts=")][0].split("=", 1)[1].rsplit("/", 1)[0]
         return work, os.path.join(work, "settle_input.json"), os.path.join(work, "census_storyoff.json")
 
-    def test_stage_one_and_two_are_the_recipes(self):
+    def test_the_land_and_the_finish_are_the_recipes(self):
         work, settle, census = self.paths()
         arda = store_paths.arda()
         one = recipe.command("release-land", MAP, work + "/land", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
                              tiles=work + "/tiles", planes=work + "/planes1", world=os.path.realpath(os.path.join(ROOT, "data", "world")))
         self.assertEqual(after(self.steps[5], "python3"), one)
-        # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
-        two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
-                             ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
-                             planes=work + "/planes2", ways=work + "/ways.json.gz")
+        # data/world keeps its release (FEAT.163): the finish stage keeps its snapshot too, both runs in the keep folder
+        two = recipe.command("release-finish", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz",
+                             ledges=work + "/ledges.json", land=work + "/land", snapshot_run=work + "/runs/<the land bake's run>", snapshots=True,
+                             ways=work + "/ways.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
-    def test_both_stages_plan_on_one_desolation_record(self):
-        """Stage 2 reads stage 1's surface back (--surface-resume) only where both planned the same ridges, and the coarse bodies' ridges follow
-        the desolation record of a folder: stage 1 names the folder stage 2 bakes into (the release's stage 2 solved the surface again, every time,
-        while stage 1 read no record and stage 2 the release's)."""
+    def test_the_land_is_planned_on_the_record_of_the_folder_the_world_is_finished_in(self):
+        """The coarse bodies' ridges follow the desolation record of a folder (cover.json): the land bake, which writes into the keep folder,
+        names the folder the finish stage writes (the land was planned on no record while it read its own folder's)."""
         def named(words, flag, default):
             return os.path.realpath(words[words.index(flag) + 1]) if flag in words else default
         world = os.path.realpath(os.path.join(ROOT, "data", "world"))
-        two_out = named(self.steps[7], "--out", world)                 # world_bake.py's default --out is data/world
-        self.assertEqual(named(self.steps[5], "--desolation-of", named(self.steps[5], "--out", world)), named(self.steps[7], "--desolation-of", two_out))
+        self.assertEqual(named(self.steps[5], "--desolation-of", named(self.steps[5], "--out", world)), named(self.steps[7], "--out", world))
 
     def test_the_inputs_are_the_recipes(self):
         work, _, _ = self.paths()
@@ -87,10 +85,11 @@ class ReleaseDryRun(unittest.TestCase):
 class Tiers(unittest.TestCase):
     paths = dict(arda="/a", settle="/s", census="/c", readings="/r", workers=8, dump="/d/inputs.pkl")
 
-    def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", snapshot_run="/run")
+    def test_the_finish_ships_the_ledges_and_the_land_knows_none(self):
+        two = recipe.command("release-finish", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", land="/land", snapshot_run="/run")
         self.assertIn("--ledges", two)
-        self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
+        self.assertEqual(two[two.index("--from-stage") + 1], "finish")
+        self.assertEqual(two[two.index("--land") + 1], "/land")
         one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c")
         self.assertNotIn("--ledges", one)
 

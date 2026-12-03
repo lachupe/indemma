@@ -16,8 +16,6 @@ def add_arguments(parser):
     parser.add_argument("--planes-tiles", default=None, metavar="DIR", help="keep every planes tile's outcome in DIR (bake/planes_keep.py, FEAT.163 step 3); "
                         "with --planes-tiles-from and --touched the tiles the touched area does not meet are replayed, not solved")
     parser.add_argument("--planes-tiles-from", default=None, metavar="DIR", help="the previous bake's kept planes outcomes (its --planes-tiles), used when its basis.json names --out's heights.json as it was")
-    parser.add_argument("--planes-tiles-of", default=None, metavar="BAKE", help="the bake folder whose heights.json --planes-tiles-from was sealed with, "
-                        "when it is not --out's (release stage 2: stage 1's land, whose tiles are replayed outside the ledges' notches)")
     parser.add_argument("--touched", default=None, metavar="FILE", help="the area a hand height edit touched (bake/touched.py rectangles): written by the surface when it "
                         "solves only the touched tiles, read by the planes stage")
     parser.add_argument("--touched-reach", default=None, metavar="FILE", help="the rooms and cell rectangles a layout edit reaches (bake/reach.py, "
@@ -80,10 +78,8 @@ def planes_keep_of(args):
     if source and not (touched and os.path.exists(touched)):
         log("  planes tiles: no touched area (%s); every tile is solved" % touched)
         source = None
-    of = getattr(args, "planes_tiles_of", None)
-    basis = _heights_sha(of) if of else getattr(args, "previous_heights_sha", None)
-    if source and (_sealed(source) is None or _sealed(source) != basis):
-        log("  planes tiles: %s do not belong to the bake %s held; every tile is solved" % (source, of or args.out))
+    if source and (_sealed(source) is None or _sealed(source) != getattr(args, "previous_heights_sha", None)):
+        log("  planes tiles: %s do not belong to the bake %s held; every tile is solved" % (source, args.out))
         source = None
     try:
         os.remove(os.path.join(folder, "basis.json"))

@@ -66,7 +66,7 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]  # the project (the package bake), then tools/
-from bake import house_solve, paths as store_paths, surface_resume  # noqa: E402
+from bake import house_solve, ledge_notch, paths as store_paths, surface_resume  # noqa: E402
 from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
 from bake.fineio import read_fine, write_fine  # noqa: E402,F401
@@ -234,15 +234,17 @@ def bake(argv, made):
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
     parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
-    parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
-                        "surface cuts under each lane (surface_bake.notch_ledges())")
+    parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, planned on the land the planes "
+                        "stage left; the finish stage cuts the notch under each lane and ships them (bake/ledge_notch.py cut())")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
                         "final plates and seated in the cave shell into OUT/ways.json.gz (bake/way_records.py)")
-    parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
-                        "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
+    parser.add_argument("--until", default=None, choices=("planes",), metavar="NAME", help="stop after stage NAME. `planes` (bake/release.sh): the land as the planes "
+                        "stage leaves it, on which the ledges and the way records are planned; `--from-stage finish --land OUT` then finishes it (the notch, "
+                        "paint, way records, cover, side pieces, cave shell)")
+    parser.add_argument("--land", default=None, metavar="DIR", help="--from-stage finish: the folder the bake `--until planes` wrote; copied into OUT first when it is another")
     parser.add_argument("--desolation-of", default=None, metavar="DIR", help="the folder whose cover.json holds the desolation record the coarse bodies and the side "
-                        "plan read (bake/desolation.py load_states(); default: OUT, as the bake before left it). A release's stage 1 names stage 2's folder "
-                        "(bake/release.sh): both stages then plan the same ridges, and stage 2 reads stage 1's surface back (--surface-resume)")
+                        "plan read (bake/desolation.py load_states(); default: OUT, as the bake before left it). A release's land bake (--until planes, into "
+                        "its keep folder) names the folder the world is finished in (bake/release.sh): the land is planned on the record the last release left there")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--verify", default=None, metavar="DIR", help="only check a bake's fine grid in DIR: the file's sha256 and round trip, height.bin derived from it, floors flat to 0, "
                         "the ledges shipped against those planned (with --ledges FILE: against that file too)")
@@ -275,9 +277,9 @@ def bake(argv, made):
     parser.add_argument("--surface-dump", default=None, metavar="FILE", help="also write the surface's inputs here (a pickle) so that `python3 tools/surface_bake.py --inputs FILE` can run again without the bake")
     parser.add_argument("--surface-cache", default=None, metavar="DIR", help="quick surface: a folder of solved tiles; with it only the tiles whose constraints changed are solved again (the rest are read from the last bake)")
     tile_keep.add_arguments(parser)
-    parser.add_argument("--surface-resume", default=None, metavar="DIR", help="keep the surface's state before the ledges' notch in DIR by its "
-                        "inputs' hash, and read it back when the key matches (bake/surface_resume.py): a release's stage 2 (bake/release.sh) "
-                        "solves only the notch and what follows it; the same bytes")
+    parser.add_argument("--surface-resume", default=None, metavar="DIR", help="keep the stamped grid and the solved land in DIR by their "
+                        "inputs' hash, and read them back when the key matches (bake/surface_resume.py): a bake of the same inputs by the same code "
+                        "solves neither again; the same bytes")
     parser.add_argument("--surface-workers", type=int, default=None, metavar="N", help="processes for the surface's tiles (default: BAKE_WORKERS in machine.conf, else all cores)")
     parser.add_argument("--story-passes", type=int, default=1, metavar="N", help="bake N times, each allowing for the floor shifts of the one before (the rivers' carving moves a floor after the solve): N-1 trial passes that write nothing but the shifts, then the bake")
     parser.add_argument("--story-cache", default=None, metavar="DIR|off", help="--story-passes: keep the passes' floor shifts in DIR (default store_paths.cache(\"bake-story\")) by "
@@ -289,7 +291,7 @@ def bake(argv, made):
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
     parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="the run folder --from-stage reads (default: the newest with that snapshot)")
-    parser.add_argument("--manifest-only", action="store_true", help="bake nothing: OUT/manifest.json again (release.sh: stage 2 read nothing that changed)")
+    parser.add_argument("--manifest-only", action="store_true", help="bake nothing: OUT/manifest.json again (release.sh: the finish stage read nothing that changed)")
     parser.add_argument("--force", action="store_true", help="--from-stage: run even when an input the snapshot was made from has changed (bake/manifest.py)")
     parser.add_argument("--status", nargs="?", const=os.path.join(PROJECT, "data", "world"), default=None, metavar="DIR",
                         help="only say whether DIR's bake (default data/world) is fresh (bake/stale.py; --map holds the map too). Exit 0 fresh, 1 stale")
@@ -356,11 +358,14 @@ def run_stages(ctx, stages, run):
                 name = snapshots.stage_name(stage)
                 summary = run.stage(ctx, name, time.monotonic() - began)
                 log("  snapshot %s: %s (%.0fs)" % (name, run.path, summary["snapshot_seconds"]))
+            if ctx.args.until == snapshots.stage_name(stage):
+                log("  --until %s: stopped after it" % ctx.args.until)
+                break
     finally:
         snapshots.ACTIVE = None
         if run is not None:
             snapshots.prune(snapshots.keep_count(), say=log)
-    if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
+    if (write_stage in stages or planes_stage in stages or finish_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
         tile_keep.seal_tiles(ctx.args)
         log("  manifest: %d inputs, %d outputs, key %s (bake/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
@@ -370,7 +375,8 @@ def run_stages(ctx, stages, run):
 def bake_from(args, argv, made):
     """--from-stage NAME: the snapshot of the stage before NAME, then NAME and the stages after it."""
     names = [snapshots.stage_name(stage) for stage in STAGES]
-    before = names[names.index(args.from_stage) - 1]
+    # (the planes stage sets no field of the context and keeps none: the finish stage starts on the write stage's, and on the folder the planes stage wrote)
+    before = "write" if args.from_stage == "finish" else names[names.index(args.from_stage) - 1]
     parent = snapshots.find(before, args.snapshot_run)
     if parent is None:
         sys.exit("no snapshot of stage %s%s (bake once with --snapshots)" % (before, " in " + args.snapshot_run if args.snapshot_run else ""))
@@ -407,6 +413,9 @@ def bake_from(args, argv, made):
         # the planes stage rewrites the written world in place: the world as the write stage left it
         os.makedirs(args.out, exist_ok=True)
         shutil.copytree(os.path.join(folder, "world"), args.out, symlinks=True, dirs_exist_ok=True)
+    if args.from_stage == "finish" and args.land and os.path.realpath(args.land) != os.path.realpath(args.out):
+        os.makedirs(args.out, exist_ok=True)
+        shutil.copytree(args.land, args.out, symlinks=True, dirs_exist_ok=True)
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label, parent, before, inputs=now_inputs) if args.snapshots else None
     return run_stages(ctx, STAGES[names.index(args.from_stage):], run)
 
@@ -980,7 +989,6 @@ def fine_field_stage(ctx):
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
-              "ledges": read_ledges(args.ledges),
               "land_rooms": {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0},
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}  # FIX.330: a miniature is one terrace; FIX.366: the rooms' offsets from their space's ground, how each space stands
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra = fine_stage(rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels,
@@ -1183,21 +1191,9 @@ def write_stage(ctx):
         "anchors": [{"room": ids[0], "name": rooms[ids[0]]["name"], "x": rooms[ids[0]]["x"], "y": rooms[ids[0]]["y"]}
                     for ids in (mume_rooms(rooms, entry["mume"]) for entry in recipe["named"]) if ids],
     }
-    # The ledges the notch was cut for, shipped beside the grid (fix10 round 4): the client draws exactly these and plans none
-    # (WorldSurface.ledges, GroundWays.between()); a bake without --ledges ships none, and the client then draws a ladder up those faces.
-    # `planned` (null without --ledges) and `left_to_ladders` say why `count` may be short of what the planner found: --verify holds
-    # count + left_to_ladders == planned and no planned ledges shipping none (bake/verify.py ledge_faults()).
-    shipped = read_ledges(args.ledges)
-    planned = len(planned_ledges(args.ledges)) if args.ledges else None
-    world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned,
-                       "left_to_ladders": (planned - len(shipped)) if planned is not None else 0,
-                       "why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
-                       "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)" if args.ledges else
-                               "no --ledges: none planned, the client draws a ladder up those faces"}
-    with open(os.path.join(args.out, "ledges.json"), "w") as handle:
-        json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
-                   "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
-        handle.write("\n")
+    # The ledges: none yet. The planner plans them on the land the planes stage leaves, and the finish stage notches and ships them
+    # (bake/ledge_notch.py, their one owner); a bake without --ledges ships none, and the client then draws a ladder up those faces.
+    ledge_notch.ship(args.out, world, None)
     with open(os.path.join(args.out, "world.json"), "w") as handle:
         json.dump(world, handle, indent="\t", ensure_ascii=False)
         handle.write("\n")
@@ -1247,8 +1243,19 @@ def planes_stage(ctx):
         rising = relist_rising(args.out, solve["flagged"], rooms)
         log("  the rivers after the planes and faces: %d of %d FLOW exits rise by more than %.2f (the most %.2f)" % (
             len(rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
+    log(planes_clock.line("the planes stage"))
+
+
+def finish_stage(ctx):
+    """The world finished on the land the planes stage left (ADR 0240): the ledges' notch (--ledges: bake/ledge_notch.py cut(), the last change to
+    the land), then what reads the land as shipped: the paint, the way records, the cover map, the side pieces with the cave shell beside
+    them, and readings_sides.json again after a release bake. A release runs it apart (--from-stage finish), after the planner's steps."""
+    args, planes_dump, rooms = ctx.args, ctx.planes_dump, ctx.rooms
+    clock = stage_clocks.Parts()
+    with clock.part("ledge_notch.cut"):
+        ledge_notch.cut(args.out, args.ledges, log)
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
-    cover = lambda: stage_clocks.cover_map(args.out, args.map, log)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
+    cover = lambda: stage_clocks.cover_map(args.out, args.map, log)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (the finish stage)
     def sides_and_shell():
         """The side pieces, and the cave shell baked in its own process meanwhile (neither reads what the other writes); the side checks still stop the bake."""
         shell = cave_shell.start(args.out, args.map)
@@ -1258,9 +1265,9 @@ def planes_stage(ctx):
             cave_shell.stop(shell)
             raise
         cave_shell.in_bake(args.out, args.map, log, shell)
-    stage_clocks.after_planes(planes_clock, args.lean_land, paint, sides_and_shell, cover,
+    stage_clocks.after_planes(clock, paint, sides_and_shell, cover,
                               lambda: vertical_ways_after_planes(args.out, rooms, args.ways))
-    log(planes_clock.line("after the planes stage"))
+    log(clock.line("the finish stage"))
     if os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
         rebuild_readings_sides(args.map)
 
@@ -1282,7 +1289,7 @@ def paint_after_planes(args, planes_dump):
     subprocess.run([sys.executable, os.path.join(PROJECT, "bake", "paint_stage.py"), args.out, "--inputs", planes_dump], check=True)
 
 
-STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage)
+STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage, finish_stage)
 
 
 def rebuild_readings_sides(map_path):
