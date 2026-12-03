@@ -5,19 +5,20 @@ own side of one line), a room drawn inside another's rectangle, a frame's rest b
 whole stretch, so one stretch of wall carried two courses, four, six (2026-12-02 root cause, walls.md F3: 1,234 positions; the user on 116335:
 "Double walls. or actually quadrupple of walls").
 
-The rule, decided here once for a storey of a frame (side_pieces.run(): one call is one storey of one frame) and read by nothing else:
+The rule, decided here once for a storey of a frame (side_pieces.run(): one call is one storey of one frame) and read by nothing else, BEFORE
+anything is laid (plan(), FIX.793 S4b; Fable's review 2026-12-03: lay-twice-then-delete brought the double wall back with every new layer):
 - a key's line is its stretch (coarse_bodies.stretch_of(): the one reader of an edge's line), in lattice units: (axis, the fixed coordinate,
   the room's storey) and [lo, hi] along it;
-- the keys whose stretches overlap on one line cut it into pieces at every key's ends; each piece has ONE owner among the keys that laid a
-  closing piece there: a kit wall before a course, a room drawn smaller than its cell before a full one (a miniature, a house: the
-  building owns the stretch its walls stand on, the room around it the rest, FIX.663's Rushey front), the course covering more of the
-  stretch before a sparser one, a two-face key (an edge with both rooms: its faces are both rooms' walls) before a lone face, then the lower
-  key; every other key's pieces there are taken away (owned()), never laid
-  twice;
+- the keys whose stretches overlap on one line cut it into pieces at every key's ends; each piece has ONE owner among the keys whose record
+  says they lay there (no plot model's or mouth's span, run()'s `taken`/`trimmed`): a kit wall before a course, a room drawn smaller than its
+  cell before a full one (a miniature, a house: the building owns the stretch its walls stand on, the room around it the rest, FIX.663's
+  Rushey front), a built line (a wall, a fence) before a heap course, a two-face key (an edge with both rooms: its faces are both rooms'
+  walls) before a lone face, then the lower key (plan_rank()); every other key lays round it (side_pieces.owners_before()), never over it;
 - a way's own furniture (its frame, lintel, kit doorway, the mouth) stays its key's whatever the line: a way is its door's (FIX.793 S4a, the
   windows of bake/way_records.py), and the other keys' courses already keep out of its corridor (side_pieces.clear_ways()).
-A stretch where only one key lays is that key's; a stretch where a key lays nothing is the key's that does (the ticket's "where it lays
-nothing the closed room owns its whole stretch"). Ring keys ("ring:<town>", city_ring) are a town's wall, laid after, not keys of a room's side.
+Nothing laid is taken away: owners() on the laid pieces is the assert (T10, side_pieces.verify()), and an owner that laid nothing on a stretch
+it owns fails T0 (unclosed()), never mended by laying again. Ring keys ("ring:<town>", city_ring) are a town's wall, laid after, not keys of a
+room's side.
 """
 from __future__ import annotations
 
@@ -76,7 +77,7 @@ def rank(e, rooms, ps, axis=None, a=0.0, b=0.0):
 
 
 def owners(rooms, by_key, pieces, together=lambda a, b: True):
-    """{key: [(lo, hi)]}: the spans of each key's line (lattice units along it) that another key owns, where that key laid closing pieces too.
+    """T10's assert (side_pieces.verify()), on the laid pieces: {key: [(lo, hi)]}: the spans of each key's line (lattice units along it) that another key owns, where that key laid closing pieces too.
     `pieces`: {key: [Piece]} as side_pieces.run() laid them; only keys with an edge in `by_key` and a line take part. `together(e1, e2)`:
     whether two edges' rooms are drawn together at one floor (drawn_together()); keys apart each keep their own course there (a cellar's wall
     under its house's, a tower's top over its inside: side_small.untwinned()'s rule)."""
@@ -134,24 +135,110 @@ def merged(spans):
     return out
 
 
-def owned(rooms, by_key, pieces, together=lambda a, b: True):
-    """(pieces, ceded, shares): `pieces` with every key's pieces taken off the spans another key owns (owners()), a way's own furniture kept,
-    again until no stretch is laid twice (a piece taken off can leave another key's end piece over the owner's); `ceded` {key: [(lo, hi)]} in
-    lattice units along each key's line, the stretches it left to their owner; `shares` {key: the share of its line its own pieces covered
-    before} for the ceded keys (covered(): the proof of a key that laid nothing of its own)."""
-    out, ceded = dict(pieces), {}
-    shares = {}
-    for _ in range(4):
-        more = owners(rooms, by_key, out, together)
-        if not more:
-            break
-        for key, spans in more.items():
-            ln = line_of(rooms, by_key[key])
-            if key not in shares:
-                shares[key] = share_of(ln, out[key])
-            out[key] = [p for p in out[key] if p.role in WAY_ROLES or not any(a < along(ln[0][0], p) < b for a, b in spans)]
-            ceded[key] = merged(ceded.get(key, []) + spans)
-    return out, ceded, shares
+def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True):
+    """{key: [(lo, hi)]}: the spans of each key's line (lattice units along it) another key owns, decided BEFORE anything is laid (FIX.793
+    S4b; Fable's review 2026-12-03: owners asked before laying, each layer lays only the stretches it owns, owners() on the laid pieces the
+    assert). `recs` {key: the side record the stage will lay}; `built(rec)`: whether the record lays a built line (plan_rank());
+    `spared` {key: [(lo, hi)]} the spans of its line a key has no reason to lay (a plot model's or a mouth's: side_pieces.run()'s `taken`,
+    `trimmed`, in lattice units): it owns nothing there. Only keys with an edge in `by_key` and a line take part; `together(e1, e2)` as
+    owners()'s. A key's record says it lays its whole stretch but its spared spans, so its stretch is its reason; no piece is read."""
+    spared = spared or {}
+    lines = {}
+    for key, rec in recs.items():
+        e = by_key.get(key)
+        if e is None or key.startswith("ring:"):
+            continue
+        ln = line_of(rooms, e)
+        if ln is not None:
+            lines.setdefault(ln[0], []).append((key, ln[1], ln[2]))
+    ceded = {}
+    for line, keys in lines.items():
+        if len(keys) < 2:
+            continue
+        cuts = sorted({t for _, lo, hi in keys for t in (lo, hi)} | {t for k, lo, hi in keys for s in spared.get(k, ()) for t in s if lo < t < hi})
+        for a, b in zip(cuts, cuts[1:]):
+            if b - a <= LEAST:
+                continue        # two stretches' ends meeting: no second course
+            laying = [k for k, lo, hi in keys if lo <= a + EPS and hi >= b - EPS and not any(s0 <= a + EPS and s1 >= b - EPS for s0, s1 in spared.get(k, ()))]
+            if len(laying) < 2:
+                continue
+            kept = []       # the owners of this stretch: one for every set of keys drawn together (together())
+            for k in sorted(laying, key=lambda k: plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
+                if any(together(by_key[k], by_key[o]) for o in kept):
+                    ceded.setdefault(k, []).append((a, b))
+                else:
+                    kept.append(k)
+    return {k: merged(v) for k, v in ceded.items()}
+
+
+def plan_rank(e, rooms, rec, built):
+    """The owner order of a key before laying (higher first), rank()'s with no piece in it: a kit wall (its record), a room drawn smaller than
+    its cell, a built line before a heap course (`built(rec)`: a kit or a course kind laid as a line, side_pieces.built()), a two-face edge,
+    then the lower key."""
+    from bake import side_kits as sk
+    shared = bool(e.get("a")) and bool(e.get("b"))
+    scale = min([(rooms.get(r) or {}).get("scale", 1.0) for r in (e.get("a"), e.get("b")) if r] or [1.0])
+    return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, tuple(-ord(c) for c in e["key"]))
+
+
+def shares(rooms, by_key, pieces, ceded):
+    """{key: share} of the ceded keys: the most any other key's pieces cover of their own line on the ceded key's line (share_of()), at most
+    side_checks' COVER_MOST: covered()'s bar (a held line is as closed as its owner's course is)."""
+    out = {}
+    for key in ceded:
+        e = by_key.get(key)
+        ln = line_of(rooms, e) if e else None
+        if ln is None:
+            continue
+        best = 0.0
+        for k, ps in pieces.items():
+            o = by_key.get(k)
+            if k == key or not ps or o is None:
+                continue
+            lo = line_of(rooms, o)
+            if lo is not None and lo[0] == ln[0]:
+                best = max(best, share_of(lo, ps))
+        out[key] = best
+    return out
+
+
+def unclosed(rooms, by_key, pieces, ceded):
+    """[(key, (lo, hi))]: the spans a key ceded (plan()) on which no other key laid a closing piece (its way's furniture left out): an owner
+    that laid nothing on a stretch it owns. T0's (side_pieces.run()); nothing is laid again for it (the coordinator, 2026-12-03)."""
+    out = []
+    for key, spans in sorted(ceded.items()):
+        e = by_key.get(key)
+        ln = line_of(rooms, e) if e else None
+        if ln is None:
+            continue
+        others = []
+        for k, ps in pieces.items():
+            o = by_key.get(k)
+            if k != key and ps and o is not None and (line_of(rooms, o) or (None,))[0] == ln[0]:
+                others += cover(ln[0][0], ps, ln[1], ln[2])
+        got = merged(others)
+        for a, b in spans:
+            if b - a > LEAST and not any(min(b, y) - max(a, x) > EPS for x, y in got):
+                out.append((key, (round(a, 3), round(b, 3))))
+    return out
+
+
+def to_line(g, rooms, e, spans):
+    """`spans` (u0, u1) along side frame `g` as lattice spans (lo, hi) along edge `e`'s line: on_side()'s inverse."""
+    ln = line_of(rooms, e)
+    if ln is None:
+        return []
+    axis = ln[0][0]
+    out = []
+    for u0, u1 in spans:
+        ts = [along(axis, _Pt(*g.xy(u, 0.0))) for u in (u0, u1)]
+        out.append((min(ts), max(ts)))
+    return merged(out)
+
+
+class _Pt:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
 
 
 def drawn_together(world, inside=None):
@@ -170,7 +257,7 @@ def drawn_together(world, inside=None):
         return bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
 
     def together(a, b):
-        return not (stacked(a, b) and (sm.below(rooms, a, b) or sm.below(rooms, b, a))) \
+        return not (stacked(a, b) and (sm.below(rooms, a, b) or sm.below(rooms, b, a) or sm.storey_apart(world, a, b))) \
             and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
     return together
 

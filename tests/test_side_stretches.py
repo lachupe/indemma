@@ -1,6 +1,6 @@
 """FIX.793 S4a: one course a stretch. Two keys on one line (twins on one rectangle, two lone faces back to back, a room drawn inside another's
-rectangle) lay ONE course there: bake/side_stretches.py names its one owner and takes the other keys' pieces off it; a way's own furniture stays
-its key's; a stretch only one key lays is that key's. Rules over synthetic rooms and pieces.
+rectangle) lay ONE course there: bake/side_stretches.py names its one owner BEFORE laying (plan(), FIX.793 S4b), on the keys' records; the
+laid pieces are only checked (owners(): T10), never taken away. Rules over synthetic rooms, records and pieces.
 
     python3 -m unittest tests.test_side_stretches
 """
@@ -38,74 +38,100 @@ def shared(a, da, b, db):
     return {"key": "%s:%s|%s:%s" % (a, da, b, db), "a": a, "dir_a": da, "b": b, "dir_b": db}
 
 
-class OneCourse(unittest.TestCase):
-    def test_a_course_with_gaps_between_its_stones_is_one_course(self):
-        rs = rooms(**{"90": (0, 0, 2, 1), "91": (0, 0, 2, 1)})
-        e1, e2 = lone("90", "north"), lone("91", "north")
-        by = {e["key"]: e for e in (e1, e2)}
-        sparse = [P(t, 1, ar=0.05) for t in (0.1, 0.5, 0.9, 1.3, 1.7)]          # stones 0.4 apart, 0.1 long
-        out, ceded, _ = st.owned(rs, by, {e1["key"]: sparse, e2["key"]: row(0, 2, 1)})
-        self.assertEqual({k: [(round(a, 6), round(b, 6)) for a, b in v] for k, v in ceded.items()}, {e1["key"]: [(0.05, 1.75)]})     # one stretch, not one between every two stones; the denser course stands
-        self.assertTrue(st.owners(rs, by, out) == {})                           # and once owned, no stretch is laid twice (T10)
+COURSE = {"blocker": "boulder_field"}
+WALL = {"blocker": "drystone_wall"}
+KIT = {"blocker": "kit_wall", "family": "worked"}
 
 
-    def test_twins_on_one_rectangle_lay_one_course(self):
+def built(rec):
+    return rec.get("blocker") in ("kit_wall", "drystone_wall")
+
+
+def plan(rs, *es, recs=None, spared=None, together=lambda a, b: True):
+    by = {e["key"]: e for e in es}
+    return st.plan(rs, by, {e["key"]: (recs or {}).get(e["key"], COURSE) for e in es}, built, spared, together)
+
+
+class Owners(unittest.TestCase):
+    """plan(): one owner a stretch, from the records, before anything is laid."""
+
+    def test_twins_on_one_rectangle_cede_one_whole_line(self):
         rs = rooms(**{"10": (0, 0, 2, 1), "11": (0, 0, 2, 1)})
         e1, e2 = lone("10", "north"), lone("11", "north")
-        by = {e["key"]: e for e in (e1, e2)}
-        ps = {e1["key"]: row(0, 2, 1), e2["key"]: row(0, 2, 1)}
-        out, ceded, _ = st.owned(rs, by, ps)
-        self.assertEqual(sorted(len(v) for v in out.values()), [0, 8])
-        self.assertEqual(len(ceded), 1)
+        self.assertEqual(plan(rs, e1, e2), {e2["key"]: [(0.0, 2.0)]})      # the lower key lays it
 
     def test_two_lone_faces_back_to_back_lay_one_course(self):
         rs = rooms(**{"20": (0, 0, 1, 1), "21": (1, 0, 2, 1)})
-        e1, e2 = lone("20", "east"), lone("21", "west")
-        by = {e["key"]: e for e in (e1, e2)}
-        out, _, _ = st.owned(rs, by, {e1["key"]: row(0, 1, 1, "y"), e2["key"]: row(0, 1, 1, "y")})
-        self.assertEqual(sum(1 for v in out.values() if v), 1)
+        self.assertEqual(len(plan(rs, lone("20", "east"), lone("21", "west"))), 1)
 
     def test_a_two_face_edge_owns_before_a_lone_face(self):
         rs = rooms(**{"30": (0, 0, 2, 1), "31": (0, 1, 2, 2), "32": (0, 0, 2, 1)})
         both, alone = shared("30", "north", "31", "south"), lone("32", "north")
-        by = {e["key"]: e for e in (both, alone)}
-        out, ceded, _ = st.owned(rs, by, {both["key"]: row(0, 2, 1), alone["key"]: row(0, 2, 1)})
-        self.assertEqual(len(out[both["key"]]), 8)
-        self.assertEqual(out[alone["key"]], [])
-        self.assertEqual(list(ceded), [alone["key"]])
+        self.assertEqual(list(plan(rs, both, alone)), [alone["key"]])
+
+    def test_a_kit_wall_then_a_built_line_own_before_a_heap(self):
+        rs = rooms(**{"33": (0, 0, 2, 1), "34": (0, 1, 2, 2), "35": (0, 0, 2, 1)})
+        both, alone = shared("33", "north", "34", "south"), lone("35", "north")
+        self.assertEqual(list(plan(rs, both, alone, recs={alone["key"]: WALL})), [both["key"]])      # the wall stands before the two-face heap
+        self.assertEqual(list(plan(rs, both, alone, recs={alone["key"]: KIT, both["key"]: WALL})), [both["key"]])
 
     def test_only_the_shared_part_is_ceded(self):
         rs = rooms(**{"40": (0, 0, 3, 1), "41": (1, 0, 2, 1)})          # 41 drawn on 40's middle cell
         e1, e2 = lone("40", "north"), lone("41", "north")
-        by = {e["key"]: e for e in (e1, e2)}
-        out, ceded, _ = st.owned(rs, by, {e1["key"]: row(0, 3, 1), e2["key"]: row(1, 2, 1)})
-        self.assertEqual(ceded, {e2["key"]: [(1.0, 2.0)]})
-        self.assertEqual(len(out[e1["key"]]), 12)
+        self.assertEqual(plan(rs, e1, e2), {e2["key"]: [(1.0, 2.0)]})
 
-    def test_a_key_that_lays_nothing_there_owns_nothing(self):
+    def test_a_key_with_no_reason_to_lay_a_span_owns_nothing_there(self):
         rs = rooms(**{"50": (0, 0, 2, 1), "51": (0, 0, 2, 1)})
         e1, e2 = lone("50", "north"), lone("51", "north")
-        by = {e["key"]: e for e in (e1, e2)}
-        ps = {e1["key"]: row(0, 1, 1), e2["key"]: row(0, 2, 1)}          # 50 laid only its first unit (a way, water)
-        out, ceded, _ = st.owned(rs, by, ps)
-        self.assertEqual(list(ceded), [e2["key"]])                        # the first unit 50's (the lower key), the second 51's alone
-        self.assertEqual((len(out[e1["key"]]), len(out[e2["key"]])), (4, 4))
-
-    def test_a_ways_furniture_stays_its_keys(self):
-        rs = rooms(**{"60": (0, 0, 2, 1), "61": (0, 0, 2, 1)})
-        e1, e2 = lone("60", "north"), lone("61", "north")
-        by = {e["key"]: e for e in (e1, e2)}
-        door = [P(1.0, 1, role="kit_door")]
-        out, _, _ = st.owned(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: row(0, 2, 1) + door})
-        self.assertIn(door[0], out[e2["key"]] + out[e1["key"]])
-        self.assertTrue(door[0] in out[e2["key"]])
+        self.assertEqual(plan(rs, e1, e2, spared={e1["key"]: [(1.0, 2.0)]}), {e2["key"]: [(0.0, 1.0)]})     # a model stands on 50's second unit
 
     def test_other_storeys_and_lines_are_apart(self):
         rs = {"70": {"rect": (0, 0, 2, 1)}, "71": {"rect": (0, 0, 2, 1), "z": 1}, "72": {"rect": (0, 1, 2, 2)}}
-        es = [lone("70", "north"), lone("71", "north"), lone("72", "north")]
-        by = {e["key"]: e for e in es}
-        out, ceded, _ = st.owned(rs, by, {es[0]["key"]: row(0, 2, 1), es[1]["key"]: row(0, 2, 1), es[2]["key"]: row(0, 2, 2)})
-        self.assertEqual(ceded, {})
+        self.assertEqual(plan(rs, lone("70", "north"), lone("71", "north"), lone("72", "north")), {})
+
+    def test_rooms_not_drawn_together_keep_their_own_courses(self):
+        rs = {"92": {"rect": (0, 0, 2, 1), "floor": 0.0}, "93": {"rect": (0, 0, 2, 1), "floor": 4.0}}      # a tower's inside and its top
+        self.assertEqual(plan(rs, lone("92", "north"), lone("93", "north"), together=st.drawn_together({"rooms": rs})), {})
+
+    def test_two_storeys_on_one_rectangle_keep_their_own_walls(self):
+        rs = {"96": {"rect": (0, 0, 2, 1), "floor": 0.0}, "97": {"rect": (0, 0, 2, 1), "floor": 2.3}}      # 101441 over the Dusty Hall's way
+        self.assertEqual(plan(rs, lone("96", "north"), lone("97", "north"), together=st.drawn_together({"rooms": rs})), {})
+
+    def test_neighbours_at_two_floors_lay_one_course(self):
+        rs = {"94": {"rect": (0, 0, 1, 1), "floor": 0.0}, "95": {"rect": (1, 0, 2, 1), "floor": 4.0}}      # a step between two rooms side by side
+        self.assertEqual(len(plan(rs, lone("94", "east"), lone("95", "west"), together=st.drawn_together({"rooms": rs}))), 1)
+
+    def test_the_owner_laying_nothing_on_its_span_is_found_never_mended(self):
+        rs = rooms(**{"60": (0, 0, 2, 1), "61": (0, 0, 2, 1)})
+        e1, e2 = lone("60", "north"), lone("61", "north")
+        by = {e["key"]: e for e in (e1, e2)}
+        ceded = {e2["key"]: [(0.0, 2.0)]}
+        self.assertEqual(st.unclosed(rs, by, {e1["key"]: row(0, 2, 1)}, ceded), [])
+        self.assertEqual(st.unclosed(rs, by, {e1["key"]: row(0, 1, 1)}, ceded), [])           # it laid on part of it: T0's gap check, not this
+        self.assertEqual(st.unclosed(rs, by, {e1["key"]: []}, ceded), [(e2["key"], (0.0, 2.0))])
+
+
+class Assert(unittest.TestCase):
+    """owners() on the laid pieces: T10, the assert that one stretch carries one course."""
+
+    def test_a_course_with_gaps_between_its_stones_is_one_course(self):
+        rs = rooms(**{"90": (0, 0, 2, 1)})
+        e1 = lone("90", "north")
+        sparse = [P(t, 1, ar=0.05) for t in (0.1, 0.5, 0.9, 1.3, 1.7)]
+        self.assertEqual(st.owners(rs, {e1["key"]: e1}, {e1["key"]: sparse}), {})
+
+    def test_two_courses_on_one_stretch_are_found(self):
+        rs = rooms(**{"10": (0, 0, 2, 1), "11": (0, 0, 2, 1)})
+        e1, e2 = lone("10", "north"), lone("11", "north")
+        by = {e["key"]: e for e in (e1, e2)}
+        self.assertEqual(len(st.owners(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: row(0, 2, 1)})), 1)
+        self.assertEqual(st.owners(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: []}), {})
+
+    def test_a_ways_furniture_is_never_a_second_course(self):
+        rs = rooms(**{"60": (0, 0, 2, 1), "61": (0, 0, 2, 1)})
+        e1, e2 = lone("60", "north"), lone("61", "north")
+        by = {e["key"]: e for e in (e1, e2)}
+        self.assertEqual(st.owners(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: [P(1.0, 1, role="kit_door")]}), {})
 
     def test_a_held_line_is_proven_by_the_other_keys_pieces(self):
         rs = rooms(**{"80": (0, 0, 2, 1), "81": (0, 0, 2, 1)})
@@ -113,37 +139,13 @@ class OneCourse(unittest.TestCase):
         by = {e["key"]: e for e in (e1, e2)}
         self.assertTrue(st.covered(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: []}, e2["key"], 0.6))
         self.assertFalse(st.covered(rs, by, {e1["key"]: row(0, 1, 1), e2["key"]: []}, e2["key"], 0.6))     # half its line open
+        self.assertAlmostEqual(st.shares(rs, by, {e1["key"]: row(0, 1, 1)}, {e2["key"]: [(0.0, 2.0)]})[e2["key"]], 0.5)
 
     def test_a_twin_of_a_ceded_line_shows_the_owner(self):
         sides = {"t:north|": {"same_as": "s:north|"}, "u:north|": {"same_as": "v:north|"}}
         self.assertEqual(st.held_twins(sides, {"s:north|": st.HELD}, {}), {"t:north|": st.HELD})
         self.assertEqual(st.held_twins(sides, {}, {"v:north|": [1]}, {"v:north|": [(0.0, 1.0)]}), {"u:north|": st.HELD})
         self.assertEqual(st.held_twins(sides, {}, {"v:north|": [1]}, {"u:north|": [(0.0, 1.0)]}), {"u:north|": st.HELD})     # it ceded its own
-
-    def test_rooms_not_drawn_together_keep_their_own_courses(self):
-        rs = {"92": {"rect": (0, 0, 2, 1), "floor": 0.0}, "93": {"rect": (0, 0, 2, 1), "floor": 4.0}}      # a tower's inside and its top
-        e1, e2 = lone("92", "north"), lone("93", "north")
-        by = {e["key"]: e for e in (e1, e2)}
-        ps = {e1["key"]: row(0, 2, 1), e2["key"]: row(0, 2, 1)}
-        _, ceded, _ = st.owned(rs, by, ps, st.drawn_together({"rooms": rs}))
-        self.assertEqual(ceded, {})
-
-    def test_neighbours_at_two_floors_lay_one_course(self):
-        rs = {"94": {"rect": (0, 0, 1, 1), "floor": 0.0}, "95": {"rect": (1, 0, 2, 1), "floor": 4.0}}      # a step between two rooms side by side
-        e1, e2 = lone("94", "east"), lone("95", "west")
-        by = {e["key"]: e for e in (e1, e2)}
-        out, ceded, _ = st.owned(rs, by, {e1["key"]: row(0, 1, 1, "y"), e2["key"]: row(0, 1, 1, "y")}, st.drawn_together({"rooms": rs}))
-        self.assertEqual(len(ceded), 1)
-
-    def test_two_storeys_on_one_line_keep_their_own_walls(self):
-        rs = rooms(**{"96": (0, 0, 2, 1), "97": (0, 0, 2, 1)})
-        e1, e2 = lone("96", "north"), lone("97", "north")
-        by = {e["key"]: e for e in (e1, e2)}
-        upper = row(0, 2, 1)
-        for p in upper:
-            p.z = 2.3                                                          # a storey up (101441 over the Dusty Hall's way)
-        _, ceded, _ = st.owned(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: upper})
-        self.assertEqual(ceded, {})
 
     def test_a_bent_way_over_another_rooms_wall_is_its_marker(self):
         rs = {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (1, 0, 2, 1), "floor": 0.0}, "3": {"rect": (1, 0, 2, 1), "floor": 4.0}}

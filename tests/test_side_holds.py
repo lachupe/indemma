@@ -30,8 +30,17 @@ class HoldProofs(unittest.TestCase):
         self.assertFalse(chk.header_proof("unstated", {"kind": "closed", "closure_a": {}}))
 
     def test_the_stages_and_the_census_proofs_are_theirs(self):
-        for reason in ("mouth", "bridge", "model", "twin", "stretch", "miniature", "frame_left"):
+        for reason in ("mouth", "bridge", "model", "twin", "stretch", "miniature"):
             self.assertIsNone(chk.header_proof(reason, {"kind": "closed"}), reason)
+
+    def test_no_hold_says_the_rooms_own_builders_keep_it_but_the_room_drawn_list(self):
+        """FIX.799 E4: a side nobody lays is no hold the client stands down for: the "room keeps it" reasons are gone; the reasons the room's own
+        builder draws are side_checks.ROOM_DRAWN alone (the header's `room_drawn`, the client's one list)."""
+        for reason in ("frame_left", "kit_client", "kit_in_way"):
+            self.assertNotIn(reason, chk.HOLD_PROOFS)
+            self.assertFalse(chk.header_proof(reason, {"kind": "closed"}), reason)
+        self.assertEqual([r for r, kind in chk.HOLD_PROOFS.items() if kind == chk.DRAWER], ["miniature"])
+        self.assertTrue(set(chk.ROOM_DRAWN) <= set(chk.HOLD_PROOFS))
 
     def test_a_bridge_holds_its_side_by_its_decks_spans(self):
         g = sp.Geo("1:north|", (0.0, 8.0), (16.0, 8.0), (0.0, 1.0), -1.0, 1.0, {"wave": 10.0, "swell": 30.0, "phase": 0.0, "amp": 0.0})

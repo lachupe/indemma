@@ -469,7 +469,7 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
     doorway piece (the way is not this side's), widened until no piece stands in it. [] where it cannot be: a bridge's way along or over the side
     (its deck and approach, T9), or a way that does not cross the line or runs along it (the gaps would take more than GAP_MOST of the side;
-    listed `kit_in_way`). A side that is itself a way through keeps its doorway at its middle and leaves the other way its gap beside it, as any
+    the closed side is then laid as its course, side_pieces.kit_course()). A side that is itself a way through keeps its doorway at its middle and leaves the other way its gap beside it, as any
     kit wall (modules(): the doorway's gap one of the gaps; a long way's face on a line another room's way out crosses, the catacombs' 95233
     north under 123147's way south, 2026-11-11). A way beside the side's end that does not cross it (a door of a room drawn smaller than its cell
     near the corner of the room it opens into, FEAT.210: 117674's door by 117719's north wall in Bree) first has the wall modules near it laid as

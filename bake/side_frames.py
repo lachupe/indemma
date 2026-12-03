@@ -432,8 +432,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
     pieces only on those edges, with `course` (course keys, a stone side's field wall among them), `kit` (kit wall keys: closed sides and ways
-    through them), `left` (keys the land's code gives no piece and no listing: a plate's, a reason's, a kit wall that would stand in a way) and
-    `client` (kit-faced keys the room keeps: a face with no facts), `ways` (ways through courses framed, D1) and `plank` (face keys of a plank
+    through them), `client` (kit-faced keys another pass lays: the faced room is in another storey, frame or the land; no record here), `ways` (ways through courses framed, D1) and `plank` (face keys of a plank
     door's wall, plank_pieces()). `city`: keys the land's pass lists as a city's or its interface (no piece). `models`: the frame's way-in models.
     `own`: the keys the land's pass gives the city itself (side_city.own_keys(): its outer walls, gates and entrances, S4b B6), `city` when None."""
     from bake import side_pieces as sp
@@ -467,7 +466,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             course.add(e["key"])        # a palisaded settlement's lettered side too: the ring is its pieces (city_ring.lay(), FIX.535)
         elif how == "client":
             one = sk.lone_face(world, e, way=True) if e["key"] not in city else None      # S4 B2: the faced room's wall alone (its face key where the room across keeps its side); S4b B11 its way too
-            (kit if one else client).add(one["key"] if one else e["key"])
+            if not one:
+                client.add(e["key"])        # FIX.799 E4: a face whose kit wall another pass lays (its faced room in another storey, frame or the land): no record here; held_rows() fails one no pass lays
+                continue
+            kit.add(one["key"])
         elif not way_edge(e, here, how):
             continue
         elif e["key"] not in city and (how is None and course_way(e, frame_rooms, here) or how == "field" and field_way(e, here)):
@@ -508,9 +510,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["course"], result["kit"], result["client"], result["ways"], result["plank"] = sorted(course), sorted(kit), sorted(client), sorted(ways), sorted(planks)
     result["open_ways"] = {e["key"]: way_left(e, frame_rooms) for e in chosen if e.get("kind") in WAY_KINDS and e["key"] not in kept | set(planks)}
     listed = set(result["city"]) | set(result["interface"])
-    result["left"] = []
+    sides = result.get("sides") or doc["sides"]          # the records run() laid (a plate's course, a kit_client's own wall: FIX.799 E4)
+    empty = []
     for key in sorted(kept):
-        rec = doc["sides"].get(key) or {}
+        rec = sides.get(key) or {}
         twin = rec.get("same_as")
         if key in drops:
             result["held"][key] = DROP         # FIX.418/439: no floor either side (a deathtrap's, or nobody): nothing laid, the drop shows it
@@ -523,13 +526,23 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if rec.get("reason") == sc.UNSTATED:
             result["held"][key] = sc.UNSTATED     # Fable E1: nothing states a closure here (side_compose.unstated()): nothing laid, its row says so
             continue
-        if key in course and "blocker" in rec and not rec.get("plate"):
-            result["failures"]["T0"].append((key, "no piece"))      # a course composed and nothing laid: nobody would draw it
-        else:
-            result["left"].append(key)       # the room's builders keep it (a kit wall in an exit's way: side_kits.lay())
-    again = {k for k in result["left"] if k not in ways_out and exit_void(edge_of[k])}
+        empty.append(key)
+    again = {k for k in empty if k not in ways_out and exit_void(edge_of[k])}
     if again:       # a kit wall left in its own exit's way: the exit's doorway instead (one_way())
         return lay_storey(base, frame_rooms, rids, edges_of, city, deck, models, own_given, ways_out | again, land)
+    # FIX.799 E4: no key is "kept by the room's builders" (the old `left`, held frame_left, which the client stood down for): each key that laid
+    # nothing gets the reason that is true, or fails T0
+    owned_by = sp.stretches.edges_of(edge_of, dict(result["pieces"], **{k: () for k in empty}))
+    for key in empty:
+        rec, e = sides.get(key) or {}, edge_of.get(key) or {}
+        if key in ways or "entrance" in rec or e.get("kind") in WAY_KINDS:
+            result["open_ways"][key] = way_left(e, frame_rooms)       # a way that frames nothing: open ground (WAY, side_checks.is_way())
+        elif rec.get("reason") == "hand_unlaid" and sp.stretches.covered(here, owned_by, result["pieces"], key, sp.chk.COVER_MOST):
+            result["held"][key] = sp.stretches.HELD        # a hand line nothing of its family fits: the other keys' courses on its line close it (1618 W / 1619 E)
+        elif rec.get("reason") and rec.get("reason") != "hand_unlaid":
+            continue        # its own reason is its row (held_rows(): fall_air ...), proven by HOLD_PROOFS
+        else:
+            result["failures"]["T0"].append((key, "no piece"))      # nobody would draw it
     result["composed"] = doc["sides"]
     return result
 
@@ -715,7 +728,7 @@ def empty_result():
     """A storey's result with no side laid (a ring's storey whose rooms' sides are all the rooms' or a city's)."""
     from bake import side_pieces as sp
     return {"pieces": {}, "failures": {t: [] for t in sp.FAILURES}, "entrances": {}, "land": [], "city": [],
-            "interface": [], "course": [], "kit": [], "client": [], "ways": [], "plank": [], "left": [], "composed": {}}
+            "interface": [], "course": [], "kit": [], "client": [], "ways": [], "plank": [], "composed": {}}
 
 
 # =================================================================================================================================
@@ -745,18 +758,14 @@ def listing_of(result, framed, edges, doc, ringed=frozenset()):
     city = {k for r in rs for k in list(r.get("city") or ()) + list(r.get("interface") or ())}
     drawn = {k for r in rs for k, ps in r["pieces"].items() if ps}
     held, why = {k: v for r in rs for k, v in (r.get("held") or {}).items()}, result.get("why") or {}
-    left = {k for r in rs[1:] for k in r.get("left") or ()}
     laid_empty = {k for r in rs for k, ps in r["pieces"].items() if not ps}       # laid, and nothing stands (a way's course cleared, its frame a model's)
-    kit = {k for r in rs[1:] for k in r.get("kit") or ()}
     sides = result.get("sides") or doc["sides"]          # the records laid (S4 B1: a side re-composed on the flat)
     named = [("pieces", drawn), ("land", set(result.get("land") or ()))]
     named += [(v, {k for k, w in held.items() if w == v}) for v in sorted(set(held.values()))]
     named += [("ring", set(ringed))]          # S4 B3: a frame room's side the village palisade stands on (city_ring.lay())
     named += [("no_destination", {e["key"] for e in edges if e.get("kind_by") == "no destination"}),     # S4 B4: an exit to a room the map lacks: the room's way out
               ("eased", {e["key"] for e in edges if e.get("eased")})]          # S4 B4: the ground eases across (a climb left as a slope): the map's opening
-    named += [("kit_in_way", {k for k, w in why.items() if w == "kit_in_way"} | (left & kit)),
-              ("frame_left", left), ("kit_client", {k for r in rs[1:] for k in r.get("client") or ()})]
-    named += [(v, {k for k, w in why.items() if w == v}) for v in sorted(set(why.values()) - {"kit_in_way"})]
+    named += [(v, {k for k, w in why.items() if w == v}) for v in sorted(set(why.values()))]
     named += [(v, {k for k, rec in sides.items() if rec.get("reason") == v}) for v in sorted({rec["reason"] for rec in sides.values() if "reason" in rec})]
     named += [("plate", {k for k, rec in sides.items() if rec.get("plate") or rec.get("kit")}), ("no_record", {e["key"] for e in edges} - set(sides))]
     unstated = {k for k, v in held.items() if v == sc.UNSTATED} | {k for k, rec in sides.items() if rec.get("reason") == sc.UNSTATED}
@@ -773,9 +782,11 @@ def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
     2026-11-11: every side and way the bake decides gets a header row, its pieces or a held reason): of `edges` (side_portals.split()'s, the
     keys the client looks up) of a DECIDED kind, and `dropped` (split()'s faces laid nothing for). The reason is the one the bake decided by:
     the ring's (`ringed`), the ground easing across (`eased`), an exit to a room the map lacks (`no_destination`), the land pass's own
-    (`why`: small_room, kit_in_way...), the composed record's, its twin's row (`twin`), a frame's left key (`frame_left`), and for a way
+    (`why`: small_room ...), the composed record's, its twin's row (`twin`), and for a way
     with no composed record, nothing to stand in it or nothing left standing once laid (its course cleared for the way, its frame a way-in
-    model's), `open` (open ground: the yard before a hut's door, a fall's edge, a through-way over water). A closed side with none of these gets no row: tests/test_side_rows.py names it."""
+    model's), `open` (open ground: the yard before a hut's door, a fall's edge, a through-way over water). A closed side with none of these gets no row: tests/test_side_rows.py names it.
+    FIX.799 E4: `kit_client` (a face "the room's kit builders keep") is no reason: a way's face no pass lays is `open`, a closed side no pass
+    lays fails T0 (result["failures"]), never a hold the client stands down for."""
     rs = [result] + [f["result"] for f in framed]
     rows = {k for r in rs for k, ps in r["pieces"].items() if ps} | set(result.get("land") or ())
     rows |= {k for r in rs for k in list(r.get("city") or ()) + list(r.get("interface") or ()) + list(r.get("held") or ())}
@@ -784,7 +795,6 @@ def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
     for r in rs[1:]:
         for k, rec in (r.get("composed") or {}).items():
             sides.setdefault(k, rec)
-    left = {k for r in rs[1:] for k in r.get("left") or ()}
     laid_empty = {k for r in rs for k, ps in r["pieces"].items() if not ps}       # laid, and nothing stands (a way's course cleared, its frame a model's)
     out = {k: v for k, v in (dropped or {}).items() if k not in rows}
     for r in rs[1:]:
@@ -797,8 +807,13 @@ def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):
         way = e.get("kind") in ("opening", "drawn") or bool(e.get("exit_a") or e.get("exit_b"))
         empty = not ("blocker" in rec or "entrance" in rec or rec.get("coarse"))
         reason = RING_HELD if k in ringed else "eased" if e.get("eased") else "no_destination" if e.get("kind_by") == "no destination" \
-            else why.get(k) or rec.get("reason") or ("twin" if rec.get("same_as") in rows else "") or ("frame_left" if k in left else "") \
+            else why.get(k) or rec.get("reason") or ("twin" if rec.get("same_as") in rows else "") \
             or (OPEN_HELD if way and (empty or k in laid_empty) else "")
+        if reason == "kit_client":
+            if not way:
+                result.setdefault("failures", {}).setdefault("T0", []).append((k, "kit_client: no pass lays it"))
+                continue
+            reason = OPEN_HELD
         if reason:
             out[k] = reason
     return out
@@ -834,7 +849,7 @@ def holds_report(result, framed, edges):
 
 
 def report_text(framed, table=None):
-    counts, kinds, left = Counter(), Counter(), 0
+    counts, kinds = Counter(), Counter()
     for f in framed:
         r = f["result"]
         counts["course"] += len(r["course"])
@@ -852,17 +867,17 @@ def report_text(framed, table=None):
         counts["rings"] += len(r.get("rings") or ())
         counts["ring_pieces"] += sum(len(r["pieces"].get(k) or ()) for k in r.get("rings") or ())
         counts["canopy"] += sum(1 for k, rec in r["composed"].items() if rec.get("blocker") == "canopy" and r["pieces"].get(k))
-        counts["kit_left"] += len(set(r.get("kit") or ()) & set(r["left"]))
-        left += len(r["left"])
+        counts["kit_unlaid"] += sum(1 for k in r.get("kit") or () if not r["pieces"].get(k))
+        counts["open_ways"] += len(r.get("open_ways") or ())
         kinds.update(rec["blocker"] for k, rec in r["composed"].items() if k in r["pieces"] and r["pieces"][k] and "blocker" in rec)
     fails = failures(framed)
     world = [f for f in framed if not f["frame"]]
     lines = ["side frames (FEAT.67 P2.2 S3.4 B, C1, D): %d frames, %d storeys; the world's storeys off 0 (S4 B2): %d, kit sides %d, laid %d" % (
                  len({f["frame"] for f in framed if f["frame"]}), len({(f["frame"], f["storey"]) for f in framed if f["frame"]}), len(world),
                  sum(len(f["result"]["kit"]) for f in world), sum(1 for f in world for k in f["result"]["kit"] if f["result"]["pieces"].get(k))),
-             "course sides %d: laid %d (%d pieces in all), a city's %d, left to the rooms (plate or reason) %d" % (counts["course"], counts["laid"], counts["pieces"], counts["city"], left),
-             "kit sides %d: laid %d (%d pieces, %d ways framed), left to the rooms (in a way) %d; kit-faced sides the rooms keep (a face with no facts) %d"
-             % (counts["kit"], counts["kit_laid"], counts["kit_pieces"], counts["kit_ways"], counts["kit_left"], counts["client"]),
+             "course sides %d: laid %d (%d pieces in all), a city's %d; ways framing nothing (open) %d" % (counts["course"], counts["laid"], counts["pieces"], counts["city"], counts["open_ways"]),
+             "kit sides %d: laid %d (%d pieces, %d ways framed), with no piece %d; kit-faced sides another pass lays %d"
+             % (counts["kit"], counts["kit_laid"], counts["kit_pieces"], counts["kit_ways"], counts["kit_unlaid"], counts["client"]),
              "ways through courses %d: framed (an entrances row) %d; plank doors' walls %d" % (counts["ways"], counts["ways_framed"], counts["plank"]),
              "palisade rings %d (%d pieces: run, corners, gate); tree rooms' sides laid as their canopy %d" % (counts["rings"], counts["ring_pieces"], counts["canopy"]),
              "kinds: " + ", ".join("%s %d" % kv for kv in kinds.most_common()),
@@ -944,7 +959,7 @@ def encode(result, framed=()):
         start = end
     head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces.py, bake/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + sk.names(ps), "kits": sk.table(sk.names(ps)), "roles": sp.ROLES, "frames": names,
-                       "edges": keys + city + interface + land + list(held), "city": city, "interface": interface, "land": land, "held": held, "listing": result.get("listing") or {},
+                       "edges": keys + city + interface + land + list(held), "city": city, "interface": interface, "land": land, "held": held, "room_drawn": list(sp.chk.ROOM_DRAWN), "listing": result.get("listing") or {},      # FIX.799 E4: the held reasons the room's own builder draws (the client's one list)
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),      # FIX.535: the towns' outline: [kind, why no ring, gate, laid]
                        "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),      # FIX.540: ways under a gate tower: no leaf
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),      # FIX.536: every settlement: [the ring's kind, by what, rooms]

@@ -220,14 +220,17 @@ TAKEN_OFF = ("building", "storey", "portal")    # side_small.model_rooms() kinds
 #   SPANS a model, a cave mouth's land or a bridge's deck on the line, by the spans it stands on (holds_cover(); side_pieces.run()); MODEL/TWIN the drawer seen by the body
 #   (holder_stands()); COVERED another key's pieces cover the line (side_stretches.covered()); WAY the face is a way's (an exit on it:
 #   nothing closes a way's face, FIX.833 exit.record); OPEN_BY the edge says why the face stays open (its closure's `open_by`, or its
-#   decider's: a fall, a drop); DRAWER a game-side drawer named by its reason (a miniature's own sides, the rooms' kit walls), proven after
+#   decider's: a fall, a drop); DRAWER a game-side drawer named by its reason (a miniature's own sides), proven after
 #   the bake by tools/side_closers_census.py on the drawn files (its `held` cause: a DRAWER hold on a side it finds open). A reason not in
 #   HOLD_PROOFS proves nothing.
 SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "drawer"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY,
-               "bridge": SPANS, "miniature": DRAWER, "frame_left": DRAWER, "kit_client": DRAWER, "kit_in_way": DRAWER}
+               "bridge": SPANS, "miniature": DRAWER}
+ROOM_DRAWN = ("sea_cliff",)     # the held reasons the room's own builder draws (a cliff top's side onto the sea: its SeaCliffs face, FIX.597); every
+                                # other hold names a drawer that is not the room's, so the client stands down for it. Written into the header
+                                # (`room_drawn`) and read by the client (SidePieces): the one list (FIX.799 E4: the client keeps no copy)
 
 
 def is_way(e, face=None):
@@ -343,7 +346,7 @@ def holds_cover(spans, length, ways=()):
     """T4 (FIX.793, "a hold names its taker"; Fable's houses review, 2026-12-02): whether the spans (u0, u1) its taker stands on along a held
     line of `length` units, with its `ways` (u0, u1: the corridors that cross it), leave no open stretch longer than GAP_MOST: the line reads
     closed where no way passes. The one check of a hold that names a drawer: a frame's icon and a gem (bake/side_takers.py) now, the mouths'
-    and frame_left's to join it. Open air proves nothing here: a model on a field covers what it covers. Pure."""
+    and the bridge's deck. Open air proves nothing here: a model on a field covers what it covers. Pure."""
     if length <= 0.0:
         return True
     at = 0.0

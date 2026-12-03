@@ -93,6 +93,37 @@ def laid(rooms, edges, ground):
     return composed, sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
 
 
+class NoRoomKeeps(unittest.TestCase):
+    """FIX.799 E4: no side is held for "the room's own builders" (the client stood down for those: drawn by nobody); the bake lays it."""
+
+    def test_a_closed_kit_client_side_the_kit_lays_is_its_own_kit_wall(self):
+        rooms, edges = house_map()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        key = "h:north|"
+        doc = {"sides": dict(composed["sides"], **{key: {"reason": "kit_client", "same_as": "elsewhere:north|"}}), "runs": composed["runs"]}     # a twin's record of a side another drawer holds (102652 S)
+        result = sp.run(world, edges, doc, ground_of(lambda X, Y: 10.0 + 0.0 * X))
+        self.assertEqual(result["sides"][key].get("blocker"), sk.KIT)
+        self.assertTrue(result["pieces"].get(key))
+
+    def test_a_plates_course_is_laid(self):
+        rooms, edges = border_room()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        key = next(k for k, r in composed["sides"].items() if "blocker" in r)
+        doc = {"sides": dict(composed["sides"], **{key: dict(composed["sides"][key], plate=True)}), "runs": composed["runs"]}
+        result = sp.run(world, edges, doc, ground_of(lambda X, Y: 10.0 + 0.0 * X))
+        self.assertTrue(result["pieces"].get(key))
+        self.assertNotIn(key, result["held"])
+
+
+def border_room():
+    rooms = {"f": room(0, 0)}
+    return rooms, [closed("f", s) for s in ("north", "east", "south", "west")]
+
+
 class Choice(unittest.TestCase):
     def test_every_face_plain_and_on_the_land_lays_the_kit(self):
         world = {"rooms": {"f": room(0, 0), "c": room(1, 0)}}

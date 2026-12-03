@@ -1517,15 +1517,21 @@ class Listed(unittest.TestCase):
         self.assertEqual(set(result["held"].values()), {"wall"})
         self.assertEqual(set(result["held"]), {k for k in result["geos"] if not result["pieces"][k]})
 
-    def test_k2_a_kit_wall_left_for_a_way_is_named(self):
+    def test_k2_a_closed_kit_wall_that_cannot_stand_clear_of_a_way_is_its_course(self):
+        """FIX.799 E4 (the coordinator, 2026-12-03, 11314 N / 11315 S): a closed side with no exit gets a wall; no hold the room keeps."""
         rooms, edges = border("FIELD", "", 1)
         world = cb.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
-        doc = {"sides": {k: dict(r, blocker=sp.sk.KIT) for k, r in composed["sides"].items()}, "runs": composed["runs"]}
+        doc = {"sides": {k: dict(r, blocker=sp.sk.KIT, family="worked") for k, r in composed["sides"].items() if "entrance" not in r}, "runs": composed["runs"]}
         with mock.patch.object(sp.sk, "lay", lambda P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None: []):
             result = sp.run(world, edges, doc, flat_ground())
-        self.assertEqual(set(result["why"].values()), {"kit_in_way"})
+        self.assertNotIn("kit_in_way", set(result["why"].values()))
+        laid = [k for k in doc["sides"] if k in result["geos"]]
+        self.assertTrue(laid)
+        for key in laid:
+            self.assertEqual(result["sides"][key]["blocker"], sp.KIT_COURSE["worked"])
+            self.assertTrue(result["pieces"][key], key)
 
     def test_k2_a_hand_side_is_the_lands_where_it_closes_else_named(self):
         rooms = {"h": room(0, 0)}
