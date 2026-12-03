@@ -459,7 +459,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             planks[face_key(*plank[:2])] = (plank_pieces(world, plank[0], plank[1], plank[2], face_key(*plank[:2])), plank_look(e))
             continue
         how = kit_edge(world, e)
-        if (e.get("kind") in COURSE_KINDS or sc.hand_bordered(world, e)) and e["key"] not in city and side_hand.hand_of(world.get("hand_sides"), [(r, None, d) for r, d in faces(e) if r]):
+        if (e.get("kind") in COURSE_KINDS or sc.hand_bordered(world, e) or sc.hand_walled(world, e)) and e["key"] not in city and side_hand.hand_of(world.get("hand_sides"), [(r, None, d) for r, d in faces(e) if r]):
             course.add(e["key"])        # a hand line decides the side over the room's kit wall (MAPEDIT.914: the Rocky Crag's cave walls); over the layout hand's border-off too (Fable's call C)
         elif how == "lay" and e["key"] not in city:
             kit.add(e["key"])

@@ -68,7 +68,11 @@ func make_map() -> Array:
 	add_room(map, "90", [95, 0, 0], "FOREST", "Trees all round.", {"north": exit_to("90")})
 	add_room(map, "92", [97, 0, 0], "FIELD", "A fork.", {"east": {"flags": ["EXIT"], "outgoing": ["93", "94"], "door_name": "", "door_flags": [], "fields": {}}})
 	add_room(map, "93", [98, 0, 0], "FIELD", "One way.", {"west": exit_to("92")})
-	add_room(map, "94", [98, 1, 0], "FIELD", "The other way.", {})
+	add_room(map, "94", [98, 1, 0], "FIELD", "The other way.", {"west": exit_to("92")})
+	# two ways up into one room with no way down (6480, 6492, 6493 up into 6479): each its own record, none handed the other's
+	add_room(map, "95", [105, 0, 0], "INDOORS", "A cellar.", {"up": exit_to("98")})
+	add_room(map, "96", [106, 0, 0], "INDOORS", "Another cellar.", {"up": exit_to("98")})
+	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
 	map.layout.apply_spaces(overlay.spaces())
@@ -86,6 +90,11 @@ func exit_records(owner: EdgeWays, map: MapCatalogue) -> void:
 	check(loop != null and loop.loop and loop.far == "90" and loop.kind == EdgeWay.OPEN, "a way back into its own room is a loop, open: %s" % (loop.to_dict() if loop != null else {}))
 	var fork: EdgeWay = owner.record("92", "east")
 	check(fork != null and fork.far_of("92") == "93" and "94" in fork.also, "a way to two rooms names the second in `also`: %s" % (fork.to_dict() if fork != null else {}))
+	var back: EdgeWay = owner.record("94", "west")
+	check(back != null and back.far_of("94") == "92" and back.key != fork.key, "a way back into a fork from its second room is its own record: %s" % (back.key if back != null else "none"))
+	for low: String in ["95", "96"]:
+		var up: EdgeWay = owner.record(low, "up")
+		check(up != null and up.far_of(low) == "98", "two ways up into one room: %s up is flagged on its own record naming 98 (%s)" % [low, up.key if up != null else "none"])
 	var nowhere: EdgeWay = owner.record("1", "south")
 	if nowhere == null:
 		for edge: EdgeWay in owner.sides():
@@ -218,7 +227,11 @@ func roofless_buildings() -> void:
 	add_room(map, "90", [95, 0, 0], "FOREST", "Trees all round.", {"north": exit_to("90")})
 	add_room(map, "92", [97, 0, 0], "FIELD", "A fork.", {"east": {"flags": ["EXIT"], "outgoing": ["93", "94"], "door_name": "", "door_flags": [], "fields": {}}})
 	add_room(map, "93", [98, 0, 0], "FIELD", "One way.", {"west": exit_to("92")})
-	add_room(map, "94", [98, 1, 0], "FIELD", "The other way.", {})
+	add_room(map, "94", [98, 1, 0], "FIELD", "The other way.", {"west": exit_to("92")})
+	# two ways up into one room with no way down (6480, 6492, 6493 up into 6479): each its own record, none handed the other's
+	add_room(map, "95", [105, 0, 0], "INDOORS", "A cellar.", {"up": exit_to("98")})
+	add_room(map, "96", [106, 0, 0], "INDOORS", "Another cellar.", {"up": exit_to("98")})
+	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
 	map.layout.apply_spaces(overlay.spaces())

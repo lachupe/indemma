@@ -77,8 +77,11 @@ loop its own (`loop`, open), further rooms in `also`, a void only `unmapped`. Ed
 bake (bake_edges.gd passes the catalogue). WaySides faces carry `far`. Side stage: a bent way whose line another room's closed face with no
 exit stands on (on its storey) lays nothing, held `over_wall` (call A); a hand-closed face under a one-way stands (call D, 1199 N); the header
 lists `over_wall` {way: wall}. Fact exit.record.
-Validation: Python side suites; the edge kinds smoke (fixture: a bent way, a loop, a way to two rooms, a way to nowhere) waits for an import
-slot; the edge bake and side trial on the real map next.
-Next action: the edge bake trial: T10's exit rules on the real map (expect the 649 gone), the side stage on it.
-Blockers / unverified: whether the side stage lays every one-face open record (the bent ways) without a T0 or T3; WayObject (Caves) reads
-`far` and the header's `over_wall` to draw the marker.
+Validation: edge kinds smoke (69 checks: a bent way, a loop, a way to two rooms and its way back, two ways up into one room, a way to
+nowhere), way_object smoke (142: a one-face row, the marker); the edge bake on the real map passes T10's exit rules (0 problems; the first
+trial had 46, main's table 649): 865 bent records, 92 loops, 45 with `also`, 288 unmapped; the side stage on it: T0-T10 0, frames 0; hand
+lines 80 taken, 7 moved, 2 not (1619 E: no rock kind fits its band; 12379 N: a one-way from 119686 in a local frame into a land room's
+hand-closed face: the edge is laid in the frame, where the land room is not; reported, a frame-and-land split rule is a follow-up).
+Next action: gate and hand over (with fix/way-object2-794 and fix/walls-s4-793 under it).
+Blockers / unverified: not yet: `unknown`-direction exits in the bake report (counts.unplaced, 27); the side census check of a closing piece
+spanning a flagged exit's window (T3 holds it for the ways the stage frames).

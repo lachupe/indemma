@@ -1151,6 +1151,8 @@ def verify(result, world, edges, doc, ground):
         if rec is None:
             fails["T7"].append((e["key"], "no record"))
             continue
+        if rec.get("over_wall") or e["key"] in (result.get("over_wall") or {}):
+            continue        # FIX.833 (Fable's calls A, D): the wall stands whole, the way is its marker: no entrance by design
         if side_miniature.held(result, e["key"]):       # FEAT.216: a land way inside a miniature lays nothing (the stage's own decision)
             warn["T7_held_miniature"] += 1
             continue

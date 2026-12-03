@@ -824,7 +824,7 @@ def compose(world, edges):
         if hand_bordered(world, e):       # Fable's call C: the layout hand's border-off takes the rules' closing away, never a sides_hand line's
             e = dict(e, kind="closed")
         elif hand_walled(world, e):       # Fable's call D (FIX.833): the hand closes a face with no exit of its own: the wall stands whole, the way is a marker
-            e = dict(e, kind="closed", over_wall=True)
+            e = dict(e, kind="closed", through=False, over_wall=True)
         if e.get("kind") == "closed":
             if e.get("through") or fc.in_air(faces_of(world, e)):
                 reason(e, "through_way" if e.get("through") else "fall_air")
