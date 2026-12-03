@@ -26,7 +26,7 @@ var tone: Color = HudStyle.TEXT
 var font_px: int = HudStyle.SMALL_SIZE
 
 func _init() -> void:
-	add_theme_constant_override("separation", 3)
+	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 ## Shows `amount` copper (negative: unknown, a dash); `up_to` puts the "≤" mark before it.

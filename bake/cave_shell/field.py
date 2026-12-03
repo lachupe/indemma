@@ -120,6 +120,36 @@ def stub(px, py, room, direction):
     return np.maximum(tube, (px - bx) * dx + (py - by) * dy - STUB_PAST)
 
 
+PASSAGE_PAST = 0.6     # units a side passage's hollow runs on past its foot and head, into the rooms' own
+
+
+def passage_hollow(px, py, room, foot, head, span=(0.0, 1.0)):
+    """The hollow of a side passage (FIX.795 step 3) of `room` from `foot` to `head` ((x, y, h), plan units), the share `span` of it: a
+    way's tube along it, in dug rock its box (way()), PASSAGE_PAST longer at either end."""
+    ax, ay, bx, by = passage_line(foot, head, span)
+    dx, dy = bx - ax, by - ay
+    n = max(float(np.hypot(dx, dy)), 1e-6)
+    ux, uy = dx / n * PASSAGE_PAST, dy / n * PASSAGE_PAST
+    return way(px, py, ax - ux, ay - uy, bx + ux, by + uy, WAY_NARROW * room.size.way,
+               room.form not in ROUND_FORMS and (abs(dx) < 1e-6 or abs(dy) < 1e-6))
+
+
+def passage_line(foot, head, span=(0.0, 1.0)):
+    """(x0, y0, x1, y1): the stretch `span` (shares of the way from foot to head) of a side passage's line."""
+    t0, t1 = span
+    return (foot[0] + (head[0] - foot[0]) * t0, foot[1] + (head[1] - foot[1]) * t0,
+            foot[0] + (head[0] - foot[0]) * t1, foot[1] + (head[1] - foot[1]) * t1)
+
+
+def passage_ramp(px, py, foot, head, span=(0.0, 1.0)):
+    """(height, units off the line) of a side passage's ramp at plan points: its foot's height to its head's along the line between them,
+    held level past either end of its stretch `span`."""
+    dx, dy = head[0] - foot[0], head[1] - foot[1]
+    n2 = max(dx * dx + dy * dy, 1e-9)
+    t = np.clip(((px - foot[0]) * dx + (py - foot[1]) * dy) / n2, span[0], span[1])
+    return foot[2] + (head[2] - foot[2]) * t, np.hypot(px - (foot[0] + dx * t), py - (foot[1] + dy * t))
+
+
 def into_built(place, k, other):
     """The side (x0, y0, x1, y1) a way from shell room `k` crosses into `other`, a built room beside it on its storey; else None."""
     r, o = place.rooms[k], place.rooms.get(other)
@@ -259,6 +289,11 @@ class StoreyField:
         self._guarded = None
         self.way_rooms = {row[0] for row in place.vertical}
         self.lines += [stub_line(r, d) for r, d, _, _ in self.stubs]
+        # FIX.795 step 3: a side passage of this storey (Place.passages, from the way records: the rules' branch, never the shell's own): its
+        # hollow runs from its foot to its head, a walking line, so no wander bends it into the rock (passage_hollow())
+        # (each room's record gives the stretch its own storey opens: the rules keep it off any other room of the storey)
+        self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
+        self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
         self.secret_lines = [stub_line(place.rooms[k], d) for k, d, _, _ in place.secrets if k in ids]   # hidden ways: rock here, but nothing may stand in them
         # the way a patch cuts: a stub to the hollow, but not a walking line to the wander (bent()), so that all round it the rock stands as the tiles'
@@ -426,6 +461,8 @@ class StoreyField:
             d = smin(d, far, VAST_MELT)
         for r, direction, _, _ in self.stubs:
             d = smin(d, stub(qx, qy, r, direction), FINISHES[r.form].melt)
+        for r, foot, head, span in self.passages:
+            d = smin(d, passage_hollow(qx, qy, r, foot, head, span), FINISHES[r.form].melt)
         return qx, qy, d
 
     def cut_into(self, px, py, base, cuts):
@@ -444,6 +481,8 @@ class StoreyField:
             d = np.maximum(d, RIB_HALF * 0.6 - segment(px, py, x0, y0, x1, y1))   # on the true side too, where a wide room reaches it
         for r, direction, _, _ in self.stubs + list(cuts):
             d = np.minimum(d, stub(px, py, r, direction))
+        for r, foot, head, span in self.passages:      # on the true points too: the piece stands on them, never in rock
+            d = np.minimum(d, passage_hollow(px, py, r, foot, head, span))
         for ra, rb, path in paths:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():

@@ -133,6 +133,18 @@ static func marker_label(view: MapRoomView, text: String, point: Vector3, color:
 	parent.add_child(label)
 	return label
 
+## FIX.833 (Fable's calls A, D): the marker of a way the wall stands over (the bake's `over_wall`): the room it leads to by name after an arrow
+## that says "leads to", over the window, as every exit's words (marker_label()), kept with the view's exit labels. The one drawer of an exit's
+## marker; WayObject decides a way is one and calls it.
+const WAY_MARKER_COLOR: Color = Color("d0c9ae")
+
+static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
+	var named: String = str((catalogue.rooms[far] as Dictionary).get("name", far)) if catalogue != null and catalogue.rooms.has(far) else far
+	var label: Label3D = marker_label(view, "\u2192 " + (named if not named.is_empty() else "?"), point, WAY_MARKER_COLOR, parent)
+	if view != null:
+		view.exit_labels.append(label)
+	return label
+
 ## Where each way out of a room stands its marker, {direction: point in the view}, kept for every side and way built
 ## whether it has a marker or not (meta of the view): where third person shows the letter that walks it (ThirdPersonKeys).
 const EXIT_POINTS: StringName = &"exit_points"
@@ -548,9 +560,9 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	# A way closed by what its name says -- roots, a boulder, a coffin, a carpet -- has that for a lid and no rails.
 	# One nobody can block, break or pick (MapPresentation.seamless_door()) is a slab of stone with no rails either.
 	var seamless: bool = MapPresentation.seamless_door(entry)
-	var door_lid: Dictionary = RoomDoors.lid_of(view, direction)
+	var door_lid: Dictionary = WayLid.lid_of(view, direction)
 	if str(door_lid.get("leaf", "")).is_empty():
-		DoorLeafDispatch.count(view, DoorLeafDispatch.UNBAKED)
+		WayLid.count(view, WayLid.UNBAKED)
 	if not hang_lid(view, hatch, door_lid, direction, center, opening):
 		for edge: float in ([] if seamless else [-1.0, 1.0]):
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
@@ -558,16 +570,16 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		# back past upright.
 		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, door_lid, direction, seamless))
 		leaf.name = "DoorLeaf"
-		RoomDoors.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
+		WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
 	if MapPresentation.delayed_door(entry):
-		RoomDoors.slow_leaves([hatch])
+		WayLid.slow_leaves([hatch])
 	var text: String = MapPresentation.door_label(entry)
 	if not text.is_empty():
 		marker_label(view, text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
 
 ## The plank lid's leaf in the material the bake recorded for it (FEAT.217: the bake decides the look, the game only the state): its
-## `material`, or once its secret is found its `found_material` (DoorLeafDispatch.state_look()); stone where it is of stone or rock, or
+## `material`, or once its secret is found its `found_material` (WayLid.state_look()); stone where it is of stone or rock, or
 ## where no lever can lift it (seamless_door(): a slab), else planks. A hidden lid was a grey slab of stone whatever its record said,
 ## the game's own choice (FIX.430: 12926's "darkness", a timber trapdoor in a field).
 static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool) -> Material:
@@ -578,7 +590,7 @@ static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, 
 
 ## Whether the plank lid `lid` (its baked record) is drawn in stone (lid_material()): its record's material, found or not, says so.
 static func lid_of_stone(lid: Dictionary, found: bool, seamless: bool) -> bool:
-	return seamless or str(DoorLeafDispatch.state_look(lid, found).get("material", "")) in STONE_LIDS
+	return seamless or str(WayLid.state_look(lid, found).get("material", "")) in STONE_LIDS
 
 ## The materials of a lid drawn in the room's stone.
 const STONE_LIDS: Array[String] = ["stone", "marble", "granite", "rock"]
@@ -624,7 +636,7 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 		var shape := ShapeLibrary.make_box(Vector3(1.0, 1.0, 1.0))
 		mesh = shape
 		size = Vector3(opening.x + 0.5, 0.03, opening.y + 0.5)
-		material = RoomDoors.hanging_dress(str(lid.get("cloth", "folded")), view.id + ":" + direction)
+		material = WayObject.hanging_dress(str(lid.get("cloth", "folded")), view.id + ":" + direction)
 		if direction == "down":
 			swing = CARPET_SWING
 	if mesh == null:
@@ -643,9 +655,9 @@ static func hang_lid(view: MapRoomView, hatch: Node3D, lid: Dictionary, directio
 	# floor; over a way up it hangs from where the plank lid's top is, just under the floor above, and is hinged
 	# along its top: standing on the plank's place it reached into the lid of a building (buildings_smoke).
 	var foot: float = 0.0 if direction == "down" else 0.1 - size.y
-	var rest := Transform3D(Basis(), center + Vector3.UP * foot) * RoomDoors.fitted(mesh.get_aabb(), turn, size)
+	var rest := Transform3D(Basis(), center + Vector3.UP * foot) * WayLid.fitted(mesh.get_aabb(), turn, size)
 	var hinge: Vector3 = center + Vector3(size.x * 0.5, 0.0 if direction == "down" else 0.1, 0.0)
-	RoomDoors.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, hinge, Vector3.ONE, Transform3D(Basis(), -hinge) * rest, swing)
+	WayLid.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, hinge, Vector3.ONE, Transform3D(Basis(), -hinge) * rest, swing)
 	return true
 
 ## How far before a way on a side the floor is kept clear (in_stairwell()): a stride and a half.
@@ -742,7 +754,7 @@ const MOUTH_CLEAR: float = 7.0
 const MOUTH_APPROACH: float = 4.0
 
 ## The floor before the cave mouths on room `room`'s sides (mouth_seats.json: a laid mouth's `seats` [out, along], its front `out` past the
-## side; the small rock of one the bake laid no pocket for, `unlaid` but not under water, at the side's middle), as rectangles in the room's
+## side; the small rock of one the bake laid no pocket for, `unlaid`, at the side's middle), as rectangles in the room's
 ## frame: MOUTH_CLEAR wide, from the side line to MOUTH_APPROACH inside the mouth's front. Nothing of the room's borders, dressing or props
 ## stands before an opening (MAPEDIT.606: a grey boulder of 116709's south side stood in front of its mouth's opening).
 static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
@@ -757,7 +769,7 @@ static func mouth_approaches(layout: MapLayout, room: String) -> Array[Rect2]:
 		if seat is Array and (seat as Array).size() >= 2:
 			var inside: float = maxf(-float((seat as Array)[0]), 0.0)
 			found.append_array(side_strip(layout, room, side, float((seat as Array)[1]), 0.0, inside + MOUTH_APPROACH, MOUTH_CLEAR))
-		elif not unlaid.is_empty() and not unlaid in CaveMouth.UNLAID_UNDRAWN:
+		elif not unlaid.is_empty():
 			found.append_array(side_strip(layout, room, side, 0.0, 0.0, MOUTH_APPROACH, MOUTH_CLEAR))
 	return found
 

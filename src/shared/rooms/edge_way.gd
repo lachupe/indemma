@@ -79,6 +79,15 @@ var through: bool = false
 ## joined to it, never "nothing across" (route A of the land faces, 2026-11-29: the bake composes it with both rooms,
 ## bake/side_compose.py faces_of()). "" where nobody is drawn beside the face.
 var beside: String = ""
+## FIX.833 (Fable, 2026-12-03: every exit of the map is exactly one way record naming its far room, fact `exit.record`): a record of one face
+## whose exit is its own: `far` the room it leads to (far_of() reads it of a pair too), `bent` where the far room's
+## face across is not this exit's mirror (it leads elsewhere, or another room's way holds it), `loop` where it leads back into its own room,
+## `unmapped` where it leads to no room of the map (the one VOID with an exit), `also` the further rooms an exit with several leads to.
+var far: String = ""
+var bent: bool = false
+var loop: bool = false
+var unmapped: bool = false
+var also: PackedStringArray = []
 
 ## -- The kind (borders design §1, slice P1.1) --------------------------------------------------------------------------------
 ## The one function that says what a side is, in the design's order, the first that holds winning. Pure: it reads a plain
@@ -130,7 +139,9 @@ func to_dict() -> Dictionary:
 		"closure_a": closure_a, "closure_b": closure_b, "passage": passage, "way_kind": way_kind, "door": door,
 		"doorway_prop": doorway_prop, "portal": portal, "arch": arch, "home": home, "way": way, "discovery": discovery, "one_way": one_way,
 		"one_way_kind": one_way_kind, "high_face": high_face, "cue": cue, "class_pair": class_pair, "evidence": evidence,
-		"kind": kind, "kind_by": kind_by, "through": through}.merged({"beside": beside} if not beside.is_empty() else {})
+		"kind": kind, "kind_by": kind_by, "through": through}.merged({"beside": beside} if not beside.is_empty() else {}) \
+		.merged({"far": far, "bent": bent, "loop": loop} if not far.is_empty() else {}).merged({"unmapped": true} if unmapped else {}) \
+		.merged({"also": Array(also)} if not also.is_empty() else {})
 
 ## The record made from to_dict()'s data (the baked file's edge).
 static func from_dict(data: Dictionary) -> EdgeWay:
@@ -163,7 +174,21 @@ static func from_dict(data: Dictionary) -> EdgeWay:
 	edge.kind_by = str(data.get("kind_by", ""))
 	edge.through = bool(data.get("through", false))
 	edge.beside = str(data.get("beside", ""))
+	edge.far = str(data.get("far", ""))
+	edge.bent = bool(data.get("bent", false))
+	edge.loop = bool(data.get("loop", false))
+	edge.unmapped = bool(data.get("unmapped", false))
+	edge.also = PackedStringArray(data.get("also", []))
 	return edge
+
+## The room face `id`'s exit on this record leads to ("" for none): `b` of a pair whose face a is `id` and leads there, `a` of one whose face b
+## is, a one-face record's `far`.
+func far_of(id: String) -> String:
+	if id == a and exit_a:
+		return far if b.is_empty() else b
+	if id == b and exit_b:
+		return a
+	return ""
 
 ## The face of room `id` ("a" or "b"), "" for neither.
 func face_of(id: String) -> String:

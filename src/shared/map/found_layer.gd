@@ -553,13 +553,10 @@ static func land_stamp(dir: String = "") -> String:
 ## The answers of `layout`'s placement searches, by space id as `portable` turns a layout's id into a file's, as
 ## found_land.json's `spaces` keep them: for a space entered across a side, the fit search's rectangle
 ## (LayoutPlacement.place(): [left, right, deep, free], or [] where no column beside the front room was free) with its
-## scale for the reader; for a space entered up or down, the two way spots seat_vertical() stands it by, from
-## `vertical` (Storeys.prepare_vertical() at the end of the load or relayout that laid `layout` out:
-## Options.prepare_vertical), each `at` as RoomLayout gives it, written for the reader to a thousandth and exactly in
-## `exact` (the doubles' bytes, little-endian: JSON does not carry every double through Godot's writer and reader
-## unchanged, 25,478 of 200,000 in a probe at full precision). Each with its `was`, what the load checks the answer still
-## applies to (placed_holds()).
-static func placements(layout: MapLayout, vertical: Dictionary, portable: Callable) -> Dictionary:
+## scale for the reader, with its `was`, what the load checks the answer still applies to (placed_holds()). A space entered
+## up or down keeps nothing here: its two way spots are the way records' (fact way.vertical, WayRecords through
+## RoomLayout.placed_ways()), read by every load and relayout alike, never a copy of them.
+static func placements(layout: MapLayout, portable: Callable) -> Dictionary:
 	var answers: Dictionary = {}
 	for id: StringName in layout.fit_answers:
 		var fit: Array = layout.fit_answers[id]["fit"]
@@ -567,20 +564,6 @@ static func placements(layout: MapLayout, vertical: Dictionary, portable: Callab
 		if fit.size() == 4:
 			placed["scale"] = snappedf(float(layout.fit_answers[id]["scale"]), 0.001)
 		answers[str(portable.call(str(id)))] = placed
-	var ways: Dictionary = vertical.get("ways", {})
-	for id: Variant in ways:
-		var seat: Dictionary = {}
-		var exact := PackedFloat64Array()
-		for end: String in ["outside", "inside"]:
-			var place: Dictionary = (ways[id] as Dictionary).get(end, {})
-			if place.is_empty():
-				continue
-			var at: Array = place.get("at", [0.0, 0.0])
-			seat[end + "_at"] = [snappedf(float(at[0]), 0.001), snappedf(float(at[1]), 0.001)]
-			exact.append(float(at[0]))
-			exact.append(float(at[1]))
-		seat["exact"] = exact.to_byte_array().hex_encode()
-		answers[str(portable.call(str(id)))] = {"by": "stairwell", "seat": seat, "was": placed_was(layout, layout.space(id))}
 	return answers
 
 ## What a stored placement answer applies to (placements(), placed_holds()): the cell of the room its main way is taken
@@ -640,8 +623,7 @@ static func write_land(dir: String, file: Dictionary) -> Error:
 	return JsonFile.write(dir.path_join(LAND_FILE), file)
 
 ## The placement answers found_land.json keeps (overlay.found_land), for a load whose rule's moves are `moves` (RoomPositions.stored_moves()),
-## as MapLayout.found_placed takes them: {"state", "why", "warn", "fits": {space id: placed}, "seats": {space id:
-## placed}}, bound to map ids, the state one of
+## as MapLayout.found_placed takes them: {"state", "why", "warn", "fits": {space id: placed}}, bound to map ids, the state one of
 ##   "stored"    the moves are stored and found.json was run with step 6: the searches are skipped where a space's `was`
 ##               holds (placed_holds()), whatever the layers say since (TODO 2.22: found.json is frozen base data; a
 ##               stored answer that no longer fits fails its own space's `was` and that space is searched);
@@ -662,52 +644,13 @@ static func stored_placements(overlay: MapOverlay, moves: Dictionary, live_edits
 		return {"state": "computed", "why": "no found_land.json for this map in the bake folder", "warn": false}
 	if live_edits and placement_inputs(overlay.data) != placement_inputs(overlay.base):
 		return {"state": "live", "why": "the edited layer says something: the placements are worked out", "warn": false}
+	# Only the fits: a "stairwell" answer an older file still holds (a way's two spots) is not read, the way records being
+	# the one place a way's spot is kept (fact way.vertical).
 	var fits: Dictionary = {}
-	var seats: Dictionary = {}
 	var spaces: Dictionary = land.get("spaces", {})
 	for id: Variant in spaces:
 		var placed: Variant = spaces[id]
-		if not placed is Dictionary:
-			continue
-		match str(placed.get("by", "")):
-			"fit":
-				fits[StringName(str(id))] = placed
-			"stairwell":
-				seats[StringName(str(id))] = placed
-	return {"state": "stored", "why": "", "warn": false, "fits": fits, "seats": seats}
+		if placed is Dictionary and str(placed.get("by", "")) == "fit":
+			fits[StringName(str(id))] = placed
+	return {"state": "stored", "why": "", "warn": false, "fits": fits}
 
-## The way spots of Storeys.prepare_vertical()'s `vertical` as one text, each space's ends to the bit, in id order: two
-## such texts are equal where the spots are (the tool's step-6 check).
-static func seats_text(vertical: Dictionary) -> String:
-	var ways: Dictionary = vertical.get("ways", {})
-	var ids: Array = ways.keys()
-	ids.sort()
-	var lines: PackedStringArray = []
-	for id: Variant in ids:
-		var exact := PackedFloat64Array()
-		var ends: PackedStringArray = []
-		for end: String in ["outside", "inside"]:
-			var at: Array = ((ways[id] as Dictionary).get(end, {}) as Dictionary).get("at", [])
-			if not at.is_empty():
-				ends.append(end)
-				exact.append(float(at[0]))
-				exact.append(float(at[1]))
-		lines.append("%s|%s|%s" % [id, ",".join(ends), exact.to_byte_array().hex_encode()])
-	return "\n".join(lines)
-
-## A stored seat (placements()) as Storeys.vertical_ways() gives it: {"outside": {"at": [x, y]}, "inside": ...}, an end
-## with no spot left out, which Storeys.place_vertical() reads as one with an empty place; null where `exact` does not
-## carry the spots the seat names.
-static func seat_ways(placed: Dictionary) -> Variant:
-	var seat: Dictionary = placed.get("seat", {}) if placed.get("seat") is Dictionary else {}
-	var exact: PackedFloat64Array = str(seat.get("exact", "")).hex_decode().to_float64_array()
-	var ways: Dictionary = {}
-	var next: int = 0
-	for end: String in ["outside", "inside"]:
-		if not seat.has(end + "_at"):
-			continue
-		if exact.size() < next + 2:
-			return null
-		ways[end] = {"at": [exact[next], exact[next + 1]]}
-		next += 2
-	return ways if exact.size() == next else null

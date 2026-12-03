@@ -55,15 +55,15 @@ func run() -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	await settle()
-	# As the explorer reads map-loader.json at its start (MapExplorer: start_view_mode = CameraController.mode_in(settings)).
+	# As the explorer reads the user settings at its start (MapExplorer: start_view_mode = CameraController.mode_in(settings)).
 	app.start_view_mode = CameraController.mode_in({"first_person": true})
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	await settle(5)
 	check(app.first_person and mode() == CameraController.FIRST_PERSON, "a settings file with first_person: true starts in first person")
-	check(str(app.saved_settings().get("view_mode", "")) == "first" and not app.saved_settings().has("first_person"),
-		"and the file is written with the mode alone: %s" % [app.saved_settings().get("view_mode")])
+	check(str(app.settings.saved().get("view_mode", "")) == "first" and not app.settings.saved().has("first_person"),
+		"and the file is written with the mode alone: %s" % [app.settings.saved().get("view_mode")])
 
 	var places: Dictionary = find_places()
 	var outdoors: String = places.get("outdoors", "")

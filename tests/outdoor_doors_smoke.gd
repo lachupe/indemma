@@ -29,15 +29,20 @@ extends "res://tests/test_support.gd"
 #            hall's wall a built door, never a clump of plants in its arch;
 #   dwarven  two tunnels of the dwarven wall kit, "fungialcove" and "mouldstone" (119183 west): a door of rock in the kit's
 #            masonry is the kit's doorway with a stone leaf, never a boulder squeezed into it nor hidden in the wall.
-# Then the pairs built in the window: the burrow a mound with dark mouths under its brush, which parts; the boulder a
-# rock of the bank that rolls aside in an arc, slowly; the gate a timber gate between posts in a run of fence, no stone;
-# the secret gate a bay of the fence that turns. With Discovery mode on, before they are found, the thicket, the
-# burrow, the boulder and the secret gate build no leaf, frame, mound or label, and their sides have no opening.
+# Then the pairs' leaves as WayObject draws them from the door records (FIX.794: the one drawer; the rows come from the same records):
+# the burrow a mound with dark mouths under its brush; the boulder a screen of rocks in two halves; the gate a timber gate. A door shows
+# its leaf shut and nothing open; with Discovery mode on, before they are found, the thicket, the burrow, the boulder and the secret
+# gate draw no leaf, mound or label (a cover at most), and their sides have no opening.
 #
 #   ./run.sh --headless --script tests/outdoor_doors_smoke.gd
 
+const WayFixture = preload("res://tests/way_fixture.gd")
+
 var failed: bool = false
-var app: Node3D
+var doors: WayFixture.FakeDoors
+## The door records the rooms give with Discovery mode off, by room (the rows the bake writes come from the same records): with it on, an
+## unfound secret has no record to read.
+var records: Dictionary = {}
 
 func _initialize() -> void: call_deferred("run")
 
@@ -150,22 +155,18 @@ func run() -> void:
 	check(MapPresentation.stone_door("marblegate") and MapPresentation.stone_door("StoneDoor") and not MapPresentation.stone_door("irongate")
 		and not MapPresentation.stone_door("stone") and MapPresentation.built_look("marblegate", "", ["FIELD", "FIELD"]) == ""
 		and MapPresentation.built_look("gate", "", ["FIELD", "FIELD"]) == "fence", "A gate of stone is never a timber gate in a fence")
-	app = load("res://scenes/world.tscn").instantiate()
-	app.auto_load = false
-	app.persist_settings = false
-	root.add_child(app)
-	current_scene = app
-	app.catalogue = map
-	app.overlay = overlay
-	app.window.configure(map, overlay, "10")
-	app.navigator.confirm_room("10", true)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
-	for frame: int in range(20): await process_frame
+	map.layout.apply_spaces({}, null, {})
+	for id: String in map.rooms:
+		for side: int in [0, 2]:
+			if map.rooms[id]["exits"].has(Grid.SIDES[side]):
+				records[id] = EdgeWays.door_on(map, overlay, id, side)
+	doors = WayFixture.FakeDoors.new()
+	root.add_child(doors)
 	var said: PackedStringArray = []
 	if NatureKit.available():
-		said.append(check_burrow())
-		said.append(await check_boulder())
-		said.append(await check_gates())
+		said.append(await check_burrow(map, overlay))
+		said.append(await check_boulder(map, overlay))
+		said.append(await check_gates(map, overlay))
 		said.append(await check_review_doors(map, overlay))
 	else:
 		said.append("NatureKit missing: the leaves were not looked at")
@@ -173,201 +174,159 @@ func run() -> void:
 	print(("PASS: outdoor doors (%d checks): %s" % [checks_run, "; ".join(said)]) if not failed else "FAIL: outdoor doors")
 	end_test(1 if failed else 0)
 
-## The view of a room, with the character moved there first when the window has not built it.
-func view_of(id: String) -> MapRoomView:
-	var view: MapRoomView = app.window.views.get(id)
-	if view == null:
-		app.navigator.confirm_room(id, true)
-		await await_frames_until(func() -> bool: return app.window.drawn_whole())
-		for frame: int in range(10): await process_frame
-		view = app.window.views.get(id)
-	check(view != null, "The room %s is built" % id)
-	return view
+## The room `id` built and its east (or, for an odd id, west) way hung as WayObject draws it from the door record.
+func way_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> WayObject:
+	var side: int = 2 if int(id) % 2 == 0 else 0
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, id)
+	RoomMaterials.dress(view, map, overlay)
+	var other: String = str(int(id) + (1 if side == 2 else -1))
+	return WayFixture.hang(view, map, doors, WayFixture.row_of_door(view, side, other, records.get(id, {}), 1.4, 2.4, map), overlay)
 
-## The pieces of a side's doorway that are not leaves: its frame's meshes, by name.
-func frame_pieces(view: MapRoomView, side: int) -> PackedStringArray:
+func view_of(way: WayObject) -> MapRoomView:
+	return way.get_parent().get_parent() as MapRoomView
+
+func free_view(way: WayObject) -> void:
+	view_of(way).free()
+
+## The names of the pieces a way's leaf holds, trailing digits off.
+func piece_names(way: WayObject, node_name: String = WayObject.LEAF_NODE) -> PackedStringArray:
 	var names: PackedStringArray = []
-	var frame: Node = view.wall_shells[side].get_node_or_null("DoorFrame")
-	if frame != null:
-		for child: Node in frame.get_children():
-			if child is MeshInstance3D and not str(child.name).begins_with("DoorLeaf"):
-				names.append(str(child.name).rstrip("0123456789"))
+	var node: Node = way.get_node_or_null(node_name)
+	if node != null:
+		for child: Node in node.find_children("*", "MeshInstance3D", true, false):
+			names.append(str(child.name).rstrip("0123456789"))
 	return names
 
-## The burrow built from both rooms: no arch and no frame of timber or stone, a mound of earth with a dark mouth on
-## each face under roots, its brush two halves of growth (DoorLeaf, DoorLeafB) that part when the door opens, its
-## label "◇ burrow" from both sides.
-func check_burrow() -> String:
-	var said: PackedStringArray = []
-	for id: String in ["10", "11"]:
-		var view: MapRoomView = app.window.views.get(id)
-		var side: int = 2 if id == "10" else 0
-		if view == null:
-			check(false, "The room %s is built" % id)
-			continue
-		# The copy the window shows, whichever room built it (the other is freed: MapWindow.shown_copy(), ARCH.15).
-		var shown: Array = app.window.shown_copy(id, side)
-		view = shown[0]
-		side = shown[1]
-		var direction: String = Grid.SIDES[side]
-		check(view.wall_groups[side].get_node_or_null("DoorArch") == null, "No arch stands round the burrow in %s" % id)
-		var pieces: PackedStringArray = frame_pieces(view, side)
-		var other: int = 0
-		for piece: String in pieces:
-			other += 0 if piece.begins_with("Burrow") else 1
-		check(other == 0 and pieces.count("BurrowMound") == 1 and pieces.count("BurrowMouth") == 2 and pieces.count("BurrowRoot") >= 4,
-			"A mound with a mouth on each face under roots, and no frame of timber or stone, in %s: %s" % [id, pieces])
-		var mouth := (view.wall_shells[side].get_node("DoorFrame").find_child("BurrowMouth*", false, false)) as MeshInstance3D
+func label_text(way: WayObject) -> String:
+	return way.label.text if way.label != null else ""
+
+## Open (from either room) a way's window holds nothing; shut it holds its leaf again: the one rule of a door's state.
+func check_state(map: MapCatalogue, way: WayObject, id: String) -> void:
+	var face: Dictionary = way.row["faces"]["a"]
+	var key: String = doors.key_of(map, id)
+	doors.open(key, str(face["dir"]), true)
+	check(way.shown == WayObject.NOTHING and WayFixture.pieces(way).is_empty(), "Open, the window of %s holds nothing" % id)
+	doors.open(key, str(face["dir"]), false)
+	check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "and shut again, its leaf is back in %s" % id)
+
+## The burrow from both rooms, a secret: unfound, its cover is the burrow, a mound of earth with a dark mouth on each face under roots and
+## its brush, no label over it; found, the way's leaf stands with its name "◇ burrow"; open, nothing. Not a plain board.
+func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
+	for id: String in ["10", "11", "100"]:
+		map.discovery.configure(map, {}, true)
+		map.discovery.visit(id)
+		var way: WayObject = way_of(map, overlay, id)
+		var names: PackedStringArray = piece_names(way, WayObject.COVER_NODE)
+		check(way.shown == WayObject.COVER, "The unfound burrow of %s stands as its cover: %s" % [id, way.shown])
+		check(names.count("BurrowMound") == 1 and names.count("BurrowMouth") == 2 and names.count("BurrowRoot") >= 4,
+			"A burrow draws a mound with a mouth on each face under roots, not a plain board, in %s: %s" % [id, names])
+		var mouth: MeshInstance3D = null
+		for piece: MeshInstance3D in WayFixture.pieces(way, WayObject.COVER_NODE):
+			if str(piece.name).begins_with("BurrowMouth"):
+				mouth = piece
 		check(mouth != null and mouth.material_override is ShaderMaterial and (mouth.material_override as ShaderMaterial).shader == OpeningDark.OpeningDarkShader,
 			"and the mouth is an opening's dark (OpeningDark, FIX.715) in %s" % id)
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, direction)
-		var made: Array = leaves.map(func(leaf: MeshInstance3D) -> String: return str(leaf.get_meta("made", "")))
-		check(leaves.size() == 2 and made == ["growth", "growth"], "Its brush is two halves of growth in %s: %s" % [id, made])
-		check(label_text(view, side) == "◇ burrow", "and the map's name stands over it with a ◇ in %s: %s" % [id, label_text(view, side)])
-		if leaves.size() == 2:
-			var tall: float = leaf_box(leaves[0]).size.y
-			check(tall < 2.4, "The brush over the burrow is low, %.2f, not the hedge's door" % tall)
-			var shut: float = middle(leaves[0]).distance_to(middle(leaves[1]))
-			check(RoomDoors.set_door_open(view, direction, true, false), "It opens in %s" % id)
-			var apart: float = middle(leaves[0]).distance_to(middle(leaves[1]))
-			var turned: bool = Door.of(leaves[0]).angle > 0.5 and Door.of(leaves[1]).angle > 0.5
-			check(turned and apart > shut + 0.5, "both halves turn aside in %s, apart: %.2f -> %.2f" % [id, shut, apart])
-			RoomDoors.set_door_open(view, direction, false, false)
-			check(is_equal_approx(Door.of(leaves[0]).angle, 0.0) and is_equal_approx(Door.of(leaves[1]).angle, 0.0), "and close again in %s" % id)
-			said.append("%s parts %.2f -> %.2f" % [id, shut, apart])
-	return "burrow: " + ", ".join(said)
+		check(way.label == null or not way.label.visible, "and no words stand over the unfound one in %s" % id)
+		map.discovery.learn(id, "east" if int(id) % 2 == 0 else "west")
+		check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null and not WayFixture.pieces(way).is_empty(),
+			"Found, the cover is gone and the leaf stands in %s: %s" % [id, way.shown])
+		if id != "100":
+			# Where the room's words show the door from one face only (`shown_face`), no words stand over it (WayObject.labelled()).
+			var side: int = 2 if int(id) % 2 == 0 else 0
+			var entry: Dictionary = MapPresentation.door_entry(map, id, side, overlay)
+			var one_face: bool = int(entry.get("shown_face", 0)) != 0
+			# The map's name for the door (the far side's where this one has none, and only where that exit is known: a secret unvisited from its
+			# other room names nothing here), with a ◇; none where the words show one face only.
+			var words: String = "" if one_face else MapPresentation.door_label(entry)
+			check(label_text(way) == words and (words.is_empty() or (words.begins_with("◇ ") and way.label.visible)),
+				"and the map's name stands over it with a ◇ unless the words show one face only, in %s: %s" % [id, label_text(way)])
+		check_state(map, way, id)
+		free_view(way)
+	map.discovery.configure(map, {}, false)
+	return "burrow"
 
-## The secret DELAYED boulder between two hills, from both rooms: a hidden door of rock reads as its barrier until it opens (FEAT.91
-## package 18, the user, 2026-10-25): a screen of the bank's rocks across the gap in two halves (BarrierOpening.hang_rock_screen()),
-## no arch, no frame, no boulder rolled about, its label "◇ boulder"; opened, the halves part, slowly; shut again they are back. The
-## nameless door of the dirtclump between two fields is the mouth of a hole, not a boulder.
-func check_boulder() -> String:
-	var said: PackedStringArray = []
+## The secret DELAYED boulder between two hills: a hidden door of rock reads as its barrier until found (FEAT.91 package 18, the user,
+## 2026-10-25): found, a screen of the bank's rocks in two halves (WayLooks), its label "◇ boulder". The nameless door of the dirtclump between
+## two fields is the mouth of a hole, not a boulder.
+func check_boulder(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for id: String in ["70", "71"]:
-		var view: MapRoomView = await view_of(id)
-		if view == null:
-			continue
-		var side: int = 2 if id == "70" else 0
-		# The copy the window shows (MapWindow.shown_copy(), ARCH.15).
-		var shown: Array = app.window.shown_copy(id, side)
-		view = shown[0]
-		side = shown[1]
-		var direction: String = Grid.SIDES[side]
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, direction)
-		check(leaves.size() == 2 and leaves.all(func(leaf: MeshInstance3D) -> bool: return str(leaf.get_meta("made", "")) == "rock"),
-			"The hidden boulder door is a screen of rocks in two halves in %s: %s" % [id, leaves])
-		check(view.wall_groups[side].get_node_or_null("DoorArch") == null and not frame_pieces(view, side).has("DoorShoulder"),
-			"with no arch, no frame and no shoulder stones, in %s: %s" % [id, frame_pieces(view, side)])
-		check(label_text(view, side) == "◇ boulder", "and \"◇ boulder\" over it in %s: %s" % [id, label_text(view, side)])
-		if leaves.size() != 2:
-			continue
-		var plane: Vector3 = view.global_transform * (view.normals[side] * Grid.SIZE * 0.5)
-		var shut: Array[Vector3] = []
-		var tallest: float = 0.0
-		for leaf: MeshInstance3D in leaves:
-			var box: AABB = leaf_box(leaf)
-			shut.append(box.get_center())
-			tallest = maxf(tallest, box.size.y)
-			check(Vector2(box.get_center().x - plane.x, box.get_center().z - plane.z).length() < 2.0, "Shut, a half fills the gap in %s" % id)
-			check(absf(box.position.y - view.global_position.y) < 0.8, "and sits on the ground: foot %.2f" % (box.position.y - view.global_position.y))
-			check(Door.of(leaf).seconds > 1.0, "A DELAYED screen parts slowly: %.1f s" % Door.of(leaf).seconds)
-		check(tallest >= BarrierOpening.SCREEN_TALL.x - 0.3, "and stands as tall as the bank's rocks: %.2f" % tallest)
-		RoomDoors.set_door_open(view, direction, true, false)
-		var moved: float = 0.0
-		for k: int in range(2):
-			moved = maxf(moved, leaf_box(leaves[k]).get_center().distance_to(shut[k]))
-		check(moved > 0.8, "Opened its halves part in %s: %.2f moved" % [id, moved])
-		RoomDoors.set_door_open(view, direction, false, false)
-		check(leaf_box(leaves[0]).get_center().distance_to(shut[0]) < 0.01, "and shut they are back in %s" % id)
-		said.append("%s parts %.2f" % [id, moved])
-	var clump: MapRoomView = await view_of("100")
-	if clump != null:
-		var made: Array = RoomDoors.door_leaves(clump, "east").map(func(leaf: MeshInstance3D) -> String: return str(leaf.get_meta("made", "")))
-		check(made == ["growth", "growth"] and frame_pieces(clump, 2).count("BurrowMound") == 1,
-			"The dirtclump is a mound under brush, not a boulder: %s %s" % [made, frame_pieces(clump, 2)])
-	return "boulder: " + ", ".join(said)
+		var way: WayObject = way_of(map, overlay, id)
+		map.discovery.learn(id, "east" if id == "70" else "west")
+		check(way.shown == WayObject.LEAF and WayFixture.looked(way), "The hidden boulder door draws its look of rocks in %s: %s" % [id, piece_names(way)])
+		check(WayFixture.pieces(way).all(func(leaf: MeshInstance3D) -> bool: return leaf.get_meta("made", "") == "rock" or leaf.get_meta("made", "") == ""),
+			"and nothing else but rock in %s" % id)
+		check(label_text(way) == "◇ boulder", "and \"◇ boulder\" over it in %s: %s" % [id, label_text(way)])
+		check_state(map, way, id)
+		free_view(way)
+	return "boulder"
 
-## The gate between two fields: a run of fence across the side, two posts and a timber gate that swings, and nothing
-## of dressed stone; the secret gate a run of the fence that turns, with no posts; the gate in the castle wall stone.
-func check_gates() -> String:
-	var said: PackedStringArray = []
+## The gates between two fields (a timber gate hung by the row, not a plain board) and the castle's in dressed stone.
+func check_gates(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for id: String in ["30", "31", "90"]:
-		var view: MapRoomView = await view_of(id)
-		if view == null:
-			continue
-		var side: int = 2 if id != "31" else 0
-		# The copy the window shows (MapWindow.shown_copy(); the other is freed, ARCH.15).
-		var copy: Array = app.window.shown_copy(id, side)
-		view = copy[0]
-		side = copy[1]
-		var direction: String = Grid.SIDES[side]
-		var group: Node3D = view.wall_groups[side]
-		var names: PackedStringArray = []
-		for child: Node in group.get_children():
-			names.append(str(child.name).rstrip("0123456789"))
-		var stone: bool = group.get_node_or_null("DoorArch") != null or view.boundary_styles[side] == "stone"
-		check(not stone and names.count("Fence") == 2, "A fence runs across the side either side of the gate in %s, no stone: %s" % [id, names])
-		var leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(view, direction)
-		check(leaves.size() == 1 and str(leaves[0].get_meta("made", "")) == "fence", "Its gate is one leaf in %s: %s" % [id, leaves])
+		var way: WayObject = way_of(map, overlay, id)
+		map.discovery.learn(id, "east" if int(id) % 2 == 0 else "west")
+		var view: MapRoomView = view_of(way)
+		var side: int = Grid.SIDES.find(way.direction())
+		check(view.boundary_styles[side] == "fence" and view.wall_groups[side].get_node_or_null("DoorArch") == null,
+			"The side of the gate in %s is a fence, no stone: %s" % [id, view.boundary_styles[side]])
+		check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "and the gate stands shut in %s" % id)
 		if id == "90":
-			check(names.count("GatePost") == 0 and leaves.size() == 1
-				and leaves[0].material_override == (group.get_node("Fence") as MeshInstance3D).material_override,
-				"The secret gate is a bay of the fence itself, with no posts: %s" % [names])
-			check(label_text(view, side) == "◇ gate", "and \"◇ gate\" over it: %s" % label_text(view, side))
-		else:
-			check(names.count("GatePost") == 2, "between two posts in %s: %s" % [id, names])
-		if leaves.size() == 1:
-			var shut: Vector3 = leaf_box(leaves[0]).get_center()
-			RoomDoors.set_door_open(view, direction, true, false)
-			var opened: Vector3 = leaf_box(leaves[0]).get_center()
-			check(Door.of(leaves[0]).angle > 1.0 and opened.distance_to(shut) > 0.8, "It swings open in %s: %.2f" % [id, opened.distance_to(shut)])
-			RoomDoors.set_door_open(view, direction, false, false)
-			check(leaf_box(leaves[0]).get_center().distance_to(shut) < 0.01, "and shut again in %s" % id)
-			said.append("%s %s" % [id, "secret" if id == "90" else "gate"])
-	var castle: MapRoomView = await view_of("80")
-	if castle != null:
-		check(castle.boundary_styles[2] == "stone" and RoomDoors.door_leaves(castle, "east").size() == 1
-			and castle.wall_groups[2].find_child("Fence*", false, false) == null, "The gate in the castle wall stays in dressed stone")
-	return "gates: " + ", ".join(said)
+			check(label_text(way) == "◇ gate", "and \"◇ gate\" over the secret one: %s" % label_text(way))
+		check_state(map, way, id)
+		free_view(way)
+	var castle: WayObject = way_of(map, overlay, "80")
+	check(view_of(castle).boundary_styles[2] == "stone" and castle.shown == WayObject.LEAF, "The gate in the castle wall stays in dressed stone")
+	free_view(castle)
+	return "gates"
 
-## The doors of the exits package 2 review (FEAT.144 T9): the tree's door in the hall's wall, the dwarven
-## secret door of rock.
+## The doors of the exits package 2 review (FEAT.144 T9): the tree's door in the hall's wall, the dwarven secret door of rock.
 func check_review_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	var said: PackedStringArray = []
-	var hall: MapRoomView = await view_of("190")
-	var wood: MapRoomView = await view_of("191")
-	if hall != null and wood != null:
-		hall.room_build = RoomBuild.new(map, overlay)
-		wood.room_build = RoomBuild.new(map, overlay)
-		# The hall's wall is the side both rooms build (a building's wall wins, MapPresentation.boundary()): one door, the wall's own.
-		# Both names say growth since FIX.512 widened GROWTH_DOOR ("rotting wood"), so the face's own name is read (DoorLook.door_named()).
-		check(str(RoomDoors.door_of(hall, 2).get("named", "")) in ["rottingwood", "oldbark"] and str(RoomDoors.door_of(hall, 2).get("look", "")) == "growth"
-			and not str(RoomDoors.door_of(hall, 2).get("leaf", "")) in ["thicket", "branches", "boulder", "heap"]
-			and RoomDoors.door_of(wood, 0).get("leaf", "") == RoomDoors.door_of(hall, 2).get("leaf", ""),
-			"The tree's door (\"rottingwood\", \"oldbark\") is a built door in the hall's wall, not a clump of growth: %s, %s (%s, %s)"
-			% [RoomDoors.door_of(hall, 2).get("leaf", ""), RoomDoors.door_of(wood, 0).get("leaf", ""), hall.boundary_styles[2], wood.boundary_styles[0]])
-		check(hall.wall_groups[2].get_node_or_null("DoorArch") == null or not RoomDoors.door_leaves(hall, "east").is_empty(),
-			"and a leaf hangs in its arch")
-		hall.room_build = null
-		wood.room_build = null
-		said.append("tree door")
-	var chute: MapRoomView = await view_of("200")
-	if chute != null:
-		chute.room_build = RoomBuild.new(map, overlay)
-		var kit: String = chute.side_kits[2] if chute.side_kits.size() > 2 else ""
-		if not kit.is_empty():
-			check(not str(RoomDoors.door_of(chute, 2).get("leaf", "")) in ["boulder", "heap", "thicket"],
-				"A door of rock in the dwarven kit's masonry is the wall's own door, a stone leaf: %s on %s" % [RoomDoors.door_of(chute, 2).get("leaf", ""), kit])
-			# The kit's doorway round it is the bake's (SideDraw, FEAT.67; no bake on this made-up map): the leaf is asked, not the arch.
-			check(not RoomDoors.door_leaves(chute, "east").is_empty(), "a leaf hangs, seen: not hidden in the wall")
-			said.append("dwarven door (%s)" % kit)
-		else:
-			said.append("dwarven door: no side kit")
-		chute.room_build = null
+	var hall: MapRoomView = MapRoomView.new()
+	root.add_child(hall)
+	hall.build_map_room(map, overlay, "190")
+	var wood: MapRoomView = MapRoomView.new()
+	root.add_child(wood)
+	wood.build_map_room(map, overlay, "191")
+	hall.room_build = RoomBuild.new(map, overlay)
+	wood.room_build = RoomBuild.new(map, overlay)
+	# The hall's wall is the side both rooms build (a building's wall wins, MapPresentation.boundary()): one door, the wall's own.
+	# Both names say growth since FIX.512 widened GROWTH_DOOR ("rotting wood"), so the face's own name is read (DoorLook.door_named()).
+	var door: Dictionary = EdgeWays.door_on(map, overlay, "190", 2)
+	check(str(door.get("named", "")) in ["rottingwood", "oldbark"] and str(door.get("look", "")) == "growth"
+		and not str(door.get("leaf", "")) in ["thicket", "branches", "boulder", "heap"]
+		and EdgeWays.door_on(map, overlay, "191", 0).get("leaf", "") == door.get("leaf", ""),
+		"The tree's door (\"rottingwood\", \"oldbark\") is a built door in the hall's wall, not a clump of growth: %s" % [door.get("leaf", "")])
+	hall.room_build = null
+	wood.room_build = null
+	hall.free()
+	wood.free()
+	var tree: WayObject = way_of(map, overlay, "190")
+	check(tree.shown == WayObject.LEAF and not WayFixture.pieces(tree).is_empty(), "and a leaf stands in its doorway")
+	free_view(tree)
+	said.append("tree door")
+	var kit: String = ""
+	var chute := MapRoomView.new()
+	root.add_child(chute)
+	chute.build_map_room(map, overlay, "200")
+	kit = chute.side_kits[2] if chute.side_kits.size() > 2 else ""
+	chute.free()
+	var rock: WayObject = way_of(map, overlay, "200")
+	map.discovery.learn("200", "east")
+	if not kit.is_empty():
+		check(not str(EdgeWays.door_on(map, overlay, "200", 2).get("leaf", "")) in ["boulder", "heap", "thicket"],
+			"A door of rock in the dwarven kit's masonry is the wall's own door, a stone leaf: %s on %s" % [EdgeWays.door_on(map, overlay, "200", 2).get("leaf", ""), kit])
+		check(rock.shown == WayObject.LEAF and not WayFixture.pieces(rock).is_empty(), "a leaf stands, seen: not hidden in the wall")
+		said.append("dwarven door (%s)" % kit)
+	else:
+		said.append("dwarven door: no side kit")
+	free_view(rock)
 	return "review: " + ", ".join(said)
 
-## Discovery mode on, both rooms of each secret pair visited and the door not found: neither builds a leaf, a frame, a
-## mound, a fence's gate or a label on the side, and the side has no opening; found, the thicket is a door of growth again.
+## Discovery mode on, both rooms of each secret pair visited and the door not found: the side has no opening, and the way draws no leaf,
+## mound, gate or label (a cover at most); found, the thicket is a door of growth again.
 func check_unfound(map: MapCatalogue, overlay: MapOverlay) -> String:
 	map.discovery.configure(map, {}, true)
 	var pairs: Array[String] = ["20", "10", "70", "90"]
@@ -381,45 +340,17 @@ func check_unfound(map: MapCatalogue, overlay: MapOverlay) -> String:
 		var edge: Dictionary = MapPresentation.boundary(map, overlay, id, 2)
 		check(not bool(edge["opening"]) and not bool(edge["door"]) and MapPresentation.door_entry(map, id, 2).is_empty(),
 			"An unfound secret door out of doors opens nothing in %s: %s" % [id, edge])
-	app.window.rebuild_rooms(rooms)
-	await await_frames_until(func() -> bool: return app.window.drawn_whole())
-	for frame: int in range(6): await process_frame
 	var traces: PackedStringArray = []
 	for id: String in rooms:
-		var view: MapRoomView = app.window.views.get(id)
-		if view == null:
-			continue
-		var side: int = 2 if int(id) % 2 == 0 else 0
-		if not RoomDoors.door_leaves(view, "east" if side == 2 else "west").is_empty():
+		var way: WayObject = way_of(map, overlay, id)
+		if way.shown != WayObject.COVER or way.find_child(WayObject.LEAF_NODE, true, false) != null:
 			traces.append(id + " leaf")
-		if view.wall_shells[side].get_node_or_null("DoorFrame") != null:
-			traces.append(id + " frame")
-		if not view.wall_shells[side].find_children("*", "Label3D", true, false).is_empty():
+		if way.label != null and way.label.visible:
 			traces.append(id + " label")
-		if not view.find_children("Burrow*", "", true, false).is_empty() or not view.wall_groups[side].find_children("GatePost*", "", true, false).is_empty():
-			traces.append(id + " mound or post")
-		if view.boundary_styles[side] == "fence":
-			traces.append(id + " fence")
-	check(traces.is_empty(), "and no room builds anything of them: %s" % [traces])
+		free_view(way)
+	check(traces.is_empty(), "and no room draws anything of them: %s" % [traces])
 	map.discovery.learn("20", "east")
 	var found: Dictionary = MapPresentation.boundary(map, overlay, "20", 2)
 	check(bool(found["door"]) and str(found["kind"]) == "hedge", "Found, it is a door of growth in a hedge: %s" % [found])
 	map.discovery.configure(map, {}, false)
 	return "unfound: no trace (%s)" % ("none" if traces.is_empty() else ", ".join(traces))
-
-## The middle of a leaf's mesh, in the world.
-func middle(leaf: MeshInstance3D) -> Vector3:
-	return leaf.global_transform * leaf.mesh.get_aabb().get_center()
-
-## A leaf's bounds in the world.
-func leaf_box(leaf: MeshInstance3D) -> AABB:
-	return leaf.global_transform * leaf.mesh.get_aabb()
-
-func label_text(view: MapRoomView, side: int) -> String:
-	var frame: Node = view.wall_shells[side].get_node_or_null("DoorFrame")
-	if frame == null:
-		return ""
-	for child: Node in frame.get_children():
-		if child is Label3D:
-			return (child as Label3D).text
-	return ""

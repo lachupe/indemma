@@ -54,6 +54,32 @@ def write(path, doc):
     os.replace(tmp, path)
 
 
+def sides(doc):
+    """{edge key: row} of the "sides" section of `doc` (FIX.794: every way through a side, WaySides' rows() in bake/steps/bake_edges.gd, carried
+    into ways.json.gz by bake/steps/bake_ways.gd); {} where it has none. The rows are read here, never decided: the windows the side stage keeps open (FIX.793 S3)."""
+    section = doc.get("sides") if isinstance(doc, dict) else None
+    return section.get("rows", {}) if isinstance(section, dict) else {}
+
+
+def window_of(row, room):
+    """The window of side row `row` on the face of `room` ({"at": [east, north], "width", "height", "depth"} in that room's own frame), None
+    where `room` has no face of it."""
+    for face in (row.get("faces") or {}).values():
+        if str(face.get("room")) == str(room):
+            return face.get("window")
+    return None
+
+
+def read_sides(path):
+    """The "sides" rows of a file that holds them: edges.json.gz (the edge step decides them, WaySides' rows()) or ways.json.gz (bake_ways.gd
+    carries them for the game)."""
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        doc = json.load(handle)
+    if not isinstance(doc, dict) or doc.get("schema") != SCHEMA or not isinstance(doc.get("sides"), dict):
+        raise ValueError("%s: no sides section of schema %d" % (path, SCHEMA))
+    return sides(doc)
+
+
 def ends(doc):
     """[(room, direction, end)] of every end, in the rooms' order."""
     return [(k, d, e) for k, room in sorted(doc["ends"].items()) for d, e in sorted(room.items())]
@@ -107,6 +133,45 @@ def finish(direction, end):
 
 # --- the planes stage ------------------------------------------------------------------------------------------------------------------
 
+GEM_DRAWER = "model:gem:"
+GEM_BY = "bake/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
+
+
+def sockets_in(world_dir):
+    """The socket rows of `world_dir`'s surface.json (bake/socket_bed.py), [] where it has none."""
+    path = os.path.join(world_dir, "surface.json")
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as handle:
+        return list(((json.load(handle).get("sockets") or {}).get("list")) or [])
+
+
+def ring_gates(doc, sockets):
+    """FIX.794 (the Coordinator, 2026-12-03): a way through a gem's palisade ring gate is the gem's to draw. The ring and its gates are
+    decided in stage 2 by bake/socket_bed.py gates_of() (the ONE owner of "a ring gate stands on this way"), after the edge step decided the
+    side rows; here, and only here, its answer is written into the carried rows: `drawer` "model:gem:<space>" and `by.drawer`, on the rows
+    that say "way_object" and join a gate's room to a room of the gem's space. Nothing else of a row changes (tests/test_way_sides_carried.py).
+    The number of rows changed."""
+    changed = 0
+    rows = sides(doc)
+    for socket in sockets:
+        enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
+        if not isinstance(enclosure, dict) or enclosure.get("kind") != "palisade" or not socket.get("space"):
+            continue
+        space = str(socket["space"])
+        for gate in enclosure.get("gates") or ():
+            outside = str(gate.get("room", ""))
+            for row in rows.values():
+                faces = list((row.get("faces") or {}).values())
+                if row.get("drawer") != "way_object" or not any(str(f.get("room")) == outside for f in faces) \
+                        or not any(f.get("frame") == space for f in faces):
+                    continue
+                row["drawer"] = GEM_DRAWER + space
+                row.setdefault("by", {})["drawer"] = GEM_BY
+                changed += 1
+    return changed
+
+
 def take_in(world_dir, given=None, say=print):
     """The planes stage's step (tools/world_bake.py, after the planes): the way bake's records (`given`, bake_ways.gd's file) taken into
     `world_dir` and written back finished, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
@@ -124,7 +189,10 @@ def take_in(world_dir, given=None, say=print):
     else:
         say("way records: none given and none in %s or data/world: the world has no way records" % world_dir)
         return 0
+    gated = ring_gates(doc, sockets_in(world_dir))
     write(path, doc)
+    if gated:
+        say("way records: %d ways through a gem's ring gate drawn by the gem (socket_bed.gates_of())" % gated)
     fits = [e.get("plate_fit") for _k, _d, e in ends(doc) if e.get("fit_plate")]
     say("way records: %d ends; %d ways down on a plate (the rules' spot kept %d, moved onto the plate %d, no spot holds the opening %d)" % (
         len(ends(doc)), len(fits), fits.count("kept"), fits.count("moved"), fits.count("nowhere")))
@@ -150,6 +218,25 @@ def shell_spots(doc, rooms, hidden):
             a["far"] = end.get("far", "")
             a["seated"] = bool(end.get("keep_spot"))      # a way into a space a hand placed: its ends meet where the rules put them
             out[(k, d)] = a
+    return out
+
+
+PASSAGE = "side passage"
+
+
+def shell_passages(doc, rooms, hidden):
+    """[(room, far room, foot, head)] of the side passages (FIX.795 step 3: the branch bake/steps/bake_ways.gd gave a way between two shell
+    rooms side by side on two storeys) of `rooms`, each as its own room's record gives it: `foot` and `head` (east, north, up) in units from
+    that room's middle and floor, the foot the lower room's end, the head the upper's. The shell opens the rock of the room's storey along it
+    (bake/cave_shell/field.py: its hollow; mesh.py: its ramped ground and roof). A hidden way's (`hidden`) is left rock."""
+    out = []
+    for k in rooms:
+        for d, end in sorted((doc["ends"].get(k) or {}).items()):
+            if end.get("branch") != PASSAGE or (k, d) in hidden:
+                continue
+            p = [float(v) for v in end.get("passage") or ()]
+            if len(p) == 6:
+                out.append((k, str(end.get("far", "")), tuple(p[:3]), tuple(p[3:])))
     return out
 
 

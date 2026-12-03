@@ -149,30 +149,12 @@ func run() -> void:
 	if picker.visible:
 		picker.hide()
 
-	# -- Equipment and system --
-	var equip: EquipButtons = hud.equip
-	equip.bind(hud.icons, send, SessionGate.playing_when(playing))
-	sent.clear()
-	check(equip.buttons.size() == 5, "five equipment swap placeholders")
-	var purposes: PackedStringArray = ["Move", "Defence", "Offence", "Move", "Defence"]
-	for index: int in range(equip.buttons.size()):
-		var button: Button = equip.buttons[index]
-		check(button.tooltip_text == purposes[index]
-			and button.icon != null and button.get_node_or_null("Role") != null
-			and ((button.get_node("Role") as TextureRect).texture != null)
-			and button.pressed.get_connections().is_empty() and button.gui_input.get_connections().is_empty(),
-			"the cloak/boots placeholder has its item's picture and the role glyph beside it, its purpose as its name")
-		button.pressed.emit()
-	check(sent.is_empty(), "equipment placeholders send no commands")
-	# Existing profile commands cannot accidentally turn a placeholder into an action.
-	equip.open_profile(null, {"slug": "test", "equip": {"": [{"label": "Sword", "send": "wield sword"}]}})
-	check(equip.buttons.size() == 5 and equip.purposes() == PackedStringArray(purposes),
-		"saved equipment commands leave placeholders alone")
+	# -- System --
 	var account: Button = hud.system.get_node("Account")
 	var ground := account.get_theme_stylebox("normal") as StyleBoxFlat
 	check(ground != null and ground.border_width_top == 1, "the system strip's words are framed buttons")
 	hud.layout()
-	check(not hud.equip.visible and hud.mode_row.get_rect().end.y <= hud.system.position.y and not hud.corner_rule.visible,
+	check(hud.get("equip") == null and hud.mode_row.get_rect().end.y <= hud.system.position.y and hud.get("corner_rule") == null,
 		"bottom up: system, the modes; the alias row and its rule no longer stand (FEAT.60: its buttons are cells of the action bar)")
 
 	hud.queue_free()

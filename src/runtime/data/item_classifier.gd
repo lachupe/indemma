@@ -38,6 +38,8 @@ var cut_before: PackedStringArray = []
 var keep_plural: PackedStringArray = []
 var categories: Dictionary = {}
 var slots: Dictionary = {}
+## The table's `light_states`: the words that say a light source gives light or is covered (light_of()).
+var light_states: Dictionary = {}
 var rules: Array[Dictionary] = []
 var fallback: Dictionary = {"category": "misc", "kind": "", "glyph": "bundle"}
 var error: String = ""
@@ -70,6 +72,7 @@ func load_table(path: String) -> bool:
 	keep_plural = TypedRead.strings(table, "keep_plural")
 	categories = table.get("categories", {})
 	slots = table.get("slots", {})
+	light_states = TypedRead.dict(table, "light_states")
 	var given: Dictionary = TypedRead.dict(table, "fallback")
 	if not given.is_empty():
 		fallback = given
@@ -176,6 +179,29 @@ func _words(phrase: String) -> PackedStringArray:
 ## What the item is: category and its label, kind, slot hint ("" when none), icon (a file name
 ## in assets/items/icons/ without .png, or ""), glyph (a shape item_glyphs.gd draws, or ""),
 ## whether it holds things, and the head noun.
+## Whether `item` (a listed line: name, flags) is a light source and whether it gives light now, the one reader of MUME's
+## light words (the table's `light_states`): {"source": a light by its kind (category light) or by its words, "lit": it
+## gives light, "covered": its light is covered}. A light with none of the words is carried unlit (snuffed, out of oil).
+func light_of(item: Dictionary) -> Dictionary:
+	var name: String = str(item.get("name", "")).to_lower()
+	var said: PackedStringArray = [name]
+	var flags: Variant = item.get("flags", [])
+	if flags is Array or flags is PackedStringArray:
+		for flag: Variant in flags:
+			said.append(str(flag).to_lower())
+	var words: PackedStringArray = name.replace(",", " ").split(" ", false)
+	var lit: bool = false
+	for word: String in TypedRead.strings(light_states, "lit_name_words"):
+		lit = lit or word in words
+	var covered: bool = false
+	for line: String in said:
+		for word: String in TypedRead.strings(light_states, "lit"):
+			lit = lit or line.contains(word)
+		for word: String in TypedRead.strings(light_states, "covered"):
+			covered = covered or line.contains(word)
+	var source: bool = str(classify(name).get("category", "")) == "light" or lit or covered
+	return {"source": source, "lit": lit and not covered, "covered": covered}
+
 func classify(name: String) -> Dictionary:
 	var phrase: String = head_phrase(name)
 	var head: String = _noun_of(phrase)

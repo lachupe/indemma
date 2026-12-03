@@ -38,6 +38,15 @@ func load_table(path: String) -> bool:
 				into.append(entry)
 	return true
 
+## The body that stands in where no profile names one (the inventory's figure, the user 2026-12-03: "Can we restore the
+## silhouette behind?"): the first installed body of the table's first race, "" where none is installed.
+func stand_in_body() -> String:
+	for entry: Dictionary in races:
+		var found: PackedStringArray = bodies(str(entry.get("id", "")))
+		if not found.is_empty():
+			return found[0]
+	return ""
+
 ## The race's entry, or an empty one.
 func race(id: String) -> Dictionary:
 	return find(races, id)

@@ -118,8 +118,8 @@ func run() -> void:
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
 		and settings_at.end.y <= system_at.position.y
 		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - 1.0)) < 0.5
-		and hud.stats_rule.visible and hud.stats_rule.get_global_rect().position.y >= stats.get_global_rect().end.y
-		and hud.stats_rule.get_global_rect().end.y <= settings_at.position.y,
+		and hud.status_corner.rule.visible and hud.status_corner.rule.get_global_rect().position.y >= stats.get_global_rect().end.y
+		and hud.status_corner.rule.get_global_rect().end.y <= settings_at.position.y,
 		"the stats, a thin rule, the settings over the alias row (where the equipment buttons stood) over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
 	check(console.is_ancestor_of(modes) and console.get_global_rect().encloses(modes.get_global_rect())
 		and modes.get_global_rect().end.x <= console.input.get_global_rect().position.x + 0.5,
@@ -325,8 +325,8 @@ func run() -> void:
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
 	check("Wounds 2" in troubles and str(sources.get("wounds", "")).contains("deep wound at the leg"), "the wounds counted, each listed by the source")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
-	check(hud.effects.get_parent() == hud.base and hud.corner.get_child_count() == 0 and not hud.corner.visible
-		and absf(hud.effects.get_global_rect().end.y - (hud.stats.get_global_rect().position.y - Hud.STATUS_GUTTER * 4.0)) < 0.5
+	check(hud.effects.get_parent() == hud.status_corner
+		and absf(hud.effects.get_global_rect().end.y - (hud.stats.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
 		and absf(hud.effects.get_global_rect().end.x - right_edge) < 0.5
 		and absf(wounds_cell.get_global_rect().end.x - right_edge) < 1.0,
 		# (No longer "under the switches": since HUD v1 slice 5 they stand in the console's command row.)
@@ -393,7 +393,7 @@ func run() -> void:
 		"the leader on Assist, the buffer after the health, each with its key as a hint: %s / %s" % [target.assist.text, target.buffer.text])
 	var fight_at: Rect2 = hud.fight_row.get_global_rect()
 	check(target.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5 and fight_at.encloses(target.get_global_rect())
-		and hud.bars.get_global_rect().encloses(fight_at) and not hud.corner.visible
+		and hud.bars.get_global_rect().encloses(fight_at)
 		and not fight_at.intersects(stats.get_global_rect()) and not fight_at.intersects(hud.effects.get_global_rect())
 		and not fight_at.intersects(hud.mode_row.get_global_rect()) and not fight_at.intersects(hud.system.get_global_rect()),
 		"the longer line still stands over the cells, inside the band, clear of the lower right: %s" % target.get_global_rect())
@@ -410,9 +410,9 @@ func run() -> void:
 	var narrow: Rect2 = hud.fight_row.get_rect()
 	print("at 1280: fight row %s (skills %.0f, line %.0f, spells %.0f) in a band of %.0f, left corner to %.0f, right corner from %.0f" % [narrow,
 		hud.skill_buttons.size.x, target.size.x, hud.spell_buttons.size.x, hud.bars.size.x, hud.left_row.get_rect().end.x if hud.left_row.visible else 0.0,
-		hud.corner.position.x if hud.corner.visible else hud.bars.size.x])
+		hud.bars.size.x])
 	check(narrow.position.x >= (hud.left_row.get_rect().end.x if hud.left_row.visible else 0.0) and narrow.end.x <= hud.bars.size.x + 0.5
-		and narrow.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5 and not hud.corner.visible
+		and narrow.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5
 		and hud.cell_row.vertical == (ActionButtons.CELL_SIZE * 12.0 + ActionButtons.CELL_GAP * 11.0 > hud.bars.size.x)
 		and not hud.fight_row.get_global_rect().intersects(hud.effects.get_global_rect()) and not hud.fight_row.get_global_rect().intersects(hud.stats.get_global_rect())
 		and not hud.fight_row.get_global_rect().intersects(console.get_rect()),

@@ -188,15 +188,14 @@ func run() -> void:
 	answer = tool_run(["bake-input", "--out=" + out_path])[0]
 	check(answer["code"] == FoundTool.DONE, "bake-input --out writes the bake's list: %s %s" % [answer["out"], answer["err"]])
 	var rooms_file: Variant = read_json(out_path)
-	# The realised miniature rooms' rects since height step 1 (9c4ecbb4b), for the bake to stamp their floors; a
-	# miniature's land rooms since FEAT.118 P1 (89e0167a3), for the planes stage to lay them as natural rooms. A space's level since FIX.366.
-	var bake_keys: Array = ["aloft", "held", "land_rooms", "levels", "map", "paths", "positions", "realised", "rects", "rooms", "schema", "spaces"]
-	var file_keys: Array = (rooms_file as Dictionary).keys() if rooms_file is Dictionary else []
-	file_keys.sort()
-	check(file_keys == bake_keys and (rooms_file["spaces"] as Dictionary).size() > 0
+	# Its shape is data/schemas/bake_answer.json's, the one definition BakeAnswer.of() writes and bake/spaces.py reads
+	# (BakeAnswer.schema_problems()), never a list of keys kept here.
+	var shape: Array[String] = ["not a dictionary"]
+	if rooms_file is Dictionary:
+		shape = BakeAnswer.schema_problems(rooms_file)
+	check(shape.is_empty() and (rooms_file["spaces"] as Dictionary).size() > 0
 		and rooms_file.get("paths") is Dictionary and rooms_file.get("realised") is Dictionary,
-		"in the shape spaces.gd rooms writes: schema, map, rooms, held, spaces, positions, rects; the realised rooms' rects, the land rooms; and the paths (P5): %s"
-		% [file_keys])
+		"in the shape data/schemas/bake_answer.json says, with spaces, paths and the realised rooms: %s" % [shape])
 	check((FoundLayer.read(found_path, errors).get("bake", {}) as Dictionary).is_empty(), "--out leaves found.json alone: %s" % [
 		str(FoundLayer.read(found_path, errors).get("bake", {})).left(200)])
 	answer = tool_run(["bake-input"])[0]

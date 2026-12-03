@@ -111,8 +111,9 @@ class Flat(unittest.TestCase):
 
 
 class KnobSide(unittest.TestCase):
-    """FIX.548, 106051 W (re-picture 2026-12-02): a way the game draws as the small closed rock (unlaid, any reason but the water's) lays
-    no side pieces on its own face, as a laid mouth's (side_small.under_mouth()): the side's green bank stood along the line under the rock."""
+    """FIX.548, 106051 W (re-picture 2026-12-02): a way the game draws as the rock with its hole (the bake's word, mouth_seats.json `drawn`:
+    knob, free_rock, water_rock; fact wayin.drawn) lays no side pieces on its own face, as a laid mouth's (side_small.under_mouth()): the
+    side's green bank stood along the line under the rock. A pocket, a waterfall's opening, a model or none lays them as before."""
 
     def test_a_closed_rocks_own_face_lays_no_side_pieces(self):
         import json
@@ -120,13 +121,14 @@ class KnobSide(unittest.TestCase):
         from bake import side_small
         with tempfile.TemporaryDirectory() as tmp:
             with open(os.path.join(tmp, ml.SEATS), "w") as handle:
-                json.dump({"unlaid": {"100:north": mr.ALONE, "101:west": ml.UNLAID["tear"], "102:east": ml.UNLAID["water"],
-                                      "103:south": ml.UNLAID["under"]}}, handle)
+                json.dump({"drawn": {"100:north": {"drawn": "knob"}, "101:west": {"drawn": "free_rock"}, "102:east": {"drawn": "water_rock"},
+                                     "103:south": {"drawn": "pocket"}, "104:north": {"drawn": "fall_opening"},
+                                     "105:west": {"drawn": "none", "why": "under water"}}}, handle)
             knobs = side_small.mouth_knobs_of(tmp)
-        self.assertEqual(knobs, {("100", "n"), ("101", "w")}, "the water's ways draw no rock on the land: their sides as before")
+        self.assertEqual(knobs, {("100", "n"), ("101", "w"), ("102", "e")}, "only the rock's ways: the others' sides as before")
         self.assertTrue(side_small.under_mouth({"kind": "drawn", "key": "100:north|"}, {}, None, 0, 0, knobs))
         self.assertTrue(side_small.under_mouth({"kind": "opening", "key": "101:west|"}, {}, None, 0, 0, knobs))
-        self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "102:east|"}, {}, None, 0, 0, knobs))
+        self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "104:north|"}, {}, None, 0, 0, knobs))
         self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "100:east|"}, {}, None, 0, 0, knobs), "another side of the room")
         self.assertFalse(side_small.under_mouth({"kind": "closed", "a": "100", "b": "7"}, {}, ((0, 0), (16, 0)), 0, 0, knobs),
                          "a closed side has no footprint of the rock to lie in")
