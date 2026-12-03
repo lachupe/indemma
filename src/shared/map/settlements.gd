@@ -306,39 +306,10 @@ static func hut_model(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array
 		return path if ResourceLoader.exists(path) else ""
 	return ""
 
-## The building model a room is drawn as, "" for none: a hand's `house_model` (a res:// .glb that exists), else its people's house
-## (hut_model()). MapRoof.named_house_model() stands it over the building's rooms; the edge bake's `models` (EdgeTable.building_models())
-## tells the side bake the model is the room's walls (bake/side_small.py model_rooms(): no wall or course of its own).
 ## Whether one of `rooms` says its house_model is its own interior (`house_inside`, ADR 0093: Durin's Tower 38004, drawn inside the
 ## tower seen from the summit): the model stays up while the body is inside, as the room's walls, faded only where it covers the body.
 static func house_inside(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
 	return overlay != null and rooms.any(func(id: Variant) -> bool: return bool(overlay.resolve(catalogue, str(id)).get("house_inside", false)))
-
-static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
-	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
-		return ""
-	var said: Dictionary = overlay.resolve(catalogue, room)
-	var path: String = str(said.get("house_model", ""))
-	if not path.is_empty() and ResourceLoader.exists(path):
-		return path
-	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
-	if not in_place.is_empty():
-		return in_place_model(catalogue, overlay, room, in_place)
-	var one: Array[String] = [room]
-	return hut_model(catalogue, overlay, one)
-
-## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
-## (DoorLook.in_place_model()) for the words and region of all its rooms (in_place_rooms()), seeded by the building's `with`, so every
-## room of it, the game's MapRoof and the bake's pads (settle house_floors, EdgeTable.building_models()) take the same file.
-static func in_place_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, said: Dictionary) -> String:
-	var rooms: Array[String] = in_place_rooms(catalogue, overlay, room, str(said.get("with", "")))
-	var names: PackedStringArray = []
-	var words: PackedStringArray = []
-	for id: String in rooms:
-		names.append(str(catalogue.field(id, "name", "")))
-		words.append(str(catalogue.field(id, "description", "")))
-	return DoorLook.in_place_model(str(said.get("icon", "")), region_around(catalogue, overlay, rooms), " ".join(names), " ".join(words),
-		str(said.get("with", "")))
 
 ## The rooms of the building drawn in place that `room` is part of: it and every room a way joins to it whose `house_in_place` names the
 ## same building (`with`), sorted. Two buildings side by side stay two.

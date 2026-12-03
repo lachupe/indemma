@@ -1651,7 +1651,7 @@
    "id": "building.in_place_model",
    "sees": "the model a building drawn where it stands takes (its rooms under one model)",
    "stage": "6 game",
-   "owner": "src/shared/map/settlements.gd:building_model",
+   "owner": "src/shared/rooms/door_look.gd:building_model",
    "record": "data/overlays/layout_hand.json#rooms.house_in_place",
    "readers": [
     "src/runtime/rooms/map_roof.gd",

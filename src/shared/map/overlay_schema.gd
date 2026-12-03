@@ -385,7 +385,7 @@ const FIELDS: Dictionary = {
 	# land (GroundWays.end_of()). true, or {"origin", "evidence"}; false or null for none. Read from a room's own entry only.
 	"built_floor": "built_floor",
 	"house_model": "house_model", "house_inside": "flag", "no_exits": "no_exits",   # house_inside: ADR 0093; no_exits: MAPEDIT.888, a wrong way
-	# The room is part of a building drawn where it stands, its model the one chooser's (FIX.797 step 3b, Settlements.building_model()):
+	# The room is part of a building drawn where it stands, its model the one chooser's (FIX.797 step 3b, DoorLook.building_model()):
 	# {"icon": house | hut | tower | chapel, "with": the overlay key of the building's first room}. The rooms of one building share
 	# `with`, which seeds the pick. tools/house_waves.py writes it for the waves' in-place rows; a hand's `house_model` wins over it.
 	"house_in_place": "house_in_place",

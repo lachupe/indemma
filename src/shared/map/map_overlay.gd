@@ -1004,7 +1004,11 @@ static func names_in(values: Array) -> Array[String]:
 ## there is a flat surface, but the surface is actually the same as it otherwise would be in this area"): the bake levels a pad under the
 ## model's drawn footprint (bake/house_pads.py) and the land draws it, no plate or turf apron of the house's own. LayoutPipeline hands it to
 ## the catalogue (MapCatalogue.house_floors) as it does the open skies.
-## A building drawn in place (a room's `house_in_place`, FIX.797 step 3b) is here with the one chooser's model (Settlements.building_model()).
+## A building drawn in place (a room's `house_in_place`, FIX.797 step 3b) is here as IN_PLACE, no path: the one chooser that picks its
+## model is the rooms layer's (DoorLook.building_model()), which this layer may not name; bake_facts.gd asks it for the file.
+## house_models()' value for a building drawn in place: its model is chosen a layer above.
+const IN_PLACE: String = "in_place"
+
 func house_models(catalogue: MapCatalogue) -> Dictionary:
 	var result: Dictionary = {}
 	var rooms: Dictionary = data.get("rooms", {})
@@ -1016,9 +1020,7 @@ func house_models(catalogue: MapCatalogue) -> Dictionary:
 		if path is String and (path as String).begins_with("res://") and ResourceLoader.exists(path as String):
 			result[str(id)] = path
 		elif (entry as Dictionary).has("house_in_place") and catalogue != null and catalogue.rooms.has(str(id)):
-			var chosen: String = Settlements.building_model(catalogue, self, str(id))
-			if not chosen.is_empty():
-				result[str(id)] = chosen
+			result[str(id)] = IN_PLACE   # its file is the one chooser's, a layer above (DoorLook.building_model(), read by bake_facts.gd)
 	return result
 
 ## The rooms whose own entry, every layer merged, states the open sky (`sky` "open"), by map id: what PlaceFloor reads through

@@ -947,7 +947,7 @@ static func house_look(region: String, said: String) -> String:
 		return "elven_house"
 	return "cabin"
 
-## The model a building drawn where it stands takes (a room's hand `house_in_place`, FIX.797 step 3b; Settlements.building_model()): the
+## The model a building drawn where it stands takes (a room's hand `house_in_place`, FIX.797 step 3b; building_model()): the
 ## look its words give it as a way in would take (entrance_model() of `icon`, else house_look(): it is a building by the hand's word), and
 ## of that look's installed pieces (pieces_of()) the one `seed` hashes to (the building's least room id: every room of it the same). ""
 ## where its words make it no building. The one chooser: tools/house_waves.py picks no model any more.
@@ -1180,3 +1180,34 @@ static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> D
 		if to in (entry.get("outgoing", []) as Array):
 			return entry
 	return {}
+
+## The building model a room is drawn as, "" for none (FIX.797 step 3b moved it here from Settlements: the one chooser is this layer's,
+## and the map layer may not name it): a hand's `house_model` (a res:// .glb that exists), else, for a building drawn in place (its
+## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). MapRoof.named_house_model()
+## stands it over the building's rooms; EdgeTable.building_models() tells the side bake the model is the room's walls; bake_facts.gd
+## gives the bake's pads the in-place rooms' file (MapOverlay.house_models() names them with no path).
+static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
+	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
+		return ""
+	var said: Dictionary = overlay.resolve(catalogue, room)
+	var path: String = str(said.get("house_model", ""))
+	if not path.is_empty() and ResourceLoader.exists(path):
+		return path
+	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
+	if not in_place.is_empty():
+		return building_in_place(catalogue, overlay, room, in_place)
+	var one: Array[String] = [room]
+	return Settlements.hut_model(catalogue, overlay, one)
+
+## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
+## (in_place_model()) for the words and region of all its rooms (Settlements.in_place_rooms()), seeded by the building's `with`, so every
+## room of it, the game's MapRoof and the bake's pads (settle house_floors, EdgeTable.building_models()) take the same file.
+static func building_in_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String, said: Dictionary) -> String:
+	var rooms: Array[String] = Settlements.in_place_rooms(catalogue, overlay, room, str(said.get("with", "")))
+	var names: PackedStringArray = []
+	var words: PackedStringArray = []
+	for id: String in rooms:
+		names.append(str(catalogue.field(id, "name", "")))
+		words.append(str(catalogue.field(id, "description", "")))
+	return in_place_model(str(said.get("icon", "")), Settlements.region_around(catalogue, overlay, rooms), " ".join(names), " ".join(words),
+		str(said.get("with", "")))

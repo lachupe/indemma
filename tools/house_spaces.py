@@ -188,7 +188,7 @@ IN_PLACE_ICON = {"tower": "tower", "temple": "chapel", "crypt": "chapel", "hut":
 def in_place_flag(row, key_of):
     """The `house_in_place` a room of an `in place` row takes (FIX.797 step 3b, OverlaySchema): what the building is read as (`icon`, by the row's
     kind: IN_PLACE_ICON, else a house) and which building it is (`with`: the overlay key of its first room). Never a model: the game's one chooser
-    picks it (Settlements.building_model(), DoorLook.in_place_model()). None where the first room has no key."""
+    picks it (DoorLook.building_model(), DoorLook.in_place_model()). None where the first room has no key."""
     first = min(row["rooms"], key=int)
     return {"icon": IN_PLACE_ICON.get(row.get("kind", ""), "house"), "with": key_of[first]} if first in key_of else None
 
