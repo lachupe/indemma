@@ -37,6 +37,8 @@ class Chain(unittest.TestCase):
         self.assertEqual(folk.decide([("site", "hobbit")], "bree")[0], "mannish")
         self.assertEqual(folk.decide([("site", "hobbit")], "shire")[0], "hobbit")
         self.assertEqual(folk.decide([("hand", "hobbit")], "bree")[0], "hobbit")
+        self.assertEqual(folk.decide([("room reading", "mannish")], "shire")[0], "hobbit", "the Shire's dwellings are its own")
+        self.assertEqual(folk.decide([("hand", "dwarven")], "shire")[0], "dwarven", "the hand says otherwise")
 
     def test_distinct_people_keep_their_word_and_size_as_their_row(self):
         for word, sized in (("silvan", "elven"), ("rohan", "mannish"), ("beorning", "mannish")):

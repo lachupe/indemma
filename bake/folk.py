@@ -67,7 +67,7 @@ def cave_of(folk, doc=None):
 # site as the hand set it (instances_hand.json through sites.json `by: hand`), then as the reading set it (`by: reading`), the smallest
 # place first where places nest > place_culture's spread (place_culture.json) > the site's rule pass > the room's area's people, else its region's
 # (regions.json) > "". "natural" (a lair, a cave nobody built) ends the chain at "". ADR 0126: a hobbit's room outside the Shire is drawn as
-# Men's unless the hand says so.
+# Men's unless the hand says so, and a room of the Shire is the hobbits' (the user, 2026-11-01) unless the hand says so.
 
 PEOPLE_FILE = "people.json"
 ## The sites whose culture is their builders' (instance_rules BUILDING and WALLED, the mine and the hall dug by a people, a tree's house):
@@ -98,6 +98,10 @@ def decide(said, region="", doc=None):
             continue
         if people == "hobbit" and region not in SHIRE and source not in ("hand", "site hand"):
             return "mannish", source
+        # the Shire's dwellings are its own, whoever the words say built them (the user, 2026-11-01: never a Man's cottage in the Shire's
+        # fields); only the hand says otherwise
+        if region in SHIRE and people != "hobbit" and source not in ("hand", "site hand"):
+            return "hobbit", source
         return people, source
     return "", ""
 

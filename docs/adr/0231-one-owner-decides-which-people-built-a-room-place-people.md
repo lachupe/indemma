@@ -23,7 +23,7 @@ comes from the site readings (sites.json), which the found layer runs too early 
    site as the hand set it, then as the reading set it (the smallest place first where places nest) > place_culture's spread > the
    site's rule pass > the room's area's people, else its region's > "". Only a built site (a house, a hall, a town, a fort, a mine...)
    speaks for its rooms: a camp's, a cave's, a barrow's or a lair's culture names who is there now, not who built the rooms (Weathertop).
-   "natural" ends the chain at "": a lair has no builders. ADR 0126 stays one line of it: a hobbit's room outside the Shire is Men's
+   "natural" ends the chain at "": a lair has no builders. ADR 0126 stays one line of it, both ways: a room of the Shire is the hobbits' (the user, 2026-11-01: never a Man's cottage in the Shire's fields) and a hobbit's room outside the Shire is Men's
    unless the hand says so.
 3. The people word is a row of `data/folk_sizes.json` and stays distinct: silvan, rohan, beorning, ent are rows of their own, for the
    looks they will get; a row with no sizes states `size_as` (silvan elven, rohan and beorning mannish, ent troll), which door and storey
