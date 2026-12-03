@@ -1636,7 +1636,7 @@
    "guards": [
     "tests/test_props_bake.py"
    ],
-   "drawn_check": "tests/props_smoke.gd (check_on_on_map(): every thing with `on` and an on_top form stands within its host's top at its height, hanging nothing, read from the drawn nodes)",
+   "drawn_check": "tests/props_on_checks.gd run by tests/props_smoke.gd (on_map(): every thing with `on` and an on_top form stands within its host's top at its height, hanging nothing, read from the drawn nodes)",
    "ticket": "FIX.786",
    "state": "open"
   }
