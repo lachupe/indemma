@@ -79,6 +79,9 @@ var tabs := TabBar.new()
 var sale_pane := VBoxContainer.new()
 var stock := table(STOCK_COLUMNS)
 var long_note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+## The short line in the stock's place while no row shows (guide 8.8, ActionReceipt.show_empty()): asking, nothing
+## listed, nothing for sale, nothing matching.
+var empty_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 ## The picked row's details pane (SH3): what the keeper last said when showing it, and Ask to see.
 var show_box := VBoxContainer.new()
 var show_pane := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
@@ -165,6 +168,8 @@ var narrowed: bool = false
 func _init() -> void:
 	super()
 	name = "ShopWindow"
+	# The head is never empty: "Shop" until a keeper is named (open_for()).
+	title.text = "Shop"
 	# A workspace that folds its details pane under the stock where it is narrow (guide 8.5), so it may narrow below
 	# the class's least beside the room panel.
 	WindowPlace.fit(self, &"workspace", true)
@@ -236,6 +241,9 @@ func _init() -> void:
 		if not buy_button.disabled:
 			buy_chosen())
 	stock_column.add_child(stock)
+	empty_line.name = "EmptyLine"
+	empty_line.visible = false
+	stock_column.add_child(empty_line)
 	long_note.visible = false
 	stock_column.add_child(long_note)
 	show_box.name = "Details"
@@ -330,6 +338,8 @@ func _init() -> void:
 		foot.add_child(part)
 		foot.move_child(part, buy_button.get_index())
 	foot.move_child(buy_button, foot.get_child_count() - 1)
+	# The purse's slot shows from the start: a dash until the purse is known (SH5).
+	update_purse()
 	show_tab_buttons()
 
 ## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()); its width is its class's
@@ -402,6 +412,12 @@ static func _prefixed(prefix: String, words_list: PackedStringArray) -> PackedSt
 	return result
 
 # -- Opening -------------------------------------------------------------------------------------
+
+## Shown by any path (open_for() or a plain show()): the head, the purse and the foot as they stand, the stock or its
+## empty-state line (TradeWindow.on_shown()).
+func on_shown() -> void:
+	refresh()
+	say_support()
 
 func open_for(who: String, shop_trade: String = "", shop_mends: bool = false) -> void:
 	keeper = who
@@ -545,15 +561,26 @@ func rebuild_stock() -> void:
 	show_details()
 	fit_price_columns()
 	var answer: Dictionary = state.lists.get(query, {}) if state != null else {}
+	ActionReceipt.show_empty(stock, empty_line, stock.get_root().get_child_count() == 0, empty_words(answer))
 	long_note.visible = not answer.is_empty() and not bool(answer.get("complete", true))
 	long_note.text = "MUME's list was long and is not all here: narrow it with a chip"
-	if answer.is_empty() and state != null and state.lists.is_empty():
-		long_note.visible = true
-		long_note.text = "Asking the keeper…"
-	elif not query.is_empty() and not long_note.visible:
+	if not query.is_empty() and not long_note.visible:
 		long_note.visible = true
 		long_note.text = "The keeper's list for \"%s\" · All lists everything" % query
 	update_buttons()
+
+## Why the stock shows no row, naming the way out (guide 8.8).
+func empty_words(answer: Dictionary) -> String:
+	if answer.is_empty():
+		if state != null and state.supported and (state.lists.is_empty() or pending()):
+			return "Asking the keeper…"
+		return "Nothing listed yet · type what you want and press Enter to ask the keeper"
+	var typed: String = narrow.text.strip_edges()
+	if not typed.is_empty():
+		return "Nothing listed matches \"%s\" · Enter asks the keeper" % typed
+	if not query.is_empty():
+		return "The keeper has nothing for \"%s\" · All lists everything" % query
+	return "The keeper has nothing for sale"
 
 ## Each coin column as wide as its widest figure plus its coin (SH1), from the prices listed.
 func fit_price_columns() -> void:
@@ -1115,7 +1142,6 @@ func purse_copper() -> int:
 func update_buttons() -> void:
 	var open_shop: bool = state == null or not state.closed
 	# Ask to see is MMapper's shop.show where it runs it, else a quiet `show <number>` read of this client's own.
-	show_button.visible = state == null or state.supported
 	show_button.disabled = chosen.is_empty() or state == null or not (state.offers("shop.show") or feature != null) or pending()
 	enable(buy_button, "shop.buy", not chosen.is_empty() and open_shop)
 	var many: int = int(count.value) if int(chosen.get("piece", -1)) < 0 else 1
@@ -1131,7 +1157,7 @@ func update_buttons() -> void:
 	for target: String in yours_controls:
 		var controls: Dictionary = yours_controls[target]
 		if controls.has("tick"):
-			(controls["tick"] as CheckBox).visible = state == null or state.supported
+			(controls["tick"] as CheckBox).disabled = state != null and not state.supported
 	var to_sell: Array = rows_to_sell()
 	enable(sell_ticked, "shop.sell", not to_sell.is_empty() and open_shop)
 	enable(offer_button, "shop.value", not yours_picked.is_empty() and open_shop)
@@ -1148,8 +1174,8 @@ func update_buttons() -> void:
 	ask_button.disabled = state != null and not state.offers("shop.list")
 	mend_confirm_yes.disabled = state != null and (state.closed or not state.offers("shop." + str(_pending_repair.get("verb", "mend"))))
 	for chip: Button in _chip_buttons:
-		chip.visible = state == null or state.supported
 		chip.disabled = state != null and not state.offers("shop.list")
+		chip.tooltip_text = NO_TRADE if state != null and not state.supported else ""
 	show_tab_buttons()
 
 ## Each tab's own buttons in the foot, the others hidden; a confirmation in place of its tab's buttons (guide 8.6).
@@ -1157,17 +1183,17 @@ func show_tab_buttons() -> void:
 	var sale: bool = tab == "sale"
 	var yours: bool = tab == "yours" and not confirm.visible
 	var mend: bool = tab == "mend" and not mend_confirm.visible
-	buy_button.visible = buy_button.visible and sale
-	count.visible = buy_button.visible
-	buy_total.visible = buy_button.visible and not buy_total.text.is_empty()
+	# A tab's buttons always stand in its foot (off, with the reason, while they cannot ask: TradeWindow.enable()).
+	buy_button.visible = sale
+	count.visible = sale
+	buy_total.visible = sale and not buy_total.text.is_empty()
 	confirm.visible = confirm.visible and tab == "yours"
-	offer_button.visible = offer_button.visible and yours
-	sell_ticked.visible = sell_ticked.visible and yours
+	offer_button.visible = yours
+	sell_ticked.visible = yours
 	sell_quote.visible = sell_quote.visible and yours
 	mend_confirm.visible = mend_confirm.visible and tab == "mend"
-	mend_button.visible = mend_button.visible and mend
-	resize_button.visible = resize_button.visible and mend
-	var supported: bool = state == null or state.supported
-	ask_button.visible = supported and sale and not search_words(narrow.text).is_empty() and shown_rows().is_empty()
+	mend_button.visible = mend
+	resize_button.visible = mend
+	ask_button.visible = sale and not search_words(narrow.text).is_empty() and shown_rows().is_empty()
 	ask_button.text = "Ask the keeper for \"%s\"" % search_words(narrow.text) if ask_button.visible else "Ask the keeper"
 	narrow.editable = true

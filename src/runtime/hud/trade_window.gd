@@ -12,8 +12,12 @@ extends PanelContainer
 # MUME command itself, never runs steps and never answers a pager -- MMapper does. Nothing here
 # takes the keyboard (HudStyle.keep_keys_away) except the search fields, which must be typed in.
 #
-# The buttons that ask for something are hidden while MMapper does not say `trade` in its session
-# state, and one whose action MMapper refused as "unsupported" stays disabled (TradeState.offers()).
+# The buttons that ask for something stay in their place, disabled with the reason as their tooltip, while MMapper does
+# not say `trade` in its session state (guide 7.2 c: the window keeps its shape; the status line says why), and one whose
+# action MMapper refused as "unsupported" stays disabled (TradeState.offers()).
+#
+# A window is dressed whenever it shows (on_shown(), from NOTIFICATION_VISIBILITY_CHANGED), not only by its open
+# function: its head, its foot and its list's empty-state line are there in every state, however it was shown.
 
 signal closed
 
@@ -87,10 +91,24 @@ func bind(trade_state: TradeState) -> void:
 func update_buttons() -> void:
 	pass
 
-## Shows `button` while MMapper trades, enabled when `ok`, MMapper runs `action` and no request of this window is pending.
+## Why an asking control is off while MMapper does not trade (its tooltip, guide 7.2 c).
+const NO_TRADE: String = "MMapper does not trade yet"
+
+## Keeps `button` in its place, enabled when `ok`, MMapper runs `action` and no request of this window is pending; off
+## with the reason as its tooltip while MMapper does not trade.
 func enable(button: Button, action: String, ok: bool = true) -> void:
-	button.visible = state == null or state.supported
 	button.disabled = not ok or state == null or not state.offers(action) or pending()
+	button.tooltip_text = NO_TRADE if state != null and not state.supported else ""
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
+		on_shown()
+
+## Dresses the window each time it shows (a window shown without its open function too): the status line says why
+## nothing can be asked, the buttons follow the state. A window with a list rebuilds it here.
+func on_shown() -> void:
+	say_support()
+	update_buttons()
 
 ## A receipt beside the action `actions` name (FEAT.433): their requests report there, not on the status line.
 func add_receipt(actions: PackedStringArray, size: int = HudStyle.TINY_SIZE) -> ActionReceipt:

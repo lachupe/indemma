@@ -28,9 +28,11 @@ signal shadows_chosen(on: bool)
 signal lighting_chosen()
 
 const NOTE_RENDERER: String = "Applies on restart"
-const NOTE_AT_ONCE: String = "Applies at once"
+## No note for a row that applies at once (the 2026-12-03 picture verdict: "Applies at once" under five rows was noise):
+## every setting applies at once unless its note says when it does (SettingsWindow).
+const NOTE_AT_ONCE: String = ""
 const NOTE_PRESET: String = "Sets scale, frame cap, shadows, props, trees, land detail and sky clouds at once"
-const NOTE_SCALE: String = "Applies at once; lower is faster and softer"
+const NOTE_SCALE: String = "Lower is faster and softer"
 const NOTE_TEXTURES: String = "Sharper buildings and things; applies on restart"
 ## Character textures (FEAT.102): player-race bodies only; mobs stay at 1024 px, big ones 2048 at most.
 const NOTE_CHARACTERS: String = "Sharper player characters; applies on restart"
@@ -79,7 +81,7 @@ const NOTE_FINE_COMPATIBILITY: String = "This renderer draws the ground without 
 const NOTE_LAND: String = "Looks the same either way; Off is slower"
 const NOTE_LAND_COMPATIBILITY: String = "This renderer draws the ground live"
 ## The sky clouds row (FEAT.378): flat or volumetric, at once; Compatibility always flat.
-const NOTE_CLOUDS: String = "Volumetric clouds have depth and light; slower on weak graphics; applies at once"
+const NOTE_CLOUDS: String = "Volumetric clouds have depth and light; slower on weak graphics"
 const NOTE_CLOUDS_COMPATIBILITY: String = "This renderer always draws flat clouds"
 ## The technical tails, with the Developer menu on.
 const DEV_TEXTURES: String = "Meshy models; preview always High"

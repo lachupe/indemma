@@ -46,11 +46,13 @@ const DATA: String = "Data and logs"
 const TABS: PackedStringArray = [GRAPHICS, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
-const CONTROL_WIDTH: float = 200.0
+const CONTROL_WIDTH: float = 240.0
 const KEY_WIDTH: float = 64.0
-## The category rail's reserved width, and the least region width it stands in (else the selector) (FEAT.432).
-const RAIL_WIDTH: float = 180.0
-const RAIL_WINDOW: float = 820.0
+## The category rail's reserved width, and the least region width it stands in (else the selector) (FEAT.432): at
+## 1280 wide the region beside the room panel is about 750, and the rail stands there (the 2026-12-03 picture verdict:
+## the selector hid every category behind a click, where the old window showed them all as tabs).
+const RAIL_WIDTH: float = 144.0
+const RAIL_WINDOW: float = 640.0
 ## The window's size class (guide 8.2).
 const SIZE_CLASS: StringName = &"workspace"
 const REFRESH_SECONDS: float = 0.5
@@ -174,10 +176,10 @@ static func mark_on(button: Button) -> void:
 	button.toggled.connect(func(_on: bool) -> void: button.queue_redraw())
 
 ## One settings row (ST2): `words` left at SMALL, `control` right-aligned in the one control column (a drop-down fills
-## it), `key` at the far right in TINY dim (`keyed` keeps the key column where a page has keys), `note` under the words
+## it), `key` at the far right in TINY dim (its column kept on every row, keys or none), `note` under the words
 ## in TINY dim, hidden while empty. With no words the control stands in their place (an item's button). A tick's words
 ## switch it too. Every settings row is made here: the registry's, the Graphics page's and the Log and Transcript page's.
-static func row(words_shown: String, control: Control, note_shown: String = "", key_shown: String = "", keyed: bool = false) -> Row:
+static func row(words_shown: String, control: Control, note_shown: String = "", key_shown: String = "") -> Row:
 	var made := Row.new()
 	made.name = "Row" + (String(control.name) if control != null else "")
 	made.add_theme_constant_override("separation", 0)
@@ -220,7 +222,9 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	made.key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	made.key.custom_minimum_size.x = KEY_WIDTH
-	made.key.visible = keyed or not key_shown.is_empty()
+	# The key column is always kept, keys or none, so that the control column stands at one x on every page (the
+	# 2026-12-03 verdict: the controls jumped 72 px sideways between pages with keys and pages without).
+	made.key.visible = true
 	made.line.add_child(made.key)
 	made.extra.name = "More"
 	made.extra.add_theme_constant_override("h_separation", HudStyle.GAP)
@@ -391,11 +395,11 @@ func build(tab: String) -> void:
 				else:
 					start_group(box, entry.label)
 			MenuRegistry.Kind.CHECK, MenuRegistry.Kind.RADIO:
-				add_row(entry, row(entry.label, check_box(entry, false), "", key_of(entry), true))
+				add_row(entry, row(entry.label, check_box(entry, false), "", key_of(entry)))
 			MenuRegistry.Kind.SUBMENU:
 				group_row(entry)
 			MenuRegistry.Kind.ITEM:
-				add_row(entry, row("", button_of(entry), "", key_of(entry), true))
+				add_row(entry, row("", button_of(entry), "", key_of(entry)))
 	# A first group that nothing went into before the first heading is dropped.
 	if box.get_child_count() > 1 and (box.get_child(0) as VBoxContainer).get_child_count() == 0:
 		box.get_child(0).queue_free()
@@ -477,8 +481,9 @@ func group_row(group: MenuRegistry.Entry) -> void:
 		picker = OptionButton.new()
 		picker.name = group.label.replace(" ", "")
 		picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-		picker.fit_to_longest_item = false
-		picker.clip_text = true
+		# As wide as its longest choice, never cut (the verdict: "Charcoal, parchment and m"); the column's width
+		# holds the usual ones, so the column keeps its x.
+		picker.fit_to_longest_item = true
 		HudStyle.keep_keys_away(picker)
 		var ids: Array[StringName] = []
 		for entry: MenuRegistry.Entry in choices:
@@ -488,7 +493,7 @@ func group_row(group: MenuRegistry.Entry) -> void:
 		picker.item_selected.connect(func(index: int) -> void:
 			if not _filling and index >= 0 and index < ids.size():
 				run(ids[index]))
-	var made: Row = row(shown, picker, "", key_of(group), true)
+	var made: Row = row(shown, picker, "", key_of(group))
 	if picker == null:
 		made.set_enabled(false)
 	# A lone switch beside the choices ("Show", Small / Normal / Large) stands before them, in the control column.

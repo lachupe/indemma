@@ -89,7 +89,12 @@ func bind(trade_state: TradeState) -> void:
 
 func open() -> void:
 	reset_footer()
+	if visible:
+		on_shown()
 	visible = true
+
+## Shown by any path: the list or its empty-state line, Refresh in the head (TradeWindow.on_shown()).
+func on_shown() -> void:
 	rebuild()
 	say_support()
 

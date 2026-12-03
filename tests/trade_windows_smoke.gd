@@ -235,7 +235,7 @@ func bare_explorer() -> void:
 	feature.open_shop("Angdil")
 	check(feature.shop.visible, "the shop opens")
 	check(requests().is_empty(), "nothing is asked before MMapper says `trade`")
-	check(not feature.shop.buy_button.visible, "the Buy button is hidden while MMapper does not trade")
+	check(feature.shop.buy_button.visible and feature.shop.buy_button.disabled, "the Buy button keeps its place, off, while MMapper does not trade")
 	check(feature.shop.status.text.contains("does not trade"), "the status line says MMapper does not trade: %s" % feature.shop.status.text)
 	feature.close_all()
 	feed("MMapper.Session.State", {"role": "driving", "trade": 1, "viewer": "external"})
@@ -535,6 +535,13 @@ func bare_explorer() -> void:
 	finish()
 
 	# -- The trophies --
+	# The rule (the 2026-12-03 picture verdict): a list window shown by any path, with nothing listed, has its Refresh in
+	# the head and one empty-state line in the list's place, never a zero-row strip.
+	feature.trophies.show()
+	check(feature.trophies.empty_line.is_visible_in_tree() and not feature.trophies.empty_line.text.is_empty()
+		and not feature.trophies.list.visible and feature.trophies.refresh_button.get_parent() == feature.trophies.head_row
+		and feature.trophies.refresh_button.is_visible_in_tree(), "an empty list window: Refresh in its head, a line in its list's place")
+	feature.trophies.hide()
 	feature.open_trophies()
 	check(last_request().get("action") == "char.trophies", "the trophies are asked for once")
 	# FEAT.435: with nothing to show, a short line in place of the table, the search kept.
