@@ -62,7 +62,7 @@
 #   6. ledge courses (ledge_input.gd on that land) the ledges planned on it
 #   7. world bake (stage 2)                       the same inputs with the notch, ledges.json shipped, --from-stage fine_field on stage 1's
 #                                                 snapshot (FEAT.107: the ledges first count in fine_field)
-#   8. found land (bake/steps/found_tool.gd `land`)    the placement answers (each space's fit, the way spots) searched on the new land, into the
+#   8. found land (bake/steps/found_tool.gd `land`)    the placement answers (each space's fit) searched on the new land, into the
 #                                                 bake's folder as found_land.json (BAKE.16 step 1; also in a trial: it is a bake output)
 #   9. manifest again                             manifest.json with found_land.json among the outputs (the bake wrote it before the file existed)
 #  10. verify                                     the bake read back; fails where the ledges shipped are not those planned

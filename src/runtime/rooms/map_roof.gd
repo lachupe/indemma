@@ -496,7 +496,7 @@ func on_house_floor() -> bool:
 ## The door of a hand's house model stood over its rooms (build_turf_model(); MAPEDIT.1239, the user, 2026-11-26, at 11214: "this houses door
 ## does not reach on open command"): its leaf pieces hang as the door of the way it fronts, from the room outside (`door_side` [cell, side,
 ## that room], entrance()) into the house, as a house on its own pad does (HouseDoor.adopt(), BuildingFront.stand_front()); the door state
-## opens, shuts and swings them (RoomDoors.door_leaves()), and a secret way hands none until it is found (HouseDoor.leaves_of()).
+## opens, shuts and swings them (WayLid.door_leaves()), and a secret way hands none until it is found (HouseDoor.leaves_of()).
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
 	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return

@@ -45,7 +45,7 @@ func run() -> void:
 		return
 	var counts: Dictionary = {}
 	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
-	var sides: Variant = _sides(laid.catalogue, counts)
+	var sides: Variant = _sides(counts)
 	if sides == null:
 		quit(1)
 		return
@@ -68,9 +68,11 @@ func run() -> void:
 		(Time.get_ticks_msec() - started) / 1000.0])
 	quit(0)
 
-## The "sides" section (FIX.794 step 1): {"schema", "rows": {edge key: row}} of every way through a side, WaySides.rows() of the edge
-## table --edges names (BakeFolder's when not given); null, said, where there is none. `counts` gets the rows by kind ("side " first).
-static func _sides(catalogue: MapCatalogue, counts: Dictionary) -> Variant:
+## The "sides" section (FIX.794): {"schema", "rows": {edge key: row}} of every way through a side, as the edge step decided it (WaySides' rows()
+## in bake/steps/bake_edges.gd, edges.json.gz "sides") and carried here unchanged for the game (WayRecords.sides()); nothing is decided here.
+## The edge table --edges names (BakeFolder's when not given); null, said, where there is none or it has no sides. `counts` gets the rows by
+## kind ("side " first).
+static func _sides(counts: Dictionary) -> Variant:
 	var path: String = BakeLoad.argument("edges")
 	if path.is_empty():
 		path = BakeFolder.named("edges.json.gz")
@@ -80,14 +82,14 @@ static func _sides(catalogue: MapCatalogue, counts: Dictionary) -> Variant:
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	var table: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8() if path.ends_with(".gz") \
 			else bytes.get_string_from_utf8())
-	if not table is Dictionary or not (table as Dictionary).get("edges") is Array:
-		push_error("bake_ways: %s is no edge table" % path)
+	if not table is Dictionary or not (table as Dictionary).get("sides") is Dictionary:
+		push_error("bake_ways: %s has no sides section (an edge table older than FIX.793 S3: bake the edges again)" % path)
 		return null
-	var kinds: Dictionary = {}
-	var rows: Dictionary = WaySides.rows(catalogue, catalogue.layout, (table as Dictionary)["edges"], kinds)
-	for kind: Variant in kinds:
-		counts["side " + str(kind)] = kinds[kind]
-	return {"schema": WaySides.SCHEMA, "rows": rows}
+	var sides: Dictionary = (table as Dictionary)["sides"]
+	for row: Variant in (sides.get("rows", {}) as Dictionary).values():
+		var kind: String = "side " + str((row as Dictionary).get("kind", ""))
+		counts[kind] = int(counts.get(kind, 0)) + 1
+	return sides
 
 ## {room: {"up" | "down": record}} of every room with a way up or down: the ways its exits show, placed together as its view asks for
 ## them, and each other way it has (a hidden one, a space's entrance asked for alone) as a caller asking for it alone gets it.

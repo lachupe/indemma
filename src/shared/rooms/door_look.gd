@@ -7,7 +7,7 @@ extends RefCounted
 ## Every field has its `by`, what said it, for the room dossier and the census.
 ##
 ## The rules are the ones the game's builders once decided the leaf by from the room words, moved here for the bake (FEAT.217); the
-## game hangs only what this record says (RoomDoors.build_doorway(), GrowthDoorway, CaveMouth.leaf_of(), RoomArches, RoomExits read it).
+## game hangs only what this record says (RoomDoors.build_doorway(), GrowthDoorway, DressedMouth.leaf_of(), RoomArches, RoomExits read it).
 ## A face with no baked leaf is a bake error (FIX.448), never a guess from the words.
 ##
 ## The facts (EdgeWays.look_facts()):
@@ -239,8 +239,27 @@ static func leaf_of(facts: Dictionary, by: Dictionary) -> Dictionary:
 		"barred":
 			by["leaf"] = "a door of bars (look barred)"
 			return {"leaf": "iron_gate"}
-	by["leaf"] = "no kit wall, nothing natural: a plain plank door between posts (RoomDoors.build_box_doorway())"
+	by["leaf"] = "no kit wall, nothing natural: a plain plank door between posts (WayObject.leaf_node())"
 	return {"leaf": "plank"}
+
+## The areas whose inlaid doors carry the picture (pictured()): the West-gate's design is Moria's own.
+const PICTURE_AREAS: Array[String] = ["moria"]
+
+## Whether the inlaid door on room `id`'s side `direction` carries the picture: only where the room or the room the door leads to lies in
+## one of PICTURE_AREAS (the West-gate, 14967 east into Moria). Anywhere else the face is the plain door in the rock, a "rockdoor" (FIX.526,
+## the user, 2026-11-15, of Rocky Deadend 113001 in the Tower Hills: "the stone with moria gate entrance should not be used everywhere").
+## The one rule: InlayDoor and the way's row (WaySides) ask it.
+static func pictured(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if catalogue == null or not catalogue.rooms.has(id):
+		return false
+	var rooms: Array = [id]
+	rooms.append_array((catalogue.exits_of(id).get(direction, {}) as Dictionary).get("outgoing", []))
+	for room: Variant in rooms:
+		var area: String = str(catalogue.field(str(room), "area", "")).to_lower()
+		for named: String in PICTURE_AREAS:
+			if area.contains(named):
+				return true
+	return false
 
 ## The leaf in a kit wall's doorway arch (RoomDoors.hang_arch_leaf()): a plug boulder of a vast place, cut branches, a clump of growth
 ## or a boulder, bars, nothing where the kit hangs none, the kit's own leaf (or pair) by the name, the wall look's gate, else the dungeon
@@ -1003,7 +1022,7 @@ static func path_of_piece(piece: String) -> String:
 static func _said(list: String, text: String) -> bool:
 	return WordLists.rx(list).search(text) != null
 
-## The leaf that shuts a way into a place (CaveMouth.leaf_of()): "" no door, a metal "iron", wood "timber", growth "roots", a slab, a
+## The leaf that shuts a way into a place (DressedMouth.leaf_of()): "" no door, a metal "iron", wood "timber", growth "roots", a slab, a
 ## rock, a stone, a wall or no name "stone".
 static func portal_leaf(door: bool, named: String, family: String) -> String:
 	if not door:

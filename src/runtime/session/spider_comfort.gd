@@ -11,7 +11,7 @@ extends RefCounted
 #   - which mob is a spider is the mob database's word, its race "spider" (data/mobs/mobs.json, each with the source of
 #     its race), never a reading of the name here (is_spider()); players are never swapped;
 #   - the webs are vines: a cobweb prop and the dark woods' webs between the trunks (TerrainDressing.hang_webs()), and a
-#     web across a way is a plain veil of mist (RoomDoors.web_material()); cocoons hanging are vines, cocoons and
+#     web across a way is a plain veil of mist (WayObject.web_material()); cocoons hanging are vines, cocoons and
 #     egg-sacs on the floor a low patch of mist (RoomObjectView).
 # Every word stays MUME's: names, room lines, the Log, the Transcript and the details dialog are not touched, so the
 # game is never misread.

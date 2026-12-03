@@ -39,7 +39,7 @@ const OWN_COLOUR := Color.WHITE
 ##   leaf         the door hung in its doorway: "base" the dungeon kit's leaf, sized to `gate_clear`; "stone" the same
 ##                leaf in the grey of stone (a dwarven door is stone, whatever its name); "none" where the doorway
 ##                piece carries its own doors. A kit with no leaf that has a `gate_open` piece, the doorway standing
-##                open, shows that while the door is open and its `gate` while it is shut (RoomDoors.set_door_open())
+##                open, shows that while the door is open and its `gate` while it is shut (WayLid.set_door_open())
 ##   gate_clear   the clear opening of its doorway piece, where it is not the base's: half its width, the top of a leaf
 ##                in it, half its depth through the wall (CaveKit.clear_of())
 ##   beside_roof  the kit a face takes instead where the room across the wall is roofed: the carved elven wall is for
@@ -49,7 +49,7 @@ const OWN_COLOUR := Color.WHITE
 ##                its native W x H x D in metres as modelled, of one leaf, "pair": two leaves meeting in the middle
 ##                rather than one}. Modelled as the right-hand leaf seen from the room: shut, its hinge edge at +X, its
 ##                free (meeting) edge at -X, its foot at y = 0; a pair's left leaf is the same model mirrored. Hung
-##                stretched to fill the doorway's opening as measured (RoomDoors.hang_own_leaf(), shut_clear(), FIX.261),
+##                stretched to fill the doorway's opening as measured (WayLid.hang_own_leaf(), shut_clear(), FIX.261),
 ##                as a pair where one leaf would be far out of shape. A kit that gives one hangs it (hangs_leaf()) in its own
 ##                colours, whatever `leaf` says. A kit without one hangs the base's shared leaf, stretched to the
 ##                opening (the fallback TODO A.13 removes). Made 2026-10-08: the dwarven slab of granite, flat-topped,
@@ -445,7 +445,7 @@ static func leaf_from(entry: Variant) -> Leaf:
 	return leaf
 
 ## `kit`'s own door leaf, or null where it has none and the base family's shared leaf is hung, stretched to the opening
-## (RoomDoors.hang_kit_leaf(); the fallback TODO A.13 removes once every kit has its own). `name` is the door's name as
+## (WayLid.hang_kit_leaf(); the fallback TODO A.13 removes once every kit has its own). `name` is the door's name as
 ## MUME gives it: the first of the kit's `named_leaves` one of whose `has` words it holds is that door's leaf (an
 ## entry with no file of its own is the kit's `own_leaf`: a stonedoor stays stone though "door" is in its name), and a
 ## door with no name, or none of the words, is the kit's `own_leaf`.

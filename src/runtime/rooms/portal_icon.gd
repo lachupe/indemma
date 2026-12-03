@@ -307,7 +307,7 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 		return true
 	if not place_model(NatureKit.path_of(piece), across, deep, tallest, aside, true, "Entrance"):
 		return false
-	earthen = CaveMouth.dress(self, record, piece) if look in CaveMouth.DRESSED else bool(NatureKit.entry_of(piece).get("earthen", false))
+	earthen = DressedMouth.dress(self, record, piece) if look in CaveMouth.DRESSED else bool(NatureKit.entry_of(piece).get("earthen", false))
 	set_meta(ENTRANCE_META, piece)
 	set_meta("entrance_look", look)
 	return true
@@ -714,7 +714,7 @@ func build_cave_mouth(across: float, deep: float, look: Dictionary, aside: float
 		var high: float = tall * float(entry[3])
 		var width: float = float(entry[4]) * across if float(entry[4]) > 0.0 else flank
 		var sx: float = width / NatureKit.width_of(piece)
-		var sy: float = minf(high / NatureKit.height_of(piece), sx * CaveMouth.TALLEST)
+		var sy: float = minf(high / NatureKit.height_of(piece), sx * DressedMouth.TALLEST)
 		var sz: float = minf(sx, deep * 0.5 / NatureKit.width_of(piece))
 		# The flanks stand beside the hole with their faces on the edge; the rest sit back from it.
 		var x: float = aside + float(entry[1]) * ((wide + width) * 0.5 - 0.3) if float(entry[4]) <= 0.0 else float(entry[1]) * across * 0.5
@@ -735,22 +735,21 @@ func build_cave_mouth(across: float, deep: float, look: Dictionary, aside: float
 ## everywhere, where we have a rock wall behind. West Moria gate is very similar"). ModelFooting.inset() builds it in place of
 ## the free-standing model where the land rises as a wall behind the way in, and moves it back so its front stands at the wall's
 ## foot: an opening recessed into the face (the dark of a shallow recess, nothing modelled behind it), a frame of rough rock
-## either side, broken slabs layered over the lintel, a worn threshold stone, and in the opening the way's own leaf
-## (inset_leaf()). Its front is z = 0, the opening's middle x = 0, its floor y = 0; it faces -Z, toward the room outside.
+## either side, broken slabs layered over the lintel, a worn threshold stone; no leaf (the way's leaf and a secret's cover are
+## WayObject's, in the side's window: MAPEDIT.1314). Its front is z = 0, the opening's middle x = 0, its floor y = 0; it faces -Z, toward the room outside.
 const INSET_WIDTH: float = 2.6
 const INSET_HEIGHT: float = 3.3
 ## How deep the recess goes into the wall behind its front (the dark), and how far the frame's rock stands out of it.
 const INSET_RECESS: float = 1.6
 const INSET_PROUD: float = 0.5
-## How far behind the front the dark of the recess begins: a leaf stands in front of it, between it and the frame.
+## How far behind the front the dark of the recess begins.
 const INSET_DARK: float = 0.6
-## The leaves an inset may hold: none (the dark), a curtain of hanging roots, a shut stone leaf, a rough timber leaf.
-const INSET_LEAVES: Array[String] = ["", "roots", "stone", "timber"]
+## A dressed model's leaves (DressedMouth.inset_leaf()): roots' bark, a timber leaf's wood.
 const ROOT_BARK := Color(0.36, 0.28, 0.20)
 const TIMBER_LEAF := Color(0.42, 0.33, 0.24)
 
-## Builds the inset way in (see INSET_WIDTH; `crawl`: CaveMouth.CRAWL_SIZE), clearing what was built before. `leaf` one of INSET_LEAVES; `lintel` the slabs over it. `frame`: the bake's frame model (CaveMouth.frame_of(); MouthFrame.build()), else the rough rock posts and slabs.
-func build_inset(look: Dictionary, leaf: String, lintel: bool = true, crawl: bool = false, frame: Dictionary = {}) -> void:
+## Builds the inset way in (see INSET_WIDTH; `crawl`: CaveMouth.CRAWL_SIZE), clearing what was built before. `lintel` the slabs over it. `frame`: the bake's frame model (CaveMouth.frame_of(); MouthFrame.build()), else the rough rock posts and slabs.
+func build_inset(look: Dictionary, lintel: bool = true, crawl: bool = false, frame: Dictionary = {}) -> void:
 	for piece: MeshInstance3D in pieces:
 		remove_child(piece)
 		piece.queue_free()
@@ -758,7 +757,7 @@ func build_inset(look: Dictionary, leaf: String, lintel: bool = true, crawl: boo
 	var rock: Color = (look.get("tint", Palette.COUNTRY) as Color) * Color(1.04, 1.03, 1.0)
 	var saturation: float = float(look.get("saturation", Palette.SATURATION))
 	var tone: Color = MouthFrame.tone_of(frame, lintel, catalogue_of(), overlay_of())
-	if not frame.is_empty() and MouthFrame.build(self, frame, tone, leaf):
+	if not frame.is_empty() and MouthFrame.build(self, frame, tone):
 		refresh_extent()
 		return
 	var wide: float = CaveMouth.CRAWL_SIZE.x if crawl else INSET_WIDTH
@@ -791,42 +790,7 @@ func build_inset(look: Dictionary, leaf: String, lintel: bool = true, crawl: boo
 	# The threshold: a worn flat stone at the floor, the ground running up to it.
 	add_piece(ShapeLibrary.make_box(Vector3(wide + 0.5, 0.18, 0.9)), Transform3D(Basis(Vector3.UP, 0.04), Vector3(0.0, 0.0, 0.1)),
 		plain_material(rock * Color(0.92, 0.91, 0.88)), "Threshold")
-	inset_leaf(leaf, wide, spring, rock)
 	refresh_extent()
-
-## The leaf in an inset's opening: a curtain of long roots hanging from the lintel (a growth door: "longroots"), a shut leaf of
-## stone (CaveKit's), a rough timber leaf of planks, or nothing (the dark).
-## `deeper`: how much farther behind the front than the plain frame's the leaf stands (a frame model's opening, MouthFrame.build()). `toned`: `rock` is the face's own colour (MouthFrame.tone_of()), which a stone leaf is drawn in, not a tint over the kit's pale stone.
-func inset_leaf(leaf: String, wide: float, spring: float, rock: Color, deeper: float = 0.0, toned: bool = false) -> void:
-	match leaf:
-		"roots":
-			var bark: Material = plain_material(ROOT_BARK)
-			# a curtain that shuts the opening: roots side by side across all of it, each hanging to the floor (the user, 2026-11-29:
-			# "door leafs smaller than the opening they hide")
-			var count: int = maxi(13, ceili(wide / 0.11))
-			for i: int in range(count):
-				var x: float = (float(i) / float(count - 1) - 0.5) * (wide - 0.1)
-				var top: float = spring + sqrt(maxf(wide * wide * 0.25 - x * x, 0.0)) - 0.05
-				var hang: float = top + 0.1
-				var thick: float = lerpf(0.10, 0.16, face_hash01(i * 13 + 1))
-				var root := ShapeLibrary.make_cylinder(thick * 0.5, thick, hang, 5)
-				var lean := Basis(Vector3.BACK, (face_hash01(i * 5 + 2) - 0.5) * 0.18) * Basis(Vector3.RIGHT, (face_hash01(i * 11) - 0.5) * 0.12)
-				add_piece(root, Transform3D(lean, Vector3(x, top - hang * 0.5, 0.3 + deeper + 0.15 * face_hash01(i * 3))), bark, "DoorLeaf")
-		"stone":
-			var door: Mesh = CaveKit.door_leaf()
-			if door != null:
-				var stone: ShaderMaterial = Palette.as_colour(door, 0, rock * Color(1.08, 1.08, 1.05), Palette.DETAIL_ROCK) if toned else Palette.shade(door.surface_get_material(0) as StandardMaterial3D, rock * Color(1.2, 1.2, 1.16), 0.0, 0.08)
-				add_piece(door, Transform3D(Basis(), Vector3(0.0, 0.0, INSET_DARK - 0.15 + deeper)) * CaveKit.leaf_fit(door, Vector2(wide, spring + wide * 0.5), 0.32),
-					stone, "DoorLeaf")
-		"timber":
-			var wood: Material = plain_material(TIMBER_LEAF)
-			var planks: int = 4
-			for i: int in range(planks):
-				var x: float = (float(i) + 0.5) / float(planks) * wide - wide * 0.5
-				var top: float = spring + sqrt(maxf(wide * wide * 0.25 - x * x, 0.0)) - 0.15
-				add_piece(ShapeLibrary.make_box(Vector3(wide / planks - 0.04, top, 0.14)), Transform3D(Basis(), Vector3(x, top * 0.5, INSET_DARK - 0.1 + deeper)), wood, "DoorLeaf")
-			for y: float in [0.8, spring * 0.9]:
-				add_piece(ShapeLibrary.make_box(Vector3(wide - 0.2, 0.16, 0.08)), Transform3D(Basis(), Vector3(0.0, y, INSET_DARK - 0.22 + deeper)), wood, "DoorLeaf")
 
 ## A hash of `n` in 0..1, the same from load to load (the roots' lengths and leans).
 static func face_hash01(n: int) -> float:

@@ -35,12 +35,12 @@ extends RefCounted
 #   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
 #                                   an added space turned down in data/overlays/layout_hand.json, any other change held in
 #                                   found.json so that the same proposal is not asked again (FoundReview.reject())
-#   land                            the placement answers (BAKE.16 step 1): each space's fit beside its anchor and the way spots a
-#                                   space entered up or down is seated by, searched on the baked land of the bake folder
+#   land                            the placement answers (BAKE.16 step 1): each space's fit beside its anchor (a way's spots are
+#                                   the way records', never stored here), searched on the baked land of the bake folder
 #                                   (BakeFolder.folder(): data/world, or the trial's MUME_WORLD_FINE) from found.json's spaces and
 #                                   moves, and written there as found_land.json (FoundLayer.land_file(), a bake OUTPUT of the world
 #                                   pack, read by MapOverlay.found_land). Checked on writing: the map laid out from the file is
-#                                   the search's, every fit and every way spot to the bit. bake/release.sh runs it once after
+#                                   the search's, every fit to the bit. bake/release.sh runs it once after
 #                                   the bake; found.json is never written by it.
 #   status                          found.json's header, and with --map whether it is fresh for that map, these rules
 #                                   and the shipped layers' statements; the entries of the last run still open
@@ -1101,7 +1101,7 @@ func land(map_path: String) -> Dictionary:
 	var searched: LayoutPipeline.LayoutResult = land_search(stored)
 	if not searched.error.is_empty():
 		return refusal("found land could not lay the map out on the land: " + searched.error)
-	var answers: Dictionary = FoundLayer.placements(searched.layout, searched.vertical, portable_id)
+	var answers: Dictionary = FoundLayer.placements(searched.layout, portable_id)
 	# Only the spaces found.json holds, as found.json's `placed` always did: a space only a hand's layer states is searched at load.
 	for id: Variant in answers.keys():
 		if not (stored.get("spaces", {}) as Dictionary).has(id):
@@ -1114,15 +1114,11 @@ func land(map_path: String) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(land_dir)
 	if FoundLayer.write_land(land_dir, file) != OK:
 		return refusal("Could not write " + land_dir.path_join(FoundLayer.LAND_FILE))
-	var fits: int = 0
-	for id: Variant in answers:
-		if str((answers[id] as Dictionary).get("by", "")) == "fit":
-			fits += 1
-	return {"code": DONE, "out": "found land: %d fits and %d way spots, searched on the land %s; every one read back from the stored form is the search's; %s (%.1f s)\n" % [
-		fits, answers.size() - fits, str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
+	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s (%.1f s)\n" % [
+		answers.size(), str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
 
-## The map laid out on the land from the file `file` (found_land.json as written): every fit answer and every way spot (to the
-## bit) must be the search's. The differences, "" lines none.
+## The map laid out on the land from the file `file` (found_land.json as written): every fit answer (to the bit) must be the
+## search's. The differences, "" lines none.
 func land_check(stored: Dictionary, searched: LayoutPipeline.LayoutResult, file: Dictionary) -> Array[String]:
 	var differences: Array[String] = []
 	var same := func(id: String) -> String: return id
@@ -1135,10 +1131,6 @@ func land_check(stored: Dictionary, searched: LayoutPipeline.LayoutResult, file:
 	if not fits.is_empty():
 		differences.append("the fit answers differ")
 		differences.append_array(fits)
-	var seats: Array[String] = differing_lines(FoundLayer.seats_text(stored_form.vertical), FoundLayer.seats_text(searched.vertical), 1)
-	if not seats.is_empty():
-		differences.append("the way spots differ")
-		differences.append_array(seats)
 	return differences
 
 # --- bake-input (landing 7) ---------------------------------------------------------------------------------------------

@@ -21,7 +21,8 @@
    "name": "The Boat House",
    "rooms": [
     "map:11230"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Boat_House.glb"
   },
   "space:house-11331": {
    "display": "instance",
@@ -41,7 +42,8 @@
    "name": "Inside a Cosy Hut",
    "rooms": [
     "map:11331"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
   },
   "space:an-old-mill": {
    "display": "instance",
@@ -57,7 +59,8 @@
      "claim": true
     }
    },
-   "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11344 An Old Mill is one model outside on a level pad at its main way's floor, its inside an instance (mill, 0.70 of a room)"
+   "evidence": "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): 11344 An Old Mill is one model outside on a level pad at its main way's floor, its inside an instance (mill, 0.70 of a room)",
+   "model": "res://assets/props/meshy-houses/Old_Mill.glb"
   },
   "space:house-11360": {
    "display": "instance",
@@ -77,7 +80,8 @@
    "name": "Inside a Small Cabin",
    "rooms": [
     "map:11360"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-11394": {
    "display": "instance",
@@ -97,7 +101,8 @@
    "name": "Inside a Small Farmhouse",
    "rooms": [
     "map:11394"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-11404": {
    "display": "instance",
@@ -117,7 +122,8 @@
    "name": "Inside the Barn",
    "rooms": [
     "map:11404"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-126": {
    "display": "instance",
@@ -137,7 +143,8 @@
    "name": "Inside a Hunter's Cabin",
    "rooms": [
     "map:126"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-438": {
    "display": "instance",
@@ -157,7 +164,8 @@
    "name": "Inside a Small Shack",
    "rooms": [
     "map:438"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:shepherdess-home": {
    "display": "instance",
@@ -178,7 +186,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 581 Shepherdess' Home is a Village_Timber outside on a level pad at its main way's floor (smaller), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:inside-the-old-lodge": {
    "display": "instance",
@@ -195,7 +204,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 825 Inside the Old Lodge is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-856": {
    "display": "instance",
@@ -215,7 +225,8 @@
    "name": "Inside the Barn",
    "rooms": [
     "map:856"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-878": {
    "display": "instance",
@@ -235,7 +246,8 @@
    "name": "A Dwarven Home",
    "rooms": [
     "map:878"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-973": {
    "display": "instance",
@@ -255,7 +267,8 @@
    "name": "A Small Hut",
    "rooms": [
     "map:973"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-1152": {
    "display": "instance",
@@ -275,7 +288,8 @@
    "name": "Shelter",
    "rooms": [
     "map:1152"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-1389": {
    "display": "instance",
@@ -295,7 +309,8 @@
    "name": "Hay Storage",
    "rooms": [
     "map:1389"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-1390": {
    "display": "instance",
@@ -315,7 +330,8 @@
    "name": "A Small Stable",
    "rooms": [
     "map:1390"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-1396": {
    "display": "instance",
@@ -335,7 +351,8 @@
    "name": "An Outhouse",
    "rooms": [
     "map:1396"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-1483": {
    "display": "instance",
@@ -355,7 +372,8 @@
    "name": "Elven Farm House",
    "rooms": [
     "map:1483"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-1983": {
    "display": "instance",
@@ -375,7 +393,8 @@
    "name": "In a Tree House",
    "rooms": [
     "map:1983"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Treehouse.glb"
   },
   "space:house-2044": {
    "display": "instance",
@@ -395,7 +414,8 @@
    "name": "A Hut",
    "rooms": [
     "map:2044"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-2069": {
    "display": "instance",
@@ -415,7 +435,8 @@
    "name": "A Crumbling House",
    "rooms": [
     "map:2069"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:in-a-hobbit-hole": {
    "display": "instance",
@@ -432,7 +453,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 2205 In a Hobbit Hole is a Hobbit_Two_Wing outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb"
   },
   "space:house-3304": {
    "display": "instance",
@@ -452,7 +474,8 @@
    "name": "The Pony Stall",
    "rooms": [
     "map:3304"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-4644": {
    "display": "instance",
@@ -472,7 +495,8 @@
    "name": "Blackened Hut",
    "rooms": [
     "map:4644"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-4750": {
    "display": "instance",
@@ -492,7 +516,8 @@
    "name": "Farmer's Hut",
    "rooms": [
     "map:4750"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-4975": {
    "display": "instance",
@@ -515,7 +540,8 @@
     "map:4975",
     "map:17988",
     "map:119718"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-5497": {
    "display": "instance",
@@ -537,7 +563,8 @@
    "rooms": [
     "map:5497",
     "map:5498"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-5514": {
    "display": "instance",
@@ -557,7 +584,8 @@
    "name": "Sagging Shack",
    "rooms": [
     "map:5514"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-7360": {
    "display": "instance",
@@ -581,7 +609,8 @@
    "name": "Troll's Hideout",
    "rooms": [
     "map:7360"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:an-abandoned-hut": {
    "display": "instance",
@@ -598,7 +627,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 7817 An Abandoned Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-10960": {
    "display": "instance",
@@ -618,7 +648,8 @@
    "name": "A Small Cottage",
    "rooms": [
     "map:10960"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:a-prison-cell": {
    "display": "instance",
@@ -655,7 +686,8 @@
    "name": "A Dirty Cabin",
    "rooms": [
     "map:10991"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-11030": {
    "display": "instance",
@@ -675,7 +707,8 @@
    "name": "Inside a Large Barn",
    "rooms": [
     "map:11030"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-11099": {
    "display": "instance",
@@ -697,7 +730,8 @@
    "rooms": [
     "map:11099",
     "map:11146"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-11106": {
    "display": "instance",
@@ -717,7 +751,8 @@
    "name": "Collapsed Barn",
    "rooms": [
     "map:11106"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-11110": {
    "display": "instance",
@@ -739,7 +774,8 @@
    "rooms": [
     "map:11110",
     "map:11145"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-11288": {
    "display": "instance",
@@ -760,7 +796,8 @@
    "rooms": [
     "map:11288",
     "map:11350"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-11289": {
    "display": "instance",
@@ -780,7 +817,8 @@
    "name": "Large Red Barn",
    "rooms": [
     "map:11289"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-11308": {
    "display": "instance",
@@ -800,7 +838,8 @@
    "name": "Inside a Decaying Tree",
    "rooms": [
     "map:11308"
-   ]
+   ],
+   "model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb"
   },
   "space:house-11323": {
    "display": "instance",
@@ -820,7 +859,8 @@
    "name": "Village Clothery",
    "rooms": [
     "map:11323"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Treehouse.glb"
   },
   "space:house-11814": {
    "display": "instance",
@@ -840,7 +880,8 @@
    "name": "Inside the Ruined Building",
    "rooms": [
     "map:11814"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
   },
   "space:house-11935": {
    "display": "instance",
@@ -860,7 +901,8 @@
    "name": "In a Dusty Barn",
    "rooms": [
     "map:11935"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-12035": {
    "display": "instance",
@@ -880,7 +922,8 @@
    "name": "Inside the Shed",
    "rooms": [
     "map:12035"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-12198": {
    "display": "instance",
@@ -900,7 +943,8 @@
    "name": "Inside an Abandoned House",
    "rooms": [
     "map:12198"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
   },
   "space:house-12344": {
    "display": "instance",
@@ -925,7 +969,8 @@
    "rooms": [
     "map:12344",
     "map:12345"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits/Temple_Ancient_Stone.glb"
   },
   "space:house-12558": {
    "display": "instance",
@@ -945,7 +990,8 @@
    "name": "A Downcast Shelter",
    "rooms": [
     "map:12558"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-12686": {
    "display": "instance",
@@ -965,7 +1011,8 @@
    "name": "Hut in the Grasslands",
    "rooms": [
     "map:12686"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-12893": {
    "display": "instance",
@@ -986,7 +1033,8 @@
    "rooms": [
     "map:12893",
     "map:12892"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Tent.glb"
   },
   "space:house-12969": {
    "display": "instance",
@@ -1027,7 +1075,8 @@
    "name": "A Hunter's Cabin",
    "rooms": [
     "map:13125"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-13150": {
    "display": "instance",
@@ -1047,7 +1096,8 @@
    "name": "An Abandoned Tavern",
    "rooms": [
     "map:13150"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-13880": {
    "display": "instance",
@@ -1067,7 +1117,8 @@
    "name": "Inside an Old Cabin",
    "rooms": [
     "map:13880"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:ruined-tower-2": {
    "display": "instance",
@@ -1104,7 +1155,8 @@
    "name": "A Poorly Built Hideaway",
    "rooms": [
     "map:14358"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-15120": {
    "display": "instance",
@@ -1125,7 +1177,8 @@
    "rooms": [
     "map:15120",
     "map:15121"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:ground-floor-of-a-ruined-tower": {
    "display": "instance",
@@ -1166,7 +1219,8 @@
    "name": "Abandoned Farm",
    "rooms": [
     "map:15920"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-16852": {
    "display": "instance",
@@ -1186,7 +1240,8 @@
    "name": "Inside the Barn",
    "rooms": [
     "map:16852"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-17330": {
    "display": "instance",
@@ -1210,7 +1265,8 @@
    "name": "Inside of an Ancient Tree",
    "rooms": [
     "map:17330"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
   },
   "space:house-17336": {
    "display": "instance",
@@ -1230,7 +1286,8 @@
    "name": "The Entrance to the Flower Garden",
    "rooms": [
     "map:17336"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:a-small-rotten-hut": {
    "display": "instance",
@@ -1247,7 +1304,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 17933 A Small Rotten Hut is a Ruined_Cabin outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-18541": {
    "display": "instance",
@@ -1269,7 +1327,8 @@
     "map:18541",
     "map:18542",
     "map:18543"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-18573": {
    "display": "instance",
@@ -1291,7 +1350,8 @@
     "map:18573",
     "map:18766",
     "map:18822"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-18765": {
    "display": "instance",
@@ -1313,7 +1373,8 @@
    "rooms": [
     "map:18765",
     "map:96195"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-18767": {
    "display": "instance",
@@ -1333,7 +1394,8 @@
    "name": "A Large Dwelling",
    "rooms": [
     "map:18767"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-18769": {
    "display": "instance",
@@ -1353,7 +1415,8 @@
    "name": "In a Small Farm House",
    "rooms": [
     "map:18769"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:a-shabby-stone-well": {
    "display": "instance",
@@ -1374,7 +1437,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 21418 A Shabby Stone Well is a Small_Shed outside on a level pad at its main way's floor (smaller), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:inside-a-ruined-tower": {
    "display": "instance",
@@ -1412,7 +1476,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 78446 A Small Barn is a Barn outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:a-small-house-2": {
    "display": "instance",
@@ -1429,7 +1494,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 98916 A Small House is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-103449": {
    "display": "instance",
@@ -1449,7 +1515,8 @@
    "name": "A Shelter Cluttered with Goods",
    "rooms": [
     "map:103449"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:ruins-of-a-building": {
    "display": "instance",
@@ -1466,7 +1533,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 105523 Ruins of a Building is a House_Ruined outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/House_Ruined.glb"
   },
   "space:house-107232": {
    "display": "instance",
@@ -1486,7 +1554,8 @@
    "name": "Inside the Hive",
    "rooms": [
     "map:107232"
-   ]
+   ],
+   "model": "res://assets/props/meshy-instances/Trunk_Bee_Hollow.glb"
   },
   "space:house-107236": {
    "display": "instance",
@@ -1506,7 +1575,8 @@
    "name": "Huge, Rotten Trunk",
    "rooms": [
     "map:107236"
-   ]
+   ],
+   "model": "res://assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb"
   },
   "space:house-108347": {
    "display": "instance",
@@ -1527,7 +1597,8 @@
    "rooms": [
     "map:108347",
     "map:108348"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-109988": {
    "display": "instance",
@@ -1547,7 +1618,8 @@
    "name": "Hideout inside a Tree",
    "rooms": [
     "map:109988"
-   ]
+   ],
+   "model": "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
   },
   "space:house-112678": {
    "display": "instance",
@@ -1567,7 +1639,8 @@
    "name": "Hunter's Cabin",
    "rooms": [
     "map:112678"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-113042": {
    "display": "instance",
@@ -1595,7 +1668,8 @@
     "map:113048",
     "map:113049",
     "map:113050"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-113059": {
    "display": "instance",
@@ -1615,7 +1689,8 @@
    "name": "Blacksmith's Workshop",
    "rooms": [
     "map:113059"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-113070": {
    "display": "instance",
@@ -1635,7 +1710,8 @@
    "name": "In a Pigsty",
    "rooms": [
     "map:113070"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-113072": {
    "display": "instance",
@@ -1655,7 +1731,8 @@
    "name": "Low Stone Cabin",
    "rooms": [
     "map:113072"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-113080": {
    "display": "instance",
@@ -1675,7 +1752,8 @@
    "name": "Pungent Herbal Store",
    "rooms": [
     "map:113080"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-113683": {
    "display": "instance",
@@ -1695,7 +1773,8 @@
    "name": "Black Hill Stables",
    "rooms": [
     "map:113683"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-113693": {
    "display": "instance",
@@ -1715,7 +1794,8 @@
    "name": "Simple Home",
    "rooms": [
     "map:113693"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-113698": {
    "display": "instance",
@@ -1735,7 +1815,8 @@
    "name": "Wooden Farm House",
    "rooms": [
     "map:113698"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-113702": {
    "display": "instance",
@@ -1755,7 +1836,8 @@
    "name": "One-room Farmhouse",
    "rooms": [
     "map:113702"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Farmhouse.glb"
   },
   "space:house-113703": {
    "display": "instance",
@@ -1777,7 +1859,8 @@
     "map:113703",
     "map:113704",
     "map:113705"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-113706": {
    "display": "instance",
@@ -1798,7 +1881,8 @@
    "rooms": [
     "map:113706",
     "map:113707"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-113742": {
    "display": "instance",
@@ -1818,7 +1902,8 @@
    "name": "Ruined Hut",
    "rooms": [
     "map:113742"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:stone-cottage": {
    "display": "instance",
@@ -1835,7 +1920,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 113778 Stone Cottage is a Cosy_Hut outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Cosy_Hut.glb"
   },
   "space:green-street": {
    "display": "instance",
@@ -1852,7 +1938,8 @@
     }
    },
    "evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 116579 Green Street is a Hobbit_Great outside on a level pad at its main way's floor (as it stands), its inside an instance",
-   "house_apart": true
+   "house_apart": true,
+   "model": "res://assets/props/meshy-houses/Hobbit_Great.glb"
   },
   "space:house-117262": {
    "display": "instance",
@@ -1872,7 +1959,8 @@
    "name": "Wooden Hut",
    "rooms": [
     "map:117262"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-118419": {
    "display": "instance",
@@ -1892,7 +1980,8 @@
    "name": "Ruined Farmhouse",
    "rooms": [
     "map:118419"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
   },
   "space:house-119766": {
    "display": "instance",
@@ -1912,7 +2001,8 @@
    "name": "Retired Warrior's Home",
    "rooms": [
     "map:119766"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb"
   },
   "space:house-119768": {
    "display": "instance",
@@ -1932,7 +2022,8 @@
    "name": "Cluttered Traveller's Shop",
    "rooms": [
     "map:119768"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Village_Timber.glb"
   },
   "space:house-120206": {
    "display": "instance",
@@ -1952,7 +2043,8 @@
    "name": "Old Barn",
    "rooms": [
     "map:120206"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-2176": {
    "display": "instance",
@@ -1972,7 +2064,8 @@
    "name": "A Small Farmhouse",
    "rooms": [
     "map:2176"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2389": {
    "display": "instance",
@@ -1992,7 +2085,8 @@
    "name": "A Large Barn",
    "rooms": [
     "map:2389"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-2410": {
    "display": "instance",
@@ -2013,7 +2107,8 @@
    "rooms": [
     "map:2410",
     "map:2411"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Cabin.glb"
   },
   "space:house-2459": {
    "display": "instance",
@@ -2033,7 +2128,8 @@
    "name": "A Poor Smial",
    "rooms": [
     "map:2459"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
   },
   "space:house-2800": {
    "display": "instance",
@@ -2058,7 +2154,8 @@
     "map:2806",
     "map:2811",
     "map:2814"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Long_Burrow.glb"
   },
   "space:house-2803": {
    "display": "instance",
@@ -2078,7 +2175,8 @@
    "name": "A Pig Pen",
    "rooms": [
     "map:2803"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-2825": {
    "display": "instance",
@@ -2098,7 +2196,8 @@
    "name": "General Store",
    "rooms": [
     "map:2825"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2841": {
    "display": "instance",
@@ -2118,7 +2217,8 @@
    "name": "The Taproom of the Tipsy Cat Tavern",
    "rooms": [
     "map:2841"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2890": {
    "display": "instance",
@@ -2138,7 +2238,8 @@
    "name": "Tuckborough Barn",
    "rooms": [
     "map:2890"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Barn.glb"
   },
   "space:house-2897": {
    "display": "instance",
@@ -2158,7 +2259,8 @@
    "name": "Brenon Took's Shop of Pipes and Pipeweed",
    "rooms": [
     "map:2897"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-2917": {
    "display": "instance",
@@ -2180,7 +2282,8 @@
    "rooms": [
     "map:2917",
     "map:2924"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Ruined_Cabin.glb"
   },
   "space:house-2920": {
    "display": "instance",
@@ -2200,7 +2303,8 @@
    "name": "A Tree House",
    "rooms": [
     "map:2920"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Treehouse.glb"
   },
   "space:house-3079": {
    "display": "instance",
@@ -2220,7 +2324,8 @@
    "name": "Old Captain's Home",
    "rooms": [
     "map:3079"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb"
   },
   "space:house-17240": {
    "display": "instance",
@@ -2241,7 +2346,8 @@
    "rooms": [
     "map:17240",
     "map:17241"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Small_Shed.glb"
   },
   "space:house-18120": {
    "display": "instance",
@@ -2261,7 +2367,8 @@
    "name": "In a Small Hut",
    "rooms": [
     "map:18120"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb"
   },
   "space:house-99026": {
    "display": "instance",
@@ -2281,7 +2388,8 @@
    "name": "A Very Small House",
    "rooms": [
     "map:99026"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
   },
   "space:house-108540": {
    "display": "instance",
@@ -2301,7 +2409,8 @@
    "name": "Large Barn",
    "rooms": [
     "map:108540"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Large_Barn.glb"
   },
   "space:house-110144": {
    "display": "instance",
@@ -2321,7 +2430,8 @@
    "name": "Pawn Shop",
    "rooms": [
     "map:110144"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb"
   },
   "space:house-114942": {
    "display": "instance",
@@ -2341,7 +2451,8 @@
    "name": "Lomek's Warm And Cozy Smial",
    "rooms": [
     "map:114942"
-   ]
+   ],
+   "model": "res://assets/props/meshy-houses/Hobbit_Hole.glb"
   }
  }
 }

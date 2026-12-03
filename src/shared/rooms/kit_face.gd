@@ -103,6 +103,8 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 		face["town"] = true
 	if not stated.is_empty():
 		face["walls"] = stated
+	if not str(wears["culture"]).is_empty():
+		face["culture"] = str(wears["culture"])        # whose doors these are (WaySides.folk_of(): a hobbit's or a troll's door size)
 	# A closed "stone" side of a wall top is a low parapet, of the green earth wall's top a low crest, never a room-high wall (FIX.441).
 	if kind == "stone":
 		if MapPresentation.earth_wall_top(catalogue, overlay, id, layout):
@@ -159,7 +161,9 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 		var indoor: Array[String] = WallKitRule.built_of(PlacePeople.kit_culture(catalogue, id), roofed, stated)
 		kit = indoor[0]
 		look = indoor[1]
-	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated}
+	# `culture`: who built the room (PlacePeople's kit culture, the people step's record: place.people, O1), the folk its doors are sized for
+	# (WaySides.folk_of() reads it back through FolkSize).
+	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": PlacePeople.kit_culture(catalogue, id)}
 
 ## The edge bake's fields of edge record `record` (EdgeTable's dict of an EdgeWay): `outdoors_a`/`outdoors_b` where that face's room is
 ## outdoors() (S4 B4), `eased` where the ground eases across the side; `kit_a` and `kit_b`, each face's of() where it has facts, on a closed or void edge and on a way through the side (WALLED_KINDS: an opening's doorway in a kit wall, sub-step C,

@@ -444,6 +444,19 @@ static func is_rock(piece: String) -> bool:
 		or piece.begins_with("pebble") or piece.begins_with("cobble") or piece.begins_with("boulder") \
 		or piece in ["scree", "stones", "slab", "slab_grass", "menhir"]
 
+## The beginnings of the names of the pieces that grow out of the ground (is_plant()).
+const PLANT_NAMES: Array[String] = ["bush", "brush", "fern", "flower", "grass", "hedge_", "mushrooms_", "plant", "reed", "scrub_", "shrubs", "tufts"]
+
+## Whether a piece is a plant that grows out of the ground (a bush, a hedge, grass, ferns, flowers, scrub; not a tree, which stands on
+## its trunk): what MapProps.seat() beds into a slope as far as a stone (MapProps.BED_PLANT).
+static func is_plant(piece: String) -> bool:
+	if bool(entry_of(piece).get("plant", false)):
+		return true
+	for name: String in PLANT_NAMES:
+		if piece.begins_with(name):
+			return true
+	return false
+
 ## The pieces of a pool (ROCK_POOLS) whose meshes are here: the EmacEArt ones only where that pack is installed.
 static func pool(name: String) -> Array[String]:
 	var listed: Array[String] = []

@@ -263,7 +263,7 @@ Blockers / unverified: the analyst marked which backlog additions were found by 
 Sweep 2 (2026-12-02, one-writer sweep, storage/one-writer-1202/SWEEP2.md): S1 (a doorway's height and width: nine numbers in six files, none read from data/folk_sizes.json; the opening size belongs in the way record, registry row door.size) and S5 (fence, palisade and low wall height: the bake's course against RoomDoors.FENCE_HEIGHT 1.3 beside a gate; MAPEDIT.901 raised one writer, registry row course.height; the town fence_run() part goes with FIX.793) end here.
 
 Slice 1 (Cities, 2026-12-02, fix/doors-sides-794 @ 66f6a49db, package w5): step 1, the "sides" section of
-data/world/ways.json.gz. Owner src/shared/map/way_sides.gd:rows, written only by bake/steps/bake_ways.gd (--edges), read through
+data/world/ways.json.gz. Owner src/shared/rooms/way_sides.gd:rows, written only by bake/steps/bake_ways.gd (--edges), read through
 WayRecords.sides(). Census (bake_ways alone on the S2b trial's edge table): 41042 rows in 23.7 s. By kind: door 1500, open 34561,
 ford 3096, portal 1302, arch 524, cleft 34, mouth 19, gate 6. 1701 covered faces on 1113 secret ways, 736 of them covered by the
 door's own leaf (growth or rock out of doors). Entrance models draw 327. Sources disagree on 1060 rows: portal frame over a kit gate

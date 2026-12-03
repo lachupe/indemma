@@ -174,22 +174,19 @@
   },
   {
    "id": "door_leaves_generated",
-   "stands_in_for": "door leaves and doorways built in code: field gate and fence doorway, log, boulder and plug leaves, clump and growth leaves, burrow and heap, slab, cloth and furniture leaves, the box doorway",
+   "stands_in_for": "door leaves and doorways built in code: field gate (also a hedge's gate) and fence doorway, log, boulder and plug leaves, clump and growth leaves, burrow and heap, slab, cloth and furniture leaves, the box doorway",
    "owners": [
-    "src/runtime/rooms/fence_doors.gd::gate_mesh",
-    "src/runtime/rooms/fence_doors.gd::build_fence_doorway",
-    "src/runtime/rooms/room_doors.gd::hang_log_leaf",
-    "src/runtime/rooms/room_doors.gd::hang_boulder_leaf",
-    "src/runtime/rooms/room_doors.gd::hang_plug_boulder",
-    "src/runtime/rooms/room_doors.gd::hang_clump_leaf",
-    "src/runtime/rooms/room_doors.gd::hang_growth_leaves",
-    "src/runtime/rooms/burrow_door.gd::build",
-    "src/runtime/rooms/burrow_door.gd::lumpy_dome",
-    "src/runtime/rooms/room_doors.gd::hang_slab",
-    "src/runtime/rooms/room_doors.gd::hang_slab_leaf",
-    "src/runtime/rooms/room_doors.gd::hang_cloth_leaf",
-    "src/runtime/rooms/room_doors.gd::hang_furniture_leaf",
-    "src/runtime/rooms/room_doors.gd::build_box_doorway"
+    "src/runtime/rooms/way_object.gd::gate_mesh",
+    "src/runtime/rooms/way_looks/way_looks.gd::hang_boulder_leaf",
+    "src/runtime/rooms/way_looks/way_looks.gd::hang_slab",
+    "src/runtime/rooms/way_looks/way_looks.gd::hang_slab_leaf",
+    "src/runtime/rooms/way_looks/way_looks.gd::hang_cloth_leaf",
+    "src/runtime/rooms/way_looks/way_looks.gd::hang_furniture_leaf",
+    "src/runtime/rooms/way_looks/way_looks.gd::build_box_doorway",
+    "src/runtime/rooms/way_lid.gd::hang_clump_leaf",
+    "src/runtime/rooms/way_looks/growth_look.gd::hang_growth_leaves",
+    "src/runtime/rooms/way_looks/burrow_look.gd::build",
+    "src/runtime/rooms/way_looks/burrow_look.gd::lumpy_dome"
    ],
    "shows": "doors of fences, palisades, hedges, rock, burrows, cloth and furniture",
    "count_in_map": null,
@@ -198,18 +195,6 @@
    ],
    "meshy_brief": "matching leaves at the door kits' size: a two-stile three-rail field gate with a brace, a log door, a round boulder plug, a woven hedge gap, a burrow mouth, a hanging cloth, a plank door",
    "priority": "P2"
-  },
-  {
-   "id": "hedge_gate",
-   "stands_in_for": "a rough-post three-rail gate in a hedge",
-   "owners": [
-    "src/runtime/rooms/room_hedges.gd::build_gate"
-   ],
-   "shows": "hedge sides with an exit",
-   "count_in_map": null,
-   "tickets": [],
-   "meshy_brief": "two leaning rough posts with a three-rail gate",
-   "priority": "P3"
   },
   {
    "id": "wall_pieces",
@@ -235,9 +220,9 @@
    "id": "inlay_door",
    "stands_in_for": "carved doors recessed in a rock face",
    "owners": [
-    "src/runtime/rooms/inlay_door.gd::build",
-    "src/runtime/rooms/inlay_door.gd::face_mesh",
-    "src/runtime/rooms/inlay_door.gd::stroke_mesh"
+    "src/runtime/rooms/way_looks/inlay_look.gd::build",
+    "src/runtime/rooms/way_looks/inlay_look.gd::face_mesh",
+    "src/runtime/rooms/way_looks/inlay_look.gd::stroke_mesh"
    ],
    "shows": "rooms with an inlay door",
    "count_in_map": null,
@@ -506,20 +491,9 @@
    "builders": "build_[a-z_]+",
    "excluded": {}
   },
-  "src/runtime/rooms/room_doors.gd": {
-   "builders": "hang_[a-z_]+|build_[a-z_]+|gate_mesh",
-   "excluded": {
-    "build_doorway": "dispatches to the builders listed",
-    "hang_leaf": "dispatches to the leaves listed",
-    "hang_kit_leaf": "a wall kit's Meshy leaf",
-    "hang_own_leaf": "a door kit's own model"
-   }
-  },
-  "src/runtime/rooms/fence_doors.gd": {
-   "builders": "build_[a-z_]+|gate_mesh",
-   "excluded": {
-    "build_gate_towers": "the outpost kit's watchtower piece"
-   }
+  "src/runtime/rooms/way_looks/way_looks.gd": {
+   "builders": "hang_[a-z_]+_leaf|hang_slab|build_box_doorway",
+   "excluded": {}
   },
   "src/runtime/rooms/room_hedges.gd": {
    "builders": "build[a-z_]*",
@@ -531,7 +505,7 @@
    "builders": "mesh|build[a-z_]*",
    "excluded": {}
   },
-  "src/runtime/rooms/inlay_door.gd": {
+  "src/runtime/rooms/way_looks/inlay_look.gd": {
    "builders": "build|[a-z_]+_mesh",
    "excluded": {}
   },

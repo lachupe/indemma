@@ -2,7 +2,7 @@ class_name GemLeaves
 extends RefCounted
 ## The movable leaves of a gem's cut model (FEAT.324; tools/gem_leaves.py cuts them, bake/socket_bed.py leaves_of() ties each to its exit in the
 ## row's `leaves`). The user's rule of 2026-11-09: the bake decides the look, the game only the state. So this hangs what the row names, in the
-## view of the room the exit leaves, under Door.GEM_GATE + direction, as DoorLeaf and DoorLeafB: RoomDoors.door_leaves() finds them there and
+## view of the room the exit leaves, under Door.GEM_GATE + direction, as DoorLeaf and DoorLeafB: WayLid.door_leaves() finds them there and
 ## the exit's door state moves them, the one door path. They open outward whoever opens them (Door.fixed). A stone block is the wall's own
 ## faces, so hidden and shut it is that wall; open it is pushed out and slid aside (Door.slide). A model with no cut has no `leaves`, and
 ## draws as it always did.
@@ -84,12 +84,12 @@ static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: D
 		holder.name = Door.GEM_GATE + str((way as Dictionary)["direction"])
 		holder.transform = spot * Transform3D(Basis(), Vector3(0.0, -NatureKit.base_of(piece), 0.0))
 		view.add_child(holder)
-		# The door's frame stands at the opening's middle: where the walk goes through it (RoomDoors.door_middle()).
+		# The door's frame stands at the opening's middle: where the walk goes through it (WayObject.middle_of()).
 		var middle := Vector3.ZERO
 		for node: Variant in nodes:
 			middle += (found[str((node as Dictionary)["node"])]["at"] as Transform3D).origin / float(nodes.size())
-		for i: int in range(mini(nodes.size(), RoomDoors.LEAF_NAMES.size())):
-			hung.append(hang_one(view, holder, nodes[i], found[str((nodes[i] as Dictionary)["node"])], RoomDoors.LEAF_NAMES[i], middle))
+		for i: int in range(mini(nodes.size(), WayLid.LEAF_NAMES.size())):
+			hung.append(hang_one(view, holder, nodes[i], found[str((nodes[i] as Dictionary)["node"])], WayLid.LEAF_NAMES[i], middle))
 	return hung
 
 ## One leaf, shut, on its hinge: its baked open pose (`turn` degrees about up, or `slide` in the model's frame) is the Door's.
@@ -104,7 +104,7 @@ static func hang_one(view: MapRoomView, holder: Node3D, node: Dictionary, part: 
 	var turn: float = float(node.get("turn", 0.0))
 	var axis: Vector3 = Vector3.UP if turn >= 0.0 else Vector3.DOWN
 	var open_angle: float = deg_to_rad(absf(turn)) if node.has("turn") else 1.0
-	RoomDoors.hang_leaf(view, leaf, Transform3D(Basis(), middle), axis, at.origin - middle, Vector3.ONE, Transform3D(at.basis, Vector3.ZERO), open_angle)
+	WayLid.hang_leaf(view, leaf, Transform3D(Basis(), middle), axis, at.origin - middle, Vector3.ONE, Transform3D(at.basis, Vector3.ZERO), open_angle)
 	var door: Door = Door.of(leaf)
 	door.fixed = true
 	if node.has("slide"):

@@ -133,7 +133,12 @@ def _verify_fine(folder, ledges_file):
             # (a laid building front's door stays in the check, and in the thresholds' contest: dropped, a neighbour's door takes the
             # points the front's held, 116167 S beside 14379 N's levelled strip; its own laid land is `keep`'s)
             mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
-        bad = faults(fine, world["box"], [d for d in door_list if "%s:%s" % (d["room"], d["side"]) not in mouths], heights_json["rooms"], wet,
+        from bake.doors import game_floors
+        decks = {}
+        if os.path.exists(os.path.join(folder, "water.json")):
+            with open(os.path.join(folder, "water.json")) as handle:
+                decks = json.load(handle).get("decks") or {}
+        bad = faults(fine, world["box"], [d for d in door_list if "%s:%s" % (d["room"], d["side"]) not in mouths], game_floors(heights_json["rooms"], decks), wet,
                      keep=laid_mask(folder, fine.shape), steps=steps)
         expect(not bad, "the portals' doors: every threshold at its room's floor: %d of %d off %s" % (len(bad), len(door_list), bad[:5]),
                "doors", len(bad))
@@ -377,21 +382,29 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
     floors.update({k: float(v["floor"]) for k, v in doc.get("fixed", {}).items()})
     faults, held = [], []
     for row in doc.get("statements") or []:
-        if row.get("why") in ("no id", "duplicate id", "malformed", "no reason", "no such room", "statement_vs_exit", "storey") \
+        if row.get("why") in ("no id", "duplicate id", "malformed", "no reason", "no such room", "statement_vs_exit", "storey", "no anchor") \
                 or row.get("kind") == "ledge":
             continue                                  # a ledge states sides, not floors (its cliffs are the land's, measured there)
         ends = [floors.get(r) for r in row["rooms"]]
         if row["kind"] == "above":
             by = float(row["by_at_least"]) if row.get("by_at_least") is not None else STORY_STEP_DEFAULT
             got = ends[0] - ends[1] if None not in ends else row.get("got")
-            ok = got is not None and got >= by - tolerance
-            text = "%s %s over %s by %.2f, wants %.2f" % (row["id"], row["rooms"][0], row["rooms"][1], got if got is not None else float("nan"), by)
+            most = row.get("by_at_most")
+            ok = got is not None and got >= by - tolerance and (most is None or got <= float(most) + tolerance)
+            text = "%s %s over %s by %.2f, wants %.2f%s" % (row["id"], row["rooms"][0], row["rooms"][1], got if got is not None else float("nan"), by,
+                                                     "" if most is None else " to %.2f" % float(most))
         else:
             got = max(ends) - min(ends) if None not in ends else row.get("got")
             ok = got is not None and got <= STORY_LEVEL_TOLERANCE + tolerance
             text = "%s level within %.2f" % (row["id"], got if got is not None else float("nan"))
         (held if ok else faults).append(text)
     for row in doc.get("hand_floors") or []:
+        if row.get("kind") == "top" and row.get("held"):
+            here, near = floors.get(row["rooms"][0]), [floors[n] for n in row.get("neighbours") or [] if n in floors]
+            ok = here is not None and near and here - max(near) >= float(row["by_at_least"]) - tolerance
+            (held if ok else faults).append("%s %s a top: %s over its highest neighbour %s, wants %.2f" % (
+                row["id"], row["rooms"][0], here, max(near) if near else None, float(row["by_at_least"])))
+            continue
         if row.get("kind") == "at" and row.get("held"):
             got = floors.get(row["rooms"][0])
             ok = got is not None and abs(got - float(row["height"])) <= tolerance

@@ -1653,9 +1653,10 @@ static func exact_hand_error(line: Dictionary) -> String:
 
 ## What the props bake writes beside a prop's name and where it stands: why (`builder`, `source`, `rule`), what it is made of
 ## and how big (`material`, `make`, `size`, `state`), the word rules' records of the same kind it set aside (`also`) and how
-## many the words mean where they give no number (`amount`: few, many, littered; PropAmounts, FEAT.126, FEAT.306 step 2b).
+## many the words mean where they give no number (`amount`: few, many, littered; PropAmounts, FEAT.126, FEAT.306 step 2b), and the
+## room's prop it stands on (`on`, the host's name: tools/props_bake.py stand_on(), FIX.786).
 const BAKED_KEYS: Array[String] = ["prop", "origin", "evidence", "n", "where", "builder", "source", "rule", "material", "make",
-	"size", "state", "also", "amount"]
+	"size", "state", "also", "amount", "on"]
 ## The amounts a baked prop may carry: piece_kinds.json's amount `words` (PiecePlacer.of_words(); prop_amounts_smoke holds it).
 const BAKED_AMOUNTS: Array[String] = ["one", "few", "many", "covers", "littered"]
 
@@ -1672,6 +1673,8 @@ static func valid_baked(entry: Variant) -> bool:
 	if baked.has("origin") and not baked["origin"] in ORIGINS:
 		return false
 	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
+		return false
+	if baked.has("on") and (not baked["on"] is String or not RoomProps.kinds().has(RoomProps.kind_of(str(baked["on"])))):
 		return false
 	return not baked.has("n") or (finite_number(baked["n"]) and float(baked["n"]) >= 1.0 and float(baked["n"]) <= 99.0)
 

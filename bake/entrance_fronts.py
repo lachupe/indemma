@@ -217,3 +217,42 @@ def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, homes_of=None
             front["hand"] = hand
         out.append(front)
     return out
+
+
+FRONT_PIECES = ("window", "door", "course")   # the pieces whose way the place's own front draws: a miniature's window (its rooms), a door in
+                                              # its wall (a legend's home, a house's), the land's course gate (DoorLook.PIECE_COURSE)
+
+
+def outside_none(found=None, hand=None):
+    """{space id} a hand or the found layer says draw nothing outside (`outside`: "none", or `display` "hidden"; SpaceEntries): Avallone
+    over the sea off the White Ship's deck."""
+    out = set()
+    for path in (found or os.path.join(ROOT, "data", "overlays", "found.json"), hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")):
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as handle:
+                for id, entry in (json.load(handle).get("spaces") or {}).items():
+                    if isinstance(entry, dict) and (entry.get("outside") == "none" or entry.get("display") == "hidden"):
+                        out.add(id)
+    return out
+
+
+def drawn_none(portal, outside):
+    """The reason (mouth_choice.WHY_NONE) nothing of the place stands at the way `portal`, "" where something does: a hand's outside none
+    (`outside`, outside_none()), a drawn gem that is its front (the gem fit kept: `gem` with no piece; GemStand.way_piece())."""
+    if str(portal.get("space") or "") in outside:
+        return "a hand's outside: none"
+    if portal.get("gem") and not portal.get("piece"):
+        return "a gem is its front"
+    return ""
+
+
+def drawn_word(key, _edge, portal, doc, outside):
+    """(word, why) of a way into a place that is no cave's mouth (fact wayin.drawn, mouth_choice.drawn_table()): none with drawn_none()'s
+    reason (a sunken ship's model stands under the water all the same); front where the place's own front draws it (its
+    building row in `doc`'s `buildings`, FRONT_PIECES, a legend's home); else model (the entrance piece, a hand's model, the place's icon)."""
+    why = drawn_none(portal, outside)
+    if why:
+        return "none", why
+    if key in (doc.get("buildings") or {}) or portal.get("piece") in FRONT_PIECES or portal.get("icon") == "legend_home":
+        return "front", ""
+    return "model", ""

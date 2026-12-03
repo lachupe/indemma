@@ -15,6 +15,7 @@ extends "res://tests/test_support.gd"
 
 const CaptureDir = preload("res://tests/capture_dir.gd")
 const PropsLayerFixture = preload("res://tests/props_layer_fixture.gd")
+const PropsOnChecks = preload("res://tests/props_on_checks.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -913,6 +914,7 @@ func check_placement() -> void:
 	# The den's builders: the people step's record (bake/folk.py; made up here from its reading, O1), which MapRoomView reads.
 	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})
 	PropsLayerFixture.lay(overlay, map)
+	PropsOnChecks.seed_kitchen(self, map, overlay)   # FIX.786: a kitchen (96), a lantern its layer puts `on` its table
 	var expected: Array[String] = overlay.room_props(map, "4")
 	check("fountain" in expected and "chest" in expected and "lamp" in expected and "herbs" in expected,
 		"The fixture earns every placement class: " + str(expected))
@@ -932,6 +934,7 @@ func check_placement() -> void:
 		await process_frame
 	# Every fixture room built, however many the frames got to (under load, 30 frames left room 73 unbuilt).
 	app.window.settle_now()
+	PropsOnChecks.fixture(self, app.window.views.get("96") as MapRoomView)
 	var room: MapRoomView = app.window.views["4"]
 	check(room.has_node("Props"), "A room with props has a Props node")
 	if not room.has_node("Props"):
@@ -2376,6 +2379,7 @@ func check_real_map(map_path: String) -> void:
 	check(spans > 120 and crossings >= 10, "The readings put bridges in most rooms that stand on one")
 	check(sided_arches > 50, "Archways the words put on a side stand there")
 	check_hung_on_map(catalogue, readings)
+	PropsOnChecks.on_map(self, catalogue, readings)
 	check_mounted_on_map(catalogue, readings)
 	check_columns_on_map(catalogue, readings)
 	check_sets_on_map(catalogue, readings)
