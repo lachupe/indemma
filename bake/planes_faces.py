@@ -210,8 +210,13 @@ DOOR_OPEN_OUT = 5.0             # units past the side, into the footprint, at le
                                 # (its front can be most of the way there: 18170's gate 7 units out)
 DOOR_OPEN_FADE = 2.0            # units over which the opening's hold fades out at its edges (no notch with straight cheeks)
 DOOR_ICONS = ("cave", "gate", "door")   # the models the client may set into a face at their room's floor (ModelFooting.MOUTHS and
-                                # FACE_DOORS): a hut, a house or a tower stands LEVEL on the land as it is, its mound kept (patch:mume:8486014's
-                                # ruined tower on its knoll by the water)
+                                # FACE_DOORS); a building's front stands on its pad at the floor instead (FRONT_DISPLAYS below)
+# a building's front (bake/building_fronts.py PIECES: a hut, a house, a tower, a chapel, a gate; a portal's or a legend's home's) stands on
+# a pad at its way's floor, beyond its side line and in its room's own strip before it, rising land or falling (the coordinator and Blue
+# Mountains, 2026-12-03: "a side that carries a way, including a way into a front, is walkable ground at the way's floor for a pad's depth
+# past the line, never a face"; 7816 E's hut stood in a hill face, 5284 N's tower over a 6-unit drop): the pad is the model's size
+# (building_fronts.SIZES) with the seat's pads round it (SIDE_PAD, BACK_PAD), a cell deep at the most
+FRONT_DISPLAYS = ("portal", "legendhome")
 W_DOOR = 8.0                    # the weight of the opening's hold at the door's floor (over a side fact's W_SIDE)
 
 # --- solve -------------------------------------------------------------------------------------------------------------------------
@@ -746,20 +751,42 @@ def dist_points(mask, most):
     return d
 
 
-def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before):
-    """The openings of the portals' doors in a window (the user, 2026-10-21: "Doors beat side facts"): for every portal entrance on a
-    compass side of a room of the world's storey 0 (C.portal_sides) whose model may stand in a face at the room's floor (DOOR_ICONS), a box round its door (surface_bake.door_point(): on the side's line,
+def opening_sides(C):
+    """{(room, side letter): entrance} of the ways whose land door_openings() holds at their room's floor: a portal's door that may stand
+    in a face (DOOR_ICONS) and every building's front (building_fronts.PIECES) of a portal or a legend's home (FRONT_DISPLAYS), laid or
+    moved or unlaid alike (the seat comes after the land: bake/building_fronts.py reads the land this opening leaves)."""
+    from bake import building_fronts as bf
+    out = {}
+    for e in getattr(C, "entrances", None) or []:
+        letter = {"north": "n", "east": "e", "south": "s", "west": "w"}.get(e.get("side"))
+        if letter is None or e.get("display") not in FRONT_DISPLAYS or (str(e["room"]), letter) in (getattr(C, "gem_sides", None) or ()):
+            continue                            # (a gem's way in is the gem's, no front's: surface_bake's gem_sides)
+        if (e.get("display") == "portal" and e.get("icon") in DOOR_ICONS) or e.get("icon") in bf.PIECES:
+            out.setdefault((str(e["room"]), letter), e)
+    return out
+
+
+def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before, decked=()):
+    """The openings of the portals' doors in a window (the user, 2026-10-21: "Doors beat side facts"): for every way of opening_sides() on a
+    compass side of a room of the world's storey 0 (a portal's door in a face, DOOR_ICONS; a building's front, its pad), a box round its door (surface_bake.door_point(): on the side's line,
     at the footprint's middle along it) DOOR_OPEN_HALF either way along the side, from DOOR_OPEN_IN inside the side to the footprint's middle (DOOR_OPEN_OUT at least) past
-    it, fading out over DOOR_OPEN_FADE. Returns (weight 0..1, target: the door's floor, the records). One rule:
+    it, fading out over DOOR_OPEN_FADE; no building's front of a room in `decked` (its floor a deck). Returns (weight 0..1, target: the
+    door's floor, the records). One rule:
     in an opening no side fact's strip, catalogue wall or footprint hold stands; the facts keep the rest of their side."""
     w = np.zeros(ex_c.shape)
     t = np.full(ex_c.shape, np.inf)
     recs = []
-    for (rid, letter), e in sorted((getattr(C, "portal_sides", None) or {}).items()):
+    from bake import building_fronts as bf
+    for (rid, letter), e in sorted(opening_sides(C).items()):
         if rid not in rooms or rid not in planes or any(len(c) > 2 and int(c[2]) != 0 for c in e.get("cells") or []):
             continue
-        if e.get("icon") not in DOOR_ICONS:
+        front = e.get("icon") in bf.PIECES
+        if front and rid in decked:
+            # a front off a room whose floor is a deck (a bridge's, a dock's or a pier's: `decked`) is the seat's own (building_fronts: a gap
+            # past a bridge's line, a dock's deck_plate()); the land past its side is the water's bank, not a pad (118836 E's house off its
+            # bridge stood 1.6 under the land the pad raised before it, entrances_smoke)
             continue
+        half = max(DOOR_OPEN_HALF, bf.SIZES[e["icon"]][0] / 2.0 + bf.SIDE_PAD) if front else DOOR_OPEN_HALF
         r = rooms[rid]
         dx, dy = surface_cuts.door_point(C, r, letter)
         ex, ny = surface_cuts.SIDE_VEC[letter]
@@ -775,18 +802,21 @@ def door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before)
         from bake.doors import out_reach
         deep = min(max(DOOR_OPEN_OUT, ((mid - side_at) * (ex or ny) * 16.0) if mid is not None else 0.0), 16.0) if cells \
             else out_reach(cells, DOOR_OPEN_FADE)[0]
-        reach = (np.abs(along) <= DOOR_OPEN_HALF + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
+        if front:
+            deep = min(max(deep, bf.SIZES[e["icon"]][1] + bf.BACK_PAD), 16.0)       # the model's whole depth and its back pad
+        reach = (np.abs(along) <= half + DOOR_OPEN_FADE) & (out >= -DOOR_OPEN_IN - DOOR_OPEN_FADE) & (out <= deep + DOOR_OPEN_FADE)
         if not reach.any():
             continue
         # the door's floor: the room's (the client seats a portal's model at its room's floor, LocalSpaceRoot.seat_on_door_floor()), not
         # its plane at the side, which a room tilting up toward its door stands over it (118575, 8640)
         floor = float(planes[rid][0])
-        wk = ((1.0 - smoothstep(DOOR_OPEN_HALF, DOOR_OPEN_HALF + DOOR_OPEN_FADE, np.abs(along)))
+        wk = ((1.0 - smoothstep(half, half + DOOR_OPEN_FADE, np.abs(along)))
               * smoothstep(-DOOR_OPEN_IN - DOOR_OPEN_FADE, -DOOR_OPEN_IN, out) * (1.0 - smoothstep(deep, deep + DOOR_OPEN_FADE, out)))
         wk = np.where(reach, wk, 0.0)
         w = np.maximum(w, wk)
         t = np.where(wk > 0, np.minimum(t, floor + 0.05), t)
-        recs.append({"room": rid, "side": letter, "floor": round(floor, 2), "points": int((wk > 0).sum()), "in_region": rid in reg_set})
+        recs.append({"room": rid, "side": letter, "floor": round(floor, 2), "points": int((wk > 0).sum()), "in_region": rid in reg_set,
+                     "front": e["icon"] if front else ""})
     return w, np.where(np.isfinite(t), t, land_before), recs
 
 

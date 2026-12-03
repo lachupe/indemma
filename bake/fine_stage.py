@@ -122,7 +122,13 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         for spec in specs:
             spec["f"] = next((float(np.float16(row["height"])) for row in at_rows if row["rooms"][0] == spec["id"]), spec["f"])
         clock.lap("settle_bridges_and_reads")
-        kept_rows = keep_statements(specs, extra["fixed"], solved.get("statement_edges") or [], solved.get("unions") or [], pinned, solved.get("steps") or [])
+        # FIX.798 step 5: the rooms a `level` names to stay, and each `above`'s bound from over (story_hand(): the statements as the story took them)
+        from bake.story import story_hand
+        taken, _ = story_hand((solved or {}).get("statements") or hand_layers.path_of("heights"), rooms)
+        anchors = {e["anchor"] for e in taken if e["kind"] == "level" and e.get("anchor")}
+        caps = {e["id"]: e["by_at_most"] for e in taken if e.get("by_at_most") is not None}
+        kept_rows = keep_statements(specs, extra["fixed"], solved.get("statement_edges") or [], solved.get("unions") or [], pinned,
+                                    solved.get("steps") or [], anchors, caps)
     clock.lap("keep_statements")
     # The rivers fall the way they flow in the floors too (round 1, item 3): the let-down of the coarse land (main()) is made before the story,
     # the settle and the banks, which move a room's floor; walk the FLOW exits from the springs down once more, each room no higher than

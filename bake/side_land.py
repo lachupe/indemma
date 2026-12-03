@@ -14,7 +14,7 @@ to the land before the decks are cleared (tools/planes_faces_stage.py join_tiles
             landing just over the water; rough on a wild bank, even on a made way (Q1); and a made way on the land whose drop is over HIGH_BANK
             (Q1: built steps on a made way)
   notch     a way the plates' stands or the rooms' flat cores block (step 2: steep:held, 47 in trial 3) is graded again with those points of its strip
-            let go, so its slope reaches into the stand's edge; the plates' middles (where a room's floor is read, R9), the doors' thresholds, the
+            let go, so its slope reaches into the stand's edge; never a room's core (cores_mask(): its floor), the plates' middles (where a room's floor is read, R9), the doors' thresholds, the
             decks and the open sides' aprons (`firm`) and the water never move
 
 Exempt, each with a reason in the report (the user's Q3: water-to-water joins are swum, left to the cascades work): `swum`, `city` (the city draws its
@@ -597,6 +597,18 @@ def middles_mask(shape, box, plates):
     return pits.held_mask(shape, box, {k: {"c": p["c"], "rim": [MIDDLE]} for k, p in plates.items()}, (), None, PER)
 
 
+def cores_mask(shape, rooms):
+    """Bool: every room's core (heights.json rooms[].core [i0, i1, j0, j1], the fine points its floor stands on: bake/ground_census.py
+    floor_seams() reads a hollow there): a notch lets go a stand's rim, never a floor's core. 98046 Grassy Meadow (the doors package,
+    2026-12-03): the climb east down to 98040 was notched 1.9 into the core's east column, a ground seam once the floor rose 0.4."""
+    out = np.zeros(shape, bool)
+    for room in rooms.values():
+        c = room.get("core") if isinstance(room, dict) else None
+        if c and len(c) == 4:
+            out[max(int(c[2]), 0):max(int(c[3]), 0), max(int(c[0]), 0):max(int(c[1]), 0)] = True
+    return out
+
+
 def bank_strips(shape, box, plates, doc):
     """float32: the floor of the strip of points just across each closed side the water lists (water.json `closed_sides`), the land
     water_ends.closed_faults() reads for R6: the room's water level + CLOSED_BANK (a float16 step over it); NaN elsewhere."""
@@ -628,7 +640,8 @@ def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=No
     masks on the fine grid; `sheet`: the water's level per point (NaN dry); `firm`: the held points no notch lets go (doors, decks, open sides;
     None: all held are firm); `water`: the stage's water doc with its `closed_sides` (the disk's water.json has none yet in a bake).
     Returns the report (planes_faces.json `joined.side_land`)."""
-    loose = None if firm is None else held & ~firm & ~middles_mask(fine.shape, box, world.load("surface.json")["plates"])
+    loose = None if firm is None else held & ~firm & ~middles_mask(fine.shape, box, world.load("surface.json")["plates"]) \
+        & ~cores_mask(fine.shape, world.load("heights.json").get("rooms") or {})
     water = water if water is not None else world.load("water.json") if world.exists("water.json") else None
     bank = None if water is None else bank_strips(fine.shape, box, world.load("surface.json")["plates"], water)
     plates = world.load("surface.json")["plates"]

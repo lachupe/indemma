@@ -360,11 +360,15 @@ def land_beside(rooms_all, water):
             and not marsh.is_marshy(r)}
 
 
-def bank_levels(reaches, reach_of, links, banks):
+def bank_levels(reaches, reach_of, links, banks, floor=None, held=None):
     """The banks (BANK_UNDER, BANK_DROP_MOST), in place on the reaches: a reach is let down to BANK_UNDER under the lowest land room
     beside its rooms (`banks` {room of water: floor}), and every reach downstream of it (joined by `links`, no higher than it was before
     the banks) is let down to it in turn, as hand_fall_levels() lets the reaches below a fall down: the water never rises downstream
-    (FIX.316 WB-3: an upstream reach let down alone ended under the reach downstream of it)."""
+    (FIX.316 WB-3: an upstream reach let down alone ended under the reach downstream of it). A reach holding a room of the hand's floors
+    (`held`, its floor in `floor`) is never let down more than HELD_SHORT under that floor, by its bank or by a reach upstream: the hand's
+    floors, no reach of water takes them down, as room_reaches() joins no reach under them (HS.706: Wet Grasslands 4296, a lone reach
+    of shallows the statement kept at 2.96, went to 1.97 under its bank 3484 when the story raised 3484 by 0.5, the statement 0.69 short)."""
+    least = [max((floor[i] - HELD_SHORT for i in r["rooms"] if i in (held or ()) and floor and i in floor), default=-math.inf) for r in reaches]
     nbrs = collections.defaultdict(set)
     for a, b in links:
         if a in reach_of and b in reach_of and reach_of[a] != reach_of[b]:
@@ -374,14 +378,14 @@ def bank_levels(reaches, reach_of, links, banks):
     lowered = []
     for k, r in enumerate(reaches):
         b = min((banks[i] for i in r["rooms"] if i in banks), default=None)
-        if b is not None and r["level"] > b - BANK_UNDER and r["level"] - (b - BANK_UNDER) <= BANK_DROP_MOST:
+        if b is not None and r["level"] > b - BANK_UNDER and r["level"] - (b - BANK_UNDER) <= BANK_DROP_MOST and b - BANK_UNDER >= least[k]:
             r["level"] = float(f16_down(b - BANK_UNDER))
             lowered.append(k)
     todo = sorted(lowered, key=lambda k: reaches[k]["level"], reverse=True)
     while todo:
         k = todo.pop()
         for n in sorted(nbrs[k]):
-            if orig[n] <= orig[k] and reaches[n]["level"] > reaches[k]["level"]:
+            if orig[n] <= orig[k] and reaches[n]["level"] > reaches[k]["level"] and reaches[k]["level"] >= least[n]:
                 reaches[n]["level"] = reaches[k]["level"]
                 todo.append(n)
 
@@ -431,7 +435,7 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
         for i in m:
             reach_of[i] = len(reaches) - 1
     hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, held=held)
-    bank_levels(reaches, reach_of, links, banks or {})
+    bank_levels(reaches, reach_of, links, banks or {}, floor, held)
     hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, rise=False, held=held)      # a bank took a top down: its foot keeps the drop
     if sea:
         sea_reaches(reaches, reach_of, links, sea[0], sea[1])

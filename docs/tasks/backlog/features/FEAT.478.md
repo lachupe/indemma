@@ -6,6 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "feat/bindings-478-s1"
 ---
 
 # FEAT.478 — Press and release bindings (+cmd / -cmd), combos that fire on the second key, held and switching effects
@@ -114,3 +116,17 @@ Implemented: none
 Validation: none
 Next action: a client worker after the UI package lands (FEAT.479 builds on it)
 Blockers / unverified: none
+
+Slice 1 (2026-12-03, branch feat/bindings-478-s1): the engine. `KeyPresses` (replaces key_combos.gd, deleted) and
+`HeldKeys` in src/runtime/hud/ under InputBindings: the user's rule (on press unless a bound combo names the key; a
+bound set fires once all keys are up; an unbound set runs each key's own in the order pressed), `press:`, `release:`,
+`hold:` in bindings.txt and `#bind`, combos without Shift, one release per press (key up, modifier up, focus loss, a
+dialog or text field taking the keyboard, link down), repeats never run. Moved onto it, their own key code deleted:
+Space (`hold:Space=#aim flee`), the ghost's return (`release:Alt=#ghost home`: Alt's release, not each Alt+key's, so
+Alt+W, W, D still walks the ghost three rooms), the key hints (`hold:Alt=#hints`), the explorer's per-frame Alt read,
+the camera's free-pointer Ctrl (`hold:Ctrl=#pointer`), Tab (`global:Tab`, `text:Tab=#complete`), Escape's repeat
+(any held key's repeat is swallowed), Ctrl+Shift+Esc (`global:Ctrl+Shift+Escape=#window keys`, a default per the
+user's answer, against PLAN 2.4). `#list` and `#cycle` parse and say "not yet". Facts rows input.binding and
+input.held; tests key_presses_smoke.gd, test_input_owner.py (ceiling 23: the windows' own Escape and Shift reads,
+the overlay editor, the demo gallery), test_default_bindings.py; ADR 0236. Left for slice 2: `#cycle`/`#list`, the
+keys window's combo warning; Peeks; the windows' own Escape reads (each window's Escape to `dialog:Escape`).

@@ -19,7 +19,7 @@ extends SceneTree
 #   ./run.sh --headless --no-header --script tools/geo.gd -- --map=$(tools/store_paths.py map) render --view=hobbiton-bridge --out=/tmp/h.png
 #
 # --overlay=PATH, repeatable: the files laid over the shipped layers, the last the one written; with none, the
-# overlay the explorer last opened (user://map-loader.json), else data/world_overlay.json. --shipped writes
+# overlay the explorer last opened (its user settings, Settings), else data/world_overlay.json. --shipped writes
 # data/overlays/layout_hand.json instead. --json prints JSON on stdout; errors go to stderr. --no-header (Godot's
 # own, before --script) keeps the engine's first line off stdout, so that the JSON is all there is.
 # Exit codes: 0 done, 1 refused or failed, 2 a usage or load error. `render` runs tools/capture_console.gd in

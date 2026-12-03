@@ -7,7 +7,7 @@ extends RefCounted
 ## Every field has its `by`, what said it, for the room dossier and the census.
 ##
 ## The rules are the ones the game's builders once decided the leaf by from the room words, moved here for the bake (FEAT.217); the
-## game hangs only what this record says (RoomDoors.build_doorway(), GrowthDoorway, CaveMouth.leaf_of(), RoomArches, RoomExits read it).
+## game hangs only what this record says (RoomDoors.build_doorway(), GrowthDoorway, DressedMouth.leaf_of(), RoomArches, RoomExits read it).
 ## A face with no baked leaf is a bake error (FIX.448), never a guess from the words.
 ##
 ## The facts (EdgeWays.look_facts()):
@@ -957,7 +957,7 @@ static func house_look(region: String, said: String) -> String:
 static func _said(list: String, text: String) -> bool:
 	return WordLists.rx(list).search(text) != null
 
-## The leaf that shuts a way into a place (CaveMouth.leaf_of()): "" no door, a metal "iron", wood "timber", growth "roots", a slab, a
+## The leaf that shuts a way into a place (DressedMouth.leaf_of()): "" no door, a metal "iron", wood "timber", growth "roots", a slab, a
 ## rock, a stone, a wall or no name "stone".
 static func portal_leaf(door: bool, named: String, family: String) -> String:
 	if not door:
