@@ -101,7 +101,7 @@ LOOKS: list = []                # [palette, saturation, look, tint] as laid, in 
 TABLE: dict = {}                # the edge file's `kit_table` (use()): kit -> {base, files, variants, share, own}
 _BOUNDS: dict = {}
 _BOXES: dict = {}
-PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.lay()): drawn in its own colours (WallKitRule.OWN_COLOUR)
+PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.plan_ring()): drawn in its own colours (WallKitRule.OWN_COLOUR)
 PROPS.update({WALLKITS + file: depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
 
 
@@ -963,7 +963,7 @@ def table(kit_meshes):
             if file.startswith(LOOK):       # a wall look's parapet (parapet()): its piece's stone, no file (FIX.554: look/timber/wall.glb is none)
                 meshes[name]["look"], meshes[name]["piece"] = file[len(LOOK):].split("/", 1)
             continue
-        if file in PROPS:      # a model drawn at a size of its own (a palisade ring's run, corner and gate: city_ring.lay())
+        if file in PROPS:      # a model drawn at a size of its own (a palisade ring's run, corner and gate: city_ring.plan_ring())
             width, height = bounds(file)[:2]
             meshes[name] = {"path": ROOT % file, "width": width, "height": height, "depth": PROPS[file], "mirror": False, "own": [1.0, 1.0, 1.0]}
             continue

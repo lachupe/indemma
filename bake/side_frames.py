@@ -16,7 +16,7 @@ row: the room hangs only the leaf), but none under a way-in model standing in th
 mouth or a hut inside an instance is its own frame, FIX.381); and a hand's plank door (`door_leaves` {side: "plank"}, FIX.133: the Farm House's
 east door, 117467) in a way out of the frame, plank_pieces(): the plain wall of the kit's stone round the gap, keyed by the frame room's face
 alone (face_key()), as the way's other face stands in another frame. Step D2b: a room up a tree's closed sides
-(the letter ALOFT: its canopy, side_canopy.lay(), at its floor) and a palisaded settlement's ring (`frames[f].rings`, city_ring.lay(): PalisadeRing
+(the letter ALOFT: its canopy, side_canopy.lay(), at its floor) and a palisaded settlement's ring (`frames[f].rings`, city_ring.plan_ring(): PalisadeRing
 .inside()'s run, corners and gate, keyed ring_key()). Step S4c C1: a way out of the frame (its other face in another frame or the world) is laid on this
 face alone (bake/side_portals.py, keyed face_key()), as a way of one face. FIX.417: each edge stands on the stretch its two rooms share (coarse_bodies.stretch_of()); the rest of a wider room's side
 is its own wall or course (rests(), keyed rest_key()). Left to the room's own builders, unlisted: a tree room's ways. A room drawn smaller than its cell (a miniature realised into a frame) is laid on its own rectangle at its scale, as the world's (bake/side_small.py, FEAT.210 step 2). A frame's piece is in the frame's own coordinates (cell X's middle at 16 X), its z off
@@ -464,7 +464,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         elif how == "lay" and e["key"] not in city:
             kit.add(e["key"])
         elif e.get("kind") in COURSE_KINDS and (how == "field" or how is None and (course_edge(e, frame_rooms, here) or city_ring.lettered(e, ring_sides, here))):
-            course.add(e["key"])        # a palisaded settlement's lettered side too: the ring is its pieces (city_ring.lay(), FIX.535)
+            course.add(e["key"])        # a palisaded settlement's lettered side too: the ring is its pieces (city_ring.plan_ring(), FIX.535)
         elif how == "client":
             one = sk.lone_face(world, e, way=True) if e["key"] not in city else None      # S4 B2: the faced room's wall alone (its face key where the room across keeps its side); S4b B11 its way too
             if not one:
@@ -597,7 +597,7 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None):
     common = {"rooms": {fid: f["rooms"] for fid, f in frames.items()}, "models": {fid: f.get("models") or () for fid, f in frames.items()},
               "edges_of": edges_of, "city": city, "own": None, "lands": lands or {}}
     out = lay_storeys(base, common, jobs)
-    if out:     # a side the ring stands on, with no piece of its own, is the ring's: its row (the palisade half a cell out, city_ring.lay())
+    if out:     # a side the ring stands on, with no piece of its own, is the ring's: its row (the palisade half a cell out, city_ring.plan_ring())
         drawn = {k for f in out for k, ps in f["result"]["pieces"].items() if ps}
         out[0]["result"].setdefault("held", {}).update({k: RING_HELD for k in sorted(ringed_sides(table) - drawn)})
     out.sort(key=lambda f: (f["frame"], f["storey"], f["deck"]))
@@ -746,7 +746,7 @@ def failures(framed):
 
 def ringed_sides(table):
     """The keys of the closed sides a palisade ring stands on (a frame room's side with the letter RING, FrameGeometry.rings_of()): the ring's
-    pieces are those sides (city_ring.lay()), keyed by the ring."""
+    pieces are those sides (city_ring.plan_ring()), keyed by the ring."""
     rows = {rid: row for f in (table.get("frames") or {}).values() for rid, row in f["rooms"].items()}
     return {e["key"] for e in table.get("edges") or () if e.get("kind") in COURSE_KINDS
             and any(side in SIDES and RING == letters(rows, room)[SIDES.index(side):SIDES.index(side) + 1] for room, side in faces(e) if room in rows)}
@@ -764,7 +764,7 @@ def listing_of(result, framed, edges, doc, ringed=frozenset()):
     sides = result.get("sides") or doc["sides"]          # the records laid (S4 B1: a side re-composed on the flat)
     named = [("pieces", drawn), ("land", set(result.get("land") or ()))]
     named += [(v, {k for k, w in held.items() if w == v}) for v in sorted(set(held.values()))]
-    named += [("ring", set(ringed))]          # S4 B3: a frame room's side the village palisade stands on (city_ring.lay())
+    named += [("ring", set(ringed))]          # S4 B3: a frame room's side the village palisade stands on (city_ring.plan_ring())
     named += [("no_destination", {e["key"] for e in edges if e.get("kind_by") == "no destination"}),     # S4 B4: an exit to a room the map lacks: the room's way out
               ("eased", {e["key"] for e in edges if e.get("eased")})]          # S4 B4: the ground eases across (a climb left as a slope): the map's opening
     named += [(v, {k for k, w in why.items() if w == v}) for v in sorted(set(why.values()))]
