@@ -43,8 +43,9 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	var peeks: Peeks = hud.peeks
-	check(not peeks.rows.is_empty() and peeks.rows.has("keys") and "keys" in peeks.groups.get("reveal", PackedStringArray()),
-		"the HUD registers its peeks, the key hints among them and in Alt's reveal: %s" % [peeks.rows.keys()])
+	var reveal: PackedStringArray = peeks.groups.get("reveal", PackedStringArray())
+	check(peeks.rows.has("keys") and peeks.rows.has("times") and "keys" in reveal and "times" in reveal,
+		"the HUD registers its peeks, the key hints and the lines' times (FEAT.485) among them and in Alt's reveal: %s" % [peeks.rows.keys()])
 	var before: Dictionary = rects(hud)
 	for peek_name: String in peeks.rows:
 		holds_by_its_row(peeks, peeks.rows[peek_name])

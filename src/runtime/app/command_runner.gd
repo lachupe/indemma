@@ -98,8 +98,9 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.aim(args, holding)
 		if not why.is_empty():
 			engine.said.emit("#aim: " + why, true), "Moving", "Aim")
-	add("peek", "#peek NAME: a held key's: what NAME shows while the key is held (reveal: what Alt shows, the key hints after"
-		+ " Game › Key hints' time; keys: the hints alone; stat: MUME's `stat` in the lower right, at least 3 s)", func(args: String, _c: Dictionary) -> void:
+	add("peek", "#peek NAME: a held key's: what NAME shows while the key is held (reveal: what Alt shows, the lines' times at once"
+		+ " and the key hints after Game › Key hints' time; times: the times alone; keys: the hints alone; stat: MUME's `stat` in"
+		+ " the lower right, at least 3 s)", func(args: String, _c: Dictionary) -> void:
 		if ports.ui.hud == null:
 			return
 		var why: String = ports.ui.hud.peeks.watch(args.strip_edges().to_lower(), holding)

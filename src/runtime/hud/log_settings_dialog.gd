@@ -49,7 +49,7 @@ var scroll := ScrollContainer.new()
 var rows := VBoxContainer.new()
 var column: VBoxContainer
 ## Each row's control by its key, for whoever reads or presses them (a test): "text_size", "log_ground",
-## "reader_alpha", "scrollback", "timestamps", "split_share", "auto", "auto:<source>", "echo_in_log", "gag:<label>",
+## "reader_alpha", "scrollback", "always_times", "split_share", "auto", "auto:<source>", "echo_in_log", "gag:<label>",
 ## "highlight:<group>", "reload", "folder", "descriptions".
 var controls: Dictionary[String, Control] = {}
 ## What the last action said (Reload's count).
@@ -135,7 +135,8 @@ func fill_both() -> void:
 	var lengths: Array = Array(ConsolePanel.SCROLLBACKS)
 	choice("scrollback", "Scrollback", lengths, lengths.map(func(lines: int) -> String: return "%d lines" % lines),
 		console.scrollback_lines)
-	check("timestamps", "Timestamps", console.timestamps, func(on: bool) -> void: console.set_view_setting("timestamps", on))
+	# FEAT.485: the times at the lines' left show while Alt is held; ticked, always.
+	check("always_times", "Always show times", console.always_times, func(on: bool) -> void: console.set_view_setting("always_times", on))
 	choice("split_share", "Split scrollback", Array(SHARES), Array(SHARE_NAMES), console.split_share)
 
 func fill_log() -> void:
