@@ -632,7 +632,9 @@ func close() -> void:
 	_refresh_due_ms = 0
 
 ## The doll's figure is the player's own body: the profile's model, or the race's first body for the class and sex
-## where the profile names none or it is no longer installed (as ProfilesController.apply_appearance()).
+## where the profile names none or it is no longer installed (as ProfilesController.apply_appearance()); with no
+## profile or race, a stand-in body (ProfileRaces.stand_in_body()), so the silhouette always stands behind the slots
+## (the user, 2026-12-03: "Can we restore the silhouette behind?").
 func show_body() -> void:
 	window.doll.set_body(body_model(ctx.session.profile() if ctx != null else {}))
 
@@ -640,12 +642,10 @@ func body_model(profile: Dictionary) -> String:
 	var model: String = str(profile.get("model", ""))
 	if not model.is_empty() and ResourceLoader.exists(model):
 		return model
-	if profile.is_empty():
-		return ""
 	if _races == null:
 		_races = ProfileRacesScript.new()
 	var bodies: PackedStringArray = _races.bodies(str(profile.get("race", "")), str(profile.get("class", "")), str(profile.get("sex", "")))
-	return bodies[0] if not bodies.is_empty() else ""
+	return bodies[0] if not bodies.is_empty() else _races.stand_in_body()
 
 func refresh_if_open() -> void:
 	if window.visible:

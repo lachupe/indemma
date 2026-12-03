@@ -1077,16 +1077,17 @@ func window_area(wanted: Vector2, over_roster: bool = false) -> Rect2:
 	return sheet_region(Vector2(screen.x, window_floor()), Rect2(), window_left(), window_top(over_roster), Rect2(), shown_map(), wanted)
 
 ## The most of the window area a window of `wanted` size may fill (the user, 2026-12-03: "Let inventory dialog take
-## more space"): of the two sides of the minimap (beside it, full height; under it, full width), the larger that holds
-## the window.
+## more space", then "I think the inventory may take more horizontal space, much more really"): of the two sides of the
+## minimap (beside it, full height; under it, full width), the wider that holds the window; beside it only where the
+## window does not stand whole under it.
 func largest_area(wanted: Vector2, over_roster: bool = false) -> Rect2:
 	var beside: Rect2 = window_area(wanted, over_roster)
 	var under: Rect2 = window_area(Vector2(screen.x, wanted.y), over_roster)
 	var beside_holds: bool = beside.size.x >= wanted.x and beside.size.y >= wanted.y
 	var under_holds: bool = under.size.x >= wanted.x and under.size.y >= wanted.y
-	if beside_holds and (not under_holds or beside.get_area() >= under.get_area()):
-		return beside
-	return under if under_holds else beside
+	if under_holds and (not beside_holds or under.size.x > beside.size.x):
+		return under
+	return beside
 
 ## `placed` kept above window_floor(): a window taller than any room it has never runs under the loading line, the
 ## action bar or the lower right; it stands higher, over the menu's row up to the screen's top edge, where that keeps
