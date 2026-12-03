@@ -192,8 +192,11 @@ func run() -> void:
 	# FIX.795 step 5, the rule for every hidden way down (the user: "The cover of the secret should go away as soon as its discovered"):
 	# until found its cover lies over exactly its opening, with no leaf; found (12926's "darkness" is a hidden trapdoor), the cover
 	# goes at once, without the room built again, and the lid lies shut over the same outline.
-	var entry: Dictionary = MapPresentation.named_door(catalogue, "12926", "down", catalogue.exits_of("12926").get("down", {}))
-	if RoomExits.hidden_hatch(field, entry, "down"):
+	var darkness: Dictionary = MapPresentation.named_door(catalogue, "12926", "down", catalogue.exits_of("12926").get("down", {}))
+	# (RoomExits.hidden_hatch()'s rule, asked of the map: the view lets go of its build once drawn.)
+	var described: EdgeWays = EdgeWays.of(catalogue, overlay)
+	if MapPresentation.secret_door(darkness) and not catalogue.discovery.secret_found("12926", "down") \
+			and (described == null or not described.baked_described("12926", "down")):
 		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
 			"12926's hidden way down shows its cover and no leaf until found")
 		covers_opening(field, RoomExits.COVER_NODE)

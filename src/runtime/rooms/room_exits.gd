@@ -495,7 +495,9 @@ static func hidden_hatch(view: MapRoomView, entry: Dictionary, direction: String
 	var owner: EdgeWays = EdgeWays.of(catalogue, view.room_build.overlay if view.room_build != null else null)
 	return owner == null or not owner.baked_described(view.id, direction)
 
-static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String) -> void:
+## `found_lid`: the lid's record once a hidden way down is found after its room was built (cover_until_found(): the view no longer holds
+## its build), drawn found.
+static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
 	# The door lies on the way, at the end that draws it: an end that is only the way's arrow (RoomWays.arrow_only(), the far room draws
 	# the way and its lid) has no lid of its own (MAPEDIT.1147: a hatch box stood on the Last Bridge's deck, 5549 down to 5774).
 	if not "DOOR" in entry.get("flags", []) or RoomWays.arrow_only(view.anchors.get("exit:" + direction, {})): return
@@ -503,7 +505,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	# 5549: a brown lid on the showcase bridge's stones). The way's arrow is all a deck shows of it.
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(RoomWays.far_end(catalogue, view.id, "up")): return
-	var hidden: bool = hidden_hatch(view, entry, direction)
+	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, entry, direction)
 	# A hidden way up has nothing drawn until found; a hidden way down's cover lies over its opening (below).
 	if hidden and direction != "down": return
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
@@ -556,7 +558,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	# A way closed by what its name says -- roots, a boulder, a coffin, a carpet -- has that for a lid and no rails.
 	# One nobody can block, break or pick (MapPresentation.seamless_door()) is a slab of stone with no rails either.
 	var seamless: bool = MapPresentation.seamless_door(entry)
-	var door_lid: Dictionary = RoomDoors.lid_of(view, direction)
+	var door_lid: Dictionary = RoomDoors.lid_of(view, direction) if found_lid.is_empty() else found_lid
 	if str(door_lid.get("leaf", "")).is_empty():
 		DoorLeafDispatch.count(view, DoorLeafDispatch.UNBAKED)
 	if not hang_lid(view, hatch, door_lid, direction, center, opening):
@@ -564,7 +566,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 			view.box(hatch, center + Vector3.RIGHT * edge * (opening.x / 2.0 + 0.07), Vector3(0.14, 0.16, opening.y), material)
 		# The leaf lies shut across the two rails, hinged along the far one; open, it stands up and leans
 		# back past upright.
-		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, door_lid, direction, seamless))
+		var leaf := view.box(hatch, Vector3.ZERO, Vector3(opening.x, 0.1, opening.y), lid_material(view, door_lid, direction, seamless, not found_lid.is_empty()))
 		leaf.name = "DoorLeaf"
 		RoomDoors.hang_leaf(view, leaf, Transform3D.IDENTITY, Vector3.FORWARD, center + Vector3(opening.x / 2.0, 0.08, 0.0), Vector3.ONE,
 			Transform3D(Basis(), Vector3(-opening.x / 2.0, 0.05, 0.0)), HATCH_SWING)
@@ -593,7 +595,7 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 			return
 		hatch.get_parent().remove_child(hatch)
 		hatch.queue_free()
-		build_vertical_door(view, entry, direction)
+		build_vertical_door(view, entry, direction, lid if not lid.is_empty() else {"found": true})
 	catalogue.discovery.secrets_changed.connect(found_it)
 	hatch.tree_exiting.connect(func() -> void:
 		if catalogue.discovery.secrets_changed.is_connected(found_it):
@@ -603,10 +605,10 @@ static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionar
 ## `material`, or once its secret is found its `found_material` (DoorLeafDispatch.state_look()); stone where it is of stone or rock, or
 ## where no lever can lift it (seamless_door(): a slab), else planks. A hidden lid was a grey slab of stone whatever its record said,
 ## the game's own choice (FIX.430: 12926's "darkness", a timber trapdoor in a field).
-static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool) -> Material:
+static func lid_material(view: MapRoomView, lid: Dictionary, direction: String, seamless: bool, found_now: bool = false) -> Material:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	var found: bool = bool(lid.get("secret", false)) and catalogue != null and catalogue.discovery != null \
-		and catalogue.discovery.secret_found(view.id, direction)
+	var found: bool = bool(lid.get("secret", false)) and (found_now or (catalogue != null and catalogue.discovery != null \
+		and catalogue.discovery.secret_found(view.id, direction)))
 	return view.stone[0] if lid_of_stone(lid, found, seamless) else view.make_material(Color("514334"))
 
 ## Whether the plank lid `lid` (its baked record) is drawn in stone (lid_material()): its record's material, found or not, says so.
