@@ -29,6 +29,12 @@
 		"tool": "Tool",
 		"misc": "Miscellany"
 	},
+	"light_states": {
+		"about": "Whether a light source gives light, from the flags MUME adds to its line (MMapper.Char.Equipment `flags`) and, in old logs, its name (FIX.844; census of 2,054 kept logs, <storage>/cities-icons/fix844-light-study.md): '; it is lit' and 'a lit lantern' give light, '; it has a soft glowing aura' is a glowing gem's light (a red ruby), '..., but is covered' and 'a lit, covered lantern' give none (MUME help COVER), no flag is a light snuffed or out of oil. Read by ItemClassifier.light_of().",
+		"lit": ["it is lit", "soft glowing aura"],
+		"lit_name_words": ["lit"],
+		"covered": ["covered"]
+	},
 	"slots": {
 		"head": "the head",
 		"neck": "the neck",
