@@ -334,3 +334,13 @@ A statement with `request` blocks its ticket's stage until held: tools/land_stag
 data/world/heights.json (`statements`, `hand_floors`); a landed ticket one of whose statements the bake did not hold goes to `fixing`
 with "HS.n: why" instead of `shots` (unheld_asks()). tests/test_fixes_trailer.py holds it.
 Next action: step 6 (growth: one record, one reader) or what the coordinator gives next.
+
+### Fable's review of 2026-12-03, done on fix/floor-guarantees (UI Fixes)
+
+Row `room.floor` (owner bake/story.py; the later writers listed; state open, under FIX.365 now P0) and one read-back: bake/story.py
+story_enforce() records every bound it gives by kind (fall, hill_face, canyon_wall, sea_cliff, hand_drop, hand_face_line, kept_step) in
+heights.json story.guarantees; bake/verify.py guarantee_faults() reads each back from the final floors and lists the broken ones by kind
+(notes, the hand's statements stay the red). tests/test_floor_guarantees.py. hand.face_line's row: owner face_lines(), its record and the
+verify guard. Evidence of who chose: the 6 `level` anchors and the 12 face lines' way say in their reason/evidence that UI Fixes chose
+them (FIX.798, 2026-12-03), not the user. Left: the face lines' receipts through bake/hand_receipts.py note() once FIX.832 slice a
+(fix/hand-receipts) is on this chain; until then the read-back's hand_face_line kind answers them.

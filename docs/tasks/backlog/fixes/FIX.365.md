@@ -2,7 +2,7 @@
 id: "FIX.365"
 kind: "fix"
 status: "open"
-priority: "P1"
+priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -40,3 +40,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Raised to P0, the floors' one owner (the coordinator, from Fable's review of 2026-12-03)
+
+A room's floor is the bake's most contested fact and had no registry row: the first solve, the story, FIX.841's exact pass, the fine
+stage's keep and water levels, the frames' land, a miniature's seat and the planes solve all write it, and a later pass undoes an earlier
+one's guarantee (HS.706 in the doors package: the water's bank took a hand's floor down). Done on fix/floor-guarantees (UI Fixes):
+row `room.floor` (owner bake/story.py, the later writers listed, state open) and ONE read-back at the end of the bake
+(bake/verify.py guarantee_faults(): every bound the story gave, heights.json story.guarantees, read back from the final floors, listed by
+kind). This ticket's own cause (the land code's order depends on the hash seed) is the first thing that read-back makes visible bake to
+bake. Acceptance, as kinds of that list: FIX.533 (the ledges' notch lost to later passes), FIX.607 (prior relief rising in a room's own
+cell), FIX.618 (the planes solve's ground peaks), FIX.366 (miniature rooms off the land). Each is closed when its kind reads 0 broken on a
+release, and the writers the row lists are folded into the owner one by one (Fable: then delete the step rounds for the exact pass).

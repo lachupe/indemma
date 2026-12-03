@@ -325,11 +325,34 @@
    "state": "settled"
   },
   {
+   "id": "room.floor",
+   "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
+   "stage": "3 bake Python",
+   "owner": "bake/story.py",
+   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verify.py guarantee_faults())",
+   "readers": [
+    "bake/fine_stage.py",
+    "bake/hand.py",
+    "bake/water_bake.py",
+    "bake/frame_land.py",
+    "bake/surface_io.py",
+    "tools/room_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "bake/verify.py"
+   ],
+   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verify.py reads each back from the final floors and lists the broken ones by kind)",
+   "ticket": "FIX.365 (the later passes that still write floors: keep_statements, the water's levels, the planes solve; FIX.533, FIX.607, FIX.618, FIX.366 are kinds of the read-back's list)",
+   "state": "open"
+  },
+  {
    "id": "hand.face_line",
    "sees": "a hand cliff line's step: the land past its side stands its way (up or down) by its height",
    "stage": "3 bake Python",
-   "owner": "bake/side_hand.py",
-   "record": "",
+   "owner": "bake/side_hand.py:face_lines",
+   "record": "data/overlays/sides_hand.json lines[].way, by_at_least (written by tools/side_kinds.py add_line()); heights.json story.guarantees kind hand_face_line",
    "readers": [
     "bake/room_heights.py",
     "bake/story.py",
@@ -339,7 +362,9 @@
    ],
    "mirrors": [],
    "forbid": [],
-   "guards": [],
+   "guards": [
+    "bake/verify.py"
+   ],
    "drawn_check": "tests/test_hand_face_lines.py",
    "ticket": "FIX.798 call C",
    "state": "settled"

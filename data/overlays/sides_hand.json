@@ -12,7 +12,7 @@
     "1199 south"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.129/130 (the user, 2026-10-26, of A Fast Flowing River 1199: \"north and south in this room are not passable. make them look like it\"; of Bend in the Road to the Grey Havens 114522 north of it: \"and there is no exit north\"): its words \"Steep slopes rise upwards both to the north and south. It would be difficult to get a grip anywhere on the riverbank\"; the road: \"its slope appearing steep and muddy\"",
+   "evidence": "MAPEDIT.129/130 (the user, 2026-10-26, of A Fast Flowing River 1199: \"north and south in this room are not passable. make them look like it\"; of Bend in the Road to the Grey Havens 114522 north of it: \"and there is no exit north\"): its words \"Steep slopes rise upwards both to the north and south. It would be difficult to get a grip anywhere on the riverbank\"; the road: \"its slope appearing steep and muddy\" Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit143-15177-closed": {
@@ -22,7 +22,7 @@
     "15177 south"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.143 (the user, 2026-10-26, at 15177 Misty Mountains: \"this room makes it very hard to recognize that there is no way S and E\"): its closed east and south sides drawn as cliffs (were mountain, an unmarked rock slope, and a cliff of a 7.4 drop); words: \"being surrounded on all sides by the Misty Mountains\". Undo: drop this line and run tools/side_kinds.py again",
+   "evidence": "MAPEDIT.143 (the user, 2026-10-26, at 15177 Misty Mountains: \"this room makes it very hard to recognize that there is no way S and E\"): its closed east and south sides drawn as cliffs (were mountain, an unmarked rock slope, and a cliff of a 7.4 drop); words: \"being surrounded on all sides by the Misty Mountains\". Undo: drop this line and run tools/side_kinds.py again Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit145-118729-closed": {
@@ -33,7 +33,7 @@
     "118729 north"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.145 (the user, 2026-10-26, at 118729 Cairn on a High Peak: \"there i would also say west and east are available as exits\"): its closed west, east and north sides drawn as cliffs (were mountain and rock: unmarked rock slopes that read as ways); words: \"the only direction from here is down, whether by choice, or by a most untimely fall\". Undo: drop this line and run tools/side_kinds.py again",
+   "evidence": "MAPEDIT.145 (the user, 2026-10-26, at 118729 Cairn on a High Peak: \"there i would also say west and east are available as exits\"): its closed west, east and north sides drawn as cliffs (were mountain and rock: unmarked rock slopes that read as ways); words: \"the only direction from here is down, whether by choice, or by a most untimely fall\". Undo: drop this line and run tools/side_kinds.py again Way `down`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "down"
   },
   "fix308-fornost-castle-hill-granite": {
@@ -78,7 +78,7 @@
     "113176 north"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.234 (the user, 2026-10-31, of Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"); its words: \"vertical escarpment\"",
+   "evidence": "MAPEDIT.234 (the user, 2026-10-31, of Sloping Tower Hill 113176: \"exit north in this room looks quite passable, whilst it really isnt\"); its words: \"vertical escarpment\" Way `down`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "down"
   },
   "mapedit236-canyon-floor-walls": {
@@ -91,7 +91,7 @@
     "112730 south"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.236 (the user, 2026-10-31, of Canyon Floor 113034: \"south seems passable. This whole path east and west says canyon, but looks like small dip between the hills. Canyon should be strong wording\"); its words: \"The canyon walls continue to rise up to the north and south\"; 112730: \"A sheer wall on the southern edge of the canyon\"",
+   "evidence": "MAPEDIT.236 (the user, 2026-10-31, of Canyon Floor 113034: \"south seems passable. This whole path east and west says canyon, but looks like small dip between the hills. Canyon should be strong wording\"); its words: \"The canyon walls continue to rise up to the north and south\"; 112730: \"A sheer wall on the southern edge of the canyon\" Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit194-grove-hill-north": {
@@ -117,7 +117,7 @@
     "11781 west"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.457 (the user, 2026-11-07, at Small Hill 11781: \"exit west looks totally walkable\"): no way west; its words \"You also see water when you look down the hill to the west\" (The Greyflood 11262 below it): a drop from the hilltop to the water. Undo: drop this line",
+   "evidence": "MAPEDIT.457 (the user, 2026-11-07, at Small Hill 11781: \"exit west looks totally walkable\"): no way west; its words \"You also see water when you look down the hill to the west\" (The Greyflood 11262 below it): a drop from the hilltop to the water. Undo: drop this line Way `down`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "down"
   },
   "mapedit458-rolling-plains-south": {
@@ -218,7 +218,7 @@
     "5443 south"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.745-750 (the user, 2026-11-14, in the Stoor village river: 5444 \"exit south is not blocked\", \"exit west not blocked\"; 5445 \"texitsd W N E not blocked\"; 5441 \"exit north not blocked\"; 5442 \"exit east and may be south not blocked\"; 5443 \"exits N W S are not blocked\"): the closed sides of the river rooms 5441-5445 are the gorge walls (\"the mighty canyon walls that tower over you\" 5441; \"a gorge sixty feet deep. The cliffs rise sheerly\" 5442). Pack-1119, helper B. Undo: drop this line 2026-11-22: 5443 north / 5444 south (water on both sides) moved to the line stoor-river-rapids.",
+   "evidence": "MAPEDIT.745-750 (the user, 2026-11-14, in the Stoor village river: 5444 \"exit south is not blocked\", \"exit west not blocked\"; 5445 \"texitsd W N E not blocked\"; 5441 \"exit north not blocked\"; 5442 \"exit east and may be south not blocked\"; 5443 \"exits N W S are not blocked\"): the closed sides of the river rooms 5441-5445 are the gorge walls (\"the mighty canyon walls that tower over you\" 5441; \"a gorge sixty feet deep. The cliffs rise sheerly\" 5442). Pack-1119, helper B. Undo: drop this line 2026-11-22: 5443 north / 5444 south (water on both sides) moved to the line stoor-river-rapids. Way `up` by_at_least 9.2: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up",
    "by_at_least": 9.2
   },
@@ -246,7 +246,7 @@
     "5555 north"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.704 (the user, 2026-11-12, at The Mitheithel 5555: \"where is my \\\"sheer cliff\\\" forming the norther bank?\"; its words: \"A sheer cliff, forming the northern bank, rises sharply from the water and atop this bluff stands a large tower\"): the north side of 5555, up to the ruined fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line",
+   "evidence": "MAPEDIT.704 (the user, 2026-11-12, at The Mitheithel 5555: \"where is my \\\"sheer cliff\\\" forming the norther bank?\"; its words: \"A sheer cliff, forming the northern bank, rises sharply from the water and atop this bluff stands a large tower\"): the north side of 5555, up to the ruined fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit1119-mitheithel-west-cliff": {
@@ -255,7 +255,7 @@
     "5557 west"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.705 (the user, 2026-11-12, at The Mitheithel 5557: \"where is my steep cliff to the west??\"; its words: \"To the west, well protected behind the river and by a steep cliff, lies an old ruined fortress\"): the west side of 5557, up to the fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line",
+   "evidence": "MAPEDIT.705 (the user, 2026-11-12, at The Mitheithel 5557: \"where is my steep cliff to the west??\"; its words: \"To the west, well protected behind the river and by a steep cliff, lies an old ruined fortress\"): the west side of 5557, up to the fortress, is a cliff. Pack-1119, 2026-11-19. Undo: delete this line Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit1119-havens-rocky-crag": {
@@ -301,7 +301,7 @@
     "107778 west"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.1063 (the user, 2026-11-18, at Rocky Hills 107778: \"totally missing the door and blocked exit here. rocks are not representing enough\"; the room: \"The view to the west is blocked by a steeply ascending hillside. There seem to be small cracks high up on the rock wall\"): its closed west side a cliff, not the rocks. Undo: drop this line",
+   "evidence": "MAPEDIT.1063 (the user, 2026-11-18, at Rocky Hills 107778: \"totally missing the door and blocked exit here. rocks are not representing enough\"; the room: \"The view to the west is blocked by a steeply ascending hillside. There seem to be small cracks high up on the rock wall\"): its closed west side a cliff, not the rocks. Undo: drop this line Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit-322-mountain-stream-gorge": {
@@ -386,7 +386,7 @@
     "6600 west"
    ],
    "origin": "hand",
-   "evidence": "Laptop map-edit batch, 2026-11-30: MAPEDIT.1208 (the user, 2026-11-25, at Dark Ravine 6600: \"west should be blocked. And there is some sort of ravine, which is missing\"): the ravine has no way west (its ways are north, east, south and down); its words: \"A steep-sided ravine slashes through the old rotten hills here ... water drips from its sides\". Its west side against Hillocks 6601, drawn by the table as a bank with a drop of 2.5, is the ravine wall: a cliff, with HS.819 raising 6601 over the ravine floor. Undo: delete this line",
+   "evidence": "Laptop map-edit batch, 2026-11-30: MAPEDIT.1208 (the user, 2026-11-25, at Dark Ravine 6600: \"west should be blocked. And there is some sort of ravine, which is missing\"): the ravine has no way west (its ways are north, east, south and down); its words: \"A steep-sided ravine slashes through the old rotten hills here ... water drips from its sides\". Its west side against Hillocks 6601, drawn by the table as a bank with a drop of 2.5, is the ravine wall: a cliff, with HS.819 raising 6601 over the ravine floor. Undo: delete this line Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit1137-1138-chasm-walls": {
@@ -396,7 +396,7 @@
     "112027 east"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.1137 (the user, 2026-11-20, at Bottom of a Chasm 112027: \"east should be closed a bit better\") and MAPEDIT.1138 (the user, 2026-11-20, at Bottom of a Chasm 112026: \"and west should be closed better. its a chasm\"): the two chasm-bottom rooms (one cell since MAPEDIT.1094) closed west and east by cliffs, the chasm walls (were rock, a 6.2 drop, west and a 0.3 mountain slope east). Undo: drop this line and run tools/side_kinds.py again",
+   "evidence": "MAPEDIT.1137 (the user, 2026-11-20, at Bottom of a Chasm 112027: \"east should be closed a bit better\") and MAPEDIT.1138 (the user, 2026-11-20, at Bottom of a Chasm 112026: \"and west should be closed better. its a chasm\"): the two chasm-bottom rooms (one cell since MAPEDIT.1094) closed west and east by cliffs, the chasm walls (were rock, a 6.2 drop, west and a 0.3 mountain slope east). Undo: drop this line and run tools/side_kinds.py again Way `up`: chosen by UI Fixes for FIX.798 call C (2026-12-03) from the words above, not by the user.",
    "way": "up"
   },
   "mapedit1073-111298-obstruction-east": {

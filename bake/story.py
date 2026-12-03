@@ -937,11 +937,15 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     decks = story.get("settle_floors") or set()
     inequalities += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x in base and y in base and x not in decks]
     water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/water_falls.py (rooms of water are held: the water stage keeps them)
-    inequalities += [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base] + landform_field.face_rows(solve.get("faces"), base) + landform_field.canyon_rows(solve.get("canyon_faces"), base) + sea_cliffs.story_rows(solve, rooms, base) + area_solve.drop_rows(solve.get("drops_across"), base)    # a standing hill face, canyon wall, sea cliff, hand drop stands
-    # a hand face line (FIX.798 call C: side_hand.faces_across()) stands whatever the first solve gave; its two rooms are a hand statement's
-    # (no cap, no reach: "Just move whatever is needed wherever needed, esp if I asked to do so")
+    # a standing fall, hill face, canyon wall, sea cliff, hand drop; a hand face line (FIX.798 call C: side_hand.faces_across()) whatever the
+    # first solve gave, its two rooms a hand statement's (no cap, no reach: "Just move whatever is needed wherever needed, esp if I asked to do so")
     face_rows = [(u, l, by) for u, l, by in solve.get("faces_across") or () if u in base and l in base]
-    inequalities += face_rows
+    bounds = {"fall": [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base],
+              "hill_face": landform_field.face_rows(solve.get("faces"), base), "canyon_wall": landform_field.canyon_rows(solve.get("canyon_faces"), base),
+              "sea_cliff": sea_cliffs.story_rows(solve, rooms, base), "hand_drop": area_solve.drop_rows(solve.get("drops_across"), base),
+              "hand_face_line": face_rows}
+    for rows_ in bounds.values():
+        inequalities += rows_
     free = {r for x, y, _, _ in list(story["statement_edges"]) + list(water_falls) for r in (x, y)} | {r for g in story["unions"] for r in g} | {r for u, l, _ in face_rows for r in (u, l)}
     unions = [g for g in story["unions"] if all(r in base for r in g)]
     before = {a: base[a] for a in base}
@@ -972,6 +976,11 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
             inequalities.append((b, a, -limit, 0.3))
         moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
     report["step_limit_inequalities"] = 2 * len(held_steps)
+    # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/verify.py
+    # guarantee_faults() reads each back from the floors the bake writes last and lists the ones a later pass broke ("upper over lower by
+    # at least need"; a kept step: "within need of each other")
+    story["guarantees"] = [[kind, u, l, round(float(need), 3)] for kind, rows_ in sorted(bounds.items()) for u, l, need, *_ in rows_] + \
+                          [["kept_step", a, b, round(float(limit), 3)] for a, b, limit in kept_steps]
     report["steps_held"] = story_hold_steps(moved, sh_all, kept_steps, inequalities, held, unions, base, free)
     report["dips_filled"] = story_dips(rooms, moved, limits, held, inequalities) if WALK_FLOOR_RULES else 0
     if silent:
@@ -1167,7 +1176,7 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
                "storeys_dropped": len(story["dropped"]), "statements": len(statements),
                "statements_held": sum(1 for s in statements if s["held"]), "clues": story["clues"],
                "elevation_unpaired": len(story["unpaired"]), "elevation_zero": story["elevation_zero"],
-               "storey_ways_moved": len(storey_moved)}
+               "storey_ways_moved": len(storey_moved), "guarantees": story.get("guarantees") or []}
     shifts = {r: round(floors[r] - story["solved"][r], 3) for r in story.get("solved", {}) if r in floors and abs(floors[r] - story["solved"][r]) > 0.01}
     return {"shifts": shifts, "floors": floors, "unmet": unmet, "statements": statements, "unstacked": unstacked_pairs(rooms, story["links"]),
             "summary": summary}

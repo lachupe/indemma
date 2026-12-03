@@ -11,6 +11,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 ## Verification and editor work first
 
 - [FEAT.468](docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the package's prints; pass or fail… (needs-verification, P0)
+- [FIX.365](docs/tasks/backlog/fixes/FIX.365.md) The land code (room_planes, planes_faces) depends on Python's hash seed; make it order-independent (open, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
 - [FIX.818](docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting (needs-verification, P0)
@@ -72,8 +73,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
 - [MAPEDIT.1348](docs/tasks/backlog/mapedits/MAPEDIT.1348.md) move this room 1west (open, P1)
 - [MAPEDIT.1349](docs/tasks/backlog/mapedits/MAPEDIT.1349.md) move the entrance into the room to the north. Room to the north must be part of the much bigger clif (open, P1)
-- [MAPEDIT.1350](docs/tasks/backlog/mapedits/MAPEDIT.1350.md) this, 1n, 1u is an instance. a tower apparentlz (open, P1)
-- … 7 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 8 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 

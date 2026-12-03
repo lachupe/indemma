@@ -2073,7 +2073,7 @@
 				"3488"
 			],
 			"request": "MAPEDIT.648",
-			"reason": "MAPEDIT.648 (the user, 2026-11-13, at Trail along the Marsh 3488: \"this room is lowland, next to marsh\"): the two Trail along the Marsh rooms 3489 and 3488 are one low trail at the foot of the scarp by the marsh (3488: \"nestled in a small dry area between the scarp and marsh\"), today 8.97 and 4.39 against 0.61 at 3487: level with each other. Feet as the bake counts them (bake/side_facts.py FOOT 0.3: thirty feet 9, twenty 6). Check at the next bake: heights.json statements for HS.649. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.648 (the user, 2026-11-13, at Trail along the Marsh 3488: \"this room is lowland, next to marsh\"): the two Trail along the Marsh rooms 3489 and 3488 are one low trail at the foot of the scarp by the marsh (3488: \"nestled in a small dry area between the scarp and marsh\"), today 8.97 and 4.39 against 0.61 at 3487: level with each other. Feet as the bake counts them (bake/side_facts.py FOOT 0.3: thirty feet 9, twenty 6). Check at the next bake: heights.json statements for HS.649. Undo: drop this statement and bake again. Anchor 3488 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
 			"author": "mapedit worker (MAPEDIT batch 3, Midgewaters scarp)",
 			"made": "2026-11-14"
 		},
@@ -2085,7 +2085,7 @@
 				"3487"
 			],
 			"request": "MAPEDIT.647",
-			"reason": "MAPEDIT.647 (the user, 2026-11-13, at Trail along the Marsh 3487: \"so, north of me is HIGH, this is already LOW, south of this room has NOT CLIFFS, NO HILLS\"); MAPEDIT.648 (the user, 2026-11-13, at Trail along the Marsh 3488: \"this room is lowland, next to marsh\"): Trail along the Marsh 3488 and 3487 are the same lowland trail by the marsh: level, so no hill stands where the trail bends (3488 today 4.39, 3487 0.61). Feet as the bake counts them (bake/side_facts.py FOOT 0.3: thirty feet 9, twenty 6). Check at the next bake: heights.json statements for HS.650. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.647 (the user, 2026-11-13, at Trail along the Marsh 3487: \"so, north of me is HIGH, this is already LOW, south of this room has NOT CLIFFS, NO HILLS\"); MAPEDIT.648 (the user, 2026-11-13, at Trail along the Marsh 3488: \"this room is lowland, next to marsh\"): Trail along the Marsh 3488 and 3487 are the same lowland trail by the marsh: level, so no hill stands where the trail bends (3488 today 4.39, 3487 0.61). Feet as the bake counts them (bake/side_facts.py FOOT 0.3: thirty feet 9, twenty 6). Check at the next bake: heights.json statements for HS.650. Undo: drop this statement and bake again. Anchor 3487 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
 			"author": "mapedit worker (MAPEDIT batch 3, Midgewaters scarp)",
 			"made": "2026-11-14"
 		},
@@ -2181,7 +2181,7 @@
 				"3482"
 			],
 			"request": "MAPEDIT.651",
-			"reason": "MAPEDIT.651 (the user, 2026-11-13, at Narrow Trail 3483: \"plateu is N and E, this is lowland, plateu is high\"): Narrow Trail 3483 is lowland as Narrow Trail 3482 south of it, the same trail at the foot of the cliff (3482: \"This trail runs parallel to a small cliff that rises sharply to the level of the dry plains to the northeast\"), today 4.87 over 2.61: level with it. Feet as the bake counts them (bake/side_facts.py FOOT 0.3: thirty feet 9, twenty 6). Check at the next bake: heights.json statements for HS.657. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.651 (the user, 2026-11-13, at Narrow Trail 3483: \"plateu is N and E, this is lowland, plateu is high\"): Narrow Trail 3483 is lowland as Narrow Trail 3482 south of it, the same trail at the foot of the cliff (3482: \"This trail runs parallel to a small cliff that rises sharply to the level of the dry plains to the northeast\"), today 4.87 over 2.61: level with it. Feet as the bake counts them (bake/side_facts.py FOOT 0.3: thirty feet 9, twenty 6). Check at the next bake: heights.json statements for HS.657. Undo: drop this statement and bake again. Anchor 3482 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
 			"author": "mapedit worker (MAPEDIT batch 3, Midgewaters scarp)",
 			"made": "2026-11-14"
 		},
@@ -2606,7 +2606,7 @@
 				"5549"
 			],
 			"request": "MAPEDIT.1147",
-			"reason": "The east bank of the Last Bridge, Junction to an Inn 5550, level with the bridge's deck 5549 (the user, 2026-11-22: \"The bridge model is really cool! it should be possible to place it\"; \"Scale it slightly, to be not so long, twist a bit and raise the land to meet the bridge\"; \"No, only one bank, the east one is lower\"). The Last Bridge is drawn by its own model again (data/props/bridges.json model_scale 0.85, model_yaw 5: 23.2 m, its ends 3.6 m into the landing rooms); the west bank 5548 already stands at the walk (4.45 on the last bake), the east one fell to about 2.6 under it 4 m past the deck's end (tools/bridge_ends_probe.gd), so the model's east end stood over a drop. The bridge is pinned at its banks (bake/hand.py keep_statements()): 5550 goes to its floor. Only the east bank (the user). Undo: drop this statement and bake again.",
+			"reason": "The east bank of the Last Bridge, Junction to an Inn 5550, level with the bridge's deck 5549 (the user, 2026-11-22: \"The bridge model is really cool! it should be possible to place it\"; \"Scale it slightly, to be not so long, twist a bit and raise the land to meet the bridge\"; \"No, only one bank, the east one is lower\"). The Last Bridge is drawn by its own model again (data/props/bridges.json model_scale 0.85, model_yaw 5: 23.2 m, its ends 3.6 m into the landing rooms); the west bank 5548 already stands at the walk (4.45 on the last bake), the east one fell to about 2.6 under it 4 m past the deck's end (tools/bridge_ends_probe.gd), so the model's east end stood over a drop. The bridge is pinned at its banks (bake/hand.py keep_statements()): 5550 goes to its floor. Only the east bank (the user). Undo: drop this statement and bake again. Anchor 5549 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
 			"author": "the user",
 			"made": "2026-11-22"
 		},
@@ -3518,7 +3518,7 @@
 				"5875"
 			],
 			"request": "MAPEDIT.1190",
-			"reason": "laptop map-edit batch, 2026-11-30: MAPEDIT.1190 (the user, 2026-11-25, at Old East Road 5873: \"terrain on both sides is rugged! north and south. I see plains, how comes?\"). 5873: \"The road is still rather level even though the terrain on both sides is quite rugged. This is due entirely to the presence of a notch cut through the hills like a dagger-wound\"; 5896: \"the road seems to stay somewhat level as it takes advantage of a notch\". Baked 2026-11-29 the road rose to 8.7 in the notch (5875 7.2, 5874 7.4): the notch's road level with Old East Road 5875 west of it, so the hills of HS.809/HS.810 stand over a level road. Undo: drop this statement and bake again.",
+			"reason": "laptop map-edit batch, 2026-11-30: MAPEDIT.1190 (the user, 2026-11-25, at Old East Road 5873: \"terrain on both sides is rugged! north and south. I see plains, how comes?\"). 5873: \"The road is still rather level even though the terrain on both sides is quite rugged. This is due entirely to the presence of a notch cut through the hills like a dagger-wound\"; 5896: \"the road seems to stay somewhat level as it takes advantage of a notch\". Baked 2026-11-29 the road rose to 8.7 in the notch (5875 7.2, 5874 7.4): the notch's road level with Old East Road 5875 west of it, so the hills of HS.809/HS.810 stand over a level road. Undo: drop this statement and bake again. Anchor 5875 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
 			"author": "laptop map-edit batch (ridges-hills-1130)",
 			"made": "2026-11-30"
 		},
@@ -3615,7 +3615,7 @@
 			"id": "HS.822",
 			"kind": "level", "anchor": "11923",
 			"rooms": ["11897", "11923"],
-			"reason": "MAPEDIT.1106 (the user, at Before a Wooden Bridge 11897: \"to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (at Bridge across the Mitheithel 11924: \"the bridge needs some landing into the room it goes in. Right now it just hangs there\"): the bridge 11924 runs from Trail by the Bridge 11923 (west bank, floor 2.25) to Before a Wooden Bridge 11897 (east bank, 1.05: the deck at 2.65 hung 1.6 over it). 11897's words: \"a grassy peninsula, extending into the waters of the Hoarwell. If you head west, you will shortly cross a worn wooden bridge\" (marshiness 0: dry). Both banks level, so the bridge lands on both; 11897's north half stands as a bank over the Glanduin Delta 99327 in the cell's south half (no exit between them). Check at the next bake: heights.json statements for HS.822, 11897's floor near 11923's. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.1106 (the user, at Before a Wooden Bridge 11897: \"to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to lead to it.\") and MAPEDIT.1105 (at Bridge across the Mitheithel 11924: \"the bridge needs some landing into the room it goes in. Right now it just hangs there\"): the bridge 11924 runs from Trail by the Bridge 11923 (west bank, floor 2.25) to Before a Wooden Bridge 11897 (east bank, 1.05: the deck at 2.65 hung 1.6 over it). 11897's words: \"a grassy peninsula, extending into the waters of the Hoarwell. If you head west, you will shortly cross a worn wooden bridge\" (marshiness 0: dry). Both banks level, so the bridge lands on both; 11897's north half stands as a bank over the Glanduin Delta 99327 in the cell's south half (no exit between them). Check at the next bake: heights.json statements for HS.822, 11897's floor near 11923's. Undo: drop this statement and bake again. Anchor 11923 (the room that stays): chosen by UI Fixes for FIX.798 step 5 (2026-12-03) from this reason, not by the user.",
 			"author": "the user",
 			"made": "2026-12-01",
 			"request": "MAPEDIT.1106"
