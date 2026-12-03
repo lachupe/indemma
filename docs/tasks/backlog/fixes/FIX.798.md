@@ -248,3 +248,24 @@ So three mechanisms, one rule ("a hand face line is a height statement across it
 2. Inside a frame (the gorge): frame_land's own floors and faces take the line (a face of at least BANK_STEP, the gorge's "sixty feet").
 3. No room across on the world's land, or water across: the land beyond the side let down, as area_solve.drop_land() does for an
    area's drop, for every hand face line.
+
+### Step 4 findings (UI Fixes, 2026-12-03, release run 20261203-055829-release-land)
+
+space:dense-forest (17534-17538, "cells", land rooms, front 757 east) stands 41.31; 757 stands 30.95 in heights.json. In the fine stage's
+surface inputs both stood 41.3125: surface_io.land_rooms_of() seated the land rooms by their way in at 757's floor THEN. The planes stage
+later moved 757 to 30.95, while miniature_levels.level_of() ("cells" with land rooms: the median of the land rooms' own planes) kept 41.3.
+The land rooms are not in room_heights()'s solve (they are a space's rooms: left out), so the prior is not the place. The cause is that the
+planes solve has no tie from a front room to the land room it enters.
+Fix (the ticket's step 4, narrowed by this): in the planes solve, a clamp from each fronted space's front room to the room its way enters
+(a walked step, unless the way's words say up or down), and level_of() takes "room" (the front's final floor) for a space with a front on the
+land instead of the "cells" median. drawn_cell() stays for the readers that place a room by its cell.
+
+### Decisions (the coordinator, 2026-12-03)
+
+Call C: the land owes every hand face line its step, frames included. A frame with a hand face line on one of its rooms gets land
+(needs_land() learns that reason); past the side the land rises at least by the face (the words' depth where they give one, else
+MapElevation.CLIFF 5.0). Mechanisms 1 (room across: a story bound), 3 (land beyond let down) and the frame's in ONE branch, one owner.
+Cities' `moved: no step yet` stays the receipt until this bakes. Pictures before staging: the gorge 5441-5445, 5555 N, 11781 W, 112026 W.
+
+Next action (fresh session): step 4 as above, then call C's one rule (bake/frame_land.py needs_land() and the side's rise; the story bound
+for a room across; the land beyond let down), then step 5's rest (at -> top by reason, request blocking its stage).
