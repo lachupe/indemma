@@ -47,3 +47,16 @@ Implemented: none
 Validation: none
 Next action: measure the flood first (its own slice), then the mode, after the UI package and FEAT.480
 Blockers / unverified: the transcript has never been measured under a flood
+
+Slice 1 (branch perf/transcript-flood-481): the flood measured. Probe tools/transcript_flood_probe.gd (warns, never
+fails; manual: docs/manual/store-and-machine.md "Probes"): MMapper terminal packages on a fake link through the
+session's handler into Main, PK mix in MUME's colours, 200 lines/s for 60 s, 1920x1080 off screen, today's size and
+full window, then each handler's share per package and the label's own costs at 1000/5000/10000 lines. Results and
+verdict: <storage>/flood/RESULT.md. At the shipped 1000-line scrollback it keeps up: delivery ~0.7 ms a line with
+every handler, layout under 1.3 ms p95 a frame even at full width, memory flat over 60 s (static +0.4 MB). Fixed in
+passing: render_new() no longer adds up the whole scrollback's paragraph counts on every chunk (TabView.total), and
+AnsiText.to_bbcode() takes runs between escapes with find() instead of a character loop (0.02-0.04 ms a package now).
+Unverified: absolute frame times (the test machine was loaded all morning, idle frames 44-72 ms). Finding for the next
+slice: the label's top trim, remove_paragraph(0), walks the whole label per line in Godot 4.7: ~0.4 ms a line at 1000
+lines, ~16 ms a package at 5000, ~85 ms at 10000 -- the larger scrollback settings would sink under a flood; the trim
+needs a way that does not cost the label's size per line (writing it whole costs 31/156/496 ms, no better as a hitch).

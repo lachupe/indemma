@@ -33,6 +33,8 @@ var weather: WeatherState = null
 var quiet: QuietRead = null
 var important_log: ImportantLog = null
 var transcript: TranscriptFilter = null
+## MUME's viewer: every viewed text, whole (MMapper.View.Text, FIX.847); the session writes each into the Transcript.
+var viewed: ViewedTexts = ViewedTexts.new()
 var stat_request: CharStatRequest = null
 var actions: ActionModel = null
 ## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
@@ -81,7 +83,7 @@ static func build() -> SessionReaders:
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
-	readers.classifier()
+	readers.room_contents.classifier = readers.classifier()
 	return readers
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
@@ -104,6 +106,7 @@ func forget(reason: String) -> void:
 		room_contents.forget()
 		return
 	gmcp.forget()
+	viewed.forget()
 	if vitals != null:
 		vitals.clear()
 	if char_sheet != null:
