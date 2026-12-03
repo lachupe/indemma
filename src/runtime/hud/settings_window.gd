@@ -17,9 +17,9 @@ extends PanelContainer
 # UX review of 2026-12-03, ST2): its words left (SMALL), its control right-aligned in one column (a tick, a drop-down
 # for a submenu of choices with its other entries as buttons under it, a button for an item), its key at the far right
 # (TINY dim), its note under its words (TINY dim). A labelled separator starts a group: its heading in small capitals
-# with a rule under it (heading()). One column of groups, ROW_MOST wide at most. The Graphics and Log and Transcript
-# pages draw their rows with the same row() and heading(), so a setting looks one way in every tab. Every change
-# applies at once unless its note says when it does.
+# with a rule under it (HudStyle.group_heading()). One column of groups, ROW_MOST wide at most. The Graphics and Log
+# and Transcript pages draw their rows with the same row() and group_heading(), so a setting looks one way in every
+# tab. Every change applies at once unless its note says when it does.
 #
 # The categories (FEAT.432, the dialogs review pages 2 and 6): a rail of the seven at a reserved width left of the page,
 # a rule between them, where the region is at least RAIL_WINDOW wide, else one compact selector above it; the shown
@@ -99,6 +99,8 @@ var row_notes: Dictionary[StringName, Label] = {}
 ## Per tab, the box its groups (or its page) stand in.
 var _boxes: Dictionary[String, Container] = {}
 var _column: VBoxContainer
+## The heading's words of the group being filled ("" before the first).
+var _group_words: String = ""
 var _filling: bool = false
 var _since: float = 0.0
 ## Placings again this frame while the rows settle (place()); reset each frame.
@@ -238,18 +240,6 @@ static func row_of(control: Node) -> Row:
 	while up != null and not up is Row:
 		up = up.get_parent()
 	return up as Row
-
-## A group's heading (guide 2.4, 4.4 c) added to `column`: TINY small capitals in `text_dim`, a rule under it. Returns
-## the heading's label (its text as written; the capitals are drawn).
-static func heading(column: Container, words_shown: String) -> Label:
-	var label := HudStyle.text(words_shown, HudStyle.TINY_SIZE, &"text_dim")
-	label.name = "Heading" + words_shown.validate_node_name().replace(" ", "")
-	label.uppercase = true
-	column.add_child(label)
-	var line: Control = HudStyle.rule()
-	line.name = "HeadingRule"
-	column.add_child(line)
-	return label
 
 ## `page` stands as the whole of tab `tab`, in place of rows drawn from the registry.
 func add_page(tab: String, page: Control) -> void:
@@ -429,8 +419,9 @@ func start_group(box: Container, words_shown: String) -> void:
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	box.add_child(_column)
+	_group_words = words_shown
 	if not words_shown.is_empty():
-		heading(_column, words_shown)
+		HudStyle.group_heading(_column, words_shown)
 
 func spacer() -> Control:
 	var gap := Control.new()
@@ -478,10 +469,9 @@ func group_row(group: MenuRegistry.Entry) -> void:
 		elif entry.kind in [MenuRegistry.Kind.ITEM, MenuRegistry.Kind.CHECK]:
 			others.append(entry)
 	# Under a heading that its name begins with ("Labels in third person: Place names"), the rest of the name alone.
-	var head: Label = _column.get_child(0) as Label if _column != null and _column.get_child_count() > 0 else null
 	var shown: String = group.label
-	if head != null and shown.begins_with(head.text + ": "):
-		shown = shown.trim_prefix(head.text + ": ")
+	if not _group_words.is_empty() and shown.begins_with(_group_words + ": "):
+		shown = shown.trim_prefix(_group_words + ": ")
 	var picker: OptionButton = null
 	if not choices.is_empty():
 		picker = OptionButton.new()

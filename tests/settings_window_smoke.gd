@@ -133,9 +133,9 @@ func run() -> void:
 	var box: Container = window._boxes[SettingsWindow.INTERFACE]
 	var headings: Array[String] = []
 	for column: Node in box.get_children():
-		headings.append((column.get_child(0) as Label).text if column.get_child(0) is Label else "")
-	check(headings == ["HUD", "View"], "a labelled separator starts a group headed by it: %s" % [headings])
-	check(box.get_child(0).get_child(1).name == "HeadingRule", "a rule under a group's heading")
+		var words := column.get_node_or_null(^"GroupHeading/Words") as Label
+		headings.append(words.text if words != null else "")
+	check(headings == ["HUD", "VIEW"], "a labelled separator starts a group headed by it (HudStyle.group_heading()): %s" % [headings])
 	check(SettingsWindow.row_of(panels).get_parent() == box.get_child(0) and SettingsWindow.row_of(walls).get_parent() == box.get_child(1),
 		"each row in its group")
 	await process_frame

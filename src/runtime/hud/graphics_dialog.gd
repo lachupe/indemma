@@ -7,7 +7,7 @@ extends PanelContainer
 # drop-down with a short note of what the player sees change and when it applies; a Presets row on top that sets six of
 # them, and names Custom once the rows match none. The rows are the Settings window's settings rows (SettingsWindow.row(),
 # the UX review's ST3): words left, the drop-down in the one control column, the note under the words at full width;
-# groups headed by SettingsWindow.heading(). A change that waits for a restart says so under its row in the `partial`
+# groups headed by HudStyle.group_heading(). A change that waits for a restart says so under its row in the `partial`
 # colour, summed over the rows (ST5). Small, restrained text; Escape or Close closes. The
 # notes are in plain words; their technical tails (FSR, the tuned kits, a command line's or the environment's override,
 # the model source) show only with the Developer menu on (FIX.454, FIX.458, decided by Fable 2026-11-12, user asleep).
@@ -169,7 +169,7 @@ func _init() -> void:
 	for row: String in GraphicsSettings.LIGHTING_ROWS:
 		add_row(row, LIGHTING_NAMES[row])
 
-## A group's heading (FEAT.432; SettingsWindow.heading()), a group's gap above all but the first.
+## A group's heading (FEAT.432; HudStyle.group_heading()), a group's gap above all but the first.
 func add_heading(words: String) -> void:
 	var group := VBoxContainer.new()
 	group.name = "Group" + words.replace(" ", "")
@@ -179,7 +179,7 @@ func add_heading(words: String) -> void:
 		gap.custom_minimum_size.y = float(HudStyle.GAP)
 		row_box.add_child(gap)
 	row_box.add_child(group)
-	SettingsWindow.heading(group, words)
+	HudStyle.group_heading(group, words)
 
 ## A settings row (SettingsWindow.row()): its words, its drop-down, its note under the words, in the last group.
 func add_row(key: String, words: String) -> void:

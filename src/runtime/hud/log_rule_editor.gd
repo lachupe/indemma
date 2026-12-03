@@ -209,11 +209,11 @@ func set_priority(value: int) -> void:
 		priority_buttons[at].set_pressed_no_signal(at == priority)
 	show_preview()
 
-## A step's heading (FEAT.432; SettingsWindow.heading(), the guide's 2.4), its help under it where the words carry
+## A step's heading (FEAT.432; HudStyle.group_heading(), the guide's 2.4), its help under it where the words carry
 ## one after ": ".
 func step(column: Container, words_shown: String) -> void:
 	var parts: PackedStringArray = words_shown.split(": ", true, 1)
-	SettingsWindow.heading(column, parts[0])
+	HudStyle.group_heading(column, parts[0])
 	if parts.size() > 1:
 		var help: Label = HudStyle.text(parts[1].left(1).to_upper() + parts[1].substr(1), HudStyle.TINY_SIZE, &"text_dim")
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

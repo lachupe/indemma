@@ -14,7 +14,7 @@ extends PanelContainer
 # transcript" (Settings/Log and Transcript) are the same values.
 #
 # Its rows are the Settings window's settings rows (SettingsWindow.row(): words left, the control in the one control
-# column, a note under the words) in groups headed by SettingsWindow.heading(), one column (the UX review of 2026-12-03,
+# column, a note under the words) in groups headed by HudStyle.group_heading(), one column (the UX review of 2026-12-03,
 # ST2). On its own it fills the free area (`region`: the HUD's full_dialog_region(): right of the room info panel, under
 # the menu, over the lower panels, followed on every layout), never covering the room info panel or the lower panels;
 # Escape (Close dialog: DialogStack) or its x closes it.
@@ -225,13 +225,13 @@ func reload() -> void:
 	reported.emit(said)
 	refresh()
 
-## Starts the next section, headed `words` (SettingsWindow.heading()).
+## Starts the next section, headed `words` (HudStyle.group_heading()).
 func section(words: String) -> void:
 	column = VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	rows.add_child(column)
-	SettingsWindow.heading(column, words)
+	HudStyle.group_heading(column, words)
 
 ## A row with a drop-down of `values` named `names`, `current` chosen (the nearest where none is equal).
 func choice(key: String, words: String, values: Array, names: Array, current: Variant) -> OptionButton:

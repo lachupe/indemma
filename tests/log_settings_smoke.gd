@@ -93,17 +93,18 @@ func gear_and_dialog() -> void:
 	# FEAT.432: Gags and Highlights one section, its heading with their counts, the rules files' buttons in it.
 	var headings: PackedStringArray = []
 	for column: Node in dialog.rows.get_children():
-		if column.get_child_count() > 0 and column.get_child(0) is Label:
-			headings.append((column.get_child(0) as Label).text)
+		var words := column.get_node_or_null(^"GroupHeading/Words") as Label
+		if words != null:
+			headings.append(words.text)
 	var gags_heading: String = ""
 	for heading: String in headings:
-		if heading.begins_with("Gags and highlights · "):
+		if heading.begins_with("GAGS AND HIGHLIGHTS · "):
 			gags_heading = heading
-	check(not gags_heading.is_empty() and gags_heading.contains("Gags") and gags_heading.contains("Highlights"),
+	check(not gags_heading.is_empty() and gags_heading.contains("GAGS") and gags_heading.contains("HIGHLIGHTS"),
 		"Gags and Highlights stand in one section, its heading with their counts: %s" % [headings])
 	var reload: Control = dialog.controls.get("reload")
-	check(reload != null and reload.get_parent().get_parent().get_child(0) is Label
-		and (reload.get_parent().get_parent().get_child(0) as Label).text == gags_heading, "the rules files' buttons stand in it")
+	var reload_heading := reload.get_parent().get_parent().get_node_or_null(^"GroupHeading/Words") as Label if reload != null else null
+	check(reload_heading != null and reload_heading.text == gags_heading, "the rules files' buttons stand in it")
 	check(DialogStack.top(app.get_tree()) == window, "it is the top-most dialog Escape closes")
 
 	# Defaults, as shipped.
