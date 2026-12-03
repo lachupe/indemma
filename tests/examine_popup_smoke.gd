@@ -186,7 +186,7 @@ func run() -> void:
 	popup = app.examine_popup
 	var hud: Hud = app.hud
 	check(popup != null and popup.get_parent() == hud.popup_layer and not popup.visible, "the examine card stands on the HUD's popup layer, down")
-	check(not app.collector.enabled, "the collector is off in a test run, so nothing else looks")
+	check(not app.collector.active(), "the collector is off in a test run, so nothing else looks")
 	link.feed([[Protocol.CHAR_NAME, {"name": "Tester"}]])
 	link.feed([[Protocol.CHAR_VITALS, {"hp": 90, "maxhp": 100, "mana": 40, "maxmana": 50, "mp": 80, "maxmp": 90, "position": "standing"}]])
 	app.navigator.confirm_room("1", true)

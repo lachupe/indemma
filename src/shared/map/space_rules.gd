@@ -969,7 +969,7 @@ func emit() -> void:
 		# reads too (FoundLayer.same_family()), so the place keeps its id.
 		var said: Dictionary = FoundFamily.read(names[index], own_names)
 		var entry := {"name": names[index], "family": FoundFamily.refine(prefix, str(said.get("family", ""))),
-			"family_read": str(said.get("family", "")), "family_by": str(said.get("by", "")), "rule": record["rule"], "rules": record["rules"], "members": members_of[index],
+			"family_read": str(said.get("family", "")), "rule": record["rule"], "rules": record["rules"], "members": members_of[index],
 			"open": record["rule"] == "perch",
 			"own": own, "origin": "rule", "kind": record["kind"], "icon": record["icon"],
 			"dark": record["dark"], "flags": record["flags"], "notes": record["notes"], "name_by": record["name_by"],

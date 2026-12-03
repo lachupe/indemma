@@ -8,6 +8,9 @@ extends RefCounted
 # changes for other reasons than the key routing (src/runtime/app/input_controller.gd); what an item does belongs to whoever
 # owns it -- the camera, the overlay, the session -- and is reached through the explorer.
 
+## The collector's submenu of the game menu (build_collector_entries()).
+const COLLECTOR_MENU: String = "Examine automatically"
+
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the console, the map, the profile and the nodes of the room search.
 var ports: Contexts
 ## The peers it calls, set once by ExplorerRoot.wire_controllers().
@@ -130,6 +133,7 @@ func build_menu() -> void:
 	entries.add(&"help.keys", "Game", "Keys and mouse…", func() -> void: open_settings(SettingsWindow.KEYS), 20)
 	entries.add_separator("Game", 80)
 	entries.add(&"game.quit", "Game", "Exit client", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
+	build_collector_entries(entries)
 	# HUD: one control each. The link mark toggles the link, the Account button opens the characters, the avatar the
 	# profile editor.
 	entries.add_check(&"game.link", "HUD", "MMapper link", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
@@ -162,7 +166,6 @@ func build_menu() -> void:
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
 	entries.add_separator("Developer", 300)
 	entries.add_check(&"developer.mobs", "Developer", "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 320, "#dev mobs")
-	entries.add_check(&"developer.collect", "Developer", "Collect descriptions", ports.session.collector.toggle, func() -> bool: return ports.session.collector.enabled, 330, "#dev collector")
 	# Save the mob database left the menu (FEAT.386, ADR 0165): the database saves itself, the mob panel has "Save database",
 	# and #savemobs stays a command.
 	entries.add_check(&"developer.doors_block", "Developer", "Offline doors stop steps", func() -> void: navigator.doors_block = not navigator.doors_block,
@@ -232,6 +235,25 @@ func build_discovery_entries(entries: MenuRegistry) -> void:
 
 ## The Interface tab's column of the words over the world in third person (FEAT.316).
 const LABELS_HEAD: String = "Labels in third person"
+
+## The collector's mode and switches (FEAT.462; the user, 2026-12-02: "the mode should be selectable: Disabled,
+## Developer, Careful" and "Players should be able to turn it on and off each"): a submenu of the game menu, for every
+## player (it was Developer › Collect descriptions), and the pill at the top that shows the mode. Both only read and set
+## the collector, the mode's one owner.
+func build_collector_entries(entries: MenuRegistry) -> void:
+	var collector: Collector = ports.session.collector
+	var path: String = "Game/" + COLLECTOR_MENU
+	entries.add_submenu("Game", COLLECTOR_MENU, 25)
+	for index: int in Collector.MODES.size():
+		var chosen: String = Collector.MODES[index]
+		entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
+			func() -> void: collector.set_mode(chosen), func() -> bool: return collector.mode == chosen, 10 + index)
+	entries.add_separator(path, 20)
+	for index: int in Collector.KINDS.size():
+		var kind: String = Collector.KINDS[index]
+		entries.add_check(StringName("game.collect." + kind), path, Collector.KIND_NAMES[kind],
+			func() -> void: collector.set_kind(kind, not collector.kind_on(kind)), func() -> bool: return collector.kind_on(kind), 30 + index)
+	CollectorPill.attach(ports.ui.hud, collector)
 
 ## The Settings window's rows (SettingsWindow; FEAT.59 decision 2), and the entries that open its tabs. Lightning
 ## flashes and Ground mist (Comfort) are SkyPreview's, Spiders as ladybirds (Comfort) is here, Capture and the session logs (Data and logs) LiveCapture's, the

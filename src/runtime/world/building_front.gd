@@ -210,7 +210,7 @@ static func course_shown(shown: Dictionary) -> Dictionary:
 ## class (FEAT.297): a house, a hut, a chapel. A tower, a dark tower and a gate keep their size, as do a town's miniature and a door in rock.
 const STRUCTURES: Array[String] = ["house", "hut", "chapel"]
 ## The icon's meta of a building on the dial: [its transform as stood, its door's foot in its own frame (the point it is sized about),
-## the factor last drawn]; laid by mark_structure(), drawn by size_structure().
+## the factor last drawn, its box in its own frame]; laid by mark_structure(), drawn by size_structure().
 const STRUCTURE_META: StringName = &"dial_structure"
 
 ## The dial class (DistanceDial) of the model at a way in: STRUCTURE for a building seen from outside -- the bake's row of one of
@@ -242,15 +242,18 @@ static func mark_structure(root: LocalSpaceRoot) -> void:
 	var box: AABB = ModelFooting.bounds(root.icon)
 	if box.size == Vector3.ZERO:
 		return
-	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, Vector3(box.get_center().x, box.position.y, box.position.z), 1.0])
+	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, Vector3(box.get_center().x, box.position.y, box.position.z), 1.0, box])
 
-## The t a building of `root` is drawn at (FEAT.297), its door at `door` (the world's frame), the figure at `focus` in room `current`,
-## t_zoom `zoom`: the dial's t there, but 0 (near) for the building the figure is in or beside -- it stands in the building's room
-## outside (the room the way is entered from) or in one of the building's own rooms.
-static func structure_t(dial: Dictionary, root: LocalSpaceRoot, door: Vector3, focus: Vector3, zoom: float, current: String) -> float:
-	if not current.is_empty() and (current == root.outside_room() or (root.catalogue != null and root.catalogue.layout.space_of(current) == root.space)):
-		return 0.0
-	return DistanceDial.t_at(dial, door, focus, zoom)
+## The t a building is drawn at (FEAT.297, ADR 0215), its near box `near` (the world's frame), the figure at `focus`, t_zoom `zoom`:
+## the dial's t at the box's nearest point on the ground to the figure, as a tree's. No hold: the figure in a room touching the plot
+## is within the dial's near reach, so the house is near in the play view, and zoomed out it shrinks with the trees around it. Pure.
+static func structure_t(dial: Dictionary, near: AABB, focus: Vector3, zoom: float) -> float:
+	var nearest := Vector3(clampf(focus.x, near.position.x, near.end.x), focus.y, clampf(focus.z, near.position.z, near.end.z))
+	return DistanceDial.t_at(dial, nearest, focus, zoom)
+
+## The near box of a building marked `mark` (mark_structure()) in the world's frame, its icon's parent at `parent`. Pure.
+static func near_box(mark: Array, parent: Transform3D) -> AABB:
+	return (parent * (mark[0] as Transform3D)) * (mark[3] as AABB)
 
 ## Where the model marked `mark` (mark_structure()) stands at `factor` of its near size: its transform as stood, sized about its door's
 ## foot, so the door stays where it was and the building gets no taller nor wider than near (factor at most 1, DistanceDial.structure_at()).
@@ -273,14 +276,13 @@ static func size_structure(icon: Node3D, factor: float) -> void:
 	icon.transform = sized(mark, factor)
 
 ## Draws every building of `roots` (LocalSpaceRoots) on the dial at its size now (DistanceDial.structure_at() at structure_t()), the figure
-## at `focus` in room `current`, t_zoom `zoom`. DialFollow, each frame.
-static func hold_structures(roots: Array, dial: Dictionary, focus: Vector3, zoom: float, current: String) -> void:
+## at `focus`, t_zoom `zoom`. DialFollow, each frame.
+static func hold_structures(roots: Array, dial: Dictionary, focus: Vector3, zoom: float) -> void:
 	for held: Variant in roots:
 		if not is_instance_valid(held):
 			continue
 		var root := held as LocalSpaceRoot
 		if root == null or root.icon == null or not root.icon.has_meta(STRUCTURE_META) or not root.icon.is_inside_tree():
 			continue
-		var mark: Array = root.icon.get_meta(STRUCTURE_META)
-		var door: Vector3 = root.icon.get_parent_node_3d().global_transform * ((mark[0] as Transform3D) * (mark[1] as Vector3))
-		size_structure(root.icon, DistanceDial.structure_at(dial, structure_t(dial, root, door, focus, zoom, current)))
+		var near: AABB = near_box(root.icon.get_meta(STRUCTURE_META), root.icon.get_parent_node_3d().global_transform)
+		size_structure(root.icon, DistanceDial.structure_at(dial, structure_t(dial, near, focus, zoom)))

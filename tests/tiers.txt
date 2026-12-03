@@ -740,3 +740,4 @@ way_object_rows_smoke map
 tt_language_smoke fast
 launcher_chunks_smoke fast
 course_heights_smoke fast
+link_quality_smoke fast

@@ -8,9 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "971eef0a15f1ffbfc7636a631d7922e6"
 requested_at: "2026-12-01T20:32:07Z"
-landed: "159f2e74f873 2026-12-02"
+landed: "9035bd75911a 2026-12-03"
 stage: "shots"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+branch: "fix/mapedit-1322-north"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1322 — there is no exit north
@@ -129,3 +130,40 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.793 (one owner per stretch; T4 "a hold names its taker"): the side is held by a miniature, house model, gem or instance icon that does not span it, and nothing closes the rest. Fix it there, not per room; close this map edit when that ticket's verification on this room passes. Filed 2026-12-02 from the root-cause folder (storage/rootcause-2026-12-02, the doors analyst's REQ list).
+
+## Acceptance 2026-12-02: broken
+
+The user's words (tools/accept.py, 2026-12-02-2339.json):
+
+> Nothing change, the exit to the north still looks completelly open. Let fable TAKE this ticket and FIX this ticket.
+## Second root cause (2026-12-02, after the user's "Nothing change, the exit to the north still looks completelly open")
+
+The first fix (FEAT.271 plot, phase A) turned the line into a plot's course "past the spans its taker stands on". The taker of this line is
+`gem.fornost-ruins`, and a gem's taker was its socket's whole rectangle (`bake/side_takers.py`, the old `gem_box()`): 10 of the line's 16
+units were held for the gem's south face. That gem is built from parts and its hand row leaves that face open ("The east side toward the
+castle hill and the south side are open"): the nearest part is a roofless house 5 units north of the line. So the bake laid bushes on the
+3 units at each end and nothing on the middle.
+
+The class, on the release of 2026-12-02 (a dry run of the side pass, before and after; T0 0 both times): 12 sides of 12 rooms change.
+- 6 gain a course where a face of a gem's rectangle with nothing on it had been held: this one, 117986 north (Bree's hedge ring stands in
+  from its corners), 5050 south, 5051 south and 5074 west (the Old Castle of the Lone-lands, drawn at 0.49 of its measure and held at 1.0),
+  7136 west (Rivendell's house). Four of them were held whole and had no piece at all.
+- 6 lose pieces that stood under or against a model: the same function ignored the row's `scale`, so the dwarven guard tower (drawn at
+  1.4) held too little and a full course ran through it (262 south, 89 north, 264 west); 116754 south, 11432 south and 15660 south lose
+  the pieces before a part that now counts.
+
+Fix, at the owner of `side.taker_spans`: `side_takers.gem_boxes()` gives what a gem stands on the land, at the scale and turn the game
+draws it: its model's rectangle (a row with a `piece`), its ring's runs less their open stretches (a row with an `enclosure`), and each
+part standing `CLOSE_H` or taller (the hand's pieces and the curtain's wall runs). A gem built from parts with no ring is no longer its
+socket's rectangle. `gem_box()` is deleted and forbidden in the registry. One more rule in the side pass: a building's own kit wall on a
+plot line is laid whatever covers the line outside it (as `side_city.gem_keys()` already says for a gem).
+
+Design call (Fable's, the user away): the side's closer stays phase A's yard, the side's own family as one built line. Here the family is
+wood (the words: "dotted with large quartz rocks, and juvenile oak trees"), so a hedgerow runs the whole 16 units along the side's course.
+A rise of the land was not chosen: the room is "flat ground" and the ruins' bed north of it stands at the same level.
+
+Left as it was: a part one walks on (a stair flight, a footbridge) still counts as a closer where it stands tall on a line; the piece records
+carry no mark for it and the old rectangle held those stretches too.
+
+Not verified: the look. Nothing was baked or captured (workers do not bake; a capture was running). The dry run lays 17 hedgerow pieces
+along the whole line, T0 0.
