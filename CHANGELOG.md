@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — Landing merges of the facts registry survive branches that merged main twice; a wish-list pattern that does not compile no longer prints an engine error.
+
 ## 2026-12-03 — A flag at the top right files a map request as #createticket does; Game › How map requests work… explains them; the capture mark has a tooltip.
 
 ## 2026-12-03 — Riding shows: your character sits on the horse you ride, and other riders sit on their mounts
@@ -295,5 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Tests: input_routing_smoke passes again; it lets the session be quiet before the level request goes.
 
 ## 2026-11-30 — Settings > Interface is grouped by task: Layout, Readability and View, then the labels over the world.
-
-## 2026-11-30 — Tests: action_rules_smoke passes again; the Aggressive and Wimpy mood buttons are listed as always available.
