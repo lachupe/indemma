@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-Done with MAPEDIT.253: space:corridor-by-massive-metal-doors is now one instance (hand entry, front 110545 down) in tools/place_by_hand/mapedit_1101_harlond.json, no hand cells, so At the Top of Spiral Stairs 113385 is laid out with the zone by its exits instead of a miniature. Picture: ~/mume/storage/mapedit-batch/2026-11-01/B/113385-play.png. Not committed. Undo: drop the entry (spec evidence line). Visual acceptance: pending the user (the exit north of 113385 still spans 3 x 5 cells in the zone's frame; check its look).
+Done with MAPEDIT.253: space:corridor-by-massive-metal-doors is now one instance (hand entry, front 110545 down) in tools/place_by_hand/hand_20261101_harlond.json, no hand cells, so At the Top of Spiral Stairs 113385 is laid out with the zone by its exits instead of a miniature. Picture: ~/mume/storage/mapedit-batch/2026-11-01/B/113385-play.png. Not committed. Undo: drop the entry (spec evidence line). Visual acceptance: pending the user (the exit north of 113385 still spans 3 x 5 cells in the zone's frame; check its look).
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.
 
@@ -89,7 +89,7 @@ The user's words (tools/accept.py, acc0208b.json):
 
 ## Round 2 2026-11-15 (worker me1115a, branch mapedit/me1115a)
 
-The user: "113385 and 112620 are still fully separated. this two may stand next to each other". Cause: the instance lays its rooms out by exits, and the hidden south door of 112620 (NO_MATCH exit, doorname stonepanel on the far side) is not a way the layout follows, so 113385 stood where its stair down (113384) put it, 3 cells east and 5 south of the hall. Fix (data): a hand place for 113385 in the instance's frame, `at` (65,-101,-2), the cell directly south of 112620 (65,-100,-2), tools/place_by_hand/mapedit_1115a.json (layout_hand mume:3881070 local). Its stair down to 113384 (68,-105,-3) is now a stair between non-stacked rooms; the rooms below stay as laid out. Undo: drop that line (spec mapedit-1115a).
+The user: "113385 and 112620 are still fully separated. this two may stand next to each other". Cause: the instance lays its rooms out by exits, and the hidden south door of 112620 (NO_MATCH exit, doorname stonepanel on the far side) is not a way the layout follows, so 113385 stood where its stair down (113384) put it, 3 cells east and 5 south of the hall. Fix (data): a hand place for 113385 in the instance's frame, `at` (65,-101,-2), the cell directly south of 112620 (65,-100,-2), tools/place_by_hand/hand_20261115a.json (layout_hand mume:3881070 local). Its stair down to 113384 (68,-105,-3) is now a stair between non-stacked rooms; the rooms below stay as laid out. Undo: drop that line (spec hand-20261115a).
 
 ## Unstaged 2026-12-02 (FIX.791)
 

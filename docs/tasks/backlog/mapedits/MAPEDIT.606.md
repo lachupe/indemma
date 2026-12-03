@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-The Tunnel of Sticky Webs is an instance whose way in stands against the south side of Verdant Basin under Grey Cliffs 116709 (213,-28.375; 0.375 by 0.25 of a cell), under the overhang the basin's words name, and its look is a fissure (a hand site in data/overlays/instances_hand.json, mouth fissure, set into the cliff). Undo: drop the space entry space:tunnel-of-sticky-webs from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again; drop the row space:tunnel-of-sticky-webs from data/overlays/instances_hand.json. Visual acceptance: pending.
+The Tunnel of Sticky Webs is an instance whose way in stands against the south side of Verdant Basin under Grey Cliffs 116709 (213,-28.375; 0.375 by 0.25 of a cell), under the overhang the basin's words name, and its look is a fissure (a hand site in data/overlays/instances_hand.json, mouth fissure, set into the cliff). Undo: drop the space entry space:tunnel-of-sticky-webs from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again; drop the row space:tunnel-of-sticky-webs from data/overlays/instances_hand.json. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 

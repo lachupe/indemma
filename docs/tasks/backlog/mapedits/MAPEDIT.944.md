@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Inside a Small Stone Dwelling 12853 stays its own one-room instance (apart from the camp), drawn as a small hut (0.375 a side) against the south side of Overgrown Track 12861, not the house mark. Spec tools/place_by_hand/mapedit_1119_dunland_track.json. Undo: drop the space entry, apply again. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Inside a Small Stone Dwelling 12853 stays its own one-room instance (apart from the camp), drawn as a small hut (0.375 a side) against the south side of Overgrown Track 12861, not the house mark. Spec tools/place_by_hand/hand_20261119_dunland_track.json. Undo: drop the space entry, apply again. Visual acceptance: pending.

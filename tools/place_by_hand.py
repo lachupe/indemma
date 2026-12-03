@@ -8,8 +8,8 @@ the map-wide pass of FIX.52. Nothing of it runs at load time: what it writes are
     tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json] [--dry-run] [--force]
     tools/place_by_hand.py check tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json]
     tools/place_by_hand.py check --drift [SPEC]      # every spec of tools/place_by_hand/ (or SPEC): where it and the layer disagree
-    tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS [--carry] [--dry-run]   # tools/hand_move.py: a move
-                                                     # carries the river points, portals and rows tied to the room
+    tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS --carry=ID,..|all --keep=ID,.. --drop=ID,.. [--dry-run]
+                                                     # tools/hand_move.py: each tie to the room decided, or refused
 
 The layer is overlay schema 4 (FEAT.83, src/shared/map/space_schema.gd): a room's line in the world is its `position`, in a
 space its `local` ({"space": the space's id, "at", "was"}), a size made in a space says `"in": "local"`; a space names
@@ -100,7 +100,7 @@ ROOT = store_paths.ROOT
 # The hand layer: data/overlays/spaces.json until FEAT.83's rekey renamed it layout_hand.json (overlay schema 4).
 LAYER = os.environ.get("PLACE_BY_HAND_LAYER") or os.path.join(ROOT, "data", "overlays", "layout_hand.json")
 # A cell is this many room units across (a schema-3 footprint's `at` and `size` are in units, a Portal's in cells).
-UNITS = 16.0
+from bake.grid import CELL_UNITS as UNITS  # noqa: E402  (FIX.800: the one home)
 MAP = store_paths.map_path()
 
 
@@ -206,7 +206,7 @@ def newer(before, after, spec):
     """The one rule of --force (FIX.560): the date of the foreign hand work the layer's `before` holds where it is the same
     day as `spec` or later, else None. Foreign is every evidence of `before` (at any depth) that is not the spec's own: one
     that neither ends with its tag nor is written again in `after`. A forced apply takes what refuses() names only from
-    work older than the spec, or undated; an older spec never takes a newer line back (2026-11-18: mapedit-1107-greyflood,
+    work older than the spec, or undated; an older spec never takes a newer line back (2026-11-18: hand-20261107-greyflood,
     re-applied in two packages, gave the castle keep, the tree trunk and the termite lair back their lines of 11-07), and
     a same-day one is a conflict for a hand, kept and listed."""
     tag, own = tag_of(spec), set(evidences(after))
@@ -971,7 +971,71 @@ def drift_all(overlay, only=None):
     return total
 
 
+def spec_text(text, renames):
+    """A spec's JSON with every renamed spec's old name said as its new one (a rename is no change of content)."""
+    for old, new in sorted(renames.items(), key=lambda pair: -len(pair[0])):
+        text = re.sub(r"(?<![\w.-])%s(?![\w-])" % re.escape(old), new, text)
+    return json.loads(text)
+
+
+def changed_specs(base, head="HEAD", root=ROOT):
+    """The hand specs a landing applies: those whose content changed between base and head (tools/land_package.sh step 4,
+    the one place that decides it). A data file beside the specs (no `name`) is none; a spec reformatted (89 -> 89.0) or
+    renamed, whose content differs only by the renamed specs' names (FIX.791 step 3: 127 specs renamed at once, rs791
+    re-applied them all and older specs took newer work), is not changed. Rename pairs come from git's rename detection."""
+    def git(*args):
+        return subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, check=True).stdout
+    renames, moved = {}, {}
+    # -M20%: a short spec whose name and evidence changed is still found as renamed; a wrong pairing only makes a spec
+    # count as changed (applied, as before), never the reverse
+    for line in git("diff", "--name-status", "-M20%", "%s...%s" % (base, head), "--", "tools/place_by_hand/").splitlines():
+        parts = line.split("\t")
+        if parts[0].startswith("R") and len(parts) == 3:
+            old, new = parts[1], parts[2]
+            moved[new] = old
+            for o, n in ((os.path.basename(old), os.path.basename(new)),):
+                renames[o] = n
+                for ext in (".json.held", ".json"):
+                    if o.endswith(ext) and n.endswith(ext):
+                        renames[o[:-len(ext)]] = n[:-len(ext)]
+    for new, old in moved.items():
+        try:
+            before = json.loads(git("show", "%s:%s" % (base, old)))
+            after = json.loads(git("show", "%s:%s" % (head, new)))
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+        if isinstance(before, dict) and isinstance(after, dict) and before.get("name") and after.get("name"):
+            renames[str(before["name"])] = str(after["name"])
+    out = []
+    for path in git("diff", "--name-only", "%s...%s" % (base, head), "--", "tools/place_by_hand/*.json").splitlines():
+        full = os.path.join(root, path)
+        if not os.path.isfile(full):
+            continue
+        try:
+            with open(full, encoding="utf-8") as handle:
+                now = json.load(handle)
+        except ValueError:
+            out.append(path)
+            continue
+        if not isinstance(now, dict) or "name" not in now:
+            continue  # a data file kept beside the specs (house_waves.json), no map edit
+        try:
+            was = spec_text(git("show", "%s:%s" % (base, moved.get(path, path))), renames)
+        except subprocess.CalledProcessError:
+            out.append(path)  # a new spec
+            continue
+        if was != now:
+            out.append(path)
+    return out
+
+
 def main(arguments):
+    if arguments and arguments[0] == "changed":  # the specs a landing applies (tools/land_package.sh step 4)
+        if len(arguments) < 2:
+            sys.exit("place_by_hand.py changed BASE [HEAD]")
+        for path in changed_specs(arguments[1], arguments[2] if len(arguments) > 2 else "HEAD"):
+            print(path)
+        return
     if arguments and arguments[0] == "move":  # a move carries what is tied to the room (FIX.791 step 8)
         import hand_move  # noqa: PLC0415
         sys.exit(hand_move.main(arguments[1:]))

@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Outcome 2026-11-07 (batch mapedit-1107-b (branch mapedit/1107-b-followup-2)): On the Castle Battlements (11466) added to the keep instance of 409 (space:the-entrance-hall-3), beside the attic it opens from; 408's raise of it in the world taken back. Its climbs from 11426/11427 are ways into the instance. Undo: drop the `add` and put back 408's line. Visual acceptance: pending.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (castle battlements joined the keep instance, mapedit_1115_castle_keep.json); no new edit. Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already done on main (castle battlements joined the keep instance, hand_20261115_castle_keep.json); no new edit. Not staged.
 
 Capture rooms: 11465 11466

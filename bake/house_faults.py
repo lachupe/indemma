@@ -24,19 +24,12 @@ import numpy as np
 from bake import mouth_land as ml
 from bake.grid import east_cells, north_cells
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 TOUCH = 0.5          # units: boxes that overlap by no more than this only touch (a model's edge on another's rim)
 KINDS = ("core", "no_model", "double")
-# FIX.785 (the Coordinator's rule, 2026-12-02: "the bake never drops a hand-named model silently; it seats it or fails the check with the
-# reason"): the fronts known to stand no model, each with the ticket that seats it. Any other front with no model fails the release
-# (data/count_bands.json `house_no_model`); a row here that seats again is taken out with its ticket.
-KNOWN_NO_MODEL = {
-    "1151:east": "FIX.785: Shelter's doorstep room's core lies 1.0 from its side, the lake beyond (a map edit)",
-    "972:west": "FIX.785: A Small Hut's doorstep room's core lies 1.0 from its side, water beyond (a map edit)",
-    "5284:north": "FIX.785: the tower's way: another's walk or stand area outside and inside (a map edit)",
-    "7816:east": "FIX.785: a cliff rises in the room's own east strip: no pad without a cut face (a map edit)",
-    "110813:south": "MAPEDIT.1321: the Rundown Entryway's room half a cell bigger (package wood453)",
-}
+# ADR 0216 (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"): no front is known to stand no
+# model. The seat moves a model it finds no place for (building_fronts.lay(), `moved`); only a hand's `drop` stands none. Any other
+# front with no model fails the release (data/count_bands.json `house_no_model`).
 
 
 def box_frame(row):
@@ -136,7 +129,7 @@ def faults(buildings, plates, cores, box, spaces=None, pads=(), built=()):
     for name, row in sorted(buildings.items()):
         room, side = name.split(":", 1)
         letter = side[:1]
-        if row.get("no_ground"):
+        if row.get("no_ground") and not row.get("dropped"):      # a hand's `drop` is the user's own (ADR 0216); nothing else goes
             found["no_model"].append((name, str(row["no_ground"])))
             continue
         plate = plates.get(room)

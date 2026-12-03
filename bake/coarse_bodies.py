@@ -34,7 +34,7 @@ from collections import Counter, defaultdict
 from bake import desolation, drawn_sides, landform_field
 from bake import vocab
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 # compass: side name -> (dx, dy) of the cell across, y north; toward = the angle ridge_areas() takes (0 east, 90 north)
 SIDES = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOWARD = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}
@@ -1035,6 +1035,9 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     massifs) and the landmarks. `drawn`: the edge bake's `world` (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper
     cell); such a room stands where it is drawn (drawn_at())."""
     from bake import mapxml
+    from bake import room_reading as rr
+    from bake import sky as room_sky
+    skies = room_sky.stamp(rr.load(map_path))       # each room's sky (bake/sky.py), as the rooms below carry it
     floors = {str(rid): float(f) for rid, f in floors.items()}
     with open(os.path.join(overlays_dir, "regions.json"), encoding="utf-8") as handle:
         regions = json.load(handle)
@@ -1045,7 +1048,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
     for m in mapxml.rooms_of(map_path):
         if m.id in floors:
             rooms[m.id] = {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "region": area_region.get(m.area, ""),
-                           "floor": floors[m.id], "text": m.desc,
+                           "floor": floors[m.id], "text": m.desc, "sky": room_sky.of_room(skies.get(int(m.id), {})),
                            "deathtrap": "DEATHTRAP" in m.loadflags}      # never drawn (MapLayout.deathtrap()): no floor under it (side_frames.flat_ground())
     for rid, row in (drawn or {}).items():
         if rid in rooms:

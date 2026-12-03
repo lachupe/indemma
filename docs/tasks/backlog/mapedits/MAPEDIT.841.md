@@ -50,5 +50,5 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 
 ## Batch 834 (map-edit coordinator, 2026-11-16/17)
 
-Edit: tools/place_by_hand/mapedit_1116_deep_murky_mud.json: the pond cave space:dark-water turned down, so 105440 and the pond 105439 are rooms of one place (space:deep-murky-mud), no cave mouth between them. Why not only add 105440 to the cave: the cave's one way in was 105440 west, which would have left its way in at the deathtrap Deadly Mud 105441. Undo: drop the spec's line.
+Edit: tools/place_by_hand/hand_20261116_deep_murky_mud.json: the pond cave space:dark-water turned down, so 105440 and the pond 105439 are rooms of one place (space:deep-murky-mud), no cave mouth between them. Why not only add 105440 to the cave: the cave's one way in was 105440 west, which would have left its way in at the deathtrap Deadly Mud 105441. Undo: drop the spec's line.
 Visual acceptance: not inspected. No preview bake (the user, 2026-11-17 02:40: no preview bakes, "I will test later"); the picture check comes after the landing. Branch mapedit/batch-834.

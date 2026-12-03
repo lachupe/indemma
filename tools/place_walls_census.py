@@ -58,7 +58,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import side_miniature as smi      # noqa: E402  (FEAT.216: the miniatures and the along rule, the side pass's own)
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 GAP = 2.0                       # units: a gap this wide in a closing run reads as a way through (a kit wall's module is 4 wide; a door 2)
 OFF_LINE = 3.0                  # units: a piece farther than this from the side's line does not close it
 STEP = 0.25                     # units: the step the side's line is sampled at
@@ -83,17 +83,9 @@ def world_dir(given):
 
 
 def read_pieces(path):
-    """(header, records) of side_pieces.bin."""
-    import numpy as np
-    with open(path, "rb") as handle:
-        raw = handle.read()
-    if raw[:1] == b"Z":
-        from compression import zstd
-        raw = zstd.decompress(raw[1:])
-    n = struct.unpack_from("<I", raw, 4)[0]
-    head = json.loads(raw[8:8 + n])
-    dtype = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"), ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4")])
-    return head, np.frombuffer(raw, dtype, offset=8 + n)
+    """(header, records) of side_pieces.bin, through its one reader (bake/side_pieces_file.py)."""
+    from bake import side_pieces_file  # noqa: PLC0415
+    return side_pieces_file.read(path)
 
 
 def piece_spans(head, rec):

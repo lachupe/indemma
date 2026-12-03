@@ -878,9 +878,6 @@ static func heap_stones(view: MapRoomView, leaf: MeshInstance3D, bounds: AABB, s
 
 ## The colour of a gate's and a fence's timber, authored in sRGB.
 const GATE_TIMBER := Color(0.36, 0.27, 0.17)
-## How tall a fence stands, and its gate (FenceDoors.build_fence_doorway()); a palisade's stakes.
-const FENCE_HEIGHT: float = 1.3
-const PALISADE_HEIGHT: float = 2.3
 ## Half the gap a gate fills, between the inner faces of its posts.
 const GATE_HALF: float = 1.3
 ## How far apart a fence's posts stand, at most; a palisade's stakes.

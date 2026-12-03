@@ -27,7 +27,6 @@ const BUILT: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "CITY"]
 ## in neither the one nor the other list's complement by accident: the map does not say
 ## which rooms of a city are streets and which are shops, so a city room may take a
 ## street-lamp from one rule and a counter from another.
-const UNDER_ROOF: Array[String] = ["INDOORS", "TUNNEL", "CAVERN"]
 const SOURCES: Array[String] = ["name", "contents", "description", "note"]
 ## Characters of surrounding text kept either side of a match, as the evidence shown for it.
 const CONTEXT: int = 40
@@ -473,7 +472,7 @@ static func applies(rule: Dictionary, terrain: String) -> bool:
 	var indoor: int = int(rule["indoor"])
 	if indoor == 1 and not terrain in BUILT:
 		return false
-	if indoor == 0 and terrain in UNDER_ROOF:
+	if indoor == 0 and SkyRule.terrain_sky(terrain) != SkyRule.OPEN:
 		return false
 	var terrains: Array = rule["terrain"]
 	return terrains.is_empty() or terrain in terrains

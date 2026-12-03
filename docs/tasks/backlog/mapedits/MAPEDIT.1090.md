@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1089: the way north from Ledge above an Outpost 112378 (to Slippery Slope 112379) leads into the outpost's walled-camp instance from the south side of its cell. Spec mapedit_1119_emyn_nu_fuin.json. Undo: drop the blackened-outpost line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Done with MAPEDIT.1089: the way north from Ledge above an Outpost 112378 (to Slippery Slope 112379) leads into the outpost's walled-camp instance from the south side of its cell. Spec hand_20261119_emyn_nu_fuin.json. Undo: drop the blackened-outpost line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

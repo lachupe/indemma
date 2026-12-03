@@ -1,0 +1,19 @@
+{
+ "name": "hand-20261201-place-exits",
+ "who": "map-edit batch, 2026-12-01 (the user, 2026-11-14: MAPEDIT.729 at Castle Yard; 2026-11-25: MAPEDIT.1253 at Hidden Camp)",
+ "rooms": [
+  {
+   "room": "map:5047",
+   "frame": "space:the-old-castle-of-the-lone-lands",
+   "fields": {"way_models": {"up": "stair_flight_weathered"}},
+   "evidence": "MAPEDIT.729 (the user, 2026-11-14, at Castle Yard 5047: \"the stair is specified - cracked stair with missing steps. We have some similar model,\"): the room's words say \"some stairs leading up to the top of the walls. The stairs have many cracks and holes in them, some steps missing completely\"; its way up to On the Castle Walls 5046 stands stacked over the yard, and the weathered grey stone flight with broken edges (stair_flight_weathered, tags crack/broken/worn) draws it instead of the built steps. Undo: drop this line"
+  },
+  {
+   "room": "map:15690",
+   "frame": "",
+   "fields": {"no_exits": {"down": "MAPEDIT.1253, the user 2026-11-25: \"there is not exit down, override, remove\""}},
+   "evidence": "MAPEDIT.1253 (the user, 2026-11-25, at Hidden Camp 15690: \"there is not exit down, override, remove\"): the map lists a way down to an UNMAPPED room (NO_MATCH), drawn as a hole marked NOT MAPPED; the room's words name only the hand and footholds up to the ledge; the hand takes the way out (no_exits, as MAPEDIT.888, 956 and 1183). Undo: drop this line"
+  }
+ ],
+ "watch": [5047, 5046, 15690, 96013, 15689]
+}

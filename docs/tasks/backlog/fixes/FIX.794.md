@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/way-object-794"
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)
@@ -234,6 +236,22 @@ round it), 1247 (6169, wall with an opening and no door), 1250 (117079, east bro
 - MAPEDIT.642 (117954): the cavern's sides are closed rock in today's data; "north fully accessible" (11-14) is not
   reproducible from data. Needs one fresh picture; the way is a slope portal: up-down.
 
+## One key for a way's state (FIX.800 7b, 2026-12-02)
+
+DoorState keys the session's door state by MUME's bare room id (`12345`, else `map:<id>`: DoorState.key_of()), while the
+player's knowledge ("found") keys rooms by RoomKey.of(PROFILE) (`mume:<id>`, else `local:<id>`): two spellings of one room,
+so anything joining "open" and "found" must convert. FIX.800 step 7b measured this and moved the fix here, because a call
+swap would change every comparison against MUME's id. When the way record takes over a way's state, use one key scheme
+for it (RoomKey.memory: `mume:<id>` where MUME gives one) and convert MUME's package id once, at the session boundary.
+Registry row `door.state_key` (docs/contracts/facts.json) lists it as open until then. The state is session-only (not
+saved), so no stored data moves.
+## The user's words on the goal (2026-12-02)
+
+"The cover of the secret should go away as soon as its discovered." So the test of FIX.794 is what the player sees: a secret
+way is drawn as the wall (its cover) until the character has discovered it; from the moment it is discovered, the cover is
+gone and the way shows (a door where MUME has one, its leaf swung by open or shut). "Discovered" is the player's knowledge
+(`found`), keyed the same way as the way's state (section "One key for a way's state").
+
 ## Handoff / resume
 
 Updated: 2026-12-02 (coordinator)
@@ -242,6 +260,7 @@ Implemented: nothing yet; this record is the analyst's ticket as written.
 Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
+Sweep 2 (2026-12-02, one-writer sweep, storage/one-writer-1202/SWEEP2.md): S1 (a doorway's height and width: nine numbers in six files, none read from data/folk_sizes.json; the opening size belongs in the way record, registry row door.size) and S5 (fence, palisade and low wall height: the bake's course against RoomDoors.FENCE_HEIGHT 1.3 beside a gate; MAPEDIT.901 raised one writer, registry row course.height; the town fence_run() part goes with FIX.793) end here.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
@@ -259,3 +278,9 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-62, request 07f4b7ee7c92bb0b456c838a38e7204a, 2026-12-01 22:11, room A Hidden Tunnel (101110): "Exit norht is half covered with walls. door opens, but the wall doesnt."; picture <keep>/finds/request-pictures/07f4b7ee7c92bb0b456c838a38e7204a.webp.
 - REQ-79, request 49aec538768a3bef6ac0bd1626b95132, 2026-12-01 22:42, room End of Animal Track (13189): "This entrance lacks a door"; picture <keep>/finds/request-pictures/49aec538768a3bef6ac0bd1626b95132.webp.
 - REQ-86, request f3e5ca718eaa9fb895d2058bb33b0661, 2026-12-01 23:38, room Dark Dry Cave (8438): "The cave has no opening to the south. there is a clean exit without a doorleaf or so, but nothing"; picture <keep>/finds/request-pictures/f3e5ca718eaa9fb895d2058bb33b0661.webp.
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.794"`); its proof checks each one's acceptance:
+
+- FIX.512: Doors and exits: census of every way, every class fixed at its source

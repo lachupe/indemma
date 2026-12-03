@@ -272,6 +272,10 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	for direction: String in ["up", "down"]:
 		if MapPresentation.visible_exit(exits.get(direction, {})): vertical_exits.append(direction)
 	anchors = RoomLayout.resolve(catalogue, overlay, id, vertical_exits, ways_cache)
+	# A way the bake has no record of (an exit a hand's overlay added after the bake: it shows after the next, FIX.795) is not built.
+	for direction: String in vertical_exits.duplicate():
+		if not anchors.has("exit:" + direction):
+			vertical_exits.erase(direction)
 	RoomExits.keep_clear_of_spaces(self, catalogue)
 	for prop: String in overlay.room_props(catalogue, id):
 		if str(RoomProps.kinds().get(RoomProps.kind_of(prop), {}).get("place", "")) == "span": bridge = true
@@ -396,7 +400,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 	for direction: String in vertical_exits:
-		# On a spiral stair the steps are the way (SpiralStair.lay_places()), and an outside piece's door (RoomExits.in_piece(): the cairn's
+		# On a spiral stair the steps are the way (SpiralStair.lay_ways()), and an outside piece's door (RoomExits.in_piece(): the cairn's
 		# slab) has the piece: no piece, no door; only the usual arrow (the user, 2026-10-25: "add usual up down arrows").
 		if spiral_share.is_empty() and not RoomExits.in_piece(catalogue, overlay, id, direction):
 			build_vertical_exit(direction)
@@ -880,12 +884,16 @@ func gate_hold(layout: MapLayout, side: int, gate: Dictionary) -> Vector3:
 func build_vertical_exit(direction: String) -> void:
 	var well := Node3D.new()
 	well.name = "Ascent" if direction == "up" else "Descent"
-	var anchor: Dictionary = anchors["exit:" + direction]
+	var ground: Node3D = RoomGroundFrame.ground_node(self)
+	# The floor it stands on, once, on its anchor (a cave shell's floor, FEAT.212; FIX.795 round 4): every reader of its height
+	# (RoomWays.reach_of(), its pieces, its lid, the ceiling) reads it there.
+	var anchor: Dictionary = CaveShellWays.on_floor(self, ground, anchors["exit:" + direction], direction)
+	anchors["exit:" + direction] = anchor
 	well.position = RoomLayout.point(anchor)
 	well.rotation.y = RoomLayout.exit_turn(direction, anchor)
 	# On the ground, at the land's scale (`ground`): the way meets the floor, the face it climbs and the room it leads
 	# to where they are drawn, and its anchor is a place of the ground's frame (MapWindow.in_ground()).
-	RoomGroundFrame.ground_node(self).add_child(well)
+	ground.add_child(well)
 	var stairs := Node3D.new()
 	stairs.name = "Pieces"
 	stairs.position = -RoomLayout.exit_pivot(direction)
@@ -895,7 +903,7 @@ func build_vertical_exit(direction: String) -> void:
 	# the one builder (WayBuilder), which says where its arrow stands.
 	var arrow: Label3D = way_arrow(direction)
 	arrow.position = WayBuilder.build(self, well, stairs, direction, anchor)
-	stairs.add_child(arrow); CaveShellWays.seat(self, RoomGroundFrame.ground_node(self), well, direction)   # FEAT.212: on the shell's own floor
+	stairs.add_child(arrow); CaveShellWays.seat(well, anchor)   # FEAT.212: on the shell's own floor
 
 ## Whether room `other` is laid out on the map this room is built from (WayBuilder: a way down to a room far below).
 func laid_out(other: String) -> bool:
@@ -1465,14 +1473,10 @@ static func split_run(pieces: Array[Dictionary], from: float, to: float, rooms: 
 		pieces.append({"from": from + step * k, "to": from + step * (k + 1) if k < count - 1 else to, "rooms": rooms,
 			"way": false, "open": false, "closed": closed})
 
-## The box frame built where the wall is not kit stone: posts this far either side of the
-## middle, this wide, standing this tall under a lintel.
+## The box frame built where the wall is not kit stone: posts this far either side of the middle, this wide (RoomBorders
+## leaves room for them; FIX.794 slice 2 takes the doorway's size from the side record instead).
 const DOOR_POST: float = 1.25
 const DOOR_POST_WIDTH: float = 0.32
-const DOOR_POST_DEPTH: float = 0.24
-const DOOR_FRAME_HEIGHT: float = 2.4
-## Room left between a leaf and the opening it swings through.
-const DOOR_CLEARANCE: float = 0.03
 
 ## The gap a wall of boxes leaves for a doorway (build_side()): this far either side of its middle, under a lintel
 ## at this height, in a wall this tall and this thick.

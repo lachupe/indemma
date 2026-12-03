@@ -1,0 +1,434 @@
+{
+ "_comment": [
+  "FIX.800 step 6 (ADR 0212): the shared rows a hand row's validity is held to on both sides. tests/test_hand_parity.py runs the bake's and the tools' Python on them, tests/hand_parity_smoke.gd runs GemSchema and OverlaySchema; an answer that differs is red on one side.",
+  "`fault`: the exact reason both give (\"\" when sound); `ok`: where one side answers only yes or no."
+ ],
+ "hedge_open_ok": [
+  {
+   "value": [],
+   "ok": true
+  },
+  {
+   "value": [
+    [
+     "north",
+     1.0,
+     3.0
+    ]
+   ],
+   "ok": true
+  },
+  {
+   "value": [
+    [
+     "up",
+     1.0,
+     3.0
+    ]
+   ],
+   "ok": false
+  },
+  {
+   "value": [
+    [
+     "north",
+     1.0
+    ]
+   ],
+   "ok": false
+  },
+  {
+   "value": "north",
+   "ok": false
+  },
+  {
+   "value": [
+    [
+     "east",
+     "a",
+     2.0
+    ]
+   ],
+   "ok": false
+  }
+ ],
+ "part_ok": [
+  {
+   "value": {
+    "piece": "tower"
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "piece": ""
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "piece": "tower",
+    "at": [
+     1.0,
+     2.0
+    ],
+    "rise": 1.0
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "piece": "tower",
+    "rise": 1.0
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "piece": "tower",
+    "at": [
+     0.0,
+     0.0
+    ],
+    "rise": 9.0
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "piece": "tower",
+    "scale": 0.0
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "piece": "tower",
+    "count": 2.5
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "piece": "tower",
+    "corner": "up"
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "piece": "tower",
+    "near": "west",
+    "role": "centre"
+   },
+   "ok": true
+  }
+ ],
+ "curtain_fault": [
+  {
+   "value": {
+    "kit": "grey-castle"
+   },
+   "fault": ""
+  },
+  {
+   "value": "x",
+   "fault": "curtain is not an object"
+  },
+  {
+   "value": {
+    "kit": "wood"
+   },
+   "fault": "curtain kit is not one of grey-castle, numenorean-ashlar"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "height": 0
+   },
+   "fault": "curtain height is not a number over 0"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "towers": [
+     "up"
+    ]
+   },
+   "fault": "curtain towers are not among ne, nw, se, sw"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "open": [
+     [
+      "north",
+      3.0,
+      1.0
+     ]
+    ]
+   },
+   "fault": "curtain open is not a list of [side, from, to]"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "broken": 1.5
+   },
+   "fault": "curtain broken is not a share from 0 to 1"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "stairs": [
+     [
+      "north"
+     ]
+    ]
+   },
+   "fault": "curtain stairs is not a list of [side, at]"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "gate": 1
+   },
+   "fault": "curtain gate is not true or false"
+  },
+  {
+   "value": {
+    "kit": "grey-castle",
+    "towers": [
+     "ne"
+    ],
+    "bare": [
+     "ne"
+    ]
+   },
+   "fault": "curtain bare is not a list of corners (ne, nw, se, sw) without a tower"
+  }
+ ],
+ "ditch_fault": [
+  {
+   "value": {
+    "side": "north",
+    "width": 2.0,
+    "depth": 1.0
+   },
+   "fault": ""
+  },
+  {
+   "value": {
+    "side": [
+     "north",
+     "east"
+    ],
+    "width": 2.0,
+    "depth": 1.0
+   },
+   "fault": ""
+  },
+  {
+   "value": [],
+   "fault": "ditch is not {side, width, depth}"
+  },
+  {
+   "value": {
+    "side": "up",
+    "width": 2.0,
+    "depth": 1.0
+   },
+   "fault": "ditch is not {side, width, depth}"
+  },
+  {
+   "value": {
+    "side": "north",
+    "width": 0.0,
+    "depth": 1.0
+   },
+   "fault": "ditch width is not a number of units over 0"
+  },
+  {
+   "value": {
+    "side": "north",
+    "width": 2.0,
+    "depth": 1.0,
+    "gaps": [
+     [
+      "north",
+      1.0
+     ]
+    ]
+   },
+   "fault": "ditch gaps is not a list of [side, from, to]"
+  }
+ ],
+ "envelope": [
+  {
+   "value": {
+    "dressing": [
+     "rubble",
+     "stalagmite"
+    ],
+    "edge": "dark",
+    "evidence": "the heat",
+    "glow": {
+     "at": "middle",
+     "color": "b8381c",
+     "strength": 1.0
+    },
+    "mist": true,
+    "origin": "hand",
+    "place": "mume:13206174",
+    "preset": "cavern",
+    "reach": 40.0,
+    "sides": {
+     "east": {
+      "edge": "rim",
+      "evidence": "beyond sight",
+      "origin": "hand"
+     }
+    }
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "dressing": [
+     "rubble",
+     "stalagmite"
+    ],
+    "edge": "dark",
+    "evidence": "the heat",
+    "glow": {
+     "at": "middle",
+     "color": "b8381c",
+     "strength": 1.0
+    },
+    "mist": true,
+    "origin": "hand",
+    "place": "mume:13206174",
+    "preset": "nowhere",
+    "reach": 40.0,
+    "sides": {
+     "east": {
+      "edge": "rim",
+      "evidence": "beyond sight",
+      "origin": "hand"
+     }
+    }
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "dressing": [
+     "rubble",
+     "stalagmite"
+    ],
+    "edge": "dark",
+    "evidence": "the heat",
+    "glow": {
+     "at": "middle",
+     "color": "b8381c",
+     "strength": 1.0
+    },
+    "mist": true,
+    "origin": "hand",
+    "place": "",
+    "preset": "cavern",
+    "reach": 40.0,
+    "sides": {
+     "east": {
+      "edge": "rim",
+      "evidence": "beyond sight",
+      "origin": "hand"
+     }
+    }
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "dressing": [
+     "rubble",
+     "stalagmite"
+    ],
+    "edge": "dark",
+    "evidence": "the heat",
+    "glow": {
+     "at": "middle",
+     "color": "b8381c",
+     "strength": 1.0
+    },
+    "mist": true,
+    "origin": "hand",
+    "place": "mume:13206174",
+    "preset": "cavern",
+    "reach": 40.0,
+    "sides": {
+     "east": {
+      "edge": "rim",
+      "evidence": "beyond sight",
+      "origin": "hand"
+     }
+    },
+    "colour": "red"
+   },
+   "ok": false
+  },
+  {
+   "value": "cavern",
+   "ok": false
+  }
+ ],
+ "envelope_side": [
+  {
+   "value": {
+    "edge": "rim"
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "edge": "nowhere"
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "edge": "rim",
+    "recesses": 2
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "edge": "rim",
+    "recesses": 2.0
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "edge": "rim",
+    "recesses": 2.5
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "edge": "rim",
+    "evidence": ""
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "edge": "rim",
+    "colour": "red"
+   },
+   "ok": false
+  }
+ ]
+}

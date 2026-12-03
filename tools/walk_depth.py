@@ -20,7 +20,7 @@ from bake.wade import PLAYER_INSET  # noqa: E402,F401  (walker.gd's, one home)
 ROOT = store_paths.ROOT
 
 SWUM = ('WATER', 'RAPIDS', 'UNDERWATER')
-CELL = 16.0                 # units a map cell
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; units a map cell)
 WADE_MOST = 0.8             # units: SHALLOW's channel depth (bake/planes_faces.CHANNEL, 0.7) and a hair for the float16 land
 
 

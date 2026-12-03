@@ -1,0 +1,129 @@
+{
+	"name": "hand-20261107-tharbad-sewers",
+	"who": "the user, 2026-11-07",
+	"queries": [
+		{
+			"frame": "space:the-dungeons-of-tharbad",
+			"box": [
+				222,
+				-195,
+				240,
+				-175
+			]
+		}
+	],
+	"rooms": [
+		{
+			"room": "map:11636",
+			"frame": "space:the-dungeons-of-tharbad",
+			"at": [
+				230.0,
+				-189.0,
+				2.0
+			],
+			"was": [
+				229.0,
+				-180.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Chamber of the Master Assassin on the storey of Before the Double Doors (93833, 230,-188,2), south of it, where its north exit leads from; it stood one storey lower. Undo: drop this line (spec hand-20261107-tharbad-sewers)"
+		},
+		{
+			"room": "map:74858",
+			"frame": "space:the-dungeons-of-tharbad",
+			"at": [
+				229.0,
+				-189.0,
+				2.0
+			],
+			"was": [
+				228.0,
+				-180.0,
+				0.0
+			],
+			"evidence": "MAPEDIT.439 (the user, 2026-11-07: \"this and western room should be placed next to northern rooms, it is one level\"): the Cramped Antechamber west of the Chamber of the Master Assassin (74858 east exit), on the same storey as the northern rooms. Undo: drop this line (spec hand-20261107-tharbad-sewers)"
+		},
+		{
+			"room": "map:11668",
+			"frame": "space:the-dungeons-of-tharbad",
+			"at": [
+				230.0,
+				-192.0,
+				0.0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.488 \"no need squeezing this room with the northern one\" (the user, MAPEDIT.488, 2026-11-07): A Storage Cave in its own cell south of A Deserted Cave (11669), over An Old Treasure Cave (11667, 230,-192, a storey down) Undo: drop this line (spec hand_20261107_tharbad_sewers)",
+			"was": [
+				225.0,
+				-192.0,
+				-1.0
+			]
+		},
+		{
+			"room": "map:11674",
+			"frame": "space:the-dungeons-of-tharbad",
+			"at": [
+				229.0,
+				-188.0,
+				1.0
+			],
+			"size": [
+				1,
+				1
+			],
+			"evidence": "MAPEDIT.489 \"this room may be normal sized\" (the user, MAPEDIT.489, 2026-11-07): An Ascending Passage in a full cell Undo: drop this line (spec hand_20261107_tharbad_sewers)",
+			"was": [
+				224.0,
+				-188.0,
+				0.0
+			]
+		},
+		{
+			"room": "map:11704",
+			"frame": "space:the-dungeons-of-tharbad",
+			"fields": {
+				"sky": "underground"
+			},
+			"evidence": "MAPEDIT.492 \"why is a blue sky visible via the hole in the door? This rooms are supposed to be sewers, the underground. There should be no sky\" (the user, MAPEDIT.492, 2026-11-07): a room of the sewers and the Guild's keep under Tharbad, under rock Undo: drop this line (spec hand_20261107_tharbad_sewers)"
+		},
+		{
+			"room": "map:11705",
+			"frame": "space:the-dungeons-of-tharbad",
+			"fields": {
+				"sky": "underground"
+			},
+			"evidence": "MAPEDIT.492 \"why is a blue sky visible via the hole in the door? This rooms are supposed to be sewers, the underground. There should be no sky\" (the user, MAPEDIT.492, 2026-11-07): a room of the sewers and the Guild's keep under Tharbad, under rock Undo: drop this line (spec hand_20261107_tharbad_sewers)"
+		},
+		{
+			"room": "map:11706",
+			"frame": "space:the-dungeons-of-tharbad",
+			"fields": {
+				"sky": "underground"
+			},
+			"evidence": "MAPEDIT.492 \"why is a blue sky visible via the hole in the door? This rooms are supposed to be sewers, the underground. There should be no sky\" (the user, MAPEDIT.492, 2026-11-07): a room of the sewers and the Guild's keep under Tharbad, under rock Undo: drop this line (spec hand_20261107_tharbad_sewers)"
+		},
+		{
+			"room": "map:11707",
+			"frame": "space:the-dungeons-of-tharbad",
+			"fields": {
+				"sky": "underground"
+			},
+			"evidence": "MAPEDIT.492 \"why is a blue sky visible via the hole in the door? This rooms are supposed to be sewers, the underground. There should be no sky\" (the user, MAPEDIT.492, 2026-11-07): a room of the sewers and the Guild's keep under Tharbad, under rock Undo: drop this line (spec hand_20261107_tharbad_sewers)"
+		}
+	],
+	"spaces": {
+		"space:inside-a-small-stone-building": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.438 (the user, 2026-11-07): the stone building and its cellar belong to the sewers' north-gate space Undo: drop this line (spec hand-20261107-tharbad-sewers)"
+		}
+	},
+	"watch": [
+		11214,
+		11532,
+		11636,
+		93833
+	]
+}

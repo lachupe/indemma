@@ -1,0 +1,26 @@
+{
+ "name": "hand-20261115-hut-path",
+ "who": "the user, 2026-11-14/15 (mapedit requests 793 at End of the Path; batch mapedit-1115)",
+ "rooms": [],
+ "spaces": {
+  "space:inside-the-hut": {
+   "display": "instance",
+   "evidence": "MAPEDIT.793 (the user, 2026-11-14, at End of the Path 8344: \"hut to the west is too far west, it got to be right there with the door\"): the hut's way in stands against the west side of End of the Path (its middle 461.19,-56.75, 0.625 across, east edge on the room's west edge 461.5), not a cell away at 461,-57. Undo: drop this line Before: MAPEDIT.58 L17 item 2 (MAPEDIT.45 round 5, the user, 2026-10-16: \"West of End of the Path 8344 ... lack icon / building\"): the Hut, hidden in round 4, is an instance with its door in the rock west of End of the Path 8344 (a portal; it was display hidden, MAPEDIT.45 round 4) (the user, 2026-10-17 (the layout batch of the height-field walk)) (tools/place_by_hand.py, layout-batch)",
+   "front": "mume:11187317 west",
+   "icon": "door",
+   "origin": "hand",
+   "portals": {
+    "mume:11187317 west": {
+     "at": [
+      461.1875,
+      -56.75
+     ],
+     "size": [
+      0.625,
+      0.625
+     ]
+    }
+   }
+  }
+ }
+}

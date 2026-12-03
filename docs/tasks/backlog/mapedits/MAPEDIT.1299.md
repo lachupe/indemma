@@ -119,7 +119,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Work 2026-11-28 (Cities Icons session, branch feat/minhiriath-cabin-trunk)
 
-The two house icons replaced by one gem.swanfleet-cabin, 8 m (a quarter of the two rooms, the user) on the 11794/11473 border: lawn with flowers, fence and reeds west, houses_small_cabin at 0.6 east with its hidden door to 11473; spec mapedit_1299_swanfleet_cabin.json sets the second house portal look none. ADR 0158. Fallback if too small: 1/3 (10.7 m).
+The two house icons replaced by one gem.swanfleet-cabin, 8 m (a quarter of the two rooms, the user) on the 11794/11473 border: lawn with flowers, fence and reeds west, houses_small_cabin at 0.6 east with its hidden door to 11473; spec hand_mapedit.1299_swanfleet_cabin.json sets the second house portal look none. ADR 0158. Fallback if too small: 1/3 (10.7 m).
 
 ## Verdict on the s1128m pictures (2026-11-29, Cities Icons; storage/tmp/shots-s1128m/cities)
 

@@ -1,0 +1,11 @@
+{
+ "name": "hand-20261115-flat-land",
+ "who": "the user, 2026-11-14/15 (mapedit requests 832 at Flat Land; batch mapedit-1115)",
+ "rooms": [],
+ "spaces": {
+  "space:hollow-3": {
+   "state": "rejected",
+   "evidence": "MAPEDIT.832 (the user, 2026-11-15, at Flat Land 12400: \"the room south is broken. probably take it out of the instance and place in the world. There is place\"): the rules' instance space:hollow-3 (Hollow 12495 south of Flat Land and the room with it) is turned down; the rooms stand in the world at their cells (271,-177 was free). Undo: drop this line"
+  }
+ }
+}

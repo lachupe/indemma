@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Labour Yard 114102 and its western room Storage Room 114103 added to the Hidden Orkish Outpost instance (space:hidden-orkish-outpost). Spec mapedit_1119_dol_guldur.json. Undo: drop the hidden-orkish-outpost line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Labour Yard 114102 and its western room Storage Room 114103 added to the Hidden Orkish Outpost instance (space:hidden-orkish-outpost). Spec hand_20261119_dol_guldur.json. Undo: drop the hidden-orkish-outpost line. Visual acceptance: pending.

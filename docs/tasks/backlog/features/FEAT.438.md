@@ -1,11 +1,12 @@
 ---
 id: "FEAT.438"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "bd1a407c0 2026-12-02"
 ---
 
 # FEAT.438 — Consent and developer dialogs: lead with state, name the outcome
@@ -78,3 +79,13 @@ Opt out (branch fix/438-optout; the user, 2026-12-02, on "To leave the program, 
   why leave? There should be an option to opt-out from the data capture."): while in, the button is Opt out (was
   Leave) and the line says "To opt out of data collection, press Opt out below: nothing more is sent from this
   install." Out of the program nothing is sent at all (When), with Join and Not now as before. Tests: finds_share_smoke.
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Data collection dialog: says first whether you are in; while in, the button is Opt out.
+- Request picture: Attach picture or Send without picture, and a tick to do the same every time.
+- Developer: the props editor and Mobs panel show how many match under their search.
+- Developer: discarding names the file (Discard and quit); recovery's button is Restore changes; the props report has Copy.
+- Windows: every window fits beside the room panel at 1280x800.

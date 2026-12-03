@@ -53,54 +53,88 @@ class HandMoveTest(unittest.TestCase):
         self.room = hand_move.Room("8469", KEYS["8469"], [457.0, -52.0, 0.0], [1.0, 1.0], self.spec)
         self.said = []
 
-    def run_move(self, carry):
+    def run_move(self, **decisions):
         return hand_move.move(self.root, [self.room], [-1.0, -1.0, 0.0], "MAPEDIT.1119 one west of 8467", KEYS,
-                              carry, False, out=self.said.append)
+                              decisions, False, out=self.said.append)
 
     def course(self):
         with open(os.path.join(self.root, "data", "overlays", "rivers_hand.json")) as handle:
             return json.load(handle)["courses"][0]["points"]
 
-    def test_a_move_over_a_river_without_carry_is_refused_naming_the_course(self):
-        code, _ = self.run_move(carry=False)
+    def spec_now(self):
+        with open(self.spec) as handle:
+            return json.load(handle)
+
+    def ids(self):
+        _, found = hand_move.move(self.root, [self.room], [-1.0, -1.0, 0.0], "x", KEYS, {}, True, out=self.said.append)
+        return {tie.id for tie in found}
+
+    def test_each_tie_is_listed_with_an_id(self):
+        self.assertEqual(self.ids(), {"river:RV.1#1", "river:RV.1#2", "portal:under", "reading:8469.waterfall",
+                                      "reading:8467.waterfall", "heights:HS.9"})
+
+    def test_undecided_ties_are_refused_naming_them_and_nothing_moves(self):
+        code, _ = self.run_move(carry="river:RV.1#1,river:RV.1#2")
         self.assertEqual(code, 1)
         text = "\n".join(self.said)
         self.assertIn("REFUSED", text)
-        self.assertIn("rivers_hand.json RV.1", text)
-        self.assertIn("layout_hand.json space:under portal mume:14209402 down", text)
+        self.assertIn("undecided: portal:under", text)
+        self.assertNotIn("river:RV.1#1,", text.split("undecided:")[1])
         self.assertEqual(self.course(), self.river)
-        with open(self.spec) as handle:
-            self.assertEqual(json.load(handle)["rooms"][0]["at"], [457.0, -52.0, 0.0])
+        self.assertEqual(self.spec_now()["rooms"][0]["at"], [457.0, -52.0, 0.0])
 
-    def test_with_carry_the_points_in_the_cell_shift_by_the_vector_and_nothing_else_moves(self):
-        code, _ = self.run_move(carry=True)
+    def test_carry_all_shifts_the_points_in_the_cell_by_the_vector_and_nothing_else_moves(self):
+        code, _ = self.run_move(carry="all")
         self.assertEqual(code, 0)
         self.assertEqual(self.course(), [[455.0, -52.25], [455.9, -53.2], [456.2, -53.3], [458.0, -52.25]])
         layer = place_by_hand.load_layer()
         self.assertEqual(layer["spaces"]["space:under"]["portals"]["mume:14209402 down"]["at"], [456.0, -53.4])
-        with open(self.spec) as handle:
-            spec = json.load(handle)
+        spec = self.spec_now()
         self.assertEqual(spec["rooms"][0]["at"], [456.0, -53.0, 0.0])
         self.assertIn("MOVED MAPEDIT.1119", spec["rooms"][0]["evidence"])
         self.assertEqual(spec["rooms"][1]["at"], [457.0, -53.0, 0.0])
         self.assertEqual(spec["spaces"]["space:under"]["portals"]["map:8469 down"]["at"], [456.0, -53.4])
 
-    def test_side_rows_of_the_room_and_of_its_neighbour_facing_it_are_listed_by_hand(self):
-        _, found = self.run_move(carry=True)
-        hand = {tie.where for tie in found if tie.kind == "hand"}
-        self.assertIn("readings.json mume:14209402 waterfall", hand)
-        self.assertIn("readings.json mume:5553256 waterfall (map:8467, beside the old cell)", hand)
-        self.assertNotIn("readings.json mume:1 waterfall (map:8470, beside the old cell)", hand,
-                         "8470's live line is another spec's: this spec's line for it is history")
-        self.assertIn("CHECK BY HAND", "\n".join(self.said))
-        travels = {tie.where for tie in found if tie.kind == "travels"}
-        self.assertEqual(travels, {"heights_hand.json HS.9"})
-
-    def test_a_dry_run_writes_nothing(self):
-        code, found = hand_move.move(self.root, [self.room], [-1.0, -1.0, 0.0], "x", KEYS, False, True,
-                                     out=self.said.append)
+    def test_a_kept_tie_stays_put_in_a_mixed_move_and_the_evidence_names_each_choice(self):
+        code, _ = self.run_move(carry="river:RV.1#1,reading:8469.waterfall,heights:HS.9",
+                                keep="river:RV.1#2,portal:under,reading:8467.waterfall")
         self.assertEqual(code, 0)
-        self.assertTrue(found)
+        self.assertEqual(self.course(), [[455.0, -52.25], [455.9, -53.2], [457.2, -52.3], [458.0, -52.25]])
+        layer = place_by_hand.load_layer()
+        self.assertEqual(layer["spaces"]["space:under"]["portals"]["mume:14209402 down"]["at"], [457.0, -52.4])
+        evidence = self.spec_now()["rooms"][0]["evidence"]
+        self.assertIn("carried: heights:HS.9, reading:8469.waterfall, river:RV.1#1", evidence)
+        self.assertIn("kept: portal:under, reading:8467.waterfall, river:RV.1#2", evidence)
+
+    def test_dropped_ties_are_removed(self):
+        code, _ = self.run_move(drop="river:RV.1#1,portal:under", carry="all")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.course(), [[455.0, -52.25], [456.2, -53.3], [458.0, -52.25]])
+        self.assertNotIn("mume:14209402 down", place_by_hand.load_layer()["spaces"]["space:under"].get("portals", {}))
+        self.assertNotIn("map:8469 down", self.spec_now()["spaces"]["space:under"]["portals"])
+        self.assertIn("dropped: portal:under, river:RV.1#1", self.spec_now()["rooms"][0]["evidence"])
+
+    def test_a_choice_a_tie_does_not_allow_or_an_unknown_id_is_refused(self):
+        code, _ = self.run_move(carry="all", drop="reading:8469.waterfall,river:RV.9#0")
+        self.assertEqual(code, 1)
+        text = "\n".join(self.said)
+        self.assertIn("reading:8469.waterfall: cannot drop", text)
+        self.assertIn("river:RV.9#0: no such tie", text)
+
+    def test_a_side_of_the_room_dropped_goes_through_its_writer(self):
+        path = write(self.root, ("data", "overlays", "sides_hand.json"), {"_comment": [], "lines": {
+            "cliffs": {"kind": "cliff", "sides": ["8469 north", "8470 west"], "origin": "hand", "evidence": "the user"}}},
+            indent=1)
+        self.assertIn("side:8469.N", self.ids())
+        code, _ = self.run_move(carry="all", drop="side:8469.N")
+        self.assertEqual(code, 0)
+        with open(path) as handle:
+            line = json.load(handle)["lines"]["cliffs"]
+        self.assertEqual(line["sides"], ["8470 west"])
+        self.assertIn("Dropped 8469 north", line["evidence"])
+
+    def test_the_neighbour_of_another_spec_is_not_read_and_a_dry_run_writes_nothing(self):
+        self.assertNotIn("reading:8470.waterfall", self.ids())
         self.assertEqual(self.course(), self.river)
 
     def test_a_point_on_the_cell_edge_is_the_line_between_rooms_not_the_room(self):

@@ -47,7 +47,7 @@ from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_small
 
-LEVEL_HEIGHT = 4.6           # Grid.LEVEL_HEIGHT: a storey's step
+from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a room row's wall letters
 COURSE = "-"                  # FrameGeometry.LETTER: the land's course on the side
 RING = "r"                    # FrameGeometry.LETTER: the side a palisade ring stands on (rings_of())
@@ -544,7 +544,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     base = cb.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, land_dir=land[0] if land else None)
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)        # a frame's model rooms, as the land's (a portal's room may lie in another storey)
-    base["model_paths"] = table.get("models") or {}     # their models' files: a model's drawn footprint (side_small.model_reach(), decision 9)
+    base["model_paths"] = table.get("models") or {}     # their models' files: a model's drawn footprint (side_small.model_boxes(), decision 9 by spans)
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)     # the hand's lines decide a frame's sides as the land's (MAPEDIT.750, 914: they were read on the land only)
     base["sea_cliffs"] = side_hand.sea_cliffs(map_path, overlays_dir)
     lands = None
@@ -690,7 +690,7 @@ def table_rooms(world, table, map_path, overlays_dir):
     world.update(unframed=unframed_rooms(table, world["rooms"]), frame_of=side_city.frames_of(table), stands=side_city.stands_of(table),
                  town_edge=side_city.town_edges(map_path, overlays_dir), scales=side_small.scales_of(table),
                  over=side_small.table_over(table),        # the rooms a model stands over (side_small.model_rooms()), laid in any storey or frame
-                 model_paths=table.get("models") or {},     # their models' files (side_small.model_reach(), decision 9)
+                 model_paths=table.get("models") or {},     # their models' files (side_small.model_boxes(), decision 9 by spans)
                  hand_sides=side_hand.hand_sides(overlays_dir))      # the hand's lines: the land's town rings read them (city_ring.hand_open())
     world["ring"] = city_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])      # FIX.535
     for rid in world["scales"]:

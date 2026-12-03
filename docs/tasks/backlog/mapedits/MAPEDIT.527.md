@@ -79,7 +79,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 Updated: 2026-11-10 CET
 Commit: branch mapedit/tharbad-eregion-1109 (see the hand-over)
-Implemented: tools/place_by_hand/mapedit_1109_tharbad_eregion.json (527's version; 526 superseded): 99326 shares cell 255,-168 with 11898 (99326 west half, 11898 east half) and 11897 shares 254,-168 with 99327 (11897 west half, 99327 east half), size 0.5 x 1, storey 0 in the world; applied. Undo: drop those four lines (spec mapedit-1109-tharbad-eregion).
+Implemented: tools/place_by_hand/hand_20261109_tharbad_eregion.json (527's version; 526 superseded): 99326 shares cell 255,-168 with 11898 (99326 west half, 11898 east half) and 11897 shares 254,-168 with 99327 (11897 west half, 99327 east half), size 0.5 x 1, storey 0 in the world; applied. Undo: drop those four lines (spec hand-20261109-tharbad-eregion).
 Validation: place_by_hand check; hand_edits_hold_smoke; see the hand-over
 Next action: user looks at it in game
 Blockers / unverified: the squeezed pairs leave 11897-11898 and 99327-99328 ways not meeting across a half cell (check lists them); order west to east as the user wrote it
@@ -93,4 +93,4 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 > 11898 (north) must be squeezed with 99326 (south)
 > So that first pair stand in first room, and second pair in second to the right
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held: the 2026-11-15 redo (spec tools/place_by_hand/mapedit_1109_tharbad_eregion.json, no drift) has 11897 north / 99327 south in the first cell (254,-168) and 11898 north / 99326 south in the second (255,-168), each half a cell deep, as the user wrote. No edit. Undo: nothing. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held: the 2026-11-15 redo (spec tools/place_by_hand/hand_20261109_tharbad_eregion.json, no drift) has 11897 north / 99327 south in the first cell (254,-168) and 11898 north / 99326 south in the second (255,-168), each half a cell deep, as the user wrote. No edit. Undo: nothing. Visual acceptance: pending.

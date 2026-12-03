@@ -6,6 +6,7 @@
     python3 tools/facts.py table [--write]   # the facts table of docs/architecture/where-things-are-decided.md
     python3 tools/facts.py check             # what tests/test_fact_owners.py holds (exit 1 on a problem)
     python3 tools/facts.py handover [--base=origin/main]   # tools/handover_check.py's two refusals for this branch
+    python3 tools/facts.py merge             # mid-merge: the registry merged by row, the page regenerated (land_package.sh)
 
 A row: {"id", "sees" (what the player sees), "stage" (docs/architecture/where-things-are-decided.md), "owner"
 ("file" or "file:function"), "record" (the shipped file and field, or ""), "readers" [files], "mirrors" [{"file", "of",
@@ -246,7 +247,113 @@ def refusals(registry: dict, diff: str, messages: str, root: str = ROOT) -> list
                     out.append("%s: %s is a copy of %s and this branch changes it: the owner is %s. Fix it there and "
                                "delete this copy (%s), or say why in a commit line `Duplicate-touched: %s: <reason>`"
                                % (row["id"], rel, row["sees"], row["owner"], forbid.get("removed_by", row["ticket"]), row["id"]))
+    return list(dict.fromkeys(out))  # two mirrors in one file refuse once
+
+
+def merged_by_script(path: str) -> bool:
+    """A conflict in this path the landing resolves (merge_in_tree()): the registry and its generated page."""
+    return path in (REGISTRY.replace(os.sep, "/"), MAP_PAGE.replace(os.sep, "/"))
+
+
+class MergeConflict(ValueError):
+    """Both sides changed the same row or key differently: a real conflict, the branch is dropped (land_package.sh)."""
+
+
+def merge3(base: dict, ours: dict, theirs: dict) -> dict:
+    """The registry merged by row (rows keyed by id; FIX.800, w1202 dropped two branches that each added a row): a row
+    added or changed on one side is taken, on both sides alike is taken once, removed on one side and untouched on the
+    other is removed; changed differently on both is a MergeConflict naming it. Other top-level keys alike, but
+    `mirror_phrases.known`, a list that only shrinks, is merged as a set (removed on either side, added on either)."""
+    problems = []
+
+    def pick(name, b, o, t):
+        if o == t:
+            return o
+        if o == b:
+            return t
+        if t == b:
+            return o
+        problems.append(name)
+        return o
+
+    rows = {side: {r["id"]: r for r in (data.get("rows") or [])} for side, data in (("b", base), ("o", ours), ("t", theirs))}
+    merged_rows = {}
+    for ident in list(rows["o"]) + [i for i in rows["t"] if i not in rows["o"]]:
+        value = pick("row " + ident, rows["b"].get(ident), rows["o"].get(ident), rows["t"].get(ident))
+        if value is not None:
+            merged_rows[ident] = value
+    order = [i for i in rows["o"] if i in merged_rows]
+    for ident in [i for i in rows["t"] if i in merged_rows and i not in order]:
+        theirs_order = list(rows["t"])
+        before = [i for i in theirs_order[:theirs_order.index(ident)] if i in order]
+        order.insert(order.index(before[-1]) + 1 if before else len(order), ident)
+    out = {}
+    for key in list(ours) + [k for k in theirs if k not in ours]:
+        if key == "rows":
+            out["rows"] = [merged_rows[i] for i in order]
+        elif key == "mirror_phrases":
+            b, o, t = (d.get(key) or {} for d in (base, ours, theirs))
+            known = (set(o.get("known", [])) & set(t.get("known", []))) | (set(o.get("known", [])) - set(b.get("known", []))) \
+                | (set(t.get("known", [])) - set(b.get("known", [])))
+            known -= (set(b.get("known", [])) - set(o.get("known", []))) | (set(b.get("known", [])) - set(t.get("known", [])))
+            rest = pick("mirror_phrases", {k: v for k, v in b.items() if k != "known"}, {k: v for k, v in o.items() if k != "known"},
+                        {k: v for k, v in t.items() if k != "known"})
+            out[key] = {**(rest or {}), "known": sorted(known)}
+        else:
+            value = pick(key, base.get(key), ours.get(key), theirs.get(key))
+            if value is not None:
+                out[key] = value
+    if problems:
+        raise MergeConflict("changed differently on both sides: " + ", ".join(problems))
     return out
+
+
+def page_prose(text: str) -> str:
+    """The page without its generated table."""
+    if TABLE_BEGIN in text and TABLE_END in text:
+        return text[:text.index(TABLE_BEGIN)] + text[text.index(TABLE_END):]
+    return text
+
+
+def merge_page(base: str, ours: str, theirs: str, registry: dict) -> str:
+    """The architecture page after a merge: its prose from the side that changed it (both changed differently: a
+    MergeConflict), its table generated from the merged registry, never merged as text."""
+    b, o, t = page_prose(base), page_prose(ours), page_prose(theirs)
+    if o == t or t == b:
+        text = ours
+    elif o == b:
+        text = theirs
+    else:
+        raise MergeConflict("the architecture page's prose changed on both sides")
+    return page_with_table(text, registry)
+
+
+def merge_in_tree(root: str = ROOT) -> list[str]:
+    """Mid-merge (tools/land_package.sh): the registry merged by row from the index's stages, the page regenerated; the
+    files written. MergeConflict when a row, a key or the page's prose changed differently on both sides."""
+    def stage(number: int, path: str) -> str:
+        done = subprocess.run(["git", "-C", root, "show", ":%d:%s" % (number, path)], capture_output=True, text=True)
+        return done.stdout if done.returncode == 0 else ""
+
+    def current(path: str) -> str:
+        with open(os.path.join(root, path), encoding="utf-8") as handle:
+            return handle.read()
+    written = []
+    if stage(2, REGISTRY):
+        registry = merge3(*(json.loads(stage(n, REGISTRY) or "{}") for n in (1, 2, 3)))
+        with open(os.path.join(root, REGISTRY), "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(registry, indent=1, ensure_ascii=False) + "\n")
+        written.append(REGISTRY)
+    else:
+        registry = json.loads(current(REGISTRY))
+    if stage(2, MAP_PAGE):
+        text = merge_page(stage(1, MAP_PAGE), stage(2, MAP_PAGE), stage(3, MAP_PAGE), registry)
+    else:
+        text = page_with_table(current(MAP_PAGE), registry)
+    with open(os.path.join(root, MAP_PAGE), "w", encoding="utf-8") as handle:
+        handle.write(text)
+    written.append(MAP_PAGE)
+    return written
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -256,9 +363,22 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("left")
     sub.add_parser("table").add_argument("--write", action="store_true")
     sub.add_parser("check")
+    sub.add_parser("merge")
     handing = sub.add_parser("handover")
     handing.add_argument("--base", default="origin/main")
     args = parser.parse_args(argv)
+    if args.command == "merge":
+        # the repository being merged is the one this runs in (a landing worktree), not the one the script was read from
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+        if top.returncode != 0:
+            print("facts merge: not inside a git work tree", file=sys.stderr)
+            return 1
+        try:
+            print("\n".join(merge_in_tree(top.stdout.strip())))
+        except MergeConflict as error:
+            print("facts merge: %s" % error, file=sys.stderr)
+            return 1
+        return 0
     registry = load()
     if args.command == "who":
         found = who(ROOT, args.word, registry)

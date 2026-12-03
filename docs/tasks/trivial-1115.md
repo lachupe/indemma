@@ -2,19 +2,19 @@
 
 Sorted from the 428 open MAPEDIT records (titles, the rooms' state in the layout today, the user's 02:08 acceptance
 words). Trivial = one hand operation, no new code, no design choice. Spec of this branch:
-`tools/place_by_hand/mapedit_1115_trivial.json`; the older specs below were edited in place (their lines carry the
+`tools/place_by_hand/hand_20261115_trivial.json`; the older specs below were edited in place (their lines carry the
 ticket id and the 2026-11-15 words) so each room has one owner.
 
 ## Trivial, applied
 
 | Ticket | Operation | Where |
 |---|---|---|
-| MAPEDIT.255 | swap the Whitewashed Kitchen 110540 and Large Garden 110541 in their miniature | mapedit_1115_trivial |
-| MAPEDIT.527 | 11897 north / 99327 south in the first cell, 11898 north / 99326 south in the second (was side by side, wrong order) | mapedit_1109_tharbad_eregion |
-| MAPEDIT.390 | undo the instance: `space:rope-bridge` rejected (all its rooms stand in the world) | mapedit_1107_greyflood |
-| MAPEDIT.393 | undo the instance: `space:deep-in-the-thorns` rejected | mapedit_1115_trivial |
-| MAPEDIT.230 | rope bridge 113774 squeezed into 113156's cell (113155 whole again). The ravine below the bridge is NOT done (new look) | mapedit_1031_tower_hills |
-| MAPEDIT.557 | Silent Peak 118660 and Along a Ridge 118659 twice as high (elevation 9.2 / 4.6; ways still meet) | mapedit_1110_broken_road_b5 |
+| MAPEDIT.255 | swap the Whitewashed Kitchen 110540 and Large Garden 110541 in their miniature | hand_20261115_trivial |
+| MAPEDIT.527 | 11897 north / 99327 south in the first cell, 11898 north / 99326 south in the second (was side by side, wrong order) | hand_20261109_tharbad_eregion |
+| MAPEDIT.390 | undo the instance: `space:rope-bridge` rejected (all its rooms stand in the world) | hand_20261107_greyflood |
+| MAPEDIT.393 | undo the instance: `space:deep-in-the-thorns` rejected | hand_20261115_trivial |
+| MAPEDIT.230 | rope bridge 113774 squeezed into 113156's cell (113155 whole again). The ravine below the bridge is NOT done (new look) | hand_20261031_tower_hills |
+| MAPEDIT.557 | Silent Peak 118660 and Along a Ridge 118659 twice as high (elevation 9.2 / 4.6; ways still meet) | hand_20261110_broken_road_b5 |
 
 ## Trivial by kind, nothing to do (already in the layout; the ticket waits for the user's look)
 

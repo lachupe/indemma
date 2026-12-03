@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (batch B1 2026-11-10, spec `tools/place_by_hand/mapedit_1110_eregion_village.json`, branch mapedit/eregion-village-b1): the Underground Sluice 12340 is no longer a lone room in the world: it is a room of the new instance `space:hidden-village` (the whole hidden village, see MAPEDIT.532), a storey under the village, east of the Flooded Underground Chamber 12339 it opens west into. Its way in from Muddy Tributary 12181 (north) is one-way and stays a way into the instance.
+Outcome (batch B1 2026-11-10, spec `tools/place_by_hand/hand_20261110_eregion_village.json`, branch mapedit/eregion-village-b1): the Underground Sluice 12340 is no longer a lone room in the world: it is a room of the new instance `space:hidden-village` (the whole hidden village, see MAPEDIT.532), a storey under the village, east of the Flooded Underground Chamber 12339 it opens west into. Its way in from Muddy Tributary 12181 (north) is one-way and stays a way into the instance.
 Choice (by the user's layout rule, "place the layer one level below, visible and with diagonal connectors"): 12339 and 12340 are underground (MMapper drew them on the village's storey); they stand one storey down, 12339 one cell south of the Fishing Platform 12335 it is up from, so that way is a diagonal connector.
 Undo: drop the lines of mume:9486205 and mume:5702096 and space:hidden-village from the spec and apply again (or take them out of data/overlays/layout_hand.json).
 Visual acceptance: pending (the user's look after the landing).
@@ -99,4 +99,4 @@ Capture rooms: 12340
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit dae1a5422; hand spec on main: mapedit_1110_eregion_village.jso
+- the stage note was: likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit dae1a5422; hand spec on main: hand_20261110_eregion_village.jso

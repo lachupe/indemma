@@ -83,6 +83,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-29, laptop map-edit batch)
 
-Branch mapedit/misty-west-1129, spec tools/place_by_hand/mapedit_1129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. HS.783: Crevice in the Pass 15248 at most 1.5 under The Redhorn Pass 15247 north (HS.695 allowed 4.2; baked 109.4 vs 113.4 N, 112.6 S); HS.120 keeps it 0.3 under 116223 south, so about 111.9-112.3. Undo: drop HS.783. Visual acceptance: pending.
+Branch mapedit/misty-west-1129, spec tools/place_by_hand/hand_20261129_misty_west.json (applied; one spec for the batch). No bake: shows after the coordinator's landing bake. Done. HS.783: Crevice in the Pass 15248 at most 1.5 under The Redhorn Pass 15247 north (HS.695 allowed 4.2; baked 109.4 vs 113.4 N, 112.6 S); HS.120 keeps it 0.3 under 116223 south, so about 111.9-112.3. Undo: drop HS.783. Visual acceptance: pending.
 
-Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/mapedit_1129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.
+Handoff (2026-11-29): mapedit/misty-west-1129@219116b24, spec tools/place_by_hand/hand_20261129_misty_west.json (+ HS.781-783, sides line mapedit-1278-shadowy-lake-west); space_dump --against shows only the batch rooms and spaces; tests/test_specs_apply.py OK; waits for the coordinator's landing bake.

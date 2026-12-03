@@ -35,6 +35,7 @@ func run() -> void:
 	reads_urls()
 	await installs_end_to_end()
 	await refuses_what_is_not_signed()
+	await reads_again_in_mid_publish()
 	await adopts_and_locks()
 	await goes_back()
 	await refuses_older_releases()
@@ -241,6 +242,7 @@ func write(path: String, body: String) -> void:
 func installer_of(install: String) -> LauncherInstaller:
 	var made := LauncherInstaller.new(install)
 	made.keys = [key, spare]
+	made.signature_retry_s = 0.0
 	return made
 
 
@@ -374,6 +376,44 @@ func finishes_a_broken_switch(install: String) -> void:
 	check_eq(installed_text(install, "packs/playdata.pck"), "playdata five", "its moves are done")
 	check_eq(ReleaseManifest.read(install).release, "r5", "its manifest written")
 	check(not FileAccess.file_exists(install.path_join(".update/switch.json")), "and its journal gone")
+
+
+## A source whose manifest is the old one at the first read and the published one from the second on, as a launcher
+## reading between publish.py's signature and its manifest sees (FEAT.424).
+class MidPublish extends LauncherFolderSource:
+	var published: String = ""
+	var manifest_reads: int = 0
+
+	func read(remote: String, cap: int = CAP) -> Reply:
+		var got: Reply = super.read(remote, cap)
+		if remote == LauncherPlan.MANIFEST:
+			manifest_reads += 1
+			if manifest_reads == 1 and not published.is_empty():
+				DirAccess.copy_absolute(published, root.path_join(remote))
+		return got
+
+
+func reads_again_in_mid_publish() -> void:
+	var older: String = releases.path_join("mid-older")
+	write_release(older, "r0", "", {"engine": "engine zero", "code": "code zero"})
+	var folder: String = releases.path_join("mid-publish")
+	write_release(folder, "r1", "", {"engine": "engine one", "code": "code one"})
+	var aside: String = releases.path_join("mid-publish-manifest.json")
+	DirAccess.copy_absolute(folder.path_join(LauncherPlan.MANIFEST), aside)
+	DirAccess.copy_absolute(older.path_join(LauncherPlan.MANIFEST), folder.path_join(LauncherPlan.MANIFEST))
+	var source := MidPublish.new(folder)
+	source.published = aside
+	var done: LauncherInstaller.Result = await installer_of(test_path("launcher-mid")).install(source, null, PLATFORM,
+		false)
+	check(done.ok and source.manifest_reads >= 2, "a signature newer than its manifest: read again once, then installed: %s"
+		% "; ".join(done.refused))
+	DirAccess.copy_absolute(older.path_join(LauncherPlan.MANIFEST), folder.path_join(LauncherPlan.MANIFEST))
+	var stuck := MidPublish.new(folder)
+	var refused: LauncherInstaller.Result = await installer_of(test_path("launcher-mid-stuck")).install(stuck, null,
+		PLATFORM, false)
+	check(not refused.ok and refused.fetched.is_empty() and "not good" in "; ".join(refused.refused)
+		and stuck.manifest_reads == 2, "a pair still not matching after the second read is refused: %s"
+		% "; ".join(refused.refused))
 
 
 func refuses_what_is_not_signed() -> void:
@@ -560,6 +600,10 @@ func guards_and_holds() -> void:
 	OS.kill(game)
 	check(LauncherInstaller.process_named(OS.get_process_id(), OS.get_executable_path().get_file()),
 		"this process is named as its executable")
+	var tasks: String = "\"start.exe\",\"32\",\"Console\",\"1\",\"15,940 K\"\r\n\"Indemma.exe\",\"4120\",\"Console\",\"1\",\"1,200 K\"\r\n"
+	check(LauncherInstaller.image_in_task_list(tasks, 4120) == "indemma.exe" and LauncherInstaller.image_in_task_list(tasks, 32) == "start.exe"
+		and LauncherInstaller.image_in_task_list(tasks, 41) == "" and LauncherInstaller.image_in_task_list("", 32) == "",
+		"the Windows task list is read whole: a number names its program, a number not listed none (FIX.760)")
 	var windows: LauncherInstaller = installer_of(install)
 	windows.on_windows = true
 	var three: String = releases.path_join("m-three")

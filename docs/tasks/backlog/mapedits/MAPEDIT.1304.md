@@ -125,7 +125,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-28)
 
-Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done. On the Ridge 8545 is the north half of On a Steep Slope 8543's cell (455,-47); 8543 keeps the south half. Its old cell (455,-46) holds the ridge (MAPEDIT.1307). Undo: drop the 8543 and 8545 lines.
+Branch mapedit/crack-valley-1128, spec tools/place_by_hand/hand_20261128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Done. On the Ridge 8545 is the north half of On a Steep Slope 8543's cell (455,-47); 8543 keeps the south half. Its old cell (455,-46) holds the ridge (MAPEDIT.1307). Undo: drop the 8543 and 8545 lines.
 
 ## Request picture
 

@@ -80,7 +80,7 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome (batch mapedit-1115, 2026-11-15): The trunk stands on that line as Tree_Trunk_Giant_Chamber (one opening) until the two-sided hull is made: row building:tree-trunk-hull-through added to docs/model-requests.md (not generated).
-Batch: tools/place_by_hand/mapedit_1115_tree_trunk.json; docs/model-requests.md. Visual acceptance: pending.
+Batch: tools/place_by_hand/hand_20261115_tree_trunk.json; docs/model-requests.md. Visual acceptance: pending.
 Model request: `building:tree-trunk-giant-chamber` (installed, ready: placement only) in docs/model-requests.md (2026-11-15)
 
 ## Verification 2026-11-16: failed

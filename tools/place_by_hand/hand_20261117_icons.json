@@ -1,0 +1,56 @@
+{
+ "name": "hand-20261117-icons",
+ "who": "the user, 2026-11-17 (mapedit requests 906, 923, 927, 931; the icons session, batch icons-1117)",
+ "rooms": [],
+ "spaces": {
+  "space:abandoned-watchtower": {
+   "name": "An Abandoned Watchtower",
+   "rooms": [
+    "map:17759",
+    "map:17758"
+   ],
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:17760 north",
+   "portals": {
+    "map:17760 north": {
+     "at": [
+      248.9,
+      -65.2
+     ],
+     "size": [
+      0.6,
+      0.6
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.923 (the user, 2026-11-17, at An Abandoned Watchtower 17759: \"this is the tower. Not an icon of the tower 1N but this room IS the tower. it's neighbour to the west, squeezed in room, is actually BELOW. proposal - put this room and room 17758 into one instance. 17758 below, this room above. and place tower icon into this room with entrances from the south here and west in the room 2w atm\") and MAPEDIT.927 (the user, 2026-11-17, at Old Fortress Ruins 17758: \"make this tower take only southern half of this room, the whole room, when doing the tower\"): An Abandoned Watchtower 17759 (\"the wooden stairs and roof have long rotted away, leaving only the stone walls to grow ivy and the stone floor open to the Sun\") and Old Fortress Ruins 17758 are ONE instance, the tower, 17759 above and 17758 below; it is drawn as the roofless Dunedain watchtower model (Roofless_Watchtower, made for 17759 on 2026-11-05) in the cell the two rooms shared (249,-65), 0.6 cell across in the cell's south-west part: its south face on the line of Before an Abandoned Tower 17760 (the way in from the south) and its west face a tenth of a cell from At the Top of the Pass 17757, whose way east is the tower's second way in, drawn by the rules. The model was a prop in 17759's north half (FEAT.178); that hand line is dropped with this. Read of MAPEDIT.927 by the icons session: the tower stands in the south part of the cell and takes the place of the whole of both rooms. The storey lines (17759 above, 17758 below, both on the cell 249,-65 of the instance's frame) wait for the next found refresh: before it the layout reads both rooms in the world and refuses them (room_not_in_frame, 2026-11-17). Undo: drop this line and put 17759's hand prop back",
+   "model": "res://assets/props/meshy-mapedits/Roofless_Watchtower.glb",
+   "icon": "tower"
+  },
+  "space:old-watchtower": {
+   "name": "Old Watchtower",
+   "rooms": [
+    "map:4655"
+   ],
+   "display": "instance",
+   "origin": "hand",
+   "front": "map:4662 west",
+   "portals": {
+    "map:4662 west": {
+     "at": [
+      240.2,
+      -76.0
+     ],
+     "size": [
+      0.6,
+      0.6
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.931 (the user, 2026-11-17, at Old Watchtower 4655: \"this is a watchtower, actual watchtower, though no way up is possible. Make it an instance and place this broken numenorean watchtower icon here\"): Old Watchtower 4655 (\"an old round Arthedain watchtower ... the stairs that once led up to the roof has collapsed\"; from Plains 4662: \"On the plains west of here stands an old watchtower, with the door looking this way\") is an instance of one room, drawn as the ruined Numenorean tower shell model (Numenorean_Tower_Ruined_Shell, installed 2026-11-15, the user's yes on 2026-11-17 after its still) in its own cell (240,-76), 0.6 cell across, its east face on the line of Plains 4662, the way in. The room's words say the tower stands whole but for the stairs; the user asked for the broken one. Undo: drop this line",
+   "model": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+   "icon": "tower"
+  }
+ }
+}

@@ -28,14 +28,16 @@ TOWER_TALL = 10.0                                            # building_fronts.T
 # the kind of front a look is drawn as (building_fronts SIZES' keys), and so the box its model is fitted into
 KIND_OF_LOOK = {"cottage": "house", "named_house": "house", "ruin": "house", "tower": "tower", "ruined_tower": "tower", "white_tower": "tower",
                 "guardpost": "gate", "fort_gate": "gate", "evil": "dark_tower", "dark_keep": "dark_tower", "chapel": "chapel",
-                "cave_door": "hut"}
+                "cave_door": "hut", "cabin": "hut", "shelter": "hut", "tent": "hut", "smial": "hut", "dunland_house": "hut",
+                "ruined_house": "house", "tree": "house", "mill": "house", "boathouse": "house", "farm": "house", "barn": "house", "inn": "house",
+                "elven_house": "house"}      # the looks of DoorLook.house_look() (the entrance review, 2026-12-02)
 BOXES = {"tower": (8.0, 8.0), "dark_tower": (10.0, 10.0), "house": (10.0, 8.0), "hut": (7.0, 6.0), "chapel": (9.0, 9.0), "gate": (12.0, 6.0)}
 SEAT_DEEPEST = 2.1       # units: a model shallower than this (a doorway 1.97 deep) is seated as this deep: seat() lays no footprint under LEAST (4) deep with BACK_PAD (2) behind it
 _PIECES = {}
 
 
 TOWER_STOREY, TOWER_LOWEST, TOWER_TALLEST, TOWER_SHARE, TOWER_WIDEST, TOWER_SLENDER = 1.8, 7.0, 11.0, 0.86, 7.0, 1.2   # PortalIcon's
-LEVEL_HEIGHT, CELL = 4.6, 16.0                               # Grid.LEVEL_HEIGHT, Grid.SIZE
+from bake.grid import LEVEL_HEIGHT, CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home; was Grid.LEVEL_HEIGHT, Grid.SIZE)
 
 
 def tower_size(across, deep, levels, inside=False):

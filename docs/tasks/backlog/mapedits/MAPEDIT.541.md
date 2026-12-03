@@ -73,8 +73,8 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (batch B2 2026-11-10, spec `tools/place_by_hand/mapedit_1110_b2_ost_in_edhil.json`, branch mapedit/ost-in-edhil-b2; plan storage-notes/followup/B2-layout-plan.md with the coordinator's changes): the harbour layer stands one storey under the Riverbluff layer (s-2), MMapper +0,2: 13289/99129 and 13288/13294 step down and one cell south. Ropeworks 13291 and Depot 13295 take the north halves of row -200, 99129, the Causeway 13293 and 13294 the south halves; the piers 99150, 99152 and the Empty Harbour 99151 full cells at row -201. The Harbour's way south to The Estelin 12742 leaves the instance and stays a way out.
-Undo: drop the rooms' lines (and spaces) named here from the spec and apply again, or take the lines tagged mapedit-1110-b2-ost-in-edhil out of data/overlays/layout_hand.json.
+Outcome (batch B2 2026-11-10, spec `tools/place_by_hand/hand_20261110_b2_ost_in_edhil.json`, branch mapedit/ost-in-edhil-b2; plan storage-notes/followup/B2-layout-plan.md with the coordinator's changes): the harbour layer stands one storey under the Riverbluff layer (s-2), MMapper +0,2: 13289/99129 and 13288/13294 step down and one cell south. Ropeworks 13291 and Depot 13295 take the north halves of row -200, 99129, the Causeway 13293 and 13294 the south halves; the piers 99150, 99152 and the Empty Harbour 99151 full cells at row -201. The Harbour's way south to The Estelin 12742 leaves the instance and stays a way out.
+Undo: drop the rooms' lines (and spaces) named here from the spec and apply again, or take the lines tagged hand-20261110-b2-ost-in-edhil out of data/overlays/layout_hand.json.
 Visual acceptance: pending (the user's look after the landing).
 
 ## Update 2026-11-13 (ThinkPad worker, tickets from the user walk)

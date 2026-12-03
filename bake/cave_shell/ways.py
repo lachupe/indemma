@@ -1,43 +1,21 @@
-"""The rules that place a vertical way (a way up or down) in a cave shell room, ONE place for the shell stage and the census (block B10b).
+"""A vertical way (a way up or down) of a cave shell room, as the shell cuts and seats it (blocks B10b, B10c; FIX.795).
 
-The game stands a way where RoomLayout.placed_ways() puts it (RoomWays.place_in_corner(), place_against(), place_in_slot(), RoomLayout.toward_side(),
-inside_stand(), shorter_walk(), exit_turn(), stairwell_rect()); these are those rules in Python, from the room's cells, its open sides and the way's kind.
-The shell stage (step.py) cuts the shell's ground and lid over the way's footprint at the spot shell_anchor() gives and writes the spot into the
-shell's header (`ways`); tools/vertical_ways_census.py calls the same functions, so the census and the cut never differ.
-
-NOT mirrored (a way placed by them may stand elsewhere in the game): a hand's `place`, a way over the ground (GroundWays), the way of a room linked to
-the way up under it, a stairwell of two ways, off_deck_way(), arrange()'s clearing of the two ways of a room, and RoomWays.wall_depths()' catalogue
-boundary and masonry: a shell room's depths are WALL_NATURAL on a closed side and WALL_OPEN on a side with an open level exit.
+Where each way stands is decided once, by the bake's rules (bake/steps/bake_ways.gd, WayRules), and read here from the way records
+(bake/way_records.py, through rooms.spot_ways()): the shell cuts the opening of each way its rock's rule placed (a way down's shaft through
+the ground and lid, a way up's through the ceiling, ADR 0185), lines it (FIX.779/780) and seats a way up in its hollow (seat_ups()); the
+seated spots go back into the records (seated()). Nothing here places a way.
 """
 from __future__ import annotations
 
 import numpy as np
 
-from bake.vertical_ways import (  # noqa: F401  (re-exported: the one home of the rules is bake/vertical_ways.py)
-    BACK_TURNS, EXIT_FACING, FEATURE_WORDS, GRID, LANDING, NORMALS, OWN_KIND, RUNS, SEAM_AT, SEAM_DEPTH, SEAM_HALF, SHORTEST_RUN, SIDE_CLEAR,
-    SIDE_NAMES, SIZES, SLOTS, STAND_EDGE, STAND_LEAN, STAND_NEAR, WALL_KIT, WALL_NATURAL, WALL_OPEN, corner_of, facing_to, hole_of,
-    inside_stand, opening_local, open_sides, piece_box, place_against, place_in_corner, place_in_slot, run_toward, shell_anchor, stacked_depths, linked, shell_depths, shorter_walk, snap,
-    to_room, toward_side, turn_of)
+from bake.way_records import piece_box  # noqa: F401  (a way's shape: the records' offsets, the game's geometry)
 
-HOLE_GROW = 0.1       # CaveShellDraw.HOLE_MARGIN: how far past a way's footprint the game's own floor hole runs
-
-
-def opening_spot(direction, anchor):
-    """The way's opening at the floor, (east, north) from the room's middle: a way down's hatch middle (RoomWays.hatch()), a way up's pivot."""
-    if direction == "down":
-        return to_room(direction, anchor, opening_local(anchor))
-    return anchor["at"]
-
-
-def hole_box(anchor, grow=HOLE_GROW):
-    """The rectangle (x0, y0, x1, y1), east and north from the room's middle, the way down's opening cuts (RoomLayout.hole_rect() grown by `grow`)."""
-    x, z, w, d = hole_of(anchor)
-    xs, ys = [], []
-    for cx, cz in ((x, z), (x + w, z), (x + w, z + d), (x, z + d)):
-        e, n = to_room("down", anchor, (cx, cz))
-        xs.append(e)
-        ys.append(n)
-    return (min(xs) - grow, min(ys) - grow, max(xs) + grow, max(ys) + grow)
+def hole_box(anchor):
+    """The rectangle (x0, y0, x1, y1), east and north from the room's middle, a way's opening cuts: its record's `opening` (a way down's hole,
+    a way up's in the ceiling, RoomWays.OPENING_MARGIN past the way: the game's shape and margin)."""
+    from bake import way_records
+    return way_records.hole_box(anchor)
 
 
 CUT_PARTS = ("floor", "rim", "cap", "bed")     # what a shaft down is cut through: the ground, the rock's rim and top over it, the bed under the rock
@@ -49,7 +27,7 @@ def shaft_boxes(place, storey):
     out = []
     for (k, direction), anchor in place.way_spots.items():
         room = place.rooms[k]
-        if direction != "down" or room.storey != storey or anchor.get("hidden"):
+        if direction != "down" or room.storey != storey or anchor.get("hidden") or anchor.get("seat_only"):
             continue
         cx, cy = room.centre
         x0, y0, x1, y1 = hole_box(anchor)
@@ -61,16 +39,16 @@ CEILING_PARTS = ("ceiling", "dark", "cap")      # what a way up is cut through (
 
 
 def up_boxes(place, storey):
-    """[(room id, (x0, y0, x1, y1))] in plan units: the footprints of the ways up of the shell rooms on `storey` that show (a hidden way keeps the
-    ceiling whole), the way's piece boxed square (piece_box()) and grown by HOLE_GROW, at the spot the rules give them."""
+    """[(room id, (x0, y0, x1, y1))] in plan units: the openings of the ways up of the shell rooms on `storey` that show (a hidden way keeps the
+    ceiling whole), as their records give them (hole_box())."""
     out = []
     for (k, direction), anchor in place.way_spots.items():
         room = place.rooms[k]
-        if direction != "up" or room.storey != storey or anchor.get("hidden"):
+        if direction != "up" or room.storey != storey or anchor.get("hidden") or anchor.get("seat_only"):
             continue
         cx, cy = room.centre
-        x0, y0, x1, y1 = piece_box("up", anchor)
-        out.append((k, (cx + x0 - HOLE_GROW, cy + y0 - HOLE_GROW, cx + x1 + HOLE_GROW, cy + y1 + HOLE_GROW)))
+        x0, y0, x1, y1 = hole_box(anchor)
+        out.append((k, (cx + x0, cy + y0, cx + x1, cy + y1)))
     return out
 
 
@@ -199,13 +177,6 @@ def lined(f, parts, rects, direction):
     return out
 
 
-def written(place):
-    """The shell header's `ways`: {room: {"down" | "up": {"at": [east, north], "facing", "way", "size", "opening": [east, north], "hidden"}}}, every
-    way's spot from the rules (east and north in units from the room's middle), for the game to read."""
-    out = {}
-    for (k, direction), a in sorted(place.way_spots.items()):
-        spot = opening_spot(direction, a)
-        out.setdefault(k, {})[direction] = {"at": [round(a["at"][0], 2), round(a["at"][1], 2)], "facing": round(a["facing"], 1), "way": a["way"],
-                                            "size": [round(a["size"][0], 2), round(a["size"][1], 2)],
-                                            "opening": [round(spot[0], 2), round(spot[1], 2)], "hidden": bool(a.get("hidden"))}
-    return out
+def seated(place):
+    """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
+    return {key: {"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only"))} for key, a in place.way_spots.items()}

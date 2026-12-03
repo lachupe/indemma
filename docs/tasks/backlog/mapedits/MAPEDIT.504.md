@@ -75,4 +75,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held with MAPEDIT.503 / 689 (spec tools/place_by_hand/mapedit_1114_thorny_cavern.json): Old East Road 5158 keeps its place, the culvert is an instance. No edit. Undo: nothing. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already held with MAPEDIT.503 / 689 (spec tools/place_by_hand/hand_20261114_thorny_cavern.json): Old East Road 5158 keeps its place, the culvert is an instance. No edit. Undo: nothing. Visual acceptance: pending.

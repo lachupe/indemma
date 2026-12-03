@@ -91,4 +91,4 @@ The user's words (tools/accept.py, acc0208b.json):
 
 > still an instance. The whole instance to the west is NOT an instance and fits well
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds since the acceptance, no edit: space:rope-bridge (Entrance to a Large Forest 11298 and the rooms west of it) is turned down by hand (state rejected, tools/place_by_hand/mapedit_1107_greyflood.json, written after the 2026-11-15 acceptance), so its rooms stand in the world at their own cells. Undo: drop the state field of that entry. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): already holds since the acceptance, no edit: space:rope-bridge (Entrance to a Large Forest 11298 and the rooms west of it) is turned down by hand (state rejected, tools/place_by_hand/hand_20261107_greyflood.json, written after the 2026-11-15 acceptance), so its rooms stand in the world at their own cells. Undo: drop the state field of that entry. Visual acceptance: pending.

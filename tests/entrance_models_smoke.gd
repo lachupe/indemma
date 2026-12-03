@@ -49,7 +49,7 @@ func look_checks() -> void:
 	var cases: Array[Array] = [
 		["door", "temple", false, false, "eriador", "Ruined Temple", "", "ruin"],
 		["stair", "stair", false, false, "", "Steps", "the crumbling steps lead down", "ruin"],
-		["house", "house", false, false, "bree", "An Old House", "Ruins of a House", "ruin"],
+		["house", "house", false, false, "bree", "An Old House", "Ruins of a House", "ruined_house"],
 		["gate", "keep", false, false, "rohan", "The Keep", "", ""],
 		["gate", "keep", false, false, "eriador", "The Last Fortress", "ruins of a fortress", "ruin"],
 		["gate", "gate", false, false, "eriador", "Fortress of the Hills", "", ""],
@@ -62,13 +62,13 @@ func look_checks() -> void:
 		["gate", "gate", false, false, "eriador", "Old Outpost", "", "guardpost"],
 		["hut", "house", false, false, "rohan", "Guards Post", "", "guardpost"],
 		["house", "house", false, false, "bree", "A House", "", "cottage"],
-		["house", "house", false, false, "eriador", "A Small Barn", "", ""],
-		["house", "house", false, false, "anduin", "A Burnt Down House", "", "ruin"],
+		["house", "house", false, false, "eriador", "A Small Barn", "", "barn"],
+		["house", "house", false, false, "anduin", "A Burnt Down House", "", "ruined_house"],
 		["gate", "gate", false, false, "mirkwood", "Orkish Outpost", "", "evil"],
 		["house", "house", false, false, "shire", "A House", "", ""],
 		["tower", "tower", false, false, "shire", "Living Room", "", "cottage"],
 		["gate", "gate", false, false, "shire", "The Guard House", "", "cottage"],
-		["house", "house", false, false, "rivendell", "A House", "", ""],
+		["house", "house", false, false, "rivendell", "A House", "", "elven_house"],
 		["hut", "house", false, false, "bree", "A Hut", "", ""],
 		["tower", "tower", true, false, "eriador", "Black Tower", "", ""],
 		["tower", "tower", false, false, "grey_havens", "The Lighthouse", "", ""],
@@ -94,11 +94,42 @@ func look_checks() -> void:
 		check(got == each[7], "%s %s (dark %s, evil %s) in %s, \"%s\" / \"%s\": %s, wanted %s" % [
 			each[0], each[1], each[2], each[3], each[4], each[5], each[6], got if not got.is_empty() else "its own shape",
 			each[7] if not str(each[7]).is_empty() else "its own shape"])
+	# The entrance review the user agreed (2026-12-02): a house's words pick its family; with none, its people; the town cottage only in a town.
+	var families: Array = [
+		["house", "house", false, false, "eriador", "Large Tent", "", "tent"],
+		["house", "house", false, false, "eriador", "Inside the Belly of an Old Tree", "", "tree"],
+		["house", "house", false, false, "eriador", "Cosy Smial", "", "smial"],
+		["house", "house", false, false, "eriador", "An Old Mill", "", "mill"],
+		["house", "house", false, false, "lorien", "Hythe on the Celebrant", "", "boathouse"],
+		["house", "house", false, false, "eriador", "An Old Farmhouse", "", "farm"],
+		["house", "house", false, false, "eriador", "The Pony Stall", "", "barn"],
+		["house", "house", false, false, "eriador", "The Seven Stars Inn", "", "inn"],
+		["house", "house", false, false, "eriador", "Trapper's Lodge", "", "cabin"],
+		["house", "house", false, false, "eriador", "Warehouse", "", "shelter"],
+		["house", "house", false, false, "eriador", "A Great, Dirty Cave", "", "cave_door"],
+		["house", "house", false, false, "eriador", "Cobblestone Road", "", ""],
+		["house", "house", false, false, "dunland", "Inside", "", "dunland_house"],
+		["house", "house", false, false, "eriador", "Inside", "", "cabin"],
+		["house", "house", false, false, "bree", "Inside", "", "cottage"],
+	]
+	for each: Array in families:
+		var look: String = DoorLook.entrance_model(each[0], each[1], each[2], each[3], each[4], each[5], each[6])
+		check(look == each[7], "%s in %s: %s, wanted %s" % [each[5], each[4], look, each[7]])
+	# No house falls to the town cottage outside a town (the user: "The cottages for some reason are the default ... they are the worst").
+	for region: String in ["eriador", "anduin", "rohan", "dunland", "lorien", "misty_mountains", ""]:
+		for name: String in ["A House", "Inside", "Humble Home", "Hunter's Cot", "The Hall"]:
+			check(DoorLook.entrance_model("house", "house", false, false, region, name, "") != "cottage", "%s in %s is no town cottage" % [name, region])
+	# Every look the chooser can give a house has an installed piece to draw it (EntranceModels.pieces_of()).
+	for family: Array in DoorLook.HOUSE_FAMILIES:
+		check(not EntranceModels.pieces_of(str(family[1])).is_empty() or str(family[1]) == "cave_door", "the look %s has a piece" % family[1])
+	for look: String in ["cabin", "dunland_house", "elven_house", "cottage", "ruined_house"]:
+		check(not EntranceModels.pieces_of(look).is_empty(), "the look %s has a piece" % look)
+	check(not "entrance_tudor_cottage" in EntranceModels.pieces_of("cottage"), "the Tudor cottage is never chosen")
 	# No cottage in a city's street (FEAT.116, ADR 0128): the front way of a house there takes its own shape; out of a city the cottage.
 	var house_facts: Dictionary = {"front_way": true, "icon": "house", "kind": "house", "name": "A House", "region": "eriador"}
-	check(DoorLook.entrance_model_of(house_facts) == "cottage", "a house out of a city: the cottage")
+	check(DoorLook.entrance_model_of(house_facts) == "cabin", "a house out of a town and a city: a Mannish cabin, never the town cottage")
 	check(DoorLook.entrance_model_of(house_facts.merged({"city": true})).is_empty(), "a house in a city: its own shape, no cottage")
-	check(DoorLook.entrance_model_of(house_facts.merged({"city": true, "name": "An Old House", "inside_name": "Ruins of a House"})) == "ruin", "a ruin in a city keeps its ruin")
+	check(DoorLook.entrance_model_of(house_facts.merged({"city": true, "name": "An Old House", "inside_name": "Ruins of a House"})) == "ruined_house", "a ruin in a city keeps its ruin: a ruined house")
 	# A city's streets: CITY rooms joined by exits, CITY_MIN of them or more; a smaller village is none.
 	var map := MapCatalogue.new()
 	for n: int in range(MapCatalogue.CITY_MIN + 5):
@@ -138,7 +169,7 @@ func piece_checks() -> void:
 	check(EntranceModels.pieces_of("guardpost") == (["entrance_gatehouse_door", "entrance_timber_gatehouse"] as Array[String]), "the guardposts: %s" % [EntranceModels.pieces_of("guardpost")])
 	# Not the moss cottage, kept for real named places (the user, 2026-10-10).
 	# Six since 2026-10-16: the Medieval, Tudor, residential and gabled timber houses of the user's 2026-10-11 downloads.
-	check(EntranceModels.pieces_of("cottage") == (["entrance_cozy_cottage", "entrance_gabled_timber_house", "entrance_medieval_cottage", "entrance_timbered_house", "entrance_tudor_cottage", "single_doorway_roofed"] as Array[String]), "the cottages: %s" % [EntranceModels.pieces_of("cottage")])
+	check(EntranceModels.pieces_of("cottage") == (["entrance_cozy_cottage", "entrance_gabled_timber_house", "entrance_medieval_cottage", "entrance_timbered_house"] as Array[String]), "the town cottages (no Tudor, no bare doorway: the entrance review, 2026-12-02): %s" % [EntranceModels.pieces_of("cottage")])
 	check(EntranceModels.pieces_of("named_house") == (["entrance_cozy_cottage"] as Array[String]), "the moss cottage for named places: %s" % [EntranceModels.pieces_of("named_house")])
 	check(EntranceModels.pieces_of("cave_door") == (["entrance_cave_door"] as Array[String]), "the cave door: %s" % [EntranceModels.pieces_of("cave_door")])
 	var elsewhere: bool = false

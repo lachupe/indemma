@@ -75,7 +75,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): cause found in the layout, not in the heights: the 2026-11-01 clash fix had moved the Sloping Ravine 113179 to (88.75,-66), 1.75 cells east under the squeezed rope bridge, so its north way to Barren Hills 113112 (and its west and south ways) were jumps of 3, drawn as arrows. It is back in its own cell (87,-66), full size (the line edited in tools/place_by_hand/mapedit_1031_tower_hills.json); the proofs show those six arrows gone and none new (297 to 291). Whether the slope north then reads as a walk follows from the next bake (113112 was 0.5 above 113179 in the 11-07 bake); no height statement written. Undo: put the old line back (at [88.75,-66], size [0.5,1], commit c5106064f). Visual acceptance: pending.
+Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): cause found in the layout, not in the heights: the 2026-11-01 clash fix had moved the Sloping Ravine 113179 to (88.75,-66), 1.75 cells east under the squeezed rope bridge, so its north way to Barren Hills 113112 (and its west and south ways) were jumps of 3, drawn as arrows. It is back in its own cell (87,-66), full size (the line edited in tools/place_by_hand/hand_20261031_tower_hills.json); the proofs show those six arrows gone and none new (297 to 291). Whether the slope north then reads as a walk follows from the next bake (113112 was 0.5 above 113179 in the 11-07 bake); no height statement written. Undo: put the old line back (at [88.75,-66], size [0.5,1], commit c5106064f). Visual acceptance: pending.
 
 ## Batch 2026-10-31
 
@@ -101,5 +101,5 @@ Capture rooms: 113179
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1031_tower_hills.json; BUT stage_note: acceptance 2026-11-20: broken, see the recor
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261031_tower_hills.json; BUT stage_note: acceptance 2026-11-20: broken, see the recor
 - the branch field was: mapedit/pack-1119

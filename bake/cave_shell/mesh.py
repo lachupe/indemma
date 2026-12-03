@@ -59,7 +59,7 @@ BANK_IN, BANK_OUT = 1.2, 1.6   # units inside and outside a room of water over w
 BANK_WANDER = 2.2      # how far its bank wanders in and out
 
 
-LEVEL = 4.6           # a storey's step (Grid.LEVEL_HEIGHT)
+from bake.grid import LEVEL_HEIGHT as LEVEL  # noqa: E402  (FIX.800: the one home; a storey's step (Grid.LEVEL_HEIGHT))
 
 
 def under_built(place, r):
@@ -86,7 +86,7 @@ def own_height(place, r):
     if r.ceiling > 0:
         return r.ceiling
     tall = HEIGHT["high"] if r.name.lower().startswith(HIGH) or (r.big and r.folk) else HEIGHT["chamber" if r.chamber else "passage"]
-    tall = tall * r.size.height - min(r.ceiling, 0.0)      # its folk's (FOLK_SIZE), and a reading's rise over the kind
+    tall = tall * r.size.height - min(r.ceiling, 0.0)      # its folk's (rooms.folk_size()), and a reading's rise over the kind
     for o in place.rooms.values():
         if o.storey == r.storey + 1 and min(o.west + o.width, r.west + r.width) > max(o.west, r.west) \
                 and min(o.south + o.height, r.south + r.height) > max(o.south, r.south):
@@ -226,7 +226,7 @@ def stands_flat(f, X, Y):
     out = np.ones(X.shape)
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
         room = f.place.rooms[k]
-        if room.storey != f.storey:
+        if room.storey != f.storey or anchor.get("seat_only"):
             continue
         bx = ways.hole_box(anchor) if direction == "down" else ways.piece_box("up", anchor)
         x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]

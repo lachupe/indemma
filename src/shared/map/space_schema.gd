@@ -42,7 +42,7 @@ const LOOK_NONE: String = "none"
 const LOOK_DOOR: String = "door"
 const LOOK_MODEL: String = "model"
 ## How many room units a cell is across (Grid.SIZE): a schema-3 footprint's `size` is in units, a Portal's in cells.
-const UNITS: float = 16.0
+const UNITS: float = Grid.SIZE  # FIX.800: the one home of a cell's size
 ## The key of `portals` for the Portal of a space's main way, whichever way that is, where a layer does not name the way
 ## (a hand's word over the rules' way in, the editor's on a space whose `front` it does not state): laid over the main
 ## way's Portal (front_said(); SpaceEntries.resolve_entry()). No way's key is one word.

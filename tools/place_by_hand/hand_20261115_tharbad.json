@@ -1,0 +1,59 @@
+{
+ "name": "hand-20261115-tharbad",
+ "who": "the user, 2026-11-14/15 (mapedit requests 821, 825, 827 at Tharbad; FIX.540's south-gate house 2026-11-16; batch mapedit-1115)",
+ "rooms": [
+  {
+   "room": "map:11583",
+   "frame": "space:tharbad",
+   "evidence": "MAPEDIT.821 (the user, 2026-11-14, at On the Roofs 11583: \"move this room back to its neighbours W W S\"): On the Roofs one east of Atop the Roof 11582 (its way west), in the rooftop block with High above the City 11581 (west) and On the Rooftop 11579 (south), where it stood three cells east over the tower (MAPEDIT.434-436). Undo: drop this line Its climbs up the old tower's wall to the Tower-Roof (11586, east and a storey up) and down to the Old Tower Street (11528) are ladders, not a climb over rock (FIX.540; the shots after m1115at: \"a bent stone beam floats from its NE corner to the east roofs\"; Fable's call, the user away).",
+   "at": [
+    215,
+    -189,
+    2
+   ],
+   "fields": {
+    "ways": {
+     "up": "ladder",
+     "down": "ladder"
+    }
+   }
+  },
+  {
+   "room": "map:11545",
+   "frame": "space:tharbad",
+   "evidence": "MAPEDIT.825 (the user, 2026-11-14, at The Old Tower Street 11545: \"ok, make this one room long - expand it to the west and remove this fake house west\"): the Old Tower Street 11545 is one long room, two cells (209.5 to 211.5): it reaches the Northwest Corner of the Wall 11546 (its way west) across the cell 210 that stood empty, so the false house the gap drew goes. Undo: drop this line",
+   "at": [
+    210.5,
+    -188,
+    0
+   ],
+   "size": [
+    2,
+    1
+   ]
+  },
+  {
+   "room": "map:11215",
+   "frame": "",
+   "evidence": "MAPEDIT.827 (the user, 2026-11-14, at Outside the North Gate of Tharbad 11215: \"remove this stupid black gate like thing. The gate is the whole room to the south\"): the gatehouse prop urgent_town_gatehouse_mannish (scale 1.15, at 0,-4.9, FEAT.200 village trial, 2026-11-06) is taken out of the room; the gate is Inside the North Gate 11543 south of it. Undo: drop this line and put back hand [{\"at\": [0.0, -4.9], \"facing\": 0.0, \"prop\": \"urgent_town_gatehouse_mannish\", \"scale\": 1.15}] on mume:3676553",
+   "fields": {
+    "hand": []
+   }
+  },
+  {
+   "room": "map:11602",
+   "frame": "space:tharbad",
+   "evidence": "FIX.540 (the user, 2026-11-16, at Tharbad's south gate: \"building east of the gate shouldn't be there\"): Outside the South Gate 11602 is three cells long (211.5 to 214.5) over the two cells east of it that MAPEDIT.419's move of the southern block one north left empty, which SpaceNesting.holes() drew as a closed house (as MAPEDIT.825 did for 11545). Undo: drop this line",
+   "at": [
+    213,
+    -198,
+    0
+   ],
+   "size": [
+    3,
+    1
+   ]
+  }
+ ],
+ "spaces": {}
+}

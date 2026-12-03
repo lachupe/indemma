@@ -84,7 +84,7 @@ Outcome (2026-11-28, the user: "Miniature is too small here."; closes FIX.370): 
 (Empty Basement 3982 + Hidden Room 3981, Entrance to the Black Dagger Guild 3946 + Guild 3945; dead ends, formerly rooms
 of Fornost Erain): 56 rooms in the ruins, Fornost Erain 4 fewer. Open entrance from the west (116704 east to 116769);
 the Old Castle stays its own instance, entered from 3985 east and from outside; palisade gate 3933 east to 3902 is a way
-between two instances. Spec `tools/place_by_hand/mapedit_1107_fornost_west.json` (applied with --force over the arrows
+between two instances. Spec `tools/place_by_hand/hand_mapedit.1107_fornost_west.json` (applied with --force over the arrows
 tool's older entry, whose `space:map:3933` entry is dropped from `tools/place_by_hand/arrows.json`); the plate-level land
 hold LH.7 (`data/overlays/land_hand.json`, the hollow between the castle hill and the miniature's plate) is removed;
 `tests/big_places_smoke.gd` asserts the instance. Decision: ADR 0147 (ruined Dunedain/Numenorean walls everywhere, no

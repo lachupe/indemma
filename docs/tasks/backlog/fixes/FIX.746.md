@@ -135,3 +135,10 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/stabilize-1201
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+### Slice lava (2026-12-02, fix/lava-746, UI Fixes)
+
+lava_smoke (116601, 116613): the cause was not the build order (RoomBuild.begin attaches the cave field before LavaPool.build).
+The sheet sampled the floor every 2 units, and the cave field's floor every 1 unit (CaveRoomField.STEP), so between two sheet
+points a step of the shell's floor left the lava 0.9 over the floor at one probe and 0.003 over it at another. The sheet now
+lays its points at the field's own step where the room has one. lava_smoke: ok, 200 checks.

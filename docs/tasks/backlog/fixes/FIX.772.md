@@ -1,11 +1,12 @@
 ---
 id: "FIX.772"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "0b2620ad8 2026-12-02"
 ---
 
 # FIX.772 — UI review (Fable 2026-12-01): the high findings: confirm targets, login hint, hotkeys in service windows, guild count, log off and exit safety, character select keys
@@ -97,3 +98,17 @@ A1 (branch fix/772-account-keys): the character select preselects on a first lis
 P3 (branch fix/772-create-reason): why Create (or Save) is greyed now stands in the creation view's foot, right next to
   Back and Create, always in sight, instead of at the bottom of the scroll under the 320x440 stage. Tests:
   profiles_smoke (the line in the foot, left of the buttons), window_frame_smoke.
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Profiles: "Move X aside?" moves the profile it named even if you select another; Enter keeps it.
+- Login: the pass phrase line says where Remember me keeps the login (MMapper and the keychain, or memory only with the built-in core).
+- Shop, guild, inn, Trophies open: your play keys still work; only typing in a search field takes letters.
+- Guild: picking a skill sets Practise to one session; more than one asks "Spend N sessions? Press again".
+- Log off where there is no inn: the words say the character stays in the game and can be attacked; Cancel is the default.
+- Character select: your last played character is preselected; Enter plays it, Up and Down choose.
+- Profile creation: why Create is greyed shows right beside Create.
+
+Still open: X1 (after a live look) and X2 (Play now anyway, parked until after stabilization).

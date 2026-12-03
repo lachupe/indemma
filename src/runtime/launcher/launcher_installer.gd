@@ -21,7 +21,12 @@ extends RefCounted
 #            its size and sha256 (on frames: the window keeps drawing, VERIFYING), and is renamed to
 #            .update/<file>.<sha12>. A short part stays for the next run; a longer one or a whole one with the wrong
 #            sum is deleted. Nothing is switched unless every file arrived; there must be room for about twice the
-#            download first
+#            download first. A file listed with zstd chunks (slice 4, tools/release/compress.py) is fetched chunk by
+#            chunk instead: each chunk to .update/<folder>/<chunk>.<chunk sha12>.part (resumed, named by its own sum),
+#            checked against its size and sha256, unpacked in memory to its known size and added to the file's
+#            .part, then deleted; the whole file is then checked as above. A broken run resumes at the first chunk the
+#            file's part does not hold whole (a half-added tail is cut off). Room needed: the chunks still to come plus
+#            the unpacked bytes still to write
 #   switch   a journal (.update/switch.json) lists the moves; each file the release replaces or drops is moved to
 #            .previous/ (also how the running program's files make way on Windows: a running file can be renamed),
 #            each verified file renamed into place, the installed manifest written last, the journal deleted. A
@@ -90,6 +95,9 @@ var root: String = ""
 var current_plan: LauncherPlan = null
 ## One line per step, for the launcher's log and window.
 var said: PackedStringArray = []
+## How long to wait before reading a manifest and its signature again when they do not match (tests set 0).
+var signature_retry_s: float = 3.0
+
 ## The keys the manifests' signatures are checked with: the trusted list compiled in (tests set their own).
 var keys: Array[CryptoKey] = LauncherSignature.release_keys()
 ## () -> int: free bytes on the install's disk, -1 when unknown.
@@ -102,6 +110,9 @@ var _broke: bool = false
 var _unreached: bool = false
 ## The last signature asked for was not there (as opposed to present and wrong).
 var _unsigned: bool = false
+## The current fetch's progress: bytes of its chunks already added, and the part growing now ("" none).
+var _progress_done: int = 0
+var _progress_part: String = ""
 
 
 ## "Update automatically" was turned off during this run (LauncherRun.set_automatic): no further file is fetched and
@@ -172,7 +183,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 		# Mid-publish (the manifest not up yet) is not a broken install: with a whole install, play it (F10).
 		_unreached = _unreached or whole_install
 	else:
-		var why: String = await _signature_problem(base, base_reply.body)
+		var why: String = await _signature_problem(base, base_reply)
 		if why.is_empty():
 			base_manifest = ReleaseManifest.parse(base_reply.body.get_string_from_utf8(), base.describe())
 		else:
@@ -196,7 +207,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 				else:
 					_say("note: " + unread)
 			_:
-				var why: String = await _signature_problem(delta, reply.body)
+				var why: String = await _signature_problem(delta, reply)
 				if not why.is_empty():
 					problems.append("the delta: " + why)
 				else:
@@ -325,35 +336,65 @@ func game_running() -> String:
 	return "the game is running from this folder (process %d): close it, then Retry to install the update" % pid
 
 
-## Why `body` (a manifest from `source`) is not to be trusted; "" when its signature is good.
-func _signature_problem(source: LauncherSource, body: PackedByteArray) -> String:
+## Why `manifest` (read from `source`) is not to be trusted; "" when its signature is good. A signature that does not
+## match is read again once with the manifest, after `signature_retry_s`: tools/release/publish.py puts the new
+## signature a moment before the new manifest, and a launcher reading in between holds a pair that does not match
+## (FEAT.424, decided 2026-12-02). When the second pair is good, `manifest.body` becomes the manifest read then.
+func _signature_problem(source: LauncherSource, manifest: LauncherSource.Reply) -> String:
 	if keys.is_empty():
 		return "this launcher holds no release key"
-	var reply: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX,
-		SIGNATURE_CAP)
-	if reply.found == LauncherSource.Found.MISSING:
-		_unsigned = true
-		return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST, LauncherSignature.SUFFIX]
-	if reply.found == LauncherSource.Found.FAILED:
-		_broke = true
-		_unreached = true
-		return "its signature cannot be read (%s)" % reply.why
-	if not LauncherSignature.verify(body, reply.body, keys):
-		return "%s: the manifest's signature is not good: refused" % source.describe()
-	return ""
+	for attempt: int in 2:
+		var reply: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX,
+			SIGNATURE_CAP)
+		if reply.found == LauncherSource.Found.MISSING:
+			_unsigned = true
+			return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST,
+				LauncherSignature.SUFFIX]
+		if reply.found == LauncherSource.Found.FAILED:
+			_broke = true
+			_unreached = true
+			return "its signature cannot be read (%s)" % reply.why
+		if LauncherSignature.verify(manifest.body, reply.body, keys):
+			return ""
+		if attempt == 1:
+			break
+		_say("note: %s: the manifest's signature does not match; reading both again" % source.describe())
+		var until: int = Time.get_ticks_msec() + int(signature_retry_s * 1000.0)
+		while Time.get_ticks_msec() < until:
+			await LauncherSource.next_frame()
+		var again: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST)
+		if again.found != LauncherSource.Found.THERE:
+			break
+		manifest.body = again.body
+	return "%s: the manifest's signature is not good: refused" % source.describe()
 
 
+## Why the disk cannot take the plan's downloads, or "". A plain file needs about twice what is still to come; a file
+## fetched as chunks needs the chunks still to come (compressed) plus the unpacked bytes still to write (the user,
+## 2026-12-02: "Make sure we have a free space check before downloading").
 func _room_problem(plan: LauncherPlan) -> String:
 	var need: int = 0
 	for fetch: LauncherPlan.Fetch in plan.fetches:
-		var part: int = file_size(root.path_join(staged(fetch)) + PART)
-		need += maxi(0, fetch.bytes - maxi(0, part))
-	need *= 2
+		need += room_for(fetch)
 	var left: int = space_left.call()
 	if left >= 0 and left < need:
-		return "not enough free disk space: about %s needed (twice the download), %s free" % [
+		return "not enough free disk space: about %s needed (the download and the unpacked files), %s free" % [
 			String.humanize_size(need), String.humanize_size(left)]
 	return ""
+
+
+## The disk space one fetch still needs (see _room_problem).
+func room_for(fetch: LauncherPlan.Fetch) -> int:
+	var have: int = maxi(0, file_size(root.path_join(staged(fetch)) + PART))
+	if fetch.chunks.is_empty():
+		return 2 * maxi(0, fetch.bytes - have)
+	var need: int = maxi(0, fetch.bytes - have)
+	var at: int = 0
+	for chunk: ReleaseManifest.Chunk in fetch.chunks:
+		at += chunk.raw_bytes
+		if at > have:
+			need += maxi(0, chunk.bytes - maxi(0, file_size(root.path_join(chunk_part(fetch, chunk)))))
+	return need
 
 
 func _space_left() -> int:
@@ -387,6 +428,8 @@ func clean_work(plan: LauncherPlan) -> void:
 	for fetch: LauncherPlan.Fetch in plan.fetches:
 		wanted[staged(fetch)] = true
 		wanted[staged(fetch) + PART] = true
+		for chunk: ReleaseManifest.Chunk in fetch.chunks:
+			wanted[chunk_part(fetch, chunk)] = true
 	for file: String in _files_under(WORK):
 		if not wanted.has(file):
 			DirAccess.remove_absolute(root.path_join(file))
@@ -703,6 +746,20 @@ static func staged(fetch: LauncherPlan.Fetch) -> String:
 	return WORK.path_join(fetch.file) + "." + fetch.sha256.left(12)
 
 
+## Where one chunk of a fetch is downloaded, relative to the root: beside the file's staged copy, named by the chunk's
+## own sha256 (a chunk part of other bytes is never resumed).
+static func chunk_part(fetch: LauncherPlan.Fetch, chunk: ReleaseManifest.Chunk) -> String:
+	return staged(fetch).get_base_dir().path_join(chunk.file) + "." + chunk.sha256.left(12) + PART
+
+
+## Bytes of the current file downloaded so far in this run (its chunks' bytes for a file fetched as chunks), for the
+## window's live count.
+func progress_in_file() -> int:
+	if _progress_part.is_empty():
+		return _progress_done
+	return _progress_done + maxi(0, file_size(_progress_part))
+
+
 func size_in_install(file: String) -> int:
 	return file_size(root.path_join(file))
 
@@ -738,12 +795,17 @@ func hash_of(path: String, file_named: String) -> String:
 		chunks += 1
 		if chunks % HASH_CHUNKS_PER_FRAME == 0:
 			await LauncherSource.next_frame()
+	# Closed here, not when the paused function's frame is freed: Windows refuses to rename an open file, and the caller
+	# renames this one at once (FIX.760: every file hashed over several frames was refused under Wine).
+	file.close()
 	return context.finish().hex_encode()
 
 
 ## Fetches one file into .update/ and checks it; "" when it is there whole, else the reason.
 func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 	var done: String = root.path_join(staged(fetch))
+	_progress_done = 0
+	_progress_part = ""
 	if file_size(done) == fetch.bytes and await hash_of(done, fetch.file) == fetch.sha256:
 		return _keep(fetch, done)
 	DirAccess.make_dir_recursive_absolute(done.get_base_dir())
@@ -753,6 +815,9 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 		return _rename_checked(fetch, part, done)
 	if source == null:
 		return "%s: no source for the %s" % [fetch.file, fetch.source]
+	if not fetch.chunks.is_empty():
+		return await _fetch_chunks(fetch, source, part, done)
+	_progress_part = part
 	var err: Error = await source.fetch(fetch.remote, part)
 	var size: int = file_size(part)
 	if err == ERR_FILE_CANT_WRITE:
@@ -771,6 +836,78 @@ func _fetch_one(fetch: LauncherPlan.Fetch, source: LauncherSource) -> String:
 		DirAccess.remove_absolute(part)
 		return "%s %s: its sha256 is not the one named; deleted" % [fetch.name, fetch.file]
 	return _rename_checked(fetch, part, done)
+
+
+## Fetches a file as its zstd chunks into `part` (see the top), then checks it whole and keeps it as `done`.
+func _fetch_chunks(fetch: LauncherPlan.Fetch, source: LauncherSource, part: String, done: String) -> String:
+	var have: int = maxi(0, file_size(part))
+	var first: int = 0
+	var at: int = 0
+	while first < fetch.chunks.size() and at + fetch.chunks[first].raw_bytes <= have:
+		at += fetch.chunks[first].raw_bytes
+		_progress_done += fetch.chunks[first].bytes
+		first += 1
+	if have > at and not AtomicFile.cut_part(part, at):
+		return "%s %s: its part could not be cut back to its whole chunks" % [fetch.name, fetch.file]
+	for index: int in range(first, fetch.chunks.size()):
+		var chunk: ReleaseManifest.Chunk = fetch.chunks[index]
+		var chunk_path: String = root.path_join(chunk_part(fetch, chunk))
+		_progress_part = chunk_path
+		var err: Error = await source.fetch(chunk.file, chunk_path)
+		var size: int = file_size(chunk_path)
+		if err == ERR_FILE_CANT_WRITE:
+			return "%s %s: could not be written to the disk (full?); what came is kept" % [fetch.name, chunk.file]
+		if size > chunk.bytes:
+			DirAccess.remove_absolute(chunk_path)
+			return "%s %s: %d bytes, %d named; deleted" % [fetch.name, chunk.file, size, chunk.bytes]
+		if err != OK:
+			_broke = true
+			return "%s %s: the download broke (%s); it resumes next time" % [fetch.name, chunk.file, error_string(err)]
+		if size < chunk.bytes:
+			_broke = true
+			return "%s %s: %d of %d bytes came; the rest resumes next time" % [fetch.name, chunk.file, maxi(size, 0),
+				chunk.bytes]
+		var problem: String = await _unpack(fetch, chunk, chunk_path, part)
+		if not problem.is_empty():
+			return problem
+		DirAccess.remove_absolute(chunk_path)
+		_progress_done += chunk.bytes
+		_progress_part = ""
+	_progress_part = ""
+	if file_size(part) != fetch.bytes or await hash_of(part, fetch.file) != fetch.sha256:
+		DirAccess.remove_absolute(part)
+		return "%s %s: unpacked, its sha256 is not the one named; deleted" % [fetch.name, fetch.file]
+	return _rename_checked(fetch, part, done)
+
+
+## Checks one downloaded chunk against its sha256 (in memory, a frame between pieces), unpacks it to its known size and
+## adds it to the file's part. "" when added, else the reason (a bad chunk is deleted).
+func _unpack(fetch: LauncherPlan.Fetch, chunk: ReleaseManifest.Chunk, chunk_path: String, part: String) -> String:
+	verifying.emit(fetch.file)
+	var data: PackedByteArray = FileAccess.get_file_as_bytes(chunk_path)
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	var piece: int = CHUNK * HASH_CHUNKS_PER_FRAME
+	for start: int in range(0, data.size(), piece):
+		context.update(data.slice(start, mini(start + piece, data.size())))
+		await LauncherSource.next_frame()
+	if data.size() != chunk.bytes or context.finish().hex_encode() != chunk.sha256:
+		DirAccess.remove_absolute(chunk_path)
+		return "%s %s: its sha256 is not the one named; deleted" % [fetch.name, chunk.file]
+	var raw: PackedByteArray = data.decompress(chunk.raw_bytes, FileAccess.COMPRESSION_ZSTD)
+	if raw.size() != chunk.raw_bytes:
+		DirAccess.remove_absolute(chunk_path)
+		return "%s %s: could not be unpacked to %d bytes; deleted" % [fetch.name, chunk.file, chunk.raw_bytes]
+	var into: FileAccess = AtomicFile.open_part(part)
+	if into == null:
+		return "%s %s: could not be written to the disk" % [fetch.name, fetch.file]
+	var stored: bool = into.store_buffer(raw) and into.get_error() == OK
+	into.close()
+	if not stored:
+		AtomicFile.cut_part(part, file_size(part) - raw.size())
+		return "%s %s: could not be written to the disk (full?)" % [fetch.name, fetch.file]
+	await LauncherSource.next_frame()
+	return ""
 
 
 func _rename_checked(fetch: LauncherPlan.Fetch, part: String, done: String) -> String:
@@ -825,8 +962,7 @@ static func process_named(pid: int, name: String) -> bool:
 		return true
 	var output: Array = []
 	if OS.has_feature("windows"):
-		OS.execute("tasklist", ["/FI", "PID eq %d" % pid, "/NH", "/FO", "CSV"], output)
-		return output.is_empty() or str(output[0]).to_lower().contains("\"%s\"" % name.to_lower())
+		return windows_image(pid) == name.to_lower()
 	if OS.execute("ps", ["-o", "comm=", "-p", str(pid)], output) != 0 or output.is_empty():
 		return true
 	var comm: String = str(output[0]).strip_edges()
@@ -834,13 +970,30 @@ static func process_named(pid: int, name: String) -> bool:
 
 
 ## Whether process `pid` lives (OS.is_process_running knows only this process's children): /proc off Windows, the
-## task list on Windows (FIX.760 checks it there).
+## task list on Windows.
 static func process_alive(pid: int) -> bool:
 	if OS.has_feature("windows"):
-		var output: Array = []
-		OS.execute("tasklist", ["/FI", "PID eq %d" % pid, "/NH"], output)
-		return not output.is_empty() and (" %d " % pid) in str(output[0])
+		return not windows_image(pid).is_empty()
 	return DirAccess.dir_exists_absolute("/proc/%d" % pid)
+
+
+## The executable name (lower case) of Windows process `pid` from the whole task list, "" when no process has that
+## number or the list cannot be read. The list is read whole and searched here: tasklist's own filter
+## (/FI "PID eq N") printed nothing under Wine even for a live process (FIX.760), which made a running game look gone.
+static func windows_image(pid: int) -> String:
+	var output: Array = []
+	if OS.execute("tasklist", ["/NH", "/FO", "CSV"], output) != 0 or output.is_empty():
+		return ""
+	return image_in_task_list(str(output[0]), pid)
+
+
+## The image name of `pid` in tasklist's CSV text (`"name.exe","1234","Console","1","15,940 K"` a line), "" if absent.
+static func image_in_task_list(text: String, pid: int) -> String:
+	for line: String in text.split("\n", false):
+		var cells: PackedStringArray = line.strip_edges().trim_prefix("\"").trim_suffix("\"").split("\",\"")
+		if cells.size() >= 2 and cells[1].strip_edges() == str(pid):
+			return cells[0].strip_edges().to_lower()
+	return ""
 
 
 func _unlock() -> void:

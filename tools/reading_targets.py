@@ -54,7 +54,7 @@ import vocab_directions as ways  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
-STOREY = 4.6                    # units: a storey (planes_faces / side_facts' GRADE_UNITS)
+from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; units: a storey (planes_faces / side_facts' GRADE_UNITS))
 STEP = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 HINT_BLOCKED = {"cliff", "cliffs", "precipice", "escarpment", "scarp", "rock_wall", "wall", "chasm", "ravine", "gorge",
                 "drop", "edge", "ledge", "outcrop", "rock", "rocks", "boulders", "rubble", "scree", "crevasse", "fissure"}

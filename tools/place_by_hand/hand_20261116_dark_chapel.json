@@ -1,0 +1,26 @@
+{
+ "name": "hand-20261116-dark-chapel",
+ "who": "the user, 2026-11-15 (MAPEDIT.834; batch mapedit-1116)",
+ "rooms": [],
+ "spaces": {
+  "space:a-dark-forest-chapel": {
+   "display": "instance",
+   "origin": "hand",
+   "icon": "chapel",
+   "front": "map:103769 south",
+   "portals": {
+    "map:103769 south": {
+     "at": [
+      510.0,
+      -31.34375
+     ],
+     "size": [
+      0.5625,
+      0.3125
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.834 (the user, 2026-11-15, at the Glade of Darkness 103769: \"Its a chapel, and could actually use some chapel icon instead of the hut... an important place, also, worth drawing.\"): A Dark Forest Chapel 103778 (its throne of roots; The Cloister 103779 beside it), entered south from the Glade of Darkness 103769, is drawn with the chapel piece (icon chapel: Dark_Chapel.glb, the same as the Dark Chapel south of The Broken Hills 4668), not the rules' hut/door, standing inside the glade against its south side (centre 510,-31.34375: the south edge -31.5 plus half the 0.3125 depth, as the Broken Hills chapel at 4668), as the way in. Undo: drop this line (spec hand-20261116-dark-chapel)"
+  }
+ }
+}

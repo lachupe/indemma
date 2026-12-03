@@ -1,11 +1,12 @@
 ---
 id: "FIX.782"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "0e49b9910 2026-12-01"
 ---
 
 # FIX.782 — Launcher install safety: a running game, the lock, power loss, needless rewrites, journal holes (review 2026-12-01 F3-F5, F9, F13)
@@ -52,3 +53,11 @@ Implemented: F3 (.game-running mark from PackLoader; switch and Go back refused 
 Validation: launcher_install_smoke 143 checks, launcher_run_smoke 59, launcher_http_smoke 27, all passed; quick gate in the hand-over
 Next action: none (F5 on Windows done on fix/launcher-leftovers: .update/unproven.json hashed at the next start)
 Blockers / unverified: F3's engine behaviour (Godot reading a pack replaced under it) still unchecked on 4.7.2; the mark protects either way. The window does not unlock on close: the name check makes a stale lock harmless.
+
+## Try this (the user)
+
+Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
+
+- Launcher: with the game running, Update and Go back say "close the game to install the update" and wait.
+- Launcher: a start when nothing changed writes nothing (starts at once).
+- Launcher: two launchers opened at once do not lock each other out.

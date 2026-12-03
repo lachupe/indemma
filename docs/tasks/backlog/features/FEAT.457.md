@@ -37,6 +37,19 @@ Parser and conversion unit tests over every shipped file; config_include_smoke; 
 - ADR 0214 (the user's direction, 2026-12-02); the study <storage>/line-engine-1202/modern-clients.md.
 - Lands before ADR 0213's step 3 (FEAT.456), so the engine parses one language.
 
+## Decisions and evidence (2026-12-03)
+
+- 2026-12-03, the user, on our verbs that clash with tt++ (#prompt is tt++'s split-screen prompt line; #show is read as
+  tt++'s #showme): "TinTin++ meanings; ours #ask/#showin". So `#prompt` and `#showme`/`#show` keep tt++'s meanings;
+  our `#prompt LABEL: COMMAND` becomes `#ask`, our `#show ZONE TEXT` becomes `#showin`. Slice 3 renames them in the
+  client, the shipped files and the user's own, and check_verb refuses the old names.
+- 2026-12-02/03, from the binding slice (feat/ttpp-binding-457, landed w5): the reader lacks the old keypad names
+  (Keypad Add, Keypad Subtract, Keypad Enter, Keypad Period) and does not read `#nop {off}` as a rule switched off
+  (ADR 0214 item 8): both are slice 3's first steps.
+- 2026-12-03, the user (a converter into Indemma for other clients' scripts): "I'd ignore it and write a comprehensive
+  manual for AI's to convert their configs in ours". The manual, data/help/ai-config-manual.md with every example tested
+  by tests/test_ai_config_manual.py, lands with slice 3.
+
 ## Handoff / resume
 
 Updated: 2026-12-02 CET

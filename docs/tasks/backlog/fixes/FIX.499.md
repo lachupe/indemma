@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.798"
 ---
 
 # FIX.499 — A cliff, scarp or hill the room's words name is not drawn, while the panel claims it is (Drawn/Missing disagree)
@@ -46,3 +47,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Panel fix landed (ae3ecfe30: Drawn line claims only what is drawn) but the class acceptance (a named cliff/scarp/hill is drawn) is not met: verification 2026-11-15, 117803 east and south still flat ground with boulders. Owner: other: sides/heights (cliff drawn from words). Table: docs/tasks/triage-stale-1130.md.
+
+## Covered by FIX.798 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.798, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.798's proof must cover: when FIX.798 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

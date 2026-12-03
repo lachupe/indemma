@@ -83,4 +83,4 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome (2026-11-28)
 
-Branch mapedit/crack-valley-1128, spec tools/place_by_hand/mapedit_1128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Not made: MAPEDIT.1308 says this move west was wrong; 8550 moved one south instead.
+Branch mapedit/crack-valley-1128, spec tools/place_by_hand/hand_20261128_crack_valley.json (one spec for MAPEDIT.1303-1312). No bake: shows after the coordinator's landing bake. Not made: MAPEDIT.1308 says this move west was wrong; 8550 moved one south instead.

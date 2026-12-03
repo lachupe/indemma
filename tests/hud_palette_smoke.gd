@@ -196,10 +196,14 @@ func run() -> void:
 		"the pictures import at most 128 px: %s" % [bash.get_size() if bash != null else "none"])
 
 	# -- The room flow's face is fixed width (FEAT.238) --
-	var mono: SystemFont = HudStyle.monospace()
+	var mono: Font = HudStyle.monospace()
 	var narrow: float = mono.get_string_size("i".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	var wide: float = mono.get_string_size("W".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	check(narrow > 0.0 and absf(narrow - wide) < 1.0, "the room flow's face is fixed width: 80 i %.1f px, 80 W %.1f px" % [narrow, wide])
+	check(mono.get_font_name() == "DejaVu Sans Mono" and HudStyle.monospace(true).get_font_name() == "DejaVu Sans Mono",
+		"the room flow's face ships with the game, Book and Bold: %s" % mono.get_font_name())
+	var bold: float = HudStyle.monospace(true).get_string_size("W".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
+	check(absf(bold - wide) < 1.0, "its Bold keeps the 80-column width: %.1f px against %.1f px" % [bold, wide])
 
 	await process_frame
 	if not failed:

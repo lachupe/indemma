@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Problem
 
 Package s1128d (2026-11-28) failed its gate: big_places_smoke "Fornost is an instance: hidden". Cause (Cities Icons):
-tools/place_by_hand/mapedit_1107_fornost_west.json named space:fornost-erain with only a `remove` of four cellar rooms and
+tools/place_by_hand/hand_mapedit.1107_fornost_west.json named space:fornost-erain with only a `remove` of four cellar rooms and
 an `evidence` line. Applying the spec REPLACES the space's whole record in data/overlays/layout_hand.json, so Fornost Erain
 kept only name/rooms/number: its display, front, frame, icon and town_gate were gone (it resolved "hidden"), and months of
 the user's recorded evidence (FIX.78, FIX.135, MAPEDIT.34, FIX.308, MAPEDIT.607) were overwritten. The worker had

@@ -81,6 +81,6 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already an instance on main (space:an-old-mountain-hut, mapedit_1119_mountain_stream.json, MAPEDIT.322 of 11-20). Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already an instance on main (space:an-old-mountain-hut, hand_20261119_mountain_stream.json, MAPEDIT.322 of 11-20). Not staged.
 
 Capture rooms: 8558

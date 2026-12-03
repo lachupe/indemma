@@ -2517,7 +2517,7 @@
 			"by_at_least": 1.5,
 			"storey": false,
 			"request": "MAPEDIT.1031",
-			"reason": "MAPEDIT.1031 (the user, 2026-11-18, at Inside Honey Village 9575: \"watch out with the diagonal way up to the west south. The west south room should be raised, probably\"): Hill above a Village 9513 (south-west of the village, its way up) at least 1.5 over Inside Honey Village 9575, now drawn beside Worn Path 9514 (spec mapedit-1119-beorn-lands). Check at the next bake: heights.json statements HS.682. Undo: drop this statement and bake again.",
+			"reason": "MAPEDIT.1031 (the user, 2026-11-18, at Inside Honey Village 9575: \"watch out with the diagonal way up to the west south. The west south room should be raised, probably\"): Hill above a Village 9513 (south-west of the village, its way up) at least 1.5 over Inside Honey Village 9575, now drawn beside Worn Path 9514 (spec hand-20261119-beorn-lands). Check at the next bake: heights.json statements HS.682. Undo: drop this statement and bake again.",
 			"author": "pack-1119 helper B (laptop)",
 			"made": "2026-11-19"
 		},
@@ -3201,7 +3201,7 @@
 			"by_at_least": 3.0,
 			"storey": false,
 			"request": "MAPEDIT.1312",
-			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/mapedit_1128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The bridge over its river: the deck at least 3 over the water under it (8552: \"You can leave up back to the bridge\"). Undo: drop HS.771-775 and put HS.692-694 back",
+			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/hand_20261128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The bridge over its river: the deck at least 3 over the water under it (8552: \"You can leave up back to the bridge\"). Undo: drop HS.771-775 and put HS.692-694 back",
 			"author": "the user",
 			"made": "2026-11-28"
 		},
@@ -3215,7 +3215,7 @@
 			"by_at_least": 0.5,
 			"storey": false,
 			"request": "MAPEDIT.1312",
-			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/mapedit_1128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls west: Mountain River 8552 over Mountain Stream 8553 (\"The water seems to be more calm here than to the east\"). Undo: drop HS.771-775 and put HS.692-694 back",
+			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/hand_20261128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls west: Mountain River 8552 over Mountain Stream 8553 (\"The water seems to be more calm here than to the east\"). Undo: drop HS.771-775 and put HS.692-694 back",
 			"author": "the user",
 			"made": "2026-11-28"
 		},
@@ -3229,7 +3229,7 @@
 			"by_at_least": 0.5,
 			"storey": false,
 			"request": "MAPEDIT.1312",
-			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/mapedit_1128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls west: 8553 over 8554 (\"The river makes a sharp bend to the south here\"; MAPEDIT.322: no pit at the bend). Undo: drop HS.771-775 and put HS.692-694 back",
+			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/hand_20261128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls west: 8553 over 8554 (\"The river makes a sharp bend to the south here\"; MAPEDIT.322: no pit at the bend). Undo: drop HS.771-775 and put HS.692-694 back",
 			"author": "the user",
 			"made": "2026-11-28"
 		},
@@ -3243,7 +3243,7 @@
 			"by_at_least": 0.5,
 			"storey": false,
 			"request": "MAPEDIT.1312",
-			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/mapedit_1128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls on south: 8554 over 8555 (\"The river flows west\"). Undo: drop HS.771-775 and put HS.692-694 back",
+			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/hand_20261128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls on south: 8554 over 8555 (\"The river flows west\"). Undo: drop HS.771-775 and put HS.692-694 back",
 			"author": "the user",
 			"made": "2026-11-28"
 		},
@@ -3257,7 +3257,7 @@
 			"by_at_least": 0.5,
 			"storey": false,
 			"request": "MAPEDIT.1312",
-			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/mapedit_1128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls into the gap: 8555 over Gap in the Mountain 8556 (\"Here the river goes underground\"). Undo: drop HS.771-775 and put HS.692-694 back",
+			"reason": "MAPEDIT.1309/1310/1312 (the user, 2026-11-28: \"everything below the bridge is then placed below and squeezed in the space freed previously\"; \"1d from here is where the valley is placed and goes west\"): the stream now runs under A Creaking Bridge 8537 at (456,-45) and west (tools/place_by_hand/hand_20261128_crack_valley.json), replacing HS.692-694 (MAPEDIT.322: 8553 at 99, 8554 97.5, 8555 96, set where the stream stood at (454-458,-38/-39); the bridge and its banks stand about 75 in the relief reading, so the water would have stood 20 over the deck). The water falls into the gap: 8555 over Gap in the Mountain 8556 (\"Here the river goes underground\"). Undo: drop HS.771-775 and put HS.692-694 back",
 			"author": "the user",
 			"made": "2026-11-28"
 		},
@@ -3420,7 +3420,7 @@
 			],
 			"by_at_least": 14.0,
 			"storey": false,
-			"reason": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1281/1282 (the user, 2026-11-28, at A Very Deep Crevice 14676: \"This room keep HIGH position, eastern room DROPS into the crevice\"; at At the Bottom of the Crevice 14678: \"be dropped in height. This and southen rooms are crevicve\"): the ledge 14676 (west half of (347,-169), spec mapedit-1129-misty-west) at least 14 over the crevice's floor 14678 (the east half; its way up, a climb); the ledge's words: \"Some fifty yards below you lies the bottom of the crevice\". Was an `at` 41.0; the landed `at` floors (HS.781 41.0, HS.782 45.5, set when the ledge baked 51.2 and the knoll 50.0) held while the landing bake laid the ledge at 46.0 and the knoll at 38.5: the crevice floor stood only 5 under the ledge and Down a Steep Slope 7 over the knoll, so the ledge and the slope made one flat-topped block over the crevice (verification 2026-11-30 failed: \"the ledge and the bottom are hidden under a flat rock top\"); relative statements follow the land wherever the bake lays it. Undo: put back the `at` 41.0 statement (git history) or drop this one, and bake again.",
+			"reason": "Laptop map-edit rework, 2026-11-30: MAPEDIT.1281/1282 (the user, 2026-11-28, at A Very Deep Crevice 14676: \"This room keep HIGH position, eastern room DROPS into the crevice\"; at At the Bottom of the Crevice 14678: \"be dropped in height. This and southen rooms are crevicve\"): the ledge 14676 (west half of (347,-169), spec hand-20261129-misty-west) at least 14 over the crevice's floor 14678 (the east half; its way up, a climb); the ledge's words: \"Some fifty yards below you lies the bottom of the crevice\". Was an `at` 41.0; the landed `at` floors (HS.781 41.0, HS.782 45.5, set when the ledge baked 51.2 and the knoll 50.0) held while the landing bake laid the ledge at 46.0 and the knoll at 38.5: the crevice floor stood only 5 under the ledge and Down a Steep Slope 7 over the knoll, so the ledge and the slope made one flat-topped block over the crevice (verification 2026-11-30 failed: \"the ledge and the bottom are hidden under a flat rock top\"); relative statements follow the land wherever the bake lays it. Undo: put back the `at` 41.0 statement (git history) or drop this one, and bake again.",
 			"author": "the user, 2026-11-28",
 			"made": "2026-11-30",
 			"request": "MAPEDIT.1282"

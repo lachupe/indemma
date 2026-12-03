@@ -1,0 +1,117 @@
+{
+ "name": "hand-20261129-troll-caves",
+ "who": "the user, 2026-11-28 (MAPEDIT.1259, 1263, 1266, 1268, 1293, 1295; the Troll Caves; laptop map-edit batch, 2026-11-29)",
+ "rooms": [
+  {
+   "room": "map:118892",
+   "frame": "space:the-troll-caves",
+   "at": [
+    386.0,
+    -121.0,
+    -1
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1259 (the user, 2026-11-28, at Troll Home 118892: \"this room does not have to be that expanded to the north. could be just a normal room\"): Troll Home (a stone house in the corner of the cave, one door south) one cell south, from (386,-120) to (386,-121), a normal 1 x 1 room right against the north side of Expansive Cavern 118889 (its door south), no longer a cell of cave drawn between them. Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:119261",
+   "frame": "space:the-troll-caves",
+   "at": [
+    379.0,
+    -126.0,
+    -3
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1263 (the user, 2026-11-28, at Dark, Cramped Cavern 119261: \"this room should be 1w, then the exit down may be a slope or stair going D E\"): one cell west, from (380,-126) to (379,-126), against Low Roofed Tunnel 118903 (its hidden door west); Low-ceilinged Tunnel 119256 stays below at (380,-126), so the way down is no longer stacked and is drawn as one narrow stair in the lower room climbing west to this room (ADR 0098): going down, it leads east. Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:118929",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -130.0,
+    -1
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1266 (the user, 2026-11-28, at Crawlspace 118929: \"move this 3 rooms (this, 1n and 1ne) exactly 2s\"): Crawlspace two cells south, from (364,-128) to (364,-130), against Wide Cavern 118930 (its way south), no longer a line between them. Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:118928",
+   "frame": "space:the-troll-caves",
+   "at": [
+    364.0,
+    -129.0,
+    -1
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1266 (the user, 2026-11-28, at Crawlspace 118929: \"move this 3 rooms (this, 1n and 1ne) exactly 2s\"): Cramped Crawlspace 118928 (1n) two cells south, from (364,-127) to (364,-129), still north of Crawlspace and west of Round Grotto. Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:118927",
+   "frame": "space:the-troll-caves",
+   "at": [
+    365.0,
+    -129.0,
+    -1
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1266 (the user, 2026-11-28, at Crawlspace 118929: \"move this 3 rooms (this, 1n and 1ne) exactly 2s\"): Round Grotto 118927 (1ne) two cells south, from (365,-127) to (365,-129), still east of Cramped Crawlspace and north of Sloping Tunnel 118939; its way down to Tunnel in the Deep Earth 118926 (365,-127) is no longer stacked and is drawn as a stair in the lower room (ADR 0098). Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:119136",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -135.0,
+    -1
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1268 (the user, 2026-11-28, at Stone Staircase 119136: \"this 3 rooms, move them next (up of) the actual room 1d. This all should still be one instance, right?\"): Stone Staircase 119136 from (369,-133) to (380,-135), straight over its way down, Stone Staircase 119141, in the same Troll Caves instance; the three rooms keep their column (north to south 119136, 119135, 119134). Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:119135",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -136.0,
+    -1
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1268 (the user, 2026-11-28: \"this 3 rooms, move them next (up of) the actual room 1d\"): Branching Tunnel 119135 from (369,-134) to (380,-136), south of Stone Staircase 119136 and now right under its way up, Sloped Tunnel 119137 (380,-136). Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:119134",
+   "frame": "space:the-troll-caves",
+   "at": [
+    380.0,
+    -137.0,
+    -1
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1268 (the user, 2026-11-28: \"this 3 rooms, move them next (up of) the actual room 1d\"): Befouled Chamber 119134 from (369,-135) to (380,-137), south of Branching Tunnel; its way up to Guano-filled Cavern 119133 (369,-135) is no longer stacked and is drawn as a stair in this room (ADR 0098). Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:119145",
+   "frame": "space:the-troll-caves",
+   "at": [
+    378.0,
+    -132.0,
+    -3
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1293 (the user, 2026-11-28, at Subterranean River 119147: \"the up exit has a ladder, this ladder is like totally outside of the room now ... the caves never opened up to accept this movement. May be this is one of the cases where the cave storey to storey connection could be applied\"): Watery Descent 119145 (\"a set of steps leading to an underground river below\") from (377,-133), diagonal to the river, to (378,-132), straight over Subterranean River 119147 ('A rough stairway has been cut into the bare slate on the eastern rockwall'), so the way is a storey-to-storey link inside the river room. Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:119144",
+   "frame": "space:the-troll-caves",
+   "at": [
+    378.0,
+    -133.0,
+    -3
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1293/1295 (the user, 2026-11-28): Shattered Forge 119144 follows Watery Descent from (377,-134) to (378,-133), so it stays its south neighbour; its stair up to Ornate Hall 119143 is drawn as before. Undo: drop this line (spec hand-20261129-troll-caves)"
+  },
+  {
+   "room": "map:119146",
+   "frame": "space:the-troll-caves",
+   "at": [
+    377.0,
+    -133.0,
+    -3
+   ],
+   "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1295 (the user, 2026-11-28, at Collapsed Arcade 119146: \"move this room east, next to the actual eastern room\"): from (375,-134), a cell apart from its one neighbour, to (377,-133), right west of Shattered Forge 119144 (its way east; \"A vast arcade extends westward from this chamber\"), which moved with MAPEDIT.1293. Undo: drop this line (spec hand-20261129-troll-caves)"
+  }
+ ],
+ "spaces": {}
+}

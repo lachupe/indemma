@@ -11,7 +11,7 @@ extends "res://tests/test_support.gd"
 #     ground: 5706's way up to 5705 Among the Ruins is one piece over the ground, from 5706's west edge to 5705;
 #   - a slope between natural land with ruins on its far end is no stone flight (RoomWays.worked()): 5706 up is not worked, its
 #     material not stone;
-#   - every stairwell in a room to a room beside it runs toward that room (RoomLayout.run_toward() > 0), over the rooms of the
+#   - every stairwell in a room to a room beside it runs toward that room (WayRules.run_toward() > 0), over the rooms of the
 #     census's three away ways (5706, 60828, 60837).
 
 const MapSource = preload("res://tests/map_source.gd")
@@ -41,9 +41,9 @@ func run() -> void:
 	check(not RoomWays.worked(cat, "5706", "up") and str(RoomWays.way_of(cat, app.overlay, "5706", "up")["material"]) != "stone",
 		"5706's slope up a wooded hill to the ruins is no stone flight: %s" % RoomWays.way_of(cat, app.overlay, "5706", "up")["material"])
 	var hand: Dictionary = {"exit:up": {"at": [-6.2, -5.0]}}
-	check(RoomLayout.hand_toward(hand, "up", lay, "5706", "5705"), "A hand's bare point on the side toward the far room yields to the ground way")
-	check(not RoomLayout.hand_toward({"exit:up": {"at": [6.2, -5.0]}}, "up", lay, "5706", "5705")
-		and not RoomLayout.hand_toward({"exit:up": {"at": [-6.2, -5.0], "facing": 90.0}}, "up", lay, "5706", "5705"),
+	check(WayRules.hand_toward(hand, "up", lay, "5706", "5705"), "A hand's bare point on the side toward the far room yields to the ground way")
+	check(not WayRules.hand_toward({"exit:up": {"at": [6.2, -5.0]}}, "up", lay, "5706", "5705")
+		and not WayRules.hand_toward({"exit:up": {"at": [-6.2, -5.0], "facing": 90.0}}, "up", lay, "5706", "5705"),
 		"A point on the far side, or with a facing of the hand's, keeps the hand's stairwell")
 	var away: Array[String] = []
 	for pair: Array in [["60828", "down"], ["60837", "down"]]:
@@ -55,7 +55,7 @@ func run() -> void:
 		var anchor: Dictionary = RoomLayout.resolve(cat, app.overlay, id, [direction])["exit:" + direction]
 		if anchor.has("ground_way") or far.is_empty():
 			continue
-		if RoomLayout.run_toward(anchor, direction, lay, id, far) <= 0.0:
+		if WayRules.run_toward(anchor, direction, lay, id, far) <= 0.0:
 			away.append("%s %s" % [id, direction])
 	check(away.is_empty(), "The stairwells to a room beside run toward it: away %s" % [away])
 	end_test(1 if failed else 0)

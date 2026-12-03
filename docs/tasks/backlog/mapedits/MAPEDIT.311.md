@@ -77,6 +77,6 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-11-01
 
-space:the-catacombs (37 rooms, the Sacrifice Hall among them) is an instance (hand entry display instance) while the Old Forest round it is in the world. Reading: 'from here' = the whole Catacombs space. Spec: tools/place_by_hand/mapedit_1101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
+space:the-catacombs (37 rooms, the Sacrifice Hall among them) is an instance (hand entry display instance) while the Old Forest round it is in the world. Reading: 'from here' = the whole Catacombs space. Spec: tools/place_by_hand/hand_20261101_shire_east.json. Undo: drop its lines (and the hand-written entries named in the spec's notes in this batch) and bake again. Picture: storage/mapedit-batch/2026-11-01/C2/.
 
 Triage 2026-11-07 (map-edit coordinator): done earlier (batch Outcome above); waits for the user's look.

@@ -75,13 +75,13 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): nothing changed in the layer; checked, the instance stands as written in mapedit_1031_tower_hills.json (The White Tower, seven rooms laid out by their exits, round Stone_Watchtower.glb). Left: the tower is grey, not white. No white tower model exists (Entrance_Castle_Tower, the only white_tower look, is a square keep; the other towers are grey or timber) and no space field tints a model: a new model is needed (proposed row in the hand-over note). Undo: nothing to undo. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e2-harlond, branch mapedit/1107-e2-harlond): nothing changed in the layer; checked, the instance stands as written in hand_20261031_tower_hills.json (The White Tower, seven rooms laid out by their exits, round Stone_Watchtower.glb). Left: the tower is grey, not white. No white tower model exists (Entrance_Castle_Tower, the only white_tower look, is a square keep; the other towers are grey or timber) and no space field tints a model: a new model is needed (proposed row in the hand-over note). Undo: nothing to undo. Visual acceptance: pending.
 
 ## Batch 2026-10-31
 
-Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/mapedit_1031_tower_hills.json. space:stone-walled-corridor-2 an instance named The White Tower (the white_tower look), its seven rooms laid out by their exits. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
+Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/hand_20261031_tower_hills.json. space:stone-walled-corridor-2 an instance named The White Tower (the white_tower look), its seven rooms laid out by their exits. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
 
-Review round 1 (the user: "Don't we have an actual round white tower?"): space:stone-walled-corridor-2 now has `model` res://assets/town/meshy-mannish/Stone_Watchtower.glb, the round watchtower (the only white_tower model, Entrance_Castle_Tower, is a square keep), in tools/place_by_hand/mapedit_1031_tower_hills.json. It is grey: a model keeps half its own colour beside the land's palette and no space field tints it, so white needs a new model or a code field (not made). Visual acceptance: pending, the user's look.
+Review round 1 (the user: "Don't we have an actual round white tower?"): space:stone-walled-corridor-2 now has `model` res://assets/town/meshy-mannish/Stone_Watchtower.glb, the round watchtower (the only white_tower model, Entrance_Castle_Tower, is a square keep), in tools/place_by_hand/hand_20261031_tower_hills.json. It is grey: a model keeps half its own colour beside the land's palette and no space field tints it, so white needs a new model or a code field (not made). Visual acceptance: pending, the user's look.
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 

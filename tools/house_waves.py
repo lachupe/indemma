@@ -32,7 +32,7 @@ import house_models  # noqa: E402
 import house_spaces  # noqa: E402
 from bake import town_houses  # noqa: E402
 
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled
 PAD = 2.0                       # building_fronts SIDE_PAD, BACK_PAD: the land laid reaches this far round the model
 SLIDES = (0.0, -1.0, 1.0, -2.0, 2.0, -3.0, 3.0, -4.0, 4.0)      # units along the side
@@ -50,7 +50,7 @@ SHIRE_AREA = "the Shire"
 SHIRE_HOLD = {"2227": "its trial moved the doorstep's floor by 0.01 (limit 0.01)", "2247": "its trial moved the doorstep's floor by 0.03 (limit 0.01)",
               "2248": "shares 2247's doorstep, whose floor its trial moved by 0.03 (limit 0.01)",
               "2371": "its trial moved 48 floors round Tookbank by up to 0.30 (limit 0.01)", "2372": "its trial moved Waymeet's floor by 0.02 (limit 0.01)"}
-VARIANTS = {"house": ("Village_Timber", "Timbered_House"), "cottage": ("Tudor_Cottage", "Cosy_Hut")}
+VARIANTS = {"house": ("Small_Cabin", "Cosy_Hut"), "cottage": ("Cosy_Hut", "Small_Cabin")}   # DoorLook.house_look()'s Mannish fallback (the entrance review, agreed 2026-12-02: never the Tudor cottage); a known second chooser (facts.json wayin.look), folded into the one chooser by FIX.797 step 3
 # An elven place's house (ADR 0126: no Mannish house in an elven place; FIX.734): a cottage by its words, else either elven house by the room's
 # hash, as VARIANTS picks a Mannish one (a stable look per place).
 ELVEN_VARIANTS = {"house": ("Elven_Cottage", "Elven_House"), "cottage": ("Elven_Cottage",)}

@@ -93,7 +93,7 @@ The user's words (tools/accept.py, acc0208b.json):
 
 Model request: `building:village-hamlet-two-entrances` (new or fits partly, P2) in docs/model-requests.md (2026-11-15)
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the farm instance (space:inside-a-small-barn: A Stone Farmhouse 12032, Inside a Small Barn 12030, Fields behind a Farmhouse 12031) is drawn in one cell: the free cell 234,-156, north of Fields by the Road 11993 (its front, the way north) and east of the Trail past a Small Farmhouse 11995 (its way east), so both ways meet the one drawing; the riverside hamlet model stands for the whole space and the Trail's way has no second model (look none) (tools/place_by_hand/mapedit_1107_greyflood.json). Undo: drop the two portals and the space's model, icon and front, and put back the 11995 east portal's model and icon.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): the farm instance (space:inside-a-small-barn: A Stone Farmhouse 12032, Inside a Small Barn 12030, Fields behind a Farmhouse 12031) is drawn in one cell: the free cell 234,-156, north of Fields by the Road 11993 (its front, the way north) and east of the Trail past a Small Farmhouse 11995 (its way east), so both ways meet the one drawing; the riverside hamlet model stands for the whole space and the Trail's way has no second model (look none) (tools/place_by_hand/hand_20261107_greyflood.json). Undo: drop the two portals and the space's model, icon and front, and put back the 11995 east portal's model and icon.
 Left 2026-11-19: needs a model: a village or house with two entrances (building:village-hamlet-two-entrances, docs/model-requests.md). Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
@@ -112,5 +112,5 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1107_greyflood.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261107_greyflood.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119

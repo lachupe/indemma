@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, answered, no hand line: the village model drawn south of Field in Front of the Ruins is a ring (a closed palisade round the buildings) because the ruined-village model is; the room's words say only a wall of smooth trunks on both sides of the path, widening round shadowy buildings farther in the abandoned town, nothing round. Needs a model decision (a rectangular or open palisade), see the hand-over. Spec tools/place_by_hand/mapedit_1107_greenway.json. Visual acceptance: pending the user's look.
+Outcome / batch / undo / visual acceptance: batch A follow-up 2026-11-07, answered, no hand line: the village model drawn south of Field in Front of the Ruins is a ring (a closed palisade round the buildings) because the ruined-village model is; the room's words say only a wall of smooth trunks on both sides of the path, widening round shadowy buildings farther in the abandoned town, nothing round. Needs a model decision (a rectangular or open palisade), see the hand-over. Spec tools/place_by_hand/hand_20261107_greenway.json. Visual acceptance: pending the user's look.
 
 ## Acceptance 2026-11-14: broken
 

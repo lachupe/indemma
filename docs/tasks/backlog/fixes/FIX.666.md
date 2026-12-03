@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.793"
 ---
 
 # FIX.666 — Small-room courses laid along a multi-cell run, far past their own side (side_small.lay; Fornost A077, MAPEDIT.615)
@@ -91,3 +92,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit d58d7f0b8; main commit b9bbb1a3f: MAPEDIT.615: Fornost 3952's
 - the branch field was: fix/batch-f@068f6d60a
+
+## Covered by FIX.793 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.793, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.793's proof must cover: when FIX.793 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

@@ -77,7 +77,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-The Wide Cavern 117954 is a cave instance entered by the way down from Cedar Brake 117952, its mouth in the free cell east of the brake (231,-61; half a cell a side, facing the brake), where the grid has the cavern, instead of a stair miniature under the brake. Undo: drop the space entry space:wide-cavern from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) and apply it again. Visual acceptance: pending.
+The Wide Cavern 117954 is a cave instance entered by the way down from Cedar Brake 117952, its mouth in the free cell east of the brake (231,-61; half a cell a side, facing the brake), where the grid has the cavern, instead of a stair miniature under the brake. Undo: drop the space entry space:wide-cavern from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) and apply it again. Visual acceptance: pending.
 
 ## Acceptance 2026-11-14: broken
 
@@ -95,4 +95,4 @@ Capture rooms: 117954
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_fornost_road.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_fornost_road.json

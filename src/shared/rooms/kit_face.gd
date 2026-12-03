@@ -139,8 +139,8 @@ static func roofed_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 
 ## FIX.793 S2a, the one owner of what a room's walls wear (the user, 2026-12-02: "we do the same things at multiple places"): its
 ## `kit` (its patch's `wall_kit`, the roofed one under a roof or rock), its `look` (MaterialRule.wall_look()), whether it is `roofed`
-## (WallKitRule.roofed() or the sky rule) and, where a roofed room of masonry `family` "worked" says neither kit nor look, its builders'
-## indoor wall (WallKitRule.indoor_of()), the dungeon kit only where its space states `walls` "dungeon" (`walls`: what was stated).
+## (WallKitRule.roofed() or the sky rule) and, where a room of masonry `family` "worked" says neither kit nor look, its builders'
+## wall, under a roof or the open sky (WallKitRule.built_of(), FIX.793 S2b), the dungeon kit only where its space states `walls` "dungeon" (`walls`: what was stated).
 ## KitFace.of() (the bake's faces), MapRoomView (its wall rock), RoomMaterials (the kit across a side), KitWarmer and LegendHouse read it here.
 static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary, family: String) -> Dictionary:
 	var terrain: String = str(catalogue.field(id, "terrain", "FIELD"))
@@ -152,11 +152,11 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 	var look: String = MaterialRule.wall_look(materials)
 	# FIX.793 S2a (Fable, 2026-12-02): never the family's fallback pack (the dungeon kit's slabs inside Fornost's inn 3926).
 	var stated: String = ""
-	if roofed and family == "worked" and kit.is_empty() and look.is_empty():
+	if family == "worked" and kit.is_empty() and look.is_empty():
 		var layout: MapLayout = catalogue.layout
 		if layout != null and layout.rooms.has(id):
 			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
-		var indoor: Array[String] = WallKitRule.indoor_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))), stated)
+		var indoor: Array[String] = WallKitRule.built_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))), roofed, stated)
 		kit = indoor[0]
 		look = indoor[1]
 	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated}

@@ -54,7 +54,7 @@ BEARING = {"east": 0.0, "north": 90.0, "west": 180.0, "south": 270.0}      # deg
 DOOR_SPREAD = 30.0      # degrees: a door meets a way leaving within this of its bearing
 FLOOR_TOL = 0.05        # units: the bed on the final land meets its level within this (the gem's floor meets its bed)
 GRADE_TOL = 0.01        # a corridor bent to its need ends at its grade: steep only past the grade and this (surface_corridors.corridor())
-CELL = 16.0
+from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 NEAR = 1e-6
 FAILED_KEEPS_OLD = True  # a gem that fails the fit check leaves the place's old drawing (see above); False: draws nothing of it
 

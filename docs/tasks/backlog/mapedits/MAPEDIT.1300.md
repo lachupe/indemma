@@ -122,7 +122,7 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Work 2026-11-28 (Cities Icons session, branch feat/minhiriath-cabin-trunk)
 
-The trunk is a third of a cell (portal size 0.333) centred in 12076's east third (247.333,-165), so it never reaches 12075's middle third where the figure lands (spec mapedit_1115_tree_trunk.json). No play-zone row needed while the middle is free. ADR 0158.
+The trunk is a third of a cell (portal size 0.333) centred in 12076's east third (247.333,-165), so it never reaches 12075's middle third where the figure lands (spec hand_20261115_tree_trunk.json). No play-zone row needed while the middle is free. ADR 0158.
 
 ## Verdict on the s1128m pictures (2026-11-29, Cities Icons; storage/tmp/shots-s1128m/cities)
 

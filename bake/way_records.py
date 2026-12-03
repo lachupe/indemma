@@ -1,0 +1,206 @@
+"""The way records (FIX.795 step 1): the ONE reader and adjuster of data/world/ways.json.gz for the bake's Python stages and tools.
+
+bake/steps/bake_ways.gd writes the file with the game's own rules (WayRules): every end of every way up or down, the place the rules gave it
+({"schema": 1, "ends": {room: {"up" | "down": end}}}; an end's plain fields `at` [east, north(, up)] in units from the room's middle, `facing`,
+`size`, `way`, `placed_by` and its flags, its `place` the rest of the place for the game). The stages after it adjust a spot here and
+nowhere else, and write it back (write()):
+
+  take_in()      the planes stage: the records taken into the world folder (a way down the rules stood on a plate is where
+                 WayRules.fit_on_plate() put it: FIX.518, FIX.606; nothing here recomputes it);
+  shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
+                 hollow (seat_ups() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
+
+Each end also carries `footprint` (the way's floor, boxed square) and `opening` (the hole it cuts: a way down's in the floor, a way up's in
+the ceiling), (x0, y0, x1, y1) east and north from the room's middle: the game's shapes (WayRecords.encode() writes them as offsets from the
+spot, `footprint_off`, `opening_off`, `arrow_off`), laid at the final spot (finish()). No shape and no margin is computed here.
+
+The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
+section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are
+GDScript, once (tests/test_way_records_contract.py).
+"""
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import os
+
+NAME = "ways.json.gz"
+SCHEMA = 1
+
+# --- the file ------------------------------------------------------------------------------------------------------------------------------
+
+def path_in(world_dir):
+    return os.path.join(world_dir, NAME)
+
+
+def read(path):
+    """The records file as a dict ({"schema", "ends"}); a ValueError where it is not one of SCHEMA."""
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        doc = json.load(handle)
+    if not isinstance(doc, dict) or doc.get("schema") != SCHEMA or not isinstance(doc.get("ends"), dict):
+        raise ValueError("%s: not a way records file of schema %d" % (path, SCHEMA))
+    return doc
+
+
+def write(path, doc):
+    """The records written back, each end finished (finish()) from its spot as the stages left it."""
+    for room in doc["ends"].values():
+        for direction, end in room.items():
+            finish(direction, end)
+    tmp = path + ".tmp"
+    with gzip.open(tmp, "wt", encoding="utf-8") as handle:
+        json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
+    os.replace(tmp, path)
+
+
+def ends(doc):
+    """[(room, direction, end)] of every end, in the rooms' order."""
+    return [(k, d, e) for k, room in sorted(doc["ends"].items()) for d, e in sorted(room.items())]
+
+
+# --- a way's shape: the game's, as offsets from its spot (WayRecords.encode()); a stage moves a way, never turns it ------------------------
+
+def anchor_of(end):
+    """{"at": (east, north), "size", "facing", "way", and its shape's offsets} of an end."""
+    return {"at": (float(end["at"][0]), float(end["at"][1])), "size": (float(end["size"][0]), float(end["size"][1])),
+            "facing": float(end["facing"]), "way": end.get("way", ""), "footprint_off": end.get("footprint_off"),
+            "opening_off": end.get("opening_off"), "arrow_off": end.get("arrow_off")}
+
+
+def placed(anchor, key, grow=0.0):
+    """The rectangle (x0, y0, x1, y1), east and north from the room's middle, of the way's `key` offsets ("footprint_off", "opening_off") at its
+    spot, grown by `grow`; None where the end has none (a way over the ground, an arrow alone)."""
+    off = anchor.get(key)
+    if not off:
+        return None
+    x, y = anchor["at"]
+    return (x + off[0] - grow, y + off[1] - grow, x + off[2] + grow, y + off[3] + grow)
+
+
+def piece_box(direction, anchor):
+    """The way's footprint (RoomLayout.stairwell_rect()) at its spot."""
+    return placed(anchor, "footprint_off")
+
+
+def hole_box(anchor, grow=0.0):
+    """A way down's opening (RoomLayout.hole_rect()) at its spot, grown by `grow`."""
+    return placed(anchor, "opening_off", grow)
+
+
+def arrow_spot(anchor):
+    """The plan point (east, north) of the way's arrow (its mouth, WayBuilder) at its spot; the spot itself where the end has none."""
+    off = anchor.get("arrow_off") or (0.0, 0.0)
+    return (anchor["at"][0] + off[0], anchor["at"][1] + off[1])
+
+
+def finish(direction, end):
+    """`footprint` and a way down's `opening` of an end at its spot (none for a way over the ground or an arrow alone)."""
+    end.pop("footprint", None)
+    end.pop("opening", None)
+    a = anchor_of(end)
+    for key, name in (("footprint_off", "footprint"), ("opening_off", "opening")):
+        box = placed(a, key)
+        if box is not None:
+            end[name] = [round(v, 2) for v in box]
+
+
+# --- the planes stage ------------------------------------------------------------------------------------------------------------------
+
+def take_in(world_dir, given=None, say=print):
+    """The planes stage's step (tools/world_bake.py, after the planes): the way bake's records (`given`, bake_ways.gd's file) taken into
+    `world_dir` and written back finished, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
+    plate (WayRules.fit_on_plate(), the record's `plate_fit`): nothing here moves or checks it again. Without `given`, the records the folder
+    holds, else data/world's (a trial with no --ways). The number of ends."""
+    path = path_in(world_dir)
+    last = path_in(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "world"))
+    if given:
+        doc = read(given)
+    elif os.path.exists(path):
+        doc = read(path)
+    elif os.path.exists(last):
+        doc = read(last)
+        say("way records: no --ways: the last world's records (data/world)")
+    else:
+        say("way records: none given and none in %s or data/world: the world has no way records" % world_dir)
+        return 0
+    write(path, doc)
+    fits = [e.get("plate_fit") for _k, _d, e in ends(doc) if e.get("fit_plate")]
+    say("way records: %d ends; %d ways down on a plate (the rules' spot kept %d, moved onto the plate %d, no spot holds the opening %d)" % (
+        len(ends(doc)), len(fits), fits.count("kept"), fits.count("moved"), fits.count("nowhere")))
+    return len(ends(doc))
+
+
+# --- the cave shell ---------------------------------------------------------------------------------------------------------------------
+
+def shell_spots(doc, rooms, hidden):
+    """{(room, direction): anchor} the cave shell cuts and seats, of the ends of `rooms` (its frame's shell rooms): the ways its rock's rule
+    placed (`shell_rule`: cut, seated), and any other way up of a shell room drawn here (`seat_only`: seated in the hollow, nothing
+    cut; a way over the ground and an arrow alone are not). `hidden` the (room, direction) of hidden ways: their opening is not cut."""
+    out = {}
+    for k in rooms:
+        for d, end in (doc["ends"].get(k) or {}).items():
+            shelled = bool(end.get("shell_rule"))      # placed by the rock's rule (WayRules.shell_placed()), arrange()d or not
+            if end.get("ground") or end.get("arrow") or end.get("spiral") or not (shelled or d == "up"):     # a spiral's steps are its way
+                continue
+            a = anchor_of(end)
+            a["hidden"] = (k, d) in hidden
+            a["linked"] = bool(end.get("shell_linked"))
+            a["seat_only"] = not shelled
+            a["far"] = end.get("far", "")
+            a["seated"] = bool(end.get("keep_spot"))      # a way into a space a hand placed: its ends meet where the rules put them
+            out[(k, d)] = a
+    return out
+
+
+def set_shell(doc, seated):
+    """The cave shell's seated spots written into the records: {(room, direction): anchor} as shell_spots() gave them and the shell seated
+    them; an end whose opening the shell cut is `shell_cut` (the game cuts none of its own there)."""
+    moved = {}
+    for (k, d), a in seated.items():
+        end = doc["ends"].get(k, {}).get(d)
+        if end is None:
+            continue
+        at = [round(float(a["at"][0]), 2), round(float(a["at"][1]), 2)]
+        if d == "up" and at != [float(v) for v in end["at"][:2]]:
+            moved[k] = at
+        end["at"] = at + list(end["at"][2:])
+        if not a.get("seat_only") and not a.get("hidden"):
+            end["shell_cut"] = True
+        else:
+            end.pop("shell_cut", None)
+    # A way down linked to a way up the shell moved (RoomWays.linked(): the same way seen from the top, in a room over it the shell may not
+    # draw) stands where that way up now stands.
+    for _k, d, end in ends(doc):
+        if d == "down" and (end.get("placed_by") == "linked" or end.get("shell_linked")) and end.get("far") in moved:
+            end["at"] = list(moved[end["far"]]) + list(end["at"][2:])
+
+
+def shell_members(edges_path, map_path=None):
+    """The rooms the cave shell draws (bake/cave_shell/rooms.py frame_rooms() of every frame it bakes, step.wave_frames()), sorted: what
+    bake/steps/bake_ways.gd places by their rock's rule (WayRules.shell_placed()), from this bake's edge table."""
+    from bake.cave_shell import rooms as room_data, step
+    table, names = room_data.sources(edges_path, map_path or room_data.default_map())
+    with open(step.PILOT) as handle:
+        pilot = json.load(handle)
+    out = set()
+    for frame in step.wave_frames(table=table):
+        rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
+        if rows:
+            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot).items() if r.shell)
+    return sorted(out, key=lambda k: (len(k), k))
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="The way records' commands (FIX.795).")
+    sub = ap.add_subparsers(dest="command", required=True)
+    shell = sub.add_parser("shell-rooms", help="write the rooms the cave shell draws (the way bake's --shell-rooms)")
+    shell.add_argument("--edges", required=True)
+    shell.add_argument("--map", default=None)
+    shell.add_argument("--out", required=True)
+    args = ap.parse_args()
+    members = shell_members(args.edges, args.map)
+    with open(args.out, "w", encoding="utf-8") as handle:
+        json.dump(members, handle)
+    print("way records: %d shell rooms -> %s" % (len(members), args.out))

@@ -81,7 +81,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The way east from Shrouded Forest 112245 into the orc outpost (space:orkish-outpost, its hidden door through the Garbage Pile 112244) is drawn as the orcs' skull gate (model Entrance_Skull_Gate, meshy-entrances, installed). Spec mapedit_1119_mirkwood_east.json. Undo: drop the orkish-outpost line. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): The way east from Shrouded Forest 112245 into the orc outpost (space:orkish-outpost, its hidden door through the Garbage Pile 112244) is drawn as the orcs' skull gate (model Entrance_Skull_Gate, meshy-entrances, installed). Spec hand_20261119_mirkwood_east.json. Undo: drop the orkish-outpost line. Visual acceptance: pending.
 
 ## Acceptance 2026-11-20: broken
 

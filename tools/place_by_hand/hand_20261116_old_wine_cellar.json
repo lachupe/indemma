@@ -1,0 +1,24 @@
+{
+	"name": "hand-20261116-old-wine-cellar",
+	"who": "the user, 2026-11-16 (MAPEDIT.852)",
+	"rooms": [],
+	"spaces": {
+		"space:old-wine-cellar": {
+			"add": [
+				"map:103385",
+				"map:103386",
+				"map:103387"
+			],
+			"evidence": "MAPEDIT.852 (the user, 2026-11-16, of one-room places entered from inside another place: \"If single rooms, just join them\", \"Or 1-3 rooms\"): the Old Wine Cellar 103388 (one room, down from the Ruins on a Cliff) and the Murky Tunnel south of it (Murky Tunnel 103387, Wet Tunnel 103386, Flooded Tunnel 103385) are one place: the tunnel's rooms join the cellar's place, so no entrance is drawn between the cellar and the tunnel. Undo: drop this line (spec hand-20261116-old-wine-cellar)"
+		},
+		"space:murky-tunnel": {
+			"state": "rejected",
+			"evidence": "MAPEDIT.852 (the user, 2026-11-16: \"If single rooms, just join them\"): the Murky Tunnel's own place is turned down; its three rooms are rooms of the Old Wine Cellar's place (space:old-wine-cellar). Undo: drop this line (spec hand-20261116-old-wine-cellar)"
+		}
+	},
+	"watch": [
+		103388,
+		103387,
+		103414
+	]
+}

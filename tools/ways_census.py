@@ -57,7 +57,7 @@ from bake.paths import ROOT  # noqa: E402
 SOURCES = {"hand": "hand", "words": "words", "flag": "climb", "terrain": "terrain", "door": "door"}
 AGE = re.compile(r"\b(ancient|age-old|very old|old|older|ruin(?:ed|s)?|crumbl\w+|decay\w*|derelict|abandoned|weathered|worn|"
                  r"new|newly|fresh(?:ly)?|recent(?:ly)?)\b", re.I)
-STOREY = 4.6            # Grid.LEVEL_HEIGHT: a frame row's storey over its floor
+from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a frame row's storey over its floor)
 BRIDGE = re.compile(r"\bbridge\b", re.I)
 # the kind's installed pieces, by words in their names (S6 starts from these: reuse first)
 MODEL_WORDS = {"ladder": ("ladder",), "rope_ladder": ("ladder",), "trapdoor": ("trapdoor", "hatch"), "rope": ("rope_ladder",),

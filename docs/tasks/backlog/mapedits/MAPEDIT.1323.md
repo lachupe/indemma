@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1323"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "930fe13b18516c6f489cba5d53fad761"
 requested_at: "2026-12-01T21:10:29Z"
+landed: "159f2e74f873 2026-12-02"
+stage: "shots"
+stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1323 — single door in the middle of the field. Read the rooms, there should be a fence or something

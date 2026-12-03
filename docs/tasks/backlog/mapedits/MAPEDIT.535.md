@@ -73,7 +73,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (batch B1 2026-11-10, spec `tools/place_by_hand/mapedit_1110_eregion_village.json`, branch mapedit/eregion-village-b1): The Chief's Cache 12892 stands one storey under the Chief's Tent 12893, in MMapper's cell one north of the tent (303,-174), in the tent's house (`space:the-chief-s-tent`); the tent's way down to it is a diagonal connector (one north, one down), as the request allows ("it may be north of the previous"). The house's own layout (the rules' house of the tent with its cellar) already stacked the cache straight under the tent; the line moves it one cell north of that, back over MMapper's cell.
+Outcome (batch B1 2026-11-10, spec `tools/place_by_hand/hand_20261110_eregion_village.json`, branch mapedit/eregion-village-b1): The Chief's Cache 12892 stands one storey under the Chief's Tent 12893, in MMapper's cell one north of the tent (303,-174), in the tent's house (`space:the-chief-s-tent`); the tent's way down to it is a diagonal connector (one north, one down), as the request allows ("it may be north of the previous"). The house's own layout (the rules' house of the tent with its cellar) already stacked the cache straight under the tent; the line moves it one cell north of that, back over MMapper's cell.
 Undo: drop the mume:8178697 line from the spec and apply again (or from data/overlays/layout_hand.json).
 Visual acceptance: pending (the user's look after the landing).
 
@@ -85,7 +85,7 @@ The user's words (tools/accept.py, 2026-11-14-1951.json):
 
 ## Round 2 2026-11-15 (worker me1115a, branch mapedit/me1115a)
 
-The user: "When in upper room, the north down room is a blue square, flickering a bit". The cache stood one storey down AND one cell north of the tent (a diagonal way down), so from the tent its cell showed an unfloored hole into the lower storey. The ask was "place this room storey below. It may be north of the previous" (north optional): the hand place (mume:8178697 local, spec mapedit-1110-eregion-village) is dropped, the house's own layout stacks the cache straight under the tent again (303,-175,-1), a plain cellar below. The line is removed from the spec and from layout_hand. Undo: put the room line back from git history of the spec and apply.
+The user: "When in upper room, the north down room is a blue square, flickering a bit". The cache stood one storey down AND one cell north of the tent (a diagonal way down), so from the tent its cell showed an unfloored hole into the lower storey. The ask was "place this room storey below. It may be north of the previous" (north optional): the hand place (mume:8178697 local, spec hand-20261110-eregion-village) is dropped, the house's own layout stacks the cache straight under the tent again (303,-175,-1), a plain cellar below. The line is removed from the spec and from layout_hand. Undo: put the room line back from git history of the spec and apply.
 
 Epic: FEAT.272 (exits down and up), 2026-11-17
 

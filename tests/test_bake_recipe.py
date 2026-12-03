@@ -18,16 +18,18 @@ MAP = "/nowhere/map.xml"
 
 
 def dry_run():
-    """{step number: argv} of `release.sh --dry-run --no-found` (the line after each step's title, words as bash quoted them)."""
+    """{step number: argv} of `release.sh --dry-run --no-found` (the line after each step's title, words as bash quoted them; of a number
+    with more than one command, the first), and {step number: [argv, ...]} of every command."""
     done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
                           cwd=ROOT, capture_output=True, text=True, check=True)
-    steps, number = {}, None
+    steps, every, number = {}, {}, None
     for line in done.stdout.splitlines():
         if line.startswith("["):
             number = int(line[1:line.index("]")])
         elif line.startswith("    nice -n"):
-            steps[number] = shlex.split(line)[3:]
-    return steps
+            steps.setdefault(number, shlex.split(line)[3:])
+            every.setdefault(number, []).append(shlex.split(line)[3:])
+    return steps, every
 
 
 def after(words, first):
@@ -37,7 +39,7 @@ def after(words, first):
 class ReleaseDryRun(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.steps = dry_run()
+        cls.steps, cls.every = dry_run()
 
     def paths(self):
         work = [word for word in self.steps[3] if word.startswith("--facts=")][0].split("=", 1)[1].rsplit("/", 1)[0]
@@ -52,7 +54,7 @@ class ReleaseDryRun(unittest.TestCase):
         # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
         two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
                              ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
-                             planes=work + "/planes2")
+                             planes=work + "/planes2", ways=work + "/ways.json.gz")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
@@ -67,6 +69,9 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn("INDEMMA_HEIGHTS=off", godot)
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
         self.assertEqual(after(self.steps[6], "env"), recipe.ledges(MAP, work + "/land", work + "/ledges.json"))
+        # FIX.795: the way records on the same land, the cave shell's rooms named from this bake's edge table; FIX.794: its sides from that table
+        self.assertIn(recipe.ways(MAP, work + "/land", work + "/ways.json.gz", work + "/shell_rooms.json", work + "/edges.json.gz"),
+                      [after(words, "env") for words in self.every[6] if "env" in words])
 
 
 class Tiers(unittest.TestCase):

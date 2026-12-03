@@ -148,6 +148,13 @@ Deleted by the end: the five pick tables and the client hash pick, the five old 
 file, `KNOWN_NO_MODEL`, the chair-as-throne spec. Size: L (steps 1-2 M, 3 M, 4 S, 5 M, 6 M, 7 S); one package bake for 5-6.
 Order: 4 and 3 first if the user wants the visible cottages fixed before the migration (they need no new file).
 
+### Standing rule: a hand-chosen model is never dropped (ADR 0216)
+
+The user, 2026-12-02: "But why it then did not just MOVE it? Or print a warning?! We should never drop hand crafted models, unless
+hand-dropped". No rule drops a building front's model: the seat moves it (building_fronts.lay(): its doorway at the least share,
+`moved`, named in the census); only a hand front's `drop` (the user's words) stands none; there is no KNOWN_NO_MODEL; the release fails
+on any front the game draws nothing at. Landed in fix/hand-models-kept with fix/front-row-keys (every read key reaches the game).
+
 ## Contract tests
 
 Rules any correct map satisfies (no room lists, no goldens):
@@ -309,3 +316,14 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 - REQ-58, request 4c84d194f52235a7d53e6fd9cd902d62, 2026-12-01 22:00, room Felak Baruk (21): "thats not the way to use the hanging thing. description even states its a STALAGMITE. Fable it"; picture <keep>/finds/request-pictures/4c84d194f52235a7d53e6fd9cd902d62.webp.
 - REQ-59, request 313e632ee110289e83d9727ffb61adff, 2026-12-01 22:01, room Felak Baruk (21): "and where are all the axes????"; picture <keep>/finds/request-pictures/313e632ee110289e83d9727ffb61adff.webp.
 - REQ-72, request db1c72a040424b7b5b4b4c0b856f58f2, 2026-12-01 22:27, room Covered Bridge over Loseithel (118836): "this eastern entrance should be a small hut RIGHT next to the bridge on the eastern side"; picture <keep>/finds/request-pictures/db1c72a040424b7b5b4b4c0b856f58f2.webp.
+
+## Covers (2026-12-02)
+
+Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.797"`); its proof checks each one's acceptance:
+
+- FIX.483: Grey slab door retired as a default way-in: too big, wrong material, does not open (12780, 13351, 12998, 12864
+- FIX.526: The Moria-gate stone used as every rock-wall way in; set high on the slope with nothing beyond (113001 Rocky D
+- FIX.528: Legend home outside a town drawn as a giant cell-sized house on a hilltop (1878 Road to the Grey Havens: the w
+- FIX.702: Houses: 5 house fronts draw no model (release verify 'houses on the land, no_model'): 18265 W, 21446 E, 5284 N
+- FIX.736: Layout hand house models never take the newer model house_waves gives (24 rooms)
+- FIX.785: A house with no seat gets no model: the bake drops a hand-named house model silently (7 rows: 21446 the elven 

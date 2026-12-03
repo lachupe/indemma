@@ -81,4 +81,4 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Windswept Hills 107788 (a strip two cells wide before) and On a Flat Shelf of Rock 107789 (its way south) share the one cell where 107789 stood: 107788 in the north half and 107789 in the south half of (545,-75.5). 107788 still meets Mirkwood Forest 107787 east. Spec mapedit_1119_mirkwood_west.json (--force over mapedit64's lines). Undo: drop the MAPEDIT.1066 lines. Visual acceptance: pending.
+Outcome 2026-11-19 (pack-1119, mapedit/pack-1119): Windswept Hills 107788 (a strip two cells wide before) and On a Flat Shelf of Rock 107789 (its way south) share the one cell where 107789 stood: 107788 in the north half and 107789 in the south half of (545,-75.5). 107788 still meets Mirkwood Forest 107787 east. Spec hand_20261119_mirkwood_west.json (--force over mapedit64's lines). Undo: drop the MAPEDIT.1066 lines. Visual acceptance: pending.

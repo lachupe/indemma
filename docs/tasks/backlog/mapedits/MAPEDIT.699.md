@@ -75,7 +75,7 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
 
-Triage 2026-11-14 (arch): partly done, the rest put back. Done (batch 6 of 2026-11-14, branch mapedit/batch6-caves, spec tools/place_by_hand/mapedit_1114_hollow_ridge.json): the lower level, the stoor village, is an
+Triage 2026-11-14 (arch): partly done, the rest put back. Done (batch 6 of 2026-11-14, branch mapedit/batch6-caves, spec tools/place_by_hand/hand_20261114_hollow_ridge.json): the lower level, the stoor village, is an
 instance of its own (`space:the-stoor-village`, 19 rooms at MMapper's places: Gate to the Valley 5427, the village
 paths, the Gate-watchers' Hut, the Mathom-House with its cellar, the homes and park, the Stone Walk, the Important
 Looking House with the Chief's Office, the Boat House and the small river), entered west from the stair's bottom 5426.
@@ -92,4 +92,4 @@ Capture rooms: 5427
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1114_hollow_ridge.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261114_hollow_ridge.json

@@ -79,7 +79,7 @@ Process with compatible small requests in one batch. Verify the requested result
 for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
-Outcome (2026-11-17, mapedit/batch-875): Silglin's Laboratory 103028 (a legend home north of 101336) stood as Moss_Cottage.glb, a Mannish cottage, inside a ring of elven kit walls. Its house_model is now res://assets/town/meshy-elven/Rivendell_House.glb (spec mapedit_1116_rivendell.json), and LegendHouse.build() no longer lays kit walls round a legend home drawn as a whole house model (src/runtime/rooms/legend_house.gd). Undo: drop the spec's line; the code change is general. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
+Outcome (2026-11-17, mapedit/batch-875): Silglin's Laboratory 103028 (a legend home north of 101336) stood as Moss_Cottage.glb, a Mannish cottage, inside a ring of elven kit walls. Its house_model is now res://assets/town/meshy-elven/Rivendell_House.glb (spec hand_20261116_rivendell.json), and LegendHouse.build() no longer lays kit walls round a legend home drawn as a whole house model (src/runtime/rooms/legend_house.gd). Undo: drop the spec's line; the code change is general. Not seen on a picture: preview bakes were forbidden on 2026-11-17 (the user: "I will test later"); the user tests after the landing. Batch: mapedit/batch-875.
 
 ## Acceptance 2026-11-17: broken
 

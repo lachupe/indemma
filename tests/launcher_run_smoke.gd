@@ -58,6 +58,7 @@ func window(install: String) -> LauncherWindow:
 	shown.auto_start = false
 	shown.run = LauncherRun.new(install, PLATFORM, false)
 	shown.run.installer.keys = [key]
+	shown.run.installer.signature_retry_s = 0.0
 	shown.run.retry_after_s = 0.0
 	root.add_child(shown)
 	shown.run.start_process = func(path: String, arguments: PackedStringArray, folder: String) -> int:

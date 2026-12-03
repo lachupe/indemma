@@ -61,6 +61,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import re
 import zlib
 
@@ -129,6 +130,7 @@ TOWER_PICKS = {
 # people of Men's house has a ruined model (the installed p1 village house, 8 m: two storeys fallen in, the chimney standing); the other peoples' houses keep
 # the game's own look until their models are made. A burned room's front is the burned shell (BURNED_HOUSE).
 HOUSES = ("house", "hut")
+LEAN_UNDER = 11.0                         # units: a house this wide or wider stands in the middle of its side (along_of()); a narrower one leans
 # FIX.785 slice 2 (the Coordinator, 2026-12-02: the water rule reads the front's kind from its words, and nothing else): a house whose own
 # rooms' words name a boathouse, a mill or a pier house stands over the water at its doorway (REQ-49, the user: "We generated a nice elven
 # boathouse and I saw it placed in game. Now it's gone again"): Hythe on the Celebrant 21921, "designed to house a variety of slender boats".
@@ -155,7 +157,7 @@ NORMAL = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 # `depth` its model's size in units (only where both are under a cell; a cell or more is a footprint the place stands in: decided by Fable,
 # 2026-11-14). Each wins over the rule's. A hand's `inside` (its middle in the room) is no key: every front stands outside its doorway
 # (the user, 2026-11-28, ADR 0163: "Same rule as the rest"); fronts_of() refuses a hand that still says it (hand_of()).
-HAND_KEYS = ("along", "width", "depth")
+HAND_KEYS = ("along", "width", "depth", "drop")    # `drop`: the user's words dropping the front's model (ADR 0216: the only way one goes)
 OLD_KEYS = ("inside",)                   # a hand's keys of the old inside seat: refused (hand_of())
 # A front its site's reading sets into a cliff (sites.json entrance `set_into`; 115363 E: "a huge steel gate in the spire's western wall",
 # off a bridge over a canyon) is cut into that rock: the land behind and beside its footprint is the cliff its words name and may stand a
@@ -191,6 +193,8 @@ def fronts_of(edges):
                  "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
         if course:
             front["course"] = True
+        elif p.get("model") and p.get("model") != side_small_built() and not city:
+            front["model_file"] = str(p["model"])     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
         if space:
@@ -249,12 +253,112 @@ def size_of(m):
     return SIZES[piece]
 
 
+def side_small_built():
+    """side_small.MODEL_BUILT (a portal `model` that keeps the icon's own shape), read late: side_small imports this module's readers."""
+    from bake import side_small
+    return side_small.MODEL_BUILT
+
+
+def model_fit(width, depth, size, tallest=math.inf):
+    """(width, depth) units of a model of `size` (x, y, z: side_small.model_size()) as the game draws it in a box `width` across and `depth`
+    deep: scaled alike every way to the largest that fits the box and stands no taller than `tallest` (PortalIcon.place_model()), floored to
+    the centimetre so the game's own fit of it is the same model at the same size. Pure."""
+    sx, sy, sz = (max(float(v), 0.001) for v in size)
+    fit = min(float(width) / sx, float(depth) / sz, float(tallest) / sy)
+    return math.floor(sx * fit * 100.0) / 100.0, math.floor(sz * fit * 100.0) / 100.0
+
+
+def hand_caps(path=None):
+    """{space id: its hand's `model_height`, or None where the hand grows the model (`model_scale`)} of the hand layer's spaces
+    (data/overlays/layout_hand.json): the cap the game stands a hand's model under (PortalIcon.build()); a grown model is drawn past its box."""
+    import os
+    from bake.common import PROJECT
+    try:
+        with open(path or os.path.join(PROJECT, "data", "overlays", "layout_hand.json"), encoding="utf-8") as handle:
+            spaces = json.load(handle).get("spaces") or {}
+    except OSError:
+        return {}
+    out = {}
+    for sid, sp in spaces.items():         # keyed as the edge table's portal `space` is (the layer's own id)
+        if float(sp.get("model_scale", 1.0)) != 1.0:
+            out[sid] = None
+        elif "model_height" in sp:
+            out[sid] = float(sp["model_height"])
+    return out
+
+
+def smial_paths(path=None):
+    """The model files the game stands as a hobbit's house of its own size (data/props/hobbit_holes.json `models` with no `pool_only`:
+    SmialModel.name_of(), PortalIcon.build_smial_model() / build_home()), never fitted into a row."""
+    import os
+    from bake.common import PROJECT
+    try:
+        with open(path or os.path.join(PROJECT, "data", "props", "hobbit_holes.json"), encoding="utf-8") as handle:
+            models = json.load(handle).get("models") or {}
+    except OSError:
+        return frozenset()
+    return frozenset(str(m.get("path", "")) for m in models.values() if m.get("path") and "pool_only" not in m)
+
+
+def fit_models(fronts, caps=None, measure=None, smials=None):
+    """`fronts` (fronts_of()) with the box of each front a hand's model stands at (`model_file`) cut to that model's own fit (model_fit()) inside
+    the box it stood in (size_of()): the one place the drawn box of a front's model is decided. The land is levelled under it (seat()), the side
+    pass's spans are its (side_takers.boxes_of(): the row), and the game's fit of the model into the row draws it at the row
+    (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
+    (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
+    as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
+    (smial_paths(): stood at its own size), and a model file that does not read keep their box. Pure but for reading the files
+    (`measure`: side_small.model_size)."""
+    from bake import side_small
+    caps = hand_caps() if caps is None else caps
+    measure = side_small.model_size if measure is None else measure
+    smials = smial_paths() if smials is None else smials
+    out = []
+    for f in fronts:
+        path, space = f.get("model_file"), f.get("space") or ""
+        fitted = path and path not in smials and not f.get("course") and caps.get(space, math.inf) is not None
+        size = measure(path) if fitted else None
+        if size:
+            w, d = model_fit(*size_of(f), size, caps.get(space, math.inf))
+            f = dict(f, hand=dict(f.get("hand") or {}, width=w, depth=d))
+        out.append(f)
+    return out
+
+
 def along_of(m, run, width):
     """Units along the side a front `m` stands off its middle: the hand's `along` (fronts_of() `hand`), kept within the side's half
-    length `run` for a footprint `width` across; 0 where no hand said. Pure."""
-    said = float((m.get("hand") or {}).get("along", 0.0))
+    length `run` for a footprint `width` across; where no hand said, a model narrower than LEAN_UNDER against the end its plot is closed at
+    (`lean`, lean_of(): -1 the lower end, 1 the higher, 0 the middle); a wider one stays in the middle, its walls within ACROSS of both
+    flanks already (Fable's houses review, 2026-12-02). Pure."""
     room = max(run - width / 2.0, 0.0)
+    hand = m.get("hand") or {}
+    lean = float(m.get("lean", 0)) if width < LEAN_UNDER else 0.0
+    said = float(hand["along"]) if "along" in hand else lean * room
     return float(min(max(said, -room), room))
+
+
+def lean_of(m, plate, rooms_at, exits):
+    """Which end of its side line a house front `m` (fronts_of()) stands against: -1 the lower along (west or south), 1 the higher, 0 the
+    middle. Its plot is the cell beyond the side (its footprint, ADR 0163); the plot's two flanks along the line are the sides of the rooms
+    in the cells either side of it (`rooms_at` {(x, y) cell: room}). A flank is closed where a room stands there with no exit (`exits`, a
+    set of (room, direction name)) into the plot: the game says no way passes, so the house's own wall should stand on it (the user,
+    2026-12-02: "may be place houses better"). One closed flank: the house leans to it; both or neither: it stays in the middle (the plot's
+    course closes what the model leaves, FEAT.271 plot). `plate`: the room's land plate (mouth_land.middle()). Pure."""
+    if m.get("piece") not in HOUSES or m.get("course"):
+        return 0
+    from bake import mouth_land as ml
+    cx, cy = ml.middle(plate)
+    pw, ph = (plate.get("part") or [ml.CELL, ml.CELL])[:2]
+    nx, ny = NORMAL[m["side"]]
+    half = (pw if nx else ph) / 2.0
+    bx, by = cx + nx * (half + ml.CELL / 2.0) / ml.CELL, cy + ny * (half + ml.CELL / 2.0) / ml.CELL
+    tx, ty = (0, 1) if nx else (1, 0)
+    toward = {(1, 0): "west", (-1, 0): "east", (0, 1): "south", (0, -1): "north"}      # from a flank's cell into the plot
+    closed = []
+    for sign in (-1, 1):
+        room = rooms_at.get((int(round(bx + sign * tx)), int(round(by + sign * ty))))
+        closed.append(room is not None and (room, toward[(sign * tx, sign * ty)]) not in exits)
+    return 0 if closed[0] == closed[1] else (-1 if closed[0] else 1)
 
 
 def slides_of(at0, run):
@@ -404,7 +508,8 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     last resort stands it inside against the wall, clear of the room's walkable core `core` (bool on the window, rim_seat()). `wet`: the
     window's water (bool, or None): no seat takes a point of it under the model's box (it is `held`); a seat whose box the game would
     read hanging more than AIR_KEEP over the land laid is not taken either. Where no seat is left on dry, laid land anywhere along the side,
-    the row says why in `no_ground` (NO_SPOT, ground_of()) and the game stands no model there (BuildingFront.no_ground()). `house_doors`: the
+    the model is never dropped (ADR 0216): it is MOVED to its doorway at the least share (SHRINK) of its size, no land laid, the row's
+    `moved` saying why (NO_SPOT); only a hand's `drop` stands no model. `house_doors`: the
     window's held land the model box may stand on all the same (bool, or None): the thresholds of the other doors into its house (lay_all()),
     never moved. `houses`: house_faults.house_rects() and the boxes of the fronts laid before: no seat (at any spot, share or gap, inside too) puts
     the model's box over one (house_faults.clash(), the verify's `double`); the next spot is tried, else the front is unlaid."""
@@ -545,9 +650,18 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
         if at0:
             row["along"] = round(at0, 2)
         return None, row, None
-    row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     if not rock_door and not m.get("course"):
-        row["no_ground"] = "%s: %s" % (NO_SPOT, row["unlaid"])
+        # never dropped (ADR 0216, the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"): where no seat
+        # holds outside, inside or over the water, the model is MOVED to its doorway at the least share of its size (its own proportions),
+        # its front on the line, no land laid under it; the row says so (`moved`) and the land stage's report names it (census())
+        w, d = width * SHRINK[-1], depth * SHRINK[-1]
+        row.update(width=round(w, 2), depth=round(d, 2), moved="%s: %s" % (NO_SPOT, outside), outside=outside, unlaid=outside)
+        if at0:
+            row["along"] = round(at0, 2)
+        if wet is not None and wet.any():
+            row["on_water"] = True          # water at its doorway: it rests on the water's surface, never sunk on the bed (21446 E)
+        return None, row, None
+    row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     return None, row, None
 
 
@@ -731,6 +845,12 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(dict(m, along=0.0, width=GATE_SIZE[0], depth=GATE_SIZE[1], gate=gate, tall=GATE_TALL, culture=culture, state=state,
                              unlaid="a city's gate stands on the city's own land"))
             continue
+        said_drop = (m.get("hand") or {}).get("drop")
+        if said_drop:                       # the only way a front's model goes: the user's own words (ADR 0216)
+            w, d = size_of(m)
+            rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="dropped by hand: %s" % said_drop, dropped=str(said_drop),
+                             no_ground="dropped by hand: %s" % said_drop))
+            continue
         plate = plates.get(m["room"])
         if plate is None or "c" not in plate or "f" not in plate:
             w, d = size_of(m)
@@ -841,18 +961,31 @@ def one_house(fronts):
     return out
 
 
+# The keys of a front row that stay in the bake (write() leaves them out): its way's own identity (written as the row's name), what the
+# bake read to lay it, and the laid runs (written to `laid`). Every OTHER key reaches the game. The one owner of which keys reach it
+# (facts.json `building.front_row`): a whitelist of the written ones dropped `on_water`, so the boathouse of 21446 E stood on the river
+# bed under the water (FIX.785 slice 2 never reached the game; MAPEDIT.1122, the user 2026-12-01: "Now it's gone again").
+INTERNAL = frozenset(("key", "room", "side", "dir", "look", "into", "space", "by", "lean", "only", "size", "model_file", "footprint",
+                      "unlaid", "by_land"))
+
+
+def written(row):
+    """The record of front row `row` as the SEATS file holds it: every key but INTERNAL, `laid` (whether land was laid) and `why` (the
+    reason it was not). Pure."""
+    entry = {k: v for k, v in row.items() if k not in INTERNAL}
+    entry["laid"] = "footprint" in row
+    if "unlaid" in row:
+        entry["why"] = row["unlaid"]
+    return entry
+
+
 def write(doc, rows):
-    """The fronts into the SEATS document `doc` (in place): `buildings` by "room:side name", and each laid footprint into `laid`."""
+    """The fronts into the SEATS document `doc` (in place): `buildings` by "room:side name" (written()), and each laid footprint into `laid`."""
     names = vocab.names(4)
     out = {}
     for r in rows:
         name = "%s:%s" % (r["room"], names[r["side"]])
-        entry = {k: r[k] for k in ("piece", "along", "slid", "width", "depth", "gap", "model", "gate", "tall", "culture", "state", "fill_most", "cut_most",
-                                   "hand", "set_into", "face", "no_ground", "course", "with", "steps", "inside", "back", "outside")
-                 if k in r}
-        entry["laid"] = "footprint" in r
-        if "unlaid" in r:
-            entry["why"] = r["unlaid"]
+        entry = written(r)
         out[name] = entry
         if r.get("footprint"):
             doc.setdefault("laid", {})[name] = " ".join("%d:%d-%d" % tuple(t) for t in r["footprint"])
@@ -882,14 +1015,21 @@ def hand_ignored(row, hand):
 
 
 def census(rows):
-    """{fronts, laid, unlaid, by_piece, hand, hand_ignored}: the census line."""
+    """{fronts, laid, unlaid, by_piece, hand, hand_ignored, no_ground, moved, leaned, shrunk}: the census line. `moved`: every front no
+    seat held, stood at its doorway at its least share and named with the reason (ADR 0216). `leaned`: the houses stood against
+    their plot's closed flank (lean_of()); `shrunk`: the laid houses the land made smaller than their hand's size (seat()'s SHRINK on a
+    slope: the steep plots the 0.8 houses of FEAT.271's plot step do not fit, the user, 2026-12-02)."""
     by = {}
     for r in rows:
         by[r["piece"]] = by.get(r["piece"], 0) + 1
     return {"fronts": len(rows), "laid": sum(1 for r in rows if r.get("footprint")), "unlaid": sum(1 for r in rows if "unlaid" in r),
             "by_piece": dict(sorted(by.items())), "hand": sum(1 for r in rows if r.get("hand")),
             "hand_ignored": sum(1 for r in rows if hand_ignored(r, r.get("hand"))),
-            "no_ground": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("no_ground"))}
+            "no_ground": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("no_ground")),
+            "moved": sorted("%s:%s (%s)" % (r["room"], r["side"], r["moved"]) for r in rows if r.get("moved")),
+            "leaned": sum(1 for r in rows if r.get("lean")),
+            "shrunk": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("piece") in HOUSES and r.get("footprint")
+                             and "width" in (r.get("hand") or {}) and float(r["width"]) < float(r["hand"]["width"]) - 0.01)}
 
 
 def on_water_words(text):
@@ -920,7 +1060,13 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     from bake import mouth_land as ml
     from bake import entrance_fronts
     numbers = entrance_fronts.numbers()
-    fronts = entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of)    # a house's seat is its model's own fit (113777 N)
+    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of))    # a house's seat is its model's own fit (113777 N)
+    rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
+                for x, y in (ml.middle(plate),)}
+    exits = {(str(e[f]), str(e.get("dir_" + f, "")).lower()) for e in edges for f in ("a", "b") if e.get("exit_" + f) and e.get(f)}
+    for m in fronts:
+        if m["room"] in plates and "c" in plates[m["room"]]:
+            m["lean"] = lean_of(m, plates[m["room"]], rooms_at, exits)       # against its plot's closed flank (along_of())
     mark_on_water(fronts)
     # the ways the game drew a model at by its own pick (EntranceModels): picked and seated here, the one seat rule (B3 step 2b-2)
     mouth_keys = {(m["room"], m["side"]) for m in mouths}

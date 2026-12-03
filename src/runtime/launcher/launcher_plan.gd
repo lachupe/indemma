@@ -25,6 +25,10 @@ extends RefCounted
 # is installed and the delta's host answers "not there") is not installed: the plan is held on the installed release
 # (`older`), and the player plays what is there. A base manifest of kind delta is a problem; a delta of kind base is
 # ignored. Manifests made before the serial count as serial 0.
+#
+# Slice 4: a file listed with zstd `chunks` is fetched as those chunks (Fetch.chunks; the installer unpacks them into
+# the file); its download is the chunks' bytes. A chunk without its name, size, sha256 or unpacked size, or chunks whose
+# unpacked sizes do not add up to the file's, make the entry a problem; chunk names count as flat names too.
 
 const BASE: String = "base"
 const DELTA: String = "delta"
@@ -50,6 +54,17 @@ class Fetch:
 	var running: bool = false
 	## The file is made executable once checked (the engine's files off Windows: the manifest carries no file modes).
 	var executable: bool = false
+	## The file's zstd chunks, fetched one by one and unpacked into it (slice 4); empty: the file is fetched as it is.
+	var chunks: Array[ReleaseManifest.Chunk] = []
+
+	## Bytes this file downloads: its chunks' when it has them.
+	func download_size() -> int:
+		if chunks.is_empty():
+			return bytes
+		var total: int = 0
+		for chunk: ReleaseManifest.Chunk in chunks:
+			total += chunk.bytes
+		return total
 
 
 var fetches: Array[Fetch] = []
@@ -119,11 +134,14 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 		for part: ReleaseManifest.Part in entry.parts:
 			if not safe_path(part.file):
 				unsafe.append(part.file)
-			var flat: String = part.file.get_file()
-			if remote_sums.has(flat) and remote_sums[flat] != part.sha256:
-				plan.problems.append("%s: two files named %s with different sums (sources are flat)" % [entry.name,
-					flat])
-			remote_sums[flat] = part.sha256
+			var flats: Dictionary[String, String] = {part.file.get_file(): part.sha256}
+			for chunk: ReleaseManifest.Chunk in part.chunks:
+				flats[chunk.file] = chunk.sha256
+			for flat: String in flats:
+				if remote_sums.has(flat) and remote_sums[flat] != flats[flat]:
+					plan.problems.append("%s: two files named %s with different sums (sources are flat)" % [
+						entry.name, flat])
+				remote_sums[flat] = flats[flat]
 		if not unsafe.is_empty():
 			plan.problems.append("%s %s: unsafe file paths %s" % [entry.name, entry.version, ", ".join(unsafe)])
 			continue
@@ -148,6 +166,7 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 			fetch.sha256 = part.sha256
 			fetch.running = running
 			fetch.executable = is_engine(entry.name) and not windows
+			fetch.chunks = part.chunks
 			plan.fetches.append(fetch)
 			any = true
 		if any:
@@ -184,6 +203,10 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 	return plan
 
 
+## The most a chunk may unpack to (it is unpacked in memory): 256 MiB; compress.py writes 64 MiB.
+const MAX_CHUNK: int = 1 << 28
+
+
 ## The launcher's own files, which no entry may name (compared lower-case).
 const OWN_FILES: PackedStringArray = ["launcher.cfg", "launcher-settings.cfg", "packs/manifest.json"]
 
@@ -212,12 +235,23 @@ static func is_for(name: String, manifest_platform: String, platform: String) ->
 	return true
 
 
-## Every file of the entry names its size and sha256.
+## Every file of the entry names its size and sha256, and each of its chunks its name, size, sha256 and unpacked size,
+## the unpacked sizes adding up to the file's.
 static func has_sums(entry: ReleaseManifest.Entry) -> bool:
 	if entry.parts.is_empty():
 		return false
 	for part: ReleaseManifest.Part in entry.parts:
 		if part.file.is_empty() or part.bytes < 0 or part.sha256.is_empty():
+			return false
+		if part.chunks.is_empty():
+			continue
+		var unpacked: int = 0
+		for chunk: ReleaseManifest.Chunk in part.chunks:
+			if chunk.file.is_empty() or "/" in chunk.file or "\\" in chunk.file or chunk.bytes < 0 \
+					or chunk.sha256.is_empty() or chunk.raw_bytes < 0 or chunk.raw_bytes > MAX_CHUNK:
+				return false
+			unpacked += chunk.raw_bytes
+		if unpacked != part.bytes:
 			return false
 	return true
 
@@ -232,9 +266,9 @@ static func is_running_program(name: String) -> bool:
 	return is_engine(name) or name == LAUNCHER
 
 
-## Bytes the plan downloads.
+## Bytes the plan downloads (the chunks' bytes for a file fetched as chunks).
 func download_bytes() -> int:
 	var total: int = 0
 	for fetch: Fetch in fetches:
-		total += fetch.bytes
+		total += fetch.download_size()
 	return total

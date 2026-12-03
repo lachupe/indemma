@@ -77,15 +77,15 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Batch 2026-10-31
 
-Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/mapedit_1031_blue_mountains.json. As MAPEDIT.183: one home, hidden from the city. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
+Batch 2026-10-31 (branch mapedit/batch-2026-10-31; proofs and pictures: storage/mapedit-batch/2026-10-31/review.html). Spec: tools/place_by_hand/hand_20261031_blue_mountains.json. As MAPEDIT.183: one home, hidden from the city. Undo: drop the lines tagged with the spec's name (its evidence says so), or the named side line / HS statement. Visual acceptance: pending, the user's look.
 
 Review round 1: as MAPEDIT.183 (one home, the way in a plain doorway).
 
 Triage 2026-11-07 (map-edit coordinator): open work for the map-edit coordinator's batches.
 
-Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): as MAPEDIT.183: one hidden home, the way in only the archway side door, no roofed house in the city. Undo: drop the facing line in mapedit_1031_blue_mountains.json. Visual acceptance: pending.
+Outcome 2026-11-07 (batch e1-blue-mountains, branch mapedit/1107-e1-blue-mountains): as MAPEDIT.183: one hidden home, the way in only the archway side door, no roofed house in the city. Undo: drop the facing line in hand_20261031_blue_mountains.json. Visual acceptance: pending.
 
-Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already merged into one hidden home on main (mapedit_1031_blue_mountains.json); no new edit. Not staged.
+Handoff 2026-11-27 (simple batch worker 1, branch mapedit/simple-1127): already merged into one hidden home on main (hand_20261031_blue_mountains.json); no new edit. Not staged.
 
 Capture rooms: 17262 102653
 
@@ -93,4 +93,4 @@ Capture rooms: 17262 102653
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
-- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: mapedit_1031_blue_mountains.json
+- the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261031_blue_mountains.json

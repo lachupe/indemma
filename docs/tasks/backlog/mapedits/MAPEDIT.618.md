@@ -77,4 +77,4 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 2 Road to Fornost, branch mapedit/batch2-fornost-road)
 
-Gates of a Ruined Castle 116935 is a room of the ruined castle's instance (space:dark-entryway), entered north from the Decaying Drawbridge 116934; the gate fills the cell the room stood in (213,-37), facing the drawbridge, no longer outside the room. Undo: drop the space entry space:dark-entryway from tools/place_by_hand/mapedit_1114_fornost_road.json (spec mapedit-1114-fornost-road) (its front, add and the 116934 north portal) and apply it again. Visual acceptance: pending.
+Gates of a Ruined Castle 116935 is a room of the ruined castle's instance (space:dark-entryway), entered north from the Decaying Drawbridge 116934; the gate fills the cell the room stood in (213,-37), facing the drawbridge, no longer outside the room. Undo: drop the space entry space:dark-entryway from tools/place_by_hand/hand_20261114_fornost_road.json (spec hand-20261114-fornost-road) (its front, add and the 116934 north portal) and apply it again. Visual acceptance: pending.

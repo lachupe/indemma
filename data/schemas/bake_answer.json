@@ -1,6 +1,6 @@
 {
 	"_comment": "The shape of found.json's `bake` section, BakeAnswer.of() (bake/steps/bake_answer.gd); `layers` is added by `found bake-input`. Each record lists its keys; `optional` keys appear only where they apply. Read by tests/bake_answer_smoke.gd (of() emits exactly these keys) and tests/test_bake_spaces.py (every key bake/spaces.py reads is here).",
-	"answer": {"keys": ["schema", "map", "rooms", "held", "spaces", "positions", "rects", "realised", "land_rooms", "levels", "paths"], "optional": ["aloft"], "added": ["layers"]},
+	"answer": {"keys": ["schema", "map", "rooms", "held", "spaces", "positions", "rects", "realised", "land_rooms", "levels", "paths"], "optional": ["aloft", "streets"], "added": ["layers"]},
 	"space": {"keys": ["rule", "family", "origin", "display", "rooms", "footprint", "front", "portals", "floor_by", "front_room"], "optional": ["room_cells", "own_ground"]},
 	"portal": {"keys": ["key", "room", "dir", "to", "front", "look", "display", "icon", "by", "at", "size", "facing", "storey", "cells"], "optional": ["stands"]},
 	"path": {"keys": ["kind", "from", "to", "cells", "river", "steep"]},

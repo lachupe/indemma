@@ -77,4 +77,4 @@ Outcome / batch / undo / visual acceptance: pending.
 
 ## Outcome 2026-11-14 (batch 1 Fornost, branch mapedit/batch1-fornost)
 
-Fixed. The Soldiers Quarters 3864 a normal room at 219,-13 (one cell north with the stair, MAPEDIT.607), south of the Entrance Hall (its way north no longer jumps), east of the Staircase; the Sleeping Room 3865 normal and 1e of it at 220,-13 (MAPEDIT.605). Spec tools/place_by_hand/fornost_mapedit_1114.json. Undo: drop the lines. Visual acceptance: pending (no captures taken; the preview bake checked the hand lines hold).
+Fixed. The Soldiers Quarters 3864 a normal room at 219,-13 (one cell north with the stair, MAPEDIT.607), south of the Entrance Hall (its way north no longer jumps), east of the Staircase; the Sleeping Room 3865 normal and 1e of it at 220,-13 (MAPEDIT.605). Spec tools/place_by_hand/fornost_hand_20261114.json. Undo: drop the lines. Visual acceptance: pending (no captures taken; the preview bake checked the hand lines hold).

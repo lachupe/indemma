@@ -6,6 +6,7 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+covered_by: "FIX.792"
 ---
 
 # FIX.596 — Verifier red: Ground and heights disagree: room_ground() against resolve(), piers off the grid, water floors, road steps, hulls on nan ground, miniatures off the land
@@ -216,3 +217,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit a89afb1e8; main commit ad8a1638a: FIX.596: hand fixes for the
 - the branch field was: fix/596-ground@33afff7f5
+
+## Covered by FIX.792 (2026-12-02)
+
+This defect is one case of root-cause ticket FIX.792, which removes it at its source (one owner per fact, ADR 0212). The work is
+done there, not here. This record stays open as a case FIX.792's proof must cover: when FIX.792 lands, check this record's
+acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)

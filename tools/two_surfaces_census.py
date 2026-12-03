@@ -49,7 +49,7 @@ MIN_POINTS = 4             # fine points (a quarter of 1/16 cell squared... a sl
 MIN_AREA = 0.02            # cells squared two room rectangles must share (flicker_census's frame check)
 LAND_UNDER = 0.3           # TerrainFacts.LAND_UNDER: the world's land lies this far under every plate
 UNDER_ROOM = 0.03          # FrameLand.UNDER_ROOM: a frame's land lies this far under a room's floor
-GRID = 16.0                # Grid.SIZE: units a cell
+from bake.grid import CELL_UNITS as GRID  # noqa: E402  (FIX.800: the one home; Grid.SIZE: units a cell)
 BRIDGE_HALF = 3.5          # bake/surface_recipe.py BRIDGE_HALF: a bridge's plate is a strip as wide as its deck (units)
 PLATE_KINDS = ("built", "floor")
 DECK_KINDS = ("deck", "bridge")
