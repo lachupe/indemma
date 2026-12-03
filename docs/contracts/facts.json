@@ -1491,6 +1491,40 @@
    "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
    "ticket": "FIX.803",
    "state": "settled"
+  },
+  {
+   "id": "prop.on",
+   "sees": "the room's prop a thing stands on (a lantern on the cart, a candle on the table): the host its words name, never hung or set along the walls instead",
+   "stage": "props bake",
+   "owner": "tools/props_bake.py:stand_on",
+   "record": "data/overlays/props.json.gz (a baked prop's `on`)",
+   "readers": [
+    "src/shared/map/overlay_schema.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\\s*[\"']on[\"']\\s*\\]\\s*=[^=]",
+     "paths": [
+      "tools/props*.py",
+      "bake/*.py",
+      "src/runtime/rooms/*.gd",
+      "src/shared/map/*.gd",
+      "src/shared/rooms/*.gd"
+     ],
+     "allow": [
+      "tools/props_bake.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.786 (one writer from the start)"
+    }
+   ],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "tests/props_smoke.gd (every prop with `on` stands within its host's footprint on its top, read from the drawn nodes: FIX.786 step 3)",
+   "ticket": "FIX.786",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

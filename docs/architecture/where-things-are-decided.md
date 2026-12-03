@@ -92,4 +92,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | whether a room is a deck over water and its deck's height (S8) (`room.deck`) | 2 found layer | `src/shared/map/map_presentation.gd:waterfront_deck` | 5 | open (FIX.807) |
 | how tall a tree is drawn, by where it grows: room, wood, side band, lone (S9) (`tree.size`) | game runtime | `planned: one table per growth class beside NatureKit's catalogue` | 7 | open (FIX.810; FIX.798) |
 | what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), and the cut kit that dresses it (`room.masonry`) | overlay resolve | `src/shared/map/masonry_rule.gd:of` | none | settled (FIX.803) |
+| the room's prop a thing stands on (a lantern on the cart, a candle on the table): the host its words name, never hung or set along the walls instead (`prop.on`) | props bake | `tools/props_bake.py:stand_on` | none | open (FIX.786) |
 <!-- end of the facts table -->

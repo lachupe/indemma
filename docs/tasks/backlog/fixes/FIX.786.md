@@ -51,3 +51,21 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: fix/cave-lamp-116785
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Reopened 2026-12-03: the lamp is not drawn where its words put it (UI Fixes)
+
+The user (acceptance 12-02): "I do not see a lamp" (116785). Cause: the room's words, "on the cart, there is a hooded brass lantern";
+the props reading kept `where: "on the cart"` beside the mine cart, and the game never read it: lamp is an arranged kind (rules.json:
+`each` 2 to a walled side) whose piece hangs, so MapProps.arrange() found no arrangement in "on the cart" and hung the lantern 2.7 up
+by the north wall, 0.7 off the shell's wall where it curves into its vault. The 12-02 fix only moved the test's floor. The class: 46 baked
+props (of 30,004 rooms) that their words put on furniture the room holds (candle stands, lamps, notices, pottery on tables, counters,
+shelves), each placed by its kind's own rule instead.
+
+### Slice 1: the bake says what a thing stands on (fix/prop-on-786)
+
+tools/props_bake.py stand_on(): an item whose reading's `where` puts it "on" a thing with a top (registry rows marked `top`: table,
+counter, cart, shelf, ...) that the room holds gets `on: <the host's name>`; the first phrase after "on" names the host; furniture
+stands on the floor; a word two kinds claim (a desk) goes to the kind the registry names so. OverlaySchema accepts `on`. Registry row
+prop.on (open until the game stands it and props_smoke checks the drawn nodes). Tests: StandOn in tests/test_props_bake.py.
+Next (after the coordinator's "hold over"): step 2, MapProps stands an item with `on` on its host's top (a guest wider than the top
+stands beside it); step 3, props_smoke checks the drawn nodes. NEEDS the props bake, then pictures of 116785 and 1012420.
