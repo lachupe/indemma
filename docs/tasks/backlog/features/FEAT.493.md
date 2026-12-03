@@ -101,3 +101,11 @@ helpers alone, then the whole HUD with every window, claude -> classic -> claude
 slice 3): console_panel, discovery_section, door_row, effects_strip (ink() once, no constant), info_bar, stats_bar,
 target_bar (ink() once). Left for slice 3: the 240 reads, vital_bar's trough and quick_strip's cells (recoloured or
 copied boxes, not mechanical), Color(DIM, a) labels in info_bar.
+
+Slice 3a (2026-12-03, branch feat/theme-493-s3a): hover_card, item_tooltip, thing_card, examine_popup read tokens, not
+HudStyle's constants (THEME.md 5.5 slice 3a); no visible change under Claude. HoverCard.add() and ItemTooltip.wrapped()
+take a token name (or a Color) for the words; the card lines carry tokens. examine_popup's labels use tint(); the
+tooltip's rule follows theme_changed; thing_card's marks use `MARK_TOKEN` (&"text_dim", via tint()) in place of
+MARK_COLOUR (thing_card_smoke reads the token's ink). Ratchet `fixed_colour_constant`: 240 before, 180 after, ceiling
+180. None of the four files was in STALE_KNOWN. Left: examine_popup's health trough, `HudStyle.DENSE.darkened(0.3)`
+(a darkened token: no exact token; not mechanical).
