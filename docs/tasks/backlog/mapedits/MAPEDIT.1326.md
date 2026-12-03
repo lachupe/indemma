@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1326"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,8 +9,7 @@ owner: "unassigned"
 request_id: "53b8a620d92dce39c69c9f2ffbc35a38"
 requested_at: "2026-12-01T23:33:20Z"
 landed: "159f2e74f873 2026-12-02"
-stage: "shots"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+superseded_by: "MAPEDIT.1351"
 ---
 
 # MAPEDIT.1326 — Mmmm the small houses do not cover the sides as good as we need it. Add fences or somethng? N and W 
@@ -125,3 +124,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Root cause (2026-12-02)
 
 Covered by FIX.793 (one owner per stretch; T4 "a hold names its taker"): the side is held by a miniature, house model, gem or instance icon that does not span it, and nothing closes the rest. Fix it there, not per room; close this map edit when that ticket's verification on this room passes. Filed 2026-12-02 from the root-cause folder (storage/rootcause-2026-12-02, the doors analyst's REQ list).
+
+## Superseded 2026-12-03 by MAPEDIT.1351
+
+A fresh request on the same room (MAPEDIT.1351, 2026-12-03) carries its ask; the page shows the new one only (FIX.791 step 6).
