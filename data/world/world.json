@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "c7ff2dbf987cafada34b001b54a9ce22de72c8ba9e95475d27255a3de2c2d2ae",
-		"bytes": 52447551
+		"sha256": "441a2ff5a977fc5ccc0f0562d19112e20bce8de54ee3046fa28bdce1159c6a3e",
+		"bytes": 52447566
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.7,
+			"seconds": 13.6,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7470,8 +7470,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "601fd9fa5d57ce9d2ae1d43a13fa5099e56d2d3947ac08af85a2ed5d30c46e23",
-				"bytes": 2740528
+				"sha256": "e388e4e166a1882ebf609933517362c490550073057044049200e3a9da9b6175",
+				"bytes": 2740518
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7479,12 +7479,12 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "5f6a399448096d7a7caa400e5fe555574cb7155fb74bbfcda96995f53885fae4",
-				"bytes": 4271355
+				"sha256": "839aa2eff5da8b357baab41d113c8f80e3910b4302ca9a81acca2d158fb0a71d",
+				"bytes": 4271349
 			},
 			"stats": {
 				"plate_affinity": 0.222,
-				"plate_edges": 356745,
+				"plate_edges": 356744,
 				"path_affinity": 0.679,
 				"path_edges": 420668
 			}
@@ -7494,36 +7494,36 @@
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
 			"reaches": 3172,
-			"runs_count": 13774,
+			"runs_count": 13773,
 			"steps": 1098
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
 			"context": 0.7,
-			"plates": 1.5,
+			"plates": 1.6,
 			"features": 0.0,
-			"corridors": 1.4,
-			"cuts: side cuts": 0.8,
+			"corridors": 1.6,
+			"cuts: side cuts": 0.9,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.3,
-			"cuts": 2.5,
+			"cuts: lip_cuts": 1.4,
+			"cuts": 2.7,
 			"tile_index": 0.1,
 			"keep_tiles": 0.0,
-			"solve": 19.5,
-			"borders": 8.3,
-			"rivers": 2.4,
-			"water": 11.4,
-			"crags, unblade": 14.1,
-			"blades": 15.4,
+			"solve": 21.4,
+			"borders": 10.0,
+			"rivers": 2.8,
+			"water": 15.3,
+			"crags, unblade": 35.6,
+			"blades": 36.9,
 			"notch": 0.0,
 			"outputs": 0.6,
-			"paint": 0.7,
-			"total": 68.6,
+			"paint": 0.8,
+			"total": 98.6,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 227.0,
+			"tile_seconds_sum": 244.9,
 			"cg_iterations_mean": 511.8,
 			"cg_residual_max": 3.7508804647736462e-06
 		},
@@ -7538,8 +7538,8 @@
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35245,
-			"points": 146412,
+			"runs_count": 35243,
+			"points": 146405,
 			"falls": 128,
 			"codec": "deflate",
 			"readers": [
@@ -14782,7 +14782,7 @@
 				"storeys": 104,
 				"storeys_dropped": 11,
 				"statements": 192,
-				"statements_held": 190,
+				"statements_held": 191,
 				"clues": 4,
 				"elevation_unpaired": 2,
 				"elevation_zero": 1,
