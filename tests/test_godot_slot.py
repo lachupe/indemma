@@ -39,6 +39,7 @@ class GodotSlot(unittest.TestCase):
             if name.startswith(("GODOT_SLOT", "MUME_MACHINE", "STAGGER", "GODOT_BIN", "PLAYER_", "WORK_")) or name in ("NICE", "PRESSURE_MAX"):
                 del self.env[name]
         # FIX.827: no slice, no player and a calm machine, unless a test says otherwise.
+        (self.root / "cgroup").write_text("0::/user.slice/a-test.scope\n")   # outside the work slice (a gate runs in it)
         self.pressure = self.root / "pressure"
         self.pressure.write_text("some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n")
         self.conf = self.root / "machine.conf"
@@ -47,7 +48,7 @@ class GodotSlot(unittest.TestCase):
             PATH=f"{self.bin}:{self.env['PATH']}", GODOT_SLOT_DIR=str(self.slots), MUME_MACHINE_CONF=str(self.conf),
             GODOT_SLOT_THERMAL_DIR=str(self.thermal), GODOT_SLOT_LOAD="100000", GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0",
             STAGGER="0", GODOT_SLOT_POLL="0.1", GODOT_SLOT_WAIT="30", WORK_SLICE="0", GODOT_SLOT_PLAYER="0",
-            GODOT_SLOT_PRESSURE=str(self.pressure))
+            GODOT_SLOT_PRESSURE=str(self.pressure), GODOT_SLOT_CGROUP=str(self.root / "cgroup"))
 
     def tearDown(self):
         for process in self.started:

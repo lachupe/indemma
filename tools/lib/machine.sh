@@ -172,7 +172,7 @@ work_wrap=()
 work_slice_prepare() {
   work_wrap=()
   machine_resolve WORK_SLICE; [[ "$machine_value" == 1 ]] || return 0
-  grep -q "/$work_slice_name/" /proc/self/cgroup 2>/dev/null && return 0
+  grep -q "/$work_slice_name/" "${GODOT_SLOT_CGROUP:-/proc/self/cgroup}" 2>/dev/null && return 0
   local total reserve cpu io high
   total="$(awk '/^MemTotal:/ { print $2 }' "${GODOT_SLOT_MEMINFO:-/proc/meminfo}" 2>/dev/null)"
   machine_resolve PLAYER_RESERVE_GB; reserve="$machine_value"
