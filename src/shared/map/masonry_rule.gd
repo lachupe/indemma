@@ -31,7 +31,8 @@ extends RefCounted
 ## verdict is laid, `laid_materials` after it; `rock_or_region` whether the room is under rock or its region states a masonry;
 ## `verdict` ComplexRule.verdict() ({} outside a complex) and `complex` the complex's culture; `area_culture` the room's area's people;
 ## `in_rock` whether the room is a tunnel or a cavern (CaveRule.applies_to(): its walls are the rock round it, cut_in_rock()) of no complex and no
-## region that states a masonry (Moria's: worked, dwarven): a place that states its own walls keeps them, a reading's hewn rock does not outrank it (decided by Fable, 2026-12-03, call B 1: a rule, not a
+## region that states a masonry (Moria's: worked, dwarven): a place that states its own walls keeps them, a reading's hewn rock does not outrank it
+## (decided by Fable, 2026-12-03, call B 1: a rule, not a
 ## Moria exception; Moria keeps the dwarven kit until the user answers).
 static func of(merged: String, room_stated: String, room_materials: Variant, materials: Variant, laid_materials: Variant,
 		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, area_culture: String,
