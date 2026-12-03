@@ -157,6 +157,11 @@ func _init() -> void:
 	page.add_child(head_actions)
 	freshness_line.name = "Freshness"
 	freshness_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# Trimmed to the room the head has, the whole line its tooltip: a long list of parts out of date never widens the sheet.
+	freshness_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	freshness_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	freshness_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	freshness_line.mouse_filter = Control.MOUSE_FILTER_STOP
 	freshness_line.visible = false
 	head_actions.add_child(freshness_line)
 	# One quiet `info` asks for the whole sheet; the window asks once by itself as it opens.
@@ -165,7 +170,12 @@ func _init() -> void:
 	# Everything under the head scrolls where the sheet's region is shorter than it (guide 8.3).
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
-	page.add_child(HudStyle.scroll_body(column))
+	var body: ScrollContainer = HudStyle.scroll_body(column)
+	# The sheet's width is its size class's (fit_width()), never its data's (the 2026-12-03 verdict: 930 empty, 1190
+	# filled, and the purse cut by the scroll bar): the body does not pass its content's width up, and the content is
+	# laid out in the width there is, the long values wrapping.
+	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	page.add_child(body)
 	column.add_child(build_lead())
 	columns.name = "Columns"
 	columns.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
@@ -713,6 +723,7 @@ func stale_parts() -> PackedStringArray:
 func say_freshness() -> void:
 	var old: PackedStringArray = stale_parts()
 	freshness_line.text = ("Out of date: %s" % ", ".join(old)) if not old.is_empty() else ""
+	freshness_line.tooltip_text = freshness_line.text
 	freshness_line.visible = not old.is_empty()
 
 func set_part(id: String, lines: PackedStringArray, freshness: String) -> void:

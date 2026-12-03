@@ -54,6 +54,14 @@ func run() -> void:
 	var page := Label.new()
 	page.name = "GraphicsPage"
 	window.add_page(SettingsWindow.GRAPHICS, page)
+	# A page of settings rows of its own (as the Log and Transcript page is), for the one control column across pages.
+	var log_page := VBoxContainer.new()
+	log_page.name = "LogPage"
+	log_page.add_to_group(SettingsWindow.ROWS_PAGE)
+	var log_picker := OptionButton.new()
+	log_picker.add_item("Short")
+	log_page.add_child(SettingsWindow.row("Log length", log_picker, "A note"))
+	window.add_page(SettingsWindow.LOG, log_page)
 	root.add_child(window)
 	await process_frame
 
@@ -111,6 +119,23 @@ func run() -> void:
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	check(page_scroll.scroll_vertical == kept, "the page kept its place: %d, was %d" % [page_scroll.scroll_vertical, kept])
+	# At 1280 wide the region beside the room panel is about 750: the rail stands there, every category in sight.
+	region_now[0] = Rect2(528, 40, 750, 900)
+	window.place()
+	await process_frame
+	check(window.rail.visible and not window.selector.visible, "a 1280-wide screen's region shows the category rail")
+	# The rule: every page's control column stands at one x (pages with keys, pages without, a page of its own rows).
+	var cell_x: Dictionary[String, float] = {}
+	for shown: Array in [[SettingsWindow.INTERFACE, &"view.walls"], [SettingsWindow.DATA, &"data.shown.Off"], [SettingsWindow.LOG, &""]]:
+		window.show_category(shown[0])
+		await process_frame
+		await process_frame
+		var control: Control = window.controls.get(shown[1]) if shown[1] != &"" else log_picker
+		var at_row: SettingsWindow.Row = SettingsWindow.row_of(control)
+		cell_x[shown[0]] = at_row.cell.global_position.x + at_row.cell.size.x if at_row != null else -1.0
+	check(cell_x.values().all(func(x: float) -> bool: return x > 0.0 and absf(x - float(cell_x.values()[0])) < 1.0),
+		"the control column ends at one x on every page: %s" % cell_x)
+	window.show_category(SettingsWindow.INTERFACE)
 	region_now[0] = area
 	window.place()
 	await process_frame

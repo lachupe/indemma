@@ -63,6 +63,11 @@ const DURATIONS_KEPT: int = 6
 ## struck through; off dimmed; a trouble ringed; a count (wounds) at its lower right.
 class Mark extends Control:
 	const ICON: float = 18.0
+	## How far the rings reach past the picture's box (the countdown ring at +3 and its stroke): the word keeps one
+	## step of the spacing scale (HudStyle.GAP_ROW) clear of them, never touching a ring (the 2026-12-03 verdict).
+	const RING_OUT: float = 4.0
+	## Between the rings and the word.
+	const WORD_GAP: float = RING_OUT + HudStyle.GAP_ROW
 	var picture: Texture2D = null
 	var letters: String = ""
 	var word: String = ""
@@ -129,17 +134,20 @@ class Mark extends Control:
 		if waiting:
 			for step: int in range(3):
 				draw_rect(Rect2(at.position.x + 3.0 + step * 5.0, at.end.y + 1.0, 2.0, 1.5), ink)
-		if count > 1:
+		# The count's badge where no word says it ("Wounds 2" does), inside the cell: its foot never below the cell's.
+		if count > 1 and word.is_empty():
 			var digits: String = str(count)
 			var tiny: int = maxi(font_size - 4, 7)
-			var corner: Vector2 = at.end + Vector2(1.0, 1.0) - font.get_string_size(digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny)
-			draw_string_outline(font, Vector2(corner.x, at.end.y + 1.0), digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny, 3, Color(HudStyle.ink(self, &"shadow"), 0.8))
-			draw_string(font, Vector2(corner.x, at.end.y + 1.0), digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny, ink)
+			var wide_digits: float = font.get_string_size(digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny).x
+			var foot: Vector2 = Vector2(minf(at.end.x + 1.0 - wide_digits, size.x - wide_digits - 1.0),
+				minf(at.end.y + 1.0, size.y - font.get_descent(tiny) - 1.0))
+			draw_string_outline(font, foot, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny, 3, Color(HudStyle.ink(self, &"shadow"), 0.8))
+			draw_string(font, foot, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny, ink)
 		if not word.is_empty():
 			var baseline: float = (size.y - font.get_height(font_size)) * 0.5 + font.get_ascent(font_size)
-			var word_x: float = at.end.x + HudStyle.STATUS_PAD
+			var word_x: float = at.end.x + WORD_GAP
 			if mirrored:
-				word_x = at.position.x - HudStyle.STATUS_PAD - font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+				word_x = at.position.x - WORD_GAP - font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			draw_string(font, Vector2(word_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
 
 	## How wide a cell with this word is: the picture alone, or the picture and the word after it.
@@ -148,7 +156,7 @@ class Mark extends Control:
 			return HudStyle.HIT
 		var font: Font = button.get_theme_font("font")
 		var font_size: int = button.get_theme_font_size("font_size")
-		return ceilf(HudStyle.STATUS_PAD * 3.0 + ICON + font.get_string_size(word_of, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		return ceilf(HudStyle.STATUS_PAD * 2.0 + WORD_GAP + ICON + font.get_string_size(word_of, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 
 	## A drawn mark's letters for a word: the initials of two words ("No quit": "NQ"), else its first two letters.
 	static func letters_of(word_of: String) -> String:

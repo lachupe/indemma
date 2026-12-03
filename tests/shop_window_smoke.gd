@@ -152,6 +152,7 @@ func run() -> void:
 	build()
 	await settle(2)
 	check_statics()
+	check_bare_show()
 	check_rows()
 	check_purse()
 	check_buy_and_show()
@@ -230,6 +231,22 @@ func check_statics() -> void:
 	check(TradeWindows.trade_of(["SHOP", "ARMOUR_SHOP"]) == "armour" and TradeWindows.trade_of(["PET_SHOP"]) == "pet"
 		and TradeWindows.trade_of(["SHOP"]) == "" and TradeWindows.trade_of([]) == "", "the trade comes from the room's flags")
 
+# -- Shown with nothing known ---------------------------------------------------------------------
+
+## The rule (the 2026-12-03 picture verdict): however the shop is shown, with no keeper, list or purse known, it has its
+## head (a title, the purse's slot), its foot (Buy in its place) and one line in the stock's place, never a bare frame.
+func check_bare_show() -> void:
+	feature.close_all()
+	shop.show()
+	check(not shop.title.text.is_empty() and shop.title.is_visible_in_tree(), "a shown shop has a title: '%s'" % shop.title.text)
+	check(shop.purse_money.get_parent() == shop.head_row and shop.purse_money.is_visible_in_tree()
+		and shop.purse_money.get_child_count() > 0, "and its purse's slot in the head, a dash while unknown")
+	check(shop.foot != null and shop.foot.is_visible_in_tree() and shop.buy_button.is_visible_in_tree()
+		and shop.count.is_visible_in_tree(), "and its foot with the count and Buy")
+	check(shop.empty_line.is_visible_in_tree() and not shop.empty_line.text.is_empty() and not shop.stock.visible,
+		"and a line in the stock's place: '%s'" % shop.empty_line.text)
+	shop.hide()
+
 # -- The rows -------------------------------------------------------------------------------------
 
 func check_rows() -> void:
@@ -238,8 +255,8 @@ func check_rows() -> void:
 	feature.open_shop("Angdil")
 	check(shop.visible and shop.title.text == "Angdil" and shop.tab == "sale", "the window is the keeper's, on For sale")
 	check(requests(before) == [{"action": "shop.list"}], "opening asks for the plain list and nothing else: %s" % str(requests(before)))
-	check(drawn().is_empty() and shop.long_note.visible and shop.long_note.text == "Asking the keeper…",
-		"until it comes the stock says nothing is listed yet")
+	check(drawn().is_empty() and not shop.stock.visible and shop.empty_line.visible and shop.empty_line.text == "Asking the keeper…",
+		"until it comes one line stands in the stock's place: %s" % shop.empty_line.text)
 	check(shop.buy_button.disabled and shop.show_button.disabled, "with nothing chosen Buy and Show are off")
 	check(shop.stock.columns == ShopWindowScript.STOCK_COLUMNS and shop.stock.get_column_title(0) == "No."
 		and [shop.stock.get_column_title(5), shop.stock.get_column_title(6), shop.stock.get_column_title(7)] == ["", "", "Price"],
@@ -277,8 +294,8 @@ func check_rows() -> void:
 	check(numbers == ["470", "513", "", "636"], "and no row stands twice after a refresh: %s" % str(numbers))
 	# An answer with nothing in it, and one MUME cut short.
 	list([])
-	check(drawn().is_empty() and not (shop.long_note.visible and shop.long_note.text == "Asking the keeper…"),
-		"an empty answer draws no row, and is not `nothing listed yet`")
+	check(drawn().is_empty() and shop.empty_line.visible and shop.empty_line.text == "The keeper has nothing for sale",
+		"an empty answer draws no row and says so, not `asking`: %s" % shop.empty_line.text)
 	check(shop.buy_button.disabled, "nor anything to buy")
 	list(HELMS, "", {"paged": true, "complete": false})
 	check(shop.long_note.visible and shop.long_note.text.contains("narrow it with a chip"), "a list MUME cut short says so: %s" % shop.long_note.text)
@@ -816,14 +833,16 @@ func check_replies() -> void:
 	trade.unsupported.clear()
 	# MMapper stops trading: the buttons go; a hidden window hears no deal.
 	feed("MMapper.Session.State", {"role": "driving", "trade": 0})
-	check(not shop.buy_button.visible and not shop.count.visible and not shop.sell_ticked.visible and not (shop._chip_buttons[0] as Button).visible
-		and not shop.ask_button.visible, "when MMapper does not trade the asking controls are hidden")
+	shop.show_tab("sale")
+	check(shop.buy_button.visible and shop.buy_button.disabled and shop.buy_button.tooltip_text == shop.NO_TRADE
+		and (shop._chip_buttons[0] as Button).visible and (shop._chip_buttons[0] as Button).disabled,
+		"when MMapper does not trade the asking controls keep their place, off, the reason their tooltip")
 	var before: int = mark()
 	shop.choose(636)
 	check(shop.buy_chosen() == "" and requests(before).is_empty() and shop.buy_receipt.text.contains("does not trade"), "and a Buy asks nothing, the reason beside Buy: %s" % shop.buy_receipt.text)
 	feed("MMapper.Session.State", {"role": "driving", "trade": 1})
 	shop.show_tab("sale")
-	check(shop.buy_button.visible and (shop._chip_buttons[0] as Button).visible, "and back")
+	check(shop.buy_button.visible and not (shop._chip_buttons[0] as Button).disabled and shop.buy_button.tooltip_text.is_empty(), "and back")
 	feature.close_all()
 	feed("MMapper.Shop.Deal", {"kind": "refused", "keeper": "Angdil", "said": "Said to a closed window."})
 	check(not shop.words.text.contains("closed window"), "a window not open takes no deal's words")
@@ -879,7 +898,7 @@ func check_leaving() -> void:
 	feed("MMapper.Map.Position", {"serverId": 101})
 	check(not shop.visible, "leaving the room closes the shop")
 	feature.open_shop("Angdil")
-	check(drawn().is_empty() and shop.chosen.is_empty() and trade.lists.is_empty() and shop.long_note.text == "Asking the keeper…",
+	check(drawn().is_empty() and shop.chosen.is_empty() and trade.lists.is_empty() and shop.empty_line.text == "Asking the keeper…",
 		"the same name in another room is another shop")
 	finish()
 	# The link going away: everything closes and is forgotten.
