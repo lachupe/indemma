@@ -123,7 +123,8 @@ var _head: HBoxContainer
 func _init() -> void:
 	name = "GraphicsDialog"
 	visible = false
-	WindowPlace.fit(self, &"list")
+	# The List class's width (guide 8.2) on its own; as the Settings window's page (embed()) the page's width.
+	custom_minimum_size.x = WindowPlace.class_width(&"list", Vector2.ZERO)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
@@ -224,7 +225,6 @@ func embed(closing: Callable) -> void:
 		(body as ScrollContainer).vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		body.remove_from_group(HudStyle.SCROLL_BODY_GROUP)
 	custom_minimum_size.x = 0.0
-	remove_meta(WindowPlace.SIZE_CLASS)
 	add_to_group(SettingsWindow.ROWS_PAGE)
 
 ## The Developer menu on or off: the notes are written again.

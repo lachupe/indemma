@@ -63,7 +63,8 @@ var preview := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 func _init() -> void:
 	name = "LogRuleEditor"
 	visible = false
-	WindowPlace.fit(self, &"compact")
+	# The Compact class's width (guide 8.2), without WindowPlace.fit()'s two sizes: an editor of one line has one size.
+	custom_minimum_size.x = WindowPlace.class_width(&"compact", Vector2.ZERO)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP)
