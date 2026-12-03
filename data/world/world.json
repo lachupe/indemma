@@ -15,7 +15,7 @@
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
 			"layout_inputs": "a49963f5f2df",
-			"placements": "9b3db26ecd9b",
+			"placements": "81511c0a1eff",
 			"rule_inputs": "801015515e5a",
 			"bake": "a49963f5f2df"
 		}
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.875,
 		"max": 312.75,
-		"sha256": "4b0963dae7ffd69574bea31672e485b042d1ff8117c70ae1e33e1e671d739c81",
-		"bytes": 52447513
+		"sha256": "97f078bd4ac96fba3cf449f869efa17241ee52f0b788fc04c0ba6b18c18a334c",
+		"bytes": 52447539
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7397,7 +7397,7 @@
 		"held": {
 			"doors": 508,
 			"held": 438,
-			"points_moved": 6439,
+			"points_moved": 6453,
 			"most": 43.88
 		}
 	},
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.1,
+			"seconds": 9.5,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7500,30 +7500,30 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"context": 0.7,
+			"context": 1.1,
 			"plates": 1.4,
 			"features": 0.0,
-			"corridors": 1.0,
-			"cuts: side cuts": 1.0,
+			"corridors": 1.5,
+			"cuts: side cuts": 0.9,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.2,
-			"cuts": 2.5,
+			"cuts: lip_cuts": 1.5,
+			"cuts": 2.8,
 			"tile_index": 0.1,
 			"keep_tiles": 0.0,
-			"solve": 19.0,
-			"borders": 8.1,
-			"rivers": 2.4,
-			"water": 11.2,
-			"crags, unblade": 11.9,
-			"blades": 12.7,
-			"notch": 0.0,
-			"outputs": 0.6,
-			"paint": 0.6,
-			"total": 64.5,
+			"solve": 20.1,
+			"borders": 13.2,
+			"rivers": 4.0,
+			"water": 16.4,
+			"crags, unblade": 14.3,
+			"blades": 16.2,
+			"notch": 0.1,
+			"outputs": 0.7,
+			"paint": 0.9,
+			"total": 82.6,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 221.6,
+			"tile_seconds_sum": 231.1,
 			"cg_iterations_mean": 511.9,
 			"cg_residual_max": 3.5717138852795877e-06
 		},
@@ -7539,7 +7539,7 @@
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 35246,
-			"points": 146445,
+			"points": 146446,
 			"falls": 128,
 			"codec": "deflate",
 			"readers": [

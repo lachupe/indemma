@@ -3136,7 +3136,7 @@
 			"depth": 2.1,
 			"slid": -2.0,
 			"fill_most": 3.1,
-			"cut_most": 0.2,
+			"cut_most": 0.0,
 			"culture": "",
 			"state": "",
 			"laid": true
@@ -7048,7 +7048,7 @@
 			"width": 6.0,
 			"depth": 6.0,
 			"fill_most": 0.0,
-			"cut_most": 4.14,
+			"cut_most": 4.05,
 			"culture": "mannish",
 			"state": "",
 			"laid": true
