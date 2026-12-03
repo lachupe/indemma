@@ -495,10 +495,13 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 			stated, str((room_patch as Dictionary).get("culture", "")) if room_patch is Dictionary else "")
 		ComplexRule.lay(result, complex, found)
 		natural_room = str(found["wears"]) == ComplexRule.NATURAL
+	# Its place states its walls: a complex, or a region's masonry (Moria's worked dwarven halls; MasonryRule.in_rock()).
+	var region_states: bool = region_patch is Dictionary and (region_patch as Dictionary).has("masonry")
 	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
 		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, result.get("materials"), description,
-		CaveRule.applies_to(terrain) or (region_patch is Dictionary and (region_patch as Dictionary).has("masonry")), found, complex,
-		of_area, str(result.get("culture", "")))
+		CaveRule.applies_to(terrain) or region_states, found, complex, of_area, str(result.get("culture", "")),
+		MasonryRule.in_rock(terrain, not complex.is_empty() or region_states,
+			str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else ""))
 	if str(masonry["masonry"]).is_empty():
 		result.erase("masonry")
 	else:

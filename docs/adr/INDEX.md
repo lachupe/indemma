@@ -198,6 +198,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Models, houses and kits
 
+- [0229 — In a place that states its walls, a hall keeps the kit and a passage or mine is cut rock](0229-in-a-place-that-states-its-walls-a-hall-keeps-the-kit-and-a-passage-or.md) · accepted · kits, walls, caves
 - [0007 — The Mannish wall kit is wired to Bree only](0007-mannish-kit-bree-only.md) · superseded by 0056 · kits, culture, walls
 - [0024 — Raw model sources, rejects and big files live in keep/, never in the store](0024-raw-sources-in-keep.md) · accepted · models, store, assets
 - [0151 — A model named by hand for a room is drawn as told; the land is shaped to fit it](0151-a-hand-model-row-is-authoritative.md) · accepted · models, placement, land, bake
@@ -282,7 +283,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
 - **canyons**: 0054, 0168
-- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218
+- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
@@ -316,7 +317,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
-- **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218
+- **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200
@@ -372,6 +373,6 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
-- **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0234
+- **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
 - **water**: 0033, 0050, 0099, 0108, 0171
 - **ways**: 0185

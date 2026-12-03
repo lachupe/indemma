@@ -313,7 +313,8 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		finds[today[str(id)]] = stored_space(rules.entries[id], today)
 	# Steps 2 and 3: the facts and the sky.
 	var facts_started: int = Time.get_ticks_msec()
-	var facts: Dictionary = {"sky": skies(), "ways": way_kinds(), "maze": maze_rooms(), "aloft": aloft_rooms()}
+	var facts: Dictionary = {"sky": skies(), "masonry": masonries(), "ways": way_kinds(), "maze": maze_rooms(), "aloft": aloft_rooms(),
+		"chamber": chambers()}
 	var facts_ms: int = Time.get_ticks_msec() - facts_started
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
@@ -405,9 +406,9 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	if AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n") != OK:
 		return refusal("Could not write " + record_path())
 	var lines: PackedStringArray = []
-	lines.append("found run: %d rooms, %d spaces found (%s), %d skies kept (%s), %d ways, %d maze rooms, %d rooms aloft" % [
+	lines.append("found run: %d rooms, %d spaces found (%s), %d skies kept (%s), %d drawn by the cave shell, %d ways, %d maze rooms, %d rooms aloft" % [
 		catalogue.rooms.size(), (next["spaces"] as Dictionary).size(), counts_text(census.get("rules", {})),
-		(facts["sky"] as Dictionary).size(), counts_text(census.get("skies", {})), (facts["ways"] as Dictionary).size(),
+		(facts["sky"] as Dictionary).size(), counts_text(census.get("skies", {})), (facts["masonry"] as Dictionary).size(), (facts["ways"] as Dictionary).size(),
 		(facts["maze"] as Array).size(), (facts["aloft"] as Array).size()])
 	lines.append("found run: ids %s against %s%s" % [counts_text(census.get("ids", {})), found_path,
 		" (none stored: a migration, every id today's)" if first else ""])
@@ -556,6 +557,62 @@ func skies() -> Dictionary:
 		var said: String = reader.sky_name(id)
 		if not said.is_empty() and said != SkyRule.terrain_sky(catalogue.field(id, "terrain", "")):
 			result[key(id)] = said
+	return result
+
+## Step 2 (FIX.816): who draws each room the cave shell draws, and in what form, by room key: MasonryRule's answer (of(), as the room
+## resolves) with its drawer (MasonryRule.drawer(): the room's terrain, words, sky and wall kit), {"drawer": "shell", "masonry", "hewn",
+## "cut_kit", "finish"}. A room it does not list is drawn by its builder. The shell and the frame's land read it (bake/masonry.py).
+var debug_ids: Array = []
+func masonries() -> Dictionary:
+	var reader := SpaceRules.new(catalogue, overlay)
+	reader.index_map()
+	reader.sky_rule().reads_water = true
+	var result: Dictionary = {}
+	for id: String in catalogue.rooms:
+		var resolved: Dictionary = overlay.resolve(catalogue, id)
+		# The kit as its walls wear it (KitFace.room_kit(): under a roof, a built room with no kit of its own in its people's indoor kit), the
+		# kit the side bake lays and the shell read before FIX.816.
+		var terrain: String = catalogue.field(id, "terrain", "")
+		# Its family as most of its sides take it (KitFace.of(): the rock's where the room or a room across lies in the rock,
+		# MapPresentation.cave_masonry()); "" where most sides have none.
+		var votes: Dictionary = {}
+		for side: int in Grid.SIDES.size():
+			var said: String = MapPresentation.cave_masonry(catalogue, overlay, id, side)
+			votes[said] = int(votes.get(said, 0)) + 1
+		var family: String = ""
+		for said: String in votes:
+			if int(votes[said]) > int(votes.get(family, 0)):
+				family = said
+		if family.is_empty():
+			family = str(resolved.get("masonry", CaveRule.default_family(terrain)))
+		# A kit from its sides only for a room with materials or built terrain of its own (decided by Fable, 2026-12-03, call B 3): a room of
+		# water or rock with no materials (11799 A Dark Underwater Cave) takes no people's indoor kit from the rooms beside it.
+		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.applies_to(terrain)):
+			family = "natural" if family == "worked" else family
+		var kit: String = str(KitFace.room_kit(catalogue, overlay, id, resolved, family)["kit"])
+		var answer: Dictionary = {"masonry": str(resolved.get("masonry", "")), "hewn": bool(resolved.get("hewn", false))}
+		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, str(catalogue.rooms[id].get("name", "")),
+			catalogue.field(id, "description", ""), reader.sky_name(id) == SkyRule.UNDERGROUND, kit, family)
+		if debug_ids.has(id):
+			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s sky=%s -> %s" % [id, catalogue.rooms[id].get("name", ""),
+				terrain, resolved.get("masonry", "-"), resolved.get("hewn", false), resolved.get("wall_kit", "-"), family, kit, reader.sky_name(id), drawn])
+		if str(drawn["drawer"]) == MasonryRule.SHELL:
+			answer.merge(drawn, true)	# the owner's answer as it gives it: who draws the room and its finish (MasonryRule.drawer())
+			answer["cut_kit"] = kit if bool(answer["hewn"]) else ""
+			result[key(id)] = answer
+	return result
+
+## Step 2: the rooms the cave shell hollows as chambers, not passages (MasonryRule.chamber(): a cavern or a chamber by its name, never a
+## passage by its name), of the terrains it may hollow (under the rock, or water), by room key: the shell reads it (bake/masonry.py
+## chambers(); FIX.816 step 3, its own WORD_CHAMBER and WORD_PASSAGE deleted).
+func chambers() -> Array:
+	var result: Array = []
+	for id: String in catalogue.rooms:
+		var terrain: String = catalogue.field(id, "terrain", "")
+		if (MasonryRule.cave_terrain(terrain) or MasonryRule.wet(terrain)) \
+				and MasonryRule.chamber(str(catalogue.rooms[id].get("name", "")), terrain):
+			result.append(key(id))
+	result.sort()
 	return result
 
 ## Step 2: what each way up or down is, by its words, door, flags and terrain (L-16's kind; never the hand's, which

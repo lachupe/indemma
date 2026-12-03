@@ -154,7 +154,10 @@ def frame_prep(frame, edges, map_path):
     for r in place.rooms.values():
         r.tint = tone.tint_of(r, rock)       # before the pickle: every task reads the rooms as tinted here
     loaded = pickle.dumps(place)
-    info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell)}
+    # the form the shell drew each of its rooms in (natural, rough, finished): the drawn check of room.masonry reads it back against the
+    # owner's record (FIX.816, tests/test_masonry_drawn.py)
+    info = {"rock": rock, "rooms": sorted(r.id for r in place.rooms.values() if r.shell),
+            "forms": {r.id: r.owner for r in place.rooms.values() if r.shell}}
     doors = copy.deepcopy(place.doors)
     spots = []
     for storey in place.storeys():
