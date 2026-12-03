@@ -40,12 +40,19 @@ const SEEDS: int = 8
 const ROUND: float = 0.9
 const WOBBLE: float = 0.22
 const GRAIN: float = 0.9
+## A finer wander over it, so that no stretch of a long side runs straight (the user: no straight lines in nature).
+const FINE_WOBBLE: float = 0.16
+const FINE_GRAIN: float = 0.25
+## The rounding is held to this many times RoomWays.OPENING_MARGIN, so that the rounded box still holds the cut's corners.
+const ROUND_MOST: float = 2.4
 ## Points round a ring.
-const RING: int = 32
+const RING: int = 64
 ## The ring's point straight behind the opening (+z, a quarter round from +x).
-const BEHIND: int = 8
+const BEHIND: int = 16
 ## How far the ring keeps outside the floor's cut (RoomLayout.hole_rect()) at the least, so the lip covers every straight edge of it.
 const CLEAR: float = 0.12
+## How far the ring's box stands out past the cut: CLEAR and the most the ring wanders in.
+const GROW: float = CLEAR + WOBBLE + FINE_WOBBLE
 ## How far over the floor the lip lies at its outer edge and at the cut.
 const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
@@ -53,7 +60,7 @@ const LIP_IN: float = 0.01
 const LIP_DEPTH: float = 0.4
 ## How far past the record's opening (the cut and RoomWays.OPENING_MARGIN) a way's end reaches at most: the ring's wobble and the
 ## stones on it (tests/stairs_smoke.gd holds the drawn way to it).
-const REACH: float = WOBBLE + 0.4
+const REACH: float = GROW - RoomWays.OPENING_MARGIN + WOBBLE + FINE_WOBBLE + 0.4
 ## Stones on the rim: how many, and the gap toward the side one walks in from (radians either side of it).
 const STONES_LEAST: int = 5
 const STONES_MOST: int = 9
@@ -130,16 +137,18 @@ static func field(p: Vector2, box: Rect2, variant: int) -> float:
 	var c: Vector2 = box.get_center()
 	var hx: float = box.size.x / 2.0
 	var hy: float = box.size.y / 2.0
-	var corner: float = minf(minf(hx, hy) * ROUND, minf(hx, hy))
+	var corner: float = minf(minf(hx, hy) * ROUND, RoomWays.OPENING_MARGIN * ROUND_MOST)
 	var q := Vector2(absf(p.x - c.x) - (hx - corner), absf(p.y - c.y) - (hy - corner))
 	var d: float = Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - corner
 	var shift := Vector2(variant * 7.31, variant * 3.17)
-	return d + (value_noise((p.x + shift.x) / GRAIN + 3.1, (p.y + shift.y) / GRAIN + 8.3) - 0.5) * 2.0 * WOBBLE
+	return d + (value_noise((p.x + shift.x) / GRAIN + 3.1, (p.y + shift.y) / GRAIN + 8.3) - 0.5) * 2.0 * WOBBLE \
+		+ (value_noise((p.x + shift.x) / FINE_GRAIN + 17.7, (p.y + shift.y) / FINE_GRAIN + 5.9) - 0.5) * 2.0 * FINE_WOBBLE
 
 ## The outline of the opening round the floor's cut `cut` (x, z in the way's frame), RING points counter-clockwise from +x: the
-## ring of the cut grown by RoomWays.OPENING_MARGIN (the record's opening, the shell's cut), at least CLEAR outside the cut everywhere.
+## ring of the cut grown by GROW, so far that its wander never comes nearer the cut than CLEAR (a ring held to a line where it did
+## would run straight along it).
 static func ring(cut: Rect2, variant: int) -> PackedVector2Array:
-	var box: Rect2 = cut.grow(RoomWays.OPENING_MARGIN)
+	var box: Rect2 = cut.grow(GROW)
 	var c: Vector2 = cut.get_center()
 	var out := PackedVector2Array()
 	for k: int in range(RING):
@@ -153,7 +162,7 @@ static func ring(cut: Rect2, variant: int) -> PackedVector2Array:
 				lo = mid
 			else:
 				hi = mid
-		out.append(c + dir * maxf(lo, to_edge(cut, dir) + CLEAR))
+		out.append(c + dir * maxf(lo, to_edge(cut.grow(CLEAR), dir)))
 	return out
 
 ## How far from `cut`'s middle its edge lies along `dir`.
@@ -251,11 +260,9 @@ static func stones(outline: PackedVector2Array, tops: PackedFloat32Array, centre
 	var out: Array[Array] = []
 	for k: int in range(count):
 		var angle: float = gap + GAP + span * (k + 0.5 + rng.randf_range(-0.3, 0.3)) / count
-		var at: float = fposmod(angle, TAU) / TAU * outline.size()
-		var i: int = int(at) % outline.size()
-		var j: int = (i + 1) % outline.size()
-		var on: Vector2 = outline[i].lerp(outline[j], at - floorf(at))
-		var lift: float = lerpf(tops[i], tops[j], at - floorf(at)) if tops.size() == outline.size() else 0.0
+		var i: int = roundi(fposmod(angle, TAU) / TAU * outline.size()) % outline.size()
+		var on: Vector2 = outline[i]
+		var lift: float = tops[i] if tops.size() == outline.size() else 0.0
 		var big: float = rng.randf_range(0.0, 1.0)
 		var size := Vector3(lerpf(0.24, 0.62, big), lerpf(0.13, 0.34, big * rng.randf_range(0.6, 1.0)), lerpf(0.2, 0.46, big))
 		var out_dir: Vector2 = (on - centre).normalized()

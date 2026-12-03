@@ -219,6 +219,13 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice B2-1 "the mouth" (2026-12-03, branch fix/way-mouth-795): one drawer of a way's end, WayMouth (src/runtime/rooms/way_mouth.gd,
+facts.json way.mouth): natural rooms get an irregular dark ring (the shell's ring generator in GDScript), 5-9 rim stones open toward the
+mouth, a knotted rope from a spike for a natural hole/climb (up: out of the roof, no rock block), an arrow on the floor at RoomWays.mouth();
+rough and built rooms keep the straight kerbed well; shell_cut ways get no second well. GroundWayBuilder.mouth() and WayBuilder.throat()'s
+dark take the ring. Row shell.batches (packing.LINING_PARTS). Not done: B2 step 2 (the pair as one object), a way up's roof opening in
+rooms without a shell (RoomCeiling's), side ways' rim (Mesher.rim()). Needs the package bake and a picture round.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

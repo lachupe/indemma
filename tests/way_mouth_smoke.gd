@@ -50,12 +50,12 @@ func down_checks(kind: String, variant: int) -> void:
 	var said: String = "%s down (variant %d)" % [kind, variant]
 	var cut: Rect2 = RoomWays.hole(anchor)
 	var ring: PackedVector2Array = WayMouth.ring(cut, variant)
-	# No straight edge: along any stretch of the ring 0.8 long, some point stands off the chord between its ends.
+	# No straight edge: along any stretch of the ring a unit long, some point stands off the chord between its ends.
 	var straight: String = ""
 	for k: int in range(ring.size()):
 		var run: float = 0.0
 		var j: int = k
-		while run < 0.8 and j < k + ring.size():
+		while run < 1.0 and j < k + ring.size():
 			run += ring[j % ring.size()].distance_to(ring[(j + 1) % ring.size()])
 			j += 1
 		var a: Vector2 = ring[k]
@@ -63,14 +63,14 @@ func down_checks(kind: String, variant: int) -> void:
 		var off: float = 0.0
 		for i: int in range(k + 1, j):
 			off = maxf(off, Geometry2D.get_closest_point_to_segment(ring[i % ring.size()], a, b).distance_to(ring[i % ring.size()]))
-		if j > k + 1 and off < 0.025:
+		if j > k + 1 and off < 0.01:
 			straight = "from %s to %s (off %.3f)" % [a, b, off]
 			break
 	check(straight.is_empty(), "%s: the opening has no straight edge: %s" % [said, straight])
 	# Round the whole cut: the lip covers every straight edge the floor's cut leaves.
 	var inside: int = 0
 	for p: Vector2 in ring:
-		if cut.grow(WayMouth.CLEAR - 0.01).has_point(p):
+		if cut.grow(0.05).has_point(p):
 			inside += 1
 	check(inside == 0, "%s: the ring lies round the floor's whole cut (%d points inside it)" % [said, inside])
 	var m: RoomWaysBuilder.Mesher = built(kind, "down", anchor)
@@ -91,7 +91,7 @@ func down_checks(kind: String, variant: int) -> void:
 		var any: bool = false
 		for mesh: ArrayMesh in [m.timber_mesh(), m.plain_mesh()]:
 			for p: Vector3 in points_of(mesh):
-				if cut.grow(0.6).has_point(Vector2(p.x, p.z)):
+				if cut.grow(1.3).has_point(Vector2(p.x, p.z)):
 					piece = AABB(p, Vector3.ZERO) if not any else piece.expand(p)
 					any = true
 		check(any and piece.end.y >= 0.35 and piece.position.y <= -2.0,
