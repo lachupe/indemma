@@ -6,9 +6,9 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "user"
+stage_note: "proven live 2026-12-03 (Worker answers; ADR 0222)"
 landed: "f689d038703d 2026-12-03"
-stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.822 — finds_share parses every Worker answer as JSON: a picture upload's empty or non-JSON reply prints 'Parse JSON failed' errors in the console
@@ -61,6 +61,16 @@ finds_share_smoke: a picture answer with an empty body, and a records answer wit
   outbox held 22 records and 5 pictures stuck behind them. A throwaway install's request record and picture went
   through (JSON 200). Each new learned entry cut the back-off to 5 s, hence 13 lines in 8 minutes. Notes:
   `<storage>/fix822/NOTES.md`.
+
+## Live evidence 2026-12-03 (ADR 0222: closes on evidence, no picture)
+
+After the user deployed the uploads Worker from services/requests-worker (2026-12-03 morning, "1 done"); the D1
+migration 0003 was applied earlier by the user:
+- `GET https://uploads.indemma.workers.dev/v1/health` -> 200 `{"ok":true}`;
+- `POST /v1/records` without an install token -> 401 `{"ok":false,"error":"missing install token"}` as JSON (before: Cloudflare's HTML 1101 page);
+- an unknown path -> 404 `{"ok":false,"error":"not found"}` as JSON;
+- `GET /v1/export` with the admin token -> 200 application/json (D1 reads fine).
+Every answer is the one JSON shape finds_share.gd's one reader expects.
 
 ## Handoff / resume
 

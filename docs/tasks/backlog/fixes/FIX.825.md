@@ -1,11 +1,15 @@
 ---
 id: "FIX.825"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "acdd4bccd32d 2026-12-03"
+stage: "shots"
+branch: "fix/net-decoder-824-825"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.825 — ADR 0223 slice 4: one validating decoder at MumeLink.receive_package; unknown packages counted and dropped, no permanent entries
@@ -32,9 +36,9 @@ protocol_smoke plus a decoder smoke with unknown and malformed packages.
 
 ## Handoff / resume
 
-Updated: 2026-12-03 CET
+Updated: 2026-12-03 CET (branch fix/net-decoder-824-825)
 Commit: none
-Implemented: none
-Validation: none
+Implemented: ProtocolDecoder (src/runtime/session/protocol_decoder.gd) at MumeLink.receive_package: name known (Protocol constants + data/protocol/protocol_vocab.json), body <= 8 MiB, valid JSON, depth <= 32, shape per SHAPES (top type, read fields, list entries; a null in a read field taken out); else counted by kind (drops, unknown_names capped 64) with one warning per kind then one per 30 s. PackageRouter caches routes and GmcpValues keeps values for known names only.
+Validation: tests/protocol_decoder_smoke.gd (32 checks: unknown names, wrong types, bad JSON, huge and deep bodies, floods through both transports, no engine error); protocol_smoke, link_transports_smoke, link_frame_size_smoke, session_smoke, offline_link_smoke green
 Next action: after FIX.824
 Blockers / unverified: none

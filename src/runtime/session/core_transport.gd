@@ -16,6 +16,11 @@ extends LinkTransport
 # One thread: everything happens in poll() on the main thread (each frame: the stream's status and bytes in, the core's
 # clock (`clock`, a SessionClock), its bytes out, its close request, its packages). Nothing blocks.
 #
+# The edge's limits are LinkLimits' (ADR 0223, FIX.824): at most MUD_BYTES_PER_FRAME read from MUME a frame, and none
+# while more than QUEUE_LOW packages wait (MUME's TCP holds the rest); the core's packages wait in `_waiting` and go to
+# the link at most a frame's budget at a time, in order; above QUEUE_CAP the oldest that is not essential is dropped and
+# counted. Closing delivers what waits.
+#
 # Where the library does not load (not built, another OS, the web export) open() says why as the link's last_error and
 # the link stays "disconnected"; nothing is printed and nothing falls back on its own (LinkChoice chooses at start).
 #
@@ -33,8 +38,6 @@ const NATIVE_CLASS: StringName = &"MumeCoreGodot"
 const LIBRARY_ENV: String = "INDEMMA_CORE_LIBRARY"
 const DEFAULT_HOST: String = "mume.org"
 const DEFAULT_PORT: int = 4242
-## The most bytes read from MUME in one frame.
-const READ_CHUNK: int = 65536
 
 var host: String = DEFAULT_HOST
 var port: int = DEFAULT_PORT
@@ -63,6 +66,9 @@ var sync_state: String = ""
 ## The map's file being written (SyncMap.Job), or written and not yet loaded into the core (`_sync_path`).
 var _sync_job: SyncMap.Job = null
 var _sync_path: String = ""
+## The core's packages not yet given to the link, [name, body] in order, from `_head` on (LinkLimits' frame budget).
+var _waiting: Array[Array] = []
+var _head: int = 0
 
 func _init() -> void:
 	kind = "embedded"
@@ -187,7 +193,7 @@ func pump() -> void:
 	if bool(core.call(&"take_close_request")):
 		_ended("")
 		return
-	_deliver()
+	_deliver(true)
 
 func _make_core() -> bool:
 	if core != null:
@@ -208,14 +214,63 @@ func _make_core() -> bool:
 	take_sync_map()
 	return true
 
-## The core's packages to the link, while it is open (a reader may close it on one: the rest are not for it).
-func _deliver() -> void:
+## The test seam: `package` with the JSON text `body` waits as if the core had made it.
+func hold(package: String, body: String) -> void:
+	_waiting.append([package, body])
+
+## How many of the core's packages wait for a frame.
+func waiting() -> int:
+	return _waiting.size() - _head
+
+## The core's packages to the link, while it is open (a reader may close it on one: the rest are not for it): those
+## the core made since the last call join the queue, then a frame's budget of it goes (`budget`), or all of it.
+func _deliver(budget: bool) -> void:
 	for pair: Array in core.call(&"take_packages"):
+		_waiting.append([str(pair[0]), str(pair[1])])
+	_bound_queue()
+	var taken: int = 0
+	var bytes: int = 0
+	while _head < _waiting.size():
 		if not _active:
 			return
+		if budget and taken > 0 and (taken >= LinkLimits.PACKAGES_PER_FRAME or bytes >= LinkLimits.BYTES_PER_FRAME):
+			break
+		var pair: Array = _waiting[_head]
+		_waiting[_head] = []
+		_head += 1
+		taken += 1
+		bytes += str(pair[1]).length()
 		if tap.is_valid():
-			tap.call(str(pair[0]), str(pair[1]))
-		link.receive_package(str(pair[0]), str(pair[1]))
+			tap.call(pair[0], pair[1])
+		link.receive_package(pair[0], pair[1])
+	if _head >= _waiting.size():
+		_waiting.clear()
+		_head = 0
+	elif _head > LinkLimits.PACKAGES_PER_FRAME * 4:
+		_waiting = _waiting.slice(_head)
+		_head = 0
+
+## Above LinkLimits.QUEUE_CAP, the oldest waiting packages that are not essential are dropped and counted (then the
+## oldest of any, which only a flood of state packages reaches).
+func _bound_queue() -> void:
+	var over: int = waiting() - LinkLimits.QUEUE_CAP
+	if over <= 0:
+		return
+	var kept: Array[Array] = []
+	var dropped: int = 0
+	for index: int in range(_head, _waiting.size()):
+		var pair: Array = _waiting[index]
+		if dropped < over and not LinkLimits.essential(pair[0]):
+			dropped += 1
+			continue
+		kept.append(pair)
+	if kept.size() > LinkLimits.QUEUE_CAP:
+		dropped += kept.size() - LinkLimits.QUEUE_CAP
+		kept = kept.slice(kept.size() - LinkLimits.QUEUE_CAP)
+	_waiting = kept
+	_head = 0
+	if link != null:
+		link.decoder.drop(ProtocolDecoder.DROP_FLOOD, "%d packages over the queue's %d" % [dropped, LinkLimits.QUEUE_CAP], dropped)
 
 ## Whatever the core holds from before this open: dropped.
 func _discard() -> void:
@@ -223,6 +278,8 @@ func _discard() -> void:
 		core.call(&"take_to_mud")
 		core.call(&"take_close_request")
 		core.call(&"take_packages")
+	_waiting.clear()
+	_head = 0
 
 ## MUME's stream ended (`why`, "" where the core closed it): the core is told, its last packages go out, and the link
 ## goes "disconnected" unless a reader closed it on them.
@@ -235,7 +292,7 @@ func _ended(why: String) -> void:
 	_drop_stream()
 	link.last_error = why if not why.is_empty() else "MUME closed the connection"
 	core.call(&"tick", clock.msec())
-	_deliver()
+	_deliver(false)
 	if _active:
 		_active = false
 		link.transport_closed(link.last_error)
@@ -274,15 +331,16 @@ func _poll_stream() -> void:
 	if not _mud_open:
 		_mud_open = true
 		core.call(&"connected")
+	if waiting() > LinkLimits.QUEUE_LOW:
+		return   # the readers are behind: MUME's bytes wait in the socket
 	var peer: StreamPeer = _peer()
-	var available: int = peer.get_available_bytes()
-	while available > 0:
-		var got: Array = peer.get_partial_data(mini(available, READ_CHUNK))
+	var available: int = mini(peer.get_available_bytes(), LinkLimits.MUD_BYTES_PER_FRAME)
+	if available > 0:
+		var got: Array = peer.get_partial_data(available)
 		if int(got[0]) != OK:
 			_ended("the read from MUME failed (error %d)" % int(got[0]))
 			return
 		core.call(&"feed_from_mud", got[1] as PackedByteArray)
-		available = peer.get_available_bytes()
 
 func _peer() -> StreamPeer:
 	if _tls != null:

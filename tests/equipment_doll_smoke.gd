@@ -198,6 +198,16 @@ func run() -> void:
 	check(drop_on(2, doll.hand("left")) == "wear shield shield", "a shield on the left Hand: wear shield shield")
 	check(drop_on(3, doll.cell("buckler")) == "wear buckler shield", "a buckler at the shoulder: wear buckler shield")
 	check(drop_on(4, doll.both_target) == "wield claymore 2", "the target over both Hands: wield claymore 2")
+	# FIX.820: a drop on the figure itself, between the cells, goes to the cell the item is made for; a thing no
+	# slot is known for is not taken there (the player drops it on a cell); the doll's own item onto it is no move.
+	check(drop_on(0, doll) == "wield sword", "a sword onto the figure: wield sword")
+	check(drop_on(1, doll) == "hold torch", "a torch onto the figure: hold torch")
+	view.model.set_inventory(view.model.inventory + [carried("a fine grey cloak"), carried("a strange lump")])
+	view.refresh()
+	check(drop_on(6, doll) == "wear cloak about", "a cloak onto the figure: wear cloak about")
+	check(drop_on(7, doll).is_empty(), "a thing no slot is known for: the figure takes no drop")
+	view.model.set_inventory(view.model.inventory.slice(0, 6))
+	view.refresh()
 	# A drag lights only the slots the item is made for; every slot still takes the drop (the user, 2026-10-16).
 	var before_cloak: Array = view.model.inventory.duplicate(true)
 	view.model.set_inventory(before_cloak + [carried("a fine grey cloak")])
@@ -364,7 +374,6 @@ func layout_loop() -> void:
 	# Held in an array: a lambda captures a local Rect2 by value.
 	var region: Array[Rect2] = [Rect2()]
 	var place_sheet := func() -> void:
-		sheet.fit_width(region[0].size.x)
 		var placed: Rect2 = SheetHost.place_in(region[0], sheet.get_combined_minimum_size())
 		sheet.position = placed.position
 		sheet.size = placed.size
@@ -381,7 +390,7 @@ func layout_loop() -> void:
 	loot.append(worn("a third ring", "finger", "worn on finger"))
 	var most: int = 0
 	var worst: String = ""
-	for width: int in [500, 640, 700, 760, 820, 900, 980, 1060, 1150, 1300, 1500]:
+	for width: int in [420, 500, 640, 700, 760, 820, 900, 980, 1060, 1150, 1300, 1500]:
 		for height: int in [380, 460, 540, 620, 720, 860, 1000]:
 			region[0] = Rect2(400, 40, width, height)
 			window.visible = false
@@ -402,6 +411,10 @@ func layout_loop() -> void:
 					worst = "%dx%d frame %d: %d resizes" % [width, height, frame, resizes[0]]
 			var freed: int = window.doll.cells.filter(func(found: Control) -> bool: return not is_instance_valid(found)).size()
 			check(freed == 0, "%dx%d: no freed cell in the doll's cells" % [width, height])
+			# FIX.820: the figure stands in every size, never dropped for the list; the sheet never left of its region.
+			check(window.shows_equipment() and window.shows_carried() and window.doll.size.x >= EquipmentDoll.DESIGN.x * View.DOLL_LEAST - 1.0,
+				"%dx%d: the doll stands beside the carried list (doll %s)" % [width, height, window.doll.size])
+			check(sheet.position.x >= region[0].position.x - 0.5, "%dx%d: the sheet starts in its region" % [width, height])
 	check(most <= 6, "a frame resizes the doll a few times at most, not without end: %s" % worst)
 	# One size change places the cells once; the same size again places nothing.
 	var head: Control = window.doll.cell("head")

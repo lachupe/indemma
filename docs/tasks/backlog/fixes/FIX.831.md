@@ -6,10 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-landed: "6892878c8527 2026-12-03"
 stage: "shots"
 branch: "fix/riding-players"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "needs a live ride (money or the user)"
+landed: "6892878c8527 2026-12-03"
 ---
 
 # FIX.831 — Riding players are not drawn on their mounts: MUME says who rides only in the room line ("ridden by you"), never a riding field
@@ -49,6 +49,11 @@ the ride of MAPEDIT.1356): `Char.Vitals {"ride":true}` then `Room.Chars.Update {
 ridden by you.","id":2}`; on "lead" `{"ride":false}` and the desc without "ridden by". No `"riding":` field in any of
 the 161 live captures. Text logs (keep/mume-logs) give the other-player lines. Notes: storage/riding/NOTES.md.
 
+## Live evidence 2026-12-03
+
+Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
+NOT TESTED: Idwar has 0 gold (his equipment was confiscated at the last rent: "Your rent was two copper, but you had no money."), so no horse could be ridden. Needs money for a pack horse in Fornost, or the user. Stays at shots.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 (Europe/Berlin)
@@ -57,3 +62,8 @@ Implemented: see Goal and scope.
 Validation: see Validation.
 Next action: coordinator lands fix/riding-players; a live look riding the pack horse.
 Blockers / unverified: another player's riding in GMCP never captured; the ride pose's look on the pack horse body.
+
+## Retake 2026-12-03
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No room and no pictures: riding is a live client behaviour (MUME's 'ridden by' room line feeding the mount pairing), which an off-screen still of a stored room cannot show.
+Missing view: Live capture: in room 3885 (Market Square), mount the pack horse and shoot at play eye height from the side, showing the own character seated in the saddle, then one moving step and one after dismount; plus another player seen riding if available.

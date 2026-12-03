@@ -146,6 +146,7 @@ weapon_assets_smoke fast
 weapons_smoke fast
 grip_hold_smoke fast
 attachment_teardown_smoke fast
+carried_light_smoke fast
 weather_smoke fast
 call_lightning_smoke fast
 xml_stream_smoke fast
@@ -295,6 +296,8 @@ relief_scale_smoke fast own
 quick_strip_smoke fast
 # What the transcript leaves out (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"): synthetic, no map.
 transcript_filter_smoke fast
+# MUME's viewer in the Transcript (FIX.847): synthetic, no map.
+viewed_texts_smoke fast
 quiet_read_smoke fast
 important_log_smoke fast
 line_assembly_smoke fast
@@ -309,7 +312,7 @@ thing_card_smoke fast
 fixture_verbs_smoke fast
 # FEAT.24: the ground's loot pictures, the loot dialog and the right click that gets; synthetic, a small catalogue.
 loot_dialog_smoke fast
-# FEAT.434: the inventory (wide or narrow, Ground drawer, chooser and Get all words), Grab all and the sheet by task.
+# FEAT.434: the inventory (the doll always shown, FIX.820; Ground drawer, chooser and Get all words), Grab all and the sheet by task.
 inventory_layout_smoke fast
 wheel_panels_smoke fast
 place_trade_smoke fast
@@ -741,3 +744,7 @@ tt_language_smoke fast
 launcher_chunks_smoke fast
 course_heights_smoke fast
 link_quality_smoke fast
+protocol_decoder_smoke fast own
+net_fuzz_smoke fast own
+ground_items_ground_smoke map
+room_panel_ground_smoke fast

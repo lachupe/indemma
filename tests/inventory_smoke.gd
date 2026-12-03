@@ -351,6 +351,8 @@ func run() -> void:
 		"a lantern onto the belt: wear lantern belt")
 	check(await drag(window.cell_for("inventory", 5).source(), window.slot_cell("finger", 0)) == "wear ring finger",
 		"a ring onto a finger: wear ring finger")
+	check(await drag(window.cell_for("inventory", 5).source(), window.doll) == "wear ring finger",
+		"a ring onto the figure, between the cells (FIX.820): wear ring finger")
 	check(await drag(window.cell_for("inventory", 7).source(), window.slot_cell("wielded")) == "wield sword", "a sword: wield sword")
 	check(await drag(window.cell_for("inventory", 8).source(), window.slot_cell("held")) == "hold torch", "a torch: hold torch")
 	check(await drag(window.cell_for("inventory", 2).source(), window.cell_for("inventory", 9)) == "put wafer inventory.sack",
@@ -358,7 +360,7 @@ func run() -> void:
 	check(await drag(window.slot_cell("head"), window.drop_cell) == "", "nothing worn is dropped straight off the body")
 	check(await drag(window.cell_for("inventory", 2).source(), window.cell_for("inventory", 3)) == "", "nor carried onto carried")
 	check(await drag(window.slot_cell("head"), window.slot_cell("feet")) == "", "nor slot onto slot")
-	check(link.sent.size() == sent_count + 24, "one command per meaningful drop, one per copy of a stack: %d" % (link.sent.size() - sent_count))
+	check(link.sent.size() == sent_count + 25, "one command per meaningful drop, one per copy of a stack: %d" % (link.sent.size() - sent_count))
 	check(link.sent.slice(sent_count).all(func(text: String) -> bool: return not text in ["equipment", "inventory"]),
 		"no listing requested in the middle of the drags")
 	check(app.console._lines.size() > lines_before, "the drags' commands are echoed, as typed ones are")
@@ -422,16 +424,21 @@ func run() -> void:
 		"the next listing has the last word")
 
 	# -- Keys --
+	# What the keys caused, without the window's own polls (equipment, inventory, the room), which go out on the
+	# window's 5 s and 10 s clocks whenever a slow machine lets them fall due between two keys.
 	var here: String = app.body_view.current
 	var moves: int = link.sent.size()
+	var caused: Callable = func() -> Array:
+		return link.sent.slice(moves).filter(func(sent: String) -> bool:
+			return sent not in ["equipment", "inventory", inventory.room_query()])
 	await key(KEY_W, "w".unicode_at(0))
 	await key(KEY_V, "v".unicode_at(0))
-	check(link.sent.size() == moves and app.body_view.current == here and not app.first_person,
-		"while it is open letters neither walk nor switch the view: %s" % str(link.sent.slice(moves)))
+	check(caused.call().is_empty() and app.body_view.current == here and not app.first_person,
+		"while it is open letters neither walk nor switch the view: %s" % str(caused.call()))
 	await key(KEY_ESCAPE)
 	check(not window.visible, "Escape closes it")
 	await key(KEY_W, "w".unicode_at(0))
-	check(link.sent.size() == moves + 1 and link.sent.back() == "north", "closed, W walks again: %s" % str(link.sent.slice(moves)))
+	check(caused.call() == ["north"], "closed, W walks again: %s" % str(caused.call()))
 	await key(KEY_F5)
 	check(not window.visible, "F5 no longer opens it: the F keys are for play")
 	await key(KEY_I, "i".unicode_at(0))
@@ -471,7 +478,7 @@ func run() -> void:
 	inventory.bag.pressed.emit()
 	check(not window.visible, "and closes it")
 
-	# -- Ground pickup uses get, and stays observed until a new room listing arrives. --
+	# -- Ground pickup uses get; the row waits for MUME's answer (not a room listing) before another pickup (FIX.819). --
 	frame("MMapper.Room.Contents", {"serverId": 1, "seen": true, "objects": [
 		{"index": 0, "name": "a metal helmet", "line": "A metal helmet lies here.", "count": 1}]})
 	window.show()
@@ -560,7 +567,7 @@ func run() -> void:
 	frame("MMapper.Char.Command", {"id": "wear", "status": "refused", "text": ["You are already wearing something on your head."]})
 	check(not inventory.operations.active and "already wearing" in window.status.text, "refusal stops chain and is visible")
 	check(not inventory._recovery_commands.is_empty(), "refusal schedules explicit recovery")
-	check(not inventory.get_all("used|backpack|1"), "recovery gates further moves")
+	# A waiting recovery does not hold the player's own Get all (FIX.819: tests/inventory_loot_smoke.gd).
 	inventory._recovery_retry_ms = 0
 	check(inventory.request_recovery() and link.sent.back() == "equipment", "recovery starts with equipment")
 	frame("MMapper.Char.Command", {"id": "recovery", "command": "equipment", "status": "pending"})

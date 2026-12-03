@@ -6,10 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-landed: "2cacd5c18407 2026-12-03"
 stage: "shots"
 branch: "feat/report-button-463"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "flag passes live; the map-requests page still to be seen"
+landed: "2cacd5c18407 2026-12-03"
 ---
 
 # FEAT.463 — Report button in the top bar runs #createticket; a wizard page explains map requests
@@ -49,6 +49,12 @@ Client smokes for the changed HUD/menu parts in quick_gate; the user's look on a
   collection program…); FEAT.442 takes its words in when it builds the wizard.
 - The developer capture mark keeps "● capture" and gets a tooltip (the user, 2026-12-02: "capture (with a tooltip!)
   seems ok").
+
+## Live evidence 2026-12-03
+
+Live test 2026-12-03 10:14-10:19 CET, Idwar online on Indemma's main of that morning through the sandbox MMapper (release build session).
+PASS for the flag: the report flag (top bar, tooltip "Report a map problem here (same as #createticket)") opens the prompt asking what is wrong (<storage>/play-test/runs/2026-12-03-shots/06-report-over-inventory.png); cancelled, no ticket sent.
+NOT SEEN: the "How map requests work" page (Game menu). Stays at shots for that page.
 
 ## Handoff / resume
 

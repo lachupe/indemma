@@ -244,6 +244,11 @@ func setup_link() -> void:
 	transcript.write = func(text: String, color: String) -> void: console.write_to("info", text, color)
 	transcript.level_command = level_request.REQUEST
 	transcript.listen(ports.session.link_now(), quiet)
+	# MUME's viewer (ViewedTexts, FIX.847): every viewed text goes into the Transcript whole, under its title, until the
+	# long-text reader (FEAT.467) opens it too.
+	if not readers.viewed.viewed.is_connected(console.write_viewed):
+		readers.viewed.viewed.connect(console.write_viewed)
+	readers.viewed.listen(ports.session.link_now())
 	# The prioritised Log (ImportantLog): MMapper's ranked lines and rules; the rule editor sends through it.
 	ports.ui.add_node(important_log)
 	important_log.send_package = sink.send_package

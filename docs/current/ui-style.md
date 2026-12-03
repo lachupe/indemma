@@ -119,10 +119,11 @@ given up after `PENDING_SECONDS`, nothing resent); done is `good`; a quote (the 
 words in `warning`. An empty list is one short line with its frame hidden (`ActionReceipt.show_empty()`). A selection
 stays as it was while its action is pending. tests/action_receipt_smoke.gd holds the rules.
 
-**Laid out by task** (FEAT.434, the dialogs review page 4): the inventory is wide where the sheet's region holds the
-doll beside the carried list (`InventoryWindow.fit_width()`, from `SheetHost.fit_width()` in `Hud.place_sheet()`), and
-narrower than that shows one column at a time behind an Equipment / Carried switch in the sheet's head (give mode shows
-Carried). The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
+**Laid out by task** (FEAT.434, the dialogs review page 4; FIX.820): the inventory's doll always stands beside the
+carried list, in every size, tab and state (the user, 2026-12-03: "I wanted character silhoute to always be there");
+dragging onto the doll wears, off it removes. A narrow sheet shrinks both columns to their least widths
+(`InventoryWindow.DOLL_LEAST`, `CARRIED_LEAST`; the list's tool rows wrap); narrower still the sheet runs on over the
+minimap, never over the room info panel. FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
 it goes: the chooser's title names the item, its line "item → destination", its button Wear here, Move here, Pour here
 or Give N; Get all names its count and container ("Get all 5 from Pouch"), Grab all its count; Cancel remaining names
 the steps left, in `warning`, apart from the sheet's "×". The character sheet leads with name, level, class and vitals,
