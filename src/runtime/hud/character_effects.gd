@@ -2,7 +2,8 @@ class_name CharacterEffects
 extends Control
 
 # The watched effects under the player's own bars (docs/specs/hud-v1.md §5 and §8, "maintained state below own
-# bars"), a child of the player's frame, which places and sizes it (UnitFrame.hold_effects(), layout_for()): one row of small pictures inside the portrait's height, the good effects in the strip's order (the troubles
+# bars"), a child of the player's frame, which places and sizes it (UnitFrame.hold_effects(), layout_for()): one
+# row of small pictures inside the portrait's height, the good effects in the strip's order (the troubles
 # stand in their own column at the right edge, ADR 0191: the place table's `frame` and `status`), and past the row's
 # room a "+N" that lists the rest (the user's own way to the whole list). The effects
 # strip (EffectsStrip) owns the tracking, the durations and the command gating, so either view's click has the same
