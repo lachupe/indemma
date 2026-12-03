@@ -27,6 +27,38 @@ uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
 uniform bool use_normal_map = false;
 uniform float normal_depth = 1.0;
 
+// NORMAL with the piece's normal map laid on (where use_normal_map), in view space: `point` is the fragment's VERTEX, `uv`
+// where the map is read. The surface's frame is read from the screen, from how the point and the UV change between
+// neighbouring pixels (a cotangent frame), never from the mesh's tangents: a shader that writes NORMAL_MAP or touches
+// TANGENT/BINORMAL makes the renderer ask every mesh it lands on for tangents, and the meshes the game builds in code
+// have none ("requires tangents with a mesh that doesn't contain tangents", FIX.529; tests/test_tangent_free_shaders.py
+// forbids them). The map is read as Godot reads NORMAL_MAP (OpenGL's, green up) and mixed in by normal_depth as
+// NORMAL_MAP_DEPTH was. A surface with no UV change across it keeps its own normal.
+vec3 mapped_normal(vec3 normal, vec3 point, vec2 uv) {
+	if (!use_normal_map) {
+		return normal;
+	}
+	vec3 along_x = dFdx(point);
+	vec3 along_y = dFdy(point);
+	vec2 uv_x = dFdx(uv);
+	vec2 uv_y = dFdy(uv);
+	vec3 across_y = cross(along_y, normal);
+	vec3 across_x = cross(normal, along_x);
+	vec3 tangent = across_y * uv_x.x + across_x * uv_y.x;
+	vec3 binormal = across_y * uv_x.y + across_x * uv_y.y;
+	float size = max(dot(tangent, tangent), dot(binormal, binormal));
+	if (size < 1e-20) {
+		return normal;
+	}
+	float scale = inversesqrt(size);
+	vec3 map = texture(normal_texture, uv).rgb;
+	vec2 tilt = map.xy * 2.0 - 1.0;
+	float up = sqrt(max(0.0, 1.0 - dot(tilt, tilt)));
+	// v runs down the picture and the map's green points up it: the binormal is against v.
+	vec3 bent = tangent * scale * tilt.x - binormal * scale * tilt.y + normal * up;
+	return normalize(mix(normal, normalize(bent), normal_depth));
+}
+
 varying vec4 instance_tint;
 
 // The grain of what a piece is made of, which a flat colour map at this scale cannot carry: 0
@@ -52,16 +84,13 @@ uniform vec4 crown = vec4(0.0);
 // A model of one surface (a kit tree, its trunk in the same mesh): the lean fades out below crown_floor.y and is whole from
 // crown_floor.x up, so the trunk keeps its own normals (Palette.crowned()); the default leans everywhere.
 uniform vec2 crown_floor = vec2(-1.0e6, -1.0e6);
-void crown_vertex(vec3 at, inout vec3 normal, inout vec3 tangent, inout vec3 binormal) {
+void crown_vertex(vec3 at, inout vec3 normal) {
 	vec3 out_from = at - crown.xyz;
 	float lean = crown.w * smoothstep(crown_floor.y, crown_floor.x, at.y);
 	if (lean <= 0.0 || dot(out_from, out_from) < 1e-6) {
 		return;
 	}
 	normal = normalize(mix(normal, normalize(out_from), lean));
-	vec3 side = abs(normal.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-	tangent = normalize(cross(side, normal));
-	binormal = cross(normal, tangent);
 }
 #endif
 
@@ -104,7 +133,7 @@ void vertex() {
 	detail_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - anchor
 		+ mod(anchor, vec3(16.0, 4.6, 16.0)) * 3.17;
 #ifdef PALETTE_CROWN
-	crown_vertex(VERTEX, NORMAL, TANGENT, BINORMAL);
+	crown_vertex(VERTEX, NORMAL);
 #endif
 	VERTEX = dial_vertex(VERTEX, dial_anchor(MODEL_MATRIX, INSTANCE_CUSTOM), INSTANCE_CUSTOM);
 }

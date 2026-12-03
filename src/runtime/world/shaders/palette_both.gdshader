@@ -20,10 +20,7 @@ void fragment() {
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	ALBEDO = to_output(dusting(surface_detail(palette_albedo(UV).rgb, world, face, eye), world, face));
-	if (use_normal_map) {
-		NORMAL_MAP = texture(normal_texture, UV).rgb;
-		NORMAL_MAP_DEPTH = normal_depth;
-	}
+	NORMAL = mapped_normal(NORMAL, VERTEX, UV);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.15;
 }
