@@ -23,7 +23,11 @@ def bake(folder, name, frames, **env):
     done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", frames, "--edges", EDGES, "--jobs", "2"], cwd=ROOT, check=True,
                           capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONHASHSEED="0", **env))
     counts = re.search(r"(\d+) tasks read back from the store, (\d+) baked", done.stdout)
+    WROTE[name] = set(os.listdir(out))
     return [open(os.path.join(out, file), "rb").read() for file in ("cave_shell.bin", "play_zones_cave.json")], counts and tuple(map(int, counts.groups()))
+
+
+WROTE = {}      # {bake name: the files its step left in OUT}
 
 
 class Store(unittest.TestCase):
@@ -43,6 +47,10 @@ class Store(unittest.TestCase):
         self.assertEqual(first[0], 0)
         self.assertGreater(first[1], 0)
         self.assertEqual(second, (first[1], 0))
+        # SideBySide: the bake lays the side pieces while the step runs (step.start()), so the step writes only the files it names (step.writes())
+        from bake.cave_shell import step
+        for name, files in WROTE.items():
+            self.assertLessEqual(files, set(step.writes()), name)
 
     def test_the_key_names_every_data_file_the_steps_modules_read_when_imported(self):
         probe = ("import builtins, os, sys\n"

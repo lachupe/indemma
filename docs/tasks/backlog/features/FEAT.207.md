@@ -152,6 +152,39 @@ Not built, ranked by what a release would save (each needs its own slice):
 7. Edges, 192 s in one Godot thread: the rooms mode (3d above) run in shards and merged.
 8. Call cache across stages: the coarse bodies and the side plan (20 s) never hit in stage 2, their keys hold OUT's land files by path.
 
+### Slice b, 2026-12-03 (branch perf/bake-reach-1203b, on perf/bake-reach-1203)
+
+The user, 2026-12-03: "Fable runner was supposed to work on parallel processing and on doingonly what changed". Asked: the join in parallel, a
+window about the notches in stage 2, a store for the side pieces, the edges in shards. One built; the state of the others, so that the next
+slice starts where this stopped:
+
+Built: the cave shell bakes in its own process WHILE the side pieces are laid (`cave_shell.start()` / `in_bake(..., started)` / `stop()`,
+world_bake.planes_stage). Before, the one-core side pass (150-210 s) ran first and the shell (190-250 s cold) after it. Proof on two copies of
+a world, the way records taken in fresh as the bake does: in turn against side by side, every file the same bytes (ways.json.gz by content:
+its gzip header holds the time). Every file opened was recorded (an audit hook in both processes and their forks): the side pieces read 16
+files of the folder (cover.json, cuts.bin, edges.json.gz, height_fine.bin, heights.json, landform_groups.json, mouth_seats.json,
+planes_faces.json, room_land.json.gz, sea_mask.bin, side_land.json, sides.json, surface.json, water.json, water_sheet.bin, world.json) and
+write frame_land.bin and side_pieces.bin; the shell reads edges.json.gz and ways.json.gz and writes cave_shell.bin, play_zones_cave.json,
+play_zones.json and ways.json.gz: nothing in common. Wall time of the two together, shell cold: 200 s side by side (side pieces 200, shell
+195) against their sum in turn. A release: about 130-150 s less when the shell is cold (any bake code edit), about 20 s when it is warm.
+A side check that stops the bake stops the shell (it may already have written its files: the world is unverified and the next bake writes
+them again).
+
+Not built, and why (measured or read, not guessed):
+- The join in parallel. It is 18 passes in a fixed order, each reading and writing the one land array (settle_courses calls the bank rule
+  over the whole array; mouth_land lays its mouths one after another on the land the one before left). No pass is a map over independent
+  items today. A split by region needs, pass by pass, the reach beyond which a point cannot matter, and a proof of it; that is one slice a
+  pass, the largest first: mouth_land 30 s, settle_courses 27 s, decks 15 s, side_land 9 s, pits 9 s.
+- The window about the notches in stage 2: the same reach proofs are its precondition (the join about 54 notches is the join's passes run on
+  windows). The cheaper route to the same 200 s is the design call of the first slice: the notch laid after stage 1's planes.
+- A store for side_pieces.run(): its loop shares tables across sides (the wall index, the bridges' index, the takers, counts, the sides a twin
+  holds, `sides.update()` while it runs). They must be named and split into read-only and written first. Its inputs are the 16 files above.
+- The edges in shards: not worth building as asked. tools/preview_bake.sh's own note says the rooms mode costs "about half the edge step" for
+  a handful of rooms: about half of the 192 s is the fixed start (map, layout, EdgeWays), which every shard would pay again, with 3.5-5.6 GB a
+  Godot. First profile the fixed half inside bake_edges.gd.
+- The call cache across stages (20 s): entries name OUT's files by path; they would need roles (OUT, record) instead, with every file read
+  under OUT mapped, or an entry of stage 1's folder would vouch for stage 2's.
+
 Next action: the area bake (FEAT.223's jobs), the record stays open for it
 bake/touched.py, bake/release.sh, tools/world_bake.py (land_stage window), bake/fine_stage.py (stamp window).
 Blockers / unverified: step 3 not approved; reach.py's smoke on a real landing diff (not only HEAD~40) waits for the next package.
