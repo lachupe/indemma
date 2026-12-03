@@ -17,6 +17,8 @@ const EARTH := Color(0.38, 0.33, 0.26)
 const ROCK := Color(0.38, 0.37, 0.36)
 const STONE := WayPalette.STONE
 const IRON := Color(0.24, 0.24, 0.25)
+## The arrow on the floor at a way's mouth (WayMouth.arrow()): the pale of the glyph over it (MapRoomView.way_arrow()).
+const ARROW := Color(0.8, 0.78, 0.62)
 ## The tread of a ledge worn by feet, and steps hewn in its rock, as shades of the rock they are cut in.
 const WORN := Color(0.8, 0.75, 0.66)
 const HEWN := Color(1.0, 0.98, 0.94)
@@ -51,8 +53,13 @@ const FLIGHT_STEPS: int = 16
 ## place for it, carrying its kind and size (see RoomLayout.resolve()).
 static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: Dictionary) -> void:
 	var kind: String = str(anchor.get("way", "stairs"))
-	var material: String = str(anchor.get("way_material", RoomWays.material_for(kind, "", [view.terrain])))
-	var lining: String = lining_of(view)
+	# The record's material (WayRules wrote it once, RoomWays.material_for()); no second guess from the terrain here.
+	var material: String = str(anchor.get("way_material", ""))
+	var lining: String = WayMouth.lining(view)
+	# What its end looks like (WayMouth, fact way.mouth): the room's finish, as its walls have it, and the ring's variant.
+	anchor = anchor.duplicate()
+	anchor[WayMouth.FINISH] = WayMouth.finish(view)
+	anchor[WayMouth.SEED] = WayMouth.seed_of(view.id, direction)
 	var family: String = "natural" if lining == "rock" or material == "rock" else "worked"
 	# Under the open sky there are no kit walls to match, and the kit's warm rock stands out
 	# against the grey boulders round it; plain colours there.
@@ -91,6 +98,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 			anchor = anchor.duplicate()
 			if direction == "down":
 				anchor["lining_tops"] = lining_tops(direction, anchor, ground, floor_y)
+			WayMouth.on_ground(anchor, direction, ground, floor_y)
 	var door: bool = bool(anchor.get("way_door", false))
 	var model: String = chosen_model(view, model_kind(kind, material), direction, model_material(kind, material), anchor)
 	if not model.is_empty():
@@ -102,7 +110,9 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var walls: String = view.masonry if CaveKit.FAMILIES.has(view.masonry) else family
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		RoomWays.reach_of(anchor, direction), model, walled] \
-		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "")
+		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
+		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], RoomLayout.baked(anchor), anchor.get(WayMouth.TOPS, ""),
+			float(anchor.get(WayMouth.ARROW_Y, 0.0))]
 	if not _meshes.has(key):
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -166,6 +176,20 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		bottom.mesh = meshes[5]
 		bottom.material_override = OpeningDark.flat(view.kit_tint * STONE)
 		parent.add_child(bottom)
+	# The arrow on the floor at the way's arrow point, pointing at it (WayMouth.arrow()): beside the way's pieces, not one of them.
+	if kind != "water" and parent.get_parent() is Node3D:
+		var arrow_key: String = "arrow|%s|%s|%.2f,%.2f|%.2f" % [kind, direction, size.x, size.y, float(anchor.get(WayMouth.ARROW_Y, 0.0))]
+		if not _meshes.has(arrow_key):
+			var drawn := Mesher.new(false, Vector2.ZERO)
+			WayMouth.arrow(drawn, anchor, WayMouth.arrow_target(anchor, direction))
+			_meshes[arrow_key] = drawn.plain_mesh()
+		var arrow := MeshInstance3D.new()
+		arrow.name = "Arrow"
+		arrow.mesh = _meshes[arrow_key]
+		arrow.transform = parent.transform
+		arrow.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.STONE)
+		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(parent.get_parent() as Node3D).add_child(arrow)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", RoomWays.reach_of(anchor, direction), size)
 		# A model of stone or rock among the cave kit's walls under rock is cut from their rock, as the built steps
@@ -494,15 +518,6 @@ static func lit_normal(normal: Vector3, lean: float = LIT_LEAN) -> Vector3:
 	flat = flat.normalized() * lean if flat.length() > 0.0001 else Vector2.ZERO
 	return Vector3(flat.x, 1.0, flat.y).normalized()
 
-## What a way down is lined with where it goes through the floor: the room's rock underground,
-## dressed stone in a building or a street, earth under open ground.
-static func lining_of(view: MapRoomView) -> String:
-	if view.terrain in ["TUNNEL", "CAVERN"] or view.sky == RoomSky.UNDERGROUND:
-		return "rock" if view.masonry == "natural" else "stone"
-	if view.terrain in ["INDOORS", "CITY"] or view.sky == RoomSky.ROOFED:
-		return "stone"
-	return "earth"
-
 ## The shape of one kind of way, into `m`.
 static func shape(m: Mesher, kind: String, direction: String, size: Vector2, material: String, lining: String,
 		door: bool, anchor: Dictionary) -> void:
@@ -515,9 +530,9 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 	if kind == "water":
 		return
 	if not up:
-		var cut: Rect2 = RoomWays.hole(anchor)
 		# A stair model stands on the well's bottom: no dark floor drawn under it, flush with its lowest treads (A3 flicker, 13241).
-		m.lining(cut, lining, kind == "hole", anchor.get("lining_tops", PackedFloat32Array()), str(anchor.get("way_model", "")).is_empty())
+		# Its opening and rim, from the record and the room's finish (WayMouth, the one drawer of a way's end).
+		WayMouth.opening(m, kind, material, lining, anchor, str(anchor.get("way_model", "")).is_empty())
 	match kind:
 		"ladder":
 			if up:
@@ -529,8 +544,8 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 			var top: float = h - 0.2 if up else (-0.05 if door else 0.7)
 			var foot: float = 0.0 if up else -h
 			m.ladder(Vector3(0.0, foot, back - 0.12), Vector3(0.0, top, back - 0.12), 0.54)
-			var frame := Rect2(-0.55, back - 1.05, 1.1, 0.93) if up else RoomWays.hole(anchor)
-			m.frame(frame, h - 0.15 if up else 0.03, "wood")
+			if up:
+				m.frame(Rect2(-0.55, back - 1.05, 1.1, 0.93), h - 0.15, "wood")
 			if not up and not door:
 				# Shut by nobody: the leaf stands open against the wall behind it.
 				m.slab(Vector3(0.0, 0.45, back - 0.2), Vector3(1.1, 0.9, 0.07), "wood", -0.2)
@@ -562,28 +577,24 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				# A hole up in a built place is reached by steps cut up the wall to it, not by a rock face with holds
 				# (FIX.47's leftovers, the user 2026-10-04).
 				m.flight(true, size, material)
-			elif up or kind == "climb":
-				var width: float = size.x - 0.2 if kind == "climb" else 1.4
-				if up:
-					m.rock_face(Vector3(0.0, 0.0, back), width, h, material)
-				else:
-					m.holds(Vector3(0.0, -h + 0.3, back - 0.05), width * 0.5, h - 0.6, material)
-			if not up and kind == "hole":
-				if hewn(kind, material, lining):
-					# A hole in a built place (a carved hall, a cellar) has steps cut down round its sides, a narrow
-					# winding stair inside the opening, under the lip of stones round it (FIX.47: Felak-Azan's way
-					# down was a bare square hole with a frame), and a kerb along the opening as a flight's has
-					# (FIX.47's leftovers).
-					m.winding(false, material, 0.64, 0.1, false)
-					m.stair_edge(RoomWays.hole(anchor), material)
-				else:
-					m.holds(Vector3(0.0, -h + 0.3, 0.7 - 0.02), 0.4, h - 0.6, lining)
+			elif not up and kind == "hole" and hewn(kind, material, lining):
+				# A hole in a built place (a carved hall, a cellar) has steps cut down round its sides, a narrow
+				# winding stair inside the opening, under the lip of stones round it (FIX.47: Felak-Azan's way
+				# down was a bare square hole with a frame), and a kerb along the opening (WayMouth.kerb()).
+				m.winding(false, material, 0.64, 0.1, false)
+			elif WayMouth.finish_of(anchor) == WayMouth.FINISHED and kind == "climb" and up:
+				# A climb in a built place: a buttress of its stone with holds.
+				m.rock_face(Vector3(0.0, 0.0, back), size.x - 0.2, h, material)
+			else:
+				# A natural hole or climb (and one in rock cut by hand): a knotted rope from a spike over the rim, or out of the
+				# roof, that one sees from above (the user, 2026-12-02: "rope hanging or ladder visibly going down"); its kind
+				# stays "climb", the look is the rope. Holds on the well's back face were not seen from over it.
+				WayMouth.climbing_rope(m, anchor, up, h)
 		"tree":
 			if up:
 				m.trunk(Vector3(0.3 * sx, 0.0, 0.3), h, 0.42, sx, 0.7)
 			else:
 				m.trunk(Vector3(0.0, -h, 0.1), h + 0.35, 0.34, sx, 0.42)
-				m.frame(RoomWays.hole(anchor), 0.06, "bark")
 		"winding":
 			var model: String = str(anchor.get("way_model", ""))
 			if model.is_empty():
@@ -599,8 +610,6 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 			else:
 				m.model = model
 				m.steps += FLIGHT_STEPS
-			if not up:
-				m.stair_edge(RoomWays.hole(anchor), material)
 		"slope":
 			var slope_model: String = str(anchor.get("way_model", ""))
 			if hewn(kind, material, lining):
@@ -611,8 +620,6 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 				else:
 					m.model = slope_model
 					m.steps += FLIGHT_STEPS
-				if not up:
-					m.stair_edge(RoomWays.hole(anchor), material)
 			elif not slope_model.is_empty():
 				# A natural slope is the way kit's ramp (the scree slope, textured, seated in the land; model_material()).
 				m.model = slope_model
@@ -750,10 +757,10 @@ class Mesher:
 
 	## A wall of a way down's well, `a` and `b` its top corners, `c` and `d` its bottom ones, facing `toward`: UV.y 0 at the lip, 1 at
 	## the bottom (OpeningDark.shaft()).
-	func shaft_quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3) -> void:
+	func shaft_quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, toward: Vector3, top: float = 0.0, foot: float = 1.0) -> void:
 		shaft_used = true
 		var corners: Array[Vector3] = [a, b, c, d]
-		var uvs: Array[Vector2] = [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)]
+		var uvs: Array[Vector2] = [Vector2(0.0, top), Vector2(1.0, top), Vector2(1.0, foot), Vector2(0.0, foot)]
 		var normal: Vector3 = (b - a).cross(c - a)
 		var turn: bool = normal.dot(toward) > 0.0
 		for i: int in ([0, 2, 1, 0, 3, 2] if turn else [0, 1, 2, 0, 2, 3]):
@@ -792,6 +799,7 @@ class Mesher:
 			"cliff": return Color.WHITE
 			"cliff_worn": return WORN
 			"cliff_hewn": return HEWN
+			"arrow": return ARROW
 		return STONE
 
 	func from_kit(stuff: String) -> bool:
@@ -1086,14 +1094,6 @@ class Mesher:
 
 	## How deep each course of a rock face is, from the foot up.
 	const ROCK_DEPTHS: Array[float] = [0.85, 0.62, 0.42]
-
-	## Holds for hands and feet on a face at `base`, standing out to the room side, two staggered
-	## columns up `height`.
-	func holds(base: Vector3, spread: float, height: float, stuff: String) -> void:
-		var count: int = int(height / 0.34)
-		for i: int in range(count):
-			var x: float = (-spread * 0.45 if i % 2 == 0 else spread * 0.4) + ([0.05, -0.08, 0.03][i % 3])
-			box(Vector3(x, base.y + i * 0.34, base.z - 0.07), Vector3(0.24, 0.11, 0.16), stuff, 0.3 * ((i % 3) - 1))
 
 	## A trunk rising `height` from `foot`, stubs of branches `reach` long round it for hands and
 	## feet, turned away from the walls behind the way.
