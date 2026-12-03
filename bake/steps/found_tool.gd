@@ -388,10 +388,14 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	if entries.is_empty() and problems.is_empty() and not first and refresh_header:
 		var was: Dictionary = stored["found"]
 		var now: Dictionary = next["found"]
+		# The facts too (sky, masonry, ways, chamber ...): the rules' answers, never reviewed, so no diff entry carries them; a new
+		# kind of fact (FIX.816's masonry and chamber) reached found.json only with an unrelated accept, and the bake stopped on its
+		# absence ("holds no facts.masonry") after a run that had computed it.
 		if str(was.get("rules", "")) != str(now.get("rules", "")) or not OverlayIO.same(was.get("layers"), now.get("layers")) \
-				or not OverlayIO.same(was.get("map"), now.get("map")):
+				or not OverlayIO.same(was.get("map"), now.get("map")) or not OverlayIO.same(stored.get("facts"), next["facts"]):
 			var kept: Dictionary = stored.duplicate(true)
 			kept["found"] = now.duplicate(true)
+			kept["facts"] = (next["facts"] as Dictionary).duplicate(true)
 			recount(kept)
 			if FoundLayer.write(found_path, kept) != OK:
 				return refusal("Could not write " + found_path)
