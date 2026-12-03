@@ -2,8 +2,8 @@ class_name LootDialog
 extends PanelContainer
 
 # The simple loot dialog (FEAT.24, the user 2026-10-17: "simple loot dialog (with stats and icons on tooltip)"): one
-# row per thing -- its picture, its name and how many -- then Grab all and Close. A size class Compact
-# (WindowPlace.fit(), docs/current/ui-style.md 8.2); the rows are ListRows (guide 9.1-9.3: one hover look, 28 px rows
+# row per thing -- its picture, its name and how many -- then Grab all and Close. The compact class's width
+# (WindowPlace.class_width(), docs/current/ui-style.md 8.2); the rows are ListRows (guide 9.1-9.3: one hover look, 28 px rows
 # for a picture). A click on a row takes that thing;
 # the pointer resting on a row shows the one item card (ItemTooltip.for_item(), FIX.234) with what players wrote down
 # of it and its picture. Small, restrained text.
@@ -65,7 +65,9 @@ var _left: Dictionary = {}
 func _init() -> void:
 	name = "LootDialog"
 	visible = false
-	WindowPlace.fit(self, &"compact")
+	# The compact class's width (WindowPlace.class_width()), without fit()'s meta: a classed window gets the two-size
+	# button, which a loot list has no use for.
+	custom_minimum_size.x = WindowPlace.class_width(&"compact", Vector2.ZERO)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
@@ -226,7 +228,7 @@ func settle() -> void:
 
 ## Puts the dialog at the top left of `region` (Hud.dialog_region()), its class's width for it, as large as it needs.
 func place(region: Rect2) -> void:
-	WindowPlace.apply_class(self, region.size)
+	custom_minimum_size.x = WindowPlace.class_width(&"compact", region.size)
 	reset_size()
 	var wanted: Vector2 = get_combined_minimum_size()
 	size = Vector2(minf(wanted.x, region.size.x), minf(wanted.y, region.size.y))
