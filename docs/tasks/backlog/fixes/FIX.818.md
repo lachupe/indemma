@@ -6,6 +6,8 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/doll-crash-818"
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting
@@ -42,11 +44,26 @@ A smoke for the rule, and the user's look online.
   must not change what decides the doll's own size; lay out once per size change, guarded against re-entry), and a smoke
   asserts that one size change calls place_cells once and the message queue stays flat.
 
+- 2026-12-03, the cause, reproduced headless (tests/equipment_doll_smoke.gd, layout_loop(); the old code prints the
+  user's "Failed method: CanvasItem::_redraw_callback. Message queue out of memory", hundreds of "Object was deleted
+  while awaiting a callback." and signal 11): InventoryWindow.fit_doll() read the columns' own widths, which the box
+  rounds by the stretch ratio it had just written (doll column 657 or 658 px at a 1060 x 860 sheet), so the share
+  flipped between 3.595 and 3.644 (over its 0.01 tolerance) every lap; the body's and doll's `resized` each queued
+  `fit_doll.call_deferred()`, and Godot runs deferred calls queued in a flush in the same flush: one frame that never
+  ended until the 32 MB queue was full, and the engine's report of it crashed. place_cells:291 was only the caller
+  whose redraw push found the queue full. No freed cell: the doll never frees one; place_cells cannot size the doll
+  (a plain Control). The loot changed the carried list and so the sizes that started it.
+- The fix: fit_doll() reads the body's width (which its write cannot move); every deferring layout handler goes
+  through LayoutOnce (src/runtime/hud/layout_once.gd: once per frame, at most 8 laps, one warning): the doll's fitting,
+  Hud.queue_layout(), the sheet's placing, WindowPlace's placing, the info panel's minimum; place_cells() does nothing
+  for the same size. tests/test_layout_signals_contract.py forbids a raw call_deferred/set_deferred in a resized or
+  minimum_size_changed handler. The queue limit is not raised.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: read equipment_doll.gd around place_cells and who frees cells; reproduce in a smoke
-Blockers / unverified: none
+Commit: branch fix/doll-crash-818
+Implemented: fit_doll's input; LayoutOnce for deferring layout handlers; place_cells once per size; contract test
+Validation: equipment_doll_smoke (red on main: the crash; green here); test_layout_signals_contract
+Next action: land; the user's look online (loot, then open the inventory)
+Blockers / unverified: hud.gd's synchronous layout() handlers (frame_effects, effects, console) are unchanged
