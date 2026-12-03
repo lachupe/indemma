@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 # or a side door's -- standing on the land (GroundHeight.at(): its base, or the foot of rock ModelFooting gives it, meets
 # the ground under it; it is not buried), or a plain way, an exit the room really has, on land the grid holds.
 # And the two cases of the task: the Zaugurz Outpost's main entrance is the big cave mouth east of High Ledge 8604
-# (the crack 8594 north a plain way, no model), and Goblin-town's back door is the Inner Caves' portal at 8107 north.
+# (the crack 8594 north inside it since MAPEDIT.1311, no model), and Goblin-town's back door is the Inner Caves' portal at 8107 north.
 # Only the ways whose room stands on the world's storey 0 are checked: the land serves that storey alone; a way from a room on
 # another storey (6923, storey -1 under 5926) is reported as skipped (the coordinator, 2026-10-22).
 #
@@ -37,8 +37,6 @@ const BARE_KNOWN_TICKETS: Dictionary[String, String] = {
 	"space:escape-passage 107213 east": "FIX.707",
 	"space:jasper-s-tavern 11964 west": "FIX.707",
 }
-## The Zaugurz crack's way (8594 north) reads no plain hand way on main: reported, not failed, until its ticket is fixed ("" asks it).
-const CRACK_KNOWN_TICKET: String = "FIX.706"
 ## The hand's exceptions to the cave-mouth rule (bake/verify.py MOUTHS_HAND): raising mouths the land stamp cannot hold, by "room:side"; their
 ## doors are not asked (the one list the bake's verify reads too).
 const MOUTHS_HAND: String = "res://data/world/mouths_hand.json"
@@ -98,15 +96,13 @@ func check_cases(layout: MapLayout) -> void:
 		check(bool(main["front"]) and str(main["room"]) == "8604" and str(main["dir"]) == "east" and str(main["to"]) == "17927"
 			and str(main["look"]) == "model" and str(main["icon"]) == "cave",
 			"Its main entrance is the big cave mouth east of High Ledge 8604 into 17927: %s" % [main])
-	var crack: Dictionary = {}
+	# The crack (On the Edge 8594 north into Bottom of a Crack 8595) is inside the Outpost (MAPEDIT.1311, the user, 2026-11-28, at 8594: "add
+	# this room to the insance 1n"; FIX.706): no way in from the world there, and no model stands at it.
 	for way: Dictionary in zaugurz:
-		if str(way["room"]) == "8594" and str(way["dir"]) == "north":
-			crack = way
-	var crack_plain: bool = str(crack.get("look", "")) == "none" and str(crack.get("by", "")) == "hand"
-	if not crack_plain and not CRACK_KNOWN_TICKET.is_empty():
-		print("KNOWN %s: the crack's way, 8594 north, is not a plain way in: %s" % [CRACK_KNOWN_TICKET, crack])
-	else:
-		check(crack_plain, "The crack's way, 8594 north, is a plain way in: %s" % [crack])
+		check(not (str(way["room"]) == "8594" and str(way["dir"]) == "north"), "The crack's way, 8594 north, is inside the Outpost, no way in: %s" % [way])
+	var outpost: StringName = space_holding(layout, "mume:9617562")
+	check(layout.frame_of("8594") == outpost and layout.frame_of("8595") == outpost, "On the Edge 8594 and the crack's bottom 8595 are of the Outpost: %s, %s" % [
+		layout.frame_of("8594"), layout.frame_of("8595")])
 	check(layout.side_door("8594", MapLayout.HORIZONTAL.find("north")).is_empty(), "No model stands at the crack")
 	var back: Array = layout.portals_of(space_holding(layout, "mume:14491814"))
 	check(not back.is_empty() and bool(back[0]["front"]) and str(back[0]["room"]) == "8107" and str(back[0]["dir"]) == "north"
