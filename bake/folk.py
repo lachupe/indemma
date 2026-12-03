@@ -79,7 +79,7 @@ def cave_of(folk, doc=None):
 # the hand says so, and a room of the Shire is the hobbits' (the user, 2026-11-01) unless the hand says so.
 
 PEOPLE_FILE = "people.json"
-SCHEMA = 2
+SCHEMA = 3
 ## The sites whose culture is their builders' (instance_rules BUILDING and WALLED, the mine and the hall dug by a people, a tree's house):
 ## any other's (a camp, a cave, a barrow, a lair) names who is there now and never decides a room's people.
 BUILT_SITES = ("house", "hut", "inn", "shop", "farm", "barn", "mill", "temple", "tower", "cellar", "ruin", "elven_home",
@@ -247,7 +247,8 @@ def _site_words(hand_rows, reading_rows, space_rooms):
 
 
 def build_people(mm, docs=None, space_rooms=None, source_hash=""):
-    """{"people": {overlay key: people}, "ids": {MMapper id: people}, "census": {source: rooms}, "unseated": [why]} of every room some
+    """{"people": {overlay key: people}, "ids": {MMapper id: people}, "by": {overlay key: the chain's level that named it}, "census":
+    {source: rooms}, "unseated": [why]} of every room some
     source names a people for (the chain, decide()). `mm`: the map (room_reading.load()); `docs`: {input path: document} (layers());
     `space_rooms`: {space: [overlay key]} of the hand's spaces (default hand_space_rooms())."""
     from bake import keys as keys_mod, regions as regions_mod
@@ -275,7 +276,7 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
             unseated.append("layout_hand %s: culture %r names no people (data/folk_sizes.json)" % (key, word))
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
-    out, ids, census = {}, {}, {}
+    out, ids, census, by = {}, {}, {}, {}
     for i, room in mm.items():
         key = keys.get(i)
         area = str(room.get("area") or "")
@@ -292,8 +293,9 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
         if people:
             out[key] = people
             ids[str(i)] = people
+            by[key] = source
             census[source] = census.get(source, 0) + 1
-    return {"people": dict(sorted(out.items())), "ids": ids, "census": census, "unseated": unseated}
+    return {"people": dict(sorted(out.items())), "ids": ids, "by": dict(sorted(by.items())), "census": census, "unseated": unseated}
 
 
 def write_people(map_path, out_path, mm=None, project=PROJECT, say=print):
@@ -304,7 +306,8 @@ def write_people(map_path, out_path, mm=None, project=PROJECT, say=print):
         mm = room_reading.load(map_path)
     built = build_people(mm, layers(project))
     document = {"schema": SCHEMA, "tool": "bake/folk.py", "what": "which people built each room (facts.json place.people, ADR 0231), "
-                "decided before the edge bake from stage 0-2 inputs; `ids`: the same by this map's MMapper id; `inputs`: the sha of each "
+                "decided before the edge bake from stage 0-2 inputs; `ids`: the same by this map's MMapper id; `by`: the chain's level that named "
+                "each room; `inputs`: the sha of each "
                 "input it was written from (a reader refuses a record whose inputs moved)", "inputs": input_sums(map_path, project)}
     document.update(built)
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)

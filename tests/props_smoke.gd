@@ -1713,8 +1713,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if not asked:
 				asked = true
 				sky = RoomSky.sky_of(catalogue, overlay, id)
-				var patch: Dictionary = overlay.resolve(catalogue, id)
-				culture = WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", "")))
+				culture = PlacePeople.kit_culture(catalogue, id)
 			var said: String = RoomProps.appearance_of(name)
 			var spec: Dictionary = RoomProps.kinds()[kind]
 			spec = PropSlots.under_roof(spec, sky, PropLooks.culture_appearance(spec, said, culture))

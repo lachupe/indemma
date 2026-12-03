@@ -100,9 +100,10 @@ def inputs(map, work, facts_out=None):
     godot = ["env"] + ["%s=%s" % pair for pair in STORY_OFF.items()] + [
         "./run.sh", "--headless", "--no-header", "--script", "tools/found.gd", "--", "--map=%s" % map, "bake-input",
         "--out=%s" % os.path.join(work, "bake_input.json"), "--facts=%s" % os.path.join(work, "settle_input.json"),
-        "--census=%s" % os.path.join(work, "census_storyoff.json")]
-    # the edge table (borders P1.1, FEAT.67): no land bytes, the coarse bodies of the land stage read it (--edges)
-    edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz")]
+        "--census=%s" % os.path.join(work, "census_storyoff.json"), "--people=%s" % people_file(work)]
+    # the edge table (borders P1.1, FEAT.67): no land bytes, the coarse bodies of the land stage read it (--edges). Both Godot steps read
+    # the builders of a room from the people step's record (PlacePeople, `--people`: O1 slice 2), never a culture of their own.
+    edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz"), "--people=%s" % people_file(work)]
     people = [PYTHON, "-m", "bake.folk", "write", "--map=%s" % map, "--out=%s" % people_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
             ("bake facts: settle input and census (story off)", godot), ("edges: every side one edge with its kind", edges)]
@@ -113,11 +114,12 @@ def ledges(map, land, out):
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/ledge_input.gd", "--", "--map=%s" % map, "--out=%s" % out]
 
 
-def ways(map, land, out, shell, edges):
+def ways(map, land, out, shell, edges, people=None):
     """The way records planned on stage 1's land (FIX.795: bake/steps/bake_ways.gd), the cave shell's rooms as `shell` names them; the ways
-    through a side (FIX.794, the "sides" section) of this bake's edge table `edges`."""
+    through a side (FIX.794, the "sides" section) of this bake's edge table `edges`; a door's folk from the people step's record `people`
+    (PlacePeople's --people, O1)."""
     return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map, "--out=%s" % out,
-            "--shell-rooms=%s" % shell, "--edges=%s" % edges]
+            "--shell-rooms=%s" % shell, "--edges=%s" % edges] + (["--people=%s" % people] if people else [])
 
 
 def main(argv=None):
@@ -136,7 +138,7 @@ def main(argv=None):
     for name in ("map", "land", "out"):
         three.add_argument("--" + name)
     four = sub.add_parser("ways")
-    for name in ("map", "land", "out", "shell", "edges"):
+    for name in ("map", "land", "out", "shell", "edges", "people"):
         four.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
@@ -149,7 +151,7 @@ def main(argv=None):
         for name, line in inputs(a.map, a.work, a.facts_out):
             print("%s\t%s" % (name, " ".join(shlex.quote(word) for word in line)))
     elif a.what == "ways":
-        print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges)))
+        print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people)))
     else:
         print("\n".join(ledges(a.map, a.land, a.out)))
     return 0

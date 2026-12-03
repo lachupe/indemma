@@ -405,20 +405,6 @@ func land_of_area(area: String, region: Variant = null) -> Dictionary:
 	if own is Dictionary and (own as Dictionary).get("land") is Dictionary: land.merge((own as Dictionary)["land"], true)
 	return land
 
-## Who built the place a room lies in, or "": its area's `culture` where the area says one (`areas` in
-## data/overlays/regions.json: the Grey Havens' town, not the whole country of its region), else its region's.
-func place_culture(catalogue: MapCatalogue, id: String) -> String:
-	var own: String = area_culture(catalogue.field(id, "area", ""))
-	if not own.is_empty():
-		return own
-	var found: Variant = data["regions"].get(region_of(catalogue, id))
-	return str((found as Dictionary).get("culture", "")) if found is Dictionary else ""
-
-## The `culture` an area's own entry states, or "".
-func area_culture(area: String) -> String:
-	var found: Variant = data["areas"].get(area)
-	return str((found as Dictionary).get("culture", "")) if found is Dictionary else ""
-
 ## What closes the outer edge of the town a room's area is (`town_edge` of its area's entry, OverlaySchema), or "" where
 ## the area states none and the edge is the town's own wall.
 func town_edge(catalogue: MapCatalogue, id: String) -> String:
@@ -459,8 +445,10 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 		else str(data["areas"].get(area, {}).get("region", ""))
 	var terrain_patch: Variant = data["terrain"].get(terrain)
 	var region_patch: Variant = data["regions"].get(region)
-	# An area's own culture lies between its region's and the room's (place_culture()); part of what is remembered by.
-	var of_area: String = area_culture(area)
+	# Who built the room (PlacePeople, the people step's record: facts.json place.people, its one owner bake/folk.py), as the kits know
+	# them, and whether a word of the room or its site named them (ComplexRule's "builder read"); part of what is remembered by.
+	var builders: String = PlacePeople.kit_culture(catalogue, id)
+	var read_builders: String = PlacePeople.read_culture(catalogue, id)
 	# What its street is laid in (MaterialRule.street_floor()): its area's `streets`, or its own; part of the key too.
 	var area_patch: Variant = data["areas"].get(area)
 	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch)
@@ -468,8 +456,8 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var rural: String = "|rural" if bool(facts[2]) else ""
 	# One dressing per complex (ComplexRule, FIX.537): a walled room of a complex is answered by its own name and words, so by itself.
 	var complex: String = ComplexRule.culture_of(area_patch) if terrain in ComplexRule.WALLED and catalogue.rooms.has(id) else ""
-	var key: String = id + "|" + of_area + "|" + street if room_patch != null or not complex.is_empty() \
-		else "%s|%s|%s|%s%s" % [terrain, region, of_area, street, rural]
+	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() \
+		else "%s|%s|%s|%s|%s|%s%s" % [terrain, region, area, builders, read_builders, street, rural]
 	var kept: Array = _resolved.get(key, []) if own else []
 	if not kept.is_empty() and is_same(kept[0], terrain_patch) and is_same(kept[1], region_patch) \
 			and is_same(kept[2], room_patch):
@@ -488,17 +476,15 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var description: String = catalogue.field(id, "description", "") if catalogue.rooms.has(id) else ""
 	var stated: String = str((room_patch as Dictionary).get("masonry", "")) if room_patch is Dictionary else ""
 	# A complex's room wears the complex's dressing or the natural rock, over what its own reading alone would give (ComplexRule).
-	var natural_room: bool = false
 	var found: Dictionary = {}
 	if not complex.is_empty():
 		found = ComplexRule.verdict(complex, terrain, str(catalogue.rooms[id].get("name", "")), description, result.get("materials"),
-			stated, str((room_patch as Dictionary).get("culture", "")) if room_patch is Dictionary else "")
+			stated, read_builders)
 		ComplexRule.lay(result, complex, found)
-		natural_room = str(found["wears"]) == ComplexRule.NATURAL
 	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
-		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, result.get("materials"), description,
+		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, description,
 		CaveRule.applies_to(terrain) or (region_patch is Dictionary and (region_patch as Dictionary).has("masonry")), found, complex,
-		of_area, str(result.get("culture", "")))
+		builders)
 	if str(masonry["masonry"]).is_empty():
 		result.erase("masonry")
 	else:
@@ -516,12 +502,15 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 		if room_patch is Dictionary and (room_patch as Dictionary).has("road_style"):
 			own_said["road_style_own"] = true
 		result.merge(MaterialRule.street_patch(street, own_said), true)
-	# The wall kit: the look of its built walls, apart from their structure (WallKitRule, TODO FEAT.3). By who built the
-	# room -- its own readings over its area's or its region's `culture` --, its state, its masonry as resolved and whether it is roofed.
-	if not of_area.is_empty() and not natural_room and not (room_patch is Dictionary and (room_patch as Dictionary).has("culture")):
-		result["culture"] = of_area
+	# The wall kit: the look of its built walls, apart from their structure (WallKitRule, TODO FEAT.3). By who built the room (PlacePeople
+	# alone: no layer's, reading's, area's or region's `culture` decides it here), its state, its masonry as resolved and whether it is roofed.
+	# A complex's room its words prove a cave keeps its builders too: the dressing is MasonryRule's, and their cut rock theirs.
+	if builders.is_empty():
+		result.erase("culture")
+	else:
+		result["culture"] = builders
 	var said: Variant = result.get("materials")
-	var kit: String = WallKitRule.kit_for(WallKitRule.culture_of(said, str(result.get("culture", ""))),
+	var kit: String = WallKitRule.kit_for(str(result.get("culture", "")),
 		str((said as Dictionary).get("state", "")) if said is Dictionary else "",
 		str(result.get("masonry", CaveRule.default_family(terrain))), WallKitRule.roofed(terrain, result),
 		MaterialRule.wall_look(said), str((said as Dictionary).get("walls", "")) if said is Dictionary else "")
@@ -531,7 +520,7 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 	kit = WallKitRule.rural_kit(kit, str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else "", terrain)
 	# Anyone else's cut rock: the flat tool-marked wall, in the place's rock colour (WallKitRule.hewn_kit()).
 	if kit.is_empty() and bool(result.get("hewn", false)):
-		kit = WallKitRule.hewn_kit(WallKitRule.culture_of(said, str(result.get("culture", ""))))
+		kit = WallKitRule.hewn_kit(str(result.get("culture", "")))
 	if not kit.is_empty():
 		result["wall_kit"] = kit
 	if own:

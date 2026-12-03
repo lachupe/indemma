@@ -505,11 +505,6 @@ static func gate_clear(kit: String, otherwise: Vector3) -> Vector3:
 	var found: Variant = (KITS.get(kit, {}) as Dictionary).get("gate_clear")
 	return found if found is Vector3 and has_piece(kit, "gate") else otherwise
 
-## Who built a room: its own `materials.culture` (the readings) over its region's `culture`, or "".
-static func culture_of(materials: Variant, region_culture: String) -> String:
-	var own: String = str((materials as Dictionary).get("culture", "")) if materials is Dictionary else ""
-	return own if not own.is_empty() else region_culture
-
 ## Whether a roof or rock is over a room, as far as its terrain and its resolved patch say without the sky rule
 ## (RoomSky reads the layout and the rooms round it; MapOverlay.resolve() must not): a covered terrain, a stated `sky`
 ## other than open, or a stated `building`. What resolve() can know. Where a room is drawn its sky is known
@@ -539,7 +534,7 @@ static func built_of(culture: String, roofed: bool, stated: String = "") -> Arra
 		return ["", str(INDOOR_LOOKS[culture])]
 	return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
 
-## The kit a room wears, or "": by who built it (`culture`: culture_of()), how it has fared (`state`, the readings'
+## The kit a room wears, or "": by who built it (`culture`: PlacePeople.kit_culture()), how it has fared (`state`, the readings'
 ## `materials.state`), its `masonry`, whether it is `roofed`, and the look its walls are drawn in where that is not the
 ## kit's (`look`: MaterialRule.wall_look()), and what its own words say its walls are (`walls`: `materials.walls`).
 ##

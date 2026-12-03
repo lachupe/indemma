@@ -58,15 +58,15 @@ static func masonry_of(culture: String) -> String:
 	return WallKitRule.base(str(WallKitRule.CULTURE_KITS.get(culture, "")))
 
 ## What a walled room of a complex of `culture` wears: {"wears": COMPLEX, NATURAL or OWN, "why": the reason in a few words}.
-## `materials` the room's merged readings (or null), `stated_masonry` the room's own entry's `masonry` and `room_culture` its
-## `culture` ("" for none: its place's people, tools/place_culture.py, where its reading names none).
+## `materials` the room's merged readings (or null), `stated_masonry` the room's own entry's `masonry` and `builders` who a word of the room
+## or its site reads as its builders (PlacePeople.read_culture(): "" where only its place names a people; never the complex's own culture,
+## an area fact that decides no room's people: O1, the Coordinator 2026-12-03).
 static func verdict(culture: String, terrain: String, name: String, description: String, materials: Variant,
-		stated_masonry: String = "", room_culture: String = "") -> Dictionary:
+		stated_masonry: String = "", builders: String = "") -> Dictionary:
 	var said: Dictionary = materials if materials is Dictionary else {}
 	var how: Dictionary = said.get("how", {}) if said.get("how") is Dictionary else {}
 	var walls: String = str(said.get("walls", ""))
 	var walls_own: bool = str(how.get("walls", "")) in MaterialRule.OWN_WORDS
-	var builders: String = WallKitRule.culture_of(said, room_culture)
 	if not builders.is_empty() and builders != culture and str(how.get("culture", "")) in MaterialRule.OWN_WORDS:
 		return {"wears": OWN, "why": "built by %s in its own words" % builders}
 	if walls_own and walls in OTHER_WALLS:
@@ -109,9 +109,7 @@ static func lay(resolved: Dictionary, culture: String, found: Dictionary) -> voi
 	var how: Dictionary = said.get("how", {}) if said.get("how") is Dictionary else {}
 	var walls: String = str(said.get("walls", ""))
 	if wears == COMPLEX:
-		if str(said.get("culture", "")) != culture:
-			said["culture"] = culture
-			how["culture"] = HOW
+		# the stone, never the builders: who built the room is PlacePeople's alone (resolve() lays it as `culture`)
 		if not walls.is_empty() and not walls in KIT_WALLS:
 			said["walls"] = "dressed_stone"
 			how["walls"] = HOW

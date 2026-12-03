@@ -60,7 +60,7 @@ var hewn: bool = false
 var wall_kit: String = ""
 ## Whether a roof or rock is over it as the wall kits read it (WallKitRule.roofed(), or its `sky` not open).
 var walls_roofed: bool = false
-## Who built it: its own readings' culture over its region's (WallKitRule.culture_of()), or "".
+## Who built it, as the kits know them (PlacePeople.kit_culture()), or "".
 var culture: String = ""
 ## Whose things stand in the room (PropLooks.culture_appearance(): a kind's look named for a people): its builders',
 ## but the orcs' in a room the readings call defiled, which orcs hold whoever cut it -- Moria's dwarven halls, where
@@ -260,7 +260,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	var wears: Dictionary = KitFace.room_kit(catalogue, overlay, id, patch, masonry)
 	walls_roofed = bool(wears["roofed"])
 	wall_kit = str(wears["kit"])
-	culture = WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", "")))
+	culture = PlacePeople.kit_culture(catalogue, id)
 	var said_of_room: Variant = patch.get("materials")
 	things_culture = "orcish" if said_of_room is Dictionary and str((said_of_room as Dictionary).get("state", "")) == "defiled" \
 		and culture != "trollish" else culture

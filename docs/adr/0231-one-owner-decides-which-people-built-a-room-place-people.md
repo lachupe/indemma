@@ -46,8 +46,18 @@ One answer per room, decided where its inputs are, so the house, the hut, the ki
   copies with their tickets: bake/side_houses.py PEOPLE_OF_AREA (Cities), tools/readings_materials.py CULTURE_OF (the reading's own
   vocabulary, an input). bake/mouth_frames.py keeps reading the site's culture for a way's look on purpose (a natural den in dwarven
   hills is no dwarven gate).
-- Slice 2: the game's readers (MapOverlay's resolved culture, WallKitRule and ComplexRule, WaySides' door folk) read people.json, with
-  the four-room drawn check (Shire, Dunland, Fornost, an elven haven) and views before it lands.
+- Slice 2 (amended 2026-12-03, the Coordinator's decisions): the game and the Godot bake steps read the record through one reader,
+  PlacePeople (src/shared/map/place_people.gd: data/world/people.json, or `--people=FILE` on the bake facts, edge and ways steps; loud
+  where the file is missing), with one map from the people rows to the kits' culture words (PlacePeople.KIT_CULTURES). MapOverlay.resolve()
+  lays it as the room's `culture` and nothing else decides it: MapOverlay.place_culture/area_culture and WallKitRule.culture_of are deleted
+  (forbidden in facts.json place.people), and every builder reader follows (the wall kit and the cut kit, KitFace's indoor wall, the
+  edge bake's door arch, the Dunlending huts and timber villages, the elven roofs and parapets, the legend's house, WaySides' door folk).
+  A complex's culture (ComplexRule.culture_of, regions.json `areas`) stays an area fact: it lays the complex's stone, never a room's people
+  or kit; whether anyone is READ as a room's builder (the verdict's "no builder read") is PlacePeople.read_culture(): the record's people
+  where a word of the room or its site named them, none where only its area, region or the Shire rule did (the record's `by`). The six
+  tree houses whose site reading says "natural" got culture lines in readings.json quoting their words: "unknown" where the words name
+  no people (the chain falls through; no "natural does not end the chain" rule), elven for A Cozy Loft by its Elven steward. The drawn
+  check is tests/place_people_drawn_smoke.gd (four rooms from four levels: the baked faces wear what the record gives).
 - The people step runs before the edge bake, so the edge bake reads this bake's people (slice 2). A room of
   the Shire no word names is the hobbits' (the chain's last level for the Shire; 2026-12-03, the 8 Shire rooms the dropped site rule left
   with none: regions.json states no culture for the Shire, and changing it would stale the readings that hash it).

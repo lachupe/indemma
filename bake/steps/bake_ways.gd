@@ -45,7 +45,7 @@ func run() -> void:
 		return
 	var counts: Dictionary = {}
 	var ends: Dictionary = records(laid.catalogue, laid.overlay, counts)
-	var sides: Variant = _sides(laid.catalogue.layout, counts)
+	var sides: Variant = _sides(laid.catalogue, counts)
 	if sides == null:
 		quit(1)
 		return
@@ -70,7 +70,7 @@ func run() -> void:
 
 ## The "sides" section (FIX.794 step 1): {"schema", "rows": {edge key: row}} of every way through a side, WaySides.rows() of the edge
 ## table --edges names (BakeFolder's when not given); null, said, where there is none. `counts` gets the rows by kind ("side " first).
-static func _sides(layout: MapLayout, counts: Dictionary) -> Variant:
+static func _sides(catalogue: MapCatalogue, counts: Dictionary) -> Variant:
 	var path: String = BakeLoad.argument("edges")
 	if path.is_empty():
 		path = BakeFolder.named("edges.json.gz")
@@ -84,7 +84,7 @@ static func _sides(layout: MapLayout, counts: Dictionary) -> Variant:
 		push_error("bake_ways: %s is no edge table" % path)
 		return null
 	var kinds: Dictionary = {}
-	var rows: Dictionary = WaySides.rows(layout, (table as Dictionary)["edges"], kinds)
+	var rows: Dictionary = WaySides.rows(catalogue, catalogue.layout, (table as Dictionary)["edges"], kinds)
 	for kind: Variant in kinds:
 		counts["side " + str(kind)] = kinds[kind]
 	return {"schema": WaySides.SCHEMA, "rows": rows}

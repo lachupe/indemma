@@ -272,8 +272,8 @@ func check_map(map_path: String) -> void:
 				str((stated as Dictionary).get("masonry", ""))) == "hewn"
 			check(kit.begins_with("orcish_hewn") if cut else kit.is_empty(),
 				"A cave of living rock orcs live in keeps the cave's walls, or the hacked ones where a reading says it was cut: %s (%s)" % [label, kit])
-		var holds: bool = WallKitRule.culture_of(said, str(patch.get("culture", ""))) == "orcish" or (said is Dictionary and str(said.get("state", "")) == "defiled"
-			and WallKitRule.culture_of(said, str(patch.get("culture", ""))) != "trollish")
+		var builders: String = PlacePeople.kit_culture(map, id)
+		var holds: bool = builders == "orcish" or (said is Dictionary and str(said.get("state", "")) == "defiled" and builders != "trollish")
 		for name: String in result.overlay.room_props(map, id):
 			var thing_kind: String = RoomProps.kind_of(name)
 			if holds and RoomProps.appearance_of(name).is_empty() and (RoomProps.kinds()[thing_kind].get("appearances", {}) as Dictionary).has("orcish"):

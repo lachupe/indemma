@@ -156,7 +156,7 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 		var layout: MapLayout = catalogue.layout
 		if layout != null and layout.rooms.has(id):
 			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
-		var indoor: Array[String] = WallKitRule.built_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))), roofed, stated)
+		var indoor: Array[String] = WallKitRule.built_of(PlacePeople.kit_culture(catalogue, id), roofed, stated)
 		kit = indoor[0]
 		look = indoor[1]
 	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated}

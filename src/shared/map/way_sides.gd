@@ -43,13 +43,13 @@ const WINDOWS: Dictionary = {"gate": [3.0, 3.2], "arch": [2.8, 3.4], "portal": [
 ## The wall's thickness a window passes through, by the face's wall family: worked stone, natural rock; 0 where nothing stands.
 const DEPTHS: Dictionary = {"worked": 0.6, "natural": 1.2}
 
-## Every side way's row, by edge key, of the edge table `edges` (edges.json.gz's "edges", bake/steps/bake_edges.gd) on `layout`.
-## `counts` gets the rows by kind and the census's disagreements.
-static func rows(layout: MapLayout, edges: Array, counts: Dictionary) -> Dictionary:
+## Every side way's row, by edge key, of the edge table `edges` (edges.json.gz's "edges", bake/steps/bake_edges.gd) on `layout`, the
+## layout of `catalogue` (whose rooms' people PlacePeople reads). `counts` gets the rows by kind and the census's disagreements.
+static func rows(catalogue: MapCatalogue, layout: MapLayout, edges: Array, counts: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
 	for raw: Variant in edges:
 		var e: Dictionary = raw as Dictionary
-		var made: Dictionary = row(layout, e)
+		var made: Dictionary = row(catalogue, layout, e)
 		if made.is_empty():
 			continue
 		result[str(e.get("key", ""))] = made
@@ -63,7 +63,7 @@ static func rows(layout: MapLayout, edges: Array, counts: Dictionary) -> Diction
 	return result
 
 ## The row of one edge record, {} where it is no way through a side (no exit on either face, or a way up or down).
-static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
+static func row(catalogue: MapCatalogue, layout: MapLayout, e: Dictionary) -> Dictionary:
 	if not (bool(e.get("exit_a", false)) or bool(e.get("exit_b", false))):
 		return {}
 	if str(e.get("dir_a", "")) not in Grid.SIDES:
@@ -73,7 +73,7 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 	var by: Dictionary = {}
 	var disagree: Array = []
 	var kind: String = kind_of(e, by)
-	var size: Array = door_window(e, door) if kind == "door" else WINDOWS[kind]
+	var size: Array = door_window(catalogue, e, door) if kind == "door" else WINDOWS[kind]
 	var scale: float = float(door.get("size", 1.0)) if not door.is_empty() else 1.0
 	var faces: Dictionary = {}
 	for f: String in ["a", "b"]:
@@ -81,7 +81,7 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 		if id.is_empty() or str(e.get("dir_" + f, "")) not in Grid.SIDES:
 			continue
 		faces[f] = face_of(layout, e, f, id, door, size, scale)
-	by["window"] = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
+	by["window"] = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(catalogue, e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
 			+ " x the door's size; at: RectIndex.door_local(); depth: WaySides.DEPTHS of the face's family"
 	by["cover"] = "KitFace.room_kit() of a secret face (edges.json.gz kit_a / kit_b), MapPresentation.secret_door() (discovery)"
 	var made: Dictionary = {
@@ -100,18 +100,17 @@ static func row(layout: MapLayout, e: Dictionary) -> Dictionary:
 
 ## A door's window, [width, height]: the least door of the folk who built the face it hangs on (data/folk_sizes.json door_wide, door_tall,
 ## folk.sizes: a man's 1.2 x 2.2, a hobbit's 1.0 x 1.6, a troll's 2.5 x 3.9). Sweep S1: no door size of its own here.
-static func door_window(e: Dictionary, door: Dictionary) -> Array:
-	var folk: String = folk_of(e, door)
+static func door_window(catalogue: MapCatalogue, e: Dictionary, door: Dictionary) -> Array:
+	var folk: String = folk_of(catalogue, e, door)
 	return [FolkSize.door_narrowest(folk), FolkSize.door_least(folk)]
 
-## The folk whose door it is: the kit word of the face the door hangs on (its `face`, else a), as FolkSize reads it ("numenorean" is
-## dunedain, "elven_house" elven); "" (the file's default row) where the face has no kit or the word names no folk.
-static func folk_of(e: Dictionary, door: Dictionary) -> String:
+## The folk whose door it is: the people who built the room of the face the door hangs on (its `face`, else a), as the people step's
+## record names them (PlacePeople: facts.json place.people, O1; no longer guessed back from the face's kit word, which hobbits and trolls
+## have none of); "" (the file's default row) where the record names none.
+static func folk_of(catalogue: MapCatalogue, e: Dictionary, door: Dictionary) -> String:
 	var f: String = str(door.get("face", "a")) if door.get("face") in ["a", "b"] else "a"
-	var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
-	var word: String = str(wear.get("kit", ""))
-	var folk: String = FolkSize.folk_of(word)
-	return folk if not folk.is_empty() else FolkSize.folk_of(word.get_slice("_", 0))
+	var room: String = str(e.get(f, ""))
+	return PlacePeople.of(catalogue, room) if not room.is_empty() else ""
 
 static func kind_of(e: Dictionary, by: Dictionary) -> String:
 	var way: String = str(e.get("way_kind", "")) if e.get("way_kind") != null else ""

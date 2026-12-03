@@ -585,15 +585,13 @@ static func wall_top(catalogue: MapCatalogue, overlay: MapOverlay, id: String, l
 	return not wall_top_under(catalogue, id, laid).is_empty()
 
 ## Who built a wall top's parapet (FIX.71, the user 2026-10-15: "use elven in both Harlond and Forlond"): "elven" where
-## its builders are the Elves -- the room's own readings' culture over its place's (MapOverlay.place_culture() of the
-## room, or for a room with no area of its own, of the place its ways lead to: place_room()) --, else "" (the battlement
-## of Men). The Grey Havens' 1703, 1710 and 1750 are elven; Fornost's 3779 and 17856 are not.
+## its builders are the Elves -- the room's people (PlacePeople.kit_culture()), or for a room nobody is named to have built, those of the
+## place its ways lead to (place_room()) --, else "" (the battlement of Men). The Grey Havens' 1703, 1710 and 1750 are elven; Fornost's 3779 and 17856 are not.
 static func parapet_make(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
-	var said: Variant = overlay.resolve(catalogue, id).get("materials")
-	var culture: String = WallKitRule.culture_of(said, "")
+	var culture: String = PlacePeople.kit_culture(catalogue, id)
 	if culture.is_empty():
 		var place: String = place_room(catalogue, overlay, id)
-		culture = overlay.place_culture(catalogue, place) if not place.is_empty() else ""
+		culture = PlacePeople.kit_culture(catalogue, place) if not place.is_empty() else ""
 	return "elven" if culture == "elven" else ""
 
 ## How many rooms away place_room() looks for a room with a region.

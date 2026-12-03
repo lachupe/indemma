@@ -67,13 +67,17 @@ class ReleaseDryRun(unittest.TestCase):
         # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
         self.assertEqual(made[1][1][:4], ["python3", "-m", "bake.folk", "write"])
         self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
+        # O1 slice 2: both Godot steps read that record (PlacePeople's --people), never the committed copy or a culture of their own
+        self.assertIn("--people=%s" % recipe.people_file(work), made[2][1])
+        self.assertIn("--people=%s" % recipe.people_file(work), made[3][1])
         # BAKE.7: the settle input and the census are ONE Godot start, the story off; step 4 is the edge table (borders P1.1)
         godot = made[2][1]
         self.assertIn("INDEMMA_HEIGHTS=off", godot)
         self.assertTrue(all(word in godot for word in ("tools/found.gd", "bake-input", "--facts=%s/settle_input.json" % work, "--census=%s/census_storyoff.json" % work)))
         self.assertEqual(after(self.steps[6], "env"), recipe.ledges(MAP, work + "/land", work + "/ledges.json"))
         # FIX.795: the way records on the same land, the cave shell's rooms named from this bake's edge table; FIX.794: its sides from that table
-        self.assertIn(recipe.ways(MAP, work + "/land", work + "/ways.json.gz", work + "/shell_rooms.json", work + "/edges.json.gz"),
+        self.assertIn(recipe.ways(MAP, work + "/land", work + "/ways.json.gz", work + "/shell_rooms.json", work + "/edges.json.gz",
+                                  recipe.people_file(work)),
                       [after(words, "env") for words in self.every[6] if "env" in words])
 
 

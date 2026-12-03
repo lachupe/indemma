@@ -733,10 +733,26 @@
 			"curated": true,
 			"note": "hand entry, 2026-10-15 (TODO FIX.89, rock caps over places that are no caves; the night run's ground worker, by the room's words): A Wooden Cottage under the Three Trees (113409, by the Path over the Bruinen), a log cottage drawn as a hill of rock because the rule read it under rock; a roof over it. \"A square cottage built from wooden logs stands under three tall trees\""
 		},
+		"mume:13908081": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Inside the Hollow Oak (17173, the Lorien Surroundings): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"The space inside forms a low tunnel, in which a man would just be able to crouch. ... a makeshift bed, small stool and table made from tree stumps\" (\"a man\" measures the tunnel, it names no builder)."
+		},
+		"mume:2128766": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Wooden Foyer (17697, the Road to Grey Havens): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"Although this gigantic tree is still alive, the centre was hollowed long ago. The elegance of this place makes it clear that someone, or something, lives here.\""
+		},
+		"mume:4977996": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Nerak's Study (101434, the Wooden Foyer's home): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"This entire area is cluttered with an assortment of books and tomes. ... A desk constructed from driftwood\""
+		},
+		"fp:a657e7935861": {
+			"culture": "elven",
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): A Cozy Loft (101435, the Wooden Foyer's home): culture elven, by its own words: \"An Elven steward stands here, watching over the household.\" (its contents: the household's steward is an Elf)."
+		},
+		"mume:10719761": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Inside a Gigantic Tree (113269, Valinor): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"Light does not often reach this place. The only thing you notice is a musty smell, maybe caused by some strange animal ?\""
+		},
 		"mume:14431904": {
 			"sky": "roofed",
 			"curated": true,
-			"note": "hand entry, 2026-10-15 (TODO FIX.89, rock caps over places that are no caves; the night run's ground worker, by the room's words): Inside a Tree (553, entered from 554 in the Lhun Valley), a hunter's store inside a tree drawn as a hill of rock because the rule read it under rock; the tree's wood over it, not rock. \"You are squatting inside a small space\""
+			"note": "hand entry, 2026-10-15 (TODO FIX.89, rock caps over places that are no caves; the night run's ground worker, by the room's words): Inside a Tree (553, entered from 554 in the Lhun Valley), a hunter's store inside a tree drawn as a hill of rock because the rule read it under rock; the tree's wood over it, not rock. \"You are squatting inside a small space\" | O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Inside a Tree (553, the Lhun Valley): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"a small space which seems to be used as a storage chamber for a hunter\" (a hunter, of no people)."
 		},
 		"mume:4377049": {
 			"waterfall": {"side": "north", "corner": "east", "partner": "across", "role": "top", "origin": "hand", "evidence": "hand entry, 2026-10-10 (the falls package; the coordinator for the user): Top of the Stairfalls (116235) falls to Base of Stairfalls (14975), the room on its north-east diagonal, across the corner they share; the reading's way down to the west found no room under it, and no fall was drawn"},

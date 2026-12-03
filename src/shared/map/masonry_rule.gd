@@ -27,11 +27,11 @@ extends RefCounted
 
 ## The answer for one room. `merged` the masonry the layers merged give ("" for none); `room_stated` the room's own entry's masonry
 ## ("" for none); `room_materials` the room's own `materials` (null for none); `materials` the merged materials before a complex's
-## verdict is laid, `laid_materials` after it; `rock_or_region` whether the room is under rock or its region states a masonry;
-## `verdict` ComplexRule.verdict() ({} outside a complex) and `complex` the complex's culture; `area_culture` the room's area's people.
-static func of(merged: String, room_stated: String, room_materials: Variant, materials: Variant, laid_materials: Variant,
-		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, area_culture: String,
-		result_culture: String) -> Dictionary:
+## verdict is laid; `rock_or_region` whether the room is under rock or its region states a masonry;
+## `verdict` ComplexRule.verdict() ({} outside a complex) and `complex` the complex's culture; `builders` who built the room as the kits
+## know them (PlacePeople.kit_culture(), the one reader of facts.json place.people).
+static func of(merged: String, room_stated: String, room_materials: Variant, materials: Variant,
+		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, builders: String) -> Dictionary:
 	var masonry: String = merged
 	if room_materials != null and room_stated.is_empty():
 		var family: String = MaterialRule.masonry_of(room_materials, rock_or_region)
@@ -47,7 +47,6 @@ static func of(merged: String, room_stated: String, room_materials: Variant, mat
 	var answer: Dictionary = {"masonry": masonry, "hewn": false, "cut_kit": "", "stated": masonry}
 	if masonry != "hewn":
 		return answer
-	var builders: String = WallKitRule.culture_of(laid_materials, area_culture if not area_culture.is_empty() else result_culture)
 	# Only a kit made for cut rock (MASONRY_KITS): a culture's dressed kit is `built`, not `hewn`.
 	var cut_kit: String = str((WallKitRule.MASONRY_KITS.get(str(WallKitRule.CULTURE_KITS.get(builders, "")), {}) as Dictionary).get("worked", ""))
 	answer["masonry"] = "worked" if not cut_kit.is_empty() else "natural"

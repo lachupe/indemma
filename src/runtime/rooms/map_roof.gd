@@ -86,8 +86,8 @@ const CHIMNEY_CHANCE: float = 0.45
 ## "elven" (ELVEN): the user asked for the roofs of the elven lands to look like the pictures they
 ## approved (storage/openai-elven 1, 2, 6, 7) -- grey slate, steep, the eaves curving up at their
 ## edges, pale weathered wood along the gables and a slender spire at each gable's peak.
-## The elven lands are the regions and areas whose `culture` is this (data/overlays/regions.json, MapOverlay.place_culture()):
-## the Grey Havens, Rivendell, Lorien and Valinor. The list of their names that stood here went with the wall kits
+## The elven roofs are the rooms the Elves built (PlacePeople: the people step's record, whose chain ends in the culture of the regions
+## and areas, data/overlays/regions.json: the Grey Havens, Rivendell, Lorien and Valinor). The list of their names that stood here went with the wall kits
 ## (2026-10-06), which read the same field.
 const ELVEN_CULTURE: String = "elven"
 ## The elven covering, kept out of COVERINGS so that nothing choosing among those (TownModel) picks it:
@@ -870,7 +870,7 @@ static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 ## the window's map is to hand, the area it stands in (COVERING_WEIGHTS). The same building gets
 ## the same roof every time. In the elven regions (ELVEN_CULTURE, read through the window's overlay)
 ## every lid is elven, and so is a lid whose cluster states its builders' `culture` elven (a legend's home's house,
-## LegendHouse: its street's culture, where the street has no area for place_culture() to read).
+## LegendHouse: its street's people, else its town's).
 func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("roof:" + anchor_id).hash()
@@ -985,12 +985,12 @@ static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Arr
 			first = str(room)
 	return first
 
-## Whether the room `id` lies in one of the elven regions (ELVEN_CULTURE). Needs the window's map and
+## Whether the room `id` was built by the Elves (PlacePeople, ELVEN_CULTURE). Needs the window's map and
 ## overlay; a lid built without them, or over something that is not a room, is not elven.
 static func is_elven(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
 		return false
-	return overlay.place_culture(catalogue, id) == ELVEN_CULTURE
+	return PlacePeople.kit_culture(catalogue, id) == ELVEN_CULTURE
 
 ## How bright the kit's roof colour map is under its roof pieces, once muted (0.56, measured over their UVs): what the plain lid's flat colour is
 ## scaled by to match it.

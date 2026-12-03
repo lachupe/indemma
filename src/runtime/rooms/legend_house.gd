@@ -35,10 +35,9 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.rooms.has(front) else {}
 	var terrain: String = catalogue.layout.terrain_of(entrance) if catalogue.rooms.has(entrance) else "INDOORS"
 	var family: String = str(inside.get("masonry", CaveRule.default_family(terrain)))
-	# Who built the town: the street's own builders (its readings' culture over its area's region's, WallKitRule.culture_of(),
-	# as MapRoomView reads a room's), else the town's (town_culture()): Rivendell's residency street has neither area nor
-	# reading in several rooms, and its houses are elven all the same.
-	var culture: String = WallKitRule.culture_of(street.get("materials"), str(street.get("culture", "")))
+	# Who built the town: the street's own builders (PlacePeople, as MapRoomView reads a room's), else the town's (town_culture()):
+	# Rivendell's residency street names nobody in several rooms, and its houses are elven all the same.
+	var culture: String = PlacePeople.kit_culture(catalogue, front) if catalogue.rooms.has(front) else ""
 	if culture.is_empty():
 		culture = town_culture(catalogue, overlay, front)
 	# The home's own kit, else the roofed kit its builders' houses wear (WallKitRule.kit_for()), as the town's other houses.
@@ -104,8 +103,7 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	MaterialLibrary.keep_under(house)
 	return house
 
-## Who built the town the room `id` stands in: the first culture an area or region states (MapOverlay.place_culture()) among
-## the rooms of its frame (the town's space, MapLayout.frame_of()), "" where none does or it stands in the world's frame.
+## Who built the town the room `id` stands in: the first people named (PlacePeople.kit_culture()) among the rooms of its frame (the town's space, MapLayout.frame_of()), "" where none does or it stands in the world's frame.
 static func town_culture(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
 	if id.is_empty() or not catalogue.rooms.has(id):
 		return ""
@@ -113,7 +111,7 @@ static func town_culture(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	if frame == &"":
 		return ""
 	for member: Variant in catalogue.layout.space(frame).get("members", []):
-		var found: String = overlay.place_culture(catalogue, str(member)) if catalogue.rooms.has(str(member)) else ""
+		var found: String = PlacePeople.kit_culture(catalogue, str(member)) if catalogue.rooms.has(str(member)) else ""
 		if not found.is_empty():
 			return found
 	return ""

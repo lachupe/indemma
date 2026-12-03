@@ -2063,7 +2063,20 @@
     "tools/props_bake.py",
     "tools/house_waves.py",
     "tools/world_bake.py:hold_people",
-    "bake/recipe.py:inputs"
+    "bake/recipe.py:inputs",
+    "src/shared/map/place_people.gd",
+    "src/shared/map/map_overlay.gd:_resolve_body",
+    "src/shared/rooms/kit_face.gd:room_kit",
+    "src/shared/rooms/edge_ways.gd",
+    "src/shared/map/settlements.gd",
+    "src/shared/map/complex_rule.gd:verdict",
+    "src/shared/map/masonry_rule.gd:of",
+    "src/shared/map/map_presentation.gd:parapet_make",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/legend_house.gd",
+    "src/runtime/rooms/map_roof.gd:is_elven",
+    "src/runtime/features/room_dossier.gd",
+    "tools/dressing_census.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -2084,14 +2097,26 @@
      "allow": [],
      "known": [],
      "removed_by": "O1 (Fable's order, 2026-12-03): the people step runs before the edge bake from stage 0-2 inputs; people never depend on edges or sites"
+    },
+    {
+     "pattern": "\\b(place_culture|area_culture)\\(|WallKitRule\\.culture_of\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "O1 slice 2 (the Coordinator, 2026-12-03): the game's own culture deciders (MapOverlay.place_culture/area_culture, WallKitRule.culture_of) are deleted; every builder reader asks PlacePeople. ComplexRule.culture_of (a complex's area culture) stays an area fact and decides no room's people or kit"
     }
    ],
    "guards": [
     "tests/test_folk_people.py",
     "tests/test_building_fronts.py",
-    "tests/test_props_bake.py"
+    "tests/test_props_bake.py",
+    "tests/place_people_smoke.gd"
    ],
-   "drawn_check": "",
+   "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
    "ticket": "FIX.797 (O1, Fable's night plan)",
    "state": "open"
   }
@@ -2127,5 +2152,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 32
+ "unchecked_ceiling": 31
 }
