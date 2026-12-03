@@ -379,6 +379,28 @@
    "state": "open"
   },
   {
+   "id": "side.hold",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds); a reason with no proof holds nothing",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_checks.py:HOLD_PROOFS",
+   "record": "data/world/side_pieces.bin (header held)",
+   "readers": [
+    "bake/side_pieces.py",
+    "bake/side_frames.py",
+    "bake/side_small.py",
+    "tools/side_closers_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_side_holds.py",
+    "tests/test_side_closers_census.py"
+   ],
+   "drawn_check": "tools/side_closers_census.py (a held side's line read on the drawn files: a DRAWER hold on a side it finds open is its `held` cause); side_frames.unproven_holds() in the stage's report",
+   "ticket": "FIX.799",
+   "state": "partly"
+  },
+  {
    "id": "side.taker_spans",
    "sees": "which stretch of a closed side a model on the land closes (an instance's house or icon, a gem, a building model); the land's fence, hedge or wall closes the rest",
    "stage": "3 bake Python",

@@ -46,5 +46,18 @@ leaves more than GAP_MOST open the side is laid as its course past the spans (th
 way's own face drawn as the knob is held "knob" (the rock is that way; no footprint to prove).
 Validation: side trial on the S3 edges: held "mouth" 160 -> 115, the rest laid as their course past the mouth; T0-T10 0; tests MouthHold in
 tests/test_side_small.py.
-Next action: none (lands with S4a).
+Next action: E4 slice (fix/holds-proof-799), below.
 Blockers / unverified: whether a lip the land lays on the line is walkable in play (the census reads it closed).
+
+PARTLY (Fable's review, 2026-12-03): S4 proved the mouth only; holder_stands() still ended `return True` for every other reason, so this
+ticket does not close with fix/walls-s4-793 (its commit's `Fixes:` trailer notwithstanding).
+
+Slice E4 (Cities, 2026-12-03, fix/holds-proof-799): every held reason has its proof, or it is none. side_checks.HOLD_PROOFS names the
+proof per reason (SPANS mouth, icon, gem, bridge; MODEL; TWIN; COVERED stretch; WAY open, knob, aloft, ring, over_wall, small_room; OPEN_BY
+unstated, sea_cliff, fall_air, drop; DRAWER miniature, frame_left, kit_client, kit_in_way); a reason it does not name proves nothing. A
+bridge's deck sides by the deck's spans (side_small.deck_spans()); a fall's and a drop's by their deciders' open_by; DRAWER by
+tools/side_closers_census.py after the bake. Fact side.hold. Measured (<storage>/cities-icons/fix799-holds-measure.md): of 1,385 holds,
+917 were on their word; after the proofs the stage leaves 0 unproven, and the census finds 6 DRAWER sides open: 4 miniature sides of
+open-air rooms (2422 W, 7860 E, 7868 E / 8193 W, 8193 E: the frame's land closes them) and 2 flush-only sides (102652 S kit_client, a
+timber building; 1618 W / 1619 E frame_left, an elven cave). Nothing is laid yet (the coordinator: counts and views first).
+Not yet: laying an unproven hold's side (after the views); the census's `held` cause failing in a test.

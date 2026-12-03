@@ -216,6 +216,11 @@ Side trial on the S3 edges: T0-T10 0, frames 0; height-aware census of positions
 own corners, the inside walls of a building's storeys drawn one at a time). Not yet: the per-layer stand-downs of S3 (held, city, interface,
 land) as views of the table; kit-wall-vs-course choice data.
 
+PARTLY (Fable's review, 2026-12-03): S4a removes the second course after laying (side_stretches.owned(), run last), it does not prevent it:
+a layer that lays after it, or a piece role outside its lists, brings the double wall back, and the rank is a second place deciding who
+closes a side. Next slice (Cities, after doors lands): owners() asked BEFORE laying, each layer laying only the stretches it owns; owned()
+stays as the assert. Until then the forbid in words: nothing appends to `pieces` after the owned() call.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
