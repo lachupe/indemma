@@ -787,6 +787,22 @@ func check_house_floor(map: MapCatalogue) -> void:
 	check(not GroundHeight.built_floor(layout, "41"), "so a miniature's house lays no built plate of its own")
 	check(not layout.house_floor("53"), "A room drawn in a tower's frame is no house floor")
 	check(not layout.house_floor("30") and not layout.house_floor("40"), "nor a room with no house model")
+	check(GroundHeight.building(layout, "41") and GroundHeight.building(layout, "40") == GroundHeight.built_floor(layout, "40"),
+		"A house model's room is a building's for what keeps off buildings, as a built floor is (GroundHeight.building())")
+	# On its ground only (MapLayout.on_its_ground()): a loft of the miniature lifted off it keeps its own floor, and a building's base
+	# stands on its rooms on the ground (LidPlacement.base_rooms()), never on the loft.
+	map.house_floors = {"40": "res://a.glb", "41": "res://a.glb"}
+	var lifts: Dictionary[String, float] = layout.lifted.lifts.duplicate()
+	layout.lifted.lifts["41"] = Grid.LEVEL_HEIGHT * 0.5
+	check(LayoutLand.miniature_on_land(layout, layout.space_of("41")), "The cottage stands on the land")
+	check(not layout.on_its_ground("41") and not layout.house_floor("41") and layout.house_floor("40"),
+		"A room lifted off its miniature's ground is no house floor; its partner on the ground is")
+	check(LidPlacement.base_rooms(layout, ["40", "41"]) == ["40"], "A model house with a loft stands its base on the room on the ground: %s"
+		% [LidPlacement.base_rooms(layout, ["40", "41"])])
+	layout.lifted.lifts["41"] = -Grid.LEVEL_HEIGHT * 0.5
+	check(not layout.house_floor("41"), "nor is a room dug under it")
+	layout.lifted.lifts = lifts
+	check(layout.house_floor("41"), "and back on the ground it is")
 	map.house_floors = kept
 
 ## The made-up map in the explorer: the window, the miniatures and the model, picking, stepping in

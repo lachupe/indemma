@@ -31,7 +31,7 @@ STAND_SINK_TOL = 0.05     # a lifted room's stand more than this below its solve
 
 from bake.grid import LEVEL_HEIGHT as STOREY  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: the client stands a room of storey s at its baked floor + s * STOREY (GroundHeight.stand_height()))
 
-LIFT_OFF_LAND = 0.25      # GroundHeight.LIFT_OFF_LAND: a room lifted off its ground by more is not the land under the space
+from bake.grid import LIFT_OFF_LAND  # noqa: E402  (GroundHeight.LIFT_OFF_LAND, the game's; the one home of the bake's copy, tied by test_world_bake)
 
 
 def dug(entry):
@@ -50,7 +50,8 @@ def lift_of(entry):
 
 def on_ground(entry):
     """Whether a room of the answer's `levels` stands on its space's ground (lift_of() within LIFT_OFF_LAND): the land is laid at its floor.
-    The one test of it in the bake; GroundHeight.lifted_off_land() is the game's, on the same number."""
+    The one test of it in the bake, the mirror of the game's GroundHeight.lifted_off_land() (MapLayout.on_its_ground()) on the same number
+    and the same LIFT_OFF_LAND (facts row room.on_ground; tests/test_world_bake.py ties the constant)."""
     return abs(lift_of(entry)) <= LIFT_OFF_LAND
 
 

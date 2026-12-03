@@ -714,10 +714,21 @@ var _catalogue_ref: WeakRef = null
 ## on the world's own land or in a miniature standing on it (FIX.703, FIX.689: one rule for every house model): its floor is the land's,
 ## levelled by the bake under the model (bake/house_pads.py: a pad on the world's land; a miniature's terrace is flat already, FIX.668),
 ## in the land's own surface (bake/surface_io.py), never a built floor plate (GroundHeight.built_floor()), and the model stands on it with no
-## turf apron (MapRoof.build_turf_model()).
+## turf apron (MapRoof.build_turf_model()). Only a room on its ground (on_its_ground()): a loft over it, a cellar dug under it or a
+## room of a miniature not standing on the land keeps its own floor.
 func house_floor(id: String) -> bool:
 	var map: MapCatalogue = _catalogue_ref.get_ref() as MapCatalogue if _catalogue_ref != null else null
-	return map != null and map.house_floors.has(id) and rooms.has(id) and frame_of(id) == WORLD
+	return map != null and map.house_floors.has(id) and rooms.has(id) and on_its_ground(id)
+
+## Whether room `id` stands on the world's ground: a room of the world's frame on storey 0, and for a miniature's room, its miniature
+## stands on the land (LayoutLand.miniature_on_land()) and the room is not lifted off it or dug under it (GroundHeight.lifted_off_land():
+## its band lift within GroundHeight.LIFT_OFF_LAND, the one number the bake's miniature_levels.on_ground() reads too; FIX.366).
+func on_its_ground(id: String) -> bool:
+	if frame_of(id) != WORLD or storey_of(id) != 0:
+		return false
+	if not realised(id):
+		return true
+	return LayoutLand.miniature_on_land(self, space_of(id)) and not GroundHeight.lifted_off_land(self, id)
 
 ## The land a natural place's floor is (PlaceFloor: a sunlit INDOORS room of the land, 8551 Below a Ledge), "" for every other room.
 func natural_terrain(id: String) -> String:

@@ -126,7 +126,8 @@ def spaces_of(answer, rooms, source=None):
         # the bake gives the space its level (bake/miniature_levels.py)
         # `storey` (FIX.716): its storey in the miniature less the entrance's, so miniature_levels.dug() stands a cellar under the land
         # `lift` (FIX.366): its lift alone, which miniature_levels.on_ground() reads (the offset holds the front room's relief too). An
-        # answer written before it (found.json until the next `found bake-input`) gives its offset, the reading before FIX.366's slice.
+        # answer written before it (found.json until the next `found bake-input`) gives its offset, the reading before FIX.366's slice:
+        # removed_by FIX.366, in the landing that carries the regenerated found.json (facts row room.on_ground).
         source["levels"] = {str(k): {"space": str(v.get("space", "")), "offset": float(v.get("offset", 0.0)),
                                      "lift": float(v["lift"] if "lift" in v else v.get("offset", 0.0)),
                                      "storey": int(v.get("storey") or 0)}
