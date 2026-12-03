@@ -115,7 +115,9 @@
 #bind Ctrl+F12=order $follower stand
 # The interface.
 #bind Enter=#window line
-#bind Keypad Enter=#window line
+# Keypad Enter held shows MUME's `stat` in the lower right, also while typing (FEAT.479; the user: "I had keypad enter
+# for that"): `stat` is asked on the press; it stays at least 3 s, goes on the release, and at most after 8 s.
+#bind Keypad Enter=#peek stat
 #bind Escape=#back
 #bind V=#view next
 #bind Shift+V=#view prev

@@ -192,8 +192,8 @@ func run() -> void:
 	# HUD v1: the switches are the prompt's flags in the console's command row (slice 5); the settings (Mood, Alert,
 	# Cast) are their own row (Hud.mode_row, StatsBar.split_modes()) under the figures, over the system strip.
 	var mode_row: ModeBadges = hud.mode_row
-	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.status_corner and mode_row == badges and mode_row.get_parent() == hud.status_corner
-		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.status_corner and hud.get("corner") == null,
+	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.status_corner.rows and mode_row == badges and mode_row.get_parent() == hud.status_corner.rows
+		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.status_corner.rows and hud.get("corner") == null,
 		"the switches stand in the command row, the figures and the settings in rows of their own in the lower right's one container")
 	var left: Rect2 = modes.get_global_rect()
 	var right: Rect2 = stats.get_global_rect()
