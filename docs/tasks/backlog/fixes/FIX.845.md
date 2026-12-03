@@ -1,13 +1,15 @@
 ---
 id: "FIX.845"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "15cdf4f695ff 2026-12-03"
+stage: "shots"
 branch: "fix/room-panel-contents-845"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.845 — Room panel keeps listing an item after get or drop: it must follow the room's contents from their one owner
