@@ -27,6 +27,9 @@ architecture_smoke.
 
 ## Decisions and evidence
 
+- Children (2026-12-03): FIX.838 (invalid UTF-8 on the WebSocket, audit A3), FIX.839 (every field a reader reads typed
+  in the decoder's shape table, raw casts ratcheted, audit A8), FIX.840 (finds-upload and link-probe answers behind a
+  decoder, audit C/E4).
 - Order (the coordinator, 2026-12-03): FIX.818 first, then ADR 0223 slices 1-2, ahead of FIX.817 and the feed's slice b.
 
 ## Handoff / resume

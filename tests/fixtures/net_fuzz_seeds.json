@@ -1,0 +1,2314 @@
+{
+ "_comment": "FEAT.470: the fuzz's starting packages (tests/net_fuzz_smoke.gd mutates them; nothing asserts them): the golden frames of tests/fixtures/protocol_frames/ and the packages the readers' smokes feed, gathered once from tests/*.gd. Add a package's seed here when a reader of a new package lands.",
+ "seeds": {
+  "Char.Name": [
+   {
+    "name": "Tester",
+    "fullname": "Tester the Hobbit"
+   },
+   {
+    "name": "Frodo"
+   },
+   {
+    "name": "Tester"
+   },
+   {
+    "name": "Idwar",
+    "fullname": "Idwar"
+   },
+   {
+    "name": "Testa",
+    "fullname": "Testa the Tester"
+   },
+   {
+    "name": "Idwar"
+   }
+  ],
+  "Char.StatusVars": [
+   {
+    "name": "Tester",
+    "race": "Dwarf",
+    "level": 56
+   },
+   {
+    "name": "Tester",
+    "level": 10
+   },
+   {
+    "name": "tester"
+   },
+   {
+    "level": 10,
+    "next-level-xp": 500,
+    "name": "Tester"
+   },
+   {
+    "next-level-xp": 250
+   },
+   {
+    "level": 11,
+    "next-level-xp": 3000
+   }
+  ],
+  "Char.Vitals": [
+   {
+    "alertness": "Careful"
+   },
+   {
+    "alertness": "Paranoid"
+   },
+   {
+    "hp": 300,
+    "maxhp": 400
+   },
+   {
+    "hp": 94,
+    "maxhp": 120,
+    "hp-string": "hurt",
+    "mana": 30,
+    "maxmana": 60,
+    "mp": 44,
+    "maxmp": 44,
+    "mood": "wimpy",
+    "position": "standing"
+   },
+   {
+    "mood": "aggressive"
+   },
+   {
+    "mood": "aggressive",
+    "hp": 90
+   }
+  ],
+  "Comm.Channel.Text": [
+   {
+    "text": "Ýrë Ölórin ♥ 𝄞 é"
+   },
+   {
+    "channel": "tells",
+    "talker": "Gandalf",
+    "text": "Gandalf tells you 'Fly!'"
+   },
+   {
+    "channel": "tells"
+   }
+  ],
+  "Event.Darkness": [
+   {
+    "what": "start"
+   },
+   {
+    "what": "end-soon"
+   },
+   {
+    "what": "end"
+   },
+   {
+    "what": "grow"
+   }
+  ],
+  "Event.Moon": [
+   {
+    "what": "rise"
+   },
+   {
+    "what": "set"
+   }
+  ],
+  "Event.Moved": [
+   {
+    "dir": "north"
+   }
+  ],
+  "Event.Sun": [
+   {
+    "what": "rise"
+   },
+   {
+    "what": "set"
+   },
+   {
+    "what": "light"
+   },
+   {
+    "what": "dark"
+   }
+  ],
+  "Group.Add": [
+   {
+    "id": 3,
+    "name": "Sam"
+   }
+  ],
+  "Group.Set": [
+   [
+    1,
+    2
+   ],
+   [
+    {
+     "id": 9,
+     "name": "Frodo",
+     "type": "ally"
+    }
+   ],
+   [
+    {
+     "id": 2,
+     "name": "Gandalf",
+     "type": "ally",
+     "mapid": 100,
+     "hp": 80,
+     "maxhp": 100
+    },
+    {
+     "id": 1,
+     "name": "Tester",
+     "type": "you",
+     "mapid": 100,
+     "hp": 90,
+     "maxhp": 100
+    },
+    {
+     "id": 3,
+     "name": "Sam",
+     "type": "ally",
+     "mapid": 100,
+     "hp": 60,
+     "maxhp": 90
+    },
+    {
+     "id": 4,
+     "name": "Merry",
+     "type": "ally",
+     "mapid": 200,
+     "hp": 60,
+     "maxhp": 90
+    },
+    {
+     "id": 5,
+     "name": "a grey wolf",
+     "type": "npc",
+     "mapid": 100,
+     "hp": 60,
+     "maxhp": 90
+    }
+   ],
+   [
+    {
+     "id": 1,
+     "name": "Tester",
+     "type": "you"
+    },
+    {
+     "id": 3,
+     "name": "Sam",
+     "type": "ally"
+    }
+   ],
+   [
+    {
+     "id": 1,
+     "name": "Tester",
+     "type": "you"
+    },
+    {
+     "id": 3,
+     "name": "Sam",
+     "type": "ally",
+     "leader": true
+    }
+   ],
+   []
+  ],
+  "Group.Update": [
+   {
+    "id": 30,
+    "mapid": 200
+   },
+   {
+    "id": 30,
+    "mapid": 100
+   },
+   {
+    "id": 31,
+    "mapid": 200
+   },
+   {
+    "id": 2,
+    "hp": 5
+   },
+   {
+    "id": 2,
+    "mapid": 300
+   },
+   {
+    "id": 2,
+    "mapid": 100
+   }
+  ],
+  "MMapper.Account.Chars": [
+   {
+    "account": "dmitry",
+    "chars": [
+     {
+      "lvl": "",
+      "name": "Porien",
+      "playing": false
+     }
+    ]
+   }
+  ],
+  "MMapper.Account.Menu": [
+   {
+    "commands": [
+     {
+      "name": "list",
+      "usage": "List [<sort>]"
+     }
+    ],
+    "sorts": [
+     "level"
+    ]
+   }
+  ],
+  "MMapper.Account.Reply": [
+   {
+    "kind": "prompt",
+    "text": "Account>"
+   },
+   {
+    "kind": "wait",
+    "seconds": 360,
+    "text": "You must wait 6 mins before you can log in this character!"
+   },
+   {
+    "kind": "unknown",
+    "command": "look",
+    "text": "Unknown account command 'look'"
+   }
+  ],
+  "MMapper.Char.Abilities": [
+   {
+    "unmodified": {
+     "con": 18,
+     "dex": 15,
+     "int": 14,
+     "per": 10,
+     "str": 18,
+     "wil": 11,
+     "wis": 11
+    }
+   },
+   {
+    "unaffected": {
+     "con": 16,
+     "dex": 10,
+     "int": 14,
+     "per": 6,
+     "str": 16,
+     "wil": 11,
+     "wis": 15
+    }
+   }
+  ],
+  "MMapper.Char.Affects": [
+   {
+    "affects": [
+     {
+      "name": "armour",
+      "refreshed": 1790842600,
+      "since": 1790842000,
+      "source": "line"
+     },
+     {
+      "name": "poison",
+      "since": 1790842300.0,
+      "source": "line"
+     },
+     {
+      "name": "sanctuary",
+      "refreshed": 1790842650.0,
+      "source": "line"
+     },
+     {
+      "name": "noquit",
+      "source": "stat"
+     }
+    ]
+   },
+   {
+    "affects": [
+     {
+      "name": "Poison (type: venom)",
+      "since": "soon",
+      "source": "elsewhere"
+     },
+     {
+      "name": "poison"
+     },
+     {
+      "source": "line"
+     },
+     {
+      "name": 5
+     },
+     "armour",
+     null,
+     {
+      "name": "stored spell fireball"
+     }
+    ]
+   },
+   {
+    "affects": "none"
+   },
+   [],
+   {
+    "affects": []
+   },
+   {
+    "affects": [
+     {
+      "name": "bleeding",
+      "source": "stat"
+     }
+    ]
+   }
+  ],
+  "MMapper.Char.Burden": [
+   {
+    "pounds": 14,
+    "word": "Light"
+   }
+  ],
+  "MMapper.Char.Command": [
+   {
+    "action": "eat",
+    "successes": 1.0
+   },
+   {
+    "id": "eq",
+    "command": "equipment",
+    "status": "pending"
+   },
+   {
+    "id": "eq",
+    "status": "observed"
+   },
+   {
+    "id": "get",
+    "status": "observed",
+    "replies": [
+     {
+      "action": "get",
+      "item": "a metal helmet"
+     }
+    ]
+   },
+   {
+    "id": "eq2",
+    "command": "equipment",
+    "status": "pending"
+   },
+   {
+    "id": "eq2",
+    "status": "observed"
+   }
+  ],
+  "MMapper.Char.Consider": [
+   {
+    "grade": 5,
+    "target": "orc",
+    "text": "You would need some luck!",
+    "verdict": "some-luck"
+   },
+   {
+    "verdict": "even",
+    "grade": 4.0,
+    "text": "The perfect match!",
+    "target": "orc"
+   },
+   {
+    "verdict": "easy",
+    "grade": 2.0,
+    "text": "Easy.",
+    "target": "orc"
+   }
+  ],
+  "MMapper.Char.Container": [
+   {
+    "closed": true,
+    "items": [],
+    "keyword": "cabinet",
+    "where": null
+   },
+   {
+    "keyword": "backpack",
+    "where": "used",
+    "closed": false,
+    "items": []
+   },
+   {
+    "keyword": "chest",
+    "where": null,
+    "closed": true,
+    "target": "chest",
+    "contentsKnown": false,
+    "items": []
+   },
+   {
+    "keyword": "chest",
+    "where": "here",
+    "closed": false,
+    "items": []
+   },
+   {
+    "keyword": "keyring",
+    "where": "used",
+    "target": "equipment.keyring",
+    "snapshotId": "ring1",
+    "listingMode": "separate",
+    "items": [
+     {
+      "name": "a strange set of lock picks",
+      "count": 1,
+      "text": "a strange set of lock picks"
+     }
+    ]
+   },
+   {
+    "keyword": "backpack",
+    "where": "used",
+    "target": "equipment.backpack",
+    "snapshotId": "grouped",
+    "listingMode": "grouped",
+    "items": [
+     {
+      "name": "flasks of miruvor",
+      "count": 2
+     },
+     {
+      "name": "a small metal flask",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  "MMapper.Char.Equipment": [
+   {
+    "owner": "you",
+    "items": [
+     {
+      "slot": "wielded",
+      "label": "wielded",
+      "name": "an engraved broadsword",
+      "count": 1,
+      "condition": null,
+      "flags": [],
+      "text": "<wielded> an engraved broadsword"
+     }
+    ]
+   },
+   {
+    "items": []
+   },
+   {
+    "owner": "you",
+    "items": []
+   },
+   {
+    "owner": "you",
+    "items": [
+     {
+      "slot": "head",
+      "label": "worn on head",
+      "name": "a steel helm",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  "MMapper.Char.Followers": [
+   {
+    "followers": [
+     {
+      "here": true,
+      "kind": "mount",
+      "label": "my",
+      "name": "a trained horse",
+      "since": 1790841000,
+      "state": "following"
+     }
+    ]
+   },
+   {
+    "reply": {}
+   },
+   [],
+   {
+    "followers": [
+     {
+      "name": "a black wolf",
+      "label": "one",
+      "here": true,
+      "state": "following"
+     }
+    ]
+   }
+  ],
+  "MMapper.Char.Improved": [
+   {
+    "skill": "awareness",
+    "text": "You feel your awareness improve."
+   },
+   {
+    "skill": null,
+    "text": "Yes! You're beginning to get the idea."
+   },
+   {
+    "skill": "kick",
+    "text": "Yes! You're beginning to get the idea."
+   }
+  ],
+  "MMapper.Char.Inventory": [
+   {
+    "owner": "you",
+    "peek": false,
+    "items": [
+     {
+      "name": "a sturdy chain mail hauberk",
+      "count": 1,
+      "condition": null,
+      "flags": [],
+      "text": "a sturdy chain mail hauberk"
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "name": "a steel dagger"
+     }
+    ]
+   },
+   {
+    "items": [
+     {
+      "name": "a steel dagger"
+     },
+     {
+      "name": "two bronze daggers",
+      "count": 2
+     }
+    ]
+   },
+   {
+    "peek": true,
+    "owner": "orc",
+    "items": [
+     {
+      "name": "a rusty key",
+      "count": 1,
+      "flags": []
+     }
+    ]
+   },
+   {
+    "owner": "you",
+    "items": []
+   },
+   {
+    "owner": "you",
+    "items": [
+     {
+      "name": "a loaf of bread",
+      "count": 1
+     }
+    ]
+   }
+  ],
+  "MMapper.Char.Item": [
+   {
+    "action": "wear",
+    "text": "x"
+   },
+   {
+    "action": "wear",
+    "item": "a ruby ring",
+    "place": "right finger",
+    "slot": "finger",
+    "text": "You put a ruby ring on your right finger."
+   },
+   {
+    "action": "remove",
+    "item": "a ruby ring",
+    "text": "You stop using a ruby ring."
+   },
+   {
+    "action": "get",
+    "item": "a copper penny",
+    "text": "You get a copper penny."
+   },
+   {
+    "action": "refused",
+    "reason": "too-heavy",
+    "text": "You cannot carry that."
+   },
+   {
+    "action": "get",
+    "item": "a gold ring",
+    "text": "You get a gold ring from a wooden chest."
+   }
+  ],
+  "MMapper.Char.Languages": [
+   {
+    "languages": [
+     {
+      "name": "Westron",
+      "knowledge": 60,
+      "speaking": true
+     },
+     {
+      "name": "Khuzdul",
+      "knowledge": 49,
+      "speaking": false
+     }
+    ],
+    "speaking": "Westron"
+   }
+  ],
+  "MMapper.Char.Level": [
+   {
+    "level": 56,
+    "neededTp": 0,
+    "neededXp": 1029284,
+    "text": "MMXP 56 45,370,716 1,029,284 271,013 0",
+    "tp": 271013,
+    "xp": 45370716
+   },
+   {
+    "level": 27,
+    "xp": 10,
+    "neededXp": 5,
+    "tp": 1,
+    "neededTp": 0
+   },
+   {
+    "level": 56,
+    "xp": 45370716,
+    "neededXp": 1029284,
+    "tp": 271013,
+    "neededTp": 0,
+    "text": "MMXP 56 45370716 1029284 271013 0"
+   },
+   {
+    "level": 20,
+    "xp": 10000,
+    "neededXp": 500,
+    "tp": 100,
+    "neededTp": 50,
+    "text": "MMXP 20 10000 500 100 50"
+   },
+   {
+    "level": 21,
+    "xp": 13000,
+    "neededXp": 0,
+    "tp": 200,
+    "neededTp": 40,
+    "text": "MMXP 21 13000 0 200 40"
+   },
+   {
+    "level": 21,
+    "xp": 13000,
+    "neededXp": 0,
+    "tp": 240,
+    "text": "MMXP 21 13000 0 240 x"
+   }
+  ],
+  "MMapper.Char.Needs": [
+   {
+    "hungry": true,
+    "thirsty": false
+   },
+   {
+    "hungry": "yes"
+   },
+   [
+    1,
+    2
+   ],
+   {
+    "hungry": true
+   },
+   {
+    "thirsty": true
+   },
+   {
+    "hungry": false
+   }
+  ],
+  "MMapper.Char.Refused": [
+   {
+    "action": "rest",
+    "reason": "fighting",
+    "text": "Rest while fighting? Are you MAD?"
+   },
+   {
+    "action": "move",
+    "dir": "n",
+    "reason": "noride",
+    "text": "It's too difficult to ride here."
+   },
+   {
+    "action": "move",
+    "reason": "noride",
+    "text": "You cannot ride there."
+   },
+   {
+    "action": "lead",
+    "reason": "already",
+    "target": "A pack horse",
+    "text": "A pack horse is already following you!"
+   },
+   {
+    "action": "kick",
+    "reason": "no-target",
+    "text": "Kick whom?"
+   },
+   {
+    "action": "flee",
+    "reason": "queued",
+    "text": "You will attempt to flee!"
+   }
+  ],
+  "MMapper.Char.Score": [
+   {
+    "Sex": "male",
+    "time_played": "4 hours",
+    "Perception": {
+     "vision": 1
+    },
+    "reply": "info"
+   },
+   {
+    "age": {
+     "years": 1,
+     "months": 1
+    },
+    "reply": "info"
+   },
+   {
+    "reply": "info",
+    "height": "five feet nine",
+    "weight": "eleven stone",
+    "perception": {
+     "vision": 40,
+     "hearing": -31,
+     "smell": -60
+    },
+    "alignment": "You are a well-meaning person.",
+    "welcome": [
+     "Fornost",
+     "Bree"
+    ],
+    "war": "You are not known for any acts of war."
+   },
+   {
+    "wimpy": 60
+   },
+   {
+    "wounds": [
+     "a deep wound at the leg (clean)"
+    ]
+   },
+   {
+    "reply": "info",
+    "gold": 5,
+    "silver": 3,
+    "copper": 40
+   }
+  ],
+  "MMapper.Char.Skills": [
+   {
+    "sessionsLeft": 3,
+    "complete": true,
+    "paged": false,
+    "rows": [
+     {
+      "name": "Bash",
+      "knowledge": "Fair",
+      "class": "Warrior"
+     },
+     {
+      "name": "Kick",
+      "knowledge": "Good",
+      "class": "Warrior"
+     },
+     {
+      "name": "Rescue",
+      "knowledge": "Average",
+      "class": "Warrior"
+     },
+     {
+      "name": "Escape",
+      "knowledge": "Poor",
+      "class": "Thief"
+     },
+     {
+      "name": "Parry",
+      "knowledge": "Fair",
+      "class": "Warrior"
+     },
+     {
+      "name": "Magic missile",
+      "knowledge": "Superb",
+      "class": "Magic User",
+      "mana": 10,
+      "casting": "Very short"
+     },
+     {
+      "name": "Chill touch",
+      "knowledge": "Good",
+      "class": "Magic User",
+      "mana": 15,
+      "casting": "Very short"
+     },
+     {
+      "name": "Cure light",
+      "knowledge": "Average",
+      "class": "Cleric",
+      "mana": 12,
+      "casting": "Very short"
+     },
+     {
+      "name": "Armour",
+      "knowledge": "Good",
+      "class": "Magic User",
+      "mana": 30,
+      "casting": "Very short"
+     }
+    ]
+   },
+   {
+    "rows": [
+     {
+      "name": "Bash",
+      "knowledge": "Fair",
+      "class": "Warrior"
+     }
+    ],
+    "complete": true
+   },
+   {
+    "rows": [
+     {
+      "name": "break door",
+      "knowledge": "Good",
+      "mana": 50
+     },
+     {
+      "name": "block door",
+      "knowledge": "Good",
+      "mana": 30
+     },
+     {
+      "name": "pick",
+      "knowledge": "Bad"
+     }
+    ],
+    "complete": true
+   },
+   {
+    "rows": [
+     {
+      "name": "bash",
+      "knowledge": "Fair"
+     }
+    ],
+    "paged": true,
+    "complete": false
+   },
+   {
+    "rows": [
+     {
+      "name": "bash",
+      "knowledge": "Fair"
+     }
+    ],
+    "complete": true
+   },
+   {
+    "sessionsLeft": 4,
+    "complete": true,
+    "paged": true,
+    "rows": [
+     {
+      "name": "Bash",
+      "knowledge": "Fair",
+      "class": "Warrior"
+     },
+     {
+      "name": "Kick",
+      "knowledge": "Good",
+      "class": "Warrior"
+     }
+    ]
+   }
+  ],
+  "MMapper.Char.Stat": [
+   {
+    "affects": [],
+    "alert": "paranoid",
+    "ob": 7,
+    "wounds": []
+   },
+   [
+    1,
+    2
+   ],
+   {
+    "affects": [],
+    "wimpy": 0,
+    "wounds": []
+   },
+   {
+    "wimpy": 30
+   },
+   {
+    "ob": 60,
+    "db": 42,
+    "pb": 55,
+    "mood": "wimpy",
+    "alert": "careful"
+   },
+   {
+    "ob": 60,
+    "db": 42,
+    "pb": 55,
+    "wimpy": 30
+   }
+  ],
+  "MMapper.Char.Trophies": [
+   {
+    "paged": true,
+    "complete": true,
+    "rows": [
+     {
+      "name": "a hungry wolf",
+      "kills": 12,
+      "knowledgePct": 45
+     },
+     {
+      "name": "the cave troll",
+      "kills": 3,
+      "knowledgePct": 80
+     },
+     {
+      "name": "Balin",
+      "kills": 1,
+      "knowledgePct": 5,
+      "player": true
+     }
+    ]
+   }
+  ],
+  "MMapper.Char.Wimpy": [
+   {
+    "wimpy": 120
+   },
+   {
+    "wimpy": 30
+   },
+   {
+    "wimpy": 36
+   },
+   {
+    "wimpy": 35
+   }
+  ],
+  "MMapper.Combat.Event": [
+   {
+    "actor": "you",
+    "effect": "shatter",
+    "kind": "blow",
+    "outcome": "hit",
+    "part": "left arm",
+    "severity": "extremely hard",
+    "target": "the one-eyed orc",
+    "text": "You pound the one-eyed orc's left arm extremely hard and shatter it.",
+    "verb": "pound"
+   },
+   {
+    "kind": "flee",
+    "phase": "failed",
+    "actor": "you"
+   },
+   {
+    "kind": "somethingnew"
+   },
+   {
+    "kind": "blow",
+    "outcome": "somethingnew",
+    "actor": "you",
+    "target": "x"
+   },
+   {
+    "kind": "blow",
+    "outcome": "hit",
+    "phase": "somethingnew",
+    "actor": "you"
+   },
+   {
+    "kind": "flee",
+    "phase": "somethingnew",
+    "actor": "you"
+   },
+   {
+    "kind": "cast",
+    "phase": "somethingnew",
+    "actor": "you"
+   }
+  ],
+  "MMapper.Comm.Group": [
+   {
+    "line": "Gandalf tells the group 'all west'",
+    "speaker": "Gandalf",
+    "text": "all west"
+   }
+  ],
+  "MMapper.Guild.Practised": [
+   {
+    "name": "charge",
+    "used": 1,
+    "most": 11,
+    "knowledgePct": 12,
+    "text": "You took 1 out of 11 sessions in this skill. Your knowledge is now 12%."
+   },
+   {
+    "name": "charge",
+    "used": 2,
+    "most": 11,
+    "knowledgePct": 20
+   },
+   {
+    "refused": "You have to stand in order to practice anything.",
+    "name": "kick"
+   },
+   {
+    "name": "bash",
+    "used": 5,
+    "most": 10,
+    "knowledgePct": 68
+   },
+   {
+    "name": "Block door",
+    "used": 10,
+    "most": 11,
+    "knowledgePct": 64
+   },
+   {
+    "refused": "You have to stand in order to practice anything."
+   }
+  ],
+  "MMapper.Guild.Teacher": [
+   {
+    "teacher": "Erestor",
+    "kind": "spells",
+    "sessionsLeft": 11,
+    "complete": true,
+    "paged": false,
+    "rows": [
+     {
+      "name": "block door",
+      "used": 0,
+      "most": 11,
+      "knowledgePct": 0
+     },
+     {
+      "name": "detect magic",
+      "used": 3,
+      "most": 8,
+      "knowledgePct": 79
+     }
+    ]
+   },
+   {
+    "teacher": "Grimbold",
+    "kind": "skills",
+    "rows": [
+     {
+      "name": "bash",
+      "used": 4,
+      "most": 10,
+      "knowledgePct": 64,
+      "difficulty": "Normal",
+      "advice": ""
+     }
+    ]
+   },
+   {
+    "teacher": "Glorfindel",
+    "kind": "skills",
+    "sessionsLeft": 11,
+    "rows": []
+   }
+  ],
+  "MMapper.Inn.Offer": [
+   {
+    "keeper": "The barmaid",
+    "perDayCopper": 40,
+    "perDayText": "40 copper pennies",
+    "lastsText": "You have enough money for five months."
+   },
+   {
+    "keeper": "",
+    "perDayCopper": 40,
+    "perDayText": "40 copper pennies",
+    "lastsText": ""
+   },
+   {
+    "keeper": "The innkeeper",
+    "lastsText": "You have enough money for five months.",
+    "perDayCopper": 27,
+    "perDayText": "27 copper pennies",
+    "said": "It will cost you 27 copper pennies per day.",
+    "text": "The innkeeper tells you 'It will cost you 27 copper pennies per day.'\nYou have enough money for five months."
+   },
+   {
+    "keeper": "the innkeeper",
+    "perDayCopper": 24594,
+    "perDayText": "12 gold coins, 5 silver pennies, and 94 copper pennies",
+    "lastsText": "You have enough money for at least five years!"
+   },
+   {
+    "keeper": "The innkeeper",
+    "perDayCopper": 26,
+    "perDayText": "26 copper pennies",
+    "lastsText": "You have enough money for seven months.",
+    "said": "It will cost you 26 copper pennies per day.",
+    "retireAsksRepeat": false,
+    "text": "The innkeeper tells you 'It will cost you 26 copper pennies per day.'\nYou have enough money for seven months."
+   }
+  ],
+  "MMapper.Input.Command": [
+   {
+    "text": "look"
+   },
+   {
+    "text": "north"
+   }
+  ],
+  "MMapper.Log.Explained": [
+   {
+    "text": "Someone else's line",
+    "template": "<N>",
+    "priority": 9,
+    "rule": null
+   },
+   {
+    "text": "Kili pats you on the head.",
+    "template": "<N> pats you on the head.",
+    "tags": [
+     "text"
+    ],
+    "names": [
+     "Kili"
+    ],
+    "priority": 2,
+    "rule": null
+   },
+   {
+    "text": "Kili pats you on the head.",
+    "template": "<N> pats you on the head.",
+    "priority": 1,
+    "rule": "u17"
+   }
+  ],
+  "MMapper.Log.Line": [
+   {
+    "plain": "You are hungry.",
+    "rule": "d.s.hunger"
+   },
+   {
+    "about": "other",
+    "plain": "Melrandir is in an excellent condition.",
+    "priority": 2.0,
+    "route": "log",
+    "rule": null,
+    "seq": 2827.0,
+    "tags": [
+     "text"
+    ],
+    "text": "\u001b[1mMelrandir\u001b[0m is in an excellent condition.\r\n"
+   }
+  ],
+  "MMapper.Log.RuleSaved": [
+   {
+    "requestId": "r99",
+    "ok": true,
+    "id": "u18",
+    "samplePriority": 1
+   }
+  ],
+  "MMapper.Log.Rules": [
+   {
+    "version": 1,
+    "user": [
+     {
+      "id": "u17",
+      "text": "<N> pats you on *",
+      "priority": 1,
+      "route": "screen",
+      "when": {
+       "inFight": true,
+       "grouped": true
+      },
+      "created": "2026-10-10T21:04:00Z"
+     }
+    ],
+    "disabled": [],
+    "defaults": 312
+   }
+  ],
+  "MMapper.Map.Position": [
+   {
+    "area": "The Shire",
+    "exits": {},
+    "externalId": 1,
+    "fingerprint": "a7793e150db4",
+    "id": 0,
+    "layout": {
+     "kind": "mmapper-grid",
+     "x": 12,
+     "y": -34,
+     "z": 2
+    },
+    "name": "A forest path",
+    "ridable": null,
+    "serverId": 812345,
+    "terrain": "FOREST"
+   },
+   {
+    "area": "The Shire",
+    "exits": {
+     "e": {
+      "hidden": true
+     },
+     "n": {
+      "serverId": 812346
+     }
+    },
+    "name": "A forest path",
+    "serverId": 812345,
+    "terrain": "FOREST"
+   },
+   {
+    "serverId": {
+     "a": 1
+    }
+   },
+   {
+    "serverId": 14199635,
+    "externalId": 113039,
+    "id": 20879
+   },
+   {
+    "area": "Bree",
+    "room": 7
+   },
+   {
+    "name": "A Place Off The Map"
+   }
+  ],
+  "MMapper.Room.Container": [
+   {
+    "action": "open",
+    "result": "opened",
+    "target": "chest",
+    "text": "Ok."
+   },
+   {
+    "action": "open",
+    "index": 0,
+    "result": "opened",
+    "target": "chest",
+    "text": "Ok."
+   },
+   {
+    "action": "get",
+    "index": 0,
+    "result": "contents",
+    "target": "chest",
+    "text": "You get a gold ring from a wooden chest."
+   }
+  ],
+  "MMapper.Room.Contents": [
+   {
+    "entered": true,
+    "externalId": 1,
+    "objects": [
+     {
+      "container": true,
+      "count": 1,
+      "index": 0,
+      "keyword": "chest",
+      "line": "A wooden chest stands in the corner.",
+      "name": null,
+      "state": {
+       "empty": null,
+       "known": 1790000000,
+       "locked": true,
+       "open": false,
+       "pickproof": null
+      },
+      "target": "chest"
+     }
+    ],
+    "seen": true,
+    "serverId": 812345
+   },
+   {
+    "entered": true,
+    "objects": [
+     {
+      "container": true,
+      "count": 1,
+      "index": 0,
+      "keyword": "chest",
+      "line": "A wooden chest stands in the corner.",
+      "name": null,
+      "state": {
+       "empty": null,
+       "known": 1790000000,
+       "locked": true,
+       "open": false,
+       "pickproof": null
+      },
+      "target": "chest"
+     }
+    ],
+    "seen": true,
+    "serverId": 812345
+   },
+   {
+    "entered": true,
+    "objects": [],
+    "seen": false
+   },
+   {
+    "serverId": 1,
+    "seen": true,
+    "objects": [
+     {
+      "index": 0,
+      "name": "a metal helmet",
+      "line": "A metal helmet lies here.",
+      "count": 1
+     }
+    ]
+   },
+   {
+    "serverId": 1,
+    "seen": false,
+    "objects": []
+   },
+   {
+    "serverId": 1,
+    "seen": true,
+    "objects": []
+   }
+  ],
+  "MMapper.Room.Door": [
+   {
+    "doors": [
+     {
+      "dir": "east",
+      "name": "gate",
+      "state": "locked",
+      "since": 12
+     }
+    ]
+   },
+   {
+    "doors": [
+     {
+      "dir": "east",
+      "name": "gate",
+      "state": "closed"
+     }
+    ]
+   },
+   {
+    "doors": [
+     {
+      "dir": "east",
+      "name": "gate",
+      "state": "open",
+      "since": 30,
+      "by": "other side"
+     }
+    ]
+   },
+   {
+    "doors": [
+     {
+      "dir": "east",
+      "name": "gate",
+      "state": "closed",
+      "since": 31
+     }
+    ]
+   },
+   {
+    "doors": [
+     {
+      "dir": "s",
+      "name": "oakdoor",
+      "state": "closed"
+     }
+    ]
+   },
+   {
+    "doors": [
+     {
+      "dir": "east",
+      "name": "gate",
+      "state": "locked"
+     }
+    ]
+   }
+  ],
+  "MMapper.Room.HandRaised": [
+   {
+    "keyword": "Tipp",
+    "name": "Tipp",
+    "text": "Tipp raises his hand."
+   },
+   {
+    "name": "Misfit the Mountain Troll-",
+    "keyword": "Misfit",
+    "text": "-Misfit the Mountain Troll- raises his hand."
+   },
+   {
+    "name": "Ellara",
+    "keyword": "Ellara",
+    "text": "Ellara raises her hand."
+   },
+   {
+    "name": "Zmej",
+    "keyword": "Zmej",
+    "text": "Zmej raises his hand."
+   }
+  ],
+  "MMapper.Room.Look": [
+   {
+    "command": "l n",
+    "dir": "north",
+    "door": {
+     "name": "giant, thick wooden",
+     "state": "open"
+    },
+    "dropped": [],
+    "kind": "door",
+    "lines": [
+     "The giant, thick wooden is open."
+    ],
+    "raw": [
+     "The giant, thick wooden is open."
+    ],
+    "reasons": [],
+    "room": 1101,
+    "text": "The giant, thick wooden is open.",
+    "uncertain": false
+   }
+  ],
+  "MMapper.Room.Social": [
+   {
+    "actor": "The cityguard",
+    "form": "you",
+    "social": "agree",
+    "target": "you",
+    "text": "The cityguard agrees with you."
+   },
+   {
+    "actor": "Bob",
+    "social": "hug",
+    "target": "you"
+   },
+   {
+    "actor": "you",
+    "social": "wave"
+   },
+   {
+    "actor": "A burly orc",
+    "social": "spit",
+    "form": "alone"
+   },
+   {
+    "actor": "*an Elf*",
+    "social": "bow",
+    "form": "alone"
+   },
+   {
+    "actor": "Pike",
+    "social": "wave",
+    "form": "alone"
+   },
+   {
+    "actor": "Gandalf",
+    "social": "smile",
+    "form": "alone"
+   }
+  ],
+  "MMapper.Session.Error": [
+   {
+    "code": "read-only",
+    "message": "nope"
+   },
+   {
+    "code": "read-only",
+    "message": "observing"
+   },
+   {
+    "code": "busy"
+   }
+  ],
+  "MMapper.Session.State": [
+   {
+    "echo": true,
+    "game": "playing",
+    "hidden": 1,
+    "itemCommands": 7,
+    "log": 1,
+    "mapGeneration": 7,
+    "mapLoaded": true,
+    "mapName": "arda.mm2",
+    "mapRooms": 31000,
+    "packages": [
+     "Account.Reply.prompt",
+     "Char.Affects",
+     "Char.Consider",
+     "Char.Needs",
+     "Char.Refused",
+     "Comm.Group",
+     "Room.Social",
+     "Xml.Element.verb"
+    ],
+    "quiet": 1,
+    "rememberedAccount": null,
+    "role": "driving",
+    "trade": 1,
+    "upstream": "connected",
+    "viewer": "external"
+   },
+   {
+    "echo": true,
+    "game": "playing",
+    "hidden": 1,
+    "itemCommands": 7,
+    "log": 1,
+    "packages": [
+     "Account.Reply.prompt",
+     "Char.Affects",
+     "Char.Consider",
+     "Char.Needs",
+     "Char.Refused",
+     "Comm.Group",
+     "Room.Social",
+     "Xml.Element.verb"
+    ],
+    "quiet": 1,
+    "rememberedAccount": null,
+    "role": "driving",
+    "trade": 1,
+    "upstream": "connected",
+    "viewer": "external"
+   },
+   {
+    "role": [
+     "driving"
+    ]
+   },
+   {
+    "role": null,
+    "upstream": "connected"
+   },
+   {
+    "game": "playing",
+    "upstream": "connected",
+    "role": "driving",
+    "quiet": 1
+   },
+   {
+    "game": "menu",
+    "upstream": "connected",
+    "role": "driving"
+   },
+   {
+    "upstream": "connected",
+    "role": "driving"
+   },
+   {
+    "upstream": "connected",
+    "role": "observing"
+   }
+  ],
+  "MMapper.Shop.Deal": [
+   {
+    "kind": "value",
+    "keeper": "Angdil",
+    "item": "helm",
+    "amount_copper": 40,
+    "mend_copper": 6,
+    "said": "Forty copper."
+   },
+   {
+    "kind": "value",
+    "keeper": "Angdil",
+    "item": "2.helm",
+    "amount_copper": 90,
+    "mend_copper": 2,
+    "said": "Ninety copper."
+   },
+   {
+    "kind": "closed",
+    "keeper": "Angdil",
+    "said": "Sorry, we are closed."
+   },
+   {
+    "kind": "buy",
+    "keeper": "Angdil",
+    "amount_copper": 8000,
+    "items": [
+     "a blood-encrusted helm"
+    ],
+    "said": "Thanks."
+   },
+   {
+    "kind": "value",
+    "keeper": "Angdil",
+    "item": "helm",
+    "amount_copper": 5
+   },
+   {
+    "kind": "value",
+    "keeper": "A weaponsmith",
+    "item": "sword",
+    "said": "I don't buy that kind of thing."
+   }
+  ],
+  "MMapper.Shop.List": [
+   {
+    "keeper": "The landlord",
+    "rows": [
+     {
+      "number": 1,
+      "name": "a mug of ale",
+      "priceCopper": 5
+     }
+    ]
+   },
+   {
+    "keeper": "Angdil",
+    "query": "470",
+    "number": 470,
+    "pieces": [
+     {
+      "condition": "flawless",
+      "age": "new",
+      "price_copper": 9700
+     },
+     {
+      "condition": "worn",
+      "age": "old",
+      "price_copper": 8000
+     }
+    ]
+   },
+   {
+    "keeper": "Angdil",
+    "query": "470",
+    "pieces": [
+     {
+      "condition": "flawless",
+      "age": "new",
+      "price_copper": 9700
+     },
+     {
+      "condition": "worn",
+      "age": "old",
+      "price_copper": 8000
+     },
+     {
+      "condition": "",
+      "age": "",
+      "price_text": "ask"
+     }
+    ]
+   },
+   {
+    "keeper": "Angdil",
+    "query": "470",
+    "number": 470,
+    "pieces": [
+     {
+      "condition": "flawless",
+      "age": "new",
+      "priceCopper": 9700,
+      "priceText": "4 gold 17 silver"
+     },
+     {
+      "condition": "worn",
+      "age": "old",
+      "priceCopper": 8000,
+      "priceText": "4 gold"
+     }
+    ]
+   }
+  ],
+  "MMapper.Terminal.Filter": [
+   {
+    "roomDescriptions": true
+   },
+   {
+    "roomDescriptions": false
+   }
+  ],
+  "MMapper.Terminal.Hidden": [
+   {
+    "kind": "room.description",
+    "roomId": 100,
+    "text": "The road runs east between low hedges.\nTall elms line it on either side."
+   },
+   {
+    "kind": "quiet.command",
+    "id": "indemma-7",
+    "command": "prac",
+    "count": 14
+   },
+   {
+    "kind": "char.level",
+    "text": "MMXP 56 45370716 1029284 271013 0"
+   },
+   {
+    "kind": "something.new",
+    "text": "x"
+   }
+  ],
+  "MMapper.Terminal.Output": [
+   {
+    "text": 5
+   },
+   {
+    "text": "hello\\n",
+    "source": "mud",
+    "goAhead": false
+   },
+   {
+    "text": "HP:Fine> ",
+    "source": "mud",
+    "goAhead": true
+   },
+   {
+    "text": "Sam nods solemnly.\\r\\n",
+    "source": "mud",
+    "goAhead": false
+   },
+   {
+    "text": "hello\\n",
+    "source": "mud"
+   },
+   {
+    "text": "MMapper: path found.\n",
+    "source": "mmapper",
+    "goAhead": false
+   }
+  ],
+  "MMapper.Time.State": [
+   {
+    "dawnHour": 5,
+    "day": 18,
+    "duskHour": 21,
+    "hour": 15,
+    "minute": 12,
+    "month": 9,
+    "monthName": "Halimath",
+    "moon": {
+     "level": 11,
+     "phase": "waning-gibbous",
+     "position": "below",
+     "visibility": "invisible",
+     "waxing": false,
+     "zenithMinute": 88
+    },
+    "phase": "day",
+    "precision": "minute",
+    "season": "summer",
+    "secondsPerHour": 60,
+    "weekday": "Highday",
+    "year": 3030
+   },
+   {
+    "hour": 5,
+    "minute": 20,
+    "precision": "minute",
+    "dawnHour": 5,
+    "duskHour": 21,
+    "season": "summer",
+    "secondsPerHour": 60
+   },
+   {
+    "hour": 13,
+    "minute": 0,
+    "precision": "minute",
+    "dawnHour": 5,
+    "duskHour": 21,
+    "season": "summer",
+    "secondsPerHour": 60
+   },
+   {
+    "hour": 23,
+    "minute": 0,
+    "precision": "minute",
+    "dawnHour": 6,
+    "duskHour": 19,
+    "season": "winter",
+    "secondsPerHour": 60,
+    "moon": {
+     "phase": "full",
+     "level": 12,
+     "waxing": false,
+     "position": "south",
+     "visibility": "bright",
+     "zenithMinute": 1410
+    }
+   },
+   {
+    "hour": 0,
+    "minute": 30,
+    "precision": "minute",
+    "dawnHour": 6,
+    "duskHour": 19,
+    "season": "winter",
+    "secondsPerHour": 60,
+    "moon": {
+     "phase": "full",
+     "level": 12,
+     "waxing": false,
+     "position": "south",
+     "visibility": "bright",
+     "zenithMinute": 0
+    }
+   }
+  ],
+  "MMapper.View.Text": [
+   {
+    "title": "Mail",
+    "text": "Hello"
+   }
+  ],
+  "MMapper.Weather.Event": [
+   {
+    "changing": true,
+    "direction": "north",
+    "kind": "fog",
+    "level": "light",
+    "text": "You see some fog coming from the north."
+   },
+   {
+    "kind": "storm",
+    "precipitation": "snow",
+    "text": "The sky cracks and booms, and snow falls on you."
+   },
+   {
+    "kind": "lightning",
+    "text": "A flare of lightning branches out into several small streaks above the mountains."
+   },
+   {
+    "kind": "storm",
+    "precipitation": "snow"
+   },
+   {
+    "kind": "storm",
+    "precipitation": "rain"
+   },
+   {
+    "kind": "fog",
+    "level": "light",
+    "changing": true,
+    "direction": "north"
+   }
+  ],
+  "MMapper.Weather.Ground": [
+   {
+    "entered": true,
+    "frost": "very",
+    "ice": "none",
+    "room": {
+     "externalId": 1,
+     "serverId": 812345
+    },
+    "snow": "lot"
+   },
+   {
+    "entered": true,
+    "frost": "very",
+    "ice": "none",
+    "room": {
+     "serverId": 812345
+    },
+    "snow": "lot"
+   },
+   {
+    "snow": "none",
+    "frost": "none",
+    "ice": "none",
+    "entered": true
+   },
+   {
+    "snow": "lot",
+    "frost": "none",
+    "ice": "none",
+    "entered": true,
+    "room": {
+     "serverId": 7
+    }
+   },
+   {
+    "snow": "lot",
+    "frost": "frosty",
+    "ice": "none",
+    "entered": true,
+    "room": {
+     "serverId": 9000
+    }
+   },
+   {
+    "snow": "unknown",
+    "frost": "unknown",
+    "ice": "unknown",
+    "entered": true,
+    "room": {
+     "serverId": 9001
+    }
+   }
+  ],
+  "MMapper.Xml.Element": [
+   {
+    "attributes": {
+     "dir": "north"
+    },
+    "category": "combat",
+    "children": [
+     {
+      "category": "entity",
+      "tag": "character",
+      "text": "A dirty uruk"
+     }
+    ],
+    "tag": "hit",
+    "text": "A dirty uruk barely slashes your body."
+   },
+   {
+    "tag": "move_in",
+    "category": "movement",
+    "text": "%s",
+    "direction": "%s"
+   },
+   {
+    "tag": "social",
+    "category": "communication",
+    "text": "Bob bows before you.\\n"
+   },
+   {
+    "tag": "magic",
+    "category": "magic",
+    "text": "You feel protected."
+   },
+   {
+    "tag": "name",
+    "category": "room",
+    "text": "Bag End"
+   },
+   {
+    "tag": "somethingnew",
+    "category": "unknown",
+    "text": "x"
+   }
+  ],
+  "Room.Chars.Add": [
+   {
+    "id": 3,
+    "name": "old man",
+    "position": "standing",
+    "type": "npc"
+   },
+   {
+    "id": 7,
+    "name": "little dog",
+    "position": "standing",
+    "type": "npc"
+   },
+   {
+    "id": 4,
+    "name": "townsman",
+    "position": "standing",
+    "type": "npc"
+   },
+   {
+    "id": 9.0
+   },
+   {
+    "desc": "Grekko the Dúnadan, wielding an engraved broadsword, is here riding a trained horse.",
+    "driving": 9.0,
+    "flags": [],
+    "id": 10.0,
+    "labels": [],
+    "name": "Grekko",
+    "position": "standing",
+    "type": "player"
+   },
+   {
+    "id": 2.0
+   }
+  ],
+  "Room.Chars.Set": [
+   [
+    {
+     "desc": "A badger is here, exploring for food.",
+     "flags": [],
+     "id": 1.0,
+     "labels": [],
+     "name": "badger",
+     "position": "standing",
+     "type": "npc"
+    }
+   ],
+   [],
+   [
+    {
+     "id": 1,
+     "name": "Dúnadan soldier",
+     "position": "standing",
+     "type": "npc"
+    }
+   ],
+   [
+    {
+     "id": 5,
+     "name": "a hobbit",
+     "type": "npc"
+    }
+   ],
+   [
+    {
+     "id": 21,
+     "name": "*Gandalf*",
+     "type": "ally",
+     "fighting": 8
+    },
+    {
+     "id": 7,
+     "name": "a big orc",
+     "type": "npc"
+    },
+    {
+     "id": 8,
+     "name": "a big orc",
+     "type": "npc",
+     "fighting": 21
+    }
+   ],
+   [
+    {
+     "id": 21,
+     "name": "*Gandalf*",
+     "type": "ally",
+     "fighting": 8
+    },
+    {
+     "id": 7,
+     "name": "a big orc",
+     "type": "npc",
+     "fighting": "you"
+    },
+    {
+     "id": 8,
+     "name": "a big orc",
+     "type": "npc",
+     "fighting": 21
+    },
+    {
+     "id": 30,
+     "name": "*Grishnakh*",
+     "type": "enemy"
+    }
+   ]
+  ],
+  "Room.Chars.Update": [
+   {
+    "desc": "A badger is lying here, stunned.",
+    "flags": [
+     "opponent"
+    ],
+    "id": 1.0,
+    "position": "stunned"
+   },
+   {
+    "desc": "A trained horse is standing here, ridden by Grekko.",
+    "flags": [],
+    "id": 9.0,
+    "labels": [],
+    "name": "trained horse",
+    "position": "standing",
+    "type": "npc"
+   },
+   {
+    "desc": "A dales-pony is standing here, ridden by Twopies.",
+    "flags": [],
+    "id": 2.0,
+    "labels": [],
+    "name": "dales-pony",
+    "position": "standing",
+    "type": "npc"
+   },
+   {
+    "id": 4,
+    "name": "an angry magpie"
+   },
+   {
+    "id": 2,
+    "fighting": 3
+   },
+   {
+    "id": 3,
+    "fighting": 2
+   }
+  ],
+  "Room.Info": [
+   {
+    "name": "Market Square"
+   },
+   {
+    "area": "Fornost",
+    "name": "Cockfighting Grounds"
+   },
+   {
+    "id": 13131583.0,
+    "name": "The Crown of Arnor Inn",
+    "area": "Fornost"
+   },
+   {
+    "id": 100,
+    "name": "A street"
+   },
+   {
+    "id": 100,
+    "exits": {
+     "n": {
+      "id": 101
+     },
+     "e": {
+      "id": 102,
+      "name": "door"
+     }
+    }
+   },
+   {
+    "id": 100,
+    "exits": {
+     "n": {
+      "id": 101
+     },
+     "e": {
+      "id": 102,
+      "name": "gate",
+      "flags": [
+       "door",
+       "closed"
+      ]
+     }
+    }
+   }
+  ],
+  "Room.Known.Add": [
+   {
+    "id": 1
+   },
+   {}
+  ],
+  "Room.Known.List": [
+   []
+  ],
+  "Room.Known.Updated": [
+   {}
+  ],
+  "Room.UpdateExits": [
+   {
+    "e": {
+     "id": 103,
+     "name": "slab",
+     "flags": [
+      "hidden"
+     ]
+    }
+   },
+   {
+    "e": false
+   },
+   {
+    "n": {
+     "flags": []
+    }
+   },
+   {
+    "e": {
+     "name": "gate",
+     "flags": []
+    }
+   },
+   {
+    "e": {
+     "name": "gate",
+     "flags": [
+      "closed"
+     ]
+    }
+   },
+   {
+    "e": {
+     "id": 103,
+     "name": "gate"
+    }
+   }
+  ],
+  "MMapper.Input.Reply": [
+   {
+    "id": "q1",
+    "status": "refused",
+    "reason": "not idle",
+    "text": "x"
+   }
+  ],
+  "MMapper.Trade.Operation": [
+   {
+    "id": "t1",
+    "action": "buy",
+    "status": "refused",
+    "reason": "unsupported"
+   }
+  ],
+  "Group.Remove": [
+   9
+  ],
+  "Room.Chars.Remove": [
+   5
+  ],
+  "Event.Achieved": [
+   {
+    "text": "You earned it."
+   }
+  ]
+ }
+}
