@@ -271,6 +271,34 @@ class LandShTest(LandBase):
         self.assertNotIn("a", git(self.main, "branch", "--list", "a").stdout.split())
         self.assertIn("verifier", (self.main / ".git/landing.log").read_text())
 
+    def test_a_value_option_with_a_space_is_named_before_anything_runs(self):
+        """FIX.856 (land-847c): `--sha d8380d815 --session "Release train"` was refused as an unknown argument with no hint."""
+        wt = self.worktree("spaced")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        for args in (("--sha", "abc", "--name=x", "--session=t", "--gate"), ("--session", "Release train", "--gate")):
+            done = subprocess.run(["bash", "tools/land.sh", *args], cwd=wt, capture_output=True, text=True, env=self.env)
+            self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+            self.assertIn(f"{args[0]} takes its value as {args[0]}=VALUE", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_shared_checkout_that_cannot_follow_is_a_red_exit_7_naming_the_file(self):
+        """FIX.740: an untracked file in the shared checkout that the landing brings in refused the fast-forward and the
+        landing said one quiet note; the user's checkout sat 10 commits behind. Now git's words, a summary and exit 7."""
+        wt = self.worktree("pdf")
+        self.commit(wt, "a review\n\nChangelog: Review (T.7)", review_dot_pdf="committed")
+        (self.main / "review.pdf").write_text("left untracked by hand")
+        before = git(self.main, "rev-parse", "HEAD").stdout.strip()
+        done = self.land(wt, "--gate")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 7, said)
+        landed = git(self.scratch.origin, "rev-parse", "--short", "main").stdout.strip()
+        self.assertEqual(git(self.scratch.origin, "show", "main:review.pdf").stdout, "committed")   # the landing stands
+        self.assertEqual(git(self.main, "rev-parse", "HEAD").stdout.strip(), before)
+        red = [line for line in said.splitlines() if line.startswith("land.sh: RED: ")]
+        self.assertTrue(any("review.pdf" in line for line in red), said)
+        self.assertIn(f"LANDED {landed} on origin", red[-2])
+        self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
+
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
         # FIX.791: only a `Fixes:` trailer lands a ticket; an id in the subject or body (FIX.4, FIX.3) lands nothing.
