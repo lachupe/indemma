@@ -1,11 +1,14 @@
 ---
 id: "FIX.814"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "UI Fixes (tests)"
+owner: "unassigned"
+landed: "fe9b90e92cbe 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.814 — test_bake_stale takes ~200 s and times out at py_tests.sh's 300 s whenever gates share the test machine
@@ -41,9 +44,14 @@ another gate runs.
 
 ## Handoff / resume
 
-Updated: 2026-12-02 (Cities, filed)
-Commit: none
-Implemented: nothing; filed only
-Validation: none
-Next action: UI Fixes profiles test_bake_stale (python3 -m cProfile) and splits or speeds up its slowest tests
+Updated: 2026-12-03 (Coordinator, night)
+Commit: fix/bake-stale-speed-814
+Implemented: the time was the bake's own planners re-reading the same code, not the tests: code_stages.module_stages() walked
+every bake module again on each plan() (5 walks, 30,760 edge parses per test), manifest._parse() parsed the same source again in
+each copied tree, and gd_files() re-scanned every GDScript file for each of 50 Godot steps. Each is now kept: the walk with the
+size and change time of every file it read, the parse and the GDScript scans by content. Nothing a test asserts changed; the
+300 s limit is not raised.
+Validation: tests/test_bake_stale.py alone 235 s -> 55 s (36 passed); test_code_stages, test_bake_manifest, test_godot_reach,
+test_bake_inputs_contract, test_test_cache_inputs, test_stale_tools: 66 passed.
+Next action: none (lands with land.sh --gate)
 Blockers / unverified: none

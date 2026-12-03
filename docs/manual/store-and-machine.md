@@ -129,6 +129,11 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
 | `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
 | `GODOT_SLOT_GB` | GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this (4.5; 0 for no memory budget) |
+| `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop (FIX.827): the work slice's MemoryHigh is MemTotal less this; beside a busy slot another Godot starts only while MemAvailable less this holds one more (8) |
+| `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (10; 0 turns it off) |
+| `WORK_SLICE` | 1: `godot_slot.sh` and `job.sh` run their commands in the systemd user slice `indemma-work.slice` (`systemctl --user status indemma-work.slice`); 0: outside it (1; without user systemd it runs outside and says so) |
+| `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT` | the slice's CPUWeight and IOWeight, the desktop's being 100 (20 each; IOWeight only where the user manager has the io controller) |
+| `PLAYER_NICE` | niceness, with the idle I/O class, of tests and jobs started while the user's game runs (a Godot neither headless nor a slot's); never below NICE (15) |
 | `GODOT_BIN` | the Godot 4.7.2 executable (run.sh, `tools/headless_gpu_run.sh`) (under the home folder's `.local/share`) |
 | `BLENDER_BIN` | the Blender executable (the `tools/blender` scripts, skill indemma-blender) (`~/opt/blender/blender`) |
 | `SCREEN` | `ask`\|`ok`: may an agent open a window, browser or viewer on the user's screen (`ask`: ask first and wait) |
@@ -202,3 +207,17 @@ rooms; `--live`, `--discovery`, `--crowd=N` change the load; for the renderer's 
 `xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --rendering-method mobile ...`.
 Headless numbers say nothing about the GPU. **Trap**: a timing taken on a busy machine is not a measurement; see the
 idle rule in [tests-and-gates.md](tests-and-gates.md#timing-checks-warn).
+
+**transcript_flood_probe**: walls of fast text (FEAT.481): a PK-like flood of MUME's coloured lines through the game's
+own terminal path into the Main transcript, at today's size and stretched over the window, then a per-handler split of
+a package's cost:
+
+```
+tools/godot_slot.sh tools/headless_gpu_run.sh --out=$SCRATCH/flood --method=forward_plus --gpu=auto --size=1920x1080 \
+    --timeout=1500 --done='^FLOOD done' -- --script res://tools/transcript_flood_probe.gd -- \
+    --map=$(tools/store_paths.py map) [--rate=200] [--seconds=60] [--sizes=today,full] [--breakdown=1500]
+```
+
+**See**: `FLOOD <size>_<idle|flood>_<key>` (frame p50/p95/p99/max, frames over 16.7 ms and over the long frame,
+feed_ms, layout_ms, memory start and end), then `FLOOD handler <part>_ms_per_package`. Compare flood with idle on the
+same run; a busy machine raises both.

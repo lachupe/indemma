@@ -39,7 +39,7 @@ func _init() -> void:
 ## A row of `words` and a drop-down `picker` of `choices` put under `under`; its label, greyed with the rest.
 func choice_row(under: VBoxContainer, words: String, picker: OptionButton, choices: PackedStringArray) -> Label:
 	var row := HBoxContainer.new()
-	var label: Label = HudStyle.label(words, HudStyle.SMALL_SIZE, HudStyle.TEXT)
+	var label: Label = HudStyle.label(words, HudStyle.SMALL_SIZE, &"text")
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	for choice: String in choices:

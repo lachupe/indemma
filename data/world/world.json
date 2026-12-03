@@ -14,10 +14,10 @@
 		"sha": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
-			"layout_inputs": "e41bd45145fc",
-			"placements": "e83c7161bb69",
+			"layout_inputs": "a49963f5f2df",
+			"placements": "81511c0a1eff",
 			"rule_inputs": "801015515e5a",
-			"bake": "e41bd45145fc"
+			"bake": "a49963f5f2df"
 		}
 	},
 	"spaces_from": "found",
@@ -48,7 +48,7 @@
 		"row_order": "north to south",
 		"texels_per_room": 2,
 		"units": "world units above the sea",
-		"min": -11.969,
+		"min": -11.961,
 		"max": 302.25,
 		"curve": [
 			[
@@ -79,10 +79,10 @@
 		"codec": "zstd",
 		"row_order": "north to south",
 		"units": "world units above the sea",
-		"min": -14.891,
+		"min": -14.875,
 		"max": 312.75,
-		"sha256": "1a06aa64b63a29f451c846a718c6eee788342c14e076ec274431e7e23ffe6b7e",
-		"bytes": 52448558
+		"sha256": "d09fbdc564f3bf294d08a2b4e9a41c830e0c1f6321be40be3070a65297481d23",
+		"bytes": 52447634
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7396,9 +7396,9 @@
 		],
 		"held": {
 			"doors": 508,
-			"held": 457,
-			"points_moved": 7522,
-			"most": 43.89
+			"held": 438,
+			"points_moved": 6463,
+			"most": 43.88
 		}
 	},
 	"surface": {
@@ -7452,15 +7452,15 @@
 				607,
 				-14
 			],
-			"seconds": 10.4,
+			"seconds": 9.2,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "0a27d63b3b51d2e7cbe437827b10ab6ee5b4cea3d5b55b2e2c65c74787bdae23",
-				"bytes": 215303
+				"sha256": "45f011933d06673737efdfbef4aa6d37740544bac8670cb84f62e80aa451fc31",
+				"bytes": 215304
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
@@ -7470,8 +7470,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "3a2262a6c58727c1ed1eece8615274c00fe820c89f541e4922075ccb75c49d3f",
-				"bytes": 2740431
+				"sha256": "7019acbe975ffb686b3cc80f8791848f81a84024f9e470125e8cd9f260cf067a",
+				"bytes": 2740454
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7479,68 +7479,68 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "f715e73d281208ac89766021feaa53d049745fc1331030346801a5e6858cb211",
-				"bytes": 4270161
+				"sha256": "8a776f55b18888d17905a03a64f74565b199017d8c61ae02026926966bb52166",
+				"bytes": 4270800
 			},
 			"stats": {
-				"plate_affinity": 0.223,
-				"plate_edges": 356760,
+				"plate_affinity": 0.222,
+				"plate_edges": 356789,
 				"path_affinity": 0.679,
-				"path_edges": 420692
+				"path_edges": 420696
 			}
 		},
 		"water": {
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3175,
-			"runs_count": 13768,
-			"steps": 1096
+			"reaches": 3171,
+			"runs_count": 13776,
+			"steps": 1098
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
 			"context": 0.9,
-			"plates": 1.6,
+			"plates": 1.3,
 			"features": 0.0,
-			"corridors": 1.1,
-			"cuts: side cuts": 0.9,
+			"corridors": 1.4,
+			"cuts: side cuts": 0.8,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
 			"cuts: lip_cuts": 1.3,
 			"cuts": 2.5,
 			"tile_index": 0.1,
 			"keep_tiles": 0.0,
-			"solve": 21.5,
-			"borders": 9.6,
-			"rivers": 2.7,
-			"water": 17.0,
-			"crags, unblade": 27.7,
-			"blades": 28.6,
+			"solve": 19.1,
+			"borders": 9.0,
+			"rivers": 2.6,
+			"water": 12.5,
+			"crags, unblade": 11.2,
+			"blades": 12.4,
 			"notch": 0.0,
 			"outputs": 0.6,
-			"paint": 0.7,
-			"total": 91.3,
+			"paint": 0.6,
+			"total": 67.1,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 236.6,
+			"tile_seconds_sum": 221.2,
 			"cg_iterations_mean": 511.9,
-			"cg_residual_max": 3.774026796839761e-06
+			"cg_residual_max": 3.5717138852795877e-06
 		},
 		"plates": 21051,
-		"corridor_count": 32096,
-		"steep_walks": 584,
+		"corridor_count": 32097,
+		"steep_walks": 595,
 		"cuts_made": {
-			"side": 2111,
+			"side": 2118,
 			"portal": 33,
 			"join": 469,
 			"lip": 154
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35238,
-			"points": 146415,
-			"falls": 131,
+			"runs_count": 35247,
+			"points": 146446,
+			"falls": 128,
 			"codec": "deflate",
 			"readers": [
 				"client",
@@ -9917,7 +9917,7 @@
 				"cells_let_down": {
 					"cells": 83,
 					"over_0.3": 39,
-					"over_1": 27,
+					"over_1": 28,
 					"median": 0.289,
 					"max": 13.391
 				},
@@ -9967,7 +9967,7 @@
 							"Raging Bend",
 							"River Bank"
 						],
-						"by": 1.393,
+						"by": 1.408,
 						"cells": [
 							[
 								436,
@@ -9986,7 +9986,7 @@
 							"A Ruined Log Dock in the River Anduin",
 							"Brush-littered Riverbank"
 						],
-						"by": 0.96,
+						"by": 0.989,
 						"cells": [
 							[
 								470,
@@ -14419,45 +14419,52 @@
 			"nodes": 20355,
 			"unions": 10,
 			"springs": 31417,
-			"inequalities": 9288,
+			"inequalities": 9348,
 			"sweeps": 21000,
 			"rounds": 6,
 			"weight": 163840.0,
 			"kernel": "c",
 			"conflicts": [
 				"u0",
-				"u7"
+				"u2",
+				"u7",
+				"u9"
 			],
-			"moved": 9897,
+			"moved": 9918,
 			"capped": [
 				{
 					"room": "520",
-					"wanted": -9.33,
+					"wanted": -9.322,
 					"got": -9.2
 				},
 				{
 					"room": "521",
-					"wanted": -9.485,
+					"wanted": -9.512,
 					"got": -9.2
 				},
 				{
 					"room": "527",
-					"wanted": -9.2,
+					"wanted": -9.206,
 					"got": -9.2
 				},
 				{
 					"room": "535",
-					"wanted": -9.26,
+					"wanted": -9.269,
 					"got": -9.2
 				},
 				{
 					"room": "536",
-					"wanted": -9.211,
+					"wanted": -9.238,
+					"got": -9.2
+				},
+				{
+					"room": "537",
+					"wanted": -9.243,
 					"got": -9.2
 				},
 				{
 					"room": "557",
-					"wanted": -9.27,
+					"wanted": -9.312,
 					"got": -9.2
 				},
 				{
@@ -14467,12 +14474,12 @@
 				},
 				{
 					"room": "4313",
-					"wanted": 9.714,
+					"wanted": 10.044,
 					"got": 9.2
 				},
 				{
 					"room": "4315",
-					"wanted": 9.744,
+					"wanted": 10.731,
 					"got": 9.2
 				},
 				{
@@ -14482,17 +14489,17 @@
 				},
 				{
 					"room": "8107",
-					"wanted": -9.287,
+					"wanted": -9.641,
 					"got": -9.2
 				},
 				{
 					"room": "8111",
-					"wanted": -9.245,
+					"wanted": -9.35,
 					"got": -9.2
 				},
 				{
 					"room": "8563",
-					"wanted": 29.533,
+					"wanted": 30.033,
 					"got": 9.2
 				},
 				{
@@ -14502,7 +14509,7 @@
 				},
 				{
 					"room": "15266",
-					"wanted": -9.811,
+					"wanted": -9.815,
 					"got": -9.2
 				},
 				{
@@ -14512,7 +14519,7 @@
 				},
 				{
 					"room": "16484",
-					"wanted": 9.315,
+					"wanted": 9.316,
 					"got": 9.2
 				},
 				{
@@ -14527,7 +14534,7 @@
 				},
 				{
 					"room": "98334",
-					"wanted": 9.728,
+					"wanted": 9.572,
 					"got": 9.2
 				},
 				{
@@ -14576,9 +14583,76 @@
 					"got": 9.2
 				}
 			],
-			"step_limit_inequalities": 7214,
+			"step_limit_inequalities": 7270,
+			"steps_held": {
+				"over_before": 583,
+				"over_after": 476,
+				"left": [
+					[
+						"263",
+						"264",
+						9.71
+					],
+					[
+						"274",
+						"275",
+						2.77
+					],
+					[
+						"275",
+						"276",
+						2.78
+					],
+					[
+						"543",
+						"744",
+						5.5
+					],
+					[
+						"592",
+						"603",
+						4.6
+					],
+					[
+						"606",
+						"628",
+						3.99
+					],
+					[
+						"606",
+						"614",
+						3.19
+					],
+					[
+						"614",
+						"618",
+						4.6
+					],
+					[
+						"618",
+						"628",
+						3.8
+					],
+					[
+						"618",
+						"629",
+						2.99
+					],
+					[
+						"104453",
+						"875",
+						4.6
+					],
+					[
+						"1025",
+						"996",
+						3.0
+					]
+				],
+				"largest_move": 3.359
+			},
 			"dips_filled": 0,
-			"short_after_the_solve": 399,
+			"short_after_the_solve": 63,
 			"shortest": [
 				[
 					"7135",
@@ -14589,11 +14663,6 @@
 					"15666",
 					"15667",
 					8.0
-				],
-				[
-					"14968",
-					"14966",
-					6.68
 				],
 				[
 					"21858",
@@ -14639,6 +14708,11 @@
 					"4332",
 					"17750",
 					4.25
+				],
+				[
+					"12354",
+					"12353",
+					3.33
 				]
 			],
 			"sea_cliffs": [
@@ -14670,7 +14744,7 @@
 					"110593",
 					"110694",
 					3.33,
-					4.86
+					5.85
 				],
 				[
 					"110680",
@@ -14685,24 +14759,24 @@
 					5.63
 				]
 			],
-			"held": 2305,
-			"moved_over_0.05": 9897,
-			"median_move": 0.093,
-			"p90_move": 1.204,
-			"max_move": 16.346,
+			"held": 2311,
+			"moved_over_0.05": 9915,
+			"median_move": 0.091,
+			"p90_move": 1.237,
+			"max_move": 15.769,
 			"steps_over_their_limit": {
 				"before": 1370,
-				"after": 2003
+				"after": 1903
 			},
 			"checked": {
 				"links": 729,
 				"enforced": 624,
 				"stacked_links": 97,
-				"unmet": 32,
+				"unmet": 40,
 				"unmet_by_why": {
 					"flat_group": 6,
-					"held": 6,
-					"rounds": 9,
+					"held": 7,
+					"rounds": 16,
 					"water": 11
 				},
 				"storeys": 104,
@@ -14731,15 +14805,15 @@
 					"7760 Pine Forest"
 				],
 				[
-					11.1,
+					11.17,
 					"8565 End of Trail"
 				],
 				[
-					-8.79,
+					-8.81,
 					"118575 Trail before a Darkened Delve"
 				],
 				[
-					8.16,
+					8.11,
 					"14960 Icy Ledge"
 				],
 				[
@@ -14755,7 +14829,7 @@
 					"13688 Base of the Misty Mountains"
 				],
 				[
-					6.72,
+					6.77,
 					"8109 Deep Valley"
 				],
 				[
@@ -14767,7 +14841,7 @@
 					"3166 Inside a Pond"
 				],
 				[
-					4.67,
+					4.68,
 					"116749 Giant Rockslide"
 				]
 			]
@@ -14845,7 +14919,7 @@
 			}
 		],
 		"river_texels_carved": 90426,
-		"river_sides_let_down": 148026,
+		"river_sides_let_down": 148024,
 		"hand_rivers": {
 			"courses": [
 				"RV.1",
@@ -30991,18 +31065,18 @@
 						"scarps": {
 							"least": 16.0,
 							"power": 4.0,
-							"texels": 366,
+							"texels": 374,
 							"cells_left_to_the_membrane": 4,
-							"cells": 92,
-							"tallest": 60.4
+							"cells": 94,
+							"tallest": 60.3
 						},
 						"summits": {
 							"texels": 21640,
 							"free": 13246,
 							"sweeps_last_change": 0.0019,
-							"clamped_to_a_rooms_face": 519,
-							"clamped_share": 0.0392,
-							"between_two_rooms_a_climb_apart": 54,
+							"clamped_to_a_rooms_face": 515,
+							"clamped_share": 0.0389,
+							"between_two_rooms_a_climb_apart": 53,
 							"slope_per_cell_two_cells_from_rooms": {
 								"p50": 10.7,
 								"p90": 39.4,
@@ -31187,7 +31261,7 @@
 										-56
 									],
 									"height": 161.8,
-									"lift": 26.4
+									"lift": 26.5
 								},
 								{
 									"at": [
@@ -33868,8 +33942,8 @@
 							"room": "15164",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 93.0,
-							"lowest": 75.0,
+							"level": 92.9,
+							"lowest": 74.9,
 							"texels": 15
 						},
 						{
@@ -33884,72 +33958,72 @@
 							"room": "15260",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 109.0,
-							"lowest": 97.0,
+							"level": 108.6,
+							"lowest": 96.6,
 							"texels": 16
 						},
 						{
 							"room": "15261",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 113.2,
-							"lowest": 101.2,
+							"level": 112.3,
+							"lowest": 100.3,
 							"texels": 8
 						},
 						{
 							"room": "15261",
 							"name": "The Redhorn Pass",
 							"side": "east",
-							"level": 113.2,
-							"lowest": 113.2,
+							"level": 112.3,
+							"lowest": 112.3,
 							"texels": 0
 						},
 						{
 							"room": "15262",
 							"name": "The Redhorn Pass",
 							"side": "north",
-							"level": 117.6,
-							"lowest": 117.6,
+							"level": 116.3,
+							"lowest": 116.3,
 							"texels": 0
 						},
 						{
 							"room": "15262",
 							"name": "The Redhorn Pass",
 							"side": "east",
-							"level": 117.6,
-							"lowest": 117.6,
+							"level": 116.3,
+							"lowest": 116.3,
 							"texels": 0
 						},
 						{
 							"room": "15268",
 							"name": "The Redhorn Pass",
 							"side": "east",
-							"level": 113.1,
-							"lowest": 103.1,
+							"level": 112.8,
+							"lowest": 102.8,
 							"texels": 1
 						},
 						{
 							"room": "15269",
 							"name": "The Redhorn Pass",
 							"side": "west",
-							"level": 121.6,
-							"lowest": 121.6,
+							"level": 121.7,
+							"lowest": 121.7,
 							"texels": 0
 						},
 						{
 							"room": "15270",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 121.9,
-							"lowest": 109.9,
+							"level": 121.8,
+							"lowest": 109.8,
 							"texels": 2
 						},
 						{
 							"room": "15270",
 							"name": "The Redhorn Pass",
 							"side": "west",
-							"level": 121.9,
-							"lowest": 121.9,
+							"level": 121.8,
+							"lowest": 121.8,
 							"texels": 0
 						},
 						{
@@ -33988,16 +34062,16 @@
 							"room": "15256",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 119.9,
-							"lowest": 107.9,
+							"level": 120.0,
+							"lowest": 108.0,
 							"texels": 14
 						},
 						{
 							"room": "15259",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 112.7,
-							"lowest": 98.7,
+							"level": 112.5,
+							"lowest": 98.5,
 							"texels": 12
 						}
 					],
@@ -34022,8 +34096,8 @@
 							"room": "15254",
 							"name": "The Redhorn Pass",
 							"side": "north",
-							"level": 122.1,
-							"highest": 122.1,
+							"level": 122.0,
+							"highest": 122.0,
 							"texels": 0
 						}
 					],
@@ -34364,15 +34438,15 @@
 			}
 		},
 		"named": {
-			"The Crown of Weathertop": 14.6,
+			"The Crown of Weathertop": 15.6,
 			"The Foot of Weathertop": 6.3,
 			"High Pass": 122.4,
 			"Entrance to the Last Homely Home": 17.9,
 			"Cerin Amroth": 15.3,
 			"Inside the Grey Havens": 0.0,
-			"The Last Bridge": -1.1,
+			"The Last Bridge": 3.0,
 			"Brandywine Bridge": 2.6,
-			"The Redhorn Pass": 103.1
+			"The Redhorn Pass": 102.9
 		},
 		"profiles": {
 			"Redhorn: Hollin to the Dimrill Stair": [
@@ -34424,7 +34498,7 @@
 				{
 					"room": "15189",
 					"name": "Misty Mountains",
-					"height": 101.5
+					"height": 101.4
 				},
 				{
 					"room": "15251",
@@ -34439,12 +34513,12 @@
 				{
 					"room": "15262",
 					"name": "The Redhorn Pass",
-					"height": 117.6
+					"height": 116.3
 				},
 				{
 					"room": "15269",
 					"name": "The Redhorn Pass",
-					"height": 121.6
+					"height": 121.7
 				},
 				{
 					"room": "15275",
@@ -34506,7 +34580,7 @@
 				{
 					"room": "8205",
 					"name": "Trail along a River",
-					"height": 121.4
+					"height": 121.3
 				},
 				{
 					"room": "8238",
@@ -34521,7 +34595,7 @@
 				{
 					"room": "8274",
 					"name": "Trail through the Mountains",
-					"height": 105.2
+					"height": 105.3
 				},
 				{
 					"room": "8277",

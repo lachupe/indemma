@@ -178,7 +178,7 @@ static func encode(table: Dictionary) -> PackedByteArray:
 ##   - FIX.530 (decided by Fable, 2026-11-15): a side with no way out of a town's room under the sky is never left open by nobody: a
 ##     face closes it, or a face says why it is open (`open_by`: a waterfront, a bridge's deck, a hand's none, the sea, a bank, a ring);
 ##   - FIX.530: a level way with a doorway prop of its own (an archway, a portcullis) is never OPEN floor: it is an OPENING, with a wall.
-static func problems(edges: Array[EdgeWay], rooms: Array = []) -> PackedStringArray:
+static func problems(edges: Array[EdgeWay], rooms: Array = [], catalogue: MapCatalogue = null) -> PackedStringArray:
 	var found := PackedStringArray()
 	var keys: Dictionary = {}
 	var faces: Dictionary = {}
@@ -215,6 +215,55 @@ static func problems(edges: Array[EdgeWay], rooms: Array = []) -> PackedStringAr
 		for direction: String in EdgeWays.SIDE_DIRS:
 			if not faces.has("%s:%s" % [room, direction]):
 				found.append("%s:%s: a side with no edge" % [room, direction])
+	if catalogue != null:
+		found.append_array(exit_problems(edges, catalogue))
+	return found
+
+## FIX.833 (Fable, 2026-12-03, fact `exit.record`): the exits of the map against the records, three rules any map satisfies:
+##   (1) every exit of the catalogue with EXIT set and a room of the map to lead to is flagged on exactly one record that names that room;
+##   (2) no record is CLOSED on a face that has a flagged exit in any record;
+##   (3) a VOID record with an exit leads nowhere on the map (unmapped).
+static func exit_problems(edges: Array[EdgeWay], catalogue: MapCatalogue) -> PackedStringArray:
+	var found := PackedStringArray()
+	var flagged: Dictionary = {}       # "room:dir" -> [record keys that flag it with its far room]
+	var closed: Dictionary = {}        # "room:dir" -> the closed record's key
+	for edge: EdgeWay in edges:
+		for pair: Array in [[edge.a, edge.dir_a], [edge.b, edge.dir_b]]:
+			var id: String = str(pair[0])
+			if id.is_empty():
+				continue
+			var face: String = id + ":" + str(pair[1])
+			if edge.kind == EdgeWay.CLOSED:
+				closed[face] = edge.key
+			var far: String = edge.far_of(id)
+			if not far.is_empty():
+				var named: Array = flagged.get(face, [])
+				named.append([edge.key, far])
+				flagged[face] = named
+		if edge.kind == EdgeWay.VOID and (edge.exit_a or edge.exit_b) and not edge.unmapped:
+			found.append("%s: a void with an exit that leads to a room of the map (FIX.833)" % edge.key)
+	for room: Variant in catalogue.rooms.keys():
+		var id: String = str(room)
+		var exits: Dictionary = catalogue.exits_of(id)
+		for direction: String in EdgeWays.SIDE_DIRS + EdgeWays.VERTICAL:
+			var entry: Dictionary = exits.get(direction, {})
+			if not MapPresentation.visible_exit(entry):
+				continue
+			var leads: Array = []        # the rooms of the map it leads to (an exit with several: any one of them, the rest the record's `also`)
+			for target: Variant in entry.get("outgoing", []):
+				if catalogue.rooms.has(str(target)):
+					leads.append(str(target))
+			var face: String = id + ":" + direction
+			if leads.is_empty():
+				continue
+			var far: String = leads[0]
+			var named: Array = flagged.get(face, [])
+			var right: Array = named.filter(func(n: Array) -> bool: return str(n[1]) in leads)
+			if right.size() != 1:
+				found.append("%s: an exit to %s is flagged on %d records naming it (%s) (FIX.833)" % [face, far, right.size(),
+					", ".join(named.map(func(n: Array) -> String: return "%s -> %s" % [n[0], n[1]]))])
+			if closed.has(face):
+				found.append("%s: an exit to %s sits on the closed record %s (FIX.833)" % [face, far, closed[face]])
 	return found
 
 ## FIX.530: whether closed edge `edge` is a town's side under the sky (a face of the class "city" whose closure is the bands' or the

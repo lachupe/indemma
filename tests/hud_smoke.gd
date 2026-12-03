@@ -75,7 +75,17 @@ func drag(from: Vector2, to: Vector2) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
+## A key pressed and let go; with `ctrl`, inside Ctrl's own press and release, as a keyboard sends it (a `#cycle` on a
+## Ctrl chord commits on Ctrl's release, FEAT.478).
 func key(code: Key, ctrl: bool = false) -> void:
+	var modifier := InputEventKey.new()
+	modifier.keycode = KEY_CTRL
+	modifier.physical_keycode = KEY_CTRL
+	modifier.ctrl_pressed = true
+	modifier.pressed = true
+	if ctrl:
+		Input.parse_input_event(modifier)
+		await settle(1)
 	var down := InputEventKey.new()
 	down.keycode = code
 	down.physical_keycode = code
@@ -87,6 +97,12 @@ func key(code: Key, ctrl: bool = false) -> void:
 	up.pressed = false
 	Input.parse_input_event(up)
 	await settle(1)
+	if ctrl:
+		var let_go: InputEventKey = modifier.duplicate()
+		let_go.pressed = false
+		let_go.ctrl_pressed = false
+		Input.parse_input_event(let_go)
+		await settle(1)
 
 func run() -> void:
 	var map_path: String = real_map_path()
@@ -135,24 +151,24 @@ func run() -> void:
 	end_test(0)
 
 func settings_checks(hud: Hud) -> void:
-	var original: Dictionary = app.saved_settings()
+	var original: Dictionary = app.settings.saved()
 	hud.room_width_share = 0.35
 	hud.log_width_share = 0.33
 	hud.room_height_share = 0.29
 	hud.dock_share = 0.31
-	var saved: Dictionary = app.saved_settings()
+	var saved: Dictionary = app.settings.saved()
 	hud.room_width_share = 0
 	hud.log_width_share = 0
 	hud.room_height_share = Hud.ROOM_HEIGHT
 	hud.dock_share = Hud.DOCK_HEIGHT
-	app.restore_hud(saved)
+	app.settings.restore_one(&"hud", saved)
 	check(is_equal_approx(hud.room_width_share, 0.35) and is_equal_approx(hud.log_width_share, 0.33)
 		and is_equal_approx(hud.room_height_share, 0.29) and is_equal_approx(hud.dock_share, 0.31),
 		"both windows' independent dimensions survive a settings save and restore")
-	app.restore_hud({})
+	app.settings.restore_one(&"hud", {})
 	check(hud.room_width_share == 0 and hud.log_width_share == 0 and hud.room_height_share == Hud.ROOM_HEIGHT,
 		"older settings use the balanced defaults for new dimensions")
-	app.restore_hud(original)
+	app.settings.restore_one(&"hud", original)
 	hud.layout()
 
 func layout_checks(hud: Hud, screen: Vector2) -> void:
@@ -718,7 +734,10 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	settings.open(SettingsWindow.INTERFACE)
 	await settle(2)
 	var box: CheckBox = settings.controls.get(&"view.large_map") as CheckBox
-	check(box != null and box.text.begins_with("Large map") and box.text.contains("[M]"), "Settings › Interface › Large map, with its key")
+	# The words and the key stand in the check's row, not on the box (the settings rows of the UI package, 2026-12-03).
+	var large_row: SettingsWindow.Row = SettingsWindow.row_of(box) if box != null else null
+	var large_words: String = (large_row.words.text + " " + (large_row.key.text if large_row.key != null else "")) if large_row != null else ""
+	check(box != null and large_words.begins_with("Large map") and large_words.contains("M"), "Settings › Interface › Large map, with its key: %s" % large_words)
 	if box != null:
 		box.toggled.emit(true)
 		await settle(2)

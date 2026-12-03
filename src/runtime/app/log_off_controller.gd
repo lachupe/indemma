@@ -30,7 +30,7 @@ func setup() -> void:
 	dialog.drop_pressed.connect(drop_link)
 	dialog.quit_confirmed.connect(quit)
 	dialog.cancelled.connect(func() -> void: _offer_id = "")
-	ports.ui.hud.menu.registry.add(&"character.log_off", "Game", "Log off…", open, 30).when(can_log_off)
+	ports.ui.hud.menu.registry.add(&"character.log_off", "Game", "Log off…", open, 35).when(can_log_off)
 	var trade: TradeState = trade_state()
 	if trade != null:
 		trade.inn_offer_changed.connect(on_offer)

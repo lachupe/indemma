@@ -2,7 +2,7 @@ class_name HouseDoor
 extends RefCounted
 ## The working door of a house drawn as a model (SpaceNesting.house_model(), FEAT.271; the user, 2026-11-23: "working doors"). The model's door is
 ## cut into leaf nodes (tools/house_models.py, tools/blender/door_leaves.py, each on its hinge). They stay pieces of the drawn model, so the door
-## stands shut wherever the model is drawn, near or far; adopt() hangs them as Doors and keeps them by the way, and RoomDoors.door_leaves() hands
+## stands shut wherever the model is drawn, near or far; adopt() hangs them as Doors and keeps them by the way, and WayLid.door_leaves() hands
 ## them to the door state, the one door path: it opens, shuts and swings them. A way hidden from the room outside (DiscoveryPolicy.secret_unknown())
 ## hands none, so the door stays shut and plain until it is found.
 
@@ -41,7 +41,7 @@ static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction
 static func hang(leaf: MeshInstance3D) -> void:
 	var rest: Transform3D = leaf.transform
 	var reach: float = (rest.basis * leaf.mesh.get_aabb().get_center()).x
-	RoomDoors.hang_leaf(null, leaf, Transform3D.IDENTITY, Vector3.UP if reach >= 0.0 else Vector3.DOWN, rest.origin, Vector3.ONE,
+	WayLid.hang_leaf(null, leaf, Transform3D.IDENTITY, Vector3.UP if reach >= 0.0 else Vector3.DOWN, rest.origin, Vector3.ONE,
 		Transform3D(rest.basis, Vector3.ZERO), deg_to_rad(OPEN_DEGREES))
 	Door.of(leaf).fixed = true
 

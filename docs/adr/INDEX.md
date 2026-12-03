@@ -134,6 +134,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 
 ## Ground, cover and roads
 
+- [0213 — One line engine: every MUME line is recognised, ruled and routed once, in indemma-libs](0213-one-line-engine-recognise-the-player-s-rules-destinations.md) · accepted · log, ui, input, architecture, audio
+- [0214 — Client language takes tt++ syntax and Mudlet's rule shape](0214-client-language-takes-tt-syntax-and-mudlet-s-rule-shape.md) · accepted · input, ui, log
 - [0065 — Land cover comes from the readings; no seasons but snow; plants as patches](0065-land-cover-from-readings.md) · accepted · land-cover, readings, art
 - [0066 — Grounds blend in bands at the room edges](0066-ground-blend-edge-bands.md) · superseded by 0067 · land-cover, ground
 - [0067 — Grounds blend radially from room centres over a regional ground; fields keep strict borders](0067-ground-blends-radially.md) · accepted · land-cover, ground, art
@@ -222,13 +224,14 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0210 — Hand items are exact and never dropped; wall lights and banners by a wall-bay rule](0210-hand-items-are-exact-and-never-dropped.md) · accepted · props, placement, hand
 - [0218 — A proven cave is dressed as a cave, in a stone-cutting complex as cut rock; no share limit](0218-a-proven-cave-is-dressed-as-a-cave-in-a-stone-cutting-complex-as-cut-r.md) · accepted · kits, walls, caves, blue-mountains, tests
 - [0222 — A ticket that changes only tests or tools closes on its evidence, not on the acceptance page](0222-a-ticket-that-changes-only-tests-or-tools-closes-on-its-evidence.md) · accepted · verify, tickets
+- [0223 — No message from outside can break the engine, the game or the renderer](0223-no-message-from-outside-can-break-the-engine-the-game-or-the-renderer.md) · accepted · network, client, protocol, tests
 
 ## Look, view and interface
 
 - [0003 — Nature has no straight lines; the land itself is the cliff](0003-no-straight-lines-in-nature.md) · accepted · art, land, sides
 - [0011 — Discovery hides everything not yet discovered](0011-discovery-hides-undiscovered.md) · accepted · discovery, ui
 - [0012 — Muted, earthy Tolkien art that keeps the map readable](0012-muted-tolkien-art.md) · accepted · art
-- [0016 — No window or dialog covers the room info panel](0016-room-info-panel-never-covered.md) · accepted · ui, hud
+- [0016 — No window or dialog covers the room info panel](0016-room-info-panel-never-covered.md) · superseded by 0235 · ui, hud
 - [0031 — Mobile on integrated GPUs, Forward+ on discrete; Compatibility is a fallback, not a target](0031-renderer-by-gpu.md) · accepted · rendering, performance
 - [0069 — A landscape camera and a distance dial, measured from the figure](0069-landscape-camera-and-distance-dial.md) · accepted · camera, scale, dial, rendering
 - [0075 — References come from Tolkien's text, the Jackson films, fan art and games; never Rings of Power](0075-tolkien-sources-not-rings-of-power.md) · accepted · art, references
@@ -239,7 +242,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0107 — Wall art takes its walls, size, medium and culture from the room's words; no size cap](0107-wall-art-follows-the-room-words.md) · accepted · props, readings, art
 - [0113 — Everyone in the room stands in front of the player; nothing is placed or told relative to the player's back](0113-everyone-in-the-room-in-front-of-the-player.md) · accepted · figures, camera, ui
 - [0114 — Atmosphere eases off as the camera pulls back; it never costs the user the map](0114-atmosphere-eases-off-as-the-camera-pulls-back.md) · accepted · rendering, camera, art
-- [0115 — No extra tooltips in play mode; explanations belong in the editor](0115-no-extra-tooltips-in-play-mode.md) · accepted · ui, hud
+- [0115 — No extra tooltips in play mode; explanations belong in the editor](0115-no-extra-tooltips-in-play-mode.md) · accepted; superseded in part by 0226 · ui, hud
 - [0116 — Text in the 3D scene stays small, constant on screen and short, and fades when far](0116-screen-text-small-constant-short.md) · accepted · ui, hud, rendering
 - [0117 — Letter keys are for play; camera, view and interface functions go in menus](0117-letter-keys-are-for-play.md) · accepted · ui, hud
 - [0124 — Lore texts stop before The Hobbit (T.A. 2941)](0124-lore-texts-stop-before-the-hobbit.md) · accepted · references, lore
@@ -254,17 +257,25 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0166 — In the Blue Mountains halls the great cavern and its pool are rough natural rock; every other walled room is dwarven](0166-gabil-felak-rough-natural-rock-rest-of-the-halls-dwarven.md) · accepted · walls, kits, culture, blue-mountains, caves
 - [0184 — Game messages: one place table decides where each is shown; the community timer tables may be copied as they are](0184-game-messages-one-place-table-and-community-effect-timings.md) · accepted · hud, ui, protocol
 - [0191 — Effects split: troubles in a right-edge column that grows upward, good effects in the row under the portrait](0191-effects-split-troubles-in-a-right-edge-column-that-grows-upward-good-e.md) · accepted · hud, ui
-- [0194 — Windows have a small and a large size: small fits beside the room info, large may cover it](0194-windows-have-a-small-and-a-large-size-small-fits-beside-the-room-info.md) · accepted · ui, hud
-- [0195 — Windows use a larger type scale than the in-play HUD](0195-windows-use-a-larger-type-scale-than-the-in-play-hud.md) · accepted · ui, hud
+- [0194 — Windows have a small and a large size: small fits beside the room info, large may cover it](0194-windows-have-a-small-and-a-large-size-small-fits-beside-the-room-info.md) · superseded by 0235 · ui, hud
+- [0195 — Windows use a larger type scale than the in-play HUD](0195-windows-use-a-larger-type-scale-than-the-in-play-hud.md) · accepted; numbers superseded by 0224 · ui, hud
+- [0224 — Windows' type is one step over the HUD's, and list rows are at the controls' size](0224-windows-type-one-step-over-the-hud.md) · accepted · ui, hud
+- [0236 — A key runs on press unless a bound combo names it; every key is a rebindable binding](0236-a-key-runs-on-press-unless-a-bound-combo-names-it-every-key-is-a-rebin.md) · accepted · ui, input
+- [0238 — A key cycles a list its setting owns; a held key peeks through one owner](0238-a-key-cycles-a-list-its-setting-owns-a-held-key-peeks-through-one-owne.md) · accepted · ui, input
+- [0225 — One UI scale setting; Auto grows half as fast as the window](0225-one-ui-scale-setting-auto-grows-half-as-fast.md) · accepted · ui, hud
+- [0226 — Tooltips in play name things; they never explain](0226-tooltips-name-never-explain.md) · accepted; amended 2026-12-03 (game-information hovers explain) · ui, hud
+- [0227 — One highlight for everything pressable; the character list's columns; the loading bar is one line](0227-one-highlight-character-list-columns-one-loading-line.md) · accepted · ui, hud
+- [0235 — Windows take the area up to the player's frame; the inventory fills most of it](0235-windows-take-the-area-up-to-the-player-frame.md) · accepted · ui, hud
 
 ## By tag
 
 - **acceptance**: 0029, 0063, 0064
 - **agents**: 0160, 0206
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208
+- **audio**: 0213
 - **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bugs**: 0019
@@ -274,6 +285,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
+- **client**: 0223
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174
 - **data**: 0047, 0055, 0060, 0120, 0175
@@ -299,9 +311,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **heights**: 0005, 0017, 0018, 0053, 0103, 0119, 0168, 0180, 0203
 - **hills**: 0053, 0061
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216
-- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195
+- **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218
 - **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187
@@ -309,7 +321,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200
 - **launcher**: 0209, 0221
 - **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203
-- **log**: 0001, 0125, 0156
+- **log**: 0001, 0125, 0156, 0213, 0214
 - **lore**: 0124
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
 - **menus**: 0165
@@ -320,6 +332,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **mountains**: 0004, 0054, 0102
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189
+- **network**: 0223
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
@@ -329,7 +342,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210
-- **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184
+- **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
@@ -350,12 +363,12 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **start-up**: 0209
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198
 - **studies**: 0204
-- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218
+- **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223
 - **tickets**: 0222
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218

@@ -65,3 +65,8 @@ Implemented: none
 Validation: none
 Next action: build after FEAT.463 (a client slice)
 Blockers / unverified: none
+
+## Retake 2026-12-03
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No pictures: a UI feature with no room; nothing shows the link mark beside capture on the top bar.
+Missing view: no room: live UI capture of the top bar with the built-in MMapper connected to MUME, the link mark reading 'Connected NNms and N%' and its tooltip open; also the 'MUME connecting' state

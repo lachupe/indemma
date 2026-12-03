@@ -90,6 +90,9 @@ if (( dry )); then
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
+  echo "  2b. after a failure in land, bake or publish: tools/publish_pending.sh (a verified world's store push again; a world whose"
+  echo "      release verify did not pass is verified here when its inputs are unchanged, else land.sh bakes the stale stages and verifies; FIX.852)"
+  [[ ! -d "$wt" ]] || echo "      data/world now: $(cd "$wt" && python3 tools/store_check.py world-pending 2>&1 | head -n 1)"
   echo "  3. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (land.sh merges them)"
   if [[ -d "$wt" ]]; then
     echo "  4. bake/stale.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 bake/stale.py 2>&1 | head -n 1)"
@@ -165,37 +168,57 @@ next_package() {
   # shellcheck disable=SC2086
   (cd "$here" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- 6>&- > /dev/null 2>&1)
 }
-# FIX.791 step 5: the rooms of the tickets the branches' `Fixes:` trailers name are printed (tools/room_fingerprint.gd --rooms)
-# on main's world before the merges and on the landed world after; tools/room_changes.py judge writes per ticket whether they
-# changed (<storage>/room-changes/ID.json), which verify_tickets.py capture shows and apply holds a pass to. Never stops a
-# package: a step that fails is noted and the tickets get no word (their pictures alone decide). --resume keeps the first
-# run's before-prints (the package's log folder).
-room_print() {   # room_print ROOMS OUT: the rooms as built, then their baked sides from side_pieces.bin (a world layer the
-  # room build alone does not see: a sides-only fix was judged unchanged, MAPEDIT.1322 on recs2)
-  tools/godot_slot.sh ./run.sh --headless --no-header --script tools/room_fingerprint.gd -- \
-    "--map=$(python3 tools/store_paths.py map)" "--rooms=$1" "--out=$2" >> "$log_dir/room-prints.log" 2>&1 \
-    && python3 tools/room_changes.py sides "--print=$2" >> "$log_dir/room-prints.log" 2>&1
-}
+# FIX.791 step 5: the rooms of the tickets the branches' `Fixes:` trailers name, and (the tied feed, the review of 2026-12-03
+# 3.A) of every active ticket tied to a root the branches name ("Covered by ROOT"; the root: a `Root:` trailer, else the
+# record whose `branch:` names the branch, and the Fixes: tickets; tools/land_stages.py roots()), are printed
+# (tools/room_prints.sh) on main's world before the merges and on the landed world after; tools/room_changes.py judge writes
+# per ticket whether they changed (<storage>/room-changes/ID.json), which verify_tickets.py capture shows and apply holds a
+# pass to, and the package's feed file (feed.json). Then feed_tied: tools/land_stages.py feed stages the tied tickets whose
+# print changed (landed:, shots; the tool, not a person's trailer), lists the unchanged, lets standing trial verdicts stand,
+# and the records go to main as one text-only landing (land.sh --no-tests); the per-root report (3.G) goes into steps.log
+# and feed-report.txt. Never stops a package: a step that fails is noted and the tickets get no word. --resume keeps the
+# first run's before-prints (the package's log folder).
+room_print() { tools/room_prints.sh "$1" "$2" >> "$log_dir/room-prints.log" 2>&1; }
 room_prints_before() {
   [[ -f tools/room_changes.py ]] || return 0
   local rooms
   rooms="$(python3 tools/room_changes.py plan --base=HEAD --out="$log_dir/room-plan.json" "${branches[@]}" 2>> "$log_dir/room-prints.log")" \
     || { step "room prints: no plan (room-prints.log)"; return 0; }
-  [[ -n "$rooms" ]] || { step "room prints: no Fixes: ticket with a room"; return 0; }
+  [[ -n "$rooms" ]] || { step "room prints: no Fixes: or tied ticket with a room"; return 0; }
   # main's own world under the prints: the worktree may hold a failed package's bake
   if ! tools/sync_checkout.sh "--from=$1" >> "$log_dir/room-prints.log" 2>&1 || ! room_print "$rooms" "$log_dir/rooms-before.json"; then
     rm -f "$log_dir/rooms-before.json"; step "room prints before: failed (room-prints.log); the tickets get no word"; return 0
   fi
-  step "room prints before: $(tr ',' '\n' <<< "$rooms" | wc -l) rooms of the package's Fixes: tickets"
+  step "room prints before: $(tr ',' '\n' <<< "$rooms" | wc -l) rooms of the package's Fixes: and tied tickets ($(python3 -c 'import json, sys; print(len(json.load(open(sys.argv[1])).get("tied", {})))' "$log_dir/room-plan.json") tied)"
 }
 room_prints_after() {
   [[ -f "$log_dir/room-plan.json" && -f "$log_dir/rooms-before.json" ]] || return 0
   local rooms
-  rooms="$(python3 -c 'import json, sys; print(",".join(sorted({r for v in json.load(open(sys.argv[1]))["tickets"].values() for r in v})))' "$log_dir/room-plan.json")"
+  rooms="$(python3 -c 'import json, sys; sys.path.insert(0, "tools"); import room_changes; print(",".join(room_changes.all_rooms(json.load(open(sys.argv[1])))))' "$log_dir/room-plan.json")"
   room_print "$rooms" "$log_dir/rooms-after.json" || { step "room prints after: failed (room-prints.log); the tickets get no word"; return 0; }
   python3 tools/room_changes.py judge "--plan=$log_dir/room-plan.json" "--before=$log_dir/rooms-before.json" \
-    "--after=$log_dir/rooms-after.json" > "$log_dir/room-changes.log" 2>&1 || { step "room changes: judge failed (room-changes.log)"; return 0; }
+    "--after=$log_dir/rooms-after.json" "--feed=$log_dir/feed.json" "--package=$name" > "$log_dir/room-changes.log" 2>&1 \
+    || { step "room changes: judge failed (room-changes.log)"; return 0; }
   step "room changes: $(grep -c ': changed' "$log_dir/room-changes.log") changed, $(grep -c ': UNCHANGED' "$log_dir/room-changes.log") UNCHANGED (room-changes.log)"
+}
+feed_tied() {   # after LANDED: the tied tickets whose rooms changed go to shots by the tool, in one text-only landing
+  [[ -f "$log_dir/feed.json" ]] || return 0
+  python3 tools/land_stages.py feed "--judged=$log_dir/feed.json" > "$log_dir/feed.log" 2>&1 || { step "feed: failed (feed.log); no tied ticket staged"; git checkout -q -- docs/tasks 2>/dev/null; return 0; }
+  while IFS= read -r line; do step "feed: $line"; done < <(grep -E '^(staged|unchanged|already|trial)' "$log_dir/feed.log")
+  python3 tools/room_changes.py report "--package=$name" > "$log_dir/feed-report.txt" 2>&1
+  while IFS= read -r line; do step "report: $line"; done < "$log_dir/feed-report.txt"
+  git diff --quiet -- docs/tasks && return 0
+  python3 tools/task_index.py rebuild > /dev/null 2>&1
+  git add docs/tasks TODO.md && git -c user.email=lachupe@gmail.com commit -q -m "Pipeline: tied tickets whose rooms changed in package $name to shots (tools/land_stages.py feed)" \
+    || { step "feed: the records commit could not be made (feed.log)"; return 0; }
+  tools/land.sh --session="Coordinator" --no-tests > "$log_dir/feed-land.log" 2>&1
+  local code=$?
+  if (( code == 0 || code == 7 )); then   # 7: landed, the shared checkout behind (feed-land.log says why; FIX.740)
+    step "feed: records landed $(git rev-parse --short HEAD) (feed-land.log)"
+    (( code == 0 )) || step "feed: $(grep -F 'land.sh: RED: ' "$log_dir/feed-land.log" | tail -n 2 | paste -sd' ')"
+  else
+    step "feed: the records commit did not land (feed-land.log); land it from $wt: tools/land.sh --session=Coordinator --no-tests"
+  fi
 }
 # 9c (FIX.791): a fix that passed its own gate lands. When the package's quick gate is red (land.sh exit 1) and every red not
 # shared with main (the gate record's new_reds) belongs to some merged branches (tools/package_culprit.py: a branch that edits
@@ -329,12 +352,14 @@ if (( resume )) && [[ "$last" == land || "$last" == bake || "$last" == publish ]
   tools/publish_pending.sh "$name" > "$log_dir/publish.log" 2>&1; published=$?
   case "$published" in
     0) ;;
-    # FIX.686: a world no passed release verify stamped neither publishes nor lands as fresh: the package stops on it.
-    2) fail "data/world never passed release verify: $(tail -n 1 "$log_dir/publish.log" | sed 's/^publish: [^:]*: //') (publish.log); data/world and land/$name are kept" ;;
+    # FIX.686/852: a world no passed release verify stamped neither publishes nor lands as fresh. publish_pending.sh runs the verify
+    # itself when the inputs are unchanged (or leaves a stale world to land.sh's bake); 2 is that verify failing again.
+    2) fail "data/world failed its release verify again: $(tail -n 1 "$log_dir/publish.log" | sed 's/^publish: [^:]*: //') (publish.log); data/world and land/$name are kept" ;;
     3) fail "the store push went out but its record was not committed (publish.log); data/world and land/$name are kept" ;;
     *) fail "the store push of the verified world failed again (publish.log); data/world and land/$name are kept" ;;
   esac
-  step "$(tail -n 1 "$log_dir/publish.log")"
+  # each `publish:` line is a step: a verify run here (FIX.852) shows in the package's step list, not only in publish.log
+  while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 fi
 
 # 3. The store, the import, the hand ids.
@@ -441,10 +466,16 @@ tools/land.sh --session="Coordinator" --gate "${bake[@]}" ${changelog:+"--change
 code=$?
 tail -n 5 "$log_dir/land.log" >> "$log_dir/steps.log"
 (( code == 1 && ! resume )) && drop_red_branches
+# 7: landed and pushed, but the shared checkout stayed behind (FIX.740): the package ended; say it, never resume it.
+if (( code == 7 )); then
+  while IFS= read -r line; do step "$line"; say "coordinator: package $name: $line"; done < <(grep -F 'land.sh: RED: ' "$log_dir/land.log")
+  code=0
+fi
 (( code == 0 )) || fail "land.sh exit $code (land.log)"
 rm -f "$log_dir/failed-phase"
 room_prints_after
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"
+feed_tied
 say "coordinator: package $name ENDED, landed $(git rev-parse --short HEAD) ($(date +%H:%M))${dropped:+; dropped: ${dropped[*]}}."
 next_package
 exit 0

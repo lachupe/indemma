@@ -14,7 +14,7 @@ extends PanelContainer
 ## The typed text, for the Command waiting on it.
 signal answered(text: String, command: String)
 
-var caption := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var caption := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var field := LineEdit.new()
 ## The Command run with the answer.
 var command: String = ""
@@ -74,7 +74,7 @@ func ask_search() -> void:
 	searching = true
 	field.visible = false
 	search_row.visible = true
-	visible = true
+	come_forward()
 	if is_inside_tree():
 		search.grab_focus()
 		search.edit()
@@ -87,10 +87,17 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 	command = run_command
 	handler = taker
 	field.text = initial
-	visible = true
+	come_forward()
 	if is_inside_tree():
 		field.grab_focus()
 		field.edit()
+
+## Shows the field over every window open now (FIX.828): last on its layer, and the newest dialog for Close dialog.
+func come_forward() -> void:
+	visible = true
+	if is_inside_tree():
+		move_to_front()
+		DialogStack.raise(self)
 
 func submit(text: String) -> void:
 	if not visible:

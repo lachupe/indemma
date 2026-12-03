@@ -27,6 +27,8 @@ const PLAYER_TREE: PackedStringArray = [
 	"Game › Examine automatically › Examine items and objects automatically",
 	# FEAT.281: the data collection program, in place of Settings › Data and logs › Share map requests.
 	"Game › Data collection program…",
+	# FEAT.463: the guide's page on map requests, beside the program.
+	"Game › How map requests work…",
 	"Game › Log off…",
 	"Game › Exit client",
 	# The tab openers: Game › Settings… opens the last tab, these their own.
@@ -46,9 +48,16 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Key hints › Hold Alt for 5 s",
 	"Settings › Interface › Key hints › Always shown",
 	"Settings › Interface › Key hints › Never",
-	"Settings › Interface › HUD palette › Charcoal, parchment and metal",
+	"Settings › Interface › HUD palette › Claude",
 	"Settings › Interface › HUD palette › Classic (cool grey)",
 	"Settings › Interface › HUD palette › Reset palette",
+	# ADR 0225: the one UI scale (UiScale), drawn in Settings by the settings row (the UX review's ST6).
+	"Settings › Interface › UI scale › Auto",
+	"Settings › Interface › UI scale › 85 %",
+	"Settings › Interface › UI scale › 100 %",
+	"Settings › Interface › UI scale › 115 %",
+	"Settings › Interface › UI scale › 130 %",
+	"Settings › Interface › UI scale › 150 %",
 	"Settings › Interface › See-through walls",
 	"Settings › Interface › Exit lines",
 	"Settings › Interface › Room grid",
@@ -132,6 +141,8 @@ const PLAYER_TREE: PackedStringArray = [
 	"HUD › MMapper link",
 	"HUD › Characters…",
 	"HUD › Profile…",
+	# FEAT.463: the report flag left of the grid icon.
+	"HUD › Report a map problem…",
 ]
 
 ## The developer's, under it.
@@ -185,7 +196,7 @@ const BAR_TREE: PackedStringArray = [
 	# TODO P.17 (2026-10-09): the Renderer, Frame rate cap and Render scale submenus are rows of Graphics….
 	"Game › Graphics…",
 	# HUD v1 (docs/specs/hud-v1.md §3): the palette's presets and its reset.
-	"Game › HUD palette › Charcoal, parchment and metal",
+	"Game › HUD palette › Claude",
 	"Game › HUD palette › Classic (cool grey)",
 	"Game › HUD palette › Reset palette",
 	"Game › Keys and aliases…",
@@ -472,7 +483,8 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
-	check(texts == wanted and texts.size() == 6, "it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), Data collection program… (FEAT.281), Log off… and Exit client: %s" % [texts])
+	check(texts == wanted and texts.size() == 7, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), "
+		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s") % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)
@@ -544,15 +556,15 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var hints: OptionButton = settings.controls.get(&"game.hints.never") as OptionButton
 	check(hints != null and hints.get_item_text(hints.selected) == KeyHints.hold_name(app.hud.hints.hold_seconds),
 		"the Key hints drop-down shows the hold in use")
-	# Never over the room info panel: the window is the HUD's free region beside it.
+	# In the window area (ADR 0235): right of the player's frame, never over its HP bars.
 	var area: Rect2 = app.hud.settings_region()
-	# In the free region from its top; a short page ends under its rows (FEAT.432), a full one fills it.
+	# In the free region from its top, at the Workspace width (the UX review's ST1).
 	var shown: Rect2 = settings.get_rect()
-	check(shown.position.is_equal_approx(area.position) and is_equal_approx(shown.size.x, area.size.x) and shown.size.y <= area.size.y + 0.5,
+	check(shown.position.is_equal_approx(area.position) and shown.size.x <= area.size.x + 0.5 and shown.size.y <= area.size.y + 0.5,
 		"the window stands in the free region, from its top: %s" % shown)
-	check(area.size.y >= app.hud.full_dialog_region().size.y and is_equal_approx(area.end.y, app.hud.screen.y - Hud.MARGIN),
-		"down over the lower panels to the screen's bottom (2026-10-21): %s" % area)
-	check(not app.hud.info.visible or not settings.get_rect().intersects(app.hud.info.get_rect()), "never over the room info panel")
+	check(area.size.y >= app.hud.full_dialog_region().size.y and is_equal_approx(area.end.y, app.hud.window_floor() - Hud.MARGIN),
+		"down over the lower panels to the window area's floor (2026-10-21; ADR 0235: above the action bar): %s" % area)
+	check(not app.hud.frame.visible or not settings.get_rect().intersects(app.hud.frame.get_rect()), "never over the player's frame (ADR 0235)")
 	settings.close()
 	await settle(1)
 
@@ -598,6 +610,18 @@ func control_checks(registry: MenuRegistry) -> void:
 	bars.position = hud.frame.hp.get_rect().get_center()
 	check(not runs(registry, &"game.profile", func() -> void: hud.frame.gui_input.emit(bars)), "a click on the bars does not")
 	check(runs(registry, &"map.find", func() -> void: hud.menu.search_button.pressed.emit()), "the magnifier is Find a room…")
+	# FEAT.463: the report flag is Report a map problem…, with its tooltip; Game › How map requests work… opens the guide's page.
+	check(runs(registry, &"project.report", func() -> void: hud.menu.report_button.pressed.emit()), "the report flag is Report a map problem…")
+	check(hud.menu.report_button.tooltip_text.contains("#createticket"), "and its tooltip names #createticket: %s" % hud.menu.report_button.tooltip_text)
+	app.commands.prompt.cancel()
+	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
+	check(page_entry != null and page_entry.path == "Game" and page_entry.label == MapRequestsPage.MENU_WORDS, "How map requests work… is in the Game menu")
+	registry.run(&"help.map_requests")
+	var page: MapRequestsPage = app.main_menu.map_requests if app.main_menu != null else null
+	check(page != null and page.is_inside_tree() and page.dialog_text.contains("#createticket") and page.dialog_text.contains("Data collection program")
+		and page.dialog_text.contains("outbox") and page.dialog_text.contains("picture"), "and opens the map requests page, which explains them")
+	if page != null:
+		page.hide()
 	# The room grid (FEAT: icon over the minimap): the icon, the Settings > Interface item and the room_grid action are
 	# one toggle on one state, in the player's menu with the Developer switch off, and the icon shows the tick.
 	check(registry.find(&"view.grid") != null and registry.find(&"developer.grid") == null and not registry.developer,
@@ -622,7 +646,7 @@ func control_checks(registry: MenuRegistry) -> void:
 		registry.run(&"view.grid.soft")
 		check(app.window.grid_mode == "soft" and registry.find(&"view.grid.soft").is_ticked() and not registry.find(&"view.grid.full").is_ticked(),
 			"Room grid mode picks one mode, ticked alone")
-		check(str(app.saved_settings().get("room_grid", "")) == "soft", "the mode is kept in map-loader.json")
+		check(str(app.settings.saved().get("room_grid", "")) == "soft", "the mode is kept in the user settings")
 		app.window.set_grid_mode("off")
 	check(runs(registry, &"game.characters", func() -> void: (hud.system.get_node("Account") as Button).pressed.emit()), "Account is Characters…")
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
@@ -648,6 +672,17 @@ func control_checks(registry: MenuRegistry) -> void:
 		"exact names first, then those that begin with the words, then those that hold them")
 	prompt.cancel_button.pressed.emit()
 	check(not prompt.visible and not prompt.searching, "and Cancel, as Escape, closes it")
+	# FIX.828: a prompt opened after a window stands over it, on the windows' own layer, and Escape closes it first.
+	registry.run(&"game.settings")
+	await settle(1)
+	prompt.ask("tell", "tell $0")
+	await settle(1)
+	var layer: CanvasLayer = app.hud.popup_layer
+	check(prompt.get_parent() == layer and prompt.get_index() == layer.get_child_count() - 1,
+		"a prompt opened after a window is last on the windows' layer (over it)")
+	check(DialogStack.top(app.get_tree()) == prompt, "and it is the newest dialog: Close dialog closes it first")
+	prompt.cancel()
+	app.main_menu.settings.close()
 
 ## Whether doing `trigger` runs entry `id`'s action once (the action swapped for a count meanwhile).
 func runs(registry: MenuRegistry, id: StringName, trigger: Callable) -> bool:
@@ -688,15 +723,15 @@ func transcript_checks(registry: MenuRegistry) -> void:
 	var entry: MenuRegistry.Entry = registry.find(&"view.transcript_descriptions")
 	check(entry != null and entry.kind == MenuRegistry.Kind.CHECK and not entry.is_ticked() and not filter.shown,
 		"Room descriptions in the transcript is a check, unticked as shipped")
-	check(app.saved_settings().get("transcript_descriptions") == false, "and the settings say so")
+	check(app.settings.saved().get("transcript_descriptions") == false, "and the settings say so")
 	check(entry.key.is_empty(), "it has no command")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown, "choosing it shows the descriptions")
-	check(entry.is_ticked() and app.saved_settings().get("transcript_descriptions") == true, "ticked, and kept in the settings")
-	app.restore_hud({})
+	check(entry.is_ticked() and app.settings.saved().get("transcript_descriptions") == true, "ticked, and kept in the settings")
+	app.settings.restore_one(&"transcript", {})
 	check(not filter.shown, "a settings file without the key leaves them out")
-	app.restore_hud({"transcript_descriptions": true})
+	app.settings.restore_one(&"transcript", {"transcript_descriptions": true})
 	check(filter.shown, "one that says shown shows them")
-	app.restore_hud({})
+	app.settings.restore_one(&"transcript", {})
 
 func index_of(popup: PopupMenu, label: String) -> int:
 	for index: int in range(popup.item_count):
@@ -714,7 +749,7 @@ func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBinding
 	check(registry.developer and keys.developer and index_of(game, "Developer") >= 0,
 		"and the Developer submenu is in the game menu, with its keys")
 	check(registry.find(&"game.developer").is_ticked(), "ticked")
-	check(bool(app.saved_settings().get("developer", false)), "and kept in the settings")
+	check(bool(app.settings.saved().get("developer", false)), "and kept in the settings")
 	for path: String in ["Developer", "Developer/Overlay", "Developer/Sky", "Developer/Sky/Time of day", "Developer/Sky/Moon",
 			"Developer/Sky/Weather", "Developer/Sky/Ground"]:
 		check(menu.popup_of(path) != null, "%s has a drop-down" % path)

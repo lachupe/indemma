@@ -9,8 +9,12 @@ extends "res://tests/test_support.gd"
 #   - closes by one "×" at the head's right with a HIT x HIT target, unless NO_CLOSE names it with its reason (a step
 #     screen whose dismiss is a word in its foot);
 #   - has no button that says "Close": the "×" is the close;
-#   - every foot (HudStyle.window_foot()): the destructive (danger) buttons apart before the gap and nothing else there;
-#     at most one primary, the rightmost; a dismiss word (Cancel, Back, Not now, Keep it, Use the terminal) left of it.
+#   - every foot (HudStyle.window_foot()), its buttons that show: the destructive (danger) buttons apart before the gap
+#     and nothing else there;
+#     at most one primary, the rightmost; a dismiss word (Cancel, Back, Not now, Keep it, Use the terminal) left of it;
+#   - the default mark (ADR 0227, amended by the user 2026-12-03): a foot offering a choice besides its dismiss marks
+#     its default as the primary; those that do not are counted against "defaults" in tests/hud_style_ratchet.json,
+#     which only falls; a Godot dialog's OK takes the mark as WindowPlace.popup() opens it.
 #
 #   ./run.sh --headless --script tests/window_frame_smoke.gd
 
@@ -24,9 +28,16 @@ const NO_CLOSE: Dictionary[String, String] = {
 	"offline_screen": "a step screen: Back in its foot is navigation",
 	"login_dialog": "its dismiss has a consequence the words name: Use the terminal",
 }
+const RATCHET: String = "res://tests/hud_style_ratchet.json"
+## Windows whose foot offers no default, with the reason (the default mark's count leaves them out).
+const NO_DEFAULT: Dictionary[String, String] = {
+	"keys_dialog": "its foot holds the rules files' tools, each its own act, none the agreeable one; Save in the editor row is marked",
+}
 const DISMISS_WORDS: PackedStringArray = ["Cancel", "Back", "Not now", "Keep it", "Keep", "Use the terminal"]
 
 var failed: bool = false
+## The feet whose default is not marked (check_foot()), "window: its choices".
+var unmarked: Array[String] = []
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)
@@ -50,6 +61,20 @@ func run() -> void:
 		check(heads(page).is_empty() and words_close(page).is_empty(),
 			"%s, a page of the sheet, has no head or Close of its own" % page.name)
 		page.free()
+	# The default mark: a ratchet on the feet whose default is not marked, and every Godot dialog's OK marked as it pops up.
+	var ceiling: int = int((JSON.parse_string(FileAccess.get_file_as_string(RATCHET)) as Dictionary)["defaults"]["unmarked"])
+	check(unmarked.size() <= ceiling, "the windows whose default is not marked (ADR 0227, amended) stay within the ceiling %d: %d %s"
+		% [ceiling, unmarked.size(), unmarked])
+	if unmarked.size() < ceiling:
+		print("NOTE: lower \"defaults\" \"unmarked\" in %s to %d" % [RATCHET, unmarked.size()])
+	for dialog: AcceptDialog in [ConfirmationDialog.new(), AcceptDialog.new()]:
+		root.add_child(dialog)
+		WindowPlace.popup(dialog)
+		await process_frame
+		check(dialog.get_ok_button().get_meta(HudStyle.ROLE, &"") == &"primary"
+			and dialog.get_ok_button().theme_type_variation == UiTheme.PRIMARY_VARIATION,
+			"%s: its OK, the agreeable choice, takes the default mark as WindowPlace.popup() opens it" % dialog.get_class())
+		dialog.free()
 	if not failed:
 		print("PASS: every window has one head, one ×, no Close button, and its feet in order")
 	end_test(1 if failed else 0)
@@ -144,7 +169,8 @@ func check_foot(id: String, foot: HBoxContainer) -> void:
 			past_gap = true
 			continue
 		var button := child as Button
-		if button == null:
+		# What shows at one time (guide 3.4: at most one primary shows): a window's other states' buttons wait hidden.
+		if button == null or not button.visible:
 			continue
 		var role: StringName = button.get_meta(HudStyle.ROLE, &"")
 		if not past_gap:
@@ -160,7 +186,15 @@ func check_foot(id: String, foot: HBoxContainer) -> void:
 		if button.text in DISMISS_WORDS:
 			dismiss_at = buttons.size() - 1
 	check(past_gap, "%s: its foot has the gap that keeps the destructive apart" % id)
+	# The default mark (ADR 0227, amended by the user 2026-12-03): a foot that offers a choice besides its dismiss
+	# marks its default, the primary; one that does not is counted against the ratchet.
+	var acts: Array[String] = []
+	for button: Button in buttons:
+		if not button.text in DISMISS_WORDS:
+			acts.append(button.text)
+	if primary_at < 0 and not acts.is_empty() and not NO_DEFAULT.has(id):
+		unmarked.append("%s: %s" % [id, ", ".join(acts)])
 	if primary_at >= 0:
 		check(primary_at == buttons.size() - 1, "%s: the primary is rightmost: %s" % [id, buttons[primary_at].text])
 		check(dismiss_at < primary_at, "%s: the dismiss stands left of the primary" % id)
-		check(buttons[primary_at].theme_type_variation == HudPalette.PRIMARY_VARIATION, "%s: the primary has the focus edge" % id)
+		check(buttons[primary_at].theme_type_variation == UiTheme.PRIMARY_VARIATION, "%s: the primary has the focus edge" % id)

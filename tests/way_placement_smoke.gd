@@ -177,6 +177,99 @@ func synthetic_checks() -> void:
 	var bedroom: Dictionary = RoomLayout.resolve(catalogue, overlay, "81", ["down"])["exit:down"]
 	check(study["placed_by"] == "hand" and OverlayIO.same(study["at"], [-3.0, -4.0]) and plan(bedroom).is_equal_approx(plan(study)),
 		"A way up placed by hand stays there, and the room above follows it: %s %s" % [study["at"], bedroom["at"]])
+	side_passage_checks()
+
+## FIX.795 step 3: two rooms of a cave shell side by side on two storeys take the branch "side passage": the way's foot in the lower
+## room and its head in the upper, both by the side they share, the line between them crossing it; the far room reached (the head a
+## storey over the foot, the piece's profile one straight ramp no steeper than GroundWays.PASSAGE_GRADE); drawn by the lower end and,
+## as its landing, by the upper; the same plan from either end. A pair the shell does not draw keeps the way over the ground.
+func side_passage_checks() -> void:
+	var catalogue := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	for pair: Array in [["130", "131", [130, 0, 0], [131, 0, -1], "A low cavern. A slope leads down to the east."],
+			["140", "141", [140, 0, 0], [140, -1, -1], "A cramped cavern."]]:
+		catalogue.index_room(room(str(pair[0]), "CAVERN", "Dark Cavern", str(pair[4]), pair[2], {"down": str(pair[1])}))
+		catalogue.index_room(room(str(pair[1]), "TUNNEL", "Low Tunnel", "A tunnel.", pair[3], {"up": str(pair[0])}))
+	catalogue.index_room(room("150", "CAVERN", "Cave", "A cave.", [150, 0, 0], {"down": "151"}))
+	# Crowded rock: a room under the upper room, beside the lower (160/161 with 162), and a room over the lower room (170/171 with 172).
+	catalogue.index_room(room("160", "CAVERN", "Cave", "A cave.", [160, 0, 0], {"down": "161"}))
+	catalogue.index_room(room("161", "TUNNEL", "Tunnel", "A tunnel.", [161, 0, -1], {"up": "160"}))
+	catalogue.index_room(room("162", "TUNNEL", "Tunnel", "A tunnel.", [160, 0, -1], {}))
+	catalogue.index_room(room("170", "CAVERN", "Cave", "A cave.", [170, 0, 0], {"down": "171"}))
+	catalogue.index_room(room("171", "TUNNEL", "Tunnel", "A tunnel.", [171, 0, -1], {"up": "170"}))
+	catalogue.index_room(room("172", "CAVERN", "Cave", "A cave.", [171, 0, 0], {}))
+	catalogue.index_room(room("151", "TUNNEL", "Tunnel", "A tunnel.", [151, 0, -1], {"up": "150"}))
+	var was_given: bool = WayRules.shell_given
+	var was_rooms: Dictionary = WayRules.shell_rooms
+	WayRules.shell_given = true
+	WayRules.shell_rooms = {"130": true, "131": true, "140": true, "141": true, "160": true, "161": true, "162": true, "170": true, "171": true,
+		"172": true}
+	var layout: MapLayout = catalogue.layout
+	for pair: Array in [["130", "131"], ["140", "141"]]:
+		var upper: Dictionary = RoomLayout.resolve(catalogue, overlay, str(pair[0]), ["down"])["exit:down"]
+		var lower: Dictionary = RoomLayout.resolve(catalogue, overlay, str(pair[1]), ["up"])["exit:up"]
+		var name: String = "%s / %s" % pair
+		check(str(upper.get("branch", "")) == "side passage" and str(lower.get("branch", "")) == "side passage",
+			"%s: a pair of the cave shell side by side on two storeys takes the branch side passage: %s / %s" % [name, upper.get("branch", "none"), lower.get("branch", "none")])
+		if not upper.has("ground_way") or not lower.has("ground_way"):
+			continue
+		var way: Dictionary = lower["ground_way"]
+		check(var_to_str(way) == var_to_str(upper["ground_way"]), "%s: one plan from either end" % name)
+		check(bool(lower.get("drawn_here", false)) and str(way["builder"]) == str(pair[1]) and bool(upper.get("drawn_here", false))
+			and bool(upper.get("landing", false)) and not bool(lower.get("landing", false)),
+			"%s: the lower room owns the piece and the upper draws its landing" % name)
+		var a: Vector3 = way["a"]
+		var b: Vector3 = way["b"]
+		var foot: Vector3 = a if a.y <= b.y else b
+		var head: Vector3 = b if a.y <= b.y else a
+		var low_rect: Rect2 = layout.rect_of(str(pair[1]))
+		var high_rect: Rect2 = layout.rect_of(str(pair[0]))
+		var plan_of := func(p: Vector3) -> Vector2: return Vector2(p.x / Grid.SIZE, -p.z / Grid.SIZE)
+		check(low_rect.has_point(plan_of.call(foot)) and high_rect.has_point(plan_of.call(head)),
+			"%s: the foot stands in the lower room and the head in the upper: %s %s" % [name, foot, head])
+		# Both by the side the rooms share: the line between them crosses it, and neither end stands past the room's middle.
+		var side: int = GroundWays.side_toward(layout, str(pair[1]), str(pair[0]))
+		var toward := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
+		check((plan_of.call(foot) - low_rect.get_center()).dot(toward) > 0.0 and (plan_of.call(head) - high_rect.get_center()).dot(toward) < 0.0,
+			"%s: foot and head stand on the halves of their rooms by the shared side" % name)
+		var rise: float = head.y - foot.y
+		var run: float = Vector2(head.x - foot.x, head.z - foot.z).length()
+		check(absf(foot.y - layout.ground.stand_height(str(pair[1]))) < 0.01 and absf(head.y - layout.ground.stand_height(str(pair[0]))) < 0.01
+			and absf(rise - Grid.LEVEL_HEIGHT) < 0.01, "%s: the way climbs its storey, floor to floor: %.2f" % [name, rise])
+		check(run > 0.0 and rise / run <= GroundWays.PASSAGE_GRADE + 0.01, "%s: no steeper than a passage runs: %.2f" % [name, rise / maxf(run, 0.001)])
+		var straight: bool = true
+		for p: Vector3 in (way["profile"] as PackedVector3Array):
+			var t: float = Vector2(p.x - a.x, p.z - a.z).length() / maxf(run, 0.001)
+			straight = straight and absf(p.y - lerpf(a.y, b.y, t)) < 0.01
+		check(straight and str(way["piece"]) in ["path", "steps"], "%s: one straight ramp, a path or steps: %s" % [name, way["piece"]])
+		check((upper.get("passage", []) as Array).size() == 6 and (lower.get("passage", []) as Array).size() == 6,
+			"%s: each end carries the passage the shell opens" % name)
+	# The pair's lower id's kind chooses (130's words: a slope).
+	var slope: Dictionary = RoomLayout.resolve(catalogue, overlay, "130", ["down"])["exit:down"]
+	check(str((slope.get("ground_way", {}) as Dictionary).get("piece", "")) == ("path" if str(slope.get("way_kind", "")) == "slope" else "steps"),
+		"the piece is by the way's kind: %s for %s" % [(slope.get("ground_way", {}) as Dictionary).get("piece", ""), slope.get("way_kind", "")])
+	var outside: Dictionary = RoomLayout.resolve(catalogue, overlay, "150", ["down"])["exit:down"]
+	check(str(outside.get("placed_by", "")) == "ground" and not outside.has("branch"), "a pair the shell does not draw keeps its way over the ground")
+	# A room under the upper room: the lower storey cannot open the whole way, so the pair is no side passage.
+	var under: Dictionary = RoomLayout.resolve(catalogue, overlay, "161", ["up"])["exit:up"]
+	check(str(under.get("branch", "")) != "side passage", "a pair whose rock holds a room under the upper room is no side passage")
+	# A room over the lower room: the lower room draws the whole way; the upper draws a landing only where its storey's rock opens a
+	# stretch of it clear of that room (here none: the room over the lower one stands right at the shared side), else its arrow alone,
+	# and its storey opens nothing.
+	var crowded_up: Dictionary = RoomLayout.resolve(catalogue, overlay, "170", ["down"])["exit:down"]
+	var crowded_low: Dictionary = RoomLayout.resolve(catalogue, overlay, "171", ["up"])["exit:up"]
+	check(str(crowded_up.get("branch", "")) == "side passage" and (crowded_low.get("passage", []) as Array).size() == 6
+		and bool(crowded_low.get("drawn_here", false)), "a room over the lower room leaves the pair a side passage: %s" % crowded_up.get("branch", "none"))
+	var stretch: Array = crowded_up.get("passage", [])
+	var clear: bool = stretch.is_empty()
+	if not clear:
+		var start := Vector2(float(stretch[0]), float(stretch[1])) + layout.rect_of("170").get_center() * Grid.SIZE
+		var over: Rect2 = Rect2((layout.rect_of("172").get_center() - Vector2(0.5, 0.5)) * Grid.SIZE, Vector2.ONE * Grid.SIZE)
+		clear = not over.grow(GroundWays.PASSAGE_KEEP - 0.01).has_point(start)
+	check(clear and bool(crowded_up.get("drawn_here", false)) != stretch.is_empty(),
+		"the upper room draws and opens only what its storey's rock holds clear of the room over the lower: %s" % [stretch])
+	WayRules.shell_given = was_given
+	WayRules.shell_rooms = was_rooms
 
 ## A default argument is made anew for every call, so that placed_ways() without a cache keeps nothing.
 static func count_into(kept: Dictionary = {}) -> int:
@@ -394,8 +487,10 @@ func map_checks() -> void:
 			elif not there.is_empty() and str(there.get("placed_by", "")) == "ground":
 				var theirs: Dictionary = there["ground_way"]
 				var drawn: int = int(bool(here["drawn_here"])) + int(bool(there["drawn_here"]))
+				# A side passage (FIX.795 step 3) is drawn by its lower end and by its upper end's landing, where it has one (a cave draws one storey).
+				var drawers: int = 1 + int(bool(here.get("landing", false)) or bool(there.get("landing", false)))
 				if str(mine["piece"]) != str(theirs["piece"]) or str(mine["builder"]) != str(theirs["builder"]) \
-						or (drawn != 1 and str(mine["piece"]) != "arrow"):
+						or (drawn != drawers and str(mine["piece"]) != "arrow"):
 					ground_bad.append("%s %s / %s: %s/%s by %s/%s, drawn %d" % [id, direction, far, mine["piece"], theirs["piece"], mine["builder"], theirs["builder"], drawn])
 	print("Ways over the ground between rooms beside: %d pairs; planned alike from both ends and drawn by one: all but %d" % [ground_pairs, ground_bad.size()])
 	check(ground_pairs > 200 and ground_bad.is_empty(), "Every way to a room beside is one way for the pair, the same from either end, drawn by one: %d pairs, bad %s" % [ground_pairs, ground_bad.slice(0, 8)])

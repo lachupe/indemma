@@ -27,7 +27,7 @@ var texture: ImageTexture = null
 var card := ZoneCard.new()
 var notice := ZoneNotice.new()
 ## The Zone's name by the pointer: small, shadowed, never in the pointer's way.
-var tip := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
+var tip := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 ## The Zone under the pointer, "" for none.
 var hovered: String = ""
 ## What the map was worked out for (map_key()), and the discoveries taken in (DiscoveryPolicy.map_revision).

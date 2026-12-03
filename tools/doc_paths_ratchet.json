@@ -243,7 +243,6 @@
   "src/runtime/hud/hud.gd": 4,
   "src/runtime/hud/hud_fade.gd": 1,
   "src/runtime/hud/hud_palette.gd": 1,
-  "src/runtime/hud/hud_palette_presets.gd": 1,
   "src/runtime/hud/inventory_model.gd": 1,
   "src/runtime/hud/log_settings_dialog.gd": 1,
   "src/runtime/hud/stats_bar.gd": 1,

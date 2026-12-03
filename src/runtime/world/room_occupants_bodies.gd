@@ -6,6 +6,7 @@ extends RefCounted
 # is handed.
 
 ## The most waiting figures whose model is looked up in one frame (give_bodies()).
+const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const LOOKS_PER_FRAME: int = 4
 ## How long a figure that came in without a name waits for one before it is given a body anyway (FIX.185): a mount
 ## that comes in under its rider is announced by its id alone, and its name follows in an Update a few tenths later.
@@ -248,8 +249,8 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 		occ.face_foe(id)
 	if "weapon" in changed:
 		RoomOccupants.arm(view, mob, usual_gear(occ, mob))
-	if "riding" in changed or "driving" in changed or "position" in changed:
-		# Someone mounted, dismounted, or changed who they ride: the rows close up or open for it.
+	if RoomChars.mount_changed(changed):
+		# Someone mounted, dismounted, or changed who they ride (RoomChars.mount_pairs()): the rows close up or open for it.
 		var riders_before: int = occ.riders()
 		var own_before: EntityView = occ.own_mount_view()
 		occ.sync_pairs()
@@ -276,7 +277,7 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 ## Dresses the player's own figure, and `also` (the ghost), from MMapper.Char.Equipment
 ## (CharItems.equipment_changed): what is wielded, in both hands where MUME says so; what is worn or
 ## used as a shield; a bow, crossbow or sling held with nothing wielded, as the weapon; anything else
-## held but a light (the torch is attach_accessory()'s), in the other hand. Nothing wielded is
+## held but a light (the light is CarriedLight's, EntityView.set_carried_light()), in the other hand. Nothing wielded is
 ## bare-handed. The player's figure reaches briefly when the weapon changes after the first listing.
 ## The gear players saw a creature with (MobDatabase.gear_of(): MumeDB's records), as RoomOccupants.arm() hangs it:
 ## {"weapon", "two_handed", "shield", "offhand"}, each only where it was seen. A weapon is what it wielded ("wielded
@@ -345,8 +346,9 @@ static func player_gear(items: Array) -> Dictionary:
 			offhand = name
 	return {"weapon": weapon, "two_handed": both, "shield": shield, "offhand": offhand}
 
-static func set_player_equipment(occ: RoomOccupants, items: Array, also: Array = []) -> void:
+static func set_player_equipment(occ: RoomOccupants, items: Array, also: Array = [], classifier: ItemClassifier = null) -> void:
 	var gear: Dictionary = player_gear(items)
+	var light: Dictionary = CarriedLight.of(items, classifier)      # FIX.844: the light it really carries, or none (the trial's lantern goes)
 	var weapon: String = str(gear["weapon"])
 	var both: bool = bool(gear["two_handed"])
 	var shield: String = str(gear["shield"])
@@ -362,5 +364,6 @@ static func set_player_equipment(occ: RoomOccupants, items: Array, also: Array =
 		view.weapons.set_weapon(weapon, both, weapon.is_empty())
 		view.weapons.set_shield(shield)
 		view.weapons.set_offhand(offhand)
+		view.set_carried_light(light)
 		if index == 0 and not first and before != weapon:
 			view.weapons.act_armed("sheathe" if weapon.is_empty() else "draw")

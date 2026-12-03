@@ -28,12 +28,7 @@ func _initialize() -> void:
 ## A left press on a row, as the engine hands it to the row (gui_input), a double click when `twice`.
 func click_row(character: String, twice: bool = false) -> void:
 	var row: Control = (screen.get("row_panels") as Dictionary)[character]
-	var press := InputEventMouseButton.new()
-	press.button_index = MOUSE_BUTTON_LEFT
-	press.pressed = true
-	press.double_click = twice
-	press.position = row.size * 0.25
-	row.gui_input.emit(press)
+	(row as ListRow).click(twice)
 	await settle()
 
 func run() -> void:
@@ -65,8 +60,8 @@ func run() -> void:
 	check(not play.disabled and play.text == "Play Idwar", "Play under the rows names it: '%s'" % play.text)
 	var lit: StyleBoxFlat = ((screen.get("row_panels") as Dictionary)["Idwar"] as Control).get_theme_stylebox("panel") as StyleBoxFlat
 	var plain: StyleBoxFlat = ((screen.get("row_panels") as Dictionary)["Porien"] as Control).get_theme_stylebox("panel") as StyleBoxFlat
-	check(lit != null and plain != null and lit.bg_color != plain.bg_color and lit.border_width_top > 0,
-		"the selected row's ground is lit, the others' not")
+	check(lit != null and plain != null and lit.bg_color != plain.bg_color and lit.border_width_left > 0 and plain.border_width_left == 0,
+		"the selected row is picked (ground and the bronze bar), the others not")
 	play.pressed.emit()
 	await settle()
 	check(link.sent.slice(before) == ["play Idwar"], "Play under the rows plays the selected character: %s" % [link.sent.slice(before)])
@@ -103,4 +98,22 @@ func run() -> void:
 	# -- The wheel is not the row's --
 	var row: Control = (screen.get("row_panels") as Dictionary)["Idwar"]
 	check(row.mouse_filter == Control.MOUSE_FILTER_PASS, "a row lets what it does not take (the wheel) pass on to the scroll")
+
+	# -- FIX.817: the loading line never covers the window (its rows, the details or Play), at the user's size and the least --
+	# Before a character is in (MapGate holds the action bar back), as at MUME's account menu live.
+	app.hud.gate.set_in_game(false)
+	for size: Vector2i in [Vector2i(1280, 1040), Vector2i(1280, 800)]:
+		root.size = size
+		await settle(3)
+		var line: LoadingPanel = app.loading_panel
+		line.visible = true
+		line.place()
+		app.hud.windows.place(screen)
+		await settle()
+		var band_top: float = line.get_global_rect().position.y
+		check(WindowPlace.bottom_band() > 0.0 and screen.get_global_rect().end.y <= band_top
+			and (screen.get("play_selected") as Control).get_global_rect().end.y <= band_top,
+			"%s: the window and its Play stand above the loading line: %s, the line at %s" % [size, screen.get_global_rect(), band_top])
+		line.visible = false
+		line.place()
 	end_test(0)

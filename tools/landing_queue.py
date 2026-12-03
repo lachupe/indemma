@@ -43,7 +43,11 @@ def default_queue() -> Path:
 def parse(line: str) -> dict:
     words = line.split()
     if words[0] == "--resume" and len(words) > 1:
-        return {"name": words[1], "resume": True, "alone": True, "options": [], "branches": []}
+        # the branches named after a resume are the ones whose new commits it merges (a bare resume reuses land/NAME as it
+        # stands); they are kept when the queue is written back (2026-12-03: an `add` rewrote "--resume doors BRANCH" to
+        # "--resume doors" twice, and the resume failed again on the fix it never merged)
+        return {"name": words[1], "resume": True, "alone": True, "options": [],
+                "branches": [w for w in dict.fromkeys(words[2:]) if not w.startswith("-")]}
     entry = {"name": words[0], "alone": False, "options": [], "branches": []}
     for word in words[1:]:
         if word == "--alone":
@@ -57,7 +61,7 @@ def parse(line: str) -> dict:
 
 def text(entry: dict) -> str:
     if entry.get("resume"):
-        return f"--resume {entry['name']}"
+        return " ".join(["--resume", entry["name"], *entry["branches"]])
     return " ".join([entry["name"], *(["--alone"] if entry["alone"] else []), *entry["options"], *entry["branches"]])
 
 

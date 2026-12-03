@@ -222,7 +222,7 @@ static func path_shown(row: PathRow, enabled: bool, visited: Dictionary, secrets
 ## How much main-thread time the ground's work takes a frame (step 7): its callers bracket their entry points with
 ## begin() and end() (nested ones count once), and this keeps the frame's sum, the most any frame took and how many
 ## frames took more than LIMIT_USEC. Main thread only. tools/perf_probe.gd prints it.
-class Meter:
+class FrameMeter:
 	extends RefCounted
 	const LIMIT_USEC: int = 25000
 	var frame: int = -1

@@ -120,9 +120,12 @@ func run() -> void:
 	var pictured: bool = true
 	for word: String in ["Account", "Inventory", "Info", "Trading", "Inn", "Guild"]:
 		var button: Button = system.get_node(word)
-		pictured = pictured and button.icon != null and button.text.is_empty() and button.tooltip_text == word
+		# Guide 7.2 a, c: an icon-only control's tooltip names it; a disabled one's says why it is off.
+		var named: bool = button.tooltip_text.begins_with(word) if not button.disabled else (not button.tooltip_text.is_empty() and button.tooltip_text != word)
+		pictured = pictured and button.icon != null and button.text.is_empty() and named
+		pictured = pictured and button.get_combined_minimum_size().x >= HudStyle.HIT and button.get_combined_minimum_size().y >= HudStyle.HIT
 	check(pictured and system.get_combined_minimum_size().x < 260.0,
-		"round 4: pictures with their names as tooltips, a small strip: %.0f wide" % system.get_combined_minimum_size().x)
+		"glyphs named by their tooltips (the reason where off), 24 px targets, a small strip: %.0f wide" % system.get_combined_minimum_size().x)
 	shop_open[0] = true
 	inn_open[0] = true
 	system.refresh()
@@ -158,11 +161,21 @@ func run() -> void:
 		and absf(hud.mode_row.get_rect().end.x - edge) < 0.5, "system strip, modes and figures share the right edge")
 	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > hud.stats.position.y,
 		"bottom up: system strip, modes, OB/DB/PB")
-	check(hud.mode_row.get_parent() == hud.base and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
+	check(hud.mode_row.get_parent() == hud.status_corner and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
 	# ADR 0191: the troubles' column reaches from the minimap's foot down to the figures, its used rows at the foot; the
 	# notices stand over those rows (FIX.750).
 	var troubles_top: float = hud.effects.get_rect().end.y - (hud.effects.column_height() if hud.effects.visible and hud.effects.rows_used > 0 else 0.0)
 	check(hud.notices.get_rect().end.y <= troubles_top + 0.5, "the notices stand over the ongoing states")
+	# StatusCorner (guide 13.2): one container owns the rows; the column takes the whole height to the minimap (the notices
+	# lie over its top rather than reserving rows); the corner reports where it begins, and the action block keeps clear.
+	var corner: StatusCorner = hud.status_corner
+	check(hud.system.get_parent() == corner and hud.stats.get_parent() == corner and hud.effects.get_parent() == corner
+		and hud.notices.get_parent() == corner
+		and hud.effects.max_rows == maxi(1, int((hud.effects.size.y + EffectsStrip.ROW_GAP) / (HudStyle.HIT + EffectsStrip.ROW_GAP)))
+		and hud.effects.get_rect().position.y >= hud.map_corner.end.y - 0.5
+		and is_equal_approx(corner.top(), hud.notices.position.y) and corner.left() <= hud.stats.position.x + 0.5
+		and (not hud.bars.visible or hud.bars.get_rect().end.x <= corner.left()),
+		"the lower right is one container: the troubles' column uses its whole height, top() and left() reported, the bars clear of it")
 	hud.queue_free()
 
 	for frame: int in range(5):

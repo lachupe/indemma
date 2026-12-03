@@ -11,10 +11,11 @@ extends Control
 # is asked of the owner. While the hints are shown this overlay draws one small bubble over every visible
 # control under `scope` (the HUD) that has one. It never takes the pointer.
 #
-# Shown while Alt alone has been held for `hold_seconds` (3 by default; Game › Key hints, kept in
-# map-loader.json), and gone when it is let go. Alt with another key is not asking: Alt and a walking key
-# send a ghost ahead (docs/current/hud-and-input.md, "Keys, bindings and input contexts"), so any other key pressed while Alt is down puts the hints
-# off until Alt has been let go. `hold_seconds` 0 shows them always; below 0 never.
+# Shown while the peek `keys` is (Peeks, FEAT.478: the shipped `Alt=#peek reveal`, Alt held alone for `hold_seconds`,
+# 3 by default; Game › Key hints, kept in the user settings), and gone when it is let go. Nothing here reads a key or
+# times a hold: Peeks does, and calls peek_shown(). Alt with another key is not asking: Alt and a walking key send a
+# ghost ahead (docs/current/hud-and-input.md, "Keys, bindings and input contexts"), so the row is spoiled by another
+# key. `hold_seconds` 0 shows them always; below 0 never.
 #
 # Why Alt: it is free by itself everywhere. First person takes no modifier (Escape frees the pointer), the
 # overlay editor snaps with Ctrl, the command line edits with Ctrl, and Shift is typing. Alt's one use is
@@ -36,10 +37,8 @@ var hold_seconds: float = DEFAULT_HOLD
 ## Whether the bubbles are drawn now.
 var shown: bool = false
 
-var _alt_down: bool = false
-var _held: float = 0.0
-## Another key came while Alt was down: this hold asks for nothing.
-var _spoiled: bool = false
+## The peek `keys` shows them now (Peeks).
+var peeked: bool = false
 var _found: Array[Dictionary] = []
 var _since_lookup: float = LOOKUP_SECONDS
 var _style: StyleBoxFlat = HudStyle.soft_panel(Color(0.04, 0.05, 0.07, 0.92), 5, PAD.x, PAD.y)
@@ -64,26 +63,21 @@ static func hint_of(control: Control) -> String:
 static func worded(key: String, note: String = "") -> String:
 	return key if note.is_empty() else note if key.is_empty() else "%s · %s" % [key, note]
 
-func _input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key == null or key.is_echo():
-		return
-	if key.keycode == KEY_ALT:
-		_alt_down = key.pressed
-		_held = 0.0
-		_spoiled = false
-	elif key.pressed and _alt_down:
-		_spoiled = true
+## The hints' row of Peeks: `keys`, after the setting's hold, spoiled by another key.
+func peek() -> Peeks.Peek:
+	var row := Peeks.Peek.new()
+	row.name = "keys"
+	row.delay = func() -> float: return hold_seconds if hold_seconds > 0.0 else -1.0
+	row.spoiled_by_other_key = true
+	row.show = func() -> void: peek_shown(true)
+	row.hide = func() -> void: peek_shown(false)
+	return row
 
-func _notification(what: int) -> void:
-	# Alt cannot be let go of in a window that no longer has the keyboard.
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_alt_down = false
-		_held = 0.0
+func peek_shown(on: bool) -> void:
+	peeked = on
+	set_shown(wanted())
 
 func _process(delta: float) -> void:
-	if _alt_down and not _spoiled:
-		_held += delta
 	set_shown(wanted())
 	if shown:
 		_since_lookup += delta
@@ -96,7 +90,7 @@ func wanted() -> bool:
 		return false
 	if hold_seconds == 0.0:
 		return true
-	return _alt_down and not _spoiled and _held >= hold_seconds
+	return peeked
 
 func set_shown(on: bool) -> void:
 	if on == shown:

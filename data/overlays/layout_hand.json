@@ -1344,6 +1344,10 @@
 		"mume:11051407": {
 			"position": {"at": [397.0, -55.0, 0.0], "evidence": "Foggy Plain (7590) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [398.0, -55.0, 0.0]}
 		},
+		"mume:11053407": {
+			"local": {"at": [378.75, -183.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Parlour (21429), behind the door south of A Small Square (21424), stood a cell south-east of the square (corner to corner) with the Kitchen (21428) right under the square, so the way 21424 south ran across the Kitchen's north wall, which has no exit (over_ways 21428:north over 21424:south|21429:north). The house keeps its two cells between the Hunter's Lodge (21426, west) and nothing east; the Kitchen takes their west half cell (x 379.5..380), its only way, east into the Parlour, kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:parlour", "was": [379.0, -183.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:1105543": {
 			"local": {"at": [391.0, -110.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [389.0, -113.0, -1.0]}
 		},
@@ -1591,6 +1595,10 @@
 		},
 		"mume:11468609": {
 			"position": {"at": [454.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Rockfall (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "was": [453.0, -62.0, 0.0]}
+		},
+		"mume:11475129": {
+			"local": {"at": [101.0, -82.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Council Room (1602), behind the hidden door north of the Elven Village's west end (1591), stood two cells north of 1591 with the Warrior Barracks (1601) between, so the way 1591 north ran across 1601's south wall, which has no exit (over_ways 1601:south over 1591:north|1602:south). Both rooms need the one cell north of 1591 and west of the Guards' Room (1598): the Council Room takes its south half (y -82.5..-82), its south side on 1591's north side with no room between; its only way, south into 1591, kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:elven-village-2", "was": [101.0, -81.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:11485800": {
 			"elevation": 2.7,
@@ -3382,6 +3390,10 @@
 		},
 		"mume:14398460": {
 			"local": {"at": [383.0, -131.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [382.0, -131.0, 0.0]}
+		},
+		"mume:14400692": {
+			"local": {"at": [160.5, -53.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Filthy Entrance (110145) of the hole off the Road to Overhill (2456 north, a door) stood a cell north-east of 2456 (corner to corner), so the way 2456 north ran across the Dining Hall's (110147) south wall, which has no exit (over_ways 110147:south over 2456:north|110145:south). Half a cell west (x 160..161) it meets 2456's north side (x 160..160.5) and still meets the Sleeping Chamber (110146) north; the cell over Overhill Village (2457) stays free for 2457's way north out of the instance. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-1)", "origin": "hand", "space": "space:filthy-entrance", "was": [160.0, -53.0, 0.0]},
+			"size": {"cells": [1.0, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
 		},
 		"mume:14404909": {
 			"position": {"at": [458.0, -60.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [458.0, -64.0, 0.0]}
@@ -5189,6 +5201,10 @@
 		"mume:2277632": {
 			"elevation": 1.2
 		},
+		"mume:2285456": {
+			"local": {"at": [612.25, -60.0, -2.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Fungal Cavern's (112162) door east out of the Nether Route to the Lumbering Oaks (112161) opened onto the Bat Trainer's Cave's (112185) west wall, which has no exit (over_ways 112185:west over 112162:east). The Bat Trainer's Cave drawn half a cell wide in the east half of its cell (x 612..612.5): still over the Irregular, Malodorous Corridor (112184, its way down) and north of the Spacious Cage (112186, its way south); the door east of 112162 now opens onto the free half cell, the cave's west wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:nether-route", "was": [612.0, -60.0, -2.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
+		},
 		"mume:2290925": {
 			"elevation": 4.2
 		},
@@ -5326,6 +5342,10 @@
 			"position": {"at": [454.0, -45.25, 0.0], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28: the stream \"squeezed in the space freed previously\"): Mountain Stream 8555 (\"The river flows west, but it is possible to go back north\") from (456,-39) into the south half of (454,-45), under the bend 8554, On a Cliff 8550 on its south side. Undo: drop this line (tools/place_by_hand/hand_20261128_crack_valley.json) (the user, 2026-11-28 (MAPEDIT.1303-1312, the mountain rooms and river valley north-west of the Crack)) (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand", "was": [456.0, -39.0, 0.0]},
 			"region": "misty_mountains",
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1309/1312 (the user, 2026-11-28; the size its position's evidence gives (tools/place_by_hand.py, hand-20261128-crack-valley)", "origin": "hand"}
+		},
+		"mume:2536506": {
+			"local": {"at": [221.75, -9.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the hidden door west of Wall Street (3879) into A Hunting Lodge (18858, a legend home drawn only as a door, taking no cell) opened onto the Herb Shop's (108515) east wall, which has no exit (over_ways 108515:east over 3879:west). The Herb Shop drawn half a cell wide in the west half of its cell (x 221.5..222): its only way, north into At the Well (3890), kept; the lodge's door now opens onto the free half cell behind Wall Street, the Herb Shop's east wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:fornost-erain", "was": [222.0, -9.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:254416": {
 			"position": {"at": [545, -76.75, 0.0], "evidence": "MAPEDIT.64: the user, 2026-10-18, \"we need place reading of 107788 and its rooms. this subarea starts at 107778, 107805, 107493, 106369 ... It needs reading and attempt to lay it out correctly, as descriptions suggest. Goal - integrate it into the main landmass of the forest south\", the reading docs/tasks/backlog/mapedits/MAPEDIT.64-reading.json; On a Wide Ledge, on the hill's south face under the Flat Shelf (the shelf's way down) and over the Expanse of Black Moss 107708 (its climb down): the ledge \"narrows toward both north and south\", its door west into the orc caverns (cave:mume:254416, an instance, its mouth on the ledge's west side); storey 0 (outdoor: heights by land, not storeys) (the user, 2026-10-18 (MAPEDIT.64)) (tools/place_by_hand.py, mapedit64-windswept-hills)", "origin": "hand", "was": [546.0, -72.0, 0.0]},
@@ -5783,6 +5803,10 @@
 		"mume:3366589": {
 			"local": {"at": [11.0, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: An Excavated Landing 97404 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [15.0, -40.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mume:3369052": {
+			"local": {"at": [101.0, -81.75, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Warrior Barracks (1601) in the north half of the cell north of the Elven Village's west end (y -82..-81.5), over the Council Room (1602, the line above): its only way, east into the Guards' Room (1598), meets 1598's west side (y -82..-81.5); its south wall now stands between it and 1602, on no way. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:elven-village-2", "was": [101.0, -82.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:3370452": {
 			"local": {"at": [217.0, -189.0, 0.0], "evidence": "MAPEDIT.498 \"this room may be moved 1n\" (the user, MAPEDIT.498, 2026-11-07): The Illusionist's House one north, beside The Old Tower Street 11528 (216,-189), its west way, so that the two meet across the side; 423's east move stays Undo: drop this line (spec tharbad) (the user, 2026-10-03) (tools/place_by_hand.py, tharbad)", "origin": "hand", "space": "space:tharbad", "was": [217.0, -190.0, 0.0]}
@@ -6865,6 +6889,10 @@
 		"mume:5193093": {
 			"local": {"at": [331.0, -163.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Damp Passageway 13407 moves with the Obsidian Room line, one cell east and two south in the instance, from local (330,-161) to (331,-163), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [330.0, -161.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"}
+		},
+		"mume:5193673": {
+			"local": {"at": [116.0, -97.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): The Seven Stars Inn (2018) in the south half of the cell west of Green Street (2025) (y -97.5..-97), under the Inn of the Seven Stars (2017, its way north): its hidden door east now meets 2025's west side (y -97.5..-97) with no room's closed side between; the Stables (116579) keep their way north into 2025. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-1)", "origin": "hand", "space": "space:the-seven-stars-inn", "was": [116.0, -97.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
 		},
 		"mume:5199217": {
 			"position": {"at": [363.0, -159.0, 0.0], "evidence": "MAPEDIT.77 (e) (the user, 2026-10-25, at 14967 Under a Grey Stone Cliff: \"rooms 14968, 14963 need to move west and become the actual wall the moria gate is drawn on. it may be our rock wall, would be great. the rest of the space east must become the higher mountain the moria is hidden in\"): The Top of Moria Walls 14968 two west, from (365,-159) to (363,-159), straight east of the dry strip 14966: its west side is the cliff its words name (\"To the west there is an abrupt drop of several hundred feet. At the foot of the cliff is a narrow strip of dry land\"), its floor the flat shelf on top (HS.39, data/overlays/heights_hand.json). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [365.0, -159.0, 0.0]}
@@ -8552,6 +8580,10 @@
 		"mume:8008506": {
 			"house_model": "res://assets/town/meshy-elven/Rivendell_House.glb"
 		},
+		"mume:8021503": {
+			"local": {"at": [116.0, -96.75, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): The Seven Stars Inn (2018) stood a cell south-west of Green Street (2025), corner to corner, so its hidden door east to 2025 was drawn across the Greenholm Stables' (116579) west wall, which has no exit (over_ways 116579:west over 2018:east|2025:west). The inn's two rooms share the cell west of 2025 (the Cabinet 17818 holds the cell north of it): the Inn of the Seven Stars (2017) its north half (y -97..-96.5), its only way south into 2018 kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-1)", "origin": "hand", "space": "space:the-seven-stars-inn", "was": [116.0, -96.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
+		},
 		"mume:8025616": {
 			"house_model": "res://assets/props/meshy-houses/Ruined_Stone_Cottage.glb"
 		},
@@ -8787,6 +8819,10 @@
 		},
 		"mume:8419838": {
 			"house_model": "res://assets/props/meshy-houses/Village_Timber.glb"
+		},
+		"mume:8426527": {
+			"local": {"at": [379.75, -183.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Parlour (21429) east of the Kitchen (21428, the line above) over the rest of the house's two cells (x 380..381.5): its door north now meets 21424's south side (x 380..380.5) with no room's closed side between, its way west meets the Kitchen, and the Bedroom (21430, its way up) still stands over it; the Shabby Stone Well (21425, no way south) keeps a closed side over its east part. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:parlour", "was": [380.0, -183.0, 0.0]},
+			"size": {"cells": [1.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
 		},
 		"mume:8433269": {
 			"position": {"at": [446.0, -59.0, 0.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Small Depression (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [447.0, -59.0, 0.0]},
@@ -9461,6 +9497,10 @@
 			"elevation": -3.0,
 			"local": {"at": [295.0, -81.0, 0.0], "evidence": "MAPEDIT.697 (the user, 2026-11-13, at A Stone Staircase 5424: \"why is there open walls to the west and south? Add all this rooms to the instance up. THis and all rooms down\"); MAPEDIT.698 (the user, 2026-11-13, at A Stone Staircase 5425: \"also, no exits N E W S. An idea for the instance, place all rooms as a stair, next to each other, i.e. U E, U E, U E from each other\"): A Stone Staircase 5424, the first flight down from Cave in the Hillside 5400 (its way down), beside 5400 one cell west and 3 units under it, so 5400 is up and east; its way up stairs along its flank (\"Carved crudely out of the stone, this staircase descends precipitously\") Undo: drop this line (spec hand-20261114-hollow-ridge) (the user, 2026-11-13 (mapedit batch 6 of 2026-11-14, caves and the stoor village)) (tools/place_by_hand.py, hand-20261114-hollow-ridge)", "origin": "hand", "space": "space:a-hollow-ridge", "was": [296.0, -81.0, -1.0]}
 		},
+		"mume:955549": {
+			"local": {"at": [159.75, -53.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Dining Hall (110147), west of the Filthy Entrance (110145, moved half a cell west on the line above), drawn half a cell wide (x 159.5..160) between 2457's way north (x 159) and 2456's way north into 110145 (x 160..160.5): its south wall stands beside both ways, on neither; its way east into 110145 is kept. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-1)", "origin": "hand", "space": "space:filthy-entrance", "was": [159.0, -53.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-1)", "in": "local", "origin": "hand"}
+		},
 		"mume:9569706": {
 			"boundaries": {"east": "stone", "north": "stone", "south": "stone"},
 			"local": {"at": [321.0, -69.0, 2.0], "evidence": "MAPEDIT.16: the Decaying Battlements (5634) two storeys up, the south wall's east end over the east half of The Tower's Second Floor (5630) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [322.0, -64.0, 1.0]},
@@ -10126,16 +10166,16 @@
 			"rooms": ["fp:772f1256c0e8", "fp:ee3c949c12bf", "fp:4d6a3c099a97"]
 		},
 		"space:a-prison-cell": {
-			"walls": "dungeon",
-			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"display": "instance",
 			"evidence": "FEAT.271 wave 3, by rule (tools/house_waves.py): 10966 A Prison Cell is a tower outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
 			"front": "mume:12328766 north",
 			"house_apart": true,
 			"house_model": true,
 			"icon": "tower",
+			"note": "FIX.793 S2a (the Coordinator, 2026-12-02): walls \"dungeon\": a dungeon, so its roofed rooms whose words state no wall keep the dungeon kit, not their builders' indoor wall (WallKitRule.indoor_of()). Undo: drop the walls line and this note.",
 			"origin": "hand",
-			"portals": {"mume:12328766 north": {"size": [0.5, 0.5]}}
+			"portals": {"mume:12328766 north": {"claim": true, "size": [0.5, 0.5]}},
+			"walls": "dungeon"
 		},
 		"space:a-ruined-stable": {
 			"evidence": "MAPEDIT.838 (the user, 2026-11-15, at An Overgrown Stone Well 77054: \"77054 north should not be a miniature, part of the instance, west too.\"): the ruined stable west of the well (Overgrown Castle Yard 77055 and its other room), a house of its own in the rules, is turned down: its rooms are rooms of the Savage Garden instance (space:savage-garden), no door standing free at 77054 west. Undo: drop this line (spec hand-20261116-savage-garden) (the user, 2026-11-15 (MAPEDIT.838)) (tools/place_by_hand.py, hand-20261116-savage-garden)",
@@ -10162,7 +10202,7 @@
 			"icon": "hut",
 			"model": "res://assets/props/meshy-houses/Small_Shed.glb",
 			"origin": "hand",
-			"portals": {"mume:16535410 west": {"at": [386.3441, -181.25], "size": [0.312, 0.338]}}
+			"portals": {"mume:16535410 west": {"at": [386.3441, -181.25], "claim": true, "size": [0.312, 0.338]}}
 		},
 		"space:a-short-hall": {
 			"display": "instance",
@@ -10195,7 +10235,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/Barn.glb",
 			"origin": "hand",
-			"portals": {"mume:1502503 north": {"size": [0.402, 0.7]}}
+			"portals": {"mume:1502503 north": {"claim": true, "size": [0.402, 0.7]}}
 		},
 		"space:a-small-barn-2": {
 			"evidence": "A Small Barn and A Toolshed are part of the miniature of the fields of Scary (enclosed:mume:10336210), as the user asked (2026-09-26): rejected by hand",
@@ -10272,7 +10312,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"origin": "hand",
-			"portals": {"mume:1450549 south": {"size": [0.65, 0.552]}}
+			"portals": {"mume:1450549 south": {"claim": true, "size": [0.65, 0.552]}}
 		},
 		"space:a-small-landing": {
 			"note": "from Pandora 2015 (pandora.json, retired 2026-10-24): state -- pandora:mume2015: the client's rules find this space among rooms of the area tharbad, which keep:mume:6049569 holds and Pandora places; turned down so that Pandora's layout of them is drawn (tools/pandora_place.py, place.rejects). the rules' house of A Small Landing: a room of the area, a barrow the client fitted over Pandora's rooms (the user, 2026-10-04: Pandora wins)",
@@ -10287,7 +10327,7 @@
 			"icon": "hut",
 			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"origin": "hand",
-			"portals": {"mume:15525023 west": {"size": [0.414, 0.45]}}
+			"portals": {"mume:15525023 west": {"claim": true, "size": [0.414, 0.45]}}
 		},
 		"space:a-small-water-cave": {
 			"display": "instance",
@@ -10715,7 +10755,7 @@
 			"icon": "hut",
 			"model": "res://assets/props/meshy-houses/Ruined_Cabin.glb",
 			"origin": "hand",
-			"portals": {"mume:15947050 east": {"size": [0.414, 0.45]}}
+			"portals": {"mume:15947050 east": {"claim": true, "size": [0.414, 0.45]}}
 		},
 		"space:an-ancient-cellar": {
 			"display": "instance",
@@ -10790,7 +10830,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/Old_Mill.glb",
 			"origin": "hand",
-			"portals": {"mume:8325376 west": {"size": [0.594, 0.7]}}
+			"portals": {"mume:8325376 west": {"claim": true, "size": [0.594, 0.7]}}
 		},
 		"space:an-old-mountain-hut": {
 			"display": "instance",
@@ -12821,7 +12861,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/Hobbit_Great.glb",
 			"origin": "hand",
-			"portals": {"mume:16717883 south": {"size": [0.8, 0.381]}}
+			"portals": {"mume:16717883 south": {"claim": true, "size": [0.8, 0.381]}}
 		},
 		"space:ground-floor-of-a-guard-tower": {
 			"evidence": "MAPEDIT.73 E (\"115524 this room should be right above 115525 this room. 115523 ... right above 115477. 115518 ... right above 115517. same with 115513 and 116615, 115505 and 115506\"): the guard tower keep (8 rooms fitted west of the gate) turned down: its rooms stand over the rooms the user named (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)",
@@ -12836,7 +12876,7 @@
 			"house_model": true,
 			"icon": "tower",
 			"origin": "hand",
-			"portals": {"mume:8486014 west": {"at": [370.7656, -87.0], "size": [0.5, 0.5]}}
+			"portals": {"mume:8486014 west": {"at": [370.7656, -87.0], "claim": true, "size": [0.5, 0.5]}}
 		},
 		"space:ground-floor-of-a-tower": {
 			"evidence": "MAPEDIT.623 (the user, 2026-11-13: \"the tower should be a bit smaller and sit a bit more to the north, but still in this room\"): the black tower's look in Black Tower on an Isolated Badland 117141 made smaller and moved north; see the portal. Undo: drop this line (spec hand-20261114-fornost-road) (the user, 2026-11-13 (mapedit requests of the walk; batch 2 of 2026-11-14, the Road to Fornost)) (tools/place_by_hand.py, hand-20261114-fornost-road)",
@@ -13181,7 +13221,7 @@
 			"name": "A Shelter Cluttered with Goods",
 			"number": 1761,
 			"origin": "hand",
-			"portals": {"mume:307338 south": {"size": [0.65, 0.649]}},
+			"portals": {"mume:307338 south": {"claim": true, "size": [0.65, 0.649]}},
 			"rooms": ["mume:8268949"]
 		},
 		"space:house-107232": {
@@ -13194,7 +13234,7 @@
 			"name": "Inside the Hive",
 			"number": 1762,
 			"origin": "hand",
-			"portals": {"mume:3020706 south": {"size": [0.262, 0.261]}},
+			"portals": {"mume:3020706 south": {"claim": true, "size": [0.262, 0.261]}},
 			"rooms": ["fp:f2b8358e5f23"]
 		},
 		"space:house-107236": {
@@ -13207,7 +13247,7 @@
 			"name": "Huge, Rotten Trunk",
 			"number": 1763,
 			"origin": "hand",
-			"portals": {"mume:9078098 south": {"size": [0.324, 0.322]}},
+			"portals": {"mume:9078098 south": {"claim": true, "size": [0.324, 0.322]}},
 			"rooms": ["mume:5056315"]
 		},
 		"space:house-108347": {
@@ -13220,7 +13260,7 @@
 			"name": "Winemaker's Hut",
 			"number": 1764,
 			"origin": "hand",
-			"portals": {"mume:11788172 north": {"size": [0.45, 0.352]}},
+			"portals": {"mume:11788172 north": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:829777", "fp:1412929b1154"]
 		},
 		"space:house-108540": {
@@ -13233,7 +13273,7 @@
 			"name": "Large Barn",
 			"number": 1634,
 			"origin": "hand",
-			"portals": {"mume:2572513 north": {"size": [0.455, 0.8]}},
+			"portals": {"mume:2572513 north": {"claim": true, "size": [0.455, 0.8]}},
 			"rooms": ["mume:10020939"]
 		},
 		"space:house-10960": {
@@ -13246,7 +13286,7 @@
 			"name": "A Small Cottage",
 			"number": 1727,
 			"origin": "hand",
-			"portals": {"mume:15667775 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:15667775 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:12450983"]
 		},
 		"space:house-10991": {
@@ -13259,7 +13299,7 @@
 			"name": "A Dirty Cabin",
 			"number": 1728,
 			"origin": "hand",
-			"portals": {"mume:969594 west": {"size": [0.352, 0.45]}},
+			"portals": {"mume:969594 west": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:14917937"]
 		},
 		"space:house-109988": {
@@ -13272,7 +13312,7 @@
 			"name": "Hideout inside a Tree",
 			"number": 1765,
 			"origin": "hand",
-			"portals": {"mume:1230253 north": {"size": [0.645, 0.641]}},
+			"portals": {"mume:1230253 north": {"claim": true, "size": [0.645, 0.641]}},
 			"rooms": ["mume:8275471"]
 		},
 		"space:house-110144": {
@@ -13285,7 +13325,7 @@
 			"name": "Pawn Shop",
 			"number": 1635,
 			"origin": "hand",
-			"portals": {"mume:7180177 south": {"size": [0.591, 0.6]}},
+			"portals": {"mume:7180177 south": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["mume:2186047"]
 		},
 		"space:house-11030": {
@@ -13298,7 +13338,7 @@
 			"name": "Inside a Large Barn",
 			"number": 1729,
 			"origin": "hand",
-			"portals": {"mume:10840861 south": {"size": [0.455, 0.8]}},
+			"portals": {"mume:10840861 south": {"claim": true, "size": [0.455, 0.8]}},
 			"rooms": ["mume:4134669"]
 		},
 		"space:house-11099": {
@@ -13312,7 +13352,7 @@
 			"name": "Ruined Inn",
 			"number": 1730,
 			"origin": "hand",
-			"portals": {"mume:14244999 west": {"size": [0.552, 0.65]}},
+			"portals": {"mume:14244999 west": {"claim": true, "size": [0.552, 0.65]}},
 			"rooms": ["mume:9622723", "mume:9289724"]
 		},
 		"space:house-11106": {
@@ -13325,7 +13365,7 @@
 			"name": "Collapsed Barn",
 			"number": 1731,
 			"origin": "hand",
-			"portals": {"mume:14425029 south": {"size": [0.402, 0.7]}},
+			"portals": {"mume:14425029 south": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:2939701"]
 		},
 		"space:house-11110": {
@@ -13339,7 +13379,7 @@
 			"name": "Decayed Farm House",
 			"number": 1732,
 			"origin": "hand",
-			"portals": {"mume:14425029 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:14425029 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:12002102", "mume:6600749"]
 		},
 		"space:house-11230": {
@@ -13352,7 +13392,7 @@
 			"name": "The Boat House",
 			"number": 1613,
 			"origin": "hand",
-			"portals": {"mume:6251962 west": {"size": [0.464, 0.65]}},
+			"portals": {"mume:6251962 west": {"claim": true, "size": [0.464, 0.65]}},
 			"rooms": ["mume:11217153"]
 		},
 		"space:house-112678": {
@@ -13365,7 +13405,7 @@
 			"name": "Hunter's Cabin",
 			"number": 1766,
 			"origin": "hand",
-			"portals": {"mume:4286690 south": {"size": [0.45, 0.352]}},
+			"portals": {"mume:4286690 south": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:1391170"]
 		},
 		"space:house-11288": {
@@ -13378,7 +13418,7 @@
 			"name": "Farmer's House",
 			"number": 1733,
 			"origin": "hand",
-			"portals": {"mume:3416374 east": {"size": [0.544, 0.65]}},
+			"portals": {"mume:3416374 east": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:8777954", "mume:13987116"]
 		},
 		"space:house-11289": {
@@ -13391,7 +13431,7 @@
 			"name": "Large Red Barn",
 			"number": 1734,
 			"origin": "hand",
-			"portals": {"mume:5858811 east": {"size": [0.8, 0.455]}},
+			"portals": {"mume:5858811 east": {"claim": true, "size": [0.8, 0.455]}},
 			"rooms": ["mume:3509656"]
 		},
 		"space:house-113042": {
@@ -13405,7 +13445,7 @@
 			"name": "Common Room of The Foaming Mug",
 			"number": 1768,
 			"origin": "hand",
-			"portals": {"mume:14199635 north": {"size": [0.65, 0.649]}},
+			"portals": {"mume:14199635 north": {"claim": true, "size": [0.65, 0.649]}},
 			"rooms": ["mume:12584555", "mume:659024", "mume:7471384", "mume:11536433", "mume:12943356", "mume:16222597", "mume:10564975", "mume:1902576"]
 		},
 		"space:house-113059": {
@@ -13418,7 +13458,7 @@
 			"name": "Blacksmith's Workshop",
 			"number": 1769,
 			"origin": "hand",
-			"portals": {"mume:5094572 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:5094572 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:831950"]
 		},
 		"space:house-113070": {
@@ -13431,7 +13471,7 @@
 			"name": "In a Pigsty",
 			"number": 1770,
 			"origin": "hand",
-			"portals": {"mume:11907467 south": {"size": [0.45, 0.416]}},
+			"portals": {"mume:11907467 south": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["mume:15052001"]
 		},
 		"space:house-113072": {
@@ -13444,7 +13484,7 @@
 			"name": "Low Stone Cabin",
 			"number": 1771,
 			"origin": "hand",
-			"portals": {"mume:1700673 south": {"size": [0.45, 0.352]}},
+			"portals": {"mume:1700673 south": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:14532233"]
 		},
 		"space:house-11308": {
@@ -13457,7 +13497,7 @@
 			"name": "Inside a Decaying Tree",
 			"number": 1735,
 			"origin": "hand",
-			"portals": {"mume:4857854 south": {"size": [0.324, 0.322]}},
+			"portals": {"mume:4857854 south": {"claim": true, "size": [0.324, 0.322]}},
 			"rooms": ["mume:14689290"]
 		},
 		"space:house-113080": {
@@ -13470,7 +13510,7 @@
 			"name": "Pungent Herbal Store",
 			"number": 1772,
 			"origin": "hand",
-			"portals": {"mume:9297128 east": {"size": [0.649, 0.65]}},
+			"portals": {"mume:9297128 east": {"claim": true, "size": [0.649, 0.65]}},
 			"rooms": ["mume:4207237"]
 		},
 		"space:house-11323": {
@@ -13483,7 +13523,7 @@
 			"name": "Village Clothery",
 			"number": 1736,
 			"origin": "hand",
-			"portals": {"mume:4400979 south": {"size": [0.65, 0.519]}},
+			"portals": {"mume:4400979 south": {"claim": true, "size": [0.65, 0.519]}},
 			"rooms": ["mume:1968641"]
 		},
 		"space:house-11331": {
@@ -13496,7 +13536,7 @@
 			"name": "Inside a Cosy Hut",
 			"number": 1614,
 			"origin": "hand",
-			"portals": {"mume:12517272 north": {"size": [0.55, 0.412]}},
+			"portals": {"mume:12517272 north": {"claim": true, "size": [0.55, 0.412]}},
 			"rooms": ["mume:1571916"]
 		},
 		"space:house-11360": {
@@ -13509,7 +13549,7 @@
 			"name": "Inside a Small Cabin",
 			"number": 1615,
 			"origin": "hand",
-			"portals": {"mume:13140326 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:13140326 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:6701556"]
 		},
 		"space:house-113683": {
@@ -13522,7 +13562,7 @@
 			"name": "Black Hill Stables",
 			"number": 1773,
 			"origin": "hand",
-			"portals": {"mume:14199635 east": {"size": [0.416, 0.45]}},
+			"portals": {"mume:14199635 east": {"claim": true, "size": [0.416, 0.45]}},
 			"rooms": ["mume:4555180"]
 		},
 		"space:house-113693": {
@@ -13535,7 +13575,7 @@
 			"name": "Simple Home",
 			"number": 1774,
 			"origin": "hand",
-			"portals": {"mume:4830377 west": {"size": [0.544, 0.65]}},
+			"portals": {"mume:4830377 west": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:3326800"]
 		},
 		"space:house-113698": {
@@ -13548,7 +13588,7 @@
 			"name": "Wooden Farm House",
 			"number": 1775,
 			"origin": "hand",
-			"portals": {"mume:11088389 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:11088389 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:15571698"]
 		},
 		"space:house-113702": {
@@ -13561,7 +13601,7 @@
 			"name": "One-room Farmhouse",
 			"number": 1776,
 			"origin": "hand",
-			"portals": {"mume:6679010 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:6679010 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:2782772"]
 		},
 		"space:house-113703": {
@@ -13574,7 +13614,7 @@
 			"name": "Inside an Old Windmill",
 			"number": 1777,
 			"origin": "hand",
-			"portals": {"mume:13228177 north": {"size": [0.65, 0.544]}},
+			"portals": {"mume:13228177 north": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:8934570", "mume:14071736", "mume:2094758"]
 		},
 		"space:house-113706": {
@@ -13587,7 +13627,7 @@
 			"name": "Lofty Timbered Barn",
 			"number": 1778,
 			"origin": "hand",
-			"portals": {"mume:2430124 west": {"size": [0.8, 0.455]}},
+			"portals": {"mume:2430124 west": {"claim": true, "size": [0.8, 0.455]}},
 			"rooms": ["mume:14732662", "mume:6402152"]
 		},
 		"space:house-113742": {
@@ -13600,7 +13640,7 @@
 			"name": "Ruined Hut",
 			"number": 1779,
 			"origin": "hand",
-			"portals": {"mume:2548007 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:2548007 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:11929459"]
 		},
 		"space:house-11394": {
@@ -13613,7 +13653,7 @@
 			"name": "Inside a Small Farmhouse",
 			"number": 1616,
 			"origin": "hand",
-			"portals": {"mume:15217377 east": {"size": [0.358, 0.7]}},
+			"portals": {"mume:15217377 east": {"claim": true, "size": [0.358, 0.7]}},
 			"rooms": ["mume:3073758"]
 		},
 		"space:house-11404": {
@@ -13626,7 +13666,7 @@
 			"name": "Inside the Barn",
 			"number": 1617,
 			"origin": "hand",
-			"portals": {"mume:7149962 north": {"size": [0.402, 0.7]}},
+			"portals": {"mume:7149962 north": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:10204550"]
 		},
 		"space:house-114942": {
@@ -13639,7 +13679,7 @@
 			"name": "Lomek's Warm And Cozy Smial",
 			"number": 1636,
 			"origin": "hand",
-			"portals": {"mume:16648027 north": {"size": [0.45, 0.346]}},
+			"portals": {"mume:16648027 north": {"claim": true, "size": [0.45, 0.346]}},
 			"rooms": ["mume:14095793"]
 		},
 		"space:house-1152": {
@@ -13652,7 +13692,7 @@
 			"name": "Shelter",
 			"number": 1712,
 			"origin": "hand",
-			"portals": {"mume:5682098 east": {"size": [0.649, 0.65]}},
+			"portals": {"mume:5682098 east": {"claim": true, "size": [0.649, 0.65]}},
 			"rooms": ["mume:930646"]
 		},
 		"space:house-117262": {
@@ -13665,7 +13705,7 @@
 			"name": "Wooden Hut",
 			"number": 1780,
 			"origin": "hand",
-			"portals": {"mume:11497114 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:11497114 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:13686114"]
 		},
 		"space:house-11814": {
@@ -13678,7 +13718,7 @@
 			"name": "Inside the Ruined Building",
 			"number": 1737,
 			"origin": "hand",
-			"portals": {"mume:11699004 north": {"size": [0.8, 0.75]}},
+			"portals": {"mume:11699004 north": {"claim": true, "size": [0.8, 0.75]}},
 			"rooms": ["mume:169408"]
 		},
 		"space:house-118419": {
@@ -13691,7 +13731,7 @@
 			"name": "Ruined Farmhouse",
 			"number": 1781,
 			"origin": "hand",
-			"portals": {"mume:13482726 south": {"size": [0.55, 0.479]}},
+			"portals": {"mume:13482726 south": {"claim": true, "size": [0.55, 0.479]}},
 			"rooms": ["mume:3688564"]
 		},
 		"space:house-11935": {
@@ -13704,7 +13744,7 @@
 			"name": "In a Dusty Barn",
 			"number": 1738,
 			"origin": "hand",
-			"portals": {"mume:4644741 north": {"size": [0.402, 0.7]}},
+			"portals": {"mume:4644741 north": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:11599596"]
 		},
 		"space:house-119766": {
@@ -13717,7 +13757,7 @@
 			"name": "Retired Warrior's Home",
 			"number": 1782,
 			"origin": "hand",
-			"portals": {"mume:5094572 west": {"size": [0.649, 0.65]}},
+			"portals": {"mume:5094572 west": {"claim": true, "size": [0.649, 0.65]}},
 			"rooms": ["mume:4694941"]
 		},
 		"space:house-119768": {
@@ -13730,7 +13770,7 @@
 			"name": "Cluttered Traveller's Shop",
 			"number": 1783,
 			"origin": "hand",
-			"portals": {"mume:14199635 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:14199635 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:2165804"]
 		},
 		"space:house-120206": {
@@ -13743,7 +13783,7 @@
 			"name": "Old Barn",
 			"number": 1784,
 			"origin": "hand",
-			"portals": {"mume:12106306 east": {"size": [0.7, 0.402]}},
+			"portals": {"mume:12106306 east": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:15894075"]
 		},
 		"space:house-12035": {
@@ -13756,7 +13796,7 @@
 			"name": "Inside the Shed",
 			"number": 1739,
 			"origin": "hand",
-			"portals": {"mume:12756085 west": {"size": [0.416, 0.45]}},
+			"portals": {"mume:12756085 west": {"claim": true, "size": [0.416, 0.45]}},
 			"rooms": ["mume:8470341"]
 		},
 		"space:house-12198": {
@@ -13769,7 +13809,7 @@
 			"name": "Inside an Abandoned House",
 			"number": 1740,
 			"origin": "hand",
-			"portals": {"mume:14656763 north": {"size": [0.55, 0.479]}},
+			"portals": {"mume:14656763 north": {"claim": true, "size": [0.55, 0.479]}},
 			"rooms": ["mume:14431154"]
 		},
 		"space:house-12344": {
@@ -13782,7 +13822,7 @@
 			"name": "Alkarambar",
 			"number": 1741,
 			"origin": "hand",
-			"portals": {"mume:12526473 north": {"at": [285.875, -172.1719], "size": [0.7, 0.656]}},
+			"portals": {"mume:12526473 north": {"at": [285.875, -172.1719], "claim": true, "size": [0.7, 0.656]}},
 			"rooms": ["mume:16271220", "mume:2304897"]
 		},
 		"space:house-12558": {
@@ -13795,7 +13835,7 @@
 			"name": "A Downcast Shelter",
 			"number": 1742,
 			"origin": "hand",
-			"portals": {"mume:16240485 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:16240485 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:6587230"]
 		},
 		"space:house-126": {
@@ -13808,7 +13848,7 @@
 			"name": "Inside a Hunter's Cabin",
 			"number": 1707,
 			"origin": "hand",
-			"portals": {"mume:15142102 west": {"size": [0.352, 0.45]}},
+			"portals": {"mume:15142102 west": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:12852454"]
 		},
 		"space:house-12686": {
@@ -13821,7 +13861,7 @@
 			"name": "Hut in the Grasslands",
 			"number": 1743,
 			"origin": "hand",
-			"portals": {"mume:9336703 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:9336703 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:1870742"]
 		},
 		"space:house-12893": {
@@ -13834,7 +13874,7 @@
 			"name": "The Chief's Tent",
 			"number": 1744,
 			"origin": "hand",
-			"portals": {"mume:470455 north": {"size": [0.339, 0.7]}},
+			"portals": {"mume:470455 north": {"claim": true, "size": [0.339, 0.7]}},
 			"rooms": ["mume:10259622", "mume:8178697"]
 		},
 		"space:house-12969": {
@@ -13846,7 +13886,7 @@
 			"name": "A Ruined Watchtower",
 			"number": 1745,
 			"origin": "hand",
-			"portals": {"mume:3736581 west": {"size": [0.5, 0.5]}},
+			"portals": {"mume:3736581 west": {"claim": true, "size": [0.5, 0.5]}},
 			"rooms": ["mume:7686856", "mume:9623216"]
 		},
 		"space:house-13125": {
@@ -13859,7 +13899,7 @@
 			"name": "A Hunter's Cabin",
 			"number": 1746,
 			"origin": "hand",
-			"portals": {"mume:10096613 east": {"size": [0.352, 0.45]}},
+			"portals": {"mume:10096613 east": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:15313940"]
 		},
 		"space:house-13150": {
@@ -13872,7 +13912,7 @@
 			"name": "An Abandoned Tavern",
 			"number": 1747,
 			"origin": "hand",
-			"portals": {"mume:2868470 north": {"size": [0.45, 0.414]}},
+			"portals": {"mume:2868470 north": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:5508354"]
 		},
 		"space:house-13880": {
@@ -13885,7 +13925,7 @@
 			"name": "Inside an Old Cabin",
 			"number": 1748,
 			"origin": "hand",
-			"portals": {"mume:8376571 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:8376571 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:14721531"]
 		},
 		"space:house-1389": {
@@ -13898,7 +13938,7 @@
 			"name": "Hay Storage",
 			"number": 1713,
 			"origin": "hand",
-			"portals": {"mume:8784039 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:8784039 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["fp:cc7b2a607928"]
 		},
 		"space:house-1390": {
@@ -13911,7 +13951,7 @@
 			"name": "A Small Stable",
 			"number": 1714,
 			"origin": "hand",
-			"portals": {"mume:3455366 south": {"size": [0.45, 0.416]}},
+			"portals": {"mume:3455366 south": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["fp:88d1c215e518"]
 		},
 		"space:house-1396": {
@@ -13924,7 +13964,7 @@
 			"name": "An Outhouse",
 			"number": 1715,
 			"origin": "hand",
-			"portals": {"mume:9089232 east": {"size": [0.416, 0.45]}},
+			"portals": {"mume:9089232 east": {"claim": true, "size": [0.416, 0.45]}},
 			"rooms": ["mume:2413392"]
 		},
 		"space:house-14358": {
@@ -13937,7 +13977,7 @@
 			"name": "A Poorly Built Hideaway",
 			"number": 1749,
 			"origin": "hand",
-			"portals": {"mume:4465538 west": {"size": [0.544, 0.65]}},
+			"portals": {"mume:4465538 west": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:12853317"]
 		},
 		"space:house-1483": {
@@ -13950,7 +13990,7 @@
 			"name": "Elven Farm House",
 			"number": 1716,
 			"origin": "hand",
-			"portals": {"mume:11568071 south": {"size": [0.7, 0.358]}},
+			"portals": {"mume:11568071 south": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["fp:8e7b3303d013"]
 		},
 		"space:house-15120": {
@@ -13963,7 +14003,7 @@
 			"name": "The Huge Wooden Building",
 			"number": 1750,
 			"origin": "hand",
-			"portals": {"mume:12999277 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:12999277 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:5438541", "mume:8996269"]
 		},
 		"space:house-15920": {
@@ -13976,7 +14016,7 @@
 			"name": "Abandoned Farm",
 			"number": 1751,
 			"origin": "hand",
-			"portals": {"mume:938740 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:938740 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:15667012"]
 		},
 		"space:house-16852": {
@@ -13989,7 +14029,7 @@
 			"name": "Inside the Barn",
 			"number": 1752,
 			"origin": "hand",
-			"portals": {"mume:15560317 west": {"size": [0.7, 0.402]}},
+			"portals": {"mume:15560317 west": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:10047903"]
 		},
 		"space:house-17240": {
@@ -14002,7 +14042,7 @@
 			"name": "Fish Farm",
 			"number": 1631,
 			"origin": "hand",
-			"portals": {"mume:14860182 north": {"size": [0.45, 0.416]}},
+			"portals": {"mume:14860182 north": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["mume:6841668", "mume:4917511"]
 		},
 		"space:house-17330": {
@@ -14015,7 +14055,7 @@
 			"name": "Inside of an Ancient Tree",
 			"number": 1753,
 			"origin": "hand",
-			"portals": {"mume:3176509 east": {"at": [200.7806, -80.0], "size": [0.561, 0.564]}},
+			"portals": {"mume:3176509 east": {"at": [200.7806, -80.0], "claim": true, "size": [0.561, 0.564]}},
 			"rooms": ["fp:affa9db2ed0a"]
 		},
 		"space:house-17336": {
@@ -14028,7 +14068,7 @@
 			"name": "The Entrance to the Flower Garden",
 			"number": 1754,
 			"origin": "hand",
-			"portals": {"mume:9004985 south": {"size": [0.65, 0.649]}},
+			"portals": {"mume:9004985 south": {"claim": true, "size": [0.65, 0.649]}},
 			"rooms": ["mume:8695404"]
 		},
 		"space:house-18120": {
@@ -14041,7 +14081,7 @@
 			"name": "In a Small Hut",
 			"number": 1632,
 			"origin": "hand",
-			"portals": {"mume:2996534 east": {"size": [0.542, 0.55]}},
+			"portals": {"mume:2996534 east": {"claim": true, "size": [0.542, 0.55]}},
 			"rooms": ["fp:ee5b20b9ed4c"]
 		},
 		"space:house-18541": {
@@ -14054,7 +14094,7 @@
 			"name": "A Small Barn",
 			"number": 1755,
 			"origin": "hand",
-			"portals": {"mume:2097167 west": {"size": [0.7, 0.402]}},
+			"portals": {"mume:2097167 west": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:4097591", "mume:3914986", "mume:11190163"]
 		},
 		"space:house-18573": {
@@ -14067,7 +14107,7 @@
 			"name": "Weed-filled Courtyard",
 			"number": 1756,
 			"origin": "hand",
-			"portals": {"mume:10610220 west": {"size": [0.7, 0.402]}},
+			"portals": {"mume:10610220 west": {"claim": true, "size": [0.7, 0.402]}},
 			"rooms": ["mume:15589429", "mume:14134314", "mume:4002899"]
 		},
 		"space:house-18765": {
@@ -14081,7 +14121,7 @@
 			"name": "Inside a Decrepit Dwelling",
 			"number": 1757,
 			"origin": "hand",
-			"portals": {"mume:2868095 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:2868095 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:9931435", "mume:6255777"]
 		},
 		"space:house-18767": {
@@ -14094,7 +14134,7 @@
 			"name": "A Large Dwelling",
 			"number": 1758,
 			"origin": "hand",
-			"portals": {"mume:13430445 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:13430445 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:16760879"]
 		},
 		"space:house-18769": {
@@ -14107,7 +14147,7 @@
 			"name": "In a Small Farm House",
 			"number": 1759,
 			"origin": "hand",
-			"portals": {"mume:13430445 north": {"size": [0.7, 0.358]}},
+			"portals": {"mume:13430445 north": {"claim": true, "size": [0.7, 0.358]}},
 			"rooms": ["mume:9028567"]
 		},
 		"space:house-1983": {
@@ -14120,7 +14160,7 @@
 			"name": "In a Tree House",
 			"number": 1717,
 			"origin": "hand",
-			"portals": {"mume:11619540 west": {"size": [0.519, 0.65]}},
+			"portals": {"mume:11619540 west": {"claim": true, "size": [0.519, 0.65]}},
 			"rooms": ["mume:11902029"]
 		},
 		"space:house-2044": {
@@ -14133,7 +14173,7 @@
 			"name": "A Hut",
 			"number": 1718,
 			"origin": "hand",
-			"portals": {"mume:15050969 south": {"size": [0.45, 0.352]}},
+			"portals": {"mume:15050969 south": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:2780329"]
 		},
 		"space:house-2069": {
@@ -14146,7 +14186,7 @@
 			"name": "A Crumbling House",
 			"number": 1719,
 			"origin": "hand",
-			"portals": {"mume:3168872 west": {"size": [0.414, 0.45]}},
+			"portals": {"mume:3168872 west": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:8869275"]
 		},
 		"space:house-2176": {
@@ -14159,7 +14199,7 @@
 			"name": "A Small Farmhouse",
 			"number": 1618,
 			"origin": "hand",
-			"portals": {"mume:15472712 north": {"size": [0.591, 0.6]}},
+			"portals": {"mume:15472712 north": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["fp:58a1d3df66e9"]
 		},
 		"space:house-2389": {
@@ -14172,7 +14212,7 @@
 			"name": "A Large Barn",
 			"number": 1619,
 			"origin": "hand",
-			"portals": {"mume:4592482 west": {"size": [0.8, 0.455]}},
+			"portals": {"mume:4592482 west": {"claim": true, "size": [0.8, 0.455]}},
 			"rooms": ["fp:6f515430b98a"]
 		},
 		"space:house-2410": {
@@ -14185,7 +14225,7 @@
 			"name": "A Wooden Cabin",
 			"number": 1620,
 			"origin": "hand",
-			"portals": {"mume:11673690 north": {"size": [0.45, 0.352]}},
+			"portals": {"mume:11673690 north": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:16655318", "mume:1646662"]
 		},
 		"space:house-2459": {
@@ -14198,7 +14238,7 @@
 			"name": "A Poor Smial",
 			"number": 1621,
 			"origin": "hand",
-			"portals": {"mume:10497036 east": {"size": [0.346, 0.45]}},
+			"portals": {"mume:10497036 east": {"claim": true, "size": [0.346, 0.45]}},
 			"rooms": ["fp:bbb4ec1d53ca"]
 		},
 		"space:house-2800": {
@@ -14211,7 +14251,7 @@
 			"name": "Small Hobbit Farm",
 			"number": 1622,
 			"origin": "hand",
-			"portals": {"mume:4912132 south": {"size": [0.65, 0.291]}},
+			"portals": {"mume:4912132 south": {"claim": true, "size": [0.65, 0.291]}},
 			"rooms": ["mume:561336", "mume:11281330", "mume:9264197", "mume:3683365", "mume:15033643", "mume:13868506"]
 		},
 		"space:house-2803": {
@@ -14224,7 +14264,7 @@
 			"name": "A Pig Pen",
 			"number": 1623,
 			"origin": "hand",
-			"portals": {"mume:5703246 south": {"size": [0.45, 0.416]}},
+			"portals": {"mume:5703246 south": {"claim": true, "size": [0.45, 0.416]}},
 			"rooms": ["mume:10158290"]
 		},
 		"space:house-2825": {
@@ -14237,7 +14277,7 @@
 			"name": "General Store",
 			"number": 1624,
 			"origin": "hand",
-			"portals": {"mume:6275827 north": {"size": [0.591, 0.6]}},
+			"portals": {"mume:6275827 north": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["mume:1447595"]
 		},
 		"space:house-2841": {
@@ -14250,7 +14290,7 @@
 			"name": "The Taproom of the Tipsy Cat Tavern",
 			"number": 1625,
 			"origin": "hand",
-			"portals": {"mume:6275827 east": {"size": [0.6, 0.591]}},
+			"portals": {"mume:6275827 east": {"claim": true, "size": [0.6, 0.591]}},
 			"rooms": ["mume:5930962"]
 		},
 		"space:house-2890": {
@@ -14263,7 +14303,7 @@
 			"name": "Tuckborough Barn",
 			"number": 1626,
 			"origin": "hand",
-			"portals": {"mume:14973717 south": {"size": [0.402, 0.7]}},
+			"portals": {"mume:14973717 south": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:10277334"]
 		},
 		"space:house-2897": {
@@ -14276,7 +14316,7 @@
 			"name": "Brenon Took's Shop of Pipes and Pipeweed",
 			"number": 1627,
 			"origin": "hand",
-			"portals": {"mume:2757047 north": {"size": [0.591, 0.6]}},
+			"portals": {"mume:2757047 north": {"claim": true, "size": [0.591, 0.6]}},
 			"rooms": ["mume:78470"]
 		},
 		"space:house-2917": {
@@ -14290,7 +14330,7 @@
 			"name": "A Rotten Hut",
 			"number": 1628,
 			"origin": "hand",
-			"portals": {"mume:14048581 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:14048581 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:14073320", "mume:8981516"]
 		},
 		"space:house-2920": {
@@ -14303,7 +14343,7 @@
 			"name": "A Tree House",
 			"number": 1629,
 			"origin": "hand",
-			"portals": {"mume:6305969 south": {"size": [0.65, 0.519]}},
+			"portals": {"mume:6305969 south": {"claim": true, "size": [0.65, 0.519]}},
 			"rooms": ["mume:8349165"]
 		},
 		"space:house-3079": {
@@ -14316,7 +14356,7 @@
 			"name": "Old Captain's Home",
 			"number": 1630,
 			"origin": "hand",
-			"portals": {"mume:6696610 west": {"size": [0.542, 0.55]}},
+			"portals": {"mume:6696610 west": {"claim": true, "size": [0.542, 0.55]}},
 			"rooms": ["mume:11987493"]
 		},
 		"space:house-3304": {
@@ -14329,7 +14369,7 @@
 			"name": "The Pony Stall",
 			"number": 1720,
 			"origin": "hand",
-			"portals": {"mume:12112135 south": {"size": [0.65, 0.544]}},
+			"portals": {"mume:12112135 south": {"claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:6933192"]
 		},
 		"space:house-438": {
@@ -14342,7 +14382,7 @@
 			"name": "Inside a Small Shack",
 			"number": 1708,
 			"origin": "hand",
-			"portals": {"mume:11057767 east": {"size": [0.414, 0.45]}},
+			"portals": {"mume:11057767 east": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:15661896"]
 		},
 		"space:house-4644": {
@@ -14355,7 +14395,7 @@
 			"name": "Blackened Hut",
 			"number": 1721,
 			"origin": "hand",
-			"portals": {"mume:3833039 south": {"size": [0.45, 0.414]}},
+			"portals": {"mume:3833039 south": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:15171240"]
 		},
 		"space:house-4750": {
@@ -14368,7 +14408,7 @@
 			"name": "Farmer's Hut",
 			"number": 1722,
 			"origin": "hand",
-			"portals": {"mume:16132122 north": {"size": [0.45, 0.352]}},
+			"portals": {"mume:16132122 north": {"claim": true, "size": [0.45, 0.352]}},
 			"rooms": ["mume:1594453"]
 		},
 		"space:house-4975": {
@@ -14382,7 +14422,7 @@
 			"name": "The Entrance Hall",
 			"number": 1723,
 			"origin": "hand",
-			"portals": {"mume:6439163 south": {"size": [0.65, 0.552]}},
+			"portals": {"mume:6439163 south": {"claim": true, "size": [0.65, 0.552]}},
 			"rooms": ["mume:2544433", "mume:4693922", "mume:3322875"]
 		},
 		"space:house-5497": {
@@ -14396,7 +14436,7 @@
 			"name": "Sagging Shack",
 			"number": 1724,
 			"origin": "hand",
-			"portals": {"mume:6119135 west": {"size": [0.414, 0.45]}},
+			"portals": {"mume:6119135 west": {"claim": true, "size": [0.414, 0.45]}},
 			"rooms": ["mume:14850669", "mume:6467612"]
 		},
 		"space:house-5514": {
@@ -14409,7 +14449,7 @@
 			"name": "Sagging Shack",
 			"number": 1725,
 			"origin": "hand",
-			"portals": {"mume:6119135 north": {"size": [0.45, 0.414]}},
+			"portals": {"mume:6119135 north": {"claim": true, "size": [0.45, 0.414]}},
 			"rooms": ["mume:4058990"]
 		},
 		"space:house-7360": {
@@ -14422,7 +14462,7 @@
 			"name": "Troll's Hideout",
 			"number": 1726,
 			"origin": "hand",
-			"portals": {"mume:3697318 south": {"at": [401.9375, -71.7719], "size": [0.65, 0.544]}},
+			"portals": {"mume:3697318 south": {"at": [401.9375, -71.7719], "claim": true, "size": [0.65, 0.544]}},
 			"rooms": ["mume:6537452"]
 		},
 		"space:house-856": {
@@ -14435,7 +14475,7 @@
 			"name": "Inside the Barn",
 			"number": 1709,
 			"origin": "hand",
-			"portals": {"mume:4413849 north": {"size": [0.402, 0.7]}},
+			"portals": {"mume:4413849 north": {"claim": true, "size": [0.402, 0.7]}},
 			"rooms": ["mume:8176968"]
 		},
 		"space:house-878": {
@@ -14448,7 +14488,7 @@
 			"name": "A Dwarven Home",
 			"number": 1710,
 			"origin": "hand",
-			"portals": {"mume:13814403 west": {"size": [0.544, 0.65]}},
+			"portals": {"mume:13814403 west": {"claim": true, "size": [0.544, 0.65]}},
 			"rooms": ["mume:2600327"]
 		},
 		"space:house-973": {
@@ -14461,7 +14501,7 @@
 			"name": "A Small Hut",
 			"number": 1711,
 			"origin": "hand",
-			"portals": {"mume:3545923 west": {"size": [0.352, 0.45]}},
+			"portals": {"mume:3545923 west": {"claim": true, "size": [0.352, 0.45]}},
 			"rooms": ["mume:16420778"]
 		},
 		"space:house-99026": {
@@ -14474,7 +14514,7 @@
 			"name": "A Very Small House",
 			"number": 1633,
 			"origin": "hand",
-			"portals": {"mume:13748363 north": {"size": [0.45, 0.346]}},
+			"portals": {"mume:13748363 north": {"claim": true, "size": [0.45, 0.346]}},
 			"rooms": ["mume:12342787"]
 		},
 		"space:house-of-mirdain": {
@@ -14569,7 +14609,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/Hobbit_Two_Wing.glb",
 			"origin": "hand",
-			"portals": {"mume:13592503 north": {"size": [0.65, 0.321]}}
+			"portals": {"mume:13592503 north": {"claim": true, "size": [0.65, 0.321]}}
 		},
 		"space:in-a-small-encampment": {
 			"evidence": "MAPEDIT.973 (the user, 2026-11-18, at In Front of a Gate 13935: \"the apparently default HUGE stone gate is used there instead of the palisade gate\"): the camp's way in, south from In Front of a Gate 13935 (\"A large wooden gate stands before you, made from the massive hardwood trunks ... The gate forms a break in a tall palisade, extending east and west\"), drawn as the palisade gate (the villages' Dunland palisade gate, Settlements.RING_GATE_DUNLAND) instead of the bake's stone gate. Undo: drop this line (the user, 2026-11-18 (MAPEDIT.973 at In Front of a Gate 13935; map-edit worker, 2026-12-01)) (tools/place_by_hand.py, hand-20261201-land-rest)",
@@ -14692,7 +14732,7 @@
 			"house_model": true,
 			"icon": "tower",
 			"origin": "hand",
-			"portals": {"mume:3893664 north": {"at": [289.0, -76.7656], "size": [0.5, 0.5]}}
+			"portals": {"mume:3893664 north": {"at": [289.0, -76.7656], "claim": true, "size": [0.5, 0.5]}}
 		},
 		"space:inside-a-run-down-mill": {
 			"display": "instance",
@@ -14862,7 +14902,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"origin": "hand",
-			"portals": {"mume:2725688 north": {"size": [0.65, 0.552]}}
+			"portals": {"mume:2725688 north": {"claim": true, "size": [0.65, 0.552]}}
 		},
 		"space:inside-the-tree-trunk": {
 			"display": "instance",
@@ -17258,7 +17298,7 @@
 			"house_model": true,
 			"icon": "tower",
 			"origin": "hand",
-			"portals": {"mume:5846612 north": {"size": [0.5, 0.5]}}
+			"portals": {"mume:5846612 north": {"claim": true, "size": [0.5, 0.5]}}
 		},
 		"space:ruins-of-a-building": {
 			"display": "instance",
@@ -17269,7 +17309,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/House_Ruined.glb",
 			"origin": "hand",
-			"portals": {"mume:703813 north": {"size": [0.65, 0.552]}}
+			"portals": {"mume:703813 north": {"claim": true, "size": [0.65, 0.552]}}
 		},
 		"space:ruins-of-a-keep": {
 			"evidence": "MAPEDIT.981 (the user, 2026-11-19 list): the ruined keep's second way in, from A Hidden Trail 17932, is drawn without a piece; see the portal. Pack-1119, 2026-11-19. Undo: drop this line (the user, 2026-11-19 (pack-1119 list; MAPEDIT.981)) (tools/place_by_hand.py, hand-20261119-hidden-trail)",
@@ -17477,7 +17517,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/Village_Timber.glb",
 			"origin": "hand",
-			"portals": {"mume:8346773 south": {"at": [34.0, -56.7379], "size": [0.569, 0.476]}}
+			"portals": {"mume:8346773 south": {"at": [34.0, -56.7379], "claim": true, "size": [0.569, 0.476]}}
 		},
 		"space:silglin-s-laboratory": {
 			"display": "instance",
@@ -17722,7 +17762,7 @@
 			"icon": "house",
 			"model": "res://assets/props/meshy-houses/Cosy_Hut.glb",
 			"origin": "hand",
-			"portals": {"mume:5810410 north": {"size": [0.55, 0.412]}}
+			"portals": {"mume:5810410 north": {"claim": true, "size": [0.55, 0.412]}}
 		},
 		"space:stone-walled-corridor-2": {
 			"display": "instance",

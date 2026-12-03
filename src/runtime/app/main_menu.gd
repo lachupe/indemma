@@ -28,6 +28,8 @@ var mob_panel: MobPanel
 var settings := SettingsWindow.new()
 ## Its Graphics tab.
 var graphics: GraphicsDialog
+## The guide's page on map requests (FEAT.463), made when first opened.
+var map_requests: MapRequestsPage = null
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
@@ -50,7 +52,7 @@ func release() -> void:
 ## The room's exits as the minimap's Go through lists them, [label, Callable] pairs: kept here, and asked for
 ## each time the menu opens (MenuRegistry.add_provider()).
 var exit_entries: Array[Array] = []
-## The key preset's name (a shipped bind file, InputBindings.PRESETS), as map-loader.json gave it.
+## The key preset's name (a shipped bind file, InputBindings.PRESETS), as the user settings gave it (load_keys()).
 var key_preset: String = "indemma"
 ## The character MUME last named (keys_follow()), "" when the played profile's keys stand; and what
 ## was last said of the layers, so that it is said once.
@@ -139,6 +141,10 @@ func build_menu() -> void:
 	entries.add_check(&"game.link", "HUD", "MMapper link", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
+	# The report flag over the minimap (FEAT.463): what is wrong here, then `#createticket` (CommandRunner.ask_ticket()).
+	entries.add(&"project.report", "HUD", "Report a map problem…", commands.ask_ticket, 30)
+	# How map requests work (FEAT.463): the guide's page, beside Data collection program… (FindsShare's, 30).
+	entries.add(&"help.map_requests", "Game", MapRequestsPage.MENU_WORDS, open_map_requests, 31)
 	build_settings_entries(entries)
 	# Minimap: its right-click menu's sections. View: the camera presets, which stay bindable actions; Map: finding a
 	# room, going through an exit, what of the map is shown.
@@ -186,7 +192,7 @@ func build_menu() -> void:
 		if not on and editor.enabled:
 			editor.toggle())
 	# Space held and a room clicked on the minimap: escape towards it, as on the map.
-	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller._flee_held
+	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller.flee_held()
 	ports.ui.hud.minimap.room_pressed.connect(input_controller.escape_towards)
 	# The followers' orders ask here for the room's door: Open and Close stand on the order row only in a room with one
 	# (OrderBar.door). `$door` is the player's own variable now (a click on a door, #var), shown on the variables line.
@@ -274,12 +280,12 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	# View (the camera), then the labels over the world.
 	entries.add_separator(interface, 0, "Layout")
 	# The HUD's palette (docs/specs/hud-v1.md §3): the presets, the default first, and the reset of the user's own
-	# token overrides. The choice is kept in map-loader.json (map_explorer.gd saved_settings()).
+	# token overrides. The choice is kept in the HUD's section of the user settings (Hud.settings()).
 	entries.add_submenu(interface, "HUD palette", 32)
 	var order: int = 0
-	for preset: StringName in HudPalette.presets():
+	for preset: StringName in UiTheme.names():
 		var which: StringName = preset
-		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", HudPalettePresets.NAMES[which],
+		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", UiTheme.label(which),
 			func() -> void:
 				ports.ui.hud.palette.set_preset(which)
 				ports.ui.remember_settings(),
@@ -314,6 +320,14 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.hud.hints.hold_seconds = hold
 				ports.ui.remember_settings(),
 			func() -> bool: return is_equal_approx(ports.ui.hud.hints.hold_seconds, hold))
+	# The interface's one scale (UiScale, ADR 0225): Auto grows half as fast as the window; a step is held to the window.
+	entries.add_submenu(interface, "UI scale", 32)
+	for setting: StringName in UiScale.SETTINGS:
+		entries.add_radio(StringName("view.ui_scale.%s" % setting), interface + "/UI scale", UiScale.setting_name(setting),
+			func() -> void:
+				UiScale.apply(ports.ui.viewport().get_tree().root, setting)
+				ports.ui.remember_settings(),
+			func() -> bool: return UiScale.setting_of(ports.ui.viewport().get_tree().root) == setting)
 	# The views: what is looked at, and how. The camera presets are the minimap's (Minimap/View).
 	entries.add_separator(interface, 40, "View")
 	entries.add_check(&"view.large_map", interface, "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 24, "#window map")
@@ -358,7 +372,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.remember_settings(),
 				func() -> bool: return LabelKinds.size_name(kind) == size, 52)
 	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void: ports.ui.console.set_expanded(not ports.ui.console.expanded),
-		func() -> bool: return ports.ui.console.expanded, 25, "#window transcript")
+		func() -> bool: return ports.ui.console.expanded, 25, "#cycle view")
 	entries.add_check(&"view.walls", interface, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 33)
 	# Exit lines (src/runtime/world/exit_lines.gd): shown until unticked, and no key, which is kept for play.
 	entries.add_check(&"view.exit_lines", interface, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),
@@ -366,7 +380,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	# Room grid (the user, 2026-11-27: out of Developer; also an icon over the minimap, EdgeMenu.grid_button): the
 	# icon, this item and the room_grid action all run MapWindow.toggle_grid(); the icon asks this entry for its tick.
 	# FEAT.385: three modes, off -> full -> soft (only the rooms' cells, fainter); this entry (and the icon, and the key)
-	# steps through them, ticked for full and soft; the submenu below picks one. Kept in map-loader.json ("room_grid").
+	# steps through them, ticked for full and soft; the submenu below picks one. Kept in the user settings ("room_grid", ExplorerRoot.register_settings()).
 	entries.add_check(&"view.grid", interface, "Room grid", func() -> void:
 		ports.map.window().toggle_grid()
 		ports.ui.remember_settings(),
@@ -472,6 +486,8 @@ func build_places(menu: EdgeMenu) -> void:
 	commands.prompt.attach_search(ports.ui.search, ports.ui.results, go)
 	# The magnifier in the minimap's upper row.
 	menu.search_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"map.find"))
+	# The report flag beside it: Report a map problem… (FEAT.463).
+	menu.report_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"project.report"))
 	# The avatar: a left click on the player's portrait opens the profile editor.
 	var frame: UnitFrame = ports.ui.hud.frame
 	frame.gui_input.connect(func(event: InputEvent) -> void:
@@ -482,16 +498,25 @@ func build_places(menu: EdgeMenu) -> void:
 	# The link mark at the top: a click links to MMapper, or unlinks.
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
 
+## Game › How map requests work…: the guide's page on map requests (FEAT.463), made on first use.
+func open_map_requests() -> void:
+	if map_requests == null:
+		map_requests = MapRequestsPage.new()
+		ports.ui.hud.add_child(map_requests)
+	map_requests.open()
+
 ## Opens the Settings window on `tab` ("" for the one last shown).
 func open_settings(tab: String) -> void:
 	settings.open(tab)
 
-## The key preset from map-loader.json. The keys themselves are the bind files (InputBindings: the shipped default
-## and preset files, then the Core and Character profiles' bindings.txt).
-func load_keys(settings: Dictionary) -> void:
-	key_preset = str(settings.get("key_preset", "indemma"))
-	# The camera's rows (FEAT.292, FEAT.309, FEAT.307): the letters, the walking camera, the mouse in third person.
-	camera_controller.load_settings(settings)
+## The keys' section of the user settings (Settings, section "keys"): the key preset. The keys themselves are the bind
+## files (InputBindings: the shipped default and preset files, then the Core and Character profiles' bindings.txt).
+func key_settings() -> Dictionary:
+	return {"key_preset": ports.ui.hud.bindings.preset}
+
+## Takes the key preset back (missing: the shipped one) and lays the keys.
+func load_keys(kept: Dictionary) -> void:
+	key_preset = str(kept.get("key_preset", "indemma"))
 	load_key_layers()
 
 ## Lays every Binding for who is played (InputBindings): the shipped default and preset files, the Core profile's

@@ -1,11 +1,12 @@
 ---
 id: "FEAT.40"
 kind: "feature"
-status: "parked"
+status: "superseded"
 priority: "P2"
 area: "gameplay/tracking"
 legacy_id: "FEAT.40"
 owner: "unassigned"
+superseded_by: "FEAT.486"
 ---
 
 # FEAT.40 — Tracks: read the tracks in a room, quick track and pursue
@@ -44,3 +45,7 @@ Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 Proposed TODO / changelog text: <outcome, reason and remaining check>
+
+## Superseded 2026-12-03 by FEAT.486
+
+FEAT.486 (hunting: track and pursue, P1, the user 2026-12-03: "track!") carries this ask with the study of MUME's lines and the map, 3D and HUD design.

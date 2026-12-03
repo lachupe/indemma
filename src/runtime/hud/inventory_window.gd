@@ -45,7 +45,7 @@ var item_database: ItemDatabase = null
 const TITLE_WORDS: String = "Equipment & inventory"
 const COINS: Array[String] = ["gold", "silver", "copper"]
 ## The page's own heading, shown in give mode only ("Give to Linn"): otherwise the sheet's tab names the page (FEAT.234).
-var title := HudStyle.label(TITLE_WORDS, HudStyle.TITLE_SIZE, HudStyle.TITLE)
+var title := HudStyle.label(TITLE_WORDS, HudStyle.TITLE_SIZE, &"title")
 ## Who the window gives to while in give mode: {id (the Room.Chars id), name, word (what the command names them by)};
 ## empty outside it.
 var give_to: Dictionary = {}
@@ -61,16 +61,18 @@ var _give_coin: String = ""
 ## The page's head actions, which the sheet takes into its head (SheetHost.add_page(); FEAT.234).
 var head_actions := HBoxContainer.new()
 var doll: EquipmentDoll
-var equipment_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var equipment_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## The doll's cells (EquipmentDoll.cells).
 var equipment_cells: Array[Control] = []
 var other_row := HBoxContainer.new()
 ## The doll's column and the carried list's, whose shares of the width fit_doll() sets.
 var _doll_side: Control
+## fit_doll(), asked by the body's and the doll's resizes, run once (LayoutOnce, FIX.818).
+var _fit_doll: LayoutOnce
 var _info_side: Control
-var carried_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var carried_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var tab_bar := TabBar.new()
-var container_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var container_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var cancel_button := Button.new()
 var bulk_button := MenuButton.new()
 var bulk_dialog := ConfirmationDialog.new()
@@ -108,7 +110,7 @@ var _split_before_ground: int = 96
 var tab_states: Dictionary = {}
 var ground_content := VBoxContainer.new()
 var split := VSplitContainer.new()
-var ground_note := HudStyle.label("Waiting for room observations…", HudStyle.TINY_SIZE, HudStyle.DIM)
+var ground_note := HudStyle.label("Waiting for room observations…", HudStyle.TINY_SIZE, &"text_dim")
 var ground_items: Array[Dictionary] = []
 var people: Array[Dictionary] = []
 ## The card of one of the room's people, beside the row the pointer rests on: the lines of the 3D hover card
@@ -127,10 +129,10 @@ var shown_destinations: Array[Dictionary] = []
 var _category_ids: Array[String] = ["", "armour", "weapon", "shield", "container", "food", "drink", "jewel", "gem", "tool", "light", "scroll", "key", "money", "ammo", "lockpick", "book", "herb", "pipe", "potion", "trophy", "misc"]
 var _menu_source: Dictionary = {}
 var _prefs := ConfigFile.new()
-var status := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## Shift+drag's question (FEAT.25 decision 30): how many of a stack, a number and Enter; Escape puts it away.
 var amount_bar := HBoxContainer.new()
-var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.ACCENT)
+var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, &"accent")
 var amount_field := LineEdit.new()
 ## The move the amount is asked for: {source, target}; empty while nothing is asked.
 var _amount_move: Dictionary = {}
@@ -148,16 +150,13 @@ var _own_card_refreshed: int = 0
 ## The tab shown, by id; "" for none.
 var shown_tab: String = ""
 var _tab_ids: Array[String] = []
-## Wide or narrow (FEAT.434, the dialogs review page 4): wide, the doll stands beside the carried list; narrower than
-## both columns need (fit_width()), one of them at a time, chosen by the Equipment / Carried switch in the sheet's head.
-var narrow: bool = false
-var view_switch := HBoxContainer.new()
-var equipment_view := Button.new()
-var carried_view := Button.new()
-## The column a narrow window shows: "equipment" or "carried".
-var narrow_view: String = "carried"
-## The width the sheet last gave (fit_width()); 0 before it gave one.
-var _given_width: float = 0.0
+## The doll always stands beside the carried list, in every size, tab and state (FIX.820; the user, 2026-12-03: "I
+## wanted character silhoute to always be there"): FEAT.434's Equipment / Carried switch, which showed one column at a
+## time in a narrow window, is gone. A narrow window shrinks both columns to these least widths (the doll keeps its
+## shape, its cells scale with it; the list's tool rows wrap); narrower still, the sheet runs on over the minimap
+## (Hud.sheet_region()), never over the room info panel and never without the doll.
+const DOLL_LEAST: float = 0.45
+const CARRIED_LEAST: float = 250.0
 ## The chooser's line naming the source and the destination chosen, and the amount of a stack it moves or gives.
 var destination_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var destination_amount := SpinBox.new()
@@ -183,12 +182,9 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	room_button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	room_button.toggle_mode = true
 	HudStyle.keep_keys_away(room_button)
-	build_view_switch()
 	room_button.toggled.connect(func(open: bool) -> void:
 		room_panel.visible = open
 		room_button.text = "Room (%d) %s" % [present_people().size(), "◂" if open else "▸"]
-		if _given_width > 0.0:
-			fit_width(_given_width)
 		# Allow the popup to shrink again after closing its drawer.
 		set_deferred("size", get_combined_minimum_size()))
 	room_button.mouse_entered.connect(func() -> void:
@@ -211,8 +207,10 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	_info_side = build_info_side()
 	body.add_child(_info_side)
 	body.add_child(build_room_side())
+	# Once per frame however many resizes ask, with a lap cap (LayoutOnce; FIX.818).
+	_fit_doll = LayoutOnce.new(fit_doll, "inventory doll")
 	for grows: Control in [body, doll]:
-		grows.resized.connect(func() -> void: fit_doll.call_deferred())
+		grows.resized.connect(_fit_doll.request)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	column.add_child(foot)
@@ -251,7 +249,7 @@ func build_give_bar(column: VBoxContainer) -> void:
 	give_bar.name = "GiveBar"
 	give_bar.visible = false
 	give_bar.add_theme_constant_override("separation", 6)
-	give_bar.add_child(HudStyle.label("Click what to give · Escape or Give again to stop", HudStyle.SMALL_SIZE, HudStyle.ACCENT))
+	give_bar.add_child(HudStyle.label("Click what to give · Escape or Give again to stop", HudStyle.SMALL_SIZE, &"accent"))
 	give_coin_buttons.name = "Coins"
 	give_coin_buttons.add_theme_constant_override("separation", 4)
 	give_bar.add_child(give_coin_buttons)
@@ -336,9 +334,6 @@ func enter_give(person: Dictionary, coins: Dictionary = {}) -> void:
 	give_ask.visible = false
 	give_receipt.clear()
 	_give_coin = ""
-	# Give mode gives what is carried: a narrow window shows the carried list.
-	if narrow:
-		show_view("carried")
 	for child: Node in give_coin_buttons.get_children():
 		give_coin_buttons.remove_child(child)
 		child.queue_free()
@@ -389,61 +384,12 @@ func commit_coins() -> void:
 	give_amount.release_focus()
 	give_coins.emit(coin, amount)
 
-## The Equipment / Carried switch (FEAT.434): shown only while narrow; a drag resting on a side's button turns to that
-## side, so that a carried thing can still be dragged onto the doll.
-func build_view_switch() -> void:
-	view_switch.name = "ViewSwitch"
-	view_switch.add_theme_constant_override("separation", 2)
-	view_switch.visible = false
-	var group := ButtonGroup.new()
-	for pair: Array in [[equipment_view, "Equipment", "equipment"], [carried_view, "Carried", "carried"]]:
-		var button: Button = pair[0]
-		var which: String = pair[2]
-		button.name = str(pair[1]) + "View"
-		button.text = str(pair[1])
-		button.toggle_mode = true
-		button.button_group = group
-		button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-		HudStyle.keep_keys_away(button)
-		button.pressed.connect(func() -> void: show_view(which))
-		button.mouse_entered.connect(func() -> void:
-			if narrow and get_viewport() != null and get_viewport().gui_is_dragging():
-				show_view(which))
-		view_switch.add_child(button)
-	carried_view.button_pressed = true
-	head_actions.add_child(view_switch)
-
-## The width the window may take (the sheet's, SheetHost.fit_width()): narrower than the doll and the carried list need
-## side by side (and the Room drawer, while open), the window shows one of them at a time.
-func fit_width(width: float) -> void:
-	_given_width = width
-	set_narrow(width < wide_least())
-
-## The least width of the doll and the carried list side by side, with the Room drawer while it is open.
-func wide_least() -> float:
-	var least: float = _doll_side.get_combined_minimum_size().x + BODY_GAP + _info_side.get_combined_minimum_size().x
-	if room_panel.visible:
-		least += BODY_GAP + room_panel.get_combined_minimum_size().x
-	return least
-
-func set_narrow(on: bool) -> void:
-	narrow = on
-	view_switch.visible = on
-	show_view(narrow_view)
-
-## Shows the `which` column ("equipment" or "carried") while narrow; wide, both stand.
-func show_view(which: String) -> void:
-	narrow_view = which
-	(equipment_view if which == "equipment" else carried_view).set_pressed_no_signal(true)
-	_doll_side.visible = not narrow or which == "equipment"
-	_info_side.visible = not narrow or which == "carried"
-
-## Whether the doll's column and the carried list's are shown now (wide: both; narrow: the switch's one).
+## Whether the doll's column and the carried list's are shown now: both, always, while the window is (FIX.820).
 func shows_equipment() -> bool:
-	return _doll_side.visible
+	return _doll_side.is_visible_in_tree() and doll.is_visible_in_tree() and doll.size.x > 0.0 and doll.size.y > 0.0
 
 func shows_carried() -> bool:
-	return _info_side.visible
+	return _info_side.is_visible_in_tree()
 
 ## Shows the tab of `id` ("" the inventory, a container's tab id, GROUND_TAB), as a click on it would without asking.
 func show_tab(id: String) -> void:
@@ -456,6 +402,7 @@ func build_doll_side() -> Control:
 	side.size_flags_stretch_ratio = 2.2
 	doll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	doll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	doll.custom_minimum_size = EquipmentDoll.DESIGN * DOLL_LEAST
 	side.add_child(doll)
 	equipment_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	side.add_child(equipment_note)
@@ -469,12 +416,21 @@ func build_doll_side() -> Control:
 ## still used"): the doll keeps its shape, so a sheet taller than the doll is wide gives the doll more width and the
 ## carried list less, down to the list's least width. Only the columns' stretch ratio changes, never a least size, so
 ## the window still fits wherever the sheet stands.
+##
+## It reads only what its own write cannot move: the doll's height and the body's width, less the gaps and the Room
+## drawer (which keeps its least width). The columns' own widths were read before (FIX.818): they round to whole
+## pixels by the ratio written, so the space to share flipped by one pixel each lap, the ratio by 0.05, and the
+## layout never settled within the frame.
 func fit_doll() -> void:
 	if _doll_side == null or _info_side == null or doll.size.y <= 0.0:
 		return
+	var body: Control = _doll_side.get_parent() as Control
+	var columns: float = body.size.x - BODY_GAP
+	if room_panel.visible:
+		columns -= BODY_GAP + room_panel.get_combined_minimum_size().x
 	var wanted: float = doll.size.y * EquipmentDoll.DESIGN.x / EquipmentDoll.DESIGN.y
 	var doll_least: float = _doll_side.get_combined_minimum_size().x
-	var extra: float = _doll_side.size.x + _info_side.size.x - doll_least - _info_side.get_combined_minimum_size().x
+	var extra: float = columns - doll_least - _info_side.get_combined_minimum_size().x
 	if extra <= 1.0:
 		return
 	var share: float = clampf((wanted - doll_least) / extra, 0.05, 0.97)
@@ -503,7 +459,7 @@ func hints(cell: Control, data: Dictionary) -> bool:
 
 func build_info_side() -> Control:
 	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = 340
+	side.custom_minimum_size.x = CARRIED_LEAST
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", 6)
 	tab_bar.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -513,12 +469,14 @@ func build_info_side() -> Control:
 	HudStyle.keep_keys_away(tab_bar)
 	tab_bar.tab_clicked.connect(func(at: int) -> void: choose_tab(at, true))
 	side.add_child(tab_bar)
-	var toolbar := HBoxContainer.new()
+	# The tool rows wrap where the column is narrow (FIX.820), so the doll keeps its room beside them.
+	var toolbar := HFlowContainer.new()
 	side.add_child(toolbar)
 	search.placeholder_text = "Search…"
 	search.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
 	search.clear_button_enabled = true
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	search.custom_minimum_size.x = 120
 	search.text_changed.connect(func(_text: String) -> void: filter_storage())
 	toolbar.add_child(search)
 	# Option buttons as wide as their choice, not their longest: the window must fit beside the room panel.
@@ -553,7 +511,7 @@ func build_info_side() -> Control:
 		_prefs.set_value("storage", "stack", storage.stack_mode)
 		_prefs.save("user://inventory_ui.cfg"))
 	toolbar.add_child(stack_button)
-	var tools := HBoxContainer.new()
+	var tools := HFlowContainer.new()
 	side.add_child(tools)
 	container_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	container_note.clip_text = true
@@ -607,7 +565,8 @@ func build_info_side() -> Control:
 	# which closes the window (FEAT.434).
 	HudStyle.tint(cancel_button, &"warning")
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.custom_minimum_size.y = 404
+	# Shortened to its room under a group's roster at 1280x800 (WindowPlace.fit_bodies(); the review of 2026-12-03, A4).
+	HudStyle.shrinkable(split, 404)
 	split.split_offset = 96
 	split.add_theme_constant_override("separation", 10)
 	split.dragger_visibility = SplitContainer.DRAGGER_VISIBLE
@@ -669,7 +628,7 @@ func build_person_card() -> void:
 	person_card.top_level = true
 	person_card.visible = false
 	person_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	person_card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 6.0, true))
+	person_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
 	_person_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_person_column.add_theme_constant_override("separation", 1)
 	person_card.add_child(_person_column)
@@ -777,6 +736,10 @@ func tab_title(tab: Dictionary) -> String:
 	if "sable" in str(tab.name).to_lower() and str(tab.keyword) != "sable":
 		word = "Sable " + str(tab.keyword)
 	var id: String = str(tab.id)
+	if tab.source == "room":
+		# One lying here, by what a command names it: "Corpse", "Corpse 2" for "2.corpse" (FIX.819).
+		var place: String = str(tab.get("target", "")).get_slice(".", 0)
+		return word if not place.is_valid_int() else "%s %s" % [word, place]
 	if id.ends_with("|1") or tab.source == "listing":
 		return word
 	return "%s %s" % [word, id.get_slice("|", 2)]
@@ -970,9 +933,9 @@ func can_transfer(data: Dictionary, target: Dictionary, preview: bool = false) -
 		return false
 	if data.has("observed_item") and data.observed_item != current:
 		return false
-	# Ground moves are direct pickup/drop operations. Containers and equipment go via Inventory.
+	# Ground moves are direct pickups, to the carried list or onto the figure (get, then wear, wield or hold: FIX.819).
 	if data.get("role") == "ground":
-		if target.get("role") != "inventory":
+		if target.get("role") not in ["inventory", "equipment"]:
 			return false
 		var into: Dictionary = model.item_at(target)
 		if not into.is_empty() and classifier.classify(str(into.get("name", ""))).container:
@@ -1289,7 +1252,8 @@ func update_bulk_preview() -> void:
 	var from: String = tab_title(tab) if not tab.is_empty() else "this container"
 	bulk_dialog.title = "Get all %s from %s" % [word if not word.is_empty() else "…", from]
 	bulk_dialog.ok_button_text = "Get all.%s" % word if not word.is_empty() else "Get all"
-	bulk_preview.text = "get all.%s %s\nTakes every matching item in this container, including different stacks. Search filters do not limit this command." % [word, model.container_target(_bulk_tab)]
+	var command: String = SubjectVerbs.get_all_from(model.container_target(_bulk_tab), word)
+	bulk_preview.text = "%s\nTakes every matching item in this container, including different stacks. Search filters do not limit this command." % command
 
 func select_item(cell: Control) -> void:
 	# Give mode: a click on a carried thing gives it; nothing else is picked. While a gift waits for MUME nothing more is
@@ -1333,6 +1297,7 @@ func show_actions_menu() -> void:
 	var item: Dictionary = model.item_at(_menu_source)
 	if role == "ground":
 		add_quick_action("Pick up", {"role": "inventory", "index": -1})
+		add_room_container_actions()
 	elif role == "equipment":
 		add_quick_action("Remove", {"role": "inventory", "index": -1})
 		add_use_action()
@@ -1364,6 +1329,19 @@ func show_actions_menu() -> void:
 	if controller != null and controller.has_method("demo_drop"):
 		context_menu.add_item("Give to…", 2)
 	WindowPlace.menu_at(context_menu, get_viewport().get_mouse_position())
+
+## A corpse or a container lying on the ground: Look in opens its tab here, Get all takes everything out (FIX.819; the
+## room menu's Look in and Get everything, SubjectVerbs.container()).
+func add_room_container_actions() -> void:
+	if controller == null or not controller.has_method("open_ground_container"):
+		return
+	var index: int = int(_menu_source.get("index", -1))
+	if index < 0 or index >= ground_items.size() or not bool(ground_items[index].get("container", false)):
+		return
+	for pair: Array in [["Look in", false], ["Get all", true]]:
+		quick_actions.append({"label": pair[0], "room_container": pair[1]})
+		context_menu.add_item(str(pair[0]), 99 + quick_actions.size())
+		context_menu.set_item_disabled(context_menu.item_count - 1, not bool(controller.call("driving")))
 
 func add_quick_action(label: String, target: Dictionary) -> void:
 	var id: int = quick_actions.size()
@@ -1469,6 +1447,8 @@ func run_quick_action(index: int) -> void:
 		controller.call("item_action", action.verb, _menu_source)
 	elif action.get("use", false):
 		controller.call("use_item", _menu_source)
+	elif action.has("room_container"):
+		controller.call("open_ground_container", _menu_source, bool(action.room_container))
 	elif can_transfer(_menu_source, action.target):
 		transfer(_menu_source, action.target)
 	else:

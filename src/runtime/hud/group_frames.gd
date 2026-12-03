@@ -214,6 +214,8 @@ class MemberFrame extends UnitFrame:
 
 ## One member's compact frame: the name, hit points' word, and thin bars.
 class CompactFrame extends Control:
+	## The avatar's state (AvatarState), the status' first item after the name; "" while unknown.
+	var state: String = ""
 	var member_id: int = 0
 	## The member's own colour (GroupState.colour_of()), as on the minimap: an edge down the left side (place_edges()).
 	var colour := GroupState.NO_COLOUR
@@ -260,13 +262,15 @@ class CompactFrame extends Control:
 
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
-		GroupFrames.draw_name_line(self, Rect2(UnitFrame.PAD, UnitFrame.PAD, size.x - UnitFrame.PAD * 2.0, COMPACT_NAME), who, hp)
+		GroupFrames.draw_name_line(self, Rect2(UnitFrame.PAD, UnitFrame.PAD, size.x - UnitFrame.PAD * 2.0, COMPACT_NAME), who, hp, state)
 		if pinned:
 			GroupFrames.draw_pin(self)
 		GroupFrames.draw_peril(self, peril)
 
 ## One line of the list: the name and hit points' word; or, with no member, "… and N more".
 class MemberLine extends Control:
+	## The avatar's state (AvatarState), the status' first item after the name; "" while unknown.
+	var state: String = ""
 	var member_id: int = 0
 	## The member's own colour (GroupState.colour_of()), as on the minimap: an edge down the left side (place_edges()).
 	var colour := GroupState.NO_COLOUR
@@ -304,7 +308,7 @@ class MemberLine extends Control:
 			var baseline: float = (size.y + font.get_ascent(HudStyle.TINY_SIZE) - font.get_descent(HudStyle.TINY_SIZE)) * 0.5
 			draw_string(font, Vector2(row.position.x, baseline), who, HORIZONTAL_ALIGNMENT_LEFT, row.size.x, HudStyle.TINY_SIZE, HudStyle.DIM)
 			return
-		GroupFrames.draw_name_line(self, row, who, hp)
+		GroupFrames.draw_name_line(self, row, who, hp, state)
 		if pinned:
 			GroupFrames.draw_pin(self)
 		GroupFrames.draw_peril(self, peril)
@@ -312,6 +316,8 @@ class MemberLine extends Control:
 ## One member as a card across the top (HUD v1, Kind.CARD): a small portrait, the name and hit points' word over a
 ## segmented hit-point bar. Mana and moves are kept (show_pools()) but not drawn: the card shows health.
 class CardFrame extends Control:
+	## The avatar's state (AvatarState), the status' first item after the name; "" while unknown.
+	var state: String = ""
 	var member_id: int = 0
 	var colour := GroupState.NO_COLOUR
 	var pinned: bool = false
@@ -368,7 +374,7 @@ class CardFrame extends Control:
 	func _draw() -> void:
 		draw_style_box(HudStyle.panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.GROUP_ALPHA), UnitFrame.PAD), Rect2(Vector2.ZERO, size))
 		var left: float = hp.position.x
-		GroupFrames.draw_name_line(self, Rect2(left, card_top() + 2.0, size.x - left - UnitFrame.PAD, COMPACT_NAME), who, hp)
+		GroupFrames.draw_name_line(self, Rect2(left, card_top() + 2.0, size.x - left - UnitFrame.PAD, COMPACT_NAME), who, hp, state)
 		if pinned:
 			GroupFrames.draw_pin(self)
 		GroupFrames.draw_peril(self, peril)
@@ -409,7 +415,7 @@ class RosterLine extends MemberLine:
 		var row := Rect2(text_left(), 2.0, size.x - text_left() - 2.0, LINE_HEIGHT)
 		if member_id <= 0:
 			return
-		GroupFrames.draw_name_line(self, row, who, hp)
+		GroupFrames.draw_name_line(self, row, who, hp, state)
 		if pinned:
 			GroupFrames.draw_pin(self)
 		GroupFrames.draw_peril(self, peril)
@@ -587,6 +593,8 @@ var state: GroupState
 var followers: FollowersState
 ## The fight, for picking a member's figure in the room; null for none (a click then does nothing).
 var targets: TargetState
+## The avatars' states (AvatarState, FEAT.477), each member's the first status after its name; null shows none.
+var avatar: AvatarState
 ## MUME's id for the player's room from MMapper's position, 0 while unknown. The "you" member's own
 ## `mapid` comes first where MUME sent it (own_room()).
 var player_room: int = 0
@@ -664,6 +672,16 @@ func watch(group: GroupState, router: PackageRouter = null) -> void:
 			set_player_room(maxi(MumeLink.server_id(payload), 0)))
 	refresh()
 
+## Member `id`'s state for its frame (AvatarState.member()), "" without an owner.
+func avatar_state_of(id: int) -> String:
+	return avatar.member(id) if avatar != null else ""
+
+## Takes in the avatars' states: their changes (a death seen, a hold run out) refresh the frames.
+func bind_avatar(source: AvatarState) -> void:
+	avatar = source
+	source.changed.connect(refresh)
+	refresh()
+
 ## The profile's choices of who is pinned and who hidden, saved through `store`.
 func open_profile(store: ProfileStore, profile: Dictionary) -> void:
 	prefs.open(store, profile)
@@ -697,7 +715,12 @@ func on_room_changed(_id: int, _mob: Dictionary) -> void:
 		refresh()
 
 func on_room_updated(_id: int, _mob: Dictionary, changed: PackedStringArray) -> void:
-	if has_followers() and ("labels" in changed or "riding" in changed or "driving" in changed or "position" in changed):
+	if has_followers() and ("labels" in changed or RoomChars.mount_changed(changed)):
+		refresh()
+	elif avatar != null and not shown.is_empty() and ("fighting" in changed or "position" in changed
+			or RoomChars.mount_changed(changed)):
+		# A member's fight or mount that Room.Chars shows and the group's word does not (AvatarState.member_engaged(),
+		# member_mounted()).
 		refresh()
 
 func has_followers() -> bool:
@@ -787,16 +810,22 @@ static func show_pools(bars: Array, member: Dictionary, first: bool) -> void:
 		if first:
 			bar.settle()
 
-## The name on the left and hit points' word on the right, in small type: the word in the danger
-## colour at "bad" and worse.
-static func draw_name_line(on: Control, row: Rect2, who: String, hp: VitalBar) -> void:
+## The name on the left, the avatar's state after it (AvatarState, FEAT.477: the status' first item, in its colour,
+## UnitFrame.draw_state()) and hit points' word on the right, in small type: the word in the danger colour at "bad" and
+## worse.
+static func draw_name_line(on: Control, row: Rect2, who: String, hp: VitalBar, state_word: String = "") -> void:
 	var font: Font = on.get_theme_default_font()
 	var baseline: float = row.position.y + (row.size.y + font.get_ascent(HudStyle.SMALL_SIZE) - font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
 	var said: String = hp.word.to_lower() if hp.known else ""
 	var word_width: float = font.get_string_size(said, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x if not said.is_empty() else 0.0
 	var room: float = row.size.x - (word_width + 6.0 if word_width > 0.0 else 0.0)
-	on.draw_string(font, Vector2(row.position.x, baseline), UnitFrame.fitted(font, who, room), HORIZONTAL_ALIGNMENT_LEFT, room,
+	var lead: float = UnitFrame.state_lead(on, state_word)
+	var shown: String = UnitFrame.fitted(font, who, maxf(room - lead, 0.0))
+	on.draw_string(font, Vector2(row.position.x, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, room,
 		HudStyle.SMALL_SIZE, HudStyle.ink(on, &"text"))
+	if lead > 0.0:
+		var name_width: float = font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
+		UnitFrame.draw_state(on, Vector2(row.position.x + name_width + UnitFrame.STATE_GAP, baseline), state_word)
 	if not said.is_empty():
 		var colour: Color = HudStyle.ink(on, &"danger") if hp.danger or hp.dying else HudStyle.ink(on, &"text_dim")
 		on.draw_string(font, Vector2(row.position.x, baseline), said, HORIZONTAL_ALIGNMENT_RIGHT, row.size.x, HudStyle.TINY_SIZE, colour)
@@ -1184,6 +1213,7 @@ func refresh() -> void:
 		item.set("pinned", choice_of(member) == ProfileGroupFramesScript.PINNED)
 		item.set("peril", GroupState.danger_rank(member))
 		item.set("colour", state.colour_of(id))
+		item.set("state", avatar_state_of(id))
 		item.call("show_member", member, first)
 		var tint: Color = Color(HudStyle.ink(self, GONE_TOKEN).darkened(0.25), 1.0) if str(member.get("position", "")).to_lower() == "dead" else HudStyle.fade(1.0)
 		item.modulate = Color(tint, 1.0 if in_room(member) else AWAY_ALPHA)
@@ -1272,6 +1302,7 @@ func refresh_across() -> void:
 		item.set("pinned", choice_of(member) == ProfileGroupFramesScript.PINNED)
 		item.set("peril", GroupState.danger_rank(member))
 		item.set("colour", state.colour_of(id))
+		item.set("state", avatar_state_of(id))
 		item.call("show_member", member, first)
 		var tint: Color = Color(HudStyle.ink(self, GONE_TOKEN).darkened(0.25), 1.0) if str(member.get("position", "")).to_lower() == "dead" else HudStyle.fade(1.0)
 		item.modulate = Color(tint, 1.0 if in_room(member) else AWAY_ALPHA)
@@ -1344,7 +1375,7 @@ func place_notes() -> void:
 			note = HudStyle.text("", HudStyle.TINY_SIZE, &"warning")
 			note.name = "Went%d" % id
 			note.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			note.add_theme_stylebox_override("normal", HudStyle.soft_panel(HudStyle.DENSE, 4, 3.0, 0.0))
+			note.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
 			add_child(note)
 			notes[id] = note
 		note.text = words
@@ -1405,7 +1436,7 @@ func place_tags() -> void:
 			tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			tag.add_theme_constant_override("line_spacing", -2)
-			tag.add_theme_stylebox_override("normal", HudStyle.soft_panel(HudStyle.DENSE, 4, 3.0, 0.0))
+			tag.add_theme_stylebox_override("normal", HudStyle.soft_panel(&"surface_dense", 4, 3.0, 0.0))
 			tag.z_index = 1
 			add_child(tag)
 			tags[id] = tag

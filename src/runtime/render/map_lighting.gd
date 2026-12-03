@@ -328,7 +328,7 @@ var dome := SkyDome.new()
 var flash: float = 0.0
 var flashes: String = "on"
 ## How strong the misty places' ground sheets are drawn (MazeMist's place mist, TODO Y.11): "on", "faint" or "off", a
-## player's choice in Game > Ground mist, kept in map-loader.json. Only the places' mist: the maze's stays as it is.
+## player's choice in Game > Ground mist, kept in the user settings (settings()). Only the places' mist: the maze's stays as it is.
 var ground_mist: String = "on"
 const GROUND_MIST: Dictionary = {"on": 1.0, "faint": 0.5, "off": 0.0}
 var _second_flash: float = -1.0
@@ -664,19 +664,19 @@ func outside_sun(open_now: Dictionary, wanted: Dictionary) -> float:
 		return float(open_now["sun"])
 	return float(wanted["sun"])
 
-## How much the light the character carries matters, from MUME's own light symbol: a carried
-## light is exactly that, darkness means there is none, and the moon or the sun make one
-## unnecessary. Before MUME has said, the usual case -- the logs show `!` two times in three
-## at night outdoors.
+## How lit the character's room is by a light, from MUME's prompt light symbol alone (the user, 2026-12-03: "The symbol in
+## the promot is the truth. If someone in the room has light - it shows this ... a sneaking enemy eith lught source will
+## light your room"; MUME help PROMPT, https://mume.org/help/prompt: `*` sunlight, `!` artificial light, `)` moonlight,
+## `o` darkness). Whose light it is (ours, a friend's, an enemy's) and what our figure carries (CarriedLight) play no
+## part. Before MUME has given a symbol (offline, the demo), lit, as the trial's lantern (FEAT.373) always was.
 ##
 ## `*` is sunlight in today's help, but the old logs show it at night too, in places that are
 ## lit of themselves; after dark it is taken as a lit place, with a light of its own nearby.
 func lantern_need() -> float:
-	# The trial's lantern (FEAT.373) is always lit; only the full day makes it needless.
-	if GraphicsSettings.trial_lantern():
-		return 0.0 if weather != null and weather.light == "sun" and float(hours["daylight"]) > 0.5 else 1.0
-	if weather == null: return 1.0
-	match weather.light:
+	var symbol: String = weather.light if weather != null else ""
+	if symbol.is_empty():
+		return 1.0      # no symbol yet: lit, as the trial's lantern always was (FEAT.373)
+	match symbol:
 		"artificial": return 1.0
 		"dark": return 0.0
 		"moon": return 0.25
@@ -1149,6 +1149,19 @@ func strike_at(point: Vector3, strength: float = 1.0) -> bool:
 		return false
 	bolt_called.emit(point, clampf(strength, 0.0, 1.0) * flash_scale())
 	return true
+
+## The sky's section of the user settings (Settings, section "sky"): how lightning flashes, how strong the ground mist is.
+func settings() -> Dictionary:
+	return {"flashes": flashes, "ground_mist": ground_mist}
+
+## Takes the section back, without saying so (settings_changed would save what was just read). Anything but the modes
+## known is taken as the default, so a hand-edited file cannot leave the Sky menu with nothing ticked.
+func restore_settings(kept: Dictionary) -> void:
+	var mode := str(kept.get("flashes", "on"))
+	flashes = mode if mode in ["on", "soft", "off"] else "on"
+	# Game > Ground mist (TODO Y.11): on unless the file says faint or off.
+	var mist := str(kept.get("ground_mist", "on"))
+	ground_mist = mist if GROUND_MIST.has(mist) else "on"
 
 func flash_scale() -> float:
 	return {"on": 1.0, "soft": 0.45, "off": 0.0}.get(flashes, 1.0)

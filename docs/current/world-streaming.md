@@ -260,7 +260,7 @@ discovery costs one instance write.
   cells (`GroundDiscovery.rooms_changed()`). These rebuild level 0 whole (`WHOLE`): a changed terrain or region
   colour, another stack of layers, or more than 2,000 rooms. In that case the relayout's own thread makes the new
   table (`Options.ground_prep`).
-- `GroundModel.Meter` counts level-0 main-thread work a frame. `tools/perf_probe.gd` prints it (`finish_level0_*`,
+- `GroundModel.FrameMeter` counts level-0 main-thread work a frame. `tools/perf_probe.gd` prints it (`finish_level0_*`,
   `level0_batches`, `base_jobs`).
 
 How the land itself is drawn belongs to `ground-and-ways.md`.

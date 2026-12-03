@@ -23,9 +23,9 @@ var proposed := CheckButton.new()
 var figures := ItemList.new()
 var other := OptionButton.new()
 ## "Acting: A" over the list, and the Fight grid's column heads, "A → B" and "B → A", named as the figures are.
-var acting := HudStyle.label("Acting:", HudStyle.BODY_SIZE, HudStyle.DIM)
-var forward_head := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
-var back_head := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var acting := HudStyle.label("Acting:", HudStyle.BODY_SIZE, &"text_dim")
+var forward_head := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
+var back_head := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var readout := RichTextLabel.new()
 var socials := OptionButton.new()
 var social_other := CheckBox.new()
@@ -46,7 +46,7 @@ var figure_ids: Array[int] = []
 func _init() -> void:
 	name = "DemoPanel"
 	custom_minimum_size.x = WIDTH
-	add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 8.0, true))
+	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, true))
 
 func build(owner_studio: DemoStudio) -> void:
 	studio = owner_studio
@@ -57,9 +57,9 @@ func build(owner_studio: DemoStudio) -> void:
 	column.custom_minimum_size.x = WIDTH - 28
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(column)
-	column.add_child(HudStyle.label("Demo studio", HudStyle.TITLE_SIZE, HudStyle.TITLE))
+	column.add_child(HudStyle.label("Demo studio", HudStyle.TITLE_SIZE, &"title"))
 
-	column.add_child(HudStyle.label("Put in the room", HudStyle.BODY_SIZE, HudStyle.DIM))
+	column.add_child(HudStyle.label("Put in the room", HudStyle.BODY_SIZE, &"text_dim"))
 	for entry: String in GROUPS:
 		group.add_item(entry)
 	group.item_selected.connect(func(_index: int) -> void: refresh_found())
@@ -93,7 +93,7 @@ func build(owner_studio: DemoStudio) -> void:
 	column.add_child(figures)
 	var other_row := HBoxContainer.new()
 	column.add_child(other_row)
-	other_row.add_child(HudStyle.label("Against:", HudStyle.SMALL_SIZE, HudStyle.DIM))
+	other_row.add_child(HudStyle.label("Against:", HudStyle.SMALL_SIZE, &"text_dim"))
 	other.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	other.item_selected.connect(func(_index: int) -> void: refresh_readout())
 	other_row.add_child(other)
@@ -107,7 +107,7 @@ func build(owner_studio: DemoStudio) -> void:
 	for button: Array in DemoActions.BUTTONS:
 		var section: String = str(button[0])
 		if not sections.has(section):
-			column.add_child(HudStyle.label(section, HudStyle.BODY_SIZE, HudStyle.DIM))
+			column.add_child(HudStyle.label(section, HudStyle.BODY_SIZE, &"text_dim"))
 			if section == "Fight":
 				column.add_child(fight_grid())
 				column.add_child(own_row)
@@ -119,7 +119,7 @@ func build(owner_studio: DemoStudio) -> void:
 		var section_grid: GridContainer = sections[section]
 		add_button(section_grid, str(button[1]), func() -> void: studio.perform(action))
 
-	column.add_child(HudStyle.label("Weapon (Room.Chars' weapon)", HudStyle.BODY_SIZE, HudStyle.DIM))
+	column.add_child(HudStyle.label("Weapon (Room.Chars' weapon)", HudStyle.BODY_SIZE, &"text_dim"))
 	var weapon_row := HBoxContainer.new()
 	column.add_child(weapon_row)
 	for entry: String in DemoActions.weapon_names():
@@ -129,7 +129,7 @@ func build(owner_studio: DemoStudio) -> void:
 	add_button(weapon_row, "Wield", func() -> void: studio.perform_wield(weapons.get_item_text(weapons.selected)))
 	add_button(weapon_row, "Unarm", func() -> void: studio.perform("unarm"))
 
-	column.add_child(HudStyle.label("Socials", HudStyle.BODY_SIZE, HudStyle.DIM))
+	column.add_child(HudStyle.label("Socials", HudStyle.BODY_SIZE, &"text_dim"))
 	for entry: Dictionary in studio.social_table():
 		socials.add_item(str(entry.get("name", "")))
 	column.add_child(socials)
@@ -140,7 +140,7 @@ func build(owner_studio: DemoStudio) -> void:
 	add_button(social_row, "Do", func() -> void:
 		studio.perform_social(socials.get_item_text(socials.selected), social_other.button_pressed))
 
-	column.add_child(HudStyle.label("Clips and poses (direct, no MUME message)", HudStyle.BODY_SIZE, HudStyle.DIM))
+	column.add_child(HudStyle.label("Clips and poses (direct, no MUME message)", HudStyle.BODY_SIZE, &"text_dim"))
 	var clip_row := HBoxContainer.new()
 	column.add_child(clip_row)
 	refresh_clips()

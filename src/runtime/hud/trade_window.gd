@@ -2,26 +2,33 @@ extends PanelContainer
 
 # What the shop, guild, inn and trophies windows share (docs/current/session-and-protocol.md, "The protocol"):
 # the window frame (HudStyle.window_head(): a title and the "×"), small HudStyle text, and at the bottom
-# the keeper's last words and a status line for the request this window made, with Cancel while
-# MMapper runs it. The status line is an ActionReceipt (FEAT.433), and a window may stand a receipt of its own beside an
-# action (add_receipt(): the shop's Buy and Sell ticked, the inn's foot): a request's pending, done, quote, partial or
-# refused state goes to its action's receipt, else to the status line; every asking button waits while one is pending. A window asks through ask(), which is TradeState.request(); it never sends a
+# the keeper's last words, then the window's foot (HudStyle.window_foot(), docs/current/ui-style.md 8.1): the status
+# line for the request this window made at its left; at its right Cancel while MMapper runs it, then the window's
+# buttons, the primary rightmost (add_footer()). Each window names its size class (WindowPlace.fit(), guide 8.2). The
+# status line is an ActionReceipt (FEAT.433), and a window may stand a receipt of its own beside an action
+# (add_receipt(): the shop's Buy and Sell, the inn's foot): a request's pending, done, quote, partial or refused state
+# goes to its action's receipt, else to the status line; every asking button waits while one is pending. A window asks
+# through ask(), which is TradeState.request(); it never sends a
 # MUME command itself, never runs steps and never answers a pager -- MMapper does. Nothing here
 # takes the keyboard (HudStyle.keep_keys_away) except the search fields, which must be typed in.
 #
-# The buttons that ask for something are hidden while MMapper does not say `trade` in its session
-# state, and one whose action MMapper refused as "unsupported" stays disabled (TradeState.offers()).
+# The buttons that ask for something stay in their place, disabled with the reason as their tooltip, while MMapper does
+# not say `trade` in its session state (guide 7.2 c: the window keeps its shape; the status line says why), and one whose
+# action MMapper refused as "unsupported" stays disabled (TradeState.offers()).
+#
+# A window is dressed whenever it shows (on_shown(), from NOTIFICATION_VISIBILITY_CHANGED), not only by its open
+# function: its head, its foot and its list's empty-state line are there in every state, however it was shown.
 
 signal closed
 
 var state: TradeState = null
-var title := HudStyle.label("", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("", HudStyle.WINDOW_SIZE, &"title")
 ## Made here, as every subclass shows it; a Button.new() in its place, replaced in _init(), was never freed.
 var close_button := Button.new()
 var column := VBoxContainer.new()
 ## The keeper's last words (the tell) or refusal, at the reading size (FIX.456: they are where the keeper's whole reply
 ## goes, FIX.363), and the status of this window's request.
-var words := HudStyle.label("", HudStyle.BODY_SIZE, HudStyle.TEXT)
+var words := HudStyle.label("", HudStyle.BODY_SIZE, &"text")
 var status := ActionReceipt.new(HudStyle.TINY_SIZE)
 ## The receipts beside actions, by action (add_receipt()); an action not here reports on the status line.
 var receipts: Dictionary[String, ActionReceipt] = {}
@@ -36,34 +43,46 @@ var words_reserved: bool = false
 ## The ids of the requests this window made.
 var mine: Dictionary = {}
 var _asking: bool = false
-var _footer := HBoxContainer.new()
+## The window's foot (add_footer()): the status line at the left, Cancel and the window's buttons at the right.
+var foot: HBoxContainer = null
 
 func _init() -> void:
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	close_button.name = "CloseButton"
 	head_row = HudStyle.window_head(title, func() -> void: closed.emit(), [], close_button)
 	column.add_child(head_row)
 
-## Adds the keeper's words and the status line under what the window put in `column`.
-func add_footer() -> void:
+## Adds the keeper's words and the window's foot under what the window put in `column`: the status line at the foot's
+## left, then `left` (a receipt or a field of the window's own), then Cancel and `buttons` right-aligned, the primary
+## last (HudStyle.window_foot(), guide 5.4 and 8.1). The one foot of every trade window.
+func add_footer(buttons: Array[Button] = [], left: Array[Control] = []) -> HBoxContainer:
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.custom_minimum_size = Vector2(480, ThemeDB.fallback_font.get_height(HudStyle.BODY_SIZE) * 2.0 if words_reserved else 0.0)
+	words.custom_minimum_size.y = ThemeDB.fallback_font.get_height(HudStyle.BODY_SIZE) * 2.0 if words_reserved else 0.0
 	words.visible = words_reserved
 	column.add_child(words)
-	_footer.add_theme_constant_override("separation", 8)
-	column.add_child(_footer)
+	foot = HudStyle.window_foot(buttons)
+	column.add_child(foot)
 	status.name = "Status"
 	status.settled.connect(update_buttons)
-	_footer.add_child(status)
 	cancel_button.name = "CancelButton"
 	cancel_button.visible = false
 	cancel_button.pressed.connect(func() -> void:
 		if state != null and not state.current.is_empty() and mine.has(state.current):
 			state.cancel(state.current))
-	_footer.add_child(cancel_button)
+	var parts: Array[Control] = [status]
+	parts.append_array(left)
+	var at: int = 0
+	for part: Control in parts:
+		foot.add_child(part)
+		foot.move_child(part, at)
+		at += 1
+	# Cancel is a dismiss: right of the gap, left of the window's buttons (guide 5.4), never apart at the left.
+	foot.add_child(cancel_button)
+	foot.move_child(cancel_button, foot.get_node("Gap").get_index() + 1)
+	return foot
 
 func bind(trade_state: TradeState) -> void:
 	state = trade_state
@@ -75,10 +94,24 @@ func bind(trade_state: TradeState) -> void:
 func update_buttons() -> void:
 	pass
 
-## Shows `button` while MMapper trades, enabled when `ok`, MMapper runs `action` and no request of this window is pending.
+## Why an asking control is off while MMapper does not trade (its tooltip, guide 7.2 c).
+const NO_TRADE: String = "MMapper does not trade yet"
+
+## Keeps `button` in its place, enabled when `ok`, MMapper runs `action` and no request of this window is pending; off
+## with the reason as its tooltip while MMapper does not trade.
 func enable(button: Button, action: String, ok: bool = true) -> void:
-	button.visible = state == null or state.supported
 	button.disabled = not ok or state == null or not state.offers(action) or pending()
+	button.tooltip_text = NO_TRADE if state != null and not state.supported else ""
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
+		on_shown()
+
+## Dresses the window each time it shows (a window shown without its open function too): the status line says why
+## nothing can be asked, the buttons follow the state. A window with a list rebuilds it here.
+func on_shown() -> void:
+	say_support()
+	update_buttons()
 
 ## A receipt beside the action `actions` name (FEAT.433): their requests report there, not on the status line.
 func add_receipt(actions: PackedStringArray, size: int = HudStyle.TINY_SIZE) -> ActionReceipt:

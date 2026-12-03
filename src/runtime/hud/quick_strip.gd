@@ -29,7 +29,7 @@ extends Control
 # - With nothing to do at all (standing, the pools full) the strip is not there. It is hidden under the large map.
 #
 # On as shipped (the user, 2026-10-02, on seeing it: "On by default"): View › Quick actions
-# (Hud.set_quick_actions_shown(), kept in map-loader.json) switches it off and on.
+# (Hud.set_quick_actions_shown(), kept in the user settings) switches it off and on.
 # While it is on, its place is kept under the minimap whether it shows or not: the side panels and the opened-up
 # bottom window start under it (Hud.under_map()), so nothing jumps when an action appears.
 

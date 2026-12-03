@@ -472,7 +472,7 @@ func the_layout() -> void:
 	check(not hud.target.escape.visible and hud.target.escape.text.is_empty()
 		and KeyHints.hint_of(hud.target.flee) == TargetBar.ESCAPE_TEXT % "Space",
 		"nothing stands over Flee, so nothing is under the orders: Flee's hint says the words, '%s'" % KeyHints.hint_of(hud.target.flee))
-	check(not orders.intersects(hud.corner.get_global_rect()) and not orders.intersects(hud.left_row.get_global_rect()),
+	check(not orders.intersects(hud.status_corner.words_rect()) and not orders.intersects(hud.left_row.get_global_rect()),
 		"clear of the band's corners")
 	var before: float = bar.position.y - hud.bars.size.y
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "position": "standing"})

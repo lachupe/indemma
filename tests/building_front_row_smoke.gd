@@ -19,4 +19,9 @@ func run() -> void:
 	mine.sort()
 	listed.sort()
 	check(mine == listed, "BuildingFront.ROW_KEYS %s is the registry's game_reads %s" % [mine, listed])
+	# FIX.797 slice 2: a way's piece stands as tall as the bake drew it near (the row's `tall`), not its catalogue height; a picked
+	# model's row (`model`) keeps its own height key
+	var shown: Dictionary = BuildingFront.shown_of({}, {"width": 10.5, "depth": 8.2, "tall": 8.1})
+	check(is_equal_approx(float(shown.get(PortalIcon.ENTRANCE_TALL, 0.0)), 8.1), "the row's tall reaches the way's piece: %s" % [shown])
+	check(not BuildingFront.shown_of({}, {"width": 10.5, "depth": 8.2}).has(PortalIcon.ENTRANCE_TALL), "no tall, the piece's own")
 	end_test(1 if failed else 0)

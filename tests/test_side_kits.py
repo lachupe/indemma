@@ -17,6 +17,7 @@ from bake import coarse_bodies as cb
 from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_pieces as sp
+from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -250,6 +251,39 @@ class UnderRock(unittest.TestCase):
         finally:
             sk.use({"edges": []})
 
+
+
+class RockBehind(unittest.TestCase):
+    """FIX.816 (the user, 2026-12-03: "hewn-35 seems to have double walls"): under the rock a wall with nobody across is its room's one block;
+    its outer face lays no module, since nothing but rock looks at it. Under the sky the outer face stays (the land looks at it)."""
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def lay(self, underground):
+        rooms, edges = house_map()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        world["underground"] = frozenset(underground)
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        return sp.run(world, edges, doc, ground_of(lambda X, Y: np.full(X.shape, 10.0)))
+
+    def faces_laid(self, result, key):
+        yaws = {round(p.yaw % (2 * math.pi), 2) for p in result["pieces"][key] if p.role == "kit_wall"}
+        return len(yaws)
+
+    def test_under_the_rock_a_lone_wall_is_one_face(self):
+        for key in ("h:north|", "h:east|", "h:south|"):
+            self.assertEqual(self.faces_laid(self.lay({"h"}), key), 1, key)
+
+    def test_under_the_sky_a_lone_wall_keeps_its_outer_face(self):
+        self.assertEqual(self.faces_laid(self.lay(()), "h:north|"), 2)
+
+    def test_two_rooms_wall_under_the_rock_keeps_both_faces(self):
+        self.assertEqual(self.faces_laid(self.lay({"h", "f"}), "f:east|h:west"), 2)
 
 class NoFallbackKit(unittest.TestCase):
     """T2 (FIX.793 S2b): a worked face's file is its kit's, its look's or a stated dungeon's; one with none stops the bake (no dungeon kit by
@@ -616,15 +650,10 @@ class Ways(unittest.TestCase):
         self.assertTrue(all(hi <= g.L / 2.0 - 1.0 or lo >= g.L / 2.0 + 1.0 for lo, hi in spans))    # the middle stays open
         self.assertEqual(result["entrances"][self.KEY][3], "")
 
-    def test_a_secret_runs_whole_only_under_a_leaf_of_the_wall(self):
-        for leaf in ("slab", "furniture", "cloth"):
-            composed, result = self.flat(way_map(secret=True, leaf=leaf))
-            ps = result["pieces"][self.KEY]
-            self.assertFalse([p for p in ps if p.role in ("kit_door", "kit_mouth")], leaf)       # D4: a piece of the wall, flush with it
-            self.assertEqual(len([p for p in ps if p.role == "kit_wall"]), 8, leaf)
-            self.assertNotIn(self.KEY, result["entrances"], leaf)
-        # FIX.512 (the user, 2026-11-14: "there is both wall and door"): any door leaf hangs in the kit's doorway, secret or not
-        for leaf in ("kit", "plank", "portcullis", "boulder"):
+    def test_a_secret_keeps_its_doorway_whatever_its_leaf(self):
+        # FIX.793 S3 (the user, 2026-12-02: "The cover of the secret should go away as soon as its discovered"): the bake lays no wall over a
+        # way; a secret's doorway stands like any door's, its row too, and the game draws the cover in it until found (WayObject, FIX.794)
+        for leaf in ("slab", "furniture", "cloth", "kit", "plank", "portcullis", "boulder"):
             composed, result = self.flat(way_map(secret=True, leaf=leaf))
             ps = result["pieces"][self.KEY]
             self.assertEqual(len([p for p in ps if p.role == "kit_door"]), 1, leaf)
@@ -700,11 +729,10 @@ class Ways(unittest.TestCase):
         self.assertEqual(sk.clear_of(own), [1.44, 2.75])
         self.assertEqual(sk.clear_of({"doorway": {"piece": "gate_rock", "kit": ""}}), [2.0 * sk.ROCK_CLEAR[0], sk.ROCK_CLEAR[1]])
 
-    def test_a_kit_ways_secret_lays_no_frame_and_an_open_way_hangs_nothing(self):
-        composed, _ = self.flat(way_map(secret=True, leaf="slab"))
+    def test_a_kit_ways_secret_keeps_its_doorway_and_an_open_way_hangs_nothing(self):
+        composed, _ = self.flat(way_map(secret=True, leaf="slab"))      # FIX.793 S3: a slab is a leaf like any, in the kit's doorway
         ent = composed["sides"][self.KEY]["entrance"]
-        self.assertEqual((ent["frame"], ent["leaf_size"]), ("none", []))
-        self.assertIn(ent["found_leaf"], ("rock", "stonedoor", "boulder", "branches"))
+        self.assertEqual(ent["frame"], "kit_doorway")
         composed, _ = self.flat(way_map(secret=True))           # FIX.512: a secret's door leaf in its doorway, no slab once found by default
         ent = composed["sides"][self.KEY]["entrance"]
         self.assertEqual(ent["frame"], "kit_doorway")

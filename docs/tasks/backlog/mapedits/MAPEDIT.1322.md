@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1322"
 kind: "mapedit"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,9 +9,9 @@ owner: "unassigned"
 request_id: "971eef0a15f1ffbfc7636a631d7922e6"
 requested_at: "2026-12-01T20:32:07Z"
 landed: "9035bd75911a 2026-12-03"
-stage: "shots"
+stage: "fixing"
 branch: "fix/mapedit-1322-north"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "verification 2026-12-03: failed, see the record"
 ---
 
 # MAPEDIT.1322 — there is no exit north
@@ -167,3 +167,15 @@ carry no mark for it and the old rectangle held those stretches too.
 
 Not verified: the look. Nothing was baked or captured (workers do not bake; a capture was running). The dry run lays 17 hedgerow pieces
 along the whole line, T0 0.
+
+## Verification 2026-12-03: failed
+
+The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
+
+> No: the north side of 116659 has only a low, gappy line of scrub bushes; at eye height (116659-side-north) the sandy lane still runs on north between the ruin walls and beside the cliff, so the exit still reads open, the same complaint as before.
+
+Pictures:
+- <storage>/ticket-shots/q1/MAPEDIT.1322/116659-play-north.png
+- <storage>/ticket-shots/q1/MAPEDIT.1322/116659-side-north.png
+- <storage>/ticket-shots/q1/MAPEDIT.1322/116659-overview.png
+- <storage>/ticket-shots/q1/MAPEDIT.1322/116659-close.png
