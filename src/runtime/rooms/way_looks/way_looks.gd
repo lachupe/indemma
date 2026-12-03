@@ -1,0 +1,697 @@
+class_name WayLooks
+extends RefCounted
+## WayObject's leaf-look library (FIX.794 slice 2d; Caves, 2026-12-02: "ONE drawer may have many looks ... no look is lost"). The old
+## drawers' look builders (RoomDoors' leaves, DoorLeafDispatch's model leaves, BarrierOpening's rock screen; GrowthDoorway, BurrowDoor and
+## InlayDoor in WayGrowthLook, WayBurrowLook, WayInlayLook beside this file) brought back inside the one drawer: only way_object.gd calls
+## this folder (facts.json way.side_drawn forbids any other caller). It decides nothing: the look is picked by the row's leaf.kind (the
+## door record's own word, DoorLook) and material, sized by the row's leaf.size; the state (cover, leaf, nothing) is WayObject's.
+## The looks read ONLY the row (FIX.794 slice 2f): its leaf carries what each needs (WaySides.leaf_details(): `model` a kit leaf's file,
+## size and pair; `furniture` the piece; `slab` the wall's kit and family; `cloth` the make; `growth` the style; `pictured` an inlay's
+## picture), never a door record (the room build reads those; facts.json way.side_drawn forbids a drawer the read).
+##
+## Every look is laid out in the side's frame `turn` inside `holder` (the WayObject's leaf or cover node): origin on the side's line at the
+## window's middle, on the floor, +Z out of the room, +X across (WayObject.window_transform()), as the old drawers laid them out. Seeded
+## by the edge (MapRoomView.edge_key()), so both rooms' copies are the same.
+
+## The names of a look's moving pieces (one leaf, or a pair's second half).
+const PIECE: String = "LeafPiece"
+const PIECE_B: String = "LeafPieceB"
+## How much wider than its leaf the gap a plank leaf is given stands (it was a box door's gap less 0.06).
+const BOX_REBATE: float = 0.06
+## The leaves of a secret that are a piece of the wall itself: a cover over them would hide nothing (the old FaceCover.WALL_LEAVES).
+const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rockdoor"]
+## The leaves WayObject draws itself (a field's and a palisade's gate): no look here.
+const OWN_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
+## How deep a plug boulder stands where no cave shell carves its arch (hang_clump_leaf()).
+const PLUG_DEPTH: float = 0.8
+
+## A leaf that is a slab of the wall (hang_slab_leaf()): the depths of its two faces from the side and the rest transform and half width
+## it hangs by (the old DoorSlab).
+class Slab extends MeshInstance3D:
+	## Its room face's depth from the side, and its far face's (what a bookcase on it stands against).
+	var near: float = 0.0
+	var far: float = 0.0
+	## The slab's mesh-to-leaf offset when it lies shut.
+	var rest: Transform3D = Transform3D.IDENTITY
+	## Half its width: where the hinge stands.
+	var half: float = 0.0
+
+## Builds the look of leaf `kind` (the row's leaf.kind, or a found secret's found leaf) in `holder`, which stands in the tree under its
+## WayObject (the ground is read through it): `size` the row's leaf.size, `material` its material, `family` the kit family the side's wall
+## is built of ("" for none), `secret` a secret's leaf (greyed, or the barrier's screen while not found). True where it drew; false where
+## the look's pack is not installed here or WayObject draws the kind itself (OWN_LEAVES): the caller draws its plain leaf.
+static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary, kind: String, material: String, size: Vector2,
+		family: String, secret: bool, catalogue: MapCatalogue = null) -> bool:
+	var turn := Transform3D.IDENTITY
+	var entry: Dictionary = view.door_entries[side] if side < view.door_entries.size() else {}
+	# The model a statuary door carries over its slab (data/door_models.json), and the name it is told by (the row's leaf.carved).
+	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
+	match kind:
+		"plank":
+			build_box_doorway(view, holder, turn, secret, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y)
+		"pair", "kit", "timber_gate", "iron_gate", "portcullis":
+			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
+				kind, material)
+		"slab":
+			# The wall it is cut from: the row's leaf.slab (its face's kit and family), else the side's own.
+			var wall: Dictionary = leaf.get("slab", {}) as Dictionary if leaf.get("slab") is Dictionary else {}
+			var slab: Slab = hang_slab_leaf(view, holder, turn, side, str(wall.get("family", family)), size, str(wall.get("kit", "")))
+			# The statuary door and the like: the baked model over the slab; else a secret from one side shows its door on the one face.
+			if not dress_model(slab, str(carved.get("named", "")), str(carved.get("file", "")), entry) and int(entry.get("shown_face", 0)) != 0:
+				dress_one_sided(view, slab, int(entry["shown_face"]))
+		"furniture":
+			var model: String = str(carved.get("file", ""))
+			if not model.is_empty() and ResourceLoader.exists(model):
+				var carried: Slab = hang_slab_leaf(view, holder, turn, side, family, size)
+				carried.set_meta("made", "furniture")
+				dress_model(carried, str(carved.get("named", "")), model, entry)
+			else:
+				hang_furniture_leaf(view, holder, turn, side, family, size, leaf.get("furniture", {}) as Dictionary if leaf.get("furniture") is Dictionary else {})
+		"cloth":
+			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")))
+		"thicket":
+			if not NatureKit.available():
+				return false
+			WayGrowthLook.build(view, holder, turn, side, size.x, size.y, secret, WayGrowthLook.look_of(leaf))
+		"branches":
+			if not NatureKit.available():
+				return false
+			WayGrowthLook.hang_branch_leaves(view, holder, turn, side, size.y / WayGrowthLook.BRANCH_HEIGHT, size.x)
+		"plug":
+			# A vast place's boulder door: the cave shell's rubble in the arch its rock carves, else a boulder of the banks filling the gap.
+			var shell: CaveShellFile = CaveShellFile.of(catalogue) if catalogue != null else null
+			if not NatureKit.available():
+				return false
+			if shell != null and not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():
+				return WayRubbleLook.hang(view, holder, turn, side, shell.door_clear(view.id, Grid.SIDES[side]),
+					Color.html(shell.rock_of[view.id]), CaveSecretFaces.face_of(view, side, catalogue))
+			WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
+		"boulder", "heap":
+			if not NatureKit.available():
+				return false
+			hang_boulder_leaf(view, holder, turn, side, size, kind == "heap")
+		"burrow":
+			if not NatureKit.available():
+				return false
+			WayBurrowLook.build(view, holder, turn, side, size)
+		"inlay", "rockdoor":
+			WayInlayLook.build(view, holder, turn, side, float(leaf.get("scale", 1.0)), kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)))
+		_:
+			return false
+	return holder.get_child_count() > 0
+
+## The cover of a secret's leaf while it is not found, by the row's leaf.cover word: a screen of the barrier's rocks ("rocks"), hung
+## with lichen ("curtain") (hang_rock_screen()). False for any other word: the caller draws the leaf as a secret's (build(), `secret`).
+static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) -> bool:
+	if not word in ["rocks", "curtain"] or not NatureKit.available():
+		return false
+	hang_rock_screen(view, holder, Transform3D.IDENTITY, side, word)
+	return holder.get_child_count() > 0
+
+## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
+const STONY: Array[String] = ["stone", "marble", "granite"]
+
+## A model leaf (the old DoorLeafDispatch.hang_model()): the kit's own (the row's leaf.model: file, size, pair), the timber look's gate
+## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size). False where the model is not installed.
+static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
+		material: String) -> bool:
+	var kit: String = str(model.get("kit", ""))
+	var native: Vector3 = CaveKit.clear_of("gate", kit)
+	var clear := Vector3(size.x * 0.5, size.y, native.z)
+	var stony: bool = material in STONY
+	var own: WallKitRule.Leaf = null
+	var mesh: Mesh = null
+	match leaf:
+		"iron_gate", "portcullis":
+			own = WayLid.bars_leaf()
+			if own != null:
+				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
+		"timber_gate":
+			own = WallKitRule.leaf_from(WallKitRule.TIMBER_GATE_LEAF)
+			if own != null and ResourceLoader.exists(own.path):
+				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
+		_:
+			# A secret's leaf is the kit's own plain one (no name's), else the leaf the row names.
+			own = WallKitRule.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
+			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
+	if own != null and mesh != null:
+		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh)
+		return true
+	if leaf == "kit" and CaveKit.door_leaf() != null:
+		# the dungeon kit's plain leaf, in the grey of stone for a stone door
+		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
+		return true
+	return false
+
+## The leaf a row's leaf.model names ({kit, file, size [w, h, d], pair}), null for none.
+static func leaf_of_row(model: Dictionary) -> WallKitRule.Leaf:
+	var size: Variant = model.get("size")
+	if str(model.get("file", "")).is_empty() or not size is Array or (size as Array).size() != 3:
+		return null
+	var own := WallKitRule.Leaf.new()
+	own.path = str(model["file"])
+	own.size = Vector3(float((size as Array)[0]), float((size as Array)[1]), float((size as Array)[2]))
+	own.pair = bool(model.get("pair", false))
+	return own if own.size.x > 0.0 and own.size.y > 0.0 and own.size.z > 0.0 else null
+
+## The rocks a door of rock is (hang_boulder_leaf()): the bank's broad boulders, those of them present.
+const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
+## How far a boulder rolls aside (hang_boulder_leaf()): a third of a quarter turn about a pivot in the bank.
+const BOULDER_ROLL: float = PI / 6.0
+## How far beyond the jamb the pivot a boulder rolls about stands, in the boulder's widths.
+const BOULDER_PIVOT: float = 1.0
+## How much of a boulder stands in the ground, of its height.
+const BOULDER_SINK: float = 0.14
+## How much wider than its leaf (the row's leaf.size) a door's boulder is, its ends in the bank either side (it was 3.0 over a gap
+## of 2.6), and how deep.
+const BOULDER_LAP: float = 1.15
+const BOULDER_DEPTH: float = 2.2
+
+## A door of rock (the record's leaf for "rock"): one of the bank's boulders at the bank's own
+## scale, kept near its own shape and filling the gap, set into the ground where it stands. Opened it rolls aside: it
+## turns about an upright axis BOULDER_PIVOT of its widths beyond the +X jamb, in the bank, so that a turn of
+## BOULDER_ROLL carries it out of the gap in an arc, into the room, or swung away into the room across. A stone stretched
+## to the gap and turned a quarter on its corner, as a timber leaf is, read as a door-shaped rock. Seeded by the edge.
+##
+## `heap` (the record's leaf "heap"): the door is several loose rocks, a rockfall across the way ("looserocks" between The Redhorn
+## Pass 15257 and Mountain Trail 15279; the user, 2026-10-05, wanted "a heap of loose fallen rocks closing the trail",
+## where one boulder stood): HEAP_STONES smaller stones of the bank lie against the boulder's two faces and on its
+## flanks, parts of the leaf, so that they roll aside with it and leave the way clear.
+static func hang_boulder_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, size: Vector2, heap: bool = false) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.edge_key(side) + ":leaf").hash()
+	var pool: Array[String] = NatureKit.present(DOOR_BOULDERS)
+	if pool.is_empty():
+		pool = NatureKit.present(NatureKit.BANK_ROCKS)
+	if pool.is_empty():
+		return
+	var piece: String = pool[rng.randi() % pool.size()]
+	var mesh: Mesh = NatureKit.mesh(piece)
+	if mesh == null:
+		return
+	var bounds: AABB = mesh.get_aabb()
+	# As wide as the leaf (the row's leaf.size) and BOULDER_LAP more, its ends in the bank either side; as tall as the leaf.
+	var across: float = size.x * BOULDER_LAP
+	var wide: float = across / maxf(bounds.size.x, 0.01)
+	# As tall as a man or more, as the bank's big stones stand, and about as deep as it is tall, near its own shape.
+	var stretch := Vector3(wide, clampf(size.y / maxf(bounds.size.y, 0.01), wide * 0.8, wide * 1.15),
+		clampf(BOULDER_DEPTH / maxf(bounds.size.z, 0.01), wide * 0.75, wide * 1.1))
+	var tall: float = bounds.size.y * stretch.y
+	var leaf := MeshInstance3D.new()
+	leaf.name = PIECE
+	leaf.mesh = mesh
+	var material: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size())
+	leaf.material_override = material
+	leaf.set_meta("opaque_material", material)
+	leaf.set_meta("made", "rock")
+	holder.add_child(leaf)
+	# Set into the ground by BOULDER_SINK where it lies level, and never over the frame's foot: in a natural side that is the
+	# lowest ground drawn under its whole footprint (RoomSides.door_seat()), so on a slope its low side stands on the land and its
+	# high side is in it. It stood on the ground under its middle alone, sunk, and hung 0.35 over the low side of 15257's way north
+	# (FIX.255), whatever the seat.
+	var ground: float = minf(RoomDoors.ground_at(view, holder, turn, Vector3.ZERO) - tall * BOULDER_SINK, 0.0)
+	var pivot := Vector3(size.x * 0.5 + BOULDER_PIVOT * across, 0.0, 0.0)
+	var foot := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+	# From the pivot to the boulder's foot in the middle of the gap, in the mesh's own units.
+	var offset := Transform3D(Basis(), Vector3(-pivot.x / stretch.x, ground / stretch.y, 0.0) - foot)
+	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, pivot, stretch, offset, BOULDER_ROLL)
+	if heap:
+		heap_stones(view, leaf, bounds, stretch, rng)
+	# Its shoulders: a lower stone of the bank either side of the gap, a little beyond the way, so that the boulder lies
+	# in a bank of rocks even where the band leaves the side bare (a slope steeper than it grows on): Blind Gulch's
+	# rock (7945 east) stood alone in the open. Beyond the way, so that the boulder rolls clear of them into the room.
+	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
+	if stones.is_empty():
+		return
+	for sign_value: float in [-1.0, 1.0]:
+		var stone_piece: String = stones[rng.randi() % stones.size()]
+		var stone_mesh: Mesh = NatureKit.mesh(stone_piece)
+		if stone_mesh == null:
+			continue
+		var stone_bounds: AABB = stone_mesh.get_aabb()
+		var stone: float = rng.randf_range(1.5, 2.0)
+		var scale: float = stone / maxf(maxf(stone_bounds.size.x, stone_bounds.size.z), 0.01)
+		var high: float = minf(stone_bounds.size.y * scale, rng.randf_range(1.1, 1.6))
+		var at := Vector3(sign_value * (size.x * 0.5 + stone * 0.45), 0.0, rng.randf_range(0.35, 0.6))
+		var shoulder := MeshInstance3D.new()
+		shoulder.name = "DoorShoulder"
+		shoulder.mesh = stone_mesh
+		var stone_material: ShaderMaterial = view.shaded_material(stone_mesh, rng.randi() % view.SHADES.size())
+		shoulder.material_override = stone_material
+		shoulder.set_meta("opaque_material", stone_material)
+		var stone_stretch := Vector3(scale, high / maxf(stone_bounds.size.y, 0.01), scale)
+		var stone_foot := Vector3(stone_bounds.get_center().x, stone_bounds.position.y, stone_bounds.get_center().z)
+		var sunk: float = RoomDoors.ground_at(view, holder, turn, at) - high * BOULDER_SINK
+		shoulder.transform = turn * Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stone_stretch),
+			Vector3(at.x, sunk, at.z)) * Transform3D(Basis(), -stone_foot)
+		holder.add_child(shoulder, true)
+
+## How many smaller stones lie against a heap's boulder, and how big they are across.
+const HEAP_STONES: int = 6
+const HEAP_SIZE := Vector2(1.0, 1.8)
+
+## The smaller stones of a heap (hang_boulder_leaf()): children of the boulder `leaf`, placed in its own units (its
+## `bounds`, its `stretch`), half on each face, spread along its width and a little past its flanks, their feet at the
+## boulder's own foot and a little under it, each turned and sized by `rng` (the edge's seed: both rooms build the same).
+static func heap_stones(view: MapRoomView, leaf: MeshInstance3D, bounds: AABB, stretch: Vector3, rng: RandomNumberGenerator) -> void:
+	var stones: Array[String] = NatureKit.present(NatureKit.BANK_ROCKS)
+	if stones.is_empty():
+		return
+	var foot := Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
+	var wide: float = bounds.size.x * stretch.x
+	var deep: float = bounds.size.z * stretch.z
+	for index: int in range(HEAP_STONES):
+		var mesh: Mesh = NatureKit.mesh(stones[rng.randi() % stones.size()])
+		if mesh == null:
+			continue
+		var own: AABB = mesh.get_aabb()
+		var size: float = rng.randf_range(HEAP_SIZE.x, HEAP_SIZE.y)
+		var scale: float = size / maxf(maxf(own.size.x, own.size.z), 0.01)
+		var face: float = -1.0 if index % 2 == 0 else 1.0
+		# In units of the room, from the boulder's foot: along its width, out from a face, sunk a little.
+		var at := Vector3(lerpf(-0.6, 0.6, (index / 2 + rng.randf_range(0.1, 0.9)) / (HEAP_STONES / 2.0)) * wide,
+			-size * rng.randf_range(0.05, 0.18), face * (deep * 0.38 + size * rng.randf_range(0.15, 0.4)))
+		var stone := MeshInstance3D.new()
+		stone.name = "DoorHeap"
+		stone.mesh = mesh
+		var material: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size())
+		stone.material_override = material
+		stone.set_meta("opaque_material", material)
+		# The leaf is stretched: the stone's own size and place are taken back out of that stretch.
+		var unstretch := Basis.from_scale(Vector3(1.0 / stretch.x, 1.0 / stretch.y, 1.0 / stretch.z))
+		stone.transform = Transform3D(unstretch * Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(Vector3.ONE * scale),
+			foot + unstretch * at) * Transform3D(Basis(), -Vector3(own.get_center().x, own.position.y, own.get_center().z))
+		leaf.add_child(stone, true)
+
+## A door that is a piece of the wall (the record's leaf "wall"): a slab of the wall's own stuff
+## filling the gap flush with both faces, with no frame, no arch and no trim, so that shut the wall reads unbroken;
+## it turns into the room on a jamb (hang_slab()). What the secret kit leaf is (hang_kit_leaf()), for the
+## whole of the wall: in rock or dressed stone (`kit_family`) the kit's own wall piece, both faces of it, over the
+## four units the gap leaves (CaveKit.segments() without an arch); in a wall of boxes a box of the wall's stone
+## under its lintel. The doors called wall, panel, board or plank -- 48 of them across the sides of adra.xml --
+## were a timber door in a pale frame.
+##
+## Returns the leaf, with its room face's depth from the side (`near`) and its far face's (`far`) as fields,
+## which a bookcase on it stands against (hang_furniture_leaf()).
+static func hang_slab_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
+		kit: String = "") -> Slab:
+	var leaf := Slab.new()
+	leaf.name = PIECE
+	var rest := Transform3D.IDENTITY
+	var half: float
+	var near: float
+	var far: float
+	var material: Material
+	# The wall kit's own wall where the side wears one (MapRoomView.side_kits: the dwarven halls' courses), as the walls either
+	# side of the gap: the family's plain wall stood as a flat brown panel in a dwarven wall (119183 west, 2026-10-29).
+	var wall_kit: String = kit if not kit.is_empty() else view.side_kits[side] if side < view.side_kits.size() and not kit_family.is_empty() else ""
+	var kit_wall: Mesh = CaveKit.mesh("wall", kit_family, wall_kit) if not kit_family.is_empty() else null
+	if kit_wall != null:
+		half = size.x * 0.5 - 0.03
+		leaf.mesh = slab_mesh(kit_family, 2.0 * half, wall_kit, size.y)
+		var bounds: AABB = leaf.mesh.get_aabb()
+		near = -bounds.position.z
+		far = bounds.end.z
+		# One of the shades the wall round it is drawn in (vary_wall()), chosen by the edge, so both rooms agree.
+		var rng := RandomNumberGenerator.new()
+		rng.seed = (view.edge_key(side) + ":slab").hash()
+		material = view.shaded_material(kit_wall, rng.randi() % view.SHADES.size() if kit_family == "natural" else 1 + rng.randi() % 3)
+	else:
+		half = size.x * 0.5 - 0.03
+		var height: float = size.y - 0.03
+		var shape := ShapeLibrary.make_box(Vector3(2.0 * half, height, 0.2))
+		leaf.mesh = shape
+		rest = Transform3D(Basis(), Vector3(0.0, height * 0.5, 0.0))
+		near = 0.2 * 0.5
+		far = near
+		material = view.stone[0]
+	leaf.material_override = material
+	leaf.set_meta("opaque_material", material)
+	leaf.set_meta("made", "wall")
+	leaf.near = near
+	leaf.far = far
+	leaf.rest = rest
+	holder.add_child(leaf)
+	leaf.half = half
+	hang_slab(view, leaf, turn, far)
+	return leaf
+
+## How far a slab of the wall turns: a quarter, standing out of the jamb square to the wall.
+const SLAB_SWING: float = PI / 2.0
+
+## Hangs a slab of the wall (hang_slab_leaf()) on the +X jamb at its far edge, `far` out of the side, so that it
+## turns a quarter into the room with its thickness going into the jamb: the gap is left clear from jamb to jamb,
+## and the slab stands out of the jamb square to the wall, a wall's thickness short of the room's middle. A timber
+## leaf is hinged at the room's face and its thickness turns into the opening, which is nothing for a plank and
+## half the gap for a slab two units thick.
+static func hang_slab(view: MapRoomView, leaf: Slab, turn: Transform3D, far: float) -> void:
+	var hinge := Vector3(leaf.half, 0.0, far)
+	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, hinge, Vector3.ONE, Transform3D(Basis(), -hinge) * leaf.rest, SLAB_SWING)
+
+## Both faces of the kit's wall piece in `family`, `width` across, as one mesh: a slab of the wall as thick as the
+## wall. One mesh, so that it is one leaf and fades with the wall as one piece (Chamber.wall_meshes()).
+static var _slabs: Dictionary[String, Mesh] = {}
+
+static func slab_mesh(family: String, width: float, kit: String = "", height: float = NAN) -> Mesh:
+	var key: String = "%s:%s:%.3f:%.3f" % [family, kit, width, height]
+	if _slabs.has(key):
+		return _slabs[key]
+	var wall: Mesh = CaveKit.mesh("wall", family, kit)
+	if wall == null:
+		return null
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# As tall as the leaf where it is given (the row's leaf.size: the wall stands over the window), else the wall piece's height.
+	var tall: float = 1.0 if is_nan(height) else height / maxf(wall.get_aabb().end.y, 0.01)
+	var stretch := Basis.from_scale(Vector3(width / CaveKit.SEGMENT, tall, CaveKit.FACE_DEPTH))
+	# The face towards the room and the one towards the room across, back to back as build_cave_boundary() sets them.
+	for yaw: float in [0.0, PI]:
+		tool.append_from(wall, 0, Transform3D(Basis(Vector3.UP, yaw) * stretch, Vector3.ZERO))
+	var mesh: ArrayMesh = tool.commit()
+	mesh.surface_set_material(0, wall.surface_get_material(0))
+	_slabs[key] = mesh
+	return mesh
+
+## The piece a door of furniture is (the row's leaf.furniture): {"piece", "width", "height", "depth", "lie"}; a crate where the row
+## names none.
+static func baked_piece(furniture: Dictionary) -> Dictionary:
+	return {"piece": str(furniture.get("piece", "crate")), "width": float(furniture.get("width", 0.45)), "height": float(furniture.get("height", 1.3)),
+		"depth": float(furniture.get("depth", 0.4)), "lie": int(furniture.get("lie", 0))}
+
+## A door of furniture (the record's leaf "furniture"): a piece of the wall that turns
+## (hang_slab_leaf()) with the thing standing against it, on the face or faces of the wall whose room speaks of it
+## (door_faces), so that the two swing as one: the bookcase that opens on a passage, the barrel with a way behind
+## it. The thing is the leaf's child, standing on the floor inside the gap's width; it is scenery, as a room's props
+## are, and does not fade with the wall. The five doors called shelf, the two sarcophagi and the two coffins across
+## sides of adra.xml were a timber door in a pale frame.
+static func hang_furniture_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
+		furniture: Dictionary = {}) -> Slab:
+	var leaf: Slab = hang_slab_leaf(view, holder, turn, side, kit_family, size)
+	leaf.set_meta("made", "furniture")
+	var spec: Dictionary = baked_piece(furniture)
+	var gap: float = 2.0 * leaf.half
+	var tall: float = leaf.mesh.get_aabb().size.y - 0.1
+	var width: float = gap * float(spec["width"])
+	var height: float = minf(float(spec["height"]) if float(spec["height"]) > 0.0 else width, tall)
+	if float(spec["height"]) <= 0.0:
+		width = height
+	var depth: float = float(spec["depth"]) * (1.0 if not kit_family.is_empty() else 0.7)
+	var faces: int = view.door_faces[side] if side < view.door_faces.size() else 3
+	var rest: Transform3D = leaf.rest
+	for face: int in [1, 2]:
+		if faces & face == 0:
+			continue
+		var piece: Node3D = furniture_node(view, str(spec["piece"]), int(spec["lie"]), Vector3(width, height, depth))
+		piece.name = "Furniture%d" % face
+		# Its front towards the room of its face: the pieces are modelled looking along +Z, and this room is -Z.
+		var at: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 0.0, -leaf.near - depth * 0.5)) \
+			if face == 1 else Transform3D(Basis(), Vector3(0.0, 0.0, leaf.far + depth * 0.5))
+		piece.transform = rest.affine_inverse() * at * piece.transform
+		piece.set_meta("face", face)
+		leaf.add_child(piece)
+	leaf.set_meta("piece", str(spec["piece"]))
+	# Hinged at the far edge of all of it, so that the thing on the far face turns into the jamb too.
+	if faces & 2:
+		hang_slab(view, leaf, turn, leaf.far + depth)
+	return leaf
+
+## The statue's model where a door's furniture is a statue (furniture_node()).
+const STATUE_MODEL: String = "made_statue_figure"
+
+## A piece of furniture `size` across, tall and deep, standing with the middle of its foot at the origin and its
+## front along +Z: a pack piece fitted by its bounds, the procedural shelf, or a box of timber.
+static func furniture_node(view: MapRoomView, piece: String, lie: int, size: Vector3) -> Node3D:
+	# A statue is the statue kind's own model, the hooded figure of no people in particular (data/props/rules.json): the
+	# user, 2026-10-10, "We generated enough statue to fix this silly prop". The built figure only without the model.
+	if piece == "statue" and NatureKit.mesh(STATUE_MODEL) != null:
+		piece = STATUE_MODEL
+	# A shelf, a statue and a hearth are the room's own objects (RoomObjectView), fitted to the gap.
+	if piece in ["shelf", "statue", "hearth"]:
+		var shelf := RoomObjectView.new()
+		shelf.build(piece)
+		var bounds := AABB()
+		for child: Node in shelf.get_children():
+			var part := child as MeshInstance3D
+			if part != null:
+				bounds = part.transform * part.mesh.get_aabb() if bounds.size == Vector3.ZERO else bounds.merge(part.transform * part.mesh.get_aabb())
+		shelf.transform = fitted(bounds, Basis(), size)
+		var holder := Node3D.new()
+		holder.add_child(shelf)
+		return holder
+	var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.available() else null
+	var node := MeshInstance3D.new()
+	if mesh == null:
+		var shape := ShapeLibrary.make_box(size)
+		node.mesh = shape
+		node.material_override = Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE)
+		node.position = Vector3(0.0, size.y * 0.5, 0.0)
+		return node
+	node.mesh = mesh
+	for surface: int in range(mesh.get_surface_count()):
+		node.set_surface_override_material(surface, view.kit_surface_material(mesh, surface))
+	# A cask onto its side, its end to the room; a coffin onto its foot, its lid to the room and its head up (the
+	# pack models the head at -Z).
+	var laid := Basis(Vector3.RIGHT, PI / 2.0) if lie > 0 else Basis()
+	node.transform = fitted(mesh.get_aabb(), laid, size)
+	return node
+
+## The transform that turns `bounds` by `turn` and fits it to `size`, the middle of its foot at the origin.
+static func fitted(bounds: AABB, turn: Basis, size: Vector3) -> Transform3D:
+	var turned: AABB = Transform3D(turn, Vector3.ZERO) * bounds
+	var stretch := Vector3(size.x / maxf(turned.size.x, 0.01), size.y / maxf(turned.size.y, 0.01), size.z / maxf(turned.size.z, 0.01))
+	var result := Transform3D(Basis.from_scale(stretch) * turn, Vector3.ZERO)
+	var placed: AABB = result * bounds
+	result.origin = -Vector3(placed.get_center().x, placed.position.y, placed.get_center().z)
+	return result
+
+## A door of cloth (the record's leaf "cloth"): a tapestry, a curtain or a web hung from the top of the
+## gap over the face of the wall, with no frame, and lifted about its top edge into the room when the way opens,
+## showing the gap behind it. On the face or faces whose room speaks of it (door_faces): the one towards this room in
+## the wall group, fading with the wall, and the one towards the room across in `frame`, each lifting into its own
+## room. In rock or dressed stone the wall is closed over the hanging by a lintel of the wall's own stone.
+static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
+		make: String = "folded") -> void:
+	var kit_wall: Mesh = CaveKit.mesh("wall", kit_family) if not kit_family.is_empty() else null
+	# Over the window (the row's leaf.size) and a little more; the wall over it stands (it was a lintel of the wall's stone here).
+	var width: float = size.x + (0.1 if kit_wall != null else 0.2)
+	var top: float = size.y + 0.1
+	var near: float = -kit_wall.get_aabb().position.z * CaveKit.FACE_DEPTH if kit_wall != null else 0.2 * 0.5
+	var height: float = top - 0.05
+	var faces: int = view.door_faces[side] if side < view.door_faces.size() else 3
+	# One web across the gap, not one on each face: two veils one behind the other stood as a pale board.
+	if make == "web" and faces == 3:
+		faces = 1
+	for face: int in [1, 2]:
+		if faces & face == 0:
+			continue
+		var leaf := MeshInstance3D.new()
+		leaf.name = PIECE
+		leaf.mesh = WayObject.hanging_sheet(width, height, make)
+		var depth: float = leaf.mesh.get_aabb().size.z
+		var material: Material = WayObject.hanging_dress(make, view.edge_key(side))
+		leaf.material_override = material
+		leaf.set_meta("opaque_material", material)
+		leaf.set_meta("made", "cloth")
+		leaf.set_meta("face", face)
+		# This room is -Z and the one across +Z: the hinge runs along the top edge at the face, and the hanging
+		# lifts towards its own room.
+		var out: float = -1.0 if face == 1 else 1.0
+		var hinge := Vector3(0.0, top, out * (near + 0.03))
+		var rest := Transform3D(Basis(), Vector3(0.0, top - height * 0.5, out * (near + 0.03 + depth * 0.5)))
+		(holder if face == 1 else frame).add_child(leaf)
+		WayLid.hang_leaf(view, leaf, turn, Vector3.RIGHT if face == 1 else Vector3.LEFT, hinge, Vector3.ONE,
+			Transform3D(Basis(), -hinge) * rest, 1.1)
+
+## A plank leaf `gap` wide and `tall` (the row's leaf.size and a rebate), between the posts the bake draws.
+##
+## `rustic`: the door stands in a bank of boulders or a thicket, not in a wall (build_side()), and its frame is
+## dark timber, a shade darker than its leaf, rather than the dressed stone's pale trim.
+static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, secret: bool, rustic: bool, gap: float, tall: float) -> void:
+	# Rustic timber is drawn through the palette like the stones round it, so it darkens with them at night: in
+	# the plain material the door out of Emyn-nu-Fuin stood out bright against the dark rocks.
+	# The clear opening: inside the posts, under the lintel.
+	var half: float = gap * 0.5 - 0.03
+	var height: float = tall
+	var thickness: float = 0.12
+	var leaf: MeshInstance3D = view.box(frame, Vector3.ZERO, Vector3(2.0 * half, height, thickness),
+		Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE) if rustic and not secret
+		else view.make_material(Color("48545a") if secret else Color(0.32, 0.23, 0.14)))
+	leaf.name = PIECE
+	# A box is centred on itself, so it is carried out from the hinge by half its size. Hinged at
+	# the corner of its room face on the jamb, like the kit's leaf.
+	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, Vector3(half, 0.0, -0.24 / 2.0), Vector3.ONE,
+		Transform3D(Basis(), Vector3(-half, height / 2.0, thickness / 2.0)), WayLid.DOOR_SWING)
+
+## A door of the wall whose record has a model (`model`): the model over the slab (hang_slab_leaf()), fitted to it and
+## turning with it, its carved face to the room the door is hidden from and its plain back to the room it is a door
+## from (carved_face()). The statuary door of A Great Hall (34276 south): a dwarf in a niche from the hall, the
+## Small Alcove's "moveable slab" from behind (its name reads as furniture, a statue: build_doorway() hangs the slab
+## for it). Returns false where there is no model, or it is not installed.
+static func dress_model(leaf: MeshInstance3D, name: String, path: String, entry: Dictionary) -> bool:
+	if path.is_empty():
+		return false
+	var mesh: Mesh = CaveKit.loaded("door_model/" + name.to_lower(), path)
+	if mesh == null:
+		return false
+	var slab: AABB = leaf.mesh.get_aabb()
+	var own: AABB = mesh.get_aabb()
+	# The model's carved face looks along +z; this room's face of the slab is its -z (dress_one_sided()).
+	var hidden: int = carved_face(entry)
+	var turn := Basis(Vector3.UP, PI) if hidden == 1 else Basis()
+	# A little deeper than the slab, which it hides.
+	var scale := Vector3(slab.size.x / own.size.x, slab.size.y / own.size.y, (slab.size.z + 0.02) / own.size.z)
+	var model := MeshInstance3D.new()
+	model.name = "DoorModel"
+	model.mesh = mesh
+	model.transform = Transform3D(turn, slab.get_center()) * Transform3D(Basis.from_scale(scale), -own.get_center() * scale)
+	model.set_meta("door_model", name.to_lower())
+	model.set_meta("carved_face", hidden)
+	leaf.add_child(model)
+	return true
+
+## The face of a door's leaf (1 this room's, 2 the room across's) its model's carving is on (dress_model()): the face of
+## the room the door is hidden from. A secret from one side (`shown_face`, MapPresentation.one_sided_face()) is hidden
+## from the room whose face is not shown; else the side flagged HIDDEN: this room's own exit (A Great Hall's south,
+## 34276), or only the way back (the Small Alcove's north, 38018), whose face is then the hall's. Anything else is
+## carved on this room's face.
+static func carved_face(entry: Dictionary) -> int:
+	var shown: int = int(entry.get("shown_face", 0))
+	if shown != 0:
+		return 3 - shown
+	if "HIDDEN" in entry.get("door_flags", []):
+		return 1
+	if "HIDDEN" in entry.get("flags_both", []):
+		return 2
+	return 1
+
+## A secret from one side only (MapPresentation.one_sided_face()): the slab of the wall (hang_slab_leaf()), seamless
+## from the room it is hidden from, and on the face towards the room it is an ordinary door from (`face`, 1 this
+## room's, 2 the room across's) a timber leaf in a frame of the wall's trim, laid on the slab and turning with it:
+## from one side a wall, from the other a door.
+static func dress_one_sided(view: MapRoomView, leaf: Slab, face: int) -> void:
+	var out: float = -1.0 if face == 1 else 1.0
+	var skin: float = leaf.near if face == 1 else leaf.far
+	var back: Transform3D = leaf.rest.affine_inverse()
+	var post: float = minf(1.25, leaf.half - 0.32 * 0.5)
+	var lintel: float = minf(2.4, leaf.mesh.get_aabb().size.y - 0.15)
+	var depth: float = 0.06
+	var z: float = out * (skin + depth * 0.5)
+	var timber: StandardMaterial3D = view.make_material(Color(0.32, 0.23, 0.14))
+	# The leaf between the posts, the two posts, and the lintel over them.
+	var pieces: Array[Array] = [
+		[Vector3(0.0, (lintel - 0.1) * 0.5, z), Vector3(2.0 * post - 0.32, lintel - 0.1, depth), timber],
+		[Vector3(-post, lintel * 0.5, z), Vector3(0.32, lintel, depth * 1.6), view.trim],
+		[Vector3(post, lintel * 0.5, z), Vector3(0.32, lintel, depth * 1.6), view.trim],
+		[Vector3(0.0, lintel, z), Vector3(2.0 * post + 0.32, 0.2, depth * 1.6), view.trim]]
+	for piece: Array in pieces:
+		var node: MeshInstance3D = view.box(leaf, Vector3.ZERO, piece[1], piece[2])
+		node.transform = back * Transform3D(Basis(), piece[0])
+		node.set_meta("one_sided", face)
+
+## Adds every surface of `source`, carried by `transform`, to `target` with `material` (one tree from many meshes).
+static func append_mesh(target: ArrayMesh, source: Mesh, transform: Transform3D, material: Material) -> void:
+	for surface: int in range(source.get_surface_count()):
+		var arrays: Array = GpuReadback.arrays(source, surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i: int in range(points.size()):
+			points[i] = transform * points[i]
+		arrays[Mesh.ARRAY_VERTEX] = points
+		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var turn: Basis = transform.basis.inverse().transposed()
+			for i: int in range(normals.size()):
+				normals[i] = (turn * normals[i]).normalized()
+			arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TANGENT] = null
+		target.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		target.surface_set_material(target.get_surface_count() - 1, material)
+
+## A hidden door of rock or a lichen curtain (RoomDoors.build_doorway(), the record's `cover` "rocks" or "curtain") reads as its barrier until it
+## opens (the user, 2026-10-25, on package 18's first round: no dark patch, no rocks lying about), as package 4's growth screen does
+## (GrowthDoorway.hang_screen_leaves()): in each half of the gap, from its jamb toward the middle and a little past it, three rocks of the
+## barrier's own (RoomBorders.ACCENTS "rocks"), as tall as its tallest, overlapping, leaning on each other; for a curtain lichen strands
+## hang over their faces from their tops. Each half one mesh, hung as a leaf ("DoorLeaf" on the +X jamb, "DoorLeafB" on the -X one,
+## WayLid.hang_leaf()), so DoorState parts them when the door opens and closes them again. Seeded by the edge: both rooms alike.
+const LICHEN := Color(0.46, 0.52, 0.34)
+## Half the gap the screen closes (the clear way's widest and its flanks: the run's rocks close in beyond it), how tall its rocks
+## stand, how wide and deep (FIX.492, the user at 15257 The Redhorn Pass, 2026-11-13: "You can see the room behind the rocks! Make
+## boulders higher and bigger ... more massive and the entrance like a small crevice between them"): over a man's head by far, as
+## massive as the bank's biggest, where knee-to-hip rocks of 1.5 to 2.5 let the room behind show over them.
+const SCREEN_HALF: float = 2.6
+const SCREEN_TALL := Vector2(3.4, 4.2)
+const SCREEN_WIDE := Vector2(1.8, 2.4)
+const SCREEN_DEPTH := Vector2(1.8, 2.4)
+## The crevice between the two halves, shut: half its width at the foot; the inner rocks lean toward it (CREVICE_LEAN), so their tops
+## close over a dark slit instead of a gap one sees through.
+const CREVICE_HALF: float = 0.18
+const CREVICE_LEAN: float = 0.12
+## The rocks of a half: the outer one by the jamb, the middle one, the inner one at the crevice (the tallest), and one behind them
+## beyond the side (out of the room), which closes the view between their shoulders.
+const SCREEN_ROCKS: int = 4
+## Each of those rocks' height, of the screen's tall.
+const SCREEN_SHARE: Array[float] = [0.85, 0.95, 1.0, 0.9]
+## The rocks a screen is never made of: a flat slab reads as a grey block, not a rockfall (the user's "flat grey block" at 15257).
+const SCREEN_NOT: Array[String] = ["rock_flat", "rock_slice", "rock_ledge", "cobble_b"]
+static func hang_rock_screen(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, cover: String) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (view.edge_key(side) + ":rock-screen").hash()
+	var pieces: Array[String] = []
+	for piece: String in RoomBorders.ACCENTS["rocks"]["pieces"]:
+		if not piece in SCREEN_NOT:
+			pieces.append(piece)
+	var pool: Array[String] = NatureKit.present(pieces)
+	if pool.is_empty():
+		return
+	var lichen: StandardMaterial3D = MaterialLibrary.standard(LICHEN)
+	var strand := ShapeLibrary.make_cylinder(0.03, 0.09, 1.0, 5, 1)
+	var key: String = view.edge_key(side) + ":rock-screen"
+	for i: int in range(2):
+		var toward: float = -1.0 if i == 0 else 1.0
+		var jamb: float = -toward * SCREEN_HALF
+		# the half on the lowest ground under it, so no rock hangs where the ground falls along the side
+		var foot: float = INF
+		for t: float in [0.0, 0.5, 1.0]:
+			foot = minf(foot, RoomDoors.ground_at(view, holder, turn, Vector3(jamb + toward * SCREEN_HALF * 1.1 * t, 0.0, 0.0)))
+		var heap := ArrayMesh.new()
+		var tops: Array[Vector2] = []
+		for k: int in range(SCREEN_ROCKS):
+			var name: String = pool[rng.randi() % pool.size()]
+			var mesh: Mesh = NatureKit.mesh(name)
+			if mesh == null:
+				continue
+			var box: AABB = mesh.get_aabb()
+			var tall: float = rng.randf_range(SCREEN_TALL.x, SCREEN_TALL.y) * SCREEN_SHARE[k]
+			var wide: float = rng.randf_range(SCREEN_WIDE.x, SCREEN_WIDE.y)
+			var deep: float = rng.randf_range(SCREEN_DEPTH.x, SCREEN_DEPTH.y)
+			var stretch := Vector3(wide / maxf(box.size.x, 0.01), tall / maxf(box.size.y, 0.01), deep / maxf(box.size.z, 0.01))
+			# From the jamb toward the crevice: the outer rock's middle half its width in from the jamb, the inner rock's edge at the
+			# crevice, the middle one between them overlapping both; the one behind them over the middle, out beyond the side.
+			var middle: float = -toward * (CREVICE_HALF + wide * 0.5)
+			var outer: float = jamb + toward * wide * 0.5
+			var spots: Array[float] = [outer, lerpf(outer, middle, 0.5), middle, lerpf(outer, middle, 0.5)]
+			var along: float = spots[k] + rng.randf_range(-0.1, 0.1)
+			var out: float = deep * 0.55 if k == 3 else rng.randf_range(-0.25, 0.25)
+			var at := Vector3(along - jamb, -0.3, out)
+			var inward: float = CREVICE_LEAN * toward if k == 2 else rng.randf_range(-0.08, 0.08)
+			var lean := Basis(Vector3.BACK, -inward) * Basis(Vector3.RIGHT, rng.randf_range(-0.08, 0.08))
+			var shaded: ShaderMaterial = view.shaded_material(mesh, rng.randi() % view.SHADES.size(), RoomBorders.bank_tone(view, side, key, k))
+			append_mesh(heap, mesh, Transform3D(lean * Basis(Vector3.UP, rng.randf_range(0.0, TAU)) * Basis.from_scale(stretch), at)
+				* Transform3D(Basis(), -Vector3(box.get_center().x, box.position.y, box.get_center().z)), shaded)
+			tops.append(Vector2(at.x, tall - 0.35))
+		if cover == "curtain":
+			# lichen hanging from the rocks' tops over both faces, uneven, thick enough to read as an overgrown rockslide
+			for face: float in [-1.0, 1.0]:
+				for top: Vector2 in tops:
+					for n: int in range(rng.randi_range(3, 5)):
+						var length: float = top.y * rng.randf_range(0.45, 0.85)
+						var x: float = top.x + rng.randf_range(-0.6, 0.6)
+						var sway := Basis(Vector3.BACK, rng.randf_range(-0.12, 0.12))
+						append_mesh(heap, strand, Transform3D(sway * Basis.from_scale(Vector3(rng.randf_range(0.9, 1.6), length,
+							rng.randf_range(0.9, 1.6))), Vector3(x, top.y - length * 0.5, face * rng.randf_range(0.55, 0.8))), lichen)
+		var leaf := MeshInstance3D.new()
+		leaf.name = PIECE if i == 0 else PIECE_B
+		leaf.mesh = heap
+		leaf.set_meta("made", "rock")
+		holder.add_child(leaf)
+		WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN if i == 0 else Vector3.UP, Vector3(jamb, foot, 0.0), Vector3.ONE,
+			Transform3D.IDENTITY, WayGrowthLook.PART)

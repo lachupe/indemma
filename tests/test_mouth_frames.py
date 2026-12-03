@@ -77,24 +77,6 @@ class MouthFrames(unittest.TestCase):
         self.assertEqual(mf.style({"culture": "natural", "type": "cave", "words": "a dark hole under the rocks"}), "")
         self.assertEqual(mf.style({}), "")
 
-    def test_leaf_follows_the_reading(self):
-        self.assertEqual(mf.leaf_piece({"leaf": "iron"}), mf.LEAF_IRON)
-        self.assertEqual(mf.leaf_piece({"leaf": "boulder", "door": "hidden"}), mf.LEAF_SLAB)
-        self.assertEqual(mf.leaf_piece({}), mf.LEAF_SLAB)
-        self.assertEqual(mf.leaf_piece({"leaf": "stone"}, mf.DWARVEN_KIND), mf.LEAF_DWARVEN)
-
-    def test_leaf_follows_the_ways_own_iron_door_where_the_reading_names_none(self):
-        """FIX.548 (118575 S): an iron gate (the edge's door look) is shut by the iron door, never a slab of rock; the reading's leaf wins."""
-        iron = {"material": "iron", "leaf": "iron_gate"}
-        self.assertEqual(mf.leaf_piece({"leaf": "", "door_look": iron}), mf.LEAF_IRON)
-        self.assertEqual(mf.leaf_piece({"door_look": {"material": "rock", "leaf": "boulder"}}), mf.LEAF_SLAB)
-        self.assertEqual(mf.leaf_piece({"leaf": "rock", "door_look": iron}), mf.LEAF_SLAB)
-        sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import entrance_report
-        self.assertTrue(entrance_report.leaf_unlike({"leaf": mf.LEAF_SLAB}, iron))
-        self.assertFalse(entrance_report.leaf_unlike({"leaf": mf.LEAF_IRON}, iron))
-        self.assertFalse(entrance_report.leaf_unlike({"leaf": mf.LEAF_SLAB}, {"material": "rock", "leaf": "heap"}))
-
     def test_the_table_measures_every_row(self):
         for r in mf.table():
             o = r["opening"]

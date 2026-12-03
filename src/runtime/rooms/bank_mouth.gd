@@ -96,11 +96,11 @@ static func from_room(map: MapCatalogue, room: String) -> bool:
 ## and never less than LEDGE_SILL, over the waterline on rock out of the water, a LEDGE before its opening at the sill (its ground: the
 ## verifier 2026-11-27 at 16026 E, "no shore or landing in front of it", FIX.635), and from FOOTHOLD_LEAST up two or three wet footholds
 ## from the waterline up to the ledge. The one drawing of a cave's mouth from a room of water with no pocket: a bank way up out of a river
-## (way_of(), the bake's sill) and the free rock of CaveMouth.stands_in_water() (`whole`: the whole free rock, KNOB_FREE; `leaf`: its shut way's leaf).
+## (way_of(), the bake's sill) and the rock of a way with no pocket from water or a bank (CaveMouth.look_of() BANK; `whole`: the whole free rock, KNOB_FREE). No leaf: the way's leaf is WayObject's.
 ## ModelFooting.knob_on_land() stands its base at the water (CaveMouth.WATER).
-static func build(icon: PortalIcon, look: Dictionary, sill: float, whole: bool = false, leaf: String = "") -> void:
+static func build(icon: PortalIcon, look: Dictionary, sill: float, whole: bool = false) -> void:
 	# The knob of the world's land (CaveMouth.KNOB_MOST: a boulder with a little dark opening), the whole rock in a drawn place's room
-	CaveMouth.build_knob(icon, look, leaf, whole or CaveMouth.stands_free(icon.catalogue_of(), icon.way_in()))
+	CaveMouth.build_knob(icon, look, whole)
 	sill = maxf(sill, LEDGE_SILL)
 	icon.set_meta(CaveMouth.WATER, true)
 	icon.set_meta(SILL, sill)

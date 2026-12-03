@@ -1,13 +1,15 @@
 ---
 id: "FIX.817"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "f8a007b0c32c 2026-12-03"
+stage: "shots"
 branch: "feat/ux-b-startup"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.817 — Character select: the loading panel covers it (wider, shorter); the window too narrow (last login, retired lost); the character's info to the right, not below

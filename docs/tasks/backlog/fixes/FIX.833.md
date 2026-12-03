@@ -69,9 +69,19 @@ reason; the T10 rules on the real map's edge table; the side census; quick_gate.
 
 ## Handoff / resume
 
-Updated: 2026-12-03 (Cities, filed from Fable's night plan E1)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: Cities starts it after FIX.793 S4a is handed over: the T10 rules first (red on today's table), then the per-exit-face record.
-Blockers / unverified: the 649 are measured against package w6's edge table; re-measure on the branch's edge bake.
+Updated: 2026-12-03 (Cities, fix/exit-record-833)
+Commit: fix/exit-record-833 (on fix/way-object2-794 and fix/walls-s4-793)
+Implemented: EdgeWays._faces()/_pairs(): an exit pairs with its far room's face only where that face leads back (a mirror) or has no exit of
+its own and no other room's way holds it (the first drawn beside it whose way leads in); else its own one-face record (`far`, `bent`), a
+loop its own (`loop`, open), further rooms in `also`, a void only `unmapped`. EdgeTable.exit_problems() (T10): the three rules, on the edge
+bake (bake_edges.gd passes the catalogue). WaySides faces carry `far`. Side stage: a bent way whose line another room's closed face with no
+exit stands on (on its storey) lays nothing, held `over_wall` (call A); a hand-closed face under a one-way stands (call D, 1199 N); the header
+lists `over_wall` {way: wall}. Fact exit.record.
+Validation: edge kinds smoke (69 checks: a bent way, a loop, a way to two rooms and its way back, two ways up into one room, a way to
+nowhere), way_object smoke (142: a one-face row, the marker); the edge bake on the real map passes T10's exit rules (0 problems; the first
+trial had 46, main's table 649): 865 bent records, 92 loops, 45 with `also`, 288 unmapped; the side stage on it: T0-T10 0, frames 0; hand
+lines 80 taken, 7 moved, 2 not (1619 E: no rock kind fits its band; 12379 N: a one-way from 119686 in a local frame into a land room's
+hand-closed face: the edge is laid in the frame, where the land room is not; reported, a frame-and-land split rule is a follow-up).
+Next action: gate and hand over (with fix/way-object2-794 and fix/walls-s4-793 under it).
+Blockers / unverified: not yet: `unknown`-direction exits in the bake report (counts.unplaced, 27); the side census check of a closing piece
+spanning a flagged exit's window (T3 holds it for the ways the stage frames).

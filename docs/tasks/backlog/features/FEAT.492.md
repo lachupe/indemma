@@ -97,6 +97,12 @@ none, windows dodging loose cards, other window sizes) and is not built unless t
 Decided by Fable meanwhile, the user may overturn: kept per profile (per character played), not for all the user's
 characters; a freed core place goes to the next automatic member; followers stay outside the window.
 
+## The user's answer on places (2026-12-03)
+
+Asked "Group cards: set places or free drag?", the user, exact words: "Mmmm, free drag would be nice too. Colours assigned. Visible on the minimap too."
+So: cards keep set places as the base and may also be dragged freely; every group member gets an assigned colour, used
+on the card and for the member's mark on the minimap (the minimap's group marks read the same colour from GroupView).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET

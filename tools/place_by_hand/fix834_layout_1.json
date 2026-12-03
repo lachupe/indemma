@@ -1,0 +1,73 @@
+{
+ "name": "fix834-layout-1",
+ "who": "Fix.834 worker, Fable call A 2026-12-03",
+ "rooms": [
+  {
+   "room": "map:110145",
+   "frame": "space:filthy-entrance",
+   "at": [
+    160.5,
+    -53.0,
+    0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Filthy Entrance (110145) of the hole off the Road to Overhill (2456 north, a door) stood a cell north-east of 2456 (corner to corner), so the way 2456 north ran across the Dining Hall's (110147) south wall, which has no exit (over_ways 110147:south over 2456:north|110145:south). Half a cell west (x 160..161) it meets 2456's north side (x 160..160.5) and still meets the Sleeping Chamber (110146) north; the cell over Overhill Village (2457) stays free for 2457's way north out of the instance. Undo: drop this line."
+  },
+  {
+   "room": "map:110147",
+   "frame": "space:filthy-entrance",
+   "at": [
+    159.75,
+    -53.0,
+    0
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Dining Hall (110147), west of the Filthy Entrance (110145, moved half a cell west on the line above), drawn half a cell wide (x 159.5..160) between 2457's way north (x 159) and 2456's way north into 110145 (x 160..160.5): its south wall stands beside both ways, on neither; its way east into 110145 is kept. Undo: drop this line."
+  },
+  {
+   "room": "map:2017",
+   "frame": "space:the-seven-stars-inn",
+   "at": [
+    116.0,
+    -96.75,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): The Seven Stars Inn (2018) stood a cell south-west of Green Street (2025), corner to corner, so its hidden door east to 2025 was drawn across the Greenholm Stables' (116579) west wall, which has no exit (over_ways 116579:west over 2018:east|2025:west). The inn's two rooms share the cell west of 2025 (the Cabinet 17818 holds the cell north of it): the Inn of the Seven Stars (2017) its north half (y -97..-96.5), its only way south into 2018 kept. Undo: drop this line."
+  },
+  {
+   "room": "map:2018",
+   "frame": "space:the-seven-stars-inn",
+   "at": [
+    116.0,
+    -97.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): The Seven Stars Inn (2018) in the south half of the cell west of Green Street (2025) (y -97.5..-97), under the Inn of the Seven Stars (2017, its way north): its hidden door east now meets 2025's west side (y -97.5..-97) with no room's closed side between; the Stables (116579) keep their way north into 2025. Undo: drop this line."
+  }
+ ],
+ "watch": [
+  110146,
+  2456,
+  2457,
+  104066,
+  2025,
+  116579,
+  17818,
+  2024,
+  2019
+ ]
+}

@@ -131,8 +131,13 @@ var _walls_before_fps: bool = true
 var _map_took_pointer: bool = false
 ## Set while an open dialog or the held free key took the pointer from looking (FIX.677); it goes back when both are gone.
 var _free_took_pointer: bool = false
-## Held, it frees the pointer while the view looks (FIX.677): Ctrl, since Alt is the ghost's peek. Decided by Fable, 2026-11-28.
-const FREE_POINTER_KEY: Key = KEY_CTRL
+## The key held that frees the pointer while the view looks (FIX.677; shipped `hold:Ctrl=#pointer`, Ctrl since Alt is the
+## ghost's peek, decided by Fable 2026-11-28): its Hold (HeldKeys, FEAT.478), null for none.
+var _free_hold: HeldKeys.Hold = null
+
+## #pointer, from a held key: the pointer is free until the key is let go.
+func hold_pointer_free(hold: HeldKeys.Hold) -> void:
+	_free_hold = hold
 
 ## What the lighting and the distant map are told the zoom is while looking out of the character's
 ## eyes: room framing, where a room's own sky applies in full.
@@ -261,12 +266,12 @@ static func third_walk_most(base: float, walking: StringName = WALK_CAMERA_DEFAU
 	var normal: float = clampf(remap(base, OrbitRig.CLOSEST, made, THIRD_WALK_NEAR, THIRD_WALK_MADE), 1.0, THIRD_WALK_NEAR)
 	return base * (1.0 + (normal - 1.0) * TypedRead.num_of(WALK_CAMERA.get(walking, 1.0)))
 
-## The camera's own rows of the client's settings file (map-loader.json): the letters (FEAT.292), the walking camera
+## The camera's section of the user settings (Settings, section "camera"): the letters (FEAT.292), the walking camera
 ## (FEAT.309), the mouse in third person (FEAT.307).
 func saved_settings() -> Dictionary:
 	return {"relative_keys": third_keys.on, "walking_camera": String(walk_camera), "third_mouse_look": third_mouse_look}.merged(LabelKinds.saved())
 
-## Reads them back (MainMenu.load_keys()), each as shipped where the file says nothing.
+## Reads them back, each as shipped where the file says nothing.
 func load_settings(settings: Dictionary) -> void:
 	third_keys.on = TypedRead.flag(settings, "relative_keys", true)
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
@@ -438,7 +443,7 @@ func keep_view(delta: float) -> void:
 		_pose_saved = pose
 		ports.ui.remember_settings()
 
-## The orbit modes' tilts and zooms as the profile keeps them (ProfilesController.note_profile_prefs(), "camera"); the
+## The orbit modes' tilts and zooms as the profile keeps them (Settings, the character section "profile_view": "camera"); the
 ## mode itself is "view_mode".
 func saved_view() -> Dictionary:
 	var poses: Dictionary = {}
@@ -756,7 +761,7 @@ func set_large_map(on: bool) -> void:
 
 ## Each frame: while the large map is up the pointer is its own, whatever took it for looking since; it goes back to the
 ## view that took it when the map closes (set_large_map()). The same rule for an open dialog and for the held free key
-## (FIX.677): while any dialog of the DialogStack is open, or FREE_POINTER_KEY is held, the pointer is free and the view
+## (FIX.677): while any dialog of the DialogStack is open, or the free key is held (#pointer), the pointer is free and the view
 ## does not turn; when the last one closes and the key is up, looking resumes, but only if it was looking before.
 func keep_map_pointer(tree: SceneTree = null) -> void:
 	if ports.ui.hud.map_large:
@@ -775,7 +780,7 @@ func keep_map_pointer(tree: SceneTree = null) -> void:
 ## Whether something needs the pointer free while the view would look (FIX.677): an open dialog (DialogStack), or the
 ## free key held.
 func pointer_wanted(tree: SceneTree) -> bool:
-	if Input.is_key_pressed(FREE_POINTER_KEY):
+	if _free_hold != null and not _free_hold.ended:
 		return true
 	return tree != null and DialogStack.needs_pointer(tree)
 

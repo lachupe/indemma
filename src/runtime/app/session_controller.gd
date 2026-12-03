@@ -450,7 +450,7 @@ func setup_gags() -> void:
 	gag_editor.saved.connect(func(rule: String) -> void:
 		console.write_notice("%s saved: %s" % ["Highlight" if gag_editor.mode == "highlight" else "Gag", rule]))
 	setup_highlights()
-	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in map-loader.json.
+	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in the user settings.
 	console.auto_filter_changed.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
 	hud.mount(log_menu, Hud.Mount.ROOT)
@@ -1070,6 +1070,9 @@ func on_link_state(state: String) -> void:
 		_login_ended = false
 		update_account_hold()
 		console.set_read_only(true, "Not connected to MMapper")
+		# Every key held ends, cut off (FEAT.478): a held Space flees nobody on a dead link.
+		if commands != null and commands.input_controller != null:
+			commands.input_controller.cancel_holds()
 		navigator.end_peek()
 		ports.body_view.confirm_body(false)
 		update_body_look()

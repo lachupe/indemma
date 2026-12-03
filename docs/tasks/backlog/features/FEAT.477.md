@@ -1,13 +1,15 @@
 ---
 id: "FEAT.477"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "c051a6d5e483 2026-12-03"
+stage: "shots"
 branch: "feat/avatar-state"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.477 — Avatar state first in each status row: standing, fighting (red), resting, sleeping, incap, dead

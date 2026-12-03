@@ -9,7 +9,7 @@ extends PanelContainer
 # the Gags, labelled ones each a switch (they are `#gag` actions, FEAT.368: `#gag` lists them all); the Highlight groups
 # with their rules and hits; reload the rules, open their folder) and Transcript (room descriptions). Every change
 # applies at once; the console keeps its values (ConsolePanel.set_view_setting(), saved by its settings_changed), the
-# transcript filter its own (`changed` here, for map-loader.json), the Gags the rules files (actions.txt), the
+# transcript filter its own (`changed` here, for the user settings), the Gags the rules files (actions.txt), the
 # Highlight list its own (highlights-state.json). The registry's "Automatic commands in the Log" and "Room descriptions in the
 # transcript" (Settings/Log and Transcript) are the same values.
 #
@@ -19,7 +19,7 @@ extends PanelContainer
 # the menu, over the lower panels, followed on every layout), never covering the room info panel or the lower panels;
 # Escape (Close dialog: DialogStack) or its x closes it.
 
-## A setting the console does not keep changed (the transcript's descriptions): whoever keeps map-loader.json writes it.
+## A setting the console does not keep changed (the transcript's descriptions): the settings store (Settings) writes it.
 signal changed
 ## A line for the player (Reload's count), as the Log's menu said it.
 signal reported(text: String)

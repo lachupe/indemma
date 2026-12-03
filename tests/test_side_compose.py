@@ -10,6 +10,7 @@ from bake import coarse_bodies as cb
 from bake import fall_cliff as fc
 from bake import side_compose as sc
 from bake import spaces
+from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
 def room(x, y, terrain="FIELD", floor=10.0, z=0, text=""):
@@ -741,12 +742,13 @@ class Refit(unittest.TestCase):
         self.assertEqual((gone["entrance"]["leaf"], gone["entrance"]["leaf_size"], gone["entrance"]["frame"], gone["relay"]), ("none", [], "none", True))
         self.assertIn("not in the patch", side_refit.refit(kept, dict(patch, faces=[], doors={}, edges={}), [self.KEY])["skipped"][self.KEY])
 
-    def test_a_door_made_secret_loses_its_header_row(self):
+    def test_a_door_made_secret_keeps_its_header_row(self):
         from bake import side_refit
         kept = self.kept(door_look("plank"))
         secret = door_look("thicket", "growth", secret=True, found_leaf="branches", found_material="growth")
         rec = side_refit.refit(kept, {"faces": ["a:east"], "doors": {"a:east": secret}, "edges": {}}, [self.KEY])["edges"][self.KEY]
-        self.assertEqual((rec["header"], rec["entrance"]["found_leaf"], rec["relay"]), (None, "branches", True))
+        self.assertIsNotNone(rec["header"], "FIX.793 S3: a secret keeps its way and its row; the game draws its cover")
+        self.assertEqual(rec["entrance"]["found_leaf"], "branches")
 
 
 class FieldRules(unittest.TestCase):

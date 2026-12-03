@@ -231,10 +231,9 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Ma
 
 ## The model at a way in, `shown` (the space's record as PortalIcon reads it, with what this way changes), built and seated:
 ## the one path of the model at a space's main way (configure()) and at its other ways (configure_portal()). A door standing
-## free on the land is a hut (free_door_as_hut()); `ground`, the footprint's own ground under it (build_ground()). None: an unlaid mouth.
+## free on the land is a hut (free_door_as_hut()); `ground`, the footprint's own ground under it (build_ground()). A cave's mouth is always drawn (CaveMouth.look_of()).
 ## A building's model, once stood, goes on the distance dial (BuildingFront.mark_structure(), FEAT.297).
 func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) -> void:
-	if CaveMouth.undrawn(catalogue, record, entry, overlay): return
 	if BuildingFront.in_course(self):   # a course gate: the land's side hangs the gate; the place's hut stands behind it where the bake laid one
 		if BuildingFront.stand_front(self, BuildingFront.course_shown(shown), origin, ground_too):
 			BuildingFront.mark_structure(self)
