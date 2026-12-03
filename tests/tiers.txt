@@ -752,3 +752,4 @@ protocol_decoder_smoke fast own
 net_fuzz_smoke fast own
 ground_items_ground_smoke map
 fight_prompt_smoke fast
+room_panel_ground_smoke fast

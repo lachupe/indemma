@@ -1,11 +1,15 @@
 ---
 id: "FIX.845"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "15cdf4f695ff 2026-12-03"
+stage: "shots"
+branch: "fix/room-panel-contents-845"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.845 — Room panel keeps listing an item after get or drop: it must follow the room's contents from their one owner
@@ -33,7 +37,7 @@ A smoke: a Room.Contents with a torch, then the get reply: the panel and the dra
 
 Updated: 2026-12-03 CET
 Commit: none
-Implemented: none
-Validation: none
+Implemented: RoomContents.apply_item_event() applies MUME's confirmed get/drop to the room's one object list and tells every reader (panel, Ground drawer, pile) in the same frame; the inventory's own edit of its Ground copy (FIX.819 apply_ground_event) deleted; facts row room.lying_things
+Validation: tests/room_panel_ground_smoke.gd (fast). Mob pick-up, sacrifice, junk: no MMapper event, they wait for the next Room.Contents
 Next action: a client worker (room panel + RoomContents)
 Blockers / unverified: none

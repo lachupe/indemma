@@ -8,6 +8,7 @@ Counts: fixing 85, gate 6, package 0, baking 0, shots 8, live 0, user 12 (111 in
 Counts: fixing 85, gate 3, package 0, baking 0, shots 20, live 0, user 13 (121 in flight).
 Counts: fixing 85, gate 3, package 0, baking 0, shots 21, live 0, user 13 (122 in flight).
 Counts: fixing 85, gate 3, package 0, baking 0, shots 19, live 0, user 15 (122 in flight).
+Counts: fixing 85, gate 3, package 0, baking 0, shots 20, live 0, user 15 (123 in flight).
 
 ## fixing (85) — a worker is on it
 
@@ -114,7 +115,7 @@ none
 
 none
 
-## shots (19) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (20) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -129,6 +130,7 @@ none
 - [FIX.838](../../docs/tasks/backlog/fixes/FIX.838.md) Link edge: invalid UTF-8 on the WebSocket decoded without engine nois… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.839](../../docs/tasks/backlog/fixes/FIX.839.md) Link edge: every field a package reader reads typed in the decoder's… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.844](../../docs/tasks/backlog/fixes/FIX.844.md) The player figure draws a lantern it does not carry in the real game (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.845](../../docs/tasks/backlog/fixes/FIX.845.md) Room panel keeps listing an item after get or drop: it must follow th… (needs-verification, P1) — fix/room-panel-contents-845 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1356](../../docs/tasks/backlog/mapedits/MAPEDIT.1356.md) riding a horse does not work. i am riding this pack horse (needs-verification, P1) — no branch — needs a live ride (money or the user)
 - [FEAT.462](../../docs/tasks/backlog/features/FEAT.462.md) Collector modes Disabled, Developer, Careful (shunned after a fight),… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.463](../../docs/tasks/backlog/features/FEAT.463.md) Report button in the top bar runs #createticket; a wizard page explai… (needs-verification, P2) — feat/report-button-463 — flag passes live; the map-requests page still to be seen
