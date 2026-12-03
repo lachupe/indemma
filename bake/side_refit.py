@@ -71,9 +71,7 @@ def refit_one(key, rec, patch):
     for k in ("found_leaf", "found_material", "opening"):
         ent.pop(k, None)
     sc.with_look(edge, dict(rec, entrance=ent, secret=secret), rec["entrance"].get("opening"))
-    whole = fr.whole_of(secret, door, "doorway" in rec)        # FIX.512: a secret in a kit wall has its row but under a leaf of the wall
-    return {"entrance": ent, "header": None if whole else fr.header_look(ent),
-            "relay": ent["frame"] != before or whole != fr.runs_whole(rec)}, ""
+    return {"entrance": ent, "header": fr.header_look(ent), "relay": ent["frame"] != before}, ""      # FIX.793 S3: no wall runs whole over a way
 
 
 def refit(sides_doc, patch, keys):

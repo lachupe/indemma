@@ -1,17 +1,15 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The found tool's `land` verb on a baked land (BAKE.16 step 1; was step 6, TODO FIX.217): the placement answers (a space's fit, the
-# way spots a space entered up or down is seated by) are searched with the land under the rooms, because a way's spot may depend on it
-# (a cliff's rock), and written as found_land.json into the bake folder; the game reads them and searches nothing. found.json
+# The found tool's `land` verb on a baked land (BAKE.16 step 1; was step 6, TODO FIX.217): the placement answers (a space's fit)
+# are searched with the land under the rooms, and written as found_land.json into the bake folder; the game reads them and searches nothing. found.json
 # holds none of them and no land stamp. On the made-up map of tests/local_spaces_maps.gd with a made-up land (a step in the ground,
 # a test's sampler, stamp "test"), synthetic:
 #
 # - a run takes no step that reads the land: found.json has no `placed` and no `layers.land`;
-# - the file's seats are the live search's on that land: each space entered by a way up or down has the spots
-#   Storeys.vertical_ways() gives it asked alone on the land, to the bit;
-# - a second `land` writes the same bytes; a seat moved by hand in the file is the search's again after it; a hand's `place` for
-#   the anchor's way wins over the search, and the seat stores it;
+# - the file keeps no way's spot (fact way.vertical: the way records are their one place), and the map laid out from it seats
+#   each space entered by a way up or down by the spots Storeys.vertical_ways() gives it asked alone, to the bit;
+# - a second `land` writes the same bytes; a way's spot an older file still holds is not read, and the next `land` drops it;
 # - the stamp: the file names the land it was searched on; `status` says so and says nothing is to refresh after the bake, and
 #   found.json stays fresh whatever land is there.
 #
@@ -105,49 +103,33 @@ func run() -> void:
 	check(str(made.get("land", "")) == "test" and int(made.get("format", 0)) == FoundLayer.LAND_FORMAT and str(made.get("map", "")) == (landed[1] as FoundTool).catalogue.source_hash
 		and str(made.get("placements", "")) == FoundLayer.placement_inputs((landed[1] as FoundTool).overlay.data),
 		"the file names the map, the land the answers were searched on and the statements: %s" % [made.keys()])
-	var seated: Array = stairwells(made)
-	check(not seated.is_empty(), "the made-up map has a space entered down, seated by a stairwell answer: %s" % [(made["spaces"] as Dictionary).keys()])
-	# The stored seats are the live search's on the land, to the bit.
+	# A way's spots are the way records' alone (fact way.vertical): the file keeps no copy of them, and the map laid out from it
+	# seats its space entered down by the ways RoomLayout gives, as a load and a relayout do.
+	check(stairwells(made).is_empty(), "the file keeps no way's spot: %s" % [stairwells(made)])
 	var reader: FoundTool = tool_run(["status"])[1]
 	var laid: LayoutPipeline.LayoutResult = reader.lay_out_from(found.duplicate(true), true, false, made)
 	check(laid.error.is_empty() and str(laid.placed.get("state", "")) == "stored", "the map lays out on the land from the stored answers: %s %s" % [laid.error, laid.placed])
-	for id: String in seated:
-		var live_id := StringName(SpaceIds.bound_space_id(id, reader.catalogue))
-		var record: Dictionary = laid.layout.space(live_id)
-		check(not record.is_empty(), "%s is in the layout" % id)
-		if record.is_empty():
-			continue
-		var alone: Dictionary = Storeys.vertical_ways(reader.catalogue, reader.overlay, record, {}, laid.layout)
-		var stored: Variant = FoundLayer.seat_ways((made["spaces"][id] as Dictionary))
-		check(stored != null and FoundLayer.seats_text({"ways": {live_id: alone}}) == FoundLayer.seats_text({"ways": {live_id: stored}}),
-			"%s: the stored seat is the live search on the land: %s against %s" % [id, alone, stored])
+	var seated: Array[StringName] = Storeys.vertical_seating(laid.layout)
+	check(not seated.is_empty(), "the made-up map has a space entered down")
+	for live_id: StringName in seated:
+		var alone: Dictionary = Storeys.vertical_ways(reader.catalogue, reader.overlay, laid.layout.space(live_id), {}, laid.layout)
+		var prepared: Dictionary = (laid.vertical.get("ways", {}) as Dictionary).get(live_id, {})
+		check(Storeys.spots_text({"ways": {live_id: alone}}) == Storeys.spots_text({"ways": {live_id: prepared}}),
+			"%s: the ways laid out from the file are RoomLayout's: %s against %s" % [live_id, alone, prepared])
 	# Unchanged: the same bytes. found.json is not touched by it.
 	var bytes: String = land_text()
 	var found_bytes: String = FileAccess.get_file_as_string(found_path)
 	check(tool_run(["land"])[0]["code"] == FoundTool.DONE and land_text() == bytes and FileAccess.get_file_as_string(found_path) == found_bytes,
 		"a second land on the same land writes the same bytes and leaves found.json as it was")
-	# A seat that is not the search's is the search's again after it.
-	var moved_id: String = seated[0]
+	# A way's spot an older file still holds is not read, and the next land drops it.
 	var tampered: Dictionary = made.duplicate(true)
-	var seat: Dictionary = tampered["spaces"][moved_id]["seat"]
-	seat["outside_at"] = [-9.0, -9.0]
-	seat["exact"] = ""
-	check(JsonFile.write(dir + "/world/" + FoundLayer.LAND_FILE, tampered) == OK, "%s's stored seat is moved in the file" % moved_id)
+	var old_id: String = OverlayKeys.portable_space_id(str(seated[0]), reader.catalogue)
+	tampered["spaces"][old_id] = {"by": "stairwell", "seat": {"outside_at": [-9.0, -9.0], "exact": ""}, "was": {}}
+	check(JsonFile.write(dir + "/world/" + FoundLayer.LAND_FILE, tampered) == OK, "an old way's spot is written into the file")
+	var old: LayoutPipeline.LayoutResult = reader.lay_out_from(found.duplicate(true), true, false, tampered)
+	check(old.error.is_empty() and not (old.layout.found_placed as Dictionary).has("seats")
+		and LayoutPipeline.fingerprint(old) == LayoutPipeline.fingerprint(laid), "the old spot is not read: the layout is the same")
 	check(tool_run(["land"])[0]["code"] == FoundTool.DONE and land_text() == bytes, "land makes the file as it was")
-	# A hand's place for the anchor's way wins: the seat stores it.
-	var way: String = SpaceEntries.front_stair(laid.layout.space(StringName(SpaceIds.bound_space_id(moved_id, reader.catalogue))))
-	way = way if not way.is_empty() else "up"
-	var hand: Dictionary = spaces_layer.duplicate(true)
-	var anchor_id: String = SpaceEntries.front_room(laid.layout.space(StringName(SpaceIds.bound_space_id(moved_id, reader.catalogue))))
-	var room_key: String = OverlayKeys.stable_key(reader.catalogue, anchor_id)
-	hand["rooms"] = {room_key: {"place": {"exit:" + way: {"at": [-3.0, -4.0], "facing": 90.0}}}}
-	check(AtomicFile.write_text(layer_path, OverlayIO.layout(hand)) == OK, "the hand places the way %s of %s" % [way, anchor_id])
-	var fourth: Array = tool_run(["land"])
-	check(fourth[0]["code"] == FoundTool.DONE, "land with the hand's place passes its check: %s %s" % [fourth[0]["out"], fourth[0]["err"]])
-	var seat_now: Dictionary = (land_json()["spaces"][moved_id]["seat"] as Dictionary)
-	check(seat_now.get("outside_at") == [-3.0, -4.0], "the hand's place is the way's spot, not the search's: %s" % [seat_now])
-	check(AtomicFile.write_text(layer_path, OverlayIO.layout(spaces_layer)) == OK, "the hand's place is taken away again")
-	check(tool_run(["land"])[0]["code"] == FoundTool.DONE and land_text() == bytes, "and the file is the search's again")
 	# The stamp: status names the land the answers were searched on, and never asks for a refresh after the bake.
 	var fresh: Array = tool_run(["status"])
 	check(fresh[0]["code"] == FoundTool.DONE and str(fresh[0]["out"]).contains("searched on the land test") and not str(fresh[0]["out"]).contains("after the bake"),

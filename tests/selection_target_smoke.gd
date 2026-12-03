@@ -84,7 +84,7 @@ func run() -> void:
 	var was: int = targets.shown
 	commands.run("#target next")
 	check(targets.selected >= 0 and targets.shown == was and commands.engine.vars.get("target", "") != "", "Tab (#target next) changes only the target")
-	check(app.hud.bindings.command_for(InputBindings.PLAY, tab) == "#target next", "Tab is bound to #target next")
+	check(app.hud.bindings.command_for(InputBindings.GLOBAL, tab) == "#target next", "Tab is bound to #target next (global: read ahead of the windows)")
 	check(commands.mouse_binding("Left on mob")[1] == "#select $mob" and commands.mouse_binding("Double Left on mob")[1] == "#target $mob"
 		and commands.mouse_binding("Right on mob")[1] == "#examine $mob" and commands.mouse_binding("Double Left on item")[1] == "#take $item",
 		"the shipped mouse bindings")

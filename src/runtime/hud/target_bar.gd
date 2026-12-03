@@ -464,8 +464,13 @@ func key_of(action: StringName) -> String:
 	if bindings == null:
 		return ""
 	if action == &"flee.hold":
-		var space: InputEventKey = InputBindings.parse_chord("Space").event()
-		return "Space" if InputBindings.normal(bindings.command_for(InputBindings.PLAY, space)) == "flee" else ""
+		# The key held to aim an escape (shipped `hold:Space=#aim flee`; FEAT.478), whichever it is.
+		for entry: Dictionary in bindings.entries():
+			if entry["context"] == InputBindings.PLAY and InputBindings.first_word(str(entry["command"])) == "#aim":
+				var spec: InputBindings.Spec = InputBindings.parse(str(entry["input"]))
+				if spec != null and spec.chord != null and spec.event != "release":
+					return spec.chord.shown()
+		return ""
 	return bindings.hint(COMMANDS.get(action, ""))
 
 ## A button's words. Its key is not among them (the user, 2026-10-01: hotkey hints off by default): the key

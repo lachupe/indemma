@@ -1017,7 +1017,8 @@ def soft_targets_step(ctx):
     # doors beat side facts (the user, 2026-10-21: "Doors beat side facts"): where a portal's door stands on a room's side the land leaves
     # the opening clear at the door's floor -- no side fact's strip, catalogue wall or footprint hold over it -- and the fact holds along
     # the rest of the side (since the 10-20 stage the strips buried cave and portal doors: 103154, 6777, 14265, 18170, 8345)
-    door_w, door_t, door_recs = pf.door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before)
+    decked = {i for i in rooms if klass.get(i) == "bridge"} | {str(r) for r in ((ctx.today[1] if ctx.today else {}) or {}).get("decks") or {}}
+    door_w, door_t, door_recs = pf.door_openings(C, rooms, planes, pv, reg_set, ex_c, ny_c, owner, land_before, decked)
     if door_recs:
         door_any = (door_w > 0) & (owner < 0)
         # ... nor a face's band or top, a shelf or a cave mouth's niche (a cliff's foot wandering over the door: 8565, 8490; a niche

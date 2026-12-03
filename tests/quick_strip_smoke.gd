@@ -24,7 +24,7 @@ extends "res://tests/test_support.gd"
 #   - the side panels start under the minimap and the game time (Hud.under_map()), clear of the strip, and do not
 #     move with the switch; the opened-up log (bottom left, HUD v1) stays clear of it whatever the switch;
 #   - hidden under the large map; out of the game; switched off again its press and the right click do nothing;
-#   - the menu's entry is a tick with no key, ticked as shipped, kept in map-loader.json and restored: a file
+#   - the menu's entry is a tick with no key, ticked as shipped, kept in the user settings and restored: a file
 #     that says nothing of it means on, a stored false means off.
 #
 #   ./run.sh --headless --script tests/quick_strip_smoke.gd
@@ -501,7 +501,7 @@ func nothing_by_itself() -> void:
 # -- The menu and the kept setting --------------------------------------------------------------------
 
 ## The explorer with no map (as tests/menu_smoke.gd starts it): View › Quick actions is the switch, ticked as
-## shipped, and map-loader.json keeps it as it keeps Room description; a file without it means on.
+## shipped, and the user settings keep it as it keeps Room description; a file without it means on.
 func the_menu() -> void:
 	var app: Node3D = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -513,19 +513,19 @@ func the_menu() -> void:
 		and entry.key.is_empty(), "Settings › Interface › Quick actions is a tick, with no key")
 	if entry != null:
 		check(bool(entry.state.call()) and app.hud.quick_actions_shown() and app.hud.strip.wanted and app.hud.smart.wanted and not app.hud.smart.band
-			and bool(app.saved_settings()["quick_strip"]), "ticked before any settings are read: the strip wanted, the panel on the band not, and so kept")
+			and bool(app.settings.saved()["quick_strip"]), "ticked before any settings are read: the strip wanted, the panel on the band not, and so kept")
 		entry.action.call()
-		check(not bool(entry.state.call()) and not app.hud.strip.wanted and not app.hud.smart.wanted and app.saved_settings()["quick_strip"] == false,
+		check(not bool(entry.state.call()) and not app.hud.strip.wanted and not app.hud.smart.wanted and app.settings.saved()["quick_strip"] == false,
 			"chosen: unticked, nothing wanted, and kept as false")
-		var kept: Dictionary = app.saved_settings()
+		var kept: Dictionary = app.settings.saved()
 		app.hud.set_quick_actions_shown(true)
-		app.restore_hud(kept)
-		check(not app.hud.quick_actions_shown() and not bool(entry.state.call()), "the next start restores the stored false from map-loader.json: off")
-		app.restore_hud({})
+		app.settings.restore_one(&"hud", kept)
+		check(not app.hud.quick_actions_shown() and not bool(entry.state.call()), "the next start restores the stored false from the user settings: off")
+		app.settings.restore_one(&"hud", {})
 		check(not app.hud.quick_actions_shown() and not bool(entry.state.call()), "a file that says nothing of it: off (FEAT.60, hidden for now)")
-		app.restore_hud({"quick_actions": true})
+		app.settings.restore_one(&"hud", {"quick_actions": true})
 		check(not app.hud.quick_actions_shown(), "the old key's stored true no longer brings it back")
-		app.restore_hud({"quick_strip": true})
+		app.settings.restore_one(&"hud", {"quick_strip": true})
 		check(app.hud.quick_actions_shown() and app.hud.smart.wanted and bool(entry.state.call()), "a stored true under the new key: on")
 	app.queue_free()
 	await settle(2)

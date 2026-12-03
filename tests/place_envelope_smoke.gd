@@ -410,24 +410,6 @@ static func near_rooms_not_of_it(points: PackedVector3Array, others: Array, grou
 	return near
 
 ## How many drawn pieces (meshes, batches) stand in a wall group of a room's side.
-## The boulder plugging 13's east mouth (RoomDoors.hang_plug_boulder()): a round MegaKit stone, wider than the hole by
-## its lips, up to the hole's top, its middle in the hole; and the Back Cave's copy of the side hangs the same.
-func check_plug(room: MapRoomView, side: int, leaf: MeshInstance3D) -> void:
-	var clear: Vector3 = CaveKit.clear_of("gate_rock")
-	check(str(leaf.get_meta("plug", "")) in RoomDoors.PLUG_BOULDERS, "The door is a round boulder: %s" % leaf.get_meta("plug", ""))
-	var shut: AABB = room.global_transform.affine_inverse() * leaf.global_transform * leaf.mesh.get_aabb()
-	var across: float = shut.size.z
-	check(across >= 2.0 * clear.x + 1.0, "wider than the hole by its lips: %.2f over %.2f" % [across, 2.0 * clear.x])
-	check(shut.end.y >= clear.y - 0.3 and shut.position.y < 0.0, "from the floor up to the hole's top: %.2f to %.2f" % [shut.position.y, shut.end.y])
-	var middle: Vector3 = shut.get_center()
-	check(absf(middle.z) < 0.6 and absf(middle.x - Grid.SIZE * 0.5) < 0.6, "its middle in the hole: %s" % middle)
-	var back_cave: MapRoomView = app.window.views.get("14", null)
-	# Its copy is freed where the window shows this room's (RoomSides.free_side(), ARCH.15).
-	if back_cave != null and not back_cave.freed_sides.has(Grid.SIDES.find("west")):
-		var leaves: Array[Node] = back_cave.wall_groups[Grid.SIDES.find("west")].find_children("DoorLeaf", "", true, false)
-		check(not leaves.is_empty() and str(leaves[0].get_meta("plug", "")) == str(leaf.get_meta("plug", "")),
-			"and the Back Cave's copy of the side hangs the same stone")
-
 static func wall_pieces(view: MapRoomView, side: int) -> int:
 	if side >= view.wall_groups.size():
 		return -1
@@ -547,16 +529,11 @@ func check_explorer() -> void:
 				check(room.open_sides[side] and room.boundary_styles[side] == str(today["kind"]),
 					"%s's side to the tunnel is as it was: %s, today's %s" % [id, room.boundary_styles[side], today["kind"]])
 			elif id == "13" and Grid.SIDES[side] == "east":
-				check(room.boundary_styles[side] == "rock" and room.mouth_sides[side] and "east" in room.doors and pieces > 0,
-					"13's east door is a mouth in the rock: %s, mouth %s, doors %s, %d pieces" % [room.boundary_styles[side], room.mouth_sides[side], room.doors, pieces])
-				var leaves: Array[Node] = room.wall_groups[side].find_children("DoorLeaf", "", true, false) if side < room.wall_groups.size() else []
-				if NatureKit.available():
-					check(not leaves.is_empty() and str(leaves[0].get_meta("made", "")) == "rock", "with a boulder for its door: %s" % [leaves.map(func(leaf: Node) -> String: return str(leaf.get_meta("made", "")))])
+				check(room.boundary_styles[side] == "rock" and room.mouth_sides[side] and "east" in room.doors,
+					"13's east door is a mouth in the rock (its boulder is WayObject's, from the bake's row): %s, mouth %s, doors %s" % [room.boundary_styles[side], room.mouth_sides[side], room.doors])
 				check(MapPresentation.visible_exit(app.catalogue.exits_of("13").get("east", {})), "and the way east is still an exit")
-				# The user's second look (2026-10-16): one big round boulder plugging the mouth, not a rock squeezed to the
-				# hole's shape; and the side's walls not raised to the unseen top and lit to a straight top under the black.
-				if NatureKit.available() and not leaves.is_empty():
-					check_plug(room, side, leaves[0] as MeshInstance3D)
+				# The side's walls not raised to the unseen top and lit to a straight top under the black (the user's second look,
+				# 2026-10-16). Its door's leaf is its WayObject's (FIX.794, way_object_smoke).
 				var wall_top: float = -INF
 				for piece: Node in room.wall_groups[side].find_children("*", "MeshInstance3D", true, false):
 					var shape := piece as MeshInstance3D

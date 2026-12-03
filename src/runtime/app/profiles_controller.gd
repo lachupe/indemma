@@ -25,6 +25,8 @@ var camera_controller: CameraController
 var editor: OverlayEditor
 var commands: CommandRunner
 var loading_panel: LoadingPanel
+## The settings store (Settings): the profile's own settings are its CHARACTER sections.
+var settings: Settings
 ## The experience floors node, made with the profiles and kept here (nothing else reads it).
 var xp_floors: ProfileXpFloorsScript
 
@@ -50,7 +52,7 @@ const GHOST_RING := Color(0.62, 0.9, 1.0)
 
 ## What was last said in the Info tab about the game and the profile disagreeing, said only once.
 var _profile_doubt: String = ""
-## The view mode map-loader.json asked for, kept aside while the profile screen holds the start back, so that the file
+## The view mode the user settings asked for, kept aside while the profile screen holds the start back, so that the file
 ## keeps it until a profile decides. Null when nothing is held.
 var loader_view_mode: Variant = null
 ## --no-profile: the run plays no profile, and none is played for the character the game names either.
@@ -272,22 +274,9 @@ func apply_profile(chosen: Dictionary) -> void:
 	# Another character: nothing MUME said before counts for it, and what it has discovered is drawn.
 	discovery.forget_room_info()
 	discovery.refresh_discovery(true)
-	var prefs: Variant = ports.session.profile().get("prefs", {})
-	# The room's Autoresize (HUD v1 §4: per profile), on unless the profile said off.
-	var prefs_dict: Dictionary = prefs if prefs is Dictionary else {}
-	ports.ui.hud.info.set_autoresize(TypedRead.flag(prefs_dict, "room_autoresize", true) if prefs is Dictionary else true)
-	# Spiders as ladybirds (FEAT.10): the profile's own, off unless it said on.
-	set_spiders_as_ladybirds(TypedRead.flag(prefs_dict, SpiderComfort.PREF, false) if prefs is Dictionary else false)
-	# The orbit modes' tilts and zooms as the profile left them (FEAT.291), before the mode.
-	camera_controller.restore_view(prefs_dict.get("camera") if prefs is Dictionary else null)
-	# The view mode, or from a profile saved before FEAT.291 its "first_person" (CameraController.mode_in()).
-	var wants: StringName = CameraController.mode_in(prefs)
-	# The profile decides the view from now on, and map-loader.json follows it again.
-	loader_view_mode = null
-	if ports.map.catalogue() != null and not ports.map.loading() and not ports.body_view.current.is_empty():
-		camera_controller.set_view_mode(wants)
-	else:
-		ports.start.set_start_view_mode(wants)
+	# The profile's own settings (Settings, scope character): the room's Autoresize, Spiders as ladybirds, the view.
+	var prefs: Dictionary = TypedRead.dict(ports.session.profile(), "prefs")
+	settings.restore(Settings.CHARACTER, prefs)
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), str(ports.session.profile().get("name", ""))]
 	_profile_doubt = ""
 	# The keys of its class and of the character itself, over the client's (MainMenu.load_key_layers()).
@@ -334,24 +323,28 @@ func apply_appearance(rebody: bool = true) -> void:
 		ports.body.actor.rebody({"model": model, "height": height, "tint": PLAYER_RING}, "")
 		ports.body.ghost.rebody({"model": model, "height": height, "tint": GHOST_RING}, "")
 
-## Keeps the first-person view as the profile's own choice, whenever it changes.
-## The room's Autoresize switched in its Details window: kept in the profile's preferences (HUD v1 §4).
-func note_room_autoresize(on: bool) -> void:
-	if ports.session.profile().is_empty() or ports.session.profiles() == null:
-		return
-	var prefs: Dictionary = ports.session.profile().get("prefs", {}) if ports.session.profile().get("prefs") is Dictionary else {}
-	prefs["room_autoresize"] = on
-	ports.session.profiles().set_field_now(ports.session.profile(), "prefs", prefs)
+## The profile's view (Settings, section "view", scope character): the view mode and the orbit modes' tilts and zooms
+## (FEAT.291; CameraController.saved_view()).
+func view_prefs() -> Dictionary:
+	return {"view_mode": String(ports.body.view_mode()), "camera": camera_controller.saved_view()}
+
+## Takes the profile's view back: the tilts and zooms first, then the mode, or from a profile saved before FEAT.291 its
+## "first_person" (CameraController.mode_in(); the old key, read once and dropped at the next save).
+func restore_view_prefs(prefs: Dictionary) -> void:
+	camera_controller.restore_view(prefs.get("camera"))
+	var wants: StringName = CameraController.mode_in(prefs)
+	# The profile decides the view from now on, and the user settings follow it again.
+	loader_view_mode = null
+	if ports.map.catalogue() != null and not ports.map.loading() and not ports.body_view.current.is_empty():
+		camera_controller.set_view_mode(wants)
+	else:
+		ports.start.set_start_view_mode(wants)
 
 ## Settings > Comfort > Spiders as ladybirds (SpiderComfort, FEAT.10): switched at once, and kept in the profile's
 ## preferences where one is played; with none it holds for this session.
 func toggle_spiders_as_ladybirds() -> void:
 	set_spiders_as_ladybirds(not SpiderComfort.ladybirds)
-	if ports.session.profile().is_empty() or ports.session.profiles() == null:
-		return
-	var prefs: Dictionary = ports.session.profile().get("prefs", {}) if ports.session.profile().get("prefs") is Dictionary else {}
-	prefs[SpiderComfort.PREF] = SpiderComfort.ladybirds
-	ports.session.profiles().set_field_now(ports.session.profile(), "prefs", prefs)
+	ports.ui.remember_settings()
 
 ## Turns Spiders as ladybirds to `on` and draws again what stands (switch_spiders()).
 func set_spiders_as_ladybirds(on: bool) -> void:
@@ -362,7 +355,7 @@ func set_spiders_as_ladybirds(on: bool) -> void:
 ## (the nodes of SpiderComfort.GROUP in `tree`), and the veils across ways (one shared material).
 static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) -> void:
 	SpiderComfort.ladybirds = on
-	RoomDoors.web_material().albedo_color = RoomDoors.web_colour()
+	WayObject.web_material().albedo_color = WayObject.web_colour()
 	if tree != null:
 		for node: Node in tree.get_nodes_in_group(SpiderComfort.GROUP):
 			if node is MultiMeshInstance3D:
@@ -371,21 +364,6 @@ static func switch_spiders(on: bool, tree: SceneTree, occupants: RoomOccupants) 
 				node.call(&"apply_spider_comfort")
 	if occupants != null:
 		RoomOccupantsBodies.refresh_spiders(occupants)
-
-func note_profile_prefs() -> void:
-	if ports.session.profile().is_empty() or ports.session.profiles() == null:
-		return
-	var prefs: Dictionary = ports.session.profile().get("prefs", {}) if ports.session.profile().get("prefs") is Dictionary else {}
-	# The view mode, and the orbit modes' tilts and zooms (FEAT.291; CameraController.saved_view()). The "first_person"
-	# of a profile saved before is read once (CameraController.mode_in()) and goes: the mode is the one value.
-	var poses: Dictionary = camera_controller.saved_view()
-	var shown: String = String(ports.body.view_mode())
-	if str(prefs.get("view_mode", "")) == shown and not prefs.has("first_person") and prefs.get("camera") == poses:
-		return
-	prefs.erase("first_person")
-	prefs["view_mode"] = shown
-	prefs["camera"] = poses
-	ports.session.profiles().set_field_now(ports.session.profile(), "prefs", prefs)
 
 ## Logged in straight into the game -- MMapper already playing, or a character entered without the client's character
 ## select (before_account_play()) -- nobody chose a profile, and the HUD had no portrait, body or name of its own for

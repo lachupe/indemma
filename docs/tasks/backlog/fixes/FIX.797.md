@@ -368,6 +368,13 @@ whose census row is no longer `in place` (their model kept as moved): 9 refused 
 fp:a4acf387f558; Josie's Smial fp:28b4735502d8; Earthen Cottage mume:11999839, mume:16086090, mume:5079313; Old Pantry mume:12950900,
 mume:2273859) and 7 rooms of `apart` legend homes (Entranceway fp:7aadcb5a49a4, fp:7f8bc5389a83, fp:8bd96b44e114, fp:94c83e8ed808;
 Colourful Study fp:b362b1a6fa8f, fp:cf04d5e50fca, fp:fb6dab6fee0c) (<storage>/houses-sides-1202/h1/refused-rows.txt).
+Slice moved-front-floor (2026-12-03, branch fix/moved-front-floor): 7816 E's Ruined_Cabin, drawn nowhere in the pictures, was drawn
+INSIDE the land: the bake's `moved` last resort (ADR 0216, no seat laid) stood its front on the side line at the floor (77), its body
+beyond the line where the land climbs from 80 to 90 (window-built trace: <storage>/houses-sides-1202/moved-7816/FINDINGS.md). Fix at the source:
+bake/building_fronts.py before_face(): a moved front with a face beyond the line (land more than FACE_KEEP 1.0 over its floor under
+its box) stands inside its room before the face (`inside`, `back`), clear of the core and of other houses; on open land or water it keeps
+its doorway. Drawn check: building_fronts_census `land_over_base`, building_fronts_smoke fails a moved front buried more than 1.5
+(red only for 7816 E on the bake before this branch: NEEDS BAKE). Pictures of 7816 E and the H2b five after the package's bake.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 

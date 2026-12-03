@@ -111,6 +111,24 @@ def heights(f, px, py):
             under = (np.abs(px - cx) < hx + 0.5) & (np.abs(py - cy) < hy + 0.5)
             top = UNDER_ROOM if o.storey == f.storey + 1 else (o.storey - f.storey) * LEVEL - 0.3
             ce = np.where(under, np.minimum(ce, fl + top), ce)
+    return ramped(f, px, py, fl, ce)
+
+
+PASSAGE_FADE = 2.0     # units past a side passage's hollow over which its ramp eases out to the storey's own floor and roof
+
+
+def ramped(f, px, py, fl, ce):
+    """(floor, ceiling) with the storey's side passages (FIX.795 step 3, field.passage_ramp()): over each passage's hollow the ground is its
+    ramp, from the lower room's floor at its foot to the upper room's at its head, and the roof keeps the height it had over it; both ease
+    back over PASSAGE_FADE past the hollow. The piece the game lays on the passage's line stands on that ground."""
+    for r, foot, head, span in getattr(f, "passages", []):
+        ramp, off = fields.passage_ramp(px, py, foot, head, span)
+        reach = fields.WAY_NARROW * r.size.way + fields.PASSAGE_PAST
+        t = np.clip((off - reach) / PASSAGE_FADE, 0.0, 1.0)
+        share = 1.0 - t * t * (3.0 - 2.0 * t)
+        tall = ce - fl
+        fl = fl + (ramp - fl) * share
+        ce = ce + (fl + tall - ce) * share
     return fl, ce
 
 
@@ -205,7 +223,17 @@ def floor_field(f, X, Y, CF, seed):
         out &= (np.abs(X - cx) > hx) | (np.abs(Y - cy) > hy)
     mounds = np.maximum(value_noise(X / 17.0 + 2.1, Y / 17.0 + seed) - 0.42, 0.0) * MOUND * out
     ground = base + FLOOR_OVER + free * (roll + foot + mounds + aprons.height(f, X, Y))
-    return water_bed(f, X, Y, ground)
+    return out_of_water(f, X, Y, water_bed(f, X, Y, ground))
+
+
+def out_of_water(f, X, Y, ground):
+    """`ground` with each side passage's ramp (FIX.795 step 3) kept over a room of water's bed (water_bed()) where the ramp has risen out of
+    the water: the piece climbs out of the pool on the ramp, never over the bed's slump past the bank."""
+    for r, foot, head, span in getattr(f, "passages", []):
+        ramp, off = fields.passage_ramp(X, Y, foot, head, span)
+        dry = (off <= fields.WAY_NARROW * r.size.way) & (ramp > min(foot[2], head[2]) + 0.05)
+        ground = np.where(dry, np.maximum(ground, ramp + FLOOR_OVER), ground)
+    return ground
 
 
 # FIX.725: a way up stands on the room's floor and reaches the storey above from it (tests/stairs_smoke.gd). Against a wall, where it
@@ -232,6 +260,9 @@ def stands_flat(f, X, Y):
         x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]
         past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
         out = np.minimum(out, np.clip((past - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
+    for r, foot, head, span in getattr(f, "passages", []):     # a side passage (FIX.795 step 3): its whole hollow is its ramp, no roll on it
+        _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
+        out = np.minimum(out, np.clip((off - fields.WAY_NARROW * r.size.way) / WAY_LEVEL, 0.0, 1.0))
     for x0, y0, x1, y1 in thresholds(f):
         past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
         out = np.minimum(out, np.clip(past / WAY_LEVEL, 0.0, 1.0))

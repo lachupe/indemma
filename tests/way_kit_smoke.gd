@@ -594,8 +594,8 @@ func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, u
 	# A door the way's own exit names hangs in the doorway (the rocks over the Collapsed Mineshaft); a way with none
 	# has no leaf. It is found by the way's own direction -- the one door state swings it by -- and by no side's, which
 	# places where figures walk out by that side (Walker.walk_out_local()).
-	var way_leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(low, "up")
-	var side_leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(low, Grid.SIDES[side])
+	var way_leaves: Array[MeshInstance3D] = WayLid.door_leaves(low, "up")
+	var side_leaves: Array[MeshInstance3D] = WayLid.door_leaves(low, Grid.SIDES[side])
 	check(way_leaves.size() == (1 if has_door else 0) and side_leaves.is_empty(),
 		"%s: the doorway %s a door, found by the way's own direction and no side's: %d, %d" % [said,
 			"hangs" if has_door else "has no", way_leaves.size(), side_leaves.size()])
@@ -603,10 +603,10 @@ func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, u
 		var door := Door.of(way_leaves[0])
 		check(door != null and not door.open and is_zero_approx(door.angle),
 			"%s: it hangs shut, as a door does" % said)
-		check(RoomDoors.set_door_open(low, "up", true, false), "%s: door state can swing it open" % said)
+		check(WayLid.set_door_open(low, "up", true, false), "%s: door state can swing it open" % said)
 		check(door != null and door.open and absf(door.angle) > 0.5, "%s: swung open: %.2f" % [said, door.angle if door != null else 0.0])
-		RoomDoors.set_door_open(low, "up", false, false)
-		var their_leaves: Array[MeshInstance3D] = RoomDoors.door_leaves(high, "down")
+		WayLid.set_door_open(low, "up", false, false)
+		var their_leaves: Array[MeshInstance3D] = WayLid.door_leaves(high, "down")
 		check(their_leaves.size() == 1 and Door.of(their_leaves[0]) != null,
 			"%s: and the room beyond has the same door by its own direction" % said)
 	window.free()
