@@ -66,6 +66,7 @@ native test (Linux), and under Wine for the Windows path.
 
 Updated: 2026-12-03 CET
 Commit: branch feat/link-probe-466 (Indemma slice); MMapper slice lachupe/MMapper feat/core-ping, indemma-libs feat/core-ping
+MMapper: https://github.com/lachupe/MMapper.git feat/core-ping 506397190eb1a7d91ca2b394c5d7558d1153756c
 Implemented: IcmpProbe (native/mumecore_godot, Linux/macOS datagram socket, Windows IcmpSendEcho2); LinkQuality on
 MMapper.Link.Ping (subscribes MMapper.Link 1, sends MMapper.Input.Ping every 5 s) and the probe's loss; the probe's round
 trip until MMapper answers; system ping, its parser and INDEMMA_NO_PING removed; spec section; facts row.
