@@ -54,7 +54,7 @@ func _init() -> void:
 	# Round 4 (the user, 2026-10-11: "There should be tooltip on effect notifications"): a notice under the pointer
 	# says what its effect is (_get_tooltip()); the pointer still passes through to the world.
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	tooltip_text = " "
+	HudStyle.game_info(self, " ")
 	set_process(false)
 
 func bind(source: CharAffects, library: HudIcons, need_source: CharNeeds = null, session_gate: SessionGate = null,

@@ -594,7 +594,7 @@ func app_checks(map_path: String) -> void:
 	app.profiles_controller.choose_profile_at_start(PackedStringArray())
 	check(start.screen.visible, "with nothing named the start window asks")
 	check(app.profiles_controller.loader_view_mode == CameraController.FIRST_PERSON and app.start_view_mode.is_empty(),
-		"the view map-loader.json asked for is kept aside for the file while the start window holds the start")
+		"the view the user settings asked for is kept aside for the file while the start window holds the start")
 	start.screen.close()
 	start.probe.stop()
 	app.profiles_controller.apply_profile(app.profiles.load_profile("testa"))

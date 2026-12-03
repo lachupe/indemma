@@ -55,6 +55,10 @@ var tabs: Array[Dictionary] = []
 var contents: Dictionary = {}
 ## Looks this window sent and is waiting for: tab id, where, and ms.
 var pending_looks: Array[Dictionary] = []
+var room_tabs: Array[Dictionary] = []
+## The room's containers opened here (a corpse, a chest on the floor; FIX.819), after the character's own tabs: each
+## with id "room|<target>", keyword, where "here", source "room", index (its place in the room's objects), name and
+## target, what a command names it by ("2.corpse"). Set by set_room_containers().
 
 func _init(sorter: ItemClassifier = null) -> void:
 	classifier = sorter if sorter != null else SessionReaders.bare_classifier()
@@ -110,7 +114,7 @@ func set_container(listing: Dictionary) -> String:
 		tab_id = _claim_pending(where)
 		if tab_id.is_empty():
 			var candidates: Array = tabs.filter(func(tab: Dictionary) -> bool:
-				return tab.source != "listing" and (where.is_empty() or tab.where == where) and _tab_answers(tab, keyword))
+				return tab.source not in ["listing", "room"] and (where.is_empty() or tab.where == where) and _tab_answers(tab, keyword))
 			if candidates.size() == 1:
 				tab_id = candidates[0].id
 	if tab_id.is_empty() and listing.has("snapshotId"):
@@ -123,6 +127,30 @@ func set_container(listing: Dictionary) -> String:
 	contents[tab_id] = {"items": _copy(listing.get("items", [])), "closed": bool(listing.get("closed", false)),
 		"ms": Time.get_ticks_msec(), "target": target, "snapshotId": listing.get("snapshotId", ""), "listingMode": listing.get("listingMode", "unknown")}
 	return tab_id
+
+## The room's containers to show as tabs, from RoomContents (its `looked`, the one owner of what a container here
+## holds; set_container() leaves "here" to it): each {target, keyword, name, index, looked}. A container's tab keeps
+## what it was last seen to hold while `looked` is empty (a get clears RoomContents' listings) until it is looked into
+## again; one no longer listed loses its tab.
+func set_room_containers(found: Array) -> void:
+	var kept: Dictionary = {}
+	room_tabs.clear()
+	for entry: Dictionary in found:
+		var target: String = str(entry.get("target", ""))
+		if target.is_empty():
+			continue
+		var tab_id: String = "room|" + target
+		kept[tab_id] = true
+		room_tabs.append({"id": tab_id, "keyword": str(entry.get("keyword", "")), "where": "here", "source": "room",
+			"index": int(entry.get("index", -1)), "name": str(entry.get("name", "")), "target": target})
+		var looked: Dictionary = entry.get("looked", {})
+		if looked.has("items"):
+			contents[tab_id] = {"items": _copy(looked.get("items", [])), "closed": false, "ms": Time.get_ticks_msec(),
+				"target": target, "snapshotId": "", "listingMode": str(looked.get("listingMode", "unknown"))}
+	for tab_id: Variant in contents.keys():
+		if str(tab_id).begins_with("room|") and not kept.has(tab_id):
+			contents.erase(tab_id)
+	rebuild_tabs()
 
 func _tab_answers(tab: Dictionary, keyword: String) -> bool:
 	if keyword.is_empty():
@@ -183,6 +211,7 @@ func rebuild_tabs() -> void:
 			if not contents.has(owner.id) or int(contents[owner.id].ms) < int(contents[tab.id].ms):
 				contents[owner.id] = contents[tab.id]
 			contents.erase(tab.id)
+	built.append_array(room_tabs)
 	tabs = built
 
 func tab_of(tab_id: String) -> Dictionary:
@@ -204,6 +233,7 @@ func forget() -> void:
 	equipment_ms = -1
 	inventory_ms = -1
 	tabs.clear()
+	room_tabs.clear()
 	contents.clear()
 	pending_looks.clear()
 
@@ -256,16 +286,10 @@ func command_for(source: Dictionary, target: Dictionary, what: String = "") -> S
 		return ""
 	var from: String = str(source.get("role", ""))
 	var to: String = str(target.get("role", ""))
-	if from == "container" and contents_of(str(source.get("tab", ""))).get("listingMode") == "grouped":
-		# look in may rearrange groups. Only a fresh examine supplies ordinal order.
-		var word: String = classifier.keyword(str(item.get("name", "")), int(item.get("count", 1)))
-		var matches: int = 0
-		for entry: Dictionary in _list_of(source):
-			if classifier.answers(str(entry.get("name", "")), word):
-				matches += 1
-		if matches > 1:
-			return ""
-	if what.is_empty():
+	if what.is_empty() and from == "container":
+		# The room menu's rule (SubjectVerbs.item_target()): a grouped look in may have rearranged namesakes.
+		what = SubjectVerbs.item_target(contents_of(str(source.get("tab", ""))), int(source.index), classifier)
+	elif what.is_empty():
 		what = classifier.target_in(_list_of(source), int(source.index))
 	if what.is_empty():
 		return ""
@@ -290,8 +314,7 @@ func command_for(source: Dictionary, target: Dictionary, what: String = "") -> S
 			return "" if into.is_empty() else "put %s %s" % [what, into]
 		["container", "inventory"]:
 			var from_tab: String = str(source.get("tab", ""))
-			var out_of: String = container_target(from_tab)
-			return "" if out_of.is_empty() else "get %s %s" % [what, out_of]
+			return SubjectVerbs.take_from(what, container_target(from_tab))
 		["inventory", "drop"]:
 			return "drop " + what
 	return ""
@@ -342,6 +365,8 @@ func container_target(tab_id: String) -> String:
 		return ""
 	if tab.source == "listing":
 		return str(tab.keyword)
+	if tab.source == "room":
+		return str(tab.target)
 	var list: Array = equipment if tab.source == "equipment" else inventory
 	var word: String = str(tab.keyword)
 	return str(tab.source) + "." + ItemClassifier.target(word, classifier.nth_in(list, int(tab.index), word))

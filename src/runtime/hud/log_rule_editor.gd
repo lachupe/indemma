@@ -9,7 +9,7 @@ extends PanelContainer
 # highlighted), "Show on screen" (route `screen`), "Only in a fight" (when.inFight), and Save (ImportantLog.set_rule()).
 # Delete removes the user's rule that ranked the line (`u*`); for a default (`d.*`) it reads "Disable default".
 # MMapper's refusal (RuleSaved not ok) is one plain line; a saved rule closes the editor. Escape or Cancel closes.
-# Small, restrained text, no tooltips (play mode).
+# Small, restrained text.
 #
 # Use: `var editor := LogRuleEditor.new(); hud.add_child(editor); editor.bind(session_controller.important_log)`,
 # then `editor.open_for(entry)` with an ImportantLog entry (or a plain line's text).
@@ -19,7 +19,6 @@ signal closed
 ## A rule was saved or deleted: RuleSaved's fields.
 signal saved(fields: Dictionary)
 
-const WIDTH: float = 440.0
 ## A word's placeholders, in the order a click cycles them after the literal text.
 const CYCLE: PackedStringArray = ["<N>", "<O>", "*"]
 ## The placeholders a template may hold (the spec's 37.2), and what each matches.
@@ -45,15 +44,15 @@ var priority: int = 2
 ## The request waiting for its RuleSaved, "" for none.
 var pending: String = ""
 
-var title := HudStyle.label("Log rule", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Log rule", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
-var line_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var line_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var word_row := HFlowContainer.new()
 var priority_row := HBoxContainer.new()
 var priority_buttons: Array[Button] = []
 var screen_box := CheckBox.new()
 var fight_box := CheckBox.new()
-var error_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var error_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
 var delete_button := Button.new()
 var cancel_button := Button.new()
 var save_button := Button.new()
@@ -64,28 +63,29 @@ var preview := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 func _init() -> void:
 	name = "LogRuleEditor"
 	visible = false
-	custom_minimum_size.x = WIDTH
+	# The Compact class's width (guide 8.2), without WindowPlace.fit()'s two sizes: an editor of one line has one size.
+	custom_minimum_size.x = WindowPlace.class_width(&"compact", Vector2.ZERO)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	close_button.name = "Close"
 	column.add_child(HudStyle.window_head(title, close, [], close_button))
 	# In the review's order (FEAT.432): the Sample line, the Match pattern with its errors beside it, Priority and
 	# destination, the Preview.
-	column.add_child(step("Sample"))
+	step(column, "Sample")
 	line_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(line_label)
-	column.add_child(step("Match: click a word for a name, a phrase or anything"))
-	word_row.add_theme_constant_override("h_separation", 3)
-	word_row.add_theme_constant_override("v_separation", 3)
+	step(column, "Match: click a word for a name, a phrase or anything")
+	word_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
+	word_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	column.add_child(word_row)
 	error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	error_label.visible = false
 	column.add_child(error_label)
-	column.add_child(step("Priority and destination"))
-	priority_row.add_theme_constant_override("separation", 2)
-	priority_row.add_child(HudStyle.label("Priority", HudStyle.SMALL_SIZE, HudStyle.TEXT))
+	step(column, "Priority and destination")
+	priority_row.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
+	priority_row.add_child(HudStyle.label("Priority", HudStyle.SMALL_SIZE, &"text"))
 	for value: int in range(11):
 		var button := Button.new()
 		button.text = str(value)
@@ -98,7 +98,7 @@ func _init() -> void:
 		priority_buttons.append(button)
 	column.add_child(priority_row)
 	var checks := HBoxContainer.new()
-	checks.add_theme_constant_override("separation", 12)
+	checks.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	for box: CheckBox in [screen_box, fight_box]:
 		box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(box)
@@ -106,7 +106,7 @@ func _init() -> void:
 	screen_box.text = "Show on screen"
 	fight_box.text = "Only in a fight"
 	column.add_child(checks)
-	column.add_child(step("Preview"))
+	step(column, "Preview")
 	preview.name = "Preview"
 	preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(preview)
@@ -210,9 +210,15 @@ func set_priority(value: int) -> void:
 		priority_buttons[at].set_pressed_no_signal(at == priority)
 	show_preview()
 
-## A step's small heading (FEAT.432).
-func step(words_shown: String) -> Label:
-	return HudStyle.text(words_shown, HudStyle.TINY_SIZE, &"text_dim")
+## A step's heading (FEAT.432; HudStyle.group_heading(), the guide's 2.4), its help under it where the words carry
+## one after ": ".
+func step(column: Container, words_shown: String) -> void:
+	var parts: PackedStringArray = words_shown.split(": ", true, 1)
+	HudStyle.group_heading(column, parts[0])
+	if parts.size() > 1:
+		var help: Label = HudStyle.text(parts[1].left(1).to_upper() + parts[1].substr(1), HudStyle.TINY_SIZE, &"text_dim")
+		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		column.add_child(help)
 
 ## The Preview line: the pattern, its priority and where a line it matches goes (FEAT.432).
 func show_preview() -> void:

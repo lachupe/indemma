@@ -11,9 +11,10 @@ extends Control
 # the only way it goes. A way up is a ring with a dot in the square's top right corner and a way
 # down a ring with a cross in its bottom left, as MMapper marks them: the head of an arrow coming
 # up at the reader and the tail of one going away. A shop is an S and a guild a G. Each space's name
-# stands over its rooms, small, and only where it covers no other name. It reads the map's
-# (x, y, z) directly, so it stays right whatever the 3D view later decides about its own
-# coordinates. Where the body is and where a ghost is looking are marked separately, so a peek
+# stands over its rooms, small, and only where it covers no other name. It reads its grid -- each
+# room's (x, y, z), the rooms in a cell, the exits, the names -- only through its MinimapSource (fact
+# minimap.cell), so it stays right whatever the 3D view later decides about its own coordinates, and a
+# player's own MMapper map can later be drawn in it without the world being touched. Where the body is and where a ghost is looking are marked separately, so a peek
 # never loses the way back.
 #
 # The group (TODO 12.4; the list of markers was closed until the user's OK of 2026-10-01): each member of the
@@ -116,7 +117,7 @@ const GUILD_FLAGS: PackedStringArray = ["GUILD", "MAGE_GUILD", "CLERIC_GUILD", "
 ## MMapper's main level, drawn dimmed behind any other, and how dimmed: its colours darkened and
 ## let through a little to the dark ground under them, so the level in sight reads first.
 const MAIN_LEVEL: int = 0
-# The colours below are the palette's default preset ("charcoal", HudPalettePresets): what is drawn reads the live
+# The colours below are the palette's default palette ("claude", data/ui/themes/claude.json): what is drawn reads the live
 # palette through ink() (bind_palette()), and a palette change drops every cached tile of both sizes. The constants
 # stay as the default's names for the tests and for code outside a running Hud.
 const BEHIND := Color(0.62, 0.62, 0.62, 0.8)
@@ -151,14 +152,14 @@ const WATER_TOKENS: Dictionary[String, StringName] = {
 	"WATER": &"map_water", "SHALLOW": &"map_shallow", "RAPIDS": &"map_rapids", "UNDERWATER": &"map_underwater",
 }
 
-var catalogue: MapCatalogue
+## Where every room stands and what it shows: the one owner of the minimap's grid (MinimapSource); null before a map.
+var source: MinimapSource = null
 ## Discovery's minimap choice "Everything" (FEAT.9, DiscoveryOptions): every room of the map drawn, entered or not --
 ## the user's deliberate exception to Discovery hiding an unentered room. Off, only what the catalogue maps. Set by
 ## DiscoveryController.apply_options(), which forgets the tiles when it changes.
 var show_all: bool = false
 ## The HUD's palette (bind_palette()); null draws the default preset.
 var palette: HudPalette = null
-var overlay: MapOverlay
 ## The room being looked at, which the map is centred on unless it has been dragged, and the room
 ## the body stands in.
 var centre: String = ""
@@ -361,10 +362,10 @@ func update_frame() -> void:
 
 ## "The Prancing Pony · Bree": the room's name and its zone, "" for none.
 func place_words(id: String) -> String:
-	if catalogue == null or id.is_empty() or not catalogue.rooms.has(id):
+	if source == null or not source.has(id):
 		return ""
-	var named: String = str((catalogue.rooms[id] as Dictionary).get("name", ""))
-	var zone: String = str(catalogue.field(id, "area")).strip_edges()
+	var named: String = source.name_of(id)
+	var zone: String = source.field(id, "area").strip_edges()
 	return named if zone.is_empty() else "%s · %s" % [named, zone]
 
 func _notification(what: int) -> void:
@@ -395,9 +396,13 @@ func mark_stale() -> void:
 func layer(which: String) -> Node2D:
 	return _cache.get_node_or_null(which) as Node2D
 
+## Draws the seed map `map_data` with its overlay: the minimap's source is the seed itself (the identity pairing).
 func show_map(map_data: MapCatalogue, visual_data: MapOverlay) -> void:
-	catalogue = map_data
-	overlay = visual_data
+	show_source(MinimapSource.new(map_data, visual_data) if map_data != null else null)
+
+## Draws what `grid` says: every cell, exit, name and mark from it alone (fact minimap.cell).
+func show_source(grid: MinimapSource) -> void:
+	source = grid
 	_cells.clear()
 	_extent.clear()
 	_places.clear()
@@ -424,9 +429,9 @@ func restyle() -> void:
 		if child is CanvasItem:
 			(child as CanvasItem).queue_redraw()
 
-## A palette token's colour now: the bound palette's, or the default preset's.
+## A palette token's colour now: the bound palette's, or the live one's (HudStyle.ink()) before one is bound.
 func ink(token: StringName) -> Color:
-	return palette.colour(token) if palette != null else HudPalette.preset_colour(HudPalettePresets.DEFAULT, token)
+	return palette.colour(token) if palette != null else HudStyle.ink(self, token)
 
 ## The overlay changed what a room looks like; forget what was worked out from it.
 func invalidate() -> void:
@@ -442,20 +447,20 @@ func invalidate() -> void:
 ## the rooms beside it, whose walls and one-way arrows follow it, and the names and the levels' extents
 ## worked out again -- rather than every tile, which invalidate() lets go.
 func reveal(ids: Array[String]) -> void:
-	if catalogue == null:
+	if source == null:
 		return
 	_extent.clear()
 	# The candidates and the ways in do not hang on discovery (PlaceLabels.choose() asks it): only the names are written again.
 	_written_for.clear()
 	for id: String in ids:
-		if not catalogue.rooms.has(id):
+		if not source.has(id):
 			continue
-		var cell: Vector3i = catalogue.coordinate(id)
+		var cell: Vector3i = source.cell(id)
 		var near: Array[Vector3i] = [cell]
 		for offset: Vector3i in MapPresentation.OFFSETS:
 			near.append(cell + offset)
 		for place: Vector3i in near:
-			for other: String in catalogue.cells.get(place, []):
+			for other: String in source.rooms_at(place):
 				_cells.erase(other)
 			redraw_tile_of(place)
 	_marks.queue_redraw()
@@ -473,7 +478,7 @@ func centre_on(view_id: String, body_id: String) -> void:
 	body = body_id
 	for id: String in redraw:
 		if shares_cell(id):
-			redraw_tile_of(catalogue.coordinate(id))
+			redraw_tile_of(source.cell(id))
 	place_tiles()
 
 ## Stands the map in `rect`, in its corner or opened up large with squares `cell` pixels across, and
@@ -573,10 +578,10 @@ func pan_by(pixels: Vector2) -> void:
 ## Puts the middle of the map `cells` rooms from the room being looked at, east as x and north as y,
 ## but no further than the level's rooms reach, or the main level's where it is drawn behind.
 func set_pan(cells: Vector2) -> void:
-	if catalogue != null and catalogue.rooms.has(centre):
+	if source != null and source.has(centre):
 		if _extent.is_empty():
-			_extent = extents(catalogue, show_all)
-		var middle: Vector3i = catalogue.coordinate(centre)
+			_extent = source.extents(Callable() if show_all else shows)
+		var middle: Vector3i = source.cell(centre)
 		var level: Rect2i = _extent.get(middle.z, Rect2i(middle.x, middle.y, 1, 1))
 		if middle.z != MAIN_LEVEL and _extent.has(MAIN_LEVEL):
 			level = level.merge(_extent[MAIN_LEVEL])
@@ -618,7 +623,7 @@ func settle_zoom() -> void:
 ## Draws again, at the size of square they are seen at, up to `most` of the tiles in sight that a
 ## zoom stretched, the nearest the middle first. True while any are left.
 func refresh_tiles(most: int) -> bool:
-	if catalogue == null or centre.is_empty() or not catalogue.rooms.has(centre):
+	if not in_sight():
 		return false
 	var step: float = cell_size()
 	var middle: Vector2 = focus()
@@ -646,7 +651,7 @@ func refresh_tiles(most: int) -> bool:
 ## The point of the map at the middle of the minimap, in MMapper's cells, x east and y north: the room
 ## being looked at, moved by the drag. A cell's square is centred on its whole numbers.
 func focus() -> Vector2:
-	var cell: Vector3i = catalogue.coordinate(centre)
+	var cell: Vector3i = source.cell(centre)
 	return Vector2(cell.x, cell.y) + pan
 
 ## Keeps the tiles under the view: the layers moved so that the middle of the map is in the middle,
@@ -662,8 +667,8 @@ func place_tiles() -> void:
 	if _cache.size != pixels:
 		_cache.size = pixels
 	_cached.size = Vector2(pixels)
-	var shown: bool = catalogue != null and not centre.is_empty() and catalogue.rooms.has(centre)
-	var level: int = catalogue.coordinate(centre).z if shown else MAIN_LEVEL
+	var shown: bool = in_sight()
+	var level: int = source.cell(centre).z if shown else MAIN_LEVEL
 	_ground.visible = shown
 	_lines.visible = shown
 	_behind_ground.visible = shown and level != MAIN_LEVEL
@@ -817,21 +822,15 @@ func tiles() -> Dictionary[Vector3i, Array]:
 func tiles_behind() -> Dictionary[Vector3i, Array]:
 	return _behind
 
-## Per level, the rectangle of cells its rooms stand in.
-static func extents(map_data: MapCatalogue, everything: bool = false) -> Dictionary[int, Rect2i]:
-	var result: Dictionary[int, Rect2i] = {}
-	for cell: Vector3i in map_data.cells:
-		if not everything and not (map_data.cells[cell] as Array).any(func(id: String) -> bool: return map_data.mapped(id)):
-			continue
-		var here := Rect2i(cell.x, cell.y, 1, 1)
-		result[cell.z] = result[cell.z].merge(here) if result.has(cell.z) else here
-	return result
+## Whether a room is being looked at on a map: the minimap has something to draw.
+func in_sight() -> bool:
+	return source != null and source.has(centre)
 
 ## Whether a room shares its cell with another.
 func shares_cell(id: String) -> bool:
-	if catalogue == null or id.is_empty() or not catalogue.rooms.has(id):
+	if source == null or not source.has(id):
 		return false
-	return catalogue.cells.get(catalogue.coordinate(id), []).size() > 1
+	return source.rooms_at(source.cell(id)).size() > 1
 
 ## The arrow, as a triangle in the map's own coordinates with its tip first, or nothing while no
 ## heading is given or the room the eyes are in is not in sight. It stands on the edge of the
@@ -854,10 +853,10 @@ func view_arrow() -> PackedVector2Array:
 ## Where a room's square is drawn, in the map's own coordinates, or an empty rectangle when it is not
 ## on the part of the map in sight.
 func square(id: String) -> Rect2:
-	if catalogue == null or centre.is_empty() or not catalogue.rooms.has(centre) or not catalogue.rooms.has(id):
+	if not in_sight() or not source.has(id):
 		return Rect2()
-	var cell: Vector3i = catalogue.coordinate(id)
-	if cell.z != catalogue.coordinate(centre).z:
+	var cell: Vector3i = source.cell(id)
+	if cell.z != source.cell(centre).z:
 		return Rect2()
 	var step: float = cell_size()
 	var middle: Vector2 = focus()
@@ -869,10 +868,10 @@ func square(id: String) -> Rect2:
 ## The room drawn under a point of the map, in its own coordinates, or "" where there is none: the
 ## level in sight's, or where it has none there the main level's drawn behind it.
 func room_at(point: Vector2) -> String:
-	if catalogue == null or not catalogue.rooms.has(centre) or not Rect2(Vector2.ZERO, size).has_point(point):
+	if not in_sight() or not Rect2(Vector2.ZERO, size).has_point(point):
 		return ""
 	var at: Vector2 = focus() + Vector2(point.x - size.x * 0.5, size.y * 0.5 - point.y) / cell_size()
-	var level: int = catalogue.coordinate(centre).z
+	var level: int = source.cell(centre).z
 	var id: String = drawn(Vector3i(roundi(at.x), roundi(at.y), level))
 	if id.is_empty() and level != MAIN_LEVEL:
 		id = drawn(Vector3i(roundi(at.x), roundi(at.y), MAIN_LEVEL))
@@ -897,13 +896,12 @@ func reach() -> Vector2i:
 func look(id: String) -> Dictionary:
 	if _cells.has(id):
 		return _cells[id]
-	var terrain: String = catalogue.field(id, "terrain", "FIELD")
-	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
-	var colour := Color(str(patch.get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
+	var terrain: String = source.field(id, "terrain", "FIELD")
+	var colour: Color = source.ground_colour(id, str(MapRoomView.COLORS.get(terrain, "73796c")))
 	var roads: Array[bool] = []
 	for side: String in MapPresentation.SIDES:
-		roads.append(not MapPresentation.road(catalogue, overlay, id, side).is_empty() if overlay != null else false)
-	var flags: Array = catalogue.rooms[id]["fields"].get("mobflag", [])
+		roads.append(source.road(id, side))
+	var flags: Array = source.flags(id, "mobflag")
 	var record: Dictionary = {
 		# The land lighter than the 3D ground, water in its own blues: squares this small need
 		# contrast more than mood.
@@ -913,8 +911,8 @@ func look(id: String) -> Dictionary:
 		"guild": flags.any(func(flag: Variant) -> bool: return str(flag) in GUILD_FLAGS),
 		"edges": edges(id),
 		"one_way": one_ways(id),
-		"up": MapPresentation.visible_exit(catalogue.exits_of(id).get("up", {})),
-		"down": MapPresentation.visible_exit(catalogue.exits_of(id).get("down", {})),
+		"up": MapPresentation.visible_exit(source.exits_of(id).get("up", {})),
+		"down": MapPresentation.visible_exit(source.exits_of(id).get("down", {})),
 	}
 	_cells[id] = record
 	return record
@@ -926,19 +924,19 @@ func look(id: String) -> Dictionary:
 ## drawn as a door: the map knows it, and this is the map.
 func edges(id: String) -> Array[int]:
 	var result: Array[int] = []
-	var exits: Dictionary = catalogue.exits_of(id)
-	var cell: Vector3i = catalogue.coordinate(id)
+	var exits: Dictionary = source.exits_of(id)
+	var cell: Vector3i = source.cell(id)
 	for side: int in range(4):
 		var entry: Dictionary = exits.get(MapPresentation.SIDES[side], {})
-		if catalogue.discovery.secret_unknown(catalogue, id, MapPresentation.SIDES[side]):
+		if source.secret_unknown(id, MapPresentation.SIDES[side]):
 			result.append(EDGE_WALL)
 			continue
 		var open: bool = MapPresentation.visible_exit(entry)
 		var door: bool = open and "DOOR" in entry.get("flags", [])
 		var back: String = MapPresentation.SIDES[(side + 2) % 4]
-		for neighbour: String in catalogue.cells.get(cell + MapPresentation.OFFSETS[side], []):
+		for neighbour: String in source.rooms_at(cell + MapPresentation.OFFSETS[side]):
 			if not shows(neighbour): continue
-			var other: Dictionary = catalogue.exits_of(neighbour).get(back, {})
+			var other: Dictionary = source.exits_of(neighbour).get(back, {})
 			if MapPresentation.visible_exit(other) and id in other.get("outgoing", []):
 				open = true
 				door = door or "DOOR" in other.get("flags", [])
@@ -952,8 +950,8 @@ func edges(id: String) -> Array[int]:
 func one_ways(id: String) -> Array[bool]:
 	var result: Array[bool] = []
 	for side: String in MapPresentation.SIDES:
-		var taken: String = MapPresentation.step_target(catalogue, id, side)
-		result.append(not taken.is_empty() and MapPresentation.says_one_way(catalogue, id, side, taken))
+		var taken: String = source.step_target(id, side)
+		result.append(not taken.is_empty() and source.one_way(id, side, taken))
 	return result
 
 ## Adds a room's wall, door and one-way strokes to `into`, for its square centred at `half` with
@@ -997,11 +995,11 @@ static func no_strokes() -> Dictionary:
 ## them out: for the tests, which cannot see what a tile drew.
 func strokes() -> Dictionary:
 	var result: Dictionary = no_strokes()
-	if catalogue == null or centre.is_empty() or not catalogue.rooms.has(centre):
+	if not in_sight():
 		return result
 	var step: float = cell_size()
 	var middle: Vector2 = focus()
-	var level: int = catalogue.coordinate(centre).z
+	var level: int = source.cell(centre).z
 	var half: Vector2 = size * 0.5 / step
 	for y: int in range(floori(middle.y - half.y), ceili(middle.y + half.y) + 1):
 		for x: int in range(floori(middle.x - half.x), ceili(middle.x + half.x) + 1):
@@ -1016,12 +1014,12 @@ func strokes() -> Dictionary:
 
 ## Whether room `id` is drawn on the minimap: mapped (Discovery mode: entered), or any room with show_all.
 func shows(id: String) -> bool:
-	return catalogue.rooms.has(id) if show_all else catalogue.mapped(id)
+	return source != null and source.shown(id, show_all)
 
 ## The room drawn in a cell: the body's or the one being looked at when either is there,
 ## otherwise the first, or "" for an empty cell.
 func drawn(cell: Vector3i) -> String:
-	var here: Array = catalogue.cells.get(cell, [])
+	var here: Array = source.rooms_at(cell)
 	here = here.filter(shows)
 	if here.is_empty():
 		return ""
@@ -1044,7 +1042,7 @@ func _draw() -> void:
 ## squares with their colours and roads, or over every square the walls, doors and one-ways, then the
 ## signs for ways up and down and the shops' and guilds' letters.
 func draw_tile(canvas: CanvasItem, place: Vector3i, lines: bool, step: float) -> void:
-	if catalogue == null:
+	if source == null:
 		return
 	var west: int = place.x * TILE
 	var north: int = (place.y + 1) * TILE - 1
@@ -1120,7 +1118,7 @@ static func initial(record: Dictionary) -> String:
 ## The marks over the map: the body's dot, the ghost's ring, the arrow with a dark rim under its
 ## fill, so that it reads on the palest square as the dots do, the N, and the frame.
 func draw_marks(canvas: CanvasItem) -> void:
-	if catalogue != null and not centre.is_empty() and catalogue.rooms.has(centre):
+	if in_sight():
 		var step: float = cell_size()
 		var font: Font = get_theme_default_font()
 		var type: int = name_size()
@@ -1192,25 +1190,25 @@ func show_group(members: Array[Dictionary], own: int = 0) -> bool:
 	_marks.queue_redraw()
 	return true
 
-## Where the loaded map has MUME's room `mapid` (group_place's default): its cell, and whether Discovery mode lets
+## Where the minimap has MUME's room `mapid` (group_place's default): its cell, and whether Discovery mode lets
 ## the room be shown; {} for a room the map does not have.
 func place_of(mapid: int) -> Dictionary:
-	if catalogue == null:
+	if source == null:
 		return {}
-	var room: String = str(catalogue.server_ids.get(str(mapid), ""))
-	if room.is_empty() or not catalogue.rooms.has(room):
+	var room: String = source.room_of_server(mapid)
+	if room.is_empty():
 		return {}
-	return {"cell": catalogue.coordinate(room), "known": shows(room)}
+	return {"cell": source.cell(room), "known": shows(room)}
 
 ## The group's marks on the map as it is in sight (group_marks_for()), or none without a map.
 func group_marks() -> Array[Dictionary]:
 	var none: Array[Dictionary] = []
-	if group_members.is_empty() or catalogue == null or centre.is_empty() or not catalogue.rooms.has(centre):
+	if group_members.is_empty() or not in_sight():
 		return none
-	var view: Dictionary = {"size": size, "step": cell_size(), "middle": focus(), "level": catalogue.coordinate(centre).z,
+	var view: Dictionary = {"size": size, "step": cell_size(), "middle": focus(), "level": source.cell(centre).z,
 		"own": group_own}
-	if catalogue.rooms.has(body):
-		view["body"] = catalogue.coordinate(body)
+	if source.has(body):
+		view["body"] = source.cell(body)
 	return group_marks_for(group_members, view, group_place if group_place.is_valid() else place_of)
 
 ## The marks for `members`, one a room, in the map's own pixels. `view` is {"size": the map's, "step": a square's
@@ -1430,11 +1428,11 @@ const ENTRANCE_INK := Color(0.98, 0.80, 0.36, 0.95)
 func entrances_in_sight() -> Array[Dictionary]:
 	var drawn: Array[Dictionary] = []
 	var step: float = cell_size()
-	if catalogue == null or centre.is_empty() or not catalogue.rooms.has(centre) or step < PlaceLabels.ENTRANCE_LEAST_CELL:
+	if not in_sight() or step < PlaceLabels.ENTRANCE_LEAST_CELL:
 		return drawn
-	if _entrances.is_empty() and catalogue.layout != null:
-		_entrances = PlaceLabels.entrances(catalogue)
-	var level: int = catalogue.coordinate(centre).z
+	if _entrances.is_empty():
+		_entrances = source.entrances()
+	var level: int = source.cell(centre).z
 	var half: float = step * 0.5
 	for entrance: Dictionary in _entrances:
 		if int(entrance["level"]) != level or not PlaceLabels.entrance_shown(entrance, shows, space_shown):
@@ -1460,24 +1458,24 @@ func draw_entrances(canvas: CanvasItem) -> void:
 
 ## The place names' candidates, worked out from the registry and the map's layout when first asked for after the map is shown.
 func places() -> Array[Dictionary]:
-	if _places.is_empty() and catalogue != null and catalogue.layout != null:
-		_places = PlaceLabels.regions_first(PlaceLabels.candidates(registry if registry != null else LandmarkRegistry.new(), catalogue))
+	if _places.is_empty() and source != null:
+		_places = source.places(registry)
 	return _places
 
 ## Whether a local space's name may be written: its way in is drawn (every space with show_all).
 func space_shown(id: StringName) -> bool:
-	return show_all or catalogue.discovery.space_drawn(catalogue, id)
+	return source != null and source.space_shown(id, show_all)
 
 ## The names written on the map as it is in sight, each {"text", "box"} in the map's own
 ## coordinates, chosen by PlaceLabels (the registry's places by their fame tier, then the proper-named spaces, a tier shown
 ## only from its zoom, one with a room discovered) and left out where it would cover one already written, or the N.
 func names_in_sight() -> Array[Dictionary]:
 	var written: Array[Dictionary] = []
-	if catalogue == null or centre.is_empty() or not catalogue.rooms.has(centre):
+	if not in_sight():
 		return written
 	var step: float = cell_size()
 	var middle: Vector2 = focus()
-	var key: Array = [middle, size, step, catalogue.coordinate(centre).z]
+	var key: Array = [middle, size, step, source.cell(centre).z]
 	if _written_for == key:
 		return _written
 	var font: Font = get_theme_default_font()
@@ -1489,7 +1487,7 @@ func names_in_sight() -> Array[Dictionary]:
 	var measure: Callable = func(text: String, style: StringName) -> Vector2:
 		var letter: int = name_type(style)
 		return Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, letter).x, letter * 1.2)
-	for entry: Dictionary in PlaceLabels.choose(places(), catalogue.coordinate(centre).z, PlaceLabels.visible_tiers(&"minimap", step),
+	for entry: Dictionary in PlaceLabels.choose(places(), source.cell(centre).z, PlaceLabels.visible_tiers(&"minimap", step),
 			shows, space_shown, project, frame, measure, taken):
 		written.append({"text": entry["text"], "box": entry["box"], "style": entry["style"]})
 	_written = written
@@ -1497,6 +1495,10 @@ func names_in_sight() -> Array[Dictionary]:
 	return written
 
 # -- The pointer -------------------------------------------------------------------------------------
+
+## The seed room a minimap room stands for, as the room menu and the routes know it (MinimapSource.seed_room()).
+func seed_room(id: String) -> String:
+	return source.seed_room(id) if source != null and not id.is_empty() else ""
 
 ## A left drag pans the map and a double click brings it back; the wheel zooms it; a right click on
 ## a room asks for its room menu, when the button is let go where it went down. The press keeps the
@@ -1512,7 +1514,7 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if button.button_index == MOUSE_BUTTON_LEFT:
 			if button.pressed and take_presses.is_valid() and bool(take_presses.call()):
-				room_pressed.emit(room_at(button.position))
+				room_pressed.emit(seed_room(room_at(button.position)))
 				accept_event()
 				return
 			if button.pressed and button.double_click:
@@ -1529,7 +1531,7 @@ func _gui_input(event: InputEvent) -> void:
 				_right_down = false
 				var id: String = room_at(button.position)
 				if button.position.distance_to(_right_at) <= 6.0:
-					room_menu_requested.emit(id, get_global_transform_with_canvas() * button.position)
+					room_menu_requested.emit(seed_room(id), get_global_transform_with_canvas() * button.position)
 			accept_event()
 		return
 	var motion := event as InputEventMouseMotion

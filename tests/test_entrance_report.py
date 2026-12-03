@@ -26,9 +26,9 @@ class EntranceReport(unittest.TestCase):
         for key in ("4:west", "7:east", "8:east", "10:north", "11:north"):       # laid, a city's own gate, a way from inside a frame: nothing refused
             self.assertNotIn(key, text)
         self.assertIn("mouth 5:west: a walk across -> the free rock rising out of the water at the waterline", text)
-        self.assertIn("mouth 2:east: water before the side (a dry room) -> NOTHING is drawn", text)
+        self.assertIn("mouth 2:east: water before the side (a dry room) -> the rock with its hole at the bank", text)
         self.assertIn("mouth 1:north: a walk across -> a small rock", text)
-        self.assertIn("1 ways under the land or the water have nothing to draw (not counted)", text)
+        self.assertIn("1 ways under the land or the water stand as the small rock with its hole (not counted)", text)
 
     def test_the_edge_table_names_mouths_and_doors_with_no_setting(self):
         edges = [{"a": "1", "dir_a": "north", "class_pair": "land>under/into-space", "portal": {"piece": "cut", "look": "model", "mouth": ""}},
@@ -60,10 +60,10 @@ class EntranceReport(unittest.TestCase):
         seats = {"unlaid": {"1:west": "behind a waterfall", "2:east": "under the water", "3:south": "under a bridge", "4:north": "a walk across"}}
         seats["unlaid"]["5:up"] = "water before the side"
         text = "\n".join(entrance_report.lines_of(seats, wet={"1:west", "3:south", "4:north"}, deep={"5:up"}))
-        self.assertIn("5:up: water before the side -> nothing outside", text)
+        self.assertIn("5:up: water before the side -> the small rock with its hole on the bed", text)
         self.assertIn("1:west: behind a waterfall -> left to the waterfall", text)
-        self.assertIn("2:east: under the water -> nothing outside", text)
-        self.assertIn("3:south: under a bridge -> nothing under the deck", text)
+        self.assertIn("2:east: under the water -> the small rock with its hole on the bed", text)
+        self.assertIn("3:south: under a bridge -> the small rock at the waterline under the deck", text)
         self.assertIn("4:north: a walk across -> the free rock rising out of the water", text)
         self.assertNotIn("NOTHING", text)
 

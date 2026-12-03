@@ -5,7 +5,7 @@ extends RefCounted
 # well does not feel proper yet"): W/A/S/D go away from the camera, left, towards it and right, by the one mapping first
 # person uses (RelativeKeys), with the bearing the orbit camera looks along (its yaw). Defaults chosen 2026-11-16, the
 # user may change them:
-#   - on by default in third person; Settings > Interface > "Letters follow the camera" (`on`, map-loader.json
+#   - on by default in third person; Settings > Interface > "Letters follow the camera" (`on`, the user settings
 #     "relative_keys") turns it off, absolute everywhere. The high view stays absolute even when turned by right-drag;
 #     first person is its own (CameraController.fps_direction()); the keypad keeps its compass in every view;
 #   - a slow turn across a diagonal changes the mapping once (RelativeKeys.HOLD_DEGREES, the quadrant held here);

@@ -119,10 +119,31 @@ func check_words() -> void:
 func run() -> void:
 	check_money()
 	check_words()
+	await unopened_windows_free_whole()
 	await bare_explorer()
 	await real_explorer()
 	print("trade_windows_smoke: %d checks, %s" % [checks, "FAILED" if failed else "all passed"])
 	end_test(1 if failed else 0)
+
+## A window put up and taken down without ever being opened leaves no node behind: every member Control is parented
+## when the window is built, never first when used (the guild's hint leaked so, 2026-12-03). Each window alone in the
+## tree, freed, and the engine's orphan nodes counted before and after.
+func unopened_windows_free_whole() -> void:
+	for script: GDScript in [TradeWindows.ShopWindowScript, TradeWindows.GuildWindowScript, TradeWindows.InnDialogScript,
+			TradeWindows.TrophiesWindowScript]:
+		var before: int = Node.get_orphan_node_ids().size()
+		var window: Control = script.new()
+		root.add_child(window)
+		await process_frame
+		window.free()
+		var left: Array[int] = Node.get_orphan_node_ids()
+		var names: PackedStringArray = []
+		for id: int in left:
+			var node := instance_from_id(id) as Node
+			if node != null:
+				names.append("%s (%s)" % [node.name, node.get_class()])
+		check(left.size() == before, "%s, freed unopened, leaves no orphan node: %s"
+			% [script.resource_path.get_file(), ", ".join(names)])
 
 func check_money() -> void:
 	check(TradeState.money(0) == "0c", "no money is 0c")
@@ -156,34 +177,29 @@ func compact_guild(window: Variant) -> void:
 	window.teacher = "A ranger"
 	window.rebuild()
 	await settle(2)
-	window.fit_rows(768.0)
-	await settle(2)
 	check(window.title.text == "A ranger teaches skills and spells" and window.row_controls.size() == 30,
 		"a teacher's skills and spells are one table, the second not hiding the first: %s, %d rows" % [window.title.text, window.row_controls.size()])
 	var bandage: Dictionary = window.row_controls["bandage"]
-	check(bandage["pick"].get_parent() == bandage["advice"].get_parent() and bandage["advice"].get_parent() == bandage["button"].get_parent(),
-		"one line per skill: the name, the advice and Practise stand on the same line")
-	check(bandage["word"].text == "Bad" and bandage["knowledge"].text == "27%" and bandage["figures"].text == "3/10"
-		and bandage["difficulty"].text == "Easy" and bandage["advice"].text == "Learning more could help you",
-		"the line has MUME's knowledge word, the percentage, the sessions, the difficulty and the advice: %s %s" % [bandage["word"].text, bandage["knowledge"].text])
-	check(window.row_controls["swim"]["done"].visible and not window.row_controls["swim"]["button"].visible, "a skill learnt to the teacher's limit is done")
+	check(bandage["row"] is ListRow and bandage["word"].get_parent() == bandage["figures"].get_parent(),
+		"one ListRow per skill (guide 9.1): the name, the knowledge and the sessions on one line")
+	check(bandage["word"].text == "Bad" and bandage["meter"].figures.text == "27 %" and bandage["figures"].text == "3 / 10",
+		"the row has MUME's knowledge word, the teacher's percentage as a meter and the sessions: %s %s %s"
+		% [bandage["word"].text, bandage["meter"].figures.text, bandage["figures"].text])
+	check(window.find_children("*", "Button", true, false).filter(func(b: Node) -> bool:
+		return (b as Button).text.begins_with("Practise")).size() == 1, "one Practise, in the foot, none on the rows (G1)")
+	check(bool(window.row_controls["swim"]["row"].get_meta("done", false)) and window.row_controls["swim"]["row"].state == &"text_dim",
+		"a skill learnt to the teacher's limit is done, dim")
 	var order: Array = window.rows_box.get_children().map(func(child: Node) -> String: return str(child.name))
 	check(str(order[0]) == "GroupSkills" and order.find("GroupSpells") == 10, "skills first under their word, then spells under theirs: %s" % [order.slice(0, 2)])
-	var row_height: float = bandage["pick"].get_parent().get_combined_minimum_size().y
-	check(row_height <= 22.0, "a line is compact: %s px" % row_height)
-	var whole: Vector2 = window.get_combined_minimum_size()
-	check(window.scroll.custom_minimum_size.y >= window.rows_box.get_combined_minimum_size().y - 0.5,
-		"the rows are given all the height they need: no scroll (%s of %s)" % [window.scroll.custom_minimum_size.y, window.rows_box.get_combined_minimum_size().y])
-	check(whole.y <= 768.0 and whole.x <= 1366.0, "and the whole window fits a 1366x768 screen: %s" % whole)
-	# A table longer than any screen scrolls, inside a window that still fits.
-	for i: int in range(21, 60):
-		spells.append({"name": "Spell number %d" % i, "used": 0, "most": 11, "knowledgePct": 0, "difficulty": "Hard", "advice": ""})
-	feed("MMapper.Guild.Teacher", {"teacher": "A ranger", "kind": "spells", "sessionsLeft": 11, "rows": spells})
-	window.rebuild()
-	window.fit_rows(768.0)
-	await settle(2)
-	check(window.get_combined_minimum_size().y <= 768.0 and window.scroll.custom_minimum_size.y < window.rows_box.get_combined_minimum_size().y,
-		"a table of 71 lines scrolls, the window still on the screen: %s" % window.get_combined_minimum_size())
+	var row_height: float = bandage["row"].get_combined_minimum_size().y
+	check(row_height <= HudStyle.LIST_ROW + 0.5, "a row is a list row: %s px" % row_height)
+	check(window.body.is_in_group(HudStyle.SCROLL_BODY_GROUP) and window.get_meta(WindowPlace.SIZE_CLASS, &"") == &"list",
+		"the rows scroll in the window's body, the window a List (WindowPlace.fit())")
+	window.sort_by(&"pct")
+	await settle()
+	var first: String = str(window.rows_box.get_child(1).name)
+	check(first == "RowSwim", "sorting by the teacher's percentage puts the highest first in each group: %s" % first)
+	window.sort_by(&"")
 
 func bare_explorer() -> void:
 
@@ -219,7 +235,7 @@ func bare_explorer() -> void:
 	feature.open_shop("Angdil")
 	check(feature.shop.visible, "the shop opens")
 	check(requests().is_empty(), "nothing is asked before MMapper says `trade`")
-	check(not feature.shop.buy_button.visible, "the Buy button is hidden while MMapper does not trade")
+	check(feature.shop.buy_button.visible and feature.shop.buy_button.disabled, "the Buy button keeps its place, off, while MMapper does not trade")
 	check(feature.shop.status.text.contains("does not trade"), "the status line says MMapper does not trade: %s" % feature.shop.status.text)
 	feature.close_all()
 	feed("MMapper.Session.State", {"role": "driving", "trade": 1, "viewer": "external"})
@@ -342,8 +358,10 @@ func bare_explorer() -> void:
 	worn.get_popup().id_pressed.emit(6)
 	check(last_request().get("filter") == "worn on head", "a place under Worn on: %s" % last_request())
 	finish()
-	feature.shop.search.text_submitted.emit("blood helm")
-	check(last_request().get("filter") == "blood helm", "the search box asks on Enter")
+	feature.shop.narrow.text = "blood helm"
+	feature.shop.narrow.text_changed.emit("blood helm")
+	feature.shop.narrow.text_submitted.emit("blood helm")
+	check(last_request().get("filter") == "blood helm", "the search asks the keeper on Enter where it matches nothing listed")
 	finish()
 	(feature.shop._chip_buttons[0] as Button).pressed.emit() # All
 	check(not last_request().has("filter"), "All is the plain list")
@@ -357,8 +375,10 @@ func bare_explorer() -> void:
 	feature.shop.show_tab("yours")
 	check(feature.shop.yours_controls.size() == 3 and feature.shop.yours_controls.has("2.helm"), "Yours lists what is carried: %s" % str(feature.shop.yours_controls.keys()))
 	before = link.frames.size()
-	(feature.shop.yours_controls["wafer"]["sell_button"] as Button).pressed.emit()
-	check(requests(before).is_empty() and feature.shop.confirm.visible, "selling a stack asks first")
+	feature.shop.pick_yours("wafer")
+	feature.shop.sell_ticked.pressed.emit()
+	check(requests(before).is_empty() and feature.shop.confirm.visible and feature.shop.confirm.get_parent() == feature.shop.foot,
+		"selling a stack asks first, a step in the foot")
 	feature.shop.confirm_yes.pressed.emit()
 	asked = last_request()
 	check(asked.get("action") == "shop.sell" and asked.get("items") == ["wafer", "wafer"], "a stack is sold piece by piece: %s" % asked)
@@ -370,10 +390,11 @@ func bare_explorer() -> void:
 	asked = last_request()
 	check(asked.get("items") == ["2.helm", "helm"], "ticked rows are one sale, the last carried first: %s" % asked)
 	check(feature.shop.sell_receipt.is_pending() and feature.shop.sell_receipt.get_parent() == feature.shop.sell_ticked.get_parent(),
-		"the sale is pending beside Sell ticked")
+		"the sale is pending in the foot beside Sell")
 	finish()
 	# Offer (FEAT.32) is MMapper's shop.value; the reply is matched to the request by the item MMapper names (FIX.351).
-	(feature.shop.yours_controls["helm"]["value_button"] as Button).pressed.emit()
+	feature.shop.pick_yours("helm")
+	feature.shop.offer_button.pressed.emit()
 	asked = last_request()
 	check(asked.get("action") == "shop.value" and asked.get("item") == "helm", "Offer asks for shop.value on the item: %s" % asked)
 	var offer_id: String = trade.current
@@ -389,7 +410,7 @@ func bare_explorer() -> void:
 
 	# -- Closed --
 	feed("MMapper.Shop.Deal", {"kind": "closed", "keeper": "A grocer", "said": "Sorry, we are closed. We will open in a couple of hours."})
-	check(trade.closed and feature.shop.buy_button.disabled and (feature.shop.yours_controls["helm"]["sell_button"] as Button).disabled,
+	check(trade.closed and feature.shop.buy_button.disabled and feature.shop.sell_ticked.disabled,
 		"closed disables Buy and Sell")
 	check(feature.shop.words.text.contains("we are closed") and feature.shop.status.text.contains("closed"), "and says so")
 	check((feature.shop._chip_buttons[0] as Button).disabled == false, "listing stays")
@@ -420,22 +441,22 @@ func bare_explorer() -> void:
 	check(answers.size() == 1 and answers[0][0] == "Erestor" and answers[0][1] == "guildmaster", "the table names its teacher")
 	var guild: Variant = feature.guild
 	check(guild.title.text == "Erestor teaches spells" and guild.row_controls.size() == 3, "a row per spell: %s" % guild.title.text)
-	check(guild.sessions.text == "Sessions left: 11", "the sessions left")
-	check(guild.row_controls["earthquake"]["done"].visible and not guild.row_controls["earthquake"]["button"].visible,
-		"a row the teacher has no more to give is done, with no button")
-	check(guild.row_controls["portal"]["button"].visible and guild.row_controls["portal"]["advice"].text.contains("Takes a long time"),
-		"the advice is a muted second line")
-	check(guild.row_controls["block door"]["figures"].text == "8/11" and guild.row_controls["block door"]["knowledge"].text == "91%",
-		"used/most and knowledge")
-	check(guild.picked.text == "Pick a skill or spell to practise." and guild.many_button.disabled, "nothing chosen, nothing to practise")
+	check(guild.sessions_left_words() == "11", "the sessions left, a tile in the head (G3)")
+	check(bool(guild.row_controls["earthquake"]["row"].get_meta("done", false)), "a row the teacher has no more to give is done")
+	check(guild.row_controls["block door"]["figures"].text == "8 / 11" and guild.row_controls["block door"]["meter"].figures.text == "91 %",
+		"used / most and knowledge")
+	check(guild.details.get_node("Hint").text == "Pick a skill or spell to practise." and guild.many_button.disabled, "nothing chosen, nothing to practise")
+	guild.choose("Portal")
+	check(str(guild.picked_facts().get("Advice", "")).contains("Takes a long time"), "the advice stands in the picked row's facts (G2)")
 	guild.choose("Block door")
-	# FIX.772 G1: what is left first, then Practise [N] with N at one to begin with (it was all that was left).
-	check(guild.picked.text == "Block door: 8 of 11 sessions, 3 more now" and guild.many_button.text == "Practise once",
-		"the chosen row's sessions, and the count starts at one: %s / %s" % [guild.picked.text, guild.many_button.text])
-	check(guild.many_button.get_meta(HudStyle.ROLE, &"") == &"primary" and guild.sessions.get_parent().get_index() < guild.many_button.get_index(),
-		"the sessions left, then Practise [N], the primary")
+	# FIX.772 G1: Practise [N] with N at one to begin with (it was all that was left), named for the row (G1).
+	check(guild.picked_facts().get("Sessions", "") == "8 / 11 · 3 more now" and guild.many_button.text == "Practise 1 · Block door",
+		"the chosen row's sessions, and the count starts at one: %s / %s" % [guild.picked_facts(), guild.many_button.text])
+	check(guild.many_button.get_meta(HudStyle.ROLE, &"") == &"primary" and guild.many_button.get_parent() == guild.foot
+		and guild.count_field.get_index() < guild.many_button.get_index() and guild.many_button.get_index() == guild.foot.get_child_count() - 1,
+		"the count, then Practise N, the primary, rightmost in the foot")
 	guild.count_field.value = 2
-	check(guild.many_button.text == "Practise 2", "N follows the field")
+	check(guild.many_button.text == "Practise 2 · Block door", "N follows the field")
 	var before_ask: int = requests().size()
 	guild.many_button.pressed.emit()
 	check(requests().size() == before_ask and guild.many_button.text.begins_with("Spend 2 sessions?"),
@@ -445,28 +466,20 @@ func bare_explorer() -> void:
 	check(asked.get("action") == "guild.practise" and asked.get("name") == "Block door" and int(asked.get("times", 0)) == 2,
 		"Practise 2: %s" % asked)
 	feed("MMapper.Guild.Practised", {"name": "Block door", "used": 10, "most": 11, "knowledgePct": 64})
-	check(guild.row_controls["block door"]["figures"].text == "10/11" and guild.row_controls["block door"]["knowledge"].text == "64%",
+	check(guild.row_controls["block door"]["figures"].text == "10 / 11" and guild.row_controls["block door"]["meter"].figures.text == "64 %",
 		"a practice updates its row in place")
-	check(guild.sessions.text == "Sessions left: 9" and guild.picked.text == "Block door: 10 of 11 sessions, 1 more now",
-		"and the sessions left: %s / %s" % [guild.sessions.text, guild.picked.text])
+	check(guild.sessions_left_words() == "9" and guild.picked_facts().get("Sessions", "") == "10 / 11 · 1 more now",
+		"and the sessions left: %s / %s" % [guild.sessions_left_words(), guild.picked_facts()])
 	check(requests().filter(func(r: Dictionary) -> bool: return r.get("action") == "guild.list").size() == 1, "with no second prac")
 	feed("MMapper.Guild.Practised", {"refused": "You have to stand in order to practice anything."})
 	check(guild.words.text.contains("You have to stand"), "a refusal goes to the status line")
 	finish("stopped", {"reason": "refused"})
 	guild.count_field.value = 1
-	guild.many_button.pressed.emit()
-	check(last_request().get("times") == 1, "Practise once goes at one press")
+	guild.row_controls["block door"]["row"].activated.emit(guild.row_controls["block door"]["row"])
+	check(last_request().get("times") == 1, "a double click on a row practises it once")
 	finish()
-	# Narrow (FEAT.435): the name and knowledge stay, difficulty and advice fold into the chosen row's details line.
-	guild.fit_room(Vector2(560, 700))
-	var door: Dictionary = guild.row_controls["block door"]
-	check(guild.narrowed and door["pick"].visible and door["knowledge"].visible and not door["advice"].visible and not door["difficulty"].visible,
-		"narrow: the name and knowledge show, difficulty and advice fold away")
-	check(guild.details.visible and guild.details.text.begins_with("Block door: "), "and the chosen row's stand on the details line: %s" % guild.details.text)
-	guild.fit_room(Vector2(1000, 700))
-	check(not guild.narrowed and door["advice"].visible and not guild.details.visible, "wide again: the columns are back")
 	feed("MMapper.Guild.Teacher", {"teacher": "Glorfindel", "kind": "skills", "sessionsLeft": 11, "rows": []})
-	check(guild.tabs.visible and guild.tabs.get_child_count() == 2, "two teachers are two tabs")
+	check(guild.tabs is TabBar and guild.tabs.visible and guild.tabs.tab_count == 2, "two teachers are two tabs of a TabBar (G4)")
 	await compact_guild(guild)
 	app.room_chars.occupant_removed.emit(7, {"name": "Erestor"})
 	check(not guild.visible, "the guild closes when its master leaves")
@@ -478,7 +491,8 @@ func bare_explorer() -> void:
 	check(requests(before).is_empty(), "the inn asks nothing on opening")
 	var inn: Variant = feature.inn
 	# FEAT.435: before the price, Offer is the foot's primary, rightmost; once it is here, Rent.
-	var foot_end: int = inn.action_foot.get_child_count() - 1
+	var foot_end: int = inn.confirm_no.get_index() - 1
+	check(inn.action_foot == inn.foot and inn.find_children("WindowFoot", "", true, false).size() == 1, "the inn has one foot")
 	check(inn.action_foot.get_child(foot_end) == inn.offer_button and inn.offer_button.get_meta(HudStyle.ROLE, &"") == &"primary"
 		and inn.rent_button.get_meta(HudStyle.ROLE, &"") == &"", "before the price, Offer is the primary")
 	inn.offer_button.pressed.emit()
@@ -521,34 +535,47 @@ func bare_explorer() -> void:
 	finish()
 
 	# -- The trophies --
+	# The rule (the 2026-12-03 picture verdict): a list window shown by any path, with nothing listed, has its Refresh in
+	# the head and one empty-state line in the list's place, never a zero-row strip.
+	feature.trophies.show()
+	check(feature.trophies.empty_line.is_visible_in_tree() and not feature.trophies.empty_line.text.is_empty()
+		and not feature.trophies.list.visible and feature.trophies.refresh_button.get_parent() == feature.trophies.head_row
+		and feature.trophies.refresh_button.is_visible_in_tree(), "an empty list window: Refresh in its head, a line in its list's place")
+	feature.trophies.hide()
 	feature.open_trophies()
 	check(last_request().get("action") == "char.trophies", "the trophies are asked for once")
 	# FEAT.435: with nothing to show, a short line in place of the table, the search kept.
 	check(not feature.trophies.list.visible and feature.trophies.empty_line.visible and feature.trophies.search.visible
-		and feature.trophies.empty_line.text.begins_with("No trophies listed yet"), "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
+		and feature.trophies.empty_line.text == "No trophies listed yet · Refresh", "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
 	feed("MMapper.Char.Trophies", {"paged": true, "complete": true, "rows": [
 		{"name": "a hungry wolf", "kills": 12, "knowledgePct": 45},
 		{"name": "the cave troll", "kills": 3, "knowledgePct": 80},
 		{"name": "Balin", "kills": 1, "knowledgePct": 5, "player": true}]})
 	finish()
 	var trophies: Variant = feature.trophies
-	check(trophies.shown_names() == PackedStringArray(["a hungry wolf", "the cave troll", "Balin  (player)"]), "by kills first: %s" % trophies.shown_names())
-	trophies.sort_by(1)
+	check(trophies.shown_names() == PackedStringArray(["a hungry wolf", "the cave troll", "● Balin"]), "by kills first: %s" % trophies.shown_names())
+	trophies.sort_by(&"knowledge_pct")
 	check(trophies.shown_names()[0] == "the cave troll", "by knowledge")
-	trophies.sort_by(2)
-	check(trophies.shown_names() == PackedStringArray(["a hungry wolf", "Balin  (player)", "the cave troll"]), "by name: %s" % trophies.shown_names())
-	trophies.sort_by(2)
+	trophies.sort_by(&"name")
+	check(trophies.shown_names() == PackedStringArray(["a hungry wolf", "● Balin", "the cave troll"]), "by name: %s" % trophies.shown_names())
+	trophies.sort_by(&"name")
 	check(trophies.shown_names()[0] == "the cave troll", "a second click turns the order round")
 	trophies.search.text = "wolf"
 	trophies.rebuild()
 	check(trophies.shown_names() == PackedStringArray(["a hungry wolf"]) and trophies.summary.text.contains("1 shown"), "the search narrows them")
 	trophies.search.text = "dragon"
 	trophies.rebuild()
-	check(not trophies.list.visible and trophies.empty_line.text == "No trophy matches \"dragon\"." and trophies.summary.text.contains("0 shown"),
+	check(not trophies.list.visible and trophies.empty_line.text == "No trophy matches \"dragon\"" and trophies.summary.text.contains("0 shown"),
 		"none found: the short line says so and the count stays: %s / %s" % [trophies.empty_line.text, trophies.summary.text])
 	trophies.search.text = "wolf"
 	trophies.rebuild()
 	check(trophies.list.visible and not trophies.empty_line.visible, "found again, the table is back")
+	trophies.search.text = ""
+	trophies.players_chip.button_pressed = true
+	check(trophies.shown_names() == PackedStringArray(["● Balin"]), "the Players chip shows the players alone (T3): %s" % trophies.shown_names())
+	trophies.players_chip.button_pressed = false
+	check(trophies.rows_box.get_child(0) is ListRow and trophies.list_head.get_parent() == trophies.column
+		and trophies.refresh_button.get_parent() == trophies.head_row, "ListRows under one list head; Refresh in the head (T4)")
 
 	# -- Escape closes the window last opened, and letters stay off the world --
 	feature.open_inn("the innkeeper")
@@ -568,11 +595,8 @@ func bare_explorer() -> void:
 	probe.queue_free()
 
 	# -- The stubs and the link going away --
-	var viewed: Array = []
-	trade.view_text.connect(func(t: String, text: String) -> void: viewed.append([t, text]))
-	feed("MMapper.View.Text", {"title": "Mail", "text": "Hello"})
 	feed("MMapper.Char.Skills", {"sessionsLeft": 3, "rows": [{"name": "Swim", "knowledge": "Good"}]})
-	check(viewed == [["Mail", "Hello"]] and trade.skills.get("sessions_left") == 3.0, "View.Text and Char.Skills reach their stubs")
+	check(trade.skills.get("sessions_left") == 3.0, "Char.Skills reaches its stub")
 	feature.forget()
 	check(not trade.supported and trade.lists.is_empty() and trade.teachers.is_empty(), "the link going away forgets it all")
 	app.queue_free()

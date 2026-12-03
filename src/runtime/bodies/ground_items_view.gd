@@ -91,7 +91,13 @@ var _herb_model: PackedScene = null
 var _room_scale: float = 1.0
 ## The factor the markers are drawn at (hold()); 0 until set_anchor() places them.
 var _held: float = 0.0
+## The room's people's ground (a world point -> the drawn ground's height there, looked for from the point's own height: the
+## navigator hands in GroundField.stand_y(), the owner of where a thing on the floor stands, fact lying_thing.height); unset stands
+## the markers at the height given. _version: that ground's version (GroundField.shaped_version()); _ground_version: the one the
+## markers were last stood on (settle()).
 var _ground: Callable = Callable()
+var _version: Callable = Callable()
+var _ground_version: int = -1
 ## Where the player stands (a Vector3, or null until said) and the way the camera looks, which the markers keep off (keep_off()).
 var _player: Variant = null
 var _look := Vector3(0.0, 0.0, -1.0)
@@ -179,26 +185,56 @@ static func clear_of_player(at: Vector3, player: Vector3, look: Vector3, room_sc
 ## Stands the pile by the middle of the room, `centre`, at the size the room is drawn at (MapWindow.drawn_scale()): 1,
 ## but in a smaller room -- a miniature's -- as much smaller as everyone standing in it, and as much nearer the middle.
 ## It was drawn at full size in a miniature, and in the smallest ones stood out past the room's walls.
-## `ground` (a point -> the drawn ground's height there) stands it on the ground where it lies (R.3 P1); it stood at the
-## height of the room's middle, in the air or in the ground beside it on a slope. Both markers keep off where the player
+## `ground` (the crowd's own ground, Walker.ground_field().stand_y(), with its `version`) stands it on the drawn ground where it lies, by the one query the
+## room's people stand by (GroundField.stand_y(), RoomOccupants.grounded()): the shaped room's floor, a level room's floor, the land a
+## room the land holds, a deck. It read the shaped rooms' surface alone, which answers for a shaped room only: in any other room the
+## heap stood at the room's level, over the land or a lower floor (FIX.829, the user: "loot in the room was floating above the
+## ground"); and it was stood once, before the room's ground was built. Both markers keep off where the player
 ## was last said to stand (keep_off(), marker_places()).
 ## `keep_in` (a point of the world -> one inside the room's active area, RoomArea.hold_in(); unset: unchanged) keeps both markers
 ## on the area: a play zone's (FEAT.268) may be narrower than they lie apart (Durin's Bridge's deck).
 var keep_in: Callable = Callable()
-func set_anchor(centre: Vector3, room_scale: float = 1.0, ground: Callable = Callable()) -> void:
+func set_anchor(centre: Vector3, room_scale: float = 1.0, ground: Callable = Callable(), version: Callable = Callable()) -> void:
 	anchor = centre
 	_room_scale = room_scale
 	_ground = ground
+	_version = version
 	var places: Array[Vector3] = marker_places(centre, room_scale, _player, _look)
 	for index: int in range(2):
 		var node: Node3D = [pile, herbs][index]
 		node.scale = Vector3.ONE * room_scale
 		node.position = keep_in.call(places[index]) if keep_in.is_valid() else places[index]
-		if ground.is_valid():
-			# STAND (Placement): on the drawn ground where it lies.
-			Placement.place(node, Placement.spot(ground), Placement.Footing.STAND)
+	settle(true)
 	_held = -1.0
 	hold(ReadableSize.factor(get_viewport().get_camera_3d(), pile.global_position) if is_inside_tree() else 1.0)
+
+## Stands both markers on the drawn ground under them (STAND, Placement), from the height set_anchor() gave them (the room's floor,
+## which tells one storey from the next): at once with `now`, else only where the room's ground was built or rebuilt since
+## (GroundField.shaped_version()), as RoomOccupants.settle_heights() stands the room's people again.
+func settle(now: bool = false) -> void:
+	if not _ground.is_valid():
+		return
+	var version: int = int(TypedRead.num_of(_version.call())) if _version.is_valid() else 0
+	if not now and version == _ground_version:
+		return
+	_ground_version = version
+	var places: Array[Vector3] = marker_places(anchor, _room_scale, _player, _look)
+	for index: int in range(2):
+		var node: Node3D = [pile, herbs][index]
+		# From the room's floor, not from where the marker was last stood: a marker once stood on a lower floor stays off this one.
+		var hint: float = places[index].y
+		Placement.place(node, Placement.spot(func(at: Vector3) -> float: return stand_height(at, hint)), Placement.Footing.STAND)
+	heap_icons.position = pile.position + Vector3(0.0, ROW_LIFT * _room_scale * maxf(_held, 0.0), 0.0)
+	herb_icons.position = herbs.position + Vector3(0.0, ROW_LIFT * _room_scale * maxf(_held, 0.0), 0.0)
+
+## The drawn ground's height under `at` (this node's frame), looked for from `hint`: the ground set_anchor() was given (the room's
+## people's own, RoomOccupants.grounded()); `hint` itself where none was given.
+func stand_height(at: Vector3, hint: float) -> float:
+	if not _ground.is_valid():
+		return hint
+	var world: Vector3 = to_global(Vector3(at.x, hint, at.z)) if is_inside_tree() else Vector3(at.x, hint, at.z)
+	var y: float = TypedRead.num_of(_ground.call(world), world.y)
+	return to_local(Vector3(world.x, y, world.z)).y if is_inside_tree() else y
 
 ## Draws the two markers at `factor` of their size (FEAT.299, ReadableSize: loot keeps a readable size far off), the rows of
 ## pictures standing over them as much higher; where they stand never changes.
@@ -217,7 +253,7 @@ func keep_off(player: Vector3, look: Vector3) -> void:
 	_player = player
 	var flat := Vector3(look.x, 0.0, look.z)
 	_look = flat.normalized() if flat.length() > 0.01 else Vector3(0.0, 0.0, -1.0)
-	set_anchor(anchor, _room_scale, _ground)
+	set_anchor(anchor, _room_scale, _ground, _version)
 
 func show_items(new_items: PackedStringArray) -> void:
 	items = new_items
@@ -382,6 +418,7 @@ func place_icons(row_node: Node3D, picked: Array[Dictionary]) -> void:
 	row_node.visible = not picked.is_empty()
 
 func _process(_delta: float) -> void:
+	settle()
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if camera == null:
 		return

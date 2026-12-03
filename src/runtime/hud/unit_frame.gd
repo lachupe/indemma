@@ -18,8 +18,16 @@ extends Control
 # height (Hud.layout()) and the bars are a few times as wide; the heights follow the type, which
 # does not scale, as elsewhere in the HUD.
 #
-# Hud adds the compact effects view beneath the bars, alongside the portrait column. The status
-# line keeps its detailed effect words. The group column starts below all rows of effects.
+# The hero frame holds the good effects' row (CharacterEffects, hold_effects()) under its bars, beside the portrait,
+# and lays it out with the rest (docs/current/ui-style.md 13.3): layout_for() places it and the frame's size includes
+# it, so Hud lays the frame out once and reads its height. The troubles stand in their own column at the lower right
+# (ADR 0191). The group column starts below all rows of effects.
+#
+# The avatar's state (AvatarState, FEAT.477: standing, fighting, riding, resting, sleeping, incap, dead) is the first item of
+# the status row: on the hero frame it leads the effects' row, which follows it; on a member's full frame it stands
+# after the name, where the player's level would (GroupFrames draws it after the name on the other kinds). Its colour
+# is the palette's: `danger` and bold for fighting, `warning` for incap, `off` for dead, `text_dim` for the calm ones,
+# riding among them (STATE_TOKENS).
 #
 # The frame's own tooltip is the experience's (CharVitals.describe_xp()), which was the bottom
 # strip's; each bar's is its pool's, which was its orb's.
@@ -62,7 +70,7 @@ const SEGMENTS: int = 5
 const NAME_GAP: float = 2.0
 ## The pools' colours, muted and earthy rather than the orbs' saturated ones: dried blood, slate
 ## and olive.
-## The default preset's (HudPalettePresets "charcoal": brick, slate, moss); the bars themselves draw the palette's
+## The default palette's (data/ui/themes/claude.json: brick, slate, moss); the bars themselves draw the palette's
 ## &"hp", &"mana" and &"moves" tokens (VitalBar.configure_token()).
 const HP_COLOUR := Color(0.659, 0.275, 0.231)
 const MANA_COLOUR := Color(0.337, 0.439, 0.549)
@@ -70,6 +78,12 @@ const MOVES_COLOUR := Color(0.424, 0.490, 0.294)
 ## MUME's hit-point words that turn the fill to the danger colour. Below them is "dying", MUME's
 ## lowest (help hit_points: Fine > Hurt > Wounded > Bad > Awful > Dying), which turns the bar black.
 const DANGER_WORDS: PackedStringArray = ["bad", "awful"]
+
+## The avatar's state word's colour by state (AvatarState.STATES), and the room after it.
+const STATE_TOKENS: Dictionary[String, StringName] = {
+	AvatarState.FIGHTING: &"danger", AvatarState.INCAP: &"warning", AvatarState.DEAD: &"off",
+	AvatarState.STANDING: &"text_dim", AvatarState.RIDING: &"text_dim", AvatarState.RESTING: &"text_dim", AvatarState.SLEEPING: &"text_dim"}
+const STATE_GAP: float = 6.0
 
 const PaperDoll = preload("res://src/runtime/hud/paperdoll.gd")
 
@@ -110,6 +124,10 @@ var with_xp: bool = true
 var hero: bool = false
 ## Where the watched effects' row stands in a hero frame (effects_rect()).
 var _effects_rect := Rect2()
+## The good effects' row the hero frame holds and lays out (hold_effects()); null in a group member's frame.
+var effects: CharacterEffects
+## The avatar's state (AvatarState), "" while unknown: the status row's first item (set_state()).
+var state: String = ""
 
 func _init() -> void:
 	name = "UnitFrame"
@@ -190,14 +208,72 @@ func layout_hero(side: float, bars: float = -1.0) -> void:
 		y += HERO_THIN + HERO_GAP
 	xp.visible = with_xp
 	_effects_rect = Rect2(column - HERO_MARK, y, bar_width + HERO_MARK, maxf(HERO_EFFECTS, PAD + tall - y))
+	var foot: float = maxf(_effects_rect.end.y, place_effects())
 	hp.centred = true
 	for bar: VitalBar in [hp, mana, moves]:
 		bar.segments = SEGMENTS
 	mana.show_text = false
 	moves.show_text = false
-	size = Vector2(column + bar_width + PAD, maxf(PAD + tall, _effects_rect.end.y) + PAD)
+	size = Vector2(column + bar_width + PAD, maxf(PAD + tall, foot) + PAD)
 	portrait.queue_redraw()
 	queue_redraw()
+
+## Places the effects' row after the state word, the row's first item; returns the row's foot (0 for no row).
+func place_effects() -> float:
+	if effects == null:
+		return 0.0
+	var lead: float = state_lead(self, state)
+	effects.position = _effects_rect.position + Vector2(lead, 0.0)
+	effects.size = Vector2(_effects_rect.size.x - lead, effects.icon_height(_effects_rect.size.x - lead))
+	effects.refresh()
+	return effects.get_rect().end.y
+
+## The avatar's state now (AvatarState): the first item of the status row.
+func set_state(word: String) -> void:
+	if word == state:
+		return
+	state = word
+	if hero:
+		place_effects()
+	queue_redraw()
+
+## The colour token of a state's word.
+static func state_token(word: String) -> StringName:
+	return STATE_TOKENS.get(word, &"text_dim")
+
+## The font of a state's word: bold for fighting, so that its `danger` red reads at the row's small size.
+static func state_font(on: Control, word: String) -> Font:
+	var base: Font = on.get_theme_default_font()
+	if word != AvatarState.FIGHTING:
+		return base
+	var bold := FontVariation.new()
+	bold.base_font = base
+	bold.variation_embolden = 0.6
+	return bold
+
+## The room a state's word takes at the row's start, its gap included; 0 for none.
+static func state_lead(on: Control, word: String) -> float:
+	if word.is_empty():
+		return 0.0
+	return state_font(on, word).get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x + STATE_GAP
+
+## Draws a state's word with its baseline at `at`, the glance outline under it where `outlined` (over the world).
+static func draw_state(on: Control, at: Vector2, word: String, outlined: bool = false) -> void:
+	if word.is_empty():
+		return
+	var font: Font = state_font(on, word)
+	if outlined:
+		on.draw_string_outline(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE, HudStyle.GLANCE_OUTLINE,
+			HudStyle.ink(on, &"glance_outline"))
+	on.draw_string(font, at, word, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE, HudStyle.ink(on, state_token(word)))
+
+## Takes in the good effects' row as the frame's own child; layout_for() places it from now on.
+func hold_effects(row: CharacterEffects) -> void:
+	effects = row
+	if row.get_parent() != self:
+		if row.get_parent() != null:
+			row.get_parent().remove_child(row)
+		add_child(row)
 
 ## Where the watched effects' row stands in a hero frame, in the frame's own coordinates: under the bars, from the
 ## pools' marks to the bars' end, inside the portrait's height.
@@ -309,7 +385,15 @@ func _draw() -> void:
 	var width: float = portrait.size.x
 	var top: float = portrait.get_rect().end.y + NAME_GAP
 	var baseline: float = top + (NAME_HEIGHT + font.get_ascent(HudStyle.SMALL_SIZE) - font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
-	if level_fits():
+	if not state.is_empty():
+		# A member's full frame: the state after the name, the status row's first item.
+		var lead: float = state_lead(self, state)
+		var shown: String = fitted(font, who, maxf(width - lead, 0.0))
+		var name_width: float = font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
+		var start: float = PAD + maxf((width - name_width - lead) * 0.5, 0.0)
+		draw_string(font, Vector2(start, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE, HudStyle.ink(self, &"text"))
+		draw_state(self, Vector2(start + name_width + STATE_GAP, baseline), state)
+	elif level_fits():
 		var name_width: float = font.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
 		var level_width: float = font.get_string_size(level_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x
 		var start: float = PAD + (width - name_width - 4.0 - level_width) * 0.5
@@ -344,6 +428,11 @@ func draw_hero() -> void:
 		draw_string_outline(font, Vector2(left, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE,
 			HudStyle.GLANCE_OUTLINE, edge)
 		draw_string(font, Vector2(left, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE, HudStyle.ink(self, &"title"))
+	if not state.is_empty():
+		# The status row's first item, centred on the effects' first row of pictures.
+		var row_baseline: float = _effects_rect.position.y + (CharacterEffects.ICON_SIZE + font.get_ascent(HudStyle.SMALL_SIZE)
+			- font.get_descent(HudStyle.SMALL_SIZE)) * 0.5
+		draw_state(self, Vector2(_effects_rect.position.x, row_baseline), state, true)
 	var marks: Array = [[hp, &"hp", "heart"], [mana, &"mana", "diamond"], [moves, &"moves", "chevron"]]
 	for entry: Array in marks:
 		var bar: VitalBar = entry[0]

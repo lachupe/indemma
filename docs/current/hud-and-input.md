@@ -19,7 +19,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | Path | Role |
 |---|---|
 | `src/runtime/hud/hud.gd` | `Hud`: owns every region, its canvas layers and `layout()`; the room/log sizes and drags |
-| `src/runtime/hud/hud_style.gd`, `hud_palette.gd`, `hud_palette_presets.gd`, `hud_fade.gd`, `hud_icons.gd` | Shared type and colours, the palette service and its presets, fading grounds, the generated spell/skill/effect pictures |
+| `src/runtime/hud/hud_style.gd`, `hud_palette.gd`, `ui_theme.gd`, `hud_fade.gd`, `hud_icons.gd` | Shared type and colours, the live palette, the theme files' loader and the Theme's one writer (`data/ui/`), fading grounds, the generated spell/skill/effect pictures |
 | `src/runtime/hud/unit_frame.gd`, `vital_bar.gd`, `xp_bar.gd`, `character_effects.gd` | The player's frame top left: portrait, three pools, experience hairline, watched effects |
 | `src/runtime/hud/group_frames.gd` | The group's frames beside the player's frame |
 | `src/runtime/hud/info_bar.gd`, `room_list.gd`, `room_details_window.gd` | The room card under the frame, its people/things lists, the Details window |
@@ -28,8 +28,8 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/edge_menu.gd`, `menu_registry.gd`, `settings_window.gd`, `system_buttons.gd`, `graphics_dialog.gd` | The corner game menu, the registry of every entry, the Settings window, the lower-right system buttons, the Graphics tab |
 | `src/runtime/hud/target_bar.gd`, `action_buttons.gd`, `action_bar.gd`, `variables_line.gd`, `door_row.gd`, `order_bar.gd` | The action block bottom middle: fight line, twelve cells and commands row, selected variables, doors, followers' orders |
 | `src/runtime/hud/smart_panel.gd`, `quick_strip.gd`, `action_notice.gd` | Quick actions (ranking, press, arming) and the strip under the minimap; why a press sent nothing |
-| `src/runtime/hud/effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `mode_letters.gd`, `alias_buttons.gd` | Lower right: effects, change notices, OB/DB/PB, mood/effort/alertness, alias buttons; the mode flags shown in the command row |
-| `src/runtime/hud/input_bindings.gd`, `config_includes.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_combos.gd`; `data/profiles/default/`, `data/profiles/presets/`, `data/profiles/include/` | The one resolver of keys and clicks, the shipped bind files, the one-time rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, two-key combos |
+| `src/runtime/hud/status_corner.gd`, `effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `system_buttons.gd`, `mode_letters.gd` | Lower right: the one container (`StatusCorner`), the troubles' column, change notices, OB/DB/PB, mood/effort/alertness, the system buttons; the mode flags shown in the command row |
+| `src/runtime/hud/input_bindings.gd`, `config_includes.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_presses.gd`, `held_keys.gd`; `data/profiles/default/`, `data/profiles/presets/`, `data/profiles/include/` | The one resolver of keys and clicks, the shipped bind files, the one-time rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, when a key runs and what is held (FEAT.478) |
 | `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Keys and aliases window |
 | `src/runtime/hud/dialog_stack.gd`, `sheet_host.gd` | The open dialogs, top-most last (Close dialog); the one sheet holding the character's windows as tabs |
 | `src/runtime/hud/start_screen.gd`, `offline_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd`, `discovery_section.gd`, `avatar_picker.gd`, `log_off_dialog.gd` | Start window, offline profile list, MUME login window, character select, profile create/edit, Log off |
@@ -56,16 +56,25 @@ on every resize or shown/hidden panel and emits `laid_out`.
 
 | Where | Region |
 |---|---|
-| top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, watched effects (`CharacterEffects`) |
+| top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, and the good effects' row (`CharacterEffects`), its own child: the frame lays it out and reports its height; `layout()` lays the frame out once |
 | under it | `InfoBar`, the room card; resizable right and bottom edges (`DockGrip`); Autoresize grows it to the log's top |
 | right of the frame | `GroupFrames`, up to the minimap's left |
 | top centre | capture and the MMapper link mark (`LinkStatus`: the one reading of the link; with no link open it says what the start window's port look found, "MMapper ready" or "MMapper not running", and it is hidden while a start window stands, FIX.471) |
 | top right | `GameClockLabel` in the very corner, the `EdgeMenu` glyphs (magnifier, game menu) left of it (FEAT.266); the minimap under them; `QuickStrip` under the minimap when ticked |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
-| bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line wraps within the room symmetric about the middle so the cells never move, the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
-| bottom right, bottom up | `SystemButtons`, the modes as bare words, alias buttons, OB/DB/PB (`StatsBar`), effects (`EffectsStrip`), change notices |
+| bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line stands within the room symmetric about the middle so the cells never move (folding its least needed readings before it would wrap, FEAT.480), the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
+| bottom right, bottom up | `StatusCorner` (`status_corner.gd`), one container that lays out its own rows: `SystemButtons`, the modes as bare words (`ModeBadges`), a rule, OB/DB/PB (`StatsBar`), the troubles' column (`EffectsStrip`), change notices (`EffectNotices`) over its top; `layout()` gives it one region and reads back `top()` and `left()`. A hidden row leaves no gap. (Alias buttons are cells of the action block since FEAT.60.) |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
+
+The fight line (`TargetBar`, `target_bar.gd`; FEAT.480) keeps its buttons (Flee, Hit, Assist, the rescue pill, Rescue,
+the moods, Calls) and, in a fight, reads like MUME's classic prompt, left to right: the player's own hit points (a small
+bar and "66/66", or MUME's word where it gave no figures; `CharVitals`), the target and its condition (Char.Vitals
+`opponent-hits`, the six-step bar and MUME's word), and the tank (`buffer`, `buffer-hits`): "→ Gandalf wounded", or
+"→ you" in the `danger` colour. The opponent's and the tank's health are MUME's words only; no figure is made up. In a
+fight the line's ground has a thin `danger` edge; out of a fight it is as before. Where the HUD gives it less than its
+one-line width (1280 wide), it folds `FOLD_ORDER` one by one (the player's pose, pinned, the target's own state), never a
+button or a prompt piece, and unfolds when the fight ends or the window is resized (`tests/fight_prompt_smoke.gd`).
 
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
@@ -76,7 +85,7 @@ scene's centre stays clear ([style guide](ui-style.md), `tests/hud_corners_smoke
 
 Three canvas layers keep the order: the HUD, then the game menu, then the minimap, so neither a menu nor the
 reader covers the minimap; popups go on `POPUP_LAYER` above it. Settings › Interface › HUD panels hides the log,
-cells, figures and system strip. The palette (`HudPalette`, presets "Charcoal, parchment and metal" and
+cells, figures and system strip. The palette (`HudPalette`, palettes "Claude" (today's, data/ui/themes/claude.json) and
 "Classic (cool grey)") is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 MUME's prompt flags (ride, climb, swim, sneak, hidden) are `ModeLetters`, drawn in the command row left of `>`
 (`ConsolePanel.set_prompt_flags()`). The Log has two modes, compact and the full reader (Ctrl+T); its channel tabs
@@ -115,7 +124,7 @@ drop-down, a labelled separator a new column; a lone check of a submenu stands b
 named after its column's heading drops it: "Labels in third person: Place names" is "Place names" there) or from a page
 (`add_page()`: Graphics, Keys and aliases, Log & Transcript, each filling the tab's height). The columns flow: one that
 does not fit beside the others goes under them, never sideways (FEAT.367). It fills the free area right of the room card
-and every change applies at once. A check box's off mark is an outline (`HudPalette.unticked_mark()`). `EdgeMenu` keeps a drop-down per top-level path
+and every change applies at once. A check box's off mark is an outline (`UiTheme.unticked_mark()`). `EdgeMenu` keeps a drop-down per top-level path
 so tests can press any path (`popup_of()`); entries show their key in the label, never as a menu accelerator.
 `MenuRegistry.tree()` gives the whole tree; `tests/menu_smoke.gd` holds it to `PLAYER_TREE` and `DEVELOPER_TREE`.
 
@@ -238,7 +247,7 @@ has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#window map\|transcript\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N` |
@@ -258,7 +267,19 @@ game lines wait while a window shades the world, and a printing key waits while 
 the Core profile, `aliases-<name>.txt` etc. for a Character profile, whose entries win (an action of the same label, or
 unlabelled the same pattern, stands in the Core's place). Cells are kept in `profile.json` `"slots"`.
 A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
-`$0`. `KeyCombos` reads `Shift+W+E` combos, run on release.
+`$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
+key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order
+pressed). `press:KEY`, `release:KEY` and `hold:KEY` override it; a `hold:` command is told the release through its
+`HeldKeys.Hold` (`#aim`, `#peek`, `#pointer`). Every press gets one release: its key up, a modifier of its chord up,
+or cut off when the window loses the keyboard, a dialog or text field takes it, or the link goes down.
+`#cycle NAME` on a key steps through a `#list NAME = a, b, c` (`KeyCycles`, ADR 0238): a tap toggles the current option
+and the last other one chosen; with the modifier held each further tap steps (`CycleStrip` shows the list beside the
+setting, the candidate marked) and the modifier's release commits; Escape while the strip shows cancels. A list's
+setting owns it and applies the choice with its own command (`view`: `#mode`; `mood`, `cast`, `alert`: `#change`);
+Ctrl+T is `#cycle view`, the three modes ship with no key. What a held key shows is `Peeks`' (`#peek NAME`, a row
+`{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` shows the key hints
+after Game › Key hints' time, the left Alt only. The keys window marks the keys a combo turns to on-release, on their
+rows and at the top of its Combos.
 
 ### Selection and target
 
@@ -313,13 +334,14 @@ the details dialog, the Log rule and Gag editors, Settings, the login, account, 
 Log off dialog, Keys and aliases; by their owners: the inventory window, character sheet, skills list, trade
 windows, loot dialog and Zone card. `SheetHost` shows the character sheet and the inventory as tabs of one sheet, one open at a
 time. Popups use `Hud.add_popup()`, which places each in `Hud.dialog_region()` (over the log where it does not fit
-beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows the region right of the room card (`Hud.settings_region()`). No window
-covers the room card except the large map (M) (FIX.451; `tests/window_region_smoke.gd`) and a window at its large size
-(ADR 0194): a window that narrows itself (`fit_room()`, FIX.739: the account screen, the shop, Keys and aliases) is small,
-fitted beside the room card, or large, fitted to the screen and free to cover it; a drawn button left of its "×" switches
-them, small being the default in the game online, large offline and before login (`tests/window_fit_smoke.gd`). Every window's ground is
+beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows in `Hud.settings_region()`. Every window stands
+in one window area (ADR 0235, the user 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): right of
+the player's frame (`Hud.window_left()`), under the menu's row, above the action bar, the lower right and the loading
+line (`Hud.window_floor()`), clear of the minimap (`Hud.clear_of_map()`); it may cover the room card, never the HP
+bars. The sheet fills the larger side of the area (`Hud.largest_area()`). A window that narrows itself (`fit_room()`,
+FIX.739) is fitted to it (`tests/window_fit_smoke.gd`, `tests/startup_in_game_smoke.gd`). Every window's ground is
 `HudStyle.window_ground()`, the palette's `surface_window` (FEAT.232); Godot's base controls are themed in
-`HudPalette.write_theme()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
+`UiTheme.write()` (FEAT.233). Every window's head is `HudStyle.window_head()` (title 16, the one "×" in a 24 px
 target; the sheet's head is its tab row with the shown page's actions), its buttons `HudStyle.window_button()` and its
 foot `HudStyle.window_foot()` ([destructive] … [dismiss] [secondary] [Primary]; FEAT.234, FEAT.239,
 docs/current/ui-style.md; `tests/window_frame_smoke.gd`). Pressable controls in play are 24x24 targets at least, room
@@ -436,11 +458,14 @@ comes in bright at the column's foot and the rows over it move up; past the room
 into a "+N" at the top. The icons are the generated pictures, or a lettered mark where none exists yet; spells that
 last are kept in place, struck through when faded; the troubles are ringed, in warm. A ring drains round an icon where a length is known (ADR 0184): this character's own measured lengths as a solid ring, else the community table's cited one dimmed and dashed ("~ community-observed"), none where the sources disagree or only `stat` listed it; MUME's renew line starts it again, and past its time a "!" stands until the line comes. A click on a trouble opens its card (name, what it does, how long on); a click on a good
 spell in the portrait row casts it, asked of the action model first. `EffectNotices` is the change stream, over the
-troubles' column, and a critical moment goes to the alert beside the frame instead
+troubles' column (lying over its top rows where the column is full: the column never gives up rows for it), and a
+critical moment goes to the alert beside the frame instead
 ([HUD v1 §8](../specs/hud-v1.md#8-effects-and-notices)). `StatsBar` shows OB, DB, PB from the last `stat`, `info` or
-`score`, fading with age; a click sends `stat`. `ModeBadges` (bare words) sets mood, spellcasting effort and
-alertness. A click never flips a cell: it fades until MUME answers or five seconds pass. `AliasButtons` is the
-`#button` row over the figures.
+`score`, fading with age; a click sends `stat`; each figure's tooltip is its long name and age ("Offensive bonus ·
+from stat, 2 min ago"). `ModeBadges` (bare words) sets mood, spellcasting effort and alertness. A click never flips a
+cell: it is pending (dimmed, a `partial` line along its foot, `HudStyle.pending()`) until MUME answers or five seconds
+pass. `SystemButtons` are 16 px line glyphs (`assets/ui/icons/system`) in framed 24 px squares, each with its name and
+key as its tooltip, or why it is off ("No shop in this room").
 
 ## Discovery mode
 
@@ -471,11 +496,13 @@ sex, side, race, subrace, class, body, `mode`, the MUME character, what sessions
 and until migrated an old `keys.json`. Files are written beside themselves and renamed; a script run never writes the real
 profiles (`touches_users_profiles()`).
 
-`user://map-loader.json` holds client settings, written by `IoQueue` on change
-(`MapExplorer.saved_settings()`, read in `restore_hud()` and `load_keys()`): `map`, `overlay`, `first_person`, the
-region sizes (`dock`, `room_width`, `log_width`, `room_height`), `palette`, `room_description`, `quick_strip`,
-`hud_panels`, `transcript_descriptions`, `log_auto`, `log_view`, `flashes`, `ground_mist`, `socials`, `collect`,
-`renderer`, `developer`, `hint_hold`, `key_preset`, `keys`, `key_actions`, `theory_mobs`. The command history is
+Settings are kept by one store, `Settings` (`src/runtime/app/settings.gd`, facts row `settings.store`): a registry of
+sections, each registered once in `ExplorerRoot.register_settings()` with its scope and its owner's `to`/`from`. Scope
+`user` is `user://map-loader.json` (`Settings.USER_FILE`), read once at the start and written whole by `IoQueue` at
+every `Settings.save()`; its keys sit flat at the top level, and a key no section names survives a save. Scope
+`character` is the played profile's `prefs` (the room's Autoresize, Spiders as ladybirds, the view mode and camera
+poses), written through `ProfileStore` when they changed. A new setting goes in its owner's section; no other file
+names the user file or writes it (`tests/test_settings_store.py`). The command history is
 `user://command-history.json`, without lines typed while MUME had echo off.
 
 ## Contracts
@@ -506,7 +533,7 @@ Fast tier (`tests/tiers.txt`, run by `tools/verifier.sh` and gates): `client_bin
 `thing_card_smoke`, `keeper_card_smoke`, `smart_panel_smoke`, `quick_strip_smoke`, `status_line_smoke`,
 `effects_strip_smoke`, `group_frames_smoke`, `unit_frame_smoke`, `hud_round3_smoke`, `hud_resize_smoke`,
 `inventory_model_smoke`, `inventory_operations_smoke`, `inventory_visual_smoke`, `inventory_actions_smoke`,
-`equipment_doll_smoke`, `client_actions_smoke`, `gag_editor_smoke`. Map tier (unlisted): `input_routing_smoke`, `command_engine_smoke`, `key_combos_smoke`,
+`equipment_doll_smoke`, `client_actions_smoke`, `gag_editor_smoke`. Map tier (unlisted): `input_routing_smoke`, `command_engine_smoke`, `key_presses_smoke`,
 `alias_buttons_smoke`, `slot_bindings_smoke`, `input_layer_smoke`, `hud_smoke`, `discovery_smoke`, `profiles_smoke`,
 `inventory_smoke`. Run one with `tools/quick_gate.sh name_smoke`. Off-screen pictures: `tools/hud_capture.gd`,
 `tools/room_card_capture.gd`, `tools/thing_card_capture.gd`, `tools/status_line_capture.gd`,

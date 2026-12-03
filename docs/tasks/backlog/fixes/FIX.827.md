@@ -1,11 +1,13 @@
 ---
 id: "FIX.827"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "912924ee2cf7 2026-12-03"
+proven: "612db60e47c3 2026-12-03 test_godot_slot.py,test_machine.py"
 ---
 
 # FIX.827 — Tests and bakes never swap the player's game: one work slice, slots from free memory, lower priority while the user plays

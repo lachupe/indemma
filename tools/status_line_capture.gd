@@ -496,7 +496,7 @@ func take_effects(name: String) -> void:
 	middle.resize(middle.get_width() * 2, middle.get_height() * 2, Image.INTERPOLATE_LANCZOS)
 	middle.save_png(out.path_join(name + "-middle2x.png"))
 	print("STATUS %s strip=%s words=%s troubles=%s fight_row=%s band=%s corner_shown=%s" % [name, hud.effects.get_global_rect(), hud.effects.good_words(),
-		hud.effects.trouble_words(), hud.fight_row.get_global_rect(), hud.bars.get_rect(), hud.corner.visible])
+		hud.effects.trouble_words(), hud.fight_row.get_global_rect(), hud.bars.get_rect(), hud.status_corner.words_rect().has_area()])
 
 ## Nothing going on: on foot with no mount, every switch off, mood, cast and alert normal, the figures fresh.
 func calm() -> void:
@@ -540,7 +540,7 @@ func take(name: String, crop: bool = true, band: bool = false, frames: int = 24,
 		var bottom: int = int((hud.bars.get_rect().end.y + 30.0) * scale)
 		image.get_region(Rect2i(0, top, image.get_width(), bottom - top)).save_png(out.path_join(name + "-band.png"))
 		print("STATUS %s fight_row=%s skills=%s spells=%s band=%s corner=%s" % [name, hud.fight_row.get_global_rect(), hud.skill_buttons.get_global_rect(),
-			hud.spell_buttons.get_global_rect(), hud.bars.get_rect(), hud.corner.get_global_rect()])
+			hud.spell_buttons.get_global_rect(), hud.bars.get_rect(), hud.status_corner.words_rect()])
 	print("STATUS %s picture=%s canvas=%s scale=%.3f left=%s right=%s room=%s transcript=%s" % [name, image.get_size(), hud.screen,
 		root.get_final_transform().get_scale().x, hud.modes.get_global_rect(), hud.stats.get_global_rect(), hud.info.get_rect(),
 		app.console.get_rect()])

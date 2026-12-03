@@ -13,11 +13,15 @@ extends RefCounted
 # FEAT.394 adds a fourth (migrate_includes()): the shipped defaults that were the user's own habits moved into the
 # include file `aza`, so a rules folder that was in use before gets `#include aza` in the Core's aliases.txt, once; a
 # new player's folder starts with the shipped core alone.
+# FEAT.478 adds a fifth (cycle_line_of()): its slice 2 deleted `#window transcript` (Ctrl+T's old toggle) and `#hints`
+# (the key hints' hold), so a player's own lines that name them are rewritten to `#cycle view` and `#peek reveal`, once.
 
 ## The marker the pass leaves in the rules' folder.
 const MARK: String = "rules-migrated-feat365"
 ## The marker of FEAT.366's pass (`#examine_dialog` to `#examine`).
 const MARK_EXAMINE: String = "rules-migrated-feat366"
+## The marker of FEAT.478's pass (`#window transcript` to `#cycle view`, `#hints` to `#peek reveal`).
+const MARK_CYCLE: String = "rules-migrated-feat478"
 ## The marker of FEAT.368's pass (gags.txt to `#gag` actions).
 const MARK_GAGS: String = "rules-migrated-feat368"
 const OLD_GAGS: String = "gags.txt"
@@ -44,7 +48,7 @@ static func command_of(id: String) -> String:
 		"door.close": "close exit", "command_line": "#window line", "back": "#back", "view.next": "#view next",
 		"view.previous": "#view prev", "high_view": "#view high", "third_person": "#view third",
 		"first_person": "#view first", "view.turn_left": "#turn left", "view.turn_right": "#turn right",
-		"large_map": "#window map", "large_transcript": "#window transcript", "inventory": "#window inventory",
+		"large_map": "#window map", "large_transcript": "#cycle view", "inventory": "#window inventory",
 		"character_sheet": "#window sheet", "skills": "#window skills", "room_grid": "#window grid",
 		"overlay_editor": "#dev editor", "mob_panel": "#dev mobs",
 		"collector": "#dev collector", "assist": "#assist", "rescue": "#rescue", "save": "#rescue worst",
@@ -99,6 +103,17 @@ static func line_of(line: String) -> String:
 static func examine_line_of(line: String) -> String:
 	return replace_word(line, "#examine_dialog", "#examine")
 
+## One line rewritten by FEAT.478's pass: the deleted `#window transcript` is `#cycle view`, and `#hints` is
+## `#peek reveal`, which runs on the key's press and ends on its release, so a `hold:` before it goes.
+static func cycle_line_of(line: String) -> String:
+	var out: String = replace_word(line, "#window transcript", "#cycle view")
+	if out.contains("#hints"):
+		out = replace_word(out, "#hints", "#peek reveal")
+		var bind: int = out.find("hold:")
+		if bind >= 0 and out.find("#peek reveal") > bind:
+			out = out.substr(0, bind) + out.substr(bind + 5)
+	return out
+
 ## `word` replaced where it stands as a whole command word (not "#closed", not "#keystone").
 static func replace_word(text: String, word: String, by: String) -> String:
 	var out: String = text
@@ -122,7 +137,8 @@ static func run(root: String) -> PackedStringArray:
 	if folder == null:
 		return said
 	for pass_info: Array in [[MARK, line_of, "the old key table's #do, #close and #keys rewritten"],
-			[MARK_EXAMINE, examine_line_of, "#examine_dialog rewritten to #examine"]]:
+			[MARK_EXAMINE, examine_line_of, "#examine_dialog rewritten to #examine"],
+			[MARK_CYCLE, cycle_line_of, "#window transcript rewritten to #cycle view, #hints to #peek reveal"]]:
 		var mark: String = root.path_join(str(pass_info[0]))
 		if FileAccess.file_exists(mark):
 			continue

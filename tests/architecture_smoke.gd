@@ -174,6 +174,11 @@ const ArchText = preload("res://tests/architecture_text.gd")
 #                   mixed list (water with CITY, HILLS ...) whose reason is in the allowlist. Ratchets down.
 #   hud_colour_literal / hud_colour_const  a colour literal, and a HudStyle.TEXT-style constant (no palette change reaches it), in
 #                   src/runtime/hud/ outside the palette's files and hud_style.gd (FEAT.236): a colour is a token. Ratchet to 0.
+#   net_casts       (FIX.839, ADR 0223, 2026-12-03) a raw int( / float( / bool( on a package body's field in a reader
+#                   (`payload`, `fields`, `given`, `incoming`, `reply` read with .get( or [ ), in src/runtime/session, hud,
+#                   features and app: the decoder's shape table (ProtocolDecoder.SHAPES) types every field a reader reads, so
+#                   these are safe today; a new one goes through the table or TypedRead instead. Starts at 2026-12-03's
+#                   count and only falls.
 #   forwarder (widened) also a one-line property proxy, `get: return other.member`, counted with the functions.
 # The allowlist's optional "deadlines" ({kind: "YYYY-MM-DD"}): once the date has passed, a kind with any count left fails.
 # The allowlist's "reasons" ({kind: {file: why}}) says why a count is kept; the test does not read it, a freeze keeps it.
@@ -236,6 +241,7 @@ const OWNERS: Dictionary[String, String] = {
 	"item_classifier": "res://src/runtime/session/session_readers.gd",
 	"session_time": "res://src/runtime/session/session_clock.gd",
 	"regex_new": "res://src/shared/map/word_lists.gd",
+	"net_casts": "res://src/runtime/session/protocol_decoder.gd",
 }
 ## The directories a kind is counted in, where it is not counted everywhere under ROOTS.
 const COUNTED_DIRS: Dictionary[String, Array] = {
@@ -245,6 +251,7 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 	"room_id": ["res://src/"],
 	"mmapper_map_identity": ["res://src/", "res://tools/"],
 	"hud_router": ["res://src/runtime/hud/"],
+	"net_casts": ["res://src/runtime/session/", "res://src/runtime/hud/", "res://src/runtime/features/", "res://src/runtime/app/"],
 	"hud_director": ["res://src/runtime/hud/"],
 	"word_const": ["res://src/"], "terrain_literal": ["res://src/"], "regex_inline": ["res://src/"], "regex_new": ["res://src/"],
 	"room_text": ["res://src/"],
@@ -285,7 +292,7 @@ const OWNER_DIRS: Dictionary[String, Array] = {
 	"regex_inline": ["res://src/shared/map/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
 	"room_text": ["res://src/shared/map/room_words.gd"],
 	"room_id": ["res://src/runtime/session/mume_link.gd", "res://src/shared/map/room_key.gd"],
-	"hud_colour_literal": ["res://src/runtime/hud/hud_palette_presets.gd", "res://src/runtime/hud/hud_palette.gd", "res://src/runtime/hud/hud_style.gd"],
+	"hud_colour_literal": ["res://src/runtime/hud/ui_theme.gd", "res://src/runtime/hud/hud_palette.gd", "res://src/runtime/hud/hud_style.gd"],
 }
 
 ## Where space_family is counted besides the .gd files under ROOTS: [root, the file endings counted there]; the
@@ -380,6 +387,8 @@ const KINDS: Dictionary[String, String] = {
 	# ARCH.25 tail: no RegEx is compiled per call. WordLists.rx() is a word-list key's; WordLists.compiled() is any other pattern's,
 	# made once. A user's own pattern being checked or a member made once at construction is the allowlist's, with its reason.
 	"regex_new": "RegEx\\.new\\(",
+	# FIX.839 (2026-12-03): a package body's fields are typed at the edge (ProtocolDecoder.SHAPES); raw casts on them only fall.
+	"net_casts": "\\b(?:int|float|bool)\\(\\s*\\(?\\s*(?:payload|fields|given|incoming|reply)\\b\\s*(?:as\\s+Dictionary\\s*\\)\\s*)?(?:\\.get\\(|\\[)",
 	"room_text": "get\\(\"name\", \"\"\\)\\) \\+ \"", "kit_side": "\\bkit_side\\(", "retired_side_blobs": "\\bShapeLibrary\\.make_sphere\\(", "gem_seat": "\\bPlacement\\.|\\bMapProps\\.seat\\(|\\bModelFooting\\.", "retired_gem_prop": "\\bamon_sul_crown_whole\\b",
 	"retired_side_deciders": "\\b(?:RoomTrees\\.build_canopy_boundary|RoomDoors\\.dress_free_gate|CaveKit\\.free_gate_segments|free_gate)\\(|\\bRoomHedges\\.TOWERING\\b|\\b(?:OLD_SMALL|OLD_FACELESS|small_side|faces_miniature|old_builder|OLD_CITY|OLD_NO_BAKE|OLD_NONE)\\b",
 	"retired_ring_plank": "\\bplank_door\\(|\\bPLANK_WALL\\b|\\bring_sides\\b|\\bLowWallRun\\.(?:build_gate|gate_of|gate_for)\\(|\\bPalisadeRing\\.(?:inside|baked)\\(|\\bring_across\\(|\\bbuild_wall_tower\\(|\\bWALL_TOWER\\b|\\bTown_Wall_(?:Stone_Module|Corner_Tower)\\b|\\b(?:HedgeRing|hedged_row|ringed_row)\\b",

@@ -11,6 +11,7 @@ extends "res://tests/test_support.gd"
 #        open sky (a deathtrap's fall) is marked, a roofed room's face is not; `eased` only where the ground eases across;
 #   FIX.616 a building under the open sky (a ruin, a sun-flagged hut: INDOORS by the map, its name a building's) is no outdoors face and
 #        its sides with no exit are its kit's room-high wall (`kit` cause building); an open place of a building (a tower's top) stays outdoors;
+#   FIX.833 every exit of the map is exactly one record naming its far room (a bent way, a loop, a way to two rooms, a way to nowhere);
 #   T11  the door look is resolved once per edge, at the bake: an owner reading the table asks MapPresentation.door_look() never,
 #        and gives every face the door the live owner gives, with the look the bake laid over it (DoorLook, FEAT.217).
 #
@@ -60,11 +61,49 @@ func make_map() -> Array:
 	add_room(map, "70", [70, 0, 0], "MOUNTAINS", "A rocky shelf.", {})
 	add_room(map, "71", [71, 0, 0], "MOUNTAINS", "A rocky path.", {"west": exit_to("72")})
 	add_room(map, "72", [80, 0, 0], "MOUNTAINS", "A far ledge.", {"east": exit_to("71")})
+	# FIX.833: a bent way (80 east -> 81, whose west face leads to 82), a way back into its own room (90 north), a way with two rooms (92 east)
+	add_room(map, "80", [90, 0, 0], "FOREST", "A path in the trees.", {"east": exit_to("81")})
+	add_room(map, "81", [91, 0, 0], "FOREST", "A thicket.", {"west": exit_to("82")})
+	add_room(map, "82", [91, 3, 0], "FOREST", "A glade.", {"east": exit_to("81")})
+	add_room(map, "90", [95, 0, 0], "FOREST", "Trees all round.", {"north": exit_to("90")})
+	add_room(map, "92", [97, 0, 0], "FIELD", "A fork.", {"east": {"flags": ["EXIT"], "outgoing": ["93", "94"], "door_name": "", "door_flags": [], "fields": {}}})
+	add_room(map, "93", [98, 0, 0], "FIELD", "One way.", {"west": exit_to("92")})
+	add_room(map, "94", [98, 1, 0], "FIELD", "The other way.", {"west": exit_to("92")})
+	# two ways up into one room with no way down (6480, 6492, 6493 up into 6479): each its own record, none handed the other's
+	add_room(map, "95", [105, 0, 0], "INDOORS", "A cellar.", {"up": exit_to("98")})
+	add_room(map, "96", [106, 0, 0], "INDOORS", "Another cellar.", {"up": exit_to("98")})
+	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
 	map.layout.apply_spaces(overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	return [map, overlay]
+
+## FIX.833 (fact exit.record): every exit of the map is exactly one record naming its far room; a void only for a way to no room of the map.
+func exit_records(owner: EdgeWays, map: MapCatalogue) -> void:
+	var bent: EdgeWay = owner.record("80", "east")
+	check(bent != null and bent.key == "80:east|" and bent.far == "81" and bent.bent and bent.kind != EdgeWay.VOID and bent.kind != EdgeWay.CLOSED,
+		"a bent way is its own record naming its far room, never void or closed: %s" % (bent.to_dict() if bent != null else {}))
+	var across: EdgeWay = owner.record("81", "west")
+	check(across != null and across.far_of("81") == "82", "the far room's face keeps its own way (no first-kept wins): %s" % (across.key if across != null else "none"))
+	var loop: EdgeWay = owner.record("90", "north")
+	check(loop != null and loop.loop and loop.far == "90" and loop.kind == EdgeWay.OPEN, "a way back into its own room is a loop, open: %s" % (loop.to_dict() if loop != null else {}))
+	var fork: EdgeWay = owner.record("92", "east")
+	check(fork != null and fork.far_of("92") == "93" and "94" in fork.also, "a way to two rooms names the second in `also`: %s" % (fork.to_dict() if fork != null else {}))
+	var back: EdgeWay = owner.record("94", "west")
+	check(back != null and back.far_of("94") == "92" and back.key != fork.key, "a way back into a fork from its second room is its own record: %s" % (back.key if back != null else "none"))
+	for low: String in ["95", "96"]:
+		var up: EdgeWay = owner.record(low, "up")
+		check(up != null and up.far_of(low) == "98", "two ways up into one room: %s up is flagged on its own record naming 98 (%s)" % [low, up.key if up != null else "none"])
+	var nowhere: EdgeWay = owner.record("1", "south")
+	if nowhere == null:
+		for edge: EdgeWay in owner.sides():
+			if edge.key == "1:south|":
+				nowhere = edge
+	check(nowhere != null and nowhere.kind == EdgeWay.VOID and nowhere.unmapped, "a way to no room of the map is the one void, unmapped")
+	check_eq(EdgeWay.from_dict(bent.to_dict()).far, "81", "the table carries the far room")
+	var broken: Array[EdgeWay] = [EdgeWay.from_dict(bent.to_dict().merged({"kind": EdgeWay.VOID, "far": "", "bent": false}, true))]
+	check(not EdgeTable.exit_problems(broken, map).is_empty(), "T10 fails an exit filed as a void with no far room")
 
 func kind_order() -> void:
 	check_eq(EdgeWay.kind_from({})["kind"], EdgeWay.CLOSED, "no exit: closed")
@@ -84,8 +123,9 @@ func run() -> void:
 	var overlay: MapOverlay = made[1]
 	var owner: EdgeWays = EdgeWays.of(map, overlay)
 	var edges: Array[EdgeWay] = owner.sides()
-	var problems: PackedStringArray = EdgeTable.problems(edges, map.rooms.keys())
-	check(problems.is_empty(), "T10: the rules hold on the made map: %s" % ", ".join(problems))
+	var problems: PackedStringArray = EdgeTable.problems(edges, map.rooms.keys(), map)
+	check(problems.is_empty(), "T10: the rules hold on the made map, its exits too (FIX.833): %s" % ", ".join(problems))
+	exit_records(owner, map)
 	var by_key: Dictionary = {}
 	for edge: EdgeWay in edges:
 		by_key[edge.key] = edge
@@ -180,6 +220,18 @@ func roofless_buildings() -> void:
 	named_room(map, "2", "A Muddy Field", [1, 0, 0], "FIELD", "SUNDEATH", {"west": exit_to("1")})
 	named_room(map, "3", "Top of the Tower", [10, 0, 0], "INDOORS", "SUNDEATH", {})
 	named_room(map, "4", "A Small Closet", [20, 0, 0], "INDOORS", "NO_SUNDEATH", {})
+	# FIX.833: a bent way (80 east -> 81, whose west face leads to 82), a way back into its own room (90 north), a way with two rooms (92 east)
+	add_room(map, "80", [90, 0, 0], "FOREST", "A path in the trees.", {"east": exit_to("81")})
+	add_room(map, "81", [91, 0, 0], "FOREST", "A thicket.", {"west": exit_to("82")})
+	add_room(map, "82", [91, 3, 0], "FOREST", "A glade.", {"east": exit_to("81")})
+	add_room(map, "90", [95, 0, 0], "FOREST", "Trees all round.", {"north": exit_to("90")})
+	add_room(map, "92", [97, 0, 0], "FIELD", "A fork.", {"east": {"flags": ["EXIT"], "outgoing": ["93", "94"], "door_name": "", "door_flags": [], "fields": {}}})
+	add_room(map, "93", [98, 0, 0], "FIELD", "One way.", {"west": exit_to("92")})
+	add_room(map, "94", [98, 1, 0], "FIELD", "The other way.", {"west": exit_to("92")})
+	# two ways up into one room with no way down (6480, 6492, 6493 up into 6479): each its own record, none handed the other's
+	add_room(map, "95", [105, 0, 0], "INDOORS", "A cellar.", {"up": exit_to("98")})
+	add_room(map, "96", [106, 0, 0], "INDOORS", "Another cellar.", {"up": exit_to("98")})
+	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
 	map.layout.apply_spaces(overlay.spaces())

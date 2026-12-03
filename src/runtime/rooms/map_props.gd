@@ -79,11 +79,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var unplaced: Array[String] = []
 	var shared: Array[String] = []
 	var stood: Array = []   # [holder, item] of each that stood: the room's landmark is found among them (PiecePlacer.landmark_of())
+	var hosts: Dictionary = {}   # FIX.786: name -> holder of each thing that stood on the floor: a guest's host (top_slot())
 	# The hand's exact items first: their places are final, and whatever the rules place afterwards keeps out of their way.
 	for item: Dictionary in exact:
 		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item)
 		if laid == null:
 			continue
+		if not hosts.has(str(item["prop"])):
+			hosts[str(item["prop"])] = laid
 		var laid_kind: String = RoomProps.kind_of(str(item["prop"]))
 		var footprint: Array[Vector3] = PropSlots.footprints(RoomProps.kinds().get(laid_kind, {}), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
@@ -115,6 +118,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for index: int in range(items.size()):
 		if not items[index].has("at") and not items[index].has("art") and RoomProps.kind_of(str(items[index]["prop"])) == PropWallArt.MURAL:
 			order.append(index)
+	# What the words put on another thing of the room (a baked prop's `on`, FIX.786) goes down after its host has stood.
+	var hosts_first: Array[int] = []
+	var guests: Array[int] = []
+	for index: int in order:
+		(guests if items[index].has("on") and not items[index].has("at") else hosts_first).append(index)
+	hosts_first.append_array(guests)
+	order = hosts_first
 	# The art of the room's reading of its words first of all (place_wall_art()): it outranks what the rules stand
 	# about, and a seeded accent against the wall it covers goes (the user, 2026-10-17).
 	var covered: Array[Dictionary] = PropWallArt.place_wall_art(group, room, sides, items, taken, records, unplaced, catalogue, overlay)
@@ -158,6 +168,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			for carried_kind: Variant in carries:
 				with.append_array(((RoomProps.kinds()[kind] as Dictionary)["carries"] as Dictionary)[carried_kind].get("pieces", []))
 			spec["pieces"] = with
+		# FIX.786: a thing the words put on another of the room's things (its `on`: the lantern on 116785's mine cart) stands on that
+		# thing's top in its kind's `on_top` form, neither set along the walls nor hung, where its host stood and the top holds it
+		# (top_slot()); else it is placed as its kind is.
+		var on_host: Dictionary = {}
+		if not seeded and item.has("on") and not item.has("at") and spec.get("on_top") is Dictionary:
+			on_host = top_slot(hosts.get(str(item["on"])), spec["on_top"])
+			if not on_host.is_empty():
+				spec = on_top_spec(spec)
 		var place_kind: String = str(spec.get("place", "edge"))
 		# A side named on a way through (a `sided` kind) or a span is the side it is the way through on; on anything
 		# else the side or the corner named (`lumber@north`, `pot@southeast`) is where in the room it stands, as the
@@ -167,10 +185,15 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var toward: String = "" if way or seeded else RoomProps.side_of(name)
 		# What the words set out as architecture (a kind's `arranged`: columns) stands as they say, as many as they say
 		# (arrange()), under the first of the kind's items; the others of the kind are part of it. A hand's place stays.
-		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at"):
+		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
+				var before: int = group.get_child_count()
 				grouped[kind] = arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
 				if int(grouped[kind]) > 0:
+					# FIX.786 (w8's props bake: the pottery on 110455's shelf, the lamp on 113710's crate stood on the floor): an arranged kind
+					# (a shelf, a crate) is a host too, its first piece the one a guest named by it stands on.
+					if group.get_child_count() > before and not hosts.has(name):
+						hosts[name] = group.get_child(before)
 					continue
 			elif int(grouped[kind]) >= 0:
 				fates[str(item["id"])] = "part of the arranged set of %s" % kind
@@ -188,8 +211,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		# corner of the floor it belongs to and how far along the side, and it stands against that
 		# side, or in the corner, clear of the ways out and the stairs (tucked_slot()). Failing that
 		# it finds a place along the edge like anything else scattered. Where a hand put one, it stays.
-		var slot: Dictionary = {}
-		if fixed and seeded and not bool(item.get("by_hand", false)):
+		var slot: Dictionary = on_host.duplicate()
+		if not on_host.is_empty():
+			pass
+		elif fixed and seeded and not bool(item.get("by_hand", false)):
 			slot = PropSlots.tucked_slot(room, sides, item["at"], float(spec.get("footprint", 0.5)), taken)
 			if not slot.is_empty() and PropWallArt.art_clears(covered, slot["position"]):
 				cleared_for_art.append(name)
@@ -225,7 +250,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					slot = cleared
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 		# What grows on land (`on_land`) stands on a river's bank, never in its water (PropLand). A hand's place stays.
-		slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, slot_seed(key, item))
+		if on_host.is_empty():
+			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, slot_seed(key, item))
 		# In a bridge's room nothing stands in the air beside the deck (PropSlots.on_deck(), FEAT.124): on it or left out. Nor a closer (closed_only: a hedge, a fence
 		if not slot.is_empty() and ((room.bridge and room.deck_front.is_empty() and place_kind != "span" and not bool(item.get("by_hand", false)) \
 				and not PropSlots.on_deck(room, PropSlots.span_slot(room), slot, float(spec.get("footprint", 0.5)))) or (bool(spec.get("closed_only", false)) \
@@ -298,10 +324,12 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			reach_ceiling(holder, room, catalogue, overlay)
 		# On the lowest ground drawn under it (seat(), TODO FIX.82); a deck and a boat have their own levels, and a way
 		# through stands in its doorway.
-		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung"):
+		if not place_kind in ["span", "water"] and not bool(slot.get("portal", false)) and not holder.has_meta("hung") and on_host.is_empty():
 			seat(holder, room)
 		holder.name = kind
 		holder.set_meta("name", name)
+		if on_host.is_empty() and not hosts.has(name):
+			hosts[name] = holder        # the first of a name (a littered kind stands as many copies of one name: 113710's crates)
 		holder.set_meta("kind", kind)
 		holder.set_meta("appearance", appearance)
 		holder.set_meta("index", index)
@@ -312,6 +340,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		holder.set_meta("pinned", bool(item.get("by_hand", false)))
 		holder.set_meta("footprint", float(spec.get("footprint", 0.5)))
 		holder.set_meta("carries", carries)
+		if not on_host.is_empty():
+			holder.set_meta("on", str(item["on"]))
 		# An accent is scenery: nothing in the game, so play neither names it under the mouse nor picks it (PropTooltip.pick()); the editor still takes hold of it.
 		holder.set_meta("scenery", seeded)
 		# A deck and a way through stand where they do because of what the room is -- across it, and in its doorway -- so a hand may take them out or change them, not drag them.
@@ -329,6 +359,29 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	group.set_meta("carried", carried_names)
 	group.set_meta("cleared_for_art", cleared_for_art)
 	return records
+
+## FIX.786: the slot on the top of `host` (the holder of the room's thing a guest stands on, stood already; null where none stood):
+## its top's middle at its top's height, turned as it is; {} where no such thing stands or its top is narrower than the guest's
+## footprint (`on_top`'s, both ways), so the guest is placed as its kind is. `on_top` slots go down at the given level (place()).
+static func top_slot(host: Node3D, on_top: Dictionary) -> Dictionary:
+	if host == null:
+		return {}
+	var top: AABB = host.transform * extent_of(host)
+	if top.size.x < 2.0 * float(on_top.get("footprint", 0.2)) or top.size.z < 2.0 * float(on_top.get("footprint", 0.2)):
+		return {}
+	var middle: Vector3 = top.get_center()
+	return {"position": Vector3(middle.x, top.end.y, middle.z), "yaw": host.rotation.y, "on_top": true, "side": -1}
+
+## A kind's spec as it stands on another thing's top: its `on_top` form laid over it (rules.json; place "on"), never arranged,
+## never hung, no indoor form.
+static func on_top_spec(spec: Dictionary) -> Dictionary:
+	var result: Dictionary = spec.duplicate()
+	var form: Dictionary = spec["on_top"]
+	for key: String in ["arranged", "indoor", "on_top", "appearances"]:
+		result.erase(key)
+	result.merge(form, true)
+	result["place"] = "on"
+	return result
 
 ## Lays one exact hand item (ADR 0210) as its line says and returns its holder, or null where none of its pieces could be
 ## drawn (a push_error, never a quiet fate): PropAnchor.resolve()'s place and turn; the line's own `pieces` (each at the
@@ -649,7 +702,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 	node.position = Vector3(-mesh.get_aabb().get_center().x * 0.85, -mesh.get_aabb().position.y, -mesh.get_aabb().get_center().z * 0.85)
 	holder.add_child(node)
 	holder.set_meta("extent", extent_of(holder))
-	holder.set_meta("stone", true)
+	holder.set_meta("bed", BED_STONE)
 
 ## The place's pillar in three parts (CaveKit.pillar_parts()): its wall kit's, or its walls' look's, or none.
 static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array[Mesh]:
@@ -676,7 +729,7 @@ static func stand_parts(holder: Node3D, room: MapRoomView, parts: Array[Mesh], h
 		node.position = Vector3(-middle.x * 0.85, float(piece[1]), -middle.z * 0.85)
 		holder.add_child(node)
 	holder.set_meta("extent", extent_of(holder))
-	holder.set_meta("stone", true)
+	holder.set_meta("bed", BED_STONE)
 
 ## Stands a column up to the ceiling over it (RoomCeiling.height_over()) in a room under a roof or rock: taller, no
 ## thicker (the user's coordinator, 2026-10-09: a 17-tall column is not half again as thick), or shorter under a low ceiling. The rooms'
@@ -789,6 +842,13 @@ static func waterfront_item(room: MapRoomView, items: Array[Dictionary]) -> Dict
 ## into the slope to its low side's ground, its top still over the ground at its middle (FIX.268: 0.6 left a boulder 0.4 over a
 ## bank falling 1.7 under its 0.9 units at 15161, where the land's face now wanders through its slot).
 const SEAT_SINK := Vector2(0.3, 0.9)
+## What a prop beds into the ground as (seat(), the holder's meta "bed", by the kind of every piece it holds): a stone breaks
+## through the turf (seat_stone()); a plant (NatureKit.is_plant(): a bush, a hedge, grass, ferns, flowers, scrub) grows out of it,
+## its base let into sloping ground as far as a stone's (SEAT_SINK.y), so its low side stands on the ground (FIX.841, the
+## coordinator 2026-12-03: "a plant's base goes into sloping ground, as roots do"; a bush at 15257 stood 0.25 over its way's slope,
+## SEAT_SINK.x of its height let down at most). Anything else, furniture, a tree on its trunk, is set down (SEAT_SINK.x).
+const BED_STONE: String = "stone"
+const BED_PLANT: String = "plant"
 ## The built shapes that are stone (seat()).
 const STONE_SHAPES: Array[String] = ["rubble", "stone_blocks"]
 ## How far round its middle a prop's foot is read at the most (seat()), along each of its own axes.
@@ -841,7 +901,8 @@ static func seat(holder: Node3D, room: MapRoomView) -> void:
 		where.box = AABB(Vector3(extent.position.x, 0.0, extent.position.z), Vector3(extent.size.x, 0.001, extent.size.z))
 		Placement.place(holder, where, Placement.Footing.LEVEL)
 		return
-	if bool(holder.get_meta("stone", false)):
+	var bed: String = str(holder.get_meta("bed", ""))
+	if bed == BED_STONE:
 		seat_stone(holder, extent, ground, lift, reach_x, reach_z)
 		return
 	var lowest: float = here
@@ -849,9 +910,14 @@ static func seat(holder: Node3D, room: MapRoomView) -> void:
 		# on the prop's own axes (its basis carries its turn and its size): the footprint's edges, not a square round its middle
 		var at: Vector3 = holder.position + holder.basis * Vector3(centre.x + offset.x * reach_x, 0.0, centre.z + offset.y * reach_z)
 		lowest = minf(lowest, float(ground.call(Vector3(at.x, 0.0, at.z))))
-	var most: float = extent.size.y * size * SEAT_SINK.x
+	var most: float = extent.size.y * size * sink_share(bed)
 	# SLOPE: on the ground under it, let down by what the lowest ground under its footprint lies under its origin's.
 	Placement.place(holder, Placement.spot(ground, Vector2.INF, lift - clampf(here - lowest, 0.0, most)), Placement.Footing.SLOPE)
+
+## How much of its height seat() lets a prop of bed `bed` down into sloping ground: a plant's base as far as a stone (SEAT_SINK.y), a
+## thing set down SEAT_SINK.x.
+static func sink_share(bed: String) -> float:
+	return SEAT_SINK.y if bed == BED_PLANT else SEAT_SINK.x
 
 ## seat() of a stone (STONE_LEAN): on the ground under its origin (`lift` over it, the slot's own), turned to the ground's normal
 ## under its footprint (the ground read SEAT_EDGE of its half width out along its own axes, `reach_x`, `reach_z` in its own units),
@@ -919,6 +985,11 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		var deck: Placement.Spot = Placement.spot(Callable())
 		deck.level = holder.position.y + float(slot.get("deck_level", 0.0))
 		Placement.place(holder, deck, Placement.Footing.HANG)
+	elif bool(slot.get("on_top", false)):
+		# HANG (Placement) at the given level: on another thing's top (MapProps.top_slot(), FIX.786), not on the ground under it.
+		var on_top: Placement.Spot = Placement.spot(Callable())
+		on_top.level = holder.position.y
+		Placement.place(holder, on_top, Placement.Footing.HANG)
 	elif bool(slot.get("exact", false)) and bool(slot.get("hung", false)):
 		# HANG (Placement): an exact hand item on a wall or under the ceiling, at the height its line gives (PropAnchor).
 		var hung_at: Placement.Spot = Placement.spot(Callable())
@@ -960,6 +1031,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	# Whether everything it draws is rock (seat()): a stone beds into a slope further than a thing set down on it. By
 	# the model standing or the piece its kind names: a kind's other models (`any`) are rocks of other packs.
 	var stone: bool = not pieces.is_empty()
+	var plant: bool = not pieces.is_empty()
 	# What it laid, for whoever reads a drawn room back (the freeze of hand items, ADR 0210): each piece's model and its dye.
 	var laid: Array[String] = []
 	var tint: String = "none"
@@ -1042,10 +1114,12 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		stone = stone and (piece.has("procedural") and str(piece["procedural"]) in STONE_SHAPES
 			or not piece.has("procedural") and not piece.has("town")
 			and (NatureKit.is_rock(str(piece.get("piece", ""))) or NatureKit.is_rock(str((entry as Dictionary).get("piece", "")))))
+		plant = plant and not piece.has("procedural") and not piece.has("town") \
+			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
 	var extent: AABB = extent_of(holder)
 	holder.set_meta("extent", extent)
-	holder.set_meta("stone", stone)
+	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	# Small clutter casts no shadow and fades out with distance (PropDetail; the user's decisions, TODO P.1 L2).

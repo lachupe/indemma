@@ -31,8 +31,9 @@ var ground_loot: GroundLoot
 var examine_popup: ExaminePopup
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
-## The two-key combos in effect (FEAT.45), from the play Bindings written "Shift+W+E"; InputController asks it.
-var combos := KeyCombos.new()
+## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
+## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
+var holding: HeldKeys.Hold = null
 var dialog: KeysDialog = null
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
@@ -76,7 +77,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
-	add("window", "#window map|transcript|inventory|sheet|skills|keys|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
+	add("window", "#window map|inventory|sheet|skills|keys|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.window(args)
 		if not why.is_empty():
 			engine.said.emit("#window: " + why, true), "Windows", "Window")
@@ -84,11 +85,44 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = input_controller.walk(args, false)
 		if not why.is_empty():
 			engine.said.emit("#walk: " + why, true), "Moving", "Walk")
-	add("ghost", "#ghost DIR: a ghost looks ahead one room (forward, left ... by the camera; north, west ... by the compass); let go of Alt to return", func(args: String, _c: Dictionary) -> void:
+	add("ghost", "#ghost DIR|home: a ghost looks ahead one room (forward, left ... by the camera; north, west ... by the compass);"
+		+ " home: back into the body (shipped on Alt's release)", func(args: String, _c: Dictionary) -> void:
+		if args.strip_edges().to_lower() == "home":
+			input_controller.navigator.end_peek()
+			return
 		var why: String = input_controller.walk(args, true)
 		if not why.is_empty():
 			engine.said.emit("#ghost: " + why, true), "Moving", "Ghost")
-	add("view", "#view next|prev|first|third|high: the camera's view", func(args: String, _c: Dictionary) -> void:
+	add("aim", "#aim COMMAND: a held key's (hold:Space): while it is down a left click escapes towards the room clicked;"
+		+ " let go, COMMAND runs unless a click came", func(args: String, _c: Dictionary) -> void:
+		var why: String = input_controller.aim(args, holding)
+		if not why.is_empty():
+			engine.said.emit("#aim: " + why, true), "Moving", "Aim")
+	add("peek", "#peek NAME: a held key's: what NAME shows while the key is held (reveal: what Alt shows, the key hints after"
+		+ " Game › Key hints' time; keys: the hints alone)", func(args: String, _c: Dictionary) -> void:
+		if ports.ui.hud == null:
+			return
+		var why: String = ports.ui.hud.peeks.watch(args.strip_edges().to_lower(), holding)
+		if not why.is_empty():
+			engine.said.emit("#peek: " + why, true), "Windows", "Peek")
+	add("pointer", "#pointer: a held key's (hold:Ctrl): the pointer is free while it is down, and the view does not turn", func(_a: String, _c: Dictionary) -> void:
+		if holding == null:
+			engine.said.emit("#pointer: bind it to a held key (hold:Ctrl=#pointer)", true)
+		else:
+			input_controller.camera_controller.hold_pointer_free(holding), "Camera", "Free pointer")
+	add("complete", "#complete: complete the word being typed in the command line", func(_a: String, _c: Dictionary) -> void:
+		if ports.ui.console.is_typing():
+			ports.ui.console.complete(), "Text", "Complete")
+	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+T=#cycle view): a tap toggles the last two; with the"
+		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
+	add("mode", "#mode world|log: the view, the world or the opened-up log (Ctrl+T steps through them: #cycle view)",
+		func(args: String, _c: Dictionary) -> void:
+		var word: String = args.strip_edges().to_lower()
+		if word not in ["world", "log"]:
+			engine.said.emit("#mode: world or log", true)
+		else:
+			ports.ui.console.set_expanded(word == "log"), "Windows", "View mode")
+	add("view", "#view next|prev|first|third|high: the camera's view",func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.view(args)
 		if not why.is_empty():
 			engine.said.emit("#view: " + why, true), "Camera", "View")
@@ -288,7 +322,7 @@ func setup() -> void:
 ## Lets go of everything that holds this runner, as the game is freed (MapExplorer, NOTIFICATION_PREDELETE). The
 ## engine keeps the runner's lambdas and methods (its Client commands, sinks and signal connections), and a lambda
 ## holds the runner it was made in, so runner -> engine -> lambda -> runner is a cycle that reference counting never
-## frees: the runner, its engine, profiles and combos were alive at exit (console_lines_smoke's leak count).
+## frees: the runner, its engine and profiles were alive at exit (console_lines_smoke's leak count).
 func release() -> void:
 	engine.handlers.clear()
 	engine.help.clear()
@@ -306,7 +340,10 @@ func release() -> void:
 	for connection: Dictionary in engine.changed.get_connections():
 		var changed_callable: Callable = connection["callable"]
 		engine.changed.disconnect(changed_callable)
-	combos.reset()
+	holding = null
+	# A key still held keeps its end handlers (lambdas of the input controller's): let go of them.
+	if input_controller != null:
+		input_controller.presses = KeyPresses.new()
 	# The peers hold this runner in turn (the room menu's `commands`): let go of them, or runner <-> peer is a cycle.
 	session_controller = null
 	input_controller = null
@@ -571,6 +608,16 @@ func leave_field() -> bool:
 ## A key press in the dialog or the text context (InputBindings.CONTEXTS): its Command run and true, ahead of the
 ## GUI; false when neither context is up or binds it. The play and global contexts are InputController's.
 func context_key(key: InputEventKey) -> bool:
+	for context: String in input_contexts():
+		var command: String = bindings().command_for(context, key)
+		if not command.is_empty():
+			run_bound(command)
+			return true
+	return false
+
+## The contexts over play that are up now, top-most first: the dialog's (a window open), the text's (a field typed
+## into).
+func input_contexts() -> Array[String]:
 	var contexts: Array[String] = []
 	join_known()
 	if DialogStack.top(ports.ui.viewport().get_tree()) != null:
@@ -578,12 +625,7 @@ func context_key(key: InputEventKey) -> bool:
 	var focused: Control = ports.ui.viewport().gui_get_focus_owner()
 	if focused is LineEdit or focused is TextEdit:
 		contexts.append(InputBindings.TEXT)
-	for context: String in contexts:
-		var command: String = bindings().command_for(context, key)
-		if not command.is_empty():
-			run_bound(command)
-			return true
-	return false
+	return contexts
 
 ## The one resolver (InputBindings), the HUD's.
 func bindings() -> InputBindings:
@@ -649,6 +691,16 @@ func select(args: String, context: Dictionary) -> void:
 ## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
 ## `#change SETTING VALUE|next|prev`: through the HUD's mode row and spellcasting cell, so the change waits for MUME's
 ## answer and the action rules are asked as for a click (ModeBadges, StatsBar). The setting by CharModes.setting_of().
+## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
+func cycle(args: String, _context: Dictionary) -> void:
+	var cycles: KeyCycles = bindings().cycles
+	var why: String = cycles.press(args.strip_edges().to_lower(), [], KEY_NONE)
+	if not why.is_empty():
+		engine.said.emit("#cycle: " + why, true)
+		return
+	for line: String in cycles.commit():
+		run_bound(line)
+
 func change(args: String, _context: Dictionary) -> void:
 	var hud: Hud = ports.ui.hud
 	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
@@ -822,10 +874,8 @@ func door_at(point: Vector2, camera: Camera3D) -> Dictionary:
 	if view == null:
 		return {}
 	for one: Dictionary in ports.ui.hud.doors.doors():
-		var parts: Array[MeshInstance3D] = RoomDoors.door_leaves(view, str(one["dir"]))
-		var arch: MeshInstance3D = RoomDoors.door_arch(view, str(one["dir"]))
-		if arch != null:
-			parts.append(arch)
+		var parts: Array[MeshInstance3D] = WayLid.door_leaves(view, str(one["dir"]))
+		parts.append_array(WayObject.meshes_at(view, str(one["dir"])))
 		for part: MeshInstance3D in parts:
 			if part.is_inside_tree() and part.visible and box_on_screen(part, camera).has_point(point):
 				return one
@@ -886,19 +936,14 @@ func load_rules(character: String) -> void:
 	for line: String in problems:
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 
-## Every Binding laid into the resolver: the shipped layers of `preset`, Core, Character. The two-key combos go to
-## KeyCombos. Returns what the resolver refused, one line each.
+## Every Binding laid into the resolver: the shipped layers of `preset`, Core, Character (the combos among them: KeyPresses
+## asks the resolver). Returns what the resolver refused, one line each.
 func lay_bindings(preset: String) -> PackedStringArray:
 	var resolver: InputBindings = bindings()
 	resolver.group_of = engine.group_of
 	engine.shipped = resolver.shipped(preset)
 	engine.check_bind = resolver.refusal
 	engine.developer = func() -> bool: return resolver.developer
-	var bound: Dictionary = {}
-	var all: Dictionary = engine.effective_bindings()
-	for key: String in all:
-		bound[key] = all[key][0]
-	combos.set_bindings(bound)
 	return resolver.lay(engine.own_layers(), preset)
 
 ## The rules changed by a Client command or the window: saved, and the keys laid again.

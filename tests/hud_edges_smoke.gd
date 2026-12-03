@@ -86,7 +86,7 @@ func run() -> void:
 			"%s: the system strip and the figures EDGE_PAD from the right edge" % said)
 		var regions: Dictionary[String, Rect2] = {"room": info, "frame": hud.frame.get_rect(), "log": log_rect, "minimap": map_rect,
 			"bars": hud.bars.get_rect(), "figures": hud.stats.get_rect(), "modes": hud.mode_row.get_rect(), "system": hud.system.get_rect(),
-			"clock": hud.game_clock.get_rect(), "equip": hud.equip.get_rect(),
+			"clock": hud.game_clock.get_rect(),
 			"link": hud.link.get_rect()}
 		var cut: PackedStringArray = []
 		for name: String in regions:
@@ -96,7 +96,7 @@ func run() -> void:
 		var overlaps: PackedStringArray = []
 		# The left column stacks avatar, room and log without overlap.
 		for pair: Array in [["room", "frame"], ["room", "log"], ["log", "bars"], ["bars", "figures"], ["bars", "system"], ["bars", "modes"],
-				["frame", "minimap"], ["room", "minimap"], ["bars", "equip"], ["equip", "system"], ["equip", "modes"], ["link", "minimap"]]:
+				["frame", "minimap"], ["room", "minimap"], ["link", "minimap"]]:
 			if (regions[pair[0]] as Rect2).grow(-0.5).intersects(regions[pair[1]] as Rect2):
 				overlaps.append("%s over %s" % pair)
 		var group: Rect2 = Rect2(hud.group.position, hud.group.size)
@@ -113,7 +113,7 @@ func run() -> void:
 		hud.layout(size)
 		var reader: Rect2 = console.get_rect()
 		var clear_of: PackedStringArray = []
-		for name: String in ["bars", "figures", "modes", "system", "equip", "minimap", "frame"]:
+		for name: String in ["bars", "figures", "modes", "system", "minimap", "frame"]:
 			var other: Rect2 = hud.bars.get_rect() if name == "bars" else hud.frame.get_rect() if name == "frame" else regions[name]
 			if reader.grow(-0.5).intersects(other):
 				clear_of.append("%s %s" % [name, other])

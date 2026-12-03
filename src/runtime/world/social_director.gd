@@ -25,7 +25,7 @@ extends Node
 # is dropped if it does not; one actor raises at most one stamp every RATE_SECONDS, the rest wait in
 # a queue, and a queue grown past QUEUE_LIMIT is cut to its newest. `mode` "quiet" shows nothing in a
 # fight (the console still has the line) and "off" nothing at all: `#socials on|quiet|off` on the
-# command line (command()), kept with the other settings in map-loader.json by map_explorer.gd.
+# command line (command()), kept in the user settings (Settings, section "socials").
 
 ## Room.Chars archetypes (data/creature_catalogue.json) to the races whose icons they use. Anything
 ## else -- a wolf, a spider -- takes the _default icons.

@@ -271,8 +271,8 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	check(app.window.views.has(seeded_room), "The Shire room with an accent is built in detail: %s, the window holds %s" % [seeded_room, app.window.views.keys()])
 	if app.window.views.has(seeded_room):
 		var accent: Node3D = editor.holder_for(seeded_room, seeded)
-		check(accent != null and accent.get_meta("origin") == "seeded" and "seeded at random" in PropTooltip.describe(accent, seeded_room, map, overlay),
-			"A seeded accent stands in its room as a prop, and says it was seeded")
+		check(accent != null and accent.get_meta("origin") == "seeded",
+			"A seeded accent stands in its room as a prop, seeded")
 		if accent != null:
 			var tall: float = MapProps.extent_of(accent).size.y
 			check(tall <= PropLooks.ACCENT_HEIGHT.y + 0.05, "and stands no taller than %.2f: %.2f" % [PropLooks.ACCENT_HEIGHT.y, tall])
@@ -312,8 +312,10 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	var holder: Node3D = editor.holder_for("4", chest)
 	check(holder != null and near(holder.position, Vector3(2.5, 0.0, -3.0)) and is_equal_approx(Compass.bearing_of(holder.rotation.y), 90.0),
 		"The chest stands where it was put, facing east: " + (str(holder.position) if holder != null else "missing"))
-	check(holder != null and "placed by hand" in PropTooltip.describe(holder, "4", map, overlay)
-		and "from the room's words" in PropTooltip.describe(holder, "4", map, overlay), "The tooltip says both why and who placed it")
+	# No hover says where a prop came from: that is the room's details' (ADR 0226 as the user amended it, 2026-12-03).
+	check(holder != null and not "by hand" in PropTooltip.describe(holder, "4", map, overlay)
+		and not "words" in PropTooltip.describe(holder, "4", map, overlay), "The hover names the chest, never why or who placed it: "
+		+ (PropTooltip.describe(holder, "4", map, overlay) if holder != null else "missing"))
 	check(editor.dirty, "An edit leaves unsaved changes")
 
 	# Undo and redo.

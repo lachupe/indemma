@@ -1297,7 +1297,7 @@ static func _plan_extra(site: BorderSite, plane: Vector3, tangent: Vector3, run:
 	node.free()
 
 ## A post-and-rail fence of timber across a whole side (`plane` its middle), each post on the ground where it stands, as a
-## country gate's fence is built (FenceDoors.build_fence_doorway()) but with no gate: a town's fence edge in a room that
+## country fence is built (fence_mesh()): a town's fence edge in a room that
 ## bands no side (SidePlan.FENCE). One mesh, one piece of `batch` (its accent "fence"), fading with the side.
 static func fence_run(view: MapRoomView, batch: BarrierBatch, side: int, plane: Vector3) -> void:
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), plane)
@@ -1309,7 +1309,7 @@ static func fence_run(view: MapRoomView, batch: BarrierBatch, side: int, plane: 
 		posts.append(-half_side + i * 2.0 * half_side / count)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.edge_key(side) + ":town-fence").hash()
-	batch.add(FenceDoors.fence_mesh(view, batch.holder, turn, posts, CourseHeights.of("fence"), false, rng), turn, timber, Color.WHITE, 0.0,
+	batch.add(fence_mesh(view, batch.holder, turn, posts, CourseHeights.of("fence"), false, rng), turn, timber, Color.WHITE, 0.0,
 		"fence")
 
 ## What lies at the foot of a bank or a hedge: a stone or two broken off it, now and then a slab
@@ -1397,3 +1397,40 @@ static func bank_tone_of(wet: bool, key: String, step: int) -> Color:
 		if own.randf() < 0.25:
 			tone = NatureKit.draw_tone(weights, own)
 	return NatureKit.ROCK_TONES[tone]
+
+## A run of fence in the side's frame (`turn` inside `holder`) as one mesh: a post at each of `posts` (along the side),
+## stood on the ground there, a little out of plumb and of differing height, and two rails from each post's top to the
+## next; for a palisade a pointed stake at each and one rail behind them. `ends` false leaves the first and the last
+## post out, for a gate's bay between posts that stand already.
+static func fence_mesh(view: MapRoomView, holder: Node3D, turn: Transform3D, posts: Array[float], height: float, palisade: bool,
+		rng: RandomNumberGenerator, ends: bool = true) -> Mesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var bar := BoxMesh.new()
+	var feet: Array[float] = []
+	for x: float in posts:
+		feet.append(RoomDoors.ground_at(view, holder, turn, Vector3(x, 0.0, 0.0)))
+	for i: int in range(posts.size()):
+		if not ends and (i == 0 or i == posts.size() - 1):
+			continue
+		var tall: float = height + rng.randf_range(-0.08, 0.1) + 0.25
+		var thick: float = 0.2 if palisade else 0.14
+		var lean := Basis(Vector3.BACK, rng.randf_range(-0.04, 0.04)) * Basis(Vector3.RIGHT, rng.randf_range(-0.04, 0.04))
+		tool.append_from(bar, 0, Transform3D(lean * Basis.from_scale(Vector3(thick, tall, thick)),
+			Vector3(posts[i], feet[i] - 0.25 + tall * 0.5, 0.0)))
+		if palisade:
+			# The stake's point: a box turned on its edge over the top.
+			tool.append_from(bar, 0, Transform3D(lean * Basis(Vector3.BACK, PI / 4.0) * Basis.from_scale(Vector3(thick * 0.7, thick * 0.7, thick)),
+				Vector3(posts[i], feet[i] - 0.25 + tall, 0.0)))
+	var levels: Array[float] = [height * 0.45, height * 0.88]
+	if palisade:
+		levels.assign([height * 0.75])
+	for i: int in range(posts.size() - 1):
+		for level: float in levels:
+			var a := Vector3(posts[i], feet[i] + level, 0.0 if not palisade else -0.16)
+			var b := Vector3(posts[i + 1], feet[i + 1] + level, a.z)
+			var span: Vector3 = b - a
+			var turned := Basis(Vector3.BACK, atan2(span.y, span.x))
+			tool.append_from(bar, 0, Transform3D(turned * Basis.from_scale(Vector3(span.length() + 0.1, 0.1, 0.07)), (a + b) * 0.5))
+	tool.generate_normals()
+	return tool.commit()
