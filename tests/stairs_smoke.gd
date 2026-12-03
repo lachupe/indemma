@@ -412,7 +412,9 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 			drawn = drawn.merge(RoomLayout.hole_rect(anchor).grow(RoomWays.OPENING_MARGIN + WayMouth.REACH))
 	if not drawn.grow(0.15).encloses(flat):
 		problems.append("outside its footprint %s by %s" % [rect, flat])
-	if not Rect2(-8, -8, 16, 16).encloses(flat):
+	# A way down's mouth (its ring and the stones on it) may lie over the room's edge by its reach (WayMouth.REACH) where the opening is cut
+	# by the side (101290 Twisted Brush, 101960 Marked Grassland): the land goes on there. Its pieces stay in the room (the footprint, above).
+	if not Rect2(-8, -8, 16, 16).grow(WayMouth.REACH if direction == "down" and not ruin else 0.0).encloses(flat):
 		problems.append("outside the room %s" % flat)
 	# One storey.
 	if not ruin and direction == "up" and (box.end.y < h - 0.25 or box.end.y > h + 0.05):
