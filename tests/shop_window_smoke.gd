@@ -276,9 +276,13 @@ func check_rows() -> void:
 	check(shop.long_note.visible and shop.long_note.text.contains("narrow it with a filter"), "a list MUME cut short says so: %s" % shop.long_note.text)
 	list(HELMS)
 	check(not shop.long_note.visible, "and a whole one does not")
-	# Rows that are not rows are left out.
+	# A list with entries that are not rows is dropped whole at the edge (ADR 0223, FIX.839: the link's one decoder
+	# types every field a reader reads): the shop keeps the last good list and the drop is counted.
+	var last_good: Array = drawn()
+	var dropped_before: int = link.decoder.dropped()
 	list([HELMS[0], "junk", 7, null, HELMS[2]])
-	check(drawn().size() == 3 and shop.stock_item(636) != null, "an entry that is no row is passed over: %s" % str(drawn()))
+	check(drawn() == last_good and link.decoder.dropped() == dropped_before + 1,
+		"a list with an entry that is no row is dropped at the edge and the last good list stays: %s" % str(drawn()))
 	# A row with nothing but a name: unknown number, one piece.
 	list([{"name": "a mystery"}])
 	check(drawn() == [["-1", "a mystery", "1", "", ""]], "a row with only a name is shown as far as it is known: %s" % str(drawn()))

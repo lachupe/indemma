@@ -29,7 +29,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory) # the inventory window (I, F5), with MMapper.Char through char_items.gd
 	var char_items: CharItemsScript = inventory.get("char_items")
-	char_items.equipment_changed.connect(func(items: Array) -> void: RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost])) # weapons in the player's (and the ghost's) hands
+	char_items.equipment_changed.connect(func(items: Array) -> void: RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier())) # weapons and the light in the player's (and the ghost's) hands
 	explorer.add_feature(preload("res://src/runtime/hud/character_sheet.gd").new()) # the character sheet (P), from char_sheet and vitals
 	explorer.add_feature(preload("res://src/runtime/hud/skills_list.gd").new()) # the skills and spells (Character menu), from the `prac` table
 	var trade_windows: TradeWindows = preload("res://src/runtime/hud/trade_windows.gd").new()
