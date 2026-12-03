@@ -60,8 +60,6 @@ class Files:
 	var problems: PackedStringArray = []
 
 static var _files: Files = null
-## The palette last written into the project theme (write()): a token's colour now where no theme holds it.
-static var _live: Dictionary[StringName, Color] = {}
 
 ## Every palette's name, the default first.
 static func names() -> Array[StringName]:
@@ -108,11 +106,13 @@ static func colour(name: StringName, token: StringName) -> Color:
 	push_warning("UiTheme: no token %s" % token)
 	return Color.MAGENTA
 
-## `token`'s colour in the palette live now: the one write() last put into the project theme, the chosen palette with
-## the user's overrides; before any write, the default palette's (HudStyle.ink() asks here where no theme holds it).
+## `token`'s colour in the palette live now: the one write() last put into the project theme (the chosen palette with
+## the user's overrides, every token under TOKEN_TYPE); with no project theme holding it, nothing has been chosen
+## yet and the default palette's is live (HudStyle.ink() asks here last).
 static func live(token: StringName) -> Color:
-	if _live.has(token):
-		return _live[token]
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme != null and theme.has_color(token, TOKEN_TYPE):
+		return theme.get_color(token, TOKEN_TYPE)
 	return colour(DEFAULT, token)
 
 ## A measure from metrics.json by its path ("type.small", "pads.button"); null if there is none.
@@ -291,8 +291,6 @@ static func _pad(name: StringName) -> Vector2:
 static func write(theme: Theme, tokens: Dictionary[StringName, Color]) -> void:
 	if theme == null:
 		return
-	if theme == ThemeDB.get_project_theme():
-		_live = tokens.duplicate()
 	var held: bool = theme.is_blocking_signals()
 	theme.set_block_signals(true)
 	_write_variations(theme, tokens)

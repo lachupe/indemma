@@ -441,16 +441,12 @@ static func _follow_tint(control: Control) -> void:
 	if not control.has_theme_color_override(&"font_color") or control.get_theme_color(&"font_color") != now:
 		control.add_theme_color_override(&"font_color", now)
 
-## The palette's `token` colour as `control` sees it now (UiTheme.TOKEN_TYPE in the project theme), or the palette
-## UiTheme last wrote (UiTheme.live()) where no theme holds it. A control drawing itself reads its colours here in
-## _draw() and redraws on NOTIFICATION_THEME_CHANGED. With no control (a static builder), the project theme's, which
-## HudPalette.apply() rewrites in place.
+## The palette's `token` colour as `control` sees it now (UiTheme.TOKEN_TYPE in its theme), else the live palette's
+## (UiTheme.live(): the project theme's, which HudPalette.apply() rewrites in place; also for a static builder, with no
+## control). A control drawing itself reads its colours here in _draw() and redraws on NOTIFICATION_THEME_CHANGED.
 static func ink(control: Control, token: StringName) -> Color:
 	if control != null and control.has_theme_color(token, UiTheme.TOKEN_TYPE):
 		return control.get_theme_color(token, UiTheme.TOKEN_TYPE)
-	var theme: Theme = ThemeDB.get_project_theme()
-	if theme != null and theme.has_color(token, UiTheme.TOKEN_TYPE):
-		return theme.get_color(token, UiTheme.TOKEN_TYPE)
 	return UiTheme.live(token)
 
 ## White at `alpha`: a modulate that only fades what it is laid on, never tints it (FEAT.236; decided by Fable,
