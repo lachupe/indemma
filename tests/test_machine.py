@@ -60,7 +60,7 @@ class MachineSettings(unittest.TestCase):
     def test_show_names_the_source(self):
         self.conf.write_text("GODOT_SLOTS=9\n")
         out = subprocess.run([str(ROOT / "tools/machine.sh"), "--show"], env=self.env, capture_output=True, text=True).stdout
-        self.assertIn("GODOT_SLOTS   9", out)
+        self.assertRegex(out, r"GODOT_SLOTS +9 ")
         self.assertIn(str(self.conf), out)
 
 
