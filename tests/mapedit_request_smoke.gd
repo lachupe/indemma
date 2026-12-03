@@ -76,6 +76,29 @@ func run() -> void:
 	app.commands.run_typed("#createticket")
 	said = app.console.lines_of("info")
 	check(shared.size() == 1 and str(said[-1]).contains("needs a description"), "a bare #createticket is refused, nothing sent: %s" % [said[-1]])
+	# FEAT.463: the report flag over the minimap asks what is wrong in the prompt field and runs `#createticket` with it:
+	# the same request as the typed line, but for its id and time.
+	var flag: Button = app.hud.menu.report_button
+	check(flag != null and flag.is_inside_tree() and not flag.tooltip_text.is_empty(), "the report flag stands in the corner row, with a tooltip")
+	flag.pressed.emit()
+	var prompt: PromptField = app.commands.prompt
+	check(prompt.visible and prompt.caption.text.begins_with("map request"), "a press asks what is wrong in the prompt field: %s" % prompt.caption.text)
+	prompt.field.text = "move  this room"
+	prompt.submit(prompt.field.text)
+	check(shared.size() == 2, "the answer hands one request to the sender: %d" % shared.size())
+	if shared.size() == 2:
+		var typed: Dictionary = shared[0].duplicate(true)
+		var pressed: Dictionary = shared[1].duplicate(true)
+		for record: Dictionary in [typed, pressed]:
+			record.erase("request_id")
+			record.erase("created_at")
+		check(typed == pressed, "the flag's request is the typed #createticket's, field for field: %s %s" % [typed, pressed])
+	said = app.console.lines_of("info")
+	check(str(said[-1]).contains("#createticket: mapedit request") and str(said[-1]).contains("queued"), "and the console says the same: %s" % [said.slice(-1)])
+	flag.pressed.emit()
+	prompt.submit("")
+	said = app.console.lines_of("info")
+	check(shared.size() == 2 and str(said[-1]).contains("needs a description"), "an empty answer is refused as a bare #createticket is: %s" % [said[-1]])
 	app.queue_free()
 	await process_frame
 	print("mapedit_request_smoke: %d checks" % checks_run)

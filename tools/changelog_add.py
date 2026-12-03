@@ -20,16 +20,20 @@ import sys
 import textwrap
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import trailers as commit_trailers  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADING = re.compile(r"^## (?:\d{4}-\d{2}-\d{2} [—-] )?(.*)$")
 
 
 def trailers(rng: str) -> list[str]:
-    done = subprocess.run(["git", "log", "--reverse", "--no-merges", "--format=%(trailers:key=Changelog,valueonly,unfold=false)%x00", rng],
-                          capture_output=True, text=True, cwd=ROOT)
-    if done.returncode != 0:
-        sys.exit(f"changelog_add: git log {rng} failed: {done.stderr.strip()}")
-    return [block.strip("\n") for block in done.stdout.split("\0") if block.strip()]
+    """Every `Changelog:` value of rng's commits, oldest first (tools/trailers.py: every trailing trailer paragraph)."""
+    try:
+        logged = commit_trailers.log(ROOT, rng, "Changelog", "--reverse", "--no-merges", unfold=False)
+    except subprocess.CalledProcessError as failed:
+        sys.exit(f"changelog_add: git log {rng} failed: {(failed.stderr or '').strip()}")
+    return [value.strip("\n") for _sha, values in logged for value in values if value.strip()]
 
 
 def entry_from(raw: str, today: str) -> str:

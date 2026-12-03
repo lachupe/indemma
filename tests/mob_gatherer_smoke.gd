@@ -21,7 +21,7 @@ class FakeApp extends Node:
 		sent.append(text)
 		db.command_sent(text)
 		return true
-	func collecting_changed(_on: bool) -> void:
+	func collecting_changed(_mode: String) -> void:
 		pass
 
 var failed: bool = false
@@ -56,14 +56,14 @@ func run() -> void:
 	gatherer.interval_ms = 0
 	gatherer.listen(chars, db)
 	# On by default; switched off here to see that it then keeps quiet.
-	gatherer.set_enabled(false)
+	gatherer.set_mode(Collector.DISABLED)
 
 	chars.apply_set([{"id": 1, "name": "a giant rat", "type": "npc"}, {"id": 2, "name": "*Gandalf*", "type": "neutral"},
 		{"id": 3, "name": "a giant rat", "type": "npc"}, {"id": 4, "name": "a grey wolf", "type": "npc"}])
 	gatherer._process(0.0)
 	check(app.sent.is_empty(), "Nothing is sent while gathering is off")
 
-	gatherer.set_enabled(true)
+	gatherer.set_mode(Collector.DEVELOPER)
 	gatherer._process(0.0)
 	check(str(app.sent) == str(["examine 1.rat"]), "The first creature with no description is examined: " + str(app.sent))
 	check(db.examining(), "and the mob database waits for the reply")
@@ -138,7 +138,7 @@ func run() -> void:
 	chars.apply_set([{"id": 43, "name": "a giant rat", "type": "npc"}])
 	check(Collector.command_for(chars, 43) == "examine rat", "and one on its own needs no number")
 
-	gatherer.set_enabled(false)
+	gatherer.set_mode(Collector.DISABLED)
 	gatherer.free()
 	app.link.free()
 	app.free()

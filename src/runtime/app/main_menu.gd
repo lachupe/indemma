@@ -8,6 +8,9 @@ extends RefCounted
 # changes for other reasons than the key routing (src/runtime/app/input_controller.gd); what an item does belongs to whoever
 # owns it -- the camera, the overlay, the session -- and is reached through the explorer.
 
+## The collector's submenu of the game menu (build_collector_entries()).
+const COLLECTOR_MENU: String = "Examine automatically"
+
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the console, the map, the profile and the nodes of the room search.
 var ports: Contexts
 ## The peers it calls, set once by ExplorerRoot.wire_controllers().
@@ -25,6 +28,8 @@ var mob_panel: MobPanel
 var settings := SettingsWindow.new()
 ## Its Graphics tab.
 var graphics: GraphicsDialog
+## The guide's page on map requests (FEAT.463), made when first opened.
+var map_requests: MapRequestsPage = null
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
@@ -130,11 +135,16 @@ func build_menu() -> void:
 	entries.add(&"help.keys", "Game", "Keys and mouse…", func() -> void: open_settings(SettingsWindow.KEYS), 20)
 	entries.add_separator("Game", 80)
 	entries.add(&"game.quit", "Game", "Exit client", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
+	build_collector_entries(entries)
 	# HUD: one control each. The link mark toggles the link, the Account button opens the characters, the avatar the
 	# profile editor.
 	entries.add_check(&"game.link", "HUD", "MMapper link", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
+	# The report flag over the minimap (FEAT.463): what is wrong here, then `#createticket` (CommandRunner.ask_ticket()).
+	entries.add(&"project.report", "HUD", "Report a map problem…", commands.ask_ticket, 30)
+	# How map requests work (FEAT.463): the guide's page, beside Data collection program… (FindsShare's, 30).
+	entries.add(&"help.map_requests", "Game", MapRequestsPage.MENU_WORDS, open_map_requests, 31)
 	build_settings_entries(entries)
 	# Minimap: its right-click menu's sections. View: the camera presets, which stay bindable actions; Map: finding a
 	# room, going through an exit, what of the map is shown.
@@ -162,7 +172,6 @@ func build_menu() -> void:
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
 	entries.add_separator("Developer", 300)
 	entries.add_check(&"developer.mobs", "Developer", "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 320, "#dev mobs")
-	entries.add_check(&"developer.collect", "Developer", "Collect descriptions", ports.session.collector.toggle, func() -> bool: return ports.session.collector.enabled, 330, "#dev collector")
 	# Save the mob database left the menu (FEAT.386, ADR 0165): the database saves itself, the mob panel has "Save database",
 	# and #savemobs stays a command.
 	entries.add_check(&"developer.doors_block", "Developer", "Offline doors stop steps", func() -> void: navigator.doors_block = not navigator.doors_block,
@@ -232,6 +241,25 @@ func build_discovery_entries(entries: MenuRegistry) -> void:
 
 ## The Interface tab's column of the words over the world in third person (FEAT.316).
 const LABELS_HEAD: String = "Labels in third person"
+
+## The collector's mode and switches (FEAT.462; the user, 2026-12-02: "the mode should be selectable: Disabled,
+## Developer, Careful" and "Players should be able to turn it on and off each"): a submenu of the game menu, for every
+## player (it was Developer › Collect descriptions), and the pill at the top that shows the mode. Both only read and set
+## the collector, the mode's one owner.
+func build_collector_entries(entries: MenuRegistry) -> void:
+	var collector: Collector = ports.session.collector
+	var path: String = "Game/" + COLLECTOR_MENU
+	entries.add_submenu("Game", COLLECTOR_MENU, 25)
+	for index: int in Collector.MODES.size():
+		var chosen: String = Collector.MODES[index]
+		entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
+			func() -> void: collector.set_mode(chosen), func() -> bool: return collector.mode == chosen, 10 + index)
+	entries.add_separator(path, 20)
+	for index: int in Collector.KINDS.size():
+		var kind: String = Collector.KINDS[index]
+		entries.add_check(StringName("game.collect." + kind), path, Collector.KIND_NAMES[kind],
+			func() -> void: collector.set_kind(kind, not collector.kind_on(kind)), func() -> bool: return collector.kind_on(kind), 30 + index)
+	CollectorPill.attach(ports.ui.hud, collector)
 
 ## The Settings window's rows (SettingsWindow; FEAT.59 decision 2), and the entries that open its tabs. Lightning
 ## flashes and Ground mist (Comfort) are SkyPreview's, Spiders as ladybirds (Comfort) is here, Capture and the session logs (Data and logs) LiveCapture's, the
@@ -450,6 +478,8 @@ func build_places(menu: EdgeMenu) -> void:
 	commands.prompt.attach_search(ports.ui.search, ports.ui.results, go)
 	# The magnifier in the minimap's upper row.
 	menu.search_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"map.find"))
+	# The report flag beside it: Report a map problem… (FEAT.463).
+	menu.report_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"project.report"))
 	# The avatar: a left click on the player's portrait opens the profile editor.
 	var frame: UnitFrame = ports.ui.hud.frame
 	frame.gui_input.connect(func(event: InputEvent) -> void:
@@ -459,6 +489,13 @@ func build_places(menu: EdgeMenu) -> void:
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	# The link mark at the top: a click links to MMapper, or unlinks.
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
+
+## Game › How map requests work…: the guide's page on map requests (FEAT.463), made on first use.
+func open_map_requests() -> void:
+	if map_requests == null:
+		map_requests = MapRequestsPage.new()
+		ports.ui.hud.add_child(map_requests)
+	map_requests.open()
 
 ## Opens the Settings window on `tab` ("" for the one last shown).
 func open_settings(tab: String) -> void:

@@ -32,6 +32,17 @@ func run() -> void:
 		var window: Dictionary = face["window"]
 		check(float(window["width"]) > 0.0 and float(window["height"]) > 0.0 and float(window["depth"]) > 0.0 and (window["at"] as Array).size() == 2,
 			"A walled face's window has a size and a depth: %s" % [window])
+	# Sweep S1: a door is as tall and wide as its folk's least door (data/folk_sizes.json), by the kit of the face it hangs on.
+	var sizes: Dictionary = {}
+	for kit: String in ["mannish", "trollish", "hobbit", "numenorean"]:
+		var built: Dictionary = secret.duplicate(true)
+		built["kit_a"] = {"kit": kit, "family": "worked"}
+		sizes[kit] = WaySides.row(layout, built)["faces"]["a"]["window"]
+	check(is_equal_approx(float(sizes["mannish"]["height"]), FolkSize.door_least("mannish"))
+		and is_equal_approx(float(sizes["mannish"]["width"]), FolkSize.door_narrowest("mannish")), "A man's door is the folk file's: %s" % [sizes["mannish"]])
+	check(float(sizes["trollish"]["height"]) > float(sizes["mannish"]["height"]) and float(sizes["hobbit"]["height"]) < float(sizes["mannish"]["height"]),
+		"A troll's door stands taller than a man's, a hobbit's lower: %s" % [sizes])
+	check(is_equal_approx(float(sizes["numenorean"]["height"]), FolkSize.door_least("dunedain")), "A Numenorean kit's door is the Dunedain's")
 	var told: Dictionary = secret.duplicate(true)
 	told["door"]["described"] = true
 	var open_row: Dictionary = WaySides.row(layout, told)

@@ -194,9 +194,10 @@ class Enclosure(unittest.TestCase):
 
     def test_a_gems_closed_side_is_held_by_the_gem_only_over_its_spans(self):
         # FIX.775 (117986 north by gem.bree): a side the gem draws gets no piece, so the header holds it "gem"; left out of every list, the
-        # client found no record for it. FEAT.271 plot (Fable's houses review, 2026-12-02): the gem holds the line only where its socket's box
-        # stands on it (bake/side_takers.py); a line it covers is held "gem" with no piece, one it does not cover is the land's course. The
-        # class, not the room: never a whole line held for a gem that stands on part of it (116659 north, MAPEDIT.1322).
+        # client found no record for it. FEAT.271 plot (Fable's houses review, 2026-12-02): the gem holds the line only where it stands
+        # something on it (bake/side_takers.py gem_boxes(): its model, ring or parts, never its socket's rectangle); a line it covers is held
+        # "gem" with no piece, one it does not cover is the land's course. The class, not the room: never a line held for a gem that stands
+        # on part of it or on none (MAPEDIT.1322).
         import numpy as np
         from bake import coarse_bodies as cb
         from bake import side_compose as sc

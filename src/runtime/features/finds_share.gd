@@ -32,6 +32,8 @@ const SOON: float = 5.0
 ## (content_id()). Read once; kept across packs (an id names the content, not the pack).
 const SENT_FILE: String = "sent.txt"
 const BACKOFF: Array[float] = [60.0, 300.0, 1800.0]
+## The most a Worker's answer may hold (its answers are a few hundred bytes; a bigger one is a proxy's page or worse).
+const ANSWER_LIMIT: int = 256 * 1024
 const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const PICTURE_ASK: String = "ask"
 const PICTURE_ALWAYS: String = "always"
@@ -71,8 +73,8 @@ var asking: Array[Dictionary] = []
 ## Seconds until the next send; _process() counts it down while the switch is on.
 var wait: float = SOON
 var _http := HTTPRequest.new()
-## "register" or "records" while a request is out.
-var _busy: String = ""
+## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
+var busy: String = ""
 ## The outbox files of the batch out (took_records() settles them).
 var batch: Array[String] = []
 ## The ids of the batch's map requests, whose fate the console tells (sent, refused, not yet).
@@ -82,7 +84,10 @@ var _failures: int = 0
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
 ## Whether the console already said that requests could not be sent; said again only after a send succeeds.
-var _told_waiting: bool = false
+## What this told the log, oldest first (its smoke reads it).
+var said: PackedStringArray = []
+## The reason the log last heard for a failed send; empty once sending works (FEAT.464).
+var _told_reason: String = ""
 
 func _init() -> void:
 	dialog.choose = set_joined
@@ -105,8 +110,9 @@ func _ready() -> void:
 		base_url = given
 	load_config()
 	_http.timeout = 30.0
+	_http.body_size_limit = ANSWER_LIMIT
 	add_child(_http)
-	_http.request_completed.connect(_on_completed)
+	_http.request_completed.connect(took_answer)
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_child(dialog)
 		ctx.ui.hud.add_child(picture_dialog)
@@ -180,6 +186,7 @@ func settle_offer() -> void:
 		held.clear()
 
 func tell(text: String) -> void:
+	said.append(text)
 	if ctx != null:
 		ctx.ui.tell(text)
 
@@ -306,7 +313,7 @@ func queue_update(store: String, key: String, entry: Dictionary, base_version: S
 	DirAccess.make_dir_recursive_absolute(folder)
 	if JsonFile.write(folder.path_join(id + ".json"), record) != OK:
 		return false
-	wait = minf(wait, SOON)
+	send_soon()
 	return true
 
 ## Whether this machine has already handed `id` of `kind` to the Worker, and the Worker took it (SENT_FILE).
@@ -372,7 +379,7 @@ func file_request(request: Dictionary, picture: Dictionary = {}) -> Dictionary:
 	if JsonFile.write(folder.path_join(record["id"] + ".json"), record) != OK:
 		DirAccess.remove_absolute(folder.path_join(id + PICTURE_SUFFIX))
 		return {"ok": false, "message": "could not queue mapedit request %s in %s." % [id, folder]}
-	wait = minf(wait, SOON)
+	send_soon()
 	return {"ok": true, "message": "mapedit request %s queued%s; it goes to the Indemma project in a few seconds." % [
 		id, " with a picture of the view" if not picture.is_empty() else ""]}
 
@@ -387,6 +394,12 @@ func character_name() -> String:
 		var profile: Dictionary = ctx.session.profile()
 		name = str(profile.get("character", "")) if not str(profile.get("character", "")).is_empty() else str(profile.get("name", ""))
 	return name if name.length() <= 20 and only_of(name, LETTERS) else ""
+
+## A new record goes in a few seconds, unless a send is backing off: then it waits with the rest (FIX.822: every learned
+## entry cut the back-off to five seconds, so a failing server was asked again and again).
+func send_soon() -> void:
+	if _failures == 0:
+		wait = minf(wait, SOON)
 
 static func client_version() -> String:
 	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
@@ -424,7 +437,7 @@ func pictures() -> Array[String]:
 
 func _process(delta: float) -> void:
 	offer_when_quiet()
-	if not enabled or not _busy.is_empty():
+	if not enabled or not busy.is_empty():
 		return
 	wait -= delta
 	if wait > 0.0:
@@ -457,65 +470,148 @@ func send_next() -> void:
 func send_picture(path: String) -> void:
 	batch = [path]
 	batch_requests.clear()
-	_busy = "picture"
+	busy = "picture"
 	var headers := PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token], "content-type: image/webp"])
 	var url: String = base_url.path_join("/v1/pictures/%s" % path.get_file().get_basename())
 	var bytes: PackedByteArray = Marshalls.base64_to_raw(FileAccess.get_file_as_string(path))
 	if _http.request_raw(url, headers, HTTPClient.METHOD_PUT, bytes) != OK:
-		_busy = ""
+		busy = ""
 		batch.clear()
-		back_off()
+		back_off("the picture could not be sent from this computer")
 
 func _post(kind: String, path: String, body: Dictionary, headers: PackedStringArray) -> void:
 	headers.append("content-type: application/json")
-	_busy = kind
+	busy = kind
 	if _http.request(base_url.path_join(path), headers, HTTPClient.METHOD_POST, JSON.stringify(body)) != OK:
-		_busy = ""
-		back_off()
+		busy = ""
+		back_off("the request could not be started on this computer")
 
-func _on_completed(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
-	var kind: String = _busy
-	_busy = ""
-	if result != HTTPRequest.RESULT_SUCCESS:
-		back_off()
+## HTTPRequest finished (public: the smokes drive it). FIX.822, ADR 0223: the one reader of the Worker's answers.
+## read_answer() checks the result, the status and the content type, and parses quietly; anything unexpected is a
+## named send state through back_off(), never an engine error; only a typed answer reaches the reader of its kind.
+func took_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
+	var kind: String = busy
+	busy = ""
+	var answer: Dictionary = read_answer(result, code, headers, body)
+	if answer.has("problem"):
+		batch.clear()
+		back_off(str(answer["problem"]))
 		return
-	var answer: Variant = JSON.parse_string(body.get_string_from_utf8())
+	var fields: Dictionary = answer["fields"]
 	if kind == "register":
-		took_registration(code, answer)
+		took_registration(code, fields)
 	elif kind == "picture":
 		took_picture(code)
 	else:
-		took_records(code, answer)
+		took_records(code, fields)
 
-func took_registration(code: int, answer: Variant) -> void:
-	if code != 200 or not answer is Dictionary:
-		back_off()
+## One HTTP answer of the Worker read: {"fields": Dictionary} for a JSON object (whatever its status: the Worker's
+## errors are JSON too), else {"problem": the reason in the player's words}. Never prints an engine error: the body is
+## parsed by a JSON instance, whose failure is a value (JSON.parse_string() prints one for each bad body).
+static func read_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> Dictionary:
+	if result != HTTPRequest.RESULT_SUCCESS:
+		return {"problem": connection_problem(result)}
+	var type: String = content_type(headers)
+	if body.is_empty():
+		return {"problem": "the project's server answered with nothing (HTTP %d%s)" % [code, ", " + type if not type.is_empty() else ""]}
+	if type != "application/json" or body.size() > ANSWER_LIMIT:
+		return {"problem": unreadable(code, type if not type.is_empty() else "no type")}
+	if not utf8_valid(body):
+		return {"problem": unreadable(code, type + ", not UTF-8")}
+	var json := JSON.new()
+	if json.parse(body.get_string_from_utf8()) != OK or not json.data is Dictionary:
+		return {"problem": unreadable(code, type)}
+	var fields: Dictionary = json.data
+	return {"fields": fields}
+
+## Whether `bytes` are well-formed UTF-8, checked before decoding (get_string_from_utf8() prints a "Unicode parsing
+## error" line for each bad byte).
+static func utf8_valid(bytes: PackedByteArray) -> bool:
+	var at: int = 0
+	var size: int = bytes.size()
+	while at < size:
+		var lead: int = bytes[at]
+		var more: int = 0
+		var low: int = 0x80
+		var high: int = 0xBF
+		if lead < 0x80:
+			at += 1
+			continue
+		elif lead >= 0xC2 and lead <= 0xDF:
+			more = 1
+		elif lead >= 0xE0 and lead <= 0xEF:
+			more = 2
+			low = 0xA0 if lead == 0xE0 else 0x80
+			high = 0x9F if lead == 0xED else 0xBF
+		elif lead >= 0xF0 and lead <= 0xF4:
+			more = 3
+			low = 0x90 if lead == 0xF0 else 0x80
+			high = 0x8F if lead == 0xF4 else 0xBF
+		else:
+			return false
+		if at + more >= size:
+			return false
+		for step: int in range(1, more + 1):
+			var next: int = bytes[at + step]
+			if step == 1 and (next < low or next > high):
+				return false
+			if step > 1 and (next < 0x80 or next > 0xBF):
+				return false
+		at += more + 1
+	return true
+
+static func unreadable(code: int, type: String) -> String:
+	return "the project's server answered something unreadable (HTTP %d, %s)" % [code, type]
+
+## The media type of an answer's Content-Type header, lower case without its parameters ("" when there is none).
+static func content_type(headers: PackedStringArray) -> String:
+	for header: String in headers:
+		var colon: int = header.find(":")
+		if colon > 0 and header.left(colon).strip_edges().to_lower() == "content-type":
+			return header.substr(colon + 1).get_slice(";", 0).strip_edges().to_lower()
+	return ""
+
+func took_registration(code: int, answer: Dictionary) -> void:
+	var id: String = TypedRead.text(answer, "install_id")
+	var key: String = TypedRead.text(answer, "token")
+	if code != 200:
+		back_off(server_problem(code))
 		return
-	install_id = str(answer.get("install_id", ""))
-	token = str(answer.get("token", ""))
+	if id.length() != 32 or not only_of(id, "0123456789abcdef") or key.is_empty() or key.length() > 256:
+		back_off(unreadable(code, "application/json, no install id"))
+		return
+	install_id = id
+	token = key
 	save_config()
 	wait = 0.0
 
 ## The Worker's answer to a batch: taken and duplicate records leave the outbox, refused ones go to rejected/ with
 ## their reason, and those over the rate limit stay for later. A token the Worker no longer knows registers anew.
-func took_records(code: int, answer: Variant) -> void:
+func took_records(code: int, answer: Dictionary) -> void:
 	if code == 401:
 		install_id = ""
 		token = ""
 		save_config()
-		back_off()
+		back_off("")
 		return
-	if not answer is Dictionary or not (code == 200 or code == 429):
-		back_off()
+	if not (code == 200 or code == 429):
+		batch.clear()
+		back_off(server_problem(code))
 		return
-	var done: Array = (answer as Dictionary).get("accepted", []) + (answer as Dictionary).get("duplicate", [])
-	var refused: Dictionary = {}
-	for entry: Variant in (answer as Dictionary).get("rejected", []):
-		if entry is Dictionary and not bool(entry.get("retry", false)):
-			refused[str(entry.get("id", ""))] = str(entry.get("reason", ""))
+	# Typed reads (AUDIT C1): a field of the wrong type is read as empty, never a script error that left the batch to
+	# be sent again forever.
+	var done: PackedStringArray = TypedRead.strings(answer, "accepted") + TypedRead.strings(answer, "duplicate")
+	var refused: Dictionary[String, String] = {}
+	for entry: Variant in TypedRead.arr(answer, "rejected"):
+		var fields: Dictionary = TypedRead.dict_of(entry)
+		if not fields.is_empty() and not TypedRead.flag(fields, "retry"):
+			refused[TypedRead.text(fields, "id")] = TypedRead.text(fields, "reason")
 	var rejected_folder: String = root.path_join("rejected")
+	var settled: int = 0
 	for path: String in batch:
 		var id: String = path.get_file().get_basename()
+		if id in done or refused.has(id):
+			settled += 1
 		if id in done:
 			mark_sent("request" if id in batch_requests else "update", id)
 			DirAccess.remove_absolute(path)
@@ -533,10 +629,13 @@ func took_records(code: int, answer: Variant) -> void:
 				DirAccess.rename_absolute(picture, rejected_folder.path_join(id + PICTURE_SUFFIX))
 	batch.clear()
 	if code == 429:
-		back_off()
+		back_off(server_problem(code))
 		return
-	_failures = 0
-	_told_waiting = false
+	if settled == 0:
+		# A 200 that names none of the records sent: sending again at once would loop; it is an answer we cannot read.
+		back_off(unreadable(code, "application/json, no word on the records sent"))
+		return
+	sending_works()
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
@@ -556,7 +655,7 @@ func took_picture(code: int) -> void:
 			install_id = ""
 			token = ""
 			save_config()
-			back_off()
+			back_off("")
 			return
 		404:
 			DirAccess.remove_absolute(path)
@@ -567,15 +666,83 @@ func took_picture(code: int) -> void:
 			DirAccess.rename_absolute(path, rejected_folder.path_join(id + PICTURE_SUFFIX))
 			tell("picture of mapedit request %s refused by the project's server (HTTP %d)." % [id, code])
 		_:
-			back_off()
+			back_off(server_problem(code))
 			return
-	_failures = 0
+	sending_works()
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
-func back_off() -> void:
+## Waits longer before the next try. `reason` says why the send failed (empty for a step that is not a failure the
+## player needs to hear of: a token the server no longer knows, which registers anew). The log hears it once per run of
+## failures, and again when the reason changes, with what waits in the outbox (FEAT.464).
+func back_off(reason: String) -> void:
 	wait = BACKOFF[mini(_failures, BACKOFF.size() - 1)]
 	_failures += 1
-	if not batch_requests.is_empty() and not _told_waiting:
-		_told_waiting = true
-		tell("mapedit request(s) not sent yet (no answer from the Indemma project); they wait and are sent later, also after a restart.")
+	if reason.is_empty() or reason == _told_reason:
+		return
+	var counts: Vector2i = waiting_counts()
+	if counts == Vector2i.ZERO:
+		return
+	_told_reason = reason
+	tell("not sent to the Indemma project yet: %s. Waiting in the outbox: %s; tried again in %d minute(s), also after a restart."
+		% [reason, waiting_words(counts), maxi(1, roundi(wait / 60.0))])
+
+
+## A send went through: after failures the log says so, with what still waits.
+func sending_works() -> void:
+	if not _told_reason.is_empty():
+		var counts: Vector2i = waiting_counts()
+		var left: String = "" if counts == Vector2i.ZERO else "; still to send: " + waiting_words(counts)
+		tell("the Indemma project answers again%s." % left)
+	_told_reason = ""
+	_failures = 0
+
+
+## The map requests (x) and the finds (y) waiting in the outbox.
+func waiting_counts() -> Vector2i:
+	var counts := Vector2i.ZERO
+	for path: String in outbox():
+		var record: Variant = JsonFile.read(path)
+		var kind: String = ""
+		if record is Dictionary:
+			var fields: Dictionary = record
+			kind = str(fields.get("kind", ""))
+		if kind == "request":
+			counts.x += 1
+		else:
+			counts.y += 1
+	return counts
+
+
+static func waiting_words(counts: Vector2i) -> String:
+	var parts: PackedStringArray = []
+	if counts.x > 0:
+		parts.append("%d map request(s)" % counts.x)
+	if counts.y > 0:
+		parts.append("%d find(s)" % counts.y)
+	return " and ".join(parts)
+
+
+## Why a request did not reach the server (HTTPRequest's result), in the player's words.
+static func connection_problem(result: int) -> String:
+	match result:
+		HTTPRequest.RESULT_CANT_RESOLVE:
+			return "the project's address cannot be found (offline, or the address changed)"
+		HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_CONNECTION_ERROR:
+			return "no connection to the project's server (offline?)"
+		HTTPRequest.RESULT_TIMEOUT:
+			return "the project's server did not answer in time"
+		HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR:
+			return "the secure connection to the project's server failed"
+		HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED:
+			return "the project's server answered far too much (over %d KB)" % roundi(ANSWER_LIMIT / 1024.0)
+	return "the connection failed (code %d)" % result
+
+
+## Why the server's answer was not taken, in the player's words.
+static func server_problem(code: int) -> String:
+	if code == 429:
+		return "the project's server is busy (too many records at once)"
+	if code >= 500:
+		return "the project's server had an error (HTTP %d)" % code
+	return "the project's server answered HTTP %d" % code
