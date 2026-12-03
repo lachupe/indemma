@@ -313,7 +313,8 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		finds[today[str(id)]] = stored_space(rules.entries[id], today)
 	# Steps 2 and 3: the facts and the sky.
 	var facts_started: int = Time.get_ticks_msec()
-	var facts: Dictionary = {"sky": skies(), "masonry": masonries(), "ways": way_kinds(), "maze": maze_rooms(), "aloft": aloft_rooms()}
+	var facts: Dictionary = {"sky": skies(), "masonry": masonries(), "ways": way_kinds(), "maze": maze_rooms(), "aloft": aloft_rooms(),
+		"chamber": chambers()}
 	var facts_ms: int = Time.get_ticks_msec() - facts_started
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
@@ -600,6 +601,19 @@ func masonries() -> Dictionary:
 			answer["cut_kit"] = kit if bool(answer["hewn"]) else ""
 			answer["finish"] = drawn["finish"]
 			result[key(id)] = answer
+	return result
+
+## Step 2: the rooms the cave shell hollows as chambers, not passages (MasonryRule.chamber(): a cavern or a chamber by its name, never a
+## passage by its name), of the terrains it may hollow (under the rock, or water), by room key: the shell reads it (bake/masonry.py
+## chambers(); FIX.816 step 3, its own WORD_CHAMBER and WORD_PASSAGE deleted).
+func chambers() -> Array:
+	var result: Array = []
+	for id: String in catalogue.rooms:
+		var terrain: String = catalogue.field(id, "terrain", "")
+		if (MasonryRule.cave_terrain(terrain) or MasonryRule.wet(terrain)) \
+				and MasonryRule.chamber(str(catalogue.rooms[id].get("name", "")), terrain):
+			result.append(key(id))
+	result.sort()
 	return result
 
 ## Step 2: what each way up or down is, by its words, door, flags and terrain (L-16's kind; never the hand's, which

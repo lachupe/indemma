@@ -12,7 +12,9 @@ extends "res://tests/test_support.gd"
 # - FIX.816: in a tunnel or a cavern of no complex and no region that states a masonry, readings' worked walls of hewn rock, or a people's
 #   only with dug words, are cut rock (cut_in_rock());
 # - FIX.816: who draws a room, the cave shell (natural, rough, finished) or its builder, is drawer()'s: the shell's rules moved in with their
-#   reasons (tests/test_cave_shell.py held them until then).
+#   reasons (tests/test_cave_shell.py held them until then);
+# - FIX.816 step 3 (ADR 0229): where a place states its walls (a complex, a region's masonry), a hall keeps its people's kit and a passage
+#   or a mine is asked cut_in_rock(); a place that states nothing asks every tunnel and cavern; chamber or passage is chamber()'s.
 #
 #   ./run.sh --headless --script tests/masonry_rule_smoke.gd
 
@@ -47,6 +49,7 @@ func run() -> void:
 	check(orc_cut["hewn"] and orc_cut["masonry"] == "worked" and orc_cut["cut_kit"] == "orcish_hewn" and orc_cut["stated"] == "hewn",
 		"Hewn rock of a people with a cut kit is that kit, family worked (%s)" % orc_cut)
 	check_cut_in_rock()
+	check_halls_and_ways()
 	check_drawer()
 	print("Masonry rule smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -96,3 +99,35 @@ func check_cut_in_rock() -> void:
 	var rock: Dictionary = MasonryRule.of("", "", hewn_walls, hewn_walls, hewn_walls, "", true, {}, "", "", "", true)
 	check(rock["hewn"], "In the rock: cut (%s)" % rock)
 
+## FIX.816 step 3 (the user, 2026-12-03, of "(a) halls keep the dwarven kit, passages and mines become cut rock": "yes, agree"; ADR 0229).
+func check_halls_and_ways() -> void:
+	check(MasonryRule.way_through("Sloping Passage") and MasonryRule.way_through("A Marble Tunnel"), "A passage or a tunnel by its name is a way")
+	check(MasonryRule.way_through("The Mines of Khulakal"), "A mine by its name is a way through the rock")
+	check(MasonryRule.way_through("An Ebony Hallway") and MasonryRule.way_through("A Short Passageway"), "A corridor's name is a way")
+	check(not MasonryRule.way_through("Great Hall") and not MasonryRule.way_through("Passage to the Hall"),
+		"A hall, or a name with a chamber in it, is a hall")
+	check(not MasonryRule.in_rock("TUNNEL", true, "Great Hall"), "A hall of a place that states its walls is not asked: its kit stands")
+	check(MasonryRule.in_rock("TUNNEL", true, "Sloping Passage"), "A passage of a place that states its walls is asked cut_in_rock()")
+	check(MasonryRule.in_rock("CAVERN", false, "Great Hall"), "A place that states nothing: every tunnel and cavern is asked (step 2's rule)")
+	check(not MasonryRule.in_rock("INDOORS", false, "Sloping Passage"), "Only a tunnel or a cavern is in the rock")
+	var hewn_walls: Dictionary = {"walls": "hewn_rock", "family": "worked", "how": {"walls": "stated"}}
+	var complex: Dictionary = {"wears": ComplexRule.COMPLEX}
+	var way: Dictionary = MasonryRule.of("", "", hewn_walls, hewn_walls, hewn_walls, "", true, complex, "dwarven", "", "",
+		MasonryRule.in_rock("TUNNEL", true, "Sloping Passage"))
+	check(way["hewn"], "A passage of a complex its readings say hewn is cut rock (%s)" % way)
+	var hall: Dictionary = MasonryRule.of("", "", hewn_walls, hewn_walls, hewn_walls, "", true, complex, "dwarven", "", "",
+		MasonryRule.in_rock("TUNNEL", true, "Great Hall"))
+	check(not hall["hewn"] and hall["masonry"] == ComplexRule.masonry_of("dwarven"), "A hall of a complex keeps the complex's kit (%s)" % hall)
+	var region_way: Dictionary = MasonryRule.of("worked", "", hewn_walls, hewn_walls, hewn_walls, "", true, {}, "", "dwarven", "",
+		MasonryRule.in_rock("TUNNEL", true, "Sloping Passage"))
+	check(region_way["hewn"], "A passage of a region that states its walls, read hewn, is cut rock (%s)" % region_way)
+	var region_hall: Dictionary = MasonryRule.of("worked", "", hewn_walls, hewn_walls, hewn_walls, "", true, {}, "", "dwarven", "",
+		MasonryRule.in_rock("CAVERN", true, "A Great Hall"))
+	check(not region_hall["hewn"] and region_hall["masonry"] == "worked", "A hall of a region that states its walls keeps them (%s)" % region_hall)
+	var plain: Dictionary = {"culture": "dwarven"}
+	var unread: Dictionary = MasonryRule.of("worked", "", plain, plain, plain, "A wide passage.", true, {}, "", "dwarven", "",
+		MasonryRule.in_rock("TUNNEL", true, "Sloping Passage"))
+	check(not unread["hewn"], "A passage its readings do not say cut keeps its place's walls (%s)" % unread)
+	check(MasonryRule.chamber("Great Hall", "INDOORS") and MasonryRule.chamber("Dark Road", "CAVERN"), "A chamber by its name or a cavern")
+	check(not MasonryRule.chamber("A Traversing Passage", "CAVERN") and not MasonryRule.chamber("Kitchen", "INDOORS"),
+		"A passage by its name is no chamber, even a cavern; an indoor room no name calls a chamber is none")

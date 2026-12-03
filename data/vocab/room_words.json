@@ -11,6 +11,8 @@
 	"masonry_rule.CAVE_WATER": "(?i)\\bunderground (?:lake|pool|pond|mere)s?\\b",
 	"masonry_rule.ROAD_NAME": "(\\w's Way|^The \\w+ Way)$",
 	"masonry_rule.DUG_WORDS": "(?i)\\b(?:mines?|mining|dug|delved|excavat\\w*|quarr(?:y|ies)|extracted)\\b",
+	"masonry_rule.CHAMBER_NAME": "(?i)\\b(hall|cavern|cavehall|chamber|grotto|den|lair|room|cave)\\b",
+	"masonry_rule.PASSAGE_NAME": "(?i)\\b(passage|tunnel|crevice|crack|corridor|shaft|stair|stairs|bend|junction|fork)\\b",
 	"barrier_opening.CURTAIN_NAMES": "(?i)lichen|moss|ivy|vine|creeper|tendril|curtain|drape|hanging|veil",
 	"cave_mouth.CLIFF_WORDS": "\\b(?:cliffs?|precipices?|rock walls?|walls? of (?:rock|stone)|crags?|escarpments?|bluffs?)\\b",
 	"cave_mouth.FISSURE_WORDS": "\\b(?:crack|clefts?|fissures?|crevices?|crevasses?)\\b",

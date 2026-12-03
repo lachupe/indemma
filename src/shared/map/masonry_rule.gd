@@ -9,10 +9,11 @@ extends RefCounted
 # In order, each over the one before:
 #   1. what the layers merged give (terrain, region, the room's own entry: a hand's or a place reading's `masonry`);
 #   2. where the room's entry states no masonry, what its readings say its walls are or who built it (MaterialRule.masonry_of()); in a
-#      tunnel or a cavern rock its readings call worked is cut by hand where they say hewn rock or only who dug it (cut_in_rock(), FIX.816);
+#      tunnel or a cavern rock its readings call worked is cut by hand where they say hewn rock or only who dug it (cut_in_rock(), FIX.816),
+#      where its place states its walls only in a passage or a mine, a hall keeping its people's kit (in_rock(), ADR 0229);
 #   3. walls its own words say nobody cut (MaterialRule.uncut_masonry(), FIX.476): over every masonry laid over the room;
-#   4. in a complex (ComplexRule.verdict()): the complex's masonry, or its cut rock where the words say unfinished work or the
-#      room's entry states `hewn`, or the
+#   4. in a complex (ComplexRule.verdict()): the complex's masonry, or its cut rock where the words say unfinished work, the
+#      room's entry states `hewn` or step 2 cut a passage or a mine, or the
 #      natural rock where the words or the type prove a cave. A cave in a complex whose people cut their stone (the dwarves of the
 #      Blue Mountains) is their cut rock: the user, 2026-12-02: "If the rooms are read and peoven to be caves - dress them as caves,
 #      though in BM likely hewn, very straight lines, rough but flat floor and rough ceiling. Manual overrides may correct that" --
@@ -30,23 +31,24 @@ extends RefCounted
 ## ("" for none); `room_materials` the room's own `materials` (null for none); `materials` the merged materials before a complex's
 ## verdict is laid, `laid_materials` after it; `rock_or_region` whether the room is under rock or its region states a masonry;
 ## `verdict` ComplexRule.verdict() ({} outside a complex) and `complex` the complex's culture; `area_culture` the room's area's people;
-## `in_rock` whether the room is a tunnel or a cavern (CaveRule.applies_to(): its walls are the rock round it, cut_in_rock()) of no complex and no
-## region that states a masonry (Moria's: worked, dwarven): a place that states its own walls keeps them, a reading's hewn rock does not outrank it
-## (decided by Fable, 2026-12-03, call B 1: a rule, not a
-## Moria exception; Moria keeps the dwarven kit until the user answers).
+## `in_rock` whether cut_in_rock() asks the room (in_rock(): a tunnel or a cavern, and a way through the rock where its place states its walls).
 static func of(merged: String, room_stated: String, room_materials: Variant, materials: Variant, laid_materials: Variant,
 		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, area_culture: String,
 		result_culture: String, in_rock: bool = false) -> Dictionary:
 	var masonry: String = merged
+	var cut_rock: bool = false
 	if room_materials != null and room_stated.is_empty():
 		var family: String = MaterialRule.masonry_of(room_materials, rock_or_region)
 		if not family.is_empty():
 			masonry = cut_in_rock(family, room_materials, description) if in_rock else family
+			cut_rock = in_rock and masonry == "hewn"
 	masonry = of_words(masonry, materials, description)
+	cut_rock = cut_rock and masonry == "hewn"      # walls its own words say nobody cut are not cut rock
 	match str(verdict.get("wears", ComplexRule.OWN)):
 		ComplexRule.COMPLEX:
-			# Its people's rock left as the picks cut it: the words' unfinished work, or a hand's or a place reading's `hewn`.
-			masonry = "hewn" if bool(verdict.get("cut", false)) or room_stated == "hewn" else ComplexRule.masonry_of(complex)
+			# Its people's rock left as the picks cut it: the words' unfinished work, or a hand's or a place reading's `hewn`, or a way
+			# through the rock its readings say was cut (in_rock(), FIX.816 step 3).
+			masonry = "hewn" if bool(verdict.get("cut", false)) or room_stated == "hewn" or cut_rock else ComplexRule.masonry_of(complex)
 		ComplexRule.NATURAL:
 			masonry = "hewn" if cuts_caves(complex, room_stated) else "natural"
 	var answer: Dictionary = {"masonry": masonry, "hewn": false, "cut_kit": "", "stated": masonry}
@@ -60,12 +62,37 @@ static func of(merged: String, room_stated: String, room_materials: Variant, mat
 	answer["cut_kit"] = cut_kit
 	return answer
 
+## Whether cut_in_rock() asks a room (FIX.816; ADR 0229): a tunnel or a cavern (CaveRule.applies_to(): its walls are the rock round it), where
+## its place states nothing of its walls; where the place states them (`place_states`: a complex, ComplexRule, or a region's or the hand's
+## `masonry`, Moria's worked dwarven halls) only a way through the rock, a passage or a mine (way_through(): the user, 2026-12-03, of
+## "(a) halls keep the dwarven kit, passages and mines become cut rock": "yes, agree"). A hall of such a place keeps its people's kit.
+static func in_rock(terrain: String, place_states: bool, name: String) -> bool:
+	return CaveRule.applies_to(terrain) and (not place_states or way_through(name))
+
+## Whether a room is a way through the rock, a passage or a mine, not a hall (FIX.816 step 3): its name names a passage and no chamber
+## (passage_named(), the cave shell's passage of before), is a corridor's (MapBuildings.corridor_name(): a hallway, a passageway, a
+## gallery) or names a mine (masonry_rule.DUG_WORDS, the words cut_in_rock() reads as dug). A road or an avenue is not one: Moria's are
+## its people's built ways, and a named one is drawn finished (drawer(), ROAD_NAME).
+static func way_through(name: String) -> bool:
+	return passage_named(name) or MapBuildings.corridor_name(name) or WordLists.rx("masonry_rule.DUG_WORDS").search(name) != null
+
+## Whether a room's name names a passage (masonry_rule.PASSAGE_NAME: a tunnel, a corridor, a shaft, a stair, a bend) and no chamber
+## (masonry_rule.CHAMBER_NAME: a hall, a cavern, a chamber, a room, a cave): "Passage to the Hall" is a passage, "Hall of the Stair" a hall.
+static func passage_named(name: String) -> bool:
+	return WordLists.rx("masonry_rule.PASSAGE_NAME").search(name) != null and WordLists.rx("masonry_rule.CHAMBER_NAME").search(name) == null
+
+## Whether the cave shell hollows a room as a chamber (its height and its share of the cell, bake/cave_shell/mesh.py HEIGHT) or a passage:
+## a cavern or a room its name calls a chamber, unless its name names a passage only. The found tool records it (found.json `facts.chamber`);
+## until FIX.816 step 3 the shell read the same words itself (bake/cave_shell/rooms.py is_chamber(), WORD_CHAMBER, WORD_PASSAGE).
+static func chamber(name: String, terrain: String) -> bool:
+	return not passage_named(name) and (terrain == "CAVERN" or WordLists.rx("masonry_rule.CHAMBER_NAME").search(name) != null)
+
 ## FIX.816 (the user, 2026-12-02: "If the rooms are read and peoven to be caves - dress them as caves, though in BM likely hewn, very straight
 ## lines, rough but flat floor and rough ceiling"): in a tunnel or a cavern the readings' `worked` is rock cut by hand, not walls laid, where
 ## they say so -- walls of hewn rock (Dol Guldur's "Converging Tunnels", the Troll Caves' tunnels: "hard and grey in colour") -- or name only
 ## who dug it and nothing of its walls while its words say it was dug (the dwarves' Old Mine 120070: "dwarves extracted the iron ore",
 ## "the mine is abandoned"; masonry_rule.DUG_WORDS): `hewn`, whose kit step 5 finds. Walls said dressed, of marble or brick, stay `worked`:
-## someone laid them; so do a people's halls whose words say only that they were carved (Moria's "carved pillars": the user's open question).
+## someone laid them; so do a people's halls whose words say only that they were carved (Moria's "carved pillars").
 static func cut_in_rock(family: String, materials: Variant, description: String) -> String:
 	if family != "worked" or not materials is Dictionary:
 		return family

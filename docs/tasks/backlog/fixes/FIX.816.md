@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/hewn-816-s3"
 ---
 
 # FIX.816 — Hewn rooms drawn as the owner says: straight lines, rough flat floor, rough ceiling; one wall per side
@@ -122,3 +124,16 @@ Dwelling, 11697 A Dark and Smelly Pool, 11668 A Storage Cave.
 
 NEEDS: a found refresh (it writes `facts.masonry`) and then the bake. Drawn check: tests/test_masonry_drawn.py (cave_shell.bin's `forms`
 against the record) is red until that bake.
+
+### Slice step 3 (2026-12-03, fix/hewn-816-s3): Moria as hewn rock, halls keep the kit (ADR 0229)
+
+The user, of "(a) halls keep the dwarven kit, passages and mines become cut rock": "yes, agree". MasonryRule.in_rock(terrain, place_states,
+name): where a place states its walls (a complex, a region's masonry: Moria, Goblin-town, Isengard) only a way through the rock is asked
+cut_in_rock(); a hall keeps the place's kit; a place that states nothing keeps step 2's rule. In a complex, a way its readings call cut is
+the people's cut rock over the complex's kit (of(), step 4). Hall or way: MasonryRule.way_through() (a passage by name and no chamber, a
+corridor's name, MapBuildings.CORRIDOR_NOUNS, or a mine, DUG_WORDS). The shell's chamber-or-passage words (is_chamber(), WORD_CHAMBER,
+WORD_PASSAGE) moved into the owner (MasonryRule.chamber(), data/vocab/room_words.json masonry_rule.CHAMBER_NAME/PASSAGE_NAME); the found
+tool records found.json `facts.chamber` and the shell reads it (bake/masonry.py chambers()); a forbid in room.masonry keeps them out.
+Census (tunnels and caverns, the branch's resolve): Moria 639, halls 410, ways 229; ways cut now 30 (were the kit). Other places that
+state walls, ways hewn now (a complex's some already before, by its verdict): the Troll Warrens 70, Goblin-town 42, the Blue Mountains 4. Moria's roads and avenues stay halls (built ways).
+NEEDS: the found refresh (facts.masonry and facts.chamber), then the bake; tests/test_masonry_drawn.py red until then.

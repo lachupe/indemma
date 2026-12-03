@@ -5,7 +5,8 @@ data/overlays/found.json `facts.masonry`, by room key, for every room the shell 
 is drawn by its builder (its kit, its look). Each answer: {"drawer": "shell", "masonry": "natural" | "worked", "hewn": bool,
 "cut_kit": the kit for cut rock or "", "finish": "natural" | "rough" | "finished"}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks
 here (the cave shell's rooms.owned_rooms(), the frame's land), never word rules or a share of its own (FIX.816: the shell's
-cave, builder and hand-cut word rules and its share of a place's rooms are gone into the owner).
+cave, builder and hand-cut word rules and its share of a place's rooms are gone into the owner). So does "chamber or passage" (step 3:
+found.json `facts.chamber`, MasonryRule.chamber(); the shell's own chamber and passage words are gone into the owner).
 
 The form (`finish`) is the owner's too (MasonryRule.drawer()): rock nobody cut is the cave's own (natural); rock cut by hand runs straight
 (the user, 2026-12-02: "very straight lines, rough but flat floor and rough ceiling"; 2026-12-03: "Straight, off the grid"): finished
@@ -42,6 +43,16 @@ def recorded(found_path=FOUND):
     return dict(facts["masonry"])
 
 
+def recorded_chambers(found_path=FOUND):
+    """The rooms the found layer records the shell hollows as chambers (found.json `facts.chamber`, MasonryRule.chamber()), by room key.
+    Stops (NoRecord) where the found layer has none."""
+    with open(found_path, encoding="utf-8") as handle:
+        facts = json.load(handle).get("facts", {})
+    if not isinstance(facts.get("chamber"), list):
+        raise NoRecord("bake/masonry.py: %s holds no facts.chamber (FIX.816 step 3): run the found refresh before the bake" % found_path)
+    return frozenset(str(k) for k in facts["chamber"])
+
+
 def answer_of(key, answers):
     """The owner's answer for the room of overlay key `key`: its record, else drawn by its builder."""
     found = answers.get(key)
@@ -58,18 +69,25 @@ def shell_form(answer):
 class Masonries:
     """The answers of one map, asked by MMapper id: `Masonries.for_map(mm).of(i)` (mm as bake/room_reading.load() reads it)."""
 
-    def __init__(self, keys_by_id, answers):
-        self.keys, self.answers = keys_by_id, answers
+    def __init__(self, keys_by_id, answers, chambers=frozenset()):
+        self.keys, self.answers, self.chambers = keys_by_id, answers, chambers
 
     @classmethod
     def for_map(cls, mm, found_path=FOUND, source_hash=""):
-        return cls(keys.overlay_keys(mm, source_hash), recorded(found_path))
+        return cls(keys.overlay_keys(mm, source_hash), recorded(found_path), recorded_chambers(found_path))
+
+    def key(self, i):
+        return self.keys.get(int(i), self.keys.get(i, ""))
 
     def of(self, i):
-        return answer_of(self.keys.get(int(i), self.keys.get(i, "")), self.answers)
+        return answer_of(self.key(i), self.answers)
 
     def form(self, i):
         return shell_form(self.of(i))
+
+    def chamber(self, i):
+        """Whether the shell hollows room `i` as a chamber, not a passage (the owner's record, MasonryRule.chamber())."""
+        return self.key(i) in self.chambers
 
 
 @functools.lru_cache(maxsize=4)
@@ -79,9 +97,19 @@ def for_path(map_path, found_path=FOUND):
     return Masonries.for_map(rr.load(map_path), found_path)
 
 
-def forms(map_path=None, found_path=FOUND):
-    """The shell's form of each room by MMapper id, `forms()(i)`: of the store map unless `map_path` (bake/cave_shell/rooms.frame_rooms())."""
+def of_map(map_path=None, found_path=FOUND):
+    """Masonries of the store map unless `map_path`."""
     if map_path is None:
         from bake import paths
         map_path = paths.map_path()
-    return for_path(map_path, found_path).form
+    return for_path(map_path, found_path)
+
+
+def forms(map_path=None, found_path=FOUND):
+    """The shell's form of each room by MMapper id, `forms()(i)`: of the store map unless `map_path` (bake/cave_shell/rooms.frame_rooms())."""
+    return of_map(map_path, found_path).form
+
+
+def chambers(map_path=None, found_path=FOUND):
+    """Whether the shell hollows each room by MMapper id as a chamber, `chambers()(i)` (bake/cave_shell/rooms.frame_rooms())."""
+    return of_map(map_path, found_path).chamber

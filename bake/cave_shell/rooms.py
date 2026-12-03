@@ -63,8 +63,6 @@ def folk_of(name, area):
 FINISHES = ("natural", "rough", "finished")
 CAVE_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
 WET_TERRAINS = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")     # a room of water of any depth or speed: the shell lays a bed under its face
-WORD_CHAMBER = re.compile(r"\b(hall|cavern|cavehall|chamber|grotto|den|lair|room|cave)\b", re.I)
-WORD_PASSAGE = re.compile(r"\b(passage|tunnel|crevice|crack|corridor|shaft|stair|stairs|bend|junction|fork)\b", re.I)
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOUCH = 1e-3          # cells: two rectangles this close share a side
 SHARED_LEAST = 0.2    # cells: the least length of a shared side
@@ -310,12 +308,6 @@ def runs_through(a, b, others):
     return False
 
 
-def is_chamber(name: str, terrain: str) -> bool:
-    if WORD_PASSAGE.search(name) and not WORD_CHAMBER.search(name):
-        return False
-    return terrain == "CAVERN" or bool(WORD_CHAMBER.search(name))
-
-
 @functools.lru_cache(maxsize=2)
 def sources(edges_path, map_path):
     """The edge table and the map, read once for a run over many caves."""
@@ -340,14 +332,15 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
-def frame_rooms(table, rows, names, pilot, forms=None) -> dict:
+def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
     """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/masonry.py: `forms`
-    a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given), over it the pilot's finishes (a
-    hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
+    a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
+    whether it is hollowed as a chamber, MasonryRule.chamber()'s record), over it the pilot's finishes (a hand's), and the shell's own geometry: a built room holding a cave room's spot, hold_with_the_hall(), a fall's bottom room. The one rule the
     shell (load()) and the frame's land (bake/frame_land.py shelled()) read."""
-    if forms is None:
+    if forms is None or chambers is None:
         from bake import masonry
-        forms = masonry.forms()
+        forms = forms or masonry.forms()
+        chambers = chambers or masonry.chambers()
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
     mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
@@ -362,7 +355,7 @@ def frame_rooms(table, rows, names, pilot, forms=None) -> dict:
         kit = kits[k].most_common(1)[0][0] if kits[k] else ""
         name = names[k]["name"] if k in names else ""
         owner = finish.get(k) or forms(k)
-        rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, is_chamber(name, r[9]), shapes.get(k, "rect"),
+        rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, chambers(k), shapes.get(k, "rect"),
                         sides=str(r[7]) if len(r) > 7 else "")
     for room in rooms.values():      # two rooms laid on one spot: a built one holds it, and the cave room is drawn with it
         if room.shell and any(o.owner == "built" and o.storey == room.storey and o.west < room.centre[0] / CELL < o.west + o.width
