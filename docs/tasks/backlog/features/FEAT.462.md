@@ -1,11 +1,14 @@
 ---
 id: "FEAT.462"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "cfce085d5558 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.462 — Collector modes Disabled, Developer, Careful (shunned after a fight), per-kind switches, its state on the top-bar pill

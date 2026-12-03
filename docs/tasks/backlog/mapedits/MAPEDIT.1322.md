@@ -1,16 +1,17 @@
 ---
 id: "MAPEDIT.1322"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "971eef0a15f1ffbfc7636a631d7922e6"
 requested_at: "2026-12-01T20:32:07Z"
-landed: "159f2e74f873 2026-12-02"
-stage: "gate"
+landed: "9035bd75911a 2026-12-03"
+stage: "shots"
 branch: "fix/mapedit-1322-north"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1322 — there is no exit north
