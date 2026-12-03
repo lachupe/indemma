@@ -1,11 +1,14 @@
 ---
 id: "FIX.837"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "e869397a2377 2026-12-03"
+stage: "shots"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.837 — A pattern that does not compile prints a Godot ERROR beside its own named problem (live_capture.gd:230); show_error off where the caller reports
