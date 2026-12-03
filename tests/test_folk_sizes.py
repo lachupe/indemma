@@ -32,8 +32,9 @@ class FolkSizes(unittest.TestCase):
         self.assertEqual(rooms.folk_size(""), rooms.Size())
         for name, row in folk.table()["folks"].items():
             size = rooms.folk_size(name)
+            sized = folk.table()["folks"][folk.size_as(name)]
             for key in folk.CAVE_KEYS:
-                self.assertEqual(getattr(size, key), float((row.get("cave") or {}).get(key, 1.0)), (name, key))
+                self.assertEqual(getattr(size, key), float((sized.get("cave") or {}).get(key, 1.0)), (name, key))
 
     def test_a_bigger_people_has_bigger_doors(self):
         self.assertGreater(folk.size_of("troll")["door_tall"][1], folk.size_of("mannish")["door_tall"][1])
