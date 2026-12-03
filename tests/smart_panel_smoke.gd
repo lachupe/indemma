@@ -577,7 +577,7 @@ func beside_the_orders() -> void:
 			"%d wide: the panel, and the orders to its right or folded over it: %s, %s (folded: %s)" % [size.x, smart, order, orders.folded])
 		check(smart.position.x >= 0.0 and order.end.x <= hud.bars.size.x + 0.5 and smart.end.y <= hud.fight_row.position.y + 0.5
 			and order.end.y <= hud.fight_row.position.y + 0.5, "and both inside the band, over the fight row: %s, %s in %s over %s" % [smart, order, hud.bars.get_rect(), hud.fight_row.get_rect()])
-		check(not hud.corner.visible or not order.intersects(hud.corner.get_rect()), "clear of the stats corner")
+		check(not Rect2(hud.bars.position + order.position, order.size).intersects(hud.status_corner.words_rect()), "clear of the stats corner")
 	# The fold itself: a band too narrow for the two side by side (the window is not let below 1280 wide here).
 	hud.place_bars(900.0, 450.0)
 	var away: PackedStringArray = orders.fold_keys()

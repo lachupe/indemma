@@ -1,7 +1,9 @@
+class_name CharacterEffects
 extends Control
 
 # The watched effects under the player's own bars (docs/specs/hud-v1.md §5 and §8, "maintained state below own
-# bars"): one row of small pictures inside the portrait's height, the good effects in the strip's order (the troubles
+# bars"), a child of the player's frame, which places and sizes it (UnitFrame.hold_effects(), layout_for()): one
+# row of small pictures inside the portrait's height, the good effects in the strip's order (the troubles
 # stand in their own column at the right edge, ADR 0191: the place table's `frame` and `status`), and past the row's
 # room a "+N" that lists the rest (the user's own way to the whole list). The effects
 # strip (EffectsStrip) owns the tracking, the durations and the command gating, so either view's click has the same
@@ -124,12 +126,12 @@ func refresh() -> void:
 				if str(trouble["key"]) == key:
 					KeyHints.set_hint(button, str(trouble["hint"]))
 					# Round 4: the effect's tooltip, which the user asked for.
-					button.tooltip_text = str(trouble.get("tooltip", str(trouble["word"])))
+					HudStyle.game_info(button, str(trouble.get("tooltip", str(trouble["word"]))))
 		else:
 			button.disabled = source.waiting(key) or not source.can_cast(key)
 			button.modulate = ModeLetters.waiting_fade(source.waiting(key))
 			KeyHints.set_hint(button, source.hint_of(key))
-			button.tooltip_text = source.affects.tooltip_of(key) if source.affects != null else key.capitalize()
+			HudStyle.game_info(button, source.affects.tooltip_of(key) if source.affects != null else key.capitalize())
 			var strike: Strike = button.get_node("Strike")
 			strike.on = source.state_of(key) == "faded"
 			strike.queue_redraw()

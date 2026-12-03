@@ -2,26 +2,24 @@ extends "res://src/runtime/hud/trade_window.gd"
 
 # The skills window (the user, 2026-10-16: "Cannot open 'prac' or guild in just some room, to see all my skills with
 # percentages and manacost and so on. In a nice, readable form"): the character's own skills and spells from MUME's
-# general `prac` table as KnownSkills keeps it (MMapper.Char.Skills), openable in any room (SkillsList). One line per
-# skill or spell, the skills and the spells each under their word: the name, MUME's knowledge word, the percentage
-# with a thin bar under it, the mana and the casting time (spells only: MUME gives none for a skill, and no move
-# cost for either), the difficulty and the class.
+# general `prac` table as KnownSkills keeps it (MMapper.Char.Skills), openable in any room (SkillsList). A size class
+# List (WindowPlace.fit()) of ListRows under one HudStyle.list_head(), the guild's columns (docs/current/ui-style.md 9;
+# the Fable review of 2026-12-03, K1): the name, MUME's knowledge word, the percentage as a Meter, the mana and the
+# casting time (spells only: MUME gives none for a skill, and no move cost for either); the skills and the spells each
+# under their heading. The picked row's difficulty and class stand under the list (K2), and in its hover card.
 #
 # MUME's table gives a word, not a figure, so the percentage is the word's band (Fair: 61-70%) unless a teacher gave
 # the exact figure that still fits the word (KnownSkills.exact_pct()); the bar stands at the band's middle, or at the
-# exact figure. A skill not being trained (the table's `*`) is dim and says so; one improved by use since the table
-# has a small mark, for its word may have moved. A click on a column's title sorts by it, again turns the order
+# exact figure. A skill not being trained (the table's `*`) is dim and says so in its card; one improved by use since the
+# table has a small mark, for its word may have moved. A click on a column's head sorts by it, again turns the order
 # round; the search narrows by name and asks nobody.
 #
-# Skill and knowledge stand first (FEAT.435, the review page 5); with less room than HudStyle.NARROW_WIDTH (fit_room())
-# the mana, casting, difficulty and class columns fold away and the selected line's stand on a details line under the
-# table.
-#
-# The small "Refresh skills" button (FEAT.435; "prac" before) sends the quiet `prac` (KnownSkills.request(), as "Refresh skills" in the slots' menu does;
+# Refresh, in the head where every list window has it (T4, P3; "Refresh skills" before, "prac" before that), sends the
+# quiet `prac` (KnownSkills.request(), as "Refresh skills" in the slots' menu does;
 # the user, 2026-10-18: "Add a small button to execute prac and see current manacost and other values in the prac
 # output"): MMapper answers MUME's pager, reads the table in whichever heading the player's settings give it
 # (MMapper.Char.Skills) and the window and its tooltips show the new figures; a table the pager cut short says so in
-# the summary. A `prac` the player types fills the window the same way.
+# the count under the list. A `prac` the player types fills the window the same way.
 #
 # Tooltips (the user, 2026-10-18: "Add tooltips to the skills panel. Name and then book values from the help files"):
 # the pointer resting on a line shows its name, then MUME's book values from the help files (data/ui/skill_help.json,
@@ -30,21 +28,20 @@ extends "res://src/runtime/hud/trade_window.gd"
 # its percentage, the mana a cast costs now, the casting time, the difficulty, the class). A name with no help page
 # shows its name and the `prac` figures only. The card shows the skill's or spell's own picture, the one its slot
 # cell uses (HudIcons), larger beside the name (the user, 2026-10-18: "Also, place a bigger icon in that tooltip");
-# a name with no picture has none. The window's other controls have no hover text. A list kept from an earlier session (SkillsList) is shown, dimmed in
-# its summary, until MUME's comes.
+# a name with no picture has none (K3: the user's own ask, kept). A list kept from an earlier session (SkillsList) is
+# shown, said so in the count under the list, until MUME's comes.
 
-const COLUMNS: PackedStringArray = ["Skill or spell", "Knowledge", "%", "Mana", "Casting", "Difficulty", "Class"]
-## The columns that stay when the window is narrow: the name, the word and the percentage.
-const KEPT_NARROW: int = 3
-## What each column sorts by.
-const KEYS: PackedStringArray = ["name", "pct", "pct", "mana", "casting", "difficulty", "class"]
-const WIDTHS: PackedFloat32Array = [170.0, 74.0, 74.0, 44.0, 74.0, 74.0, 84.0]
+## The list's columns (guide 9.2): the name expands; the knowledge word; the percentage as a meter; mana and casting.
+const COLUMNS: Array[Dictionary] = [
+	{"title": "Skill or spell", "width": 0.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"name"},
+	{"title": "Knowledge", "width": 72.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"word"},
+	{"title": "%", "width": 120.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"pct"},
+	{"title": "Mana", "width": 40.0, "align": HORIZONTAL_ALIGNMENT_RIGHT, "sort_key": &"mana"},
+	{"title": "Casting", "width": 72.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"casting"},
+]
 ## The orders MUME's own words go in, for sorting.
 const DIFFICULTIES: PackedStringArray = ["very easy", "easy", "normal", "hard", "very hard", "extremely hard"]
 const CASTING: PackedStringArray = ["instant", "very short", "short", "normal", "long", "very long"]
-## The bar's colours: its track, and the part filled.
-const TRACK := Color(0.23, 0.20, 0.16, 0.9)
-const FILL := Color(0.69, 0.553, 0.337, 0.95)
 ## MUME's help pages for skills and spells, by name in lower case (tools/skill_help_build.py).
 const HELP_PATH: String = "res://data/ui/skill_help.json"
 ## The width a tooltip's longer lines are wrapped at, in letters.
@@ -52,8 +49,8 @@ const TIP_WIDTH: int = 60
 ## The tooltip's picture, a square of this many pixels.
 const TIP_ICON: float = 48.0
 
-## The table, with the tooltip card of its lines (tip_card()).
-class TipTree extends Tree:
+## A row with the tooltip card of its line (tip_card(), K3).
+class SkillRow extends ListRow:
 	var card: Callable
 
 	func _make_custom_tooltip(for_text: String) -> Object:
@@ -62,8 +59,11 @@ class TipTree extends Tree:
 
 var skills: KnownSkills = null
 var search := search_field("Find a skill or spell…")
-var refresh_button := small_button("Refresh skills")
-var list := table(COLUMNS.size(), TipTree.new())
+var refresh_button := small_button("Refresh")
+var list_head: ListRow.Head = HudStyle.list_head(COLUMNS) as ListRow.Head
+var rows_box := VBoxContainer.new()
+## The list's scrolling body (HudStyle.scroll_body()).
+var list: ScrollContainer = null
 ## The skill and spell pictures (HudIcons), as the slot cells show them.
 var icons := HudIcons.new()
 ## Each shown line's tooltip name (lower case) -> "skill" or "spell", to find its picture.
@@ -71,47 +71,43 @@ var tip_kinds: Dictionary = {}
 ## skill_help.json's entries, read on the first tooltip.
 var book: Dictionary = {}
 var book_read: bool = false
-var summary := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
-## The selected line's folded columns (mana, casting, difficulty, class) while narrow.
-var details := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
-var narrowed: bool = false
+## The count under the list, TINY dim (guide 9.6).
+var summary := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+## The picked row's difficulty and class under the list (K2).
+var details := VBoxContainer.new()
+## The name of the picked row (lower case), "" for none.
+var chosen: String = ""
 ## A list kept from an earlier session, shown while MUME's has not come: KnownSkills.snapshot() with "saved" (a date).
 var remembered: Dictionary = {}
-var sort_column: int = 0
+var sorted_by: StringName = &"name"
 var descending: bool = false
 
 func _init() -> void:
 	super()
 	name = "SkillsWindow"
+	WindowPlace.fit(self, &"list")
 	title.text = "Skills and spells"
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 6)
-	column.add_child(tools)
+	refresh_button.name = "RefreshSkills"
+	refresh_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	refresh_button.pressed.connect(refresh)
+	head_row.add_child(refresh_button)
+	head_row.move_child(refresh_button, close_button.get_index())
 	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	search.text_changed.connect(func(_text: String) -> void: rebuild())
-	tools.add_child(search)
-	refresh_button.name = "RefreshSkills"
-	refresh_button.pressed.connect(refresh)
-	tools.add_child(refresh_button)
-	var width: float = 0.0
-	for i: int in range(COLUMNS.size()):
-		list.set_column_title(i, COLUMNS[i])
-		list.set_column_expand(i, i == 0)
-		list.set_column_custom_minimum_width(i, int(WIDTHS[i]))
-		width += WIDTHS[i]
-	list.custom_minimum_size = Vector2(width + 24.0, 420)
-	(list as TipTree).card = tip_card
-	list.column_title_clicked.connect(func(index: int, _button: int) -> void: sort_by(index))
-	list.item_selected.connect(show_details)
+	column.add_child(search)
+	list_head.sort.connect(sort_by)
+	list_head.set_sorted(sorted_by, descending)
+	column.add_child(list_head)
+	rows_box.name = "Rows"
+	rows_box.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
+	list = HudStyle.scroll_body(rows_box)
 	column.add_child(list)
-	details.name = "Details"
-	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details.visible = false
-	column.add_child(details)
+	summary.name = "Count"
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	summary.custom_minimum_size = Vector2(width, 0)
 	column.add_child(summary)
-	# The status line under it (the prac button's word); also parents the base's footer controls, which are freed with it.
+	details.name = "Details"
+	column.add_child(details)
+	# The status line in the foot (Refresh's word).
 	add_footer()
 
 func bind_skills(source: KnownSkills) -> void:
@@ -131,48 +127,39 @@ func refresh() -> void:
 	else:
 		say("Asked MUME for the list…")
 
-## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()): with less than
-## HudStyle.NARROW_WIDTH the columns after the percentage fold away (no title, no width, no text) and the selected
-## line's figures stand on the details line; the name, word and percentage always show (FEAT.435).
-func fit_room(room: Vector2) -> void:
-	var narrow_now: bool = room.x < HudStyle.NARROW_WIDTH
-	if narrow_now == narrowed:
-		return
-	narrowed = narrow_now
-	var width: float = 0.0
-	for i: int in range(COLUMNS.size()):
-		var shown: bool = i < KEPT_NARROW or not narrowed
-		list.set_column_custom_minimum_width(i, int(WIDTHS[i]) if shown else 0)
-		list.set_column_clip_content(i, not shown)
-		width += WIDTHS[i] if shown else 0.0
-	list.custom_minimum_size.x = width + 24.0
-	summary.custom_minimum_size.x = width
-	rebuild()
-
-## The selected line's folded columns on the details line, while narrow.
+## The picked row's difficulty and class under the list (K2): what its columns do not show.
 func show_details() -> void:
-	var item: TreeItem = list.get_selected()
-	var line: Variant = item.get_metadata(0) if item != null else null
-	details.visible = narrowed and line is Dictionary
-	if not details.visible:
+	for child: Node in details.get_children():
+		details.remove_child(child)
+		child.queue_free()
+	var line: Dictionary = {}
+	for row: Node in rows_box.get_children():
+		if row is ListRow and (row as ListRow).is_picked:
+			line = row.get_meta(&"line", {})
+	details.visible = not line.is_empty()
+	if line.is_empty():
 		return
-	var parts: PackedStringArray = []
-	var row: Dictionary = line
-	if float(row["mana"]) >= 0.0:
-		parts.append("mana %d" % int(row["mana"]))
-	for pair: Array in [["casting", "casting"], ["difficulty", "difficulty"], ["class", "class"]]:
-		if not str(row[pair[0]]).is_empty():
-			parts.append("%s %s" % [pair[1], str(row[pair[0]]).to_lower()])
-	details.text = "%s: %s." % [str(row["name"]), ", ".join(parts) if not parts.is_empty() else "no more figures"]
+	var pairs: Array = []
+	var pct: String = pct_text(line)
+	if not str(line["word"]).is_empty():
+		pairs.append(["Knowledge", str(line["word"]) + ((" · " + pct) if not pct.is_empty() else "")
+			+ ("" if bool(line["trained"]) else " · not training")])
+	for pair: Array in [["Difficulty", "difficulty"], ["Class", "class"]]:
+		if not str(line[pair[1]]).is_empty():
+			pairs.append([pair[0], str(line[pair[1]])])
+	var facts: GridContainer = HudStyle.fact_rows(pairs)
+	facts.name = "Facts"
+	details.add_child(facts)
 
-## Sorts by column `index`; the same column again turns the order round. Names and words go A to Z (and easy to hard)
-## first, figures highest first.
-func sort_by(index: int) -> void:
-	if KEYS[index] == KEYS[sort_column]:
+## Sorts by the column `key` (a sort_key of COLUMNS); the same column again turns the order round. Names and words go A
+## to Z (and easy to hard) first, figures highest first.
+func sort_by(key: StringName) -> void:
+	if key == sorted_by:
 		descending = not descending
 	else:
-		descending = KEYS[index] in ["pct", "mana"]
-	sort_column = index
+		sorted_by = key
+		descending = key in [&"word", &"pct", &"mana"]
+	list_head.set_sorted(sorted_by, descending)
 	rebuild()
 
 ## What is shown: MUME's table where it came, else the one remembered. Name (lower case) -> row.
@@ -214,15 +201,15 @@ static func pct_of(line: Dictionary) -> float:
 		return -1.0
 	return (float(line["low"]) + float(line["high"])) / 2.0
 
-## How a line's percentage reads: "64%", "61–70%", "101%+", "" without a word.
+## How a line's percentage reads: "64 %", "61–70 %", "101 %+", "" without a word (guide 2.5: the unit after a thin space).
 static func pct_text(line: Dictionary) -> String:
 	if int(line["exact"]) >= 0:
-		return "%d%%" % int(line["exact"])
+		return "%d %%" % int(line["exact"])
 	if int(line["low"]) < 0:
 		return ""
 	if int(line["low"]) > 100:
-		return "%d%%+" % int(line["low"])
-	return "%d–%d%%" % [int(line["low"]), int(line["high"])]
+		return "%d %%+" % int(line["low"])
+	return "%d–%d %%" % [int(line["low"]), int(line["high"])]
 
 ## The lines as shown, narrowed by the search and sorted: [skills, spells].
 func shown_lines() -> Array:
@@ -233,7 +220,7 @@ func shown_lines() -> Array:
 		var line: Dictionary = line_of(key, rows[key])
 		if wanted.is_empty() or str(line["name"]).to_lower().contains(wanted):
 			(groups[1 if bool(line["spell"]) else 0] as Array).append(line)
-	var key_of: String = KEYS[sort_column]
+	var key_of: String = "pct" if sorted_by == &"word" else String(sorted_by)
 	var down: bool = descending
 	for group: Array in groups:
 		group.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -262,82 +249,76 @@ static func sort_value(line: Dictionary, key: String) -> Variant:
 	return str(line[key])
 
 func rebuild() -> void:
-	list.clear()
+	for child: Node in rows_box.get_children():
+		rows_box.remove_child(child)
+		child.queue_free()
 	tip_kinds.clear()
-	var root: TreeItem = list.create_item()
 	var groups: Array = shown_lines()
 	var count: int = 0
 	for g: int in range(2):
 		var group: Array = groups[g]
 		if group.is_empty():
 			continue
-		var head: TreeItem = list.create_item(root)
-		head.set_text(0, "%s (%d)" % [["Skills", "Spells"][g], group.size()])
-		head.set_custom_color(0, HudStyle.ACCENT)
-		head.set_selectable(0, false)
-		for i: int in range(COLUMNS.size()):
-			head.set_selectable(i, false)
+		var heading := HudStyle.text("%s (%d)" % [["SKILLS", "SPELLS"][g], group.size()], HudStyle.TINY_SIZE, &"text_dim")
+		heading.name = ["GroupSkills", "GroupSpells"][g]
+		rows_box.add_child(heading)
+		var index: int = 0
 		for line: Dictionary in group:
-			add_line(head, line)
+			add_line(line, index)
+			index += 1
 			count += 1
-	for i: int in range(COLUMNS.size()):
-		var marked: bool = KEYS[i] == KEYS[sort_column] and (i == sort_column or KEYS[i] != "pct")
-		list.set_column_title(i, "" if narrowed and i >= KEPT_NARROW else COLUMNS[i] + ((" ▾" if descending else " ▴") if marked else ""))
+	list_head.visible = count > 0
 	show_details()
 	summary.text = summary_text(count)
 	if skills != null and skills.known and not skills.outstanding():
 		say("")
-	refresh_button.disabled = skills == null or skills.outstanding()
+	HudStyle.pending(refresh_button, false)
+	refresh_button.disabled = skills == null
+	if skills != null and skills.outstanding():
+		HudStyle.pending(refresh_button, true)
 
-func add_line(parent: TreeItem, line: Dictionary) -> void:
-	var item: TreeItem = list.create_item(parent)
-	# The mode first: setting it clears the cell's text.
-	item.set_cell_mode(2, TreeItem.CELL_MODE_CUSTOM)
-	var colour: Color = HudStyle.TEXT if bool(line["trained"]) else HudStyle.DIM
-	item.set_text(0, str(line["name"]) + ("  ·" if bool(line["improved"]) else ""))
-	item.set_text(1, str(line["word"]) + ("" if bool(line["trained"]) else " (not training)"))
-	item.set_text(2, pct_text(line))
-	item.set_metadata(0, line)
-	if not narrowed:
-		item.set_text(3, str(int(line["mana"])) if float(line["mana"]) >= 0.0 else "")
-		item.set_text(4, str(line["casting"]))
-		item.set_text(5, str(line["difficulty"]))
-		item.set_text(6, str(line["class"]))
-	item.set_text_alignment(2, HORIZONTAL_ALIGNMENT_RIGHT)
-	item.set_text_alignment(3, HORIZONTAL_ALIGNMENT_RIGHT)
-	for i: int in range(COLUMNS.size()):
-		item.set_custom_color(i, colour if i < 3 else HudStyle.DIM)
+## One line's row: the name (with a mark when improved by use), the word, the percentage as a meter, mana and casting;
+## dim while not being trained; its card the hover card (K3).
+func add_line(line: Dictionary, index: int) -> void:
+	var key: String = str(line["name"]).to_lower()
+	var meter := Meter.new(&"accent")
+	var at: float = pct_of(line)
+	meter.set_value(maxf(at, 0.0), 100.0 if at >= 0.0 else 0.0)
+	meter.figures.text = pct_text(line) if at >= 0.0 else "—"
+	var row := SkillRow.new([str(line["name"]) + ("  ·" if bool(line["improved"]) else ""), str(line["word"]), meter,
+		str(int(line["mana"])) if float(line["mana"]) >= 0.0 else "", str(line["casting"])], COLUMNS)
+	row.name = "Row_" + key.replace(" ", "_")
+	row.index = index
+	row.card = tip_card
+	row.set_meta(&"line", line)
+	row.set_picked(key == chosen)
+	if not bool(line["trained"]):
+		row.set_state(&"text_dim")
 	var tip: String = tooltip_of(line, help_of(str(line["name"])))
 	tip_kinds[tip.get_slice("\n", 0).to_lower()] = "spell" if bool(line["spell"]) else "skill"
-	for i: int in range(COLUMNS.size()):
-		item.set_tooltip_text(i, tip)
-	item.set_metadata(2, pct_of(line))
-	item.set_custom_draw_callback(2, draw_bar)
-
-## The thin bar under a line's percentage: the track, and the part filled up to it (Superb fills it).
-func draw_bar(item: TreeItem, rect: Rect2) -> void:
-	var value: float = float(item.get_metadata(2))
-	if value < 0.0:
-		return
-	var bar := Rect2(rect.position.x + 4.0, rect.end.y - 4.0, rect.size.x - 8.0, 2.0)
-	list.draw_rect(bar, TRACK)
-	list.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(value / 100.0, 0.0, 1.0), bar.size.y)), FILL)
+	HudStyle.game_info(row, tip)
+	row.picked.connect(func(picked: ListRow) -> void:
+		chosen = key
+		for other: Node in rows_box.get_children():
+			if other is ListRow:
+				(other as ListRow).set_picked(other == picked)
+		show_details())
+	rows_box.add_child(row)
 
 func summary_text(count: int) -> String:
 	var parts: PackedStringArray = []
 	var fresh: bool = skills != null and skills.known
 	var total: int = source_rows().size()
 	if total == 0:
-		return "No list yet: press Refresh skills, or type prac." if skills == null or not skills.outstanding() else "Asked MUME for the list…"
+		return "No list yet · Refresh, or type prac" if skills == null or not skills.outstanding() else "Asking MUME…"
 	parts.append("%d known%s" % [total, (", %d shown" % count) if count != total else ""])
 	var left: int = skills.sessions_left if fresh else int(remembered.get("sessionsLeft", -1))
 	if left >= 0:
 		parts.append("%d practice session%s left" % [left, "" if left == 1 else "s"])
 	if not fresh:
-		parts.append("kept from %s; Refresh skills for MUME's list" % str(remembered.get("saved", "an earlier session")))
+		parts.append("kept from %s" % str(remembered.get("saved", "an earlier session")))
 	elif not skills.whole:
-		parts.append("the list was cut short; Refresh skills to try again")
-	parts.append("percentages are the word's range unless a teacher gave one")
+		parts.append("list cut short")
 	return " · ".join(parts)
 
 ## MUME's help page for `key` (lower case) from skill_help.json; {} where there is none.
@@ -380,8 +361,7 @@ static func tooltip_of(line: Dictionary, help: Dictionary) -> String:
 
 ## The card a line's tooltip text is shown in: the picture beside the name, the rest small under them.
 func tip_card(text: String) -> Control:
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.GROUND, 8.0, true))
+	var card := VBoxContainer.new()
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 4)
 	card.add_child(rows)
@@ -423,41 +403,45 @@ static func wrapped(text: String) -> PackedStringArray:
 		out.append(current)
 	return out
 
+## The shown rows, skills then spells.
+func shown_rows() -> Array[ListRow]:
+	var found: Array[ListRow] = []
+	for row: Node in rows_box.get_children():
+		if row is ListRow:
+			found.append(row as ListRow)
+	return found
+
+## The shown row of `name_of`, or null.
+func row_of(name_of: String) -> ListRow:
+	for row: ListRow in shown_rows():
+		if str((row.get_meta(&"line", {}) as Dictionary).get("name", "")) == name_of:
+			return row
+	return null
+
 ## One shown line's tooltip, by name; "" where it is not shown. For the tests.
 func tip(name_of: String) -> String:
-	var root: TreeItem = list.get_root()
-	if root != null:
-		for head: TreeItem in root.get_children():
-			for item: TreeItem in head.get_children():
-				if item.get_text(0).trim_suffix("  ·") == name_of:
-					return item.get_tooltip_text(0)
-	return ""
+	var row: ListRow = row_of(name_of)
+	return row.tooltip_text if row != null else ""
 
 ## The names in the order shown, skills then spells, for the tests.
 func shown_names() -> PackedStringArray:
 	var names: PackedStringArray = []
-	var root: TreeItem = list.get_root()
-	if root != null:
-		for head: TreeItem in root.get_children():
-			for item: TreeItem in head.get_children():
-				names.append(item.get_text(0))
+	for row: ListRow in shown_rows():
+		names.append(str((row.cells()[0] as Label).text))
 	return names
 
-## One shown line's text in column `index`, by name; "" where it is not shown.
+## One shown line's text in column `index` (the meter's figures for the percentage), by name; "" where it is not shown.
 func cell(name_of: String, index: int) -> String:
-	var root: TreeItem = list.get_root()
-	if root != null:
-		for head: TreeItem in root.get_children():
-			for item: TreeItem in head.get_children():
-				if item.get_text(0).trim_suffix("  ·") == name_of:
-					return item.get_text(index)
-	return ""
+	var row: ListRow = row_of(name_of)
+	if row == null:
+		return ""
+	var at: Control = row.cells()[index]
+	return (at as Meter).figures.text if at is Meter else (at as Label).text
 
-## The group titles shown, for the tests: "Skills (3)", "Spells (2)".
+## The group titles shown, for the tests: "SKILLS (3)", "SPELLS (2)".
 func group_titles() -> PackedStringArray:
 	var titles: PackedStringArray = []
-	var root: TreeItem = list.get_root()
-	if root != null:
-		for head: TreeItem in root.get_children():
-			titles.append(head.get_text(0))
+	for child: Node in rows_box.get_children():
+		if child is Label:
+			titles.append((child as Label).text)
 	return titles

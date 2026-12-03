@@ -12,7 +12,7 @@ extends Control
 # | Player frame and room card   | (0, 0) | 0.78 (ROOM_ALPHA)      | one ground for both, eases out below    |
 # | Log lines (Log mode)         | (0, 1) | 0.55 (the Log setting) | only behind the written lines + 8       |
 # | Command row, mode letters    | (0, 1) | 0.85                   | rises to the log's strength at its top  |
-# | Lower right (effects, OB/DB/PB, mood, aliases, system) | (1, 1) | 0.85 | 80 px past its leftmost word  |
+# | Lower right (StatusCorner)   | (1, 1) | 0.85                   | 80 px past its leftmost word            |
 # | Clock strip (clock, glyphs)  | (1, 0) | 0.85                   | eases out below and left                |
 #
 # Each ground holds near its full strength across its block, at least KEPT_ACROSS of it at the farthest words, and
@@ -67,8 +67,9 @@ func _process(_delta: float) -> void:
 	var lines: Rect2 = log_lines(console) if console != null else Rect2()
 	var now: Array = [screen(), HudStyle.ink(self, &"surface_corner"), lines, console.log_alpha if console != null else 0.0,
 		console.get_global_rect() if console != null and console.is_visible_in_tree() and not console.expanded else Rect2()]
-	for block: Control in [hud.frame, hud.info, hud.effects, hud.stats, hud.mode_row, hud.system, hud.modes, hud.game_clock, hud.menu]:
+	for block: Control in [hud.frame, hud.info, hud.modes, hud.game_clock, hud.menu]:
 		now.append(block.get_global_rect() if block.is_visible_in_tree() else Rect2())
+	now.append(hud.status_corner.words_rect())
 	if now != _seen:
 		_seen = now
 		refresh()
@@ -117,11 +118,8 @@ func grounds() -> Array[Dictionary]:
 				across, -1.0, false, LOG_TOP)
 		add(list, &"command", Rect2(0.0, row_top, reach, area.end.y - row_top), Vector2(0.0, 1.0), HudFade.CORNER_GROUND_ALPHA,
 			across, console.log_alpha / HudFade.CORNER_GROUND_ALPHA if log_on else -1.0, true)
-	# Bottom right: the status line's block, effects included, out to the corner.
-	var words := Rect2()
-	for block: Control in [hud.effects, hud.stats, hud.mode_row, hud.system, hud.modes]:
-		if block != null and block.is_visible_in_tree() and block.get_parent() == hud.base:
-			words = block.get_global_rect() if not words.has_area() else words.merge(block.get_global_rect())
+	# Bottom right: the rows the corner shows (StatusCorner.words_rect()), out to the corner.
+	var words: Rect2 = hud.status_corner.words_rect()
 	if words.has_area():
 		var block := Rect2(words.position.x, words.position.y - 8.0, area.end.x - words.position.x, area.end.y - words.position.y + 8.0)
 		var across: float = HudFade.hold_keeping(block.size.x / (block.size.x + CORNER_TAIL), KEPT_ACROSS)

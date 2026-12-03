@@ -33,7 +33,6 @@ extends PanelContainer
 ## Escape or "Use the terminal" put the window away.
 signal closed
 
-const WIDTH: float = 400.0
 const KIND_NAME: String = "name"
 const KIND_PASSWORD: String = "password"
 
@@ -69,7 +68,7 @@ var held: bool = false
 ## Whether MUME echoes what is typed. The pass phrase is asked for here only while it does not.
 var echo: bool = true
 
-var title := HudStyle.label("Log in to MUME", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.text("Log in to MUME", HudStyle.WINDOW_SIZE, &"title")
 ## The field's label: what is asked at this step.
 var field_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 ## What the remember box does and for how long: MMapper's memory, until it closes (ADR 0170).
@@ -87,34 +86,34 @@ const HINT_KEPT_BUILT_IN: String = "The pass phrase goes to MUME and is not show
 const CONTINUE_WORD: String = "Continue"
 const LOG_IN_WORD: String = "Log in"
 ## MUME's own words for what it asks.
-var prompt_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var prompt_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var name_field := LineEdit.new()
 var password_field := LineEdit.new()
 ## MUME's refusal, or why nothing can be sent.
-var notice := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var notice := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var login_button := Button.new()
 var terminal_button := Button.new()
 ## Under the pass phrase field at 11 px (FEAT.237; decided by Fable, 2026-11-12, user asleep).
-var hint := HudStyle.label(HINT_NOT_KEPT, HudStyle.SMALL_SIZE, HudStyle.DIM)
+var hint := HudStyle.text(HINT_NOT_KEPT, HudStyle.SMALL_SIZE, &"text_dim")
 var remember_box := CheckBox.new()
-var remember_note := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var remember_note := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 ## How long a remembered login lasts, beside the box.
 var remember_words := HudStyle.text(REMEMBER_SEPARATE, HudStyle.TINY_SIZE, &"text_dim")
 
 func _init() -> void:
 	name = "LoginDialog"
 	visible = false
-	custom_minimum_size.x = WIDTH
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
+	# A Compact window (guide 8.2; the Fable review of 2026-12-03, A7): its width by the class, the rules its head's and foot's.
+	WindowPlace.fit(self, &"compact")
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	# No "×": the dismiss has a consequence its words name ("Use the terminal"), in the foot (decided by Fable,
 	# 2026-11-12).
 	column.add_child(HudStyle.window_head(title, Callable()))
 	prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(prompt_label)
-	column.add_child(HSeparator.new())
 	# One field at a time, under its label, the refusal inline under it (FEAT.436).
 	field_label.name = "FieldLabel"
 	column.add_child(field_label)
@@ -154,7 +153,6 @@ func _init() -> void:
 
 func setup_field(field: LineEdit, placeholder: String) -> void:
 	field.placeholder_text = placeholder
-	field.custom_minimum_size.x = 300.0
 	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	field.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
 	field.text_submitted.connect(func(_text: String) -> void: press())

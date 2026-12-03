@@ -135,10 +135,7 @@ func run() -> void:
 	link.feed([["MMapper.Account.Chars", chars(20, 84)]])
 	await settle()
 	before = link.sent.size()
-	var level_sort: Button = (screen.get("sort_row") as Control).get_node_or_null("Sort_level")
-	check(level_sort != null and not level_sort.disabled, "the sorts are not greyed while the pager waits")
-	if level_sort != null:
-		level_sort.pressed.emit()
+	(screen.get("list_head") as ListRow.Head).sort.emit(&"level")
 	check(since(before) == ["q", "list level"], "a sort at a waiting pager: `q`, then `list level`: %s" % [since(before)])
 
 	# -- Into the game: MUME's first room closes the window (lines 152-156) --
