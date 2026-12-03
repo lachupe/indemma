@@ -1,0 +1,39 @@
+---
+id: "FEAT.471"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "Release build"
+---
+
+# FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)
+## Goal and scope
+
+The user, 2026-12-03 (exact words): "Network has to run flawlessly. No unknown kind of message should be able to shake and break the engine, the game and the renderer" (ADR 0223). Audit: <storage>/net-robust-1203/AUDIT.md.
+
+The net_edge contract rule: no JSON.parse_string, bytes decoding or package reading on network data outside the
+decoders (the transports' decoder, FindsShare's reader of FIX.822, the launcher's manifest reader); an architecture
+forbid at 0 with the decoders allowed.
+
+## Acceptance
+
+- The forbid holds at 0 on main.
+
+## Validation
+
+architecture_smoke.
+
+## Decisions and evidence
+
+- Order (the coordinator, 2026-12-03): FIX.818 first, then ADR 0223 slices 1-2, ahead of FIX.817 and the feed's slice b.
+
+## Handoff / resume
+
+Updated: 2026-12-03 CET
+Commit: none
+Implemented: none
+Validation: none
+Next action: after FIX.825 and FIX.822
+Blockers / unverified: none

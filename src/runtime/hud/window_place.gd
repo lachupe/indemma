@@ -43,9 +43,9 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 ## A list in a window shows at least this many rows (guide 8.3).
 const LEAST_ROWS: int = 6
 
-## The height of the band the loading line holds along the screen's bottom edge while it shows (guide 8.7), set by the
-## loading panel (set_bottom_band()), else 0. Windows before play stand above it.
-static var _bottom_band: float = 0.0
+## The root window's meta: the height of the band the loading line holds along the screen's bottom edge while it shows
+## (guide 8.7), set by the loading panel (set_bottom_band()). Windows before play stand above it.
+const BOTTOM_BAND: StringName = &"hud_bottom_band"
 
 var hud: Hud
 ## Every window taken in, in the order they came.
@@ -80,9 +80,13 @@ func take(panel: Control, blocking: bool) -> void:
 			panel.remove_meta(LARGE))
 	if panel.has_method(&"fit_room") or panel.has_meta(SIZE_CLASS):
 		add_size_button(panel)
-	panel.minimum_size_changed.connect(func() -> void:
-		if panel.visible:
-			place.call_deferred(panel))
+	# Once per frame however often its minimum moves, with a lap cap (LayoutOnce, FIX.818).
+	var placing := LayoutOnce.new(func() -> void:
+		if is_instance_valid(panel) and panel.visible:
+			place(panel), "window %s" % panel.name)
+	# Kept by the panel: a signal's Callable does not keep its object alive.
+	panel.set_meta(&"layout_once", placing)
+	panel.minimum_size_changed.connect(placing.request)
 	taken.append(panel)
 	hud.popup_layer.add_child(host)
 	if panel.visible:
@@ -116,11 +120,14 @@ static func class_width(size_class: StringName, room_size: Vector2) -> float:
 
 ## The loading line's band along the bottom edge while it shows, else 0 (guide 8.7).
 static func bottom_band() -> float:
-	return _bottom_band
+	var tree := Engine.get_main_loop() as SceneTree
+	return float(tree.root.get_meta(BOTTOM_BAND, 0.0)) if tree != null else 0.0
 
 ## Sets the band the loading line holds (its height plus its margin; 0 when it hides). The loading panel alone calls it.
 static func set_bottom_band(height: float) -> void:
-	_bottom_band = maxf(height, 0.0)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.root.set_meta(BOTTOM_BAND, maxf(height, 0.0))
 
 ## Lifts a window `by` pixels above the middle of its region (FEAT.220: the character windows stand above the loading
 ## panel along the bottom). Taken at the window's next placing.
