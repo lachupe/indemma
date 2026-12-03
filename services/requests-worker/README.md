@@ -11,6 +11,7 @@ the record format and the limits are in `docs/tasks/backlog/features/FEAT.125.md
 | `src/index.js` | The Worker: register, upload, export, done (delete), block |
 | `migrations/0001_init.sql` | The D1 tables |
 | `migrations/0002_pictures.sql` | FEAT.363: the records' picture column (bytes; the picture itself is in R2) |
+| `migrations/0003_taken_updates.sql` | FEAT.417: the ids of the updates the project has taken |
 | `wrangler.toml` | Name, D1 binding, limits; the database id is filled in at setup |
 | `test/worker.test.js` | The Worker's rules over a local D1 (`node --test test/*.test.js`, Node 22.5+) |
 | `test/d1_sqlite.js` | That local D1: Node's built-in sqlite, no downloads |
@@ -57,6 +58,13 @@ stores updates like any find; `tools/finds.py updates` reviews them and `apply-u
 and the Worker keeps the ids of the updates marked done (`taken_updates`, migration 0003, ids only): the same knowledge
 from another install later is a duplicate, never stored again. After changing the Worker (the user's step):
 `cd services/requests-worker && npx wrangler d1 migrations apply mume3d-finds --remote && npx wrangler deploy`.
+Then `npx wrangler d1 migrations list mume3d-finds --remote` must list none to apply: on 2026-12-02 the Worker was
+deployed without 0003, every batch with an update threw on the missing table and Cloudflare answered its HTML error page,
+so no update was ever taken (FIX.822).
+
+Every answer is JSON (`application/json`) of one shape: `{"ok": bool, ...the route's fields, "error"?: "..."}`, `ok`
+true for a 2xx; a throw anywhere is caught at the top and answered `500 {"ok": false, "error": "the server had an
+error"}`, its cause in `npx wrangler tail uploads` (FIX.822, ADR 0223). Only `GET /v1/admin/pictures/<id>` answers bytes.
 
 ## Pictures (FEAT.363)
 

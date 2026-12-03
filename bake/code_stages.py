@@ -169,9 +169,33 @@ class Walk:
             queue += self.edges(node)
 
 
+# One walk per unchanged code (FIX.814): plan() asks for the stages several times per run and the walk parses every module of the
+# bake. The result is kept with the size and change time of every file it read and given again while none of them changed.
+_WALKS = {}
+
+
+def _stat(path):
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_mtime_ns, st.st_size)
+
+
 def module_stages(entry=ENTRY, root=manifest.ROOTS, stop=STOP, run_by_path=None):
     """{file under root: first stage that runs it}: the walk from the entry's top level and main() at `read` (and every function of the
     entry no one names), then each stage function in order. A kernel (.c/.cpp) beside native.py has native.py's stage."""
+    key = repr((entry, root, sorted(stop), sorted((RUN_BY_PATH if run_by_path is None else run_by_path).items())))
+    kept = _WALKS.get(key)
+    if kept is not None and all(_stat(f) == s for f, s in kept[0].items()):
+        return dict(kept[1])
+    result = _walk_stages(entry, root, stop, run_by_path)
+    read = set(result) | {manifest.module_file(entry, root)}
+    _WALKS[key] = ({f: _stat(f) for f in read if f}, dict(result))
+    return result
+
+
+def _walk_stages(entry, root, stop, run_by_path):
     path = manifest.module_file(entry, root)
     info = _info(path, root)
     order = stage_functions(info[4])

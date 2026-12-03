@@ -19,8 +19,11 @@ class PreviewBake(unittest.TestCase):
         self.map.write_text("<map/>\n")
         self.slots = self.tmp / "slots"           # no package runs here
         self.slots.mkdir()
-        self.env = dict(os.environ, SCRATCH=str(self.tmp / "scratch"), GODOT_SLOT_DIR=str(self.slots), JOBS_DIR=str(self.tmp / "jobs"),
-                        PREVIEW_PACKAGE_WAIT="0")
+        # Every queue and lock the tool reads is the scratch's, never the machine's (FIX.842: a landing package waiting for the real
+        # bake lock failed three of these on every gate): the slots, the jobs, and the bake and props locks with the package's marker.
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "BAKE_LOCK", "PROPS_BAKE_LOCK", "LANDING_QUEUE"))}
+        self.env = dict(clean, SCRATCH=str(self.tmp / "scratch"), GODOT_SLOT_DIR=str(self.slots), JOBS_DIR=str(self.tmp / "jobs"),
+                        BAKE_LOCK=str(self.tmp / "bake.lock"), PROPS_BAKE_LOCK=str(self.tmp / "props-bake.lock"), PREVIEW_PACKAGE_WAIT="0")
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
 
     def run_tool(self, *args):
@@ -125,6 +128,13 @@ class PreviewBake(unittest.TestCase):
         self.assertIn("waiting for its end", said)
         self.assertIn("still runs after 1 s", said)
         self.assertFalse((self.tmp / "jobs").exists(), "no job record before the package is gone")
+
+    def test_a_package_waiting_for_the_bake_lock_goes_first(self):
+        # the marker tools/package_locks.sh writes beside the lock BAKE_LOCK names: here the scratch's, so the machine's queue is never read
+        (self.tmp / "package-waiting").write_text(f"{os.getpid()} {self.proc_start()} testpkg-waiting\n")
+        code, said = self.run_tool("--steps=sides", f"--out={self.tmp / 'o'}")
+        self.assertEqual(code, 75, said)
+        self.assertIn("refused, a landing package waits for the bake lock (testpkg-waiting)", said)
 
     @staticmethod
     def proc_start():

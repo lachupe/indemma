@@ -452,66 +452,151 @@ static func unarmed(mob: Dictionary) -> bool:
 
 # -- Riders and their mounts ------------------------------------------------------------
 #
-# In MUME a mount is a character of its own in the room -- "A hungry warg is standing here, ridden
-# by Stolb." -- and Room.Chars links the two through `riding` or `driving`, which carry the other
-# one as an id in this room, as a name, or as "you" for the player. Which of the pair carries the
-# link has not been seen live yet, so it is read either way round: the one whose position is
-# `riding` is the rider where MUME says so; otherwise the one carrying `riding` rides what it names;
-# otherwise the one carrying `driving` does, since a driver sits on what it drives. A link naming
-# the player means the player rides that character: it is the player's own mount.
+# In MUME a mount is a character of its own in the room, and who rides what is this reader's one answer
+# (mount_pairs(); the facts registry's figure.mount): the seat of every rider on its mount and of the player on
+# theirs is drawn from it (RoomOccupants.sync_pairs()). MUME says it in the room lines Room.Chars carries as `desc`
+# (seen live 2026-12-03, MAPEDIT.1356: no `riding` field came in any capture, the mount's position stays
+# "standing"):
+#
+#     the mount   "A pack horse is standing here, ridden by you."    -> the player rides it
+#                 "A hungry warg is standing here, ridden by *an Orc*."
+#     the rider   "*an Orc* is here, riding a hungry warg."
+#
+# MUME's GMCP also names `riding` and `driving` fields carrying the other one as an id in this room, a name or
+# "you"; where they come they are read first, either way round: the one whose position is `riding` is the rider
+# where MUME says so; otherwise the one carrying `riding` rides what it names; otherwise the one carrying
+# `driving` does, since a driver sits on what it drives. A link naming the player means the player rides that
+# character: it is the player's own mount.
 
 ## The player, where a mount link names them. Never an occupant's id.
 const PLAYER: int = -2
 
-## The other half of a character's mount link, as MUME gave it -- `riding` first, then `driving` --
-## or null when it has neither.
-static func mount_link(mob: Dictionary) -> Variant:
+## The fields whose change can change who rides what (mount_pairs()): who listens to Room.Chars re-pairs on them.
+const MOUNT_FIELDS: PackedStringArray = ["riding", "driving", "position", "desc"]
+
+## Whether an update's fields (occupant_updated's `changed`) can change who rides what: MOUNT_FIELDS.
+static func mount_changed(changed: PackedStringArray) -> bool:
+	for field: String in MOUNT_FIELDS:
+		if changed.has(field):
+			return true
+	return false
+
+## The room line's words for a mount link: ", ridden by X" says the line's character is the mount, ", riding X"
+## that it is the rider. Checked in this order ("ridden" begins with "rid").
+const DESC_LINKS: Array[Array] = [[", ridden by ", false], [", riding ", true]]
+
+## What a character's mount link says, as MUME gave it -- `riding` first, then `driving`, then the room line's
+## words (DESC_LINKS) -- or {} when it says nothing: {"link": the other half (an id, a name, "you"), "rides":
+## whether this character is the rider, "field": whether a GMCP field said it (its side is then worked out
+## against the other's, rides_other_way())}.
+static func mount_word(mob: Dictionary) -> Dictionary:
 	for field: String in ["riding", "driving"]:
 		var link: Variant = mob.get(field)
 		if link is String and not (link as String).is_empty():
-			return link
+			return {"link": link, "rides": true, "field": true}
 		if (link is float or link is int) and int(link) > 0:
-			return int(link)
-	return null
+			return {"link": int(link), "rides": true, "field": true}
+	var line: String = str(mob.get("desc", "")).strip_edges()
+	for pair: Array in DESC_LINKS:
+		var at: int = line.findn(str(pair[0]))
+		if at < 0:
+			continue
+		var named: String = line.substr(at + str(pair[0]).length())
+		# "*an Orc* is here, riding a hungry warg, fighting you!": the name ends at the next clause.
+		var clause: int = named.find(", ")
+		if clause >= 0:
+			named = named.substr(0, clause)
+		named = named.strip_edges().rstrip(".!").strip_edges()
+		if not named.is_empty():
+			return {"link": named, "rides": bool(pair[1]), "field": false}
+	return {}
+
+## The other half of a character's mount link (mount_word()), or null when it has none.
+static func mount_link(mob: Dictionary) -> Variant:
+	return mount_word(mob).get("link")
+
+## A name as a mount link and a room line give it, to be matched: no labels ("(my)"), no player asterisks, no
+## leading article, lower case.
+static func plain_name(said: String) -> String:
+	var bare: String = said
+	var open: int = bare.find("(")
+	while open >= 0:
+		var close: int = bare.find(")", open)
+		if close < 0:
+			break
+		bare = bare.substr(0, open) + bare.substr(close + 1)
+		open = bare.find("(")
+	return RoomChars.bare_name({"name": bare.strip_edges()}).to_lower()
+
+## Who a room line is about: its words before the verb ("A sturdy pack horse", "*Ugúlukk the Orc*"), plain
+## (plain_name()). MUME's `name` is a short keyword ("pack horse"); a link by words names the line's subject.
+static func line_subject(mob: Dictionary) -> String:
+	var line: String = str(mob.get("desc", "")).strip_edges()
+	var end: int = line.length()
+	for mark: String in [" is ", " are ", ", "]:
+		var at: int = line.find(mark)
+		if at > 0 and at < end:
+			end = at
+	return plain_name(line.substr(0, end)) if end < line.length() else ""
+
+## Who a mount link may mean, in MUME's order: occupants' ids, [PLAYER], or [] when it is nobody in the room.
+func linked_all(link: Variant) -> Array[int]:
+	var found: Array[int] = []
+	if link is int or link is float:
+		if occupants.has(int(link)):
+			found.append(int(link))
+		return found
+	if not link is String:
+		return found
+	var wanted: String = plain_name(link)
+	if wanted.is_empty():
+		return found
+	if wanted == "you" or (not own_name.is_empty() and wanted == own_name.to_lower()):
+		found.append(PLAYER)
+		return found
+	for id: int in order:
+		if occupants.has(id) and (plain_name(str(occupants[id].get("name", ""))) == wanted
+				or line_subject(occupants[id]) == wanted):
+			found.append(id)
+	return found
 
 ## Who a mount link means: an occupant's id, PLAYER, or -1 when it is nobody in the room.
 func linked(link: Variant) -> int:
-	if link is int or link is float:
-		return int(link) if occupants.has(int(link)) else -1
-	if not link is String:
-		return -1
-	var wanted: String = RoomChars.bare_name({"name": link}).to_lower()
-	if wanted.is_empty():
-		return -1
-	if wanted == "you" or (not own_name.is_empty() and wanted == own_name.to_lower()):
-		return PLAYER
-	for id: int in order:
-		if occupants.has(id) and RoomChars.bare_name(occupants[id]).to_lower() == wanted:
-			return id
-	return -1
+	var found: Array[int] = linked_all(link)
+	return found[0] if not found.is_empty() else -1
 
 ## Every rider in the room with the mount it sits on, rider id to mount id, and the player's own
 ## mount under PLAYER. Worked out afresh each time: a room holds a handful, and either half of a
-## pair can come, go or change on its own.
+## pair can come, go or change on its own. Both halves usually say it (the rider's line and the
+## mount's); where words fit several ("*an Orc*" on two wargs) the first not yet paired is taken.
 func mount_pairs() -> Dictionary[int, int]:
 	var pairs: Dictionary[int, int] = {}
 	var ridden: Dictionary[int, bool] = {}
 	for id: int in order:
 		if not occupants.has(id):
 			continue
-		var other: int = linked(mount_link(occupants[id]))
-		if other == PLAYER:
-			if not pairs.has(PLAYER):
+		var word: Dictionary = mount_word(occupants[id])
+		if word.is_empty():
+			continue
+		var others: Array[int] = linked_all(word["link"])
+		if others.has(PLAYER):
+			if not pairs.has(PLAYER) and not ridden.has(id):
 				pairs[PLAYER] = id
 				ridden[id] = true
 			continue
-		if other < 0 or other == id:
+		others.erase(id)
+		if others.is_empty():
 			continue
-		var rider: int = id
-		var mount: int = other
-		if rides_other_way(occupants[id], occupants[other]):
-			rider = other
-			mount = id
+		var other: int = others[0]
+		for candidate: int in others:
+			if not pairs.has(candidate) and not ridden.has(candidate):
+				other = candidate
+				break
+		var rides: bool = bool(word["rides"])
+		if bool(word["field"]):
+			rides = not rides_other_way(occupants[id], occupants[other])
+		var rider: int = id if rides else other
+		var mount: int = other if rides else id
 		if pairs.has(rider) or ridden.has(mount) or ridden.has(rider) or pairs.has(mount):
 			continue
 		pairs[rider] = mount

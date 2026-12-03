@@ -262,9 +262,11 @@ func add(name: String, about: String, handler: Callable, group: String = "Rules"
 	engine.groups[name] = group
 	engine.labels[name] = label if not label.is_empty() else name.capitalize()
 
-## Once the HUD is up: the prompt over the command line, the dialogs Close dialog knows.
+## Once the HUD is up: the prompt over the command line, the dialogs Close dialog knows. The prompt stands on the popup
+## layer with the windows (FIX.828: as a plain child of the HUD it stood under every window, whenever it opened) and comes
+## to the front each time it asks (PromptField.ask(), ask_search()).
 func setup() -> void:
-	ports.ui.hud.mount(prompt, Hud.Mount.ROOT, prompt.cancel)
+	ports.ui.hud.mount(prompt, Hud.Mount.OVERLAY, prompt.cancel)
 	# The resolver knows each command's group from the start (the F-key rule, which keys wait while typing).
 	ports.ui.hud.bindings.group_of = engine.group_of
 	join_known()
@@ -374,6 +376,14 @@ func join_known() -> void:
 func run_typed(text: String) -> void:
 	_begin()
 	engine.run_typed(text)
+
+## The report flag and its menu entry (FEAT.463; the user, 2026-12-02: "leads to the same alias executes that i used at
+## the moment"): the prompt field asks what is wrong, and the answer runs as the typed line `#createticket TEXT`, so the
+## button and the command make one request by one path (SessionController.create_ticket(), MapeditRequest, FindsShare).
+const TICKET_LABEL: String = "map request (what is wrong here?)"
+
+func ask_ticket() -> void:
+	prompt.ask(TICKET_LABEL, "#createticket $0", "", func(text: String) -> void: run_typed("#createticket " + text))
 
 ## Wires an alias row (FEAT.46's AliasButtons, which the HUD no longer stands up; tests/alias_buttons_smoke.gd) to this
 ## engine as the HUD once did.
