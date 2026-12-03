@@ -1,13 +1,15 @@
 ---
 id: "FIX.847"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "ui/reader"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "c030849298bc 2026-12-03"
+stage: "shots"
 branch: "fix/viewed-texts-847"
+stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.847 — Viewed texts vanish: MMapper.View.Text (view, help -v, books, mail) reaches the client and nothing shows it
