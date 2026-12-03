@@ -1668,6 +1668,41 @@
    "state": "settled"
   },
   {
+   "id": "loot.take_command",
+   "sees": "what a take sends, off the floor (`get <thing>`, `get all`) or out of a container: one thing (`get <item> <container>`, the item named as MUME counts it, nothing where a grouped listing cannot say which namesake) or all (`get all[.word] <container>`), for a worn or carried bag and a corpse or chest lying here alike, from the room menu, the thing card and the inventory window's tabs",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/subject_verbs.gd:take_from",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/inventory_window.gd",
+    "src/runtime/features/container_view.gd",
+    "src/runtime/hud/thing_card.gd",
+    "src/runtime/hud/ground_loot.gd",
+    "src/runtime/session/loot_rows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"get (all)?[ .]?%s( %s)?\"|\"get ?(all\\.?)? ?\" ?\\+|\"get all\"",
+     "allow": [
+      "src/runtime/hud/subject_verbs.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.819"
+    }
+   ],
+   "guards": [
+    "tests/inventory_actions_smoke.gd",
+    "tests/containers_smoke.gd",
+    "tests/inventory_model_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_loot() (the commands a corpse tab's drags, its Get all and the Ground menu send)",
+   "ticket": "FIX.819",
+   "state": "settled"
+  },
+  {
    "id": "link.edge_limits",
    "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per frame), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
    "stage": "game runtime",
