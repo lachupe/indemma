@@ -4,6 +4,9 @@ extends "res://tests/test_support.gd"
 # A tooltip names, never explains (docs/current/ui-style.md 7; ADR 0226, decided by Fable 2026-12-03): across the HUD
 # and every window (found by their ground, as tests/window_fit_smoke.gd finds them), shown as built,
 #   - no tooltip repeats its control's own words (7.3's first case): held at 0;
+#   - no tooltip explains (two sentences, or over 80 characters; 7.3), held at 0, but a game-information hover (an
+#     item, a spell or skill, an effect, a mob, a figure; ADR 0226 as the user amended it, 2026-12-03), which explains
+#     freely and is marked by HudStyle.game_info() (the meta HudStyle.GAME_INFO), the one exemption;
 #   - every icon-only control (no words, or one glyph) has a tooltip naming it (7.2 a), and every disabled control
 #     says why (7.2 c): counted against the ceilings in tests/hud_style_ratchet.json ("tooltips"), which only fall.
 # Synthetic, no map.
@@ -11,6 +14,10 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/tooltips_smoke.gd
 
 const RATCHET: String = "res://tests/hud_style_ratchet.json"
+## Two sentences, or a clause after a semicolon: an explanation (as tests/test_hud_style_contract.py reads a literal).
+const SENTENCES: String = "[a-z]\\.\\s+[A-Z]|;\\s"
+## The longest a naming tooltip runs.
+const LONGEST: int = 80
 
 var failed: bool = false
 
@@ -40,6 +47,8 @@ func run() -> void:
 	var repeats: Array[String] = []
 	var unnamed: Array[String] = []
 	var unexplained: Array[String] = []
+	var explaining: Array[String] = []
+	var sentences := RegEx.create_from_string(SENTENCES)
 	for found: Node in hud.find_children("*", "Control", true, false):
 		var control := found as Control
 		var tip: String = control.tooltip_text.strip_edges()
@@ -51,6 +60,9 @@ func run() -> void:
 		var where: String = String(hud.get_path_to(control))
 		if not tip.is_empty() and not words.is_empty() and tip.to_lower() == words.to_lower():
 			repeats.append("%s: \"%s\"" % [where, tip])
+		if not tip.is_empty() and not control.has_meta(HudStyle.GAME_INFO) \
+				and (tip.length() > LONGEST or sentences.search(tip) != null):
+			explaining.append("%s: \"%s\"" % [where, tip])
 		var button := control as BaseButton
 		if button == null:
 			continue
@@ -65,6 +77,8 @@ func run() -> void:
 	for line: String in repeats:
 		print("  REPEAT " + line)
 	check(repeats.is_empty(), "no tooltip repeats its control's words (guide 7.3): %s" % [repeats])
+	check(explaining.is_empty(), "no tooltip but a game-information one (HudStyle.game_info()) explains (guide 7.3): %s"
+		% [explaining])
 	check(unnamed.size() <= int(ceilings.get("icon_only_unnamed", 0)),
 		"icon-only controls without a tooltip: %d, ceiling %d (lower it as they are named): %s"
 		% [unnamed.size(), int(ceilings.get("icon_only_unnamed", 0)), unnamed.slice(0, 8)])

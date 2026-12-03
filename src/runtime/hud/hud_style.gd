@@ -299,6 +299,19 @@ static func help_card(words: String, size: int = SMALL_SIZE) -> Control:
 	text.custom_minimum_size.x = minf(ceilf(wide) + 1.0, HELP_WIDTH)
 	return text
 
+## The marker of a game-information hover (ADR 0226 as the user amended it, 2026-12-03: "keep things like item stats,
+## spells info, additional effect info"): a hover about a game thing (an item's stats, a spell's or skill's book values,
+## an effect's words and time, a mob, a figure) may explain freely; a plain UI control's tooltip only names
+## (docs/current/ui-style.md 7). The tooltip checks (tests/tooltips_smoke.gd, tests/test_hud_style_contract.py) pass
+## over a control so marked, and over nothing else.
+const GAME_INFO: StringName = &"game_info"
+
+## Marks `control`'s hover as game information (GAME_INFO) and sets `words` as its tooltip: the one way a hover may
+## explain. A control that builds its card in _make_custom_tooltip() passes the text Godot needs to show one.
+static func game_info(control: Control, words: String) -> void:
+	control.set_meta(GAME_INFO, true)
+	control.tooltip_text = words
+
 ## A label whose tooltip is a help card (help_card()), for long tooltips such as a room's description.
 class HelpLabel extends Label:
 	func _make_custom_tooltip(for_text: String) -> Object:

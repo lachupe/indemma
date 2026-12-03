@@ -12,7 +12,9 @@ branch that removes cases), never rise without the user's word (AGENTS.md, "Veri
 - own_width: `custom_minimum_size.x = <CONSTANT>` or `custom_minimum_size = Vector2(<CONSTANT>, ...)` on a window's
   root (guide 8.2: the window names its class, WindowPlace.fit());
 - tooltip_sentence: a tooltip literal that explains instead of naming (guide 7.2-7.3, ADR 0226): over 80 characters,
-  or two sentences.
+  or two sentences. A game-information hover (an item, a spell or skill, an effect, a mob, a figure: ADR 0226 as the
+  user amended it, 2026-12-03) explains freely; it is set through HudStyle.game_info(), the one marker, and a line
+  that calls it is not counted.
 
     python3 -m unittest tests.test_hud_style_contract
     python3 tests/test_hud_style_contract.py --counts     # today's counts per rule and file
@@ -53,6 +55,8 @@ GAP = re.compile(r"add_theme_constant_override\(\s*&?\"separation\"\s*,\s*(-?\d+
 FONT = re.compile(r"add_theme_font_size_override\(\s*&?\"font_size\"\s*,\s*(\d+)\s*\)")
 TOOLTIP = re.compile(r"tooltip_text\s*=\s*\"((?:[^\"\\]|\\.)*)\"")
 SENTENCES = re.compile(r"[a-z]\.\s+[A-Z]|;\s")
+## The marker of a game-information hover (HudStyle.game_info()): its words may explain.
+GAME_INFO = re.compile(r"\bgame_info\(")
 
 
 def code(line):
@@ -78,7 +82,7 @@ def findings():
             for match in FONT.finditer(line):
                 if int(match.group(1)) not in FONT_SIZES:
                     hits.append("odd_font_size")
-            for match in TOOLTIP.finditer(raw):
+            for match in ([] if GAME_INFO.search(line) else TOOLTIP.finditer(raw)):
                 words = match.group(1)
                 if len(words) > 80 or SENTENCES.search(words):
                     hits.append("tooltip_sentence")

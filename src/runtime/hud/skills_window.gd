@@ -296,7 +296,7 @@ func add_line(line: Dictionary, index: int) -> void:
 		row.set_state(&"text_dim")
 	var tip: String = tooltip_of(line, help_of(str(line["name"])))
 	tip_kinds[tip.get_slice("\n", 0).to_lower()] = "spell" if bool(line["spell"]) else "skill"
-	row.tooltip_text = tip
+	HudStyle.game_info(row, tip)
 	row.picked.connect(func(picked: ListRow) -> void:
 		chosen = key
 		for other: Node in rows_box.get_children():

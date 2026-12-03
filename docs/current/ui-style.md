@@ -229,27 +229,38 @@ answered yet").
 
 *(ADR 0226, superseding ADR 0115's "No need for extra tooltips in non-editor mode" in part: the code carried about 50
 `tooltip_text` lines in play, and the user, 2026-12-03, lists "Tooltips" among the wanted improvements. Tooltips are
-allowed in play, but only to name things.)*
+allowed in play, but only to name things. Amended by the user the same day: "Actually i'd like to keep things like item
+stats, spells info, additional effect info and may be some more. For the normal UI - i am fine. Possibly we need to
+remove the tooltip that shows info where the props came from. Keep that for the room info details": game information
+explains, see 7.5.)*
 
 7.1 One tooltip look (the theme's `TooltipPanel`): `surface_window` ground, 1 px `outline`, radius 4, padding 8 x 4,
-SMALL `text`, at most 2 lines of 40 characters. It appears after 0.5 s at rest, 8 px below the pointer, flipped to stay
+SMALL `text`, at most 2 lines of 40 characters (a game-information hover, 7.5, as long as its facts need). It appears after 0.5 s at rest, 8 px below the pointer, flipped to stay
 on screen, and goes at once on a move or a press. No tooltip in the first-person view while the pointer steers.
 
-7.2 **A tooltip names; it does not explain.** Allowed, and only these:
+7.2 **A plain UI control's tooltip names; it does not explain.** Allowed, and only these:
    a. an icon-only control: its name and its key ("Inventory · I");
    b. an effect, mode or state icon: its name and what is known of its length ("Shield · about 12 min left");
    c. a disabled control: why, in one line ("No shop in this room");
    d. a truncated text: the full text;
    e. a figure or abbreviation: its long name and its age where it has one ("Offensive bonus · from stat, 2 min ago");
-   f. the hover cards the user asked for (a mob's known stats, an item's stats, a zone's name).
+   f. the game-information hovers (7.5) and the hover cards the user asked for (a mob's known stats, an item's stats,
+      a zone's name).
 
 7.3 Not allowed: a tooltip on a control whose words already say it; a sentence of help (help is a line under the
 row, or the newcomer guide); a tooltip as the only place a fact, a consequence or a price is said; where a value came
-from or how sure it is (that stays in the editor, ADR 0115's own case).
+from or how sure it is (a prop's provenance, its rule, hand line or words, lives only in the room's details; the
+prop hover names the prop and no more).
 
 7.4 Every icon-only control has a tooltip (7.2 a) and every disabled control a reason (7.2 c):
 `tests/tooltips_smoke.gd` holds both and forbids 7.3's first case; `tests/test_hud_style_contract.py` forbids a
-tooltip literal of two sentences or over 80 characters.
+tooltip literal of two sentences or over 80 characters, and tooltips_smoke a shown one, both but a game-information hover
+(7.5).
+
+7.5 **Game-information hovers explain freely** (ADR 0226 as amended): a hover about a game thing, an item's stats (the
+item card), a spell's or skill's info (the skills window's card), an effect's info (its name, what it does, how long is
+left: the effects row, the troubles' column, the notices), a mob, a figure. It is set through `HudStyle.game_info()`,
+the one marker the checks read (`HudStyle.GAME_INFO`); a plain control never uses it.
 
 ## 8. Windows
 

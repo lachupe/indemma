@@ -101,7 +101,7 @@ func show_item(entry: Dictionary, at: int, about: Dictionary = {}, icon: Texture
 	if _outline != null:
 		_outline.visible = entry.is_empty() and outline_texture == null
 	# Hover text only where there is an item; its card is built in _make_custom_tooltip().
-	tooltip_text = str(entry.get("name", "")) if not entry.is_empty() and role != "recipient" else ""
+	HudStyle.game_info(self, str(entry.get("name", "")) if not entry.is_empty() and role != "recipient" else "")
 	if list_mode:
 		row_name.text = str(entry.get("name", ""))
 		row_detail.text = str(entry.get("badge", "")) if role == "recipient" else str(entry["offer"]) if entry.has("offer") \

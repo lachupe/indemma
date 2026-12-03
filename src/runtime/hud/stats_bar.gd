@@ -461,7 +461,7 @@ func refresh() -> void:
 		cell.disabled = reading
 		var tip: String = figure_tooltip(figure)
 		if cell.tooltip_text != tip:
-			cell.tooltip_text = tip
+			HudStyle.game_info(cell, tip)
 		cell.modulate.a = ALPHA_WAITING if reading else figure_alpha(figure_age(figure), sheet != null and sheet.doubtful(figure))
 	badges.refresh()
 	var words: String = effort_text()

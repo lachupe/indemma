@@ -46,6 +46,10 @@ ADR 0224-0227, decided by Fable 2026-12-03 while the user was away ("fable is de
 
 The user, to all six (Q1-Q6), as Fable decided them: "ok". ADRs 0224-0227 stand as written.
 
+Q3, amended by the user later the same day: "Actually i'd like to keep things like item stats, spells info, additional effect info and may be some more. For the normal UI - i am fine. Possibly we need to remove the tooltip that shows info where the props came from. Keep that for the room info details". So game-information hovers (item stats, spell and skill info,
+effect info, mobs, figures) explain freely; plain UI controls only name; the props' provenance hover is gone from play
+and lives in the room's details only. ADR 0226's "Amended by the user, 2026-12-03"; branch `fix/ux-tooltips-q3`.
+
 ### The questions as asked
 
 Decided by Fable while you were away; each can be overturned:

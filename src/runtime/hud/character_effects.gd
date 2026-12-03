@@ -126,12 +126,12 @@ func refresh() -> void:
 				if str(trouble["key"]) == key:
 					KeyHints.set_hint(button, str(trouble["hint"]))
 					# Round 4: the effect's tooltip, which the user asked for.
-					button.tooltip_text = str(trouble.get("tooltip", str(trouble["word"])))
+					HudStyle.game_info(button, str(trouble.get("tooltip", str(trouble["word"]))))
 		else:
 			button.disabled = source.waiting(key) or not source.can_cast(key)
 			button.modulate = ModeLetters.waiting_fade(source.waiting(key))
 			KeyHints.set_hint(button, source.hint_of(key))
-			button.tooltip_text = source.affects.tooltip_of(key) if source.affects != null else key.capitalize()
+			HudStyle.game_info(button, source.affects.tooltip_of(key) if source.affects != null else key.capitalize())
 			var strike: Strike = button.get_node("Strike")
 			strike.on = source.state_of(key) == "faded"
 			strike.queue_redraw()

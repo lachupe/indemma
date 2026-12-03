@@ -27,7 +27,9 @@ extends Control
 # (ActionButtons), and the action model is asked first under the name a slot uses (`slot.<name>`), so mana, position
 # and the fight's rules stop it with their reason on the line over the band. The cell then waits and takes no click
 # until MUME's line for the spell comes, a cast is refused, or ModeLetters.AWAIT_SECONDS pass. Nothing is sent but by a
-# double click. A cell's hint (KeyHints, while Alt is held) and tooltip name the effect and its state.
+# double click. A cell's hint (KeyHints, while Alt is held) names the effect and its state; its tooltip is the
+# effect's game information (round 4, requested: FEAT.20; ADR 0226 as the user amended it, 2026-12-03): its name, what
+# it does and how long is left where known (CharAffects.tooltip_of()), set through HudStyle.game_info().
 #
 # How long a spell lasted, from its last line to its end, is written to the profile by character and spell
 # (`durations`, the last DURATIONS_KEPT), and nothing is drawn from it. An end `stat` told rather than a line counts
@@ -718,8 +720,8 @@ func refresh() -> void:
 		dress(marks[effect], effect, "", state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
 		time(marks[effect], effect if state in ["on", "bright"] else "")
 		KeyHints.set_hint(button, hint_of(effect))
-		# Round 4: the effect's tooltip (the user asked for it; an exception to play mode's none).
-		button.tooltip_text = affects.tooltip_of(effect) if affects != null else effect.capitalize()
+		# Round 4: the effect's tooltip, what it does (the user asked for it; game information, ADR 0226 as amended).
+		HudStyle.game_info(button, affects.tooltip_of(effect) if affects != null else effect.capitalize())
 		button.modulate = ModeLetters.waiting_fade(waiting(effect))
 	# The troubles: what comes up while the strip shows comes in bright.
 	troubles = column_of(find_troubles(), at)
@@ -742,7 +744,7 @@ func refresh() -> void:
 		dress(trouble_marks[key], str(trouble["picture"]), "" if terse else shown_word(trouble), false, false, false, true, int(trouble.get("count", 1)))
 		time(trouble_marks[key], str(trouble.get("effect", "")))
 		KeyHints.set_hint(cell, str(trouble["hint"]))
-		cell.tooltip_text = str(trouble.get("tooltip", ""))
+		HudStyle.game_info(cell, str(trouble.get("tooltip", "")))
 	for key: String in began.keys():
 		if not present.has(key):
 			began.erase(key)

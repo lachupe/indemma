@@ -142,7 +142,7 @@ func make_row(index: int) -> Control:
 	line.index = index
 	line.name = "Row%d" % index
 	line.custom_minimum_size.y = ROW_HEIGHT
-	line.tooltip_text = key
+	HudStyle.game_info(line, key)
 	HudStyle.tint(state_of(line), &"partial" if _left.has(key) and not _asked.has(key) else &"text_dim")
 	line.picked.connect(func(_row: ListRow) -> void: press_row(index))
 	return line
