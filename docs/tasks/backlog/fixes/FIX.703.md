@@ -71,6 +71,20 @@ under a hand's building model in the world's frame lays a built plate; no TurfAp
 NEEDS BAKE for the paint (surface stage: the terrace's terrain becomes the land's); the client's plate goes with the code.
 Next look after the bake: 118170, 118088, 9904, 14379, 98914 play view.
 
+### Slice 2026-12-03b (lane 5B, after Fable's review; merged with fix/chooser-types)
+
+- house_floor() holds only for a room on its ground (MapLayout.on_its_ground(), facts row room.on_ground): storey 0 of the world's frame,
+  and a miniature's room only when the miniature stands on the land and the room is neither lifted off it nor dug under it
+  (GroundHeight.lifted_off_land()). Lofts and cellars under a model keep their own floor and are not handed to the bake.
+- A building's lid base stands on its rooms on the ground (LidPlacement.base_rooms(), walls_floor()): a model house with a loft no
+  longer takes the loft's floor (the review: 96168-96171, 9757-9759 +2.3, 6561-6563 +4.6, 17767-17770 to +20.4).
+- keep_clear_of_buildings() reads GroundHeight.building() (built floor or house floor): a miniature's model house keeps a neighbour's
+  big props off it again.
+- chooser-types widens house_floors to houses drawn in place (IN_PLACE); the rule above covers them alike.
+- Tests: local_spaces_synthetic_smoke check_house_floor() (loft and cellar are no house floor; base_rooms() keeps the room on the
+  ground; building()); smial_roofs_smoke now checks what is drawn: land_holds() under each house floor and the lid base against the
+  ground rooms' floor (prints how many bases the old highest-room rule would have raised).
+
 ## Work 2026-11-30 (Cities Icons session, branch fix/bree-pads-terraces-1130)
 
 One rule (MapRoof.build_turf_model()): a turf apron is a hole's only (`dug_in`, Settlements.is_smial()); a building model, on world

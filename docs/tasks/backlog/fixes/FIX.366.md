@@ -86,6 +86,14 @@ in spaces_of() goes once the bake has written `lift`), then the planes stage (he
 miniature_census_smoke (the damp chamber under 0.25; only the log jam, MAPEDIT.327, left), ground_height_smoke, miniature_ground_smoke.
 Acceptance "OFF_MOST lowered to 0" waits for MAPEDIT.327 (log jam); OFF_MOST is a report-only number since 2026-11-15.
 
+### Slice 2026-12-03b (lane 5B, after Fable's review)
+
+- "On its ground" has one owner, MapLayout.on_its_ground() (facts row room.on_ground, the game's GroundHeight.lifted_off_land() on the
+  band lift); the bake's miniature_levels.on_ground() is its registered mirror on the answer's `lift`. LIFT_OFF_LAND has one Python home,
+  bake/grid.py, tied to ground_height.gd's by tests/test_world_bake.py test_limits_equal_the_clients.
+- The bake/spaces.py read of an answer without `lift` is a `known` copy in that row, removed_by FIX.366: drop it in the landing that
+  carries the regenerated found.json (its pattern `"lift" in v else` then leaves the tree and the known list).
+
 ## State 2026-11-04 (second worker; stopped before code, the job is more than one problem)
 
 Decision (the user, 2026-11-04): one height source, the bake. The user looked at small-street and the east gate on main and says they sit
