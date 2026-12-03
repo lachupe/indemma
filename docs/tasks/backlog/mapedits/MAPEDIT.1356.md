@@ -99,3 +99,8 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Retake 2026-12-03
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): In all four pictures of room 3885 the player stands on foot on the cobbles (close, play-north, play-south) and no pack horse appears anywhere; the off-screen shot carries no live mount, so riding cannot be judged from these stills.
+Missing view: Live capture in room 3885 (Market Square) while riding the pack horse: close view at play eye height from the side, the character seated on the horse's saddle in the ride pose.
