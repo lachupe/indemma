@@ -58,11 +58,41 @@ a group card with good and bad effects.
   channel between clients (Pandora's way) is not planned.
 - Open for the user: the avatar's trouble count (the user: "May be, may be"), shown here as proposed; a picture decides.
 
+## Answer 2026-12-03 (Fable's design, `<storage>/fable-1203-review/EFFECTS.md`, and the user)
+
+The user, after the GMCP list: "So we get this Flags: blind, bashed, slept, poisoned, wounded, snared, hungry,
+thirsty, waiting, sanctuary. We can keep it up there and consider adding additional communication module later. For
+our own char - don't know. Ask fable for opinion" and "Shall we replace this aggressive, wimpy, spellcasting and
+paranoid texts with some nice icons, may be?"
+
+Fable's design (EFFECTS.md) is the plan, with the user's answers:
+- Avatar row: the state word first (`standing` muted), the good spells as bare pictures with a foot bar. The trouble
+  pointer: the user, "Only if troubles do not fit. I think they usually should": no pointer while the lower right's
+  troubles column shows them all; a small count square only once the column folds ("+N").
+- Lower right: the troubles column (harm only, each row with its word), figures, modes, the fading stream over it.
+- Good, bad, critical told apart by place, then shape, then colour: good unframed, bad a square frame, critical a
+  heavier danger frame with a filled corner and a pulse. No gold rim (changes this record's first text).
+- Locks ("No quit") leave the column: a padlock in the modes row.
+- Group cards: the same three slots; a member's troubles as square marks, hungry and thirsty in the tooltip; only
+  GMCP's flags. A sharing module between clients: nothing built; the good slot is a list, marks keyed by effect name
+  and side, one `source` value reserved ("told by another client"); a MUME rules question first.
+- Stream events, a new place-table class `event` (a gold diamond): level up (none exists today), a new zone
+  (`zone_notice.gd` folds into the stream), Event.Achieved, "travel points missing", "you can quit now",
+  sunrise/sunset/darkness (an alert for sun-harmed races), mode changes; death an alert by the avatar plus one critical
+  line; rent, group joins and leaves, tells stay out.
+- XP: the user chose one muted line per kill ("+1,240 xp"), joined within a fight, from GMCP Char.Vitals' xp change
+  (no `stat` needed); a setting turns it off.
+- Modes row: the user chose Fable's symbol + dots: one glyph per mode, dots for its set with the current lit, the word
+  only when not "normal". Alertness: an eye, hidden at normal, no dots until its full list is seen live. Wimpy: the
+  draggable mark on the HP bar gets the feather glyph and turns `warning` at or under it. A click and FEAT.478's cycle
+  strip open the same scale. Icons drawn (assets/ui/icons/buttons/ has wimpy, aggressive, berserk, cast, flee); an eye
+  and a padlock are new; no game-icons.net.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 (CET)
 Commit: none yet
 Implemented: nothing yet; ticket filed.
 Validation: none
-Next action: after the bindings (FEAT.478), in Fable's UI order (`<storage>/fable-1203-review/PLAN.md`).
+Next action: EFFECTS.md's three slices, after the bindings (FEAT.478), in Fable's UI order (`<storage>/fable-1203-review/PLAN.md`).
 Blockers / unverified: none

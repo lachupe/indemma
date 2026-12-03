@@ -646,7 +646,7 @@ func control_checks(registry: MenuRegistry) -> void:
 		registry.run(&"view.grid.soft")
 		check(app.window.grid_mode == "soft" and registry.find(&"view.grid.soft").is_ticked() and not registry.find(&"view.grid.full").is_ticked(),
 			"Room grid mode picks one mode, ticked alone")
-		check(str(app.saved_settings().get("room_grid", "")) == "soft", "the mode is kept in map-loader.json")
+		check(str(app.settings.saved().get("room_grid", "")) == "soft", "the mode is kept in the user settings")
 		app.window.set_grid_mode("off")
 	check(runs(registry, &"game.characters", func() -> void: (hud.system.get_node("Account") as Button).pressed.emit()), "Account is Characters…")
 	check(runs(registry, &"character.skills", func() -> void: (hud.system.get_node("Skills") as Button).pressed.emit()),
@@ -723,15 +723,15 @@ func transcript_checks(registry: MenuRegistry) -> void:
 	var entry: MenuRegistry.Entry = registry.find(&"view.transcript_descriptions")
 	check(entry != null and entry.kind == MenuRegistry.Kind.CHECK and not entry.is_ticked() and not filter.shown,
 		"Room descriptions in the transcript is a check, unticked as shipped")
-	check(app.saved_settings().get("transcript_descriptions") == false, "and the settings say so")
+	check(app.settings.saved().get("transcript_descriptions") == false, "and the settings say so")
 	check(entry.key.is_empty(), "it has no command")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown, "choosing it shows the descriptions")
-	check(entry.is_ticked() and app.saved_settings().get("transcript_descriptions") == true, "ticked, and kept in the settings")
-	app.restore_hud({})
+	check(entry.is_ticked() and app.settings.saved().get("transcript_descriptions") == true, "ticked, and kept in the settings")
+	app.settings.restore_one(&"transcript", {})
 	check(not filter.shown, "a settings file without the key leaves them out")
-	app.restore_hud({"transcript_descriptions": true})
+	app.settings.restore_one(&"transcript", {"transcript_descriptions": true})
 	check(filter.shown, "one that says shown shows them")
-	app.restore_hud({})
+	app.settings.restore_one(&"transcript", {})
 
 func index_of(popup: PopupMenu, label: String) -> int:
 	for index: int in range(popup.item_count):
@@ -749,7 +749,7 @@ func developer_checks(menu: EdgeMenu, registry: MenuRegistry, keys: InputBinding
 	check(registry.developer and keys.developer and index_of(game, "Developer") >= 0,
 		"and the Developer submenu is in the game menu, with its keys")
 	check(registry.find(&"game.developer").is_ticked(), "ticked")
-	check(bool(app.saved_settings().get("developer", false)), "and kept in the settings")
+	check(bool(app.settings.saved().get("developer", false)), "and kept in the settings")
 	for path: String in ["Developer", "Developer/Overlay", "Developer/Sky", "Developer/Sky/Time of day", "Developer/Sky/Moon",
 			"Developer/Sky/Weather", "Developer/Sky/Ground"]:
 		check(menu.popup_of(path) != null, "%s has a drop-down" % path)

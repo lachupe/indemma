@@ -757,3 +757,4 @@ fight_prompt_smoke fast
 room_panel_ground_smoke fast
 place_people_smoke fast
 place_people_drawn_smoke map
+settings_sections_smoke fast
