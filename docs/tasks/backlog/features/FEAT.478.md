@@ -69,6 +69,20 @@ stat peek, Escape's close, the keys-window fallback (PLAN.md's fixed Ctrl+Shift+
 defaults stays reachable from Settings by mouse). A contract test forbids a key read outside the bindings owner
 (ratchet to 0).
 
+## Answer 2026-12-03: cycle bindings (the user)
+
+> Another idea. Holding CTRL and then pressing T cycles through the modes. Ctrl + T both released switches between the
+> world and previous or "selected" mode. Can we do that?
+> This would be also interesting for mood, alertness and spellcasting modes - anywhere where we have this list of
+> options and toggling between two variants
+
+Decided: a binding kind `cycle` in the bindings owner, over a named list of options (the views of FEAT.481, mood,
+alertness, the spellcasting mode). A quick tap of the chord (both keys released) toggles between the current option
+and the last other one chosen ("selected"). Holding the modifier and tapping the key again steps through the whole
+list, shown in a small strip beside where that setting shows (the views by the log, mood and alertness in the lower
+right); releasing the modifier commits the highlighted one, which becomes the toggle's partner. Each list has one
+owner (its setting); the cycle binding only names it. Rebindable like every key.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
