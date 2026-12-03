@@ -85,7 +85,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var laid: Node3D = lay_exact(group, room, catalogue, overlay, item)
 		if laid == null:
 			continue
-		hosts[str(item["prop"])] = laid
+		if not hosts.has(str(item["prop"])):
+			hosts[str(item["prop"])] = laid
 		var laid_kind: String = RoomProps.kind_of(str(item["prop"]))
 		var footprint: Array[Vector3] = PropSlots.footprints(RoomProps.kinds().get(laid_kind, {}), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
@@ -186,8 +187,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		# (arrange()), under the first of the kind's items; the others of the kind are part of it. A hand's place stays.
 		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at") and on_host.is_empty():
 			if not grouped.has(kind):
+				var before: int = group.get_child_count()
 				grouped[kind] = arrange(group, room, catalogue, overlay, items, kind, spec, name, item, index, taken, firm, records)
 				if int(grouped[kind]) > 0:
+					# FIX.786 (w8's props bake: the pottery on 110455's shelf, the lamp on 113710's crate stood on the floor): an arranged kind
+					# (a shelf, a crate) is a host too, its first piece the one a guest named by it stands on.
+					if group.get_child_count() > before and not hosts.has(name):
+						hosts[name] = group.get_child(before)
 					continue
 			elif int(grouped[kind]) >= 0:
 				fates[str(item["id"])] = "part of the arranged set of %s" % kind
@@ -322,8 +328,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			seat(holder, room)
 		holder.name = kind
 		holder.set_meta("name", name)
-		if on_host.is_empty():
-			hosts[name] = holder
+		if on_host.is_empty() and not hosts.has(name):
+			hosts[name] = holder        # the first of a name (a littered kind stands as many copies of one name: 113710's crates)
 		holder.set_meta("kind", kind)
 		holder.set_meta("appearance", appearance)
 		holder.set_meta("index", index)
