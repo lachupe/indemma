@@ -18,7 +18,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 
-import gem_spec  # noqa: E402
 
 from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 PILOT = {"11344", "11230", "11331", "11360", "11394", "11404"}       # wave 0
@@ -40,15 +39,6 @@ def kind_of(name):
     """The building type of a room's name (KIND_WORDS, first match), "house" where no word says."""
     low = name.lower()
     return next((kind for word, kind in KIND_WORDS if word in low), "house")
-
-
-def size_of(kind, direction):
-    """The footprint in cells on the frame's [x, y] for a way going `direction`: the model's longest side at its kind's SHARE of a room,
-    its own proportions kept (SpaceEntries.hand_front() reads x as across on a north or south way, y as across on an east or west one)."""
-    size = gem_spec.measure(os.path.join(ROOT, MODELS[kind].replace("res://", "")))["size"]
-    scale = SHARE[kind] / max(size)
-    across, deep = round(size[0] * scale, 3), round(size[1] * scale, 3)
-    return [across, deep] if direction in ("north", "south") else [deep, across]
 
 
 def main_way(room, rooms, floor):
@@ -85,16 +75,15 @@ def main_way_of(members, rooms, floor):
 def wave_line(row):
     """The hand line of a proposed row of tools/place_by_hand/house_waves.json (only its fields: exits and readings are not touched)."""
     front = "map:" + row["front"]
-    portal = {"size": row["size"] if row["front"].split()[1] in ("north", "south") else row["size"][::-1]}
+    portal = {}         # no `size`: the bake's near rule sizes the model (bake/building_size.py, FIX.797 slice 2), never a share of a room
     if row["seat"]["how"] != "as it stands":
         portal["at"] = row["seat"]["at"]
     icon = row.get("icon") or ("hut" if row["type"] in ("Small_Cabin", "Hut_Round", "Small_Shed", "Ruined_Cabin", "Treehouse", "Hobbit_Hole", "Hobbit_Overgrown") else "house")
     line = {"display": row["display"], "house_model": True, "front": front, "icon": icon, "portals": {front: portal},
             "evidence": "FEAT.271 wave %s, by rule (tools/house_waves.py): %s %s is a %s outside on a level pad at its main way's floor (%s), its inside %s" % (
                 row["wave"], row["rooms"][0], row["name"], row["type"], row["seat"]["how"], "an instance" if row["display"] == "instance" else "a miniature")}
-    if icon != "tower":      # a tower's model is the bake's pick by its people and state (bake/building_fronts.py TOWER_PICKS)
-        given = str(row.get("model", ""))      # a Shire row's `model` is its type's name, a wave row's the file
-        line["model"] = given if given.startswith("res://") else "res://assets/props/meshy-houses/%s.glb" % row["type"]
+    # No `model`: the way-in's model is the one chooser's (DoorLook.entrance_model(), facts.json wayin.look) and the bake's pick of its
+    # look (bake/entrance_fronts.py), as a tower's is the bake's (FIX.797 step 3a; a model this tool wrote beat the chooser on 111 fronts).
     if row.get("under"):
         line["house_under"] = True      # its cellar keeps the place under the house the rules gave it (bake/house_solve.py stand_under())
     if row.get("apart"):
@@ -267,8 +256,8 @@ def spec_of(world):
         kind = kind_of(names.get(room, ""))
         front = "map:%s %s" % way
         evidence = "FEAT.271 pilot (the user, 2026-11-23, approving docs/tasks/houses/plan.md): %s %s is one model outside on a level pad at its main way's floor, its inside an instance (%s, %.2f of a room)" % (room, names.get(room, ""), kind, SHARE[kind])
-        line = {"display": "instance", "house_model": True, "front": front, "icon": "hut" if kind in ("hut", "cabin") else "house", "model": MODELS[kind],
-                "portals": {front: {"size": size_of(kind, way[1])}}, "evidence": evidence}
+        line = {"display": "instance", "house_model": True, "front": front, "icon": "hut" if kind in ("hut", "cabin") else "house",
+                "portals": {front: {}}, "evidence": evidence}
         if room not in SPACE_OF:
             line.update(name=names.get(room, ""), rooms=["map:" + room])
         spaces[SPACE_OF.get(room, "space:house-" + room)] = line
@@ -287,9 +276,8 @@ def drop_outside_copies(spec):
         layer = json.load(handle)
     changed = 0
     for line in spec["spaces"].values():
-        kind = next((k for k, m in MODELS.items() if m == line.get("model")), "")
-        word = OUTSIDE_PROP.get(kind)
         room, direction = line["front"].removeprefix("map:").split()
+        word = OUTSIDE_PROP.get(kind_of(rooms.get(room, {}).get("name", "")))
         server = rooms.get(room, {}).get("server")
         if not word or not server:
             continue
