@@ -7,6 +7,7 @@
 		"Required in each: id (HS.n, reserved with tools/hand_ids.py new HS), kind, rooms (MMapper room ids), reason, author, made (a date). A statement missing reason, author or made is listed held false, why 'no reason'; an unknown room id, why 'no such room'. Optional: by_at_least, storey, request (the map-edit request).",
 		"Example, left out of the list: {\"id\": \"HS.1\", \"kind\": \"above\", \"rooms\": [\"8254\", \"8253\"], \"by_at_least\": 5.0, \"storey\": false, \"reason\": \"the ledge looks down on the camp\", \"author\": \"the user\", \"made\": \"2026-10-20\", \"request\": \"MAPEDIT.60\"}",
 		"kind `at` (rooms [X], height H, units): the floor is stated, not relative. The bake sets it after the story's solve and before the grid is stamped, so a peak stands where the hand says (the exits' steps are then checked: heights.json `unmet`, `hand_floors`). Use it for a floor the user named in units.",
+		"kind `top` (rooms [X], by_at_least B): X stands over every room round it (rects touching) by B at least, raised after the story's solve and never lowered (bake/hand.py top_floors()). Use it where the ask is the local top, a peak or a hilltop, not a number (FIX.798 step 5).",
 		"kind `set_in` (rooms [X...], sides [north|east|south|west...], by_at_least B): the rooms are set into the land, which rises round them on those sides by at least B as a face (a hillside cut back round them). The bake makes each room across a named side `above` X by B (heights.json `statements`, ids <id>/<room><side letter>/<across>) and a hand cliff up B on each named side (tools/side_facts.py set_in_facts()), which also lays the land where no room is across. A hand exception to a rule, such as a miniature's flat terrace (surface_bake.miniature_terraces()); required as for the others, by_at_least too."
 	],
 	"statements": [
@@ -138,12 +139,12 @@
 		},
 		{
 			"id": "HS.20",
-			"kind": "at",
+			"kind": "top",
 			"rooms": [
 				"8260"
 			],
-			"height": 124.5,
-			"reason": "review 20 (the user, 2026-10-17): 8260 Mountain Peak must be a peak, today 118.8 and lower than its west neighbour 8259 (124.1): \"Balance this\": 8260 the local top at about 124.5, above 8259 (120), 8258 (121.3) and 8255 (119.8); replaces the 2/3 pin (terrain_facts_hand), the deescalation stays",
+			"by_at_least": 3.2,
+			"reason": "review 20 (the user, 2026-10-17): 8260 Mountain Peak must be a peak, today 118.8 and lower than its west neighbour 8259 (124.1): \"Balance this\": 8260 the local top at about 124.5, above 8259 (120), 8258 (121.3) and 8255 (119.8); replaces the 2/3 pin (terrain_facts_hand), the deescalation stays FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 3.2 (124.5 over 121.3, the highest neighbour its reason names).",
 			"author": "the user, 2026-10-17",
 			"made": "2026-10-17",
 			"request": "MAPEDIT.52"
@@ -3169,25 +3170,25 @@
 		},
 		{
 			"id": "HS.755",
-			"kind": "at",
+			"kind": "top",
 			"rooms": [
 				"111681"
 			],
-			"height": 22.0,
+			"by_at_least": 1.0,
 			"request": "MAPEDIT.1161",
-			"reason": "MAPEDIT.1161 (the user, 2026-11-23: \"and this should be a hilltop\"): Isolated Hilltop, \"surrounded by steep slopes and deep crevices\", above all four neighbours. Was 21.1. Undo: delete this entry.",
+			"reason": "MAPEDIT.1161 (the user, 2026-11-23: \"and this should be a hilltop\"): Isolated Hilltop, \"surrounded by steep slopes and deep crevices\", above all four neighbours. Was 21.1. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.0 (22.0 over 111678 at 21.0 (HS.753)).",
 			"author": "Claude (Emyn session)",
 			"made": "2026-11-23"
 		},
 		{
 			"id": "HS.756",
-			"kind": "at",
+			"kind": "top",
 			"rooms": [
 				"112047"
 			],
-			"height": 28.8,
+			"by_at_least": 1.5,
 			"request": "MAPEDIT.1159",
-			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry.",
+			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.5 (28.8 over 112089 at 27.24; 112090 had since passed it at 29.22).",
 			"author": "Claude (Emyn session)",
 			"made": "2026-11-23"
 		},

@@ -320,3 +320,17 @@ Rule tests: tests/test_hand_face_lines.py (reader, bound, writer, shipped lines;
 Registry: row hand.face_line (owner bake/side_hand.py, drawn_check tests/test_hand_face_lines.py).
 Pictures after the bake, before staging: the gorge 5441-5445 (and the Stoor village round it, which now stands on a land of its own),
 5555 N, 6600 W, 112026-7, 11781 W, 107778 W.
+
+### Step 5's rest (UI Fixes, 2026-12-03, branch fix/heights-798d on fix/heights-798c)
+
+`at` -> `top` by reason: of the 260 `at` rows, 15 reasons name a peak or a top; 3 ask the local top as a relation and are now kind
+`top` (by_at_least: the margin the row's own reason states): HS.20 8260 "must be a peak ... the local top" (3.2), HS.755 111681 "above
+all four neighbours" (1.0), HS.756 112047 "the local top over 112044, 112089 and 112090" (1.5; 112090 had passed it at 29.22, the case
+this step names). The other 12 stay `at`: a number the user gave (HS.23 "current height is ok", HS.689 "~79"), a horn's seat that
+holds the room flat (HS.716), a room lowered on purpose (HS.753, HS.757: a `top` never lowers), HS.153 (chose `at` over `above` by its
+reason), and water levels, feet and slopes. The plan's "93" was the count before the hand layer's later rounds; the reasons decide.
+heights_hand.json's comment documents kind `top`.
+A statement with `request` blocks its ticket's stage until held: tools/land_stages.py move() reads the landing's
+data/world/heights.json (`statements`, `hand_floors`); a landed ticket one of whose statements the bake did not hold goes to `fixing`
+with "HS.n: why" instead of `shots` (unheld_asks()). tests/test_fixes_trailer.py holds it.
+Next action: step 6 (growth: one record, one reader) or what the coordinator gives next.
