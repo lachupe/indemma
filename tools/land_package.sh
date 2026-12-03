@@ -90,6 +90,9 @@ if (( dry )); then
     echo "  2. merge origin/$b: $(git -C "$here" rev-list --count "land/$name..origin/$b") new commit(s), touching $(git -C "$here" diff --name-only "land/$name...origin/$b" | wc -l) file(s)"
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
+  echo "  2b. after a failure in land, bake or publish: tools/publish_pending.sh (a verified world's store push again; a world whose"
+  echo "      release verify did not pass is verified here when its inputs are unchanged, else land.sh bakes the stale stages and verifies; FIX.852)"
+  [[ ! -d "$wt" ]] || echo "      data/world now: $(cd "$wt" && python3 tools/store_check.py world-pending 2>&1 | head -n 1)"
   echo "  3. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (land.sh merges them)"
   if [[ -d "$wt" ]]; then
     echo "  4. bake/stale.py on the worktree as it stands (land.sh asks again after the merges): $(cd "$wt" && python3 bake/stale.py 2>&1 | head -n 1)"
@@ -349,12 +352,14 @@ if (( resume )) && [[ "$last" == land || "$last" == bake || "$last" == publish ]
   tools/publish_pending.sh "$name" > "$log_dir/publish.log" 2>&1; published=$?
   case "$published" in
     0) ;;
-    # FIX.686: a world no passed release verify stamped neither publishes nor lands as fresh: the package stops on it.
-    2) fail "data/world never passed release verify: $(tail -n 1 "$log_dir/publish.log" | sed 's/^publish: [^:]*: //') (publish.log); data/world and land/$name are kept" ;;
+    # FIX.686/852: a world no passed release verify stamped neither publishes nor lands as fresh. publish_pending.sh runs the verify
+    # itself when the inputs are unchanged (or leaves a stale world to land.sh's bake); 2 is that verify failing again.
+    2) fail "data/world failed its release verify again: $(tail -n 1 "$log_dir/publish.log" | sed 's/^publish: [^:]*: //') (publish.log); data/world and land/$name are kept" ;;
     3) fail "the store push went out but its record was not committed (publish.log); data/world and land/$name are kept" ;;
     *) fail "the store push of the verified world failed again (publish.log); data/world and land/$name are kept" ;;
   esac
-  step "$(tail -n 1 "$log_dir/publish.log")"
+  # each `publish:` line is a step: a verify run here (FIX.852) shows in the package's step list, not only in publish.log
+  while IFS= read -r line; do step "$line"; done < <(grep -E '^publish: ' "$log_dir/publish.log")
 fi
 
 # 3. The store, the import, the hand ids.

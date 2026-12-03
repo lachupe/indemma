@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "tools (coordinator)"
+stage: "gate"
+branch: "fix/landing-tools-wide"
 ---
 
 # FIX.853 — Publish pushes the store's world pack before main names it: every branch's handover_check refuses until the package lands
@@ -31,8 +33,12 @@ Filed by the coordinator, 2026-12-03; evidence: `<storage>/packages/doors/publis
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: build the fix with the tools test
-Blockers / unverified: none
+Commit: branch fix/landing-tools-wide
+Implemented: tools/store_check.py send_world(): the world kept on world-prev is the one origin/main's data/store.json
+names (main_world()), before the checkout's own record (kept_world()) and the branch head. Root cause: the doors package
+published, failed, resumed and published again; by then its own record named its first world, so world-prev took that one
+and main's world left both refs. Now main's world stays on world-prev through any number of package pushes, so store.sh check
+and handover_check on main keep passing until main names another world.
+Validation: tests/test_store_check.py test_a_package_that_pushes_twice_leaves_main_its_land (red before the fix).
+Blockers / unverified: the push of the world pack still happens before the gate (release step 11); not moved, only made safe.
+Next action: land (between packages)
