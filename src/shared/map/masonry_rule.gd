@@ -8,7 +8,8 @@ extends RefCounted
 #
 # In order, each over the one before:
 #   1. what the layers merged give (terrain, region, the room's own entry: a hand's or a place reading's `masonry`);
-#   2. where the room's entry states no masonry, what its readings say its walls are or who built it (MaterialRule.masonry_of());
+#   2. where the room's entry states no masonry, what its readings say its walls are or who built it (MaterialRule.masonry_of()); in a
+#      tunnel or a cavern rock its readings call worked is cut by hand where they say hewn rock or only who dug it (cut_in_rock(), FIX.816);
 #   3. walls its own words say nobody cut (MaterialRule.uncut_masonry(), FIX.476): over every masonry laid over the room;
 #   4. in a complex (ComplexRule.verdict()): the complex's masonry, or its cut rock where the words say unfinished work or the
 #      room's entry states `hewn`, or the
@@ -28,15 +29,16 @@ extends RefCounted
 ## The answer for one room. `merged` the masonry the layers merged give ("" for none); `room_stated` the room's own entry's masonry
 ## ("" for none); `room_materials` the room's own `materials` (null for none); `materials` the merged materials before a complex's
 ## verdict is laid, `laid_materials` after it; `rock_or_region` whether the room is under rock or its region states a masonry;
-## `verdict` ComplexRule.verdict() ({} outside a complex) and `complex` the complex's culture; `area_culture` the room's area's people.
+## `verdict` ComplexRule.verdict() ({} outside a complex) and `complex` the complex's culture; `area_culture` the room's area's people;
+## `in_rock` whether the room is a tunnel or a cavern (CaveRule.applies_to(): its walls are the rock round it, cut_in_rock()).
 static func of(merged: String, room_stated: String, room_materials: Variant, materials: Variant, laid_materials: Variant,
 		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, area_culture: String,
-		result_culture: String) -> Dictionary:
+		result_culture: String, in_rock: bool = false) -> Dictionary:
 	var masonry: String = merged
 	if room_materials != null and room_stated.is_empty():
 		var family: String = MaterialRule.masonry_of(room_materials, rock_or_region)
 		if not family.is_empty():
-			masonry = family
+			masonry = cut_in_rock(family, room_materials, description) if in_rock else family
 	masonry = of_words(masonry, materials, description)
 	match str(verdict.get("wears", ComplexRule.OWN)):
 		ComplexRule.COMPLEX:
@@ -54,6 +56,20 @@ static func of(merged: String, room_stated: String, room_materials: Variant, mat
 	answer["hewn"] = true
 	answer["cut_kit"] = cut_kit
 	return answer
+
+## FIX.816 (the user, 2026-12-02: "If the rooms are read and peoven to be caves - dress them as caves, though in BM likely hewn, very straight
+## lines, rough but flat floor and rough ceiling"): in a tunnel or a cavern the readings' `worked` is rock cut by hand, not walls laid, where
+## they say so -- walls of hewn rock (Dol Guldur's "Converging Tunnels", the Troll Caves' tunnels: "hard and grey in colour") -- or name only
+## who dug it and nothing of its walls while its words say it was dug (the dwarves' Old Mine 120070: "dwarves extracted the iron ore",
+## "the mine is abandoned"; masonry_rule.DUG_WORDS): `hewn`, whose kit step 5 finds. Walls said dressed, of marble or brick, stay `worked`:
+## someone laid them; so do a people's halls whose words say only that they were carved (Moria's "carved pillars": the user's open question).
+static func cut_in_rock(family: String, materials: Variant, description: String) -> String:
+	if family != "worked" or not materials is Dictionary:
+		return family
+	var walls: String = str((materials as Dictionary).get("walls", ""))
+	if walls in WallKitRule.HEWN_WALLS:
+		return "hewn"
+	return "hewn" if walls.is_empty() and WordLists.rx("masonry_rule.DUG_WORDS").search(description) != null else family
 
 ## The masonry `masonry` ends in once the room's own words are heard (step 3): walls they say nobody cut win over it.
 ## A stated masonry (a hand's, a place reading's) is drawn as this answers (tests/readings_places_smoke.gd asks it).

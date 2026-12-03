@@ -498,7 +498,7 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
 		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, result.get("materials"), description,
 		CaveRule.applies_to(terrain) or (region_patch is Dictionary and (region_patch as Dictionary).has("masonry")), found, complex,
-		of_area, str(result.get("culture", "")))
+		of_area, str(result.get("culture", "")), CaveRule.applies_to(terrain))
 	if str(masonry["masonry"]).is_empty():
 		result.erase("masonry")
 	else:
