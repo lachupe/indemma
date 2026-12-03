@@ -754,3 +754,5 @@ ground_items_ground_smoke map
 fight_prompt_smoke fast
 room_panel_ground_smoke fast
 settings_sections_smoke fast
+key_cycles_smoke fast
+peeks_smoke fast

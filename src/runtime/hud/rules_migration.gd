@@ -44,7 +44,7 @@ static func command_of(id: String) -> String:
 		"door.close": "close exit", "command_line": "#window line", "back": "#back", "view.next": "#view next",
 		"view.previous": "#view prev", "high_view": "#view high", "third_person": "#view third",
 		"first_person": "#view first", "view.turn_left": "#turn left", "view.turn_right": "#turn right",
-		"large_map": "#window map", "large_transcript": "#window transcript", "inventory": "#window inventory",
+		"large_map": "#window map", "large_transcript": "#cycle view", "inventory": "#window inventory",
 		"character_sheet": "#window sheet", "skills": "#window skills", "room_grid": "#window grid",
 		"overlay_editor": "#dev editor", "mob_panel": "#dev mobs",
 		"collector": "#dev collector", "assist": "#assist", "rescue": "#rescue", "save": "#rescue worst",
