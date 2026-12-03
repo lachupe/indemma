@@ -269,7 +269,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String) -> Di
 			sentence = sentence.left(157) + "..."
 		result["kind"] = best["kind"]
 		result["origin"] = "words"
-		# The whole sentence the way was read from, for what else it says of the way (beside_bridge()).
+		# The whole sentence the way was read from, for what else it says of the way (deck_mode()).
 		result["sentence"] = str(best["sentence"])
 		result["evidence"] = "“%s” in the %s of %s" % [sentence, best["where"],
 			"this room" if best["room"] == id else "the room " + ("above" if direction == "up" else "below")]
@@ -690,30 +690,30 @@ const DECK_WIDTH: float = 7.0
 static func arrow_only(anchor: Dictionary) -> bool:
 	return str(anchor.get("facing_way", "")) == "arrow"
 
-## The kinds of way between a river and its bridge that go down through the deck, never beside it (beside_bridge()).
-const THROUGH_DECK: Array[String] = ["ladder", "trapdoor", "rope_ladder", "rope", "hole", "winding"]
-# The words of the sentence a flight was read from (derive()) that put it at the bridge's side or on a bank, never the rest of
-# the room's words: over the whole description, "light forest covers the eastern bank" put a flight beside a deck that its
-# words say nothing of (a review of the first version, 2026-09-30).
-# (the list: data/vocab/room_words.json, "room_ways.BESIDE_WORDS")
-
-## Whether the way between a river under a bridge and the bridge stands beside the deck, from the bank at its end, rather
-## than going down through the deck: "May be they should be 'on the side' of the bridge? depending on description of this and
-## the other room. If it's like a sneaky peaky get-under-the bridge thing. If it's an obvious ladder, or staircase - let it be"
-## (the user, 2026-09-30). A slope, a climb, a tree: beside. A ladder, a trapdoor, a hole, a rope, a winding stair: through the
-## deck. A flight through the deck unless the sentence it was read from, at either end, puts it at the bridge's side or on a bank.
-## Restored from before the ways rewrite (163de5b9c) for GroundWays' deck pairs (RoomLayout.placed_ways()).
-static func beside_bridge(catalogue: MapCatalogue, river: String, bridge: String, kind: String) -> bool:
-	if kind in THROUGH_DECK:
-		return false
-	if kind != "stairs":
-		return true
-	var words: RegEx = WordLists.rx("room_ways.BESIDE_WORDS")
+## How the way between a river under a bridge and the bridge goes (FEAT.272 S4, decided by the user 2026-11-30; ADR 0228):
+## "through" down through the deck, only where the words name a hatch, a trapdoor or a hole (at either end, the sentence the way was
+## read from or the door's name); "flight" a flight down on the bank beside the deck, for stairs or a slope the words or a hand name;
+## "ladder" otherwise, the default: a ladder beside the deck at its end on the bank (GroundWays.deck_ladder()). Replaces the through-deck
+## kinds of 2026-09-30 and the ladder hung at the middle of the deck's side, both deleted.
+static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: String, bridge: String) -> String:
+	var named: Array[String] = []
 	for end: Array in [[river, "up"], [bridge, "down"]]:
 		var id: String = str(end[0])
-		if catalogue.rooms.has(id) and words.search(str(derived_way(catalogue, id, str(end[1])).get("sentence", ""))) != null:
-			return true
-	return false
+		if not catalogue.rooms.has(id):
+			continue
+		var way: Dictionary = way_of(catalogue, overlay, id, str(end[1]))
+		var said: String = (str(derived_way(catalogue, id, str(end[1])).get("sentence", "")) + " " + str(way.get("evidence", ""))).to_lower()
+		if WordLists.rx("room_ways.HATCH_WORDS").search(said) != null:
+			return "through"
+		if str(way.get("origin", "")) in ["words", "hand"]:
+			named.append(str(way["kind"]))
+	for kind: String in named:
+		if kind in RUNS or kind == "winding":
+			return "flight"
+	return "ladder"
+
+# The words that put a bridge's way down through its deck (deck_mode()).
+# (the list: data/vocab/room_words.json, "room_ways.HATCH_WORDS")
 
 ## How far a way reaches, up or down, from the floor it stands on: a `reach` on the place wins (a way over the ground's rise,
 ## GroundWays, or a hand's `place` for the way, RoomLayout.by_hand()), else a whole storey (reach()); less the rise of the floor

@@ -102,7 +102,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var walls: String = view.masonry if CaveKit.FAMILIES.has(view.masonry) else family
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		RoomWays.reach_of(anchor, direction), model, walled] \
-		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") + ("|off_deck" if bool(anchor.get("off_deck", false)) else "")
+		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "")
 	if not _meshes.has(key):
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
 		mesher.own_normals = walled
@@ -250,7 +250,7 @@ const SUNK_SAMPLES: int = 5
 ## of the same kinds is set on the ground under its footprint too, as a way down is.
 static func sunk(direction: String, anchor: Dictionary, fine: bool = false) -> bool:
 	return (direction == "down" or (fine and direction == "up")) and str(anchor.get("way", "")) in SUNK_KINDS \
-		and not RoomWays.arrow_only(anchor) and (anchor.get("at", []) as Array).size() < 3 and not bool(anchor.get("off_deck", false))
+		and not RoomWays.arrow_only(anchor) and (anchor.get("at", []) as Array).size() < 3
 
 ## The height of the floor the way `direction` is built on, in the room's ground frame (FIX.231,
 ## tests/ways_on_ground_smoke.gd). A sunk() opening: the lowest drawn ground over the opening it cuts
@@ -513,13 +513,6 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 	m.height = h
 	# Open water is swum through: nothing stands in it, and the surface over it is not cut.
 	if kind == "water":
-		return
-	# A ladder off a bridge's deck (WayRules.off_deck_way()): hung from the deck's edge, just outside it, down to what lies
-	# under the deck, its rails standing on over the deck as handholds; nothing cut in the deck, no lining.
-	if bool(anchor.get("off_deck", false)):
-		m.ladder(Vector3(0.0, -h, back + 0.18), Vector3(0.0, 1.0, back + 0.18), 0.54)
-		for aside: float in [-0.34, 0.34]:
-			m.box(Vector3(aside, -0.15, back + 0.05), Vector3(0.08, 0.3, 0.3), "wood")
 		return
 	if not up:
 		var cut: Rect2 = RoomWays.hole(anchor)

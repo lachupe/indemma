@@ -173,6 +173,13 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		row["passage"] = place["passage"]
 	if bool(place.get("landing", false)):
 		row["landing"] = true
+	# FIX.795 step 4: what a climbed way stands against (WayRules.lean(), WayRules.ground_support()): {"kind": model | face | tree | deck |
+	# hand | none, "at" [east, north], "normal" [east, north], ...}; kind "none" with branch "no support" for a way that stands free, whose
+	# `climbed` is the kind it would have been. The game reads it only.
+	if place.has("support") and not (place["support"] as Dictionary).is_empty():
+		row["support"] = place["support"]
+	if place.has("climbed"):
+		row["climbed"] = str(place["climbed"])
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = RoomWays.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))

@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "fix/shell-lining-high"
+branch: "fix/way-supports-795"
 ---
 
 # FIX.795 — One record per way up or down decided once in the bake; the game only draws it (holes, arrows, arrival; root cause 2026-12-02)
@@ -229,6 +229,21 @@ passage's ends carry `passage` (the stretch that room's storey opens). The cave 
 Place.passages): the passage's hollow (field.passage_hollow()) and its ground and roof ramped floor to floor (mesh.ramped(),
 out_of_water()); no hole is cut for it; a hidden one stays rock. Tests: tests/test_cave_shell_ways.py SidePassage,
 tests/way_placement_smoke.gd side_passage_checks(). Needs the package bake to show.
+
+Slice step 4 (branch fix/way-supports-795, 2026-12-03; ADR 0228): a climbed way (climb, ladder, rope, rope ladder) names what it stands
+against in its record (`support` {kind, at, normal}), WayRules.lean() run in placed_own() after arrange(): a hand's or an entrance's model,
+or the far room's frame front beside the room (11426: the castle's claimed cells north of it); a face of the room's sides (rock or stone,
+every closed side of a cave shell room); the tree a room up a tree stands in; a deck's side. A way not against its support is moved to it
+(RoomWays.place_against(), back to it); with none it takes a walked kind (stairs where worked, else a slope) and `branch` "no support"
+(`climbed` the kind it was). A column (a linked way down, a well's post) takes its partner's support. Ways over the ground carry theirs
+from the plan (a ladder up a land face, a rope from a deck). Bridges (FEAT.272 S4, RoomWays.deck_mode()): a ladder beside the deck at
+its end on the bank (GroundWays.deck_ladder(): past the deck's edge, its foot on the bank where the land under its line is no higher,
+else a pier), through the deck only for hatch/hole words, a flight on the bank for named stairs; a hand's bare point chooses the end
+and edge (667). THROUGH_DECK, beside_bridge(), off_deck_way() and the game's off_deck readers deleted (facts forbid). Step 3's
+leftover pairs: branch "climb at side" (a ladder against the lower room's shared side, the upper its arrow; a one-sided exit draws its
+own end). The shell's seat keeps a climbed way up against its rock (bake/cave_shell/ways.py lean_back()). Tests:
+tests/test_way_supports.py, tests/way_placement_smoke.gd lean_checks(). Needs the package bake to show; look notes for B2 step 2 in
+<storage>/caves/fix795s4/STATE.md.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 

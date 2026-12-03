@@ -149,6 +149,8 @@ def shell_spots(doc, rooms, hidden):
             a["seat_only"] = not shelled
             a["far"] = end.get("far", "")
             a["seated"] = bool(end.get("keep_spot"))      # a way into a space a hand placed: its ends meet where the rules put them
+            if (end.get("support") or {}).get("normal"):
+                a["support"] = dict(end["support"])       # FIX.795 step 4: what a climbed way leans on (ways.seat_ups() keeps it there)
             out[(k, d)] = a
     return out
 
@@ -184,6 +186,8 @@ def set_shell(doc, seated):
         if d == "up" and at != [float(v) for v in end["at"][:2]]:
             moved[k] = at
         end["at"] = at + list(end["at"][2:])
+        if a.get("support") and end.get("support"):
+            end["support"] = a["support"]
         if not a.get("seat_only") and not a.get("hidden"):
             end["shell_cut"] = True
         else:
@@ -193,6 +197,9 @@ def set_shell(doc, seated):
     for _k, d, end in ends(doc):
         if d == "down" and (end.get("placed_by") == "linked" or end.get("shell_linked")) and end.get("far") in moved:
             end["at"] = list(moved[end["far"]]) + list(end["at"][2:])
+            column = (doc["ends"].get(end["far"]) or {}).get("up") or {}
+            if column.get("support") and end.get("support"):
+                end["support"] = dict(column["support"], column=True)
 
 
 def shell_members(edges_path, map_path=None):

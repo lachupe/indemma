@@ -151,7 +151,7 @@
 	"room_props.PLACED_PATTERN": "\\b(?:to|on|at|along|towards?|in|against|by|near|beside) the (north|south|east|west)(?:ern)?\\b(?![ -]?(?:east|west))|\\bthe (north|south|east|west)ern (?:wall|side|edge|end|part|half|bank|border)\\b|(?<![a-z-])(north|south|east|west) (?:of here|of the room|side of the room)\\b",
 	"room_props.RELATIVE_PATTERN": "\\b(?:outside|before|near|beside|beyond|between|above|below|behind|towards?|to|from|under|past|overlooking|facing|entering|leaving|approaching|around|at|by|of|south|north|east|west|road|path|trail|way|steps|bridge|inside|within|bottom|down)\\s+(?:the |an? |some |old |dark |iron |ruined |a ruined |an old )?(?:[a-z'-]+ ){0,2}$",
 	"room_props.THROUGH_PATTERN": "\\b(?:through|beyond|via) (?:the|an?|this|that|its|their) (?:[a-z'-]+ ){0,2}$",
-	"room_ways.BESIDE_WORDS": "(?i)\\b(?:(?:side|end|foot) of the bridge|(?:beside|alongside) the bridge|cut into the (?:bank|stone|rock|cliff)|(?:north|south|east|west)(?:ern)?\\s+(?:bank|side|shore))\\b",
+	"room_ways.HATCH_WORDS": "(?i)\\b(?:hatch(?:es|way)?|trap ?doors?|holes?)\\b",
 	"room_ways.RUIN_WORDS": "\\b(?:ruins?|ruined)\\b",
 	"room_ways.WORKED_WORDS": "\\b(?:steps?|stairs?|stairways?|staircases?|carved|cut)\\b",
 	"sea_level.INLAND_NAMES": "(?i)\\b(ponds?|pools?|lakes?|meres?|streams?|rivers?|creeks?|brooks?|marsh(es)?|marshy|swamps?|swampy|bogs?|fens?|fountains?|wells?|fords?|rapids|falls|springs?|rivulets?|lagoons?|moats?)\\b",

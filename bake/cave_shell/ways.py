@@ -75,11 +75,61 @@ def seat_ups(f, place, storey):
             if n <= 0.001:
                 break
             at[0], at[1], moved = at[0] + gx / n * SEAT_STEP, at[1] + gy / n * SEAT_STEP, moved + SEAT_STEP
+        lean_back(depth, anchor, at)
         anchor["at"] = (round(at[0], 2), round(at[1], 2))
         for _room, _d, other, _kind in (v for v in place.vertical if v[0] == k and v[1] == "up"):
             under = place.way_spots.get((other, "down"))     # the way down right under it is this way seen from the top: it follows
             if under is not None and under.get("linked"):
                 under["at"] = anchor["at"]
+                if anchor.get("support") and under.get("support"):
+                    under["support"] = dict(anchor["support"], column=True)
+
+
+# FIX.795 step 4: a climbed way stands against its support (the record's `support`, WayRules.lean()): after its seat, its back is slid along
+# the support's normal until the rock stands within LEAN_REACH behind it, its middle kept LEAN_CLEAR deep in the hollow, at most SEAT_MOST.
+LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
+
+
+def lean_back(depth, anchor, at):
+    """`at` (a seated way up's spot, east and north of its room's middle, changed in place) moved along its support's normal so that its back
+    (half its size's depth behind its middle, against the normal) has rock within LEAN_REACH behind it while its middle stays LEAN_CLEAR deep
+    in the hollow; the support's `at` set to the rock found behind it. A way with no support (or none with a normal) is left as it is."""
+    support = anchor.get("support") or {}
+    normal = support.get("normal") or ()
+    if len(normal) != 2 or (normal[0] == 0 and normal[1] == 0):
+        return
+    nx, ny = float(normal[0]), float(normal[1])
+    half = float(anchor["size"][1]) / 2.0
+
+    def rock_behind(x, y):
+        bx, by = x - nx * half, y - ny * half
+        for i in range(int(LEAN_REACH / LEAN_STEP) + 1):
+            if depth(bx - nx * i * LEAN_STEP, by - ny * i * LEAN_STEP) <= 0.0:
+                return (bx - nx * i * LEAN_STEP, by - ny * i * LEAN_STEP)
+        return None
+
+    def back_in_rock(x, y):
+        return depth(x - nx * half, y - ny * half) < -LEAN_STEP
+
+    moved = 0.0
+    # Out of the rock first: its back no more than a step into it, its middle LEAN_CLEAR in the hollow.
+    while (back_in_rock(at[0], at[1]) or depth(at[0], at[1]) < LEAN_CLEAR) and moved < SEAT_MOST:
+        at[0], at[1], moved = at[0] + nx * LEAN_STEP, at[1] + ny * LEAN_STEP, moved + LEAN_STEP
+    # Then back to the rock behind it, never into it, SEAT_MOST at most; where none is found it stays where the seat stood it.
+    seat, back_moved = (at[0], at[1]), 0.0
+    while rock_behind(at[0], at[1]) is None and back_moved < SEAT_MOST:
+        bx, by = at[0] - nx * LEAN_STEP, at[1] - ny * LEAN_STEP
+        if back_in_rock(bx, by) or depth(bx, by) < LEAN_CLEAR:
+            break
+        at[0], at[1], back_moved = bx, by, back_moved + LEAN_STEP
+    found = rock_behind(at[0], at[1])
+    if found is None:
+        at[0], at[1] = seat
+    support = dict(support)
+    if found is not None:
+        support["at"] = [round(found[0], 2), round(found[1], 2)]
+    support["seated"] = found is not None
+    anchor["support"] = support
 
 
 # FIX.779/780 (the Caves session's pictures of FEAT.453, 2026-12-01: a way's opening was a straight-edged box of missing triangles, the
@@ -181,4 +231,5 @@ def lined(f, parts, rects, direction):
 
 def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
-    return {key: {"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only"))} for key, a in place.way_spots.items()}
+    return {key: {"at": a["at"], "hidden": bool(a.get("hidden")), "seat_only": bool(a.get("seat_only")), "support": a.get("support")}
+            for key, a in place.way_spots.items()}

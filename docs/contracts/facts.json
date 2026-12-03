@@ -478,7 +478,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, and the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens)",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side; or a kind that stands free, branch \"no support\"), a bridge's ladder beside its deck",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_ways.gd",
    "record": "data/world/ways.json.gz",
@@ -496,16 +496,23 @@
      ],
      "known": [],
      "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin RoomWays.OPENING_MARGIN)"
+    },
+    {
+     "pattern": "\\bTHROUGH_DECK\\b|\\boff_deck\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 step 4 (a bridge's way down is GroundWays.deck_ladder()'s, in the record: no through-deck kinds, no ladder at the middle of the deck's side)"
     }
    ],
    "guards": [
     "tests/test_way_records_contract.py",
     "tests/way_records_smoke.gd",
     "tests/opening_record_smoke.gd",
-    "tests/test_cave_shell_ways.py"
+    "tests/test_cave_shell_ways.py",
+    "tests/test_way_supports.py"
    ],
    "drawn_check": "tools/vertical_ways_census.py (reads the records)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); steps 4-6 open",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); steps 5-6 open",
    "state": "settled"
   },
   {

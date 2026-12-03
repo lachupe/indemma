@@ -176,8 +176,8 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Ma
 			shown["front_fit"] = LayoutPlacement.spot_fit(Vector2.ZERO, Vector2(maxf(well.x, STAIRWELL_LEAST), maxf(well.y, STAIRWELL_LEAST)) * STAIRWELL_ROOM, 0.0)
 		if not way_leads_in(map, record):
 			return
-		# A ladder off a bridge's deck down to the water under it (WayRules.off_deck_way()) is the bridge room's own way: no stair head or shaft rim stands for the space on the deck (8537 A Creaking Bridge); nor at an outside piece's door (RoomExits.in_piece()).
-		if bool(place.get("off_deck", false)) or RoomExits.in_piece(map, visuals, outside_room(), way):
+		# No stair head or shaft rim at an outside piece's door (RoomExits.in_piece()).
+		if RoomExits.in_piece(map, visuals, outside_room(), way):
 			return
 		# A way down out of water into the rooms under it is the room's own dark mouth on the bed under the surface
 		# (GroundWayBuilder.mouth()): no rim at the water's face on a foot of rock down to the bed (MapLayout.water_down()).

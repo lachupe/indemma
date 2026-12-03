@@ -104,6 +104,11 @@ func synthetic_checks() -> void:
 	# north back to 4732): that side is the way, no piece stands on it.
 	catalogue.index_room(room("90", "HILLS", "An Old Wall on a Hillside", "Grass.", [120, 0, 0], {"down": "91"}))
 	catalogue.index_room(room("91", "FIELD", "A Pass", "Grass.", [120, -1, 0], {"north": "90"}))
+	# FIX.795 step 4: a climb up from open ground with nothing to lean on, to the room over it.
+	var meadow: Dictionary = room("100", "FIELD", "Open Meadow", "Grass all round.", [130, 0, 0], {"up": "101"})
+	(meadow["exits"]["up"]["flags"] as Array).append("CLIMB")
+	catalogue.index_room(meadow)
+	catalogue.index_room(room("101", "FIELD", "Over the Meadow", "Grass.", [130, 0, 1], {"down": "100"}))
 
 	var sided: Dictionary = GroundWays.plan(catalogue.layout, "90", "91")
 	check(not sided.is_empty() and str(sided["piece"]) == "arrow" and str(sided.get("chosen_by", "")) == "side"
@@ -177,7 +182,28 @@ func synthetic_checks() -> void:
 	var bedroom: Dictionary = RoomLayout.resolve(catalogue, overlay, "81", ["down"])["exit:down"]
 	check(study["placed_by"] == "hand" and OverlayIO.same(study["at"], [-3.0, -4.0]) and plan(bedroom).is_equal_approx(plan(study)),
 		"A way up placed by hand stays there, and the room above follows it: %s %s" % [study["at"], bedroom["at"]])
+	lean_checks(catalogue, overlay)
 	side_passage_checks()
+
+## FIX.795 step 4 (ADR 0228): a climbed way stands against something its record names, or takes a kind that stands free. The cellar's
+## ladder stands against a wall of the cellar (its back within WayRules.SUPPORT_REACH of the face, facing away from it); a climb up from
+## open ground with no face, model, tree or deck in its room is a walked kind, branch "no support".
+func lean_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var cellar: Dictionary = RoomLayout.resolve(catalogue, overlay, "20", ["up"])["exit:up"]
+	var support: Dictionary = cellar.get("support", {})
+	check(str(cellar["way"]) in WayRules.CLIMBS and str(support.get("kind", "")) == "face",
+		"The cellar's ladder names the wall it stands against: %s" % [support])
+	if support.has("side"):
+		var side: int = Grid.SIDES.find(str(support["side"]))
+		var back: Vector3 = RoomWays.in_room("up", cellar, Vector3(0.0, 0.0, RoomWays.size_of(cellar).y / 2.0))
+		var spot := Vector2(float(support["at"][0]), float(support["at"][1]))
+		check(Vector2(back.x, -back.z).distance_to(spot) <= WayRules.SUPPORT_REACH + 0.01 and side >= 0
+			and is_zero_approx(wrapf(float(cellar["facing"]) - RoomWays.facing_to("up", side), -180.0, 180.0)),
+			"and its back is against it, facing away from it: back %s, the wall at %s" % [back, spot])
+	var meadow: Dictionary = RoomLayout.resolve(catalogue, overlay, "100", ["up"])["exit:up"]
+	check(not str(meadow["way"]) in WayRules.CLIMBS and str(meadow.get("branch", "")) == "no support"
+		and str((meadow.get("support", {}) as Dictionary).get("kind", "")) == "none" and str(meadow.get("climbed", "")) != "",
+		"A climb with nothing in its room to lean on stands free, a walked kind: %s %s (%s)" % [meadow["way"], meadow.get("branch", ""), meadow.get("climbed", "")])
 
 ## FIX.795 step 3: two rooms of a cave shell side by side on two storeys take the branch "side passage": the way's foot in the lower
 ## room and its head in the upper, both by the side they share, the line between them crossing it; the far room reached (the head a
