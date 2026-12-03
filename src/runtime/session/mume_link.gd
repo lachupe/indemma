@@ -76,8 +76,8 @@ const MODULES: PackedStringArray = [
 	Protocol.SUBSCRIBE_MMAPPER_ROOM,
 	Protocol.SUBSCRIBE_MMAPPER_CHAR,
 	Protocol.SUBSCRIBE_MMAPPER_XML,
-	# Trading with keepers (docs/current/session-and-protocol.md, "Shops and guilds"): the replies MMapper reads, its operations, and
-	# MUME's viewer; src/runtime/session/trade_state.gd reads them.
+	# Trading with keepers (docs/current/session-and-protocol.md, "Shops and guilds"): the replies MMapper reads and its operations,
+	# which src/runtime/session/trade_state.gd reads; and MUME's viewer, which src/runtime/session/viewed_texts.gd reads.
 	Protocol.SUBSCRIBE_MMAPPER_SHOP,
 	Protocol.SUBSCRIBE_MMAPPER_GUILD,
 	Protocol.SUBSCRIBE_MMAPPER_INN,

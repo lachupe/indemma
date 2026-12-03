@@ -350,7 +350,8 @@ Talking to MUME is MMapper's ([spec §34](../specs/mmapper_frontend_protocol_spe
 request out at a time, none while observing, the link down, or `gate` says no (a pass phrase, a fight). MMapper
 answers with `MMapper.Trade.Operation` (running, done, refused, stopped, failed, cancelled) and the readers'
 packages: `Shop.List`, `Shop.Deal`, `Guild.Teacher`, `Guild.Practised`, `Inn.Offer`, `Char.Skills`,
-`Char.Trophies`, `View.Text` (kept as a Stub). Nothing is asked until `MMapper.Session.State` says `trade`; an
+`Char.Trophies`. MUME's viewer (`View.Text`, spec 34.5) is not TradeState's: ViewedTexts
+(`src/runtime/session/viewed_texts.gd`, FIX.847) writes each viewed text whole into the Transcript under its title. Nothing is asked until `MMapper.Session.State` says `trade`; an
 action refused `unsupported` disables its button. No first answer in 10 s, or 60 s quiet, gives a request up.
 **The window** (`TradeWindow`): the sheet's panel, the keeper's last words, a status line with Cancel; a window never
 sends a MUME command or answers a pager itself.

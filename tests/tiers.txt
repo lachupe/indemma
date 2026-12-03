@@ -297,6 +297,8 @@ relief_scale_smoke fast own
 quick_strip_smoke fast
 # What the transcript leaves out (docs/current/session-and-protocol.md, "Transcript filter and quiet reads"): synthetic, no map.
 transcript_filter_smoke fast
+# MUME's viewer in the Transcript (FIX.847): synthetic, no map.
+viewed_texts_smoke fast
 quiet_read_smoke fast
 important_log_smoke fast
 line_assembly_smoke fast
