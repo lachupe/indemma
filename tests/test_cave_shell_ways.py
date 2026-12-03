@@ -267,3 +267,84 @@ class WaysStandLevel(unittest.TestCase):
         self.assertLess(float(np.ptp(ground)), 0.02)
         self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02)
         self.assertLess(x0, cx + hx - 2.5, "the threshold reaches in past the side to where the hollow opens")
+
+
+class SidePassage(unittest.TestCase):
+    """FIX.795 step 3: two shell rooms side by side on two storeys, their way the branch "side passage" (bake/steps/bake_ways.gd): the
+    shell opens the rock of both storeys along the passage the records give, a ramp from the lower room's floor at its foot to the upper's
+    at its head. Rules on made-up rooms, not the map's numbers."""
+
+    RISE = 4.6
+
+    def pair(self, form="natural", hidden=False):
+        lower = R.Room("2", "Tunnel", "TUNNEL", 9.5, 9.5, 1.0, 1.0, -1, -self.RISE, "", form, False)
+        upper = R.Room("1", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 0.0, "", form, True)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "slope"), ("2", "up", "1", "slope")]
+        # the passage as the rules lay it: foot in the lower room, head in the upper, both by their shared side (x = 168)
+        foot, head = (163.0, 160.0), (171.0, 160.0)
+        rec = lambda k, h0, h1: {"at": [0.0, 0.0], "facing": 90.0, "size": [1.6, 2.0], "way": "slope", "placed_by": "ground",
+                                 "ground": True, "arrow": False, "branch": "side passage",
+                                 "passage": [foot[0] - p.rooms[k].centre[0], foot[1] - p.rooms[k].centre[1], h0,
+                                             head[0] - p.rooms[k].centre[0], head[1] - p.rooms[k].centre[1], h1]}
+        doc = {"schema": 1, "ends": {"2": {"up": rec("2", 0.0, self.RISE)}, "1": {"down": rec("1", -self.RISE, 0.0)}}}
+        self.doc = doc
+        R.spot_ways(p, doc, {("1", "down"), ("2", "up")} if hidden else set())
+        return p, foot, head
+
+    def line(self, foot, head, n=17):
+        t = np.linspace(0.0, 1.0, n)
+        return foot[0] + (head[0] - foot[0]) * t, foot[1] + (head[1] - foot[1]) * t, t
+
+    def test_the_piece_lies_in_no_rock_on_either_storey(self):
+        for form in ("natural", "rough"):
+            p, foot, head = self.pair(form)
+            x, y, _t = self.line(foot, head)
+            for storey in (-1, 0):
+                d = StoreyField(p, storey)(x, y)
+                self.assertLess(float(d.max()), -0.8, (form, storey, "a piece's half width of hollow all along the passage"))
+            whole = R.Place("test", dict(p.rooms))      # without the record the rock stands between the storeys
+            self.assertGreater(float(StoreyField(whole, 0)(x, y).max()), 0.0, form)
+
+    def test_the_ground_ramps_from_floor_to_floor_and_the_roof_keeps_over_it(self):
+        p, foot, head = self.pair()
+        x, y, t = self.line(foot, head)
+        for storey in (-1, 0):
+            f = StoreyField(p, storey)
+            ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+            ramp = -self.RISE + self.RISE * t
+            self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER - ramp).max()), 0.05, storey)     # the far room is reached: its storey climbed
+            _fl, ce = mesh.heights(f, x, y)
+            self.assertGreater(float((ce - ground).min()), 2.5, storey)
+
+    def test_the_rooms_keep_their_own_floors_away_from_the_passage(self):
+        p, _foot, _head = self.pair()
+        for storey, k in ((-1, "2"), (0, "1")):
+            f = StoreyField(p, storey)
+            cx, cy = p.rooms[k].centre
+            fl, _ce = mesh.heights(f, np.array([cx, cx]), np.array([cy + 6.0, cy - 6.0]))
+            self.assertLess(float(np.abs(fl - p.rooms[k].floor).max()), 0.01, storey)
+
+    def test_out_of_a_pool_the_ramp_rises_over_the_bed(self):
+        """A lower room of water: its bed lies under its face, but the ramp, once out of the water, is the passage's ground."""
+        p, foot, head = self.pair()
+        p.rooms["2"].terrain = "WATER" if "WATER" in R.WET_TERRAINS else sorted(R.WET_TERRAINS)[0]
+        self.assertTrue(p.rooms["2"].wet)
+        x, y, t = self.line(foot, head)
+        f = StoreyField(p, -1)
+        ground = mesh.floor_field(f, x, y, f(x, y), mesh.SEED)
+        dry = t > 0.1
+        self.assertLess(float(np.abs(ground[dry] - mesh.FLOOR_OVER - (-self.RISE + self.RISE * t[dry])).max()), 0.05)
+
+    def test_a_hidden_side_passage_leaves_the_rock(self):
+        p, foot, head = self.pair(hidden=True)
+        self.assertEqual(p.passages, [])
+
+    def test_the_shell_reads_the_branch_from_the_records_only(self):
+        """A way over the ground with no branch opens nothing: the shell has no rule of its own for side by side rooms."""
+        p, _foot, _head = self.pair()
+        end = {"at": [0.0, 0.0], "facing": 90.0, "size": [1.6, 2.0], "way": "slope", "placed_by": "ground", "ground": True,
+               "arrow": False, "branch": "ground", "passage": [-5.0, 0.0, 0.0, 3.0, 0.0, 4.6]}
+        doc = {"schema": 1, "ends": {"2": {"up": end}}}
+        R.spot_ways(p, doc, set())
+        self.assertEqual(p.passages, [])

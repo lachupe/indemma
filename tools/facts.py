@@ -338,16 +338,39 @@ def merge_in_tree(root: str = ROOT) -> list[str]:
     def current(path: str) -> str:
         with open(os.path.join(root, path), encoding="utf-8") as handle:
             return handle.read()
+    def bases() -> list[str]:
+        """The index's base (stage 1) first, then each real merge base: with two merge bases git's stage 1 is a virtual
+        base that can hold conflict markers (FIX.836, the FEAT.463 re-merge of 2026-12-03)."""
+        done = subprocess.run(["git", "-C", root, "merge-base", "--all", "HEAD", "MERGE_HEAD"], capture_output=True, text=True)
+        return [":1"] + (done.stdout.split() if done.returncode == 0 else [])
+
+    def at(ref: str, path: str) -> str:
+        done = subprocess.run(["git", "-C", root, "show", "%s:%s" % (ref, path)], capture_output=True, text=True)
+        return done.stdout if done.returncode == 0 else ""
+
+    def merged(path: str, merge, *extra):
+        """The first base that parses and merges cleanly; the last MergeConflict when none does."""
+        problem = None
+        for base in bases():
+            text = at(base, path)
+            try:
+                return merge(json.loads(text or "{}") if path == REGISTRY else text, *extra)
+            except json.JSONDecodeError as error:
+                problem = MergeConflict("%s: the base %s does not parse (%s)" % (path, base, error))
+            except MergeConflict as error:
+                problem = error
+        raise problem or MergeConflict("%s: no base" % path)
     written = []
     if stage(2, REGISTRY):
-        registry = merge3(*(json.loads(stage(n, REGISTRY) or "{}") for n in (1, 2, 3)))
+        ours, theirs = json.loads(stage(2, REGISTRY) or "{}"), json.loads(stage(3, REGISTRY) or "{}")
+        registry = merged(REGISTRY, lambda base: merge3(base, ours, theirs))
         with open(os.path.join(root, REGISTRY), "w", encoding="utf-8") as handle:
             handle.write(json.dumps(registry, indent=1, ensure_ascii=False) + "\n")
         written.append(REGISTRY)
     else:
         registry = json.loads(current(REGISTRY))
     if stage(2, MAP_PAGE):
-        text = merge_page(stage(1, MAP_PAGE), stage(2, MAP_PAGE), stage(3, MAP_PAGE), registry)
+        text = merged(MAP_PAGE, lambda base: merge_page(base, stage(2, MAP_PAGE), stage(3, MAP_PAGE), registry))
     else:
         text = page_with_table(current(MAP_PAGE), registry)
     with open(os.path.join(root, MAP_PAGE), "w", encoding="utf-8") as handle:

@@ -1,5 +1,5 @@
 {
- "_comment": "The prop-kind registry (FEAT.126 stage 0-1): one row for every kind the stored readings can name -- a prop's kind, `row:<category>.<sub>` for the prop-naming feature rows, `exit:<kind>` for exit kinds -- and for every client kind of rules.json. decision: draw (a builder draws it: props = MapProps, opening, frontage, rug; `kind` or `kinds` names client kinds), alias (`to` a draw row), system (another system owns it: `owner`), crowd (a creature or person: the live mobs), loose (a portable item), skip (not drawn, `why`), reread (a catch-all: stage 4 re-kinds each), none (clearly worth drawing, NO builder yet: to build, with sort and queue; the models list), undecided (the ratchet: tests/test_props_registry.py). Nothing reads this file at run time yet. Generated once from readings_props.classify() and decided by hand; edit by hand now. words_fill (client kinds only): in a read room the word rules may still place this kind when the reading does not name it. FEAT.126 Q1 was answered: reading only plus features, so false for every kind. flag_sets: the furniture set tools/props_bake.py adds (origin flag) for a game flag of MMapper's (mob:FLAG, load:FLAG).",
+ "_comment": "The prop-kind registry (FEAT.126 stage 0-1): one row for every kind the stored readings can name -- a prop's kind, `row:<category>.<sub>` for the prop-naming feature rows, `exit:<kind>` for exit kinds -- and for every client kind of rules.json. decision: draw (a builder draws it: props = MapProps, opening, frontage, rug; `kind` or `kinds` names client kinds), alias (`to` a draw row), system (another system owns it: `owner`), crowd (a creature or person: the live mobs), loose (a portable item), skip (not drawn, `why`), reread (a catch-all: stage 4 re-kinds each), none (clearly worth drawing, NO builder yet: to build, with sort and queue; the models list), undecided (the ratchet: tests/test_props_registry.py). Nothing reads this file at run time yet. Generated once from readings_props.classify() and decided by hand; edit by hand now. top (a draw row): a thing the words put on it stands on its top (`on`, tools/props_bake.py stand_on(), FIX.786). words_fill (client kinds only): in a read room the word rules may still place this kind when the reading does not name it. FEAT.126 Q1 was answered: reading only plus features, so false for every kind. flag_sets: the furniture set tools/props_bake.py adds (origin flag) for a game flag of MMapper's (mob:FLAG, load:FLAG).",
  "kinds": {
   "acorns": {
    "decision": "loose",
@@ -17,6 +17,7 @@
    "decision": "draw",
    "kind": "altar",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "animal": {
@@ -43,12 +44,14 @@
    "decision": "draw",
    "kind": "anvil",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "apothecary_shelf": {
    "decision": "draw",
    "kind": "apothecary_shelf",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "apple_tree": {
@@ -162,6 +165,7 @@
    "decision": "draw",
    "kind": "barrel",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "barrels": {
@@ -307,6 +311,7 @@
    "decision": "draw",
    "kind": "bench",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "benches": {
@@ -706,6 +711,7 @@
    "decision": "draw",
    "kind": "cart",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "cart_tracks": {
@@ -796,6 +802,7 @@
    "decision": "draw",
    "kind": "chest",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "chests": {
@@ -1010,6 +1017,7 @@
    "decision": "draw",
    "kind": "counter",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "cow": {
@@ -1040,6 +1048,7 @@
    "decision": "draw",
    "kind": "crate",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "crates": {
@@ -2737,6 +2746,7 @@
    "decision": "draw",
    "kind": "mine_cart",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "mine_track": {
@@ -4107,6 +4117,7 @@
    "decision": "draw",
    "kind": "shelf",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "shelter": {
@@ -4379,6 +4390,7 @@
    "decision": "draw",
    "kind": "stall",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "stall_counter": {
@@ -4546,6 +4558,7 @@
    "decision": "draw",
    "kind": "table",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "tables": {
@@ -4866,6 +4879,7 @@
    "decision": "draw",
    "kind": "wagon",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "wall": {
@@ -5083,6 +5097,7 @@
    "decision": "draw",
    "kind": "workbench",
    "builder": "props",
+   "top": true,
    "words_fill": false
   },
   "worm": {

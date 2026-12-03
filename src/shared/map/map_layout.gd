@@ -108,10 +108,9 @@ var story: HeightStory = null
 ## ones: the bake's planner (bake/steps/ledge_input.gd through BakeLoad.load()) alone; LayoutPipeline.Options.plan_ledges sets it.
 var plan_ledges: bool = false
 ## The placement answers found.json keeps (R.4 landing 6, FoundLayer.stored_placements()), set by LayoutPipeline
-## before apply_spaces() where they hold for the map and every statement of the layers: {"fits": {space id: placed},
-## "seats": {space id: placed}}, bound to map ids. LayoutPlacement.place() takes a space's fit from it rather than
-## searching the free cells round its front room, and Storeys.prepare_vertical() the two way spots of a space entered up or
-## down rather than asking RoomLayout; {} (the default) has them worked out.
+## before apply_spaces() where they hold for the map and every statement of the layers: {"fits": {space id: placed}},
+## bound to map ids. LayoutPlacement.place() takes a space's fit from it rather than searching the free cells round its
+## front room; {} (the default) has them worked out. A way's spots are not among them (Storeys.resolve_vertical()).
 var found_placed: Dictionary = {}
 ## The answers of this layout's own fit searches (LayoutPlacement.place()), by space id: {"fit": [left, right, deep,
 ## free] or [], "scale"}, searched or taken from found_placed alike. What found.json's `placed` stores

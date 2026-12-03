@@ -585,8 +585,9 @@ func _doors(args: PackedStringArray) -> String:
 
 func open_doors(node: Node, open: bool = true) -> void:
 	if node is MapRoomView:
+		WayObject.hold_open(node as MapRoomView, open)
 		for direction: String in Grid.SIDES + ["up", "down"]:
-			RoomDoors.set_door_open(node as MapRoomView, direction, open, false)
+			WayLid.set_door_open(node as MapRoomView, direction, open, false)
 	for child: Node in node.get_children():
 		open_doors(child, open)
 

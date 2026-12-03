@@ -216,7 +216,10 @@ func go_back() -> void:
 static func start_in(path: String, arguments: PackedStringArray, folder: String) -> int:
 	if OS.has_feature("windows"):
 		return OS.create_process(path, arguments)
-	var through := PackedStringArray(["-c", "cd \"$0\" && exec \"$@\"", folder, path])
+	# FIX.826: the game started from here writes no core dump, so a crash closes its window at once (the log keeps the
+	# backtrace); INDEMMA_CORE_DUMPS=1 keeps the system's setting.
+	var dumps: String = "" if OS.get_environment("INDEMMA_CORE_DUMPS") == "1" else "ulimit -c 0 2>/dev/null; "
+	var through := PackedStringArray(["-c", dumps + "cd \"$0\" && exec \"$@\"", folder, path])
 	through.append_array(arguments)
 	return OS.create_process("/bin/sh", through)
 

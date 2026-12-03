@@ -499,6 +499,25 @@ class NeverDropped(unittest.TestCase):
             self.assertGreater(row["width"], 0.0)
             self.assertTrue(hf.drawn(row), "the game stands it: %s" % row)
 
+    def test_a_moved_model_never_stands_inside_a_face_beyond_its_line(self):
+        # FIX.797, 7816 E: no seat anywhere, the land beyond the line a face (80 to 90 over a floor of 77): the cabin stood its front on the
+        # line, its body in the rock. Moved, it stands inside its room before the face, on land no more than FACE_KEEP over its floor
+        everything = lambda ex, ny: np.ones_like(ex, bool)
+        for start in (0.0, -2.0):          # the face from the line, and from two units inside the room
+            face = lambda ex, ny, start=start: np.where((ex - 5.5) * 16.0 > start, 25.0, 15.0)
+            land, _new, row, _laid, out, along = lay("e", land_at=face, held_at=everything, piece="hut")
+            self.assertTrue(row.get("moved"), row)
+            self.assertTrue(row.get("inside"), row)
+            box = (out >= -row["depth"] - row["back"]) & (out <= -row["back"]) & (np.abs(along - row.get("along", 0.0)) <= row["width"] / 2.0)
+            self.assertLessEqual(float(land[box].max()), 15.0 + bf.FACE_KEEP, row)
+            self.assertTrue(hf.drawn(row), row)
+
+    def test_a_moved_model_on_open_land_keeps_its_doorway(self):
+        everything = lambda ex, ny: np.ones_like(ex, bool)
+        _l, _n, row, _laid, _o, _a = lay("e", held_at=everything, piece="hut")
+        self.assertTrue(row.get("moved"))
+        self.assertNotIn("inside", row)
+
     def test_only_a_hands_drop_stands_no_model_and_it_is_no_fault(self):
         rows = {"1:north": {"piece": "house", "width": 8.0, "depth": 6.0, "no_ground": "dropped by hand: x", "dropped": "x"},
                 "2:south": {"piece": "house", "width": 8.0, "depth": 6.0, "no_ground": "no spot"}}

@@ -205,7 +205,7 @@ func doors_of(id: String) -> Dictionary:
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
-	var middle: Vector3 = RoomDoors.door_middle(view, side) if view != null else Vector3.INF
+	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
 	if middle != Vector3.INF:
 		door = middle
 	var normal: Vector3 = RectIndex.side_normal(side)

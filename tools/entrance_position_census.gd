@@ -16,7 +16,7 @@ extends SceneTree
 #   wrong_side the piece turned more than TURNED from the way into the room
 #   set_back  a seated cave mouth in the rock face the bake raised behind the side, its pocket laid from the line (up to SET_BACK past it)
 #   against_side a miniature standing inside the room, its back on the way's side line and its door toward the room
-#   undrawn   no piece is drawn at all (a seated mouth the land could not hold, a hand's none is not counted)
+#   undrawn   no piece is drawn at all: exactly the bake's `none` rows (fact wayin.drawn's drawn check: `undrawn_not_none`, `none_drawn`)
 # Each row keeps what placed it (`by`, `footprint_by`, `inside`, the bake's `stood`, the game's `inset`, `sized`, `hand_at`), so a
 # bucket is traced to its code. Headless; writes --out.
 #
@@ -104,6 +104,8 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				"name": str(catalogue.rooms[room].get("name", "")), "by": str(portal.get("by", "")), "piece": piece, "mouth": str(edge.get("mouth", "")),
 				"footprint_by": str(record.get("footprint_by", "")) if bool(portal["front"]) else "", "inside": bool(record.get("inside", false)) if bool(portal["front"]) else bool(portal.get("inside", false)),
 				"sized": portal.has("sized"), "hand_at": portal.has("hand_at"), "frame": str(layout.frame_of(room))}
+			row["drawn"] = str(CaveMouth.drawn_of(catalogue, record, portal).get("drawn", ""))   # the bake's word (fact wayin.drawn)
+			row["elsewhere"] = drawn_elsewhere(str(row["drawn"]), "%s:%s" % [room, dir])
 			if shown == null or shown.pieces.is_empty():
 				row["bucket"] = "undrawn"
 			else:
@@ -129,11 +131,26 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 	var counts: Dictionary = {"ways": rows.size(), "skipped": skipped, "by": {}}
 	for name: String in BUCKETS:
 		counts[name] = 0
+	# the drawn check of fact wayin.drawn: the ways that draw nothing are exactly the bake's `none` rows (a way the bake gave another word
+	# that drew nothing, or a `none` that drew something, is listed; a way another draws, drawn_elsewhere(), is neither)
+	counts["undrawn_not_none"] = []
+	counts["none_drawn"] = []
 	for row: Dictionary in rows:
 		counts[row["bucket"]] += 1
+		if row.has("drawn") and not bool(row.get("elsewhere", false)) and (row["bucket"] == "undrawn") != (str(row["drawn"]) == "none"):
+			(counts["undrawn_not_none" if row["bucket"] == "undrawn" else "none_drawn"] as Array).append("%s %s" % [row["key"], row["drawn"]])
 		var key: String = "%s/%s" % [row["kind"], row["bucket"]]
 		counts["by"][key] = int((counts["by"] as Dictionary).get(key, 0)) + 1
 	return {"rows": rows, "counts": counts}
+
+## Whether the way "room:side" `key` whose bake's word is `word` is drawn by another than its own icon: the waterfall's opening
+## (`fall_opening`: Waterfalls), or one house's model standing at its other front (`front` with the building row's `with`, ADR 0163).
+static func drawn_elsewhere(word: String, key: String) -> bool:
+	if word == "fall_opening":
+		return true
+	var seats: Variant = JsonFile.cached(BakeFolder.named(CaveMouth.SEATS))
+	var row: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get(key) if seats is Dictionary else null
+	return word == "front" and row is Dictionary and (row as Dictionary).has("with")
 
 ## The bucket of a measured row (off, aside, half, facing_error).
 static func bucket_of(row: Dictionary) -> String:

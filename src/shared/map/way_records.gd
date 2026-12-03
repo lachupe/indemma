@@ -74,6 +74,10 @@ static func of(catalogue: Object) -> WayRecords:
 static func sides(catalogue: Object) -> Dictionary:
 	return of(catalogue).side_rows
 
+## The side ways room `id` is a face of: [[edge key, face ("a" | "b")], ...], from an index built once over the rows.
+static func sides_of(catalogue: Object, id: String) -> Array:
+	return of(catalogue).faces_of(id)
+
 ## Drops the records kept on `catalogue` (a bake step that wrote them anew).
 static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(&"way_records"):
@@ -110,9 +114,30 @@ var rooms: Dictionary = {}
 ## edge key -> the way through a side's row ("sides" section, FIX.794: WaySides, bake/steps/bake_ways.gd)
 var side_rows: Dictionary = {}
 var _anchors: Dictionary = {}
+## room id -> [[edge key, face], ...] over side_rows, built at the first faces_of().
+var _faces: Dictionary = {}
+var _faces_built: bool = false
 var _lock := Mutex.new()
 
 ## The anchor of one end (shared: duplicate it to change it), {} for none.
+## The side ways room `id` is a face of (sides_of()).
+func faces_of(id: String) -> Array:
+	_lock.lock()
+	if not _faces_built:
+		for key: String in side_rows:
+			var faces: Variant = (side_rows[key] as Dictionary).get("faces", {})
+			if not faces is Dictionary:
+				continue
+			for f: String in faces:
+				var room: String = str((faces[f] as Dictionary).get("room", ""))
+				if not _faces.has(room):
+					_faces[room] = []
+				(_faces[room] as Array).append([key, f])
+		_faces_built = true
+	var out: Array = _faces.get(id, [])
+	_lock.unlock()
+	return out
+
 func anchor_of(id: String, direction: String) -> Dictionary:
 	var key: String = id + ":" + direction
 	_lock.lock()
@@ -166,6 +191,13 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 			row[flag] = true
 	if place.has("plate_fit"):
 		row["plate_fit"] = str(place["plate_fit"])
+	# The rule that placed it (RoomWays.PLACED_BY), or the branch its pair took (FIX.795 step 3: "side passage", a ramp through the rock
+	# between two storeys of a cave shell: its foot and head, `passage`, are what the shell opens; `landing`, the upper end drawing it too).
+	row["branch"] = str(place.get("branch", place.get("placed_by", "")))
+	if place.has("passage"):
+		row["passage"] = place["passage"]
+	if bool(place.get("landing", false)):
+		row["landing"] = true
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = RoomWays.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))

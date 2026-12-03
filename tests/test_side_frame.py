@@ -43,7 +43,7 @@ class NoBareFrame(unittest.TestCase):
 
     def test_every_type_the_bake_gives_a_way_is_a_rule_or_lays_nothing(self):
         # a way kind's entrance type that no branch of frame_pieces names lays no guessed posts: only the types with a frame rule do
-        for kind, (etype, _width, _leaf) in sp.sc.ENTRANCES.items():
+        for kind, (etype, _state) in sp.sc.ENTRANCES.items():
             for family, found in families(etype):
                 for piece in found:
                     self.assertIn(etype, ("doorway", "gate", "gateway", "portcullis", "breach", "postern", "gap", "stile", "cleft", "ford",
@@ -158,15 +158,13 @@ class Look(unittest.TestCase):
             self.assertEqual((got["frame"], got["leaf"]), ("posts", "field_gate"), family)
             self.assertEqual(len([p for p in laid(family, "gap", "closed", self.KINDS[family], hung="plank") if p.role == "frame"]), 2, family)
 
-    def test_a_secret_lays_no_frame_and_shows_a_natural_leaf_when_found(self):
+    def test_a_secret_lays_no_frame_of_its_own(self):
+        # FIX.793 S3: no course runs whole over a secret; the game's WayObject draws its cover and, once found, its leaf (the side row's)
         for family in fr.FIELD_GATE + fr.BUILT_WALLS + ("rock",):
             for etype in ("gap", "gate", "doorway", "secret"):
                 got = look(family, etype, "secret", secret=True)
                 self.assertEqual((got["frame"], got["leaf_size"]), ("none", []), (family, etype))
-                self.assertIn(got["found_leaf"], ("branches", "boulder", "rock", "stonedoor"))
-                self.assertTrue(got["found_material"])
-                self.assertEqual(laid(family, etype, "secret"), [])
-            self.assertIn(look(family, "doorway", "secret", secret=True, door=False)["found_leaf"], ("branches", "boulder", "rock", "stonedoor"))
+            self.assertNotIn("found_leaf", look(family, "doorway", "secret", secret=True, door=False), "no door, no found leaf of the bake's")
 
     def test_a_portal_has_no_frame(self):
         for family in ("hedge", "fence", "wood", "wall", "ruin", "front", "rock", "water", ""):
@@ -183,7 +181,7 @@ class Look(unittest.TestCase):
 
     def test_every_hung_leaf_fits_its_gap_and_its_frame(self):
         flank = {"kind": "town_wall", "units": 2.5}
-        for etype in {t for t, _w, _s in sp.sc.ENTRANCES.values()}:
+        for etype in {t for t, _s in sp.sc.ENTRANCES.values()}:
             for family in ("hedge", "fence", "wood", "wall", "ruin", "front", "rock", "water", "bank", ""):
                 for kind in ("", fr.PALISADE):
                     for state in ("closed", "locked", "none"):

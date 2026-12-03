@@ -160,11 +160,9 @@ def mouths_of(edges, values=RAISING):
             continue
         seen.add((room, letter))
         hand = p.get("hand_front") or {}       # a hand's site set into its room (`inside`): lay()'s last seat, MAPEDIT.606
-        door = e.get("door") if isinstance(e.get("door"), dict) else {}
         out.append(dict({"key": e.get("key", ""), "room": room, "side": letter, "value": value, "ground": mouth_water.own_class(e, face)},
                         **({"hand": hand} if hand.get("inside") else {}),
-                        **({"along": float(hand["along"])} if "along" in hand else {}),     # where a hand stood it on the side (FIX.555)
-                        **({"door": {k: str(door.get(k) or "") for k in ("material", "leaf")}} if door else {})))
+                        **({"along": float(hand["along"])} if "along" in hand else {})))     # where a hand stood it on the side (FIX.555)
     return out
 
 
@@ -1233,9 +1231,6 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None):
     sites = world.load("sites.json") if world.exists("sites.json") else None
     crawl = crawl_ways(sites)
     looks = mouth_frames.mouth_looks(sites)
-    for m in mouths:          # the way's own door look (the edge's `door`) beside the reading: the leaf piece where the reading names none
-        if m.get("door"):
-            looks[m["key"]] = dict(looks.get(m["key"], {}), door_look=m["door"])
     falls = mouth_water.falls_sides()
     for m in mouths:
         m["crawl"], m["falls"], m["look"] = m["key"] in crawl, falls.get(str(m["room"])) == m["side"], looks.get(m["key"], {})
@@ -1281,6 +1276,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None):
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))         # the pocket wins over a canyon's wall inside its footprint
     building_fronts.apply(world, edges, rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say)  # the ways into buildings
+    from bake import mouth_choice
+    mouth_choice.write_drawn(world, edges, falls, say=say)      # what every way into a place draws: one word a way (fact wayin.drawn)
     framed = world.load(SEATS)
     say("mouth land: frames: %d models picked, frame: none fits %d" % (len(framed.get("frames", {})), len(framed.get("frame_none_fits", []))))
     laid_check(world, fine, plates, box, mouths)

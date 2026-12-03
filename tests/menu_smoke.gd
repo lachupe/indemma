@@ -27,6 +27,8 @@ const PLAYER_TREE: PackedStringArray = [
 	"Game › Examine automatically › Examine items and objects automatically",
 	# FEAT.281: the data collection program, in place of Settings › Data and logs › Share map requests.
 	"Game › Data collection program…",
+	# FEAT.463: the guide's page on map requests, beside the program.
+	"Game › How map requests work…",
 	"Game › Log off…",
 	"Game › Exit client",
 	# The tab openers: Game › Settings… opens the last tab, these their own.
@@ -132,6 +134,8 @@ const PLAYER_TREE: PackedStringArray = [
 	"HUD › MMapper link",
 	"HUD › Characters…",
 	"HUD › Profile…",
+	# FEAT.463: the report flag left of the grid icon.
+	"HUD › Report a map problem…",
 ]
 
 ## The developer's, under it.
@@ -472,7 +476,8 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
-	check(texts == wanted and texts.size() == 6, "it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), Data collection program… (FEAT.281), Log off… and Exit client: %s" % [texts])
+	check(texts == wanted and texts.size() == 7, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), "
+		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Log off… and Exit client: %s") % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)
@@ -598,6 +603,18 @@ func control_checks(registry: MenuRegistry) -> void:
 	bars.position = hud.frame.hp.get_rect().get_center()
 	check(not runs(registry, &"game.profile", func() -> void: hud.frame.gui_input.emit(bars)), "a click on the bars does not")
 	check(runs(registry, &"map.find", func() -> void: hud.menu.search_button.pressed.emit()), "the magnifier is Find a room…")
+	# FEAT.463: the report flag is Report a map problem…, with its tooltip; Game › How map requests work… opens the guide's page.
+	check(runs(registry, &"project.report", func() -> void: hud.menu.report_button.pressed.emit()), "the report flag is Report a map problem…")
+	check(hud.menu.report_button.tooltip_text.contains("#createticket"), "and its tooltip names #createticket: %s" % hud.menu.report_button.tooltip_text)
+	app.commands.prompt.cancel()
+	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
+	check(page_entry != null and page_entry.path == "Game" and page_entry.label == MapRequestsPage.MENU_WORDS, "How map requests work… is in the Game menu")
+	registry.run(&"help.map_requests")
+	var page: MapRequestsPage = app.main_menu.map_requests if app.main_menu != null else null
+	check(page != null and page.is_inside_tree() and page.dialog_text.contains("#createticket") and page.dialog_text.contains("Data collection program")
+		and page.dialog_text.contains("outbox") and page.dialog_text.contains("picture"), "and opens the map requests page, which explains them")
+	if page != null:
+		page.hide()
 	# The room grid (FEAT: icon over the minimap): the icon, the Settings > Interface item and the room_grid action are
 	# one toggle on one state, in the player's menu with the Developer switch off, and the icon shows the tick.
 	check(registry.find(&"view.grid") != null and registry.find(&"developer.grid") == null and not registry.developer,
@@ -648,6 +665,17 @@ func control_checks(registry: MenuRegistry) -> void:
 		"exact names first, then those that begin with the words, then those that hold them")
 	prompt.cancel_button.pressed.emit()
 	check(not prompt.visible and not prompt.searching, "and Cancel, as Escape, closes it")
+	# FIX.828: a prompt opened after a window stands over it, on the windows' own layer, and Escape closes it first.
+	registry.run(&"game.settings")
+	await settle(1)
+	prompt.ask("tell", "tell $0")
+	await settle(1)
+	var layer: CanvasLayer = app.hud.popup_layer
+	check(prompt.get_parent() == layer and prompt.get_index() == layer.get_child_count() - 1,
+		"a prompt opened after a window is last on the windows' layer (over it)")
+	check(DialogStack.top(app.get_tree()) == prompt, "and it is the newest dialog: Close dialog closes it first")
+	prompt.cancel()
+	app.main_menu.settings.close()
 
 ## Whether doing `trigger` runs entry `id`'s action once (the action swapped for a count meanwhile).
 func runs(registry: MenuRegistry, id: StringName, trigger: Callable) -> bool:
