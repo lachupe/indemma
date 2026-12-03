@@ -8,7 +8,11 @@ extends "res://tests/test_support.gd"
 # - a complex room wears the complex's masonry; a cut one (unfinished words, or a stated `hewn`) the people's cut rock;
 # - a proven cave of a people who cut their stone is hewn (the user, 2026-12-02: "in BM likely hewn"), unless a hand states it
 #   natural ("Manual overrides may correct that"); a cave of anyone else is the natural rock;
-# - hewn rock is drawn in a kit made for cut rock where its builders have one (worked), else as the natural rock cut.
+# - hewn rock is drawn in a kit made for cut rock where its builders have one (worked), else as the natural rock cut;
+# - FIX.816: in a tunnel or a cavern of no complex and no region that states a masonry, readings' worked walls of hewn rock, or a people's
+#   only with dug words, are cut rock (cut_in_rock());
+# - FIX.816: who draws a room, the cave shell (natural, rough, finished) or its builder, is drawer()'s: the shell's rules moved in with their
+#   reasons (tests/test_cave_shell.py held them until then).
 #
 #   ./run.sh --headless --script tests/masonry_rule_smoke.gd
 
@@ -42,5 +46,53 @@ func run() -> void:
 	var orc_cut: Dictionary = of("hewn", "hewn", {"culture": "orcish"})
 	check(orc_cut["hewn"] and orc_cut["masonry"] == "worked" and orc_cut["cut_kit"] == "orcish_hewn" and orc_cut["stated"] == "hewn",
 		"Hewn rock of a people with a cut kit is that kit, family worked (%s)" % orc_cut)
+	check_cut_in_rock()
+	check_drawer()
 	print("Masonry rule smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func drawn(kit: String, terrain: String, name: String, sky: String = "underground", hewn: bool = false, family: String = "worked",
+		description: String = "") -> String:
+	var got: Dictionary = MasonryRule.drawer({"hewn": hewn}, terrain, name, description, sky == "underground", kit, family)
+	return "built" if str(got["drawer"]) == MasonryRule.BUILDER else str(got["finish"])
+
+## FIX.816: who draws a room, case for case as the shell's own rule (bake/cave_shell/rooms.py owner_of()) drew it before.
+func check_drawer() -> void:
+	check(drawn("", "INDOORS", "Prancing Pony Inn") == "built", "A kitless indoor room is not rock by itself (the Prancing Pony)")
+	check(drawn("", "INDOORS", "A Damp and Murky Tunnel") == "natural", "A kitless indoor room is rock where its name says cave")
+	check(drawn("", "CAVERN", "Kitchen") == "natural", "MUME's own word for the place wins: a kitless cavern is rock")
+	check(drawn("", "TUNNEL", "A Crudely Carved Passage") == "rough", "Dug by hands: rough")
+	check(drawn("", "TUNNEL", "Durin's Way") == "finished", "A people's named road through the rock: finished")
+	check(drawn("orcish_hewn", "TUNNEL", "Low Roofed Tunnel") == "rough", "An orc kit is a cave (the user, 2026-11-25)")
+	check(drawn("dwarven_cut", "CAVERN", "Hall", "underground", true, "natural") == "finished", "The dwarves' cut rock: finished")
+	check(drawn("dwarven", "CAVERN", "Stone Hall") == "built", "Masonry keeps its kit")
+	check(drawn("mannish", "CAVERN", "A Secret Cave") == "natural", "Name wins: rock (the user, 2026-11-26, 116341)")
+	check(drawn("dwarven", "TUNNEL", "Cave Entrance") == "natural", "A cave by its name, whatever its kit")
+	check(drawn("dwarven", "CAVERN", "Hall of Pillars") == "built", "A hall by its name keeps its builders' walls")
+	check(drawn("mannish", "INDOORS", "A Cave") == "built", "Only a cave-type room goes by its name over a kit")
+	for terrain: String in Vocab.terrain("water_and_under"):
+		check(drawn("", terrain, "Underground Lake") == "natural", "Water under the rock is the cave's: " + terrain)
+	check(drawn("", "SHALLOW", "A Watery Cave", "open") == "natural", "Water whose name says cave is the cave's under any sky")
+	check(drawn("", "SHALLOW", "Misty Swamp", "open") == "built", "Water under the sky keeps its look")
+	var lake: String = "From the south, a thin stream flows in to create a small underground lake. A landing of dark wood with hand-worked walls."
+	check(drawn("mannish", "CAVERN", "Landing", "underground", false, "worked", lake) == "rough", "The cave's own lake, hand-worked: rough (FIX.655)")
+	check(drawn("mannish", "CAVERN", "Landing", "underground", false, "worked", "A small underground lake.") == "natural", "The cave's own lake: rock")
+	check(drawn("dwarven", "CAVERN", "Hall", "underground", false, "worked", "An underground stream runs by the hall.") == "built",
+		"Running water through a hall: its builders' walls")
+	check(drawn("mannish", "INDOORS", "Cellar", "underground", false, "worked", "A small underground lake.") == "built", "Only a cave-type room")
+	check(drawn("mannish", "CITY", "Stone Passage", "open") == "built", "Under the sky: no cave")
+
+## FIX.816: rock cut by hand in a tunnel or a cavern (cut_in_rock(); decided by Fable, 2026-12-03, call B).
+func check_cut_in_rock() -> void:
+	var hewn_walls: Dictionary = {"walls": "hewn_rock", "family": "worked", "how": {"walls": "stated"}}
+	check(MasonryRule.cut_in_rock("worked", hewn_walls, "hard and grey in colour") == "hewn", "Walls of hewn rock in the rock are cut rock")
+	check(MasonryRule.cut_in_rock("worked", {"culture": "dwarven"}, "the dwarves extracted the iron ore; the mine is abandoned") == "hewn",
+		"A people's tunnel whose words say dug is cut rock (Old Mine 120070)")
+	check(MasonryRule.cut_in_rock("worked", {"culture": "dwarven"}, "two rows of carved pillars") == "worked",
+		"Carving alone keeps a people's walls (Moria's halls: the user's open question)")
+	check(MasonryRule.cut_in_rock("worked", {"walls": "marble", "family": "worked"}, "mined long ago") == "worked", "Walls said laid stay worked")
+	var place: Dictionary = MasonryRule.of("", "", hewn_walls, hewn_walls, hewn_walls, "", true, {}, "", "", "", false)
+	check(not place["hewn"] and place["masonry"] == "worked", "Not in the rock (or a place states its walls): the readings' worked stands")
+	var rock: Dictionary = MasonryRule.of("", "", hewn_walls, hewn_walls, hewn_walls, "", true, {}, "", "", "", true)
+	check(rock["hewn"], "In the rock: cut (%s)" % rock)
+

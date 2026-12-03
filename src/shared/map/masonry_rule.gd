@@ -88,9 +88,13 @@ static func cuts_caves(complex: String, room_stated: String) -> bool:
 # kit, its look). Until FIX.816 the shell decided this itself from word rules of its own (bake/cave_shell/rooms.py owner_of()) and a share of
 # its place's rooms (CAVE_PLACE_SHARE, gone: the user, 2026-12-02, "There should be no such strange limits"); the rules live here now,
 # each with its reason, and the shell reads the answer (bake/masonry.py).
-const CAVE_TERRAINS: Array[String] = ["TUNNEL", "CAVERN", "INDOORS"]
-## A room of water of any depth or speed: the shell lays a bed under its face where it is the cave's.
-const WET_TERRAINS: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
+## The terrains under the rock (data/vocab/terrain_kinds.json `enclosed` less the water: a tunnel, a cavern, an indoor room) and a room of
+## water of any depth or speed (`water_and_under`: the shell lays a bed under its face where it is the cave's).
+static func wet(terrain: String) -> bool:
+	return terrain in Vocab.terrain("water_and_under")
+
+static func cave_terrain(terrain: String) -> bool:
+	return terrain in Vocab.terrain("enclosed") and not wet(terrain)
 const INDOOR_CAVE: String = "\\b(caves?|caverns?|grotto|grot|tunnels?|burrows?|den|lair|hole|pits?|mines?|hollow|chasm|crevice|fissure|cleft|warrens?|delvings?|passages?|excavations?|shafts?|crawlway)\\b"
 ## A name that says cave: the name wins over a people's kit (the user, 2026-11-26, at 116341 A Secret Cave in Men's walls: "Name wins: rock").
 const CAVE_NAME: String = "\\b(caves?|caverns?|grottos?|grottoes)\\b"
@@ -116,12 +120,12 @@ static func drawer(answer: Dictionary, terrain: String, name: String, descriptio
 	var built: Dictionary = {"drawer": BUILDER, "finish": ""}
 	# A room of water is the cave's where it lies under the rock or its name says cave: an underground lake, stream or rapids (12546, 9447,
 	# FIX.626) is a bed in the hollow; a swamp, a harbour or a channel between a dungeon's built walls under the sky keeps its look.
-	if terrain in WET_TERRAINS:
+	if wet(terrain):
 		if not under_rock and not _has(INDOOR_CAVE, name):
 			return built
 	# Only rooms under the rock; an indoor room with no kit is a cave only where its name says so (the Prancing Pony, a hobbit's kitchen
 	# are not rock).
-	elif not terrain in CAVE_TERRAINS or (terrain == "INDOORS" and kit.is_empty() and not _has(INDOOR_CAVE, name)):
+	elif not cave_terrain(terrain) or (terrain == "INDOORS" and kit.is_empty() and not _has(INDOOR_CAVE, name)):
 		return built
 	var finish: String = ""
 	if kit.is_empty():

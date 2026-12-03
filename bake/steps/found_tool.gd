@@ -586,7 +586,7 @@ func masonries() -> Dictionary:
 			family = str(resolved.get("masonry", CaveRule.default_family(terrain)))
 		# A kit from its sides only for a room with materials or built terrain of its own (decided by Fable, 2026-12-03, call B 3): a room of
 		# water or rock with no materials (11799 A Dark Underwater Cave) takes no people's indoor kit from the rooms beside it.
-		if resolved.get("materials") == null and (terrain in MasonryRule.WET_TERRAINS or CaveRule.applies_to(terrain)):
+		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.applies_to(terrain)):
 			family = "natural" if family == "worked" else family
 		var kit: String = str(KitFace.room_kit(catalogue, overlay, id, resolved, family)["kit"])
 		var answer: Dictionary = {"masonry": str(resolved.get("masonry", "")), "hewn": bool(resolved.get("hewn", false))}

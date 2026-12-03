@@ -87,3 +87,38 @@ Q3 the user: "Straight, off the grid": straight cut faces that may angle and ste
 4. Registry: room.masonry gets record "data/overlays/found.json facts.masonry", the Python readers, a forbid over bake/cave_shell for
    the deleted names, and a drawn check on cave_shell.bin's form per room against the record. Census (a Sonnet worker) of rooms whose
    drawer or form changes; FIX.811's cave_shell copy closes with it.
+
+### Slice step 2 (2026-12-03, fix/hewn-816-s2)
+
+One owner of who draws a room. MasonryRule.drawer(answer, terrain, name, words, under_rock, kit, family) answers the cave shell (natural, rough,
+finished) or the builder, with the shell's former rules moved in, each with its reason (the wet rooms, the rock terrains from
+data/vocab/terrain_kinds.json, a kitless INDOORS room by its name only, "Name wins: rock", the cave's lake, the named road, dug words, the orc
+kit and cut rock). The found tool records it (bake/steps/found_tool.gd masonries() -> found.json `facts.masonry`, the shell's rooms only; the
+walls' kit and family as most of the room's sides wear them, KitFace.room_kit(); a room of water or rock with no materials takes no kit from its
+sides). The shell reads it (bake/cave_shell/rooms.py frame_rooms() -> bake/masonry.py forms()); deleted from the shell: owner_of(),
+carved_finish(), cave_words_owner(), cave_place(), the share of a place's rooms (the user, 2026-12-02: "no such strange limits"), OWNED_KITS and
+the word lists; kept as its geometry: the pilot's hand finishes, a built room holding a cave room's spot, hold_with_the_hall(), the falls.
+No found.json `facts.masonry` stops the bake (masonry.NoRecord) instead of drawing no room.
+
+At the source (coordinator: option 2; Fable, call B, <storage>/fable-1203-night/PLAN.md "Night decisions"): MasonryRule.cut_in_rock(): in a
+tunnel or a cavern of no complex and no region that states a masonry, readings' worked walls of hewn rock (Dol Guldur 115702, the Troll Caves
+118869) or a people's tunnel whose words say dug (data/vocab/room_words.json masonry_rule.DUG_WORDS; Old Mine 120070) are cut rock. A place
+that states its walls keeps them (a rule, not a Moria exception); Moria keeps the dwarven kit until the user answers.
+
+Census (tools/masonry_census.gd + .py, like for like through frame_rooms() against main's rule on the last bake's edges): 368 of 8996 frame
+rooms change; same: built 5029, natural 2473, rough 979, finished 147. Groups and reasons:
+- natural->rough 65 (Dol Guldur, the Troll Caves, Goblin-town): their readings say hewn rock; accepted (Fable B2).
+- rough->natural 49 (Goblin-town 16): the old rule took a per-face family; the room's own is natural.
+- built->finished 44 (the Troll Caves 15, Old Mine 9, Moria 6 outside the moria region): cut rock where no place states walls.
+- built->rough 44, built->natural 22: rooms whose kit came from one face (mannish beside the rock) now read by most of their sides.
+- natural->built 39 (Dol Guldur 10, Old Mine 6, the Troll Caves 5): rooms with materials of their own whose sides give a people's kit
+  (16165 A Dark, Underground Pool: floor sand); 122013 Barricaded Tunnel (mannish, "nailed together").
+- rough->built 39, finished->built 38 (Moria 36): INDOORS rooms that only one rock-backed face made the shell's; accepted (Fable B4).
+- rough->finished 14, natural->finished 13, finished->natural 1.
+Open question for the user (not changed): Moria's plain Passages and Tunnels, and its halls whose readings say hewn rock.
+
+Pictures before staging (Fable B4): Moria 38948 A Crystal Chamber, 37921 A Long Corridor, 37413 An Arched Hall; INDOORS 104245 A Crude
+Dwelling, 11697 A Dark and Smelly Pool, 11668 A Storage Cave.
+
+NEEDS: a found refresh (it writes `facts.masonry`) and then the bake. Drawn check: tests/test_masonry_drawn.py (cave_shell.bin's `forms`
+against the record) is red until that bake.

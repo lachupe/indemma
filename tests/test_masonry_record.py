@@ -42,10 +42,11 @@ class Record(unittest.TestCase):
     def test_an_answer_with_a_builder_is_never_the_shells(self):
         self.assertEqual(masonry.shell_form({"drawer": "builder", "masonry": "natural", "hewn": True}), masonry.BUILT)
 
-    def test_no_record_no_shell(self):
+    def test_no_record_stops_the_bake(self):
         with open(self.found, "w", encoding="utf-8") as handle:
             json.dump({"facts": {}}, handle)
-        self.assertEqual(masonry.Masonries.for_map(self.mm, self.found).form(35), masonry.BUILT)
+        with self.assertRaises(masonry.NoRecord):
+            masonry.Masonries.for_map(self.mm, self.found)
 
 
 if __name__ == "__main__":

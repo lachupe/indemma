@@ -5,7 +5,7 @@ data/overlays/found.json `facts.masonry`, by room key, for every room the shell 
 is drawn by its builder (its kit, its look). Each answer: {"drawer": "shell", "masonry": "natural" | "worked", "hewn": bool,
 "cut_kit": the kit for cut rock or "", "finish": "natural" | "rough" | "finished"}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks
 here (the cave shell's rooms.owned_rooms(), the frame's land), never word rules or a share of its own (FIX.816: the shell's
-CAVE_WORDS / BUILDER_WORDS / HAND_CUT_WORDS rules and its CAVE_PLACE_SHARE are gone into the owner).
+cave, builder and hand-cut word rules and its share of a place's rooms are gone into the owner).
 
 The form (`finish`) is the owner's too (MasonryRule.drawer()): rock nobody cut is the cave's own (natural); rock cut by hand runs straight
 (the user, 2026-12-02: "very straight lines, rough but flat floor and rough ceiling"; 2026-12-03: "Straight, off the grid"): finished
@@ -28,10 +28,18 @@ FORMS = ("natural", "rough", "finished")
 NO_ANSWER = {"drawer": BUILDER, "masonry": "", "hewn": False, "cut_kit": ""}
 
 
+class NoRecord(SystemExit):
+    """found.json holds no `facts.masonry`: a found run (tools/found_refresh.sh) must write it before the bake; without it the shell would
+    draw no room at all, silently."""
+
+
 def recorded(found_path=FOUND):
-    """The found layer's masonry answers, by room key: those of the rooms the shell draws."""
+    """The found layer's masonry answers, by room key: those of the rooms the shell draws. Stops (NoRecord) where the found layer has none."""
     with open(found_path, encoding="utf-8") as handle:
-        return dict(json.load(handle).get("facts", {}).get("masonry", {}))
+        facts = json.load(handle).get("facts", {})
+    if not isinstance(facts.get("masonry"), dict):
+        raise NoRecord("bake/masonry.py: %s holds no facts.masonry (FIX.816): run the found refresh before the bake" % found_path)
+    return dict(facts["masonry"])
 
 
 def answer_of(key, answers):

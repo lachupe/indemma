@@ -673,22 +673,6 @@ class Rules(unittest.TestCase):
         mask = rows["1"]["zone"]["mask"]["rows"]
         self.assertLess(sum(r.count("1") for r in mask), 16 * 16)      # the rock round the hollow is not floor
 
-    def test_a_kitless_indoor_room_is_rock_only_where_its_name_says_cave(self):
-        self.assertEqual(R.owner_of("", "INDOORS", "Prancing Pony Inn"), "built")
-        self.assertEqual(R.owner_of("", "INDOORS", "A Damp and Murky Tunnel"), "natural")
-        self.assertEqual(R.owner_of("", "CAVERN", "Kitchen"), "natural")      # MUME's own word for the place wins
-        self.assertEqual(R.owner_of("", "TUNNEL", "A Crudely Carved Passage"), "rough")
-        self.assertEqual(R.owner_of("", "TUNNEL", "Durin's Way"), "finished")
-
-    def test_carved_and_orc_kits_are_the_caves(self):
-        from bake.cave_shell import rooms as R
-        orc = R.carved_finish("orcish_hewn", {"hewn": False, "family": "worked"})
-        self.assertEqual(R.owner_of("orcish_hewn", "TUNNEL", "Low Roofed Tunnel", "underground", orc), "rough")   # an orc kit is a cave
-        cut = R.carved_finish("dwarven_cut", {"hewn": True, "family": "natural"})
-        self.assertEqual(R.owner_of("dwarven_cut", "CAVERN", "Hall", "underground", cut), "finished")
-        hall = R.carved_finish("dwarven", {"hewn": False, "family": "worked"})
-        self.assertEqual(R.owner_of("dwarven", "CAVERN", "Stone Hall", "underground", hall), "built")              # masonry keeps its kit
-
     def test_orcs_in_a_peoples_halls_keep_the_halls(self):
         def room(k, west, kit, owner):
             return R.Room(k, k, "TUNNEL", west, 0, 1, 1, 0, 0.0, kit, owner, False, "rect")
@@ -698,35 +682,6 @@ class Rules(unittest.TestCase):
         lair = {"1": room("1", 0, "", "natural"), "2": room("2", 1, "orcish", "rough"), "3": room("3", 2, "dwarven", "built")}
         R.hold_with_the_hall(lair, {"2"})
         self.assertEqual(lair["2"].owner, "rough")        # an orc cave joined to natural caves stays rock
-
-    def test_a_cave_by_its_name_is_rock_whatever_its_kit(self):
-        # "Name wins: rock" (the user, 2026-11-26, at 116341 A Secret Cave in Men's walls)
-        self.assertEqual(R.owner_of("mannish", "CAVERN", "A Secret Cave"), "natural")
-        self.assertEqual(R.owner_of("dwarven", "TUNNEL", "Cave Entrance"), "natural")
-        self.assertEqual(R.owner_of("dwarven", "CAVERN", "Hall of Pillars"), "built")      # a hall by its name keeps its builders' walls
-        self.assertEqual(R.owner_of("mannish", "INDOORS", "A Cave"), "built")             # only a cave-type room: MUME's INDOORS goes by its kit
-
-    def test_in_a_cave_place_cave_words_beat_a_kit_unless_a_builder_is_named(self):
-        # Block B2 rule 1 (decided by Fable, 2026-11-28): 110040 Smugglers' Burrow in Men's walls is rock; 120321 Stone-lined Passage keeps its kit
-        self.assertEqual(R.owner_of("mannish", "CAVERN", "Smugglers' Burrow", "underground", "", "", True), "natural")
-        self.assertEqual(R.owner_of("dwarven_ruined", "TUNNEL", "Low Roofed Tunnel", "underground", "", "An old mine.", True), "rough")
-        self.assertEqual(R.owner_of("mannish", "TUNNEL", "Stone-lined Passage", "underground", "", "", True), "built")
-        self.assertEqual(R.owner_of("dwarven_ruined", "TUNNEL", "A Marble Tunnel", "underground", "", "", True), "built")
-        self.assertEqual(R.owner_of("mannish", "CAVERN", "Smugglers' Burrow", "underground", "", "", False), "built")   # a halls place keeps it
-        self.assertEqual(R.owner_of("mannish", "CITY", "Stone Passage", "open", "", "", True), "built")                  # under the sky: no cave
-
-    def test_the_cave_words_rule_needs_half_the_place_rock(self):
-        def rows_of(names):
-            return {str(i): [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "kkkk", "underground", "TUNNEL", "", ""] for i in range(len(names))}
-
-        def kit_edges(kits):
-            return {"edges": [{"a": str(i), "kit_a": {"kit": k}} for i, k in enumerate(kits) if k]}
-        names = ["A Dark Tunnel", "Cave", "Cave"]
-        cave = R.frame_rooms(kit_edges(["dwarven", "", ""]), rows_of(names), {str(i): {"name": n} for i, n in enumerate(names)}, {})
-        self.assertEqual(cave["0"].owner, "natural")            # two of three rooms rock: a cave place
-        names = ["A Dark Tunnel", "Cave", "Hall", "Hall"]
-        halls = R.frame_rooms(kit_edges(["dwarven", "", "dwarven", "dwarven"]), rows_of(names), {str(i): {"name": n} for i, n in enumerate(names)}, {})
-        self.assertEqual(halls["0"].owner, "built")             # a people's halls (Moria): its plain tunnels keep their kit
 
     def test_the_shell_closes_behind_a_ruined_kit_and_nowhere_else(self):
         # Block B2 rule 2 (MAPEDIT.1264, 118914 Low Roofed Tunnel): behind a ruined kit's gaps the shell's rock faces the built room, so no sight
@@ -752,21 +707,6 @@ class Rules(unittest.TestCase):
                     for eye in (0.6, 1.6, 2.6):
                         seen = C.sight((cx - 7.0, eye, -(cy + along)), (cx - 14.0, eye, -(cy + along)), view, C.SEEN)
                         self.assertTrue(seen, "%s at %s: the void shows through the ruin's west gaps at %.1f, %.1f up" % (owner, (x, y), along, eye))
-
-    def test_water_under_the_rock_is_the_caves_of_any_kind(self):
-        for terrain in R.WET_TERRAINS:      # a lake, a stream, rapids, a flooded passage laid underground: a bed in the hollow
-            self.assertEqual(R.owner_of("", terrain, "Underground Lake", "underground"), "natural")
-        self.assertEqual(R.owner_of("", "SHALLOW", "A Watery Cave", "open"), "natural")     # its name says cave where its sky does not
-        self.assertEqual(R.owner_of("", "SHALLOW", "Misty Swamp", "open"), "built")          # water under the sky keeps its look
-        self.assertEqual(R.owner_of("", "WATER", "Empty Harbour", "open"), "built")
-
-    def test_a_cavern_holding_the_caves_own_lake_is_rock(self):
-        # FIX.655 (the user, 2026-11-26, at 110036 Landing: open to the sky, no lake): its words hold an underground lake under the rock
-        lake = "From the south, a thin stream flows in to create a small underground lake. A landing of dark wood with hand-worked walls."
-        self.assertEqual(R.owner_of("mannish", "CAVERN", "Landing", "underground", "", lake), "rough")
-        self.assertEqual(R.owner_of("mannish", "CAVERN", "Landing", "underground", "", "A small underground lake."), "natural")
-        self.assertEqual(R.owner_of("dwarven", "CAVERN", "Hall", "underground", "", "An underground stream runs by the hall."), "built")   # running water through a hall: its builders' walls
-        self.assertEqual(R.owner_of("mannish", "INDOORS", "Cellar", "underground", "", "A small underground lake."), "built")              # only a cave-type room
 
     def test_a_door_takes_the_leaf_of_its_own_face(self):
         edge = {"a": "1", "b": "2", "door": {"leaf": "plank"}}

@@ -72,7 +72,7 @@ SHARED_LEAST = 0.2    # cells: the least length of a shared side
 
 # Who draws a room, the shell or its builder, and in which form, is MasonryRule's (src/shared/map/masonry_rule.gd drawer(), FIX.816), read
 # from found.json `facts.masonry` (bake/masonry.py): the shell's own word rules (a cave name, the cave's lake, a named road, dug words, the
-# cave-words rule of a cave place) and its CAVE_PLACE_SHARE are gone into it.
+# cave-words rule of a cave place) and its share of a place's rooms are gone into it.
 ROCK_DOORS = ("boulder", "heap", "kit", "slab")   # a door of rock: rubble in the arch the shell carves, with no frame
 
 
