@@ -1,0 +1,62 @@
+---
+id: "FEAT.493"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.493 — Theme: one Look owner; three Tolkien palettes and three frame levels, each user's choice
+## Goal and scope
+
+The user, 2026-12-03, on Fable's theme review (`<storage>/fable-1203-review/THEME.md`, `palettes.html`, `palettes.json`):
+> And start an additional fable review of the currently selected theme, centralize the settings btw Colour selection,
+> hints selection etc ... I like current colors, but i think they are well known AI colours. Is there something like
+> tolkien palette? Something that would loook good together with our map style and still make a good UI?
+> And also, may be we need some dialogs and window decorations?
+> Yes, please. Make sure whatever we come up with is centralized, configurable and easy to change later. At the
+> moment it is likely spead all over the place.
+> Can we do all 3 palettes and ornaments and offer them each user?
+
+All three palettes (Westmarch, Imladris, Gondor) and all three frame levels (Plain, Ruled, Ornate) ship. Each user
+picks a palette and a frame level, separately, in an Appearance tab. The choice is stored per user and persists. One
+Look owner decides every colour, font role and frame: no colour literal or palette constant outside it. THEME.md's
+census and nine-slice migration slices give the build order. Today's palette stays available while the slices migrate.
+
+Fact and owner: new: `ui.look` (the palette, the frame level and the roles every window reads), one owner, the Look
+module (THEME.md); every other writer is deleted or calls it.
+
+## Acceptance
+
+- Settings › Appearance lists the three palettes and the three frame levels, each with a preview; a choice applies at
+  once to every window, the HUD and the hints, and persists for the user.
+- Each palette meets THEME.md's contrast checks: text and danger at least 4.5:1 and the outline at least 3:1 on its
+  grounds, with warning and danger told apart under deutan.
+- No colour literal and no palette constant outside the Look owner (a contract test, ratchet to 0).
+
+## Validation
+
+A contract test for the owner and the literals ratchet; per-palette contrast checks; capture sets of the windows in each
+palette × frame level for the user's look.
+
+## Decisions and evidence
+
+- 2026-12-03, the user: all three palettes and all three frame levels, each user's choice (quoted above). The default
+  palette and frame level are still open: Fable recommends Westmarch and Ruled.
+- Fable's review: `<storage>/fable-1203-review/THEME.md` (census: 305 const reads in 52 files, 108 colour literals).
+- Order (the Coordinator, relaying the user): UI and HUD work one item at a time, after the UI package (FEAT.475) lands.
+
+## Question for the user
+
+- Which palette and which frame level does a new user start with? Fable recommends Westmarch and Ruled.
+
+## Handoff / resume
+
+Updated: 2026-12-03 (CET)
+Commit: none yet
+Implemented: nothing yet; ticket filed.
+Validation: none
+Next action: after FEAT.475 lands, slice 1 of THEME.md's migration (the Look owner and the census ratchet).
+Blockers / unverified: the default palette and frame level (question above).
