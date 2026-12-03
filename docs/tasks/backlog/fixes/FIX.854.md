@@ -1,13 +1,13 @@
 ---
 id: "FIX.854"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "tools (coordinator)"
-stage: "gate"
-branch: "fix/854-facts-merge"
+owner: "unassigned"
+landed: "8708dc475845 2026-12-03"
+proven: "0f0909cac46a 2026-12-03 test_landing.py"
 ---
 
 # FIX.854 — facts.json conflicts on every parallel landing: a merge driver that merges facts rows by id (facts.py merge) inside land.sh
