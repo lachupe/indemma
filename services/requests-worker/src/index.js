@@ -11,6 +11,8 @@
 //        Authorization: Bearer <ADMIN_TOKEN>
 //   GET  /v1/health                                            -> {ok}
 //
+// Every answer (errors and uncaught throws included) is JSON {"ok": bool, ...fields, "error"?: "..."} (FIX.822, ADR 0223).
+//
 // Storage is D1 (migrations/0001_init.sql). A record's id is the client's own (a request's request_id), so a retry
 // of a batch is a no-op; the same kind and payload under a new id from the same install is a duplicate too.
 // The Worker is the one queue (FEAT.279): a record stays until tools/finds.py has stored it (a find) or filed or rejected it
@@ -36,9 +38,11 @@ const CHARACTER = /^[A-Za-z]{0,20}$/;    // a MUME character name; "" when the c
 const SHORT = /^[\w.+:-]{0,128}$/;       // client version, world key
 const LINK = /https?:\/\//gi;
 
+// FIX.822 (ADR 0223): every answer is one JSON shape, application/json: {"ok": bool, ...the route's fields, "error"?: "..."};
+// `ok` is true for a 2xx. Only GET /v1/admin/pictures/<id> answers bytes (tools/finds.py; the game never asks for it).
 const json = (body, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-const fail = (status, error) => json({ error }, status);
+  new Response(JSON.stringify({ ok: status >= 200 && status < 300, ...body }), { status, headers: { "content-type": "application/json" } });
+const fail = (status, error) => json({ ok: false, error }, status);
 
 const encoder = new TextEncoder();
 
@@ -164,12 +168,20 @@ async function upload(request, env) {
     limit(env, "MAX_RECORDS_PER_DAY", 5000) - everyone.count);
 
   const accepted = [], duplicate = [], rejected = [];
+  // An update the project already took, from any install, is never stored again (FEAT.417: its id is its content's).
+  // One query for the whole batch (D1 counts queries per invocation; FIX.822).
+  const updateIds = records.filter((record) => !checkRecord(record) && record.kind === "update").map((record) => record.id);
+  const taken = new Set();
+  if (updateIds.length) {
+    const { results } = await env.DB.prepare(`SELECT id FROM taken_updates WHERE id IN (${updateIds.map(() => "?").join(", ")})`)
+      .bind(...updateIds).all();
+    for (const row of results) taken.add(row.id);
+  }
   for (const record of records) {
     const reason = checkRecord(record);
     if (reason) { rejected.push({ id: String(record?.id ?? ""), reason }); continue; }
     if (room <= 0) { rejected.push({ id: record.id, reason: "rate limit", retry: true }); continue; }
-    // An update the project already took, from any install, is never stored again (FEAT.417: its id is its content's).
-    if (record.kind === "update" && await env.DB.prepare("SELECT 1 FROM taken_updates WHERE id = ?").bind(record.id).first()) {
+    if (record.kind === "update" && taken.has(record.id)) {
       duplicate.push(record.id);
       continue;
     }
@@ -277,22 +289,34 @@ async function block(request, env) {
   return result.meta.changes ? json({ ok: true }) : fail(404, "unknown install");
 }
 
+// FIX.822: any throw (a D1 error such as a missing table, R2, a bug) is answered with the one JSON shape, never with
+// Cloudflare's own HTML error page (1101), which the game could not read. The cause goes to the log (wrangler tail).
 export default {
   async fetch(request, env) {
-    if (!env.TOKEN_SECRET) return fail(500, "TOKEN_SECRET is not set");
-    const url = new URL(request.url);
-    const route = `${request.method} ${url.pathname}`;
-    if (route === "GET /v1/health") return json({ ok: true });
-    if (route === "POST /v1/register") return register(request, env);
-    if (route === "POST /v1/records") return upload(request, env);
-    const picture = url.pathname.match(/^\/v1\/pictures\/([^/]+)$/);
-    if (picture && request.method === "PUT") return putPicture(request, env, picture[1]);
-    const adminPicture = url.pathname.match(/^\/v1\/admin\/pictures\/([^/]+)$/);
-    if (adminPicture && request.method === "GET")
-      return isAdmin(request, env) ? getPicture(env, adminPicture[1]) : fail(401, "admin token required");
-    const admin = { "GET /v1/export": () => exportRecords(url, env), "POST /v1/admin/block": () => block(request, env),
-      "POST /v1/admin/done": () => done(request, env) }[route];
-    if (admin) return isAdmin(request, env) ? admin() : fail(401, "admin token required");
-    return fail(404, "not found");
+    try {
+      return await answer(request, env);
+    } catch (error) {
+      console.error("uncaught", request.method, new URL(request.url).pathname, error?.stack ?? String(error));
+      return fail(500, "the server had an error");
+    }
   },
 };
+
+// The router: one answer for each route (see the table at the top).
+async function answer(request, env) {
+  if (!env.TOKEN_SECRET) return fail(500, "TOKEN_SECRET is not set");
+  const url = new URL(request.url);
+  const route = `${request.method} ${url.pathname}`;
+  if (route === "GET /v1/health") return json({ ok: true });
+  if (route === "POST /v1/register") return register(request, env);
+  if (route === "POST /v1/records") return upload(request, env);
+  const picture = url.pathname.match(/^\/v1\/pictures\/([^/]+)$/);
+  if (picture && request.method === "PUT") return putPicture(request, env, picture[1]);
+  const adminPicture = url.pathname.match(/^\/v1\/admin\/pictures\/([^/]+)$/);
+  if (adminPicture && request.method === "GET")
+    return isAdmin(request, env) ? getPicture(env, adminPicture[1]) : fail(401, "admin token required");
+  const admin = { "GET /v1/export": () => exportRecords(url, env), "POST /v1/admin/block": () => block(request, env),
+    "POST /v1/admin/done": () => done(request, env) }[route];
+  if (admin) return isAdmin(request, env) ? admin() : fail(401, "admin token required");
+  return fail(404, "not found");
+}

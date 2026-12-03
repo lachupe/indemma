@@ -77,3 +77,8 @@ Implemented: none
 Validation: none
 Next action: read equipment_doll.gd around place_cells and who frees cells; reproduce in a smoke
 Blockers / unverified: none
+
+## Retake 2026-12-03
+
+The verifier could not answer from the pictures (tools/verify_tickets.py apply): No room and no picture: a crash fix (signal 11 in EquipmentDoll.place_cells on opening the inventory after looting); a still cannot show it.
+Missing view: Not a room: live check in the game (loot an item, then open the inventory in the same moments: no crash) or the record's named smoke via verify_tickets.py prove FIX.818 (the record names no test yet).
