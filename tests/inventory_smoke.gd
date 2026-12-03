@@ -424,16 +424,21 @@ func run() -> void:
 		"the next listing has the last word")
 
 	# -- Keys --
+	# What the keys caused, without the window's own polls (equipment, inventory, the room), which go out on the
+	# window's 5 s and 10 s clocks whenever a slow machine lets them fall due between two keys.
 	var here: String = app.body_view.current
 	var moves: int = link.sent.size()
+	var caused: Callable = func() -> Array:
+		return link.sent.slice(moves).filter(func(sent: String) -> bool:
+			return sent not in ["equipment", "inventory", inventory.room_query()])
 	await key(KEY_W, "w".unicode_at(0))
 	await key(KEY_V, "v".unicode_at(0))
-	check(link.sent.size() == moves and app.body_view.current == here and not app.first_person,
-		"while it is open letters neither walk nor switch the view: %s" % str(link.sent.slice(moves)))
+	check(caused.call().is_empty() and app.body_view.current == here and not app.first_person,
+		"while it is open letters neither walk nor switch the view: %s" % str(caused.call()))
 	await key(KEY_ESCAPE)
 	check(not window.visible, "Escape closes it")
 	await key(KEY_W, "w".unicode_at(0))
-	check(link.sent.size() == moves + 1 and link.sent.back() == "north", "closed, W walks again: %s" % str(link.sent.slice(moves)))
+	check(caused.call() == ["north"], "closed, W walks again: %s" % str(caused.call()))
 	await key(KEY_F5)
 	check(not window.visible, "F5 no longer opens it: the F keys are for play")
 	await key(KEY_I, "i".unicode_at(0))
