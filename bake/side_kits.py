@@ -327,7 +327,10 @@ def record(world, e):
         # FIX.793 S2b: a wall with no kit outside is its room's look outside too (a timber wall is timber from the land), never the dungeon kit.
         faces["b"] = {"look": [a["look"][0], a["look"][1], "" if outside else a["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
                       "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"], "walls": a["walls"],
-                      "family": a["family"]}
+                      "family": a["family"],
+                      # FIX.816 (the user, 2026-12-03, of 35 In a Mine Shaft: "hewn-35 seems to have double walls"): under the rock nothing
+                      # looks at the outer face, only rock does; it lays no module, and the room's own wall is the side's one block.
+                      "rock_behind": bool(a["under_rock"])}
     deep = round(FACE_DEPTH * 2.2, 2)
     room = world["rooms"].get(e["a"], {})
     return {"blocker": KIT, "family": family, "by": "kit", "closing": True, "land": False, "plate": False, "fallback": False, "low": min(lows) if lows else 0.0,
@@ -684,6 +687,8 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
         tiered = tiered or len(tiers(lows, MODULES["%s/%s" % (PACKS[fam], WALL)][1], built, two_rooms)) != 1 or tiers(lows, 4.0, built, two_rooms)[0][2]
         chosen = []
         for k, face in enumerate(("a", "b")):
+            if faces[face].get("rock_behind"):
+                continue
             rng = random.Random(sc.seed_of(g.key, face, i))
             module = DETAIL if slot == WALL and not (hewn and fam == "natural") and rng.random() < DETAIL_SHARE else slot
             chosen.append((k, face, rng, module, file_of(fam, module, faces[face], g.key, face, i)))
@@ -705,7 +710,7 @@ def modules(P, g, rec, ground, gaps=(), split=frozenset()):
     if door_mesh(rec, g.key):
         out.append(way_piece(P, g, rec, ground, looks, face_yaw))
     if natural and not tiered and not way and not gaps:       # no spur against a wall standing on a floor over a drop, nor at a way's gap (build_cave_boundary())
-        out += seams(P, g, ground, looks, face_yaw)
+        out += seams(P, g, ground, looks, face_yaw, [k for k in ("a", "b") if not faces[k].get("rock_behind")])
     return out
 
 
@@ -835,12 +840,14 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
                  lows[k] - TIER_SINK if raised else lows[2], raised)
 
 
-def seams(P, g, ground, looks, face_yaw):
+def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     """A natural wall's spurs: at each join but the middle one's neighbours' (MapRoomView.soften_seams(): 4 units either side of the middle), now
     and then, on each face, a unit in, small and turned any way, on the ground at its foot."""
     width, height = MODULES[PACKS["natural"] + "/" + SPUR]
     out = []
     for k, (face, sign) in enumerate((("a", -1.0), ("b", 1.0))):
+        if face not in laid:        # FIX.816: no spur on a face that lays no wall (rock_behind)
+            continue
         for u in (g.L / 2.0 - SEGMENT, g.L / 2.0 + SEGMENT):
             rng = random.Random(sc.seed_of(g.key, face, "seam", round(u, 1)))
             if rng.random() > SEAM_SHARE:
