@@ -670,7 +670,7 @@
      "removed_by": "FIX.794 step 2"
     },
     {
-     "pattern": "^[^#]*\\b(WayLooks|WayGrowthLook|WayBurrowLook|WayInlayLook)\\.",
+     "pattern": "^[^#]*\\b(WayLooks|WayGrowthLook|WayBurrowLook|WayInlayLook|WayRubbleLook)\\.",
      "paths": [
       "src/**/*.gd",
       "tools/**/*.gd"
@@ -680,10 +680,21 @@
       "src/runtime/rooms/way_looks/way_looks.gd",
       "src/runtime/rooms/way_looks/growth_look.gd",
       "src/runtime/rooms/way_looks/burrow_look.gd",
-      "src/runtime/rooms/way_looks/inlay_look.gd"
+      "src/runtime/rooms/way_looks/inlay_look.gd",
+      "src/runtime/rooms/way_looks/rubble_look.gd"
      ],
      "known": [],
      "removed_by": "FIX.794 slice 2d (Caves: one drawer, many looks): the leaf-look library under src/runtime/rooms/way_looks/ is WayObject's alone; no second drawer calls it"
+    },
+    {
+     "pattern": "^[^#]*\\bRoomDoors\\.door_of\\(",
+     "paths": [
+      "src/runtime/rooms/way_looks/**/*.gd",
+      "src/runtime/rooms/way_object.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.794 slice 2f (Caves: WayObject's looks read only the row): the leaf's model, furniture, slab, cloth, growth, pictured and carved are in the row (WaySides.leaf_details()); RoomDoors.door_of() is the room build's own read (RoomSides)"
     }
    ],
    "guards": [

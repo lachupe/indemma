@@ -43,7 +43,7 @@ func arched(view: MapRoomView) -> bool:
 ## record, FIX.794), hung in `view`, following `doors` and the map's finds.
 func hung(map: MapCatalogue, overlay: MapOverlay, view: MapRoomView, id: String, doors: Node) -> WayObject:
 	var door: Dictionary = EdgeWays.door_on(map, overlay, id, EAST)
-	return WayFixture.hang(view, map, doors, WayFixture.row_of_door(view, EAST, str(int(id) + 1), door), overlay)
+	return WayFixture.hang(view, map, doors, WayFixture.row_of_door(view, EAST, str(int(id) + 1), door, 1.4, 2.4, map), overlay)
 
 func made_meta(way: WayObject) -> String:
 	for leaf: Node in WayFixture.pieces(way):

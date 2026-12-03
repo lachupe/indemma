@@ -188,7 +188,7 @@ static func leaf_of(door: Dictionary, portal: Dictionary, size: Array, scale: fl
 ## `model` a kit leaf's own model (WallKitRule.leaf_of(): file, size, pair); `furniture` the piece a door named for furniture is
 ## (DoorLook.furniture_of()); `slab` the wall a slab of the wall is cut from (its face's kit and family, as RoomDoors.slab_mesh() builds it);
 ## `cloth` a hanging's make (DoorLook.cloth_of()); `growth` the growth's look (the door record's, MapPresentation.growth_look()); `pictured`
-## an inlaid door's picture (DoorLook.pictured()).
+## an inlaid door's picture (DoorLook.pictured()); `carved` the model a slab or a piece of furniture carries over it (the door models' table).
 static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, catalogue: MapCatalogue, by: Dictionary) -> Dictionary:
 	var kind: String = str(leaf.get("kind", "none"))
 	var named: String = str(door.get("called", "")) if not str(door.get("called", "")).is_empty() else str(door.get("named", ""))
@@ -216,6 +216,9 @@ static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, cata
 		"inlay", "rockdoor":
 			var room: String = str(e.get(hinge, e.get("a", "")))
 			leaf["pictured"] = DoorLook.pictured(catalogue, room, str(e.get("dir_" + hinge, e.get("dir_a", ""))))
+	if kind in ["slab", "furniture"] and not str(door.get("model", "")).is_empty():
+		# A statuary door and the like: the model data/door_models.json gives its name, carved over the slab (WayLooks.dress_model()).
+		leaf["carved"] = {"file": str(door["model"]), "named": named}
 	return leaf
 
 static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree: Array) -> Dictionary:

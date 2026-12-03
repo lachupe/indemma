@@ -182,7 +182,7 @@ func way_of(map: MapCatalogue, overlay: MapOverlay, id: String) -> WayObject:
 	view.build_map_room(map, overlay, id)
 	RoomMaterials.dress(view, map, overlay)
 	var other: String = str(int(id) + (1 if side == 2 else -1))
-	return WayFixture.hang(view, map, doors, WayFixture.row_of_door(view, side, other, records.get(id, {})), overlay)
+	return WayFixture.hang(view, map, doors, WayFixture.row_of_door(view, side, other, records.get(id, {}), 1.4, 2.4, map), overlay)
 
 func view_of(way: WayObject) -> MapRoomView:
 	return way.get_parent().get_parent() as MapRoomView

@@ -33,8 +33,10 @@ const BRANCH_DEPTH: float = 0.6
 ## side of it (the bake draws the side), so the leaf alone, `gap` wide and `height` tall (the row's leaf.size). A secret (`secret`) is
 ## the barrier's screen (hang_screen_leaves()); else two masses of the hedge's growth, or for a door the words call branches the cut
 ## branches (hang_branch_leaves()).
-static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, gap: float, height: float, secret: bool) -> void:
-	var look: Dictionary = look_of(view, side)
+static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, gap: float, height: float, secret: bool,
+		look: Dictionary = {}) -> void:
+	if look.is_empty():
+		look = look_of({})
 	holder.set_meta("growth_look", look)
 	var width: float = leaf_width(gap)
 	if secret:
@@ -56,13 +58,12 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 static func leaf_width(gap: float) -> float:
 	return GAP if is_nan(gap) else gap
 
-## What the door's name and the rooms' words say of it (the record's `growth`), as the edge's door holds it
-## (EdgeWays.door_on(), FEAT.141 package 2: read once, from face a, for both rooms); asked afresh only where no edge holds
-## the door.
-static func look_of(view: MapRoomView, side: int) -> Dictionary:
-	var door: Dictionary = RoomDoors.door_of(view, side)
-	if door.has("growth"):
-		return door["growth"]
+## What the door's name and the rooms' words say of it, as the row carries it (the leaf's `growth`: style, tall, thorny; WaySides.leaf_details());
+## a thicket where the row names none.
+static func look_of(leaf: Dictionary) -> Dictionary:
+	if leaf.get("growth") is Dictionary:
+		var growth: Dictionary = leaf["growth"]
+		return {"style": str(growth.get("style", "thicket")), "tall": float(growth.get("tall", 1.0)), "thorny": bool(growth.get("thorny", false))}
 	return {"style": "thicket", "tall": 1.0, "thorny": false}
 
 ## A secret exit's screen (build()): in each half of the gap, from its jamb toward the middle, two masses of the barrier's core

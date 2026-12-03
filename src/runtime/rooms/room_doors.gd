@@ -72,21 +72,14 @@ static func door_slot(view: MapRoomView, side: int) -> float:
 			return slot
 	return 0.0
 
-## The edge's door on a side of the room being built (EdgeWays.door_on(), through the build's RoomBuild), kept on the view as the build
-## reads it: a WayObject draws its leaf again when the door is shut after being open, long after the build, and reads the same record
-## (its kit, name, model and cloth). {} for none, or for a side never read during the build.
+## The edge's door on a side of the room being built (EdgeWays.door_on(), through the build's RoomBuild): what the room's own build
+## (RoomSides) decides by, a side's family and whether its leaf is a piece of the wall. {} where the view has no build. Not a drawer's
+## read: a WayObject's looks read only the way's row (FIX.794 slice 2f).
 static func door_of(view: MapRoomView, side: int) -> Dictionary:
-	var kept: Dictionary = view.get_meta(RECORDS, {})
 	var build: RoomBuild = view.room_build
 	if build == null or build.catalogue == null or build.overlay == null:
-		return kept.get(side, {})
-	var record: Dictionary = EdgeWays.door_on(build.catalogue, build.overlay, view.id, side)
-	kept[side] = record
-	view.set_meta(RECORDS, kept)
-	return record
-
-## The view's meta that keeps the door records read during its build (door_of()).
-const RECORDS: StringName = &"door_records"
+		return {}
+	return EdgeWays.door_on(build.catalogue, build.overlay, view.id, side)
 
 ## The height of the ground under `at`, a point in the side's frame `turn` inside `holder`, given in the side's frame:
 ## what a boulder, a mound, a log, a clump or a fence post stands on, so that none floats over the land's relief or sinks under it.

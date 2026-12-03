@@ -347,8 +347,8 @@ func cover_node() -> Node3D:
 	if str(cover["of"]) == "leaf" and view != null:
 		var side: int = Grid.SIDES.find(direction())
 		var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
-		if WayLooks.cover(view, node, side, str(leaf.get("cover", ""))) or WayLooks.build(view, node, side, str(leaf.get("kind", "")),
-				str(leaf.get("material", "")), leaf_size(), wall_family(view), true):
+		if WayLooks.cover(view, node, side, str(leaf.get("cover", ""))) or WayLooks.build(view, node, side, leaf, str(leaf.get("kind", "")),
+				str(leaf.get("material", "")), leaf_size(), wall_family(view), true, _catalogue):
 			node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
 			return node
 	var mesh: Mesh = null
@@ -406,8 +406,8 @@ func leaf_node() -> Node3D:
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null
 	var view: MapRoomView = room_view()
-	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), kind, leaf_material(),
-			Vector2(board.x, board.y), wall_family(view), secret_way()):
+	if mesh == null and view != null and WayLooks.build(view, node, Grid.SIDES.find(direction()), leaf, kind, leaf_material(),
+			Vector2(board.x, board.y), wall_family(view), secret_way(), _catalogue):
 		# The look its kind and material name (WayLooks: the old drawers' looks, in the one drawer), sized by the row.
 		pass
 	elif mesh != null:

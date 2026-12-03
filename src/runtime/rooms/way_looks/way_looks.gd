@@ -5,8 +5,9 @@ extends RefCounted
 ## InlayDoor in WayGrowthLook, WayBurrowLook, WayInlayLook beside this file) brought back inside the one drawer: only way_object.gd calls
 ## this folder (facts.json way.side_drawn forbids any other caller). It decides nothing: the look is picked by the row's leaf.kind (the
 ## door record's own word, DoorLook) and material, sized by the row's leaf.size; the state (cover, leaf, nothing) is WayObject's.
-## What the row does not carry yet is read from the door record the row was made from (RoomDoors.door_of(): the kit and name of a model
-## leaf, a furniture piece, a hanging's make, the growth's style), an ask to Cities (STATE.md, slice 2d).
+## The looks read ONLY the row (FIX.794 slice 2f): its leaf carries what each needs (WaySides.leaf_details(): `model` a kit leaf's file,
+## size and pair; `furniture` the piece; `slab` the wall's kit and family; `cloth` the make; `growth` the style; `pictured` an inlay's
+## picture), never a door record (the room build reads those; facts.json way.side_drawn forbids a drawer the read).
 ##
 ## Every look is laid out in the side's frame `turn` inside `holder` (the WayObject's leaf or cover node): origin on the side's line at the
 ## window's middle, on the floor, +Z out of the room, +X across (WayObject.window_transform()), as the old drawers laid them out. Seeded
@@ -21,6 +22,8 @@ const BOX_REBATE: float = 0.06
 const WALL_LEAVES: Array[String] = ["slab", "furniture", "cloth", "inlay", "rockdoor"]
 ## The leaves WayObject draws itself (a field's and a palisade's gate): no look here.
 const OWN_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
+## How deep a plug boulder stands where no cave shell carves its arch (hang_clump_leaf()).
+const PLUG_DEPTH: float = 0.8
 
 ## A leaf that is a slab of the wall (hang_slab_leaf()): the depths of its two faces from the side and the rest transform and half width
 ## it hangs by (the old DoorSlab).
@@ -37,39 +40,52 @@ class Slab extends MeshInstance3D:
 ## WayObject (the ground is read through it): `size` the row's leaf.size, `material` its material, `family` the kit family the side's wall
 ## is built of ("" for none), `secret` a secret's leaf (greyed, or the barrier's screen while not found). True where it drew; false where
 ## the look's pack is not installed here or WayObject draws the kind itself (OWN_LEAVES): the caller draws its plain leaf.
-static func build(view: MapRoomView, holder: Node3D, side: int, kind: String, material: String, size: Vector2, family: String,
-		secret: bool) -> bool:
+static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary, kind: String, material: String, size: Vector2,
+		family: String, secret: bool, catalogue: MapCatalogue = null) -> bool:
 	var turn := Transform3D.IDENTITY
-	var door: Dictionary = RoomDoors.door_of(view, side)
 	var entry: Dictionary = view.door_entries[side] if side < view.door_entries.size() else {}
+	# The model a statuary door carries over its slab (data/door_models.json), and the name it is told by (the row's leaf.carved).
+	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
 			build_box_doorway(view, holder, turn, secret, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y)
 		"pair", "kit", "timber_gate", "iron_gate", "portcullis":
-			return hang_model(view, door, holder, turn, secret, size, kind, material)
+			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
+				kind, material)
 		"slab":
-			var slab: Slab = hang_slab_leaf(view, holder, turn, side, family, size)
+			# The wall it is cut from: the row's leaf.slab (its face's kit and family), else the side's own.
+			var wall: Dictionary = leaf.get("slab", {}) as Dictionary if leaf.get("slab") is Dictionary else {}
+			var slab: Slab = hang_slab_leaf(view, holder, turn, side, str(wall.get("family", family)), size, str(wall.get("kit", "")))
 			# The statuary door and the like: the baked model over the slab; else a secret from one side shows its door on the one face.
-			if not dress_model(slab, str(door.get("named", "")), str(door.get("model", "")), entry) and int(entry.get("shown_face", 0)) != 0:
+			if not dress_model(slab, str(carved.get("named", "")), str(carved.get("file", "")), entry) and int(entry.get("shown_face", 0)) != 0:
 				dress_one_sided(view, slab, int(entry["shown_face"]))
 		"furniture":
-			var model: String = str(door.get("model", ""))
+			var model: String = str(carved.get("file", ""))
 			if not model.is_empty() and ResourceLoader.exists(model):
 				var carried: Slab = hang_slab_leaf(view, holder, turn, side, family, size)
 				carried.set_meta("made", "furniture")
-				dress_model(carried, str(door.get("named", "")), model, entry)
+				dress_model(carried, str(carved.get("named", "")), model, entry)
 			else:
-				hang_furniture_leaf(view, holder, turn, side, family, size, door)
+				hang_furniture_leaf(view, holder, turn, side, family, size, leaf.get("furniture", {}) as Dictionary if leaf.get("furniture") is Dictionary else {})
 		"cloth":
-			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(door.get("cloth", "folded")))
+			hang_cloth_leaf(view, holder, holder, turn, side, family, size, str(leaf.get("cloth", "folded")))
 		"thicket":
 			if not NatureKit.available():
 				return false
-			WayGrowthLook.build(view, holder, turn, side, size.x, size.y, secret)
+			WayGrowthLook.build(view, holder, turn, side, size.x, size.y, secret, WayGrowthLook.look_of(leaf))
 		"branches":
 			if not NatureKit.available():
 				return false
 			WayGrowthLook.hang_branch_leaves(view, holder, turn, side, size.y / WayGrowthLook.BRANCH_HEIGHT, size.x)
+		"plug":
+			# A vast place's boulder door: the cave shell's rubble in the arch its rock carves, else a boulder of the banks filling the gap.
+			var shell: CaveShellFile = CaveShellFile.of(catalogue) if catalogue != null else null
+			if not NatureKit.available():
+				return false
+			if shell != null and not shell.door_leaf(view.id, Grid.SIDES[side]).is_empty():
+				return WayRubbleLook.hang(view, holder, turn, side, shell.door_clear(view.id, Grid.SIDES[side]),
+					Color.html(shell.rock_of[view.id]), CaveSecretFaces.face_of(view, side, catalogue))
+			WayLid.hang_clump_leaf(view, holder, turn, "rock", size.x, size.y, PLUG_DEPTH, PLUG_DEPTH * 0.9, side)
 		"boulder", "heap":
 			if not NatureKit.available():
 				return false
@@ -79,7 +95,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, kind: String, ma
 				return false
 			WayBurrowLook.build(view, holder, turn, side, size)
 		"inlay", "rockdoor":
-			WayInlayLook.build(view, holder, turn, side, kind == WayInlayLook.LOOK and WayInlayLook.pictured_at(view, side))
+			WayInlayLook.build(view, holder, turn, side, size.x, kind == WayInlayLook.LOOK and bool(leaf.get("pictured", false)))
 		_:
 			return false
 	return holder.get_child_count() > 0
@@ -95,14 +111,13 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 ## The materials of a stone leaf (a kit leaf of them is hung in the grey of stone).
 const STONY: Array[String] = ["stone", "marble", "granite"]
 
-## A model leaf (the old DoorLeafDispatch.hang_model()): the kit's own (the door record's `kit`, by its `named`), the timber look's gate
+## A model leaf (the old DoorLeafDispatch.hang_model()): the kit's own (the row's leaf.model: file, size, pair), the timber look's gate
 ## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size). False where the model is not installed.
-static func hang_model(view: MapRoomView, door: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
+static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
 		material: String) -> bool:
-	var kit: String = str(door.get("kit", ""))
+	var kit: String = str(model.get("kit", ""))
 	var native: Vector3 = CaveKit.clear_of("gate", kit)
 	var clear := Vector3(size.x * 0.5, size.y, native.z)
-	var named: String = "" if secret else str(door.get("named", ""))
 	var stony: bool = material in STONY
 	var own: WallKitRule.Leaf = null
 	var mesh: Mesh = null
@@ -116,8 +131,9 @@ static func hang_model(view: MapRoomView, door: Dictionary, holder: Node3D, turn
 			if own != null and ResourceLoader.exists(own.path):
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
-			own = WallKitRule.leaf_of(kit, named)
-			mesh = CaveKit.kit_leaf(kit, named)
+			# A secret's leaf is the kit's own plain one (no name's), else the leaf the row names.
+			own = WallKitRule.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
+			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
 	if own != null and mesh != null:
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh)
 		return true
@@ -126,6 +142,17 @@ static func hang_model(view: MapRoomView, door: Dictionary, holder: Node3D, turn
 		WayLid.hang_kit_leaf(view, holder, turn, secret or stony, clear, stony)
 		return true
 	return false
+
+## The leaf a row's leaf.model names ({kit, file, size [w, h, d], pair}), null for none.
+static func leaf_of_row(model: Dictionary) -> WallKitRule.Leaf:
+	var size: Variant = model.get("size")
+	if str(model.get("file", "")).is_empty() or not size is Array or (size as Array).size() != 3:
+		return null
+	var own := WallKitRule.Leaf.new()
+	own.path = str(model["file"])
+	own.size = Vector3(float((size as Array)[0]), float((size as Array)[1]), float((size as Array)[2]))
+	own.pair = bool(model.get("pair", false))
+	return own if own.size.x > 0.0 and own.size.y > 0.0 and own.size.z > 0.0 else null
 
 ## The rocks a door of rock is (hang_boulder_leaf()): the bank's broad boulders, those of them present.
 const DOOR_BOULDERS: Array[String] = ["boulder", "boulder_round_a", "boulder_round_b", "grey_boulder"]
@@ -266,7 +293,8 @@ static func heap_stones(view: MapRoomView, leaf: MeshInstance3D, bounds: AABB, s
 ##
 ## Returns the leaf, with its room face's depth from the side (`near`) and its far face's (`far`) as fields,
 ## which a bookcase on it stands against (hang_furniture_leaf()).
-static func hang_slab_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2) -> Slab:
+static func hang_slab_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
+		kit: String = "") -> Slab:
 	var leaf := Slab.new()
 	leaf.name = PIECE
 	var rest := Transform3D.IDENTITY
@@ -276,7 +304,7 @@ static func hang_slab_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D,
 	var material: Material
 	# The wall kit's own wall where the side wears one (MapRoomView.side_kits: the dwarven halls' courses), as the walls either
 	# side of the gap: the family's plain wall stood as a flat brown panel in a dwarven wall (119183 west, 2026-10-29).
-	var wall_kit: String = view.side_kits[side] if side < view.side_kits.size() and not kit_family.is_empty() else ""
+	var wall_kit: String = kit if not kit.is_empty() else view.side_kits[side] if side < view.side_kits.size() and not kit_family.is_empty() else ""
 	var kit_wall: Mesh = CaveKit.mesh("wall", kit_family, wall_kit) if not kit_family.is_empty() else null
 	if kit_wall != null:
 		half = size.x * 0.5 - 0.03
@@ -344,33 +372,11 @@ static func slab_mesh(family: String, width: float, kit: String = "", height: fl
 	_slabs[key] = mesh
 	return mesh
 
-## The piece a door of furniture is, by the word of its name (MapPresentation.FURNITURE_DOOR): a bookcase is the
-## procedural shelf the rooms' own bookshelves are (RoomObjectView), the rest pieces of the committed packs
-## (NatureKit), each a box of timber where its pack is missing. `width` is its share of the gap's width, `height`
-## and `depth` in units (a height of 0 is as tall as it is wide); `lie` 1 turns a cask onto its side, its end to the
-## room, and 2 stands a coffin on its end. No deeper than 0.4, so that the thing stands behind the exit's mark and
-## its words, 1.5 in from the side (build_exit_marker()): a bookcase 0.55 deep hid the "ONE WAY" of the Small
-## Library (4663).
-const FURNITURE_PIECES: Array[Dictionary] = [
-	{"words": "bookcase|bookshel|shel|cabinet|cupboard|wardrobe|closet|dresser|racks?$", "piece": "shelf", "width": 0.9, "height": 3.2, "depth": 0.4, "lie": 0},
-	{"words": "barrel|cask|firkin|keg", "piece": "barrel_wood", "width": 0.8, "height": 0.0, "depth": 0.4, "lie": 1},
-	{"words": "coffin|sarcophag|tomb", "piece": "coffin", "width": 0.42, "height": 2.3, "depth": 0.4, "lie": 2},
-	{"words": "altar", "piece": "altar_stone", "width": 0.75, "height": 1.1, "depth": 0.4, "lie": 0},
-	{"words": "desk|table", "piece": "table", "width": 0.8, "height": 0.95, "depth": 0.4, "lie": 0},
-	# A statue or a pillar that moves aside (docs/current/room-rendering.md, "Doors"): the Small Alcove's
-	# statuary (38018) was a timber door in an arch.
-	{"words": "statu|sculpt|idol|effigy", "piece": "statue", "width": 0.6, "height": 2.6, "depth": 0.5, "lie": 0},
-	{"words": "pillar|column", "piece": "column", "width": 0.6, "height": 3.2, "depth": 0.5, "lie": 0},
-	{"words": "fireplace|hearth", "piece": "hearth", "width": 0.9, "height": 1.6, "depth": 0.5, "lie": 0},
-	{"words": "", "piece": "crate", "width": 0.45, "height": 1.3, "depth": 0.4, "lie": 0},
-]
-
-## The piece a baked door of furniture is (the bake: `piece` and `piece_size`): {"piece", "width", "height", "depth", "lie"}; a crate
-## where the record names none.
-static func baked_piece(door: Dictionary) -> Dictionary:
-	var size: Dictionary = door.get("piece_size", {})
-	return {"piece": str(door.get("piece", "crate")), "width": float(size.get("width", 0.45)), "height": float(size.get("height", 1.3)),
-		"depth": float(size.get("depth", 0.4)), "lie": int(size.get("lie", 0))}
+## The piece a door of furniture is (the row's leaf.furniture): {"piece", "width", "height", "depth", "lie"}; a crate where the row
+## names none.
+static func baked_piece(furniture: Dictionary) -> Dictionary:
+	return {"piece": str(furniture.get("piece", "crate")), "width": float(furniture.get("width", 0.45)), "height": float(furniture.get("height", 1.3)),
+		"depth": float(furniture.get("depth", 0.4)), "lie": int(furniture.get("lie", 0))}
 
 ## A door of furniture (the record's leaf "furniture"): a piece of the wall that turns
 ## (hang_slab_leaf()) with the thing standing against it, on the face or faces of the wall whose room speaks of it
@@ -379,10 +385,10 @@ static func baked_piece(door: Dictionary) -> Dictionary:
 ## are, and does not fade with the wall. The five doors called shelf, the two sarcophagi and the two coffins across
 ## sides of adra.xml were a timber door in a pale frame.
 static func hang_furniture_leaf(view: MapRoomView, holder: Node3D, turn: Transform3D, side: int, kit_family: String, size: Vector2,
-		door: Dictionary = {}) -> Slab:
+		furniture: Dictionary = {}) -> Slab:
 	var leaf: Slab = hang_slab_leaf(view, holder, turn, side, kit_family, size)
 	leaf.set_meta("made", "furniture")
-	var spec: Dictionary = baked_piece(door)
+	var spec: Dictionary = baked_piece(furniture)
 	var gap: float = 2.0 * leaf.half
 	var tall: float = leaf.mesh.get_aabb().size.y - 0.1
 	var width: float = gap * float(spec["width"])

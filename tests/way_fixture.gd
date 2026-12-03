@@ -41,13 +41,19 @@ static func row_between(room_id: String, side: int, other: String, leaf: Diction
 
 ## The row of the door record `door` (EdgeWays.door_on(), the record the bake's rows come from) on `side` of `view`: its leaf word and
 ## material (and a secret's found leaf and cover), sized by `width` x `height`.
-static func row_of_door(view: MapRoomView, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4) -> Dictionary:
-	return row_door(view.id, side, other, door, width, height)
+static func row_of_door(view: MapRoomView, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4,
+		catalogue: MapCatalogue = null) -> Dictionary:
+	return row_door(view.id, side, other, door, width, height, catalogue)
 
 ## The same for room `room_id`, no view needed; both faces secret where the record's way is.
-static func row_door(room_id: String, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4) -> Dictionary:
+static func row_door(room_id: String, side: int, other: String, door: Dictionary, width: float = 1.4, height: float = 2.4,
+		catalogue: MapCatalogue = null) -> Dictionary:
 	var leaf: Dictionary = {"kind": str(door.get("leaf", "plank")), "material": str(door.get("material", "timber")),
-			"found_leaf": str(door.get("found_leaf", "")), "found_material": str(door.get("found_material", "")), "cover": str(door.get("cover", ""))}
+			"found_leaf": str(door.get("found_leaf", "")), "found_material": str(door.get("found_material", "")), "cover": str(door.get("cover", "")),
+			"hinge": "a", "size": [width, height]}
+	# The leaf's look details from the one owner the bake's rows use (WaySides.leaf_details()): the edge here is made up, its wall wear the door's own.
+	var edge: Dictionary = {"a": room_id, "dir_a": Grid.SIDES[side], "kit_a": {"kit": str(door.get("kit", "")), "family": str(door.get("family", ""))}}
+	WaySides.leaf_details(leaf, door, edge, catalogue, {})
 	var secret: bool = bool(door.get("secret", false))
 	var row: Dictionary = row_between(room_id, side, other, leaf, secret, width, height, 0.6, true)
 	if secret:
@@ -70,19 +76,13 @@ static func inject(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var door: Dictionary = EdgeWays.door_on(catalogue, overlay, id, side)
 			if outgoing.is_empty() or door.is_empty() or not catalogue.rooms.has(str(outgoing[0])):
 				continue
-			var row: Dictionary = row_door(id, side, str(outgoing[0]), door)
+			var row: Dictionary = row_door(id, side, str(outgoing[0]), door, 1.4, 2.4, catalogue)
 			var back: String = "%s:%s|%s:%s" % [outgoing[0], Grid.SIDES[(side + 2) % 4], id, direction]
 			if not WayRecords.sides(catalogue).has(back):
 				WayRecords.sides(catalogue)[str(row["key"])] = row
 
-## Hangs face a of `row` under `view` as hang_all() does (holder, ground, label, follow) and returns it.
-static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: Dictionary, overlay: MapOverlay = null) -> WayObject:
-	# The door records are read during a room's build (RoomDoors.door_of()): read them so, as hang_all() finds them.
-	if overlay != null:
-		view.room_build = RoomBuild.begin(view, catalogue, overlay)
-		for side: int in range(4):
-			RoomDoors.door_of(view, side)
-		view.room_build = null
+## Hangs face a of `row` under `view` as hang_all() does (holder, ground, label, follow) and returns it. The look reads the row alone.
+static func hang(view: MapRoomView, catalogue: MapCatalogue, doors: Node, row: Dictionary, _overlay: MapOverlay = null) -> WayObject:
 	var way: WayObject = WayObject.make(row, "a")
 	var holder: Node3D = view.get_node_or_null(WayObject.HOLDER) as Node3D
 	if holder == null:
