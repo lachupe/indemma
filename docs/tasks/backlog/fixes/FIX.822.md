@@ -48,6 +48,9 @@ finds_share_smoke: a picture answer with an empty body, and a records answer wit
   4. Tests: finds_share_smoke with each Worker answer (success, error JSON, empty body, an HTML page from a proxy); and
      a check (architecture_smoke or a forbid row) that nothing else in src/ calls JSON.parse_string on a network answer.
 
+- 2026-12-03, the network audit (ADR 0223, AUDIT.md path C): finds_share.gd:505, the outbox re-sent forever in some
+  answer; folds in here. FindsShare's one reader is the first decoder under ADR 0223.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
