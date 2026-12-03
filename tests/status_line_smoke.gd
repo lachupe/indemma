@@ -66,6 +66,10 @@ func click(cell: Control, wait: bool = false) -> void:
 	if wait:
 		await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
 
+## The stat peek a press on the figures showed is over (its least time passed, the button let go): the rows are back.
+func peek_over() -> void:
+	app.hud.peeks.tick(StatPeek.TIMEOUT_SHOW)
+
 func sent_since(from: int) -> Array[String]:
 	return link.sent.slice(from)
 
@@ -393,24 +397,30 @@ func run() -> void:
 		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "partial"),
 		"and the prompt's small s -- on, but not possible just now -- is said as blocked: %s" % app.hud.notice().text)
 
-	# The three figures: one `stat`, and all three wait.
+	# The three figures: one `stat`, and all three wait. A press on them is the stat peek too (FEAT.479), whose panel
+	# stands over the corner for its least time: each click lets it go (peek_over()) before the next click aims at a figure.
 	mark = link.sent.size()
 	var ob: Button = stats.figure_cells["ob"]
 	var db: Button = stats.figure_cells["db"]
 	var pb: Button = stats.figure_cells["pb"]
 	await click(db)
+	check(app.hud.status_corner.stat.showing, "a press on the figures shows MUME's stat in the corner (the stat peek)")
+	peek_over()
 	var waiting: bool = stats.waiting(StatsBar.STAT)
 	for cell: Button in [ob, db, pb]:
 		waiting = waiting and cell.disabled and is_equal_approx(cell.modulate.a, StatsBar.ALPHA_WAITING)
 	check(sent_since(mark) == ["stat"] and waiting and stats.figure_text("db") == "DB -24", "a click on DB sends stat, and all three are faded and deaf: %s" % [sent_since(mark)])
 	await click(ob)
+	peek_over()
 	await click(pb)
+	peek_over()
 	check(sent_since(mark) == ["stat"], "a click on any of them while they wait sends nothing")
 	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "affects": [], "wounds": []})
 	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),
 		"the sheet's figures arriving anew end the wait: %s" % stats.figure_text("ob"))
 	mark = link.sent.size()
 	await click(pb)
+	peek_over()
 	check(sent_since(mark) == ["stat"] and pb.disabled, "PB sends stat too")
 	(stats.pending[StatsBar.STAT] as Dictionary)["at"] = stats.now() - StatsBar.AWAIT_SECONDS - 1.0
 	stats.refresh()
