@@ -25,7 +25,7 @@ from test_task_index import Scratch, git, write_record  # noqa: E402
 TODAY = datetime.date.today().isoformat()
 ENV = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
        "WORKTREE_READY_SKIP": "1", "LAND_EMAIL": "t@t", "ROLE": "integrator"}
-for key in ("STUB_GATE_STATUS", "SYNC_LOG", "LANDING_QUEUE_HELD"):
+for key in ("STUB_GATE_STATUS", "SYNC_LOG", "LANDING_QUEUE_HELD", "LAND_QUEUE_HELD"):
     ENV.pop(key, None)
 
 
