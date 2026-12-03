@@ -1,5 +1,5 @@
 """A deck over water is the client's to decide (room.deck, FIX.807): MapPresentation.waterfront_deck() is the one owner, bake_facts.gd ships
-its rooms as `deck_fronts`, and the bake reads them through water_verdict.is_deck() alone, never a name's words (a "wharf" the game draws as
+its rooms as `deck_fronts`, and the bake reads them through water_verdict.is_deck_room() alone, never a name's words (a "wharf" the game draws as
 a stone quay was raised as a pier; a room the reading calls a landing but whose name does not say so got no deck; an indoor landing was
 raised over its water). Rules over synthetic records, and over the shipped world: every deck the bake drew is one the client draws.
 
@@ -18,9 +18,9 @@ from bake import fine, frame_land, water_verdict  # noqa: E402
 
 class Reader(unittest.TestCase):
     def test_a_deck_is_the_clients_never_the_names(self):
-        self.assertFalse(water_verdict.is_deck({"name": "A Long Pier"}))               # the name alone decides nothing
-        self.assertTrue(water_verdict.is_deck({"name": "By the River", "deck_front": "landing"}))
-        self.assertFalse(water_verdict.is_deck(None))
+        self.assertFalse(water_verdict.is_deck_room({"name": "A Long Pier"}))               # the name alone decides nothing
+        self.assertTrue(water_verdict.is_deck_room({"name": "By the River", "deck_front": "landing"}))
+        self.assertFalse(water_verdict.is_deck_room(None))
 
     def test_the_settle_facts_put_the_deck_on_the_room(self):
         path = os.path.join(tempfile.mkdtemp(), "settle.json")
@@ -28,7 +28,7 @@ class Reader(unittest.TestCase):
             json.dump({"deck_fronts": {"5": "pier", "9": "dock"}}, handle)
         rooms = {"5": {"name": "Quay"}, "6": {"name": "A Pier"}}
         self.assertEqual(fine.attach_deck_fronts(rooms, path), 1)
-        self.assertEqual([i for i in rooms if water_verdict.is_deck(rooms[i])], ["5"])
+        self.assertEqual([i for i in rooms if water_verdict.is_deck_room(rooms[i])], ["5"])
         self.assertEqual(fine.attach_deck_fronts({"5": {}}, None), 0)
 
     def test_a_frames_rooms_read_the_world_waters_decks(self):
@@ -37,7 +37,7 @@ class Reader(unittest.TestCase):
             json.dump({"deck_fronts": {"7": "jetty"}}, handle)
         facts = {"7": {"name": "Shore"}, "8": {"name": "Jetty"}}
         got = frame_land.with_decks(facts, folder)
-        self.assertEqual(([water_verdict.is_deck(got[i]) for i in ("7", "8")], "deck_front" in facts["7"]), ([True, False], False))
+        self.assertEqual(([water_verdict.is_deck_room(got[i]) for i in ("7", "8")], "deck_front" in facts["7"]), ([True, False], False))
         self.assertIs(frame_land.with_decks(facts, None), facts)
 
 

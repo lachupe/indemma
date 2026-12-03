@@ -1652,7 +1652,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.807 (removed: the bake reads the shipped decks through water_verdict.is_deck())"
+     "removed_by": "FIX.807 (removed: the bake reads the shipped decks through water_verdict.is_deck_room())"
     },
     {
      "pattern": "DECK_OVER_WATER\\s*=",

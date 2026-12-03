@@ -491,7 +491,7 @@ WATER_GAP = 0.25
 BRIDGE_GAP = 0.5
 
 
-def is_deck(room):
+def is_deck_room(room):
     """Whether `room` (a room record of the bake: surface_io's map entry, surface_plates.make_rooms()'s, a frame's facts) is drawn as a deck
     over water: the client's MapPresentation.waterfront_deck() (room.deck's one owner, FIX.807), shipped by bake_facts.gd as `deck_fronts` and
     put on the room as `deck_front` (fine.attach_deck_fronts(), frame_land.with_decks()). Never a name's words: a wharf the game draws as a

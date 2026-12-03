@@ -124,7 +124,7 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
         if room.get("deck_front"):
-            entry["deck_front"] = room["deck_front"]      # FIX.807: the client's deck (fine.attach_deck_fronts()); water_verdict.is_deck() reads it
+            entry["deck_front"] = room["deck_front"]      # FIX.807: the client's deck (fine.attach_deck_fronts()); water_verdict.is_deck_room() reads it
         if str(i) in marshy:
             entry["marsh"] = marshy[str(i)]      # BAKE.5 M1: the one marsh rule (bake/marsh.py marshiness()), read by the water and planes stages
         if i in bodies:

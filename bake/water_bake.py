@@ -685,12 +685,12 @@ def plan(C, h, say):
         for direction, targets, flags in C.rooms[i]["exits"]:
             if "FLOW" in flags and direction in DIRS:
                 reaches[reach_of[i]]["flow"] = reaches[reach_of[i]]["flow"] + np.array(DIRS[direction], float)
-    # docks and piers beside the water (the client's decks, water_verdict.is_deck()): their footprint is the water of the highest reach beside them (its body reaches
+    # docks and piers beside the water (the client's decks, water_verdict.is_deck_room()): their footprint is the water of the highest reach beside them (its body reaches
     # over the dock's rect and half into the room of water it touches), the land under it the shore and the bed; the deck stands over it
     docks = {}
     body_of_reach = {b["reach"]: b for b in bodies}
     for rid, r in C.rooms.items():
-        if rid in rooms or not water_verdict.is_deck(r) or rid not in C.plate_by_id:
+        if rid in rooms or not water_verdict.is_deck_room(r) or rid not in C.plate_by_id:
             continue
         beside = [j for j in C.index.near(r["cx"], r["cy"], 1) if j in rooms and side_touch(r["rect"], rooms[j]["rect"])]
         if not beside:
@@ -779,7 +779,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print):
     shut = water_verdict.shut_sides(rooms_all, inputs.get("open_sides"))
     opens = [(tuple(rooms_all[rid]["rect"]), side, bool(reaches[reach_of[rid]].get("sea"))) for rid, side in shut
              if rid in water and side in OS.SIDES]
-    docks = {rid: r for rid, r in rooms_all.items() if rid not in water and water_verdict.is_deck(r)}
+    docks = {rid: r for rid, r in rooms_all.items() if rid not in water and water_verdict.is_deck_room(r)}
     zones = water_verdict.closed_sides(water, {rid for rid in water if reaches[reach_of[rid]].get("sea")}, bridges, docks, shut, water_ends.open_end_facts(rooms_all, traps, bridges, inputs))
     for z in zones:
         z["reach"] = reach_of[z["room"]]
