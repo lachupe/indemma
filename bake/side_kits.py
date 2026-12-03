@@ -857,7 +857,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     return out
 
 
-def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None):
+def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):
     """One post at each corner of the laid kit sides whose side kit has one (MapRoomView.build_end_posts(): the elven pillar, the dwarven pier, the
     mannish one), once a corner and storey however many sides meet there: the first kit by name of those sides, on the first of them by key.
     Stood by the post's middle on the lowest ground round the corner, squat to POST_TOP, over a drop on each floor as the walls (tiers()); the
@@ -876,6 +876,8 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             continue        # a street's side the town's ring took (city_ring: the ring in place of its wall): no post of the room's kit stands alone at its corners (MAPEDIT.602)
         g = geos[key]
         for u in (0.0, g.L):
+            if any(a - 1e-6 <= u <= b + 1e-6 for a, b in (given or {}).get(key, ())):
+                continue        # FIX.793 S4b: a corner on a stretch another key owns is that key's (side_pieces.off_centres(): a module by its centre)
             x, y = g.xy(u, 0.0)
             corners.setdefault((round(x * 2.0) / 2.0, round(y * 2.0) / 2.0, rec.get("storey", 0)), []).append((rec["post"], key, u))
     for corner in sorted(corners):
