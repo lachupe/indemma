@@ -6,8 +6,12 @@ extends "res://tests/test_support.gd"
 # with a mesh or a collider is in the window, from either face; unknown (the face secret, the way found by neither room), the cover fills
 # the window across and up; found or not secret and shut, the leaf, drawn by the hinge face only; a model's row gets no WayObject. The user (2026-12-02): "The cover of
 # the secret should go away as soon as its discovered": finding from either room clears it at once, the same node, no room built again.
+# And on a built room (the looks need its view): a kit, slab, thicket and plug row each draws its look's pieces, not a plain board.
 #
 #   ./run.sh --headless --script tests/way_object_smoke.gd
+
+const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
+const WayFixture = preload("res://tests/way_fixture.gd")
 
 class FakeDoors extends Node:
 	signal changed
@@ -100,4 +104,40 @@ func run() -> void:
 	doors.changed.emit()
 	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
 	holder.free()
+	check_looks()
 	end_test(0)
+
+func build_map() -> MapCatalogue:
+	var map := MapCatalogue.new()
+	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
+	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
+	for pair: Array in [["1", "east", "2"], ["2", "west", "1"]]:
+		map.rooms[pair[0]]["exits"][pair[1]] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]}
+	return map
+
+## A kit, slab, thicket and plug row, each on a built room: the leaf is its look's pieces (a Door leaf, or a made/piece/growth_look meta),
+## not the one plain board.
+func check_looks() -> void:
+	var map: MapCatalogue = build_map()
+	map.layout.apply_spaces({}, null, {})
+	var overlay: MapOverlay = LayoutOrder.empty_overlay()
+	overlay.data["regions"]["delving"] = {"culture": "dwarven", "masonry": "worked", "sky": "underground"}
+	overlay.data["areas"]["Delving"] = {"region": "delving"}
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "1")
+	RoomMaterials.dress(view, map, overlay)
+	var doors := FakeDoors.new()
+	root.add_child(doors)
+	var cases: Dictionary = {
+		"kit": [{"kind": "kit", "material": "stone"}, {"kit": "dwarven"}],
+		"slab": [{"kind": "slab", "material": "stone"}, {}],
+		"thicket": [{"kind": "thicket", "material": "growth"}, {"growth": {"style": "", "tall": 0.0, "thorny": false}}],
+		"plug": [{"kind": "plug", "material": "stone"}, {}]}
+	for word: String in cases:
+		var leaf: Dictionary = (cases[word][0] as Dictionary).duplicate()
+		WaySides.leaf_details(leaf, cases[word][1], {"a": "1", "dir_a": "east"}, map, {})
+		var way: WayObject = WayFixture.hang(view, map, doors, WayFixture.row_of(view, 2, "2", leaf), overlay)
+		check(way.shown == WayObject.LEAF and not WayFixture.pieces(way).is_empty(), "a %s row shows a leaf: %s" % [word, way.shown])
+		check(WayFixture.looked(way), "a %s row draws its look's pieces, not a plain board: %s" % [word,
+				WayFixture.pieces(way).map(func(piece: MeshInstance3D) -> String: return str(piece.name))])

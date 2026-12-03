@@ -235,8 +235,12 @@ func check_burrow(map: MapCatalogue, overlay: MapOverlay) -> String:
 		if id != "100":
 			# Where the room's words show the door from one face only (`shown_face`), no words stand over it (WayObject.labelled()).
 			var side: int = 2 if int(id) % 2 == 0 else 0
-			var one_face: bool = int(MapPresentation.door_entry(map, id, side).get("shown_face", 0)) != 0
-			check((label_text(way) == "") if one_face else (label_text(way) == "◇ burrow" and way.label.visible),
+			var entry: Dictionary = MapPresentation.door_entry(map, id, side, overlay)
+			var one_face: bool = int(entry.get("shown_face", 0)) != 0
+			# The map's name for the door (the far side's where this one has none, and only where that exit is known: a secret unvisited from its
+			# other room names nothing here), with a ◇; none where the words show one face only.
+			var words: String = "" if one_face else MapPresentation.door_label(entry)
+			check(label_text(way) == words and (words.is_empty() or (words.begins_with("◇ ") and way.label.visible)),
 				"and the map's name stands over it with a ◇ unless the words show one face only, in %s: %s" % [id, label_text(way)])
 		check_state(map, way, id)
 		free_view(way)
