@@ -52,3 +52,8 @@ static func door_least(folk: String) -> float:
 static func door_most(folk: String) -> float:
 	var tall: Array = TypedRead.arr(row_of(folk), "door_tall")
 	return TypedRead.num_of(tall[1]) if tall.size() > 1 else 0.0
+
+## The least a door of `folk` stands wide.
+static func door_narrowest(folk: String) -> float:
+	var wide: Array = TypedRead.arr(row_of(folk), "door_wide")
+	return TypedRead.num_of(wide[0]) if wide.size() > 1 else 0.0

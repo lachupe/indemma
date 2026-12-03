@@ -1,15 +1,15 @@
 ---
 id: "FIX.786"
 kind: "fix"
-status: "needs-verification"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "fix/cave-lamp-116785"
-stage_note: "landed 2026-12-02; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 landed: "98c0493d2325 2026-12-02"
+stage: "fixing"
+branch: "fix/cave-lamp-116785"
+stage_note: "acceptance 2026-12-02: broken, see the record"
 ---
 
 # FIX.786 — props_smoke red on main: a lamp hung in a cave room read against the flat grid, not the shell's floor it stands on (116785)
@@ -52,6 +52,12 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the branch field was: fix/cave-lamp-116785
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
 
+## Acceptance 2026-12-02: broken
+
+The user's words (tools/accept.py, 2026-12-02-2339.json):
+
+> I do not see a lamp
+
 ## Reopened 2026-12-03: the lamp is not drawn where its words put it (UI Fixes)
 
 The user (acceptance 12-02): "I do not see a lamp" (116785). Cause: the room's words, "on the cart, there is a hooded brass lantern";
@@ -70,11 +76,11 @@ prop.on (open until the game stands it and props_smoke checks the drawn nodes). 
 Next (after the coordinator's "hold over"): step 2, MapProps stands an item with `on` on its host's top (a guest wider than the top
 stands beside it); step 3, props_smoke checks the drawn nodes. NEEDS the props bake, then pictures of 116785 and 1012420.
 
-### Slice 2+3: the game stands it there, and the check (written 2026-12-03 under the coordinator's HOLD, not yet run)
+### Slice 2+3: the game stands it there, and the check (2026-12-03; props_smoke ok, 6219 checks)
 
 MapProps.build(): items with `on` go down after the rest; one whose kind has an `on_top` form (rules.json: lamp, a lantern 0.45 tall;
 candle_stand, a candlestick; pottery, a jar and a pot) and whose host stood takes top_slot() (the host's top middle at its height, its
 turn) and on_top_spec() (never arranged, never hung), placed at that level (place(): HANG footing at the given level), not seated on
 the ground; a top narrower than the guest's footprint, or a kind with no `on_top` (notices, signs on a counter), is placed as its kind is.
 props_smoke: check_on_fixture() (a kitchen 96 with a table and a lantern `on` it) and check_on_on_map() (every room of the layer with
-`on`, on the drawn nodes; reports only until the props bake writes `on`). To run when the hold is over: props_smoke, then quick_gate.
+`on`, on the drawn nodes; reports only until the props bake writes `on`). props_smoke ok on main's store world (the map-wide part waits for the props bake).

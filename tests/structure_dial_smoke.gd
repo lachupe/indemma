@@ -7,10 +7,13 @@ extends "res://tests/test_support.gd"
 #     in rock are not (they keep their size), nor anything cut into the land or standing in a miniature's room.
 #   - Near is the bake's size: at t = 0 the factor is 1; it never rises with t, is never over 1 (never taller than near) and never
 #     under the class's size_far; with the dial off it is 1.
+#   - One dial (ADR 0215, the user: "They need to scale down about as the forests do"): a building's size_far is the trees', and at
+#     every t it is drawn at the factor a tree is; moving the trees' number moves both.
 #   - The door stays put: a building sized at any factor keeps its door's foot where it stood, so the land laid to the door's
 #     floor meets it at every t, and its top never rises over its near top.
-#   - The building the figure is in or beside is near, at any zoom; a building far off is drawn at the far size; a model off the dial
-#     (a tower) never changes; the near transform is taken again when something stands the model anew.
+#   - t is measured to the nearest point of the near box: a figure within the dial's near reach of the box (in any room touching
+#     the plot) sees it near in the play view, and zoomed out it shrinks as the trees do (no hold); a building far off is drawn at
+#     the far size; a model off the dial (a tower) never changes; the near transform is taken again when something stands it anew.
 #
 #   ./run.sh --headless --script tests/structure_dial_smoke.gd
 
@@ -19,7 +22,9 @@ var failed: bool = false
 func run() -> void:
 	class_rule()
 	size_rule(DistanceDial.numbers())
-	size_rule(DistanceDial.with("classes", {"structure": {"size_far": 0.3, "count_far": 1.0}}))
+	size_rule(DistanceDial.with("classes", {"tree": {"size_far": 0.3}, "structure": {"follows": "tree"}}))
+	follows_rule(DistanceDial.numbers())
+	follows_rule(DistanceDial.with("classes", {"tree": {"size_far": 0.5}, "structure": {"follows": "tree"}}))
 	door_rule()
 	await follow_rule()
 	print("Structure dial smoke: %d checks" % checks_run)
@@ -52,6 +57,14 @@ func size_rule(dial: Dictionary) -> void:
 	off["on"] = false
 	check_eq(DistanceDial.structure_at(off, 1.0), 1.0, "the dial off leaves a building at its size")
 
+func follows_rule(dial: Dictionary) -> void:
+	var tree: float = DistanceDial.size_far(dial, DistanceDial.TREE)
+	check(is_equal_approx(DistanceDial.size_far(dial, DistanceDial.STRUCTURE), tree), "a building's far size is the trees' %.2f" % tree)
+	var same: bool = true
+	for t: float in [0.0, 0.25, 0.5, 1.0]:
+		same = same and is_equal_approx(DistanceDial.structure_at(dial, t), lerpf(1.0, tree, t))
+	check(same, "at every t a building is drawn at a tree's factor")
+
 func door_rule() -> void:
 	# a model 6 wide, 5 tall, 4 deep, its door on its -Z face, stood turned and scaled down to its row
 	var box := AABB(Vector3(-3.0, 0.0, -2.0), Vector3(6.0, 5.0, 4.0))
@@ -74,21 +87,30 @@ func follow_rule() -> void:
 	var house := made_root("100", Vector3(200.0, 0.0, 0.0))
 	var tower := made_root("101", Vector3(-200.0, 0.0, 0.0))
 	var stood: Transform3D = house.icon.transform
-	house.icon.set_meta(BuildingFront.STRUCTURE_META, [stood, Vector3.ZERO, 1.0])
+	# a box 10 wide and deep about the icon's own origin, its door's foot at that origin
+	var box := AABB(Vector3(-5.0, 0.0, -5.0), Vector3(10.0, 6.0, 10.0))
+	house.icon.set_meta(BuildingFront.STRUCTURE_META, [stood, Vector3.ZERO, 1.0, box])
 	var tower_stood: Transform3D = tower.icon.transform
 	await process_frame
 	var roots: Array = [house, tower]
-	BuildingFront.hold_structures(roots, dial, Vector3.ZERO, 1.0, "999")
+	BuildingFront.hold_structures(roots, dial, Vector3.ZERO, 0.0)
 	var far: float = DistanceDial.size_far(dial, DistanceDial.STRUCTURE)
 	check(is_equal_approx(house.icon.transform.basis.get_scale().x, stood.basis.get_scale().x * far), "a building far off is at the far size")
 	check(house.icon.transform.origin.is_equal_approx(stood.origin), "it is sized about its door")
 	check(tower.icon.transform.is_equal_approx(tower_stood), "a model off the dial (a tower) never changes")
-	BuildingFront.hold_structures(roots, dial, Vector3.ZERO, 1.0, "100")
-	check(house.icon.transform.is_equal_approx(stood), "the building beside the figure is near, zoomed out too")
-	check_eq(BuildingFront.structure_t(dial, house, Vector3(200.0, 0.0, 0.0), Vector3.ZERO, 0.0, "999"), 1.0, "far off by distance alone t is 1")
+	# the figure 4 units past the box's wall (the wall at x 195.5 at near scale 0.9), its door 200 units off
+	var beside := Vector3(191.5, 0.0, 0.0)
+	BuildingFront.hold_structures(roots, dial, beside, 0.0)
+	check(house.icon.transform.is_equal_approx(stood), "the building beside the figure is near in the play view")
+	var near: AABB = BuildingFront.near_box(house.icon.get_meta(BuildingFront.STRUCTURE_META), Transform3D.IDENTITY)
+	check_eq(BuildingFront.structure_t(dial, near, beside, 0.0), 0.0, "t to the box's nearest point is 0 beside it")
+	check_eq(BuildingFront.structure_t(dial, near, beside, 0.6), 0.6, "zoomed out the building beside the figure has t_zoom (no hold)")
+	check_eq(BuildingFront.structure_t(dial, near, Vector3.ZERO, 0.0), 1.0, "far off by distance alone t is 1")
+	BuildingFront.hold_structures(roots, dial, beside, 1.0)
+	check(is_equal_approx(house.icon.transform.basis.get_scale().x, stood.basis.get_scale().x * far), "zoomed right out it shrinks with the trees")
 	var moved := Transform3D(Basis.IDENTITY, Vector3(210.0, 1.0, 4.0))
 	house.icon.transform = moved
-	BuildingFront.hold_structures(roots, dial, Vector3.ZERO, 0.0, "100")
+	BuildingFront.hold_structures(roots, dial, Vector3(204.0, 0.0, 0.0), 0.0)
 	check(house.icon.transform.is_equal_approx(moved), "a model stood anew is its new near transform")
 	house.queue_free()
 	tower.queue_free()
