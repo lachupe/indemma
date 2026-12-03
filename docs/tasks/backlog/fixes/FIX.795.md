@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "fix/way-openings-795"
+branch: "fix/way-openings-795-ab"
 ---
 
 # FIX.795 — One record per way up or down decided once in the bake; the game only draws it (holes, arrows, arrival; root cause 2026-12-02)
@@ -293,3 +293,10 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.795"
 2026-12-02: "I only reported two, but the issue was general. All exits up and down were like that. And the bad things are - square form, unnatural. No connection between up and down. Cave probably needs just a dark opening, with some ornament, stones, rope hanging or ladder visibly going down and arrow down pointing towards it."
 
 Planned as B2 (one drawer of a way's end: an irregular dark opening, a broken ring of stones, rope or ladder over the rim, a floor arrow at it; then the pair as one object with one outline), Fable's review <storage>/fable-1202-trunk-ways/REPORT.md B2; priced before it starts.
+
+Slice step 5b (2026-12-03, fix/way-openings-795-ab on fix/way-openings-795): two fails from the ways trial (fix795-trial5), fixed at the source.
+- WayRules.small_kind(finish, door): a way with a door takes the trapdoor with its leaf in any room. A natural hole has no leaf, so 7211 drew the same hole shut and open, and 651 drew a door frame of planks around a hole. 83 of the trial's 156 small-kind holes have a door.
+- WayRules.HANGING: rope and rope_ladder hang from their opening (support "hang") and never stand free. 7316's rope was drawn as a 2.4 x 5 slope in the rope's material. A flight that stands free takes its own kind's material.
+- Contracts: way_openings_smoke (a way with a door is never a leafless small kind); test_way_supports (no rope drawn as a flight, no flight in a rope's material). The second waits for the bake.
+- The user, asked whether Caves should build the cave slopes after the rope holes land: "Yes". Slope step 0 (the dry run) is done (storage caves-ways/DRY-RUN.md); step 1 waits for the user's look at the pictures.
+- The user: "It has to be overridable, right? Manual "just do a ladder" should be sufficient to manually and permanently place a ladder instead of the slope". Step 1's wish reads RoomWays.way_of(), including the hand kind.

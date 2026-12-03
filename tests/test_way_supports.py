@@ -24,7 +24,8 @@ from bake.cave_shell import ways as shell_ways  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
-SUPPORTS = ("model", "face", "tree", "deck", "hand")
+SUPPORTS = ("model", "face", "tree", "deck", "hand", "hang")
+HANGING = ("rope", "rope_ladder")       # WayRules.HANGING: hang from their opening, never stand free
 REACH = 0.5             # WayRules.SUPPORT_REACH
 DECK_HALF = 3.5         # RoomWays.DECK_WIDTH / 2
 LADDER_HALF = 0.35      # GroundWays.LADDER_HALF
@@ -39,6 +40,15 @@ def records():
     if not any("support" in end for _k, _d, end in way_records.ends(doc)):
         return None
     return doc
+
+
+def placed_material(end):
+    """The way's material as its record's place carries it (`way_material` among the encoded args), "" where none."""
+    args = (end.get("place") or {}).get("args") or []
+    for i in range(0, len(args) - 1, 2):
+        if args[i] == "s:way_material":
+            return str(args[i + 1])[2:] if str(args[i + 1]).startswith("s:") else str(args[i + 1])
+    return ""
 
 
 def drawn_climbs(doc):
@@ -99,6 +109,18 @@ class ClimbedWaysLean(unittest.TestCase):
             elif kind not in SUPPORTS:
                 bad.append("%s %s: a %s with support %r (branch %s)" % (k, d, end.get("way"), kind, end.get("branch")))
         self.assertEqual(bad, [], "%d climbed ways lean on nothing:\n%s" % (len(bad), "\n".join(bad[:40])))
+
+    def test_a_rope_hangs_and_never_stands_free(self):
+        # WayRules.HANGING: a rope or rope ladder hangs from its opening; never a flight in its place, nor a flight in a rope's material.
+        bad = []
+        for k, d, end in way_records.ends(self.doc):
+            if end.get("arrow"):
+                continue
+            if end.get("climbed") in HANGING:
+                bad.append("%s %s: a %s drawn as a %s" % (k, d, end.get("climbed"), end.get("way")))
+            elif end.get("branch") == "no support" and placed_material(end) in HANGING:
+                bad.append("%s %s: a %s in the material %s" % (k, d, end.get("way"), placed_material(end)))
+        self.assertEqual(bad, [], "%d ropes stand free:\n%s" % (len(bad), "\n".join(bad[:40])))
 
     def test_a_support_stands_within_reach_behind_the_way(self):
         bad = []

@@ -304,6 +304,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		# FIX.518, FIX.606: the way down of a room of the land where its plate holds its opening, the outline as it is turned.
 		if fit_pending:
 			anchor["way"] = kind
+			anchor["way_door"] = way["door"]     # a way with a door keeps a leaf in its small kind (small_kind())
 			anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
 			kind = str(anchor["way"])     # the small kind, where the plate held only its opening (FIX.795 step 5)
 		anchor["way"] = kind
@@ -679,7 +680,11 @@ static func deck_choice(bank: int, point: Vector2) -> Vector2i:
 const CLIMBS: Array[String] = ["climb", "ladder", "rope", "rope_ladder"]
 ## The kinds of support, strongest first (lean()): a hand's model or an entrance's (and the far room's frame front), a cliff or wall face of
 ## the room's sides, a tree, a deck's side; "hand" where a hand's place keeps a way that stands against none of them.
-const SUPPORTS: Array[String] = ["model", "face", "tree", "deck", "hand"]
+const SUPPORTS: Array[String] = ["model", "face", "tree", "deck", "hand", "hang"]
+## The climbed kinds that hang from the opening they come through, a face or none behind them (lean(): support "hang", never a flight that
+## stands free). The user, 2026-12-02: "strictly vertical into an opening with a rope"; the ways trial 2026-12-03 drew the rope of 7316
+## Inside the Dark Well, which found no face, as a 2.4 x 5 slope in the rope's material.
+const HANGING: Array[String] = ["rope", "rope_ladder"]
 ## How far behind a way's back its support may stand (the contract: "a support within 0.5 behind it").
 const SUPPORT_REACH: float = 0.5
 ## The side kinds that are a face a way leans on (MapPresentation.boundary(): a cliff's rock, a wall's stone).
@@ -789,6 +794,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 				free.merge(RoomWays.linked(column, str(column["way"])) if direction == "down" and far != id else {}, true)
 				free["climbed"] = str(anchor["way"])
 				free["way"] = str(column["way"])
+				free["way_material"] = str(column.get("way_material", free.get("way_material", "")))
 				free["size"] = column.get("size", free.get("size"))
 				free["branch"] = "no support"
 				free["support"] = {"kind": "none"}
@@ -808,6 +814,11 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			# The column is a piece walked, not climbed (a flight up from the room below): this end is that piece seen from its top.
 			anchor["climbed"] = str(anchor["way"])
 			anchor["way"] = str(column.get("way", anchor["way"]))
+			continue
+		if str(anchor["way"]) in HANGING:
+			# A rope hangs from its opening: it stands against nothing and never turns into a flight (HANGING).
+			anchor["support"] = {"kind": "hang", "of": "the opening it hangs from"}
+			result[direction] = anchor
 			continue
 		var depths: Array[float] = depths_of.get(direction, RoomWays.wall_depths(catalogue, overlay, id, layout))
 		if shelled(anchor):
@@ -970,6 +981,8 @@ static func stand_free(catalogue: MapCatalogue, id: String, direction: String, a
 	var free: Dictionary = anchor.duplicate()
 	free["climbed"] = str(anchor["way"])
 	free["way"] = kind
+	# The flight's own material, never the climbed kind's (a slope drawn in a rope's texture, 7316, 2026-12-03).
+	free["way_material"] = RoomWays.material_for(kind, "", RoomWays.terrains_of(catalogue, id, direction))
 	free["size"] = [(RoomWays.SIZES[kind] as Vector2).x, (RoomWays.SIZES[kind] as Vector2).y]
 	var clear := func(placed: Dictionary) -> bool:
 		var rect: Rect2 = RoomLayout.stairwell_rect(direction, placed)
@@ -1211,7 +1224,7 @@ static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 		return fitted
 	# The room's finish is asked only of a way its plate does not hold.
 	return fit_on(plate, placed, small_kind(RoomWays.finish_of_room(catalogue, overlay, id) if catalogue != null and catalogue.rooms.has(id) \
-		else RoomWays.FINISHED), fitted)
+		else RoomWays.FINISHED, bool(placed.get("way_door", false))), fitted)
 
 ## The kind a way down on a plate too small for its own opening takes (fit_on_plate(), small_kind()) in a rough or built room: a trapdoor,
 ## the smallest opening a way down has (1.1 x 0.95).
@@ -1222,9 +1235,12 @@ const SMALL_KIND: String = "trapdoor"
 const SMALL_NATURAL: String = "hole"
 const SMALL_HOLE: Vector2 = Vector2(1.1 + RoomWays.HOLE_RIM, 0.95 + RoomWays.HOLE_RIM)
 
-## {"way", "size"} of the small kind for a room of finish `finish` (RoomWays.finish(): the walls' masonry's owner).
-static func small_kind(finish: String) -> Dictionary:
-	if finish == RoomWays.FINISH_NATURAL:
+## {"way", "size"} of the small kind for a room of finish `finish` (RoomWays.finish(): the walls' masonry's owner) and a way that has a
+## door or not (its exit's DOOR flag, the record's `way_door`). A way with a door takes SMALL_KIND in any room: the trapdoor's frame and leaf
+## are what the door opens and shuts; a natural hole has no leaf, so a shut door drew the same open hole (ways trial 2026-12-03: 7211 shut
+## and open alike, 651's door frame of planks around a hole). The natural hole is for a way with no door.
+static func small_kind(finish: String, door: bool = false) -> Dictionary:
+	if finish == RoomWays.FINISH_NATURAL and not door:
 		return {"way": SMALL_NATURAL, "size": SMALL_HOLE}
 	return {"way": SMALL_KIND, "size": RoomWays.SIZES[SMALL_KIND]}
 

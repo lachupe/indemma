@@ -35,6 +35,10 @@ func run() -> void:
 	check(str(natural["way"]) == "hole" and str(natural.get("small_kind", "")) == "stairs"
 			and natural_cut.size.is_equal_approx(RoomWays.hole({"way": WayRules.SMALL_KIND}).size),
 		"A natural room's small kind is a hole with the trapdoor's small opening: %s, opening %s" % [natural, natural_cut])
+	# A way with a door keeps a leaf: the trapdoor in any room, a natural one too (ways trial 2026-12-03, 7211 shut and open alike).
+	for finish: String in [RoomWays.FINISH_NATURAL, RoomWays.FINISH_ROUGH, RoomWays.FINISHED]:
+		check(str(WayRules.small_kind(finish, true)["way"]) == WayRules.SMALL_KIND,
+			"A way with a door takes the trapdoor (frame and leaf) in a %s room, never a leafless hole" % finish)
 	check(str(WayRules.small_kind(RoomWays.FINISH_ROUGH)["way"]) == WayRules.SMALL_KIND
 			and str(WayRules.small_kind(RoomWays.FINISHED)["way"]) == WayRules.SMALL_KIND, "A rough or built room's is the trapdoor")
 	var none: Dictionary = WayRules.fit_on(disc(0.9), stairs)
