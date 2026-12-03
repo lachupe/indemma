@@ -207,3 +207,17 @@ rooms; `--live`, `--discovery`, `--crowd=N` change the load; for the renderer's 
 `xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --rendering-method mobile ...`.
 Headless numbers say nothing about the GPU. **Trap**: a timing taken on a busy machine is not a measurement; see the
 idle rule in [tests-and-gates.md](tests-and-gates.md#timing-checks-warn).
+
+**transcript_flood_probe**: walls of fast text (FEAT.481): a PK-like flood of MUME's coloured lines through the game's
+own terminal path into the Main transcript, at today's size and stretched over the window, then a per-handler split of
+a package's cost:
+
+```
+tools/godot_slot.sh tools/headless_gpu_run.sh --out=$SCRATCH/flood --method=forward_plus --gpu=auto --size=1920x1080 \
+    --timeout=1500 --done='^FLOOD done' -- --script res://tools/transcript_flood_probe.gd -- \
+    --map=$(tools/store_paths.py map) [--rate=200] [--seconds=60] [--sizes=today,full] [--breakdown=1500]
+```
+
+**See**: `FLOOD <size>_<idle|flood>_<key>` (frame p50/p95/p99/max, frames over 16.7 ms and over the long frame,
+feed_ms, layout_ms, memory start and end), then `FLOOD handler <part>_ms_per_package`. Compare flood with idle on the
+same run; a busy machine raises both.
