@@ -746,3 +746,4 @@ course_heights_smoke fast
 link_quality_smoke fast
 protocol_decoder_smoke fast own
 net_fuzz_smoke fast own
+ground_items_ground_smoke map

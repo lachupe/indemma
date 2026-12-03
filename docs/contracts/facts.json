@@ -1668,6 +1668,36 @@
    "state": "settled"
   },
   {
+   "id": "lying_thing.height",
+   "sees": "how high a thing lying on a room's floor stands (the heap and herb patch of what MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/ground_field.gd:stand_y",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/ground_items_view.gd",
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "surface_at\\(",
+     "paths": [
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/app/navigator.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.829 (the heap read ShapedRooms.surface_at(), shaped rooms only)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/ground_items_ground_smoke.gd (the markers' base against the TerrainSurface triangles and the land under them)",
+   "ticket": "FIX.829",
+   "state": "settled"
+  },
+  {
    "id": "loot.take_command",
    "sees": "what a take sends, off the floor (`get <thing>`, `get all`) or out of a container: one thing (`get <item> <container>`, the item named as MUME counts it, nothing where a grouped listing cannot say which namesake) or all (`get all[.word] <container>`), for a worn or carried bag and a corpse or chest lying here alike, from the room menu, the thing card and the inventory window's tabs",
    "stage": "6 game",
