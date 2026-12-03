@@ -6,6 +6,38 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — Your own key bindings to the old transcript toggle and key hints keep working after the bindings update.
+
+## 2026-12-03 — The minimap reads where rooms stand through one source, ready for a player's own MMapper map (no visible change)
+
+## 2026-12-03 — Ctrl+T now cycles the view: a tap toggles between the world and the opened-up log, holding Ctrl and tapping T steps through a small strip; mood, spellcasting effort and alertness lists can be put on keys the same way (#cycle mood), Alt's key hints are a peek (#peek reveal), and the keys window warns when a combo makes a key run on release.
+
+## 2026-12-03 — A secret way into Tharbad's underground (the bookcase in the Illusionist's House) counts as an entrance again
+
+## 2026-12-03 — A house the bake could seat nowhere now stands inside its room in front of a rising face, never inside the hill (7816 E's ruined cabin).
+
+## 2026-12-03 — The seat and found tool tests follow the rules as decided: a hand's exit place made in the editor takes effect at the next bake, and the bake input's shape is read from its one schema
+
+## 2026-12-03 — Exits: every exit of the map now has its own way, also in mazes and forests where the room across leads elsewhere; where another room's wall stands over a way, the wall stays whole and the way shows a marker naming where it leads.
+
+## 2026-12-03 — Bushes, hedges, grass and flowers on a hillside grow out of the slope instead of floating over its low side.
+
+## 2026-12-03 — Ways up and down between cave rooms side by side on two storeys are now a ramp (steps or a slope) through the rock between them, seen from both rooms (FIX.795 step 3).
+
+## 2026-12-03 — The Redhorn road's steps are all walkable again, and the drop west of 15269 is a cliff: the height solve no longer lets a step past the walk limit or flattens a drop the words state.
+
+## 2026-12-03 — A reloaded overlay lays the spaces entered up or down out exactly as the load does: their way spots are read from the way records alone, never from a stored copy in found_land.json
+
+## 2026-12-03 — Every way into a place now draws exactly what the bake decided for it; Tharbad's river cave north has its rock at the water
+
+## 2026-12-03 — Walls: a wall a storey up no longer counts as standing in a way below it; the hand's side lines are laid as drawn or as the nearest kind of their family, and the report says which.
+
+## 2026-12-03 — Walls: where two rooms' walls or courses stood on one stretch (twins, rooms back to back, a room drawn inside another), one now stands; cave mouths close the rest of their side; hand side lines win over town and yard courses and are reported when they cannot stand.
+
+## 2026-12-03 — The doors package's stand-in catalogue and docs follow the one door drawer.
+
+## 2026-12-03 — A lantern, a candlestick or pottery the room's words put on a table, a cart, a counter or a shelf stands on its top, not hung on a wall or set along it (the lantern on the mine cart in the Abandoned Mining Tunnel).
+
 ## 2026-12-03 — Keys can run on press, on release or while held (press:, release:, hold:), and two-key combos like W+E work without Shift; every key the game reacts to is now a rebindable binding.
 
 ## 2026-12-03 — A creature that stops fighting you is no longer shown as still fighting, and a keeper's Rent comes back after a fight.
@@ -265,35 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-12-01 — Log off names its choices for what they do (Disconnect from MUME, Quit and drop equipment); the Game menu's Quit is Exit client; a disconnect says how to get back.
 
 ## 2026-12-01 — The miniature walls check no longer counts the closed side where a one-way path arrives as a wall across a way.
-
-## 2026-12-01 — skip
-
-## 2026-12-01 — skip
-
-## 2026-12-01 — skip
-
-## 2026-12-01 — The Troll Warrens draw what their words name: troll sleeping piles, refuse mounds, timber shoring, dangling roots, skull-studded walls, a goo-spilling cauldron, crude stone shelves and a petrified troll.
-
-## 2026-12-01 — The launcher checks signed release manifests, never downgrades on a delta hiccup, resumes broken downloads safely, can go back to the previous release, and has an "Update automatically" switch.
-
-## 2026-12-01 — Fixed: a click on a keeper while another request runs says again what it waits for (FIX.759).
-
-## 2026-12-01 — Changed: the shop's filter comes first and asking the keeper has its own button; Sell shows how many are ticked and what was offered; Mend and Resize ask before they go, naming the quote; narrow shop windows show each price in one column (FEAT.435).
-
-## 2026-12-01 — House models the waves gave now follow their building's row (tents, tree homes, barns, ruins), and a hand's choice replaces them; the sentry box on the Road to Tharbad stands as a square stone watchtower.
-
-## 2026-12-01 — Wall walks such as the Last Bridge fort's battlements and the Crumbling Battlement now have low crenellated parapets on their outer sides and a knee-high kerb over the courtyard instead of full-height walls.
-
-## 2026-12-01 — The inventory shows the doll or your carried things one at a time when the window is narrow, and its buttons now say what they do and to how many (Wear here, Give 3, Get all 5 from Pouch); the character sheet starts with your name, level and vitals and says which parts are out of date.
-
-## 2026-12-01 — The inventory shows the doll or your carried things one at a time when the window is narrow, and its buttons now say what they do and to how many (Wear here, Give 3, Get all 5 from Pouch); the character sheet starts with your name, level and vitals and says which parts are out of date.
-
-## 2026-12-01 — The acceptance page has a questions section: the user answers the tickets' open questions there
-
-## 2026-12-01 — Open questions for the user stand under one heading in their tickets; FIX.753 and FEAT.447 decided
-
-## 2026-12-01 — A stale light layer can no longer slip onto main: its freshness is tested like the materials layer's.
-
-## 2026-12-01 — Coming out of the Last Bridge Fortress you stand before its gate, which now sits small in the east half of Before the Gate; the east priest's temple stands on its hill, the Falls of Mist drop to their pool, and the Redhorn Pass climbs gently south
-
-## 2026-12-01 — The chasm bottom east of the Emyn-nu-Fuin is closed by its cliff walls, the Old Forest Road's obstruction stands at the road's east end, the Broken Trail climbs west without a scramble, and the camp's gate south of In Front of a Gate is a wooden palisade gate.

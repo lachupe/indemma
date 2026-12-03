@@ -82,6 +82,15 @@ class Profiles(unittest.TestCase):
         self.assertIsNone(sl.stepped(np.array([9.0, 9, 5, 0, 0]), 3, True, seed=1))
 
 
+class Cores(unittest.TestCase):
+    def test_a_notch_never_lets_a_floors_core_go(self):
+        # 98046 Grassy Meadow (2026-12-03): a notch cut 1.9 into the core's east column, a ground seam; the core is where the floor stands
+        rooms = {"1": {"core": [2, 5, 1, 3]}, "2": {"floor": 3.0}, "3": {"core": [0, 0, 0, 0]}}
+        mask = sl.cores_mask((6, 8), rooms)
+        self.assertTrue(mask[1:3, 2:5].all())
+        self.assertEqual(int(mask.sum()), 6, "only the cores, a room with none adds nothing")
+
+
 class Ways(unittest.TestCase):
     def test_a_levee_across_a_ford_is_cut_and_nothing_else_moves(self):
         levee = lambda X, Y: 5.0 + np.maximum(0.0, 6.0 - 2.0 * np.abs(X - 8.0))

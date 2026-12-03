@@ -204,6 +204,9 @@ var _bound: Dictionary[String, Dictionary] = {}
 var _slots: Dictionary[String, String] = {}
 var _refused: PackedStringArray = []
 var _taken: Array[Dictionary] = []
+## The lists `#cycle` steps through and the cycle being held (FEAT.478 slice 2): their options are laid here from the
+## `#list` lines, a later layer's list taking the name; their owners register on it (KeyCycles.own()).
+var cycles := KeyCycles.new()
 ## The shipped layers, read once per preset.
 var _shipped: Array[InputProfile] = []
 var _shipped_preset: String = ""
@@ -249,6 +252,7 @@ func lay(own: Array, preset_name: String = preset) -> PackedStringArray:
 	_slots.clear()
 	_refused = []
 	_taken.clear()
+	cycles.lists.clear()
 	var layers: Array = []
 	layers.append_array(shipped(preset))
 	layers.append_array(own)
@@ -258,6 +262,12 @@ func lay(own: Array, preset_name: String = preset) -> PackedStringArray:
 	return _refused
 
 func lay_one(layer: InputProfile) -> void:
+	for named: String in layer.lists:
+		var options: PackedStringArray = list_options(layer.lists[named])
+		if options.size() < 2:
+			_refused.append("%s: #list %s wants two options or more" % [layer.name, named])
+		else:
+			cycles.lists[named] = options
 	for key: String in layer.bindings:
 		var command: String = layer.bindings[key]
 		var input: String = key.substr(key.find("|") + 1)
@@ -278,6 +288,32 @@ func lay_one(layer: InputProfile) -> void:
 			_bound.erase(holding)
 		_slots[slot] = key
 		_bound[key] = {"command": command, "source": layer.name, "spec": spec}
+
+## A `#list` line's options, "world, log" as ["world", "log"]: trimmed, lower case, none twice.
+static func list_options(written: String) -> PackedStringArray:
+	var options: PackedStringArray = []
+	for part: String in written.split(",", false):
+		var option: String = part.strip_edges().to_lower()
+		if not option.is_empty() and option not in options:
+			options.append(option)
+	return options
+
+## The keys a bound combo turns to on-release (FEAT.478, the user: "warn in case of switch to on-release"): every play
+## binding of a key with the default rule (no event word) whose key, under exactly its modifiers, a combo names. One
+## {key ("play|W"), input ("W"), combo ("W+E")} each, in the order bound.
+func on_release_keys() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var combos: Array[Dictionary] = combos()
+	for key: String in _bound:
+		var spec: Spec = _bound[key]["spec"]
+		if not key.begins_with(PLAY + "|") or spec.mouse or is_combo(spec) or not spec.event.is_empty() \
+				or str(_bound[key]["command"]).is_empty():
+			continue
+		for combo: Dictionary in combos:
+			if KeyPresses.same_mods(combo, spec.chord.event()) and spec.chord.keycode in (combo["keys"] as Array):
+				out.append({"key": key, "input": spec.text, "combo": str(combo["text"])})
+				break
+	return out
 
 ## Why a binding may not be, "" when it may: a Camera or Windows command on a function key, a key a text field keeps,
 ## a key that types a character in a context read while typing (spec rule 6).

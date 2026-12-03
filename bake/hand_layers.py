@@ -37,7 +37,7 @@ LAYERS = {
     "play_zones": ("play_zones_hand.json", ("play_zones",)),   # the rooms whose people are drawn small (FEAT.268; bake/play_zones.py)
 }
 FOLDERS = {"facts": WORLD}
-STATEMENT_KINDS = ("above", "level", "share", "at", "storey", "set_in", "ledge")
+STATEMENT_KINDS = ("above", "level", "share", "at", "top", "storey", "set_in", "ledge")
 FACT_KINDS = ("summit", "above", "level", "fall", "deck", "uses", "label")
 LANDMARK_STATUSES = ("draft", "accepted")
 # FEAT.287: a gem row's vocabulary (OverlaySchema.SOCKET_KINDS, GEM_KINDS, GEM_PLACES, GEM_BASES, GEM_REPLACES hold the same words)

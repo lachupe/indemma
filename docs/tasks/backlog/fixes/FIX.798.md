@@ -227,3 +227,70 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.798"
 
 - FIX.376: Rooms named as hills drawn on flat land (Greenway hills, Small Hill by the Greyflood; MAPEDIT.350, 355, 366, 3
 - FIX.499: A cliff, scarp or hill the room's words name is not drawn, while the panel claims it is (Drawn/Missing disagre
+
+### Call C findings (UI Fixes, 2026-12-03)
+
+Fable's call C (`<storage>/fable-1203-night/PLAN.md` "Call C", the side report `<storage>/cities-icons/hand-unfit-17.md`): the land owes every
+hand face line of data/overlays/sides_hand.json (kinds that compose to cliff_face, earth_bank or ledge, bake/side_compose.py FACE_KINDS) a
+step of BANK_STEP or more across its side. Where the 11 sides of A and B stand:
+
+| Side | Room across | Where the land is made |
+|---|---|---|
+| 5441 N, 5442 E, 5442 S, 5443 S, 5445 E/N/W (the Stoor gorge) | none | space:a-hollow-ridge (portal, floor by room): bake/frame_land.py |
+| 5555 N | 5567 (FIELD, on the land) | the story: 3.31 against 3.99 (the field over the river by 0.7) |
+| 1199 N | 1197 (FIELD) | the story: 0.88 against 3.09 (stands; D: the side is a way) |
+| 112026 W | 111402 (space:entangled-trees) | the planes stage beside a room whose neighbour is in a space |
+| 11781 W | 11262 (WATER, -0.01) | the rooms step 7.4; the land drawn between them is level (B: "not on the final land") |
+
+So three mechanisms, one rule ("a hand face line is a height statement across its side"):
+1. A room across on the land: a full story bound, the room over it by BANK_STEP at least, which way the words or the first solve say
+   (as FIX.841's drops_across()).
+2. Inside a frame (the gorge): frame_land's own floors and faces take the line (a face of at least BANK_STEP, the gorge's "sixty feet").
+3. No room across on the world's land, or water across: the land beyond the side let down, as area_solve.drop_land() does for an
+   area's drop, for every hand face line.
+
+### Step 4 findings (UI Fixes, 2026-12-03, release run 20261203-055829-release-land)
+
+space:dense-forest (17534-17538, "cells", land rooms, front 757 east) stands 41.31; 757 stands 30.95 in heights.json. In the fine stage's
+surface inputs both stood 41.3125: surface_io.land_rooms_of() seated the land rooms by their way in at 757's floor THEN. The planes stage
+later moved 757 to 30.95, while miniature_levels.level_of() ("cells" with land rooms: the median of the land rooms' own planes) kept 41.3.
+The land rooms are not in room_heights()'s solve (they are a space's rooms: left out), so the prior is not the place. The cause is that the
+planes solve has no tie from a front room to the land room it enters.
+Fix (the ticket's step 4, narrowed by this): in the planes solve, a clamp from each fronted space's front room to the room its way enters
+(a walked step, unless the way's words say up or down), and level_of() takes "room" (the front's final floor) for a space with a front on the
+land instead of the "cells" median. drawn_cell() stays for the readers that place a room by its cell.
+
+### Decisions (the coordinator, 2026-12-03)
+
+Call C: the land owes every hand face line its step, frames included. A frame with a hand face line on one of its rooms gets land
+(needs_land() learns that reason); past the side the land rises at least by the face (the words' depth where they give one, else
+MapElevation.CLIFF 5.0). Mechanisms 1 (room across: a story bound), 3 (land beyond let down) and the frame's in ONE branch, one owner.
+Cities' `moved: no step yet` stays the receipt until this bakes. Pictures before staging: the gorge 5441-5445, 5555 N, 11781 W, 112026 W.
+
+Next action (fresh session): step 4 as above, then call C's one rule (bake/frame_land.py needs_land() and the side's rise; the story bound
+for a room across; the land beyond let down), then step 5's rest (at -> top by reason, request blocking its stage).
+Call C, decided by the coordinator with Cities (2026-12-03): when frame_land gives a frame land for a hand face line, it WRITES the
+frame rooms' floors from that land; the side stage's side_compose.drop_across() reads only the rooms' `floor`, so it measures the step
+unchanged. The side stage does not read frame_land.
+
+### Step 4 WIP (UI Fixes, 2026-12-03, tools/room_planes.py)
+
+The cause, measured on the release's surface inputs (planes_probe.py in the storage scratch folder `tmp` + `redhorn`, room_planes.solve() with no side facts,
+nothing held): 757's east exit enters 17538, but the two share no side in the solve's `pairs` (the miniature's rooms are drawn small off the
+front room's edge), so no meet ties them; the land rooms kept their seated floor 41.31 while 757 solved to 30.99.
+WIP: a way-in meet (the front room's doorway, its side's middle, to the land room's middle, W_MEET) and the walk cap (WALK_CAP each way,
+hard) for every compass way between a room of the world and a land room that share no side. The probe: the land rooms 35.57-35.70, 757
+30.98 (within 4.6). Next: the gate's tests, a look at the other way-in groups (rep `way_in_meets`), then call C.
+
+### Step 4 done (UI Fixes, 2026-12-03)
+
+The dense forest hung AT the walk cap (35.6 over 757's 31.0): its seat 41.3 (surface_io.land_rooms_of(), 757's story floor) stayed its
+prior while 757 solved 10 lower. 757 is pulled to 31 by the Nan Duin (265: story 35.9, its water held at 26.2), not by the miniature.
+Rule: a land room's group that a walked compass way in ties is placed by that way in; its seat is the prior only of a group no walked way
+places (an up/down or a climb). A CLIMB way in is met (W_MEET_CLIMB), not capped. miniature_levels.level_of() needs no change: its "cells"
+median reads the land rooms' planes, which now follow their front.
+Probe (release surface inputs, no side facts): 34 way-ins, the steepest 2.8 (6339 -> 110050); dense forest 31.0 (96 30.35, 757 ~31).
+Rule test tests/test_way_in_walk.py (after the bake): every walked way between a world room and a land room steps at most WALK_CAP. On
+the shipped bake it is red on exactly the four groups (96/757 -> dense forest 12.6/10.4, 105535-119914 6.2, 6339-110050 5.3): it waits
+for the package bake.
+Next action: call C (above), then step 5's rest.

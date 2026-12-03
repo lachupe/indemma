@@ -52,7 +52,7 @@ const ECHO_KEPT: int = 8
 ## The Gags' rules use $, braces and * of their own (FEAT.34).
 ## The roots of the read-only names (FEAT.369): what the game sends, and the client's local map.
 const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map"]
-const RAW: Array[String] = ["alias", "bind", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
+const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
 	"action", "unaction"]
 const BUILT_INS: Dictionary[String, String] = {
 	"alias": "#alias [-char] name=commands · #alias lists them",
@@ -62,6 +62,8 @@ const BUILT_INS: Dictionary[String, String] = {
 	"bind": "#bind [-char] [context:]input=command · contexts: dialog, text, play, global · press:KEY, release:KEY, hold:KEY:"
 		+ " when it runs (none: on press; on release when a combo names the key) · W+E: both keys, run once all are up · #bind lists them",
 	"unbind": "#unbind [-char] [context:]input",
+	"list": "#list [-char] name=option, option ...: the options a key's #cycle NAME steps through (view, mood, cast,"
+		+ " alert belong to their settings) · #list lists them",
 	"button": "#button [-char] [-icon NAME] label=command: a button, moved onto the action bar's free cells once (-icon none: no icon) · #button |name: a section · #button lists them",
 	"unbutton": "#unbutton [-char] label",
 	"print": "#print TEXT: a line for the player alone, its variables filled in (#print --[ Cloak: $cloak); never sent",
@@ -582,6 +584,7 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 		"unvar": _unvar(args)
 		"bind": _bind(args)
 		"unbind": _unbind(args)
+		"list": _list(args)
 		"button": _button(args)
 		"unbutton": _unbutton(args)
 		"print": said.emit(args, false)
@@ -599,6 +602,32 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 				_fail("#%s is no client command (#help lists them)." % name)
 
 ## Takes "-char " or "-core " off the front: [layer or null for the default, the rest].
+## #list: the lists in effect, or one written into the layer (FEAT.478: `#cycle NAME` steps through it).
+func _list(args: String) -> void:
+	var picked: Array = _layer_option(args)
+	if _stopped:
+		return
+	var layer: InputProfile = picked[0]
+	var parts: Array[String] = split_assignment(picked[1])
+	var named: String = parts[0].strip_edges().to_lower()
+	if named.is_empty():
+		var lines: PackedStringArray = []
+		var all: Dictionary = {}
+		for each: InputProfile in layers():
+			for list_name: String in each.lists:
+				all[list_name] = "%s=%s (%s)" % [list_name, each.lists[list_name], each.name]
+		for list_name: String in all:
+			lines.append(str(all[list_name]))
+		lines.sort()
+		said.emit("Lists (#cycle NAME on a key): " + ("none" if lines.is_empty() else "\n".join(lines)), false)
+		return
+	if not valid_name(named) or parts.size() < 2 or InputBindings.list_options(parts[1]).size() < 2:
+		_fail("#list wants name=option, option ... (two options or more).")
+		return
+	layer.lists[named] = ", ".join(InputBindings.list_options(parts[1]))
+	said.emit("#list %s=%s (%s)." % [named, layer.lists[named], layer.name], false)
+	changed.emit("bindings", layer)
+
 func _layer_option(args: String, default_core: bool = true) -> Array:
 	var text: String = args.strip_edges()
 	if text.begins_with("-char"):

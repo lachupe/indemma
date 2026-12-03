@@ -566,6 +566,36 @@ def aliases_of(reg):
     return out
 
 
+def tops_of(reg):
+    """The client kinds a thing can stand on: the registry's draw rows marked `top` (a table, a cart, a counter, a chest)."""
+    return {row.get('kind') or key for key, row in reg.items() if row.get('decision') == 'draw' and row.get('top')}
+
+
+ON = re.compile(r'^(?:on top of|on|upon|atop)\b(.*)$')
+ON_PHRASE_END = re.compile(r'\b(?:before|behind|beside|by|near|next|at|in|of|with|and|or|under|against|along|to)\b|[,;.]')
+
+
+def stand_on(items, tops, aliases=None):
+    """FIX.786 (the user, 2026-12-02, at 116785 Abandoned Mining Tunnel: "I do not see a lamp"; its words: "on the cart, there is a
+    hooded brass lantern"): an item whose reading's `where` puts it on a thing with a top (tops_of()) that the same room holds stands
+    on it, `on` that item's name (MapProps stands it on its host's top: neither arranged along the walls nor hung). The host is the
+    thing the words' first phrase after "on" names ("on the wall before the bookshelves" names the wall, no host); a thing that has a
+    top itself (furniture) stands on the floor; an item is never its own host."""
+    for it in items:
+        said = ON.match(norm(str(it.get('where', '') or '')))
+        if not said or kind_of(it['prop']) in tops:
+            continue
+        phrase = ON_PHRASE_END.split(said.group(1), 1)[0]
+        hosts = [h for h in items if h is not it and kind_of(h['prop']) in tops and named(kind_of(h['prop']), phrase, aliases)]
+        # Two kinds whose words both name it (a desk: the counter's and the table's): the one the registry itself names so, its own
+        # name or an alias row onto it, else the first in the room's order.
+        own = [h for h in hosts if re.search(r'\b(?:%s)s?\b' % '|'.join(re.escape(w) for w in
+                                                                  [kind_of(h['prop']).replace('_', ' ')] + list((aliases or {}).get(kind_of(h['prop']), ()))), phrase)]
+        if hosts:
+            it['on'] = (own or hosts)[0]['prop']
+    return items
+
+
 def names_kind(kind, aliases=None):
     """The pattern of the words that name `kind`: NAMES, or the kind's own name and the reader's words the registry
     aliases onto it."""
@@ -640,6 +670,7 @@ class Baker:
         self.flag_skipped = collections.Counter()    # (flag, why) -> set items not added
         self.hand, self.regions = hand or {}, regions or {}
         self.aliases = aliases_of(reg)
+        self.tops = tops_of(reg)
         self.kinds = rules['kinds']
         self.on_land = {k for k, v in self.kinds.items() if v.get('on_land')}   # the water guard's kinds
         self.water_guard = {name: collections.Counter() for name in WATER_GUARD}
@@ -720,6 +751,7 @@ class Baker:
             self.by_kind[regkey][name] += 1
         for it in r.items:
             self.items_by[(it['origin'], it['source'], it['builder'])] += 1
+        stand_on(r.items, self.tops, self.aliases)
         entry = {'baked_props': [{k: v for k, v in it.items() if not k.startswith('_')} for it in r.items]}
         variant = dump.get('variant', -1)
         if isinstance(variant, int) and variant >= 0:

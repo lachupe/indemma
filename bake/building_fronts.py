@@ -101,6 +101,8 @@ NO_SPOT = "no spot outside its doorway along the side"   # no_ground of a front 
 BACK_IN = 0.25                           # units: a front inside its room (the last resort, rim_seat()) stands its back this far short of the side line
 BACKS = (BACK_IN, BACK_IN + POINT)       # ... tried in this order: at the edge, then a fine point short of it (the land past the line, which falls away, is
                                          # then out of the samples' reach)
+FACE_KEEP = 1.0                          # units: land rising more than this over the floor under a moved front's box is a face it stands in front of
+                                         # (before_face(); ModelFooting.SIDE_LAND, the game's own limit for a piece at its side)
 CORE_CLEAR = 0.1                         # units an inside front's box keeps off its room's walkable core (house_faults' core check: never on it)
 BACK_PAD = 2.0                           # units (POINT): and this far past its depth, behind (FIX.595: at 1.25 the fine point 1.3 past the tent of 101283 N's back
                                          # was left 0.96 under the floor, and the game read that air under its back samples)
@@ -665,9 +667,43 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
             row["along"] = round(at0, 2)
         if wet is not None and wet.any():
             row["on_water"] = True          # water at its doorway: it rests on the water's surface, never sunk on the bed (21446 E)
+        else:
+            # never inside the land (FIX.797, 7816 E: the Ruined_Cabin stood its front on the line at the floor, 77, its body in a face rising
+            # to 90 beyond it, drawn and unseen): a moved model with a face behind the line stands inside its room, in front of the face
+            back = before_face(hd, out, along, floor, w, d, at0, core, over)
+            if back is not None:
+                row.update(inside=True, back=back, moved="%s: %s; inside before the face beyond the line" % (NO_SPOT, outside))
         return None, row, None
     row.update(width=round(width, 2), depth=round(depth, 2), unlaid=outside)
     return None, row, None
+
+
+def face_rise(hd, box, floor):
+    """How far the land under the mask `box` rises over `floor` at the most (0 where it does not, or the box is empty). Pure."""
+    return max(float(hd[box].max()) - floor, 0.0) if box.any() else 0.0
+
+
+def before_face(hd, out, along, floor, width, depth, at, core, over=None):
+    """Where a MOVED front (no seat laid anywhere, lay()) stands where its doorway faces a face: None where the land beyond the line under its
+    box rises no more than FACE_KEEP over the floor (it stands on the line, as moved), else the `back` (units short of the side line, its
+    row `inside`) of the nearest spot inside its room, BACK_IN first in steps of POINT / 2, whose box the land rises least over -- the first
+    at FACE_KEEP or under -- its box clear of the room's walkable core and of another house (`over`); None where no such spot is. Pure."""
+    across = np.abs(along - at) <= width / 2.0
+    if face_rise(hd, (out >= 0.0) & (out <= depth) & across, floor) <= FACE_KEEP:
+        return None
+    reach = float(max(-out[core].max(), 0.0)) if core is not None and core.any() else -float(out.min())
+    best, least = None, np.inf
+    back = BACK_IN
+    while back + depth + CORE_CLEAR <= reach + 1e-9:
+        box = (out >= -depth - back) & (out <= -back) & across
+        if not (core is not None and (box & core).any()) and not (over and over({"width": width, "depth": depth, "along": at, "inside": True, "back": back})):
+            rise = face_rise(hd, box, floor)
+            if rise < least:
+                best, least = round(back, 2), rise
+            if rise <= FACE_KEEP:
+                break
+        back += POINT / 2.0
+    return best
 
 
 def rock_at(hd, out, along, floor, at, width):

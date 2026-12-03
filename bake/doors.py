@@ -197,6 +197,20 @@ def _own(door, e, box, window):
     return block, stand
 
 
+def game_floors(rooms_doc, decks):
+    """`rooms_doc` (heights.json `rooms`) with each room at the floor the game stands it at (GroundHeight.baked_floor()): a dock's or a pier's
+    deck where water.json `decks` gives one (its planks over the water, FIX.481/708), the room's own floor otherwise. heights.json keeps a dock
+    room's floor from the planes' solve: 8557's 48.97 over its deck's 47.91, its hut's threshold laid at the deck (the front's seat,
+    building_fronts.deck_plate()) and read 1.07 under the other. The doors' hold and the release's check both read it. Pure."""
+    if not decks:
+        return rooms_doc
+    out = dict(rooms_doc)
+    for room, deck in decks.items():
+        if str(room) in out and "floor" in out[str(room)]:
+            out[str(room)] = dict(out[str(room)], floor=float(deck))
+    return out
+
+
 def thresholds(shape, box, doors, rooms_doc):
     """Each door's threshold over the grid of `shape`: [(door, floor, (j0, j1, i0, i1), weight)], a door listed twice (two ways into one
     space across one side) once, and where two thresholds meet (two rooms' doors a half cell apart, at other floors) each point the

@@ -250,11 +250,11 @@ def check_story(expect):
         statements = [
             {"id": "HS.1", "kind": "above", "rooms": ["9", "8"], "by_at_least": 5.0, "reason": "the ledge", "author": "t", "made": "2026-10-20"},
             {"id": "HS.2", "kind": "above", "rooms": ["8", "9"], "reason": "wrong way round", "author": "t", "made": "2026-10-20"},
-            {"id": "HS.3", "kind": "level", "rooms": ["6", "7"], "reason": "one deck", "author": "t", "made": "2026-10-20"},
+            {"id": "HS.3", "kind": "level", "rooms": ["6", "7"], "anchor": "6", "reason": "one deck", "author": "t", "made": "2026-10-20"},
             {"id": "HS.4", "kind": "above", "rooms": ["13", "12"], "reason": "x", "author": ""},
             {"id": "HS.5", "kind": "share", "rooms": ["6", "999"], "reason": "x", "author": "t", "made": "2026-10-20"},
             {"id": "HS.6", "kind": "above", "rooms": ["12", "13"], "storey": True, "reason": "a loft over the yard", "author": "t", "made": "2026-10-20"},
-            {"id": "HS.7", "kind": "level", "rooms": ["8", "9"], "reason": "level against the way up", "author": "t", "made": "2026-10-20"},
+            {"id": "HS.7", "kind": "level", "rooms": ["8", "9"], "anchor": "8", "reason": "level against the way up", "author": "t", "made": "2026-10-20"},
             {"id": "HS.8", "kind": "set_in", "rooms": ["24"], "sides": ["north", "south"], "by_at_least": 9.0, "reason": "set into the hill",
              "author": "t", "made": "2026-10-21"},
             {"id": "HS.9", "kind": "set_in", "rooms": ["24"], "sides": ["up"], "by_at_least": 9.0, "reason": "x", "author": "t", "made": "2026-10-21"},

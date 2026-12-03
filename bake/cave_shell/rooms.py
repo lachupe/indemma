@@ -127,10 +127,15 @@ def spot_ways(place, doc, hidden):
     """place.way_spots: the ways of the frame's shell rooms as the way records stand them (bake/way_records.py shell_spots(): the bake's rules,
     bake/steps/bake_ways.gd, decided them; the shell cuts and seats them, never places one). No records: none."""
     if doc is None:
-        place.way_spots = {}
+        place.way_spots, place.passages = {}, []
         return
     from bake import way_records as records
-    place.way_spots = records.shell_spots(doc, [k for k, r in place.rooms.items() if r.shell], hidden)
+    shell = [k for k, r in place.rooms.items() if r.shell]
+    place.way_spots = records.shell_spots(doc, shell, hidden)
+    place.passages = []
+    for k, far, foot, head in records.shell_passages(doc, shell, hidden):     # FIX.795 step 3: in plan units and heights
+        (cx, cy), floor = place.rooms[k].centre, place.rooms[k].floor
+        place.passages.append((k, far, (cx + foot[0], cy + foot[1], floor + foot[2]), (cx + head[0], cy + head[1], floor + head[2])))
 
 
 
@@ -207,6 +212,7 @@ class Place:
     ribs: list = field(default_factory=list)      # (a, b, (x0, y0, x1, y1)): two shell rooms touching with no exit, their shared side
     vertical: list = field(default_factory=list)  # (room, way up or down, other room, kind): cut in step 3
     way_spots: dict = field(default_factory=dict) # (room, "up" | "down") -> the way as its record stands it (spot_ways()): where the shell cuts and seats it
+    passages: list = field(default_factory=list)  # (room, far room, foot (x, y, h), head (x, y, h)): a side passage of the room's storey (spot_ways(), FIX.795 step 3)
     secrets: list = field(default_factory=list)   # (room, (dx, dy), its direction, other room): an end of a hidden level exit, solid rock here (secrets.py)
     doors: dict = field(default_factory=dict)     # "room:side" -> {leaf, other, clear}: a door of the cave's own rock
     top: float = 2.6                              # how high the rock's top stands over the floor in the map view

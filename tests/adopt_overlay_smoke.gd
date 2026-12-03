@@ -130,10 +130,10 @@ func compare(path: String, what: String, whole: bool) -> void:
 		and not FileAccess.file_exists("user://adopt-overlay-never.json"), "%s: meanwhile the editor does not edit and a save does not write" % what)
 	await settle_scene()
 	check(bool(answer.get("done", false)) and app.overlay == candidate and app.window.overlay == candidate
-		and app.hud.minimap.overlay == candidate and app.catalogue.layout != layout_before,
+		and app.hud.minimap.source.overlay == candidate and app.catalogue.layout != layout_before,
 		"%s: taken up, the caller told, the window and the minimap drawing it (told %s, overlay %s, window %s, minimap %s, layout new %s)" % [
 			what, answer.get("done", "nothing"), app.overlay == candidate, app.window.overlay == candidate,
-			app.hud.minimap.overlay == candidate, app.catalogue.layout != layout_before])
+			app.hud.minimap.source.overlay == candidate, app.catalogue.layout != layout_before])
 	var tables: int = int(app.world_terrain.stats.get("relayout_grounds", 0)) - grounds_before
 	check(tables == (1 if whole else 0), "%s: the ground %s (relayout tables taken up: %d)" % [what,
 		"made whole from the thread's table" if whole else "kept, taken up a room at a time", tables])

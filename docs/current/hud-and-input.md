@@ -247,7 +247,7 @@ has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#window map\|transcript\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode world\|log`, `#peek NAME`, `#window map\|inventory\|sheet\|skills\|keys\|settings\|grid\|line`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Rules | `#alias`, `#action`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N` |
@@ -270,8 +270,16 @@ A Prompted binding opens `PromptField` over the command line, labelled with its 
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
 key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order
 pressed). `press:KEY`, `release:KEY` and `hold:KEY` override it; a `hold:` command is told the release through its
-`HeldKeys.Hold` (`#aim`, `#hints`, `#pointer`). Every press gets one release: its key up, a modifier of its chord up,
+`HeldKeys.Hold` (`#aim`, `#peek`, `#pointer`). Every press gets one release: its key up, a modifier of its chord up,
 or cut off when the window loses the keyboard, a dialog or text field takes it, or the link goes down.
+`#cycle NAME` on a key steps through a `#list NAME = a, b, c` (`KeyCycles`, ADR 0238): a tap toggles the current option
+and the last other one chosen; with the modifier held each further tap steps (`CycleStrip` shows the list beside the
+setting, the candidate marked) and the modifier's release commits; Escape while the strip shows cancels. A list's
+setting owns it and applies the choice with its own command (`view`: `#mode`; `mood`, `cast`, `alert`: `#change`);
+Ctrl+T is `#cycle view`, the three modes ship with no key. What a held key shows is `Peeks`' (`#peek NAME`, a row
+`{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` shows the key hints
+after Game › Key hints' time, the left Alt only. The keys window marks the keys a combo turns to on-release, on their
+rows and at the top of its Combos.
 
 ### Selection and target
 
