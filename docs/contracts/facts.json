@@ -509,15 +509,57 @@
     "tests/way_records_smoke.gd",
     "tests/opening_record_smoke.gd",
     "tests/test_cave_shell_ways.py",
-    "tests/test_way_supports.py"
+    "tests/test_way_supports.py",
+    "tests/way_openings_smoke.gd"
    ],
    "drawn_check": "tools/vertical_ways_census.py (reads the records)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); steps 5-6 open",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.SMALL_KIND (`small_kind`), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open",
+   "state": "settled"
+  },
+  {
+   "id": "way.opening",
+   "sees": "the outline of a way down's opening: the dark throat (the well's lining, a covered way's mouth on the land), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut RoomWays.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/room_ways.gd:hole",
+   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by RoomWays.OPENING_MARGIN, WayRecords.encode())",
+   "readers": [
+    "src/shared/map/room_layout.gd:hole_rect",
+    "src/shared/map/way_records.gd:encode",
+    "src/shared/map/way_rules.gd:opening_outline",
+    "src/shared/map/room_ways.gd:hatch",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/way_builder.gd:throat",
+    "src/runtime/rooms/room_exits.gd:stair_hole",
+    "src/runtime/world/cave_shell_draw.gd:cut_holes",
+    "bake/way_records.py:hole_box"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Rect2\\(-0\\.55, back - 1\\.05",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/room_ways.gd"
+     ],
+     "known": [
+      "src/runtime/rooms/room_ways_builder.gd"
+     ],
+     "removed_by": "FIX.795 B2 (WayMouth): a way up's trapdoor frame under the floor above reads RoomWays.hole(), as a way down's does"
+    }
+   ],
+   "guards": [
+    "tests/way_openings_smoke.gd",
+    "tests/opening_record_smoke.gd"
+   ],
+   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly RoomWays.hole(); opened, a covered way down shows its mouth and dark)",
+   "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",
    "state": "settled"
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
    "owner": "src/shared/map/room_ways.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -538,9 +580,11 @@
      "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads RoomWays.hatch() in the way's well)"
     }
    ],
-   "guards": [],
-   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way)",
-   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`)",
+   "guards": [
+    "tests/way_openings_smoke.gd"
+   ],
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf, and a hidden one's cover until found, lie over exactly its opening, and the cover goes at once when found)",
+   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`); step 5 (a way down's lid over its whole opening, RoomExits.cover_until_found() for a hidden one)",
    "state": "settled"
   },
   {

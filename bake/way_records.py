@@ -6,7 +6,8 @@ bake/steps/bake_ways.gd writes the file with the game's own rules (WayRules): ev
 nowhere else, and write it back (write()):
 
   take_in()      the planes stage: the records taken into the world folder (a way down the rules stood on a plate is where
-                 WayRules.fit_on_plate() put it: FIX.518, FIX.606; nothing here recomputes it);
+                 WayRules.fit_on_plate() put it, in the small kind, `small_kind`, where the plate held only its opening: FIX.518, FIX.606,
+                 FIX.795 step 5; nothing here recomputes it);
   shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
                  hollow (seat_ups() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
 
@@ -126,8 +127,10 @@ def take_in(world_dir, given=None, say=print):
         return 0
     write(path, doc)
     fits = [e.get("plate_fit") for _k, _d, e in ends(doc) if e.get("fit_plate")]
-    say("way records: %d ends; %d ways down on a plate (the rules' spot kept %d, moved onto the plate %d, no spot holds the opening %d)" % (
-        len(ends(doc)), len(fits), fits.count("kept"), fits.count("moved"), fits.count("nowhere")))
+    small = sum(1 for _k, _d, e in ends(doc) if e.get("small_kind"))
+    say("way records: %d ends; %d ways down on a plate (the rules' spot kept %d, moved onto the plate %d, no spot holds the opening %d; "
+        "the small kind taken where the plate held only its opening %d)" % (
+        len(ends(doc)), len(fits), fits.count("kept"), fits.count("moved"), fits.count("nowhere"), small))
     return len(ends(doc))
 
 

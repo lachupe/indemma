@@ -87,6 +87,25 @@ func opening_shown(view: MapRoomView) -> void:
 		"%s's way down (%s), under the land, shows its opening and its way: %s" % [view.id, kind,
 			"no mouth" if mouth == null else str(mouth.get_children().map(func(n: Node) -> String: return str(n.name)))])
 
+## The node named `named` of `view`'s way down's lid (RoomExits.build_vertical_door()), null for none.
+func lid_node(view: MapRoomView, named: String) -> MeshInstance3D:
+	var hatch: Node = view.get_node_or_null("Hatch_down")
+	return null if hatch == null else hatch.find_child(named, false, false) as MeshInstance3D
+
+## A way down's leaf or cover, shut, covers exactly its opening (RoomWays.hole(): the throat's outline), in the way's frame: no part of
+## the opening is left uncovered, and a plank leaf or cover is no wider than it.
+func covers_opening(view: MapRoomView, named: String) -> void:
+	var piece: MeshInstance3D = lid_node(view, named)
+	if piece == null:
+		check(false, "%s's way down has its %s" % [view.id, named])
+		return
+	var hole: Rect2 = RoomWays.hole(view.anchors.get("exit:down", {}))
+	var box: AABB = piece.transform * piece.mesh.get_aabb()
+	var flat := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
+	var plank: bool = not piece.has_meta("made")
+	check(flat.grow(0.02).encloses(hole) and (not plank or hole.grow(0.02).encloses(flat)),
+		"%s's way down: its %s (%s) lies over exactly its opening %s" % [view.id, named, flat, hole])
+
 func blocked(meshes: Array[PackedVector3Array], from: Vector3, to: Vector3) -> bool:
 	var low: Vector3 = from.min(to) - Vector3.ONE * 0.01
 	var high: Vector3 = from.max(to) + Vector3.ONE * 0.01
@@ -117,10 +136,7 @@ func run() -> void:
 		await process_frame
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
-	# 12926's "darkness" is a hidden trapdoor: a secret not found shows no lid (RoomExits.hidden_hatch(), ADR 0039, MAPEDIT.1239), so the
-	# character has found it, as one who opens it has, before its room is drawn (FIX.764).
 	check(catalogue.discovery != null, "the map keeps what the character found")
-	catalogue.discovery.learn("12926", "down")
 
 	# The Ice Mound's way down, as placed.
 	var down: Dictionary = RoomLayout.placed_ways(catalogue, overlay, "60221").get("down", {})
@@ -173,6 +189,19 @@ func run() -> void:
 	# "darkness", a trapdoor over stairs in a field, its room below 12929 not straight under: the lid lifted off flat ground).
 	await go("12926")
 	var field: MapRoomView = app.window.views["12926"]
+	# FIX.795 step 5, the rule for every hidden way down (the user: "The cover of the secret should go away as soon as its discovered"):
+	# until found its cover lies over exactly its opening, with no leaf; found (12926's "darkness" is a hidden trapdoor), the cover
+	# goes at once, without the room built again, and the lid lies shut over the same outline.
+	var entry: Dictionary = MapPresentation.named_door(catalogue, "12926", "down", catalogue.exits_of("12926").get("down", {}))
+	if RoomExits.hidden_hatch(field, entry, "down"):
+		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
+			"12926's hidden way down shows its cover and no leaf until found")
+		covers_opening(field, RoomExits.COVER_NODE)
+		catalogue.discovery.learn("12926", "down")
+		await process_frame
+		check(lid_node(field, RoomExits.COVER_NODE) == null and lid_node(field, "DoorLeaf") != null,
+			"found, its cover goes at once and its lid lies there")
+	covers_opening(field, "DoorLeaf")
 	check(RoomDoors.set_door_open(field, "down", true, false) or RoomDoors.door_open(field, "down"), "12926's trapdoor opens")
 	check(str(field.anchors.get("exit:down", {}).get("way", "")) == "stairs", "12926's way down is the edge's stairs")
 	opening_shown(field)

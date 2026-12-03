@@ -245,6 +245,17 @@ own end). The shell's seat keeps a climbed way up against its rock (bake/cave_sh
 tests/test_way_supports.py, tests/way_placement_smoke.gd lean_checks(). Needs the package bake to show; look notes for B2 step 2 in
 <storage>/caves/fix795s4/STATE.md.
 
+Slice step 5 (branch fix/way-openings-795, 2026-12-03): a way down whose land plate cannot hold its own opening takes the small kind
+(WayRules.SMALL_KIND, a trapdoor's 1.1 x 0.95 hatch) where that fits, recorded `small_kind` (the kind it was); a climb freed to a flight
+on a plate (step 4's "no support") is fitted again. One that fits nowhere keeps its own spot (never the plate's middle) and is named by
+bake_ways.gd; past tests/way_plate_ratchet.json (13, only falls) the bake stops (exit 3). On the stored world: 122 ways down
+fitted nowhere before; now 159 take the small kind and 13 fit nowhere. Growing the planes stage's plates was not done:
+it is FIX.731 (reverted 11-30: the core growth cut the land), which the ratchet's 13 wait on. A way down's lid lies over exactly its
+opening (RoomWays.hatch() reads RoomWays.hole(), the throat's outline, uncapped; the record's `opening` is it + OPENING_MARGIN; facts
+row way.opening). A hidden way down shows its cover over the same outline until found (RoomExits.cover_until_found()); found, the cover
+goes at once and the lid is hung. Tests: tests/way_openings_smoke.gd (fast), tests/door_ways_down_smoke.gd (map). Needs the package
+bake to show.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

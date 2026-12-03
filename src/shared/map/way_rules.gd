@@ -304,6 +304,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if fit_pending:
 			anchor["way"] = kind
 			anchor = fit_on_plate(layout, id, anchor)
+			kind = str(anchor["way"])     # the small kind, where the plate held only its opening (FIX.795 step 5)
 		anchor["way"] = kind
 		anchor["way_origin"] = way["origin"]
 		anchor["way_evidence"] = way["evidence"]
@@ -851,6 +852,10 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 				support = {"kind": "tree", "of": "the tree the room stands up in"}
 		if support.is_empty():
 			anchor = stand_free(catalogue, id, direction, anchor, depths, doorways, other)
+			if direction == "down" and bool(anchor.get("fit_plate", false)):
+				# A flight's opening is larger than the climb's: on the land's plate it stands where the plate holds it, or takes the
+				# small kind (fit_on_plate(); FIX.795 step 5), so that no way down's opening hangs off its plate.
+				anchor = fit_on_plate(layout, id, anchor)
 		else:
 			anchor["support"] = support
 		result[direction] = anchor
@@ -1183,8 +1188,9 @@ const HOLE_STEP: float = 0.1
 ## `placed`, a way down of a room of the land (its kind and facing set), moved where the room's plate (surface.json `plates`, of a rim)
 ## holds its opening outline (RoomLayout.hole_rect() grown by RoomWays.OPENING_MARGIN, as its record carries it) HOLE_MARGIN inside the rim
 ## (RoomGround.opening_on(), the one check): its own spot where it does, else the nearest spot that does in its half of the room (north or
-## south of the middle), else anywhere, else the plate's centre. `fit_plate` and `plate_fit` ("kept" | "moved" | "nowhere") say so on
-## the way's record. As it was where the room has no plate with a rim.
+## south of the middle), else anywhere; where none does, the same with SMALL_KIND's opening (`small_kind` the kind it was); where that
+## fits nowhere either, its own spot kept and `plate_fit` NOWHERE, a bake error (bake_ways.gd). `fit_plate` and `plate_fit` ("kept" |
+## "moved" | "nowhere") say so on the way's record. As it was where the room has no plate with a rim.
 static func fit_on_plate(layout: MapLayout, id: String, placed: Dictionary) -> Dictionary:
 	var ground: GroundHeight = layout.ground
 	if ground == null or not ground.owns_any() or ground.surface == null or not placed.has("at"):
@@ -1192,7 +1198,32 @@ static func fit_on_plate(layout: MapLayout, id: String, placed: Dictionary) -> D
 	var entry: Variant = ground.surface.plates.get(id)
 	if not entry is Dictionary or ((entry as Dictionary).get("rim", []) as Array).size() != PlateRim.BEARINGS:
 		return placed
-	var plate: Dictionary = RoomGround.plate_from(entry, layout.centre_of(id))
+	return fit_on(RoomGround.plate_from(entry, layout.centre_of(id)), placed)
+
+## The kind a way down on a plate too small for its own opening takes (fit_on_plate()): the smallest opening a way down has.
+const SMALL_KIND: String = "trapdoor"
+## A way down whose plate holds no opening, not even SMALL_KIND's (fit_on_plate()): a bake error with the room named (bake_ways.gd),
+## never a spot at the plate's middle.
+const NOWHERE: String = "nowhere"
+
+## fit_on_plate() on the plate `plate` (RoomGround.plate_from()).
+static func fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
+	var fitted: Dictionary = _fit_on(plate, placed)
+	if str(fitted.get("plate_fit", "")) != NOWHERE or str(placed.get("way", "")) == SMALL_KIND:
+		return fitted
+	# FIX.795 step 5 (7211): a plate too small for the way's own opening takes the kind with the small opening (a trapdoor's hatch, 1.1 x
+	# 0.95), recorded (`small_kind`: the kind it was), never a spot at the plate's middle.
+	var small: Dictionary = placed.duplicate()
+	small["way"] = SMALL_KIND
+	var size: Vector2 = RoomWays.SIZES[SMALL_KIND]
+	small["size"] = [size.x, size.y]
+	var shrunk: Dictionary = _fit_on(plate, small)
+	if str(shrunk.get("plate_fit", "")) == NOWHERE:
+		return fitted
+	shrunk["small_kind"] = str(placed.get("way", ""))
+	return shrunk
+
+static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 	var at: Array = placed["at"]
 	var spot := Vector2(float(at[0]), float(at[1]))
 	var outline: Rect2 = opening_outline(placed, spot)
@@ -1202,16 +1233,14 @@ static func fit_on_plate(layout: MapLayout, id: String, placed: Dictionary) -> D
 		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
 			reach = maxf(reach, corner.distance_to(spot))
 		var room: float = max_radius(plate) - reach - RoomGround.HOLE_MARGIN
-		var fit: Vector2 = plate["c"]
-		how = "nowhere"
+		how = NOWHERE
 		if room >= 0.0:
 			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0)
 			if found == null:
 				found = nearest_opening(plate, outline, spot, room, 0.0)
 			if found != null:
-				fit = found
+				spot = found
 				how = "moved"
-		spot = fit
 	var result: Dictionary = placed.duplicate()
 	result["at"] = [snappedf(spot.x, 0.01), snappedf(spot.y, 0.01)] + at.slice(2)
 	result["fit_plate"] = true

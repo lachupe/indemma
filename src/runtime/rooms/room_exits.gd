@@ -503,7 +503,9 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	# 5549: a brown lid on the showcase bridge's stones). The way's arrow is all a deck shows of it.
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(RoomWays.far_end(catalogue, view.id, "up")): return
-	if hidden_hatch(view, entry, direction): return
+	var hidden: bool = hidden_hatch(view, entry, direction)
+	# A hidden way up has nothing drawn until found; a hidden way down's cover lies over its opening (below).
+	if hidden and direction != "down": return
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	# The lid lies on the way where the way's record stands it, in the way's own frame (its well, MapRoomView.build_vertical_exit()):
 	# over the top of a way up, just under the floor above, or in the floor round a way down (RoomWays.hatch(), the one place). No
@@ -545,6 +547,12 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	var material: StandardMaterial3D = view.trim
 	var center: Vector3 = place["center"]
 	var opening: Vector2 = place["size"]
+	if hidden:
+		# FIX.795 step 5 (the user, 2026-12-02: "The cover of the secret should go away as soon as its discovered"): until found, a
+		# hidden way down shows its cover over exactly its opening (RoomWays.hatch(): the outline the throat is built on), in the lid's
+		# own unfound look, with no rails, no hinge and no name; found, the cover goes at once and the way's lid is hung as any door's.
+		cover_until_found(view, hatch, entry, direction, center, opening)
+		return
 	# A way closed by what its name says -- roots, a boulder, a coffin, a carpet -- has that for a lid and no rails.
 	# One nobody can block, break or pick (MapPresentation.seamless_door()) is a slab of stone with no rails either.
 	var seamless: bool = MapPresentation.seamless_door(entry)
@@ -565,6 +573,31 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	var text: String = MapPresentation.door_label(entry)
 	if not text.is_empty():
 		marker_label(view, text, center + Vector3.UP * 0.6, Color("aad6d5") if secret else Color("d0c9ae"), hatch)
+
+## The cover's node name (cover_until_found()).
+const COVER_NODE: String = "WayCover"
+
+## The cover of a hidden way down (build_vertical_door()) in `hatch`: one slab over the opening `opening` at `center`, in the lid's
+## record's unfound look; it follows the character's finds (DiscoveryPolicy.secrets_changed) and, once this way is found, goes and
+## the lid is built in its place, without the room built again.
+static func cover_until_found(view: MapRoomView, hatch: Node3D, entry: Dictionary, direction: String, center: Vector3, opening: Vector2) -> void:
+	var lid: Dictionary = RoomDoors.lid_of(view, direction)
+	var cover := view.box(hatch, center + Vector3.UP * 0.01, Vector3(opening.x, 0.04, opening.y),
+		lid_material(view, lid, direction, MapPresentation.seamless_door(entry)))
+	cover.name = COVER_NODE
+	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
+	if catalogue == null or catalogue.discovery == null:
+		return
+	var found_it: Callable = func(id: String, way: String) -> void:
+		if id != view.id or way != direction or not is_instance_valid(hatch) or not is_instance_valid(view):
+			return
+		hatch.get_parent().remove_child(hatch)
+		hatch.queue_free()
+		build_vertical_door(view, entry, direction)
+	catalogue.discovery.secrets_changed.connect(found_it)
+	hatch.tree_exiting.connect(func() -> void:
+		if catalogue.discovery.secrets_changed.is_connected(found_it):
+			catalogue.discovery.secrets_changed.disconnect(found_it))
 
 ## The plank lid's leaf in the material the bake recorded for it (FEAT.217: the bake decides the look, the game only the state): its
 ## `material`, or once its secret is found its `found_material` (DoorLeafDispatch.state_look()); stone where it is of stone or rock, or

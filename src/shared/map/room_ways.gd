@@ -902,11 +902,10 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 			"tree":
 				return {"center": Vector3(0.0, top, -0.3), "size": Vector2(1.1, 0.9)}
 		return {"center": Vector3(0.0, top, back - 0.55), "size": Vector2(1.1, 0.9)}
+	# A way down's lid lies over exactly its opening (FIX.795 step 5): the outline the throat is built on (hole(): the lining, the land's
+	# cut, WayMouth's ring) and the record's `opening` is cut OPENING_MARGIN past. Shut or hidden it covers the whole of it, never a part.
 	var cut: Rect2 = hole(anchor)
-	if kind in ["stairs", "slope"]:
-		cut = Rect2(cut.position, Vector2(cut.size.x, minf(cut.size.y, 1.2)))
-	var opening := Vector2(minf(cut.size.x, 1.8), minf(cut.size.y, 1.8))
-	return {"center": Vector3(cut.get_center().x, -0.02, cut.position.y + opening.y / 2.0), "size": opening}
+	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
 
 ## Whether a value is a room's `ways`, as an overlay may write it: {"up": kind, "down": kind}.
 static func valid_ways(value: Variant) -> bool:

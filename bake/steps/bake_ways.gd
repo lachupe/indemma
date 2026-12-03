@@ -15,7 +15,8 @@ extends SceneTree
 # --shell-rooms: the rooms the cave shell draws (python3 -m bake.way_records shell-rooms, on this bake's edge table); without it, those
 # of BakeFolder's cave_shell.bin.
 #
-# Exit 0 written, 1 the map would not load or the file could not be written, 2 usage.
+# Exit 0 written, 1 the map would not load or the file could not be written, 2 usage, 3 more ways down fit on no spot of their plate than
+# tests/way_plate_ratchet.json allows (FIX.795 step 5: the rooms are named).
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -58,6 +59,21 @@ func run() -> void:
 		return
 	written.store_buffer(text.to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP))   # a plain gzip file: Python's gzip reads it
 	written.close()
+	# FIX.795 step 5: a way down whose plate holds no opening, not even the small kind's (WayRules.fit_on_plate()), is a bake error with
+	# its room named, never a spot at the plate's middle (the file is written first, for the rooms to be looked at).
+	# Each is named; past the ceiling (RATCHET, only falls: FIX.731 grows those plates) the bake stops.
+	var nowhere: PackedStringArray = unfitted(ends)
+	var most: int = unfit_ceiling()
+	for line: String in nowhere:
+		if nowhere.size() > most:
+			push_error("bake_ways: %s" % line)
+		else:
+			print("bake_ways: no plate holds it: %s" % line)
+	if nowhere.size() > most:
+		push_error("bake_ways: %d ways down fit on no spot of their plate, not even a trapdoor's opening, more than the %d of %s (grow the plate or move the way by hand)" % [
+			nowhere.size(), most, RATCHET])
+		quit(3)
+		return
 	var keys: Array = counts.keys()
 	keys.sort()
 	var by: PackedStringArray = []
@@ -88,6 +104,25 @@ static func _sides(layout: MapLayout, counts: Dictionary) -> Variant:
 	for kind: Variant in kinds:
 		counts["side " + str(kind)] = kinds[kind]
 	return {"schema": WaySides.SCHEMA, "rows": rows}
+
+## The ceiling of ways down no plate holds (`most.plate_nowhere`): it only falls, by the user's word up (AGENTS.md, Verify).
+const RATCHET: String = "res://tests/way_plate_ratchet.json"
+
+static func unfit_ceiling() -> int:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(RATCHET))
+	if not doc is Dictionary or not (doc as Dictionary).get("most") is Dictionary:
+		return 0
+	return int(((doc as Dictionary)["most"] as Dictionary).get("plate_nowhere", 0))
+
+## "ROOM (name): ..." of every way down in `ends` whose plate held its opening nowhere (WayRules.NOWHERE).
+static func unfitted(ends: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for id: Variant in ends:
+		var end: Variant = (ends[id] as Dictionary).get("down")
+		if end is Dictionary and str((end as Dictionary).get("plate_fit", "")) == WayRules.NOWHERE:
+			out.append("%s (%s): its way down's opening (%s) fits on no spot of its plate" % [id, str((end as Dictionary).get("room_name", "")),
+				str((end as Dictionary).get("way", ""))])
+	return out
 
 ## {room: {"up" | "down": record}} of every room with a way up or down: the ways its exits show, placed together as its view asks for
 ## them, and each other way it has (a hidden one, a space's entrance asked for alone) as a caller asking for it alone gets it.
