@@ -486,9 +486,9 @@ func the_buffer() -> void:
 	check(bar.waiting("rescue"), "somebody else's rescue does not")
 	say("Char.Vitals", {"buffer": "Tester", "buffer-hits": "fine"})
 	check(not bar.waiting("rescue") and bar.buffer.text == "→ you" and bar.buffer.disabled
-		and bar.buffer.get_theme_color("font_disabled_color") == HudStyle.WARNING
+		and bar.buffer.get_theme_color("font_disabled_color") == HudStyle.ink(bar.buffer, &"danger")
 		and bar.buffer.mouse_filter == Control.MOUSE_FILTER_IGNORE and not faded(bar.buffer),
-		"the buffer changing ends the wait; on the player it is \"→ you\", warm, nothing to click: %s" % bar.buffer.text)
+		"the buffer changing ends the wait; on the player it is \"→ you\", in the danger colour, nothing to click: %s" % bar.buffer.text)
 	mark = sent.size()
 	bar.press_rescue()
 	check(since(mark).is_empty(), "nobody rescues themselves")

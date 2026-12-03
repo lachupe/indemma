@@ -62,10 +62,19 @@ on every resize or shown/hidden panel and emits `laid_out`.
 | top centre | capture and the MMapper link mark (`LinkStatus`: the one reading of the link; with no link open it says what the start window's port look found, "MMapper ready" or "MMapper not running", and it is hidden while a start window stands, FIX.471) |
 | top right | `GameClockLabel` in the very corner, the `EdgeMenu` glyphs (magnifier, game menu) left of it (FEAT.266); the minimap under them; `QuickStrip` under the minimap when ticked |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
-| bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line wraps within the room symmetric about the middle so the cells never move, the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
+| bottom middle | the action block: orders, selected-variable line with fight line and door row, twelve cells (skills' six, spells' six; two rows when narrow), commands row; the fight line stands within the room symmetric about the middle so the cells never move (folding its least needed readings before it would wrap, FEAT.480), the variables line shows no empty pair, and no nameplate shows through it (FIX.455) |
 | bottom right, bottom up | `StatusCorner` (`status_corner.gd`), one container that lays out its own rows: `SystemButtons`, the modes as bare words (`ModeBadges`), a rule, OB/DB/PB (`StatsBar`), the troubles' column (`EffectsStrip`), change notices (`EffectNotices`) over its top; `layout()` gives it one region and reads back `top()` and `left()`. A hidden row leaves no gap. (Alias buttons are cells of the action block since FEAT.60.) |
 | free area | `FloatingMessages` over the action block; `TargetMarker` over the opponent; `Crosshair` in first person |
 | overlay | the large map (M), centred at `LARGE_MAP_SHARE` (85%) of both dimensions; a frame along its top (`Minimap.frame`, FEAT.437): the room looked at and its zone, Find a room…, Recenter while dragged off the room, Map ▾ (the right-click menu's View and Map sections) and Close |
+
+The fight line (`TargetBar`, `target_bar.gd`; FEAT.480) keeps its buttons (Flee, Hit, Assist, the rescue pill, Rescue,
+the moods, Calls) and, in a fight, reads like MUME's classic prompt, left to right: the player's own hit points (a small
+bar and "66/66", or MUME's word where it gave no figures; `CharVitals`), the target and its condition (Char.Vitals
+`opponent-hits`, the six-step bar and MUME's word), and the tank (`buffer`, `buffer-hits`): "→ Gandalf wounded", or
+"→ you" in the `danger` colour. The opponent's and the tank's health are MUME's words only; no figure is made up. In a
+fight the line's ground has a thin `danger` edge; out of a fight it is as before. Where the HUD gives it less than its
+one-line width (1280 wide), it folds `FOLD_ORDER` one by one (the player's pose, pinned, the target's own state), never a
+button or a prompt piece, and unfolds when the fight ends or the window is resized (`tests/fight_prompt_smoke.gd`).
 
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a

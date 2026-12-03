@@ -6,6 +6,8 @@ priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "feat/fight-line-prompt-480"
 ---
 
 # FEAT.480 — Fight line reads like MUME's prompt: your HP, the target and its condition, the tank and its condition
@@ -36,7 +38,7 @@ A smoke feeding Char.Vitals in a fight: the order and the words; one with you ta
 
 Updated: 2026-12-03 CET
 Commit: none
-Implemented: none
-Validation: none
-Next action: a worker on feat/ux-package's base (target_bar.gd)
+Implemented: target_bar.gd: own HP (OwnHealth, CharVitals) before the target; "→ you" in danger; danger edge in a fight; FOLD_ORDER fold rule (Pose, Fight, State) on a HUD
+Validation: tests/fight_prompt_smoke.gd (Gandalf tanking, you tanking, out of a fight, 1280 fit: 628 px fits unfolded); badges_smoke "→ you" colour
+Next action: land with feat/ux-package; picture check of the line in a fight
 Blockers / unverified: none
