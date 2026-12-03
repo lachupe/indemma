@@ -2,7 +2,7 @@
 id: "FIX.841"
 kind: "fix"
 status: "open"
-priority: "P0"
+priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "UI Fixes session (the test machine)"

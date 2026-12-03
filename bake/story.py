@@ -619,7 +619,7 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
         rs = members_of[group[room]] if room in group else (room,)
         return math.inf if any(r in free for r in rs) else STEP_HOLD_REACH
 
-    def shift(room, by):
+    def carry(room, by):
         """Move `room` (its union with it) by `by`, as far as its reach from `base` allows; returns the move made."""
         rs = members_of[group[room]] if room in group else (room,)
         reach = room_reach(room)
@@ -634,14 +634,14 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
         if a in fixed and b in fixed or (a in group and b in group and group[a] == group[b]):
             return False
         if a in fixed:
-            return abs(shift(b, excess)) > 1e-9
+            return abs(carry(b, excess)) > 1e-9
         if b in fixed:
-            return abs(shift(a, -excess)) > 1e-9
-        made = shift(a, -excess / 2)
+            return abs(carry(a, -excess)) > 1e-9
+        made = carry(a, -excess / 2)
         rest = excess + made                           # what a could not take, b takes (and back)
-        made_b = shift(b, rest)
+        made_b = carry(b, rest)
         if made_b < rest - 1e-9:
-            made += shift(a, -(rest - made_b))
+            made += carry(a, -(rest - made_b))
         return abs(made) > 1e-9 or abs(made_b) > 1e-9
 
     over = lambda: [(a, b, limit) for a, b, limit in steps if abs(floor(b) - floor(a)) > limit + STEP_HOLD_TOLERANCE]
