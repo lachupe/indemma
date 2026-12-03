@@ -476,6 +476,10 @@ func in_place_checks() -> void:
 	for piece: String in DoorLook.pieces_of("farm"):
 		farms.append(DoorLook.path_of_piece(piece))
 	check(one in farms, "its words name a farm, so a farm's piece: %s" % one)
-	check(DoorLook.in_place_model("house", "eriador", "A Path", "", "mume:1").is_empty(), "words of no building: no model")
+	# a building in place is one by its hand line's word: words of no building in its name or its rooms' descriptions ("a road runs past")
+	# never leave it without a model (FIX.797 step 2: read so, 233 of 258 in-place buildings drew none)
+	check(not DoorLook.in_place_model("house", "eriador", "A Path", "", "mume:1").is_empty(), "a building in place named for its path still takes a model")
+	check(DoorLook.in_place_model("house", "eriador", "A Small Farmhouse", "a muddy road runs past the field", "mume:1") == one,
+		"its rooms' descriptions do not unmake it: its name's farm")
 	var tower: String = DoorLook.in_place_model("tower", "eriador", "An Old Watchtower", "", "mume:2")
 	check(tower in DoorLook.pieces_of("tower").map(func(p: String) -> String: return DoorLook.path_of_piece(p)), "a tower in place is a tower: %s" % tower)
