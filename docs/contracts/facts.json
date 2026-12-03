@@ -2001,6 +2001,25 @@
    "state": "open"
   },
   {
+   "id": "prop.room",
+   "sees": "the room a landmark the words see stands in (a well, a fountain, ruins, a tent): the room it is in, never also the room beside it whose words see it through the way",
+   "stage": "props bake",
+   "owner": "tools/props_bake.py:drop_seen_beyond",
+   "record": "data/overlays/props.json.gz (a room's baked_props)",
+   "readers": [
+    "src/shared/map/overlay_schema.gd",
+    "src/runtime/rooms/map_props.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_bake.py"
+   ],
+   "drawn_check": "tests/test_props_seen_beyond_layer.py (the shipped layer MapProps draws item by item: no landmark placed on a side whose way leads to a room standing its own)",
+   "ticket": "FIX.465",
+   "state": "open"
+  },
+  {
    "id": "figure.mount",
    "sees": "who rides what: a rider (the player's own character or anyone in the room) drawn seated on its mount, the mount carrying it, and on its feet again once off",
    "stage": "game runtime",
