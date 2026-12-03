@@ -16,6 +16,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import building_fronts as bf  # noqa: E402
+from bake import folk  # noqa: E402
 from bake import mouth_land as ml  # noqa: E402
 from bake import house_faults as hf  # noqa: E402
 from bake.grid import east_cells, north_cells  # noqa: E402
@@ -372,23 +373,26 @@ class Fronts(unittest.TestCase):
     def test_every_word_for_a_people_takes_that_peoples_picks(self):
         # the site vocabulary says "dunedain", the place readings and the model catalogue say "numenorean": one people, one row, any word
         for word in ("numenorean", "Numenorean", "dunadan", "arnorian", "Men of Westernesse", "dunedain"):
-            self.assertEqual(bf.culture_of(word), "dunedain", word)
+            self.assertEqual(folk.people_word(word), "dunedain", word)
             self.assertEqual(bf.pick("tower", word, "ruined"), bf.pick("tower", "dunedain", "ruined"), word)
             self.assertEqual(bf.pick("tower", word, "intact", "", "9:north|10:south"), bf.pick("tower", "dunedain", "intact", "", "9:north|10:south"), word)
             self.assertEqual(bf.look_of("gate", word, ""), bf.GATE_LOOK["dunedain"], word)
-        self.assertEqual(bf.culture_of("elven"), "elven")
-        self.assertEqual(bf.culture_of(None), "")
+        self.assertEqual(folk.people_word("elven"), "elven")
+        self.assertEqual(folk.people_word(None), "")
         self.assertTrue(bf.pick("tower", "numenorean", "intact", "", "9:north|10:south"), "an intact Numenorean tower has a model")
 
-    def test_site_of_gives_the_picks_key(self):
-        sites = {"sites": {"space:x": [{"culture": "Numenorean", "state": "intact", "entrances": [{"way": "1:east|2:west"}]}]}}
-        self.assertEqual(bf.site_of(sites, "1:east|2:west"), ("dunedain", "intact"))
+    def test_a_fronts_people_is_its_buildings_room_and_its_state_its_sites(self):
+        # O1: the people is the owner's (bake/folk.py), the building's room's, never the site's culture word
+        sites = {"sites": {"space:x": [{"culture": "mannish", "state": "intact", "entrances": [{"way": "1:east|2:west"}]}]}}
+        self.assertEqual(bf.state_of(sites, "1:east|2:west"), "intact")
+        self.assertEqual(bf.people_of_front({"2": "dunedain", "1": "mannish"}, {"room": "1", "into": "2"}), "dunedain")
+        self.assertEqual(bf.people_of_front({"1": "mannish"}, {"room": "1", "into": "2"}), "mannish")
 
     def test_every_pick_key_is_a_picks_key(self):
-        # no table keeps a synonym row beside the real one: the words meet in CULTURE_OF only
+        # every row is keyed by a people row of data/folk_sizes.json (the owner's words, O1), never a synonym
         for table in (bf.TOWER_LOOK, bf.HOUSE_LOOK, bf.GATE_LOOK):
             for word in table:
-                self.assertEqual(bf.culture_of(word), word, "%s is a synonym; key the row by %s" % (word, bf.culture_of(word)))
+                self.assertEqual(folk.people_word(word), word, "%s is no people row; key it by %s" % (word, folk.people_word(word)))
 
     def test_a_look_with_several_models_gives_one_by_the_fronts_key(self):
         # the user, 2026-11-19: several models of one people's tower are all used, each front keeps its own in every bake; FIX.797 step 3c: the

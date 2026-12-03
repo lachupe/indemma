@@ -127,7 +127,8 @@ def _layer(name):
 
 
 def build_people(mm, sites_doc, gathered, layers=None, regions_doc=None, source_hash="", doc=None):
-    """{overlay key: people} of every room some source names a people for (the chain, decide()), and the census {source: rooms}.
+    """({overlay key: people}, the census {source: rooms}, {MMapper id: people}) of every room some source names a people for (the
+    chain, decide()).
     `mm`: the map (room_reading.load()); `sites_doc`: sites.json as bake/sites.py wrote it; `gathered`: its gathered spaces (`space`,
     `members` by MMapper id); `layers`: {file: document} (default: the overlay files); `regions_doc`: regions.json."""
     from bake import keys as keys_mod, regions as regions_mod
@@ -148,7 +149,7 @@ def build_people(mm, sites_doc, gathered, layers=None, regions_doc=None, source_
                 into.setdefault(key, word)
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
-    out, census = {}, {}
+    out, ids, census = {}, {}, {}
     for i, room in mm.items():
         key = keys.get(i)
         area = str(room.get("area") or "")
@@ -164,8 +165,9 @@ def build_people(mm, sites_doc, gathered, layers=None, regions_doc=None, source_
         people, source = decide(said, region, doc)
         if people:
             out[key] = people
+            ids[str(i)] = people
             census[source] = census.get(source, 0) + 1
-    return out, census
+    return out, census, ids
 
 
 def write_people(map_path, out_dir, sites_doc, gathered, mm=None, say=print):
@@ -173,9 +175,10 @@ def write_people(map_path, out_dir, sites_doc, gathered, mm=None, say=print):
     if mm is None:
         from bake import room_reading
         mm = room_reading.load(map_path)
-    people, census = build_people(mm, sites_doc, gathered)
-    document = {"schema": 1, "tool": "bake/folk.py", "what": "which people built each room (facts.json place.people, ADR 0225)",
-                "census": census, "people": dict(sorted(people.items()))}
+    people, census, ids = build_people(mm, sites_doc, gathered)
+    document = {"schema": 1, "tool": "bake/folk.py", "what": "which people built each room (facts.json place.people, ADR 0225); `ids`: the same "
+                "by this map's MMapper id, for the bake's own readers (ids_of())", "census": census, "people": dict(sorted(people.items())),
+                "ids": ids}
     with open(os.path.join(out_dir, PEOPLE_FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"))
         handle.write("\n")
@@ -191,6 +194,11 @@ def recorded(path=None):
         return {}
     with open(path, encoding="utf-8") as handle:
         return dict(json.load(handle).get("people") or {})
+
+
+def ids_of(document):
+    """{MMapper id (str): people} of a people.json document as this bake wrote it ({} for none): the bake's stages ask by room id."""
+    return dict((document or {}).get("ids") or {})
 
 
 def people_of(key, recorded_people=None):
