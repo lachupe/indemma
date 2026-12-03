@@ -22,13 +22,13 @@ extends PanelContainer
 signal closed
 
 var state: TradeState = null
-var title := HudStyle.label("", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("", HudStyle.WINDOW_SIZE, &"title")
 ## Made here, as every subclass shows it; a Button.new() in its place, replaced in _init(), was never freed.
 var close_button := Button.new()
 var column := VBoxContainer.new()
 ## The keeper's last words (the tell) or refusal, at the reading size (FIX.456: they are where the keeper's whole reply
 ## goes, FIX.363), and the status of this window's request.
-var words := HudStyle.label("", HudStyle.BODY_SIZE, HudStyle.TEXT)
+var words := HudStyle.label("", HudStyle.BODY_SIZE, &"text")
 var status := ActionReceipt.new(HudStyle.TINY_SIZE)
 ## The receipts beside actions, by action (add_receipt()); an action not here reports on the status line.
 var receipts: Dictionary[String, ActionReceipt] = {}

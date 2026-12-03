@@ -91,7 +91,7 @@ func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	card.name = "Card"
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 6.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
 	card.visible = false
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 1)

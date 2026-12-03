@@ -43,6 +43,11 @@ func press(event: InputEventKey, context: String, keyboard_owner: String = "") -
 		# A repeat never runs; while its key is held here it is ours to swallow.
 		out["taken"] = held.of_key(event) != null
 		return out
+	# Escape while a cycle's strip shows: the cycle ends, nothing chosen (KeyCycles).
+	if event.keycode == KEY_ESCAPE and bindings.cycles.escape():
+		held.spoil()
+		out["taken"] = true
+		return out
 	# Its release was lost (the window lost the keyboard unseen): that hold ends now, as cancelled.
 	var stale: HeldKeys.Hold = held.of_key(event)
 	if stale != null:
@@ -63,6 +68,11 @@ func press(event: InputEventKey, context: String, keyboard_owner: String = "") -
 	hold.collected = member
 	if not member or when in ["press", "hold"]:
 		hold.ran = true
+		# `#cycle NAME` is the bindings owner's own (KeyCycles): a tap toggles, a held modifier steps, its release
+		# commits. Only a refusal goes on to the runner, which says why.
+		var cycled: String = cycle_of(command)
+		if not cycled.is_empty() and bindings.cycles.press(cycled, hold.modifiers, event.keycode).is_empty():
+			command = ""
 		if not command.is_empty():
 			out["run"].append({"command": command, "context": context, "hold": hold})
 	if member:
@@ -78,11 +88,22 @@ func release(event: InputEventKey) -> Array[Dictionary]:
 	for hold: HeldKeys.Hold in held.up(event):
 		run.append_array(_finish(hold, false))
 	run.append_array(_collected_end(false))
+	if bindings == null:
+		return run
+	for line: String in bindings.cycles.release(event.keycode):
+		run.append({"command": line, "context": InputBindings.PLAY, "hold": null})
 	return run
+
+## The list a `#cycle NAME` command names, "" for any other command.
+static func cycle_of(command: String) -> String:
+	var words: PackedStringArray = command.strip_edges().split(" ", false)
+	return words[1].to_lower() if words.size() == 2 and words[0].to_lower() == "#cycle" else ""
 
 ## Everything held let go at once, as cancelled (focus lost, the keyboard taken, the link down).
 func cancel() -> Array[Dictionary]:
 	var run: Array[Dictionary] = []
+	if bindings != null:
+		bindings.cycles.cancel()
 	for hold: HeldKeys.Hold in held.take_all():
 		run.append_array(_finish(hold, true))
 	run.append_array(_collected_end(true))

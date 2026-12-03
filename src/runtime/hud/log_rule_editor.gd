@@ -44,15 +44,15 @@ var priority: int = 2
 ## The request waiting for its RuleSaved, "" for none.
 var pending: String = ""
 
-var title := HudStyle.label("Log rule", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Log rule", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
-var line_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var line_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var word_row := HFlowContainer.new()
 var priority_row := HBoxContainer.new()
 var priority_buttons: Array[Button] = []
 var screen_box := CheckBox.new()
 var fight_box := CheckBox.new()
-var error_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var error_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
 var delete_button := Button.new()
 var cancel_button := Button.new()
 var save_button := Button.new()
@@ -85,7 +85,7 @@ func _init() -> void:
 	column.add_child(error_label)
 	step(column, "Priority and destination")
 	priority_row.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
-	priority_row.add_child(HudStyle.label("Priority", HudStyle.SMALL_SIZE, HudStyle.TEXT))
+	priority_row.add_child(HudStyle.label("Priority", HudStyle.SMALL_SIZE, &"text"))
 	for value: int in range(11):
 		var button := Button.new()
 		button.text = str(value)

@@ -72,7 +72,7 @@ var _rows: Array[String] = []
 
 func _ready() -> void:
 	custom_minimum_size.x = WIDTH
-	add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 10.0, true))
+	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 10.0, true))
 	theme = tool_theme()
 	var frame := VBoxContainer.new()
 	frame.add_theme_constant_override("separation", 8)

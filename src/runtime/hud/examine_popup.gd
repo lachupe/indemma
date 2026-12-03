@@ -192,7 +192,7 @@ func _init() -> void:
 	visible = false
 	card.name = "Card"
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 8.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, true))
 	card.custom_minimum_size = Vector2(WIDTH, 0.0)
 	HudStyle.keep_keys_away(card)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE

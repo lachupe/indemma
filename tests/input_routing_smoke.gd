@@ -62,6 +62,22 @@ func alt(held: bool) -> void:
 	Input.parse_input_event(key)
 	await settle(2)
 
+## Ctrl+T as a keyboard sends it: Ctrl down, T down and up, Ctrl up (the cycle commits on Ctrl's release, FEAT.478).
+func ctrl_t() -> void:
+	var ctrl := InputEventKey.new()
+	ctrl.keycode = KEY_CTRL
+	ctrl.physical_keycode = KEY_CTRL
+	ctrl.ctrl_pressed = true
+	ctrl.pressed = true
+	Input.parse_input_event(ctrl)
+	await settle(1)
+	await send(KEY_T, 0, KEY_NONE, true)
+	var up: InputEventKey = ctrl.duplicate()
+	up.pressed = false
+	up.ctrl_pressed = false
+	Input.parse_input_event(up)
+	await settle(2)
+
 func type_text(text: String) -> void:
 	for character: String in text:
 		var code: Key = KEY_SPACE if character == " " else OS.find_keycode_from_string(character.to_upper())
@@ -719,9 +735,9 @@ func space_keys(link: OfflineLink) -> void:
 	check(app.console.input.text == "a b" and link.sent.size() == before, "typed into the command line Space is a space: '%s'" % app.console.input.text)
 	# The transcript's key works from there too, as the F key did.
 	var expanded: bool = app.console.expanded
-	await send(KEY_T, 0, KEY_NONE, true)
+	await ctrl_t()
 	check(app.console.expanded != expanded and app.console.input.text == "a b", "Ctrl+T opens the transcript up while the command line is typed into")
-	await send(KEY_T, 0, KEY_NONE, true)
+	await ctrl_t()
 	check(app.console.expanded == expanded, "and closes it again")
 	app.console.input.text = ""
 	await send(KEY_ESCAPE, 0)

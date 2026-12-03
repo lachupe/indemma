@@ -152,7 +152,7 @@ var model: ActionModel
 var row := HFlowContainer.new()
 var flee := Button.new()
 ## "Space + click: escape", floating over Flee.
-var escape := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var escape := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var hit := Button.new()
 ## "Label it": MUME's `label` for the exact target, by the next free of TargetState.TARGET_LABELS.
 var label_it := Button.new()
@@ -185,17 +185,17 @@ var _buffer_pill: StyleBox
 var _buffer_hover: StyleBox
 var _buffer_pressed: StyleBox
 var _buffer_plain := StyleBoxEmpty.new()
-var target := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TITLE)
+var target := HudStyle.label("", HudStyle.SMALL_SIZE, &"title")
 ## The very words Hit sends, "kill 2.man", small beside the button; "No target: Tab or click" while the player's
 ## own pick is gone.
-var word := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var word := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var health := VitalBar.new()
 ## The target's own state: "Fighting you · Bashed".
-var state := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
+var state := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 ## "Pinned", "2 on you", "Free to leave".
-var fight := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
+var fight := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
 ## The player's own state, "Resting · Casting", or nothing while they stand.
-var pose := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var pose := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 ## The player's own hit points, first of the prompt's pieces, in a fight only (CharVitals).
 var own_health := VitalBar.new()
 ## How many of FOLD_ORDER are folded now (fold_to_fit()).

@@ -6,7 +6,8 @@ extends "res://tests/test_support.gd"
 #   Transcript tab, which is the dialog (FEAT.59), beside the room info panel and never over it; every setting is a
 #   row; changes apply at once and go to the user settings ("log_view"), taken back by its section (Settings, "log"); the
 #   registry's "Automatic commands in the Log" and "Room descriptions in the transcript" show and set the same values;
-# - timestamps: off as shipped; switched on, every line shows HH:MM:SS, the older ones too;
+# - always show times (FEAT.485): off as shipped; ticked, the time gutter shows every line's HH:MM:SS at its left, the
+#   older ones too, and the lines' text carries none;
 # - the player's own commands in the Log: off as shipped; switched on, the earlier ones show too;
 # - text size, scrollback length, the split's share apply at once;
 # - a Log line's right-click menu has Gag, Highlight, Rank only, and nothing off a line;
@@ -87,7 +88,7 @@ func gear_and_dialog() -> void:
 	var hp: Rect2 = app.hud.frame.get_global_rect()
 	check(not app.hud.frame.visible or not window.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [window.get_global_rect(), hp])
-	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "timestamps", "split_share", "auto",
+	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
 			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	# FEAT.432: Gags and Highlights one section, its heading with their counts, the rules files' buttons in it.
@@ -109,7 +110,7 @@ func gear_and_dialog() -> void:
 
 	# Defaults, as shipped.
 	var settings: Dictionary = app.settings.saved().get("log_view", {})
-	check(settings.get("timestamps") == false and settings.get("echo_in_log") == false and int(settings.get("text_size")) == ConsolePanel.TEXT_SIZE
+	check(settings.get("always_times") == false and settings.get("echo_in_log") == false and int(settings.get("text_size")) == ConsolePanel.TEXT_SIZE
 		and int(settings.get("scrollback")) == ConsolePanel.SCROLLBACK_LINES and is_equal_approx(float(settings.get("split_share")), 2.0 / 3.0)
 		and is_equal_approx(float(settings.get("log_ground")), HudFade.LOG_ALPHA) and is_equal_approx(float(settings.get("reader_alpha")), HudFade.READER_ALPHA),
 		"the user settings' log_view, as shipped: %s" % [settings])
@@ -197,18 +198,18 @@ func timestamps_and_echo() -> void:
 	console.clock = func() -> float: return 1760000000.0
 	console.write("An old line of MUME's.\n")
 	await settle(2)
-	check(stamp.search(shown_text(console.transcript)) == null, "no timestamps as shipped")
-	console.set_view_setting("timestamps", true)
+	check(stamp.search(shown_text(console.transcript)) == null and not console.gutter.visible, "no times as shipped")
+	console.set_view_setting("always_times", true)
 	await settle(2)
-	var expected: String = console.clock_text(1760000000.0)
-	check(shown_text(console.transcript).contains(expected + " An old line of MUME's."), "switched on, an older line shows its time: %s" % shown_text(console.transcript).right(120))
+	check(console.gutter.visible and drawn_times().has(1760000000.0), "ticked, an older line shows its time: %s" % [drawn_times()])
 	console.clock = func() -> float: return 1760000005.0
 	console.write("A new line.\n")
 	await settle(2)
-	check(shown_text(console.transcript).contains(console.clock_text(1760000005.0) + " A new line."), "and a new line its own")
-	console.set_view_setting("timestamps", false)
-	await settle(2)
-	check(stamp.search(shown_text(console.transcript)) == null, "switched off, none")
+	check(drawn_times().has(1760000005.0), "and a new line its own")
+	check(stamp.search(shown_text(console.transcript)) == null, "the lines' text carries no time")
+	console.set_view_setting("always_times", false)
+	await create_timer(TimeGutter.BLEND + 0.1).timeout
+	check(not console.gutter.visible, "switched off, none")
 	console.clock = func() -> float: return Time.get_unix_time_from_system()
 
 	# The player's own commands in the Log: off as shipped, the earlier ones shown once on.
@@ -221,6 +222,13 @@ func timestamps_and_echo() -> void:
 	check(shown_text(console.transcript).contains("> look at the old oak"), "switched on, the earlier command shows in the Log")
 	console.set_view_setting("echo_in_log", false)
 	await settle(1)
+
+## The times the gutter draws now.
+func drawn_times() -> Array[float]:
+	var out: Array[float] = []
+	for row: Dictionary in console.gutter.rows():
+		out.append(float(row["time"]))
+	return out
 
 func line_menu() -> void:
 	var menu: LogMenu = app.session_controller.log_menu

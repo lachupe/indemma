@@ -702,40 +702,6 @@
    "state": "settled"
   },
   {
-   "id": "door.size",
-   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
-   "stage": "shared data",
-   "owner": "data/folk_sizes.json",
-   "record": "data/world/ways.json.gz#sides (a door's window)",
-   "readers": [
-    "src/shared/rooms/way_sides.gd:door_window",
-    "bake/folk.py",
-    "src/shared/core/folk_size.gd",
-    "src/runtime/rooms/room_doors.gd",
-    "src/runtime/rooms/portal_icon.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
-     "allow": [],
-     "known": [
-      "bake/side_frame.py",
-      "src/runtime/rooms/cave_kit.gd",
-      "src/runtime/rooms/map_room_view.gd",
-      "src/runtime/rooms/portal_icon.gd"
-     ],
-     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
-    }
-   ],
-   "guards": [
-    "tests/way_sides_smoke.gd"
-   ],
-   "drawn_check": "",
-   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
-   "state": "open"
-  },
-  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
@@ -1490,6 +1456,40 @@
    "drawn_check": "tests/test_service_addresses.py",
    "ticket": "FEAT.424",
    "state": "settled"
+  },
+  {
+   "id": "door.size",
+   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
+   "stage": "shared data",
+   "owner": "data/folk_sizes.json",
+   "record": "data/world/ways.json.gz#sides (a door's window)",
+   "readers": [
+    "src/shared/rooms/way_sides.gd:door_window",
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "src/runtime/rooms/room_doors.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
+     "allow": [],
+     "known": [
+      "bake/side_frame.py",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/map_room_view.gd",
+      "src/runtime/rooms/portal_icon.gd"
+     ],
+     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
+    }
+   ],
+   "guards": [
+    "tests/way_sides_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
+   "state": "open"
   },
   {
    "id": "figure.size",
@@ -2334,7 +2334,7 @@
    "readers": [
     "src/runtime/hud/key_presses.gd",
     "src/runtime/app/input_controller.gd",
-    "src/runtime/hud/key_hints.gd",
+    "src/runtime/hud/peeks.gd",
     "src/runtime/app/camera_controller.gd",
     "src/runtime/app/map_explorer.gd",
     "src/runtime/app/session_controller.gd"
@@ -2353,6 +2353,170 @@
    ],
    "drawn_check": "tests/key_hints_smoke.gd (the hints' bubbles drawn while a hold is down alone, gone at its end or a cut-off)",
    "ticket": "FEAT.478",
+   "state": "open"
+  },
+  {
+   "id": "input.cycle",
+   "sees": "which option a key bound to #cycle NAME chooses: a tap toggles the current option and the last other one chosen, the modifier held steps through the #list (a strip shows it, the candidate marked), its release commits, Escape cancels; the view, mood, spellcasting effort and alertness lists",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/key_cycles.gd",
+   "record": "data/profiles/default/bindings.txt",
+   "readers": [
+    "src/runtime/hud/key_presses.gd",
+    "src/runtime/hud/input_bindings.gd",
+    "src/runtime/hud/cycle_strip.gd",
+    "src/runtime/hud/mode_badges.gd",
+    "src/runtime/hud/stats_bar.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"transcript\": ports\\.ui\\.console\\.set_expanded",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.478 slice 2: Ctrl+T's own toggle (#window transcript) deleted; Ctrl+T is #cycle view, applied by #mode"
+    }
+   ],
+   "guards": [
+    "tests/key_cycles_smoke.gd",
+    "tests/test_default_bindings.py"
+   ],
+   "drawn_check": "tests/key_cycles_smoke.gd (the strip drawn beside the setting's row with the candidate marked, gone at the commit or Escape)",
+   "ticket": "FEAT.478",
+   "state": "open"
+  },
+  {
+   "id": "hud.peek",
+   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing)",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/peeks.gd",
+   "record": "data/profiles/default/bindings.txt",
+   "readers": [
+    "src/runtime/hud/key_hints.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/command_runner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "hints\\.watch\\(|_held >= hold_seconds",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.478 slice 2: KeyHints' own hold timer deleted; the hints are Peeks' row `keys`"
+    }
+   ],
+   "guards": [
+    "tests/peeks_smoke.gd"
+   ],
+   "drawn_check": "tests/peeks_smoke.gd (every peek's show and hide against the held key's time; the key hints' bubbles drawn through the row, the HUD's rects unchanged)",
+   "ticket": "FEAT.478",
+   "state": "open"
+  },
+  {
+   "id": "console.line",
+   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript › Always show times)",
+   "stage": "6 game",
+   "owner": "src/runtime/features/console_lines.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/features/time_gutter.gd",
+    "src/runtime/hud/hud.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "get_time_string_from_unix_time|stamped\\(|shown_line\\(",
+     "paths": [
+      "src/runtime/features/*.gd",
+      "src/runtime/hud/*.gd"
+     ],
+     "allow": [
+      "src/runtime/features/console_panel.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.485: a time is drawn by the gutter beside the label, never written into a line's text (ConsolePanel.clock_text() is the one formatter)"
+    }
+   ],
+   "guards": [
+    "tests/time_gutter_smoke.gd",
+    "tests/peeks_smoke.gd"
+   ],
+   "drawn_check": "tests/time_gutter_smoke.gd: the gutter's drawn rows, each its own line's time at its line's height, top to bottom, at the label's foot whether full or short; the label's text never carries a time",
+   "ticket": "FEAT.485",
+   "state": "settled"
+  },
+  {
+   "id": "minimap.cell",
+   "sees": "where a room stands on the minimap, which rooms share a cell, the exits, names and group marks drawn there",
+   "stage": "runtime view",
+   "owner": "src/runtime/hud/minimap_source.gd:cell",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap.gd",
+    "src/runtime/app/room_menu.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b)",
+     "paths": [
+      "src/runtime/hud/minimap*.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/minimap_source.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.494 slice 2"
+    }
+   ],
+   "guards": [
+    "tests/minimap_source_smoke.gd",
+    "tests/minimap_smoke.gd"
+   ],
+   "drawn_check": "tests/minimap_source_smoke.gd (a source whose grid is not the seed's: every square, wall, click, group mark and room-menu id the minimap draws follows the source)",
+   "ticket": "FEAT.494",
+   "state": "settled"
+  },
+  {
+   "id": "ui.look",
+   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: \"Claude\" (today's look) or another theme file",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/ui_theme.gd:write",
+   "record": "data/ui/themes/<name>.json tokens (schema data/ui/tokens.json; measures data/ui/metrics.json)",
+   "readers": [
+    "src/runtime/hud/hud_palette.gd",
+    "src/runtime/hud/hud_style.gd",
+    "src/runtime/hud/hud.gd",
+    "src/runtime/hud/minimap.gd",
+    "src/runtime/app/main_menu.gd",
+    "tools/hud_theme_bake.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\btheme\\.set_(color|stylebox|font_size|constant|type_variation|icon|font)\\(",
+     "allow": [
+      "src/runtime/hud/ui_theme.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.493 slice 1"
+    },
+    {
+     "pattern": "&?\"(text_dim|surface_window|button_hover|map_road)\"\\s*:\\s*Color",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.493 slice 1 (the preset tables became data/ui/themes/*.json)"
+    }
+   ],
+   "guards": [
+    "tests/test_ui_theme_files.py",
+    "tests/hud_palette_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
+   "ticket": "FEAT.493",
    "state": "open"
   }
  ],

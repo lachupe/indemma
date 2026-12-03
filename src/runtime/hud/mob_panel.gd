@@ -27,7 +27,7 @@ var filter := LineEdit.new()
 var count_label := Label.new()
 var list := ItemList.new()
 var facts := RichTextLabel.new()
-var provenance := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var provenance := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var archetypes := OptionButton.new()
 var models := OptionButton.new()
 var assign_button := Button.new()
@@ -45,7 +45,7 @@ func _init() -> void:
 	name = "MobPanel"
 	visible = false
 	custom_minimum_size.x = WIDTH
-	add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 8.0, true))
+	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, true))
 	# Scrolls rather than running over the bottom window when the window is short.
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -59,7 +59,7 @@ func _init() -> void:
 	# Closed with its ×, Escape or the key that opened it (the user, 2026-10-18: "cannot get rid of the dialog").
 	var header := HBoxContainer.new()
 	column.add_child(header)
-	var title: Label = HudStyle.label("Mobs", HudStyle.TITLE_SIZE, HudStyle.TITLE)
+	var title: Label = HudStyle.label("Mobs", HudStyle.TITLE_SIZE, &"title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	close_button.name = "Close"

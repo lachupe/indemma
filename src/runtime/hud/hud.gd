@@ -136,6 +136,10 @@ var group_shown: bool = true
 ## (KeyHints): buttons carry no key labels of their own.
 var hints := KeyHints.new()
 var hints_layer := CanvasLayer.new()
+## What a held key shows (Peeks, FEAT.478; `#peek NAME`): the key hints are its first row.
+var peeks := Peeks.new()
+## The strip a held `#cycle` shows (KeyCycles, FEAT.478), over everything as the hints are.
+var cycle_strip := CycleStrip.new()
 ## The one resolver of every key and click (InputBindings, FEAT.365): which command a key is, which key a command is on.
 ## Laid by MainMenu.load_key_layers(); as shipped until then.
 var bindings: InputBindings = InputBindings.as_shipped()
@@ -381,6 +385,13 @@ func _ready() -> void:
 	add_child(hints_layer)
 	hints_layer.add_child(hints)
 	hints.scope = self
+	add_child(peeks)
+	peeks.add(hints.peek())
+	# FEAT.485: the times at the Transcript's and the Log's lines, in Alt's reveal before the hints.
+	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
+	hints_layer.add_child(cycle_strip)
+	cycle_strip.follow(bindings.cycles)
+	stats.own_cycles(bindings.cycles)
 	# The frame first, so that everything added to the layer later draws over it: the transcript,
 	# the room panel and the left and side panels (the editor).
 	mode_row = stats.split_modes()
@@ -459,6 +470,11 @@ func bind_clock(clock: WorldClock) -> void:
 ## Takes in the transcript and the side panels, which are built by their owners.
 func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	console = transcript
+	# The view `#cycle view` steps through (KeyCycles, FEAT.478): the world, or the opened-up log (FEAT.481 adds the
+	# Transcript mode as one more option), applied by `#mode`; its strip by the log.
+	bindings.cycles.own("view", func() -> String: return "log" if console.expanded else "world",
+		func(option: String) -> String: return "#mode " + option,
+		func() -> Rect2: return console.get_global_rect() if console.is_visible_in_tree() else Rect2())
 	# Escape dismisses foreground Details before taking the caret away from the command line.
 	console.dismiss_foreground = info.details.dismiss
 	for panel: Control in panels:
@@ -523,8 +539,12 @@ func restore_settings(kept: Dictionary) -> void:
 	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
 	# The interface's scale (UiScale, ADR 0225); missing, Auto.
 	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
-	# The palette (HudPalette): the preset and the user's overrides; missing, the default.
+	# The palette (HudPalette): the palette's name and the user's overrides; missing, the default. A palette file of the
+	# user's own that UiTheme skipped says why in the Log, one line each.
 	palette.from_settings(kept.get("palette", {}))
+	if console != null:
+		for line: String in UiTheme.problems():
+			console.write_notice(line)
 	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
 	# FEAT.60: the quick strip is hidden as shipped "for now, it needs more work" (the user, 2026-10-17); a new key, so
 	# the "quick_actions": true every earlier run saved does not bring it back. View › Quick actions still shows it.
