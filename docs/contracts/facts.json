@@ -622,40 +622,6 @@
    "state": "settled"
   },
   {
-   "id": "door.size",
-   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
-   "stage": "shared data",
-   "owner": "data/folk_sizes.json",
-   "record": "data/world/ways.json.gz#sides (a door's window)",
-   "readers": [
-    "src/shared/rooms/way_sides.gd:door_window",
-    "bake/folk.py",
-    "src/shared/core/folk_size.gd",
-    "src/runtime/rooms/room_doors.gd",
-    "src/runtime/rooms/portal_icon.gd"
-   ],
-   "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
-     "allow": [],
-     "known": [
-      "bake/side_frame.py",
-      "src/runtime/rooms/cave_kit.gd",
-      "src/runtime/rooms/map_room_view.gd",
-      "src/runtime/rooms/portal_icon.gd"
-     ],
-     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
-    }
-   ],
-   "guards": [
-    "tests/way_sides_smoke.gd"
-   ],
-   "drawn_check": "",
-   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
-   "state": "open"
-  },
-  {
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
@@ -1410,6 +1376,40 @@
    "drawn_check": "tests/test_service_addresses.py",
    "ticket": "FEAT.424",
    "state": "settled"
+  },
+  {
+   "id": "door.size",
+   "sees": "how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door",
+   "stage": "shared data",
+   "owner": "data/folk_sizes.json",
+   "record": "data/world/ways.json.gz#sides (a door's window)",
+   "readers": [
+    "src/shared/rooms/way_sides.gd:door_window",
+    "bake/folk.py",
+    "src/shared/core/folk_size.gd",
+    "src/runtime/rooms/room_doors.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^\\s*(const\\s+)?(LINTEL_LIFT|FRAME_POST_H|MOUTH_H|DOOR_HEIGHT|CAVE_DOOR_TALL|DOOR_FRAME_HEIGHT|SLAB_LINTEL|SLAB_GAP|LEAF_HEIGHT)\\s*(:\\s*\\w+\\s*)?:?=\\s*[\\d.]",
+     "allow": [],
+     "known": [
+      "bake/side_frame.py",
+      "src/runtime/rooms/cave_kit.gd",
+      "src/runtime/rooms/map_room_view.gd",
+      "src/runtime/rooms/portal_icon.gd"
+     ],
+     "removed_by": "FIX.793 S3 (the side stage reads the window) and FIX.794 step 2 (WayObject sizes every leaf from the row); map_room_view's dead frame constants and their doors_smoke checks: FIX.800 step 9"
+    }
+   ],
+   "guards": [
+    "tests/way_sides_smoke.gd"
+   ],
+   "drawn_check": "",
+   "ticket": "FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)",
+   "state": "open"
   },
   {
    "id": "figure.size",
@@ -2333,6 +2333,38 @@
    "drawn_check": "tests/peeks_smoke.gd (every peek's show and hide against the held key's time; the key hints' bubbles drawn through the row, the HUD's rects unchanged)",
    "ticket": "FEAT.478",
    "state": "open"
+  },
+  {
+   "id": "minimap.cell",
+   "sees": "where a room stands on the minimap, which rooms share a cell, the exits, names and group marks drawn there",
+   "stage": "runtime view",
+   "owner": "src/runtime/hud/minimap_source.gd:cell",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/minimap.gd",
+    "src/runtime/app/room_menu.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b)",
+     "paths": [
+      "src/runtime/hud/minimap*.gd"
+     ],
+     "allow": [
+      "src/runtime/hud/minimap_source.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.494 slice 2"
+    }
+   ],
+   "guards": [
+    "tests/minimap_source_smoke.gd",
+    "tests/minimap_smoke.gd"
+   ],
+   "drawn_check": "tests/minimap_source_smoke.gd (a source whose grid is not the seed's: every square, wall, click, group mark and room-menu id the minimap draws follows the source)",
+   "ticket": "FEAT.494",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

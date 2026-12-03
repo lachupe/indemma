@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — The minimap reads where rooms stand through one source, ready for a player's own MMapper map (no visible change)
+
 ## 2026-12-03 — Ctrl+T now cycles the view: a tap toggles between the world and the opened-up log, holding Ctrl and tapping T steps through a small strip; mood, spellcasting effort and alertness lists can be put on keys the same way (#cycle mood), Alt's key hints are a peek (#peek reveal), and the keys window warns when a combo makes a key run on release.
 
 ## 2026-12-03 — A secret way into Tharbad's underground (the bookcase in the Illusionist's House) counts as an entrance again
@@ -293,7 +295,5 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-12-01 — Log off names its choices for what they do (Disconnect from MUME, Quit and drop equipment); the Game menu's Quit is Exit client; a disconnect says how to get back.
 
 ## 2026-12-01 — The miniature walls check no longer counts the closed side where a one-way path arrives as a wall across a way.
-
-## 2026-12-01 — skip
 
 ## 2026-12-01 — skip
