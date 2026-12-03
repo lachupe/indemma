@@ -821,6 +821,14 @@ func set_map_large(on: bool) -> void:
 	layout()
 
 ## Puts everything where it belongs for a window of `size`, the current one by default.
+## Takes in the avatars' states (AvatarState, FEAT.477): the player's frame leads its status row with the player's, the
+## group's frames put each member's after the name.
+func bind_avatar(source: AvatarState) -> void:
+	var show := func() -> void: frame.set_state(source.player())
+	source.changed.connect(show)
+	show.call()
+	group.bind_avatar(source)
+
 func layout(size: Vector2 = Vector2.ZERO) -> void:
 	if size == Vector2.ZERO:
 		if not is_inside_tree():
