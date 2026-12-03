@@ -66,7 +66,7 @@ func run() -> void:
 	table["sides"] = {"schema": WaySides.SCHEMA, "rows": WaySides.rows(laid.catalogue.layout, table["edges"], {}, laid.catalogue)}
 	Prof.end("bake.edge_facts")
 	var edges: Array[EdgeWay] = owner.sides()
-	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys())
+	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys(), laid.catalogue)
 	if not problems.is_empty():
 		for line: String in problems.slice(0, 40):
 			push_error("bake_edges: " + line)
