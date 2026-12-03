@@ -1869,7 +1869,7 @@
   },
   {
    "id": "avatar.state",
-   "sees": "each avatar's state as the first item of its status row: the player's (leading the effects' row under the bars) and every group member's (after the name): standing, fighting (danger red), resting, sleeping, incap, dead (held 90 s after a death is seen)",
+   "sees": "each avatar's state as the first item of its status row: the player's (leading the effects' row under the bars) and every group member's (after the name): standing, fighting (danger red), riding, resting, sleeping, incap, dead (held 90 s after a death is seen)",
    "stage": "game runtime",
    "owner": "src/runtime/session/avatar_state.gd:state",
    "record": "",

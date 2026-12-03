@@ -23,11 +23,11 @@ extends Control
 # it, so Hud lays the frame out once and reads its height. The troubles stand in their own column at the lower right
 # (ADR 0191). The group column starts below all rows of effects.
 #
-# The avatar's state (AvatarState, FEAT.477: standing, fighting, resting, sleeping, incap, dead) is the first item of
+# The avatar's state (AvatarState, FEAT.477: standing, fighting, riding, resting, sleeping, incap, dead) is the first item of
 # the status row: on the hero frame it leads the effects' row, which follows it; on a member's full frame it stands
 # after the name, where the player's level would (GroupFrames draws it after the name on the other kinds). Its colour
-# is the palette's: `danger` and bold for fighting, `warning` for incap, `off` for dead, `text_dim` for the calm ones
-# (STATE_TOKENS).
+# is the palette's: `danger` and bold for fighting, `warning` for incap, `off` for dead, `text_dim` for the calm ones,
+# riding among them (STATE_TOKENS).
 #
 # The frame's own tooltip is the experience's (CharVitals.describe_xp()), which was the bottom
 # strip's; each bar's is its pool's, which was its orb's.
@@ -82,7 +82,7 @@ const DANGER_WORDS: PackedStringArray = ["bad", "awful"]
 ## The avatar's state word's colour by state (AvatarState.STATES), and the room after it.
 const STATE_TOKENS: Dictionary[String, StringName] = {
 	AvatarState.FIGHTING: &"danger", AvatarState.INCAP: &"warning", AvatarState.DEAD: &"off",
-	AvatarState.STANDING: &"text_dim", AvatarState.RESTING: &"text_dim", AvatarState.SLEEPING: &"text_dim"}
+	AvatarState.STANDING: &"text_dim", AvatarState.RIDING: &"text_dim", AvatarState.RESTING: &"text_dim", AvatarState.SLEEPING: &"text_dim"}
 const STATE_GAP: float = 6.0
 
 const PaperDoll = preload("res://src/runtime/hud/paperdoll.gd")

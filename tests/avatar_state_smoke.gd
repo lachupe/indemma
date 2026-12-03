@@ -3,8 +3,9 @@ extends "res://tests/test_support.gd"
 
 # The avatar's state as the first item of each status row (FEAT.477; facts.json `avatar.state`, owner AvatarState),
 # synthetic: a bare Hud in the tree, CharVitals and GroupState fed GMCP by hand, a clock the test moves. Rules, not
-# pixels: MUME's position words give the six states (standing, fighting, resting, sleeping, incap, dead); a fight with
-# no "fighting" word still reads fighting; the player's frame and two members' frames hold the state their row draws
+# pixels: MUME's position words give the seven states (standing, fighting, riding, resting, sleeping, incap, dead); a
+# fight with no "fighting" word still reads fighting; a mount (Char.Vitals `ride`, a member's Room.Chars mount link)
+# reads riding, below a fight; the player's frame and two members' frames hold the state their row draws
 # first, fighting in the palette's danger token; a death is held DEAD_HOLD_SECONDS whatever MUME says meanwhile, then
 # gives way to MUME's word.
 #
@@ -27,18 +28,20 @@ func run() -> void:
 	root.add_child(vitals)
 	var group := GroupState.new()
 	root.add_child(group)
+	var chars := RoomChars.new()
+	root.add_child(chars)
 	var avatar := AvatarState.new()
 	avatar.clock = clock
 	root.add_child(avatar)
 	await settle()
 	hud.layout(Vector2(1920, 1080))
 	hud.group.watch(group)
-	avatar.watch(vitals, group)
+	avatar.watch(vitals, group, chars)
 	hud.bind_avatar(avatar)
 	var frame: UnitFrame = hud.frame
 
 	# The mapping: every word MUME and MMapper use, and the fight.
-	var words: Dictionary = {"standing": "standing", "riding": "standing", "fighting": "fighting", "sitting": "resting",
+	var words: Dictionary = {"standing": "standing", "riding": "riding", "fighting": "fighting", "sitting": "resting",
 		"resting": "resting", "sleeping": "sleeping", "stunned": "incap", "incapacitated": "incap", "dying": "incap",
 		"dead": "dead", "": "", "Fighting": "fighting"}
 	for word: String in words:
@@ -46,6 +49,10 @@ func run() -> void:
 	check_eq(AvatarState.of_word("standing", true), "fighting", "standing with an opponent is fighting")
 	check_eq(AvatarState.of_word("sleeping", true), "fighting", "attacked asleep reads as fighting")
 	check_eq(AvatarState.of_word("incapacitated", true), "incap", "helpless beats the fight")
+	check_eq(AvatarState.of_word("standing", false, true), "riding", "on a mount: riding")
+	check_eq(AvatarState.of_word("standing", true, true), "fighting", "mounted fighting is fighting")
+	check_eq(AvatarState.of_word("dead", false, true), "dead", "dead beats the mount")
+	check_eq(UnitFrame.state_token("riding"), UnitFrame.state_token("standing"), "riding is calm, like standing")
 	for state: String in AvatarState.STATES:
 		check(UnitFrame.STATE_TOKENS.has(state), "a colour for %s" % state)
 	check_eq(UnitFrame.state_token("fighting"), &"danger", "fighting is the palette's danger red")
@@ -64,7 +71,11 @@ func run() -> void:
 	check_eq(frame.state, "fighting", "an opponent and no fighting word: fighting")
 	vitals.receive("Char.Vitals", {"position": "fighting"})
 	check_eq(frame.state, "fighting", "MUME's fighting")
-	vitals.receive("Char.Vitals", {"position": "resting", "opponent": null})
+	vitals.receive("Char.Vitals", {"position": "standing", "opponent": null, "ride": true})
+	check_eq(frame.state, "riding", "Char.Vitals ride: riding")
+	vitals.receive("Char.Vitals", {"opponent": "a troll"})
+	check_eq(frame.state, "fighting", "mounted and fighting: fighting")
+	vitals.receive("Char.Vitals", {"position": "resting", "opponent": null, "ride": false})
 	check_eq(frame.state, "resting", "resting")
 
 	# Two members.
@@ -75,6 +86,14 @@ func run() -> void:
 	check_eq(str(frodo.get("state")), "sleeping", "a member's frame holds its state")
 	check_eq(str(sam.get("state")), "fighting", "the other's")
 	check_eq(UnitFrame.state_token(str(sam.get("state"))), &"danger", "drawn in danger red")
+	# A member riding in the player's room: Room.Chars' mount link (RoomChars.mount_of()), which Group.* does not carry.
+	chars.apply_add({"id": 50, "name": "Sam", "type": "neutral", "position": "riding", "riding": 51})
+	chars.apply_add({"id": 51, "name": "a pony", "type": "npc", "position": "standing"})
+	group.receive("Group.Update", {"id": 11, "position": "standing"})
+	check_eq(str(hud.group.item_of(11).get("state")), "riding", "a member on a mount in the room: riding")
+	chars.apply_update({"id": 50, "riding": null, "position": "standing"})
+	hud.group.refresh()
+	check_eq(str(hud.group.item_of(11).get("state")), "standing", "off the mount: MUME's word")
 	group.receive("Group.Update", {"id": 10, "position": "incapacitated"})
 	check_eq(str(hud.group.item_of(10).get("state")), "incap", "incapacitated is incap")
 
@@ -109,5 +128,5 @@ func run() -> void:
 	if failed:
 		end_test(1)
 		return
-	print("PASS: the avatar's state leads each status row: six states from MUME's words and the fight, fighting red, dead held then released")
+	print("PASS: the avatar's state leads each status row: seven states from MUME's words, the fight and the mount, fighting red, dead held then released")
 	end_test(0)
