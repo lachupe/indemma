@@ -16,7 +16,7 @@ extends "res://tests/test_support.gd"
 #   - a run with no start window (a test, --profile=) is in from the start;
 #   - with the loading line showing in play (1280x800, 1280x1040): at most 560 wide, its band reported, over no part of
 #     the action block or the lower right; every window (and a 24-row Characters window) clear of it (the minimap they may cover),
-#     inside the window area (ADR 0229: right of the HP bars, above the action bar) and off the player's frame; the
+#     inside the window area (ADR 0235: right of the HP bars, above the action bar) and off the player's frame; the
 #     inventory fills most of the area.
 #
 #   ./run.sh --headless --script tests/startup_in_game_smoke.gd
@@ -234,7 +234,7 @@ func run() -> void:
 				% [window, line, part.name, part.get_global_rect()])
 		var map: Rect2 = hud.shown_map()
 		check(map.has_area(), "%s: the minimap shows" % window)
-		# ADR 0229 (the user, 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
+		# ADR 0235 (the user, 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
 		# avatars HP bars."): the window area, right of the player's frame, under the menu's row, above the action bar,
 		# the lower right and the line; the inventory fills most of it.
 		var hp: Rect2 = hud.frame.get_global_rect()

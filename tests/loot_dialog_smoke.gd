@@ -280,7 +280,7 @@ func in_the_game() -> void:
 		"the dialog lists everything lying here, herbs too: %s" % [names_of(loot.dialog.rows)])
 	var region: Rect2 = hud.dialog_region(loot.dialog.get_combined_minimum_size())
 	check(region.encloses(loot.dialog.get_global_rect()) and not loot.dialog.get_global_rect().intersects(hud.frame.get_global_rect()),
-		"in Hud.dialog_region(), clear of the player's frame (ADR 0229): %s in %s" % [loot.dialog.get_global_rect(), region])
+		"in Hud.dialog_region(), clear of the player's frame (ADR 0235): %s in %s" % [loot.dialog.get_global_rect(), region])
 	link.sent.clear()
 	loot.dialog.press_row(2)
 	check(link.sent == ["get 2.sword"], "a row's click sends `get 2.sword`: %s" % [link.sent])

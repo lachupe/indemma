@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Every in-game window stands in the window area (ADR 0229; the user, 2026-12-03: "Allow all dialogs to take space up to
+# Every in-game window stands in the window area (ADR 0235; the user, 2026-12-03: "Allow all dialogs to take space up to
 # avatars HP bars": clear of the player's frame, no longer held off the room info panel), synthetic, no map:
 #   - WindowPlace.window_rect() over a grid of window sizes, at 1280x800 and 1920x1080, with a room panel and the log
 #     shown or hidden (Hud.sheet_region()'s rule): never over that panel (the minimap they may cover: the user, 2026-12-03), never
@@ -116,7 +116,7 @@ func run() -> void:
 		await settle()
 		var room: Rect2 = hud.room_panel_rect()
 		check(room.has_area(), "the room panel shows at %s" % screen)
-		# ADR 0229 (the user, 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): windows may stand
+		# ADR 0235 (the user, 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): windows may stand
 		# over the room panel; never over the player's frame (its HP bars).
 		var hp: Rect2 = hud.frame.get_global_rect()
 		check(hud.frame.is_visible_in_tree() and hp.has_area(), "the player's frame shows at %s" % screen)

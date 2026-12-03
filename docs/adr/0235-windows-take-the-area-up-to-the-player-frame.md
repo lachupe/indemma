@@ -1,4 +1,4 @@
-# 0229 — Windows take the area up to the player's frame; the inventory fills most of it
+# 0235 — Windows take the area up to the player's frame; the inventory fills most of it
 Status: accepted
 Date: 2026-12-03   Decided by: the user (via the coordinator)
 Tags: ui, hud   Tickets: FEAT.475

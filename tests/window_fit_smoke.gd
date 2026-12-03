@@ -1,9 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Every window fits (FIX.739, the dialogs review of 2026-11-30; ADR 0229): at 1280x800 and 1920x1080, with the room
+# Every window fits (FIX.739, the dialogs review of 2026-11-30; ADR 0235): at 1280x800 and 1920x1080, with the room
 # panel at its standard share and at the widest a drag gives it, each window taken in by Hud.add_popup() and shown
-# stands whole on the screen and inside the window area (ADR 0229, the user 2026-12-03: "Allow all dialogs to take
+# stands whole on the screen and inside the window area (ADR 0235, the user 2026-12-03: "Allow all dialogs to take
 # space up to avatars HP bars": right of the player's frame, under the menu's row, above the action bar and the lower
 # right, clear of the minimap), never over the player's frame. The windows drawn before a character is in (the account
 # menu, the offline profiles) are measured with no room panel up, as they stand; the account screen's read-only view

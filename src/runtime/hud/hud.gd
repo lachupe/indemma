@@ -1029,7 +1029,7 @@ func window_floor() -> float:
 		bottom = minf(bottom, status_corner.rest_top())
 	return bottom
 
-## Where windows begin at the left (ADR 0229; the user, 2026-12-03: "Let inventory dialog take more space. Allow all
+## Where windows begin at the left (ADR 0235; the user, 2026-12-03: "Let inventory dialog take more space. Allow all
 ## dialogs to take space up to avatars HP bars."): right of the player's frame (the avatar and its HP bars) and of the
 ## group's column beside it, and of any open left panel. The room info panel no longer bounds a window. Every window
 ## region begins here.
@@ -1058,7 +1058,7 @@ func group_rect() -> Rect2:
 		union = at if not union.has_area() else union.merge(at)
 	return union
 
-## The window area (ADR 0229): right of the player's frame (window_left()), under the menu (window_top()), above
+## The window area (ADR 0235): right of the player's frame (window_left()), under the menu (window_top()), above
 ## window_floor(), over the log and the minimap (the user, 2026-12-03: "Dialogs may cover minimap"). `over_roster`: from
 ## under the menu's row, over a group's roster (window_top()).
 func window_area(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
@@ -1073,13 +1073,13 @@ func above_floor(placed: Rect2) -> Rect2:
 		return placed
 	return Rect2(Vector2(placed.position.x, maxf(floor_y - placed.size.y, 0.0)), placed.size)
 
-## The sheet (the inventory, the character sheet) fills the most of the window area (ADR 0229), placed by the one
+## The sheet (the inventory, the character sheet) fills the most of the window area (ADR 0235), placed by the one
 ## window placer (WindowPlace.fill()), which shortens its scrolling bodies to the room as for every window.
 func place_sheet() -> void:
 	if sheet != null:
 		windows.fill(sheet)
 
-## Where a window stands (the sheet's region too, sheet_region()), in the window area (ADR 0229): right of the player's
+## Where a window stands (the sheet's region too, sheet_region()), in the window area (ADR 0235): right of the player's
 ## frame and any open left panel (window_left()), under the menu (window_top()), above window_floor(), above the log
 ## where `wanted` fits there, over the minimap where it needs the room.
 func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
@@ -1110,7 +1110,7 @@ func shown_map() -> Rect2:
 func room_panel_rect() -> Rect2:
 	return info.get_rect() if info.visible and base.visible else Rect2()
 
-## Where a full-size dialog stands (FEAT.57's Log & Transcript settings): all of the window area (ADR 0229), from the
+## Where a full-size dialog stands (FEAT.57's Log & Transcript settings): all of the window area (ADR 0235), from the
 ## right of the player's frame and any open left panel (window_left()) and under the menu, to the right edge, down to
 ## the top of the lower panels (lower_top) and window_floor(). dialog_region() stays the sheet's.
 ## Over the minimap too (the user, 2026-12-03: "Dialogs may cover minimap").
@@ -1122,7 +1122,7 @@ func full_dialog_region() -> Rect2:
 
 ## Where the Settings window stands (SettingsWindow): full_dialog_region() taken down over the lower panels to the
 ## screen's bottom edge (the user, 2026-10-21: "make the setting dialog bigger vertically"; the Graphics tab had grown
-## to twelve rows), above window_floor(), in the window area (ADR 0229).
+## to twelve rows), above window_floor(), in the window area (ADR 0235).
 func settings_region() -> Rect2:
 	var area: Rect2 = full_dialog_region()
 	area.size.y = maxf(window_floor() - MARGIN - area.position.y, 0.0)

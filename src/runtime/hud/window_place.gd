@@ -13,7 +13,7 @@ extends Node
 # (HudStyle.fitted_width()) and below HudStyle.NARROW_WIDTH collapses what is optional (a side pane, a column).
 # tests/window_fit_smoke.gd holds every window whole in the window area at 1280x800 and 1920x1080.
 #
-# One area (ADR 0229, the user 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
+# One area (ADR 0235, the user 2026-12-03: "Let inventory dialog take more space. Allow all dialogs to take space up to
 # avatars HP bars."): every window stands in the area right of the player's frame (Hud.window_left()), under the
 # menu's row (Hud.window_top()), above the action bar, the lower right's figures and buttons and the loading line
 # (Hud.window_floor()), over the minimap where it needs the room (the user, 2026-12-03: "Dialogs may cover minimap");
@@ -245,7 +245,7 @@ func place(panel: Control) -> void:
 	panel.position = placed.position
 	panel.size = placed.size
 
-## Places a window that fills the window area (the sheet: Hud.place_sheet(), ADR 0229): its scrolling bodies shortened
+## Places a window that fills the window area (the sheet: Hud.place_sheet(), ADR 0235): its scrolling bodies shortened
 ## to the area (fit_bodies(), as place() does for every window), then as large as the area (SheetHost.place_in()), kept above the floor (Hud.above_floor()).
 func fill(panel: Control) -> void:
 	if not is_instance_valid(panel):
@@ -265,7 +265,7 @@ func fill(panel: Control) -> void:
 	panel.size = placed.size
 
 ## Where a window of `wanted` size stands: Hud.dialog_region() where it fits there (above the log, or beside it); else
-## over the log, in the window area (ADR 0229: right of the player's frame, under the menu's row, above Hud.window_floor(),
+## over the log, in the window area (ADR 0235: right of the player's frame, under the menu's row, above Hud.window_floor(),
 ## over the minimap where it needs the room).
 func region(wanted: Vector2, over_roster: bool = false) -> Rect2:
 	var area: Rect2 = hud.dialog_region(wanted, over_roster)
@@ -311,7 +311,7 @@ static func shown_within(node: Control, panel: Control) -> bool:
 	return true
 
 ## The most room a window has (FIX.739): region() for a window as large as the screen, the whole window area (ADR
-## 0229), the log covered.
+## 0235), the log covered.
 func room(over_roster: bool = false) -> Vector2:
 	return region(hud.screen, over_roster).size
 

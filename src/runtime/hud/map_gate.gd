@@ -67,7 +67,7 @@ func refresh() -> void:
 	hud.game_clock.visible = in_game
 	apply_minimap_option(minimap_option)
 	hud.refresh_console()
-	# The window area follows the state (the player's frame, the action bar; ADR 0229).
+	# The window area follows the state (the player's frame, the action bar; ADR 0235).
 	hud.windows.place_all()
 
 ## The minimap is shown where the option says so and a character is in the game.

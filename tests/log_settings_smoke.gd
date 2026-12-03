@@ -86,7 +86,7 @@ func gear_and_dialog() -> void:
 		"the gear opens the Settings window on Log and Transcript, the Log & Transcript settings")
 	var hp: Rect2 = app.hud.frame.get_global_rect()
 	check(not app.hud.frame.visible or not window.get_global_rect().intersects(hp),
-		"it stands clear of the player's frame (ADR 0229): %s vs %s" % [window.get_global_rect(), hp])
+		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [window.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "timestamps", "split_share", "auto",
 			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
@@ -160,7 +160,7 @@ func gear_and_dialog() -> void:
 	await settle(1)
 	check(not window.visible, "the gear again closes it")
 
-## The window stands in the Settings region (Hud.settings_region(), right of the player's frame, ADR 0229), at two window sizes
+## The window stands in the Settings region (Hud.settings_region(), right of the player's frame, ADR 0235), at two window sizes
 ## and with the HUD panels off: from the region's top left, the Workspace class's width within it, at most the class's
 ## share of its height (the UX review of 2026-12-03, ST1: no longer the whole region for a short page).
 func full_size() -> void:
@@ -183,7 +183,7 @@ func full_size() -> void:
 				and got.size.y <= want.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
 				"inside it, at most its share of the height, %s" % label)
 			if hud.frame.visible:
-				# ADR 0229: the window area begins right of the player's frame (its HP bars), not of the room panel.
+				# ADR 0235: the window area begins right of the player's frame (its HP bars), not of the room panel.
 				check(got.position.x >= hud.frame.get_rect().end.x and not got.intersects(hud.frame.get_global_rect()),
 					"clear of the player's frame, %s" % label)
 	hud.set_panels_shown(true)

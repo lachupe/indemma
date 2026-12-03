@@ -25,7 +25,7 @@ that every control, window and line of text must pass:
 
 Standing choices that win over this page ([decisions](../decisions/current-project-decisions.md),
 [HUD and input](hud-and-input.md)): a muted, Tolkien-like look; readability over atmosphere; every window stands in
-the window area right of the player's frame and its HP bars, which it never covers (ADR 0229, superseding 0016 and 0194); the
+the window area right of the player's frame and its HP bars, which it never covers (ADR 0235, superseding 0016 and 0194); the
 Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay; effects are split by ADR 0191; letter keys are
 for play (ADR 0117). Three older choices met the user's words of 2026-12-03 and were decided anew (section 16): tooltips in play (ADR 0226
 supersedes ADR 0115 in part), the windows' larger type (ADR 0224 supersedes ADR 0195's numbers), and the interface
@@ -294,7 +294,7 @@ at most what fits; it does not reserve height for rows it does not have.
 
 8.4 **A window never covers what the player needs:** in play, the player's frame with its HP bars, the action bar,
 the lower right, the minimap and the loading line; before a character is in, another window's rows or its primary
-button. Windows stand in the one window area (ADR 0229, the user 2026-12-03: "Let inventory dialog take more space.
+button. Windows stand in the one window area (ADR 0235, the user 2026-12-03: "Let inventory dialog take more space.
 Allow all dialogs to take space up to avatars HP bars."): `Hud.window_area()`, through `Hud.dialog_region()`; it may
 cover the room info panel. The sheet (the inventory) fills the larger side of it (`Hud.largest_area()`).
 
@@ -479,7 +479,7 @@ stays as it was while its action is pending. tests/action_receipt_smoke.gd holds
 carried list, in every size, tab and state (the user, 2026-12-03: "I wanted character silhoute to always be there");
 dragging onto the doll wears, off it removes. A narrow sheet shrinks both columns to their least widths
 (`InventoryWindow.DOLL_LEAST`, `CARRIED_LEAST`; the list's tool rows wrap); narrower still the sheet runs on over the
-minimap, never over the player's frame (ADR 0229). FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
+minimap, never over the player's frame (ADR 0235). FEAT.434's Equipment / Carried switch is gone. The Ground is a labelled drawer ("Ground (4) ▾"). An action names its source, destination and amount before
 it goes: the chooser's title names the item, its line "item → destination", its button Wear here, Move here, Pour here
 or Give N; Get all names its count and container ("Get all 5 from Pouch"), Grab all its count; Cancel remaining names
 the steps left, in `warning`, apart from the sheet's "×". The character sheet leads with name, level, class and vitals,

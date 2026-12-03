@@ -323,7 +323,7 @@ Log off dialog, Keys and aliases; by their owners: the inventory window, charact
 windows, loot dialog and Zone card. `SheetHost` shows the character sheet and the inventory as tabs of one sheet, one open at a
 time. Popups use `Hud.add_popup()`, which places each in `Hud.dialog_region()` (over the log where it does not fit
 beside it; `WindowPlace`, src/runtime/hud/window_place.gd); full windows in `Hud.settings_region()`. Every window stands
-in one window area (ADR 0229, the user 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): right of
+in one window area (ADR 0235, the user 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): right of
 the player's frame (`Hud.window_left()`), under the menu's row, above the action bar, the lower right and the loading
 line (`Hud.window_floor()`), clear of the minimap (`Hud.clear_of_map()`); it may cover the room card, never the HP
 bars. The sheet fills the larger side of the area (`Hud.largest_area()`). A window that narrows itself (`fit_room()`,

@@ -1,5 +1,5 @@
 # 0194 — Windows have a small and a large size: small fits beside the room info, large may cover it; small when logged in, large offline and before login
-Status: superseded by 0229
+Status: superseded by 0235
 Date: 2026-11-30   Decided by: the user
 Tags: ui, hud   Tickets: FIX.739
 
