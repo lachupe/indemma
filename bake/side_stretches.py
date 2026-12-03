@@ -346,24 +346,34 @@ def held_twins(sides, held, pieces, ceded=()):
             and (held.get(rec["same_as"]) == HELD or rec["same_as"] in (ceded or ()) or k in (ceded or ()))}
 
 
-def covered(rooms, by_key, pieces, key, share, ways=None):
-    """Whether key `key`'s line (its stretch) is closed by the other keys' pieces on it, a real exit's corridor counted open floor (way_spans()),
-    over `share` of it (side_checks.COVER_MOST: the bar plan() cedes a whole line by, one bar): the proof of a HELD side
-    (side_pieces.unproven_holds(), T4: a hold names its taker)."""
+def others(rooms, by_key, pieces, key):
+    """The stretches (lattice units, merged) of key `key`'s line the other keys' pieces lay (their islands()): where another key's course
+    stands on it."""
+    e = by_key.get(key)
+    ln = line_of(rooms, e) if e else None
+    if ln is None:
+        return []
+    (line, lo, hi), spans = ln, []
+    for k, ps in pieces.items():
+        other = by_key.get(k)
+        if k != key and ps and other is not None and (line_of(rooms, other) or (None,))[0] == line:
+            spans += islands(line[0], ps, lo, hi)
+    return merged(spans)
+
+
+def covered(rooms, by_key, pieces, key, share, ways=None, extra=()):
+    """Whether key `key`'s line (its stretch) is closed by the other keys' pieces on it (their islands(): the stretches plan() gives them and
+    T10 reads), a real exit's corridor counted open floor (way_spans()), and `extra` (lattice spans of the line its own record leaves closed by
+    no stone: water, a town wall beside it, a mouth's or plot's span: side_pieces' wall_extra, the spans its gap check counts closed), over
+    `share` of it (side_checks.COVER_MOST: one bar): the proof of a HELD side (side_pieces.owners_before(), unproven_holds(); side_frames)."""
     e = by_key.get(key)
     ln = line_of(rooms, e) if e else None
     if ln is None:
         return False
-    (line, lo, hi), spans = ln, []
-    for k, ps in pieces.items():
-        other = by_key.get(k)
-        if k == key or not ps or other is None:
-            continue
-        o = line_of(rooms, other)
-        if o is not None and o[0] == line:
-            spans += cover(line[0], ps, lo, hi)
-    spans += [(max(lo, a), min(hi, b)) for a, b in way_spans(rooms, by_key, ways, line) if min(hi, b) > max(lo, a)]
+    (line, lo, hi), spans = ln, others(rooms, by_key, pieces, key)
+    spans += [(max(lo, a), min(hi, b)) for a, b in list(way_spans(rooms, by_key, ways, line)) + list(extra) if min(hi, b) > max(lo, a)]
     return sum(b - a for a, b in merged(spans)) >= share * (hi - lo) - SHARE_SLACK * (hi - lo)
+
 
 def closed_lines(rooms, edges):
     """{line: [(lo, hi, edge)]} of the closed sides with no exit (`edges`), by their line (line_of()): wall_over()'s index."""

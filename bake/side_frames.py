@@ -47,6 +47,7 @@ from bake import side_hand
 from bake import side_compose as sc
 from bake import side_kits as sk
 from bake import side_small
+from bake import side_checks
 
 from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
 SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a room row's wall letters
@@ -775,7 +776,7 @@ def listing_of(result, framed, edges, doc, ringed=frozenset()):
 
 
 DECIDED = ("closed", "void", "opening", "drawn")     # the edge kinds with a side to decide: a closed side, a way through one (an open floor is the table's own row)
-OPEN_HELD = "open"                                   # a way the bake lays nothing for: open ground (no record of its own, or one with nothing to stand)
+OPEN_HELD = side_checks.OPEN_HELD                       # a way the bake lays nothing for: open ground (no record of its own, or one with nothing to stand)
 
 
 def held_rows(result, framed, edges, dropped=None, ringed=frozenset()):

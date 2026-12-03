@@ -27,6 +27,16 @@ walls"). S4a laid every layer, then side_stretches.owned() took the losers' ston
   water and the mouth trims) without touching the stage's pieces; plan() chooses owners on the candidates' standing cover, and only the
   owners' candidates are laid. city_ring's towers and gates take part in the same plan (a `taken` span where their footprint is known
   before laying, else as candidates).
+- How it is built (FIX.793 S4b): side_pieces.prepare() (records, frames, holds), candidates(c, key, given) (pure; its own retries inside;
+  it returns its side outputs and writes none), commit() the one writer of a key's pieces. Rings: city_ring.plan_ring() before any key,
+  a gate tower's footprint a span the gate rooms' sides lay round (tower_spans()), the gate side keeps its kit door, a stone ring's gate
+  side lays no enclosure course; place_rings() decides on the candidates where the ring is a side's closure, beside it, or the side's own
+  course already is the town's edge. clear_towers(), the gate's enclosure drop and the unrested pass after laying are deleted.
+- One reading of where a key lays, for the plan and its assert: side_stretches.islands() (its stones' cover, a hole shorter than half a
+  cell its own course's). plan() owns nothing to a key where its candidates stand nothing (bare()); owners() (T10) reads the same islands.
+- A key left with nothing of its own (its candidates stand only on stretches it cedes, or nothing at all while another key lays its line)
+  is held `stretch`, proven by covered(): the other keys' islands, the ways across the line, and the spans the key's own gap check counts
+  closed (water, a town wall beside it, a mouth's or plot's span, a bridge's way; a canopy's line past its leaves, the drop).
 - Precedence, first: a miniature or an instance (a space or place, with its logo or entrance front) standing behind a stretch of a side
   always owns that stretch; the room's wall kit, city_ring, a cave mouth or any other key yields to it. Then a kit wall, a room drawn smaller
   than its cell, a built line before a heap course, a two-face edge before a lone face, the lower key.

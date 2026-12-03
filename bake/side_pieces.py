@@ -1126,6 +1126,7 @@ def candidates(c, key, given=()):
         out["stones"] = kept
     out["stones"], fell = ss.unrested(out["stones"])      # FIX.792: no upper course over a stone its own passes dropped (a way's, the water's)
     counts["stones_unrested"] += fell
+    out["ways_on"] = exempt_spans(out["g"], [w for w in corridors_near(index, *box_of(out["g"])) if w.get("key") != key])      # the ways across its line (an exit's, a bridge's): open floor, never a gap (its gap check's exemption; owners_before()'s proof)
     return out
 
 def behind_instance(c, key):
@@ -1139,7 +1140,7 @@ def behind_instance(c, key):
         or bool(sb.model_of(key, c.world.get("models") or frozenset()))
 
 
-def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset()):
+def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras=None):
     """FIX.793 S4b, option (A) (Fable's review; the coordinator's call 2026-12-03; ADR 0234): the owner of every stretch two keys would lay,
     decided before anything is laid, on the keys' candidate stones (candidates(), `stones` {key: stones}: their standing cover, after footing,
     water, the ways and the mouth's and plots' spans) and records (`recs`, the records they laid by): side_stretches.plan(), a miniature or
@@ -1148,30 +1149,36 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset()):
     {key: side spans (u0, u1) it lays round: candidates(c, key, given)}, whole {keys ceded their whole stretch: not laid, held `stretch`}).
     `quiet`: the keys whose candidates stand nothing and name no drawer (every stone fell: emptied, no foot rock, no leaf): where the other
     keys' candidates close the line (covered() at COVER_MOST) such a key is held `stretch` too, never left on a reason no drawer proves.
+    `extras` {key: the side spans (u0, u1) its candidate's gap check counted closed with no stone of its own (water, a town wall beside it, a
+    mouth's or plot's span) or open floor (a way across it: an exit's, a bridge's)}: part of its proof (covered()'s `extra`), kept in its wall_extra for unproven_holds().
     Nothing laid is ever taken away (verify()'s T10 asserts one course a stretch)."""
     rooms = c.world["rooms"]
     together = stretches.drawn_together(c.world, sm.seen_inside(c.world, sm.whole_buildings(c.inside, c.over, c.edges), c.laid_inside))
     eo = stretches.edges_of(c.by_key, {k: () for k in stones})
     spared = {k: stretches.bare(rooms, eo[k], stones[k]) for k in stones if k in eo}
     ceded = stretches.plan(rooms, eo, {k: recs[k] for k in stones if k in eo}, built, spared, together, lambda k: (behind_instance(c, k), k in ringed))
-    given, whole = {}, set()
+    given, whole, extras = {}, set(), extras or {}
+
+    def own(key):       # the spans its own record leaves closed by no stone, on its line (lattice units)
+        return stretches.to_line(c.geos[key], rooms, eo[key], extras.get(key) or ())
     for key, spans in sorted(ceded.items()):
         rec, e = c.sides[key], eo[key]
         ln = stretches.line_of(rooms, e)
         left = stretches.minus(stretches.minus([(ln[1], ln[2])], spared.get(key, [])), stretches.merged(spans)) if ln else [(0.0, 1.0)]      # what it would lay of its own past its owners'
-        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways)      # nothing of its own, and the others' cover closes its line (the bar unproven_holds() proves it by)
+        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key))      # nothing of its own, and the others' cover closes its line (the bar unproven_holds() proves it by)
         if all_of and "entrance" not in rec and key not in ringed:
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held"] += 1
-            c.wall_extra[key] = stretches.on_side(c.geos[key], rooms, e, spans)
+            c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
         else:
             given[key] = stretches.on_side(c.geos[key], rooms, e, spans)
         c.counts["stretch_sides_ceded"] += 1
     for key in sorted(quiet - set(ceded)):
         e = eo.get(key)
         ln = stretches.line_of(rooms, e) if e else None
-        if ln and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways):
-            whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held_bare"] += 1
-            ceded[key] = [(ln[1], ln[2])]; c.wall_extra[key] = stretches.on_side(c.geos[key], rooms, e, ceded[key])
+        theirs = stretches.others(rooms, eo, stones, key) if ln else []
+        if sum(b - a for a, b in theirs) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key)):
+            whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held_bare"] += 1      # another key's course stands on its line: a hold names its drawer
+            ceded[key] = theirs; c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, ceded[key]) + list(extras.get(key) or ()))
     return {k: v for k, v in ceded.items() if k in whole or k in given}, given, whole
 
 
@@ -1210,11 +1217,15 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     ringed = placed["owned"] & set(first)
     stones = {k: placed["pieces"][k] if k in ringed else first[k]["stones"] for k in first}
     quiet = {k for k, o in first.items() if not o["stones"] and not o["landed"] and not o["held"]}
-    ceded, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet)      # FIX.793 S4b: one owner a stretch, decided before laying; a key lays only what it owns
+    extras = {k: list(o["wall_extra"]) + list(o["ways_on"]) + ([(0.0, o["g"].L)] if o["rec"].get("blocker") == cn.CANOPY else []) for k, o in first.items()}      # what its gap check counts closed or open floor; a canopy's line past its leaves: the drop closes it (cn.lay(), no gap check)
+    ceded, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)      # FIX.793 S4b: one owner a stretch, decided before laying; a key lays only what it owns
     for key in sorted(first):
         if key in whole or key in ringed:
             continue
         commit(c, key, candidates(c, key, given[key]) if key in given else first[key])
+    for key in sorted(first):       # a way that lays nothing (its line ceded, or no stone stood): open ground, its proof the way (side_checks WAY), as a frame's way is (side_frames)
+        if key not in whole and key not in ringed and not pieces.get(key) and key not in held and chk.is_way(by_key.get(key)):
+            held[key] = chk.OPEN_HELD; why.pop(key, None); counts["ways_open_unlaid"] += 1
     for key, ps in placed["pieces"].items():       # the rings (a line's closure, or beside its side under a pseudo key), round what they cede
         pieces[key], geos[key] = off_given(ps, given.get(key)), placed["geos"][key]
     ring = R["result"]
@@ -1382,7 +1393,9 @@ def unproven_holds(result, world, edges):
     for key, why in sorted((result.get("held") or {}).items()):
         e = by_key.get(key)
         if why == stretches.HELD:       # T4: a line another key lays is held only where the other keys' pieces close it
-            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways")):      # the bar plan() cedes a whole line by
+            g, ek = (result.get("geos") or {}).get(key), edges_of.get(key)
+            own = stretches.to_line(g, world.get("rooms") or {}, ek, (result.get("wall_extra") or {}).get(key) or ()) if g is not None and ek is not None else ()
+            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own):      # the bar plan() cedes a whole line by
                 out.append((key, "held stretch, its line open"))
             continue
         if e is not None and why in chk.SPAN_HOLDERS:      # T4: a line a model on the land takes is held only where its spans close it

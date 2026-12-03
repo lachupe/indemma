@@ -221,6 +221,16 @@ a layer that lays after it, or a piece role outside its lists, brings the double
 closes a side. Next slice (Cities, after doors lands): owners() asked BEFORE laying, each layer laying only the stretches it owns; owned()
 stays as the assert. Until then the forbid in words: nothing appends to `pieces` after the owned() call.
 
+Slice (A) round 5 (Cities worker, 2026-12-03): candidates, then owners, built. side_pieces.prepare() / candidates() (pure, key-seeded, writes
+nothing; a test lays every key twice) / commit(); side_stretches.plan() on the candidates' cover (bare()), a miniature or instance behind
+first (behind_instance()), the ring where it is a line's closure next; side_stretches.islands() the one reading of where a key lays for the
+plan and for T10 (reach() deleted); city_ring.plan_ring() before any key, tower_spans() (a gate tower's footprint as spans laid round),
+place_rings() on the candidates; clear_towers(), the gate's enclosure drop and the unrested pass after laying deleted (facts
+side.stretch_owner forbids them). A key left with nothing of its own is held `stretch` when covered() proves it (others' islands, the ways,
+its own closed spans); a way laying nothing is held `open` (WAY). Trial 16 (side stage on FIX.833's edges): T0 land 0, T10 0, holds
+unproven 0; frames T0 1: 1618 W / 1619 E (FIX.843's hand line mapedit1119-havens-rocky-crag: its family alone, Fable's call C, and nothing of
+it fits; no other key on its line). Miniature/instance rank: 80 stretches change owner. Views: <storage>/cities-icons/f799a-views/views.txt.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

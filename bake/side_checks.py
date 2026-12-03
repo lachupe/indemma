@@ -228,6 +228,7 @@ HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twi
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY,
                "bridge": SPANS, "miniature": DRAWER}
+OPEN_HELD = "open"              # a way the bake lays nothing for: open ground, proven by the way (WAY); side_pieces.run() and side_frames hold it
 ROOM_DRAWN = ("sea_cliff",)     # the held reasons the room's own builder draws (a cliff top's side onto the sea: its SeaCliffs face, FIX.597); every
                                 # other hold names a drawer that is not the room's, so the client stands down for it. Written into the header
                                 # (`room_drawn`) and read by the client (SidePieces): the one list (FIX.799 E4: the client keeps no copy)
