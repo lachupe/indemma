@@ -184,7 +184,9 @@ func piece_checks() -> void:
 	check(DoorLook.pieces_of("guardpost") == (["entrance_gatehouse_door", "entrance_timber_gatehouse"] as Array[String]), "the guardposts: %s" % [DoorLook.pieces_of("guardpost")])
 	# Not the moss cottage, kept for real named places (the user, 2026-10-10).
 	# Six since 2026-10-16: the Medieval, Tudor, residential and gabled timber houses of the user's 2026-10-11 downloads.
-	check(DoorLook.pieces_of("cottage") == (["entrance_cozy_cottage", "entrance_gabled_timber_house", "entrance_medieval_cottage", "entrance_timbered_house"] as Array[String]), "the town cottages (no Tudor, no bare doorway: the entrance review, 2026-12-02): %s" % [DoorLook.pieces_of("cottage")])
+	var cottages: Array[String] = ["entrance_cozy_cottage", "entrance_gabled_timber_house", "entrance_medieval_cottage", "entrance_timbered_house"]
+	check(DoorLook.pieces_of("cottage") == cottages,
+		"the town cottages (no Tudor, no bare doorway: the entrance review, 2026-12-02): %s" % [DoorLook.pieces_of("cottage")])
 	check(DoorLook.pieces_of("named_house") == (["entrance_cozy_cottage"] as Array[String]), "the moss cottage for named places: %s" % [DoorLook.pieces_of("named_house")])
 	check(DoorLook.pieces_of("cave_door") == (["entrance_cave_door"] as Array[String]), "the cave door: %s" % [DoorLook.pieces_of("cave_door")])
 	var elsewhere: bool = false
@@ -614,7 +616,8 @@ func drawn_checks() -> void:
 				spaces_drawn[str(line[1])] += 1
 			made.free()
 	print("place model lines drawn nowhere (%d): %s" % [space_wrong.size(), space_wrong])
-	check(space_wrong.size() <= TypedRead.int_of(ceiling, "places_not_drawn"), "every place's model line stands drawn at its world front (hand %d, census %d; %d not world fronts); drawn nowhere %d, the ceiling %d: %s" % [
+	check(space_wrong.size() <= TypedRead.int_of(ceiling, "places_not_drawn"),
+		"every place's model line stands drawn at its world front (hand %d, census %d; %d not world fronts); drawn nowhere %d, the ceiling %d: %s" % [
 		spaces_drawn["hand"], spaces_drawn["census"], not_on_land, space_wrong.size(), TypedRead.int_of(ceiling, "places_not_drawn"), space_wrong.slice(0, 12)])
 	print("entrance_models_smoke drawn: rooms hand %d census %d, places hand %d census %d, %d ms" % [drawn["hand"], drawn["census"],
 		spaces_drawn["hand"], spaces_drawn["census"], Time.get_ticks_msec() - started])
