@@ -149,6 +149,8 @@ cat > "$out/play.sh" <<'PLAY'
 # Starts this Indemma release. The game may ask to start once more (exit 75) after choosing a renderer.
 # Extra Godot options go first, e.g. ./play.sh --rendering-method forward_plus; game options after --.
 cd "$(dirname "$0")"
+# No core dump: a crash closes the window at once; the backtrace stays in the log. INDEMMA_CORE_DUMPS=1 keeps the system's.
+[[ ${INDEMMA_CORE_DUMPS:-0} == 1 ]] || ulimit -c 0
 export INDEMMA_RELAUNCH_CODE=75
 for argument in "$@"; do
   case "$argument" in --rendering-method|--rendering-method=*) export INDEMMA_RENDERER_PINNED=1 ;; esac
