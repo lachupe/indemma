@@ -49,55 +49,58 @@ const DANGER_VARIATION: StringName = &"WindowDanger"
 ## get_theme_color(token, TOKEN_TYPE) (HudStyle.ink()).
 const TOKEN_TYPE: StringName = &"HudPalette"
 
-static var _loaded: bool = false
-## Token -> what it colours, in tokens.json's order.
-static var _tokens: Dictionary[StringName, String] = {}
-static var _metrics: Dictionary = {}
-## Palette name -> {"label": String, "tokens": Dictionary[StringName, Color]}, every token resolved.
-static var _palettes: Dictionary[StringName, Dictionary] = {}
-static var _order: Array[StringName] = []
-static var _problems: PackedStringArray = []
+## What the files say, read once a process (or again by reload()).
+class Files:
+	## Token -> what it colours, in tokens.json's order.
+	var tokens: Dictionary[StringName, String] = {}
+	var metrics: Dictionary = {}
+	## Palette name -> {"label": String, "tokens": Dictionary[StringName, Color]}, every token resolved.
+	var palettes: Dictionary[StringName, Dictionary] = {}
+	var order: Array[StringName] = []
+	var problems: PackedStringArray = []
+
+static var _files: Files = null
 
 ## Every palette's name, the default first.
 static func names() -> Array[StringName]:
 	_load()
-	return _order.duplicate()
+	return _files.order.duplicate()
 
 ## The name a kept setting means: a former name is taken to its file's; "" for no palette.
 static func known(name: StringName) -> StringName:
 	_load()
 	var now: StringName = FORMER_NAMES.get(name, name)
-	return now if _palettes.has(now) else &""
+	return now if _files.palettes.has(now) else &""
 
 ## A palette's name for a menu.
 static func label(name: StringName) -> String:
 	_load()
-	return str(_palettes.get(name, _palettes[DEFAULT])["label"])
+	return str(_files.palettes.get(name, _files.palettes[DEFAULT])["label"])
 
 ## Every token, in tokens.json's order.
 static func token_names() -> Array[StringName]:
 	_load()
-	return _tokens.keys()
+	return _files.tokens.keys()
 
 static func has_token(token: StringName) -> bool:
 	_load()
-	return _tokens.has(token)
+	return _files.tokens.has(token)
 
 ## What `token` colours (tokens.json).
 static func describe(token: StringName) -> String:
 	_load()
-	return _tokens.get(token, "")
+	return _files.tokens.get(token, "")
 
 ## Every token's colour in palette `name` (the default for an unknown name), a copy.
 static func palette(name: StringName) -> Dictionary[StringName, Color]:
 	_load()
-	var values: Dictionary[StringName, Color] = _palettes.get(name, _palettes[DEFAULT])["tokens"]
+	var values: Dictionary[StringName, Color] = _files.palettes.get(name, _files.palettes[DEFAULT])["tokens"]
 	return values.duplicate()
 
 ## One token's colour in palette `name`; magenta for an unknown token, warned about.
 static func colour(name: StringName, token: StringName) -> Color:
 	_load()
-	var values: Dictionary = _palettes.get(name, _palettes[DEFAULT])["tokens"]
+	var values: Dictionary = _files.palettes.get(name, _files.palettes[DEFAULT])["tokens"]
 	if values.has(token):
 		return values[token]
 	push_warning("UiTheme: no token %s" % token)
@@ -106,7 +109,7 @@ static func colour(name: StringName, token: StringName) -> Color:
 ## A measure from metrics.json by its path ("type.small", "pads.button"); null if there is none.
 static func metric(path: String) -> Variant:
 	_load()
-	var here: Variant = _metrics
+	var here: Variant = _files.metrics
 	for part: String in path.split("."):
 		if not (here is Dictionary and (here as Dictionary).has(part)):
 			push_warning("UiTheme: no metric %s" % path)
@@ -117,11 +120,11 @@ static func metric(path: String) -> Variant:
 ## One line per palette file that was skipped, saying why; Hud writes them in the Log.
 static func problems() -> PackedStringArray:
 	_load()
-	return _problems.duplicate()
+	return _files.problems.duplicate()
 
 ## Reads the files again (a test, or a user palette added while running).
 static func reload() -> void:
-	_loaded = false
+	_files = null
 	_load()
 
 ## A theme file's value as a Color, or null if it is none: "#rrggbb", "#rrggbbaa", [r, g, b] or [r, g, b, a] in 0..1.
@@ -141,24 +144,20 @@ static func parse_colour(value: Variant) -> Variant:
 	return null
 
 static func _load() -> void:
-	if _loaded:
+	if _files != null:
 		return
-	_loaded = true
-	_tokens.clear()
-	_palettes.clear()
-	_order.clear()
-	_problems.clear()
+	_files = Files.new()
 	var schema: Variant = _read_json(TOKENS_PATH)
 	if schema is Dictionary and (schema as Dictionary).get("tokens") is Dictionary:
 		var listed: Dictionary = (schema as Dictionary)["tokens"]
 		for token: Variant in listed:
-			_tokens[StringName(str(token))] = str((listed[token] as Dictionary).get("colours", "")) \
+			_files.tokens[StringName(str(token))] = str((listed[token] as Dictionary).get("colours", "")) \
 				if listed[token] is Dictionary else ""
 	else:
 		push_error("UiTheme: %s is not readable" % TOKENS_PATH)
 	var metrics: Variant = _read_json(METRICS_PATH)
-	_metrics = metrics if metrics is Dictionary else {}
-	if _metrics.is_empty():
+	_files.metrics = metrics if metrics is Dictionary else {}
+	if _files.metrics.is_empty():
 		push_error("UiTheme: %s is not readable" % METRICS_PATH)
 	# Read every file first, then resolve: a file may extend one that comes after it.
 	var raw: Dictionary[StringName, Dictionary] = {}
@@ -187,18 +186,18 @@ static func _load() -> void:
 	for name: StringName in game + user:
 		var resolving: Array[StringName] = []
 		_resolve(name, raw, resolving)
-	if not _palettes.has(DEFAULT):
+	if not _files.palettes.has(DEFAULT):
 		push_error("UiTheme: the default palette %s is missing or broken" % DEFAULT)
 		var none: Dictionary[StringName, Color] = {}
-		_palettes[DEFAULT] = {"label": String(DEFAULT), "tokens": none}
-	_order.append(DEFAULT)
+		_files.palettes[DEFAULT] = {"label": String(DEFAULT), "tokens": none}
+	_files.order.append(DEFAULT)
 	for name: StringName in game + user:
-		if _palettes.has(name) and name != DEFAULT:
-			_order.append(name)
+		if _files.palettes.has(name) and name != DEFAULT:
+			_files.order.append(name)
 
-## Resolves palette `name` and what it extends into _palettes; false if it cannot be (and says why once).
+## Resolves palette `name` and what it extends into _files.palettes; false if it cannot be (and says why once).
 static func _resolve(name: StringName, raw: Dictionary[StringName, Dictionary], resolving: Array[StringName]) -> bool:
-	if _palettes.has(name):
+	if _files.palettes.has(name):
 		return true
 	if not raw.has(name) or name in resolving:
 		return false
@@ -211,19 +210,19 @@ static func _resolve(name: StringName, raw: Dictionary[StringName, Dictionary], 
 			_skip(data["_path"], "it extends %s, which is not a palette here" % base, data["_user"])
 			raw.erase(name)
 			return false
-		values.assign(_palettes[base]["tokens"])
+		values.assign(_files.palettes[base]["tokens"])
 	var own: Dictionary = data["tokens"]
 	for key: Variant in own:
 		values[StringName(str(key))] = parse_colour(own[key])
 	var missing: Array[String] = []
-	for token: StringName in _tokens:
+	for token: StringName in _files.tokens:
 		if not values.has(token):
 			missing.append(String(token))
 	if not missing.is_empty():
 		_skip(data["_path"], "no %s" % ", ".join(missing), data["_user"])
 		raw.erase(name)
 		return false
-	_palettes[name] = {"label": str(data["label"]), "tokens": values}
+	_files.palettes[name] = {"label": str(data["label"]), "tokens": values}
 	return true
 
 ## Why a file's content is not a palette, or "": the form, then every token known and every value a colour.
@@ -238,7 +237,7 @@ static func _shape_problem(data: Variant) -> String:
 	if not file.get("tokens") is Dictionary:
 		return "no tokens"
 	for key: Variant in file["tokens"]:
-		if not _tokens.has(StringName(str(key))):
+		if not _files.tokens.has(StringName(str(key))):
 			return "no token %s in data/ui/tokens.json" % key
 		if parse_colour((file["tokens"] as Dictionary)[key]) == null:
 			return "%s is not a colour" % key
@@ -247,7 +246,7 @@ static func _shape_problem(data: Variant) -> String:
 static func _skip(path: String, why: String, mine: bool) -> void:
 	var line: String = "Palette %s skipped: %s." % [path.get_file(), why]
 	if mine:
-		_problems.append(line)
+		_files.problems.append(line)
 		push_warning("UiTheme: " + line)
 	else:
 		push_error("UiTheme: %s: %s" % [path, why])
@@ -255,7 +254,7 @@ static func _skip(path: String, why: String, mine: bool) -> void:
 static func _read_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
 		return null
-	return JSON.parse_string(FileAccess.get_file_as_string(path))
+	return JsonFile.read_quiet(path)
 
 static func _c(tokens: Dictionary[StringName, Color], token: StringName) -> Color:
 	if tokens.has(token):
