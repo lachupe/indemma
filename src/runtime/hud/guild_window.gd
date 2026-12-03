@@ -1,131 +1,107 @@
 extends "res://src/runtime/hud/trade_window.gd"
 
 # The guild window (docs/current/session-and-protocol.md, "The guild window"): the teacher's table MUME's `prac`
-# gives beside a guildmaster, as MMapper reads it (MMapper.Guild.Teacher) -- the sessions left, and
-# one compact line per skill or spell (FIX.32, the user, 2026-10-03: the window was too roomy, not all skills fit):
-# its name, MUME's knowledge word for it where the general table gave one (MMapper.Char.Skills: "Bad", "Average")
-# with the teacher's percentage after it, the sessions used of the most this teacher gives, the difficulty, the
-# teacher's advice, dim and cut to the line, and Practise, all in MUME's own words. A teacher's skills and his
-# spells are two groups, each under its word, the skills first. The rows take the height they need, as much as the
-# screen leaves (fit_rows()): a whole table fits without scrolling at 1366x768 and up.
+# gives beside a guildmaster, as MMapper reads it (MMapper.Guild.Teacher) -- the sessions left, and one row per skill or
+# spell, all in MUME's own words. A size class List (WindowPlace.fit(), docs/current/ui-style.md 8.2); the rows are
+# ListRows under one HudStyle.list_head() (guide 9.1-9.3; the Fable review of 2026-12-03, G1-G4):
 #
-# Under the rows, first what is left (FEAT.435, the review page 5): the sessions the teacher still gives and the chosen
-# row's used of most with what is left of it; then Practise once and Practise [N], N a number field set to what is left
-# of the chosen row (the primary, rightmost). With less room than HudStyle.NARROW_WIDTH (fit_room()) the difficulty and
-# advice columns fold away, the name and knowledge stay, and the chosen row's difficulty and advice stand on a details
-# line under the rows.
+#   Skill or spell | Knowledge (MUME's word where the general table gave one) | the teacher's percentage as a Meter |
+#   Sessions "used / most", right-aligned.
 #
-# Practise asks for `guild.practise` with `times` 1 to 100; MMapper sends each `prac <name>`
-# and stops on a refusal, when the sessions run out or when used reaches most. Each practice it
-# reads (MMapper.Guild.Practised) updates its row and the sessions left in place, with no second
-# `prac`. A row whose advice says the teacher has no more to give, or whose sessions are all used,
-# is done and has no button. Several teachers in one room answer one table each and become tabs.
+# A teacher's skills and his spells are two groups, each under its heading, the skills first; a click on a column's
+# head sorts each group by it (again turns the order round). The sessions the teacher still gives are a tile in the
+# window's head (G3); several teachers in one room are a TabBar under it (G4). Picking a row shows its facts under the
+# list (the difficulty and the teacher's advice, sentences rather than columns: G2), and the foot holds the one action
+# (G1): the count and "Practise N · Name", the primary; a double click on a row practises it once. A row whose advice
+# says the teacher has no more to give, or whose sessions are all used, is done: dim, and Practise waits.
+#
+# Practise asks for `guild.practise` with `times` 1 to 100; MMapper sends each `prac <name>` and stops on a refusal,
+# when the sessions run out or when used reaches most. Practise N past one asks first (FIX.772 G1). Each practice it
+# reads (MMapper.Guild.Practised) updates its row and the sessions left in place, with no second `prac`.
 #
 # Not built: Train on/off, which wants the general table's `*` markers (MMapper.Char.Skills) and a
 # `train` action the protocol does not have yet.
 
-## The widths of a line's columns, in pixels: the name, the knowledge (its word and the percentage), the sessions,
-## the difficulty and the advice, which takes what is left and is cut.
-const NAME_WIDTH: float = 150.0
-const WORD_WIDTH: float = 64.0
-const PCT_WIDTH: float = 38.0
-const SESSIONS_WIDTH: float = 44.0
-const DIFFICULTY_WIDTH: float = 66.0
-const ADVICE_WIDTH: float = 170.0
-## What the window takes beside its rows -- the title, the heading, the buttons with the sessions, the footer and the
-## panel's margins -- and what is left free above and below it, for fit_rows() to give the rows the rest of the
-## screen's height. A constant, measured: the footer's wrapping lines report a tall least height before they are laid out.
-const CHROME: float = 194.0
-## The details line's height, taken from the rows when it shows (narrow).
-const DETAILS_HEIGHT: float = 32.0
+## The list's columns (guide 9.2): the name expands, the others as wide as their widest value.
+const COLUMNS: Array[Dictionary] = [
+	{"title": "Skill or spell", "width": 0.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"name"},
+	{"title": "Knowledge", "width": 72.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"word"},
+	{"title": "Teacher's %", "width": 104.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"pct"},
+	{"title": "Sessions", "width": 56.0, "align": HORIZONTAL_ALIGNMENT_RIGHT, "sort_key": &"sessions"},
+]
 ## The most practices one request asks for (the protocol's `times`, 1-100).
 const MOST_TIMES: int = 100
-const SCREEN_MARGIN: float = 24.0
-## The least the rows are given, for a table of one line or none.
-const LEAST_ROWS: float = 40.0
 
 var keeper: String = ""
 ## The teacher whose table is shown.
 var teacher: String = ""
 var chosen: String = ""
-var tabs := HBoxContainer.new()
-var sessions := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
-## The chosen row's figures: used of most and what is left of it.
-var picked := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
-## The chosen row's difficulty and advice, while the narrow layout folds their columns away.
-var details := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
-var narrowed: bool = false
-## The headings over the columns that fold away when narrow.
-var folding_heads: Array[Label] = []
+## The teachers who answered, one tab each (G4), in the order of `teacher_names`.
+var tabs := TabBar.new()
+var teacher_names: Array[String] = []
+## The sessions the teacher still gives, a tile in the head (G3).
+var sessions_tile: Control = HudStyle.tile("sessions", "—")
+var list_head: ListRow.Head = HudStyle.list_head(COLUMNS) as ListRow.Head
 var rows_box := VBoxContainer.new()
-var scroll := ScrollContainer.new()
+var body: ScrollContainer = null
+## The picked row's facts under the list (G2, G3), or the hint to pick one.
+var details := VBoxContainer.new()
+var hint := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 ## The note in place of the rows while there are none; made by rebuild() when it is shown.
 var empty_note: Label = null
+## The column the groups are sorted by (&"" the teacher's order) and whether it is turned round.
+var sorted_by: StringName = &""
+var descending: bool = false
 ## Practise [N] asks before spending more than one session (FIX.772 G1): the N it asks about, 0 when not asking.
 var asking_times: int = 0
 ## How many practices Practise [N] asks for: typed in, so it takes the keyboard as a search field does.
 var count_field := SpinBox.new()
-var many_button := small_button("Practise 1", HudStyle.SMALL_SIZE, &"primary")
-## Row name (lower case) -> {pick, word, knowledge, figures, difficulty, advice, button, done}.
+## The one action (G1): "Practise N · Name", the primary, rightmost in the foot.
+var many_button := small_button("Practise", HudStyle.SMALL_SIZE, &"primary")
+## Row name (lower case) -> {row (ListRow), word, meter, figures}.
 var row_controls: Dictionary = {}
 
 func _init() -> void:
 	super()
 	name = "GuildWindow"
-	tabs.add_theme_constant_override("separation", 4)
+	WindowPlace.fit(self, &"list")
+	sessions_tile.name = "SessionsLeft"
+	head_row.add_child(sessions_tile)
+	head_row.move_child(sessions_tile, title.get_index() + 1)
+	tabs.name = "Tabs"
 	tabs.visible = false
-	column.add_theme_constant_override("separation", 4)
+	tabs.focus_mode = Control.FOCUS_NONE
+	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	tabs.tab_changed.connect(func(index: int) -> void:
+		if index >= 0 and index < teacher_names.size() and teacher_names[index] != teacher:
+			teacher = teacher_names[index]
+			chosen = ""
+			rebuild())
 	column.add_child(tabs)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 6)
-	for heading: Array in [["Skill or spell", NAME_WIDTH], ["Knowledge", WORD_WIDTH + PCT_WIDTH + 6.0],
-			["Sessions", SESSIONS_WIDTH], ["Difficulty", DIFFICULTY_WIDTH], ["Advice", ADVICE_WIDTH]]:
-		var label := HudStyle.label(str(heading[0]), HudStyle.TINY_SIZE, HudStyle.DIM)
-		label.custom_minimum_size = Vector2(float(heading[1]), 0)
-		head.add_child(label)
-		if str(heading[0]) in ["Difficulty", "Advice"]:
-			folding_heads.append(label)
-	column.add_child(head)
-	scroll.custom_minimum_size = Vector2(0, LEAST_ROWS)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rows_box.add_theme_constant_override("separation", 1)
-	rows_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(rows_box)
-	column.add_child(scroll)
+	(list_head as ListRow.Head).sort.connect(sort_by)
+	column.add_child(list_head)
+	rows_box.name = "Rows"
+	rows_box.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
+	body = HudStyle.scroll_body(rows_box)
+	column.add_child(body)
 	details.name = "Details"
-	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	details.visible = false
+	details.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	column.add_child(details)
-	# What is left first (the teacher's sessions, the chosen row's), then the buttons, the primary rightmost.
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 6)
-	column.add_child(actions)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 0)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sessions.name = "SessionsLeft"
-	picked.name = "Picked"
-	picked.clip_text = true
-	picked.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	left.add_child(sessions)
-	left.add_child(picked)
-	actions.add_child(left)
+	hint.name = "Hint"
 	count_field.name = "PractiseCount"
 	count_field.min_value = 1
 	count_field.max_value = MOST_TIMES
 	count_field.step = 1
 	count_field.rounded = true
-	count_field.custom_minimum_size = Vector2(56, 0)
 	count_field.get_line_edit().add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	count_field.value_changed.connect(func(_value: float) -> void:
 		asking_times = 0
 		name_many())
-	actions.add_child(count_field)
 	many_button.name = "PractiseMany"
 	many_button.pressed.connect(press_many)
-	actions.add_child(many_button)
-	add_footer()
+	add_footer([many_button] as Array[Button])
+	foot.add_child(count_field)
+	foot.move_child(count_field, many_button.get_index())
 
 func bind(trade_state: TradeState) -> void:
 	super(trade_state)
@@ -165,6 +141,9 @@ func matching_teacher() -> String:
 func table_of_teacher() -> Dictionary:
 	return state.teachers.get(teacher, {}) if state != null else {}
 
+func table_of_teacher() -> Dictionary:
+	return state.teachers.get(teacher, {}) if state != null else {}
+
 func rebuild() -> void:
 	var table: Dictionary = table_of_teacher()
 	var kind: String = str(table.get("kind", ""))
@@ -177,22 +156,68 @@ func rebuild() -> void:
 		child.queue_free()
 	row_controls.clear()
 	var rows: Array = table.get("rows", [])
+	empty_note = null
 	if rows.is_empty():
-		empty_note = HudStyle.label("The teacher's table has not come yet." if state == null or state.teachers.is_empty()
-			else "Nothing to teach.", HudStyle.SMALL_SIZE, HudStyle.DIM)
+		empty_note = HudStyle.text("Asking the teacher…" if state == null or state.teachers.is_empty()
+			else "Nothing to teach.", HudStyle.SMALL_SIZE, &"text_dim")
+		empty_note.name = "EmptyNote"
 		rows_box.add_child(empty_note)
+	list_head.visible = not rows.is_empty()
 	var groups: Array[String] = kinds_of(rows)
 	for kind_of: String in groups:
 		if groups.size() > 1:
-			var heading := HudStyle.label(kind_of.capitalize() if not kind_of.is_empty() else "Others", HudStyle.TINY_SIZE, HudStyle.TITLE)
+			var heading := HudStyle.text((kind_of if not kind_of.is_empty() else "others").to_upper(), HudStyle.TINY_SIZE, &"text_dim")
 			heading.name = "Group" + kind_of.capitalize().replace(" ", "")
 			rows_box.add_child(heading)
-		for row: Dictionary in rows:
-			if str(row.get("kind", "")) == kind_of:
-				add_row(row)
+		var index: int = 0
+		for row: Dictionary in sorted_rows(rows, kind_of):
+			add_row(row, index)
+			index += 1
 	show_picked()
 	update_buttons()
-	fit_rows()
+
+## The rows of one kind in the order shown: the teacher's, or sorted by `sorted_by` (names A to Z first, figures
+## highest first).
+func sorted_rows(rows: Array, kind_of: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for row: Variant in rows:
+		if row is Dictionary and str((row as Dictionary).get("kind", "")) == kind_of:
+			found.append(row)
+	if sorted_by == &"":
+		return found
+	var key: StringName = sorted_by
+	var down: bool = descending
+	found.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var x: Variant = sort_value(a, key)
+		var y: Variant = sort_value(b, key)
+		if x == y:
+			return str(a["name"]).naturalnocasecmp_to(str(b["name"])) < 0
+		if x is String:
+			var before: bool = str(x).naturalnocasecmp_to(str(y)) < 0
+			return not before if down else before
+		return float(x) > float(y) if down else float(x) < float(y))
+	return found
+
+func sort_value(row: Dictionary, key: StringName) -> Variant:
+	match key:
+		&"pct":
+			return float(row.get("knowledge_pct", -1))
+		&"sessions":
+			return float(row.get("used", -1))
+		&"word":
+			var band: Array = KnownSkills.band(knowledge_word(str(row["name"])))
+			return float(band[0]) if not band.is_empty() else -1.0
+	return str(row.get("name", ""))
+
+## A click on a column's head: sorts by it; the same head again turns the order round.
+func sort_by(key: StringName) -> void:
+	if key == sorted_by:
+		descending = not descending
+	else:
+		sorted_by = key
+		descending = key != &"name"
+	(list_head as ListRow.Head).set_sorted(sorted_by, descending)
+	rebuild()
 
 ## The kinds of row a table holds, in the order shown: skills, then spells, then any other.
 static func kinds_of(rows: Array) -> Array[String]:
@@ -208,98 +233,35 @@ static func kinds_of(rows: Array) -> Array[String]:
 		return left < right if left != right else a < b)
 	return found
 
-## Gives the rows the height they need, as much as `screen` (the window's height, by default) leaves beside the
-## window's other parts (CHROME): a whole table of about thirty lines without a scroll at 1366x768, more on a larger
-## screen, a scroll only past that.
-func fit_rows(screen: float = -1.0) -> void:
-	var wanted: float = rows_box.get_combined_minimum_size().y
-	if screen <= 0.0:
-		screen = get_viewport_rect().size.y if is_inside_tree() else 768.0
-	var chrome: float = CHROME + (DETAILS_HEIGHT if details.visible else 0.0)
-	scroll.custom_minimum_size.y = clampf(wanted, LEAST_ROWS, maxf(screen - chrome - SCREEN_MARGIN, LEAST_ROWS))
-	reset_size()
-
-## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()): with less than
-## HudStyle.NARROW_WIDTH the difficulty and advice columns fold away and the chosen row's stand on the details line;
-## the name and the knowledge always show (FEAT.435).
-func fit_room(room: Vector2) -> void:
-	var narrow_now: bool = room.x < HudStyle.NARROW_WIDTH
-	if narrow_now == narrowed:
-		return
-	narrowed = narrow_now
-	for label: Label in folding_heads:
-		label.visible = not narrowed
-	for key: String in row_controls:
-		fold_row(row_controls[key])
-	show_picked()
-	fit_rows()
-
-## A line's difficulty and advice columns, shown wide and folded away narrow.
-func fold_row(controls: Dictionary) -> void:
-	(controls["difficulty"] as Label).visible = not narrowed
-	(controls["advice"] as Label).visible = not narrowed
-
 func rebuild_tabs() -> void:
-	for child: Node in tabs.get_children():
-		tabs.remove_child(child)
-		child.queue_free()
-	var names: Array = state.teachers.keys() if state != null else []
-	tabs.visible = names.size() > 1
-	for name_of: Variant in names:
-		var button := small_button(str(name_of) if not str(name_of).is_empty() else "Teacher", HudStyle.TINY_SIZE)
-		button.toggle_mode = true
-		button.button_pressed = str(name_of) == teacher
-		button.pressed.connect(func() -> void:
-			teacher = str(name_of)
-			chosen = ""
-			rebuild())
-		tabs.add_child(button)
+	teacher_names.clear()
+	if state != null:
+		for name_of: Variant in state.teachers.keys():
+			teacher_names.append(str(name_of))
+	# Building the tabs again is not the player's pick.
+	tabs.set_block_signals(true)
+	tabs.clear_tabs()
+	for name_of: String in teacher_names:
+		tabs.add_tab(name_of if not name_of.is_empty() else "Teacher")
+	tabs.visible = teacher_names.size() > 1
+	if teacher_names.has(teacher):
+		tabs.current_tab = teacher_names.find(teacher)
+	tabs.set_block_signals(false)
 
-func add_row(row: Dictionary) -> void:
+func add_row(row: Dictionary, index: int) -> void:
 	var name_of: String = str(row["name"])
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 6)
-	var pick := Button.new()
-	HudStyle.bare_button(pick, name_of, HudStyle.SMALL_SIZE)
-	pick.toggle_mode = true
-	pick.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	pick.custom_minimum_size = Vector2(NAME_WIDTH, 0)
-	pick.clip_text = true
-	pick.pressed.connect(func() -> void: choose(name_of))
-	line.add_child(pick)
-	var word := column_label(WORD_WIDTH, HudStyle.TEXT)
-	line.add_child(word)
-	var knowledge := column_label(PCT_WIDTH, HudStyle.DIM, HORIZONTAL_ALIGNMENT_RIGHT)
-	line.add_child(knowledge)
-	var figures := column_label(SESSIONS_WIDTH, HudStyle.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
-	line.add_child(figures)
-	var difficulty := column_label(DIFFICULTY_WIDTH, HudStyle.DIM)
-	difficulty.text = str(row.get("difficulty", ""))
-	line.add_child(difficulty)
-	var advice := column_label(ADVICE_WIDTH, HudStyle.DIM)
-	advice.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
-	advice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(advice)
-	var button := Button.new()
-	HudStyle.soft_button(button, "Practise", HudStyle.TINY_SIZE)
-	button.pressed.connect(func() -> void: practise(name_of, 1))
-	line.add_child(button)
-	var done := HudStyle.label("(done)", HudStyle.TINY_SIZE, HudStyle.DIM)
-	line.add_child(done)
+	var meter := Meter.new(&"accent")
+	var line := ListRow.new([name_of, "", meter, ""], COLUMNS)
+	line.name = "Row" + name_of.capitalize().replace(" ", "")
+	line.index = index
+	line.picked.connect(func(_row: ListRow) -> void: choose(name_of))
+	line.activated.connect(func(_row: ListRow) -> void:
+		choose(name_of)
+		press_many())
 	rows_box.add_child(line)
-	row_controls[name_of.to_lower()] = {"pick": pick, "word": word, "knowledge": knowledge, "figures": figures,
-		"difficulty": difficulty, "advice": advice, "button": button, "done": done}
-	fold_row(row_controls[name_of.to_lower()])
+	var cells: Array[Control] = line.cells()
+	row_controls[name_of.to_lower()] = {"row": line, "word": cells[1], "meter": meter, "figures": cells[3]}
 	update_row(row)
-
-## One column of a line: a label of the small size, as wide as its column, cut where its words are longer.
-static func column_label(width: float, colour: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
-	var label := HudStyle.label("", HudStyle.SMALL_SIZE, colour)
-	label.custom_minimum_size = Vector2(width, 0)
-	label.horizontal_alignment = align
-	label.clip_text = true
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	return label
 
 ## MUME's knowledge word for a skill or spell, from the general `prac` table (MMapper.Char.Skills: "Bad",
 ## "Average"), or "" where it has not come or does not name it.
@@ -319,24 +281,35 @@ func update_row(row: Dictionary) -> void:
 	var controls: Dictionary = row_controls.get(str(row["name"]).to_lower(), {})
 	if controls.is_empty():
 		return
+	(controls["figures"] as Label).text = sessions_words(row)
+	var pct: int = int(row.get("knowledge_pct", -1))
+	var meter: Meter = controls["meter"]
+	meter.set_value(maxf(pct, 0.0), 100.0 if pct >= 0 else 0.0)
+	meter.figures.text = ("%d %%" % pct) if pct >= 0 else "—"
+	(controls["word"] as Label).text = knowledge_word(str(row["name"]))
+	var finished: bool = TradeState.row_done(row)
+	var line: ListRow = controls["row"]
+	line.set_meta("done", finished)
+	line.set_state(&"text_dim" if finished else &"")
+
+## "used / most", a dash for what is not known.
+static func sessions_words(row: Dictionary) -> String:
 	var used: int = int(row.get("used", -1))
 	var most: int = int(row.get("most", -1))
-	(controls["figures"] as Label).text = "%s/%s" % [str(used) if used >= 0 else "—", str(most) if most >= 0 else "—"]
-	var pct: int = int(row.get("knowledge_pct", -1))
-	(controls["knowledge"] as Label).text = "%d%%" % pct if pct >= 0 else "—"
-	(controls["word"] as Label).text = knowledge_word(str(row["name"]))
-	(controls["advice"] as Label).text = str(row.get("advice", ""))
-	var finished: bool = TradeState.row_done(row)
-	(controls["done"] as Label).visible = finished
-	(controls["button"] as Button).set_meta("done", finished)
+	return "%s / %s" % [str(used) if used >= 0 else "—", str(most) if most >= 0 else "—"]
 
 func show_sessions(left: int) -> void:
-	sessions.text = "Sessions left: %s" % (str(left) if left >= 0 else "—")
+	(sessions_tile.get_node(^"Figure") as Label).text = str(left) if left >= 0 else "—"
+	(sessions_tile.get_node(^"Name") as Label).text = "session" if left == 1 else "sessions"
+
+## The sessions left, as the head's tile shows them, for the tests: "11".
+func sessions_left_words() -> String:
+	return (sessions_tile.get_node(^"Figure") as Label).text
 
 func choose(name_of: String) -> void:
 	chosen = name_of
 	for key: String in row_controls:
-		(row_controls[key]["pick"] as Button).button_pressed = key == name_of.to_lower()
+		(row_controls[key]["row"] as ListRow).set_picked(key == name_of.to_lower())
 	# One session to begin with (FIX.772 G1: the count was all that was left, so one click spent them all).
 	count_field.set_value_no_signal(1)
 	asking_times = 0
@@ -365,16 +338,20 @@ func practices_left(row: Dictionary) -> int:
 		return of_teacher
 	return mini(of_row, of_teacher) if of_teacher >= 0 else of_row
 
-## Practise [N]'s words follow the number field; while it asks, they say what a second press spends.
+## Practise [N]'s words follow the number field and the picked row; while it asks, they say what a second press spends.
 func name_many() -> void:
 	var times: int = int(count_field.value)
 	if asking_times > 0:
 		many_button.text = "Spend %d sessions? Press again" % asking_times
+	elif chosen.is_empty():
+		many_button.text = "Practise"
 	else:
-		many_button.text = "Practise once" if times == 1 else "Practise %d" % times
+		many_button.text = "Practise %d · %s" % [times, chosen]
 
 ## Practise [N]: once at a press; more than once only at a second press, the first one asking.
 func press_many() -> void:
+	if chosen.is_empty() or row_finished(chosen):
+		return
 	var times: int = int(count_field.value)
 	if times > 1 and asking_times != times:
 		asking_times = times
@@ -384,24 +361,45 @@ func press_many() -> void:
 	name_many()
 	practise(chosen, times)
 
-## The chosen row's figures under the sessions left, and its difficulty and advice on the details line when narrow.
+## The picked row's facts under the list (G2, G3): its knowledge, sessions, difficulty and the teacher's advice; the hint
+## to pick one while none is.
 func show_picked() -> void:
+	for child: Node in details.get_children():
+		if child != hint:
+			details.remove_child(child)
+			child.queue_free()
+	if hint.get_parent() == null:
+		details.add_child(hint)
 	var row: Dictionary = chosen_row()
+	hint.visible = row.is_empty() and not row_controls.is_empty()
+	hint.text = "Pick a skill or spell to practise." if hint.visible else ""
 	if row.is_empty():
-		picked.text = "Pick a skill or spell to practise." if not row_controls.is_empty() else ""
-		details.visible = false
 		return
-	var used: int = int(row.get("used", -1))
-	var most: int = int(row.get("most", -1))
+	var pct: int = int(row.get("knowledge_pct", -1))
+	var word: String = knowledge_word(str(row["name"]))
 	var left: int = practices_left(row)
-	picked.text = "%s: %s of %s sessions%s" % [str(row["name"]), str(used) if used >= 0 else "—", str(most) if most >= 0 else "—",
-		(", %d more now" % left) if left >= 0 and not TradeState.row_done(row) else (", done" if TradeState.row_done(row) else "")]
-	var parts: PackedStringArray = []
-	for part: String in [str(row.get("difficulty", "")), str(row.get("advice", ""))]:
-		if not part.strip_edges().is_empty():
-			parts.append(part.strip_edges())
-	details.text = "%s: %s." % [str(row["name"]), ". ".join(parts)] if not parts.is_empty() else ""
-	details.visible = narrowed and not details.text.is_empty()
+	var finished: bool = TradeState.row_done(row)
+	var pairs: Array = [["Knowledge", ("%s · " % word if not word.is_empty() else "") + (("%d %%" % pct) if pct >= 0 else "—")],
+		["Sessions", sessions_words(row) + (" · done" if finished else (" · %d more now" % left) if left >= 0 else ""),
+			&"text_dim" if finished else &"text"]]
+	for pair: Array in [["Difficulty", "difficulty"], ["Advice", "advice"]]:
+		var said: String = str(row.get(pair[1], "")).strip_edges()
+		if not said.is_empty():
+			pairs.append([pair[0], said])
+	var facts: GridContainer = HudStyle.fact_rows(pairs)
+	facts.name = "Facts"
+	details.add_child(facts)
+
+## The picked row's facts as "Key: value" lines, for the tests.
+func picked_facts() -> Dictionary:
+	var found: Dictionary = {}
+	var facts: Node = details.get_node_or_null(^"Facts")
+	if facts == null:
+		return found
+	var cells: Array[Node] = facts.get_children()
+	for at: int in range(0, cells.size() - 1, 2):
+		found[(cells[at] as Label).text] = (cells[at + 1] as Label).text
+	return found
 
 func practise(name_of: String, times: Variant) -> String:
 	if name_of.is_empty():
@@ -432,14 +430,9 @@ func on_practised(result: Dictionary) -> void:
 
 func row_finished(name_of: String) -> bool:
 	var controls: Dictionary = row_controls.get(name_of.to_lower(), {})
-	return controls.is_empty() or bool((controls["button"] as Button).get_meta("done", false))
+	return controls.is_empty() or bool((controls["row"] as ListRow).get_meta("done", false))
 
 func update_buttons() -> void:
-	for key: String in row_controls:
-		var button: Button = row_controls[key]["button"]
-		enable(button, "guild.practise")
-		if bool(button.get_meta("done", false)):
-			button.visible = false
 	var ok: bool = not chosen.is_empty() and not row_finished(chosen)
 	enable(many_button, "guild.practise", ok)
 	count_field.visible = many_button.visible

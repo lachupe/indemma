@@ -2,10 +2,13 @@ extends PanelContainer
 
 # What the shop, guild, inn and trophies windows share (docs/current/session-and-protocol.md, "The protocol"):
 # the window frame (HudStyle.window_head(): a title and the "×"), small HudStyle text, and at the bottom
-# the keeper's last words and a status line for the request this window made, with Cancel while
-# MMapper runs it. The status line is an ActionReceipt (FEAT.433), and a window may stand a receipt of its own beside an
-# action (add_receipt(): the shop's Buy and Sell ticked, the inn's foot): a request's pending, done, quote, partial or
-# refused state goes to its action's receipt, else to the status line; every asking button waits while one is pending. A window asks through ask(), which is TradeState.request(); it never sends a
+# the keeper's last words, then the window's foot (HudStyle.window_foot(), docs/current/ui-style.md 8.1): the status
+# line for the request this window made at its left, with Cancel while MMapper runs it, the window's buttons at its
+# right, the primary rightmost (add_footer()). Each window names its size class (WindowPlace.fit(), guide 8.2). The
+# status line is an ActionReceipt (FEAT.433), and a window may stand a receipt of its own beside an action
+# (add_receipt(): the shop's Buy and Sell, the inn's foot): a request's pending, done, quote, partial or refused state
+# goes to its action's receipt, else to the status line; every asking button waits while one is pending. A window asks
+# through ask(), which is TradeState.request(); it never sends a
 # MUME command itself, never runs steps and never answers a pager -- MMapper does. Nothing here
 # takes the keyboard (HudStyle.keep_keys_away) except the search fields, which must be typed in.
 #
@@ -36,34 +39,43 @@ var words_reserved: bool = false
 ## The ids of the requests this window made.
 var mine: Dictionary = {}
 var _asking: bool = false
-var _footer := HBoxContainer.new()
+## The window's foot (add_footer()): the status line and Cancel at the left, the window's buttons at the right.
+var foot: HBoxContainer = null
 
 func _init() -> void:
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	close_button.name = "CloseButton"
 	head_row = HudStyle.window_head(title, func() -> void: closed.emit(), [], close_button)
 	column.add_child(head_row)
 
-## Adds the keeper's words and the status line under what the window put in `column`.
-func add_footer() -> void:
+## Adds the keeper's words and the window's foot under what the window put in `column`: the status line and Cancel at
+## the foot's left, then `left` (a receipt or a field of the window's own), then `buttons` right-aligned, the primary
+## last (HudStyle.window_foot(), guide 5.4 and 8.1). The one foot of every trade window.
+func add_footer(buttons: Array[Button] = [], left: Array[Control] = []) -> HBoxContainer:
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.custom_minimum_size = Vector2(480, ThemeDB.fallback_font.get_height(HudStyle.BODY_SIZE) * 2.0 if words_reserved else 0.0)
+	words.custom_minimum_size.y = ThemeDB.fallback_font.get_height(HudStyle.BODY_SIZE) * 2.0 if words_reserved else 0.0
 	words.visible = words_reserved
 	column.add_child(words)
-	_footer.add_theme_constant_override("separation", 8)
-	column.add_child(_footer)
+	foot = HudStyle.window_foot(buttons)
+	column.add_child(foot)
 	status.name = "Status"
 	status.settled.connect(update_buttons)
-	_footer.add_child(status)
 	cancel_button.name = "CancelButton"
 	cancel_button.visible = false
 	cancel_button.pressed.connect(func() -> void:
 		if state != null and not state.current.is_empty() and mine.has(state.current):
 			state.cancel(state.current))
-	_footer.add_child(cancel_button)
+	var parts: Array[Control] = [status, cancel_button]
+	parts.append_array(left)
+	var at: int = 0
+	for part: Control in parts:
+		foot.add_child(part)
+		foot.move_child(part, at)
+		at += 1
+	return foot
 
 func bind(trade_state: TradeState) -> void:
 	state = trade_state

@@ -4,24 +4,30 @@ extends "res://src/runtime/hud/trade_window.gd"
 # reading of `list` (MMapper.Shop.List), what the character carries that the shop could buy, and,
 # where the shop's trade mends, a Mend and resize tab.
 #
-# - The chips and the search box are MUME's own `list` filters: each choice asks MMapper for one
-#   filtered `shop.list`, on a click or on Enter, never while typing. A second search narrows what is
-#   already listed without asking anyone. The last answer per filter is kept while the window is
-#   open (TradeState.lists).
-# - A row keeps MUME's stock number, the name in the singular, the count, the condition and age, and
-#   the price ceiling ("≤ 4g 17s"); the price of a row the purse cannot cover is dimmed, the row is not. A row of more
-#   than one piece opens on `shop.pieces`, one sub-row per piece, and Buy on a sub-row buys that
-#   piece.
-# - Buy asks for `shop.buy` with the number and a count from 1 to 20; Show for `shop.show`, whose
-#   reply (the operation's text) goes in a side pane.
-# - Yours lists the carried items (CharItems, through TradeWindows.carried()), filtered to what the
-#   shop's trade could buy where the classifier can tell; Offer asks MMapper for `shop.value`, whose reply comes back as
-#   one Shop.Deal matched to the request (FIX.351): the keeper's words whole in the status line, the money MMapper read as
-#   coins beside the row, nothing else of the words (FIX.363). Sell, on one row or on the ticked rows, is one `shop.sell`
-#   request with the selectors MMapper runs one at a time. Selling a stack asks first. Worn items are not offered.
+# A size class Workspace (WindowPlace.fit()) of one height whatever the tab (SH4), its purse as coins in the head (SH5),
+# one foot for the three tabs (SH3; docs/current/ui-style.md 8.1): the receipts left, the tab's buttons right, the primary
+# rightmost, a confirmation in their place while it asks (guide 8.6). The Fable review of 2026-12-03, SH1-SH6.
+#
+# - One search (SH2, guide 9.6): typing narrows what is listed at once and asks nobody; where the words match nothing
+#   listed, "Ask the keeper for "…"" stands beside it, and it or Enter asks MMapper for MUME's `list <words>`. The chips
+#   after it are MUME's own `list` filters, each a `shop.list` on a click. The last answer per filter is kept while the
+#   window is open (TradeState.lists).
+# - A row keeps MUME's stock number, the name in the singular, the count, the condition and age, and the price ceiling
+#   under one head, "Price" (SH1): the "≤" of a ceiling, then the gold, silver and copper cells, each as wide as its
+#   widest figure, so that the coins line up; the price of a row the purse cannot cover is dimmed, the row is not. A
+#   row of more than one piece opens on `shop.pieces`, one sub-row per piece, and Buy on a sub-row buys that piece.
+# - Picking a row opens its details pane (right of the stock, under it when narrow): what the keeper said when showing
+#   it, and Ask to see (`shop.show`, or a quiet `show <number>`). The foot: the count, the total, "Buy N" (`shop.buy`,
+#   1 to 20); a double click buys.
+# - Yours lists the carried items (CharItems, through TradeWindows.carried()) as ListRows with a tick (SH6), filtered to
+#   what the shop's trade could buy where the classifier can tell. Offer asks MMapper for `shop.value` on the picked row,
+#   whose reply comes back as one Shop.Deal matched to the request (FIX.351): the keeper's words whole in the keeper's
+#   line, the money MMapper read as coins in the row's Offered column (FIX.363). Sell sells the ticked rows, else the
+#   picked one, as one `shop.sell` request with the selectors MMapper runs one at a time; named for its outcome ("Sell 3
+#   · 1s 36c") once every price is known. Selling a stack or more than one item asks first. Worn items are not offered.
 # - Mend and resize lists only what the keeper could mend or resize (repair_verbs(), the inventory's menus' rule too,
-#   FEAT.188), with the mending quote of the item's last Offer; `shop.mend` and `shop.resize` say the keeper's words.
-# - The tabs are a TabBar; the filters, Show, Buy and the count belong to For sale alone (FIX.456).
+#   FEAT.188) as ListRows with the mending quote of the item's last Offer; Mend and Resize in the foot act on the
+#   picked row, asking first; `shop.mend` and `shop.resize` say the keeper's words.
 # - The keeper's closed line disables Buy, Sell and Mend; listing stays, in case MUME still answers.
 #
 # The purse is the character sheet's (CharSheet: gold, silver, copper), with its freshness; after a
@@ -50,30 +56,33 @@ var query: String = ""
 ## The stock numbers whose pieces are open, and the row chosen: {number, piece} (piece -1 the row).
 var expanded: Dictionary = {}
 var chosen: Dictionary = {}
+## What the keeper said when shown each stock number (Ask to see), by number.
+var show_texts: Dictionary[int, String] = {}
 var show_text: String = ""
-## How tall For sale's pane is at least (FIX.356); Yours and Mend fit their rows instead (FEAT.435, the review page 5).
-const TAB_HEIGHT: float = 470.0
-## The stock tree's columns: number, item, count, condition, the price as hidden words, then gold, silver and copper.
+## The stock tree's columns: number, item, count, condition, the ceiling's mark (or the whole price when narrow), then
+## gold, silver and copper under one head, "Price" (SH1).
 const STOCK_COLUMNS: int = 8
 var tab: String = "sale"
 ## Whether this opening has asked for the carried list and the purse (FIX.356): once, after the first list.
 var opening_read_done: bool = false
 
-var search := search_field("an item word, Enter")
-## The usual search over what is listed, first in the pane (FEAT.435, the review page 5: "Make Filter listed items the
-## usual search and Ask the keeper a distinct server action").
-var narrow := search_field("Filter listed items")
-## Ask the keeper: the server action, its own button beside the keeper's field.
-var ask_button := small_button("Ask")
+## The one search (SH2, guide 9.6): it narrows what is listed at once and asks nobody; where the typed words match
+## nothing listed, "Ask the keeper for "…"" stands beside it, and Enter asks the keeper as it does (MUME's `list` words).
+var narrow := search_field("Find an item…")
+## Ask the keeper: shown only while the search matches nothing listed (SH2).
+var ask_button := small_button("Ask the keeper")
+## The chips ask the keeper (MUME's `list` filters), after the search in the one tools row.
 var chips := HBoxContainer.new()
 ## The tabs (FIX.456): For sale, Yours and, where the shop mends, Mend and resize; TAB_IDS in their order.
 const TAB_IDS: PackedStringArray = ["sale", "yours", "mend"]
 var tabs := TabBar.new()
 var sale_pane := VBoxContainer.new()
 var stock := table(STOCK_COLUMNS)
-var long_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
-var show_pane := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
-var show_button := small_button("Show")
+var long_note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+## The picked row's details pane (SH3): what the keeper last said when showing it, and Ask to see.
+var show_box := VBoxContainer.new()
+var show_pane := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var show_button := small_button("Ask to see")
 var buy_button := small_button("Buy")
 ## The chosen row's price times the count, beside Buy (FEAT.431).
 var buy_total := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -83,51 +92,72 @@ var prices: Dictionary[Vector2i, Array] = {}
 var chips_row := HBoxContainer.new()
 var filters := HBoxContainer.new()
 var count := SpinBox.new()
-var purse := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
-## The purse's amount as coins (FEAT.185); `purse` keeps the word and the freshness mark.
+## The purse's state in the head (SH5): a `partial` dot while it is in doubt, its age the tooltip; "" while fresh.
+var purse := HudStyle.text("", HudStyle.SMALL_SIZE, &"partial")
+## The purse's amount as coins (FEAT.185), right-aligned in the head (SH5).
 var purse_money := MoneyView.new()
 var yours_pane := VBoxContainer.new()
 var yours_rows := VBoxContainer.new()
-var sell_ticked := small_button("Sell ticked")
+## Yours' foot (SH6): Offer asks the keeper's price of the picked row; Sell sells the ticked rows, else the picked one.
+var offer_button := small_button("Offer")
+var sell_ticked := small_button("Sell", HudStyle.SMALL_SIZE, &"primary")
 ## By Sell: what the keeper quoted for the ticked items, when the Offers said (FEAT.435).
 var sell_quote := HudStyle.text("", HudStyle.SMALL_SIZE, &"accent")
 var yours_scroll := ScrollContainer.new()
 var mend_scroll := ScrollContainer.new()
-## How tall a Yours or Mend list grows before it scrolls; shorter lists fit their rows (FEAT.435, the review page 5).
-const LIST_MOST_HEIGHT: float = 300.0
+## A sale's confirmation, a step in the foot (guide 8.6): its words, [Keep][Sell] in place of Yours' buttons.
 var confirm := HBoxContainer.new()
-var confirm_text := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var confirm_text := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 ## The confirmation's answers, [Keep][Sell]: dismiss left of the primary (FEAT.239).
 var confirm_yes := small_button("Sell", HudStyle.SMALL_SIZE, &"primary")
 var confirm_no := small_button("Keep")
 var mend_pane := VBoxContainer.new()
 var mend_rows := VBoxContainer.new()
-## Mend and Resize in order (FEAT.435): the quote on the row, then this confirmation, then the receipt under it.
+## Mend's foot (SH6): Mend and Resize act on the picked row.
+var mend_button := small_button("Mend", HudStyle.SMALL_SIZE, &"primary")
+var resize_button := small_button("Resize")
+## Mend and Resize in order (FEAT.435): the quote on the row, then this confirmation in the foot, then the receipt.
 var mend_confirm := HBoxContainer.new()
 var mend_confirm_text := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var mend_confirm_yes := small_button("Mend", HudStyle.SMALL_SIZE, &"primary")
 var mend_confirm_no := small_button("Keep")
 var _pending_repair: Dictionary = {}
 var mend_receipt: ActionReceipt = add_receipt(["shop.mend", "shop.resize"])
-var receipts_label := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
-## The receipts beside Buy (Buy and Show) and beside Sell ticked (Sell and Offer) (FEAT.433, TradeWindow.add_receipt()).
+var receipts_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+## The receipts beside Buy (Buy and Show) and beside Sell (Sell and Offer) (FEAT.433, TradeWindow.add_receipt()).
 var buy_receipt: ActionReceipt = add_receipt(["shop.buy", "shop.show"])
 var sell_receipt: ActionReceipt = add_receipt(["shop.sell", "shop.value"])
 ## How many pieces the last Buy and Sell asked for, to name a partial deal.
 var _asked_pieces: Dictionary[String, int] = {}
 ## The keeper's last deal when the last Buy or Sell was asked: only a deal after it is that request's.
 var _deal_at_ask: Dictionary = {}
-## Per carried row: its selector -> {tick, value, value_button, sell_button, mend_button, resize_button}.
+## Per carried row: its selector -> {item, row (Yours' ListRow), tick, value (the offer's MoneyView), mend_row, verbs}.
 var yours_controls: Dictionary = {}
+## The picked row of Yours and of Mend, by selector ("" none).
+var yours_picked: String = ""
+var mend_picked: String = ""
 var _chip_buttons: Array[Button] = []
 var _pending_sale: Array = []
 ## While the stock is being built again, when setting a row collapsed is not the player's click.
 var _rebuilding: bool = false
 ## The purse the stock's rows were last dimmed against, in copper (-1 unknown).
 var _dimmed_for: int = -1
-## The stock beside the Show pane, and the stock's column (FIX.739): with less room than WIDTH beside the room panel the
-## Show pane stands under the stock instead, and the stock and the narrowing field shrink (the stock scrolls sideways).
-const WIDTH: float = 760.0
+## The stock beside the details pane, and the stock's column (FIX.739): with less room than WIDE beside the room panel
+## the details pane stands under the stock instead (guide 8.5) and the price is one column.
+const WIDE: float = 720.0
+## Yours' and Mend's columns (guide 9.2): the tick, the picture, the name expanding, then the condition and the price.
+const YOURS_COLUMNS: Array[Dictionary] = [
+	{"title": "", "width": 24.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "", "width": 24.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "Item", "width": 0.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "Offered", "width": 96.0, "align": HORIZONTAL_ALIGNMENT_RIGHT},
+]
+const MEND_COLUMNS: Array[Dictionary] = [
+	{"title": "", "width": 24.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "Item", "width": 0.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "Condition", "width": 96.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "Mending", "width": 96.0, "align": HORIZONTAL_ALIGNMENT_RIGHT},
+]
 var listing := HBoxContainer.new()
 var stock_column := VBoxContainer.new()
 var narrowed: bool = false
@@ -135,13 +165,16 @@ var narrowed: bool = false
 func _init() -> void:
 	super()
 	name = "ShopWindow"
-	custom_minimum_size = Vector2(WIDTH, 0)
-	# The tabs, with the purse beside them: the purse matters on every tab.
-	var tab_row := HBoxContainer.new()
-	tab_row.add_theme_constant_override("separation", 8)
-	column.add_child(tab_row)
+	WindowPlace.fit(self, &"workspace")
+	# The purse in the head, right-aligned, coins only (SH5): it matters on every tab.
+	purse.name = "PurseState"
+	purse.mouse_filter = Control.MOUSE_FILTER_STOP
+	purse_money.name = "Purse"
+	for part: Control in [purse, purse_money]:
+		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head_row.add_child(part)
+		head_row.move_child(part, close_button.get_index())
 	tabs.name = "Tabs"
-	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	tabs.focus_mode = Control.FOCUS_NONE
 	for id: String in TAB_IDS:
@@ -149,76 +182,74 @@ func _init() -> void:
 	tabs.tab_changed.connect(func(index: int) -> void:
 		if TAB_IDS[index] != tab:
 			show_tab(TAB_IDS[index]))
-	tab_row.add_child(tabs)
-	tab_row.add_child(purse)
-	tab_row.add_child(purse_money)
-	# For sale: the keeper's filters (MUME's `list` words: asked on Enter or a chip), the local narrowing, each with its
-	# label (FIX.456), the stock and the Show pane beside it, and Show, Buy and the count under them.
-	sale_pane.add_theme_constant_override("separation", 6)
+	column.add_child(tabs)
+	# For sale: one tools row (SH2: the search, Ask the keeper where it matches nothing, the keeper's chips), the stock
+	# with its details pane, the price under one head (SH1). The panes fill the window's one height (SH4).
+	sale_pane.add_theme_constant_override("separation", HudStyle.GAP)
+	sale_pane.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(sale_pane)
-	sale_pane.custom_minimum_size.y = TAB_HEIGHT
-	# First the usual search over what is listed (no round trip), then Ask the keeper, MUME's `list` words: a server
-	# action with its own button and chips (FEAT.435).
-	var narrowing := HBoxContainer.new()
-	narrowing.add_theme_constant_override("separation", 6)
-	sale_pane.add_child(narrowing)
-	narrow.custom_minimum_size = Vector2(200, 0)
+	filters.name = "Tools"
+	filters.add_theme_constant_override("separation", HudStyle.GAP)
+	sale_pane.add_child(filters)
+	narrow.name = "Search"
 	narrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	narrow.text_changed.connect(func(_text: String) -> void: rebuild_stock())
-	narrowing.add_child(narrow)
-	filters.add_theme_constant_override("separation", 6)
-	sale_pane.add_child(filters)
-	chips_row.add_theme_constant_override("separation", 4)
+	narrow.text_submitted.connect(func(_text: String) -> void:
+		if ask_button.visible and not ask_button.disabled:
+			ask_keeper())
+	filters.add_child(narrow)
+	ask_button.name = "AskButton"
+	ask_button.visible = false
+	ask_button.pressed.connect(ask_keeper)
+	filters.add_child(ask_button)
+	chips.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	filters.add_child(chips)
+	chips_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	chips_row.visible = false
 	sale_pane.add_child(chips_row)
-	filters.add_child(HudStyle.label("Ask the keeper", HudStyle.SMALL_SIZE, HudStyle.DIM))
-	search.custom_minimum_size = Vector2(170, 0)
-	search.text_submitted.connect(func(text: String) -> void: list_by(search_words(text)))
-	filters.add_child(search)
-	ask_button.name = "AskButton"
-	ask_button.pressed.connect(func() -> void: list_by(search_words(search.text)))
-	filters.add_child(ask_button)
-	chips.add_theme_constant_override("separation", 4)
-	filters.add_child(chips)
 	add_chip("All", "")
 	add_menu_chip("Worn on", _worn_filters())
 	add_menu_chip("Weapons", _prefixed("weapons that ", WEAPON_KINDS))
 	add_menu_chip("Wielded", _prefixed("wielded ", WIELDED))
 	add_chip("Edible", "edible")
 	add_chip("Containers", "containers")
-	listing.add_theme_constant_override("separation", 10)
+	listing.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	listing.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sale_pane.add_child(listing)
 	stock_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stock_column.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	listing.add_child(stock_column)
-	stock.custom_minimum_size = Vector2(520, 300)
 	stock.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# Column 4 holds the "≤" of a price ceiling, before the coins, and the price as words in its metadata (for reading and
-	# the tests); the price shows in three coin columns, a coin and its count each, all of one width and right-aligned
-	# under their coin's name, so that prices line up (FEAT.185, FIX.456).
+	# the tests); the price shows in three coin cells under one head, "Price", each as wide as its widest figure and its
+	# coin, so that prices line up down the list and the name gets the room (SH1).
 	for i: int in range(STOCK_COLUMNS):
-		stock.set_column_title(i, ["No.", "Item", "Count", "Condition", "", "Gold", "Silver", "Copper"][i])
+		stock.set_column_title(i, ["No.", "Item", "Count", "Condition", "", "", "", "Price"][i])
 		stock.set_column_expand(i, i == 1)
-		stock.set_column_custom_minimum_width(i, [44, 200, 52, 120, 18, 56, 56, 56][i])
-		stock.set_column_title_alignment(i, HORIZONTAL_ALIGNMENT_RIGHT if i in [2, 5, 6, 7] else HORIZONTAL_ALIGNMENT_LEFT)
+		stock.set_column_custom_minimum_width(i, [44, 160, 48, 104, 0, 0, 0, 48][i])
+		stock.set_column_title_alignment(i, HORIZONTAL_ALIGNMENT_RIGHT if i in [2, 4, 5, 6, 7] else HORIZONTAL_ALIGNMENT_LEFT)
 	stock.item_selected.connect(on_stock_selected)
 	stock.item_collapsed.connect(on_stock_collapsed)
+	stock.item_activated.connect(func() -> void:
+		if not buy_button.disabled:
+			buy_chosen())
 	stock_column.add_child(stock)
 	long_note.visible = false
 	stock_column.add_child(long_note)
+	show_box.name = "Details"
+	show_box.add_theme_constant_override("separation", HudStyle.GAP)
+	show_box.custom_minimum_size.x = 240.0
+	show_box.visible = false
 	show_pane.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	show_pane.custom_minimum_size = Vector2(200, 0)
-	show_pane.visible = false
-	listing.add_child(show_pane)
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", 6)
-	sale_pane.add_child(actions)
+	show_box.add_child(show_pane)
 	show_button.name = "ShowButton"
+	show_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	show_button.pressed.connect(show_chosen)
-	actions.add_child(show_button)
-	actions.add_child(buy_receipt)
+	show_box.add_child(show_button)
+	listing.add_child(show_box)
 	buy_button.name = "BuyButton"
 	buy_button.pressed.connect(buy_chosen)
+	count.name = "BuyCount"
 	count.min_value = 1
 	count.max_value = MOST_AT_ONCE
 	count.value = 1
@@ -227,32 +258,28 @@ func _init() -> void:
 	HudStyle.keep_keys_away(count)
 	HudStyle.keep_keys_away(count.get_line_edit())
 	count.value_changed.connect(func(_value: float) -> void: update_buttons())
-	# Quantity, total, then Buy N, the primary named for its outcome beside them (FEAT.431, the review page 2).
-	actions.add_child(count)
-	buy_total.name = "BuyTotal"
-	actions.add_child(buy_total)
 	HudStyle.set_role(buy_button, &"primary")
-	actions.add_child(buy_button)
-	# Yours.
-	yours_pane.add_theme_constant_override("separation", 6)
+	buy_total.name = "BuyTotal"
+	# Yours (SH6): ListRows with a tick; Offer and Sell in the foot.
+	yours_pane.add_theme_constant_override("separation", HudStyle.GAP)
+	yours_pane.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	yours_pane.visible = false
 	column.add_child(yours_pane)
-	yours_scroll.custom_minimum_size = Vector2(520, 0)
+	yours_pane.add_child(HudStyle.list_head(YOURS_COLUMNS))
 	yours_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	yours_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	yours_scroll.add_child(yours_rows)
+	yours_rows.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	yours_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	yours_scroll.add_child(yours_rows)
 	yours_pane.add_child(yours_scroll)
-	var sell_line := HBoxContainer.new()
-	sell_line.add_theme_constant_override("separation", 6)
-	yours_pane.add_child(sell_line)
+	offer_button.name = "OfferButton"
+	offer_button.pressed.connect(func() -> void: offer(yours_picked))
 	sell_ticked.name = "SellTickedButton"
 	sell_ticked.pressed.connect(sell_rows_ticked)
-	sell_line.add_child(sell_ticked)
 	sell_quote.name = "SellQuote"
 	sell_quote.visible = false
-	sell_line.add_child(sell_quote)
-	confirm.add_theme_constant_override("separation", 6)
+	confirm.name = "SellConfirm"
+	confirm.add_theme_constant_override("separation", HudStyle.GAP)
 	confirm.visible = false
 	confirm.add_child(confirm_text)
 	confirm_yes.pressed.connect(func() -> void:
@@ -260,67 +287,77 @@ func _init() -> void:
 		sell(_pending_sale, true))
 	confirm_no.pressed.connect(func() -> void:
 		confirm.visible = false
-		_pending_sale = [])
+		_pending_sale = []
+		update_buttons())
 	confirm.add_child(confirm_no)
 	confirm.add_child(confirm_yes)
-	sell_line.add_child(confirm)
-	sell_line.add_child(sell_receipt)
-	# Mend and resize.
-	mend_pane.add_theme_constant_override("separation", 6)
+	# Mend and resize (SH6): ListRows; Mend and Resize in the foot for the picked row.
+	mend_pane.add_theme_constant_override("separation", HudStyle.GAP)
+	mend_pane.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mend_pane.visible = false
 	column.add_child(mend_pane)
-	mend_scroll.custom_minimum_size = Vector2(520, 0)
+	mend_pane.add_child(HudStyle.list_head(MEND_COLUMNS))
 	mend_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	mend_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	mend_scroll.add_child(mend_rows)
+	mend_rows.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	mend_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mend_scroll.add_child(mend_rows)
 	mend_pane.add_child(mend_scroll)
-	mend_confirm.add_theme_constant_override("separation", 6)
+	receipts_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mend_pane.add_child(receipts_label)
+	mend_button.name = "MendButton"
+	mend_button.pressed.connect(func() -> void: repair("mend", mend_picked))
+	resize_button.name = "ResizeButton"
+	resize_button.pressed.connect(func() -> void: repair("resize", mend_picked))
+	mend_confirm.name = "MendConfirm"
+	mend_confirm.add_theme_constant_override("separation", HudStyle.GAP)
 	mend_confirm.visible = false
 	mend_confirm.add_child(mend_confirm_text)
 	mend_confirm_no.pressed.connect(func() -> void:
 		mend_confirm.visible = false
-		_pending_repair = {})
+		_pending_repair = {}
+		update_buttons())
 	mend_confirm_yes.pressed.connect(func() -> void: repair(str(_pending_repair.get("verb", "")), str(_pending_repair.get("target", "")), true))
 	mend_confirm.add_child(mend_confirm_no)
 	mend_confirm.add_child(mend_confirm_yes)
-	mend_pane.add_child(mend_confirm)
-	mend_pane.add_child(mend_receipt)
-	receipts_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mend_pane.add_child(receipts_label)
 	words_reserved = true
-	add_footer()
+	# One foot for the three tabs (SH3, guide 8.1): the receipts left; each tab's own buttons right, the primary
+	# rightmost; a confirmation swaps in for its tab's buttons (guide 8.6).
+	add_footer([buy_button] as Array[Button], [buy_receipt, sell_receipt, mend_receipt] as Array[Control])
+	for part: Control in [count, buy_total, confirm, sell_quote, offer_button, sell_ticked, mend_confirm, resize_button, mend_button]:
+		foot.add_child(part)
+		foot.move_child(part, buy_button.get_index())
+	foot.move_child(buy_button, foot.get_child_count() - 1)
 
-## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()): its width within a list's size
-## class, and with less room than WIDTH the narrow layout: the Show pane under the stock, a narrower stock (its columns
-## scroll sideways) and narrowing field. With room enough the layout is the wide one.
+## Fits the window to the room beside the room panel (FIX.739, WindowPlace.place()); its width is its class's
+## (WindowPlace.fit(), workspace). One height whatever the tab (SH4: the class's share of the room; the panes fill it and
+## scroll inside), and with less room than WIDE the narrow layout: the details pane under the stock (guide 8.5), the
+## chips on their own row and the price in one column.
 func fit_room(room: Vector2) -> void:
-	custom_minimum_size.x = HudStyle.fitted_width(WIDTH, room.x, HudStyle.LIST_WIDTH.x)
-	var narrow_now: bool = room.x < WIDTH
+	custom_minimum_size.y = roundf(room.y * float(WindowPlace.CLASSES[&"workspace"]["tall"])) if room.y > 0.0 else 0.0
+	var narrow_now: bool = room.x < WIDE
 	if narrow_now == narrowed:
 		return
 	narrowed = narrow_now
-	show_pane.get_parent().remove_child(show_pane)
-	(stock_column if narrowed else listing).add_child(show_pane)
+	show_box.get_parent().remove_child(show_box)
+	(stock_column if narrowed else listing).add_child(show_box)
 	chips.get_parent().remove_child(chips)
 	(chips_row if narrowed else filters).add_child(chips)
 	chips_row.visible = narrowed
-	show_pane.custom_minimum_size.x = 0.0 if narrowed else 200.0
-	stock.custom_minimum_size.x = 320.0 if narrowed else 520.0
-	narrow.custom_minimum_size.x = 120.0 if narrowed else 200.0
+	show_box.custom_minimum_size.x = 0.0 if narrowed else 240.0
 	set_price_columns()
 	rebuild_stock()
 
-## The stock's price columns: wide, the ceiling's mark then gold, silver and copper, each titled over its own coins
-## (FIX.456); narrow, the whole price in one right-aligned column and the coin columns folded away (FEAT.435, the review
-## page 5: "keep each price in one aligned column").
-func set_price_columns() -> void:
+## The stock's price columns: wide, the ceiling's mark then gold, silver and copper under one head, "Price", each as
+## wide as its widest figure and its coin (SH1); narrow, the whole price in one right-aligned column, the coin columns
+## folded away (FEAT.435).
+func set_price_columns(widths: Array[int] = [0, 0, 0], ceiling: bool = false) -> void:
 	stock.set_column_title(4, "Price" if narrowed else "")
-	stock.set_column_custom_minimum_width(4, 96 if narrowed else 18)
-	stock.set_column_title_alignment(4, HORIZONTAL_ALIGNMENT_RIGHT)
+	stock.set_column_custom_minimum_width(4, 96 if narrowed else (16 if ceiling else 0))
 	for k: int in range(3):
-		stock.set_column_title(5 + k, "" if narrowed else ["Gold", "Silver", "Copper"][k])
-		stock.set_column_custom_minimum_width(5 + k, 0 if narrowed else 56)
+		stock.set_column_title(5 + k, "Price" if not narrowed and k == 2 else "")
+		var least: int = 40 if k == 2 else 0
+		stock.set_column_custom_minimum_width(5 + k, 0 if narrowed else maxi(widths[k], least))
 
 func bind(trade_state: TradeState) -> void:
 	super(trade_state)
@@ -372,8 +409,8 @@ func open_for(who: String, shop_trade: String = "", shop_mends: bool = false) ->
 	expanded.clear()
 	chosen = {}
 	show_text = ""
-	show_pane.visible = false
-	search.text = ""
+	show_texts.clear()
+	show_box.visible = false
 	narrow.text = ""
 	confirm.visible = false
 	_pending_sale = []
@@ -395,6 +432,15 @@ static func search_words(typed: String) -> String:
 	if words.to_lower().begins_with("list "):
 		return words.substr(5).strip_edges()
 	return words
+
+## Asks the keeper for the words typed in the search (SH2): MUME's `list <words>`; the search is cleared, as the
+## keeper's answer is the list now (its query named under the stock).
+func ask_keeper() -> String:
+	var wanted: String = search_words(narrow.text)
+	narrow.set_block_signals(true)
+	narrow.text = ""
+	narrow.set_block_signals(false)
+	return list_by(wanted)
 
 func list_by(filter: String, auto_source: String = "", said: String = "") -> String:
 	query = filter
@@ -443,6 +489,7 @@ func shown_rows() -> Array[Dictionary]:
 func rebuild_stock() -> void:
 	_rebuilding = true
 	stock.clear()
+	prices.clear()
 	var root: TreeItem = stock.create_item()
 	var budget: int = purse_copper()
 	_dimmed_for = budget
@@ -492,13 +539,35 @@ func rebuild_stock() -> void:
 		# The chosen row is not in what is listed now (another filter's answer, the local search, a new list):
 		# nothing is chosen, so that Buy and Show cannot ask for a row out of sight.
 		chosen = {}
+	show_details()
+	fit_price_columns()
 	var answer: Dictionary = state.lists.get(query, {}) if state != null else {}
 	long_note.visible = not answer.is_empty() and not bool(answer.get("complete", true))
-	long_note.text = "MUME's list was long and is not all here: narrow it with a filter."
+	long_note.text = "MUME's list was long and is not all here: narrow it with a chip"
 	if answer.is_empty() and state != null and state.lists.is_empty():
 		long_note.visible = true
-		long_note.text = "Nothing listed yet."
+		long_note.text = "Asking the keeper…"
+	elif not query.is_empty() and not long_note.visible:
+		long_note.visible = true
+		long_note.text = "The keeper's list for \"%s\" · All lists everything" % query
 	update_buttons()
+
+## Each coin column as wide as its widest figure plus its coin (SH1), from the prices listed.
+func fit_price_columns() -> void:
+	var widest: Array[int] = [0, 0, 0]
+	var ceiling: bool = false
+	var font: Font = stock.get_theme_font(&"font")
+	var size: int = stock.get_theme_font_size(&"font_size")
+	for key: Vector2i in prices:
+		var price: Array = prices[key]
+		if int(price[0]) < 0:
+			continue
+		ceiling = ceiling or not bool(price[1])
+		for part: Dictionary in TradeState.coin_parts(int(price[0])):
+			var k: int = ["gold", "silver", "copper"].find(str(part["coin"]))
+			var wide: float = font.get_string_size(str(part["count"]), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x if font != null else 8.0
+			widest[k] = maxi(widest[k], ceili(wide) + MoneyView.COIN_PX + HudStyle.GAP * 2)
+	set_price_columns(widest, ceiling)
 
 func fill(item: TreeItem, number: String, name_text: String, count_text: String, condition: String, price: String,
 		artwork_name: String = "", price_copper: int = -1, price_exact: bool = false) -> void:
@@ -544,18 +613,16 @@ static func price_of(item: TreeItem) -> String:
 func picture_of(item_name: String) -> Texture2D:
 	return classifier.item_texture(item_name, str(classifier.classify(item_name).get("icon", "")))
 
-func add_item_picture(line: HBoxContainer, item_name: String) -> void:
-	var texture: Texture2D = picture_of(item_name)
-	if texture == null:
-		return
+## An item's picture for a row (28 px rows carry a picture, guide 9.3); an empty one of the same size where none is known.
+func item_picture(item_name: String) -> TextureRect:
 	var picture := TextureRect.new()
 	picture.name = "ItemPicture"
-	picture.texture = texture
+	picture.texture = picture_of(item_name)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.custom_minimum_size = Vector2(24, 24)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(picture)
+	return picture
 
 ## A row the purse cannot pay: only its price is dimmed, the coins with it, so that the list does not look disabled (FIX.456).
 static func dim(item: TreeItem) -> void:
@@ -581,6 +648,7 @@ func on_stock_selected() -> void:
 	var item: TreeItem = stock.get_selected()
 	var meta: Variant = item.get_metadata(0) if item != null else null
 	chosen = meta if meta is Dictionary and int(meta.get("piece", -1)) >= -1 else {}
+	show_details()
 	update_buttons()
 
 ## A row opened: its pieces are asked for once; closed again, it stays closed.
@@ -656,10 +724,24 @@ func show_chosen() -> String:
 	return ask("shop.show", {"number": number})
 
 func show_reply(text: String) -> void:
-	show_text = text
-	show_pane.text = text
-	show_pane.visible = not text.is_empty()
+	shown_for(int(chosen.get("number", -1)), text)
 	buy_receipt.done("Show: done.")
+
+## What the keeper said when showing stock `number`, kept for the details pane (SH3).
+func shown_for(number: int, text: String) -> void:
+	show_text = text
+	if number >= 0:
+		show_texts[number] = text
+	show_details()
+
+## The details pane of the chosen row (SH3): what the keeper last said of it, else a dim line; Ask to see under it.
+func show_details() -> void:
+	show_box.visible = not chosen.is_empty()
+	if chosen.is_empty():
+		return
+	var said: String = show_texts.get(int(chosen.get("number", -1)), "")
+	show_pane.text = said if not said.is_empty() else "Not seen yet"
+	HudStyle.tint(show_pane, &"text" if not said.is_empty() else &"text_dim")
 
 ## A Buy or a Sell names what the keeper's deal said went (MMapper.Shop.Deal's items and amount), and how many of those
 ## asked for, a partial deal as such (FEAT.433); the rest as TradeWindow says.
@@ -689,9 +771,7 @@ func operation_done(op: Dictionary) -> void:
 	if str(op.get("action", "")) != "shop.show":
 		return
 	var lines: Variant = op.get("text", [])
-	show_text = "\n".join(PackedStringArray(lines)) if lines is Array else str(lines)
-	show_pane.text = show_text
-	show_pane.visible = not show_text.is_empty()
+	shown_for(int(chosen.get("number", -1)), "\n".join(PackedStringArray(lines)) if lines is Array else str(lines))
 
 # -- Yours ---------------------------------------------------------------------------------------
 
@@ -721,43 +801,54 @@ func rebuild_yours() -> void:
 	yours_controls.clear()
 	var items: Array[Dictionary] = sellable()
 	if items.is_empty():
-		yours_rows.add_child(HudStyle.label("Nothing carried that this shop would buy." if feature != null
-			and feature.inventory_known() else "Inventory not known yet.", HudStyle.SMALL_SIZE, HudStyle.DIM))
-	for item: Dictionary in items:
+		yours_rows.add_child(HudStyle.text("Nothing carried that this shop would buy" if feature != null
+			and feature.inventory_known() else "Asking what you carry…", HudStyle.SMALL_SIZE, &"text_dim"))
+	var found: bool = false
+	for at: int in items.size():
+		var item: Dictionary = items[at]
 		var target: String = item["target"]
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 6)
 		var tick := CheckBox.new()
+		tick.name = "Tick"
 		HudStyle.keep_keys_away(tick)
 		tick.toggled.connect(func(_on: bool) -> void: update_buttons())
-		line.add_child(tick)
-		add_item_picture(line, str(item["name"]))
-		var label := HudStyle.label("%s%s" % [item["name"], (" ×%d" % int(item["count"])) if int(item["count"]) > 1 else ""],
-			HudStyle.SMALL_SIZE, HudStyle.TEXT)
-		label.name = "ItemName"
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.clip_text = true
-		line.add_child(label)
-		# Only the money MMapper read out of the keeper's answer stands here, as coins; the keeper's words are in the status
-		# line, whole (FIX.363). Nothing where no amount was read.
+		# Only the money MMapper read out of the keeper's answer stands here, as coins; the keeper's words are in the
+		# keeper's line, whole (FIX.363). Nothing where no amount was read.
 		var value := MoneyView.new()
 		value.name = "OfferMoney"
 		value.tone = HudStyle.DIM
 		value.set_copper(offer_copper(target))
 		value.visible = offer_copper(target) >= 0
-		line.add_child(value)
-		# Offer (FEAT.32, the user's word): MMapper's shop.value, the keeper's price without selling. FIX.776 SH1: one of
-		# the two shows -- Offer until the keeper's price is known, then Sell beside it: a sale is made knowing its price.
-		var value_button := small_button("Offer", HudStyle.TINY_SIZE)
-		value_button.pressed.connect(func() -> void: offer(target))
-		line.add_child(value_button)
-		var sell_button := small_button("Sell", HudStyle.TINY_SIZE)
-		sell_button.pressed.connect(func() -> void: sell([item]))
-		line.add_child(sell_button)
-		yours_rows.add_child(line)
-		yours_controls[target] = {"tick": tick, "value": value, "value_button": value_button,
-			"sell_button": sell_button, "item": item}
-	fit_list(yours_scroll, yours_rows)
+		var row := ListRow.new([tick, item_picture(str(item["name"])), "%s%s" % [item["name"],
+			(" ×%d" % int(item["count"])) if int(item["count"]) > 1 else ""], value], YOURS_COLUMNS)
+		row.name = "Yours_%d" % at
+		row.index = at
+		row.custom_minimum_size.y = HudStyle.LIST_ROW_PICTURE
+		row.set_picked(target == yours_picked)
+		found = found or target == yours_picked
+		row.picked.connect(func(_row: ListRow) -> void: pick_yours(target))
+		row.activated.connect(func(_row: ListRow) -> void:
+			pick_yours(target)
+			offer(target))
+		yours_rows.add_child(row)
+		yours_controls[target] = {"tick": tick, "value": value, "row": row, "item": item}
+	if not found:
+		yours_picked = ""
+	update_buttons()
+
+## Picks the Yours row of `target`: Offer asks its price, and Sell sells it while nothing is ticked (SH6).
+func pick_yours(target: String) -> void:
+	yours_picked = target
+	for key: String in yours_controls:
+		if yours_controls[key].has("row"):
+			(yours_controls[key]["row"] as ListRow).set_picked(key == target)
+	update_buttons()
+
+## Picks the Mend row of `target`: Mend and Resize act on it (SH6).
+func pick_mend(target: String) -> void:
+	mend_picked = target
+	for key: String in yours_controls:
+		if yours_controls[key].has("mend_row"):
+			(yours_controls[key]["mend_row"] as ListRow).set_picked(key == target)
 	update_buttons()
 
 ## Offer: MMapper's shop.value for `target`; the keeper's words come back as a Shop.Deal matched to this request (on_deal()).
@@ -772,12 +863,20 @@ func offer_copper(target: String) -> int:
 func mend_copper(target: String) -> int:
 	return int((state.values.get(target, {}) as Dictionary).get("mend_copper", -1)) if state != null else -1
 
+## Sell: the ticked rows, else the picked one (SH6).
 func sell_rows_ticked() -> void:
+	sell(rows_to_sell())
+
+## The items Sell would sell: the ticked rows, else the picked row, else none.
+func rows_to_sell() -> Array:
 	var items: Array = []
 	for target: String in yours_controls:
-		if (yours_controls[target]["tick"] as CheckBox).button_pressed:
-			items.append(yours_controls[target]["item"])
-	sell(items)
+		var controls: Dictionary = yours_controls[target]
+		if controls.has("tick") and (controls["tick"] as CheckBox).button_pressed:
+			items.append(controls["item"])
+	if items.is_empty() and yours_controls.has(yours_picked) and yours_controls[yours_picked].has("tick"):
+		items.append(yours_controls[yours_picked]["item"])
+	return items
 
 ## One `shop.sell` for `items`. A stack, or more than one item, asks first. The selectors go from
 ## the last carried item to the first, and a stack's own selector is repeated, so that each sale
@@ -795,6 +894,7 @@ func sell(items: Array, confirmed: bool = false) -> String:
 			pieces_count += maxi(1, int(item.get("count", 1)))
 		confirm_text.text = "Sell %d item%s?" % [pieces_count, "" if pieces_count == 1 else "s"]
 		confirm.visible = true
+		update_buttons()
 		return ""
 	_pending_sale = []
 	var ordered: Array = items.duplicate()
@@ -817,49 +917,49 @@ func rebuild_mend() -> void:
 		child.queue_free()
 	for target: String in yours_controls.keys():
 		var controls: Dictionary = yours_controls[target]
-		controls.erase("mend_button")
-		controls.erase("resize_button")
+		controls.erase("mend_row")
+		controls.erase("verbs")
 		if not controls.has("tick"):
 			yours_controls.erase(target)
 	if not mends or feature == null:
 		return
 	var listed: int = 0
+	var found: bool = false
 	for item: Dictionary in feature.carried():
 		var verbs: Array[String] = repair_verbs(item, category_of(item), trade, mends, mend_copper(str(item["target"])) >= 0)
 		if verbs.is_empty():
 			continue
-		listed += 1
 		var target: String = item["target"]
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override("separation", 6)
-		add_item_picture(line, str(item["name"]))
-		var label := HudStyle.label(str(item["name"]), HudStyle.SMALL_SIZE, HudStyle.TEXT)
-		label.name = "ItemName"
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.clip_text = true
-		line.add_child(label)
-		var condition := HudStyle.label(str(item.get("condition", "")), HudStyle.SMALL_SIZE, HudStyle.DIM)
-		condition.name = "ItemCondition"
-		line.add_child(condition)
 		var quote := MoneyView.new()
 		quote.name = "MendQuote"
 		quote.tone = HudStyle.DIM
 		quote.set_copper(mend_copper(target))
 		quote.visible = mend_copper(target) >= 0
-		line.add_child(quote)
+		var row := ListRow.new([item_picture(str(item["name"])), str(item["name"]), str(item.get("condition", "")), quote],
+			MEND_COLUMNS)
+		row.name = "Mend_%d" % listed
+		row.index = listed
+		row.custom_minimum_size.y = HudStyle.LIST_ROW_PICTURE
+		(row.cells()[1] as Label).name = "ItemName"
+		(row.cells()[2] as Label).name = "ItemCondition"
+		HudStyle.tint(row.cells()[2], &"text_dim")
+		row.set_picked(target == mend_picked)
+		found = found or target == mend_picked
+		row.picked.connect(func(_row: ListRow) -> void: pick_mend(target))
+		row.activated.connect(func(_row: ListRow) -> void:
+			pick_mend(target)
+			repair(verbs[0], target))
+		mend_rows.add_child(row)
+		listed += 1
 		var controls: Dictionary = yours_controls.get(target, {"item": item})
-		for verb: String in verbs:
-			var button := small_button(verb.capitalize(), HudStyle.TINY_SIZE)
-			button.name = verb.capitalize() + "Button"
-			button.pressed.connect(func() -> void: repair(verb, target))
-			line.add_child(button)
-			controls[verb + "_button"] = button
+		controls["mend_row"] = row
+		controls["verbs"] = verbs
 		yours_controls[target] = controls
-		mend_rows.add_child(line)
+	if not found:
+		mend_picked = ""
 	if listed == 0:
-		mend_rows.add_child(HudStyle.label("Inventory not known yet." if not feature.inventory_known()
-			else "Nothing carried that this keeper could mend or resize.", HudStyle.SMALL_SIZE, HudStyle.DIM))
-	fit_list(mend_scroll, mend_rows)
+		mend_rows.add_child(HudStyle.text("Asking what you carry…" if not feature.inventory_known()
+			else "Nothing carried that this keeper could mend or resize", HudStyle.SMALL_SIZE, &"text_dim"))
 	update_receipts()
 	update_buttons()
 
@@ -877,15 +977,11 @@ func repair(verb: String, target: String, confirmed: bool = false) -> String:
 			(" for " + TradeState.money(copper)) if copper >= 0 else ", for the keeper's price"]
 		mend_confirm_yes.text = verb.capitalize()
 		mend_confirm.visible = true
+		update_buttons()
 		return ""
 	mend_confirm.visible = false
 	_pending_repair = {}
 	return ask("shop." + verb, {"item": target})
-
-## A Yours or Mend list's height: its rows', up to LIST_MOST_HEIGHT, past which it scrolls (FEAT.435: a short list
-## leaves no empty frame).
-static func fit_list(scroll: ScrollContainer, rows: Control) -> void:
-	scroll.custom_minimum_size.y = minf(rows.get_combined_minimum_size().y, LIST_MOST_HEIGHT)
 
 ## What the keeper quoted for the ticked items, by Sell: the sum where every ticked one has an Offer's answer, else
 ## how many of them do (FEAT.435).
@@ -895,7 +991,7 @@ func ticked_quote() -> Dictionary:
 	var copper: int = 0
 	for target: String in yours_controls:
 		var controls: Dictionary = yours_controls[target]
-		if not controls.has("tick") or not (controls["tick"] as CheckBox).button_pressed:
+		if not controls.has("tick") or not controls["item"] in rows_to_sell():
 			continue
 		var many: int = maxi(1, int((controls["item"] as Dictionary).get("count", 1)))
 		pieces += many
@@ -992,9 +1088,12 @@ func on_deal(deal: Dictionary) -> void:
 func update_purse() -> void:
 	var copper: int = purse_copper()
 	var freshness: String = feature.purse_state() if feature != null else "never"
-	purse.text = "Purse%s" % {"fresh": "", "aging": " ·", "stale": " (stale)", "never": ""}.get(freshness, "")
-	purse.add_theme_color_override("font_color", HudStyle.TEXT if freshness == "fresh" else HudStyle.DIM)
+	# The purse's state (SH5): nothing while fresh, a `partial` dot while in doubt, its age as the tooltip.
+	purse.text = "" if freshness in ["fresh", "never"] else "●"
+	purse.tooltip_text = {"aging": "Purse · read a while ago", "stale": "Purse · in doubt since a deal"}.get(freshness, "")
+	purse.visible = not purse.text.is_empty()
 	purse_money.tone = HudStyle.TEXT if freshness == "fresh" else HudStyle.DIM
+	purse_money.tooltip_text = "Purse" + {"aging": " · read a while ago", "stale": " · in doubt since a deal"}.get(freshness, "")
 	if purse_money.copper != copper or purse_money.tone != purse_money.get_meta("shown_tone", Color()):
 		purse_money.set_copper(copper)
 		purse_money.set_meta("shown_tone", purse_money.tone)
@@ -1002,59 +1101,70 @@ func update_purse() -> void:
 	if copper != _dimmed_for and visible:
 		rebuild_stock()
 
-## The purse as one line of text, "Purse 4g 17s (stale)", for the tests and for anything that wants words: the word and the
-## freshness mark from the label, the amount from the one money text.
+## The purse as one line of text, "Purse 4g 17s (stale)", for the tests and for anything that wants words.
 func purse_words() -> String:
-	var mark: String = purse.text.trim_prefix("Purse")
-	return "Purse %s%s" % [TradeState.money(purse_money.copper), mark]
+	var freshness: String = feature.purse_state() if feature != null else "never"
+	return "Purse %s%s" % [TradeState.money(purse_money.copper), {"aging": " ·", "stale": " (stale)"}.get(freshness, "")]
 
 func purse_copper() -> int:
 	return int(feature.purse_copper()) if feature != null else -1
 
 func update_buttons() -> void:
 	var open_shop: bool = state == null or not state.closed
-	# Show is MMapper's shop.show where it runs it, else a quiet `show <number>` read of this client's own.
+	# Ask to see is MMapper's shop.show where it runs it, else a quiet `show <number>` read of this client's own.
 	show_button.visible = state == null or state.supported
 	show_button.disabled = chosen.is_empty() or state == null or not (state.offers("shop.show") or feature != null) or pending()
 	enable(buy_button, "shop.buy", not chosen.is_empty() and open_shop)
-	count.visible = buy_button.visible
 	var many: int = int(count.value) if int(chosen.get("piece", -1)) < 0 else 1
-	buy_button.text = "Buy %d" % many if not chosen.is_empty() else "Buy"
 	var price: Array = prices.get(Vector2i(int(chosen.get("number", -99)), int(chosen.get("piece", -1))), [-1, false])
 	var each: int = int(price[0])
-	buy_total.visible = buy_button.visible and not chosen.is_empty() and each >= 0
+	# Named for its outcome (guide 5.5): "Buy 3", the total beside it.
+	buy_button.text = "Buy %d" % many if not chosen.is_empty() else "Buy"
 	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else ""
 	# FIX.776 SH1: a total past the purse is said in warning.
 	var past_purse: bool = each >= 0 and purse_copper() >= 0 and each * many > purse_copper()
 	HudStyle.tint(buy_total, &"warning" if past_purse else &"text_dim")
 	count.editable = int(chosen.get("piece", -1)) < 0
-	var any_ticked: bool = false
 	for target: String in yours_controls:
 		var controls: Dictionary = yours_controls[target]
 		if controls.has("tick"):
-			any_ticked = any_ticked or (controls["tick"] as CheckBox).button_pressed
-			enable(controls["value_button"], "shop.value", open_shop)
-			enable(controls["sell_button"], "shop.sell", open_shop)
-			(controls["tick"] as CheckBox).visible = (controls["sell_button"] as Button).visible
-			var priced: bool = offer_copper(target) >= 0
-			(controls["value_button"] as Button).visible = (controls["value_button"] as Button).visible and not priced
-			(controls["sell_button"] as Button).visible = (controls["sell_button"] as Button).visible and priced
-		if controls.has("mend_button"):
-			enable(controls["mend_button"], "shop.mend", open_shop)
-		if controls.has("resize_button"):
-			enable(controls["resize_button"], "shop.resize", open_shop)
-	enable(sell_ticked, "shop.sell", any_ticked and open_shop)
+			(controls["tick"] as CheckBox).visible = state == null or state.supported
+	var to_sell: Array = rows_to_sell()
+	enable(sell_ticked, "shop.sell", not to_sell.is_empty() and open_shop)
+	enable(offer_button, "shop.value", not yours_picked.is_empty() and open_shop)
 	var quoted: Dictionary = ticked_quote()
-	sell_ticked.text = "Sell %d" % int(quoted["pieces"]) if int(quoted["pieces"]) > 0 else "Sell ticked"
-	sell_quote.visible = int(quoted["known"]) > 0 and sell_ticked.visible
-	if int(quoted["known"]) == int(quoted["pieces"]):
-		sell_quote.text = "offered %s" % TradeState.money(int(quoted["copper"]))
-	else:
-		sell_quote.text = "offered %s for %d of %d" % [TradeState.money(int(quoted["copper"])), int(quoted["known"]), int(quoted["pieces"])]
-	ask_button.visible = state == null or state.supported
+	var pieces: int = int(quoted["pieces"])
+	var all_known: bool = pieces > 0 and int(quoted["known"]) == pieces
+	sell_ticked.text = ("Sell %d · %s" % [pieces, TradeState.money(int(quoted["copper"]))] if all_known
+		else "Sell %d" % pieces) if pieces > 0 else "Sell"
+	sell_quote.visible = int(quoted["known"]) > 0 and not all_known
+	sell_quote.text = "offered %s for %d of %d" % [TradeState.money(int(quoted["copper"])), int(quoted["known"]), pieces]
+	var verbs: Array = (yours_controls.get(mend_picked, {}) as Dictionary).get("verbs", [])
+	enable(mend_button, "shop.mend", "mend" in verbs and open_shop)
+	enable(resize_button, "shop.resize", "resize" in verbs and open_shop)
 	ask_button.disabled = state != null and not state.offers("shop.list")
 	mend_confirm_yes.disabled = state != null and (state.closed or not state.offers("shop." + str(_pending_repair.get("verb", "mend"))))
 	for chip: Button in _chip_buttons:
 		chip.visible = state == null or state.supported
 		chip.disabled = state != null and not state.offers("shop.list")
-	search.editable = state == null or state.offers("shop.list")
+	show_tab_buttons()
+
+## Each tab's own buttons in the foot, the others hidden; a confirmation in place of its tab's buttons (guide 8.6).
+func show_tab_buttons() -> void:
+	var sale: bool = tab == "sale"
+	var yours: bool = tab == "yours" and not confirm.visible
+	var mend: bool = tab == "mend" and not mend_confirm.visible
+	buy_button.visible = buy_button.visible and sale
+	count.visible = buy_button.visible
+	buy_total.visible = buy_button.visible and not buy_total.text.is_empty()
+	confirm.visible = confirm.visible and tab == "yours"
+	offer_button.visible = offer_button.visible and yours
+	sell_ticked.visible = sell_ticked.visible and yours
+	sell_quote.visible = sell_quote.visible and yours
+	mend_confirm.visible = mend_confirm.visible and tab == "mend"
+	mend_button.visible = mend_button.visible and mend
+	resize_button.visible = resize_button.visible and mend
+	var supported: bool = state == null or state.supported
+	ask_button.visible = supported and sale and not search_words(narrow.text).is_empty() and shown_rows().is_empty()
+	ask_button.text = "Ask the keeper for \"%s\"" % search_words(narrow.text) if ask_button.visible else "Ask the keeper"
+	narrow.editable = true

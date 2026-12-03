@@ -2,7 +2,9 @@ class_name LootDialog
 extends PanelContainer
 
 # The simple loot dialog (FEAT.24, the user 2026-10-17: "simple loot dialog (with stats and icons on tooltip)"): one
-# row per thing -- its picture, its name and how many -- then Grab all and Close. A click on a row takes that thing;
+# row per thing -- its picture, its name and how many -- then Grab all and Close. A size class Compact
+# (WindowPlace.fit(), docs/current/ui-style.md 8.2); the rows are ListRows (guide 9.1-9.3: one hover look, 28 px rows
+# for a picture). A click on a row takes that thing;
 # the pointer resting on a row shows the one item card (ItemTooltip.for_item(), FIX.234) with what players wrote down
 # of it and its picture. Small, restrained text.
 #
@@ -21,18 +23,23 @@ extends PanelContainer
 
 signal closed
 
-const WIDTH: float = 300.0
-const ICON: float = 26.0
+const ICON: float = 24.0
 ## The most rows shown before the list scrolls.
 const ROWS_SHOWN: int = 10
-const ROW_HEIGHT: float = 30.0
+const ROW_HEIGHT: float = HudStyle.LIST_ROW_PICTURE
+## The rows' columns: the picture, the name expanding, the count or the row's state.
+const COLUMNS: Array[Dictionary] = [
+	{"title": "", "width": ICON, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "", "width": 0.0, "align": HORIZONTAL_ALIGNMENT_LEFT},
+	{"title": "", "width": 56.0, "align": HORIZONTAL_ALIGNMENT_RIGHT},
+]
 const TAKING: String = "taking…"
 const LOOKING: String = "looking…"
 ## A row asked for that the listing after the take still lists (FEAT.433).
 const LEFT: String = "left"
 
-var title := HudStyle.label("On the ground", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
-var note := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var title := HudStyle.text("On the ground", HudStyle.WINDOW_SIZE, &"title")
+var note := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var list := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 var grab_all := Button.new()
@@ -58,19 +65,18 @@ var _left: Dictionary = {}
 func _init() -> void:
 	name = "LootDialog"
 	visible = false
-	custom_minimum_size.x = WIDTH
+	WindowPlace.fit(self, &"compact")
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	close_button.name = "Close"
 	column.add_child(HudStyle.window_head(title, close, [], close_button))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(note)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(WIDTH - 2.0 * HudStyle.WINDOW_MARGIN, 0.0)
-	list.add_theme_constant_override("separation", 2)
+	list.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(list)
 	column.add_child(scroll)
@@ -102,7 +108,8 @@ func show_rows(heading: String, shown: Array[Dictionary], empty_words: String = 
 		list.add_child(make_row(index))
 	ActionReceipt.show_empty(scroll, note, shown.is_empty(), empty_words)
 	update_grab_all()
-	scroll.custom_minimum_size.y = minf(float(maxi(shown.size(), 1)), float(ROWS_SHOWN)) * (ROW_HEIGHT + 2.0) if not shown.is_empty() else 0.0
+	scroll.custom_minimum_size.y = minf(float(maxi(shown.size(), 1)), float(ROWS_SHOWN)) * (ROW_HEIGHT + HudStyle.GAP_LIST_ROW) \
+		if not shown.is_empty() else 0.0
 	reset_size()
 
 ## Grab all is for what can be taken: a list of fixtures alone leaves it off (FIX.349); and it waits while a take is
@@ -117,38 +124,35 @@ func update_grab_all() -> void:
 	grab_all.disabled = rows.is_empty() or rows.all(func(each: Dictionary) -> bool: return bool(each.get("fixture", false))) \
 		or receipt.is_pending()
 
-## One row: picture, name and count; the whole row takes the click and shows the card.
+## One row (a ListRow): picture, name and count; the whole row takes the click and shows the card.
 func make_row(index: int) -> Control:
 	var row: Dictionary = rows[index]
-	var line := LootRowControl.new()
-	line.dialog = self
-	line.index = index
-	line.name = "Row%d" % index
-	line.custom_minimum_size = Vector2(0.0, ROW_HEIGHT)
-	line.mouse_filter = Control.MOUSE_FILTER_STOP
-	line.tooltip_text = str(row.get("name", ""))
-	line.add_theme_constant_override("separation", 6)
 	var art := TextureRect.new()
 	art.custom_minimum_size = Vector2(ICON, ICON)
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.texture = picture_for.call(row) as Texture2D if picture_for.is_valid() else null
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(art)
-	var named := HudStyle.label(row_words(row), HudStyle.SMALL_SIZE, HudStyle.TEXT)
-	named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	named.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	named.clip_text = true
-	named.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(named)
 	var count: int = int(row.get("count", 1))
 	var key: String = str(row.get("name", ""))
-	var state := HudStyle.text((LOOKING if bool(row.get("fixture", false)) else TAKING) if _asked.has(key)
-		else (LEFT + (" ×%d" % count if count > 1 else "")) if _left.has(key) else ("×%d" % count if count > 1 else ""),
-		HudStyle.SMALL_SIZE, &"partial" if _left.has(key) and not _asked.has(key) else &"text_dim")
-	state.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(state)
+	var line := LootRowControl.new([art, row_words(row), (LOOKING if bool(row.get("fixture", false)) else TAKING) if _asked.has(key)
+		else (LEFT + (" ×%d" % count if count > 1 else "")) if _left.has(key) else ("×%d" % count if count > 1 else "")], COLUMNS)
+	line.dialog = self
+	line.index = index
+	line.name = "Row%d" % index
+	line.custom_minimum_size.y = ROW_HEIGHT
+	line.tooltip_text = key
+	HudStyle.tint(state_of(line), &"partial" if _left.has(key) and not _asked.has(key) else &"text_dim")
+	line.picked.connect(func(_row: ListRow) -> void: press_row(index))
 	return line
+
+## Row `line`'s state cell: the count, "taking…", "left".
+static func state_of(line: Node) -> Label:
+	return (line as ListRow).cells()[2] as Label if line is ListRow else null
+
+## Row `index`'s cell `at` (0 the picture, 1 the name, 2 the count or state), for the tests.
+func row_cell(index: int, at: int) -> Control:
+	var line := list.get_child(index) as ListRow if index < list.get_child_count() else null
+	return line.cells()[at] if line != null else null
 
 ## A row's name as the list writes it: MUME's words with a capital.
 static func row_words(row: Dictionary) -> String:
@@ -165,10 +169,10 @@ func press_row(index: int) -> void:
 		_asked[key] = int(row.get("count", 1))
 		_left.erase(key)
 		var fixture: bool = bool(row.get("fixture", false))
-		var line: Node = list.get_child(index) if index < list.get_child_count() else null
-		if line != null and line.get_child_count() >= 3:
-			(line.get_child(2) as Label).text = LOOKING if fixture else TAKING
-			HudStyle.tint(line.get_child(2) as Label, &"text_dim")
+		var state: Label = state_of(list.get_child(index)) if index < list.get_child_count() else null
+		if state != null:
+			state.text = LOOKING if fixture else TAKING
+			HudStyle.tint(state, &"text_dim")
 		# A fixture is looked at, not taken: nothing to wait for.
 		if not fixture:
 			_taking = {key: int(row.get("count", 1))}
@@ -186,9 +190,10 @@ func press_all() -> void:
 		if not bool(row.get("fixture", false)):
 			_taking[key] = int(row.get("count", 1))
 	for line: Node in list.get_children():
-		if line.get_child_count() >= 3:
-			(line.get_child(2) as Label).text = TAKING
-			HudStyle.tint(line.get_child(2) as Label, &"text_dim")
+		var state: Label = state_of(line)
+		if state != null:
+			state.text = TAKING
+			HudStyle.tint(state, &"text_dim")
 	receipt.pending("Grab all: asked MUME…")
 
 ## The server's word on what is left came (the listing after the take's quiet look, GroundLoot): what was asked for and
@@ -219,8 +224,9 @@ func settle() -> void:
 		receipt.partial("Took %d of %d; %d left (marked)." % [asked_pieces - left_pieces, asked_pieces, left_pieces])
 	show_rows(title.text, rows)
 
-## Puts the dialog at the top left of `region` (Hud.dialog_region()), as large as it needs within it.
+## Puts the dialog at the top left of `region` (Hud.dialog_region()), its class's width for it, as large as it needs.
 func place(region: Rect2) -> void:
+	WindowPlace.apply_class(self, region.size)
 	reset_size()
 	var wanted: Vector2 = get_combined_minimum_size()
 	size = Vector2(minf(wanted.x, region.size.x), minf(wanted.y, region.size.y))
@@ -236,16 +242,9 @@ func close() -> void:
 	receipt.clear()
 	closed.emit()
 
-## A row of the dialog: a click takes it, the pointer resting on it shows its card.
-class LootRowControl extends HBoxContainer:
+## A row of the dialog (a ListRow): a click takes it, the pointer resting on it shows its card.
+class LootRowControl extends ListRow:
 	var dialog: LootDialog = null
-	var index: int = -1
-
-	func _gui_input(event: InputEvent) -> void:
-		var button := event as InputEventMouseButton
-		if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
-			accept_event()
-			dialog.press_row(index)
 
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		if dialog == null or not dialog.card_for.is_valid() or index < 0 or index >= dialog.rows.size():

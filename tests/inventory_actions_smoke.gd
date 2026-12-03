@@ -428,9 +428,10 @@ func check_shop() -> void:
 	trade.open_shop("Angdil")
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.list", "status": "done"})
 	trade.shop.show_tab("yours")
-	check(trade.shop.yours_controls.has("helm") and (trade.shop.yours_controls["helm"]["value_button"] as Button).text == "Offer",
+	trade.shop.pick_yours("helm")
+	check(trade.shop.yours_controls.has("helm") and trade.shop.offer_button.text == "Offer" and not trade.shop.offer_button.disabled,
 		"Yours has Offer: %s" % [trade.shop.yours_controls.keys()])
-	(trade.shop.yours_controls["helm"]["value_button"] as Button).pressed.emit()
+	trade.shop.offer_button.pressed.emit()
 	check((trade_requests().back()[1] as Dictionary).get("action") == "shop.value", "the shop's Offer asks for shop.value")
 	feed("MMapper.Shop.Deal", {"kind": "value", "keeper": "Angdil", "item": "helm", "request": trade.state.current, "said": "Two silver, no more.", "amountCopper": 200})
 	feed("MMapper.Trade.Operation", {"id": trade.state.current, "action": "shop.value", "status": "done"})
