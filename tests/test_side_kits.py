@@ -107,6 +107,15 @@ class NoRoomKeeps(unittest.TestCase):
         self.assertEqual(result["sides"][key].get("blocker"), sk.KIT)
         self.assertTrue(result["pieces"].get(key))
 
+    def test_a_kit_wall_lays_round_a_ceded_part_by_its_modules_centres(self):
+        class M:
+            def __init__(self, u):
+                self.u, self.ar = u, 2.0
+        ps = [M(2.0), M(6.0), M(10.0)]
+        self.assertEqual([p.u for p in sp.off_centres(ps, [(5.0, 12.0)])], [2.0])     # FIX.793 S4b: a module goes when its centre lies in the span
+        self.assertEqual([p.u for p in sp.off_centres(ps, [(3.0, 5.0)])], [2.0, 6.0, 10.0])     # one overlap test only: its reach does not count
+        self.assertIs(sp.off_centres(ps, None), ps)
+
     def test_a_plates_course_is_laid(self):
         rooms, edges = border_room()
         world = cb.make_world(rooms)

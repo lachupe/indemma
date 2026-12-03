@@ -507,6 +507,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["interface"] = [k for k in result["interface"] if k in kept]
     result["interface"] += sorted(k for k in kept - set(result["interface"]) if (doc["sides"].get(k) or {}).get("same_as") in result["interface"]
                                   and not result["pieces"].get(k))       # a twin on an interface side's line: nothing, as its twin (S4c C5)
+    corridors = result["ways"]       # run()'s corridors of the ways (side_stretches.way_spans()): `ways` below is the keys' list
     result["course"], result["kit"], result["client"], result["ways"], result["plank"] = sorted(course), sorted(kit), sorted(client), sorted(ways), sorted(planks)
     result["open_ways"] = {e["key"]: way_left(e, frame_rooms) for e in chosen if e.get("kind") in WAY_KINDS and e["key"] not in kept | set(planks)}
     listed = set(result["city"]) | set(result["interface"])
@@ -537,10 +538,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         rec, e = sides.get(key) or {}, edge_of.get(key) or {}
         if key in ways or "entrance" in rec or e.get("kind") in WAY_KINDS:
             result["open_ways"][key] = way_left(e, frame_rooms)       # a way that frames nothing: open ground (WAY, side_checks.is_way())
-        elif rec.get("reason") == "hand_unlaid" and sp.stretches.covered(here, owned_by, result["pieces"], key, sp.chk.COVER_MOST):
-            result["held"][key] = sp.stretches.HELD        # a hand line nothing of its family fits: the other keys' courses on its line close it (1618 W / 1619 E)
-        elif rec.get("reason") and rec.get("reason") != "hand_unlaid":
+        elif rec.get("reason") in sp.chk.HOLD_PROOFS:
             continue        # its own reason is its row (held_rows(): fall_air ...), proven by HOLD_PROOFS
+        elif sp.stretches.covered(here, owned_by, result["pieces"], key, sp.chk.COVER_MOST, corridors):
+            result["held"][key] = sp.stretches.HELD        # the other keys' courses on its line close it (COVERED)
         else:
             result["failures"]["T0"].append((key, "no piece"))      # nobody would draw it
     result["composed"] = doc["sides"]

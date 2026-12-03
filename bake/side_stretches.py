@@ -27,7 +27,7 @@ from bake import coarse_bodies as cb
 EPS = 1e-6
 WAY_ROLES = frozenset(("frame", "lintel", "ford", "mouth", "kit_door", "kit_mouth"))      # a way's own furniture (place_walls_census.OPENING_ROLES)
 KIT_ROLES = frozenset(("kit_wall", "kit_seam", "kit_post"))
-SHARE_SLACK = 0.05         # covered(): the share another key's course may fall short of the ceded key's own (stones laid at other places)
+SHARE_SLACK = 0.05         # covered(): the share the other keys' courses may fall short of COVER_MOST (a stone's half length at an end)
 HELD = "stretch"           # the header's `held` reason of a key whose whole line another key lays (side_pieces.run())
 LEAST = 1.0 / cb.CELL      # the shortest stretch (lattice units: one world unit) two keys' courses can double on; shorter is two courses' end pieces meeting
 SHIFT = cb.CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT) / CELL
@@ -181,30 +181,40 @@ def plan_rank(e, rooms, rec, built):
     return (rec.get("blocker") == sk.KIT, -scale, bool(built(rec)), shared, tuple(-ord(c) for c in e["key"]))
 
 
-def shares(rooms, by_key, pieces, ceded):
-    """{key: share} of the ceded keys: the most any other key's pieces cover of their own line on the ceded key's line (share_of()), at most
-    side_checks' COVER_MOST: covered()'s bar (a held line is as closed as its owner's course is)."""
-    out = {}
-    for key in ceded:
-        e = by_key.get(key)
+def way_spans(rooms, by_key, ways, line):
+    """The spans (lattice units) of `line` (line_of()'s first part) that a real exit's corridor crosses: `ways` {key: corridor} (side_pieces'
+    corridor_of(), the corridor every layer clears its pieces from, side_pieces.clear_ways()) of the keys whose edge stands on that line. Open
+    floor, never a gap of the line (unclosed(), covered())."""
+    out = []
+    for k, w in (ways or {}).items():
+        e = by_key.get(k)
         ln = line_of(rooms, e) if e else None
-        if ln is None:
-            continue
-        best = 0.0
-        for k, ps in pieces.items():
-            o = by_key.get(k)
-            if k == key or not ps or o is None:
+        if ln is not None and ln[0] == line:
+            t, r = along(line[0], _Pt(w["cx"], w["cy"])), w["hw"] / cb.CELL
+            out.append((t - r, t + r))
+    return merged(out)
+
+
+def minus(spans, cut):
+    """`spans` less the spans `cut` (both merged lists)."""
+    out = []
+    for a, b in spans:
+        at = a
+        for x, y in cut:
+            if y <= at or x >= b:
                 continue
-            lo = line_of(rooms, o)
-            if lo is not None and lo[0] == ln[0]:
-                best = max(best, share_of(lo, ps))
-        out[key] = best
+            if x > at:
+                out.append((at, x))
+            at = max(at, y)
+        if b > at:
+            out.append((at, b))
     return out
 
 
-def unclosed(rooms, by_key, pieces, ceded):
-    """[(key, (lo, hi))]: the spans a key ceded (plan()) on which no other key laid a closing piece (its way's furniture left out): an owner
-    that laid nothing on a stretch it owns. T0's (side_pieces.run()); nothing is laid again for it (the coordinator, 2026-12-03)."""
+def unclosed(rooms, by_key, pieces, ceded, ways=None):
+    """[(key, (lo, hi))]: the spans a key ceded (plan()) on which no other key laid a closing piece (its way's furniture left out), a real
+    exit's corridor on the line left out (way_spans()): an owner that laid nothing on a stretch it owns. T0's (side_pieces.run()); nothing is
+    laid again for it (the coordinator, 2026-12-03)."""
     out = []
     for key, spans in sorted(ceded.items()):
         e = by_key.get(key)
@@ -217,7 +227,7 @@ def unclosed(rooms, by_key, pieces, ceded):
             if k != key and ps and o is not None and (line_of(rooms, o) or (None,))[0] == ln[0]:
                 others += cover(ln[0][0], ps, ln[1], ln[2])
         got = merged(others)
-        for a, b in spans:
+        for a, b in minus(merged(spans), way_spans(rooms, by_key, ways, ln[0])):
             if b - a > LEAST and not any(min(b, y) - max(a, x) > EPS for x, y in got):
                 out.append((key, (round(a, 3), round(b, 3))))
     return out
@@ -307,10 +317,10 @@ def held_twins(sides, held, pieces, ceded=()):
             and (held.get(rec["same_as"]) == HELD or rec["same_as"] in (ceded or ()) or k in (ceded or ()))}
 
 
-def covered(rooms, by_key, pieces, key, share):
-    """Whether key `key`'s line (its stretch) is closed by the other keys' pieces on it as much as by its own before it ceded (`share`: that
-    share, at most side_checks.COVER_MOST, the twin's rule): the proof of a HELD side (side_pieces.unproven_holds(), T4: a hold names its
-    taker; a sparse course of a few stones ceded to another sparse course is as closed as it was)."""
+def covered(rooms, by_key, pieces, key, share, ways=None):
+    """Whether key `key`'s line (its stretch) is closed by the other keys' pieces on it, a real exit's corridor counted open floor (way_spans()),
+    over `share` of it (side_checks.COVER_MOST: the bar plan() cedes a whole line by, one bar): the proof of a HELD side
+    (side_pieces.unproven_holds(), T4: a hold names its taker)."""
     e = by_key.get(key)
     ln = line_of(rooms, e) if e else None
     if ln is None:
@@ -323,6 +333,7 @@ def covered(rooms, by_key, pieces, key, share):
         o = line_of(rooms, other)
         if o is not None and o[0] == line:
             spans += cover(line[0], ps, lo, hi)
+    spans += [(max(lo, a), min(hi, b)) for a, b in way_spans(rooms, by_key, ways, line) if min(hi, b) > max(lo, a)]
     return sum(b - a for a, b in merged(spans)) >= share * (hi - lo) - SHARE_SLACK * (hi - lo)
 
 def closed_lines(rooms, edges):

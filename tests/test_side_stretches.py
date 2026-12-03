@@ -139,7 +139,17 @@ class Assert(unittest.TestCase):
         by = {e["key"]: e for e in (e1, e2)}
         self.assertTrue(st.covered(rs, by, {e1["key"]: row(0, 2, 1), e2["key"]: []}, e2["key"], 0.6))
         self.assertFalse(st.covered(rs, by, {e1["key"]: row(0, 1, 1), e2["key"]: []}, e2["key"], 0.6))     # half its line open
-        self.assertAlmostEqual(st.shares(rs, by, {e1["key"]: row(0, 1, 1)}, {e2["key"]: [(0.0, 2.0)]})[e2["key"]], 0.5)
+
+    def test_a_real_exits_corridor_on_the_line_is_open_floor_never_a_gap(self):
+        rs = rooms(**{"80": (0, 0, 2, 1), "81": (0, 0, 2, 1), "82": (0, 0, 2, 1)})
+        e1, e2, way = lone("80", "north"), lone("81", "north"), lone("82", "north")
+        by = {e["key"]: e for e in (e1, e2, way)}
+        ways = {way["key"]: {"cx": 1.5 * cb.CELL - st.SHIFT, "cy": 0.0, "hw": 0.5 * cb.CELL}}       # its corridor over the second unit
+        ps = {e1["key"]: row(0, 1, 1), e2["key"]: []}
+        self.assertFalse(st.covered(rs, by, ps, e2["key"], 0.8))
+        self.assertTrue(st.covered(rs, by, ps, e2["key"], 0.8, ways))
+        self.assertEqual(st.unclosed(rs, by, ps, {e2["key"]: [(0.0, 2.0)]}, ways), [])
+        self.assertEqual(st.unclosed(rs, by, {e1["key"]: []}, {e2["key"]: [(0.0, 2.0)]}, ways), [(e2["key"], (0.0, 1.0))])     # any other gap stays T0
 
     def test_a_twin_of_a_ceded_line_shows_the_owner(self):
         sides = {"t:north|": {"same_as": "s:north|"}, "u:north|": {"same_as": "v:north|"}}
