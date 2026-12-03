@@ -495,6 +495,12 @@
      ],
      "known": [],
      "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin RoomWays.OPENING_MARGIN)"
+    },
+    {
+     "pattern": "\"by\"\\s*:\\s*\"stairwell\"|seat_ways\\(|seats_text\\(|found_placed[^\\n]*\"seats\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "fix/reload-fingerprint (2026-12-03): found_land.json's stored way spots deleted; a load, a relayout and the seat read the way records alike (Storeys.resolve_vertical())"
     }
    ],
    "guards": [
