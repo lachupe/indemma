@@ -325,6 +325,26 @@
    "state": "settled"
   },
   {
+   "id": "hand.face_line",
+   "sees": "a hand cliff line's step: the land past its side stands its way (up or down) by its height",
+   "stage": "3 bake Python",
+   "owner": "bake/side_hand.py",
+   "record": "",
+   "readers": [
+    "bake/room_heights.py",
+    "bake/story.py",
+    "bake/side_facts.py",
+    "bake/frame_land.py",
+    "bake/side_compose.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/test_hand_face_lines.py",
+   "ticket": "FIX.798 call C",
+   "state": "settled"
+  },
+  {
    "id": "side.what_stands",
    "sees": "what stands on each side of a room (ADR 0041)",
    "stage": "3 bake Python",

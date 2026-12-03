@@ -311,4 +311,12 @@ Replay of the solve on the release (fix/redhorn-steps as the base): every bound 
 over its rim). 263 rooms move over 0.05, 55 over 0.5 (the chasm 112026-7 and its way up 111684-7, 5567 and 5549-50). Steps over their
 limit 1935 -> 1938.
 Rule tests: tests/test_hand_face_lines.py (reader, bound, writer, shipped lines; after the bake every bound stands).
-2. Frames (the gorge 5441-5445): next.
+2. Frames: frame_land.needs_land() gives a frame land for a face line on one of its rooms (one frame: space:the-stoor-village, one
+   storey, the gorge 5441-5445), and lay_faces() stands the open land past each face line's side the line's height over (under) the room's
+   floor, from the natural face line (face_line.toward(), off the cell line) out FACE_HOLD 16 units, then easing back at 0.75 a unit; a
+   face runs on past a corner whose other side is a face too (no notch). The gorge: walls 9.2 over the river round 5441-5445.
+   The side stage (side_compose.candidates()) lays a face line where no room stands across: the bake makes its step there (the side fact
+   on the land, lay_faces() in a frame); before, drop_across() 0 dropped it (the gorge, 107778 W).
+Registry: row hand.face_line (owner bake/side_hand.py, drawn_check tests/test_hand_face_lines.py).
+Pictures after the bake, before staging: the gorge 5441-5445 (and the Stoor village round it, which now stands on a land of its own),
+5555 N, 6600 W, 112026-7, 11781 W, 107778 W.

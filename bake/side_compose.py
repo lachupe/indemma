@@ -466,8 +466,12 @@ def candidates(world, e, touch=(), drop=None):
     """{kind: weight} for a closed edge, the design's order: words, the stated closure, then terrain pair (or the rooms' landforms), drop.
     `drop`: the drop across the side, when the final land says it (on_flat(): none), else the floors'. Returns (weights, why)."""
     drop = drop_across(world, e) if drop is None else drop
-    if (hand := hand_of(world.get("hand_sides"), faces_of(world, e))) and (hand[0] not in FACE_KINDS or drop >= BANK_STEP):
-        return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}      # the user's line decides (MAPEDIT.902)
+    # the user's line decides (MAPEDIT.902); a face line where the floors step BANK_STEP, or where no room stands across: there the bake makes
+    # the line's step itself (FIX.798 call C: the side facts on the land, frame_land.lay_faces() in a frame; on_flat() still answers a land
+    # that shows no face). Before, a face line with no room across was dropped here (drop_across() 0: the Stoor gorge, 107778 W)
+    if (hand := hand_of(world.get("hand_sides"), faces_of(world, e))) and (hand[0] not in FACE_KINDS or drop >= BANK_STEP
+                                                                           or len(faces_of(world, e)) == 1):
+        return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}
     words, _ = words_of(world, e)
     terr = terrain_pair(world, e)
     forms = landform_pair(world, e) if drop >= LANDFORM_DROP else []      # FIX.546: a landform speaks only where the land steps across the side

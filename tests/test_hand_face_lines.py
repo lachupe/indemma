@@ -15,6 +15,8 @@ import sys
 import tempfile
 import unittest
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake import side_hand  # noqa: E402
@@ -71,6 +73,36 @@ class Writer(unittest.TestCase):
 
     def test_every_shipped_face_line_states_its_way(self):
         self.assertEqual(side_hand.face_lines(OVERLAYS)[1], [])
+
+
+class Frame(unittest.TestCase):
+    """A frame with a face line gets land (one storey too), and past the line's side the land stands its step (frame_land.lay_faces())."""
+
+    ROWS = {"1": [10.5, 10.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "FIELD", "", ""],
+            "2": [11.5, 10.5, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "FIELD", "", ""]}
+
+    def land(self, faces):
+        from bake import frame_land as fl
+        return fl, fl.make(self.ROWS, faces=faces)
+
+    def test_a_face_line_gives_a_one_storey_frame_land(self):
+        fl, land = self.land({})
+        self.assertIsNone(land, "one storey and no face line: no land, as before")
+        fl, land = self.land({"1": [("north", "up", 6.0), ("west", "up", 6.0)], "2": [("south", "down", 6.0)]})
+        self.assertIsNotNone(land)
+        h, k, per = land.height, land.kind, fl.PER
+        col = lambda x: int((x - land.west) * per)                       # the point column of lattice x
+        row = lambda y: int((land.north + 1 - y) * per)                  # the point row of lattice y (row 0 the north)
+        rooms = k == fl.ROOM
+        self.assertTrue(np.allclose(h[rooms], 0.0, atol=0.05), "a room's own points keep its floor")
+        # (lattice rects, frame_land.lattice_rect(): room 1 [11, 12] x [11, 12], room 2 [12, 13] x [11, 12])
+        north = h[row(12.4), col(11.25):col(11.75)]                      # past room 1's north side, inside FACE_HOLD: the step up
+        self.assertTrue((north >= 6.0 - 0.01).all(), north)
+        south = h[row(10.6), col(12.25):col(12.75)]                      # past room 2's south side: the step down
+        self.assertTrue((south <= -6.0 + 0.01).all(), south)
+        corner = h[row(12.4), col(10.6)]                                 # past the corner of two faces of room 1: no notch
+        self.assertGreaterEqual(corner, 6.0 - 0.01)
+        self.assertTrue((land.face > 0).any(), "the step is a face")
 
 
 class Baked(unittest.TestCase):

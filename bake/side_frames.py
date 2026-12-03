@@ -550,7 +550,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     lands = None
     if land is not None:
         from bake import frame_land
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1])
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir)
     return lay_frames(base, table, city, edges, lands)
 
 
