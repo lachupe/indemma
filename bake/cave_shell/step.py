@@ -60,20 +60,57 @@ def wave_frames(path=WAVES, table=None):
     return list(dict.fromkeys(out))
 
 
-def in_bake(out, map_path, say=print):
-    """The release bake's step (world_bake.py, after the planes stage): the waves' frames from the bake's own edge table, into OUT/cave_shell.bin.
-    Nothing in a folder with no edge table (a bake run that makes none). The shell is baked in a process of its own (`python3 -m
-    bake.cave_shell.step`), so that its pool forks from a small process, not from the world bake's."""
+def start(out, map_path):
+    """The step started in a process of its own (`python3 -m bake.cave_shell.step`, so that its pool forks from a small process, not from the
+    world bake's); (the process, its output's file) for in_bake() or stop(), None in a folder with no edge table (a bake run that makes none).
+    The bake lays the side pieces while it runs (world_bake.planes_stage; bake-speed 2026-12-03): neither reads a file the other writes
+    (tests/test_cave_shell_store.py holds the shell's side of it: it writes only writes())."""
     if not os.path.exists(os.path.join(out, "edges.json.gz")):
-        return
+        return None
     import subprocess
+    import tempfile
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
-    done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz")]
-                          + (["--map", map_path] if map_path else []), cwd=root, env=env, capture_output=True, text=True)
-    if done.returncode != 0:
-        raise RuntimeError("cave shell: the step failed (exit %d): %s" % (done.returncode, (done.stderr or done.stdout)[-2000:]))
-    say("  cave shell: " + done.stdout.strip().splitlines()[-1])
+    log = tempfile.TemporaryFile("w+")
+    process = subprocess.Popen([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz")]
+                               + (["--map", map_path] if map_path else []), cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, text=True)
+    return process, log
+
+
+def stop(started):
+    """The step started (start()) stopped: the bake failed while it ran."""
+    if started is not None:
+        process, log = started
+        process.terminate()
+        try:
+            process.wait(timeout=30)
+        except Exception:      # noqa: BLE001  (a process that will not end is killed)
+            process.kill()
+            process.wait()
+        log.close()
+
+
+def writes():
+    """The names of all the step and in_bake() write into OUT: the shell, the caves' play zones and the play zones with them, the way records."""
+    from bake import play_zones, way_records
+    return ("cave_shell.bin", "cave_shell.bin.tmp", play_zones.CAVE_FILE, play_zones.FILE, way_records.NAME)
+
+
+def in_bake(out, map_path, say=print, started=None):
+    """The release bake's step (world_bake.py, after the planes stage): the waves' frames from the bake's own edge table, into OUT/cave_shell.bin.
+    Nothing in a folder with no edge table. `started`: start()'s, when the caller started the step ahead; else it is started here."""
+    if started is None:
+        started = start(out, map_path)
+    if started is None:
+        return
+    process, log = started
+    code = process.wait()
+    log.seek(0)
+    text = log.read()
+    log.close()
+    if code != 0:
+        raise RuntimeError("cave shell: the step failed (exit %d): %s" % (code, text[-2000:]))
+    say("  cave shell: " + [line for line in text.strip().splitlines() if line.startswith("cave_shell.bin: ")][-1])
     say("  cave shell: " + verify(out))
     from bake import play_zones
     play_zones.write(out, say)     # again, now with the cave's floors (play_zones_cave.json): it ran at the planes stage's start without them

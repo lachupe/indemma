@@ -1249,7 +1249,16 @@ def planes_stage(ctx):
             len(rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in rising] or [0.0])))
     paint = (lambda: paint_after_planes(args, planes_dump)) if planes_dump and os.path.exists(planes_dump) and ctx.fine_extra.get("surface") else None
     cover = lambda: stage_clocks.cover_map(args.out, args.map, log)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
-    stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layers.OVERLAYS, log), cave_shell.in_bake(args.out, args.map, log)), cover,
+    def sides_and_shell():
+        """The side pieces, and the cave shell baked in its own process meanwhile (neither reads what the other writes); the side checks still stop the bake."""
+        shell = cave_shell.start(args.out, args.map)
+        try:
+            side_pieces.after_planes(args.map, args.out, hand_layers.OVERLAYS, log)
+        except BaseException:
+            cave_shell.stop(shell)
+            raise
+        cave_shell.in_bake(args.out, args.map, log, shell)
+    stage_clocks.after_planes(planes_clock, args.lean_land, paint, sides_and_shell, cover,
                               lambda: vertical_ways_after_planes(args.out, rooms, args.ways))
     log(planes_clock.line("after the planes stage"))
     if os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
