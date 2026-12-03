@@ -4,8 +4,7 @@ extends "res://tests/test_support.gd"
 # FEAT.434 (the dialogs review page 4): the inventory and the character sheet laid out by task, on the fixture's
 # inventory and a bare character sheet, with no game.
 #
-# The inventory: wide, the doll beside the carried list and no switch; narrower than both need, one column at a time
-# behind the Equipment / Carried switch (Carried first, give mode shows Carried); the Ground drawer names its count;
+# The inventory: the doll beside the carried list in every size, tab and state (FIX.820); the Ground drawer names its count;
 # Get all names its count and container first, the keyword dialog its keyword and container; the chooser names its
 # source in the title, "source → destination" once one is chosen, and its action by what it does (Wear here, Move
 # here, Pour here, Give N); Cancel remaining names the steps left. The loot dialog's Grab all names how many it takes,
@@ -37,25 +36,29 @@ func inventory_by_width() -> void:
 	Demo.new(view)
 	view.visible = true
 	await settle()
-	var least: float = view.wide_least()
-	view.fit_width(least + 40.0)
-	check(not view.narrow and not view.view_switch.visible and view.shows_equipment() and view.shows_carried(),
-		"wide: the doll beside the carried list, no switch")
-	view.fit_width(least - 40.0)
-	check(view.narrow and view.view_switch.visible, "narrower than both columns: the switch shows")
-	check(view.shows_carried() and not view.shows_equipment() and view.carried_view.button_pressed,
-		"narrow shows the carried list first")
-	view.equipment_view.pressed.emit()
-	check(view.shows_equipment() and not view.shows_carried() and view.equipment_view.button_pressed,
-		"Equipment shows the doll alone")
+	# FIX.820 (the user, 2026-12-03: "I wanted character silhoute to always be there"): the doll beside the carried
+	# list in every size, tab and state; no Equipment / Carried switch. The smallest window and the largest, each tab,
+	# give mode and the open Room drawer.
+	for extent: Vector2 in [view.get_combined_minimum_size(), Vector2(1500, 1000)]:
+		view.size = extent
+		await settle()
+		check(view.shows_equipment() and view.shows_carried(), "%s: the doll beside the carried list" % extent)
+		check(view.doll.size.x >= EquipmentDoll.DESIGN.x * View.DOLL_LEAST - 1.0, "%s: the doll at its least or more: %s" % [extent, view.doll.size])
+		for at: int in range(view.tab_bar.tab_count):
+			view.choose_tab(at, false)
+			await settle()
+			check(view.shows_equipment(), "%s, tab %s: the doll stays" % [extent, view.tab_bar.get_tab_title(at)])
+		view.show_tab("")
+	check(view.get_combined_minimum_size().x <= EquipmentDoll.DESIGN.x * View.DOLL_LEAST + View.BODY_GAP + View.CARRIED_LEAST + 40.0,
+		"the window is as narrow as the doll and the list at their least: %s" % view.get_combined_minimum_size())
 	view.enter_give({"id": "linn", "name": "Linn", "word": "linn"})
-	check(view.shows_carried() and not view.shows_equipment(), "give mode shows what is carried")
+	await settle()
+	check(view.shows_equipment() and view.shows_carried(), "give mode keeps the doll")
 	view.leave_give()
 	view.room_button.button_pressed = true
-	check(view.wide_least() > least, "the open Room drawer needs width too")
+	await settle()
+	check(view.shows_equipment() and view.shows_carried() and view.room_panel.visible, "the Room drawer open: the doll stays")
 	view.room_button.button_pressed = false
-	view.fit_width(least + 40.0)
-	check(not view.narrow and view.shows_equipment() and view.shows_carried(), "wide again: both columns")
 
 	# The Ground drawer: labelled, its count named; its frame only while something lies there.
 	view.refresh_ground()

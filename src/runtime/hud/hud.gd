@@ -1089,8 +1089,6 @@ func place_sheet() -> void:
 	if sheet == null:
 		return
 	HudStyle.window_type(sheet)
-	# The pages lay themselves out by the width beside the room panel first (the inventory's wide or narrow, FEAT.434).
-	sheet.fit_width(dialog_region().size.x)
 	var wanted: Vector2 = sheet.get_combined_minimum_size()
 	var placed: Rect2 = SheetHost.place_in(dialog_region(wanted), wanted)
 	sheet.position = placed.position

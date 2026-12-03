@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-03 — The ground loot dialog, the room card and the inventory's Ground drawer now name and pick up things on the floor by one rule.
+
+## 2026-12-03 — Looting works from the inventory: a corpse or chest on the ground opens as a tab (Look in, Get all), its things drag to your pack or straight onto your figure, and pickups no longer stall during a fight.
+
+## 2026-12-03 — Loot and herbs lying in a cave now rest on the cave's drawn floor, as the people there do, instead of floating over it or sinking into it.
+
+## 2026-12-03 — The link from MMapper now survives any malformed message: invalid text, wrong field types, oversized names and lists are dropped and counted at the edge, proven by a fuzz test in the gate.
+
+## 2026-12-03 — The game's link to MMapper now checks every package before the game reads it and spreads floods over frames: unknown or malformed messages are counted and dropped instead of reaching the game.
+
+## 2026-12-03 — The inventory always shows the character figure beside what you carry, at every window size; drop an item on the figure to wear it, drag it off to remove it
+
+## 2026-12-03 — Gates no longer fail on test_preview_bake while a landing package waits for the bake lock.
+
 ## 2026-12-03 — Landing merges of the facts registry survive branches that merged main twice; a wish-list pattern that does not compile no longer prints an engine error.
 
 ## 2026-12-03 — A flag at the top right files a map request as #createticket does; Game › How map requests work… explains them; the capture mark has a tooltip.
@@ -283,17 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-11-30 — Smithies, forges, ironworks and mines lie on rough rock instead of the halls' paving; the materials read from every room's words are current again (walls, floors, roofs and builders of 420 rooms read for the new map), and a check keeps them so.
 
 ## 2026-11-30 — Elven places get a remade elven cottage and a new two-storey elven house, both far more detailed.
-
-## 2026-11-30 — The elven village houses of the Grey Havens are elven cottages now, not Mannish timber houses.
-
-## 2026-11-30 — The Log rule and Gag editors show their steps in order (sample, match, priority or effect, preview), with errors beside the pattern and a preview of the rule.
-
-## 2026-11-30 — Settings shrinks to short pages such as Comfort, leaving the rest of the screen to the game.
-
-## 2026-11-30 — Settings > Log and Transcript groups Gags and Highlights in one section that shows how many there are.
-
-## 2026-11-30 — Fixed a script error when a filler roof in a town's local space had no room beside it (Fornost).
-
-## 2026-11-30 — Tests: input_routing_smoke passes again; it lets the session be quiet before the level request goes.
-
-## 2026-11-30 — Settings > Interface is grouped by task: Layout, Readability and View, then the labels over the world.
