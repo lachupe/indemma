@@ -195,10 +195,11 @@ func picture(row: Dictionary) -> Texture2D:
 	return classifier.item_texture(named, str(classifier.classify(named).get("icon", "")))
 
 ## What a command names the thing at `index` of the room's objects by (MMapper.Room.Contents, in MUME's order): MMapper's
-## own target where it gave one ("2.chest"); else the keyword of the name MUME marked up, numbered among the things
-## before it that answer to it, as MUME counts ("2.sword", FIX.29); "" where no word is sure (no name from MUME, or a
-## word no command takes), and then nothing is sent for it. The one rule of the room menu, the thing card and the loot
-## icons and dialog (LootRows.plain_target()).
+## own target where it gave one ("2.chest"); else the keyword of the name MUME marked up (MMapper's keyword for a thing
+## it named none for), numbered among the things before it that answer to it, as MUME counts ("2.sword", FIX.29); ""
+## where no word is sure (neither a name nor a keyword, or a word no command takes), and then nothing is sent for it.
+## The one rule of the room menu, the thing card, the loot icons and dialog and the inventory's Ground drawer
+## (Inventory.ground_target(), FIX.819).
 static func plain_target(objects: Array[Dictionary], index: int, sorter: ItemClassifier) -> String:
 	if index < 0 or index >= objects.size() or sorter == null:
 		return ""
@@ -207,9 +208,11 @@ static func plain_target(objects: Array[Dictionary], index: int, sorter: ItemCla
 	if said is String and not (said as String).is_empty() and not (said as String).contains(" "):
 		return said
 	var given: Variant = object.get("name")
-	if not given is String or (given as String).strip_edges().is_empty():
-		return ""
-	var word: String = sorter.keyword(str(given), maxi(int(object.get("count", 1)), 1))
+	var word: String = ""
+	if given is String and not (given as String).strip_edges().is_empty():
+		word = sorter.keyword(str(given), maxi(int(object.get("count", 1)), 1))
+	elif object.get("keyword") is String:
+		word = str(object.get("keyword"))
 	if word.is_empty() or not word.is_valid_identifier():
 		return ""
 	var place: int = 1

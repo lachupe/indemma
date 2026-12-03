@@ -1649,7 +1649,7 @@
   },
   {
    "id": "loot.take_command",
-   "sees": "what a take out of a container sends: one thing (`get <item> <container>`, the item named as MUME counts it, nothing where a grouped listing cannot say which namesake) or all (`get all[.word] <container>`), for a worn or carried bag and a corpse or chest lying here alike, from the room menu, the thing card and the inventory window's tabs",
+   "sees": "what a take sends, off the floor (`get <thing>`, `get all`) or out of a container: one thing (`get <item> <container>`, the item named as MUME counts it, nothing where a grouped listing cannot say which namesake) or all (`get all[.word] <container>`), for a worn or carried bag and a corpse or chest lying here alike, from the room menu, the thing card and the inventory window's tabs",
    "stage": "6 game",
    "owner": "src/runtime/hud/subject_verbs.gd:take_from",
    "record": "",
@@ -1658,12 +1658,14 @@
     "src/runtime/hud/inventory.gd",
     "src/runtime/hud/inventory_window.gd",
     "src/runtime/features/container_view.gd",
-    "src/runtime/hud/thing_card.gd"
+    "src/runtime/hud/thing_card.gd",
+    "src/runtime/hud/ground_loot.gd",
+    "src/runtime/session/loot_rows.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\"get (all)?[ .]?%s %s\"|\"get all\\.?\" \\+",
+     "pattern": "\"get (all)?[ .]?%s( %s)?\"|\"get ?(all\\.?)? ?\" ?\\+|\"get all\"",
      "allow": [
       "src/runtime/hud/subject_verbs.gd"
      ],

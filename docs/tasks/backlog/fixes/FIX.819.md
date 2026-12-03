@@ -54,8 +54,10 @@ look into it from the room menu); its rows drag to the carried list (`get <item>
 then wear/wield/hold); Get all on the tab; a ground thing onto the figure (get, then wear/wield/hold); pickups no longer
 wait for a fresh room listing (MUME's get/drop replies update the Ground list at once), and the player's Look in and Get
 all go in a fight. One take builder: SubjectVerbs.take_from()/get_all_from()/item_target() (facts row loot.take_command);
-LootRows.from_items() deleted.
+LootRows.from_items() deleted. The floor's takes too: SubjectVerbs.pick_up()/pick_up_all()
+(ground_loot.gd, the room card, the Ground drawer), and the Ground drawer's ground_target() is LootRows.plain_target()
+over the Ground list (one rule; MMapper's keyword names a thing it gave no name for).
 Validation: tests/inventory_actions_smoke.gd check_loot() (fed Room.Contents, Char.Container where "here", Char.Command/Item).
 Next action: the user's look online (loot a corpse by drag, to the figure, Get all, in a fight).
 Blockers / unverified: live MUME replies to `examine <corpse>` and `get <item> <n.corpse>` through MMapper (target
-pairing of the "here" listing with the room object) not tried live; the 3D ground dialog (ground_loot.gd) untouched.
+pairing of the "here" listing with the room object) not tried live; loot_dialog.gd not touched (slice E's).

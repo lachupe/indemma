@@ -270,6 +270,8 @@ func refresh_room_ground(_server_id: int, objects: Array) -> void:
 			var label: Variant = item.get("name")
 			item["name"] = str(label) if label != null and not str(label).is_empty() else str(item.get("line", "Unknown item"))
 			item["text"] = str(item.get("line", item.name))
+			# MUME's own name, or none: what LootRows.plain_target() names the row by (the shown name may be a room line).
+			item["object_name"] = label
 			# An XML object name is usable as keyword evidence; a whole room sentence is not.
 			item["pickup_keyword"] = classifier.keyword(str(label), int(item.get("count", 1))) if label != null and not str(label).is_empty() else str(item.get("keyword", "") if item.get("keyword") != null else "")
 			window.ground_items.append(item)
@@ -757,29 +759,19 @@ func command_for(source: Dictionary, target: Dictionary, preview: bool = false) 
 	if index < 0 or index >= window.ground_items.size():
 		return ""
 	var what: String = ground_target(index)
-	return "" if what.is_empty() else "get " + what
+	return "" if what.is_empty() else SubjectVerbs.pick_up(what)
 
-## What a command names the thing at `index` of the ground by: its keyword numbered among the things listed before
-## it that answer to it, in the order MUME lists the room ("2.corpse"), as MUME counts and as the carried grid and
-## the room card name theirs (FIX.29: with two corpses on the ground every Butcher went to the first). MMapper's own
-## target where it gave one; "" where no word is sure (no name from MUME, or a word no command takes). A stack of
-## identical things is named by its first, which is any of them.
+## What a command names the thing at `index` of the ground by: the room menu's rule (LootRows.plain_target(), FIX.29:
+## with two corpses on the ground every Butcher went to the first), counted over the Ground list as MUME's replies
+## have left it (apply_ground_event()). "" where no word is sure. A stack of identical things is named by its first.
 func ground_target(index: int) -> String:
 	if index < 0 or index >= window.ground_items.size():
 		return ""
-	var item: Dictionary = window.ground_items[index]
-	var said: Variant = item.get("target")
-	if said is String and not (said as String).is_empty() and not (said as String).contains(" "):
-		return said
-	var word: String = str(item.get("pickup_keyword", ""))
-	if word.is_empty() or not word.is_valid_identifier():
-		return ""
-	var place: int = 1
-	for other_index: int in range(index):
-		var other: Dictionary = window.ground_items[other_index]
-		if str(other.get("pickup_keyword", "")) == word or classifier.answers(str(other.get("name", "")), word):
-			place += maxi(int(other.get("count", 1)), 1)
-	return ItemClassifier.target(word, place)
+	var objects: Array[Dictionary] = []
+	for item: Dictionary in window.ground_items:
+		objects.append({"name": item.get("object_name"), "keyword": item.get("keyword"), "target": item.get("target"),
+			"count": int(item.get("count", 1))})
+	return LootRows.plain_target(objects, index, classifier)
 
 func pickup_hint(source: Dictionary) -> String:
 	if _ground_move_ms >= 0 and Time.get_ticks_msec() - _ground_move_ms < GROUND_REPLY_MS:
@@ -1118,7 +1110,8 @@ func apply_ground_event(event: Dictionary) -> bool:
 		else:
 			window.ground_items.remove_at(at)
 	else:
-		window.ground_items.insert(0, {"name": name, "text": name, "count": 1, "pickup_keyword": classifier.keyword(name)})
+		window.ground_items.insert(0, {"name": name, "text": name, "count": 1, "object_name": name,
+			"pickup_keyword": classifier.keyword(name)})
 	for item: Dictionary in window.ground_items:
 		item.erase("target")
 	window.refresh_ground()
