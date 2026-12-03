@@ -17,8 +17,8 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 func of(merged: String, stated: String, room_materials: Variant, verdict: Dictionary = {}, complex: String = "",
-		description: String = "", builders: String = "", said_builders: String = "") -> Dictionary:
-	return MasonryRule.of(merged, stated, room_materials, room_materials, description, true, verdict, complex, builders, said_builders)
+		description: String = "", builders: String = "", read_builders: String = "") -> Dictionary:
+	return MasonryRule.of(merged, stated, room_materials, room_materials, description, true, verdict, complex, builders, read_builders)
 
 func run() -> void:
 	check(of("worked", "", {"walls": "living_rock", "family": "natural"})["masonry"] == "natural", "The readings' masonry stands where the room states none")

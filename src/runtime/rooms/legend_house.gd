@@ -103,8 +103,9 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	MaterialLibrary.keep_under(house)
 	return house
 
-## Who built the town the room `id` stands in: the first people named (PlacePeople.kit_culture()) among the rooms of its frame (the town's space, MapLayout.frame_of()), "" where none does or it stands in the world's frame.
-static func town_culture(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+## Who built the town the room `id` stands in: the first people named (PlacePeople.kit_culture()) among the rooms of its frame (the
+## town's space, MapLayout.frame_of()), "" where none does or it stands in the world's frame.
+static func town_culture(catalogue: MapCatalogue, _overlay: MapOverlay, id: String) -> String:
 	if id.is_empty() or not catalogue.rooms.has(id):
 		return ""
 	var frame: StringName = catalogue.layout.frame_of(id)

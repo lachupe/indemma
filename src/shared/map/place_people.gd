@@ -24,8 +24,6 @@ const KIT_CULTURES: Dictionary = {"mannish": "mannish", "dunland": "dunlending",
 ## The chain's levels that are the room's PLACE's (its area, its region, the Shire's own rule), not a word read of the room or its site:
 ## read_culture() leaves them out (ComplexRule asks whether anyone is read as a room's builder).
 const PLACE_LEVELS: Array[String] = ["area", "region", "shire"]
-## The chain's levels that are the room's OWN words (a hand's line on the room, its own reading): said_culture() keeps only them.
-const SAID_LEVELS: Array[String] = ["hand", "room reading"]
 
 static var _lock: Mutex = Mutex.new()
 static var _record: Dictionary = {}
@@ -118,12 +116,8 @@ static func kit_of(people: String) -> String:
 static func kit_culture(catalogue: MapCatalogue, id: String) -> String:
 	return kit_of(of(catalogue, id))
 
-## kit_culture() where a word of the room or its site named its people, "" where only its place did (PLACE_LEVELS).
+## kit_culture() where a word of the room or its site named its people, "" where only its place did (PLACE_LEVELS): ComplexRule's builder
+## read, and the builders a room's masonry, wall tint and earth streets and an orc camp's count read (MaterialRule.masonry_of/wall_tint/
+## street_floor, Settlements; O1 slice 3: once the merged layers' `materials.culture`, the spread's and the readings').
 static func read_culture(catalogue: MapCatalogue, id: String) -> String:
 	return "" if by(catalogue, id) in PLACE_LEVELS else kit_culture(catalogue, id)
-
-## kit_culture() where the room's own words named its people (SAID_LEVELS: a hand's line, its reading), "" otherwise: the builders a room's
-## masonry, wall tint and earth streets and an orc camp's count read (MaterialRule.masonry_of/wall_tint/street_floor, Settlements), as the
-## reading's own `materials.culture` once gave them (O1 slice 3); a site's, a spread's or a place's people leave those as they were.
-static func said_culture(catalogue: MapCatalogue, id: String) -> String:
-	return kit_culture(catalogue, id) if by(catalogue, id) in SAID_LEVELS else ""

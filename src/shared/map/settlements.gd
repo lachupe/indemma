@@ -24,7 +24,7 @@ const PALISADE_RING_MAX_ROOMS: int = 40
 ## palisade_gate()'s answer for a palisaded settlement's gate in its ring: a gate between towers, in the ring's own palisade.
 const PALISADE_RING_GATE: int = 3
 
-static func palisaded_space(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapLayout, space: StringName) -> bool:
+static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid: MapLayout, space: StringName) -> bool:
 	var record: Dictionary = laid.space(space)
 	if not str(record.get("family", "")) in PALISADE_RING_FAMILIES:
 		return false
@@ -41,8 +41,8 @@ static func palisaded_space(catalogue: MapCatalogue, overlay: MapOverlay, laid: 
 			continue
 		if not catalogue.field(room, "terrain", "") in ["INDOORS", "TUNNEL", "CAVERN"]:
 			open_rooms += 1
-		# Said to be orcs' by the room's own words (PlacePeople.said_culture(), facts.json place.people), as its materials once said.
-		if PlacePeople.said_culture(catalogue, room) == "orcish":
+		# Read as orcs' by a word of the room or its site (PlacePeople.read_culture(), facts.json place.people), not by its place alone.
+		if PlacePeople.read_culture(catalogue, room) == "orcish":
 			orcish += 1
 		if palisade.search(MapPresentation.room_text(catalogue, room)) != null:
 			named += 1
@@ -261,7 +261,7 @@ static func timber_village(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 ## A settlement's people: the one most of its rooms are read to be built by (PlacePeople.read_culture()), else the one their places give
 ## (PlacePeople.kit_culture()), "" for none. A room of the Dunlending village under the Misty Mountains (13966) names none of
 ## its own while its houses (13963, 13970) are the Dunlendings'.
-static func settlement_culture(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> String:
+static func settlement_culture(catalogue: MapCatalogue, _overlay: MapOverlay, space: StringName) -> String:
 	var read: Dictionary = {}
 	var given: Dictionary = {}
 	for member: Variant in catalogue.layout.space(space).get("members", []):
@@ -409,7 +409,7 @@ static func region_around(catalogue: MapCatalogue, overlay: MapOverlay, rooms: A
 ## Who built the place a building stands in: the people its own rooms are built by (PlacePeople.kit_culture()), or else the one named by
 ## the nearest rooms out through its exits (region_around()'s walk). A room the map gives no area (an instance's inner rooms, Naril's
 ## Chambers in Rivendell) is in the place of the rooms about it. "" where none is found.
-static func culture_around(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> String:
+static func culture_around(catalogue: MapCatalogue, _overlay: MapOverlay, rooms: Array) -> String:
 	return nearest_named(catalogue, rooms, func(room: String) -> String: return PlacePeople.kit_culture(catalogue, room))
 
 ## What `reading` (a room id -> a word, "" for none) names for the rooms, or else for the nearest rooms out through their exits, the most

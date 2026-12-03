@@ -29,13 +29,13 @@ extends RefCounted
 ## ("" for none); `room_materials` the room's own `materials` (null for none); `materials` the merged materials before a complex's
 ## verdict is laid; `rock_or_region` whether the room is under rock or its region states a masonry;
 ## `verdict` ComplexRule.verdict() ({} outside a complex) and `complex` the complex's culture; `builders` who built the room as the kits
-## know them (PlacePeople.kit_culture(), the one reader of facts.json place.people) and `said_builders` the same where the room's own
-## words named them (PlacePeople.said_culture(): its builders' masonry, MaterialRule.masonry_of()).
+## know them (PlacePeople.kit_culture(), the one reader of facts.json place.people) and `read_builders` the same where a word of the
+## room or its site named them (PlacePeople.read_culture(): its builders' masonry, MaterialRule.masonry_of()).
 static func of(merged: String, room_stated: String, room_materials: Variant, materials: Variant,
-		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, builders: String, said_builders: String) -> Dictionary:
+		description: String, rock_or_region: bool, verdict: Dictionary, complex: String, builders: String, read_builders: String) -> Dictionary:
 	var masonry: String = merged
 	if room_materials != null and room_stated.is_empty():
-		var family: String = MaterialRule.masonry_of(room_materials, said_builders, rock_or_region)
+		var family: String = MaterialRule.masonry_of(room_materials, read_builders, rock_or_region)
 		if not family.is_empty():
 			masonry = family
 	masonry = of_words(masonry, materials, description)

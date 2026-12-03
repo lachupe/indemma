@@ -62,8 +62,8 @@ var wall_kit: String = ""
 var walls_roofed: bool = false
 ## Who built it, as the kits know them (PlacePeople.kit_culture()), or "".
 var culture: String = ""
-## The same where the room's own words named them (PlacePeople.said_culture()): its walls' tint (MaterialRule.wall_tint()).
-var said_culture: String = ""
+## The same where a word of the room or its site named them (PlacePeople.read_culture()): its walls' tint (MaterialRule.wall_tint()).
+var read_culture: String = ""
 ## Whose things stand in the room (PropLooks.culture_appearance(): a kind's look named for a people): its builders',
 ## but the orcs' in a room the readings call defiled, which orcs hold whoever cut it -- Moria's dwarven halls, where
 ## nearly all of Moria's orc things are (docs/current/assets-and-models.md, "Semantic kits"; orcs built 51 rooms there and use 382).
@@ -263,7 +263,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	walls_roofed = bool(wears["roofed"])
 	wall_kit = str(wears["kit"])
 	culture = PlacePeople.kit_culture(catalogue, id)
-	said_culture = PlacePeople.said_culture(catalogue, id)
+	read_culture = PlacePeople.read_culture(catalogue, id)
 	var said_of_room: Variant = patch.get("materials")
 	things_culture = "orcish" if said_of_room is Dictionary and str((said_of_room as Dictionary).get("state", "")) == "defiled" \
 		and culture != "trollish" else culture

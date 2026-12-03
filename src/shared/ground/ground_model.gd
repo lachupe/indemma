@@ -430,7 +430,7 @@ static func room_ground(catalogue: MapCatalogue, data: Dictionary, key: String) 
 	# roads' style, where the room itself states neither.
 	var street_areas: Variant = data.get("areas")
 	var street: String = MaterialRule.street_floor(terrain, (street_areas as Dictionary).get(catalogue.field(key, "area", "")) if street_areas is Dictionary else null, own,
-		PlacePeople.said_culture(catalogue, key))
+		PlacePeople.read_culture(catalogue, key))
 	if not street.is_empty() and not WallKitRule.roofed(terrain, own):
 		var laid: Dictionary = MaterialRule.street_patch(street, {})
 		if laid.has("ground_color") and not own.has("ground_color"):
