@@ -149,7 +149,12 @@ Python tools call `store_paths.machine(KEY)`. An environment variable of the sam
 | `GODOT_SLOTS` | most Godots at once, all sessions together (`tools/godot_slot.sh`) | 2 |
 | `GATE_JOBS` | tests a quick gate / `land.sh --gate` runs at once | min(GODOT_SLOTS, 6) |
 | `STAGGER` | seconds between two Godot starts (heat guard) | 0 |
-| `NICE` | niceness of tests, probes, builds, bakes (10-19 where the user plays while agents test) | 0 |
+| `NICE` | niceness of tests, probes, builds, bakes (PLAYER_NICE takes over while the user's game runs) | 0 |
+| `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop: the work slice's MemoryHigh is MemTotal less this, and beside a busy slot another Godot starts only while MemAvailable less this holds one (FIX.827) | 8 |
+| `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (0: off) | 10 |
+| `WORK_SLICE` | 1: tests, gates and jobs run in the systemd user slice `indemma-work.slice` (`tools/godot_slot.sh`, `tools/job.sh`) | 1 |
+| `WORK_CPU_WEIGHT`, `WORK_IO_WEIGHT` | the slice's CPUWeight and IOWeight (the desktop's: 100) | 20 |
+| `PLAYER_NICE` | niceness, with the idle I/O class, of work started while the user's game runs | 15 |
 | `SCRATCH` | temporary files (`TMPDIR` is set to it); never `/tmp`, a RAM tmpfs that fills | `<storage>/tmp` beside the checkout |
 | `BAKE_WORKERS` | surface-bake processes (`bake/baseline.sh` keeps its own fixed 8) | all cores |
 | `BAKE_JOBS` | the bake's one-core passes side by side: the planes stage's tiles (FEAT.107; the same bytes for any count) | all cores (a laptop that runs hot: fewer) |

@@ -315,10 +315,17 @@ func mark_wanted() -> bool:
 
 const ON_WORDS: String = "● capture"
 const OFF_WORDS: String = "○ capture off"
+## The mark's tooltip, which says what it is and what a click does (FEAT.463; the user, 2026-12-02: "recording sounds
+## alarming. capture (with a tooltip!) seems ok").
+const ON_TIP: String = ("Developer capture: MUME's text is saved to a file on this computer for debugging; " +
+	"nothing is sent anywhere. Click to stop.")
+const OFF_TIP: String = ("Developer capture is off. Click to start: MUME's text is then saved to a file on this computer " +
+	"for debugging; nothing is sent anywhere.")
 
-## The mark's words and colour for the state.
+## The mark's words, tooltip and colour for the state.
 func look_mark() -> void:
 	mark.text = ON_WORDS if enabled else OFF_WORDS
+	mark.tooltip_text = ON_TIP if enabled else OFF_TIP
 	var colour: Color = Color(0.86, 0.42, 0.36, 0.85) if enabled else Color(HudStyle.DIM, 0.7)
 	for which: String in ["font_color", "font_hover_color", "font_pressed_color"]:
 		mark.add_theme_color_override(which, colour)

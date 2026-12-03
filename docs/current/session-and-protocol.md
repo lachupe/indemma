@@ -233,7 +233,9 @@ Timing is the on-foot plan. `tests/rider_combat_smoke.gd` (map) holds it.
 Poses come from `Char.Vitals` for the player and `Room.Chars` for others, with text events on top: sleeping,
 resting, sitting, stunned or incapacitated (down, dazed), bashed (held down until a structured word gets it up;
 the player's after `BASH_HOLD_SECONDS` 4 at the latest), dead (the player's until the death hall, at most 30 s),
-running away (`HURRY_SECONDS` 3), riding (`RoomChars.mount_pairs()`), casting. Refused moves balk; affects and
+running away (`HURRY_SECONDS` 3), riding (`RoomChars.mount_pairs()`, the one answer to who rides what: MUME
+says it in the room line `desc`, "A pack horse is standing here, ridden by you." / "*an Orc* is here, riding a
+hungry warg.", never a `riding` field seen live, FIX.831), casting. Refused moves balk; affects and
 harms tint (`CombatStates.AFFECT_COLOURS`; entangled holds still).
 
 ### Delayed actions and interruption
