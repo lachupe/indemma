@@ -50,6 +50,7 @@ public:
 
 private:
 	void run(std::string host, int interval_ms);
+	void run_loop(std::string host, int interval_ms);
 
 	std::thread worker_;
 	std::atomic<bool> stopping_{false};

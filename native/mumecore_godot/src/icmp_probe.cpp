@@ -36,7 +36,14 @@ void IcmpProbe::start(const String &host, int interval_ms) {
 		state_ = "ok";
 	}
 	stopping_.store(false);
-	worker_ = std::thread(&IcmpProbe::run, this, std::move(name), interval_ms < 100 ? 100 : interval_ms);
+	// ADR 0223: nothing at this edge may end the game. A thread the system will not give (std::system_error) leaves the
+	// probe off, as a refused socket does: loss reads n/a.
+	try {
+		worker_ = std::thread(&IcmpProbe::run, this, std::move(name), interval_ms < 100 ? 100 : interval_ms);
+	} catch (...) {
+		std::lock_guard<std::mutex> lock(mutex_);
+		state_ = "not_allowed";
+	}
 }
 
 void IcmpProbe::stop() {
@@ -80,7 +87,18 @@ void IcmpProbe::refuse_for_test(bool on) {
 	refuse_ = on;
 }
 
+// ADR 0223: an exception escaping a std::thread calls std::terminate and ends the game; the worker catches all and
+// leaves the probe off.
 void IcmpProbe::run(std::string host, int interval_ms) {
+	try {
+		run_loop(std::move(host), interval_ms);
+	} catch (...) {
+		std::lock_guard<std::mutex> lock(mutex_);
+		state_ = "not_allowed";
+	}
+}
+
+void IcmpProbe::run_loop(std::string host, int interval_ms) {
 	using Clock = std::chrono::steady_clock;
 	std::unique_ptr<icmp::Echo> echo;
 	uint16_t sequence = 0;
