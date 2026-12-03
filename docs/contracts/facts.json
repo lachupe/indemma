@@ -1668,6 +1668,138 @@
    "state": "settled"
   },
   {
+   "id": "lying_thing.height",
+   "sees": "how high a thing lying on a room's floor stands (the heap and herb patch of what MUME lists there): on the drawn floor under it (shaped floor, level floor, the land, a cave's shell), as the room's people stand",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/ground_field.gd:stand_y",
+   "record": "",
+   "readers": [
+    "src/runtime/bodies/ground_items_view.gd",
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "surface_at\\(",
+     "paths": [
+      "src/runtime/bodies/ground_items_view.gd",
+      "src/runtime/app/navigator.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.829 (the heap read ShapedRooms.surface_at(), shaped rooms only)"
+    }
+   ],
+   "guards": [],
+   "drawn_check": "tests/ground_items_ground_smoke.gd (the markers' base against the TerrainSurface triangles and the land under them)",
+   "ticket": "FIX.829",
+   "state": "settled"
+  },
+  {
+   "id": "loot.take_command",
+   "sees": "what a take sends, off the floor (`get <thing>`, `get all`) or out of a container: one thing (`get <item> <container>`, the item named as MUME counts it, nothing where a grouped listing cannot say which namesake) or all (`get all[.word] <container>`), for a worn or carried bag and a corpse or chest lying here alike, from the room menu, the thing card and the inventory window's tabs",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/subject_verbs.gd:take_from",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory_model.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/inventory_window.gd",
+    "src/runtime/features/container_view.gd",
+    "src/runtime/hud/thing_card.gd",
+    "src/runtime/hud/ground_loot.gd",
+    "src/runtime/session/loot_rows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"get (all)?[ .]?%s( %s)?\"|\"get ?(all\\.?)? ?\" ?\\+|\"get all\"",
+     "allow": [
+      "src/runtime/hud/subject_verbs.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.819"
+    }
+   ],
+   "guards": [
+    "tests/inventory_actions_smoke.gd",
+    "tests/containers_smoke.gd",
+    "tests/inventory_model_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd check_loot() (the commands a corpse tab's drags, its Get all and the Ground menu send)",
+   "ticket": "FIX.819",
+   "state": "settled"
+  },
+  {
+   "id": "link.edge_limits",
+   "sees": "how much of the network one frame of the game takes (packages and bytes per frame, bytes from MUME per frame), the largest message, the queues' caps, the deepest body, and which packages a flood never drops (ADR 0223, FIX.824)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/link_limits.gd:LinkLimits",
+   "record": "",
+   "readers": [
+    "src/runtime/session/websocket_transport.gd",
+    "src/runtime/session/core_transport.gd",
+    "src/runtime/session/protocol_decoder.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "inbound_buffer_size\\s*=|max_queued_packets\\s*=|get_partial_data\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/websocket_transport.gd",
+      "src/runtime/session/core_transport.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.824"
+    }
+   ],
+   "guards": [
+    "tests/protocol_decoder_smoke.gd",
+    "tests/link_frame_size_smoke.gd"
+   ],
+   "drawn_check": "tests/protocol_decoder_smoke.gd (a flood through both transports: at most a frame's budget a frame, every known package in order, the queue bounded)",
+   "ticket": "FIX.824",
+   "state": "settled"
+  },
+  {
+   "id": "link.package_valid",
+   "sees": "a package reaching a reader is valid: its name is known (Protocol or MMapper's table), its body parses, is within the size and depth caps and has the package's shape; any other is counted by kind and dropped with one log line per kind (ADR 0223, FIX.825)",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/protocol_decoder.gd:decode",
+   "record": "",
+   "readers": [
+    "src/runtime/session/mume_link.gd",
+    "src/runtime/session/package_router.gd",
+    "src/runtime/session/gmcp_values.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "ProtocolDecoder\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/mume_link.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.825"
+    }
+   ],
+   "guards": [
+    "tests/protocol_decoder_smoke.gd",
+    "tests/protocol_smoke.gd"
+   ],
+   "drawn_check": "tests/protocol_decoder_smoke.gd (unknown names, wrong types, bad JSON, huge and deep bodies: none reaches a reader, each counted)",
+   "ticket": "FIX.825",
+   "state": "settled"
+  },
+  {
    "id": "figure.mount",
    "sees": "who rides what: a rider (the player's own character or anyone in the room) drawn seated on its mount, the mount carrying it, and on its feet again once off",
    "stage": "game runtime",

@@ -10,7 +10,20 @@ extends PanelContainer
 # widgets)." Thin, rounded and see-through:
 #
 #       Space + click: escape
-#     ( Space: Flee )( F1: Hit )( F4: Assist Gandalf )  Renegade uruk  2.uruk  [ hurt ░░░ ]  ( → Gandalf wounded · F9 )  Fighting · Bashed   Pinned   Resting
+#     ( Space: Flee )( F1: Hit )( F4: Assist Gandalf )  [ 66/66 ]  Renegade uruk  2.uruk  [ hurt ░░░ ]  ( → Gandalf wounded · F9 )  Fighting · Bashed   Pinned   Resting
+#
+# In a fight the reading reads like MUME's classic prompt, left to right (FEAT.480; the user, 2026-12-03: "The classic
+# mume prompt your hp, target and his hp, tanking guy and his hp"): the player's own hit points, a small bar in the hit
+# points' red and "66/66" (CharVitals.fraction() and figures(), MUME's word where it gave no figures); the target and
+# its condition; the tank, "→ Gandalf wounded", or "→ you" in the danger colour. MUME gives the opponent's and the
+# tank's health as words only, and the line shows only those words: no figure is made up for them. Each is read from
+# its one owner (CharVitals; the target from TargetState), never kept here. In a fight the line's ground has a thin
+# edge in the palette's `danger` (as the avatar's fighting state, FEAT.477); out of a fight it is as it was.
+#
+# Where the line is wider than the HUD gives it (at 1280 the band is narrow), it folds rather than wraps, the least
+# needed first (FOLD_ORDER: the player's own pose, whether he is pinned, the target's own state); the buttons and the
+# prompt's pieces never fold. A fold holds for the fight: the line unfolds when the fight is over or the window is
+# resized, and folds again as needed (fold_to_fit()).
 #
 # The keys on the buttons are the keys bound exactly to each button's command (InputBindings.hint(), FEAT.365; the
 # command of each in COMMANDS), read every frame, so that a rebinding
@@ -106,7 +119,12 @@ const SAVE_HOLD: float = 1.0
 ## What the flee key held does, over Flee: the key's name goes before it.
 const ESCAPE_TEXT: String = "%s + click: escape"
 const HEALTH_SIZE := Vector2(84, 13)
+## The player's own hit points on the line in a fight: "66/66" fits, and "1234/1234".
+const OWN_HEALTH_SIZE := Vector2(64, 13)
 const AWAIT_SECONDS: float = 5.0
+## What folds first where the line is too wide for the HUD (fold_to_fit()), by name: the player's own pose, whether
+## he is pinned, the target's own state. The buttons and the prompt's pieces are not among them.
+const FOLD_ORDER: PackedStringArray = ["Pose", "Fight", "State"]
 const WAITING_ALPHA: float = 0.45
 
 var targets: TargetState
@@ -178,11 +196,22 @@ var state := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
 var fight := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
 ## The player's own state, "Resting · Casting", or nothing while they stand.
 var pose := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+## The player's own hit points, first of the prompt's pieces, in a fight only (CharVitals).
+var own_health := VitalBar.new()
+## How many of FOLD_ORDER are folded now (fold_to_fit()).
+var folded: int = 0
 var _shown: String = ""
+var _ground: StyleBox
+var _fight_ground: StyleBoxFlat
 
 func _init() -> void:
 	name = "TargetBar"
-	add_theme_stylebox_override("panel", HudStyle.soft_panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA), HudStyle.ROUND, 4.0, 2.0))
+	_ground = HudStyle.soft_panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA), HudStyle.ROUND, 4.0, 2.0)
+	# The same ground with a thin edge in the danger colour, in a fight: the margins are the ground's, so nothing moves.
+	_fight_ground = _ground.duplicate() as StyleBoxFlat
+	_fight_ground.set_border_width_all(1)
+	_fight_ground.border_color = Color(HudStyle.ink(self, &"danger"), 0.7)
+	add_theme_stylebox_override("panel", _ground)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 2)
@@ -242,6 +271,16 @@ func _init() -> void:
 	health.custom_minimum_size = HEALTH_SIZE
 	health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# FOLD_ORDER names these.
+	state.name = "State"
+	fight.name = "Fight"
+	pose.name = "Pose"
+	own_health.name = "OwnHealth"
+	own_health.configure_token(&"hp", "")
+	own_health.custom_minimum_size = OWN_HEALTH_SIZE
+	own_health.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	own_health.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	own_health.visible = false
 	# Over the button and not on the line: a child of Flee, placed above it, outlined to be read over the world.
 	escape.name = "EscapeHint"
 	escape.visible = false
@@ -249,7 +288,7 @@ func _init() -> void:
 	escape.add_theme_constant_override("outline_size", 2)
 	escape.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 	flee.add_child(escape)
-	var parts: Array[Control] = [flee, hit, word, label_it, assist, save, target, health, buffer, state, fight, pose]
+	var parts: Array[Control] = [flee, hit, word, label_it, assist, save, own_health, target, health, buffer, state, fight, pose]
 	for label: String in label_buttons:
 		parts.append(label_buttons[label])
 	for word: String in mood_buttons:
@@ -414,6 +453,8 @@ func _enter_tree() -> void:
 	while above != null and not above is Hud:
 		above = above.get_parent()
 	_hud = above as Hud
+	if _hud != null and not get_viewport().size_changed.is_connected(unfold):
+		get_viewport().size_changed.connect(unfold)
 	if above != null and bindings == null:
 		bind_keys((above as Hud).bindings)
 
@@ -664,6 +705,7 @@ func now() -> float:
 ## before it in the room comes or goes, since MUME renumbers them, not only when the target does.
 func _process(_delta: float) -> void:
 	refresh()
+	fold_to_fit()
 
 func refresh() -> void:
 	if targets == null:
@@ -695,6 +737,11 @@ func refresh() -> void:
 	var held: String = buffer_name() if playing and engaged and (id < 0 or id == opponent) else ""
 	var held_self: bool = is_self(held)
 	var held_text: String = ""
+	# The player's own hit points, first of the prompt's pieces: the figures where MUME gave them, else its word.
+	var own_shown: bool = playing and engaged and vitals != null and vitals.fraction("hp") >= 0.0
+	var own_figures: String = vitals.figures("hp") if own_shown else ""
+	var own_word: String = vitals.word("hp") if own_shown and own_figures.is_empty() else ""
+	var own_share: float = vitals.fraction("hp") if own_shown else -1.0
 	if held_self:
 		held_text = "→ you"
 	elif not held.is_empty():
@@ -747,7 +794,8 @@ func refresh() -> void:
 		key_of(flee_action()), key_of(&"attack"), key_of(&"assist"), key_of(&"save"), rescue_key, escape_note,
 		str(flee_alpha), str(hit_alpha), str(assist_alpha), str(rescue_alpha), str(save_alpha),
 		sends, str(lost), str(beside), ",".join(PackedStringArray(labels.keys())), str(can_label), str(labelling),
-		",".join(label_keys), str(mood_pills), key_of(&"mood.aggressive"), key_of(&"mood.wimpy")]))
+		",".join(label_keys), str(mood_pills), key_of(&"mood.aggressive"), key_of(&"mood.wimpy"),
+		str(own_shown), own_figures, own_word, str(own_share), str(vitals.estimated("hp") if own_shown else false), str(folded)]))
 	if seen == _shown:
 		return
 	_shown = seen
@@ -802,7 +850,7 @@ func refresh() -> void:
 	buffer.add_theme_stylebox_override("disabled", _buffer_pill if rescuable else _buffer_plain)
 	buffer.add_theme_stylebox_override("hover", _buffer_hover if rescuable else _buffer_plain)
 	buffer.add_theme_stylebox_override("pressed", _buffer_pressed if rescuable else _buffer_plain)
-	var held_colour: Color = HudStyle.WARNING if held_self else HudStyle.TEXT
+	var held_colour: Color = HudStyle.ink(buffer, &"danger") if held_self else HudStyle.TEXT
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		buffer.add_theme_color_override(which, held_colour)
 	target.text = name_text
@@ -815,14 +863,17 @@ func refresh() -> void:
 	var share: float = TargetMarker.fill_of(condition, maxf(health.size.x, HEALTH_SIZE.x) - 2.0) if not condition.is_empty() else -1.0
 	health.set_state(share, condition.capitalize(), "", false, "")
 	health.set_danger(false)
+	own_health.visible = own_shown
+	own_health.set_state(own_share, own_word, own_figures, own_shown and vitals.estimated("hp"), "")
+	add_theme_stylebox_override("panel", _fight_ground if playing and engaged else _ground)
 	state.text = doing
-	state.visible = not doing.is_empty()
+	state.visible = not doing.is_empty() and not is_folded(state)
 	fight.text = pinned
-	fight.visible = not pinned.is_empty()
+	fight.visible = not pinned.is_empty() and not is_folded(fight)
 	# Warm while the player is pinned: that is the state in which moving does not work.
 	fight.add_theme_color_override("font_color", HudStyle.WARNING if on_you > 0 else HudStyle.DIM)
 	pose.text = own
-	pose.visible = not own.is_empty()
+	pose.visible = not own.is_empty() and not is_folded(pose)
 	# Lit while the player's own pick is gone, so that a click says "No target: Tab or click".
 	hit.disabled = aim.is_empty() and not lost
 	var show: bool = playing and (engaged or not aim.is_empty() or not own.is_empty() or helping or not dying.is_empty()
@@ -830,6 +881,31 @@ func refresh() -> void:
 	if show != visible:
 		visible = show
 		shown_changed.emit(show)
+	# A fold holds for one fight.
+	if not (show and engaged) and folded > 0:
+		folded = 0
+		_shown = ""
+
+## Whether `part` is folded away now (FOLD_ORDER, fold_to_fit()).
+func is_folded(part: Control) -> bool:
+	var at: int = FOLD_ORDER.find(String(part.name))
+	return at >= 0 and at < folded
+
+## One more of FOLD_ORDER folds while the line on one line is wider than the HUD gives it (it would wrap), each a
+## frame after the last, until it fits or all have folded. Only on a HUD: a line alone is as wide as it likes.
+func fold_to_fit() -> void:
+	if _hud == null or not visible or size.x <= 0.0 or folded >= FOLD_ORDER.size():
+		return
+	if full_width() > size.x + 0.5:
+		folded += 1
+		_shown = ""
+		refresh()
+
+## The window resized: the line unfolds, and folds again as the new width needs.
+func unfold() -> void:
+	if folded > 0:
+		folded = 0
+		_shown = ""
 
 ## The player's state words less "Riding", which the mode letters show all the time: a
 ## rider with no fight and no target has nothing for this line to say.
