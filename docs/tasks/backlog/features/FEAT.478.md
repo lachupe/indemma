@@ -63,6 +63,12 @@ keys are up (with W+E bound, W moves on release). The bindings dialog warns wher
 ("W now fires on release: W+E uses it") and lists the keys that changed so. The PLAN's key table (section 2) is the
 default map; the user's own words above override any line of it that differs.
 
+The user, same day: "All keys have to be redefinable". Decided: every key the game reacts to is a binding in the one
+bindings owner and can be rebound in the bindings dialog: movement, the F keys, Alt's reveal, Ctrl+T, Keypad Enter's
+stat peek, Escape's close, the keys-window fallback (PLAN.md's fixed Ctrl+Shift+Esc becomes a default too; a reset to
+defaults stays reachable from Settings by mouse). A contract test forbids a key read outside the bindings owner
+(ratchet to 0).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
