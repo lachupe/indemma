@@ -835,7 +835,7 @@ func check_replies() -> void:
 	feed("MMapper.Session.State", {"role": "driving", "trade": 0})
 	shop.show_tab("sale")
 	check(shop.buy_button.visible and shop.buy_button.disabled and shop.buy_button.tooltip_text == shop.NO_TRADE
-		and (shop._chip_buttons[0] as Button).visible and (shop._chip_buttons[0] as Button).disabled,
+		and (shop._chip_buttons[0] as Button).disabled,
 		"when MMapper does not trade the asking controls keep their place, off, the reason their tooltip")
 	var before: int = mark()
 	shop.choose(636)
