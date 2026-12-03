@@ -1078,9 +1078,8 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     SEATS file. Returns the rows."""
     from bake import mouth_land as ml
     from bake import entrance_fronts
-    numbers = entrance_fronts.numbers()
     culture = lambda key: site_of(sites, key)[0]      # noqa: E731  the site's people: the near rule's folk (FIX.797 slice 2)
-    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of, plates=plates, culture_of=culture),
+    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges), size_of, plates=plates, culture_of=culture),
                         plates=plates, culture_of=culture)    # a house's seat is its model's own fit (113777 N), near its plot's size
     rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
                 for x, y in (ml.middle(plate),)}
@@ -1092,7 +1091,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     # the ways the game drew a model at by its own pick (EntranceModels): picked and seated here, the one seat rule (B3 step 2b-2)
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
     fronts += entrance_fronts.extra_fronts(edges, {(f["room"], f["side"]) for f in fronts} | mouth_keys
-                                           | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows}, numbers,
+                                           | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows},
                                            storeys=entrance_fronts.levels(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("frames") if world.exists("edges.json.gz") else {}),
                                            plates=plates, culture_of=culture)
     held = np.zeros(fine.shape, bool)
@@ -1130,7 +1129,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
                    class_wet(classes, fine.shape), water.get("decks") or {}, houses)
     rows, unseated = entrance_fronts.split_unseated(rows)       # a look way no seat holds keeps its piece but gets no row: the game draws it as it did
     doc = write(world.load(ml.SEATS), rows)
-    doc["entrances"] = entrance_fronts.table(edges, numbers)     # the piece of every way with a look, rows or none (the game picks nothing)
+    doc["entrances"] = entrance_fronts.table(edges)     # the piece of every way with a look, rows or none (the game picks nothing)
     doc["entrance_unseated"] = unseated
     world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
     say("building fronts: %s" % json.dumps(census(rows), sort_keys=True))

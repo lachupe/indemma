@@ -664,7 +664,7 @@ static func front_of(words: String, open: bool) -> String:
 
 ## The look fields portal_of() lays on an edge's `portal`, named once: EdgeWays._carry_looks() carries exactly these from the bake
 ## onto a live record (a natural cave mouth and a stone slab had been dropped, review 2026-11-10 item 3).
-const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "mine", "mouth", "piece"]
+const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "entrance_piece", "mine", "mouth", "piece"]
 
 ## What a way into a place shows (the edge's `portal`): {"front" (front_of(), "" none), "leaf" (portal_leaf()), "ramp" (the words go
 ## down into it: the client adds the ramp where the land's heights do not drop already), "natural", "slab", "entrance_model"
@@ -688,6 +688,9 @@ static func portal_of(facts: Dictionary) -> Dictionary:
 	# cave front, or where a hand gave the place its icon (MAPEDIT.61, Goblin-town's back door at 8107 north).
 	if str(look["mouth"]) in MOUTH_SEATED and str(look["entrance_model"]) == "cave_door" and not bool(facts.get("hand_icon", false)):
 		look["entrance_model"] = ""
+	# The piece that draws the look (FIX.797 step 3d: picked here, once, by the place's stored seed `seed`, SpaceSchema.seed_of(); the bake's
+	# bake/entrance_fronts.py reads it and picks nothing)
+	look["entrance_piece"] = pick_piece(str(look["entrance_model"]), str(facts.get("seed", "")))
 	return look
 
 ## The way-in piece (the portal's `piece`, FEAT.224 package 2; the game reads it and decides nothing from the land): what stands at the
@@ -955,12 +958,19 @@ static func in_place_model(icon: String, region: String, name: String, words: St
 	var look: String = entrance_model(icon, "", false, false, region, name, words)
 	if look.is_empty():
 		look = house_look(region, (name + " " + words).to_lower())
+	var piece: String = pick_piece(look, seed)
+	return path_of_piece(piece) if not piece.is_empty() else ""
+
+## The installed piece that draws a place of `look` seeded `seed` (the place's stored number, SpaceSchema.seed_of(); a building's least room):
+## of pieces_of(look), the one the seed's String.hash() falls on, the same every bake; "" for no look or no installed piece. The game's one
+## pick of a building's model (FIX.797 step 3d); bake/model_pool.py pool_pick() is its mirror for the bake's own looks (towers, gates).
+static func pick_piece(look: String, seed: String) -> String:
 	var pool: Array[String] = pieces_of(look)
-	return path_of_piece(pool[absi(seed.hash()) % pool.size()]) if not pool.is_empty() else ""
+	return pool[absi(seed.hash()) % pool.size()] if not pool.is_empty() else ""
 
 ## The installed pieces that may draw a place of `look` (their `entrance.looks` in data/props/imported_pieces.json, a `path` that
-## exists), by name: the one pool a way in (the bake's pick, bake/entrance_fronts.py pieces_of(), its mirror) and a building in place
-## (in_place_model()) pick from.
+## exists), by name: the one pool a way in (pick_piece(), written as the portal's `entrance_piece`) and a building in place
+## (in_place_model()) pick from; bake/model_pool.py pieces_of() is its mirror.
 static func pieces_of(look: String) -> Array[String]:
 	var found: Array[String] = []
 	if look.is_empty():

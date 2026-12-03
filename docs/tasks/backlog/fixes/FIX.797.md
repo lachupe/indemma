@@ -329,6 +329,12 @@ md5 picks gone from building_fronts, side_houses and props_bake (forbid; house_w
 between their two looks, 4 Shire town rows start on another hobbit house; towers, gates, ruined houses none
 (<storage>/houses-sides-1202/pool-3c/variant-changes.json). Left for 3c-2: side_houses' 6 town-kit files and props_bake's rules looks
 into the one catalogue pool; town_houses.TOWN_HOUSES (empty, its models requested) to a look.
+3c-2: option A (the Coordinator, 2026-12-03): props_bake.frontage_look reads building.pool_pick; one catalogue is FEAT.474.
+Slice 3d-1 (fix/one-pick-3d): a way in's piece is picked once, in the edge bake: DoorLook.portal_of() writes the portal's
+`entrance_piece` (DoorLook.pick_piece(): the look's pool, String.hash of the place's stored seed, SpaceSchema.seed_of()); in_place_model()
+uses the same pick. bake/entrance_fronts.py reads it (piece_of_way()) and lost pick_piece(), numbers() and seed_of() (forbid). The real-edges
+tests wait for the bake (the shipped edges have no entrance_piece yet). 3d-2, priced apart: house_waves' census without models
+(type_of(), VARIANTS, ELVEN_VARIANTS, HOBBIT_HOMES and their crc32; the census types decide icon, size and refusals).
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 

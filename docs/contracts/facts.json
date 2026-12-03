@@ -1704,13 +1704,13 @@
   },
   {
    "id": "building.pool_pick",
-   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\")",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads",
    "stage": "3 bake Python",
    "owner": "bake/model_pool.py:pool_pick",
    "record": "data/world/mouth_seats.json#buildings.model",
    "readers": [
     "bake/building_fronts.py:pick",
-    "bake/entrance_fronts.py:pick_piece",
+    "bake/entrance_fronts.py:piece_of_way",
     "bake/side_houses.py:record",
     "tools/props_bake.py:frontage_look"
    ],
@@ -1737,6 +1737,15 @@
       "tools/house_waves.py"
      ],
      "removed_by": "FIX.797 step 3c (Fable's night plan O2): one hash, model_pool.pool_pick(); house_waves' VARIANTS go with step 3d"
+    },
+    {
+     "pattern": "^def (numbers|seed_of|pick_piece)\\(",
+     "paths": [
+      "bake/entrance_fronts.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3d: the bake picks no way-in piece and reads no stored number; the edge bake's entrance_piece is the pick"
     }
    ],
    "guards": [
@@ -1745,7 +1754,7 @@
     "tests/test_gate_not_towers.py"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
-   "ticket": "FIX.797 step 3c",
+   "ticket": "FIX.797 steps 3c, 3d",
    "state": "open"
   }
  ],
