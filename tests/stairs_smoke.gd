@@ -404,14 +404,12 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
 	if ruin:
 		rect = flat
-	# Inside the floor it takes, and inside the room: its footprint, the opening it cuts with the stones on its rim (WayMouth.REACH past
-	# the record's opening) and the arrow on the floor at its arrow point (WayMouth.arrow()).
+	# Inside the floor it takes, and inside the room: its footprint and the opening it cuts with the stones on its rim (WayMouth.REACH past
+	# the record's opening).
 	var drawn: Rect2 = rect
 	if not ruin:
 		if direction == "down":
 			drawn = drawn.merge(RoomLayout.hole_rect(anchor).grow(RoomWays.OPENING_MARGIN + WayMouth.REACH))
-		var arrow_at: Vector3 = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor))
-		drawn = drawn.merge(Rect2(arrow_at.x - WayMouth.ARROW_LENGTH / 2.0, arrow_at.z - WayMouth.ARROW_LENGTH / 2.0, WayMouth.ARROW_LENGTH, WayMouth.ARROW_LENGTH))
 	if not drawn.grow(0.15).encloses(flat):
 		problems.append("outside its footprint %s by %s" % [rect, flat])
 	if not Rect2(-8, -8, 16, 16).encloses(flat):

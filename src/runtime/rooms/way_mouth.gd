@@ -7,8 +7,8 @@ extends RefCounted
 # towards it."
 #
 # The ONE drawer of a way's end, from its record (RoomWays.hole(), RoomWays.mouth(), the material, the kind) and the room's finish:
-#   - natural (a cave, natural ground): an irregular dark opening (the ring generator the cave shell cuts its openings with,
-#     bake/cave_shell/ways.py opening_field(), run here on the way's own opening), darker toward the middle (OpeningDark.shaft()), with no
+#   - natural (a cave, natural ground): an irregular dark opening round the floor's cut (ring(): the land's value noise (ValueHash.noise(),
+#     bake/noise.py's in the bake), wandering its edge as the shell's openings wander), darker toward the middle (OpeningDark.shaft()), with no
 #     straight edge; a broken ring of 5-9 stones of mixed size on its rim, open toward the side one walks in from;
 #   - rough (rock cut by hand, the Blue Mountains: the user, "likely hewn, very straight lines") and finished (built): the straight well
 #     with its kerb (Mesher.lining(), stair_edge(), frame());
@@ -35,24 +35,19 @@ const ARROW_Y: String = "mouth_arrow_y"
 ## How many ring variants there are (a way's is a hash of its room and direction): meshes are shared among the ways that match.
 const SEEDS: int = 8
 
-## The ring generator (bake/cave_shell/ways.py: OPENING_ROUND, OPENING_WOBBLE, its noise's grain): the opening's corners rounded to
-## this share of its shorter half side, its edge wandering this far off the rounded box.
-const ROUND: float = 0.9
-const WOBBLE: float = 0.22
-const GRAIN: float = 0.9
-## A finer wander over it, so that no stretch of a long side runs straight (the user: no straight lines in nature).
-const FINE_WOBBLE: float = 0.16
-const FINE_GRAIN: float = 0.25
-## The rounding is held to this many times RoomWays.OPENING_MARGIN, so that the rounded box still holds the cut's corners.
-const ROUND_MOST: float = 2.4
+## The ring: its edge stands CLEAR to CLEAR + BAND out from the floor's cut, by the value noise (ValueHash.noise()) the cave shell
+## wobbles its openings with in the bake (bake/noise.py, bake/cave_shell/ways.py opening_field()): a coarse wander of grain GRAIN and a fine one of FINE_GRAIN, FINE_SHARE of
+## it. Never nearer the cut than CLEAR (the lip covers every straight edge of the cut), never further than the record's opening and a
+## little (the ring of a way by the room's side stays in the room), and never along a line (no straight lines in nature).
+const CLEAR: float = 0.12
+const BAND: float = 0.3
+const GRAIN: float = 0.6
+const FINE_GRAIN: float = 0.18
+const FINE_SHARE: float = 0.6
 ## Points round a ring.
 const RING: int = 64
 ## The ring's point straight behind the opening (+z, a quarter round from +x).
 const BEHIND: int = 16
-## How far the ring keeps outside the floor's cut (RoomLayout.hole_rect()) at the least, so the lip covers every straight edge of it.
-const CLEAR: float = 0.12
-## How far the ring's box stands out past the cut: CLEAR and the most the ring wanders in.
-const GROW: float = CLEAR + WOBBLE + FINE_WOBBLE
 ## How far over the floor the lip lies at its outer edge and at the cut.
 const LIP_OUT: float = 0.02
 const LIP_IN: float = 0.01
@@ -60,7 +55,7 @@ const LIP_IN: float = 0.01
 const LIP_DEPTH: float = 0.4
 ## How far past the record's opening (the cut and RoomWays.OPENING_MARGIN) a way's end reaches at most: the ring's wobble and the
 ## stones on it (tests/stairs_smoke.gd holds the drawn way to it).
-const REACH: float = GROW - RoomWays.OPENING_MARGIN + WOBBLE + FINE_WOBBLE + 0.4
+const REACH: float = CLEAR + BAND - RoomWays.OPENING_MARGIN + 0.35
 ## Stones on the rim: how many, and the gap toward the side one walks in from (radians either side of it).
 const STONES_LEAST: int = 5
 const STONES_MOST: int = 9
@@ -108,61 +103,34 @@ static func seed_of(id: String, direction: String) -> int:
 
 # --- The ring ---------------------------------------------------------------------------------------------------------------
 
-## The lattice value at integer point (i, j), 0..1 (bake/noise.py _lattice()).
-static func lattice(i: int, j: int) -> float:
-	var h: int = (i * 374761393 + j * 668265263) & 0x7FFFFFFF
-	h = ((h ^ (h >> 13)) * 1274126177) & 0x7FFFFFFF
-	return float((h ^ (h >> 16)) & 0xFFFF) / 65535.0
-
-## Smooth value noise at (x, y), 0..1 (bake/noise.py value_noise()).
-static func value_noise(x: float, y: float) -> float:
-	var fx: float = floorf(x)
-	var fy: float = floorf(y)
-	var tx: float = x - fx
-	var ty: float = y - fy
-	tx = tx * tx * (3.0 - 2.0 * tx)
-	ty = ty * ty * (3.0 - 2.0 * ty)
-	var i: int = int(fx)
-	var j: int = int(fy)
-	var a: float = lattice(i, j)
-	var b: float = lattice(i + 1, j)
-	var c: float = lattice(i, j + 1)
-	var d: float = lattice(i + 1, j + 1)
-	var top: float = a + (b - a) * tx
-	return top + ((c + (d - c) * tx) - top) * ty
-
-## Units from the opening of `box` at `p`, negative inside: a rounded box, its edge wandering by WOBBLE (bake/cave_shell/ways.py
-## opening_field()). `variant` shifts the noise, so that ways differ.
-static func field(p: Vector2, box: Rect2, variant: int) -> float:
-	var c: Vector2 = box.get_center()
-	var hx: float = box.size.x / 2.0
-	var hy: float = box.size.y / 2.0
-	var corner: float = minf(minf(hx, hy) * ROUND, RoomWays.OPENING_MARGIN * ROUND_MOST)
-	var q := Vector2(absf(p.x - c.x) - (hx - corner), absf(p.y - c.y) - (hy - corner))
-	var d: float = Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - corner
+## Units from the ring at `p`, negative inside: how far `p` is from the cut, less CLEAR and the noise's share of BAND there. `variant`
+## shifts the noise, so that ways differ.
+static func field(p: Vector2, cut: Rect2, variant: int) -> float:
+	var c: Vector2 = cut.get_center()
+	var q := Vector2(absf(p.x - c.x) - cut.size.x / 2.0, absf(p.y - c.y) - cut.size.y / 2.0)
+	var d: float = Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0)
 	var shift := Vector2(variant * 7.31, variant * 3.17)
-	return d + (value_noise((p.x + shift.x) / GRAIN + 3.1, (p.y + shift.y) / GRAIN + 8.3) - 0.5) * 2.0 * WOBBLE \
-		+ (value_noise((p.x + shift.x) / FINE_GRAIN + 17.7, (p.y + shift.y) / FINE_GRAIN + 5.9) - 0.5) * 2.0 * FINE_WOBBLE
+	var wander: float = (1.0 - FINE_SHARE) * ValueHash.noise(Vector2((p.x + shift.x) / GRAIN + 3.1, (p.y + shift.y) / GRAIN + 8.3)) \
+		+ FINE_SHARE * ValueHash.noise(Vector2((p.x + shift.x) / FINE_GRAIN + 17.7, (p.y + shift.y) / FINE_GRAIN + 5.9))
+	return d - CLEAR - BAND * wander
 
-## The outline of the opening round the floor's cut `cut` (x, z in the way's frame), RING points counter-clockwise from +x: the
-## ring of the cut grown by GROW, so far that its wander never comes nearer the cut than CLEAR (a ring held to a line where it did
-## would run straight along it).
+## The outline of the opening round the floor's cut `cut` (x, z in the way's frame), RING points counter-clockwise from +x, where
+## field() crosses 0 along each ray from the cut's middle.
 static func ring(cut: Rect2, variant: int) -> PackedVector2Array:
-	var box: Rect2 = cut.grow(GROW)
 	var c: Vector2 = cut.get_center()
 	var out := PackedVector2Array()
 	for k: int in range(RING):
 		var angle: float = TAU * k / RING
 		var dir := Vector2(cos(angle), sin(angle))
 		var lo: float = 0.0
-		var hi: float = maxf(box.size.x, box.size.y) + 2.0
+		var hi: float = maxf(cut.size.x, cut.size.y) + 2.0
 		for _i: int in range(24):
 			var mid: float = (lo + hi) / 2.0
-			if field(c + dir * mid, box, variant) < 0.0:
+			if field(c + dir * mid, cut, variant) < 0.0:
 				lo = mid
 			else:
 				hi = mid
-		out.append(c + dir * maxf(lo, to_edge(cut.grow(CLEAR), dir)))
+		out.append(c + dir * lo)
 	return out
 
 ## How far from `cut`'s middle its edge lies along `dir`.

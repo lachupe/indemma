@@ -176,6 +176,20 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		bottom.mesh = meshes[5]
 		bottom.material_override = OpeningDark.flat(view.kit_tint * STONE)
 		parent.add_child(bottom)
+	# The arrow on the floor at the way's arrow point, pointing at it (WayMouth.arrow()): beside the way's pieces, not one of them.
+	if kind != "water" and not bool(anchor.get("off_deck", false)) and parent.get_parent() is Node3D:
+		var arrow_key: String = "arrow|%s|%s|%.2f,%.2f|%.2f" % [kind, direction, size.x, size.y, float(anchor.get(WayMouth.ARROW_Y, 0.0))]
+		if not _meshes.has(arrow_key):
+			var drawn := Mesher.new(false, Vector2.ZERO)
+			WayMouth.arrow(drawn, anchor, WayMouth.arrow_target(anchor, direction))
+			_meshes[arrow_key] = drawn.plain_mesh()
+		var arrow := MeshInstance3D.new()
+		arrow.name = "Arrow"
+		arrow.mesh = _meshes[arrow_key]
+		arrow.transform = parent.transform
+		arrow.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.STONE)
+		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(parent.get_parent() as Node3D).add_child(arrow)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", RoomWays.reach_of(anchor, direction), size)
 		# A model of stone or rock among the cave kit's walls under rock is cut from their rock, as the built steps
@@ -526,8 +540,6 @@ static func shape(m: Mesher, kind: String, direction: String, size: Vector2, mat
 		# A stair model stands on the well's bottom: no dark floor drawn under it, flush with its lowest treads (A3 flicker, 13241).
 		# Its opening and rim, from the record and the room's finish (WayMouth, the one drawer of a way's end).
 		WayMouth.opening(m, kind, material, lining, anchor, str(anchor.get("way_model", "")).is_empty())
-	if kind != "water":
-		WayMouth.arrow(m, anchor, WayMouth.arrow_target(anchor, direction))
 	match kind:
 		"ladder":
 			if up:

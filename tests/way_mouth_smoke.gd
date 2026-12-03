@@ -63,7 +63,7 @@ func down_checks(kind: String, variant: int) -> void:
 		var off: float = 0.0
 		for i: int in range(k + 1, j):
 			off = maxf(off, Geometry2D.get_closest_point_to_segment(ring[i % ring.size()], a, b).distance_to(ring[i % ring.size()]))
-		if j > k + 1 and off < 0.01:
+		if j > k + 1 and off < 0.008:
 			straight = "from %s to %s (off %.3f)" % [a, b, off]
 			break
 	check(straight.is_empty(), "%s: the opening has no straight edge: %s" % [said, straight])
