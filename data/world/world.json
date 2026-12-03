@@ -14,10 +14,10 @@
 		"sha": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
-			"layout_inputs": "1637a65ad72f",
-			"placements": "1cce9fd1aca8",
+			"layout_inputs": "bca3557dcd46",
+			"placements": "5c493ddc8543",
 			"rule_inputs": "801015515e5a",
-			"bake": "1637a65ad72f"
+			"bake": "bca3557dcd46"
 		}
 	},
 	"spaces_from": "found",
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "95d9eacb0409333c411cd7d943d578e654c697d301ed92622c0acda186909704",
-		"bytes": 52447793
+		"sha256": "14be414b714536cb2fe9e9e83982639288c0129e3a148065c31f490570f1ee5f",
+		"bytes": 52448300
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -2808,22 +2808,6 @@
 				]
 			},
 			{
-				"space": "space:dusty-old-cabin",
-				"room": "118427",
-				"side": "west",
-				"icon": "hut",
-				"x": 354.5,
-				"y": -120.0,
-				"cx": 355.0,
-				"cy": -120.0,
-				"cells": [
-					[
-						354,
-						-120
-					]
-				]
-			},
-			{
 				"space": "space:earthen-barrow",
 				"room": "120832",
 				"side": "west",
@@ -3518,28 +3502,11 @@
 				"room": "13420",
 				"side": "north",
 				"icon": "cave",
-				"x": 333.5,
+				"x": 333.0,
 				"y": -166.5,
 				"cx": 333.0,
 				"cy": -167.0,
-				"cells": [
-					[
-						333,
-						-166
-					],
-					[
-						334,
-						-166
-					],
-					[
-						333,
-						-165
-					],
-					[
-						334,
-						-165
-					]
-				]
+				"cells": []
 			},
 			{
 				"space": "space:hall-of-heroes-2",
@@ -7139,17 +7106,13 @@
 				"room": "17242",
 				"side": "north",
 				"icon": "village",
-				"x": 186.5,
+				"x": 186.0,
 				"y": -63.5,
 				"cx": 186.0,
 				"cy": -64.0,
 				"cells": [
 					[
 						186,
-						-63
-					],
-					[
-						187,
 						-63
 					]
 				]
@@ -7432,9 +7395,9 @@
 			}
 		],
 		"held": {
-			"doors": 509,
+			"doors": 508,
 			"held": 457,
-			"points_moved": 7562,
+			"points_moved": 7522,
 			"most": 43.89
 		}
 	},
@@ -7454,7 +7417,7 @@
 			"width": 1322,
 			"height": 622,
 			"format": "1 bit a cell, least significant bit first, rows north to south, deflated",
-			"owned_cells": 21017
+			"owned_cells": 21014
 		},
 		"cuts": {
 			"file": "cuts.bin",
@@ -7489,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.3,
+			"seconds": 9.8,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7507,8 +7470,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "91cd89196d8fce43a7ee800315599a468ec3526ac1796351b63c0b99ec5e0fea",
-				"bytes": 2740440
+				"sha256": "3a2262a6c58727c1ed1eece8615274c00fe820c89f541e4922075ccb75c49d3f",
+				"bytes": 2740431
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7516,14 +7479,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "e5ca947b72ab04e46d3faaf1b42c5144d30252729e49664cfc60eb52fa26e08b",
-				"bytes": 4270213
+				"sha256": "f715e73d281208ac89766021feaa53d049745fc1331030346801a5e6858cb211",
+				"bytes": 4270161
 			},
 			"stats": {
 				"plate_affinity": 0.223,
-				"plate_edges": 356761,
+				"plate_edges": 356760,
 				"path_affinity": 0.679,
-				"path_edges": 420676
+				"path_edges": 420692
 			}
 		},
 		"water": {
@@ -7537,35 +7500,35 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"context": 1.0,
-			"plates": 1.6,
+			"context": 1.3,
+			"plates": 2.9,
 			"features": 0.0,
-			"corridors": 1.1,
-			"cuts: side cuts": 0.8,
+			"corridors": 1.9,
+			"cuts: side cuts": 1.3,
 			"cuts: cut_cover": 0.2,
-			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.3,
-			"cuts": 2.4,
+			"cuts: cut_joins": 0.2,
+			"cuts: lip_cuts": 2.0,
+			"cuts": 3.7,
 			"tile_index": 0.1,
 			"keep_tiles": 0.0,
-			"solve": 20.3,
-			"borders": 9.2,
-			"rivers": 2.7,
-			"water": 12.0,
-			"crags, unblade": 9.4,
-			"blades": 10.2,
+			"solve": 26.4,
+			"borders": 13.9,
+			"rivers": 3.8,
+			"water": 16.2,
+			"crags, unblade": 11.1,
+			"blades": 11.9,
 			"notch": 0.0,
 			"outputs": 0.6,
 			"paint": 0.6,
-			"total": 66.4,
+			"total": 89.4,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 235.2,
+			"tile_seconds_sum": 301.1,
 			"cg_iterations_mean": 511.9,
 			"cg_residual_max": 3.774026796839761e-06
 		},
-		"plates": 21050,
-		"corridor_count": 32095,
+		"plates": 21051,
+		"corridor_count": 32096,
 		"steep_walks": 584,
 		"cuts_made": {
 			"side": 2111,
@@ -7576,7 +7539,7 @@
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 35238,
-			"points": 146417,
+			"points": 146415,
 			"falls": 131,
 			"codec": "deflate",
 			"readers": [
@@ -14757,7 +14720,7 @@
 		"spaces": 976,
 		"sized_rooms": 210,
 		"flat_clusters": 181,
-		"footprints_laid_level": 259,
+		"footprints_laid_level": 257,
 		"footprints_seated_on_the_land": {
 			"what": "footprints whose level (the rooms round, or the anchor) stood more than SEAT_LIMIT off the land the rooms shape without them: seated on that land; the level's offset from it, each",
 			"limit": 4.6,
@@ -14809,11 +14772,11 @@
 				]
 			]
 		},
-		"corridor_cells": 105,
+		"corridor_cells": 104,
 		"corridor_water_cells": 11,
-		"vacated_cells_laid": 547,
+		"vacated_cells_laid": 550,
 		"footprint_classes_cleared": {
-			"forest": 297,
+			"forest": 289,
 			"water": 10
 		},
 		"course_joins": [
