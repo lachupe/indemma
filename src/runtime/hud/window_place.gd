@@ -261,6 +261,15 @@ func fill(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
 	HudStyle.window_type(panel)
+	# The wide room under the minimap first, its bodies shortened to it (the user, 2026-12-03: "I think the inventory
+	# may take more horizontal space, much more really"); beside the minimap only where it does not stand there whole.
+	var wide: Rect2 = hud.wide_area()
+	fit_bodies(panel, wide.size.y)
+	if fits(panel.get_combined_minimum_size(), wide):
+		var placed_wide: Rect2 = hud.above_floor(SheetHost.place_in(wide, panel.get_combined_minimum_size()))
+		panel.position = placed_wide.position
+		panel.size = placed_wide.size
+		return
 	fit_bodies(panel, INF)
 	var area: Rect2 = hud.largest_area(panel.get_combined_minimum_size())
 	fit_bodies(panel, area.size.y)

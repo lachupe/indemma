@@ -1082,12 +1082,16 @@ func window_area(wanted: Vector2, over_roster: bool = false) -> Rect2:
 ## window does not stand whole under it.
 func largest_area(wanted: Vector2, over_roster: bool = false) -> Rect2:
 	var beside: Rect2 = window_area(wanted, over_roster)
-	var under: Rect2 = window_area(Vector2(screen.x, wanted.y), over_roster)
+	var under: Rect2 = wide_area(over_roster)
 	var beside_holds: bool = beside.size.x >= wanted.x and beside.size.y >= wanted.y
 	var under_holds: bool = under.size.x >= wanted.x and under.size.y >= wanted.y
 	if under_holds and (not beside_holds or under.size.x > beside.size.x):
 		return under
 	return beside
+
+## The window area's whole width: under the minimap where it shows (clear_of_map()), the full width of the window area.
+func wide_area(over_roster: bool = false) -> Rect2:
+	return window_area(Vector2(screen.x, 0.0), over_roster)
 
 ## `placed` kept above window_floor(): a window taller than any room it has never runs under the loading line, the
 ## action bar or the lower right; it stands higher, over the menu's row up to the screen's top edge, where that keeps
