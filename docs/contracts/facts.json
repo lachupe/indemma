@@ -394,16 +394,17 @@
   },
   {
    "id": "side.hold",
-   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own \"not\" fate, `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
    "stage": "bake: side pieces",
    "owner": "bake/side_checks.py:HOLD_PROOFS",
    "record": "data/world/side_pieces.bin (header held)",
    "readers": [
-    "bake/side_pieces.py",
     "bake/side_frames.py",
+    "bake/side_hand.py",
+    "bake/side_pieces.py",
     "bake/side_small.py",
-    "tools/side_closers_census.py",
-    "src/runtime/rooms/side_pieces.gd"
+    "src/runtime/rooms/side_pieces.gd",
+    "tools/side_closers_census.py"
    ],
    "mirrors": [],
    "forbid": [

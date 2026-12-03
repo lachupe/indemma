@@ -52,6 +52,30 @@ class HoldProofs(unittest.TestCase):
         self.assertEqual(sm.deck_spans([dict(deck, approach="north")], e, g), [])
 
 
+class HandUnlaid(unittest.TestCase):
+    """1618 W / 1619 E (FIX.843): a hand line whose family nothing fits (Fable's call C: its family or nothing) is held `hand_unlaid`, proven by
+    the hand line's own "not" fate (side_hand.fates(), the record the report counts), never by a second list; one the hand's kind stands on
+    proves nothing."""
+
+    def unproven(self, fate):
+        from bake import side_frames as sf
+        key = "1618:west|1619:east"
+        result = {"held": {key: "hand_unlaid"}, "hand_lines": {"mapedit-test": {"1619 east": fate}}}
+        return sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])
+
+    def test_a_hand_line_not_laid_is_held_hand_unlaid(self):
+        from bake import side_hand
+        self.assertIn("hand_unlaid", chk.HOLD_PROOFS)
+        self.assertEqual(chk.HOLD_TICKETS["hand_unlaid"], "FIX.843")
+        self.assertEqual(self.unproven(side_hand.UNLAID), {})
+        self.assertTrue(side_hand.refused({"l": {"1619 east": side_hand.UNLAID}}, "1618:west|1619:east"))
+
+    def test_a_hand_line_taken_is_no_hand_unlaid_hold(self):
+        from bake import side_hand
+        self.assertEqual(self.unproven(side_hand.TAKEN + " crag"), {"1618:west|1619:east": "hand_unlaid"})
+        self.assertFalse(side_hand.refused({"l": {"1619 east": side_hand.TAKEN + " crag"}}, "1618:west|1619:east"))
+
+
 class Holds(unittest.TestCase):
     def test_a_model_holds_only_where_a_body_sees_it(self):
         for kind in chk.TAKEN_OFF:      # the model is taken off with the body inside its building, its way-in room, its storey

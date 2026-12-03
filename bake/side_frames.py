@@ -540,7 +540,8 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         if key in ways or "entrance" in rec or e.get("kind") in WAY_KINDS:
             result["open_ways"][key] = way_left(e, frame_rooms)       # a way that frames nothing: open ground (WAY, side_checks.is_way())
         elif rec.get("reason") in sp.chk.HOLD_PROOFS:
-            continue        # its own reason is its row (held_rows(): fall_air ...), proven by HOLD_PROOFS
+            result["held"].setdefault(key, rec["reason"])      # its own reason is its row (fall_air ..., hand_unlaid), proven by HOLD_PROOFS
+            continue
         elif sp.stretches.covered(here, owned_by, result["pieces"], key, sp.chk.COVER_MOST, corridors):
             result["held"][key] = sp.stretches.HELD        # the other keys' courses on its line close it (COVERED)
         else:
@@ -836,9 +837,12 @@ def unproven_holds(result, framed, edges):
     stated = {k for r in rs for k in (r.get("open_by") or {})}
     stated |= {k for r in rs for recs in (r.get("sides") or {}, r.get("composed") or {}) for k, rec in recs.items() if rec.get("open_by")}
     out = {k: v for r in rs for k, v in (r.get("unproven") or {}).items()}
+    lines = result.get("hand_lines") or {}
     for r in rs:
         for k, why in (r.get("held") or {}).items():
             proof = chk.header_proof(why, by.get(k))
+            if chk.HOLD_PROOFS.get(why) == chk.HAND:
+                proof = side_hand.refused(lines, k)      # the hand line's own "not" fate (side_hand.fates(), the report's record)
             if proof is False and not (chk.HOLD_PROOFS.get(why) == chk.OPEN_BY and k in stated):
                 out.setdefault(k, why)
     return out
@@ -846,8 +850,11 @@ def unproven_holds(result, framed, edges):
 
 def holds_report(result, framed, edges):
     """The report's line of the holds with no proof (unproven_holds()), by reason."""
+    from bake import side_checks as chk
     counts = Counter(unproven_holds(result, framed, edges).values())
-    return "holds unproven (FIX.799 E4, not laid yet): %d%s\n" % (sum(counts.values()), "  " + ", ".join("%s %d" % kv for kv in counts.most_common()) if counts else "")
+    waiting = Counter(v for r in [result] + [f["result"] for f in framed] for v in (r.get("held") or {}).values() if v in chk.HOLD_TICKETS)
+    return "holds unproven (FIX.799 E4, not laid yet): %d%s\n" % (sum(counts.values()), "  " + ", ".join("%s %d" % kv for kv in counts.most_common()) if counts else "") \
+        + "".join("holds waiting on a ticket: %s %d (%s)\n" % (k, n, chk.HOLD_TICKETS[k]) for k, n in sorted(waiting.items()))
 
 
 def report_text(framed, table=None):

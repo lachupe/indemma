@@ -155,6 +155,15 @@ class Assert(unittest.TestCase):
         self.assertEqual(st.owners(rs, by, {e1["key"]: islands, e2["key"]: round_them}), {})
         self.assertTrue(st.owners(rs, by, {e1["key"]: islands, e2["key"]: row(0, 2, 1)}))      # over them: a double
 
+    def test_a_real_double_still_fails_t10(self):
+        """islands() is T10's reading (the coordinator, 2026-12-03): two courses on one stretch, and a course laid across another key's
+        island, are still doubles."""
+        rs = rooms(**{"68": (0, 0, 2, 1), "69": (0, 0, 2, 1)})
+        e1, e2 = lone("68", "north"), lone("69", "north")
+        by = {e["key"]: e for e in (e1, e2)}
+        self.assertTrue(st.owners(rs, by, {e1["key"]: row(0.5, 1.5, 1), e2["key"]: row(0.5, 1.5, 1)}))      # two keys' stones on one stretch
+        self.assertTrue(st.owners(rs, by, {e1["key"]: row(0.9, 1.1, 1), e2["key"]: row(0, 2, 1)}))          # one key across another's island
+
     def test_a_ways_furniture_is_never_a_second_course(self):
         rs = rooms(**{"60": (0, 0, 2, 1), "61": (0, 0, 2, 1)})
         e1, e2 = lone("60", "north"), lone("61", "north")

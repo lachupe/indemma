@@ -223,11 +223,13 @@ TAKEN_OFF = ("building", "storey", "portal")    # side_small.model_rooms() kinds
 #   decider's: a fall, a drop); DRAWER a game-side drawer named by its reason (a miniature's own sides), proven after
 #   the bake by tools/side_closers_census.py on the drawn files (its `held` cause: a DRAWER hold on a side it finds open). A reason not in
 #   HOLD_PROOFS proves nothing.
-SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, DRAWER = "spans", "model", "twin", "covered", "way", "open_by", "drawer"
+SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, DRAWER, HAND = "spans", "model", "twin", "covered", "way", "open_by", "drawer", "hand"
 HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
                "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
                "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY,
-               "bridge": SPANS, "miniature": DRAWER}
+               "bridge": SPANS, "miniature": DRAWER, "hand_unlaid": HAND}
+HOLD_TICKETS = {"hand_unlaid": "FIX.843"}      # a hold that waits on a ticket: a hand line whose family nothing fits (its fate "not", side_hand.refused():
+                                               # Fable's call C, its family or nothing), held until FIX.843 seats its family
 OPEN_HELD = "open"              # a way the bake lays nothing for: open ground, proven by the way (WAY); side_pieces.run() and side_frames hold it
 ROOM_DRAWN = ("sea_cliff",)     # the held reasons the room's own builder draws (a cliff top's side onto the sea: its SeaCliffs face, FIX.597); every
                                 # other hold names a drawer that is not the room's, so the client stands down for it. Written into the header
