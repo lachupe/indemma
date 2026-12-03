@@ -196,6 +196,21 @@ def recorded(path=None):
         return dict(json.load(handle).get("people") or {})
 
 
+@functools.lru_cache(maxsize=None)
+def recorded_ids(path=None):
+    """data/world/people.json's {MMapper id (str): people} for the map it was baked from ({} where none)."""
+    path = path or os.path.join(PROJECT, "data", "world", PEOPLE_FILE)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        return ids_of(json.load(handle))
+
+
+def people_of_id(room_id, recorded=None):
+    """The people of the room of MMapper id `room_id` ("" for none), as the last bake recorded it: the tools' question (O1)."""
+    return (recorded if recorded is not None else recorded_ids()).get(str(room_id), "")
+
+
 def ids_of(document):
     """{MMapper id (str): people} of a people.json document as this bake wrote it ({} for none): the bake's stages ask by room id."""
     return dict((document or {}).get("ids") or {})

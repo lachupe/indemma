@@ -30,7 +30,7 @@ sys.path[:0] = [ROOT, HERE]
 import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
-from bake import town_houses  # noqa: E402
+from bake import folk, town_houses  # noqa: E402
 
 from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 FILL_MOST = 3.1                 # bake/building_fronts.py: the most a footprint's land is filled
@@ -391,11 +391,6 @@ def stacked_on_land(members, rooms, positions):
     return ""
 
 
-def people_of(room, rooms):
-    """The people of a building no site names: its nearest area's (town_houses.CITY_PEOPLE: the Grey Havens, Rivendell ... are elven), "" for none."""
-    return town_houses.CITY_PEOPLE.get(nearest_area(room, rooms), "")
-
-
 def nearest_area(room, rooms):
     """The room's area, else that of the nearest room by exits that has one ("" for none): many of the map's indoor rooms carry no area of their own."""
     seen, ring = {room}, [room]
@@ -486,8 +481,8 @@ def run(world, shire=False):
             continue
         members = r["rooms"] if shire or r["drawn"].startswith("door only") else cellars(r["rooms"], rooms, space_rooms)
         site = (sites[r["space"]][0] if r.get("space") in sites else next((by_way[m] for m in members if m in by_way), None)) or {}
-        culture, state = str(site.get("culture") or "").lower(), str(site.get("state") or "").lower()
-        culture = culture or people_of(members[0], rooms)
+        state = str(site.get("state") or "").lower()
+        culture = folk.people_of_id(members[0])      # the building's people: the one owner's (bake/folk.py, O1), never a site's word here
         row = {"rooms": members, "name": r["name"], "kind": r["kind"], "where": r["where"], "wave": "shire" if shire else wave_of(r, hand["spaces"]), "culture": culture, "state": state,
                "pad_move": r["worst"].get("pad_move"), "drawn": r["drawn"], "town": bool(r["town"])}
         out.append(row)
@@ -717,7 +712,7 @@ def retyped(rows):
         if row.get("status") != "in place" or not row.get("model") or first in chosen or not all(m in rooms for m in row["rooms"]):
             continue
         names = [rooms[m]["name"] for m in row["rooms"]]
-        culture = row.get("culture") or people_of(first, rooms)
+        culture = folk.people_of_id(first)
         hobbit = culture == "hobbit" or bool(HOBBIT.search(" ".join(names).lower())) or nearest_area(first, rooms) == SHIRE_AREA
         model = in_place_model({"names": names, "kind": row["kind"], "rooms": row["rooms"]}, culture, row.get("state", ""), hobbit)
         if model:
