@@ -659,10 +659,14 @@ func item_picture(item_name: String) -> TextureRect:
 
 ## A row the purse cannot pay: only its price is dimmed, the coins with it, so that the list does not look disabled (FIX.456).
 static func dim(item: TreeItem) -> void:
-	var dimmed := Color(HudStyle.ink(null, &"text_dim"), 0.6)
+	var dimmed := dimmed_ink()
 	for i: int in range(4, STOCK_COLUMNS):
 		item.set_custom_color(i, dimmed)
 		item.set_icon_modulate(i, dimmed)
+
+## The colour of a price the purse cannot pay: the palette's text_dim, faded further.
+static func dimmed_ink() -> Color:
+	return Color(HudStyle.ink(null, &"text_dim"), 0.6)
 
 static func condition_words(row: Dictionary) -> String:
 	var parts: PackedStringArray = []

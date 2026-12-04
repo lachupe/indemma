@@ -277,9 +277,9 @@ func bare_explorer() -> void:
 		and first.get_text(3) == "flawless, new" and feature.shop.price_of(first) == "≤ 4g 17s" and first.get_text(4) == "≤",
 		"a row keeps number, name, count, condition and price; the ceiling's mark stands apart from the coins")
 	check((top[2] as TreeItem).get_text(1) == "· · ·", "the group rule stands between the groups")
-	check(feature.shop.stock_item(513).get_custom_color(5) == HudStyle.ink(null, &"text_dim") and feature.shop.stock_item(513).get_custom_color(1) != HudStyle.ink(null, &"text_dim"),
+	check(feature.shop.stock_item(513).get_custom_color(5) == TradeWindows.ShopWindowScript.dimmed_ink() and feature.shop.stock_item(513).get_custom_color(1) != TradeWindows.ShopWindowScript.dimmed_ink(),
 		"a row the purse cannot cover has its price dimmed, not its name (FIX.456)")
-	check(first.get_custom_color(5) != HudStyle.ink(null, &"text_dim"), "one it covers is not")
+	check(first.get_custom_color(5) != TradeWindows.ShopWindowScript.dimmed_ink(), "one it covers is not")
 	check(feature.shop.purse_words().begins_with("Purse 5g 3s 40c"), "the purse comes from the character sheet: %s" % feature.shop.purse_words())
 	feature.shop.narrow.text = "great"
 	feature.shop.rebuild_stock()
