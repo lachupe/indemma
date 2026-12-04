@@ -181,6 +181,7 @@ func _process(_delta: float) -> void:
 		if visible and pieces != null:
 			follow_frame(pieces.frames.find(str(window.active_frame)), window.storeys_drawn())
 			follow_origin(window.origin)
+			FrameBudget.begin(&"side_draw.shell")
 			pieces.use_shells(CaveShellFile.of(window.catalogue))
 			var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
 			_shell.follow(pieces.shells(), str(window.active_frame), window.storeys_drawn(), window.origin, here, window)
@@ -188,17 +189,22 @@ func _process(_delta: float) -> void:
 			_shell.follow_cells(window.catalogue)
 			if window.catalogue.rooms.has(window.current):
 				_shell.clear_to(window.to_global(here) + Vector3.UP)
+			FrameBudget.end(&"side_draw.shell")
+			FrameBudget.begin(&"side_draw.follow")
 			follow_discovery()
 			follow_body(window.current)
 			follow_inside(window.current)
+			FrameBudget.end(&"side_draw.follow")
 			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
+			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
 			if fade != null and is_instance_valid(fade.last_camera):
 				if SideKitDraw.fade(built, fade.last_camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms):
 					fade.kit_walls_changed()   # a room's kit wall faded or came back: its lid is looked at again
 			if window.catalogue.rooms.has(window.current):
 				SideKitDraw.fade_over(built, window.to_global(here))   # a gate tower the body stands in (FIX.540)
-	FrameBudget.end()
+			FrameBudget.end(&"side_draw.fade")
+	FrameBudget.end(&"side_draw")
 
 ## The frame drawn and its storeys: the tiles of that frame and of those storeys show, every other tile built stays hidden. The world is
 ## frame 0: its land's storey 0 and a storey off it (a cellar, a cave under the land, an attic: FEAT.67 S4 B2) while the window draws them
@@ -610,8 +616,11 @@ static func variant_of(mesh_name: String, edge: int, x: float, y: float, closes:
 	return mesh_name + VARIANT + str(at) if NatureKit.has(str(models[at])) else mesh_name
 
 func build_tile(tile: Vector4i) -> void:
+	FrameBudget.begin(&"side_draw.poses")
 	_shown[tile] = shown_records(tile)
 	var made: Array[Dictionary] = poses_of(tile)
+	FrameBudget.end(&"side_draw.poses")
+	FrameBudget.begin(&"side_draw.layers")
 	var node := Node3D.new()
 	node.name = "Tile_%d_%d_%d_%d" % [tile.x, tile.y, tile.z, tile.w]
 	node.position = tile_position(tile)
@@ -667,13 +676,20 @@ func build_tile(tile: Vector4i) -> void:
 			part_node(node, part).add_child(layer)
 			layers += 1
 		instances += list.size()
+	FrameBudget.end(&"side_draw.layers")
+	FrameBudget.begin(&"side_draw.banks")
 	var banked: int = build_banks(tile, node)
+	FrameBudget.end(&"side_draw.banks")
 	node.set_meta(&"bank_pieces", banked)
 	instances += banked
+	FrameBudget.begin(&"side_draw.kits")
 	var kits: Vector2i = _kits.build(pieces, Vector2i(tile.z, tile.w), span_of(tile), node, shows, tile.x)
+	FrameBudget.end(&"side_draw.kits")
 	instances += kits.x
 	layers += kits.y
+	FrameBudget.begin(&"side_draw.add")
 	add_child(node)
+	FrameBudget.end(&"side_draw.add")
 	built[tile] = node
 
 ## The earth bank of tile `tile`, one mesh under `node` ("Side_bank"): the mound pieces the tile holds and those of its eight neighbours reaching
