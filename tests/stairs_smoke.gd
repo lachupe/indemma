@@ -735,10 +735,13 @@ func figure_checks(map_path: String) -> void:
 		var start: Vector3 = actor.position
 		var mouth: Vector3 = app.walker.stair_point(above, "down")
 		check(actor.target_position.distance_to(app.walker.player_spot(above, "down")) < 0.01, "%s: the figure makes for its spot off the way" % kind)
-		# The next frame: a way's climb lasts about as long as its length at the walking pace (RoomWays.way_seconds(), review
-		# 2026-10-18 E11), a tenth of a second for the 1.9 a climber comes up out of a hole.
-		await process_frame
+		# What the figure plays as it sets off, read in the frame the walk starts (confirm_room() sends it and starts the
+		# climb at once): a way's climb lasts about as long as its length at the walking pace (RoomWays.way_seconds(),
+		# review 2026-10-18 E11), a tenth of a second for the 1.9 a climber comes up out of a hole, and a frame of this
+		# headless run on the full map lasts about as long. Godot steps a timer made during a frame by that whole frame,
+		# so read a frame later the climb was already over when that frame ran long (FIX.888, 1 run in 3 on 2026-12-04).
 		var playing: String = str(actor.animator.current_animation) if actor.animator != null else ""
+		await process_frame
 		# At the size the room is drawn: in a miniature walked in place the way is as much smaller.
 		var size: float = app.window.drawn_scale(above)
 		if kind == "ladder":
