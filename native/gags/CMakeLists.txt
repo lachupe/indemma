@@ -23,3 +23,7 @@ set_target_properties(gag_index PROPERTIES
     OUTPUT_NAME "gag_index"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin"
 )
+if(APPLE)
+    # Mach-O: the entry symbol alone is exported (FEAT.426), so no godot-cpp symbol meets Godot's own.
+    target_link_options(gag_index PRIVATE "LINKER:-exported_symbol,_gag_index_init")
+endif()

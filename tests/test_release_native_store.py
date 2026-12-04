@@ -1,10 +1,12 @@
 """The store of release native libraries (tools/release/native_store.py, FEAT.425): a key changes with each input that
 decides the bytes and refuses uncommitted sources; a packed folder comes back whole, its tarball byte-identical; a
-tarball whose bytes or key do not match is refused; the checks refuse a DLL with a COFF build time (FIX.802).
+tarball whose bytes or key do not match is refused; the checks refuse a DLL with a COFF build time (FIX.802). macOS
+(FEAT.426): the builder folder's key and tarball (links kept, nothing outside the folder), and the Mach-O checks read in
+Python (both halves, system libraries only, the entry symbol alone exported, signed, no build folder in the bytes).
 
     python3 -m unittest tests.test_release_native_store
 """
-# guards: tools/release/native_store.py tools/release/native.sh
+# guards: tools/release/native_store.py tools/release/native.sh tools/release/macos/builder.sh
 import os
 import subprocess
 import sys
@@ -139,8 +141,146 @@ class PackAndCheck(unittest.TestCase):
             self.assertEqual(ns.main(["check", "--platform=windows", "--libs-dir", self.tmp.name, self.dir]), 0)
         checked.assert_called_once_with("windows", self.dir)
 
+    def test_scratch_is_made_when_missing(self):
+        missing = os.path.join(self.tmp.name, "not", "yet")
+        with mock.patch.dict(os.environ, {"SCRATCH": missing}):
+            self.assertTrue(os.path.isdir(ns.scratch_dir()))
+
     def test_asset_name_names_platform_and_key(self):
         self.assertEqual(ns.asset_name("linux", "ab" * 32), "native-linux-abababababababab.tar.gz")
+
+
+def uleb2(value):
+    """A ULEB128 always two bytes long (a continuation byte is allowed by the format), so offsets are known up front."""
+    return bytes([0x80 | (value & 0x7F), value >> 7])
+
+
+def export_trie(names):
+    """A root with one terminal child per name (the shape dyld's parser reads)."""
+    edges = [n.encode() + b"\0" for n in names]
+    root_size = 1 + 1 + sum(len(e) + 2 for e in edges)
+    child = bytes([2, 0, 0, 0])  # terminal size 2 (flags 0, address 0), then no children
+    root = bytes([0, len(names)]) + b"".join(e + uleb2(root_size + i * len(child)) for i, e in enumerate(edges))
+    return root + child * len(names)
+
+
+def macho_slice(cpu, dylibs=("/usr/lib/libc++.1.dylib", "/usr/lib/libSystem.B.dylib"), exports=("_band_body_init",),
+                signed=True, rpaths=(), tail=b""):
+    """A thin 64-bit Mach-O dylib: load commands for the dylibs, rpaths, an exports trie and a code signature."""
+    commands = []
+    for path in dylibs:
+        name = path.encode() + b"\0"
+        name += b"\0" * (-len(name) % 8)
+        commands.append((ns.LC_LOAD_DYLIB, (24).to_bytes(4, "little") + bytes(12) + name))
+    for path in rpaths:
+        name = path.encode() + b"\0"
+        name += b"\0" * (-len(name) % 8)
+        commands.append((ns.LC_RPATH, (12).to_bytes(4, "little") + name))
+    header_size = 32
+    trie = export_trie(exports)
+    sizes = sum(8 + len(body) for _, body in commands) + 16 + (16 if signed else 0)
+    trie_at = header_size + sizes
+    commands.append((ns.LC_DYLD_EXPORTS_TRIE, trie_at.to_bytes(4, "little") + len(trie).to_bytes(4, "little")))
+    if signed:
+        commands.append((ns.LC_CODE_SIGNATURE, (trie_at + len(trie)).to_bytes(4, "little") + (16).to_bytes(4, "little")))
+    body = b"".join(cmd.to_bytes(4, "little") + (8 + len(b)).to_bytes(4, "little") + b for cmd, b in commands)
+    header = (0xFEEDFACF).to_bytes(4, "little") + cpu.to_bytes(4, "little") + bytes(4) + (6).to_bytes(4, "little") \
+        + len(commands).to_bytes(4, "little") + len(body).to_bytes(4, "little") + bytes(8)
+    return header + body + trie + bytes(16 if signed else 0) + tail
+
+
+def fat(*slices):
+    data = bytearray((0xCAFEBABE).to_bytes(4, "big") + len(slices).to_bytes(4, "big"))
+    offset = 4096
+    table, blobs = b"", b""
+    for cpu, blob in slices:
+        table += cpu.to_bytes(4, "big") + bytes(4) + offset.to_bytes(4, "big") + len(blob).to_bytes(4, "big") \
+            + (12).to_bytes(4, "big")
+        blobs += blob + bytes(-len(blob) % 4096)
+        offset += len(blob) + (-len(blob) % 4096)
+    data += table
+    data += bytes(4096 - len(data))
+    return bytes(data) + blobs
+
+
+ARM64, X86_64 = 0x0100000C, 0x01000007
+
+
+class MacOS(unittest.TestCase):
+    def test_a_good_universal_library_passes(self):
+        data = fat((ARM64, macho_slice(ARM64)), (X86_64, macho_slice(X86_64)))
+        self.assertEqual(ns.check_macos("libband_body.dylib", "band_body_init", data), [])
+        self.assertEqual(sorted(ns.macho_slices(data)), ["arm64", "x86_64"])
+
+    def test_each_fault_is_named(self):
+        cases = {
+            "architectures": fat((ARM64, macho_slice(ARM64))),
+            "loads": fat((ARM64, macho_slice(ARM64, dylibs=("/opt/homebrew/lib/QtCore.framework/QtCore",))),
+                         (X86_64, macho_slice(X86_64))),
+            "exports 2 names": fat((ARM64, macho_slice(ARM64, exports=("_band_body_init", "__ZN7QString4dataEv"))),
+                                   (X86_64, macho_slice(X86_64))),
+            "not signed": fat((ARM64, macho_slice(ARM64)), (X86_64, macho_slice(X86_64, signed=False))),
+            "rpath": fat((ARM64, macho_slice(ARM64, rpaths=("@loader_path",))), (X86_64, macho_slice(X86_64))),
+            "build folder": fat((ARM64, macho_slice(ARM64, tail=b"/" + b"Users/runner/work/x.cpp")),
+                                (X86_64, macho_slice(X86_64))),
+        }
+        for fault, data in cases.items():
+            problems = ns.check_macos("libband_body.dylib", "band_body_init", data)
+            self.assertTrue(any(fault in p for p in problems), (fault, problems))
+        self.assertTrue(ns.check_macos("x.dylib", "e", b"\x7fELF" + bytes(60)))
+
+    def test_builder_key(self):
+        """The macOS key needs no docker and no Mac (the test machine fetches on Linux); builder.sh's bytes change it."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root, libs = os.path.join(tmp.name, "game"), os.path.join(tmp.name, "libs")
+        os.makedirs(root)
+        os.makedirs(libs)
+        make_repo(root, {"native/band_body/a.cpp": "int a;", ns.MACOS_BUILDER: "echo 1"})
+        make_repo(libs, {"mumecore/src/core/MumeCore.h": "//"})
+        with mock.patch.object(ns, "ROOT", root):
+            parts = ns.key_parts("macos", libs, root)
+            self.assertTrue(parts["builder"].startswith("qt-macos:"))
+            with open(os.path.join(root, ns.MACOS_BUILDER), "w") as f:
+                f.write("echo 2")
+            self.assertNotEqual(parts["builder"], ns.builder_digest("macos"))
+        self.assertEqual(ns.qt_asset_name("cd" * 32), "qt-macos-cdcdcdcdcdcdcdcd.tar.gz")
+
+    def test_builder_tree_round_trip(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        tree = os.path.join(tmp.name, "builder")
+        os.makedirs(os.path.join(tree, "qt", "lib"))
+        with open(os.path.join(tree, "qt", "lib", "libQt6Core.a"), "wb") as f:
+            f.write(b"archive")
+        with open(os.path.join(tree, "qt", "moc"), "w") as f:
+            f.write("#!")
+        os.chmod(os.path.join(tree, "qt", "moc"), 0o755)
+        os.symlink("lib/libQt6Core.a", os.path.join(tree, "qt", "core.a"))
+        parts = {"kind": "qt-macos", "qt": "q", "xcode": "x", "min": "m", "builder": "b"}
+        a, b = (os.path.join(tmp.name, n) for n in ("a.tar.gz", "b.tar.gz"))
+        ns.pack_tree(tree, a, parts)
+        ns.pack_tree(tree, b, parts)
+        self.assertEqual(ns.sha256_file(a), ns.sha256_file(b))
+        out = os.path.join(tmp.name, "fetched")
+        ns.unpack_tree(a, out, ns.key_of(parts))
+        self.assertEqual(os.readlink(os.path.join(out, "qt", "core.a")), "lib/libQt6Core.a")
+        self.assertTrue(os.access(os.path.join(out, "qt", "moc"), os.X_OK))
+        self.assertEqual(ns.builder_key_in(out), ns.key_of(parts))
+        with self.assertRaises(ValueError):
+            ns.unpack_tree(a, os.path.join(tmp.name, "other"), "0" * 64)
+
+    def test_builder_link_out_of_the_folder_is_refused(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        tree = os.path.join(tmp.name, "builder")
+        os.makedirs(tree)
+        os.symlink("../../etc/passwd", os.path.join(tree, "bad"))
+        tarball = os.path.join(tmp.name, "a.tar.gz")
+        parts = {"kind": "qt-macos"}
+        ns.pack_tree(tree, tarball, parts)
+        with self.assertRaises(ValueError):
+            ns.unpack_tree(tarball, os.path.join(tmp.name, "out"), ns.key_of(parts))
 
 
 if __name__ == "__main__":
