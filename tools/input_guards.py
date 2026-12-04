@@ -20,9 +20,10 @@ import os
 import sys
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import paths  # noqa: E402  (the repo root and the store's map)
+
+ROOT = paths.ROOT
 
 
 def _found(root):
@@ -86,7 +87,6 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--map", default="")
     args = parser.parse_args(argv)
-    from bake import paths
     map_path = args.map or paths.map_path()
     if not os.path.isfile(map_path):
         print("input guards: no map at %s" % map_path)
