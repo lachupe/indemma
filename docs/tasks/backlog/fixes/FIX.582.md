@@ -45,3 +45,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause and fix (UI Fixes, 2026-12-04, lane 6)
+
+Seen again in the laptop's development picture (storage/wide-1203/lane6/laptop/crowns582-low.png: a block of crowns in the sky at the top
+right, from 3185). The cause: MapFiller.pieces_of() lifted every band tree by its seed room's storey (entry[2] * LEVEL_HEIGHT) on top of
+the world's ground, which is already the land's height; and ForestBand.settle() opened a cell on the seed's storey only. The tree-top
+rooms east of the Old Forest (118067, 118068, 118069, 118070 High in a Tree / Tree Top, 118101 Top of an Enormous Yew; storeys 1 and 2,
+FOREST, so seeds of the band) grew a band a storey or two up over the forest rooms of the ground.
+Fix (fix/filler-seat-582): the band's trees stand on the land whatever their seed's storey; a cell takes a seed's band only where it is
+open on the seed's storey and on the land's (ForestBand.open_for()). tests/forest_filler_smoke.gd: a tree-top seed on storey 1 beside a
+ground room; every piece the window draws on the land; no band cell on the ground room; the rule checks read open_for().
+Pictures for shots: 3185 low and north-west (the view of the study), and the tree-top rooms 118068, 118101.
