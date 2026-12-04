@@ -192,9 +192,12 @@ out = sys.argv[1]
 manifest = json.load(open(os.path.join(out, "packs/manifest.json")))
 engine = [f for p in manifest["packs"] if packer.is_engine(p["name"]) for f in p.get("files", [])]
 loose = packer.loose_files(out, engine, ("play.sh", "MAP-MODEL.md", "export.log", "launcher.pck",
-                                        "launcher.cfg", "launcher.sh", "export-launcher.log"))
+                                        "launcher.cfg", "launcher.sh", "export-launcher.log", "chunks"))
 loose += ["packs/" + f for f in os.listdir(os.path.join(out, "packs"))
           if f not in ("manifest.json", "manifest.json.sig") and not f.endswith(".pck")]
+# chunks/ (compress.py) holds the manifest's chunks and nothing else.
+named = {c["file"] for p in manifest["packs"] for item in (p.get("parts") or [p]) for c in item.get("chunks", [])}
+loose += ["chunks/" + f for f in os.listdir(os.path.join(out, "chunks")) if f not in named]
 if loose:
     sys.exit("build.sh: loose files in the release: " + ", ".join(loose))
 CHECK
