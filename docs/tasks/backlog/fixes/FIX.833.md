@@ -6,6 +6,8 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/exit-census-833c"
 ---
 
 # FIX.833 — Every exit of the map is one way record naming its far room (649 exits with none of their own)
@@ -92,3 +94,18 @@ leading in: _leaders(), one index a stamp); _pairs() and _faces() ask it alike. 
 deleted; a face decided twice is a clash line T10 stops the edge bake on. Test: faces asked forward and backward give the same records
 (edge_kinds_smoke). Real-map edge bake: 75,378 records, identical to the branch's before, T10 0. Hole 2 (the drawn check: no closing
 piece across a way's window, read on side_pieces.bin's header `entrances` and the pieces) is next, with the after-bake tests.
+
+Slice hole 2 (2026-12-04, fix/exit-census-833c): the drawn check is ONE rule, tools/place_walls_census.py across_ways() (a closing piece,
+not a way's own furniture, inside a way's window on its walk), asked by exit_windows() over every side of the map with a flagged exit
+(on side_pieces.bin: the header's `entrances`, `over_wall`, `held` and the pieces) and by the miniatures' census (closed_across_way, the
+same function: its own copy deleted). T3 stays the side stage's placing rule (the corridors of the ways it frames, which also drop pieces
+while laying); the drawn check reads the file. A way under another room's wall (`over_wall`, call A) is reported, never a failure.
+facts.json exit.record's drawn_check names it. tests/test_exit_windows.py: made rooms (a piece across fails, beside or not closing
+passes, an unflagged side is not asked, an over_wall way is reported) and the shipped bake. The `unknown`-direction exits: the edge
+table's `unplaced` [{room, dir, to}] and the bake report's line "counts.unplaced: N ..." (EdgeTable.unplaced(); `counts` stays the tally
+by kind, which test_edge_kinds and tools/edges_merge.py sum); edge_kinds_smoke holds it on a made exit. Needs the edge bake for the file.
+Measured on main's shipped world (4a9c203e7): 80,900 sides with a flagged exit; 530 carry a closing piece across the window, 4 are
+over_wall (reported), 526 fail: 73 the side's own record closes its own exit (70 unmapped voids: the side stage still closes a void face
+with an exit; 3 drawn), 453 another key's piece across it (twin 149, neighbour 146, unlabelled 81, knob 35, others 42; 345 on the land,
+108 in frames). The shipped test is red on them: real findings of the layout and the side stage, not of this branch; list in
+<storage>/wide-1203/fix833c-STATE.md. Open: the side stage's closing rule for a flagged void (unmapped) face, and the 453 layout overlaps.

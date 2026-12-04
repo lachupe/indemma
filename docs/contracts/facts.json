@@ -362,7 +362,7 @@
    "guards": [
     "tests/edge_kinds_smoke.gd"
    ],
-   "drawn_check": "src/shared/rooms/edge_table.gd exit_problems() (T10): every exit flagged on exactly one record naming its room, none on a closed record, a void only unmapped; the edge bake stops on it",
+   "drawn_check": "tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2): on side_pieces.bin and the edge table, no piece that closes its side stands across the window of a face with a flagged exit (one rule, across_ways(), the miniatures' closed_across_way too); a way under another room's wall (the header's over_wall, call A) is reported. The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
    "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
    "state": "open"
   },
