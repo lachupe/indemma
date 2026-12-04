@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 82, gate 6, package 0, baking 0, shots 30, live 0, user 16 (134 in flight).
+Counts: fixing 82, gate 18, package 0, baking 0, shots 30, live 0, user 16 (146 in flight).
 
 ## fixing (82) — a worker is on it
 
@@ -91,14 +91,26 @@ Counts: fixing 82, gate 6, package 0, baking 0, shots 30, live 0, user 16 (134 i
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (6) — branch pushed, waiting for or in the quick gate
+## gate (18) — branch pushed, waiting for or in the quick gate
 
+- [FIX.823](../../docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreG… (open, P0) — fix/native-guards-823 — no note
+- [FIX.741](../../docs/tasks/backlog/fixes/FIX.741.md) log_off_smoke red on main: the innkeeper ask waits for FIX.714 gate t… (open, P1) — fix/lane1-small — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/shell-lining-high — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
+- [FIX.802](../../docs/tasks/backlog/fixes/FIX.802.md) Release builds are not reproducible: rebuilt DLLs and unchanged packs… (open, P1) — fix/repro-builds-802 — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
+- [FIX.384](../../docs/tasks/backlog/fixes/FIX.384.md) Tests: check worktree prerequisites once at the start of a run (nativ… (open, P2) — fix/test-infra-wide — no note
+- [FIX.385](../../docs/tasks/backlog/fixes/FIX.385.md) Tests: one compile pass first, and stop the run when it fails (open, P2) — fix/test-infra-wide — no note
+- [FIX.464](../../docs/tasks/backlog/fixes/FIX.464.md) mgoto view-only travel keeps the current room's panel and draws its p… (open, P2) — fix/lane1-small — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
+- [FIX.529](../../docs/tasks/backlog/fixes/FIX.529.md) palette_fade shader needs tangents; code-built meshes have none (rend… (open, P2) — fix/lane1-small — no note
+- [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [FIX.815](../../docs/tasks/backlog/fixes/FIX.815.md) collector_perf_smoke red on main: Collector.new() without a classifie… (open, P2) — fix/lane1-small — no note
+- [FIX.855](../../docs/tasks/backlog/fixes/FIX.855.md) found_equivalence_smoke crashes now and then (signal 11 in map_catalo… (open, P2) — fix/test-infra-wide — no note
+- [FIX.867](../../docs/tasks/backlog/fixes/FIX.867.md) Moves spammed on a mount: the figure reaches the last room in ~300 ms… (open, P2) — fix/run-in-place — no note
+- [FIX.868](../../docs/tasks/backlog/fixes/FIX.868.md) After ZBLAM the player's figure stays behind on the ground while the… (open, P2) — fix/remount-868 — no note
 
 ## package (0) — gated, waiting for the next landing package
 
