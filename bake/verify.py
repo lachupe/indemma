@@ -251,6 +251,7 @@ def _verify_fine(folder, ledges_file):
            "statements", len(faults))
     for line in refused_statements(folder):
         expect.note("statements_refused", line)
+    verify_guarantees(folder, expect)
     verify_gem_thresholds(folder, expect)
     verify_house_faults(folder, expect)
     verify_gem_rims(folder, expect)
@@ -452,6 +453,39 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
             for ok, text in horns_.shape_checks(row, fine, world["box"], FINE, floors, places, limits()["climb_max"], land_.saddles):
                 (held if ok else faults).append(text)
     return faults, held
+
+
+def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
+    """room.floor's read-back (docs/contracts/facts.json, Fable's review 2026-12-03): every bound the heights' story gave (heights.json
+    story.guarantees, bake/story.py story_enforce(): [kind, upper, lower, need]) read back from the floors the bake wrote last. A bound is
+    held where upper stands at least `need` over lower (a `kept_step`: within `need` of each other), `tolerance` short at most. One check
+    for every pass that gives a floor a guarantee, so that a later pass undoing an earlier one is a line here, not a smoke two packages
+    later (FIX.533, FIX.607, FIX.618, FIX.366 are kinds of this list). Returns {kind: (held, [broken lines])}; {} for a bake whose story
+    recorded none."""
+    with open(os.path.join(folder, "heights.json")) as handle:
+        doc = json.load(handle)
+    floors = {k: float(v["floor"]) for k, v in doc.get("rooms", {}).items() if "floor" in v}
+    floors.update({k: float(v["floor"]) for k, v in doc.get("fixed", {}).items() if "floor" in v})
+    out = {}
+    for kind, upper, lower, need in (doc.get("story") or {}).get("guarantees") or ():
+        if upper not in floors or lower not in floors:
+            continue
+        got = floors[upper] - floors[lower]
+        ok = abs(got) <= float(need) + tolerance if kind == "kept_step" else got >= float(need) - tolerance
+        held, broken = out.setdefault(kind, [0, []])
+        if ok:
+            out[kind][0] += 1
+        else:
+            broken.append("%s %s-%s %.2f, %s %.2f" % (kind, upper, lower, got, "within" if kind == "kept_step" else "wants", float(need)))
+    return {kind: (held, broken) for kind, (held, broken) in sorted(out.items())}
+
+
+def verify_guarantees(folder, expect):
+    """The bounds of guarantee_faults() as notes, kind by kind (a list, not a red: the hand's statements are the red,
+    statement_faults()); its counts go into the verify report."""
+    for kind, (held, broken) in guarantee_faults(folder).items():
+        expect.note("guarantees", "%s: %d held, %d broken by a later pass %s" % (kind, held, len(broken), broken[:4]), kind=kind,
+                    held=held, broken=len(broken))
 
 
 def verify_planes_tiles(folder, expect):

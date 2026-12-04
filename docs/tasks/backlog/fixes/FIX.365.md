@@ -46,6 +46,14 @@ Validation: the changed test modules under seeds 0, 1 and 7: the same results; q
 Next action: after the combined build that carries this is accepted, a bake without the entry pins (world_bake.py, surface_bake.py,
 planes_faces_stage.py, baseline.sh, stale.RUN_KNOBS), checked with tools/planes_seed_identity.py; then remove them.
 Blockers / unverified: 52 of 64 tiles not sampled; the stages before the planes (read to write) not sampled (they keep their pins).
+Updated: <date and timezone>
+Commit: <SHA, or dirty paths>
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: <brief>
+Validation: <verdict, tested SHA/input, log path, omissions>
+Next action: <one action, or none>
+Blockers / unverified: <explicit, or none>
 
 ## Raised to P0, the floors' one owner (the coordinator, from Fable's review of 2026-12-03)
 

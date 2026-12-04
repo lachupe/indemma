@@ -249,6 +249,41 @@
    "state": "settled"
   },
   {
+   "id": "hand.receipt",
+   "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
+   "stage": "3 heights (the story), then each stage that reads a hand row",
+   "owner": "bake/hand_receipts.py:note",
+   "record": "data/world/hand_receipts.json (the bake's folder; bake/manifest.py OUTPUTS)",
+   "readers": [
+    "bake/story.py",
+    "tools/world_bake.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "[\"']hand_receipts\\.json[\"']",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/hand_receipts.py",
+      "bake/manifest.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.832 (one writer from the start)"
+    }
+   ],
+   "guards": [
+    "tests/test_hand_receipts.py",
+    "tests/test_hand_room_keys.py"
+   ],
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line and set_in statement of the hand layers has one receipt, each verdict with its why)",
+   "ticket": "FIX.832",
+   "state": "open"
+  },
+  {
    "id": "side_pieces.read",
    "sees": "what stands on every side as the bake laid it (side_pieces.bin), as every Python check, census and room print reads it",
    "stage": "5 world files",
@@ -322,6 +357,51 @@
    "guards": [],
    "drawn_check": "tests/cliff_side_agreement_smoke.gd",
    "ticket": "FIX.798",
+   "state": "settled"
+  },
+  {
+   "id": "room.floor",
+   "sees": "how high a room's floor stands; the story decides a land room's (storey 0), its frame's land a frame room's, its seat a miniature's land room's, and every later pass keeps what an earlier one guaranteed",
+   "stage": "3 bake Python",
+   "owner": "bake/story.py",
+   "record": "data/world/heights.json rooms[].floor; story.guarantees (every bound the story gave, read back by bake/verify.py guarantee_faults())",
+   "readers": [
+    "bake/fine_stage.py",
+    "bake/hand.py",
+    "bake/water_bake.py",
+    "bake/frame_land.py",
+    "bake/surface_io.py",
+    "tools/room_planes.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "bake/verify.py"
+   ],
+   "drawn_check": "tests/test_floor_guarantees.py (the bake's story records its guarantees; bake/verify.py reads each back from the final floors and lists the broken ones by kind)",
+   "ticket": "FIX.365 (the later passes that still write floors: keep_statements, the water's levels, the planes solve; FIX.533, FIX.607, FIX.618, FIX.366 are kinds of the read-back's list)",
+   "state": "open"
+  },
+  {
+   "id": "hand.face_line",
+   "sees": "a hand cliff line's step: the land past its side stands its way (up or down) by its height",
+   "stage": "3 bake Python",
+   "owner": "bake/side_hand.py:face_lines",
+   "record": "data/overlays/sides_hand.json lines[].way, by_at_least (written by tools/side_kinds.py add_line()); heights.json story.guarantees kind hand_face_line",
+   "readers": [
+    "bake/room_heights.py",
+    "bake/story.py",
+    "bake/side_facts.py",
+    "bake/frame_land.py",
+    "bake/side_compose.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "bake/verify.py"
+   ],
+   "drawn_check": "tests/test_hand_face_lines.py",
+   "ticket": "FIX.798 call C",
    "state": "settled"
   },
   {

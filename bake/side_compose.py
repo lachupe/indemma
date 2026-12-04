@@ -35,7 +35,7 @@ from collections import Counter, defaultdict
 from bake import way_records
 from bake import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals, lexicon
-from bake.side_hand import MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
+from bake.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
 from bake import drawn_sides, fall_cliff as fc, words, side_houses as sh, side_miniature
 from bake.side_open import UNSTATED, plate_pair, plate_rooms, unstated     # Fable E1+E2: which plate rooms' sides are plates, which open
 
@@ -106,7 +106,6 @@ HAND_BY, HAND_MOVED = "hand", "hand_moved"      # why's word for a hand line's k
 HAND_UNLAID = "hand_unlaid"                      # a side's reason where no kind of the hand line's family fits: nothing laid, listed (side_hand.fates())
 NO_STEP = "no step yet"                          # a record's `moved`: a hand face kind where the floors do not step, its family's kind until the land owes the step (FIX.798)
 UNFIT = "unfit"                                  # a record's `moved`: the hand's kind does not fit the side's band, its family's nearest that does
-FACE_KINDS = ("cliff_face", "earth_bank", "ledge")                      # S4 B1: kinds whose closing element is the land's step (a face, a shelf):
 FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}   # on land with no face, an enclosure's kind of their family
 SECONDARY_ONLY = ("lone_tree",)                                          # §4: a secondary anywhere wooded, never a course by itself
 FAMILY_KIND = {"fence": "fence", "hedge": "hedgerow", "wall": "drystone_wall", "ruin": "ruined_wall", "rock": "cliff_face", "wood": "forest_edge",
@@ -489,7 +488,10 @@ def candidates(world, e, touch=(), drop=None):
     `drop`: the drop across the side, when the final land says it (on_flat(): none), else the floors'. Returns (weights, why)."""
     drop = drop_across(world, e) if drop is None else drop
     if hand := hand_of(world.get("hand_sides"), faces_of(world, e)):      # the user's line decides (MAPEDIT.902), never the words, the terrain or the run
-        if hand[0] not in FACE_KINDS or drop >= BANK_STEP or words_of(world, e)[0].get(hand[0], 0.0) > 0.0:      # a face the room's own words name stands, as theirs did (5555 N: "A sheer cliff, forming the northern bank")
+        # a face the floors step, a face the room's own words name (5555 N), or a face line with no room across: there the bake makes the
+        # line's step itself (FIX.798 call C: the side facts on the land, frame_land.lay_faces() in a frame; on_flat() still answers a land
+        # that shows no face). Before, a face line with no room across was dropped (drop_across() 0: the Stoor gorge, 107778 W)
+        if hand[0] not in FACE_KINDS or drop >= BANK_STEP or words_of(world, e)[0].get(hand[0], 0.0) > 0.0 or len(faces_of(world, e)) == 1:
             return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}
         stand = stand_ins(hand[0])[0]      # Fable's call C (2026-12-03): no paper face where the floors do not step; its family's kind until the land owes the step (FIX.798)
         return defaultdict(float, {stand: 20.0}), {stand: HAND_MOVED}

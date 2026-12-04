@@ -88,7 +88,9 @@ INPUTS = {
                                                            # readings_sides.json (PART_SUMS: readings_sides.hand_sides())
     "data/overlays/massifs.json": "planes",                # the planes stage (planes_faces_stage.py, massifs.py)
     "data/sides/barrier_words.json": "planes",             # the planes stage's side-kinds stage (tools/side_kinds.py stage(), BAKE.12):
-    "data/overlays/sides_hand.json": "planes",             # the table is made on the bake's own land, not read from a file; these are
+    "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_hand.py
+                                                           # faces_across(), room_heights()); the planes' side kinds read it again. The side
+                                                           # kinds' table is made on the bake's own land, not read from a file; these are
     "data/overlays/place_culture.json": "planes",          # tools/place_culture.py: the kit a room wears (the edge bake)
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
@@ -201,6 +203,7 @@ OUTPUTS = {
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
+    "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
     "water.bin": ("world", True),
     "water.json": ("world", True),
     "water_sheet.bin": ("world", True),         # the water's sheet and falls (water S2+S3): the client's WorldSurface.load_water_sheet()

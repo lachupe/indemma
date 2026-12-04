@@ -164,3 +164,7 @@ plane keeps the plane (no `stand` written; the client reads `stand` else `floor`
 Note: surface.json `stand_does_not_fit` is NOT this test: it tests the plate against the mobs' ring (a part narrower than 3.2 units: 101803 and 102650
 are 3.5 wide); 117345 and 109563 are 7x7 and fit the ring, so it never listed them. It says nothing about heights. Test:
 tests/test_miniature_levels.py test_a_stand_under_the_rooms_own_land_is_not_written. Needs a bake (heights stage) to show.
+
+## Under FIX.365 (2026-12-03)
+
+Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.
