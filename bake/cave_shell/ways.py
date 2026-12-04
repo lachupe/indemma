@@ -9,13 +9,19 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.way_records import piece_box  # noqa: F401  (a way's shape: the records' offsets, the game's geometry)
 
-def hole_box(anchor):
-    """The rectangle (x0, y0, x1, y1), east and north from the room's middle, a way's opening cuts: its record's `opening` (a way down's hole,
-    a way up's in the ceiling, RoomWays.OPENING_MARGIN past the way: the game's shape and margin)."""
+def piece_box(direction, anchor, room):
+    """The plan rectangle (x0, y0, x1, y1) of a way's footprint in `room` (its record's `footprint_off` at its spot, the game's geometry),
+    read in the room's frame (Room.way_frame, FIX.905)."""
     from bake import way_records
-    return way_records.hole_box(anchor)
+    return way_records.piece_box(direction, anchor, room.way_frame)
+
+
+def hole_box(anchor, room):
+    """The plan rectangle (x0, y0, x1, y1) a way of `room` opens: its record's `opening_off` at its spot (a way down's hole, a way up's in
+    the ceiling, RoomWays.OPENING_MARGIN past the way: the game's shape and margin), read in the room's frame (Room.way_frame, FIX.905)."""
+    from bake import way_records
+    return way_records.hole_box(anchor, room.way_frame)
 
 
 CUT_PARTS = ("floor", "rim", "cap", "bed")     # what a shaft down is cut through: the ground, the rock's rim and top over it, the bed under the rock
@@ -29,9 +35,7 @@ def shaft_boxes(place, storey):
         room = place.rooms[k]
         if direction != "down" or room.storey != storey or anchor.get("hidden") or anchor.get("seat_only"):
             continue
-        cx, cy = room.centre
-        x0, y0, x1, y1 = hole_box(anchor)
-        out.append((k, (cx + x0, cy + y0, cx + x1, cy + y1)))
+        out.append((k, hole_box(anchor, room)))
     return out
 
 
@@ -46,9 +50,7 @@ def up_boxes(place, storey):
         room = place.rooms[k]
         if direction != "up" or room.storey != storey or anchor.get("hidden") or anchor.get("seat_only"):
             continue
-        cx, cy = room.centre
-        x0, y0, x1, y1 = hole_box(anchor)
-        out.append((k, (cx + x0, cy + y0, cx + x1, cy + y1)))
+        out.append((k, hole_box(anchor, room)))
     return out
 
 
@@ -63,11 +65,11 @@ def seat_ups(f, place, storey):
         if direction != "up" or room.storey != storey or anchor.get("seated"):
             continue
         anchor["seated"] = True
-        cx, cy = room.centre
-        at, moved = [float(anchor["at"][0]), float(anchor["at"][1])], 0.0
+        frame = room.way_frame      # FIX.905: seated in plan units, the spot written back in the room's frame
+        at, moved = list(frame.in_plan(anchor["at"])), 0.0
 
         def depth(x, y):
-            return float(-f(np.array([cx + x]), np.array([cy + y]))[0])
+            return float(-f(np.array([x]), np.array([y]))[0])
         while depth(at[0], at[1]) < SEAT_CLEAR and moved < SEAT_MOST:
             gx = depth(at[0] + SEAT_PROBE, at[1]) - depth(at[0] - SEAT_PROBE, at[1])
             gy = depth(at[0], at[1] + SEAT_PROBE) - depth(at[0], at[1] - SEAT_PROBE)
@@ -75,8 +77,9 @@ def seat_ups(f, place, storey):
             if n <= 0.001:
                 break
             at[0], at[1], moved = at[0] + gx / n * SEAT_STEP, at[1] + gy / n * SEAT_STEP, moved + SEAT_STEP
-        lean_back(depth, anchor, at)
-        anchor["at"] = (round(at[0], 2), round(at[1], 2))
+        lean_back(depth, anchor, at, frame)
+        back = frame.from_plan(at)
+        anchor["at"] = (round(back[0], 2), round(back[1], 2))
         for _room, _d, other, _kind in (v for v in place.vertical if v[0] == k and v[1] == "up"):
             under = place.way_spots.get((other, "down"))     # the way down right under it is this way seen from the top: it follows
             if under is not None and under.get("linked"):
@@ -90,16 +93,17 @@ def seat_ups(f, place, storey):
 LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
 
 
-def lean_back(depth, anchor, at):
-    """`at` (a seated way up's spot, east and north of its room's middle, changed in place) moved along its support's normal so that its back
+def lean_back(depth, anchor, at, frame):
+    """`at` (a seated way up's spot in plan units, changed in place; `depth` read in plan) moved along its support's normal so that its back
     (half its size's depth behind its middle, against the normal) has rock within LEAN_REACH behind it while its middle stays LEAN_CLEAR deep
-    in the hollow; the support's `at` set to the rock found behind it. A way with no support (or none with a normal) is left as it is."""
+    in the hollow; the support's `at` set to the rock found behind it, in the room's frame. `frame` the room's RoomFrame (bake/way_records.py,
+    FIX.905): the support's normal and the way's size read through it. A way with no support (or none with a normal) is left as it is."""
     support = anchor.get("support") or {}
     normal = support.get("normal") or ()
     if len(normal) != 2 or (normal[0] == 0 and normal[1] == 0):
         return
-    nx, ny = float(normal[0]), float(normal[1])
-    half = float(anchor["size"][1]) / 2.0
+    nx, ny = frame.normal(normal)
+    half = frame.shape(anchor["size"][1]) / 2.0
 
     def rock_behind(x, y):
         bx, by = x - nx * half, y - ny * half
@@ -127,6 +131,7 @@ def lean_back(depth, anchor, at):
         at[0], at[1] = seat
     support = dict(support)
     if found is not None:
+        found = frame.from_plan(found)
         support["at"] = [round(found[0], 2), round(found[1], 2)]
     support["seated"] = found is not None
     anchor["support"] = support

@@ -272,8 +272,7 @@ func entrances(map: MapCatalogue) -> void:
 		if str(record.get("display", "")) != "portal" or not SpaceEntries.front_stair(record).is_empty():
 			continue
 		var icon: String = str(record.get("icon", ""))
-		var smial: bool = icon in ["house", "hut"] and (Settlements.is_smial(map, overlay, SpaceNesting.members_of(layout, id))
-			or Smial.is_home(map, overlay, SpaceNesting.members_of(layout, id)))
+		var smial: bool = Settlements.hobbit_house(map, overlay, icon, SpaceNesting.members_of(layout, id))   # the one answer (FIX.872)
 		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(map, record, {}))   # the bake's pick (mouth_seats.json)
 		if piece.is_empty():
 			continue
@@ -432,7 +431,7 @@ func cosy_homes() -> void:
 
 ## On the real map, the hobbits' homes outside the Shire the user pointed out (2026-10-07: drawn as mounds of rock):
 ## Tidy Hobbit Hole in Bree (117659, off the Tranquil Grassy Park, 117087) and Cosy Smial in Archet (118124, off the
-## Wishing Well, 117736, in Archet's miniature). Each is a home (Smial.is_home()) and no Shire smial, an instance by
+## Wishing Well, 117736, in Archet's miniature). Each is a home (Settlements.is_home()) and no Shire smial, an instance by
 ## hand on grass; stood at its anchor, its rooms are not drawn and no rock stands over them: a small cosy hobbit-hole
 ## model stands on its square, the same in every build, its door towards the anchor, at the scale of the frame it
 ## stands in (Archet's miniature's) and on the anchor's ground.
@@ -448,7 +447,7 @@ func homes_outside(map: MapCatalogue) -> void:
 			continue
 		var members: Array[String] = SpaceNesting.members_of(layout, id)
 		check(room in members and str(layout.front_way(id).get("room", "")) == anchor, "%s is of %s, entered from %s: %s, %s" % [case[3], id, anchor, members, layout.front_way(id).get("room")])
-		check(Smial.is_home(map, app.overlay, members) and not Settlements.is_smial(map, app.overlay, members),
+		check(Settlements.is_home(map, app.overlay, members) and not Settlements.is_smial(map, app.overlay, members),
 			"%s is a hobbit's home outside the Shire (%s)" % [case[3], Settlements.region_around(map, app.overlay, members)])
 		check(str(record.get("display", "")) == "portal" and SpaceEntries.front_stair(record).is_empty() and str(record.get("icon", "")) in ["house", "hut"],
 			"and an instance entered through its model: %s by %s, icon %s, way '%s'" % [record.get("display"), record.get("display_by"), record.get("icon"), SpaceEntries.front_stair(record)])
@@ -499,7 +498,7 @@ class MapHolder extends Node3D:
 
 ## On the real map, a hobbit-hole model stands only for a hobbit's house: every house and hut drawn as its model, built
 ## as the window builds it, has one only where Settlements.is_smial() holds (the Shire only), or, a small one, where
-## Smial.is_home() does (a home named a hobbit hole or a smial outside the Shire: homes_outside()); the same one when
+## Settlements.is_home() does (a home named a hobbit hole or a smial outside the Shire: homes_outside()); the same one when
 ## built again; at least one in the Shire does.
 func shire_holes(map: MapCatalogue) -> void:
 	var holder := MapHolder.new()

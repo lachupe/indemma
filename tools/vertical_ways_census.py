@@ -55,12 +55,14 @@ class Rects:
         from bake import mapxml
         with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
             table = json.load(handle)
-        self.rect = {}
+        self.rect, self.scale = {}, {}
         for k, row in table["world"].items():
             self.rect[k] = ("", row[0], row[1], row[2], row[3], int(row[4]))
+            self.scale[k] = float(row[5]) if len(row) > 5 else 1.0
         for frame, body in table["frames"].items():
             for k, row in body["rooms"].items():
                 self.rect[k] = (frame, row[0], row[1], row[2], row[3], int(row[4]))
+                self.scale[k] = float(row[6]) if len(row) > 6 else 1.0
         for k, m in mapxml.read_map(mapxml.default_map()).items():
             if k not in self.rect:
                 self.rect[k] = ("", m["x"] - 0.5, m["y"] - 0.5, 1.0, 1.0, m["z"])
@@ -71,6 +73,12 @@ class Rects:
     def middle(self, k):
         _f, w, s, wd, ht, _st = self.rect[k]
         return (w + wd / 2.0, s + ht / 2.0)
+
+    def way_frame(self, k):
+        """Room `k`'s own frame in plan units (bake/way_records.py RoomFrame, FIX.905): where its way records' spots and shapes stand."""
+        _f, _w, _s, wd, ht, _st = self.rect[k]
+        mx, my = self.middle(k)
+        return way_records.RoomFrame((mx * GRID, my * GRID), (wd, ht), self.scale.get(k, 1.0))
 
 
 # --- the shell ---------------------------------------------------------------------------------------------------------------------------
@@ -126,7 +134,6 @@ def census(world_dir, rooms=None, say=None):
         kind = end["way"]
         anchor = way_records.anchor_of(end)
         frame, _west, _south, _wd, _ht, storey = w.rect[k]
-        mx, my = w.middle(k)
         if end.get("fit_plate"):
             n_plated += 1
             if end.get("plate_fit") in ("moved", "nowhere"):
@@ -139,19 +146,16 @@ def census(world_dir, rooms=None, say=None):
             if key not in views:
                 views[key] = shell.storey(sframe, r.storey)
                 C._boxes.clear()
-            cx, cy = r.centre
-            ex, ny = way_records.arrow_spot(anchor)
-            x, z = cx + ex, -(cy + ny)
+            ex, ny = way_records.arrow_spot(anchor, r.way_frame)
+            x, z = ex, -ny
             top = tops_over(views[key], x, z, r.floor)
             if top is not None:
                 clearance = (r.floor + ARROW_UP) - top
                 if clearance < 0.0:
                     rows.append({"class": "arrow_buried", "room": k, "dir": direction, "kind": kind, "frame": sframe,
                                  "what": {"clearance": round(clearance, 2), "ground_top": round(top, 2), "floor": round(r.floor, 2),
-                                          "at": [round(ex, 2), round(ny, 2)]}})
-        box = end.get("footprint") or way_records.piece_box(direction, anchor)
-        mine = (mx * GRID, my * GRID)
-        b = (box[0] + mine[0], box[1] + mine[1], box[2] + mine[0], box[3] + mine[1])
+                                          "arrow": [round(ex, 2), round(ny, 2)]}})
+        b = way_records.piece_box(direction, anchor, w.way_frame(k))
         hit = []
         for o in w.by_frame.get((frame, storey), ()):
             if o == k:

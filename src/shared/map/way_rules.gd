@@ -143,9 +143,10 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	var depths_of: Dictionary = {}
 	for direction: String in directions:
 		var way: Dictionary = RoomWays.way_of(catalogue, overlay, id, direction)
+		var far: String = RoomWays.far_end(catalogue, id, direction)
+		way = aloft_climb(catalogue, overlay, layout, id, direction, far, way)
 		var kind: String = str(way["kind"])
 		var anchor: Dictionary = (RoomLayout.EXITS[direction] as Dictionary).duplicate(true)
-		var far: String = RoomWays.far_end(catalogue, id, direction)
 		var over: bool = stacked(layout, id, far, direction)
 		# A way a hand stood a model on (`way_models`: the ruined catacomb over a way down, RoomWaysBuilder.way_head()) is
 		# drawn in this room as its model.
@@ -184,7 +185,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			if passing:
 				# The piece by the kind of the pair's lower id's end, so that both ends plan the one piece.
 				var pair_kind: String = kind if id == str(planned["lo"]) \
-					else str(RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction))["kind"])
+					else str(aloft_climb(catalogue, overlay, layout, far, MapPresentation.opposite(direction), id,
+						RoomWays.way_of(catalogue, overlay, far, MapPresentation.opposite(direction)))["kind"])
 				var through: Dictionary = GroundWays.passage(layout, planned, pair_kind, pair_text(catalogue, id, far))
 				landing = passage_landing(layout, through)
 				passing = not is_nan(landing)
@@ -728,6 +730,23 @@ static func ground_support(layout: MapLayout, id: String, way: Dictionary) -> Di
 		return {"kind": "face", "at": [snappedf(foot.x - middle.x, 0.01), snappedf(-foot.z - middle.y, 0.01)],
 			"normal": [snappedf(away.x, 0.01), snappedf(away.y, 0.01)], "of": "land"}
 	return {}
+
+## A way between a room up a tree (RoomFacts.stands_aloft(): not indoors, not a bridge) and the room under it is climbed: a walked kind (a
+## slope, a flight) the words gave becomes a ladder, unless a hand chose it (ADR 0228 amended by the user, 2026-12-04, "Yes, ladder or rope":
+## 106703 Creaking Boughs, up in the boughs, drew a rock scree slope from the room below's "Along the upward slope", which speaks of that
+## room's own ground). `way` is RoomWays.way_of()'s; the kind it said stays in `said`.
+static func aloft_climb(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
+		way: Dictionary) -> Dictionary:
+	if layout == null or str(way.get("origin", "")) == "hand" or str(way["kind"]) in CLIMBS or str(way["kind"]) in ["water", "winding"]:
+		return way
+	var aloft: String = id if direction == "down" else far
+	if aloft.is_empty() or not catalogue.rooms.has(aloft) or not RoomFacts.stands_aloft(catalogue, overlay, aloft, layout):
+		return way
+	var climbed: Dictionary = way.duplicate()
+	climbed["kind"] = "ladder"
+	climbed["material"] = RoomWays.material_for("ladder", "", RoomWays.terrains_of(catalogue, id, direction))
+	climbed["evidence"] = "%s; climbed, the room up a tree (WayRules.aloft_climb(), ADR 0228)" % str(way.get("evidence", ""))
+	return climbed
 
 ## The pair of rooms of a cave shell on two storeys side by side whose rock holds no passage (a room under the upper room, beside the lower
 ## one: 6831/6860's kind of pair, step 3's leftovers): the lower room's way up a ladder (or the climbed kind the words give) against the side

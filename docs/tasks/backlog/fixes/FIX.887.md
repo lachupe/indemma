@@ -44,3 +44,12 @@ Implemented: nothing
 Validation: red 1 run in 4 (bake1204 attempt 5 world)
 Next action: find where the walker's y follows the ground on a deck's edge and how it steps per frame
 Blockers / unverified: whether the dip is the walker's or the ground sample's at the edge
+
+Reading 2026-12-04 (wide2/blue-mountains, the Blue Mountains session): the walker is frame-independent already. EntityView.move_path()
+tweens between the path's points and _travel() stands the figure at ground_under(point), the ground under that very position (read from
+the point's own height): its height is a function of where it is, not of how far a frame carried it. So the 0.11 dip is most likely a
+narrow strip at the deck's edge where ground_under() answers under the deck; whether a run's frames land in it is chance (1 run in 4),
+the long frame only one way of landing there. Correct the goal: the ground read under a walking figure at a deck's edge never falls under
+the deck's walk (the owner of what a figure stands on: GroundField.stand_y(), fact ground.under_point); the test's sampled lowest is then
+steady. Next action: probe ground_under() along the path from 5024 onto 5012 every 0.05 units, both ways, and find the strip.
+
