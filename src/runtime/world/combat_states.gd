@@ -24,8 +24,6 @@ const AFFECT_FADE := Color(0.2, 0.2, 0.24, 0.22)
 ## What floats over a figure as a harmful state lands on it, and as MUME says it ended.
 const HARM_WORDS: Dictionary[String, String] = {"blind": "Blinded", "poisoned": "Poisoned",
 	"bleeding": "Bleeding", "entangled": "Entangled"}
-const HARM_ENDED_WORDS: Dictionary[String, String] = {"blind": "Sight returns", "poisoned": "Poison gone",
-	"bleeding": "Bleeding stops", "entangled": "Free"}
 
 static func on_flee(dir: CombatDirector, event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
@@ -53,8 +51,9 @@ static func on_flee(dir: CombatDirector, event: Dictionary) -> void:
 			if yours:
 				var direction: String = str(event.get("detail", ""))
 				if view != null and dir.occupants != null and dir.occupants.doors.has(direction):
+					# Turned to the door; the sprint itself is the step's walk (hurry() above), which ends it: a gait
+					# played here, with no walk to end it, ran on the spot (FIX.867).
 					view.face_towards(dir.occupants.way_point(direction) - view.global_position)
-					RoomOccupants.mover(view).actions.play("run")
 				CombatBlows.say(dir, view, "Fled %s" % direction if not direction.is_empty() else "Fled", CombatDirector.DEFENCE)
 			else:
 				CombatBlows.say(dir, view, "Escaped", CombatDirector.BYSTANDER)
@@ -391,30 +390,29 @@ static func on_afflicted(dir: CombatDirector, who: String, state: String, _event
 ## refresh wash the figure briefly in the effect's colour (AFFECT_COLOURS) and record it; down washes
 ## it dim and fading and forgets it. A heal is only the wash: nothing lasts of it. A harmful state's
 ## end (an affect down with its word) takes its tint, drips or hold away.
+##
+## Words float beside the figure only for a moment the place table calls critical (data/ui/message_places.json: a
+## protection lost, armour, shield, sanctuary); the wash says the rest (the user, 2026-12-04: "No need to write text
+## messages on affects, on most of them, i guess. May be armour, shield and sanctuary down, but for sure not thirsty
+## and hungry").
 static func on_affect(dir: CombatDirector, who: String, effect: String, phase: String, _event: Dictionary) -> void:
 	var view: EntityView = dir.figure(who)
 	if view == null or effect.is_empty():
 		return
 	var spoken: String = effect.substr(0, 1).to_upper() + effect.substr(1)
 	if effect in CombatFeed.HARMS:
-		var ended: bool = phase == "down"
-		view.marks.set_affect(effect, not ended)
-		if ended:
-			CombatBlows.say(dir, view, str(HARM_ENDED_WORDS.get(effect, spoken)), CombatDirector.DEFENCE)
+		view.marks.set_affect(effect, phase != "down")
 		return
 	match phase:
 		"up", "refresh":
 			if effect != "heal":
 				view.marks.set_affect(effect, true)
 			view.marks.pulse(affect_colour(effect))
-			var words: String = "Healed" if effect == "heal" else spoken
-			if phase == "refresh":
-				words += " renewed"
-			CombatBlows.say(dir, view, words, CombatDirector.DEFENCE)
 		"down":
 			view.marks.set_affect(effect, false)
 			view.marks.pulse(AFFECT_FADE, EntityView.PULSE_RISE, CombatDirector.AFFECT_FADE_SECONDS)
-			CombatBlows.say(dir, view, "%s fades" % spoken, CombatDirector.BYSTANDER)
+			if dir.places().critical(effect, MessagePlaces.LOST):
+				CombatBlows.say(dir, view, "%s fades" % spoken, CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER)
 
 static func affect_colour(effect: String) -> Color:
 	return AFFECT_COLOURS.get(effect, AFFECT_OTHER)
@@ -436,3 +434,7 @@ static func on_self(dir: CombatDirector, event: Dictionary) -> void:
 		"stood":
 			dir._knocked_at = -1.0
 			dir.actor.set_pose("standing")
+		"remounted":
+			# "You find and remount a pony, and begin to ride again." (after a ZBLAM): up, and back in the saddle of
+			# the mount Room.Chars pairs the player with (EntityView.saddle_wanted, RoomOccupants.seat_own()).
+			dir.remount_actor()

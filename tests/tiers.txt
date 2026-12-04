@@ -759,3 +759,4 @@ settings_sections_smoke fast
 key_cycles_smoke fast
 peeks_smoke fast
 time_gutter_smoke fast
+spammed_moves_gait_smoke map
