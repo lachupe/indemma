@@ -1,0 +1,458 @@
+{
+ "_comment": [
+  "FIX.797 H1 (where-things-are-decided rule 2): the pick of a building's model from its look's pool, a declared mirror. bake/model_pool.py pool_pick() and DoorLook.pool_pick() (src/shared/rooms/door_look.gd) each read these made-up pools and keys and must give `pick`: tests/test_entrance_fronts.py runs the Python side, tests/entrance_models_smoke.gd the game's. The pools are unsorted, with capitals, underscores and digits, so the two sorts are held alike; the keys hold non-ASCII letters, as String.hash() runs over code points."
+ ],
+ "rows": [
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "",
+   "pick": "houses_old_mill"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "238",
+   "pick": "Hobbit_Two_Wing"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "space:test:1",
+   "pick": "small_cabin_10"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "space:a-small-stall",
+   "pick": "small_cabin_2"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "mume:3790258",
+   "pick": "houses_old_mill"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "fp:13ec924502f8",
+   "pick": "houses_old_mill"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "house:2447",
+   "pick": "barn_large"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "Éowyn's hut",
+   "pick": "small_cabin_10"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "ħobbit ħole",
+   "pick": "_shed"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "space:house-11230|north",
+   "pick": "Hobbit_Two_Wing"
+  },
+  {
+   "pool": [
+    "Farmhouse",
+    "barn_large",
+    "Barn",
+    "houses_old_mill",
+    "Hobbit_Two_Wing",
+    "_shed",
+    "small_cabin_2",
+    "small_cabin_10"
+   ],
+   "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "pick": "houses_old_mill"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "",
+   "pick": "c_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "238",
+   "pick": "c_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "space:test:1",
+   "pick": "b_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "space:a-small-stall",
+   "pick": "a_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "mume:3790258",
+   "pick": "c_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "fp:13ec924502f8",
+   "pick": "c_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "house:2447",
+   "pick": "a_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "Éowyn's hut",
+   "pick": "c_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "ħobbit ħole",
+   "pick": "c_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "space:house-11230|north",
+   "pick": "b_house"
+  },
+  {
+   "pool": [
+    "a_house",
+    "b_house",
+    "c_house"
+   ],
+   "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "pick": "a_house"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "238",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "space:test:1",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "space:a-small-stall",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "mume:3790258",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "fp:13ec924502f8",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "house:2447",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "Éowyn's hut",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "ħobbit ħole",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "space:house-11230|north",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "only_one"
+   ],
+   "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "pick": "only_one"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "",
+   "pick": "Z"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "238",
+   "pick": "Z"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "space:test:1",
+   "pick": "tower_ruined"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "space:a-small-stall",
+   "pick": "Tower_Small_Mannish"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "mume:3790258",
+   "pick": "tower_ruined"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "fp:13ec924502f8",
+   "pick": "a"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "house:2447",
+   "pick": "Z"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "Éowyn's hut",
+   "pick": "tower_numenorean"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "ħobbit ħole",
+   "pick": "Z"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "space:house-11230|north",
+   "pick": "tower_ruined"
+  },
+  {
+   "pool": [
+    "tower_numenorean",
+    "Tower_Small_Mannish",
+    "tower_ruined",
+    "Z",
+    "a"
+   ],
+   "key": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "pick": "tower_numenorean"
+  }
+ ]
+}

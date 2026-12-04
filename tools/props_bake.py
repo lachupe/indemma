@@ -59,7 +59,7 @@ from props_files import load_dump, write_gz  # noqa: E402,F401
 from props_where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: E402,F401
 from props_looks import corpse_look, y13_look  # noqa: E402,F401
 from props_water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD  # noqa: E402
-from bake import count_bands, paths as store_paths, town_houses, vocab  # noqa: E402
+from bake import count_bands, model_pool, paths as store_paths, town_houses, vocab  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'props.json.gz')   # gzipped: 12 MB as text, 1.8 MB packed (the stage-3 client reads gz)
 RULES = pr.RULES
@@ -382,11 +382,6 @@ HOUSE_SHIRE = ('shire', 'shire_hole')
 TOWN_LOOK = 'town_%s'
 
 
-def stable_pick(looks, key):
-    """One of `looks` by a hash of `key`: the same at a place every time."""
-    return looks[int(hashlib.md5(str(key).encode()).hexdigest(), 16) % len(looks)]
-
-
 def frontage_look(kind, culture, said, key=''):
     """A frontage's appearance (data/props/rules.json): the hut's by hut_look(); a barn or a stable timber, stone where
     the words say stone or the dwarves built it; a house its people's: in the Shire a hobbit-hole (one of HOUSE_SHIRE by
@@ -399,12 +394,12 @@ def frontage_look(kind, culture, said, key=''):
     if kind == 'house' and culture == 'shire':
         if RUINED.search(said):
             return 'shire_ruined'
-        return 'shire_stone' if stone else stable_pick(HOUSE_SHIRE, key)
+        return 'shire_stone' if stone else model_pool.pool_pick(HOUSE_SHIRE, key)
     look = 'stone' if stone else 'timber'
     if RUINED.search(said):
         return look + '_ruined'
     if kind == 'house' and look == 'timber':   # a Dunlending house is their longhouse, never Bree's cottage (the user, 2026-11-07)
-        look = 'dunland' if culture == 'dunlending' else stable_pick(HOUSE_TIMBER, key)
+        look = 'dunland' if culture == 'dunlending' else model_pool.pool_pick(HOUSE_TIMBER, key)
     return look
 
 

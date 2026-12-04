@@ -2,7 +2,7 @@
 2 white towers model. It just never fits, never, nowhere. THIS IS NOT A TOWER. ITS JUST A GATE"). A contract that forbids the old way
 across the tree and the shipped data, its count held at 0 (tests/gate_not_towers_smoke.gd holds the game's side):
 
-- the bake's gate pick (bake/building_fronts.py GATE_PICKS, a city's gate and a place's front gate) names no tower;
+- the bake's gate pick (bake/building_fronts.py GATE_LOOK, a city's gate and a place's front gate) names no tower;
 - no hand line (data/overlays/*.json, tools/place_by_hand/*.json) gives a place drawn as a gate (`icon: gate`) a tower's model;
 - the castle set's keep and wall between towers have no entrance look (data/props/imported_pieces.json and its kit file), and no code
   names them or an entrance look "castle"; PortalIcon keeps no towers for its gate (GATE_TOWER_HEIGHT)."""
@@ -62,9 +62,11 @@ class GateNotTowers(unittest.TestCase):
         table = pieces()
         towers = tower_paths(table)
         offences = []
-        for culture, piece in bf.GATE_PICKS.items():
-            if piece in towers or "tower" in piece.lower():
-                offences.append("GATE_PICKS[%r] = %s" % (culture, piece))
+        from bake import model_pool
+        for culture, look in bf.GATE_LOOK.items():
+            for piece in model_pool.pieces_of(look):
+                if piece in towers or "tower" in piece.lower():
+                    offences.append("GATE_LOOK[%r] = %s draws %s" % (culture, look, piece))
         for piece in TOWER_PIECES:
             if (table.get(piece) or {}).get("entrance"):
                 offences.append("%s has an entrance look" % piece)
@@ -107,7 +109,7 @@ class GateNotTowers(unittest.TestCase):
         self.assertNotIn(bf.COURSE, bf.PIECES)
         fronts = bf.fronts_of([edge(bf.COURSE)])
         self.assertEqual([(f["piece"], f.get("course")) for f in fronts], [("hut", True)])
-        self.assertNotEqual(bf.pick(fronts[0]["piece"], "", ""), bf.GATE_PICKS.get("", ""))
+        self.assertNotEqual(bf.look_of(fronts[0]["piece"], "", ""), bf.GATE_LOOK.get("", ""))
         self.assertGreater(bf.COURSE_GAP, 0.0)
         self.assertIsNone(bf.beyond(edge(bf.COURSE), "1"))
         self.assertTrue(sm.course_gate(edge(bf.COURSE)))

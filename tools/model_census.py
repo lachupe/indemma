@@ -29,7 +29,8 @@ EXCLUDED_FILES = ("data/props/imported_pieces.json", "data/meshy_texture_variant
 CODE_ROOTS = ("src/", "bake/")
 DATA_ROOTS = ("data/",)
 # Data files that only say which piece a room kind may take: reached only through room building (the usage count).
-RULE_FILES = ("data/props/rules.json", "data/props/contents_kinds.json", "data/props/registry.json", "data/props/kit_styles.json")
+RULE_FILES = ("data/props/rules.json", "data/props/contents_kinds.json", "data/props/registry.json", "data/props/kit_styles.json",
+              "data/overlays/house_census.json")     # FIX.797 H1: the models a rule chose, under the hand layer
 # Short names of the systems whose code picks models.
 CODE_LABELS = {
     "cave_mouth": "cave mouth knobs", "mouth_frame": "mouth frames", "building_fronts": "tower/gate picks", "cover_plan": "cover plants",

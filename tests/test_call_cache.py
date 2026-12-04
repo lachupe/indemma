@@ -77,6 +77,48 @@ class CallCacheTest(unittest.TestCase):
         with open(self.out) as handle:
             self.assertEqual(handle.read(), "FOUR")
 
+    def test_a_named_file_that_appears_runs_again(self):
+        """An entry made while a named file was missing (the desolation record of a folder no bake has written yet: call_cache.record_file())
+        must not hit once the file is there, nor one made on another folder's record."""
+        first, second = os.path.join(self.dir, "a"), os.path.join(self.dir, "b")
+        record = call_cache.record_file(first)
+        self.assertEqual(record, call_cache.record_file(second, first))
+        self.assertNotEqual(record, call_cache.record_file(second))
+        kept = lambda named: call_cache.kept("test", ("bake.call_cache",), [1], [named], [self.out], self.call)  # noqa: E731
+        kept(record)
+        kept(record)
+        self.assertEqual(self.calls, 1)
+        os.makedirs(first)
+        with open(record, "w") as handle:
+            handle.write("{}")
+        kept(record)
+        self.assertEqual(self.calls, 2)
+        kept(call_cache.record_file(second))
+        self.assertEqual(self.calls, 3)
+
+    def test_a_task_store_reads_back_only_what_reads_the_same(self):
+        """TaskStore: an entry is a task's name, its arguments and the store's named files; it hits only while the files the task read still read
+        the same; prune() never removes what the run used."""
+        folder = os.path.join(self.dir, "tasks")
+        store = call_cache.TaskStore(folder, ("bake.call_cache",), [self.src])
+        key = store.key("task", [b"one", b"two"])
+        self.assertNotEqual(key, store.key("task", [b"onet", b"wo"]))
+        self.assertNotEqual(key, store.key("other", [b"one", b"two"]))
+        self.assertIs(store.load(key), call_cache.MISS)
+        value, files = call_cache.recorded(self.call)
+        self.assertEqual([p for p, _ in files], [os.path.abspath(self.src)])
+        store.save(key, value, files)
+        again = call_cache.TaskStore(folder, ("bake.call_cache",), [self.src])
+        self.assertEqual(again.key("task", [b"one", b"two"]), key)
+        self.assertEqual(again.load(key), {"n": 3})
+        self.assertEqual(again.prune(keep_bytes=0), 0)
+        with open(self.src, "w") as handle:
+            handle.write("changed")
+        self.assertIs(again.load(key), call_cache.MISS)          # the file the task read
+        moved = call_cache.TaskStore(folder, ("bake.call_cache",), [self.src])
+        self.assertNotEqual(moved.key("task", [b"one", b"two"]), key)      # ... which is a named file of the store too
+        self.assertEqual(moved.prune(keep_bytes=0), 1)
+
     def test_another_checkout_never_hits(self):
         self.kept()
         held = call_cache.CHECKOUT
