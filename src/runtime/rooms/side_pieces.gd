@@ -209,9 +209,10 @@ static func by_city(catalogue: MapCatalogue, overlay: MapOverlay, id: String, si
 	var edge: EdgeWay = ways.baked_record(id, Grid.SIDES[side])
 	return edge != null and pieces.city_edges.has(edge.key)
 
-## The held reasons of a side the room's own builder draws (the bake decided it and laid nothing): a cliff top's side onto the sea is SeaCliffs'
-## face (bake/side_compose.py reason "sea_cliff"; FIX.597, sea cliff 256 west: the bake's rocks stood in its place and no face was built).
-const CLIENT_HELD: PackedStringArray = ["sea_cliff"]
+## The held reasons of a side the room's own builder draws (the bake decided it and laid nothing): the header's `room_drawn`, written from
+## bake/side_checks.py ROOM_DRAWN, the one list (FIX.799 E4): a cliff top's side onto the sea is SeaCliffs' face (FIX.597, sea cliff 256 west).
+## A file with no such list names none: every held side is another drawer's.
+var room_drawn := PackedStringArray()
 
 ## The names drawer_of() answers with.
 const DRAWERS: PackedStringArray = ["bake", "city", "open", "sea_cliff", "opening", "door", "aloft", "no_record", "no_bake"]
@@ -222,7 +223,7 @@ const DRAWERS: PackedStringArray = ["bake", "city", "open", "sea_cliff", "openin
 ##   city       a city's own side or the interface beside one (by_city()), FINAL (S3.2, the user 2026-11-05): the city draws its own walls, gates
 ##              and entrances, its rooms' builders where its rooms stand (its space, or the land) and its icon outside; nothing on the interface;
 ##              only its walls, gates and entrances since S4c C5 (bake/side_city.py own_keys(): every other side of a city is the bake's);
-##   sea_cliff  a cliff top's side onto the sea the bake holds for the room's SeaCliffs face (`held` reason "sea_cliff", CLIENT_HELD; FIX.617
+##   sea_cliff  a cliff top's side onto the sea the bake holds for the room's SeaCliffs face (`held` reason "sea_cliff", in `room_drawn`; FIX.617
 ##              item 5): the face is the one drawer of that edge, from the cliff's room; the room of water across shows nothing there;
 ##   open       open floor (FEAT.67 S4 K0): the edge table's kind is `open` (a one-way floor, a way across open ground, a fall's edge), so
 ##              nothing is built and nothing should be (closure `none`); final like the city, not counted as client-drawn;
@@ -244,8 +245,8 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var listed: bool = pieces.edge_index.has(key)
 	if listed and pieces.city_edges.has(key):
 		return "city"
-	if listed and str(pieces.held.get(key, "")) in CLIENT_HELD:
-		return "sea_cliff"
+	if listed and str(pieces.held.get(key, "")) in pieces.room_drawn:
+		return str(pieces.held[key])
 	if listed and pieces.draws(key):
 		return "bake"   # a room up a tree too: its leaves and limb are the bake's canopy (S3.1), laid, or closed by the land (MAPEDIT.523)
 	var edge: EdgeWay = ways.baked_record(id, Grid.SIDES[side])
@@ -479,11 +480,14 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	held = header.get("held", {}) as Dictionary if header.get("held", {}) is Dictionary else {}
 	inside_only = header.get("inside_only", {}) as Dictionary if header.get("inside_only", {}) is Dictionary else {}
 	over_wall = header.get("over_wall", {}) as Dictionary if header.get("over_wall", {}) is Dictionary else {}
+	room_drawn = PackedStringArray()
+	for reason: Variant in (header.get("room_drawn", []) as Array if header.get("room_drawn", []) is Array else []):
+		room_drawn.append(str(reason))
 	var shown_elsewhere := PackedStringArray()
 	for key: Variant in held:
-		if not str(held[key]) in CLIENT_HELD:
+		if not str(held[key]) in room_drawn:
 			shown_elsewhere.append(str(key))
-	_mark_closed(land_edges + interface + shown_elsewhere)   # held: another drawer shows it (a twin's pieces on its line, a town wall); not the room's own (CLIENT_HELD)
+	_mark_closed(land_edges + interface + shown_elsewhere)   # held: another drawer shows it (a twin's pieces on its line, a town wall); not the room's own (`room_drawn`)
 	for key: String in city:
 		exclude(key)   # a city's walls, gates and entrances are its own rooms' (S3.2: the city is their one drawer; the bake lays nothing there)
 	loaded = true

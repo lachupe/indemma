@@ -61,7 +61,8 @@
 #   and a package's exclusive step waited behind them). GODOT_SLOT_TIMEOUT above GODOT_SLOT_TIMEOUT_MAX (900; 0 for none),
 #   or 0, runs for the cap, unless the caller is a package's own (GODOT_SLOT_PACKAGE) or sets GODOT_SLOT_UNCAPPED=1 (a release bake).
 # - HANGS ARE STOPPED FOR A PACKAGE. While a package's own job waits for slots, every 10 s it looks at who holds them: a
-#   godot_slot.sh job older than the cap that is not a package's or uncapped, or an `--exclusive` waiter holding slots (an older
+#   godot_slot.sh job whose command has run longer than the cap (since it got its slot, not since it joined the line) that is
+#   not a package's or uncapped, or an `--exclusive` waiter holding slots (an older
 #   copy of this script does that) gets SIGTERM; each is a line `HANG: stopped ... for package NAME` in runs.log and in the
 #   laptop channel (GODOT_SLOT_CHANNEL, else <storage>/laptop-channel/FROM-LAPTOP.md, when that file exists).
 # - AN --EXCLUSIVE WAITER NEVER HOLDS SLOTS WHILE IT WAITS: it takes all of them in one look or none.
@@ -353,7 +354,7 @@ look_ahead() {
   done
 }
 
-# A package's waiter stops what blocks it: SIGTERM to a Light job older than the cap (not a package's, not uncapped) and to an
+# A package's waiter stops what blocks it: SIGTERM to a Light job whose command ran longer than the cap (not a package's, not uncapped) and to an
 # --exclusive waiter that holds slots. Best effort (fuser and /proc); at most every 10 s.
 last_hang_look=-100
 channel_file() {
@@ -374,8 +375,12 @@ stop_hangs() {
     env="$(tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null)"
     env=$'\n'"$env"$'\n'
     [[ "$env" == *$'\nGODOT_SLOT_PACKAGE='"$pkg_pid"$'\n'* || "$env" == *$'\nGODOT_SLOT_UNCAPPED=1\n'* ]] && continue
-    kids="$(pgrep -P "$pid" | head -n 1)"
-    age="$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ')"
+    # The job's age is its command's, the oldest child (started when the slot was taken), never the helper's own: the
+    # helper started when it joined the line, so its age counts the wait too (2026-12-04: waited 3501.7 s + ran 36.9 s was
+    # stopped as "running 3537 s" the moment it got its slot; Fable's exits3 review, R-hang).
+    kids="$(pgrep -o -P "$pid")"
+    age=""
+    [[ -n "$kids" ]] && age="$(ps -o etimes= -p "$kids" 2>/dev/null | tr -d ' ')"
     reason=""
     if [[ "$args" == *--exclusive* && -z "$kids" ]]; then reason="an --exclusive waiter holding slots"
     elif [[ "$cap" =~ ^[1-9][0-9]*$ && "$age" =~ ^[0-9]+$ ]] && (( age > cap )) && [[ -n "$kids" ]]; then reason="a job running ${age} s, over the ${cap} s cap"; fi
