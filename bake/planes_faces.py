@@ -1935,15 +1935,16 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                 if rid in surface["plates"] and klass.get(rid) != "water" and "water" not in surface["plates"][rid]:
                     pl = surface["plates"][rid]
                     # only the core's points this room holds (a smaller room overlapping it keeps its own): their box; a room on its very
-                    # rectangle (a building's storey) stands on the same land, and its points are this plate's too (core_claims.same_land())
-                    if rid in k_of and not core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_).any():
+                    # rectangle (a building's storey) stands on the same land, and its points are this plate's too (core_claims.same_land()),
+                    # as are those its widened core shares with a neighbour (core_claims.widened_mates(), FIX.890)
+                    if rid in k_of and not core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_, g["core_box"]).any():
                         # no point of its core is its own (a miniature's room under a neighbour's stand, 8236 A Crude Camp): its own held points
                         js_, is__ = np.nonzero(owner == k_of[rid])
                         if len(js_):
                             c0, c1, c2, c3 = int(is__.min() + i0), int(is__.max() + i0) + 1, int(js_.min() + j0), int(js_.max() + j0) + 1
                             report.setdefault("plates_on_own_points", []).append(rid)
                     if rid in k_of:
-                        sub = core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_)
+                        sub = core_claims.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], rid, k_of, rects_, g["core_box"])
                         if sub.any() and not sub.all():
                             # peel the border row or column holding the fewest of its own points until every point left is its own
                             a0, a1, b0_, b1_ = core_claims.kept_box(sub)

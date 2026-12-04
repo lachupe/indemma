@@ -73,10 +73,11 @@ class OverlappingCores(unittest.TestCase):
         got = cc.takes(mine, mine, owner, k, counts, give=[ks_of[o] for o in cc.yields_to(room, self.rects)])
         owner[got] = k
 
-    def plate(self, owner, box, room, k_of, rects=None):
+    def plate(self, owner, box, room, k_of, rects=None, boxes=None):
         c0, c1, c2, c3 = box
         j0, i0 = self.origin
-        sub = cc.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], room, k_of, rects or self.rects)
+        boxes = boxes or {room: box}
+        sub = cc.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], room, k_of, rects or self.rects, boxes)
         a0, a1, b0, b1 = cc.kept_box(sub)
         return (b1 - b0, a1 - a0)
 
@@ -106,6 +107,50 @@ class OverlappingCores(unittest.TestCase):
         self.assertEqual(self.plate(owner, self.field_box, "loft", k_of, rects), (6, 6))
         owner[0, :] = 1                                     # a neighbour's points still peel them
         self.assertEqual(self.plate(owner, self.field_box, "ground", k_of, rects), (6, 5))
+
+
+class WidenedNeighbours(unittest.TestCase):
+    """FIX.890: rooms a sixth of a cell wide (Hobbiton's holes) are widened to MIN_SIDE points round their centres (stand_block()), so
+    side by side their 2 x 2 blocks share a column. The raster gives the column's land to one; neither's plate is peeled by it."""
+    box = {"west": 0, "east": 3, "south": 0, "north": 3}
+
+    def blocks(self, rects):
+        from bake.grid import fine_dims, fine_points
+        columns, rows = fine_dims(self.box)
+        return {o: cc.stand_block(fine_points(r, self.box), r, self.box, columns, rows) for o, r in rects.items()}
+
+    def test_two_sixths_of_a_cell_side_by_side_keep_whole_plates(self):
+        sixth = 0.16666667163372                                             # the layout's float32 sixth: neighbours overlap by 1e-5
+        rects = {"pets": (1.0, 1.0, sixth, 0.25), "hole": (1.1666565, 1.0, sixth, 0.25), "smial": (1.3333282, 1.0, sixth, 0.25)}
+        boxes = self.blocks(rects)
+        for o, (c0, c1, c2, c3) in boxes.items():
+            self.assertEqual((c1 - c0, c3 - c2), (cc.MIN_SIDE, cc.MIN_SIDE), o)
+        self.assertTrue(cc.boxes_overlap(boxes["pets"], boxes["hole"]))       # the widening shares a column: the cause
+        self.assertEqual(cc.widened_mates("hole", rects, boxes), ["pets", "smial"])
+        k_of = {"pets": 1, "hole": 2, "smial": 3}
+        i_lo = min(b[0] for b in boxes.values())
+        j_lo = min(b[2] for b in boxes.values())
+        width = max(b[1] for b in boxes.values()) - i_lo
+        for winner in ("east", "west"):
+            # the raster's partition: each shared column to one of the two (either way round)
+            owner = np.full((cc.MIN_SIDE, width), -1, np.int32)
+            for o in (("pets", "hole", "smial") if winner == "east" else ("smial", "hole", "pets")):
+                c0, c1, _, _ = boxes[o]
+                owner[:, c0 - i_lo:c1 - i_lo] = k_of[o]
+            for o, (c0, c1, c2, c3) in boxes.items():
+                sub = cc.own_points(owner[c2 - j_lo:c3 - j_lo, c0 - i_lo:c1 - i_lo], o, k_of, rects, boxes)
+                a0, a1, b0, b1 = cc.kept_box(sub)
+                self.assertEqual((b1 - b0, a1 - a0), (cc.MIN_SIDE, cc.MIN_SIDE), (o, winner))
+
+    def test_overlapping_rects_and_wide_neighbours_are_no_mates(self):
+        rects = {"field": (1.0, 1.0, 1.0, 1.0), "house": (1.25, 1.25, 0.5, 0.5), "beside": (2.0, 1.0, 1.0, 1.0)}
+        boxes = self.blocks(rects)
+        self.assertEqual(cc.widened_mates("house", rects, boxes), [])        # drawn inside: yields_to()'s case, not this one
+        self.assertEqual(cc.widened_mates("field", rects, boxes), [])        # whole cells side by side never share a point
+        owner = np.full((8, 8), 1, np.int32)
+        owner[0, :] = 3                                                       # a neighbour's raster still peels a plate
+        sub = cc.own_points(owner, "field", {"field": 1, "beside": 3}, rects, boxes)
+        self.assertEqual(cc.kept_box(sub), (1, 8, 0, 8))
 
 
 if __name__ == "__main__":

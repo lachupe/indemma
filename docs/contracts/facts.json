@@ -1051,11 +1051,12 @@
   },
   {
    "id": "room.stand_points",
-   "sees": "which room holds a point of the land two rooms' stands cover, and so how much flat floor (its plate) each keeps: a room drawn inside another's rectangle (a house, an instance's or miniature's room in its front room's cell) holds every point of its stand; rooms on one rectangle (a building's storeys) stand on one land and never peel each other's plate; other overlaps keep the raster's partition",
+   "sees": "which room holds a point of the land two rooms' stands cover, and so how much flat floor (its plate) each keeps: a room drawn inside another's rectangle (a house, an instance's or miniature's room in its front room's cell) holds every point of its stand; rooms on one rectangle (a building's storeys) stand on one land and never peel each other's plate; a room under two fine points a side is widened to two round its centre (stand_block()), and neighbours whose widened cores share points both stand on them, neither's plate peeled by them (widened_mates(), FIX.890); other overlaps keep the raster's partition",
    "stage": "3 bake Python",
    "owner": "bake/core_claims.py",
    "record": "surface.json plates (rim, c), the planes stage's owner grid",
    "readers": [
+    "bake/fine.py",
     "bake/planes_region.py",
     "bake/planes_faces.py"
    ],

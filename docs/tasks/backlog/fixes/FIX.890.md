@@ -54,3 +54,18 @@ Implemented: nothing yet
 Validation: none
 Next action: choose the rule for rooms narrower than two fine points (in fine_field()) and write the synthetic test
 Blockers / unverified: whether the client needs a 2 x 2 plate for these rooms at all (their ways and figures) is not checked
+
+Slice 1 (2026-12-04, branch wide2/cities): cause confirmed. bake1204's planes tiles: 2429/2430/2431 (rects 1/6 cell, 1.33 points)
+have cores 4180-4182, 4181-4183, 4182-4184; Combe's 0.2 x 1/6 rooms 4608-4610 / 4609-4611 and rows 2058-2060 / 2057-2059. Disjoint
+2 x 2 cores cannot exist there (six Hobbit holes in a cell's 8 points), so the rule is the shared stand: the widening moved into
+bake/core_claims.py stand_block() (fine_field() calls it, its own copy deleted), and widened_mates() names the rooms whose core shares
+points with a room's while their rectangles share no land (only the widening makes that; rectangles touching within TOUCH 1e-3
+cells count as touching, the layout's float32 edges overlap by 1e-5). own_points() (round 4b's peel) counts their points as the
+room's own: neither plate is peeled by the other; the raster still gives the land point to one. Fact row room.stand_points widened
+(fine.py a reader). Test: tests/test_core_claims.py WidenedNeighbours (three float32 sixths side by side, either raster order: every
+plate 2 x 2; overlapping rects and whole cells are no mates).
+Measure (FIX.878's replay with the new own_points, on bake1204's kept planes2 tiles): built rooms peeled 48 -> 24 (all 24 quarter-cell
+town rooms healed: 2429, 2430, 117734-117872, Combe's 118073-118158; none newly peeled; no 2 x 2 built room left peeled); natural and
+cultivated 54 -> 54. plate_nowhere: none of the healed rooms has a plate-fitted way, so the estimate stays FIX.878's 12 (ratchet 14
+untouched).
+NEEDS BAKE: the planes report's plates_on_shared_cores count; bake_ways' plate_nowhere (expect 12, from FIX.878).
