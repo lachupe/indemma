@@ -2,7 +2,7 @@
 id: "PERF.20"
 kind: "perf"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
@@ -48,3 +48,8 @@ Blockers / unverified: the tour (PERF.1)
 Bree play view: 2,579 room prop nodes, one per piece, many repeated (flowers 30, lamps 20, key racks 48, hearth parts 54,
 tables 26, shelves 45); `map_props.gd` keeps nodes for tooltip picking, the editor's moving and AfloatBob.
 docs/perf/godot-features-study-2026-11-27.md section 5.
+
+### 2026-12-04: slice of PERF.50 (blocked frame time under 15 ms)
+
+Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

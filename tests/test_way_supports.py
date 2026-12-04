@@ -27,6 +27,7 @@ CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
 SUPPORTS = ("model", "face", "tree", "deck", "hand", "hang")
 HANGING = ("rope", "rope_ladder")       # WayRules.HANGING: hang from their opening, never stand free
 REACH = 0.5             # WayRules.SUPPORT_REACH
+CELL = way_records.RoomFrame((0.0, 0.0))     # a one-cell room at the plan's origin: plan = its frame
 DECK_HALF = 3.5         # RoomWays.DECK_WIDTH / 2
 LADDER_HALF = 0.35      # GroundWays.LADDER_HALF
 LAND_SLACK = 0.15       # the way bake reads the land of its stage; the drawn land may differ by this much
@@ -65,7 +66,7 @@ class SeatLeansBack(unittest.TestCase):
     def seat(self, start, wall=3.0, normal=(0.0, -1.0), size=(1.4, 1.3)):
         anchor = {"at": start, "size": size, "support": {"kind": "face", "at": [0.0, wall], "normal": list(normal)}}
         at = list(start)
-        shell_ways.lean_back(lambda x, y: wall - y, anchor, at)
+        shell_ways.lean_back(lambda x, y: wall - y, anchor, at, CELL)
         return anchor, at
 
     def check_leaning(self, anchor, at, wall=3.0, half=0.65):
@@ -86,7 +87,7 @@ class SeatLeansBack(unittest.TestCase):
     def test_a_way_without_a_support_is_left_where_it_stands(self):
         anchor = {"at": (0.0, 0.0), "size": (1.4, 1.3)}
         at = [0.0, 0.0]
-        shell_ways.lean_back(lambda x, y: 3.0 - y, anchor, at)
+        shell_ways.lean_back(lambda x, y: 3.0 - y, anchor, at, CELL)
         self.assertEqual(at, [0.0, 0.0])
 
 
@@ -129,7 +130,8 @@ class ClimbedWaysLean(unittest.TestCase):
             spot = support.get("at")
             if support.get("kind") not in ("face", "model") or not spot or not end.get("footprint_off") or end.get("ground"):
                 continue
-            x0, y0, x1, y1 = way_records.placed(way_records.anchor_of(end), "footprint_off")
+            # In the rules' frame (WayRules.side_support() lays the support off the way's own shape in its room's frame, unstretched).
+            x0, y0, x1, y1 = way_records.placed(way_records.anchor_of(end), "footprint_off", CELL)
             sx, sy = float(spot[0]), float(spot[1])
             gap = math.hypot(max(x0 - sx, 0.0, sx - x1), max(y0 - sy, 0.0, sy - y1))
             if gap > REACH + 0.05:

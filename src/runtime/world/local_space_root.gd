@@ -1319,7 +1319,7 @@ func build_ground() -> void:
 		for hole: Rect2 in holes:
 			var left: Array[Rect2] = []
 			for part: Rect2 in parts:
-				left.append_array(less(part, hole))
+				left.append_array(RectCut.less(part, hole))
 			parts = left
 		var sides := Vector4.ZERO
 		var rim := PackedFloat32Array()
@@ -1602,22 +1602,6 @@ static func rim_mesh(heights: PackedFloat32Array) -> ArrayMesh:
 ## How far in from a room's edge the ground under a miniature is left open (build_ground()): a little,
 ## so that no crack opens between the ground and the room's floor where the two meet.
 const GROUND_TUCK: float = 0.05
-
-## A rectangle less another: what is left of it round the other, as up to four rectangles.
-static func less(whole: Rect2, hole: Rect2) -> Array[Rect2]:
-	var cut: Rect2 = whole.intersection(hole)
-	if cut.get_area() <= 0.0:
-		return [whole]
-	var left: Array[Rect2] = []
-	if cut.position.x > whole.position.x:
-		left.append(Rect2(whole.position.x, whole.position.y, cut.position.x - whole.position.x, whole.size.y))
-	if cut.end.x < whole.end.x:
-		left.append(Rect2(cut.end.x, whole.position.y, whole.end.x - cut.end.x, whole.size.y))
-	if cut.position.y > whole.position.y:
-		left.append(Rect2(cut.position.x, whole.position.y, cut.size.x, cut.position.y - whole.position.y))
-	if cut.end.y < whole.end.y:
-		left.append(Rect2(cut.position.x, cut.end.y, cut.size.x, whole.end.y - cut.end.y))
-	return left
 
 ## One cell of footprint ground, drawn by the terrain's own shader: all of it, or the part of it
 ## `part` gives from the cell's middle, whose ground runs on unbroken from the rest of the cell.

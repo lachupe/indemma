@@ -355,7 +355,8 @@ def inside_kit(rec):
     return rec.get("blocker") == sk.KIT or bool(rec.get("kit")) or rec.get("reason") == "kit_client"
 
 
-KNOB_DRAWN = ("knob", "free_rock", "water_rock")    # the words of a way the game draws as the rock with its hole (fact wayin.drawn,
+KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")    # the words of a way the game draws as the rock with its hole or
+                                                    # the opening in a bridge's abutment (FIX.904) (fact wayin.drawn,
                                                     # bake/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
 
 

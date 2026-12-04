@@ -27,8 +27,8 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const SAMPLED: int = 3
 ## Real ways measured whatever the sample holds, by room and direction (when the map still has that way). 11145 (Dusty Cellar, a trapdoor up): on
 ## 2026-10-08 this room alone showed a wide crate standing in the trapdoor's landing (fixed by the crate kind's
-## "widest").
-const KEPT: Dictionary = {"11145": "up"}
+## "widest"). 106703 (Creaking Boughs, a slope down from a tree's deck): the slab under its deck lay over the opening (FIX.879).
+const KEPT: Dictionary = {"11145": "up", "106703": "down"}
 const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
 
 var failed: bool = false
@@ -507,6 +507,17 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 					open += 1
 		if open > 0:
 			problems.append("%d looks into the void from the hole" % open)
+		# Nothing of the room's own floor lies over the opening: its floor, the slab under it, a tree's deck (FIX.879: 106703 Creaking
+		# Boughs, the slab under its deck filled the deck's opening with a flat pale square).
+		for piece: Node in view.find_children("*", "MeshInstance3D", true, false):
+			if not str(piece.name) in ["TerrainSurface", "Terrace", "Deck"] or not (piece as MeshInstance3D).is_visible_in_tree():
+				continue
+			var into: Transform3D = view.global_transform.affine_inverse() * (piece as MeshInstance3D).global_transform
+			var floor_faces := PackedVector3Array()
+			for point: Vector3 in (piece as MeshInstance3D).mesh.get_faces():
+				floor_faces.append(into * point)
+			if hits(floor_faces, Vector3(middle.x, 1.0, middle.y), Vector3.DOWN, 1.5):
+				problems.append("the floor's %s lies over the opening" % piece.name)
 		result["hole"] = cut
 	elif view.ceiling != null and view.ceiling.visible:
 		var opening: Rect2 = RoomCeiling.opening_for(rect)
