@@ -1,0 +1,62 @@
+class_name LandHoles
+extends RefCounted
+
+# The holes the land cuts where a way goes down in a room whose ground it draws (a surfaced room, MapRoomView.surfaced; ADR 0247,
+# FIX.879): the land has no floor of the room's own to cut (MapTerrain.lay_floor() returns early), so the way's real well, its lining
+# and its stairs or ladder (RoomWaysBuilder) lay hidden under it, and a painting on the land stood in for them (WayBuilder's throat,
+# deleted). Now WayBuilder.build_room() marks the way's opening on its view (mark()), and the land (WorldTerrain, the one owner of
+# the land's cuts, set_cuts()) gathers the marks of the rooms in the window (of_views()) and discards inside them, as the cave
+# shell's floor cuts its holes (CaveShellDraw.cut_holes()). Fact way.land_hole (docs/contracts/facts.json).
+
+## The view's meta key: the opening's four corners in the view's frame (x east, z south), cut OpeningMargin past the way's hole.
+const META: StringName = &"land_hole"
+## Bumped whenever a view's mark is set or dropped: the land gathers the marks again only then (or when the window's rooms change).
+static var version: int = 0
+
+## Marks the opening of `view`'s covered way down, `frame` carrying the way's own frame (x across, z down the way) into the view's,
+## `anchor` its record: the hole RoomWays.hole() (its footprint if it has none) cut RoomWays.OPENING_MARGIN past, the one cut margin.
+static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> void:
+	var cut: Rect2 = RoomWays.hole(anchor)
+	if cut.size.x <= 0.0 or cut.size.y <= 0.0:
+		cut = RoomWays.footprint(anchor)
+	cut = cut.grow(RoomWays.OPENING_MARGIN)
+	var corners := PackedVector3Array()
+	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
+		corners.append(frame * Vector3(corner.x, 0.0, corner.y))
+	view.set_meta(META, corners)
+	version += 1
+
+## Drops `view`'s mark (its way down is not covered, or it has none).
+static func forget(view: MapRoomView) -> void:
+	if view.has_meta(META):
+		view.remove_meta(META)
+		version += 1
+
+## The opening marked on `view` in its own frame (x, z), boxed; an empty Rect2 for none.
+static func opening_of(view: MapRoomView) -> Rect2:
+	var corners: PackedVector3Array = view.get_meta(META, PackedVector3Array())
+	var box := Rect2()
+	for i: int in range(corners.size()):
+		var flat := Vector2(corners[i].x, corners[i].z)
+		box = Rect2(flat, Vector2.ZERO) if i == 0 else box.expand(flat)
+	return box
+
+## The openings of the rooms in `views` (MapWindow.views) the land cuts, in the world (x, z: Godot's global frame), each boxed: a
+## room in the tree, its way down marked and shown (a hidden way not found keeps its land whole, as its well is hidden, MapRoomView
+## .build_vertical_exit()).
+static func of_views(views: Dictionary) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for key: Variant in views:
+		var view: MapRoomView = views[key] as MapRoomView
+		if view == null or not view.is_inside_tree() or not view.has_meta(META):
+			continue
+		var well: Node3D = view.stair_frames.get("down", null) as Node3D
+		if well != null and not well.is_visible_in_tree():
+			continue
+		var corners: PackedVector3Array = view.get_meta(META)
+		var box := Rect2()
+		for i: int in range(corners.size()):
+			var at: Vector3 = view.to_global(corners[i])
+			box = Rect2(Vector2(at.x, at.z), Vector2.ZERO) if i == 0 else box.expand(Vector2(at.x, at.z))
+		found.append(box)
+	return found
