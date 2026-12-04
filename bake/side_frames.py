@@ -818,12 +818,12 @@ def unproven_holds(result, framed, edges):
     stated = {k for r in rs for k in (r.get("open_by") or {})}
     stated |= {k for r in rs for recs in (r.get("sides") or {}, r.get("composed") or {}) for k, rec in recs.items() if rec.get("open_by")}
     out = {k: v for r in rs for k, v in (r.get("unproven") or {}).items()}
-    lines = result.get("hand_lines") or {}
+    book = result.get("receipts") or {}
     for r in rs:
         for k, why in (r.get("held") or {}).items():
             proof = chk.header_proof(why, by.get(k))
             if chk.HOLD_PROOFS.get(why) == chk.HAND:
-                proof = side_hand.refused(lines, k)      # the hand line's own "not" fate (side_hand.fates(), the report's record)
+                proof = side_hand.refused(book, k)      # the hand line's own receipt: waiting, unlaid (side_hand.note_fates(), the one book)
             if proof is False and not (chk.HOLD_PROOFS.get(why) == chk.OPEN_BY and k in stated):
                 out.setdefault(k, why)
     return out
@@ -999,8 +999,7 @@ def encode(result, framed=()):
                        "inside_only": inside, "tiles": tiles,      # MAPEDIT.971: a building model's kit walls, drawn while the body is in one of its rooms (SideKitDraw)
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),      # FIX.666: sides with pieces past their own stretch (none)
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),      # decision 9 (batch D4b): model rooms' sides the drawn model does not reach, laid from their words
-                       "hand_lines": result.get("hand_lines") or {},
-                       "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),      # FIX.833: {way key: the wall's key}: a way drawn as its marker, the wall whole      # every hand line's sides and what became of each (side_hand.fates(): laid, held, or why not; never dropped)
+                       "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),      # FIX.833: {way key: the wall's key}: a way drawn as its marker, the wall whole
                        "open_world_kits": "model_inside",      # FEAT.271 step 5: the world's frame lays kit walls only as a building model's inside (side_kits.model_inside())
                        "count": n,
                        "record": "mesh u8, role u8 (the index in roles, | 0x80 where the piece closes its side), x u16, y u16 (of TILE units from the tile's south-west), z i16/100 (off the storey's level in a frame), "

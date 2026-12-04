@@ -251,10 +251,13 @@
   {
    "id": "hand.receipt",
    "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
-   "stage": "3 heights (the story), then each stage that reads a hand row",
+   "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides, written again after it)",
    "owner": "bake/hand_receipts.py:note",
    "record": "data/world/hand_receipts.json (the bake's folder; bake/manifest.py OUTPUTS)",
    "readers": [
+    "bake/side_frames.py",
+    "bake/side_hand.py",
+    "bake/side_pieces.py",
     "bake/story.py",
     "tools/world_bake.py"
    ],
@@ -273,13 +276,26 @@
      ],
      "known": [],
      "removed_by": "FIX.832 (one writer from the start)"
+    },
+    {
+     "pattern": "[\"']hand_lines[\"']",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.832 slice c (the side stage's own record of the hand lines' fates, side_hand.fates() into side_pieces.bin's header `hand_lines`: now receipts in the one book)"
     }
    ],
    "guards": [
     "tests/test_hand_receipts.py",
-    "tests/test_hand_room_keys.py"
+    "tests/test_hand_room_keys.py",
+    "tests/test_side_hand.py"
    ],
-   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line and set_in statement of the hand layers has one receipt, each verdict with its why)",
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line, set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
    "ticket": "FIX.832",
    "state": "open"
   },
@@ -481,7 +497,7 @@
   },
   {
    "id": "side.hold",
-   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own \"not\" fate, `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own receipt in the hand receipt book (waiting, unlaid), `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
    "stage": "bake: side pieces",
    "owner": "bake/side_checks.py:HOLD_PROOFS",
    "record": "data/world/side_pieces.bin (header held)",
