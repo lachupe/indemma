@@ -43,6 +43,10 @@ So: publishing a new GitHub release (not a draft) moves every launcher to it as 
 moves every launcher to it. Changing an address means shipping a launcher with a new `launcher.cfg` (the launcher is an
 entry of the manifest and updates itself), and keeping the old address alive until players have it.
 
+A private test release (nothing public) can be served from the test machine with any web server: a launcher.cfg
+naming `http://<a private-network address>/...` (10/8, 172.16/12, 192.168/16, or 127.0.0.1) is accepted only when the
+launcher starts with `INDEMMA_LAUNCHER_TEST_HTTP=1`; the manifests are still signed and checked.
+
 What protects players: every manifest is signed (`manifest.json.sig`, the key in `keep/release-signing/`, never in a
 repository); each carries a `serial` that only grows, and a launcher never installs a serial below the highest it ever
 took (rollback protection); a delta made for another base is ignored; a file whose sum does not match is refused.
@@ -135,7 +139,8 @@ store holds the libraries and compares the bytes.
 1. Pick a `main` commit with a recorded map-tier result; name its reds or fix them.
 2. `promote.py SHA v1.0.0 --apply`: `release` and the tag go up together; CI builds the native libraries into a draft.
 3. `build.sh` for linux and windows (no `--previous`), `merge.py`, `sign.py sign`.
-4. `publish_base.py ... --tag v1.0.0 --apply`: packs, chunks, manifest, signature and SHA256SUMS on the draft.
+4. `publish_base.py ... --tag v1.0.0 --apply`: chunks, manifest, signature, SHA256SUMS and the two launcher downloads
+   (`indemma-launcher-linux.tar.gz`, `indemma-launcher-windows.zip`: what a player fetches) on the draft.
 5. Check: install from the draft's files into an empty folder (launcher, local folder source), start the game.
 6. The user publishes the draft. Players' launchers now install v1.0.0.
 
