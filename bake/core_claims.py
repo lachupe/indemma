@@ -13,6 +13,20 @@ word-rock's disc yields to any core, as before.
     kept_box(sub)                                # the box inside a core whose every point is still the room's (peeled)
     narrowed(box, owner, origin, k)              # a crest's or canyon's member's core box after the narrowing (B7 step 4), or None
 
+Two cores over the same points (FIX.878, 2026-12-04): the raster's partition (the nearest middle) cut a house drawn inside its
+front room's cell in two (121320 Inside a Decaying Building inside 121318 Broken Fields: its 4 x 3 core's west and east columns
+the field's, its plate peeled to 2 x 3, its trapdoor fitting nowhere), and split a building's storeys realised on one plot between
+them (2201 Below the Tree / 2202 At the Base of a Large Tree: 8 x 8 cores, one plate 8 x 1). One rule, the owner rule (the user,
+2026-12-03: "the miniatore or instance should always take ownership"):
+
+    inside(rect, other)                          # a room's rectangle lies inside another's, smaller: drawn inside it
+    yields_to(i, rects)                          # the rooms room i is drawn inside: their claim on i's core is given to i
+    same_land(i, rects)                          # the rooms on i's very rectangle (a building's storeys): one land, one plate box
+
+A room drawn inside another's rectangle takes every point of its stand from it (stand_areas_step's `give`); rooms on one rectangle
+stand on one land, so neither's plate is peeled by the other's points (planes_faces round 4b, own_points()). Cores that overlap
+otherwise (two rooms of a quarter cell whose two-point cores share a point) keep the raster's partition.
+
 B7 step 4 (the user, 2026-11-29, option b; ADR 0168): a crest's or a canyon's narrowing (bake/canyon_planes.py _take()) gives a
 member's stand up outside its strip on its walled sides, cutting into its core box. The ridge keeps its shape; the core the room keeps
 (heights.json `core`, and its plate through bake/planes_faces.py) shrinks to the points it still holds, never under MIN_SIDE a side.
@@ -50,6 +64,44 @@ def takes(mask, box, owner, k, counts, keep=(), give=()):
     other_core = (counts - box.astype(np.int16)) > 0
     free = (owner < 0) | (owner == k) | np.isin(owner, list(give))
     return mask & (free | (~other_core & ~np.isin(owner, list(keep))))
+
+
+EPS = 1e-6              # cells: rectangles' edges this close are one edge
+
+
+def _rect(r):
+    return tuple(float(v) for v in r[:4]) if r is not None and len(r) >= 4 else None
+
+
+def same_rect(a, b):
+    """Whether two rectangles (west, south, width, height in cells) are one."""
+    a, b = _rect(a), _rect(b)
+    return a is not None and b is not None and all(abs(x - y) <= EPS for x, y in zip(a, b))
+
+
+def inside(rect, other):
+    """Whether `rect` lies inside `other` and is smaller than it: a room drawn inside another's rectangle (a house miniature or an
+    instance's room in its front room's cell)."""
+    a, b = _rect(rect), _rect(other)
+    if a is None or b is None or same_rect(a, b):
+        return False
+    return (a[0] >= b[0] - EPS and a[1] >= b[1] - EPS and a[0] + a[2] <= b[0] + b[2] + EPS and a[1] + a[3] <= b[1] + b[3] + EPS)
+
+
+def yields_to(i, rects):
+    """The rooms (keys of `rects`, {room: rectangle}) room `i` is drawn inside: the points their cores share with i's are i's."""
+    return [o for o, r in rects.items() if o != i and inside(rects.get(i), r)]
+
+
+def same_land(i, rects):
+    """The other rooms on room `i`'s very rectangle (a building's storeys realised on one plot): they stand on one land."""
+    return [o for o, r in rects.items() if o != i and same_rect(rects.get(i), r)]
+
+
+def own_points(owner, i, k_of, rects):
+    """Bool of `owner` (plate indices): the points room `i`'s plate may stand on (planes_faces round 4b): its own and those of the
+    rooms on its very rectangle (same_land()). `k_of` {room: plate index}, `rects` {room: rectangle}."""
+    return np.isin(owner, [k_of[o] for o in [i] + same_land(i, rects) if o in k_of])
 
 
 MIN_SIDE = 2            # points: the least core a room keeps a side (the stand step's 2 x 2, planes_region.stand_areas_step())

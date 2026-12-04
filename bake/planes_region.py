@@ -512,10 +512,12 @@ def stand_areas_step(ctx):
     owner, pvalue, sdmin, near_v = surface_window.raster_plates(C, win, kidx, B, wet_up)
     core_all = np.zeros((H, W), bool)
     core_room = {}
-    # a core point is its room's against a neighbour's rastered plate (bake/core_claims.py, B7 step 3): only another core or a deck keeps it
+    # a core point is its room's against a neighbour's rastered plate (bake/core_claims.py, B7 step 3): only another core or a deck keeps it,
+    # and a room drawn inside another's rectangle takes its whole stand from it (core_claims.yields_to(), FIX.878: the owner rule)
     claimed = core_claims.claims((H, W), (j0, i0), core_box.values())
     decks = [k_ for k_ in kidx if C.plates[k_]["kind"] == "bridge"]
     rock_ks = [C.plate_index[r_] for r_ in prim_rooms if prim_rooms[r_] in ("boulder", "rock", "stone", "crag", "pillar") and r_ in C.plate_index]
+    rects = {i: ctx.rooms[i].get("rect") for i in core_box if i in ctx.rooms}
     for i, (c0, c1, c2, c3) in ((i, held_box.get(i, b)) for i, b in core_box.items()):
         k = C.plate_index[i]
         a0, a1, b0, b1 = max(c2 - j0, 0), min(c3 - j0, H), max(c0 - i0, 0), min(c1 - i0, W)
@@ -530,7 +532,8 @@ def stand_areas_step(ctx):
             m[a0:a1, b0:b1] = True
         # (a core wins over a word-rock's disc, in m's box: 4c)
         free_or_own = core_claims.takes(m[a0:a1, b0:b1], core_claims.box_mask((H, W), (j0, i0), core_box[i])[a0:a1, b0:b1], owner[a0:a1, b0:b1], k,
-                                        claimed[a0:a1, b0:b1], keep=decks, give=[r_ for r_ in rock_ks if r_ != k])
+                                        claimed[a0:a1, b0:b1], keep=decks,
+                                        give=[r_ for r_ in rock_ks if r_ != k] + [C.plate_index[o] for o in core_claims.yields_to(i, rects) if o in C.plate_index])
         p = plates[i]
         Y, X = (v + o for v, o in zip(np.nonzero(free_or_own), (a0, b0)))
         owner[Y, X] = k
