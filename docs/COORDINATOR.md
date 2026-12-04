@@ -26,7 +26,8 @@ It prints the running package, the landing queue, the last packages' last lines,
 - A package of one or two baked branches is fine when nothing else is gated; never hold a green batch to collect more,
   never start a second bake for a branch that could have ridden the first.
 - Text only (docs, ticket records; ADR 0057): `tools/land.sh --no-tests` now, outside a package. Tools and client-only
-  branches ride with the batch.
+  branches ride with the batch: while a package is live land.sh refuses any other landing with tests (exit 2, R2;
+  `--after-package=MIN` waits outside the queue).
 - On a red, at any phase (the release verify too): fix forward and `tools/land_package.sh --resume NAME` the SAME package
   (skill indemma-run-batch step 6; bake/stale.py rebakes only stale stages). Drop a branch (a new package without it,
   `landing_queue.py add` for the rest) only when it cannot be fixed within the hour; tell its worker. The user,
