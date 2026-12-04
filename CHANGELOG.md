@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — The shader warm-up's log line now says how its time splits between building and waiting.
+
+## 2026-12-04 — A map load that fails no longer keeps online Play waiting, and the room cache no longer drops every room after the game was once pushed into swap.
+
+## 2026-12-04 — A start whose shaders are proven ready builds the world at once; online Play waits, saying how far, until the world can run; the room cache's memory share now covers the whole game.
+
+## 2026-12-04 — The start-up log and its last line now say how much memory the game holds, and warn when it is over half the machine's RAM.
+
+## 2026-12-04 — Fixed a waterfront check that a new jetty reading turned red.
+
+## 2026-12-04 — Logging in while the game still loads no longer leaves the room card at "At the menu", and the away card's line shows once.
+
+## 2026-12-04 — Instances drawn on their own land (Harlond, Tharbad, Rivendell, Ost-in-Edhil) no longer end in a slab with stripes at the horizon: the land slopes down at its edge into a far plane, and the sea goes on to the horizon.
+
+## 2026-12-04 — The pale sand band no longer runs up the River Lhun's valley past its mouth: low land is sand only within about a cell of the sea.
+
+## 2026-12-04 — A figure or mount that was fidgeting when it walked off no longer keeps walking on the spot after it arrives.
+
+## 2026-12-04 — Window polish: the shop names its purse and always shows the total, empty lists say so in the middle, "Level 100" where a character's class is unknown, the creation form fits without a scroll with Discovery beside the figure, portrait cards lose their stray numbers, the sheet names the character before MUME does and its purse clears the scroll bar, Reset palette stands under its picker, trouble words stand clear of their rings, the hit point figures read across the bar's fill, and Trophies no longer shows a second, dim Refresh.
+
+## 2026-12-04 — Window polish: the shop names its purse and always shows the total, empty lists say so in the middle, "Level 100" where a character's class is unknown, the creation form's Discovery block lines up, portrait cards lose their stray numbers, the sheet names the character before MUME does and its purse clears the scroll bar, Reset palette stands under its picker, trouble words stand clear of their rings, the hit point figures read across the bar's fill, and Trophies no longer shows a second, dim Refresh.
+
 ## 2026-12-04 — A room's stone, its pale elven tint and a Dunlending village's earth streets now follow the same people as its walls and doors.
 
 ## 2026-12-04 — Who built a room is decided once, before the bake: walls, arches, doors, roofs and huts all follow the same people.
@@ -275,23 +297,3 @@ is closed by the land's hedge, fence or wall wherever the place itself stands no
 ## 2026-12-02 — A gate's fence and a town's fence stand as tall as the fence along the side (2 m, the user's MAPEDIT.901), from one table
 
 ## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)
-
-## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)
-
-## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)
-
-## 2026-12-02 — Secret doors get one drawer whose cover goes the moment the way is found (not yet used in rooms)
-
-## 2026-12-02 — The bake writes one record per way through a side (window, leaf, cover, frame, states), the one source the game's door drawer will read
-
-## 2026-12-02 — A way up in a cave now ends at the floor above wherever the cave's floor rises under it.
-
-## 2026-12-02 — A ladder into a hand-placed space (the Grave Vault's, the Barracks') stands where its words put it again, its trapdoor with it.
-
-## 2026-12-02 — Ways up and down are placed once by the bake, so a hole and its stair or ladder are always in the same place.
-
-## 2026-12-02 — Hand map edits are named by their day as 2026MMDD, so a batch's day can no longer pass for a ticket number
-
-## 2026-12-02 — The tools and the game now agree on which hand rows are valid, checked on shared rows
-
-## 2026-12-02 — The bake and the tools read a storey's height and a cell's size from one place
