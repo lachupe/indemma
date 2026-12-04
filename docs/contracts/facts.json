@@ -1530,13 +1530,48 @@
    "sees": "how high a space or a lifted room stands",
    "stage": "2-4",
    "owner": "src/shared/map/height/space_elevation.gd",
-   "record": "",
-   "readers": [],
+   "record": "found.json bake.levels `lift` and bake.spaces `relief_at` (FIX.914: no relief of the last baked world)",
+   "readers": [
+    "bake/spaces.py",
+    "bake/steps/bake_answer.gd"
+   ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [],
+   "forbid": [
+    {
+     "pattern": "get\\(\"relief\"",
+     "paths": [
+      "bake/*.gd",
+      "bake/*/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.914 (the bake answer wrote the layout's relief, read off the previous bake's land, into levels `offset`: an echo that never settled; the bake reads the relief off its own planes, bake/miniature_levels.py relief_of())"
+    },
+    {
+     "pattern": "\\[\\s*[\"']offset[\"']\\s*\\]|get\\(\\s*[\"']offset[\"']",
+     "paths": [
+      "bake/miniature_levels.py",
+      "bake/spaces.py",
+      "bake/surface_io.py",
+      "bake/fall_beds.py",
+      "bake/fine.py",
+      "bake/hand.py",
+      "bake/fine_stage.py",
+      "tools/room_planes.py",
+      "tools/planes_join.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.914 (found.json bake.levels `offset`, relief of the last bake included: the bake reads `lift` and its own relief_of())"
+    }
+   ],
+   "guards": [
+    "tests/test_miniature_levels.py",
+    "tests/test_bake_spaces.py"
+   ],
    "drawn_check": "",
-   "ticket": "FIX.792 (bake/miniature_levels.py is a copy)",
+   "ticket": "FIX.792 (bake/miniature_levels.py is a copy); FIX.914 (the relief inside the front room is the bake's own, relief_of())",
    "state": "open"
   },
   {
@@ -1587,10 +1622,8 @@
     {
      "pattern": "\"lift\" in v else",
      "allow": [],
-     "known": [
-      "bake/spaces.py"
-     ],
-     "removed_by": "FIX.366 (the landing that carries the regenerated found.json)"
+     "known": [],
+     "removed_by": "FIX.366, removed in FIX.914 (found.json carries no offset any more)"
     }
    ],
    "guards": [
