@@ -58,10 +58,14 @@ class Shipped(unittest.TestCase):
         self.assertEqual(sorted(drawn - fronts, key=str), [], "decks the bake drew that the client does not")
 
     def test_every_deck_the_client_reads_beside_water_has_water_under_it(self):
-        """The other way (Fable's review of FIX.807): a room the client stands over water whose reading puts water beside it (the waterfront's
-        `water_sides`) is, in the baked water, a dock or a pier deck, a vessel afloat, or a room of water of a reach."""
+        """The other way (Fable's review of FIX.807), on what the world's own water lays (water_bake's docks and dock_water.pier_decks()): a
+        room the client stands over water that has a plate of the world's land (surface.json; a local space's rooms have none, their water
+        is frame_land.bin's) which is not a miniature's footprint (a plate `built`: its water is its body's rects, never a dock), with a room
+        of water of a reach beside it on the map, is in water.json a dock or a pier deck (bake1204's first gate read the reading's water
+        sides alone and named 29 rooms of the Grey Havens, Rivendell, the ships and the miniatures)."""
         path = os.path.join(ROOT, "data", "world", "water.json")
-        if not os.path.exists(path):
+        surface = os.path.join(ROOT, "data", "world", "surface.json")
+        if not (os.path.exists(path) and os.path.exists(surface)):
             self.skipTest("no baked world")
         with open(path, encoding="utf-8") as handle:
             doc = json.load(handle)
@@ -71,19 +75,22 @@ class Shipped(unittest.TestCase):
         from bake import room_reading as rr
         if not os.path.exists(paths.map_path()):
             self.skipTest("no map")
-        _, index = rr.by_key(rr.load(paths.map_path()))
-        sides = {}
-        for name in ("readings_place.json", "readings.json"):
-            with open(os.path.join(ROOT, "data", "overlays", name), encoding="utf-8") as handle:
-                for key, rec in (json.load(handle).get("rooms") or {}).items():
-                    front = (rec or {}).get("waterfront") if isinstance(rec, dict) else None
-                    if isinstance(front, dict) and key in index:
-                        sides[str(index[key])] = front.get("water_sides") or []
-        wet = ({str(d["room"]) for d in doc.get("docks") or ()} | {str(r) for r in doc.get("decks") or {}} | {str(r) for r in doc.get("vessels") or ()}
-               | {str(r) for r in doc.get("rooms") or {}})
-        dry = sorted((r for r in doc["deck_fronts"] if sides.get(str(r)) and str(r) not in wet), key=str)
-        self.assertEqual(dry, [], "decks over water the bake laid on dry land")
-
+        with open(surface, encoding="utf-8") as handle:
+            plates = json.load(handle).get("plates") or {}
+        mm = rr.load(paths.map_path())
+        at = {tuple(r["at"][:3]): str(i) for i, r in mm.items()}
+        reach_rooms = {str(r) for r in doc.get("rooms") or {}}
+        laid = {str(d["room"]) for d in doc.get("docks") or ()} | {str(r) for r in doc.get("decks") or {}}
+        dry = []
+        for rid in sorted(doc["deck_fronts"], key=str):
+            plate = plates.get(str(rid))
+            if plate is None or plate.get("kind") == "built" or str(rid) in reach_rooms:
+                continue
+            x, y, z = mm[int(rid)]["at"][:3]
+            beside = [at.get((x + dx, y + dy, z)) for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0))]
+            if any(b in reach_rooms for b in beside) and str(rid) not in laid:
+                dry.append(str(rid))
+        self.assertEqual(dry, [], "decks beside the world's water the bake laid on dry land")
 
 if __name__ == "__main__":
     unittest.main()
