@@ -797,6 +797,28 @@ def lay(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(),
     return lay_at(P, world, e, g, rec, ground, near, counts, failures, models, left, gaps, over)
 
 
+def room_units_side(P, world, e, g, rec, ground, near):
+    """(the room-unit side frame, its record, its Scaled land, its ways in room units) of edge `e`'s side `g` at the room's scale: what lay_at()
+    lays on, and what side_pieces.kit_bare() asks side_kits.stands() on (one place for both)."""
+    s = scale_of(world, e)
+    gv = virtual(P, g, s)
+    rv = in_units(P, g, gv, rec, s)
+    land = Scaled(ground, g, gv, s)
+    mine = [w for w in [P.corridor_of(gv, rv) if "entrance" in rv else None] if w]
+    if is_front(e):                 # FIX.663: a front's whole opening is its way (front_width()): no filler closes it to a common door's width
+        mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
+    own = mine + [w for w in (grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)) if not on_own(gv, w, mine)]     # the ways, in room units
+    return gv, rv, land, own
+
+
+def kit_index(P, ways):
+    """side_pieces' corridor index (by cell) of `ways`."""
+    index = {}
+    for w in ways:
+        index.setdefault((int(math.floor(w["cx"] / P.CELL)), int(math.floor(w["cy"] / P.CELL))), []).append(w)
+    return index
+
+
 def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None):
     """The pieces of edge `e`'s composed record `rec` on side `g`, at the room's scale (scale_of()): (pieces, main kind), or None where this side is
     laid as a full room's (a coarse body's or a canopy's side: the land's and a tree's, not the room's). Laid as side_pieces.run() lays a side, on
@@ -807,18 +829,10 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
     s = scale_of(world, e)
     if s >= FULL or sb.body_of(rec) or rec.get("blocker") == cn.CANOPY:
         return None
-    gv = virtual(P, g, s)
-    rv = in_units(P, g, gv, rec, s)
-    land = Scaled(ground, g, gv, s)
+    gv, rv, land, own = room_units_side(P, world, e, g, rec, ground, near)
     rng = random.Random(P.seed_of(g.key, "pieces"))
-    mine = [w for w in [P.corridor_of(gv, rv) if "entrance" in rv else None] if w]
-    if is_front(e):                 # FIX.663: a front's whole opening is its way (front_width()): no filler closes it to a common door's width
-        mine = [dict(w, hw=max(w["hw"], w["w"] / 2.0)) for w in mine]
-    own = mine + [w for w in (grown(g, gv, w, s) for w in near if w["key"] != g.key and in_way(world, e, w, g)) if not on_own(gv, w, mine)]     # the ways, in room units
     if rec.get("blocker") == sk.KIT:          # a kit's modules leave a gap for another room's way across (side_kits.lay(), S4 B5)
-        index = {}
-        for w in own:
-            index.setdefault((int(math.floor(w["cx"] / P.CELL)), int(math.floor(w["cy"] / P.CELL))), []).append(w)
+        index = kit_index(P, own)
         clear = []
         ps = shrink(g, sk.lay(P, gv, rv, land, index, clear, over, lambda w: same_place(world, e, w), lambda w: storey_apart(world, e, w)), s, land.z0)
         if left is not None:        # the spans the wall leaves clear for another room's way across its line, on the real side (FIX.496's census exempts them)
@@ -949,6 +963,21 @@ def deck_sides(bridges, edges):
         for rk, dk in (("a", "dir_a"), ("b", "dir_b")):
             if e.get(dk) in across.get(str(e.get(rk)), ()):
                 out.add(e["key"])
+    return out
+
+
+def deck_spans(bridges, e, g):
+    """FIX.799 E4: the spans (u0, u1) along side `e`'s line (Geo `g`) a bridge's deck runs, whose parapet its prop draws (deck_sides(): the
+    bridge's held sides): of each bridges_of() deck (not an approach) of the side's rooms that runs along the line, its length either side of
+    its middle. side_checks.holds_cover() proves the hold by them."""
+    out = []
+    for b in bridges:
+        if b.get("approach") or str(b["key"]).split(":", 1)[1] not in (str(e.get("a")), str(e.get("b"))):
+            continue
+        if abs(b["ax"] * g.dx + b["ay"] * g.dy) < 0.7:
+            continue        # a deck across the line: its parapet is not this side
+        u = g.uv(b["cx"], b["cy"])[0]
+        out.append((u - b["hl"], u + b["hl"]))
     return out
 
 

@@ -105,6 +105,28 @@ func exit_records(owner: EdgeWays, map: MapCatalogue) -> void:
 	var broken: Array[EdgeWay] = [EdgeWay.from_dict(bent.to_dict().merged({"kind": EdgeWay.VOID, "far": "", "bent": false}, true))]
 	check(not EdgeTable.exit_problems(broken, map).is_empty(), "T10 fails an exit filed as a void with no far room")
 
+## FIX.833 (Fable's review, hole 1): which exit holds a face is the map's decision (EdgeWays._pairs()), never the order the faces are asked
+## in: the faces asked forward and backward give the same records, and record() finds no face decided twice.
+func asked_in_any_order(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var faces: Array = []
+	for room: Variant in map.rooms.keys():
+		for direction: String in EdgeWays.SIDE_DIRS + EdgeWays.VERTICAL:
+			faces.append([str(room), direction])
+	var keys: Array[Dictionary] = []
+	for order: int in [0, 1]:
+		var fresh := EdgeWays.new(map, overlay, map.layout)
+		var asked: Array = faces.duplicate()
+		if order == 1:
+			asked.reverse()
+		var got: Dictionary = {}
+		for face: Array in asked:
+			var edge: EdgeWay = fresh.record(str(face[0]), str(face[1]))
+			got["%s:%s" % face] = edge.key if edge != null else ""
+		check(fresh.clashes.is_empty(), "no face decided twice (order %d): %s" % [order, ", ".join(fresh.clashes)])
+		keys.append(got)
+	var differ: Array = keys[0].keys().filter(func(f: String) -> bool: return keys[0][f] != keys[1][f])
+	check(differ.is_empty(), "the same records whatever the order the faces are asked in: %s" % [differ.slice(0, 6)])
+
 func kind_order() -> void:
 	check_eq(EdgeWay.kind_from({})["kind"], EdgeWay.CLOSED, "no exit: closed")
 	check_eq(EdgeWay.kind_from({"exit": true})["kind"], EdgeWay.OPEN, "an exit: open")
@@ -126,6 +148,7 @@ func run() -> void:
 	var problems: PackedStringArray = EdgeTable.problems(edges, map.rooms.keys(), map)
 	check(problems.is_empty(), "T10: the rules hold on the made map, its exits too (FIX.833): %s" % ", ".join(problems))
 	exit_records(owner, map)
+	asked_in_any_order(map, overlay)
 	var by_key: Dictionary = {}
 	for edge: EdgeWay in edges:
 		by_key[edge.key] = edge
