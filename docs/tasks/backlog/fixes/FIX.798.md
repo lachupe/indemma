@@ -344,3 +344,12 @@ heights.json story.guarantees; bake/verify.py guarantee_faults() reads each back
 verify guard. Evidence of who chose: the 6 `level` anchors and the 12 face lines' way say in their reason/evidence that UI Fixes chose
 them (FIX.798, 2026-12-03), not the user. Left: the face lines' receipts through bake/hand_receipts.py note() once FIX.832 slice a
 (fix/hand-receipts) is on this chain; until then the read-back's hand_face_line kind answers them.
+
+### The floors' read-back after bake1204 (UI Fixes, 2026-12-04)
+
+bake/verify.py guarantee_faults() on main 570a0b780: hand_face_line 16 held, 0 broken; hand_drop 4/0; fall 7/0 (the planes stage holds the
+hand's bounds' rooms since bake1204). Still broken by a later pass: hill_face 43 (of 977), canyon_wall 14 (of 289), sea_cliff 4 (of 7),
+kept_step 1781 (of 30330). Not the planes stage this time: replayed on the release's snapshot (tile 379..413 x -83..-49), 101155 over 7495
+stands 1.59 apart already at the write stage (the story asked 4.6) and the planes keep it. So the face kinds break between the story's
+solve and the write (the exact pass, the fine stage's keep and water levels, the miniature seats): the next step is a solve-to-write replay of
+one such pair to name the pass, then the same rule as the hand's bounds (hold, or a row) in that pass.
