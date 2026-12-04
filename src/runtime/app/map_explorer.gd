@@ -387,6 +387,10 @@ func _ready() -> void:
 	add_child(window)
 	add_child(rig)
 	add_child(fps)
+	if get_tree().current_scene == self:
+		# The player's window only: no drawing while it is not seen, the link at its rate (FIX.898). Tools, probes and
+		# tests that build an explorer of their own (off-screen captures, perf probes) keep drawing every frame.
+		add_child(UnseenWindow.new())
 	add_child(horizon_view) # horizon
 	add_child(world_terrain)
 	add_child(place_labels)
