@@ -1187,7 +1187,7 @@ func add_lid_for(id: String) -> void:
 		fit_lid(roof, cluster)
 		roofs[key] = roof
 		if window != null:
-			WindowRoofs.follow_turf_walls(window, roof, window.current in roof.rooms)
+			WindowRoofs.follow_turf_walls(window, roof, roof.holds(window.current))
 	# Measured against the walls of its rooms, which the window builds.
 	if window != null:
 		roofs[key].fit(window.views, catalogue)
@@ -1673,7 +1673,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
-		var inside: bool = current in roof.rooms
+		var inside: bool = roof.holds(current)
 		roof.take_off(inside)
 		WindowRoofs.follow_turf_walls(window, roof, inside)
 		if inside:

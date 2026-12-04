@@ -26,6 +26,18 @@ entrance_models_smoke on the real map; look views of the 12.
 ## Decisions and evidence
 
 Evidence: <storage>/houses-sides-1202/h1/drawn-nowhere.txt. ADR 0216: a hand model the rule cannot seat is moved and reported, never dropped.
+- Causes (probe, 2026-12-04, storage/houses-sides-1202/fix851/FINDINGS.md): rooms: MapRoof.entrance() read the top storey's ways
+  only (all five found no front: a hill, no model) and a building capped by a room not its own got no lid and so no model (three);
+  places: BuildingFront.course_shown() erased the line's model (dobac hold, encampment), CaveMouth.front_shown() swapped it for a
+  built cave mouth at a set-in way (the Blue Mountains hold), a hand's mouth model was drawn only in the knob look and unmarked
+  (entrance to a tunnel), and a hand gem at the front draws the place alone (dunlending-hut, savage-garden, the-old-castle).
+- Decided by Fable, 2026-12-04 (the user asleep): Q1 the gem wins and draws the place alone; the model line stays its fallback
+  (GemStand.fronts() false stands it again), neither stood beside it nor stale; the drawn check passes a gem-fronted line when the
+  gem's holder stands, and lists "place model superseded by its hand gem" where the line's file is neither the gem's piece nor a part
+  (the-old-castle's Overgrown_Watchtower: a question for the user). Q2 a named house model stands over the building's own top-storey
+  cells capped or not (`capped` withholds only the built lid), hides as the lid does with the capping rooms added, each such
+  building reported; the door of a named model is looked for on every storey, else the first open side (reported).
+- The user's rule (2026-12-02): "We should never drop hand crafted models, unless hand-dropped": a rule never erases a line's model.
 
 ## Handoff / resume
 
