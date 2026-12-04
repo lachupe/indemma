@@ -61,3 +61,12 @@ buttons); the user's look.
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+Slice 1 (branch feat/char-info-503): built. The head keeps portrait, name, level, title and now the age; the stats are
+MUME's three lines (`Str:.. Int:..`, `OB: ..%, DB: ..%, PB: ..%, Armour: ..%. Wimpy: .. Mood: ..`, `Needed: .. xp, ..
+tp. Gold: .. Alert: ..`) in the terminal face a step larger, the alignment's sentence bold under them; beside them
+travel points, citizenships (welcome in), the load (MUME's pounds and word; MUME states no "can carry" figure) and the
+practice sessions left, whose one click asks `prac` quietly through KnownSkills.request(). Tiles, the ability-set
+table and its three buttons are gone; progress, effects and wounds, person, languages and skills sit in one fold-out.
+ADR 0246. Review: <storage>/fix503/REVIEW.md. Pictures for the look: queued with the Coordinator
+(<storage>/fix503/VIEWS.md); the hud_capture --sheet run on the test machine never got past the map load (420 s).
