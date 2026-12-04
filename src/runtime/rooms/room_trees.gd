@@ -38,12 +38,12 @@ static func build_deck(view: MapRoomView) -> void:
 	deck.set_meta("decorative", true)
 	view.add_child(deck)
 
-## The deck's floor `whole` less `hole` (a way down): the rectangles round it (LocalSpaceRoot.less(), the one cut of a floor round an
+## The deck's floor `whole` less `hole` (a way down): the rectangles round it (RectCut.less(), the one cut of a floor round an
 ## opening: the room's floor, the slab under it, RoomPlinths.open_over()), none thinner than 0.2.
 static func deck_pieces(whole: Rect2, hole: Rect2) -> Array[Rect2]:
 	if not hole.has_area():
 		return [whole]
-	return LocalSpaceRoot.less(whole, hole).filter(func(r: Rect2) -> bool: return r.size.x >= 0.2 and r.size.y >= 0.2)
+	return RectCut.less(whole, hole).filter(func(r: Rect2) -> bool: return r.size.x >= 0.2 and r.size.y >= 0.2)
 
 ## A slab of planks over `rect` (x, z), THICK deep under y = 0.13: its top and edges, the texture at its real size (u along
 ## the boards, north-south; v across them), so the boards run on unbroken from one slab to the next.

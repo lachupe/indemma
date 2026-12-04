@@ -105,7 +105,7 @@ static func open_over(slab: MeshInstance3D, hole: Rect2) -> void:
 		return
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for part: Rect2 in LocalSpaceRoot.less(whole, hole):
+	for part: Rect2 in RectCut.less(whole, hole):
 		if part.size.x < 0.01 or part.size.y < 0.01:
 			continue
 		var piece: BoxMesh = ShapeLibrary.make_box(Vector3(part.size.x, box.size.y, part.size.y))
