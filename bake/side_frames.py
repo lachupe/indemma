@@ -496,8 +496,9 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
     result["land"] = sorted(k for k in result["land"] if k in ways)       # FIX.907: a way whose course the water took whole is the land's (side_pieces.candidates()); no other land row here
     # S4 B4: a twin (two rooms on one cell line, side_compose's `same_as`) shows its twin's pieces laid here, as on the land (K2's `held`)
-    result["held"] = dict({k: v for k, v in result["held"].items() if v in ("model", sp.stretches.HELD)}, **sp.sm.twins_held(world, doc["sides"], {e["key"]: e for e in chosen if e.get("kind") in COURSE_KINDS}, set(result["city"]) | set(result["interface"]), result["pieces"]))     # a model's room keeps its "model" hold (side_small.under_model()); a line another key lays keeps "stretch" (FIX.793 S4a)
-    result["held"].update(sp.stretches.held_twins(doc["sides"], result["held"], result["pieces"], result.get("ceded")))
+    kept_holds = {k: v for k, v in result["held"].items() if v in ("model", sp.stretches.HELD)}     # a model's room keeps its "model" hold (side_small.under_model()); a line another key lays keeps "stretch" (FIX.793 S4a)
+    result["held"] = {**kept_holds, **sp.stretches.twin_holds(world, doc["sides"], {e["key"]: e for e in chosen if e.get("kind") in COURSE_KINDS},
+                                                              set(result["city"]) | set(result["interface"]), result["pieces"], None, kept_holds, result.get("ceded"))}
     result["failures"]["T0"] = [f for f in result["failures"]["T0"] if not str(f[1]).startswith("held ")] + sp.unproven_holds(result, world, chosen)      # B5: the holds as final here
     result["city"] = [k for k in result["city"] if k in kept]
     result["interface"] = [k for k in result["interface"] if k in kept]

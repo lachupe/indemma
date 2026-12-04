@@ -54,13 +54,6 @@ class Twins(unittest.TestCase):
         got = st.twin_holds({"aloft": set()}, self.sides, self.by, (), {"v:north|": [1]}, held={"s:north|": st.HELD}, ceded={"v:north|": [(0.0, 1.0)]})
         self.assertEqual(got, {"t:north|": st.HELD, "u:north|": st.HELD})
 
-    def test_the_two_old_names_are_its_halves(self):
-        from bake import side_small as sm
-        pieces, held = {"s:north|": [1]}, {"v:north|": st.HELD}
-        whole = st.twin_holds({"aloft": set()}, self.sides, self.by, (), pieces, held=held)
-        halves = dict(sm.twins_held({"aloft": set()}, self.sides, self.by, (), pieces), **st.held_twins(self.sides, held, pieces))
-        self.assertEqual(whole, halves)
-
 
 class Census(unittest.TestCase):
     def test_classes_by_rule(self):

@@ -381,7 +381,7 @@ def twin_holds(world, sides, by_key, city, pieces, lone=None, held=None, ceded=(
       covered()), never "twin" of a twin that does not stand there;
     - TWIN where its twin laid (`pieces`) or its twin's faced wall was laid alone (`lone`: {key laid: its edge}, S4 B2), for an edge of
       `by_key` not in `city` and not a tree room's (its own canopy keeps its side: the twin's pieces stand on the ground under it).
-    The former side_small.twins_held() and held_twins() are this rule's two halves."""
+    side_pieces.run() and side_frames.lay_storey() call it once each (its two former halves in side_small and here are gone)."""
     held, ceded = held or {}, ceded or ()
     walls = {edge for key, edge in (lone or {}).items() if pieces.get(key)}
     out = {}
@@ -396,11 +396,6 @@ def twin_holds(world, sides, by_key, city, pieces, lone=None, held=None, ceded=(
             if not sm.up_tree(world, by_key[k]):
                 out[k] = TWIN
     return out
-
-
-def held_twins(sides, held, pieces, ceded=()):
-    """twin_holds()'s HELD half (side_pieces.run(), side_frames call it beside side_small.twins_held(); one call of twin_holds() replaces both)."""
-    return twin_holds(None, sides, {}, (), pieces, None, held, ceded)
 
 
 def others(rooms, by_key, pieces, key):

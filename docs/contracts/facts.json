@@ -488,6 +488,12 @@
      "removed_by": "FIX.793 S3: a twin's hold is one rule, side_stretches.twin_holds() (TWIN where its twin lays, HELD where another key's course does)"
     },
     {
+     "pattern": "twins_held\\(|held_twins\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S3 r6: side_small.twins_held() and side_stretches.held_twins(), twin_holds()'s two halves, are gone; side_pieces.run() and side_frames.lay_storey() call twin_holds() once"
+    },
+    {
      "pattern": "clear_towers\\(|pieces\\[key\\] = \\[p for p in pieces|unrested\\(pieces\\[",
      "allow": [],
      "known": [],

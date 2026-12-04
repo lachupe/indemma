@@ -1026,13 +1026,6 @@ def settle(P, g, rec, laid, kind, ground, counts):
     return [], "land" if P.sb.land_closes(P, g, ground) else "water" if P.sw.wholly_wet(g, ground) else "small_room"
 
 
-def twins_held(world, sides, by_key, city, pieces, lone=None):
-    """side_stretches.twin_holds()'s TWIN half (the one rule of a twin's hold, FIX.793 S3): side_pieces.run() and side_frames still call it
-    beside side_stretches.held_twins(); one call of twin_holds() replaces both."""
-    from bake import side_stretches
-    return {k: v for k, v in side_stretches.twin_holds(world, sides, by_key, city, pieces, lone).items() if v == side_stretches.TWIN}
-
-
 def up_tree(world, e):
     """Whether a face of edge `e` is a room up a tree (side_canopy's aloft rooms: found.json bake.aloft, RoomFacts.canopy_of())."""
     aloft = world.get("aloft")

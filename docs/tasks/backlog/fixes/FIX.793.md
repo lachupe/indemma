@@ -258,6 +258,10 @@ Slice S3-rest (worker, 2026-12-04, fix/stretch-table-793): T3 measured by rule, 
   at 2.0) lay both courses on the lower floor: Grey Havens 101441 over 101440, Bree 120174/120177, Antti's cottage 113280/113281, 118069 over
   118054 (the world's storey 1 pass). drawn_together() keeps them apart by the coordinator's rule; whether the upper course stands at its
   floor or one owner lays the line is a design call (a precise "stacked" rule made 101441's west wall stand over 101440's door: reverted).
+
+Slice r6 (worker, 2026-12-04, wide6/cities): one call, one floor rule, no default pack.
+- Twin holds called once: side_pieces.run() and side_frames.lay_storey() call side_stretches.twin_holds() once each (held and ceded passed in);
+  side_small.twins_held() and side_stretches.held_twins() deleted; fact side.stretch_owner forbids both names.
 - Measured: T0-T10 0, frames failures 0, holds unproven 4 before and after. NEEDS BAKE for the census on shipped data.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
