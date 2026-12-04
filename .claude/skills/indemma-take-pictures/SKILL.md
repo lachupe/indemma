@@ -40,6 +40,14 @@ a second Godot, runs a gate or capture on the coordinator's machine while a pack
    "development pictures, not judged".
 7. **Clean up** your run folders when delivered (storage/tmp, indemma-cleanup); keep them until then.
 
+## Use fresh sub-sessions
+
+Keep this session small: a self-contained piece (a long views list, a sheet-and-copy step, a tool branch, a PERF
+measurement, a review of a complex fix) goes to a fresh agent with a short brief and the model the job needs (Sonnet for
+mechanical capture runs and sheets, Opus for an unknown cause, Fable as the read-only adviser before a hand-over); its
+result comes back here and is checked before it is delivered ([agent workflow, "Roles"](../../../docs/agent-workflow.md#roles)).
+The one Godot slot still serializes the renders, so agents share it, never run beside it.
+
 ## Rules that bite
 
 - Off screen only; `SCREEN`/`CAPTURES` in `tools/machine.sh --show` say what is allowed.

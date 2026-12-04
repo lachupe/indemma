@@ -64,6 +64,14 @@ only from the role above it (the user, then the coordinator).
 | Picture taker (the second machine, laptop) | renders the views it is given on the commit it is told and delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | indemma-take-pictures |
 | Adviser (Fable or Opus, read only) | reads a complex fix or a design before hand-over and reports blockers | edits | [Fresh agents and models](#fresh-agents-and-models) |
 
+Fresh sub-sessions (the user, 2026-12-04: "all sessions should look for creation of fresh agent subsessions with clean
+context (fresh initialized), which can work on a task for some time and then pass the results back. Workers model should
+be well selected"): every role, a long-lived one included, hands a self-contained piece of work (a capture batch, a
+tool, a review, a measurement) to a fresh agent with a short brief, takes its result back and keeps its own context small.
+The model comes from [Fresh agents and models](#fresh-agents-and-models) (Sonnet for briefed, checkable work, Opus for an
+unknown cause or a judgement, Fable for a call that would stop a ticket) and is named in the launch; the limits there
+(two workers, one adviser) still hold.
+
 Modes of operation: a session is **interactive** (the user talks to it), **channel-driven** (a machine's agent that
 takes orders from the file channel, indemma-channel) or **overnight** (indemma-overnight). Rules common to all roles are in
 AGENTS.md; a role's skill adds only what is particular to it.
