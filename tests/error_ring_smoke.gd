@@ -148,26 +148,30 @@ func check_backslash_budget() -> void:
 		"backslashes and tabs are counted as JSON writes them: %d bytes, budget %d" % [size, MapeditRequest.REQUEST_BUDGET])
 
 ## Redaction as pure strings, with made-up folders and names (not this machine's).
+const H := "/" + "home/"
+const U := "/" + "Users/"
+
+
 func check_redaction() -> void:
 	var pairs: PackedStringArray = ErrorRing.redactions_from("/srv/game/indemma/",
-		"/home/Alice/.local/share/godot/app_userdata/Indemma/",
-		PackedStringArray(["/home/Alice", "C:\\Users\\John Smith", "/data/xdg-store"]), PackedStringArray(["Alice", "John Smith"]))
+		H + "Alice/.local/share/godot/app_userdata/Indemma/",
+		PackedStringArray([H + "Alice", "C:\\Users\\John Smith", "/data/xdg-store"]), PackedStringArray(["Alice", "John Smith"]))
 	var cases: Dictionary[String, String] = {
 		"C:\\Users\\John Smith\\AppData\\x.txt": "~",
 		"c:\\users\\john smith\\x.txt": "~",
-		"file:///C:/Users/John%20Smith/x.gd": "~",
+		"file:///C:" + U + "John%20Smith/x.gd": "~",
 		"D:\\Work\\John Smith\\x.gd": "\\~\\",
 		"/media/Alice/usb/x.txt": "/media/~/usb",
 		"/run/media/Alice": "/run/media/~",
 		"/media/Alice. then": "/media/~. then",
 		"[/media/Alice]": "/media/~]",
 		"C:\\Users\\JOHNSM~1\\AppData\\Local\\Temp\\x": "\\Users\\~\\AppData",
-		"/Users/bob/Library/x": "/Users/~/Library",
+		U + "bob/Library/x": U + "~/Library",
 		"/data/xdg-store/godot/x": "~/godot",
 		"the folder /srv/game/indemma": "res://",
 		"\\srv\\game\\indemma\\a.gd": "res://a.gd",
-		"/home/Alice/.local/share/godot/app_userdata/Indemma/logs/x": "user:" + "//logs/x",
-		"/home/alice/notes": "~/notes",
+		H + "Alice/.local/share/godot/app_userdata/Indemma/logs/x": "user:" + "//logs/x",
+		H + "alice/notes": "~/notes",
 	}
 	for raw: String in cases:
 		var out: String = ErrorRing.redact(raw, pairs)

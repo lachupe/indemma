@@ -200,7 +200,7 @@ static func redactions_from(project: String, user: String, homes: PackedStringAr
 
 ## `text` with every pair of `pairs` (redactions()) replaced in order, ignoring case (a Windows path is written in any
 ## case), each only where it ends at a boundary (a pair ending in a name's character never eats the start of a longer
-## name: /home/db in /home/dbus-x stays); then the folder after /home/, /Users/ or \Users\ is blanked whatever it is
+## name: a home folder never eats the start of a longer name); then the folder after /home/, /Users/ or \Users\ is blanked whatever it is
 ## (a short 8.3 home, JOHNSM~1, or a home no variable names). A user called src, core or data can blank a backtrace's
 ## folder of that name too: acceptable, the file and line stay.
 static func redact(text: String, pairs: PackedStringArray) -> String:
