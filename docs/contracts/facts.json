@@ -3613,6 +3613,27 @@
    "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
    "ticket": "FIX.908",
    "state": "settled"
+  },
+  {
+   "id": "sight.deck_over_body",
+   "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/wall_fade.gd:decks_over",
+   "record": "",
+   "readers": [
+    "src/runtime/world/wall_fade.gd:update_bridge",
+    "src/runtime/world/resting_pool.gd:put_to_rest",
+    "src/runtime/world/map_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bank_storey_smoke.gd",
+    "tests/under_bridge_smoke.gd"
+   ],
+   "drawn_check": "tests/bank_storey_smoke.gd (in the game: from the water under a deck of the banks' storey the deck's view is seen through, solid from the deck and from the water beside it)",
+   "ticket": "FIX.911",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
