@@ -86,6 +86,13 @@ func run() -> void:
 		roof.queue_free()
 	print("Building models not dug in: %d, with a turf apron: %s" % [buildings, aproned])
 	check(buildings > 0 and aproned.is_empty(), "No building model but a hole's stands in a turf apron (FIX.703): %d, %s" % [buildings, aproned])
+	print("Rooms under a building model on their ground: %d, the land drawing the floor of all but %s; buildings with a room off its ground: %d, their lid's base over the ground rooms' floor: %s"
+		% [held, unheld.slice(0, 12), lofted, raised.slice(0, 12)])
+	print("  of those, a base on the highest room's floor would stand over the ground rooms: %d" % off_rooms_lifted_base)
+	check(unheld.is_empty(), "Every room under a building model on its ground, on the world's land or a miniature's, has the land as its floor "
+		+ "(GroundHeight.land_holds(): no built plate of its own; MapLayout.house_floor(), FIX.703, FIX.689): %s" % [unheld.slice(0, 12)])
+	check(raised.is_empty(), "A model house with a room off its ground (a loft, a cellar) has its lid's base on its ground rooms' floor, never the "
+		+ "loft's (LidPlacement.walls_floor(); FIX.703 review): %s" % [raised.slice(0, 12)])
 	print("Hobbit houses drawn as rooms: %d; with a model %d, the hill %d (%d of them with other ways out kept open); %d ms"
 		% [holes, modelled.size(), hills.size(), open_hills, Time.get_ticks_msec() - started])
 	print("  models: %s" % [chosen])
@@ -103,13 +110,42 @@ func run() -> void:
 
 var buildings: int = 0
 var aproned: Array[String] = []
+var held: int = 0
+var unheld: Array[String] = []
+var lofted: int = 0
+var raised: Array[String] = []
+var off_rooms_lifted_base: int = 0
 
 ## A building that is no hole and carries a building model (a hand's `house_model`, world land or a miniature's): no turf apron under it,
 ## one rule (FIX.703: Bree's miniature houses stood on pale square pads; FIX.668 had covered the world land's only).
 func building_checks(building: Dictionary, holder: MapHolder, laid: LayoutPipeline.LayoutResult) -> void:
 	if not (building["rooms"] as Array).any(func(id: Variant) -> bool:
-			return not Settlements.building_model(laid.catalogue, laid.overlay, str(id)).is_empty()):
+			return not DoorLook.building_model(laid.catalogue, laid.overlay, str(id)).is_empty()):
 		return
+	var layout: MapLayout = laid.catalogue.layout
+	var ground_floor: float = -INF
+	var off_ground: bool = false
+	for id: Variant in building["rooms"]:
+		var room: String = str(id)
+		if not layout.on_its_ground(room):
+			off_ground = true
+			continue
+		if layout.storey_of(str(building["anchor"])) == 0 and layout.ground != null:
+			ground_floor = maxf(ground_floor, layout.ground.room_floor(room))
+		if layout.house_floor(room) and layout.ground != null and layout.ground.has_land():
+			held += 1
+			if not layout.ground.land_holds(room):
+				unheld.append(room)
+	if off_ground and ground_floor > -INF:
+		lofted += 1
+		var every: float = -INF
+		for id: Variant in building["rooms"]:
+			every = maxf(every, layout.ground.room_floor(str(id)))
+		if every > ground_floor + 0.05:
+			off_rooms_lifted_base += 1      # the base the highest room's floor would give (before the FIX.703 review)
+		var base: float = LidPlacement.walls_floor(layout, building)
+		if not is_nan(base) and base > ground_floor + 0.05:
+			raised.append("%s %+.2f" % [str(building["anchor"]), base - ground_floor])
 	var roof := MapRoof.new()
 	roof.map_catalogue = holder.get("catalogue")
 	roof.map_overlay = holder.get("overlay")

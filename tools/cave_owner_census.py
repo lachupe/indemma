@@ -24,7 +24,7 @@ Classes (a room once a class; every list names the room, its kit and its frame):
   builder_worded_built  the same rooms whose name or words DO name a builder: kept built (the good ones, 34294 A Marble Tunnel), split by
                         tier: `masonry` (a builder's word: marble, brick, dwarven, hall, lined ...) and `dug` (only hand-cut rock: hewn,
                         carved, mine ...);
-  cave_words_rock       a room the cave-words rule of a cave place turns to rock (frame_rooms() against frame_rooms(cave_words=False));
+  cave_words_rock       (gone with the cave-words rule, FIX.816: who draws a room is MasonryRule's)
   indoors_cave_named    a built room MUME calls INDOORS under the rock whose name says cave (Moria's 37370 A Freezing Cave): list only,
                         the user's call;
   windowed_underground  a built room under the rock whose kit still lays a wall panel with a window there after the side bake's own rule
@@ -37,7 +37,7 @@ room, the sides' courses draw them).
 
 Word lists: the owner rule's own (bake/cave_shell/rooms.py CAVE_WORDS, BUILDER_WORDS, HAND_CUT_WORDS).
 
---what-if counts the cave-words rule EVERYWHERE (what_if_counts(): not only in a cave place), the user's open question on Moria's plain
+--what-if: gone with the cave-words rule (FIX.816); the flag is kept for old command lines and counts nothing.
 Passage and Tunnel rooms: frame_rooms() again with owner_of() given `in_cave_place` for every room.
 
     python3 tools/cave_owner_census.py [--frame=NAME ...] [--room=ID ...] [--what-if] [--json]
@@ -47,6 +47,7 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import re
 import os
 import sys
 import time
@@ -59,7 +60,12 @@ from bake.cave_shell import rooms as R  # noqa: E402
 
 CLASSES = ("ruined_gaps_void", "ruined_way_gaps", "double_wall", "cave_worded_built", "builder_worded_built", "cave_words_rock",
            "indoors_cave_named", "windowed_underground", "land_shell_disagree")
-CAVE_WORDS, BUILDER_WORDS, DUG_WORDS = R.CAVE_WORDS, R.BUILDER_WORDS, R.HAND_CUT_WORDS     # the owner rule's own words (rooms.py)
+# The words the shell's own owner rule read until FIX.816 (who draws a room is MasonryRule's now): kept here as the census's classes only.
+CAVE_WORDS = re.compile(r"\b(caves?|caverns?|grottos?|grottoes|burrows?|tunnels?|passages?|passageways?|crevasses?|crevices?|dens?|lairs?"
+                        r"|pits?|holes?|warrens?)\b", re.I)
+BUILDER_WORDS = re.compile(r"\b(marble|bricks?|brickwork|masonry|masons?|ashlar|built|cellars?|dwarven|dwarf|dwarves|dwarvish|halls?|pillars?"
+                           r"|pillared|columns?|colonnade|stonework|flagstones?|paved|mosaic|statues?|throne|lined|walled)\b", re.I)
+DUG_WORDS = re.compile(r"\b(hewn|carved|chisell?ed|chisel|mines?|mining|delved|excavat\w*|quarr(?:y|ies))\b", re.I)
 UNDER_TERRAINS = R.CAVE_TERRAINS
 SIDES = R.SIDES
 STEP = {"west": (-1.0, 0.0), "north": (0.0, 1.0), "east": (1.0, 0.0), "south": (0.0, -1.0)}
@@ -316,7 +322,6 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
             facts = {k: {"name": (names.get(k) or {}).get("name", ""), "text": (names.get(k) or {}).get("desc", ""),
                          "deathtrap": "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))} for k in rows}   # the bake's facts (load_world())
             land = frame_land.shelled(frame, rows, table, facts, waves=(frame,))
-            plain = R.frame_rooms(table, rows, names, pilot, cave_words=False)
             views = {}
             gives_way = surround_gives_way(rows, {k for k, r in rooms.items() if r.shell})
             for k, room in sorted(rooms.items()):
@@ -340,13 +345,11 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
                 found = room_classes(room.owner, room.kit, rows[k][8], room.terrain, room.name, desc, void, ruined, room.kit in windowed)
                 if double:
                     found.append("double_wall")
-                if room.shell and plain[k].owner == "built":
-                    found.append("cave_words_rock")
                 if (k in land) != room.shell:
                     found.append("land_shell_disagree")
                 for c in found:
                     said_words = words_of(room.name, desc)
-                    what = {"kit": room.kit or plain[k].kit, "owner": room.owner, "terrain": room.terrain}
+                    what = {"kit": room.kit, "owner": room.owner, "terrain": room.terrain}
                     if c in ("ruined_gaps_void", "ruined_way_gaps"):
                         what["void_sides"] = void
                     if c == "double_wall":
@@ -358,8 +361,6 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
                         what["land"] = "shell" if k in land else "not shell"
                         what["shell"] = room.owner
                     rows_out.append({"class": c, "frame": frame, "storey": room.storey, "room": k, "name": room.name, "what": what})
-            if what_if:
-                after.update(what_if_counts(table, rows, names, pilot, rooms, rows_out, frame))
             if say:
                 say(frame)
     finally:
@@ -372,36 +373,6 @@ def census(frames=None, edges_path=None, map_path=None, what_if=False, say=None)
     if what_if:
         out["what_if"] = dict(after)
     return out
-
-
-def what_if_counts(table, rows, names, pilot, before, rows_out, frame) -> collections.Counter:
-    """The cave-words rule EVERYWHERE, not only in a cave place (the user's open question on Moria's plain Passage and Tunnel rooms): frame_rooms()
-    again with owner_of() given `in_cave_place` for every room. Counts what turns to rock (by kit), what stays, and the Moria share; `rooms:`
-    keys list the rooms."""
-    c = collections.Counter()
-    mine = {(r["class"], r["room"]) for r in rows_out if r["frame"] == frame}
-    moria = frame == "space:moria"
-    plain = R.owner_of
-
-    def everywhere(kit, terrain="CAVERN", name="", sky="underground", carved="", desc="", in_cave_place=False):
-        return plain(kit, terrain, name, sky, carved, desc, True)
-    R.owner_of = everywhere
-    try:
-        after = R.frame_rooms(table, rows, names, pilot, cave_words=False)
-    finally:
-        R.owner_of = plain
-    for k, room in after.items():
-        was = before[k]
-        if was.owner == "built" and room.shell:
-            c["words.to_rock"] += 1
-            c["words.to_rock_moria"] += moria
-            c["words.to_rock_kit:" + was.kit] += 1
-            c["words.rooms:%s %s" % (k, room.name)] += 1
-        if ("cave_worded_built", k) in mine and not room.shell:
-            c["words.cave_worded_built_after"] += 1
-        if ("builder_worded_built", k) in mine:
-            c["words" + (".builder_worded_kept" if not room.shell else ".dug_to_rough")] += 1
-    return c
 
 
 def main(argv=None):
@@ -424,9 +395,6 @@ def main(argv=None):
         print("  %-22s %4d rooms  %s" % (c, out["counts"][c], ", ".join("%s %d" % kv for kv in out["kits"][c].items())))
     print("  builder tiers: %s; apart: %s" % (out["builder_tiers"], out["apart"]))
     print("  void gaps by kind: %s" % out["gaps"])
-    if args.what_if:
-        print("  what if (words everywhere): %s" % ", ".join("%s %d" % (k.split(".", 1)[1], v) for k, v in sorted(out["what_if"].items())
-                                                           if ".rooms:" not in k))
     print("%-22s %-30s %6s %-8s %-28s %s" % ("class", "frame", "storey", "room", "name", "what"))
     for r in shown[:80] if not args.room else shown:
         print("%-22s %-30s %6d %-8s %-28s %s" % (r["class"], r["frame"][:30], r["storey"], r["room"], r["name"][:28], json.dumps(r["what"])))

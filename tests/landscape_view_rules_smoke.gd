@@ -62,7 +62,7 @@ func sight_rule(rng: RandomNumberGenerator) -> void:
 				missed += 1
 		# Not left out: behind the figure, behind the eye, well beside the line.
 		for point: Vector3 in [figure + line.normalized() * rng.randf_range(0.5, 30.0), eye - line.normalized() * rng.randf_range(0.5, 10.0),
-				on_line + across * (radius * (SightClear.AT_EYE + share) + rng.randf_range(0.05, 6.0))]:
+				on_line + across * (radius * (SightCone.AT_EYE + share) + rng.randf_range(0.05, 6.0))]:
 			if SightClear.amount(eye, figure, radius, point) > 0.0:
 				wrongly += 1
 	check(missed == 0, "Every point of a tree on the line from the eye to the figure is left out (%d of %d points were not)" % [missed, cases])

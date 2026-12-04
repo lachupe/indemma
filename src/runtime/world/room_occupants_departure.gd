@@ -93,8 +93,8 @@ static func corpse_gone(room: Variant, view: Variant) -> void:
 ## Takes a figure away by fading it out where it is, over `seconds`, and retiring it then -- unless `walker` (its
 ## entry in _unrouted) has been sent somewhere meanwhile, which takes it from here (walk_off()).
 static func fade_away(view: EntityView, seconds: float, rider: EntityView = null, walker: Dictionary = {}) -> void:
-	if view.motion != null and view.motion.is_running():
-		view.motion.kill()
+	if view.moving():
+		view.stop_moving()
 	for figure: EntityView in [view, rider]:
 		if figure != null and is_instance_valid(figure):
 			figure.fader.fade_to(1.0, seconds)
@@ -135,8 +135,8 @@ static func die_leaving(occ: RoomOccupants, name: String) -> EntityView:
 		var figure: EntityView = view
 		occ._unrouted.remove_at(index)
 		walker["routed"] = true
-		if figure.motion != null and figure.motion.is_running():
-			figure.motion.kill()
+		# It lies down below (lie_fallen()), which shows its pose.
+		figure.stop_moving(false)
 		figure.fader.fade_to(0.0, 0.0)
 		# The words that had it leaving name it as match_name() has it, which is the name MUME's
 		# corpse line will name it by.

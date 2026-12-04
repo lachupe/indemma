@@ -86,7 +86,7 @@ MODULE = {STONE: ("props/meshy-urgent/Town_Wall_Stone_Module", 4.0, 6.0, 1.4), P
 TOWER = ("props/meshy-urgent/Town_Wall_Corner_Tower", 9.0)           # LowWallRun.WALL_TOWER: file, height
 GATEHOUSE = ("props/meshy-mapedits-c/Tharbad_Gate_Tower", 30.83, 17.5, 23.94)     # file, width, height, depth: the 12k gate tower with a passage
                                                     # (MAPEDIT.485, FIX.540; the user, 2026-11-16: "It has to be high polygon, like 12k models")
-TOWER_MARGIN = 1.0                                  # units round a gate tower's footprint that clear_towers() clears too (a wall's half thickness and a hand)
+TOWER_MARGIN = 1.0                                  # units round a gate tower's footprint that in_tower() counts too (a wall's half thickness and a hand)
 GATE_ROOM = (1.3, 16.0, 2)                          # FIX.540: a stone ring's gatehouse stands in the middle of its gate rooms: at most this many
 GATEHOUSE_KEPT = frozenset({"11215"})              # the gate rooms whose gatehouse stands (Tharbad north). The user, 2026-11-17, on Tharbad's south gate: "Just get
                                                     # rid of the gate for south gate. And get rid of the gate for any other city that fails. We need a better gate or
@@ -580,7 +580,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
                                                                   # its front on the ring's line, flush with the flanks (m1115bb's shots: half a cell in, open in front)      # a one-room gate: over the room (Fornost 3855's inner door went)      # on the inner gate room ("the gate should sit closer to the south")
             pieces.append(place(P, g, GATEHOUSE[0], "kit_door", X, Y, out, (wide, wide * GATEHOUSE[2] / GATEHOUSE[1], deep), foot))      # The gate should be right below the gate")
             row["tower"] = (X, Y, g.dx, g.dy, g.nx, g.ny, wide, deep, pieces[-1], gate_rooms)      # on Inside the Gate where the gate is two rooms (the
-                                                              # outer one only walls), else over the one room's way out; nothing else stands in it (clear_towers())
+                                                              # outer one only walls), else over the one room's way out; nothing else stands in it (in_tower(), tower_spans())
     def course(p0, p1, facing, tag=""):
         """The ring's modules from world point p0 to p1, their backs to `facing`."""
         length = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -645,12 +645,10 @@ def lay_course(P, e, g, kind, out, off, ground, line=None):
 
 
 def way_apart(P, g, key, width=2.4):
-    """A corridor (side_pieces.corridor_of()'s record) across the middle of side `g` for a way into a place of the town entered apart whose face
+    """A corridor (side_pieces.exit_way()'s record) across the middle of side `g` for a way into a place of the town entered apart whose face
     laid none (the client's kit door, a secret's leaf): the ring runs whole over the side but clear() keeps this way, as it keeps a corridor's
     (batch D4, decision 2: a ring never crosses a way; Tharbad 11492 east had the ring's modules over its door)."""
-    from bake import side_checks as chk
-    cx, cy = g.xy(g.L / 2.0, 0.0)
-    return {"key": key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, chk.CLEAR_WAY) / 2.0, "hl": P.WAY_HALF_LEN, "u": g.L / 2.0, "w": width, "to": ""}
+    return dict(P.exit_way(g, g.L / 2.0, width), key=key, to="")      # the one window (side_pieces.exit_way())
 
 
 def shared_ways(world, row, edges):
@@ -735,18 +733,24 @@ def wet_at(ground, xs, ys):
     return wet
 
 
-def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts, why, extra=None):
-    """The rings of `world` laid into `pieces` (side_pieces.run()'s, before its posts): returns {"plan": plan(), "laid": [keys], "flanks":
-    [pseudo keys]}. A side of the outline with the ring laid has it as its own pieces: in place of what stood there where the room is an open
-    street's with no exit (the ring is its closure), with it where the room is a building's. `city`: the keys the city keeps (its ways:
-    their flanks go under ring_key()); `held`: sides another drawer shows (a way-in model's room, a bridge, a mouth: no ring)."""
+def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
+    """The rings of `world`, laid as candidates BEFORE the side pass's keys (FIX.793 S4b, option (A); ADR 0234): no side's pieces are read
+    or written here. Returns the ring's plan R: {"result": {"plan": plan(), "laid": [], "flanks": [], "apart": {}, ...}, "stones": {key:
+    (ps before the towers, the ring's stones, g)}, "towers", "gate_side" (the keys on a gate tower's side: its footprint is the tower's, the
+    side keeps its kit door alone), "tower_rooms" (the other sides of the gate's rooms: the tower's footprint a span they lay round,
+    tower_spans()), "gate_yield" (a stone ring's gate side: the side lays no enclosure course under the ring's gate)}. place() then decides,
+    with the sides' candidates, which ring stands where; tower_spans() gives the footprint as spans. `held`: sides another drawer shows before
+    laying (a bridge, a mouth: no ring)."""
     more = [e for e in world.get("ring_edges") or () if e["key"] not in by_key]      # a frame's storey: its rooms' edges the storey does not lay, its ways out to the land among them (side_frames.lay_storey())
     edges, by_key = list(edges) + more, dict({e["key"]: e for e in more}, **by_key)
     rows = plan(world, edges)
     result = {"plan": rows, "laid": [], "flanks": [], "apart": {}, "towns": header_towns(world), "ring_town": (world.get("ring") or {}).get("town") or {}}
-    result["gems"] = lay_gems(P, world, pieces, geos, ground, index, counts)
+    gem_pieces, gem_geos = {}, {}
+    result["gems"] = lay_gems(P, world, gem_pieces, gem_geos, ground, index, counts)
+    R = {"result": result, "stones": {}, "towers": [], "gate_side": set(), "tower_rooms": {}, "gate_yield": set(), "rows": rows, "by_key": by_key,
+         "edges": edges, "gem_pieces": gem_pieces, "gem_geos": gem_geos, "segs": []}
     if not rows:
-        return result
+        return R
     gates = (world.get("ring") or {}).get("gates") or {}
     segs = {}
     for key, row in rows.items():
@@ -794,6 +798,7 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
         if e.get("a") and e.get("b") and e.get("dir_a") in cb.SIDES:
             across[(e["a"], e["dir_a"])] = e["b"]
             across[(e["b"], e.get("dir_b") or cb.OPPOSITE[e["dir_a"]])] = e["a"]
+    R["shown_with"], R["ends"] = shown_with, ends
     towers = {}
     for pt, sides in sorted(corners.items()):                    # a stone ring's tower where it turns outwards: the corner's first side lays it
         keys = sorted(sides)
@@ -837,67 +842,145 @@ def lay(P, world, edges, by_key, geos, pieces, ground, index, city, held, counts
             tw.append(place(P, g, TOWER[0], "kit_post", X, Y, (o[0] / n, o[1] / n), [(h - l) * s for l, h in zip(lo3, hi3)], float(ground.at([X], [Y])[0]) - SINK * k))
         tw = clear(tw, ways, ground)
         counts["ring_pieces"] += len(ps) + len(tw); counts["ring_sides"] += 1; counts["ring_gates"] += 1 if row["gate"] else 0
-        if not ps and not tw and (row.get("wet") or row["kind"] in COURSE and not row["gate"]):
-            row["why"] = "water" if row.get("wet") else "no ground"      # the ring's whole line lies in the water, or no piece of its course found footing: the land's fact, no exception of the words
-            continue
-        if row["kind"] in COURSE and not row["gate"] and (Counter(str(p.mesh) for p in pieces.get(key) or () if not str(p.mesh).startswith("kit:")).most_common(1) or [("",)])[0][0] in {str(p.mesh) for p in ps} if ps else False:
-            result["laid"].append(key)                           # the side pass's own course of the town's stated edge stands on the side (side_compose.town_courses());
-                                                                  # the side's main piece one of the course's: a field edge's rocks with a few mounds is no hedge (Bree 117619 N, m1115bb)
-            continue
-        from bake import side_houses
+        R["stones"][key] = (ps + tw, g)
         if row["gate"] and row["kind"] in (STONE, RUINED) and (ps or tw):      # a palisade ring's gate keeps the side's own run (the Dunlending camps)
             # FIX.765 (Fable, 2026-12-02): the ring's gate is the side's wall: the side's own course of its words (a ruin course with its breach,
-            # 3902 west) does not stand under it; the way's own pieces (its entrance, frame and leaf) stay
-            pieces[key] = [p for p in pieces.get(key) or () if p.role != "enclosure"]
+            # 3902 west) does not stand under it; the way's own pieces (its entrance, frame and leaf) stay. A candidate rule: the side lays no
+            # enclosure course there (side_pieces.candidates()), never a drop after laying
+            R["gate_yield"].add(key)
             counts["ring_gate_courses_yielded"] += 1
-        if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
-                or any(side_houses.is_row_piece(p) for p in pieces.get(key) or ()):      # FEAT.271 1b: a town side's row of houses stays, the ring behind its backs
-            if ps or tw:                                     # a way's ring (its flanks and its gate, beside whatever draws the way itself) and the ring behind a building's own wall
-                shown = shown_with(row["room"]) if row["roofed"] else row["room"]
-                of = "" if shown == row["room"] else row["room"]
-                n = 0
-                while ring_key(shown, n, of) in result["flanks"]:
-                    n += 1
-                fk = ring_key(shown, n, of)
-                pieces[fk], geos[fk] = ps + tw, g
-                result["flanks"].append(fk)
-                result["apart"][key] = fk
-            elif os.environ.get("RING_DEBUG"):
-                sys.stderr.write("ring: %s not laid: no module stood (ends %s, L %.1f)\n" % (key, ends[key], g.L))
-            continue
-        if ps:                                               # an open street's side with no exit: the ring is its closure, in place of the room-high town wall
-            pieces[key], geos[key] = ps + tw, g
-            if extra is not None:                            # where the ring turns inwards the run it meets closes the side's end (side_pieces' wall_extra: no gap of this side's)
-                k = P.sm.scale_of(world, e)
-                extra[key] = [s for s in ((0.0, OUT * k) if ends[key][0] < 0 else None, (g.L - OUT * k, g.L) if ends[key][1] < 0 else None) if s]
-            why.pop(key, None); held.pop(key, None)
-            result["laid"].append(key)
-        elif os.environ.get("RING_DEBUG"):
-            sys.stderr.write("ring: %s not laid: no module stood (ends %s, L %.1f)\n" % (key, ends[key], g.L))
-    towers, key_of = [], {id(r): k for k, r in rows.items()}
+    R["segs"] = sorted(segs)
+    key_of = {id(r): k for k, r in rows.items()}
     for r in rows.values():
         if r.get("tower"):
             rooms, here = {r["room"]}, r["room"]
             for _ in range(r["tower"][9] - 1):                  # the gate's rooms inward along the way (gate_rooms())
                 here = across.get((here, cb.OPPOSITE[r["side"]]))
                 rooms.add(here)
-            towers.append((r["tower"][:9], rooms, {key_of[id(r)]} | {e["key"] for e in edges if (e.get("a"), e.get("dir_a")) == (r["room"], r["side"]) or (e.get("b"), e.get("dir_b")) == (r["room"], r["side"])}))
-    result["tower_ways"] = sorted({e["key"] for t in towers for e in edges if e.get("kind") in WAY_KINDS and (e.get("a") in t[1] and e.get("b") in t[1]
+            R["towers"].append((r["tower"][:9], rooms, {key_of[id(r)]} | {e["key"] for e in edges if (e.get("a"), e.get("dir_a")) == (r["room"], r["side"]) or (e.get("b"), e.get("dir_b")) == (r["room"], r["side"])}, key_of[id(r)]))
+    result["tower_ways"] = sorted({e["key"] for t in R["towers"] for e in edges if e.get("kind") in WAY_KINDS and (e.get("a") in t[1] and e.get("b") in t[1]
                                                                                                     or len(t[1]) == 1 and (e.get("a") in t[1] or e.get("b") in t[1])
                                                                                                     or e["key"] in t[2] and len(t[1]) == 1)}
                                  | {r_key for r_key, r in rows.items() if r.get("tower")})      # and the gate's own way out: no city wall across it
     # the ways the tower stands over (between its gate rooms, or a one-room gate's way out): its arch is their open gate, no leaf hangs
     # (side_frames' header "tower_ways", SidePieces.under_tower(); MAPEDIT.827: "a dark door leaf ... still stands in the gatehouse arch")
+    of_rooms = {}
+    for e in edges:
+        for r in (e.get("a"), e.get("b")):
+            if r:
+                of_rooms.setdefault(r, set()).add(e["key"])
+    for t in R["towers"]:
+        R["gate_side"] |= t[2]
+        for k in set().union(*(of_rooms.get(r, set()) for r in t[1])) - t[2]:
+            R["tower_rooms"].setdefault(k, []).append(t[0])
+    owns = {id(t[0][8]) for t in R["towers"]}            # no tower clears another (a room with gates on several sides: Grey Havens 1714)
+    for key, (ps, g) in list(R["stones"].items()):        # the ring's own runs end at the tower's faces (FIX.540): its own stones, laid round it
+        keep = [p for p in ps if id(p) in owns or not any(in_tower(p, t[0], key in t[2]) for t in R["towers"])]
+        if len(keep) < len(ps):
+            counts["ring_tower_cleared"] += len(ps) - len(keep)
+            result.setdefault("tower_sides", set()).add(key)
+        keep, fell = P.ss.unrested(keep)                    # FIX.792: no upper course over a stone the tower or a way took (the ring's own stack)
+        counts["stones_unrested"] += fell
+        R["stones"][key] = (ps, keep, g)
+    return R
+
+
+def in_tower(p, tower, gate_side, margin=None):
+    """Whether piece `p` stands in gate tower `tower` (X, Y, along x, along y, out x, out y, width, depth, the tower's piece)'s footprint, a
+    margin round it (TOWER_MARGIN): nothing but the tower stands there (FIX.540; the user, 2026-11-16: "The walls (ring) needs to integrate this
+    items properly"). On the gate side itself (`gate_side`) every piece but a kit door is the tower's (the ring's opening is the gate)."""
+    X, Y, dx, dy, nx, ny, wide, deep, _ = tower
+    margin = TOWER_MARGIN if margin is None else margin
+    a, b = (p.x - X) * dx + (p.y - Y) * dy, (p.x - X) * nx + (p.y - Y) * ny
+    return gate_side and p.role != "kit_door" or abs(a) <= wide / 2.0 + margin and abs(b) <= deep / 2.0 + margin
+
+
+def tower_spans(R, geos):
+    """{key: [(u0, u1)]}: a gate tower's footprint (and its margin) as spans along the sides of the gate's rooms (R["tower_rooms"]), known
+    before laying (plan_ring()): those sides lay round it as round a plot's model (side_pieces.candidates(), `taken`'s path), the tower their
+    wall there; the gate side's own keys (R["gate_side"]) keep their kit door alone (candidates())."""
+    out = {}
+    for key, towers in sorted(R["tower_rooms"].items()):
+        g = geos.get(key)
+        if g is None:
+            continue
+        for X, Y, dx, dy, nx, ny, wide, deep, _ in towers:
+            hw, hd = wide / 2.0 + TOWER_MARGIN, deep / 2.0 + TOWER_MARGIN
+            corners = [g.uv(X + s * hw * dx + t * hd * nx, Y + s * hw * dy + t * hd * ny) for s in (-1, 1) for t in (-1, 1)]
+            us, vs = [c[0] for c in corners], [c[1] for c in corners]
+            band = max(abs(g.lo), abs(g.hi), 1.0)
+            if max(vs) < -band or min(vs) > band:
+                continue                                          # the footprint stands off this side's band
+            lo, hi = max(0.0, min(us)), min(g.L, max(us))
+            if hi - lo > 1e-6:
+                out.setdefault(key, []).append((lo, hi))
+    return out
+
+
+def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
+    """Where each ring of R (plan_ring()) stands, decided with the sides' candidate stones (`stones_of(key)`: side_pieces.candidates(), not
+    laid yet; FIX.793 S4b): {"pieces": {key: the ring's stones}, "geos": {key: g}, "owned": {the keys whose line the ring lays in place of the
+    side's own candidates}}. A side of the outline with the ring has it in place of its own course where the room is an open street's with no
+    exit (the ring is its closure), beside it where the room is a building's (under a pseudo key, ring_key()); where the side's own course of
+    the town's stated edge stands, that course is the ring (no second one). Nothing laid is taken away: the owner is chosen before any stone is
+    written. `city`: the keys the city keeps (their flanks under ring_key()); `held`, `why`: the side pass's (a side the ring closes loses its
+    hold)."""
+    result, rows, by_key = R["result"], R["rows"], R["by_key"]
+    out = {"pieces": dict(R["gem_pieces"]), "geos": dict(R["gem_geos"]), "owned": set()}
+    from bake import side_houses
+
+    def shown_with(room):
+        return R["shown_with"](room)
+    for key in R["segs"]:
+        if key not in R["stones"]:
+            continue
+        row, e = rows[key], by_key[key]
+        before, ps, g = R["stones"][key]
+        own_stones = stones_of(key)
+        if not before and (row.get("wet") or row["kind"] in COURSE and not row["gate"]):
+            row["why"] = "water" if row.get("wet") else "no ground"      # the ring's whole line lies in the water, or no piece of its course found footing: the land's fact, no exception of the words
+            continue
+        if row["kind"] in COURSE and not row["gate"] and (Counter(str(p.mesh) for p in own_stones if not str(p.mesh).startswith("kit:")).most_common(1) or [("",)])[0][0] in {str(p.mesh) for p in before} if before else False:
+            result["laid"].append(key)                           # the side pass's own course of the town's stated edge stands on the side (side_compose.town_courses());
+                                                                  # the side's main piece one of the course's: a field edge's rocks with a few mounds is no hedge (Bree 117619 N, m1115bb)
+            continue
+        if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
+                or any(side_houses.is_row_piece(p) for p in own_stones):      # FEAT.271 1b: a town side's row of houses stays, the ring behind its backs
+            if before:                                       # a way's ring (its flanks and its gate, beside whatever draws the way itself) and the ring behind a building's own wall
+                shown = shown_with(row["room"]) if row["roofed"] else row["room"]
+                of = "" if shown == row["room"] else row["room"]
+                n = 0
+                while ring_key(shown, n, of) in result["flanks"]:
+                    n += 1
+                fk = ring_key(shown, n, of)
+                out["pieces"][fk], out["geos"][fk] = ps, g
+                result["flanks"].append(fk)
+                result["apart"][key] = fk
+            elif os.environ.get("RING_DEBUG"):
+                sys.stderr.write("ring: %s not laid: no module stood (L %.1f)\n" % (key, g.L))
+            continue
+        if before:                                           # an open street's side with no exit: the ring is its closure, in place of the room-high town wall
+            out["pieces"][key], out["geos"][key] = ps, g
+            out["owned"].add(key)
+            if extra is not None:                            # where the ring turns inwards the run it meets closes the side's end (side_pieces' wall_extra: no gap of this side's)
+                k = P.sm.scale_of(world, e)
+                extra[key] = [s for s in ((0.0, OUT * k) if R["ends"][key][0] < 0 else None, (g.L - OUT * k, g.L) if R["ends"][key][1] < 0 else None) if s]
+            why.pop(key, None); held.pop(key, None)
+            result["laid"].append(key)
+        elif os.environ.get("RING_DEBUG"):
+            sys.stderr.write("ring: %s not laid: no module stood (L %.1f)\n" % (key, g.L))
     towered_key = {r["room"]: k for k, r in rows.items() if r.get("tower")}
     for k, r in rows.items():                                     # a room's other gates share its one tower: their ring is the tower (header())
         if r.get("no_tower") and r["room"] in towered_key:
             result["apart"][k] = result["apart"].get(towered_key[r["room"]], towered_key[r["room"]])
-    emptied = {}
-    result["tower_sides"] = clear_towers(towers, pieces, counts, why, edges, set(result["flanks"]) | set(result["laid"]), emptied=emptied)
-    for key, under in emptied.items():          # a side of the outline the tower took whole: its ring is the tower (header()'s pseudo key)
-        if key in rows and key in result["laid"] and key not in result["apart"]:
-            result["apart"][key] = under
-    return result
+    for key in result["laid"]:                                    # a side of the outline the tower took whole: its ring is the tower (header()'s pseudo key)
+        before, ps, g = R["stones"].get(key, ((), (), None))
+        if before and not ps and key not in result["apart"]:
+            under = next((result["apart"].get(t[3]) for t in R["towers"] if any(in_tower(p, t[0], key in t[2]) for p in before)), None)
+            if under:
+                result["apart"][key] = under
+    result["tower_sides"] = set(result.get("tower_sides") or ()) | R["gate_side"]      # the sides a tower stands on (side_pieces' T8: the tower is their enclosure); run() adds tower_spans()' keys
+    return out
 
 
 GEM_INSET = 0.3                                     # units the ring's line runs inside a gem's edge when its row names no `inset`
@@ -966,42 +1049,6 @@ def lay_gems(P, world, pieces, geos, ground, index, counts):
                     keys.append(key)
                     counts["gem_ring_pieces"] += len(ps)
     return out
-
-
-def clear_towers(towers, pieces, counts, why, edges, ring_keys, margin=None, emptied=None):
-    """Nothing but the gate tower stands in its footprint (FIX.540; the user, 2026-11-16: "The walls (ring) needs to integrate this items
-    properly"): the ring's runs along the gate rooms end at the tower's faces, and the gate rooms' own kit walls, doors and posts inside it go;
-    another room's side is left as it is; on the gate side itself the room's own kit goes whole (the ring's opening is the gate). `towers`:
-    [((X, Y, along x, along y, out x, out y, width, depth, the tower's piece), the gate's rooms, the gate side's keys: every edge on that side of the room)]. Returns the keys of the sides it cleared from (the tower is their enclosure: side_pieces' T8). A side every piece of which went
-    is the tower's: `emptied` gets {its key: the key the tower stands under}."""
-    margin = TOWER_MARGIN if margin is None else margin
-    touched = set()
-    if not towers:
-        return touched
-    of_rooms = {}
-    for e in edges:
-        for r in (e.get("a"), e.get("b")):
-            if r:
-                of_rooms.setdefault(r, set()).add(e["key"])
-    owns = {id(t[0][8]) for t in towers}            # no tower clears another (a room with gates on several sides: Grey Havens 1714)
-    for (X, Y, dx, dy, nx, ny, wide, deep, own), rooms, gate in towers:
-        keys = set().union(*(of_rooms.get(r, set()) for r in rooms)) | set(ring_keys)      # the gate rooms' sides and the ring's own runs
-        under = next((k for k, ps in pieces.items() if any(p is own for p in ps)), "")
-        for key in sorted(k for k in keys | gate if k in pieces):
-            keep = []
-            for p in pieces[key]:
-                a, b = (p.x - X) * dx + (p.y - Y) * dy, (p.x - X) * nx + (p.y - Y) * ny
-                if id(p) not in owns and (key in gate and p.role != "kit_door" or abs(a) <= wide / 2.0 + margin and abs(b) <= deep / 2.0 + margin):
-                    counts["ring_tower_cleared"] = counts.get("ring_tower_cleared", 0) + 1
-                    touched.add(key)
-                else:
-                    keep.append(p)
-            if pieces[key] and not keep:
-                why.setdefault(key, "gate tower")
-                if emptied is not None and under and key != under:
-                    emptied[key] = under
-            pieces[key] = keep
-    return touched
 
 
 def report(world, result):

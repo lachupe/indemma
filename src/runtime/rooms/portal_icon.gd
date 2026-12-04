@@ -138,6 +138,12 @@ const ENTRANCE_TALL: String = "entrance_tall"
 ## The icon's meta that names the way-in piece it draws (build_entrance()): a way-in model, which the game lays no foot of rock under.
 const ENTRANCE_META: StringName = &"entrance"
 
+## The model file the place's line names (its `model`: a hand's or the census's, never EntranceModels.BUILT), "" for none: the one test
+## of whether a rule may draw the place otherwise (CaveMouth.front_shown(), BuildingFront.course_shown()); it may not (FIX.851).
+static func named_model(record: Dictionary) -> String:
+	var path: String = str(record.get("model", ""))
+	return "" if path.is_empty() or path == EntranceModels.BUILT else path
+
 func build(record: Dictionary, look: Dictionary) -> void:
 	model_look = look
 	earthen = false
@@ -208,7 +214,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 			# A gate is a gate in a wall, never between towers (FIX.522; the user, 2026-11-14, at Before the Gates 15759: "Get rid
 			# of that 2 white towers model. It just never fits, never, nowhere. THIS IS NOT A TOWER. ITS JUST A GATE"): the
 			# door's wall of dressed stone with the kit's arch and its leaf. A front the bake seats takes its culture's gate model
-			# (bake/building_fronts.py GATE_PICKS, BuildingFront.shown_of()); this is the shape where none is.
+			# (bake/building_fronts.py GATE_LOOK, BuildingFront.shown_of()); this is the shape where none is.
 			build_door(across, deep, look)
 		"cave":
 			CaveMouth.build_cave(self, record, across, deep, look, front_aside(record, across))   # the bake's `mouth` says what it sits in (FEAT.224)

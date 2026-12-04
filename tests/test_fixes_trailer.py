@@ -65,6 +65,24 @@ class FixesTrailerTest(unittest.TestCase):
     def front(self, ident: str) -> dict:
         return next(r for r in task_index.load(self.root) if r["id"] == ident)
 
+    def test_a_hand_statement_the_bake_did_not_hold_sends_its_ticket_back(self):
+        # FIX.798 step 5: a statement with `request` blocks its ticket's stage until the bake holds it (heights.json's answer)
+        import json
+        world = self.root / "data" / "world"
+        world.mkdir(parents=True)
+        (world / "heights.json").write_text(json.dumps({
+            "statements": [{"id": "HS.1", "request": "MAPEDIT.1119", "held": False, "why": "statement_vs_exit"},
+                           {"id": "HS.2", "request": "MAPEDIT.795", "held": True}],
+            "hand_floors": [{"id": "HS.3", "request": "FIX.9, MAPEDIT.1119", "held": False, "why": "no room round it"}]}))
+        self.commit("Move 8469 one west of 8467\n\nFixes: MAPEDIT.1119, MAPEDIT.795")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        blocked, fine = self.front("MAPEDIT.1119"), self.front("MAPEDIT.795")
+        self.assertEqual(blocked["stage"], "fixing")
+        self.assertIn("HS.1: statement_vs_exit", blocked.get("stage_note", "") + str(blocked))
+        self.assertIn("HS.3: no room round it", str(blocked))
+        self.assertTrue(blocked["landed"].endswith("2026-12-03"), "it landed all the same")
+        self.assertEqual(fine["stage"], "shots")
+
     def test_only_a_trailer_lands(self):
         # The 2026-12-01 page: the filing commit, a failed verdict and a date-named spec all "named" their tickets.
         self.commit("MAPEDIT.1254-1292 filed from the user requests\n\nMAPEDIT.1254: the room above on a proper rock")

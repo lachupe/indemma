@@ -1,0 +1,40 @@
+---
+id: "FIX.874"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.874 — A keeper's last fallback spot skips the floor rule and may stand in a doorway (RoomLayout.keeper_spot, after FIX.806)
+## Goal and scope
+
+Found in Fable's review of lane 7 (2026-12-04, storage/coordinator/FABLE-lane7.md): after FIX.806 (one floor rule,
+src/runtime/world/figure_floor.gd:allows), the live keeper's spot (RoomLayout.keeper_spot) still has a last fallback that skips the floor
+rule, so where every spot at his counter and at the far side fails, a keeper may stand in a doorway again (FIX.364's bug).
+
+Fact and owner: figure.spot (figure_floor.gd:allows + RoomLayout.counter_spot)
+
+## Acceptance
+
+- Every spot a keeper takes, the fallback included, passes FigureFloor.allows(); where none does, he stands at the nearest spot that does,
+  and the case is reported, never in a doorway.
+
+## Validation
+
+keeper_in_view_smoke: a room where every counter spot fails keeps the keeper off its only exit; quick_gate.
+
+## Decisions and evidence
+
+- Fable's review note, 2026-12-04; agreed by the Blue Mountains session.
+
+## Handoff / resume
+
+Updated: 2026-12-04 (CET)
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: read keeper_spot()'s fallback after fix/lane7-figures lands and route it through allows()
+Blockers / unverified: FIX.806 (fix/lane7-figures) lands first

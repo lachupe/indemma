@@ -1,0 +1,104 @@
+"""The bake's input guards, callable without baking (Fable's exits3 review R4 (a), 2026-12-04).
+
+A bake stage that cannot trust an input stops with a refusal (a SystemExit naming the file and what to run): found.json without its
+`bake` section or of another map (bake/spaces.py found_bake()), without `facts.masonry` or `facts.chamber` (bake/masonry.py NoRecord), a
+broken hand layer (bake/hand_layers.py HandLayerError, bake/play_zones.py). Inside the bake such a refusal came minutes in (exits3 attempt
+2, 2026-12-03: found.json held no facts.masonry; bake/masonry.py said so after the edges and most of stage 1, 13 minutes in). Here every
+guard runs at once, in a second: tools/preflight.sh runs this right after the package's found refresh, so the same refusal stops the
+package before its bake.
+
+    python3 tools/input_guards.py [--map=PATH]     every guard on the tree: `input guards: ok` or one `REFUSED` line each; exit 1 on one
+
+GUARDS is the one list; each entry calls the stage's own guard (never a copy of its rule). It lives in tools/, the preflight's, so it is no
+code of any stage: adding a guard here stales no bake. tests/test_input_guards.py holds the class: every module under bake/ that raises
+a refusal class (a SystemExit subclass defined under bake/) has a guard here, so a new stage guard joins the preflight or the test fails.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import paths  # noqa: E402  (the repo root and the store's map)
+
+ROOT = paths.ROOT
+
+
+def _found(root):
+    return os.path.join(root, "data", "overlays", "found.json")
+
+
+def _spaces(map_path, root):
+    from bake import spaces
+    spaces.found_bake(map_path, _found(root))
+
+
+def _masonry(map_path, root):
+    from bake import masonry
+    masonry.recorded(_found(root))
+
+
+def _chambers(map_path, root):
+    from bake import masonry
+    masonry.recorded_chambers(_found(root))
+
+
+def _hand_layers(map_path, root):
+    """Every hand layer the bake reads (hand_layers.LAYERS), each through hand_layers.read(), its one reader."""
+    from bake import hand_layers
+    for layer in hand_layers.LAYERS:
+        hand_layers.read(os.path.join(root, os.path.relpath(hand_layers.path_of(layer), hand_layers.PROJECT)))
+
+
+def _play_zones(map_path, root):
+    from bake import hand_layers, play_zones
+    path = os.path.join(root, os.path.relpath(hand_layers.path_of("play_zones"), hand_layers.PROJECT))
+    play_zones.hand_records(hand_layers.read(path).get("play_zones") or [])
+
+
+# (name, the stage that first reads it, the module whose guard it calls, the call)
+GUARDS = (
+    ("found bake section", "read", "bake.spaces", _spaces),
+    ("found facts.masonry", "read", "bake.masonry", _masonry),
+    ("found facts.chamber", "read", "bake.masonry", _chambers),
+    ("hand layers", "read", "bake.hand_layers", _hand_layers),
+    ("play zones", "write", "bake.play_zones", _play_zones),
+)
+
+
+def run(map_path, root=ROOT, guards=GUARDS):
+    """[(name, stage, refusal or "")] of every guard on the tree at `root` with the map `map_path`; "" where it passed. An error that is
+    not a refusal (a guard that broke) is a refusal too: the bake would stop on it as well."""
+    out = []
+    for name, stage, _module, check in guards:
+        try:
+            check(map_path, root)
+            out.append((name, stage, ""))
+        except SystemExit as refusal:
+            out.append((name, stage, str(refusal.code)))
+        except Exception as error:   # noqa: BLE001  (the bake would stop on it as well)
+            out.append((name, stage, "%s: %s" % (type(error).__name__, error)))
+    return out
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--map", default="")
+    args = parser.parse_args(argv)
+    map_path = args.map or paths.map_path()
+    if not os.path.isfile(map_path):
+        print("input guards: no map at %s" % map_path)
+        return 1
+    began = time.time()
+    rows = run(map_path)
+    refused = [row for row in rows if row[2]]
+    for name, stage, why in refused:
+        print("input guards: REFUSED %s (stage %s): %s" % (name, stage, why))
+    print("input guards: %s (%d guards, %.1f s)" % ("ok" if not refused else "%d refused" % len(refused), len(rows), time.time() - began))
+    return 1 if refused else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

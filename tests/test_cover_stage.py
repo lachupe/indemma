@@ -1,7 +1,7 @@
 """The cover map's rules (FEAT.290, bake/cover_stage.py) on made-up rooms: a room's ground from its words, the fill for rooms without, crops as
 one field and never on roads, no snow, the elf lands' bloom bit, the spread to cells with no room.
 
-    PYTHONHASHSEED=0 python3 -m unittest tests.test_cover_stage
+    python3 -m unittest tests.test_cover_stage
 """
 import collections
 import os

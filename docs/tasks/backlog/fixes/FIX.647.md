@@ -1,7 +1,7 @@
 ---
 id: "FIX.647"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
 proven: "272b8c6a953d 2026-12-02 rules_build_smoke"
+landed: "eeb4383bc675 2026-12-04"
 ---
 
 # FIX.647 — A Small Water Cave: its stairwell head drawn standing in the Green River (rules_build_smoke, portal on water)
@@ -31,11 +32,13 @@ Red on main at least since f59d87233 (old map adra-2026-09-20; the coordinator's
 
 ## Handoff / resume
 
-Updated: 2026-11-25 (Europe)
-Commit: fix/map1125-gate (the check made report-only)
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet; the check reports KNOWN FIX.647
-Validation: none
-Next action: find the cause and fix it
+Updated: 2026-12-03 (Europe)
+Commit: fix/cave-mouths-wide
+Implemented: the cause of the stairwell went with FIX.636: 4745:up has the bake's bank row (north, sill 0.33) and the game draws
+BankMouth's rock at the water on that side (look BANK; the room's way up draws nothing in the stream). What stayed red was the smoke's
+rule: it let only an edge's `mouth` "bank" stand in water, and a way up has no edge on its bank side. The wet check now lets the bake's
+rock at the water (CaveMouth.look_of() BANK, the word water_rock) stand there by its rule; the KNOWN FIX.647 entry is gone (check hard).
+Validation: rules_build_smoke on the branch (storage/caves/wide-lane4/rb1): A Small Water Cave drawn look=bank, not on the wet list, no
+KNOWN FIX.647 line. (The run is red on another model, space:house-1152 Shelter on water: a building front, not this ticket.)
+Next action: none (pictures of 4745 with FIX.645's after the landing bake)
 Blockers / unverified: none

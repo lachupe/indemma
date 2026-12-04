@@ -48,7 +48,16 @@ tools/land.sh --session="RC: x" --gate --mmapper=db/foo    # MMapper branch db/f
 the wanted record) when there is none, when its status is not 0 or when it was made on a dirty tree; a diff of text only
 (`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. Still working but to be deleted once the
 coordinator stops using "picked tests" (last used 2026-10-25): no mode (the tests `pick_tests.py` picks), `--tests=a,b`,
-`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`.
+`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`, `--after-package=MIN`.
+**Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
+tests or a bake (anything but `--no-tests` without `--bake`) is refused with exit 2, before it waits in the landing queue and again
+once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead. Client and other tool branches
+ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
+`--session X` is refused with exit 5 and says so.
+
+**The shared checkout follows** (AGENTS.md principle 6). After the push, land.sh fast-forwards the shared checkout and syncs it.
+When git refuses (a file in the way) or the sync does not finish, the landing stands but ends with `land.sh: RED:` lines (git's
+words, where the checkout and origin are, the command to finish) and exit 7 (FIX.740); land_package.sh takes 7 as landed.
 
 **The bake is decided, not chosen** (2026-11-07). After the merge `bake/stale.py` says whether `data/world` is fresh against
 the merge result: fresh lands with the gate alone; stale needs `--bake` (the release bake with its own verify, the props
@@ -83,8 +92,8 @@ refreshed, the preflight, then `land.sh --gate --bake`. A conflict only in gener
 READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
 (`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
 main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
-While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs older
-than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
+While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs whose command
+has run (since it got its slot, not since it joined the line) longer than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
 Batched by default: a starting package takes every waiting line of the queue into itself (one bake), and
 `tools/landing_queue.py add NAME BRANCH...` puts branches into the line that already waits; `--alone` keeps a package apart.
@@ -94,12 +103,19 @@ its worktree only once it is first in the queue, never one per waiting landing. 
 default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
 The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
 file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
-**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about half a minute)
-runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
+**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about two and a half
+minutes) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
 committed data and no file the bake writes; `--why` gives every module's class), every map-bound file checked against the map
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
 modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
-exits that do not meet are counted). A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
+exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
+(`python3 tools/input_guards.py`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
+rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
+bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release,
+else from the release keep). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. A
+false red of new code on the old world's files (a new plan or edge format, new rooms) has one recorded way out, the coordinator's
+`land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
+bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
 cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`).
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
@@ -116,7 +132,9 @@ A release that verified but whose store push failed (a GitHub timeout; FIX.671) 
 
 `tools/package_status.py NAME [--json]` (FEAT.391, read-only) shows a package's attempts in order, where each failed, the evidence files (`land.attempt-N.log` keeps an earlier attempt's land log) and the next command; a run that is not landed is never shown as landed.
 
-Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep.
+Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep. A running package says what it
+waits for (R7): `package_status.py` prints `NOW waiting in the landing queue behind X for N min` and `NOW waiting for slots N min`,
+and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package still runs) once either passes `--wake=S` (300 s).
 
 **Exit**: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict (resolve in the worktree and run again), 4 push
 refused or main kept moving, 5 usage, state, a refused gate record or CHANGELOG.md edited by the branch, 75 worktree not

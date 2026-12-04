@@ -146,6 +146,12 @@ def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
     return np.nonzero(off)[0], np.nonzero(hero)[0], np.nonzero(hang)[0]
 
 
+def ANY_GROUND(x, y):
+    """corridor_hits()'s ground under every piece at any height: every piece counts whatever its base (the drawn file's view: it keeps no ground;
+    side_pieces.verify() names the keys whose pieces stand over the way's head room in the header, tools/place_walls_census.py reads them)."""
+    return np.full(len(x), np.inf)
+
+
 def corridor_hits(X, Y, R, H, Z, ground_at_xy, cx, cy, ax, ay, half_w, half_len, clear_h=CLEAR_H):
     """Indices of the pieces that stand in an exit's corridor: a rectangle centred (cx, cy), long axis (ax, ay) (the way through), `half_w` each side
     of the way, `half_len` along it. A piece counts when taller than CLEAR_H, with its base under HEAD_ROOM over the ground, and its footprint
@@ -216,6 +222,53 @@ def entrance_off(uc, width, length, ent, rooms, cell):
 HOLDERS = ("model", "twin")     # the held reasons that name another drawer of the side (all other reasons state why nothing stands: a fall, open)
 SPAN_HOLDERS = ("icon", "gem", "mouth")  # T4: the held reasons whose drawer is a model or a cave mouth's land, proven by the spans it stands on (holds_cover(); bake/side_takers.py; FIX.799 side_small.mouth_hold())
 TAKEN_OFF = ("building", "storey", "portal")    # side_small.model_rooms() kinds whose model the client takes off with the body inside (MapRoof.take_off())
+# FIX.799 E4 (night plan 2026-12-03, Fable): every held reason has its proof, or it is no hold. The proof kinds:
+#   SPANS a model, a cave mouth's land or a bridge's deck on the line, by the spans it stands on (holds_cover(); side_pieces.run()); MODEL/TWIN the drawer seen by the body
+#   (holder_stands()); COVERED another key's pieces cover the line (side_stretches.covered()); WAY the face is a way's (an exit on it:
+#   nothing closes a way's face, FIX.833 exit.record); OPEN_BY the edge says why the face stays open (its closure's `open_by`, or its
+#   decider's: a fall, a drop); DRAWER a game-side drawer named by its reason (a miniature's own sides), proven after
+#   the bake by tools/side_closers_census.py on the drawn files (its `held` cause: a DRAWER hold on a side it finds open). A reason not in
+#   HOLD_PROOFS proves nothing.
+SPANS, MODEL, TWIN, COVERED, WAY, OPEN_BY, DRAWER, HAND = "spans", "model", "twin", "covered", "way", "open_by", "drawer", "hand"
+HOLD_PROOFS = {"icon": SPANS, "gem": SPANS, "mouth": SPANS, "model": MODEL, "twin": TWIN, "stretch": COVERED,
+               "open": WAY, "knob": WAY, "aloft": WAY, "ring": WAY, "over_wall": WAY, "small_room": WAY,
+               "unstated": OPEN_BY, "sea_cliff": OPEN_BY, "fall_air": OPEN_BY, "drop": OPEN_BY,
+               "bridge": SPANS, "miniature": DRAWER, "hand_unlaid": HAND}
+HOLD_TICKETS = {"hand_unlaid": "FIX.843"}      # a hold that waits on a ticket: a hand line whose family nothing fits (its fate "not", side_hand.refused():
+                                               # Fable's call C, its family or nothing), held until FIX.843 seats its family
+OPEN_HELD = "open"              # a way the bake lays nothing for: open ground, proven by the way (WAY); side_pieces.run() and side_frames hold it
+ROOM_DRAWN = ("sea_cliff",)     # the held reasons the room's own builder draws (a cliff top's side onto the sea: its SeaCliffs face, FIX.597); every
+                                # other hold names a drawer that is not the room's, so the client stands down for it. Written into the header
+                                # (`room_drawn`) and read by the client (SidePieces): the one list (FIX.799 E4: the client keeps no copy)
+
+
+def is_way(e, face=None):
+    """Whether edge `e` is a way at face `face` ("a", "b"; None either): an exit on that face, or an opening or drawn way (WAY's proof)."""
+    if e is None:
+        return False
+    if face is not None:
+        return bool(e.get("exit_" + face)) or bool(e.get("exit_across")) and e.get("kind") in ("opening", "drawn")
+    return bool(e.get("exit_a") or e.get("exit_b") or e.get("exit_across")) or e.get("kind") in ("opening", "drawn")
+
+
+def open_by(e):
+    """The stated reason edge `e` leaves a face open (a closure's `open_by`: waterfront, sea, bridge, bank, hand, palisade...), or ""."""
+    return next((str((e.get(c) or {}).get("open_by")) for c in ("closure_a", "closure_b") if (e or {}).get(c) and (e.get(c) or {}).get("open_by")), "")
+
+
+def header_proof(reason, e):
+    """Whether held reason `reason` of edge `e` is proven by the facts the header has (WAY, OPEN_BY); None for a proof made elsewhere
+    (SPANS, MODEL, TWIN, COVERED by the stage, DRAWER by the census after the bake); False for a reason HOLD_PROOFS does not name."""
+    kind = HOLD_PROOFS.get(reason)
+    if kind is None:
+        return False
+    if kind == WAY:
+        return is_way(e)
+    if kind == OPEN_BY:
+        return bool(open_by(e))
+    return None         # SPANS, MODEL, TWIN, COVERED: the stage's (side_pieces.run(), unproven_holds()); DRAWER: the census's, after the bake
+
+
 COVER_MOST = 0.6            # share of a side's length its closers cover, at least, for the side to read closed
 ACROSS = 2.5                # units off the side's line a closing piece may stand (a course set in, a wall's thickness)
 ACROSS_SHARE = 0.25         # ... and at most this share of the room's depth across the line (a small room's own walls stay its own)
@@ -256,7 +309,7 @@ def holder_stands(reason, room, kind=None, twin_laid=False, shown_to=None, share
       house's walls) and, where measured (`share`, on_line()'s cover of the room's own line at its floor), cover COVER_MOST of the side;
     - "icon", "gem" (SPAN_HOLDERS): a model on the land, proven by the `spans` (u0, u1) it stands on along the line of `length` units
       (holds_cover()); open air proves nothing for them (T4, FIX.793);
-    - any other reason names no other drawer: True (a fall's air, an open way, the land: their own checks).
+    - any other reason: header_proof() (WAY, OPEN_BY, DRAWER: HOLD_PROOFS); a reason HOLD_PROOFS does not name is no hold (FIX.799 E4).
     An unproven hold is no closer: the stage lays the side (side_small.under_model(), side_pieces.run()), T0 fails one left unlaid."""
     if reason in SPAN_HOLDERS:
         return spans is not None and length is not None and holds_cover(spans, length)
@@ -264,7 +317,7 @@ def holder_stands(reason, room, kind=None, twin_laid=False, shown_to=None, share
         return model_shown(kind, beside) or bool(air)
     if reason == "twin":
         return bool(air) or bool(twin_laid) and bool(drawn) and (shown_to is None or room in shown_to) and (share is None or share >= COVER_MOST)
-    return True
+    return reason in HOLD_PROOFS
 
 
 def on_line(cols, idx, line, floor, scale=1.0, open_air=False, level=True):
@@ -302,7 +355,7 @@ def holds_cover(spans, length, ways=()):
     """T4 (FIX.793, "a hold names its taker"; Fable's houses review, 2026-12-02): whether the spans (u0, u1) its taker stands on along a held
     line of `length` units, with its `ways` (u0, u1: the corridors that cross it), leave no open stretch longer than GAP_MOST: the line reads
     closed where no way passes. The one check of a hold that names a drawer: a frame's icon and a gem (bake/side_takers.py) now, the mouths'
-    and frame_left's to join it. Open air proves nothing here: a model on a field covers what it covers. Pure."""
+    and the bridge's deck. Open air proves nothing here: a model on a field covers what it covers. Pure."""
     if length <= 0.0:
         return True
     at = 0.0

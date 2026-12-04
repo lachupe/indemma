@@ -12,7 +12,7 @@ import sys
 
 import numpy as np
 
-from bake import area_solve, gem_nodes, hand_layers, landform_field, sea_cliffs, solver, vocab
+from bake import area_solve, gem_nodes, hand_layers, hand_receipts, landform_field, sea_cliffs, solver, vocab
 from bake import paths as store_paths
 from bake.common import PROJECT, TOOLS, WATERY
 from bake.grid import FINE, rects_overlap, rects_touch
@@ -417,11 +417,19 @@ def read_elevation_entries(folder):
     return entries
 
 
-def story_clues(entries, id_of_key, land, links):
+def story_clues(entries, id_of_key, land, links, outcomes=None):
     """The overlays' `elevation` entries of rooms on the land as steps of the solve: X lifted by e is X above a room it
     has a way down to by e (e > 0), a room sunk by e is under a room it has a way up to by |e|. Returns (clues
     [{"upper", "lower", "need", "origin"}], unpaired [{"room", "file", "key", "elevation", "why"}], zero count). An entry it
-    cannot pair (no way up or down in the right direction to a room on the land) is unpaired."""
+    cannot pair (no way up or down in the right direction to a room on the land) is unpaired. `outcomes`, a list: each entry's
+    outcome is appended (FIX.832, bake/hand_receipts.py elevation_receipts()): {file, key, value, room, outcome, why, pairs}, the outcome
+    "clue" (its pairs go to the solve), "taken" (zero: kept on its level), "moved" (unpaired: kept on the land's level) or "waiting"
+    (no room of the map, or a room off the land: the layout's frame lifts it)."""
+    outcomes = [] if outcomes is None else outcomes
+
+    def outcome(name, key, value, room, kind, why="", pairs=()):
+        outcomes.append({"file": name, "key": key, "value": value, "room": room, "outcome": kind, "why": why, "pairs": list(pairs)})
+
     below = collections.defaultdict(list)
     above = collections.defaultdict(list)
     for link in links:
@@ -430,20 +438,29 @@ def story_clues(entries, id_of_key, land, links):
     clues, unpaired, zeros = [], [], 0
     for name, key, value in entries:
         room = id_of_key.get(key)
-        if room is None or room not in land:
+        if room is None:
+            outcome(name, key, value, None, "waiting", "no room of this map has the key (tests/test_hand_room_keys.py)")
+            continue
+        if room not in land:
+            outcome(name, key, value, room, "waiting", "the room stands off the land (a space or another storey): its frame lifts it")
             continue
         if abs(value) < 1e-9:
             zeros += 1
+            outcome(name, key, value, room, "taken")
             continue
         partners = below[room] if value > 0 else above[room]
         partners = [p for p in partners if p in land]
         if not partners:
-            unpaired.append({"room": room, "file": name, "key": key, "elevation": value,
-                             "why": "no way down to a room on the land" if value > 0 else "no way up from a room on the land"})
+            why = "no way down to a room on the land" if value > 0 else "no way up from a room on the land"
+            unpaired.append({"room": room, "file": name, "key": key, "elevation": value, "why": why})
+            outcome(name, key, value, room, "moved", "kept on the land's level: %s to step from" % why)
             continue
+        pairs = []
         for other in sorted(partners, key=int):
             upper, lower = (room, other) if value > 0 else (other, room)
             clues.append({"upper": upper, "lower": lower, "need": abs(value), "origin": "elevation:%s:%s" % (name, key)})
+            pairs.append((upper, lower, abs(value)))
+        outcome(name, key, value, room, "clue", pairs=pairs)
     return clues, unpaired, zeros
 
 
@@ -719,9 +736,9 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     enforced = [link for link in links if link["upper"] in land and link["lower"] in land and not stacked(link)]
     pairs = [(link["upper"], link["lower"]) for link in enforced]
     cycle = story_cycles(pairs)
-    clue_rows, unpaired, zeros = [], [], 0
+    clue_rows, unpaired, zeros, elevation_outcomes = [], [], 0, []
     if elevation_folder is not None and id_of_key:
-        clue_rows, unpaired, zeros = story_clues(read_elevation_entries(elevation_folder), id_of_key, land, links)
+        clue_rows, unpaired, zeros = story_clues(read_elevation_entries(elevation_folder), id_of_key, land, links, elevation_outcomes)
     needs = {}
     for link in enforced:
         key = (link["upper"], link["lower"])
@@ -799,7 +816,7 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     story = {"world": world, "links": links, "land": land, "enforced": enforced, "cycle": cycle, "needs": needs,
              "statement_edges": edges, "fall_edges": len(falls), "water_falls": fall_rows, "water_fall_edges": water_edges, "unions": [sorted(g, key=int) for g in merged], "statements": results,
              "storeys": storeys, "dropped": dropped, "squeezed": squeezed, "occupied": occupied, "unpaired": unpaired, "elevation_zero": zeros,
-             "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
+             "elevation_outcomes": elevation_outcomes, "hand_path": hand_path, "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
     return story
 
 
@@ -945,8 +962,16 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     decks = story.get("settle_floors") or set()
     inequalities += [(x, y, by) for x, y, by, _ in story["statement_edges"] if x in base and y in base and x not in decks]
     water_falls = story.get("water_fall_edges") or ()          # FEAT.137 P3, bake/water_falls.py (rooms of water are held: the water stage keeps them)
-    inequalities += [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base] + landform_field.face_rows(solve.get("faces"), base) + landform_field.canyon_rows(solve.get("canyon_faces"), base) + sea_cliffs.story_rows(solve, rooms, base) + area_solve.drop_rows(solve.get("drops_across"), base)    # a standing hill face, canyon wall, sea cliff, hand drop stands
-    free = {r for x, y, _, _ in list(story["statement_edges"]) + list(water_falls) for r in (x, y)} | {r for g in story["unions"] for r in g}
+    # a standing fall, hill face, canyon wall, sea cliff, hand drop; a hand face line (FIX.798 call C: side_hand.faces_across()) whatever the
+    # first solve gave, its two rooms a hand statement's (no cap, no reach: "Just move whatever is needed wherever needed, esp if I asked to do so")
+    face_rows = [(u, l, by) for u, l, by in solve.get("faces_across") or () if u in base and l in base]
+    bounds = {"fall": [(x, y, by) for x, y, by, _ in water_falls if x in base and y in base],
+              "hill_face": landform_field.face_rows(solve.get("faces"), base), "canyon_wall": landform_field.canyon_rows(solve.get("canyon_faces"), base),
+              "sea_cliff": sea_cliffs.story_rows(solve, rooms, base), "hand_drop": area_solve.drop_rows(solve.get("drops_across"), base),
+              "hand_face_line": face_rows}
+    for rows_ in bounds.values():
+        inequalities += rows_
+    free = {r for x, y, _, _ in list(story["statement_edges"]) + list(water_falls) for r in (x, y)} | {r for g in story["unions"] for r in g} | {r for u, l, _ in face_rows for r in (u, l)}
     unions = [g for g in story["unions"] if all(r in base for r in g)]
     before = {a: base[a] for a in base}
     limits = solve.get("limits") or []
@@ -976,6 +1001,11 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
             inequalities.append((b, a, -limit, 0.3))
         moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
     report["step_limit_inequalities"] = 2 * len(held_steps)
+    # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/verify.py
+    # guarantee_faults() reads each back from the floors the bake writes last and lists the ones a later pass broke ("upper over lower by
+    # at least need"; a kept step: "within need of each other")
+    story["guarantees"] = [[kind, u, l, round(float(need), 3)] for kind, rows_ in sorted(bounds.items()) for u, l, need, *_ in rows_] + \
+                          [["kept_step", a, b, round(float(limit), 3)] for a, b, limit in kept_steps]
     report["steps_held"] = story_hold_steps(moved, sh_all, kept_steps, inequalities, held, unions, base, free)
     report["dips_filled"] = story_dips(rooms, moved, limits, held, inequalities) if WALK_FLOOR_RULES else 0
     if silent:
@@ -1171,7 +1201,17 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
                "storeys_dropped": len(story["dropped"]), "statements": len(statements),
                "statements_held": sum(1 for s in statements if s["held"]), "clues": story["clues"],
                "elevation_unpaired": len(story["unpaired"]), "elevation_zero": story["elevation_zero"],
-               "storey_ways_moved": len(storey_moved)}
+               "storey_ways_moved": len(storey_moved), "guarantees": story.get("guarantees") or []}
     shifts = {r: round(floors[r] - story["solved"][r], 3) for r in story.get("solved", {}) if r in floors and abs(floors[r] - story["solved"][r]) > 0.01}
+    # FIX.832: each `elevation` line and each `set_in` statement answered (bake/hand_receipts.py, the one writer of the receipts)
+    book = hand_receipts.new_book()
+    hand_receipts.elevation_receipts(book, story.get("elevation_outcomes") or [], floors)
+    if story.get("hand_path"):
+        hand_receipts.set_in_receipts(book, os.path.basename(story["hand_path"]), hand_layers.statements(story["hand_path"]), statements)
+    # FIX.798 call C: the hand's face lines, a side each (Fable's review: through note(), no format of their own)
+    from bake import side_hand
+    lines, refused = side_hand.face_lines(hand_layers.OVERLAYS)          # (where room_heights() reads them for the bound)
+    hand_receipts.face_line_receipts(book, "sides_hand.json", lines, refused, rooms, floors)
+    summary["hand_receipts"] = hand_receipts.counts(book)
     return {"shifts": shifts, "floors": floors, "unmet": unmet, "statements": statements, "unstacked": unstacked_pairs(rooms, story["links"]),
-            "summary": summary}
+            "summary": summary, "receipts": book}

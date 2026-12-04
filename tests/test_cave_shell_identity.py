@@ -105,7 +105,7 @@ class Pool(unittest.TestCase):
                 os.makedirs(out)
                 subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", os.path.join(d, "frames.json"),
                                 "--edges", EDGES] + args, cwd=ROOT, check=True, capture_output=True,
-                               env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
+                               env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MUME_BAKE_CALL_CACHE="off"))    # no task store: both bake
                 files.append([open(os.path.join(out, name), "rb").read() for name in ("cave_shell.bin", "play_zones_cave.json")])
         self.assertEqual(files[0], files[1])
 

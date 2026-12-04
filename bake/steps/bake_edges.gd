@@ -67,6 +67,7 @@ func run() -> void:
 	Prof.end("bake.edge_facts")
 	var edges: Array[EdgeWay] = owner.sides()
 	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys(), laid.catalogue)
+	problems.append_array(owner.clashes)      # FIX.833: a face decided twice (EdgeWays.record())
 	if not problems.is_empty():
 		for line: String in problems.slice(0, 40):
 			push_error("bake_edges: " + line)
@@ -81,7 +82,7 @@ func run() -> void:
 		return
 	written.store_buffer(EdgeTable.encode(table))
 	written.close()
-	var text: String = EdgeTable.report(edges)
+	var text: String = EdgeTable.report(edges, table.get("unplaced", []))
 	var report: String = BakeLoad.argument("report")
 	if not report.is_empty():
 		var file := FileAccess.open(report, FileAccess.WRITE)

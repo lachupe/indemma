@@ -170,6 +170,17 @@ var rooms: Array[String] = []
 var cells: Array[Vector3i] = []
 ## Those of them the lid is built over: not the ones a room standing right over them covers (build(), `capped`).
 var covered_cells: Array[Vector3i] = []
+## The rooms not the building's that stand over it where its named model stands anyway (build(), FIX.851): inside the model too (holds()).
+var capped_by: Array[String] = []
+## The meta of a lid whose named model stands under rooms not its own (capped_by), and of one whose model found no way out to face
+## (FRONT_GUESSED, entrance()): what the drawn check reports (tests/entrance_models_smoke.gd drawn_checks()).
+const CAPPED_BY: StringName = &"model_capped_by"
+const FRONT_GUESSED: StringName = &"model_front_guessed"
+
+## Whether the character in `room` is inside this lid: one of the building's rooms, or a room over it its named model stands under
+## (capped_by). The one answer for taking the lid off (take_off()) and following its walls; the callers ask here, never `rooms`.
+func holds(room: String) -> bool:
+	return room in rooms or room in capped_by
 ## What this lid is covered with, one of COVERINGS, and how far its ridge rises over the eaves.
 ## Both follow from the building's anchor room, so a house keeps its roof in every build.
 var covering: String = "thatch"
@@ -254,6 +265,23 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		eaves[cells[i]] = all_eaves[i] if i < all_eaves.size() else [true, true, true, true]
 		if i >= capped.size() or not bool(capped[i]):
 			covered.append(cells[i])
+	# A named house model stands over the building's own top storey whatever stands over it: `capped` withholds only the built lid
+	# (Fable, 2026-12-04, FIX.851: the tree hollow 14160215 under its crown, the Fortress 1999421 and the cottage 591037 under their
+	# lofts drew nothing). The rooms over it are the model's inside too (holds()), and the case is reported (meta CAPPED_BY).
+	capped_by.clear()
+	if covered.is_empty() and not named_model.is_empty() and not cells.is_empty():
+		var top: int = cells[0].z
+		for cell: Vector3i in cells:
+			top = maxi(top, cell.z)
+		for cell: Vector3i in cells:
+			if cell.z == top:
+				covered.append(cell)
+		if catalogue != null:
+			for room: String in rooms:
+				for over: String in catalogue.targets(room, "up") if catalogue.rooms.has(room) else []:
+					if not over in rooms and not over in capped_by:
+						capped_by.append(over)
+		set_meta(CAPPED_BY, capped_by)
 	covered_cells = covered
 	if covered.is_empty():
 		return
@@ -470,10 +498,10 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		# Set into the land: a turf apron round the model's foot, banked against its sides, worn bare at its door (Smial.apron_mesh()); the rooms' floor
 		# is put away while it stands. None round a model that is its room's inside (ADR 0093): it stood as a dark box on a grey slab round Durin's Tower.
 		# The apron is a hole's only (`dug_in`: Settlements.is_smial()), the hill it is dug into. A building model stands on its own ground,
-		# world land or a miniature's: on the land the ground is levelled under it and keeps its own surface (MapLayout.house_floor(),
-		# bake/house_pads.py, FIX.668); in a miniature it is the miniature's floor. The apron was a flat green square of the rooms' size at the
+		# world land or a miniature's: the ground is levelled under it and keeps the land's own surface (MapLayout.house_floor(),
+		# bake/house_pads.py, FIX.668; a miniature's house too, FIX.703/FIX.689). The apron was a flat green square of the rooms' size at the
 		# floor, which hung in the air over a small hill and tore the land at its edge (the user, 2026-11-26, west of 692), and stood as pale
-		# square pads under Bree's miniature houses (FIX.703: house_floor() is false for a miniature's rooms).
+		# square pads under Bree's miniature houses (FIX.703).
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not house_inside and dug_in and not on_house_floor()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
@@ -515,7 +543,7 @@ func named_house_model(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if catalogue == null or overlay == null:
 		return ""
 	for room: String in rooms:
-		var path: String = Settlements.building_model(catalogue, overlay, room)   # a hand's model, a Dunlending hut's round house (FEAT.202)
+		var path: String = DoorLook.building_model(catalogue, overlay, room)   # a hand's model, a Dunlending hut's round house (FEAT.202)
 		if not path.is_empty():
 			return path
 	return ""
@@ -539,14 +567,20 @@ static func file_parts(path: String) -> Array[Array]:
 func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:
 	var best: Array = []
 	var rank: int = -1
-	for way: Array in ways_out(catalogue, covered, present):
+	# A named model is the whole building's outside: its door is where a way leaves any storey (the farmhouse 13532070's on its ground
+	# floor, under its loft), and with none it faces its first open side, reported (FRONT_GUESSED), never a hill with no model (FIX.851).
+	var named: bool = not named_model.is_empty()
+	var storeys: Array[Vector3i] = cells.duplicate() if named else covered
+	for way: Array in ways_out(catalogue, storeys, present):
 		var this_rank: int = 2 if bool(way[3]) else 1
 		if this_rank > rank:
 			rank = this_rank
 			best = [way[0], way[1], way[2]]
 	if not best.is_empty():
 		return best
-	if catalogue != null:
+	if named:
+		set_meta(FRONT_GUESSED, true)
+	if catalogue != null and not named:
 		for room: String in rooms:
 			if not catalogue.rooms.has(room):
 				continue

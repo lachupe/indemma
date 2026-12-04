@@ -198,7 +198,8 @@ class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
     FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/merge_ticket_blocks.py", "tools/sync_checkout.sh", "tools/gate_results.py",
-             "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py")
+             "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
+             "tools/facts.py", "bake/__init__.py", "bake/paths.py")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -214,7 +215,12 @@ class LandBase(unittest.TestCase):
             'if [[ -n "${STUB_GATE_HOLD:-}" ]]; then for _ in $(seq 600); do [[ -e "$STUB_GATE_HOLD" ]] && break; sleep 0.1; done; fi\n'
             'status="${STUB_GATE_STATUS:-0}"\n'
             'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" > /dev/null\nexit "$status"\n')
-        (seed / "tools/godot_slot.sh").write_text('#!/usr/bin/env bash\nshift\nexec "$@"\n')
+        # The slots stub: runs the command; a package is live while the file STUB_PACKAGE names exists (--package-wait ends it).
+        (seed / "tools/godot_slot.sh").write_text(
+            '#!/usr/bin/env bash\ncase "$1" in\n'
+            '  --package-status) [[ -n "${STUB_PACKAGE:-}" && -e "$STUB_PACKAGE" ]] || exit 1; echo "package stub runs (pid 1): packages first"; exit 0 ;;\n'
+            '  --package-wait=*) [[ -z "${STUB_PACKAGE:-}" ]] || rm -f "$STUB_PACKAGE"; exit 0 ;;\n'
+            'esac\nshift\nexec "$@"\n')
         (seed / "run.sh").write_text("#!/usr/bin/env bash\n:\n")
         for name in ("tools/quick_gate.sh", "tools/godot_slot.sh", "run.sh", "tools/land.sh", "tools/sync_checkout.sh"):
             (seed / name).chmod(0o755)
@@ -269,6 +275,34 @@ class LandShTest(LandBase):
         self.assertFalse(wt.exists())
         self.assertNotIn("a", git(self.main, "branch", "--list", "a").stdout.split())
         self.assertIn("verifier", (self.main / ".git/landing.log").read_text())
+
+    def test_a_value_option_with_a_space_is_named_before_anything_runs(self):
+        """FIX.856 (land-847c): `--sha d8380d815 --session "Release train"` was refused as an unknown argument with no hint."""
+        wt = self.worktree("spaced")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        for args in (("--sha", "abc", "--name=x", "--session=t", "--gate"), ("--session", "Release train", "--gate")):
+            done = subprocess.run(["bash", "tools/land.sh", *args], cwd=wt, capture_output=True, text=True, env=self.env)
+            self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+            self.assertIn(f"{args[0]} takes its value as {args[0]}=VALUE", done.stderr)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+    def test_a_shared_checkout_that_cannot_follow_is_a_red_exit_7_naming_the_file(self):
+        """FIX.740: an untracked file in the shared checkout that the landing brings in refused the fast-forward and the
+        landing said one quiet note; the user's checkout sat 10 commits behind. Now git's words, a summary and exit 7."""
+        wt = self.worktree("pdf")
+        self.commit(wt, "a review\n\nChangelog: Review (T.7)", review_dot_pdf="committed")
+        (self.main / "review.pdf").write_text("left untracked by hand")
+        before = git(self.main, "rev-parse", "HEAD").stdout.strip()
+        done = self.land(wt, "--gate")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 7, said)
+        landed = git(self.scratch.origin, "rev-parse", "--short", "main").stdout.strip()
+        self.assertEqual(git(self.scratch.origin, "show", "main:review.pdf").stdout, "committed")   # the landing stands
+        self.assertEqual(git(self.main, "rev-parse", "HEAD").stdout.strip(), before)
+        red = [line for line in said.splitlines() if line.startswith("land.sh: RED: ")]
+        self.assertTrue(any("review.pdf" in line for line in red), said)
+        self.assertIn(f"LANDED {landed} on origin", red[-2])
+        self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
 
     def test_landed_tickets_move_to_shots_and_others_stay(self):
         wt = self.worktree("tickets")
@@ -397,6 +431,56 @@ class LandShTest(LandBase):
         self.assertIn("- **caves**: 0158", text.split("\n"))
         self.assertIn("- **doors**: 0159", text.split("\n"))
 
+    def test_fact_registry_rows_added_by_two_branches_are_merged(self):
+        """FIX.854: two branches that each add a facts.json row (and so each regenerate the architecture page's table)
+        land one after the other with no manual merge; both rows reach main and the page holds both."""
+        import facts
+        def row(ident):
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/x.py", "state": "open", "ticket": "FIX.1"}
+        page = "# Where\n\nprose\n\n" + facts.TABLE_BEGIN + "\nold\n" + facts.TABLE_END + "\n"
+
+        def write(wt, rows):
+            data = {"rows": rows, "mirror_phrases": {"pattern": "mirror of", "known": []}, "unchecked_ceiling": 5}
+            (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
+            (wt / facts.MAP_PAGE).write_text(facts.page_with_table(page, data))
+        base = self.worktree("facts-base")
+        write(base, [row("a")])
+        git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        self.assertEqual(self.land(base, "--gate").returncode, 0)
+        a, b = self.worktree("fa"), self.worktree("fb")
+        write(a, [row("a"), row("way")]); git(a, "commit", "-qam", "way row")
+        write(b, [row("a"), row("wall")]); git(b, "commit", "-qam", "wall row")
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        done = self.land(b, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("fact registry merged by row", done.stdout + done.stderr)
+        landed = json.loads(git(self.scratch.origin, "show", "main:" + facts.REGISTRY).stdout)
+        self.assertEqual(sorted(r["id"] for r in landed["rows"]), ["a", "wall", "way"])
+        text = git(self.scratch.origin, "show", "main:" + facts.MAP_PAGE).stdout
+        self.assertNotIn("<<<<<<<", text)
+        self.assertIn("`way`", text)
+        self.assertIn("`wall`", text)
+
+    def test_the_same_fact_row_changed_differently_still_stops(self):
+        import facts
+        def write(wt, owner):
+            data = {"rows": [{"id": "a", "sees": "x", "stage": "3", "owner": owner, "state": "open", "ticket": "FIX.1"}],
+                    "mirror_phrases": {"pattern": "m", "known": []}, "unchecked_ceiling": 5}
+            (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
+            (wt / facts.MAP_PAGE).write_text(facts.page_with_table("# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n", data))
+        base = self.worktree("fc-base")
+        write(base, "bake/x.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        self.assertEqual(self.land(base, "--gate").returncode, 0)
+        a, b = self.worktree("fc1"), self.worktree("fc2")
+        write(a, "bake/one.py"); git(a, "commit", "-qam", "one")
+        write(b, "bake/two.py"); git(b, "commit", "-qam", "two")
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        self.assertEqual(self.land(b, "--gate").returncode, 3)
+
     def test_two_landings_started_together_take_turns(self):
         a, b = self.worktree("h"), self.worktree("i")
         self.commit(a, "one\n\nChangelog: One (T.3)", one_dot_txt="1")
@@ -427,6 +511,61 @@ class LandShTest(LandBase):
         text = self.origin_changelog()
         self.assertIn("One (T.3)", text)
         self.assertIn("Two (T.4)", text)
+
+
+class BesideAPackage(LandBase):
+    """R2 of Fable's exits3 review (2026-12-04): while a package is live, only text takes the landing queue. A single gated
+    landing held the queue while its tests crawled behind every worktree's gate, and the package's land.sh waited 49 min."""
+
+    def live_package(self):
+        mark = Path(self.tmp.name, "package-live")
+        mark.touch()
+        return mark
+
+    def test_a_gated_landing_is_refused_before_the_queue(self):
+        wt = self.worktree("p1")
+        self.commit(wt, "code\n\nChangelog: Code (T.20)", code_dot_txt="c")
+        done = self.land(wt, "--gate", STUB_PACKAGE=str(self.live_package()))
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("REFUSED: package stub runs", done.stderr)
+        self.assertNotIn("Code (T.20)", self.origin_changelog())
+        self.assertFalse((self.main / ".git/landing-queue.owner").exists(), "it never took the queue")
+
+    def test_a_text_landing_goes_on_and_a_gated_one_once_the_package_is_gone(self):
+        mark = self.live_package()
+        wt = self.worktree("p2")
+        self.commit(wt, "text\n\nChangelog: Text (T.21)", notes_dot_md="n")
+        done = self.land(wt, "--no-tests", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        wt = self.worktree("p3")
+        self.commit(wt, "own\n\nChangelog: Own (T.22)", own_dot_txt="o")
+        # No package (the package's own land.sh sees none: tests/test_godot_slot.py, --package-status from a member).
+        mark.unlink()
+        done = self.land(wt, "--gate", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("Own (T.22)", self.origin_changelog())
+
+    def test_after_package_waits_outside_the_queue_then_lands(self):
+        wt = self.worktree("p4")
+        self.commit(wt, "later\n\nChangelog: Later (T.23)", later_dot_txt="l")
+        done = self.land(wt, "--gate", "--after-package=1", STUB_PACKAGE=str(self.live_package()))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("waiting OUTSIDE the landing queue", done.stdout)
+        self.assertIn("Later (T.23)", self.origin_changelog())
+
+    def test_a_package_that_started_while_it_waited_in_the_queue_still_wins(self):
+        wt = self.worktree("p5")
+        self.commit(wt, "queued\n\nChangelog: Queued (T.24)", queued_dot_txt="q")
+        lock = self.main / ".git/landing-queue.lock"
+        mark = Path(self.tmp.name, "package-live")
+        # The queue's holder starts a package before it lets go.
+        holder = subprocess.Popen(["flock", str(lock), "sh", "-c", f"sleep 1; touch {mark}"])
+        self.addCleanup(holder.kill)
+        time.sleep(0.3)
+        done = self.land(wt, "--gate", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("REFUSED", done.stderr)
+        self.assertNotIn("Queued (T.24)", self.origin_changelog())
 
 
 class LandFromSha(LandBase):
@@ -468,6 +607,24 @@ class LandFromSha(LandBase):
         self.assertFalse(self.made("x3").exists(), "nothing made while another landing holds the queue")
 
 
+class AFailedProbe(LandBase):
+    """Fable's review of fix/prebake-probes-r4 (F2): bake/stale.py --decide exit 4 is a Godot step of the bake that fails with the
+    branch's code (the probe failed); the landing stops before its bake, nothing pushed, and says so. A stub stale.py here."""
+
+    def test_a_failed_probe_stops_the_landing_before_the_bake(self):
+        wt = self.worktree("probe-red")
+        self.commit(wt, "godot bake code\n\nChangelog: Code (T.9)", bake__stale_dot_py=(
+            "import sys\nprint('bake data/world: FAILED: a Godot step of the bake fails with this code (exit 1; probe.log)')\n"
+            "sys.exit(4 if '--decide' in sys.argv else 3)\n"))
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.land(wt, "--gate", "--bake")
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 1, said)
+        self.assertIn("a Godot step of the bake fails with this code", said)
+        self.assertIn("nothing baked, nothing pushed", said)
+        self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+
 class MainMovedByABakeInput(LandBase):
     """The Codex review (2026-11-28): main moved during the tests by a bake input this branch does not touch; the old fast path merged
     it under the lock and pushed a world the planner had judged on round one's tree. bake/stale.py is a stub here: stale when
@@ -476,7 +633,7 @@ class MainMovedByABakeInput(LandBase):
     def setUp(self):
         super().setUp()
         other = self.worktree("seed-bake")
-        (other / "bake").mkdir()
+        (other / "bake").mkdir(exist_ok=True)
         (other / "bake/stale.py").write_text(
             "import sys\nsys.exit(0 if open('data/input.txt').read() == open('data/world/stamp.txt').read() else 1)\n")
         self.commit(other, "a baked world", data__input_dot_txt="a", data__world__stamp_dot_txt="a")

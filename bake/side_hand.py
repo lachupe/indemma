@@ -24,6 +24,13 @@ HAND_KINDS = {"cliff": "cliff_face", "chasm": "crevice", "slope": "steep_hillsid
               "ruin": "ruined_wall", "wall": "drystone_wall", "rock_slope": "scree", "bank": "bank", "reeds": "reed_bed", "shore": "shore",
               "rapids": "rapids"}      # rocks across a river, the one kind laid in water (side_water.HAND_WET_KINDS)
 SIDES = ("north", "east", "south", "west")
+FACE_KINDS = ("cliff_face", "earth_bank", "ledge")    # S4 B1: kinds whose closing element is the land's step (a face, a shelf); side_compose reads them here
+# FIX.798 call C: a hand line of a face kind is a height statement across its side: the land beyond stands `way` (up: over the room, down:
+# under it) by `by_at_least` at the least, FACE_HEIGHT where the line gives none (side_facts' hand cliff of no stated height; tools/word_cliffs.py
+# cuts a face from that height up, a lower one is a strip the land smears). Before, a face line only chose the side's kind, and the side stage
+# laid it only where the floors already stepped BANK_STEP (Cities' "moved: no step yet": 5555 N stood 0.7 the wrong way, 1199 N 2.2).
+FACE_WAYS = ("up", "down")
+FACE_HEIGHT = 6.0
 
 
 class HandLineError(ValueError):
@@ -52,6 +59,56 @@ def hand_sides(overlays_dir):
     return out
 
 
+def face_lines(overlays_dir):
+    """([(map room id, side, way, height, line name)], [(line name, why)]) of the hand's face lines (sides_hand.json in `overlays_dir`, a kind
+    HAND_KINDS lays as one of FACE_KINDS): the one reader of a face line's height statement (the story's bound across, faces_across(); the
+    side facts, bake/side_facts.py). A face line with no `way` of FACE_WAYS, or a `by_at_least` that is no positive number, is refused."""
+    path = os.path.join(overlays_dir, "sides_hand.json")
+    if not os.path.exists(path):
+        return [], []
+    with open(path, encoding="utf-8") as handle:
+        lines = json.load(handle).get("lines") or {}
+    out, refused = [], []
+    for name, line in sorted(lines.items()):
+        if HAND_KINDS.get(line.get("kind")) not in FACE_KINDS:
+            continue
+        way, by = line.get("way"), line.get("by_at_least", FACE_HEIGHT)
+        if way not in FACE_WAYS:
+            refused.append((name, "no way (up or down)"))
+            continue
+        if isinstance(by, bool) or not isinstance(by, (int, float)) or by <= 0:
+            refused.append((name, "by_at_least is no positive number"))
+            continue
+        for text in line.get("sides") or ():
+            rid, _, side = str(text).partition(" ")
+            if side in SIDES:
+                out.append((rid, side, way, float(by), name))
+    return out, refused
+
+
+def faces_across(lines, rooms, ids):
+    """The story's full bounds (upper, lower, need) of the face lines `lines` (face_lines()) whose side has a room of `ids` standing across it
+    on the same storey (`rooms`: {id: {"x", "y", "z", "exits" [(direction, [targets], flags)]}}): `up`, the room across over the line's room
+    by the line's height; `down`, under it. A way between the two (either way, as a `set_in` against an exit) wins: no bound (1197's one-way
+    south into the river 1199 across 1199's north face line)."""
+    from bake import vocab
+    from bake.face_line import OUT                       # a side's letter -> its step out of the room (east, north)
+    letter_of = vocab.letters(4)
+    at = {(rooms[i]["x"], rooms[i]["y"], rooms[i]["z"]): i for i in ids if i in rooms}
+    out = set()
+    for rid, side, way, by, _name in lines:
+        if rid not in rooms or rid not in ids:
+            continue
+        room, (dx, dy) = rooms[rid], (int(v) for v in OUT[letter_of[side]])
+        across = at.get((room["x"] + dx, room["y"] + dy, room["z"]))
+        if across is None or across == rid or any(t == other for a, other in ((rid, across), (across, rid))
+                                                  for _d, targets, _f in rooms[a].get("exits") or () for t in targets):
+            continue
+        out.add((across, rid, by) if way == "up" else (rid, across, by))
+    return sorted(out)
+
+
+UNLAID = "unlaid: nothing of its family fits"      # fates(): a hand line's side its family cannot stand on (side_compose.HAND_UNLAID), one of the report's "not"
 TAKEN, MOVED = "taken", "moved"      # fates(): the hand's kind stands there, or its family's kind with the reason (Fable's call C, 2026-12-03)
 
 
@@ -81,7 +138,7 @@ def fates(hand, sides, pieces, held, city=()):
                     fate = "laid nothing (%s)" % laid
                 break
             if rec.get("reason") == "hand_unlaid":
-                fate = "unlaid: nothing of its family fits"
+                fate = UNLAID
             elif key in city:
                 fate = "city"
             elif rec:
@@ -90,6 +147,13 @@ def fates(hand, sides, pieces, held, city=()):
                 fate = "held " + str(held[key])
         out.setdefault(name, {})["%s %s" % (rid, side)] = fate
     return out
+
+
+def refused(lines, key):
+    """Whether edge key `key` is a hand line's side whose fate (fates(), the record the report's "not" counts: unapplied()) is UNLAID: the
+    proof of side_checks' `hand_unlaid` hold, read from that one record."""
+    faces = {"%s %s" % tuple(half.split(":")[:2]) for half in key.split("|") if ":" in half}
+    return any(side in faces and fate == UNLAID for _, side, fate in unapplied(lines))
 
 
 def unapplied(lines):

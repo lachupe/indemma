@@ -270,32 +270,37 @@ static func in_map_frame(occ: RoomOccupants, towards: Vector3) -> bool:
 		and along >= -RoomOccupants.MAP_FRAME_NEAR * s
 
 ## Whether `point` is on the room's active area or one of its ways (FEAT.303: everyone stands there), and clear of what
-## stands on the floor, of the ways in and of the keepers' spots.
+## stands on the floor, of the ways in, of the wells and of the keepers' spots: the room's one floor rule
+## (FigureFloor.allows(), figure.spot) for a person PROP_CLEARANCE wide, and the keepers' spots kept ROLE_CLEARANCE free.
 static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
 	var s: float = occ.room_scale
-	var area: ActiveArea = area_of(occ)
-	if area != null and not area.takes(occ.ground_view.to_local(point)):
-		return false
-	for other: Vector3 in occ.obstacles:
-		if Vector2(point.x - other.x, point.z - other.y).length() < other.z + RoomOccupants.PROP_CLEARANCE * s:
-			return false
-	for direction: Variant in occ.doors:
-		var door: Variant = occ.doors[direction]
-		if door is Vector3 and RoomOccupants.flat_distance(point, door) < RoomOccupants.DOOR_CLEARANCE * s:
-			return false
 	for role: Variant in occ.role_spots:
 		var spot: Variant = occ.role_spots[role]
 		if spot is Vector3 and RoomOccupants.flat_distance(point, spot) < RoomOccupants.ROLE_CLEARANCE * s:
 			return false
-	return not in_well(occ, point)
+	var doors: Array[Vector3] = []
+	for direction: Variant in occ.doors:
+		if occ.doors[direction] is Vector3:
+			doors.append(occ.doors[direction])
+	var view: MapRoomView = built_view(occ)
+	return FigureFloor.allows(view, point, body_radius(occ), occ.obstacles, doors,
+		view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY, true, s)
+
+## How wide a person of the crowd stands, for the floor rule: PROP_CLEARANCE at the room's scale.
+static func body_radius(occ: RoomOccupants) -> float:
+	return RoomOccupants.PROP_CLEARANCE * occ.room_scale
+
+## The view of the room the crowd stands in, where it is built and in the tree; null on a test's floor.
+static func built_view(occ: RoomOccupants) -> MapRoomView:
+	var view: MapRoomView = occ.ground_view
+	return view if view != null and is_instance_valid(view) and view.is_inside_tree() else null
 
 ## Whether `point` is in the well of a way up or down, or on a space's footprint inside the room, which the room's props
 ## keep off already (RoomExits.in_stairwell()); the crowd stood in one at the Nen-i-Sul bridge
 ## (docs/current/props-and-figures.md, "The room's people"). False with no room built (a test's floor).
 static func in_well(occ: RoomOccupants, point: Vector3) -> bool:
-	var view: MapRoomView = occ.ground_view
-	return view != null and is_instance_valid(view) and view.is_inside_tree() \
-			and RoomExits.in_stairwell(view, view.to_local(point), RoomOccupants.STAIRWELL_CLEARANCE * occ.room_scale)
+	var view: MapRoomView = built_view(occ)
+	return view != null and RoomExits.in_stairwell(view, view.to_local(point), body_radius(occ))
 
 ## `point`, or where it falls in a well (in_well()) the nearest place of the floor's lattice out of every well. Every
 ## place a figure is given outside the floor's free places (the rows ahead, the rings round a hand's spot) goes through

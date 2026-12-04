@@ -65,9 +65,9 @@ const CAMERA_SHADOW_REACH: float = 3.6
 const MAP_FRAME_SIDE: float = 13.5
 const MAP_FRAME_FAR: float = 12.5
 const MAP_FRAME_NEAR: float = 8.0
-## How far a place keeps from a way in, from a prop's footprint (past its own radius) and from a
+## How wide a person of the crowd stands on the floor's rule (FigureFloor.allows(): off a prop's footprint past its own
+## radius, out of the wells; the ways in are FigureFloor.DOOR_CLEARANCE off), and how far a place keeps from a
 ## keeper's or the group's spot.
-const DOOR_CLEARANCE: float = 1.5
 const PROP_CLEARANCE: float = 0.6
 const ROLE_CLEARANCE: float = 1.2
 ## How much floor round one standing keeps others' places off it: a person, a mount (a horse is
@@ -268,8 +268,6 @@ var obstacles: Array[Vector3] = []
 ## The view of the room the crowd stands in (Navigator.place_people()), whose stairwells it keeps out of
 ## (RoomOccupantsFloor.clear_floor()); null where none is drawn, as in the tests' rooms without a map.
 var ground_view: MapRoomView = null
-## How far off a stairwell's rectangle a place of the crowd stays, at full size.
-const STAIRWELL_CLEARANCE: float = 0.3
 ## Who fights whom by the text before Room.Chars says so (hint_engaged()): id to the room's id of
 ## the other, or RoomChars.PLAYER. Room.Chars' `fighting` wins as soon as it names anyone.
 var _hint_foe: Dictionary[int, int] = {}
@@ -360,7 +358,13 @@ var _entering: Dictionary[int, String] = {}
 ## rides one (RoomChars.own_mount). That mount is not one of the crowd: it stands where the player
 ## stands, carries the player through every step, and is kept through the room's Set on each move
 ## rather than built again, so that it does not vanish from under the player at every door.
-var player: EntityView
+var player: EntityView:
+	set(value):
+		if player != null and is_instance_valid(player) and player.saddle_wanted.is_connected(seat_own):
+			player.saddle_wanted.disconnect(seat_own)
+		player = value
+		if player != null:
+			player.saddle_wanted.connect(seat_own)
 ## The bare name of the mount the player sits on, to know it again in the next room's Set.
 var _own_mount_name: String = ""
 ## When the text last knocked each figure down (msec): see repose().
@@ -1080,6 +1084,16 @@ func sync_pairs(arriving: int = -1) -> void:
 		view.saddle.set_mounted(mount)
 	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
 
+## Seats the player's figure on the mount Room.Chars pairs them with (sync_pairs()), when MUME's word has them riding
+## and the figure sits nothing (EntityView.saddle_wanted): up again after a throw, or remounted. One owner for "the
+## player's figure sits its mount": this and sync_pairs() both end in seat_player().
+func seat_own() -> void:
+	if chars == null or player == null or not is_instance_valid(player) or player.saddle.mount != null:
+		return
+	var own: int = chars.own_mount()
+	if own >= 0 and views.has(own) and not _dead.has(own):
+		seat_player(views[own])
+
 ## Puts the player's own figure on `mount`, or with null back on its feet where the mount stood: the
 ## mount is then one of the crowd, and it is the mount that goes to a place, not the player.
 func seat_player(mount: EntityView) -> void:
@@ -1158,9 +1172,8 @@ func id_named(name: String, prefer: Callable = Callable()) -> int:
 				return id
 	return matches[0]
 
-## A figure's height in the world before its own scale, and how wide its body is taken on screen to either side of its
-## middle line, as a share of its height there (figure_at()).
-const FIGURE_HEIGHT: float = 1.8
+## How wide a figure's body is taken on screen to either side of its middle line, as a share of its drawn height there
+## (figure_at(), FigurePick.drawn_height()).
 const BODY_SHARE: float = 0.22
 
 func view_of(id: int) -> EntityView:

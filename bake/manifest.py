@@ -74,6 +74,7 @@ INPUTS = {
     "data/overlays/readings_places.json": "read",          # bake/fine.py (planes) and land_compile (the bake's start)
     "data/overlays/readings_land.json.gz": "read",         # land_compile (the bake's start): the land reading's form, rock and sides
     "data/overlays/readings_places_over.json": "planes",
+    "data/overlays/house_census.json": "read",            # FIX.797 H1: the census's models, through the Godot steps' settle house_floors
     "data/overlays/readings_skies.json": "planes",
     "data/overlays/readings_instances.json": "planes",     # bake/sites.py (the instances group reading, between hand and rule)
     "data/overlays/regions.json": "fine_field",            # bake/regions.py
@@ -87,7 +88,9 @@ INPUTS = {
                                                            # readings_sides.json (PART_SUMS: readings_sides.hand_sides())
     "data/overlays/massifs.json": "planes",                # the planes stage (planes_faces_stage.py, massifs.py)
     "data/sides/barrier_words.json": "planes",             # the planes stage's side-kinds stage (tools/side_kinds.py stage(), BAKE.12):
-    "data/overlays/sides_hand.json": "planes",             # the table is made on the bake's own land, not read from a file; these are
+    "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_hand.py
+                                                           # faces_across(), room_heights()); the planes' side kinds read it again. The side
+                                                           # kinds' table is made on the bake's own land, not read from a file; these are
     "data/overlays/place_culture.json": "planes",          # tools/place_culture.py: the kit a room wears (the edge bake)
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
@@ -200,6 +203,7 @@ OUTPUTS = {
     "surface.json": ("world", True),
     "surface_mask.bin": ("world", True),
     "unstacked_ups.json": ("world", False),
+    "hand_receipts.json": ("bake", False),      # every hand row's answer (bake/hand_receipts.py, FIX.832): checked after the bake, not in the store's pack
     "water.bin": ("world", True),
     "water.json": ("world", True),
     "water_sheet.bin": ("world", True),         # the water's sheet and falls (water S2+S3): the client's WorldSurface.load_water_sheet()
@@ -223,6 +227,8 @@ OUTPUTS = {
     "cave_shell.bin": ("world", True),          # the cave shell of the waves' caves (bake/cave_shell/step.py in_bake(), FEAT.212): its tiles, rooms' fields
     "play_zones_cave.json": ("bake", False),    # the cave shell's floors for the play zones (bake/cave_shell/zones.py, FEAT.212): read by bake/play_zones.py
     "side_pieces.bin": ("world", True),         # the pieces of every composed side on the final land (bake/side_pieces.py, P1.5): by tile, 21 bytes a piece; the client's SideDraw reads it (P1.6)
+    "side_ways.json.gz": ("world", False),      # the corridors the side stage held (T3), beside side_pieces.bin (bake/side_frames.py ways_doc(), FIX.833): the
+                                                # census of the drawn file reads it (tools/place_walls_census.py, tests/test_exit_windows.py); no client reader
     "frame_land.bin": ("world", True),          # each local frame's own land and water (bake/frame_land.py, FEAT.231): heights, faces, bodies; the client draws it (step C)
     "edges.json.gz": ("git", True),             # the edge table with the coarse marks (P1.1 writes it by Godot, the land stage adds `coarse`)
     "steps.json": ("git", True),
@@ -308,6 +314,12 @@ def _strip_docstrings(tree):
     return tree
 
 
+def normal_tree(tree):
+    """What a code key holds of a parsed Python module (source_bytes()): its syntax tree without docstrings, dumped. One owner for the
+    sum code_file_sums() records and bake/stale.py's check that an older source is the one a bake recorded (FIX.880)."""
+    return ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
+
+
 def _parse(path, root):
     root = root_of(path, root)
     stat = os.stat(path)
@@ -336,7 +348,7 @@ def _parse(path, root):
             if base:
                 names.append(base)
             names += [(base + "." if base else "") + alias.name for alias in node.names]
-    normal = ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
+    normal = normal_tree(tree)
     _PARSED[(root, path)] = (signature, names, normal)
     _PARSED_SOURCE[(package, source)] = (names, normal)
     return names, normal

@@ -12,12 +12,9 @@ extends RefCounted
 # This is the shader's rule written out, for the explorer that sets it and the test that holds it
 # (tests/landscape_view_rules_smoke.gd): change one, change the other.
 
-## The figure's middle over its feet, at full size (the shaders' `sight_figure`), and the cone's radius there: the
-## figure stands about 1.8 high, and a little more, for its arms and a weapon.
-const MIDDLE: float = 0.85
+## The cone's radius at the figure's middle (SightCone.figure(), the shaders' `sight_figure`); at the eye it is
+## SightCone.AT_EYE of this, as the leaves' cone is: what stands just in front of the lens and covers the figure.
 const RADIUS: float = 1.6
-## The cone's radius at the eye, as a share of RADIUS: what stands just in front of the lens and covers the figure.
-const AT_EYE: float = 0.15
 ## The share of the radius inside which everything is left out; from there to the radius, less and less.
 const CORE: float = 0.75
 ## How far in front of the figure, as a share of the radius, nothing is left out: its own body, and what it holds.
@@ -51,7 +48,7 @@ static func amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3)
 	var along: float = (point - eye).dot(line) / length
 	if along <= 0.0 or along >= length - SPARE * radius:
 		return 0.0
-	var reach: float = radius * (AT_EYE + along / length)
+	var reach: float = radius * (SightCone.AT_EYE + along / length)
 	var off: float = (point - (eye + line * (along / length))).length()
 	return 1.0 - smoothstep(CORE * reach, reach, off)
 
@@ -76,7 +73,7 @@ func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, thi
 	if not leaves.is_equal_approx(_foliage):
 		_foliage = leaves
 		RenderingServer.global_shader_parameter_set("foliage_line", leaves)
-	var middle: Vector3 = feet + Vector3.UP * MIDDLE * scale
+	var middle: Vector3 = SightCone.figure(feet, scale)
 	if not middle.is_equal_approx(_figure):
 		_figure = middle
 		RenderingServer.global_shader_parameter_set("sight_figure", middle)

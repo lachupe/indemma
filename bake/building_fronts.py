@@ -45,9 +45,9 @@ The class rule, decided here and only here (the game draws what it is given):
   none is left the row says why in `no_ground` and the game stands no model at that way (BuildingFront.no_ground(); decided by the worker,
   2026-11-26: a house the land cannot carry is not drawn rather than drawn in the water or the air);
 - no front's land lies on another portal's door threshold (lay_all(): the doors' whole thresholds are held for every front but the door's own);
-- a tower's model is picked here too, by the culture and state the reading gave its site (sites.json; TOWER_PICKS), as
+- a tower's model is picked here too, by the culture and state the reading gave its site (sites.json; TOWER_LOOK), as
   bake/mouth_frames.py picks a cave's frame; none where no installed model fits (the game's look then); a gate's by its culture, the
-  city's gate pick (GATE_PICKS: a gate in a wall, never towers; FIX.522), where its way takes no look of its own.
+  city's gate pick (GATE_LOOK: a gate in a wall, never towers; FIX.522), where its way takes no look of its own.
 
 - the ways the game drew a Meshy model at by its own pick (the portal's `entrance_model` look) stand here too (B3 step 2b-2,
   bake/entrance_fronts.py): the bake picks the look's piece by the game's rule, sizes it by its own bounds and seats it as any front; the
@@ -63,11 +63,10 @@ import gzip
 import json
 import math
 import re
-import zlib
 
 import numpy as np
 
-from bake import vocab
+from bake import model_pool, vocab
 from bake.grid import STEP_MAX, east_cells, north_cells
 
 PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")     # the portal pieces that are a building (edges.json.gz portal `piece`)
@@ -94,10 +93,15 @@ AIR_KEEP = 0.5                           # units: a seat that hangs no more than
                                          # it, BuildingFront.placed_of()) and box_air() reads the land as the game's 25 samples do (0.58-0.64 on the baked land of the
                                          # Green Street, Hideout, Rundown Entryway and Stone Cottage rows): ModelFooting.FOOT_LEAST 0.5, which rules_build_smoke lets 0.05 over
                                          # (FIX.708: at 0.65 four floated 0.6)
-CLASS_WET_LARGEST = 12.0                 # units: the widest model the game moves off water (ModelFooting.OFF_WATER_LARGEST); a front no wider reads classes.bin's water
+CLASS_WET_LARGEST = 12.0                 # units: the widest model the game moves off water (ModelFooting.OFF_WATER_LARGEST); a front laid no wider reads classes.bin's water
 CLASS_WATER = 127                        # classes.bin blue over this is water (LandClasses.is_water(): blue over READ_RIVER 0.5)
 WATER_UNDER = "water under the model"   # a front's box on water (ground_of()): no seat, and no model where none is left (FIX.659)
-NO_SPOT = "no spot outside its doorway along the side"   # no_ground of a front no seat beyond its side line holds anywhere along it (ADR 0163)
+NO_SPOT = "no spot outside its doorway along the side"
+# A hand's model whose doorway room the land has no plate for (a place inside another place's frame: the Broken Windmill 120664 E in its
+# village, the lighthouses 1647 N and 1732 S) or whose window leaves the map: the bake lays nothing, the game stands it at its side in
+# that room's own frame (LocalSpaceRoot.stand_model(): ModelFooting.at_side()). Never silent (ADR 0216 widened, Fable's night plan H2b,
+# 2026-12-03): the row says it was moved and why, as every other front no seat held.
+AT_ITS_SIDE = "stood at its side in its room's own frame, no land laid"   # no_ground of a front no seat beyond its side line holds anywhere along it (ADR 0163)
 BACK_IN = 0.25                           # units: a front inside its room (the last resort, rim_seat()) stands its back this far short of the side line
 BACKS = (BACK_IN, BACK_IN + POINT)       # ... tried in this order: at the edge, then a fine point short of it (the land past the line, which falls away, is
                                          # then out of the samples' reach)
@@ -111,26 +115,24 @@ IN = 1.0                                 # units the terrace reaches into the ro
 GAPS = (0.0, 2.0, 4.0, 6.0, 8.0)          # units past the line a door off a bridge may stand (its deck's water texel at the line)
 CLASS_K = 4                              # fine points to a classes.bin texel (2 texels a cell, 8 fine points a cell)
 TOWER_TALL = 10.0                        # units: the most a picked tower model stands
-# A tower's model by its site's culture (sites.json; the reading's), then its state: an installed piece (data/props/imported_pieces.json)
-# that reads at room size with its way in to the front (the contact sheet, storage/feat224-towers/models_contact_sheet.png). "" none:
-# the game's look (EntranceModels) stands. A tuple is a set of variants: each tower takes one by a stable hash of its front's key (the
-# user, 2026-11-19: "why can't we use all"), so towers of one people differ and one tower is the same in every bake.
+# A tower's LOOK by its site's culture (sites.json; the reading's), then its state; "" none: the game's look (EntranceModels) stands. The
+# models of a look are the catalogue's (data/props/imported_pieces.json `entrance.looks`), one taken per tower by model_pool.pool_pick() of
+# its front's key (the user, 2026-11-19: "why can't we use all"; FIX.797 step 3c: the rule names a look, never a model, and one hash picks).
 # The one place the culture words of the other tables meet the picks' keys: the site vocabulary (instance_rules CULTURES) says "dunedain" and
 # "dunland", but place_culture.json, the readings of places and the model catalogue say "numenorean", "dunlending", "dunadan"; a pick asked by
 # any of them takes its people's row, so a front is never left without its model for the word it came with (the user's Numenorean models, 11-19).
 CULTURE_OF = {"numenorean": "dunedain", "dunadan": "dunedain", "dunedain": "dunedain", "arnorian": "dunedain", "men of westernesse": "dunedain",
               "dunlending": "dunland"}
-TOWER_PICKS = {
-    "dwarven": {"": "moria_durins_tower"},                   # a squat domed stone tower, its arched door at the front
-    "dunedain": {"ruined": "mapedit_models_numenorean_tower_ruined_shell", "": ("ks2_tower_small_numenorean", "p1_tower_intact")},
-    "elven": {"": "ks2_tower_small_elven"},
-    "mannish": {"ruined": "mapedit_roofless_watchtower", "worn": "mapedit_roofless_watchtower",
-                "abandoned": "mapedit_roofless_watchtower", "": "ks2_tower_small_mannish"},
-    "": {"ruined": "mapedit_roofless_watchtower", "": ""},
+TOWER_LOOK = {
+    "dwarven": {"": "tower_dwarven"},
+    "dunedain": {"ruined": "ruined_tower_dunedain", "": "tower_dunedain"},
+    "elven": {"": "tower_elven"},
+    "mannish": {"ruined": "ruined_tower_mannish", "worn": "ruined_tower_mannish", "abandoned": "ruined_tower_mannish", "": "tower_mannish"},
+    "": {"ruined": "ruined_tower_mannish", "": ""},
 }
-# A house's or a hut's model by its room's desolation record (FEAT.318 step 2; the site's state where it has one), the same two-level pick: only a
-# people of Men's house has a ruined model (the installed p1 village house, 8 m: two storeys fallen in, the chimney standing); the other peoples' houses keep
-# the game's own look until their models are made. A burned room's front is the burned shell (BURNED_HOUSE).
+# A house's or a hut's look by its room's desolation record (FEAT.318 step 2; the site's state where it has one), the same two-level rule: only a
+# people of Men's house has a ruined look (front_ruined_house: the installed p1 village house, 8 m, two storeys fallen in, the chimney standing); the other
+# peoples' houses keep the game's own look until their models are made. A burned room's front is the burned shell (BURNED_LOOK).
 HOUSES = ("house", "hut")
 LEAN_UNDER = 11.0                         # units: a house this wide or wider stands in the middle of its side (along_of()); a narrower one leans
 # FIX.785 slice 2 (the Coordinator, 2026-12-02: the water rule reads the front's kind from its words, and nothing else): a house whose own
@@ -138,11 +140,11 @@ LEAN_UNDER = 11.0                         # units: a house this wide or wider st
 # boathouse and I saw it placed in game. Now it's gone again"): Hythe on the Celebrant 21921, "designed to house a variety of slender boats".
 WATER_HOUSE = re.compile(r"\bboat ?houses?\b|\bto house [^.]{0,40}\bboats\b|\b(?:water ?)?mills?\b|\bpier ?houses?\b", re.I)
 HOUSE_TALL = 7.0
-HOUSE_PICKS = {"mannish": {"ruined": "p1_house_ruined", "": ""}, "dunland": {"ruined": "p1_house_ruined", "": ""},
-               "": {"ruined": "p1_house_ruined", "": ""}}
+HOUSE_LOOK = {"mannish": {"ruined": "front_ruined_house", "": ""}, "dunland": {"ruined": "front_ruined_house", "": ""},
+              "": {"ruined": "front_ruined_house", "": ""}}
 # A burned house or hut (the record's burned mark on a ruined or razed room): the burned-out shell, charred posts and wattle on a stone footing
 # (desolation models 1119, FEAT.318 step 2), whatever the people: its own black is the char (no tint over it).
-BURNED_HOUSE = "desolation_models_house_burned_shell_dunlending"
+BURNED_LOOK = "front_burned_house"
 BURNED_TALL = 3.73
 STATE_OF = {"razed": "ruined"}           # a record's state as the picks name it (the sites' vocabulary: intact / worn / ruined / ...)
 # A walled town drawn as a hand's model (the edge's portal `model`: Grey Havens, Bree's): the city draws its own gate (the user, 11-05), the
@@ -151,8 +153,7 @@ STATE_OF = {"razed": "ruined"}           # a record's state as the picks name it
 CITY = "town"
 GATE_SIZE = (8.0, 3.0)
 GATE_TALL = 8.0
-GATE_PICKS = {"elven": "urgent_stone_arch_elven", "dunedain": "p1_gate_arch", "mannish": "urgent_stone_arch_mannish",
-              "": "urgent_stone_arch_mannish"}
+GATE_LOOK = {"elven": "city_gate_elven", "dunedain": "city_gate_dunedain", "mannish": "city_gate_mannish", "": "city_gate_mannish"}
 LETTER = vocab.letters(4)                     # a side's name -> its letter (data/vocab directions.json)
 NORMAL = {"n": (0, 1), "s": (0, -1), "e": (1, 0), "w": (-1, 0)}
 # What a hand stated of a front (the edge's portal `hand_front`, SpaceEntries.hand_front()): `along` units off the side's middle, `width` and
@@ -195,8 +196,8 @@ def fronts_of(edges):
                  "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
         if course:
             front["course"] = True
-        elif p.get("model") and p.get("model") != side_small_built() and not city:
-            front["model_file"] = str(p["model"])     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
+        elif hand_model_of(p):
+            front["model_file"] = hand_model_of(p)     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
         if space:
@@ -253,6 +254,24 @@ def size_of(m):
         return float(m["size"][0]), float(m["size"][1])
     piece = m["piece"]
     return SIZES[piece]
+
+
+def hand_model_of(portal):
+    """The model file a portal way (an edge row's `portal`) is given by its place or a hand, stood by the game at that way (PortalIcon.build()),
+    "" for none: a course gate, a city's gate pick and side_small's built shape are no model of the way's own. A front with one stands it,
+    never a door of another front's house (one_house(), ADR 0216: "We should never drop hand crafted models, unless hand-dropped"; FIX.707,
+    the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure but for side_small's constant."""
+    model = str(portal.get("model") or "")
+    if not model or portal.get("piece") in (CITY, COURSE) or model == side_small_built():
+        return ""
+    return model
+
+
+def house_of(space, model_file=""):
+    """The house a front stands for, by its space and its own model (hand_model_of()): the fronts of one space with no model of their own are
+    one house ("One house, both doors", ADR 0163); a front with its own model is a building of its own. One key for one_house(), lay_all()
+    and house_faults' `double`. Pure."""
+    return "%s %s" % (space, model_file) if model_file else space
 
 
 def side_small_built():
@@ -428,29 +447,30 @@ def culture_of(word):
     return CULTURE_OF.get(word, CULTURE_OF.get(word.replace(" ", ""), word))
 
 
-def pick_house(piece, culture, state):
-    """The installed ruined model of a house or a hut (HOUSE_PICKS) by its culture and state, "" for none."""
+def pick_house(piece, culture, state, key=""):
+    """The installed ruined model of a house or a hut (HOUSE_LOOK's look, model_pool.pick()) by its culture and state, "" for none."""
     culture = culture_of(culture)
-    if piece not in HOUSES or culture not in HOUSE_PICKS:
+    if piece not in HOUSES or culture not in HOUSE_LOOK:
         return ""
-    return HOUSE_PICKS[culture].get(STATE_OF.get(state, state), "")
+    return model_pool.pick(HOUSE_LOOK[culture].get(STATE_OF.get(state, state), ""), key)
+
+
+def look_of(piece, culture, state, look=""):
+    """The look a tower (TOWER_LOOK, by its site's culture and state) or a city's gate (GATE_LOOK, by its culture: a gate in a wall, never
+    towers; FIX.522) is drawn as, where its way takes no look of its own (`look`, the portal's `entrance_model`: a skull gate, a ruin, a guard
+    post keep theirs); "" for none (and for any other building). Pure."""
+    culture = culture_of(culture)
+    if piece == "gate":
+        return "" if look else GATE_LOOK.get(culture, GATE_LOOK[""])
+    if piece not in TOWERS:
+        return ""
+    row = TOWER_LOOK.get(culture, TOWER_LOOK[""])
+    return row.get(state, row.get("", ""))
 
 
 def pick(piece, culture, state, look="", key=""):
-    """The installed model of a tower by its site's culture and state (TOWER_PICKS), of a gate by its culture (GATE_PICKS, the city's
-    gate: a gate in a wall, never towers; FIX.522) where the way takes no look of its own (`look`, the portal's `entrance_model`: a skull
-    gate, a ruin, a guard post keep theirs), "" for none (and for any other building). A row's set of variants gives one by a stable hash
-    of `key` (the front's key)."""
-    culture = culture_of(culture)
-    if piece == "gate":
-        return "" if look else GATE_PICKS.get(culture, GATE_PICKS[""])
-    if piece not in TOWERS:
-        return ""
-    row = TOWER_PICKS.get(culture, TOWER_PICKS[""]) if culture in TOWER_PICKS else TOWER_PICKS[""]
-    got = row.get(state, row.get("", ""))
-    if isinstance(got, tuple):
-        return got[zlib.crc32(key.encode("utf-8")) % len(got)] if got else ""
-    return got
+    """The installed model of a tower or a city's gate: model_pool.pick() of look_of() by the front's `key`, "" for none."""
+    return model_pool.pick(look_of(piece, culture, state, look), key)
 
 
 def deck_texels(out, jj, ii):
@@ -834,6 +854,13 @@ def box_air(land, out, along, floor, depth, width):
     return max(floor - low, 0.0)
 
 
+def reads_class_water(row):
+    """Whether the game reads classes.bin's water under the model of `row` (a laid seats row): the model it draws, at the row's width and depth,
+    is no wider than CLASS_WET_LARGEST (ModelFooting.OFF_WATER_LARGEST). The one test of the rule, by the size laid, never the hand's asked size
+    (lay_all(); bake1204: 1151 E's Shelter, its hand 12.48 drawn at 7.8). Pure."""
+    return max(float(row.get("width", 0.0)), float(row.get("depth", 0.0))) <= CLASS_WET_LARGEST
+
+
 def class_wet(classes, shape):
     """Bool on the fine grid (`shape`): the points in a classes.bin texel (CLASS_K square) the game reads as water (blue over CLASS_WATER; `classes`
     (rows, cols, 4) uint8, or None: none). ModelFooting.wet_points() reads this layer under a model, the water sheet's `wet` is another (a river
@@ -857,10 +884,18 @@ def deck_plate(plate, decks, room):
     return dict(plate, f=float(plate["f"]) + float(deck) - ml.door_floor(plate))
 
 
+def aside(row):
+    """`row` of a front the bake lays no land for: a hand's model (`model_file`) is moved to its side and says so (`moved`, AT_ITS_SIDE), never
+    left unlaid with no word of where it went (ADR 0216: "We should never drop hand crafted models, unless hand-dropped"). Pure."""
+    if row.get("model_file") and not row.get("moved"):
+        row["moved"] = "%s: %s" % (row.get("unlaid", ""), AT_ITS_SIDE)
+    return row
+
+
 def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, front_doors=(), states=None, classes_wet=None, decks=None, houses=()):
     """Every front on the land `fine` (in place): rows. `held`: bool over the grid of land no front moves (the mouths' laid land, kept
     growing with each front laid); `wet`, `cores`, `corridors` as mouth_land.lay_all(). Each row: key, room, side, piece, along, width,
-    depth, and `footprint` (fine-grid runs) where laid, else `unlaid` (why); a tower's `model` and `tall` where TOWER_PICKS gives one.
+    depth, and `footprint` (fine-grid runs) where laid, else `unlaid` (why); a tower's `model` and `tall` where TOWER_LOOK gives one.
     `states`: {room id: (state, marks)} of the desolation record (bake/desolation.py), a house's or hut's ruined model and its burned mark by it.
     `front_doors`: [((room, side), (j0, j1, i0, i1), mask[, space])], each front's own door's whole threshold and every door into a front's
     house (bake/doors.py whole_masks(); `space` the door's): held for every other front but those into the same house, so no terrace moves land
@@ -875,14 +910,14 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     names = vocab.names(4)
     drawn_at = {}                          # space: the name of the front that stands its one model (one_house())
     for m in one_house(fronts):
-        space = m.get("space") if m["piece"] in PIECES else None
-        if space and space in drawn_at:     # one house, both doors (ADR 0163): the space's model stands at its first front that holds one
+        space = house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
+        if space and space in drawn_at:     # one house, both doors (ADR 0163): the house's model stands at its first front that holds one
             w, d = size_of(m)
             rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="one house: its model stands at " + drawn_at[space], **{"with": drawn_at[space]}))
             continue
         if m["piece"] == CITY:
             culture, state = site_of(sites, m["key"])
-            gate = GATE_PICKS.get(culture_of(culture), GATE_PICKS[""])
+            gate = pick("gate", culture, "", "", m["key"])
             rows.append(dict(m, along=0.0, width=GATE_SIZE[0], depth=GATE_SIZE[1], gate=gate, tall=GATE_TALL, culture=culture, state=state,
                              unlaid="a city's gate stands on the city's own land"))
             continue
@@ -895,17 +930,17 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
         plate = plates.get(m["room"])
         if plate is None or "c" not in plate or "f" not in plate:
             w, d = size_of(m)
-            rows.append(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid=ml.UNLAID["land"]))
+            rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid=ml.UNLAID["land"])))
             continue
         plate = deck_plate(plate, decks, m["room"])
         win = ml.window_of(plate, m["side"], box, WINDOW_IN)
         j0, j1, i0, i1 = win
         if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
             w, d = size_of(m)
-            rows.append(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map"))
+            rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map")))
             continue
         wet_here = wet[j0:j1, i0:i1]
-        if classes_wet is not None and max(size_of(m)) <= CLASS_WET_LARGEST:
+        if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
             wet_here = wet_here | classes_wet[j0:j1, i0:i1]       # the water the game reads under this model (FIX.708)
         keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
             [r for r in corridors if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
@@ -938,6 +973,13 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                 keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
         new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
                              wet_here, house_doors, own_core, houses)
+        # The game asks of the model it DRAWS (ModelFooting.OFF_WATER_LARGEST), at the row's size: a hand's box over CLASS_WET_LARGEST the seat laid
+        # no wider (its side's run, SHRINK) reads the water the game reads too, laid again (bake1204: 1151 E's Shelter, its hand 12.48 drawn at
+        # 7.8, stood on the 25 water points FIX.708 named, read by the hand's size).
+        if row is not None and classes_wet is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
+            drawn_wet = classes_wet[j0:j1, i0:i1]
+            new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
+                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses)
         if row is None:
             continue                       # a rock door whose land is the floor's already: no row
         stepped = {n: st for n, (st, at) in steps.items() if laid is not None and (at & laid).any()}
@@ -952,9 +994,10 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             row.update(model=model, tall=GATE_TALL if m["piece"] == "gate" else TOWER_TALL)
         said, marks = (states or {}).get(str(m["room"]), ("kept", ()))
         if m["piece"] in HOUSES and not m.get("look") and not m.get("only") and not (m.get("hand") or {}).get("model"):
-            model = pick_house(m["piece"], culture, state or said)          # the room's record where the site says no state (none does today)
-            if model and "burned" in marks:
-                row.update(model=BURNED_HOUSE, tall=BURNED_TALL)            # burned: the shell, charred as made
+            model = pick_house(m["piece"], culture, state or said, m["key"])   # the room's record where the site says no state (none does today)
+            burned = model_pool.pick(BURNED_LOOK, m["key"]) if model and "burned" in marks else ""
+            if burned:
+                row.update(model=burned, tall=BURNED_TALL)                  # burned: the shell, charred as made
             elif model:
                 row.update(model=model, tall=HOUSE_TALL)
         row.update(culture=culture, state=state)
@@ -985,22 +1028,24 @@ def step_of(plate, other):
 
 def one_house(fronts):
     """`fronts` (fronts_of()) in the order lay_all() stands them: as they come, but the fronts of a space that has several (a building entered
-    by two doorways: 107213 N and E, 11969 E and 11964 W) each where its space's first comes, its main way (the portal's `by` "front") first:
-    the first that holds a model stands the one model, the others are its doors (the user, 2026-11-28, ADR 0163: "One house, both doors").
+    by two doorways: 107213 N and E) each where its space's first comes, its main way (the portal's `by` "front") first: the first that holds
+    a model stands the one model, the others are its doors (the user, 2026-11-28, ADR 0163: "One house, both doors"). A front with a model of
+    its own (house_of(): Jasper's stables at 11964 W beside the tavern's 11969 E) is a house of its own (ADR 0216).
     Pure."""
     groups = {}
+    key = lambda m: house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
     for m in fronts:
-        if m.get("space") and m["piece"] in PIECES:
-            groups.setdefault(m["space"], []).append(m)
+        if key(m):
+            groups.setdefault(key(m), []).append(m)
     out, done = [], set()
     for m in fronts:
-        group = groups.get(m.get("space")) if m["piece"] in PIECES else None
+        group = groups.get(key(m)) if key(m) else None
         if not group or len(group) < 2:
             out.append(m)
             continue
-        if m["space"] in done:
+        if key(m) in done:
             continue
-        done.add(m["space"])
+        done.add(key(m))
         out += sorted(group, key=lambda f: (f.get("by") != "front", f["room"], f["side"]))
     return out
 
@@ -1103,9 +1148,8 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     SEATS file. Returns the rows."""
     from bake import mouth_land as ml
     from bake import entrance_fronts
-    numbers = entrance_fronts.numbers()
     culture = lambda key: site_of(sites, key)[0]      # noqa: E731  the site's people: the near rule's folk (FIX.797 slice 2)
-    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges, numbers), size_of, plates=plates, culture_of=culture),
+    fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges), size_of, plates=plates, culture_of=culture),
                         plates=plates, culture_of=culture)    # a house's seat is its model's own fit (113777 N), near its plot's size
     rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
                 for x, y in (ml.middle(plate),)}
@@ -1117,7 +1161,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     # the ways the game drew a model at by its own pick (EntranceModels): picked and seated here, the one seat rule (B3 step 2b-2)
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
     fronts += entrance_fronts.extra_fronts(edges, {(f["room"], f["side"]) for f in fronts} | mouth_keys
-                                           | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows}, numbers,
+                                           | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows},
                                            storeys=entrance_fronts.levels(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("frames") if world.exists("edges.json.gz") else {}),
                                            plates=plates, culture_of=culture)
     held = np.zeros(fine.shape, bool)
@@ -1155,7 +1199,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
                    class_wet(classes, fine.shape), water.get("decks") or {}, houses)
     rows, unseated = entrance_fronts.split_unseated(rows)       # a look way no seat holds keeps its piece but gets no row: the game draws it as it did
     doc = write(world.load(ml.SEATS), rows)
-    doc["entrances"] = entrance_fronts.table(edges, numbers)     # the piece of every way with a look, rows or none (the game picks nothing)
+    doc["entrances"] = entrance_fronts.table(edges)     # the piece of every way with a look, rows or none (the game picks nothing)
     doc["entrance_unseated"] = unseated
     world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
     say("building fronts: %s" % json.dumps(census(rows), sort_keys=True))

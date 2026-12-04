@@ -19,16 +19,10 @@ import unittest
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
-# planes_faces refuses to load without a pinned hash seed (a bake's order of sets); nothing tested here iterates a set of strings
-_seed, os.environ["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED"), "0"
 from bake import abrupt_face as af  # noqa: E402
 from bake import face_kinds as fk  # noqa: E402
 from bake import land_codecs  # noqa: E402
 from bake import planes_faces as pf  # noqa: E402
-if _seed is None:
-    del os.environ["PYTHONHASHSEED"]
-else:
-    os.environ["PYTHONHASHSEED"] = _seed
 
 SOFT = (fk.CLAY, fk.BANK)
 
