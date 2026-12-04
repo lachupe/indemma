@@ -64,3 +64,12 @@ the release", never "delete".
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+Slice 1 (feat/made-for-507, on release/test-1204): the made-for table data/mobs/made_for.json (ADR 0254, facts row
+figure.model; MadeFor in MobDatabase.assignment() and NotableMobs.look_of(), first), 146 models bound to 428 mobs and 66
+notables, 5 waiting; tools/made_for.py check (tests/test_made_for.py in the gate) and tests/made_for_smoke.gd (each bound
+figure through RoomOccupants); tripo_install.py pin writes the binding. asset_census.py check fails on an unreached released
+file without `# reserved:`; leftovers no store version holds are a note (the meshy-rustic reds). The lists for the user in
+<storage>/asset-audit/ (a 210 models / 1,141 files / 149 MB, b switched + open, c 88 models / 180 files / 140 MB,
+UNCLEAR); their release lines reserved "FEAT.507 list a|c" until decided. Next: the user's decisions per list (retire the
+decided lines with tools/assets.py retire; bind or drop the waiting five).
