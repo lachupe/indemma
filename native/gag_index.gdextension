@@ -8,3 +8,4 @@ reloadable = false
 
 linux.x86_64 = "res://native/bin/libgag_index.so"
 windows.x86_64 = "res://native/bin/gag_index.dll"
+macos = "res://native/bin/libgag_index.dylib"

@@ -10,6 +10,11 @@
 # The store (tools/release/native_store.py): finished libraries are kept on the draft `ci-native` under a key of the
 # builder image's registry digest, indemma-libs' commit and the native sources. A run whose key is stored fetches them
 # (sums checked) and neither pulls the builder nor builds; tools/release/native.sh on the test machine fetches the same.
+#
+# macOS (FEAT.426): GitHub's Apple Silicon runner builds ONE universal (arm64 and x86_64) dylib per library against a
+# static universal Qt Core. That Qt (with godot-cpp, glm, immer: tools/release/macos/builder.sh) is the macOS "builder":
+# kept in actions/cache for this branch's runs and on the ci-native draft as qt-macos-<key16>.tar.gz for tag runs and
+# other branches; a run takes the cache, else the store, and builds Qt only when neither has it.
 name: release
 
 on:
@@ -21,6 +26,10 @@ on:
         description: "indemma-libs ref to build the core from"
         required: false
         default: main
+      rebuild:
+        description: "build even when the store holds the libraries, and compare the bytes with the stored ones"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # the draft release of the tag and the ci-native store draft
@@ -65,7 +74,8 @@ jobs:
       - name: stored libraries
         id: stored
         run: |
-          if python3 tools/release/native_store.py fetch --platform=${{ matrix.platform }} out; then
+          if [[ "${{ inputs.rebuild }}" != true ]] \
+              && python3 tools/release/native_store.py fetch --platform=${{ matrix.platform }} out; then
             echo "hit=true" >> "$GITHUB_OUTPUT"
           else
             echo "hit=false" >> "$GITHUB_OUTPUT"
@@ -99,9 +109,119 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
+  native-macos:
+    name: native libraries (macos)
+    runs-on: macos-15
+    env:
+      INDEMMA_LIBS_DIR: ${{ github.workspace }}/indemma-libs
+      INDEMMA_MACOS_BUILDER: ${{ github.workspace }}/../macos-builder
+      SCRATCH: ${{ github.workspace }}/../scratch
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      JOBS: "3"
+      GODOT: "4.7.2"
+    steps:
+      - uses: actions/checkout@v5
+      - name: indemma-libs (the core library)
+        uses: actions/checkout@v5
+        with:
+          repository: lachupe/indemma-libs
+          ref: ${{ inputs.libs_ref || 'main' }}
+          path: indemma-libs
+      - name: key (Xcode pin, builder, libs commit, sources)
+        id: key
+        run: |
+          eval "$(python3 tools/release/native_store.py pins)"
+          sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+          xcodebuild -version
+          echo "macOS $(sw_vers -productVersion), SDK $(xcrun --show-sdk-version), $(sysctl -n hw.ncpu) cores"
+          qt_key="$(python3 tools/release/native_store.py qt-key)"
+          key="$(python3 tools/release/native_store.py key --platform=macos)"
+          echo "builder $qt_key, libs $(git -C indemma-libs rev-parse HEAD), key $key"
+          echo "qt_key=$qt_key" >> "$GITHUB_OUTPUT"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: stored libraries
+        id: stored
+        run: |
+          dest=out
+          [[ "${{ inputs.rebuild }}" != true ]] || dest=stored
+          if python3 tools/release/native_store.py fetch --platform=macos "$dest"; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: the builder from the cache
+        id: builder-cache
+        if: steps.stored.outputs.hit != 'true' || inputs.rebuild
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.INDEMMA_MACOS_BUILDER }}
+          key: qt-macos-${{ steps.key.outputs.qt_key }}
+      - name: the builder (store, else Qt Core built)
+        if: steps.stored.outputs.hit != 'true' || inputs.rebuild
+        run: tools/release/macos/builder.sh "$INDEMMA_MACOS_BUILDER"
+      - name: store the builder
+        if: (steps.stored.outputs.hit != 'true' || inputs.rebuild) && steps.builder-cache.outputs.cache-hit != 'true'
+        run: python3 tools/release/native_store.py qt-store "$INDEMMA_MACOS_BUILDER"
+      - name: cache the builder
+        if: (steps.stored.outputs.hit != 'true' || inputs.rebuild) && steps.builder-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.INDEMMA_MACOS_BUILDER }}
+          key: qt-macos-${{ steps.key.outputs.qt_key }}
+      - name: build
+        if: steps.stored.outputs.hit != 'true' || inputs.rebuild
+        run: tools/release/native.sh --no-fetch --platform=macos out
+      - name: same bytes as the stored build
+        if: inputs.rebuild && steps.stored.outputs.hit == 'true'
+        run: |
+          for lib in out/*.dylib; do
+            if cmp -s "$lib" "stored/$(basename "$lib")"; then echo "same: $(basename "$lib")"
+            else echo "DIFFERENT: $(basename "$lib")"; failed=1; fi
+          done
+          exit "${failed:-0}"
+      - name: check
+        run: |
+          python3 tools/release/native_store.py check --platform=macos out
+          for lib in out/*.dylib; do
+            echo "== $(basename "$lib"): $(lipo -archs "$lib")"
+            otool -L "$lib" | tail -n +2
+            nm -gU -arch arm64 "$lib"; nm -gU -arch x86_64 "$lib"
+            codesign --verify --strict --verbose=1 "$lib" 2>&1
+          done
+          python3 tools/release/native_store.py pack --platform=macos out \
+            "native-macos-$(cut -c1-16 <<<"${{ steps.key.outputs.key }}").tar.gz"
+          cat out/SHA256SUMS
+      - name: Godot ${{ env.GODOT }} (the macOS editor)
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../godot
+          key: godot-${{ env.GODOT }}-macos-universal
+      - name: load in Godot, natively and under Rosetta 2
+        run: |
+          godot_dir="$GITHUB_WORKSPACE/../godot"
+          if [[ ! -x "$godot_dir/Godot.app/Contents/MacOS/Godot" ]]; then
+            mkdir -p "$godot_dir"
+            curl -fsSL -o "$godot_dir/godot.zip" \
+              "https://github.com/godotengine/godot/releases/download/$GODOT-stable/Godot_v$GODOT-stable_macos.universal.zip"
+            (cd "$godot_dir" && unzip -q godot.zip && rm godot.zip)
+          fi
+          arch -x86_64 /usr/bin/true 2> /dev/null || sudo softwareupdate --install-rosetta --agree-to-license > /dev/null
+          tools/release/macos/loadcheck.sh --arch=arm64 "$godot_dir/Godot.app/Contents/MacOS/Godot" out
+          tools/release/macos/loadcheck.sh --arch=x86_64 "$godot_dir/Godot.app/Contents/MacOS/Godot" out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-macos
+          path: |
+            out/
+            native-*.tar.gz
+            native-*.tar.gz.sha256
+          retention-days: 30
+          if-no-files-found: error
+
   store:
     name: store the libraries by key
-    needs: native
+    needs: [native, native-macos]
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -118,7 +238,7 @@ jobs:
   draft:
     name: draft release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: native
+    needs: [native, native-macos]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
@@ -130,12 +250,12 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           mkdir -p files
-          for platform in linux windows; do
+          for platform in linux windows macos; do
             for file in native/native-$platform/out/*; do
-              case "$file" in *.so|*.dll) cp "$file" "files/$platform-$(basename "$file")" ;; esac
+              case "$file" in *.so|*.dll|*.dylib) cp "$file" "files/$platform-$(basename "$file")" ;; esac
             done
           done
-          ls files/*-*.so files/*-*.dll > /dev/null
+          ls files/*-*.so files/*-*.dll files/*-*.dylib > /dev/null
           (cd files && sha256sum * > SHA256SUMS.native)
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
             || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Indemma $TAG" \
