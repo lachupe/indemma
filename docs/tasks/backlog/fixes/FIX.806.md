@@ -92,3 +92,6 @@ Slice 1 (2026-12-04, branch fix/lane7-figures, Lane 7 group B worker):
   road), and theory mobs no longer spill outside the area and its ways (the live crowd never did).
 - Tests: room_mobs_smoke (each drawn theory mob passes FigureFloor.allows; the keeper at counter_spot), keeper_in_view_smoke.
 - Unverified: pictures of the rooms (no captures for workers); the theory keeper now stands in front of the counter.
+
+Confirmed by the user, 2026-12-04 (relayed by the Coordinator), of Fable's taste calls in the lane 7 review: the keepers stand in front of their counter (the theory keeper moved there from behind it). The user's words:
+"Agree, i thought second was already done".
