@@ -72,7 +72,7 @@ if [[ "$platform" == windows ]]; then
   # fetched them again. --no-insert-timestamp stops the linker's; SOURCE_DATE_EPOCH=0 makes strip (bfd) write 0. A
   # constant, not the commit's time: a DLL keeps its bytes across commits that leave its sources alone. Checked below.
   docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "NICE=$NICE" -e "FLAGS=$flags" -e "JOBS=${JOBS:-4}" \
-    -e SOURCE_DATE_EPOCH=0 \
+    -e SOURCE_DATE_EPOCH=0 -e QT_RCC_SOURCE_DATE_OVERRIDE=1 \
     -v "$PWD/native:/src/native:ro" -v "$PWD/tools/release/windows:/src/windows:ro" -v "$libs_dir:/src/indemma-libs:ro" \
     -v "$git_common:$git_common:ro" -v "$out:/out" "$image" bash -euo pipefail -c '
       git config --global --add safe.directory "*"
@@ -126,7 +126,11 @@ if [[ "$platform" == windows ]]; then
   python3 tools/release/native_store.py check --platform=windows "$out"
   exit 0
 fi
+# Qt's rcc writes each resource file's modification time into libmumecore_godot (FIX.802 again: a fresh checkout of
+# indemma-libs changed the library's bytes, CI's against the test machine's, 2026-12-04): QT_RCC_SOURCE_DATE_OVERRIDE pins
+# it (to 1: rcc reads 0 as "not set" and keeps the file's time).
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "NICE=$NICE" -e "FLAGS=$flags" -e "JOBS=${JOBS:-4}" \
+  -e SOURCE_DATE_EPOCH=0 -e QT_RCC_SOURCE_DATE_OVERRIDE=1 \
   -v "$PWD/native:/src/native:ro" -v "$libs_dir:/src/indemma-libs:ro" -v "$git_common:$git_common:ro" -v "$out:/out" "$image" bash -euo pipefail -c '
     git config --global --add safe.directory "*"
     mkdir -p /tmp/work/native/bin

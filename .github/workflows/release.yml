@@ -72,7 +72,10 @@ jobs:
           fi
       - name: wine (the DLLs' load check)
         if: steps.stored.outputs.hit != 'true' && matrix.platform == 'windows'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends wine64 > /dev/null && sudo ln -sf "$(command -v wine64 || echo /usr/lib/wine/wine64)" /usr/local/bin/wine
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends wine wine64 > /dev/null
+          echo /usr/lib/wine >> "$GITHUB_PATH"
+          command -v wine
       - name: build
         if: steps.stored.outputs.hit != 'true'
         run: |

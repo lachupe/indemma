@@ -133,6 +133,12 @@ class PackAndCheck(unittest.TestCase):
             problems = ns.check("windows", self.dir)
         self.assertTrue(any("band_body.dll: COFF TimeDateStamp 5" in p for p in problems), problems)
 
+    def test_options_before_the_folder(self):
+        """`check --platform=P DIR`, as native.sh calls it: Python 3.12's parse_args refused the folder (CI, 2026-12-04)."""
+        with mock.patch.object(ns, "check", return_value=[]) as checked:
+            self.assertEqual(ns.main(["check", "--platform=windows", "--libs-dir", self.tmp.name, self.dir]), 0)
+        checked.assert_called_once_with("windows", self.dir)
+
     def test_asset_name_names_platform_and_key(self):
         self.assertEqual(ns.asset_name("linux", "ab" * 32), "native-linux-abababababababab.tar.gz")
 
