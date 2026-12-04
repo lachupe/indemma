@@ -371,8 +371,16 @@ func take_sheet() -> void:
 	link.feed([ProtocolFrames.char_vitals({"xp": 45370716})])
 	# Something worn since: the abilities in doubt, red.
 	sheet.mark_stale("", PackedStringArray(["abilities"]))
+	# The practice sessions left, from a `prac` table (FEAT.503's practice row).
+	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 12, "complete": true, "paged": false,
+		"rows": [{"name": "Bash", "knowledge": "Fair", "class": "Warrior"}]}]])
 	feature.call("refresh")
 	await take_window("sheet-filled", feature.get("window"))
+	# The fold-out open (FEAT.503), where the window has one.
+	var window: Control = feature.get("window")
+	if window.has_method("open_more"):
+		window.call("open_more")
+		await take_window("sheet-more", window)
 
 ## --account: MUME at its account menu through a link that only pretends: the window as it asks for the
 ## list, then the characters of the powwow log's account (one playing) and a rent wait refused.

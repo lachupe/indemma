@@ -9,8 +9,8 @@ extends "res://tests/test_support.gd"
 # source in the title, "source → destination" once one is chosen, and its action by what it does (Wear here, Move
 # here, Pour here, Give N); Cancel remaining names the steps left. The loot dialog's Grab all names how many it takes,
 # fixtures not counted, under the list that scrolls. The character sheet: the lead block names the character, level,
-# class and race beside the pools' meters; the columns stand under it and fold when narrow; figures are meters,
-# tiles and key/value rows; only a part not fresh shows its dot and the line beside Refresh names the parts out of
+# class and race beside the pools' meters; the stats as MUME prints them and the glance stand under it, the rest in
+# the one fold-out, and the columns fold when narrow (FEAT.503); figures are meters, lines and key/value rows; only a part not fresh shows its dot and the line beside Refresh names the parts out of
 # date; a press that asks waits for the reply.
 #
 #   ./run.sh --headless --script tests/inventory_layout_smoke.gd
@@ -138,39 +138,43 @@ func sheet_by_task() -> void:
 	check_eq(Sheet.lead_words(30, "ranger", "Man", "Eriadoran"), "Level 30 Ranger · Man (Eriadoran)",
 		"the lead's line names level, class and race")
 	check_eq(Sheet.lead_words(-1, "", "", ""), "", "nothing known: no line")
-	# The order: the lead block (who, the pools' meters) across the top, then the columns: the fight and the ability
-	# grid left, progress, skills and the person right; wounds, effects and burden are rows of the fight.
+	# The order (FEAT.503): the lead block (who, the pools' meters) across the top, then the stats as MUME prints them
+	# with the glance beside them (travel points, citizenships, the load, the practice), then the one fold-out, which
+	# holds progress, effects and wounds, the person, languages and skills.
 	var who_y: float = (sheet.bodies["who"] as Control).global_position.y
 	check(absf((sheet.bodies["pools"] as Control).global_position.y - who_y) < 1.0, "the vitals beside who the character is")
-	for part: String in ["fight", "abilities", "progress", "skills", "person"]:
+	for part: String in ["stats", "alignment", "travel", "welcome", "burden", "practice"]:
 		check((sheet.bodies[part] as Control).global_position.y > who_y + Sheet.PORTRAIT_SIDE - 1.0,
 			"%s stands under the lead block" % part)
-	check((sheet.bodies["fight"] as Control).global_position.y < (sheet.bodies["abilities"] as Control).global_position.y,
-		"the fight, then the abilities")
-	check((sheet.bodies["progress"] as Control).global_position.y < (sheet.bodies["person"] as Control).global_position.y,
-		"progress first, the person last")
-	for part: String in ["wounds", "effects", "burden"]:
-		check((sheet.bodies["fight"] as Control).is_ancestor_of(sheet.bodies[part]), "%s is a row of the fight" % part)
-	# Data, not prose (S1-S3, S5): pools and progress are Meters, OB to Armour tiles, the rest key/value rows.
-	for pool: String in ["hp", "mana", "mp", "xp", "tp"]:
+		check(not sheet.more.is_ancestor_of(sheet.bodies[part]) and (sheet.bodies[part] as Control).is_visible_in_tree(),
+			"%s is seen without opening the fold-out" % part)
+	check((sheet.bodies["stats"] as Control).global_position.y < sheet.more_button.global_position.y,
+		"the fold-out below the stats")
+	for part: String in ["progress", "effects", "wounds", "person", "skills"]:
+		check(sheet.more.is_ancestor_of(sheet.bodies[part]), "%s is in the fold-out" % part)
+	check(not sheet.more.visible, "the fold-out starts closed")
+	# The stats in the terminal's face, larger than the rows; the pools and the experience are Meters, the rest rows.
+	check_eq(sheet.stat_labels.size(), 3, "three lines of stats")
+	check(sheet.stat_labels[0].get_theme_font("font") == HudStyle.monospace()
+		and sheet.stat_labels[0].get_theme_font_size("font_size") > HudStyle.SMALL_SIZE, "in the fixed-width face, bigger")
+	for pool: String in ["hp", "mana", "mp", "xp"]:
 		check(sheet.meters[pool] is Meter, "%s is a Meter" % pool)
-	check_eq(sheet.tile_figures.size(), 4, "OB, DB, PB and Armour are tiles")
-	for part: String in ["fight", "skills", "person"]:
+	for part: String in ["glance", "person", "skills"]:
 		check((sheet.bodies[part] as GridContainer).columns == 2, "%s is key/value rows" % part)
 	# Folded: under two columns' width the columns stand one over the other, and the page asks no more than it has.
 	sheet.fit_width(560.0)
 	await settle()
-	check(sheet.columns.vertical and sheet.get_combined_minimum_size().x <= 560.0 + 0.5,
+	check(sheet.columns.vertical and sheet.more_columns.vertical and sheet.get_combined_minimum_size().x <= 560.0 + 0.5,
 		"a narrow sheet folds its columns: %s" % sheet.get_combined_minimum_size())
 	sheet.fit_width(1400.0)
 	await settle()
 	check(not sheet.columns.vertical and sheet.custom_minimum_size.x <= WindowPlace.CLASSES[&"workspace"]["most"],
 		"a wide one keeps two, within the Workspace class")
 	# Only what is not fresh shows its dot.
-	sheet.set_part("fight", ["OB 100%"], "fresh")
+	sheet.set_part("stats", ["OB: 100%"], "fresh")
 	sheet.set_part("purse", ["Gold 1"], "stale")
 	sheet.say_freshness()
-	check(not (sheet.dots["fight"] as Control).visible and (sheet.dots["purse"] as Control).visible,
+	check(not (sheet.dots["stats"] as Control).visible and (sheet.dots["purse"] as Control).visible,
 		"a fresh part hides its dot, a stale one shows it")
 	check(sheet.freshness_line.visible and sheet.freshness_line.text.begins_with("Out of date: Purse"),
 		"the line names what is out of date: %s" % sheet.freshness_line.text)

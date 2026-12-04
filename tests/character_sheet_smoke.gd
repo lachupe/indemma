@@ -9,8 +9,11 @@ extends "res://tests/test_support.gd"
 # part shows what MMapper.Char.Stat, .Score, .Burden and .Level and GMCP said, "—" for what MUME
 # never stated; each part's dot is hollow before its figures came, green, yellow and red as they
 # age, and red once gear worn or a new mood has put them in doubt (CharSheet.mark_stale()).
-# Refresh and the Unmodified, Unaffected and Reference buttons ask quietly; MMapper.Char.Abilities
-# fills the abilities' columns. Opening the inventory closes the sheet and the other way round.
+# Refresh asks quietly. FEAT.503's rules: the stats lines are MUME's own lines, in its words and order (the text of
+# the reply they came in); alignment, travel points, citizenships, the load and the practice sessions are seen without
+# opening anything; the one fold-out holds the rest; the sheet has no other buttons (no ability sets); the practice
+# row asks `prac` once, quietly, through KnownSkills.request(). Opening the inventory closes the sheet and the other
+# way round.
 #
 #   ./run.sh --headless --script tests/character_sheet_smoke.gd -- --map=/path/to/arda.xml
 
@@ -148,10 +151,10 @@ func run() -> void:
 	check(window.visible, "P opens the sheet")
 	check(quiet_asked(sent_before) == ["info"] and link.sent.slice(sent_before).is_empty(), "opening asks for `info` once, as a quiet command: %s" % str(quiet_asked(sent_before)))
 	check(feature.sent == ["info"], "the feature counts it")
-	check(window.part_text("fight").begins_with("OB —  DB —  PB —  Armour —"), "OB and the rest are dashes before a stat: %s" % window.part_text("fight"))
-	check(window.part_text("abilities").contains("Str —"), "abilities are dashes before info")
+	check(window.part_text("stats").begins_with("Str:— Int:— Wis:—") and window.part_text("stats").contains("\nOB: —, DB: —, PB: —, Armour: —. Wimpy: —."),
+		"the stats are dashes before a stat: %s" % window.part_text("stats"))
 	check(window.part_text("burden") == "—", "the burden is a dash before info")
-	for part: String in ["fight", "abilities", "progress", "purse", "skills", "effects", "wounds", "burden", "who", "pools"]:
+	for part: String in ["stats", "alignment", "travel", "welcome", "practice", "progress", "purse", "skills", "effects", "wounds", "burden", "who", "pools"]:
 		check(window.dot_state(part) == "never", "%s's dot is hollow before anything came" % part)
 
 	# -- Letters stay off the world while it is open --
@@ -170,29 +173,28 @@ func run() -> void:
 	check(window.dot_state("who") == "fresh" and window.dot_state("pools") == "fresh", "the live parts are green once GMCP spoke")
 
 	link.receive(STAT_FRAME)
-	check(window.part_text("fight").contains("OB 131%  DB 24%  PB 0%  Armour 0%"), "stat's figures: %s" % window.part_text("fight"))
-	check(window.part_text("fight").contains("flees below 111 hp"), "wimpy")
-	check(window.part_text("fight").contains("Affected by armour, shield"), "stat's affects")
-	check(window.part_text("fight").contains("Condition —"), "a condition stat did not state is a dash")
-	check(window.dot_state("fight") == "fresh", "the fight is green after a stat")
+	# The rule: the stats lines are MUME's own, in its words and order: stat's two lines as the reply printed them.
+	var stat_reply: PackedStringArray = str((JSON.parse_string(STAT_FRAME.trim_prefix("MMapper.Char.Stat ")) as Dictionary)["text"]).split("\n")
+	check(window.stat_labels[1].text == stat_reply[0] and window.stat_labels[2].text == stat_reply[1],
+		"stat's lines as MUME printed them: %s / %s" % [window.stat_labels[1].text, window.stat_labels[2].text])
+	check(window.part_text("effects").contains("Affected by armour, shield"), "stat's affects")
+	check(window.part_text("effects").contains("Condition —"), "a condition stat did not state is a dash")
+	check(window.dot_state("stats") == "fresh", "the stats are green after a stat")
 	check(window.part_text("purse") == "Gold 0 · Silver — · Copper —", "stat gives gold only: %s" % window.part_text("purse"))
 
 	link.receive(INFO_FRAME)
 	link.receive(BURDEN_FRAME)
-	check(window.part_text("fight").contains("OB 93%") and window.part_text("fight").contains("flees below 315 hp"), "info's figures are newer")
-	check(window.part_text("abilities").begins_with("Str 19 — — —\nInt 18 — — —") and window.part_text("abilities").ends_with("Per 12 — — —"),
-		"abilities, the other sets dashes until asked: %s" % window.part_text("abilities"))
-	check(window.set_dots["unmodified"].state == "never", "an unasked set's dot is hollow")
+	check(window.stat_labels[1].text == "OB: 93%, DB: 53%, PB: 93%, Armour: 77%. Wimpy: 315. Mood: wimpy.", "info's figures are newer: %s" % window.stat_labels[1].text)
+	# info's line `Your base abilities are: Str:19 Int:18 Wis:16 Dex:13 Con:14 Wil:14 Per:12.`, its figures in its words.
+	check(window.stat_labels[0].text == "Str:19 Int:18 Wis:16 Dex:13 Con:14 Wil:14 Per:12", "the abilities as MUME prints them: %s" % window.stat_labels[0].text)
+	# No table of the other sets (the user): a set MUME gives anyway is kept, and the stats stay the current ones.
 	link.receive('MMapper.Char.Abilities {"unmodified":{"con":18,"dex":15,"int":14,"per":10,"str":18,"wil":11,"wis":11}}')
-	link.receive('MMapper.Char.Abilities {"unaffected":{"con":16,"dex":10,"int":14,"per":6,"str":16,"wil":11,"wis":15}}')
-	check(window.part_text("abilities").begins_with("Str 19 18 16 —") and window.part_text("abilities").ends_with("Per 12 10 6 —"),
-		"each set fills its column, the others kept: %s" % window.part_text("abilities"))
-	check(window.cells["dex:unaffected"].text == "10" and window.set_dots["unaffected"].state == "fresh"
-		and window.set_dots["reference"].state == "never", "the grid and its dots")
+	check(app.char_sheet.ability_set("unmodified").get("str") == 18.0 and window.stat_labels[0].text.begins_with("Str:19 "),
+		"another set is kept, the stats show the current one")
 	check(window.part_text("purse") == "Gold 262 · Silver 14 · Copper 59", "the purse")
 	check(window.part_text("skills").contains("Speaking Westron") and window.part_text("skills").contains("Swim You will swim if necessary.")
 		and window.part_text("skills").contains("Sneak —"), "language, swim, climb; sneak has no source yet: %s" % window.part_text("skills"))
-	check(window.part_text("effects") == "shield, strength", "effects")
+	check(window.part_text("effects").begins_with("Affected by shield, strength"), "info's effects, the newer list: %s" % window.part_text("effects"))
 	check(window.part_text("wounds") == "a light wound at the head (clean)", "wounds")
 	check(window.part_text("burden") == "114 lb · Heavy, but we will manage...", "burden: %s" % window.part_text("burden"))
 	check(window.part_text("progress").contains("Renown You have gained some renown") and window.part_text("progress").contains("(20 wp)"), "renown")
@@ -201,8 +203,9 @@ func run() -> void:
 	var person: String = window.part_text("person")
 	check(person.contains("Sex ") and person.contains("Age ") and person.contains("Alertness ")
 		and person.contains("Height five feet nine · Weight eleven stone") and person.contains("Vision +40 · Hearing -31 · Smell -60")
-		and person.contains("You are a well-meaning person.") and person.contains("Welcome in Fornost, Bree")
 		and person.contains("not known for any acts of war"), "the person part: %s" % person)
+	check(window.alignment_label.text == "You are a well-meaning person." and window.part_text("welcome") == "Welcome in Fornost, Bree",
+		"the alignment under the stats, the citizenships at a glance: %s / %s" % [window.alignment_label.text, window.part_text("welcome")])
 	check(window.part_text("skills").contains("Languages —"), "no languages before `change language`")
 	link.receive('MMapper.Char.Languages {"languages":[{"name":"Westron","knowledge":60,"speaking":true},{"name":"Khuzdul","knowledge":49,"speaking":false}],"speaking":"Westron"}')
 	check(window.part_text("skills").contains("Languages ▸Westron 60, Khuzdul 49"), "the languages, the one spoken marked: %s" % window.part_text("skills"))
@@ -212,67 +215,98 @@ func run() -> void:
 	var progress: String = window.part_text("progress")
 	check(progress.contains("Level 56"), "the level: %s" % progress)
 	check(progress.contains("XP 45,370,716 · 1,029,284 to level"), "xp from MMapper.Char.Level: %s" % progress)
-	check(progress.contains("TP 271,013 · 0 to level"), "tp from MMapper.Char.Level: %s" % progress)
+	check(window.part_text("travel") == "Travel points 271,013 · 0 to level", "tp from MMapper.Char.Level: %s" % window.part_text("travel"))
 	check(window.dot_state("progress") == "fresh", "progress is green")
 
 	# A one-line score after an old stat does not make info's older OB newer.
 	age_by(30.0)
 	link.receive(STAT_FRAME)
 	link.receive(SCORE_FRAME)
-	check(window.part_text("fight").contains("OB 131%"), "the newest statement of a figure wins, not the newest section")
+	check(window.stat_labels[1].text.begins_with("OB: 131%"), "the newest statement of a figure wins, not the newest section")
 
 	# -- Dots age: green up to 2 minutes, yellow up to 10, red after --
 	age_by(300.0)
 	await settle(2)
 	feature.refresh()
-	check(window.dot_state("fight") == "aging", "five minutes: yellow (%s)" % window.dot_state("fight"))
+	check(window.dot_state("stats") == "aging", "five minutes: yellow (%s)" % window.dot_state("stats"))
 	age_by(400.0)
 	feature.refresh()
-	check(window.dot_state("fight") == "stale" and window.dot_state("burden") == "stale", "twelve minutes: red")
+	check(window.dot_state("stats") == "stale" and window.dot_state("burden") == "stale", "twelve minutes: red")
 	check(window.dot_state("who") == "fresh", "the live parts do not age")
 	link.receive(STAT_FRAME)
 	link.receive(INFO_FRAME)
 	link.receive(BURDEN_FRAME)
-	check(window.dot_state("fight") == "fresh" and window.dot_state("abilities") == "fresh", "a new reply makes them green again")
+	check(window.dot_state("stats") == "fresh" and window.dot_state("effects") == "fresh", "a new reply makes them green again")
 
 	# -- mark_stale: gear worn or removed, a new mood, something picked up --
 	link.receive('MMapper.Char.Item {"action":"wear","item":"a ruby ring","place":"right finger","slot":"finger","text":"You put a ruby ring on your right finger."}')
-	check(window.dot_state("fight") == "stale" and window.dot_state("abilities") == "stale", "wearing something puts the fight in doubt")
+	check(window.dot_state("stats") == "stale" and window.dot_state("effects") == "stale", "wearing something puts the stats in doubt")
 	check(window.dot_state("purse") == "fresh" and window.dot_state("burden") == "fresh", "but not the purse or the burden")
 	link.receive(STAT_FRAME)
 	link.receive(INFO_FRAME)
-	check(window.dot_state("fight") == "fresh", "until MUME states it again")
+	check(window.dot_state("stats") == "fresh", "until MUME states it again")
 	link.receive('MMapper.Char.Item {"action":"remove","item":"a ruby ring","text":"You stop using a ruby ring."}')
-	check(window.dot_state("fight") == "stale", "removing it too")
+	check(window.dot_state("stats") == "stale", "removing it too")
 	link.receive(STAT_FRAME)
 	link.receive(INFO_FRAME)
 	link.receive('Char.Vitals {"mood":"aggressive"}')
-	check(window.dot_state("fight") == "stale", "a new mood puts OB, DB and PB in doubt")
-	check(window.part_text("fight").contains("Mood aggressive"), "the mood is live")
+	check(window.dot_state("stats") == "stale", "a new mood puts OB, DB and PB in doubt")
+	check(window.stat_labels[1].text.ends_with("Mood: aggressive."), "the mood is live: %s" % window.stat_labels[1].text)
 	link.receive(STAT_FRAME)
 	link.receive(INFO_FRAME)
 	link.receive('Char.Vitals {"mood":"aggressive","hp":90}')
-	check(window.dot_state("fight") == "fresh", "the same mood again is no change")
+	check(window.dot_state("stats") == "fresh", "the same mood again is no change")
 	link.receive('MMapper.Char.Item {"action":"get","item":"a copper penny","text":"You get a copper penny."}')
-	check(window.dot_state("burden") == "stale" and window.dot_state("fight") == "fresh", "picking something up puts the burden in doubt")
+	check(window.dot_state("burden") == "stale" and window.dot_state("stats") == "fresh", "picking something up puts the burden in doubt")
 	check(app.char_sheet.stale("burden") and not app.char_sheet.stale("stat") and app.char_sheet.stale("level"), "CharSheet.stale() agrees: in doubt, fresh, and old")
 
-	# -- Refresh and the set buttons ask quietly, each once MMapper has answered the one before --
-	var asked: Array[String] = ["info", "info MMAB unmodified %b", "info MMAB unaffected %G", "info MMAB reference %B"]
-	for command: String in asked:
-		answer_quiet()
-		sent_before = link.packages.size()
-		window.button_for(command).pressed.emit()
-		check(quiet_asked(sent_before) == [command] and link.sent.slice(sent_before).is_empty(), "a button sends `%s`: %s" % [command, str(quiet_asked(sent_before))])
-		var shown_lines: PackedStringArray = app.console.all_lines()
-		var last: String = shown_lines[shown_lines.size() - 1] if not shown_lines.is_empty() else ""
-		check(not last.contains("> " + command), "and is not echoed")
-	check(feature.sent.slice(1) == asked, "the feature counts them: %s" % str(feature.sent))
-	check(window.status.visible and window.status.text.contains("info MMAB reference"), "the window says what was asked")
-	check(window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "and its button waits for MUME (guide 6.1)")
+	# -- Refresh asks quietly --
+	answer_quiet()
+	sent_before = link.packages.size()
+	window.button_for("info").pressed.emit()
+	check(quiet_asked(sent_before) == ["info"] and link.sent.slice(sent_before).is_empty(), "Refresh sends `info` quietly: %s" % str(quiet_asked(sent_before)))
+	check(window.status.visible and window.status.text.contains("info"), "the window says what was asked")
+	check(window.refresh_button.has_meta(HudStyle.PENDING), "and its button waits for MUME (guide 6.1)")
 	link.receive(SCORE_FRAME)
 	check(not window.status.visible, "until the reply comes")
-	check(not window.button_for("info MMAB reference %B").has_meta(HudStyle.PENDING), "the reply ends the wait")
+	check(not window.refresh_button.has_meta(HudStyle.PENDING), "the reply ends the wait")
+
+	# -- The rules of FEAT.503 --
+	# Seen without opening anything: the stats, the alignment, travel points, citizenships, the load, the practice.
+	check(not window.more.visible, "the fold-out is closed")
+	for part: String in ["stats", "alignment", "travel", "welcome", "burden", "practice"]:
+		check((window.bodies[part] as Control).is_visible_in_tree() and not window.more.is_ancestor_of(window.bodies[part]),
+			"%s is seen with the fold-out closed" % part)
+	# The fold-out holds the rest, at once.
+	for part: String in ["progress", "effects", "wounds", "person", "skills"]:
+		check(window.more.is_ancestor_of(window.bodies[part]) and not (window.bodies[part] as Control).is_visible_in_tree(),
+			"%s is in the fold-out" % part)
+	window.more_button.toggled.emit(true)
+	check(window.more.visible and (window.bodies["person"] as Control).is_visible_in_tree()
+		and (window.bodies["skills"] as Control).is_visible_in_tree(), "one press opens the whole rest")
+	window.more_button.toggled.emit(false)
+	check(not window.more.visible, "and closes it")
+	# No other buttons: Refresh, the practice row, the fold-out and Change language (in the fold-out), no ability sets.
+	var names: Array[String] = []
+	# The page's head actions (Refresh) stand in the sheet's head (FEAT.234), out of the page: counted with it.
+	for found: Node in window.find_children("*", "Button", true, false) + [window.refresh_button]:
+		names.append(str(found.name))
+	names.sort()
+	check(names == ["ChangelanguageButton", "MoreButton", "PracticeButton", "RefreshButton"], "no extra buttons: %s" % str(names))
+	# The practice row: one click asks `prac` once, quietly, through KnownSkills.request(); the table answers it.
+	var skills: KnownSkills = app.contexts.session.skills
+	skills.playing = true
+	answer_quiet()
+	check(window.practice_button.text == "Ask MUME" and window.part_text("practice") == "Practice —", "no sessions known: %s" % window.practice_button.text)
+	sent_before = link.packages.size()
+	window.practice_button.pressed.emit()
+	window.practice_button.pressed.emit()
+	check(quiet_asked(sent_before) == ["prac"] and link.sent.slice(sent_before).is_empty(), "the click asks `prac` once, quietly: %s" % str(quiet_asked(sent_before)))
+	check(window.practice_button.has_meta(HudStyle.PENDING), "the practice row waits for MUME")
+	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 4, "complete": true, "paged": false, "rows": [{"name": "Bash", "knowledge": "Fair", "class": "Warrior"}]}]])
+	answer_quiet()
+	check(window.practice_button.text == "4 sessions left" and not window.practice_button.has_meta(HudStyle.PENDING),
+		"the table answers it: %s" % window.practice_button.text)
 
 	# -- Escape closes; P toggles; the menu toggles --
 	await key(KEY_ESCAPE)
@@ -323,7 +357,7 @@ func run() -> void:
 	# -- The link goes: nothing known is claimed --
 	app.char_sheet.clear()
 	feature.open()
-	check(window.part_text("fight").begins_with("OB —") and window.dot_state("fight") == "never", "cleared, the sheet is dashes again")
+	check(window.stat_labels[1].text.begins_with("OB: —") and window.dot_state("stats") == "never", "cleared, the sheet is dashes again")
 	feature.close()
 
 	# -- The rule: the sheet's width is its size class's, never its data's (the 2026-12-03 verdict) --

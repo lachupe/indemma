@@ -1,26 +1,31 @@
 extends PanelContainer
 
-# The character sheet's window (TODO 10.4): about everything MUME's `stat`, `score` and `info` say
-# of the character, with the live figures GMCP keeps current, in parts -- Who, Pools, Fight,
-# Abilities, Progress, Purse, Person (info's height, weight, senses, alignment, welcome, war), Skills (the
-# languages and how well each is known, swim, climb, sneak), Effects, Wounds, Burden. Each part's
-# freshness is a dot (CharSheet.dot()): fresh while its figures are at most two minutes old, aging up to ten,
-# stale after that or once something has likely changed them (a piece of gear worn or removed, a new mood:
-# CharSheet.mark_stale()), never while MUME has never said them. A figure MUME never stated is "—".
+# The character sheet's window (TODO 10.4; FEAT.503): what MUME's `stat`, `score` and `info` say of the character,
+# with the live figures GMCP keeps current. Each part's freshness is a dot (CharSheet.dot()): fresh while its figures
+# are at most two minutes old, aging up to ten, stale after that or once something has likely changed them (a piece of
+# gear worn or removed, a new mood: CharSheet.mark_stale()), never while MUME has never said them. A figure MUME never
+# stated is "—".
 #
-# Drawn as data, not prose (the UI guide 10.1-10.7; the Fable review of 2026-12-03, S1-S7; the user: "improve player
-# char dialog. Focus on presenting the data it already gives in a visually good way"):
-#   - the lead block: the portrait, the name, "Level 30 Ranger · Man (Eriadoran)", the title; hit points, mana and
-#     moves as Meters with their figures and state word, the position; the purse in the corner (MoneyView);
-#   - two columns, 16 apart, that fold into one where the sheet is narrow: Fight (OB, DB, PB and Armour as tiles,
-#     then key/value rows: wimpy, mood, alertness, what affects the character, effects, wounds, burden) and
-#     Abilities (the table; the heads of MUME's other sets are the buttons that ask for them); Progress
-#     (experience and travel points as Meters, renown, time played), Languages and skills, Person last.
-# Only a part that is not fresh shows its dot, before its heading or its key, and one line beside Refresh names
-# the parts out of date; a fresh sheet says nothing of freshness (guide 10.5). A press that asks MUME shows
-# pending until the reply comes (guide 6.1). The window itself only draws: Refresh and the set buttons ask the
-# feature (character_sheet.gd) to send their command, quietly. Nothing here takes the keyboard
-# (HudStyle.keep_keys_away), and the pointer only matters to the buttons.
+# Laid out as the user asked (FEAT.503, 2026-12-04: "The stats are important. Current stats. No need to make a table of
+# all the additionals. and no need to add 3 buttons. May be add something like a un-collapsing below stats to show all
+# the rest at once." ... "Stats shoud be shown in the same format as mume provides. Old players are very used. Just
+# make it stand out a bit, make it a bit bigger." ... "keep the focus you had - above the char, name age." ... "Players
+# often check the info for: tps, citiyenshitps, weight!" ... "alignment is very important"):
+#   - the head: the portrait, the name, "Level 30 Ranger · Man (Eriadoran)", the title and the age; hit points, mana
+#     and moves as Meters with their figures and state word, the position; the purse in the corner (MoneyView);
+#   - the stats, larger and in the terminal's fixed-width face, as MUME prints them (stat_lines()): `Str:19 Int:18 ...`
+#     (info), `OB: 93%, DB: 53%, PB: 93%, Armour: 77%. Wimpy: 315. Mood: wimpy.` and `Needed: 813,903 xp, 0 tp. Gold:
+#     262. Alert: normal.` (stat), the alignment's sentence under them in the title's ink; beside them what players
+#     check most, at a glance: travel points, where the character is welcome (citizenships), what it carries (MUME's
+#     pounds and its word for the load) and the practice sessions left, which one click asks MUME for quietly
+#     (`prac` through KnownSkills.request(), the one sender of it);
+#   - one fold-out under them ("More") holds the rest at once: progress, effects and wounds, the person, languages and
+#     skills.
+# Only a part that is not fresh shows its dot, before its heading or its key, and one line beside Refresh names the
+# parts out of date; a fresh sheet says nothing of freshness (guide 10.5). A press that asks MUME shows pending until
+# the reply comes (guide 6.1). The window itself only draws: Refresh, Practice and Change language ask the feature
+# (character_sheet.gd) to send their command. Nothing here takes the keyboard (HudStyle.keep_keys_away), and the
+# pointer only matters to the buttons.
 #
 # part_text() keeps each part's figures as text lines, the record the tests read.
 
@@ -29,40 +34,36 @@ signal closed
 signal command_requested(text: String)
 
 const NONE: String = "—"
-## The figures each part's dot is taken from (CharSheet.age_of()); the live parts have none.
+## The figures each part's dot is taken from (CharSheet.age_of()); the live parts and the practice have none.
 const DOT_KEYS: Dictionary = {
-	"fight": ["ob", "db", "pb", "armour", "wimpy", "affects", "condition"],
-	"abilities": ["abilities"],
-	"progress": ["xp", "neededXp", "tp", "neededTp"],
-	"purse": ["gold", "silver", "copper"],
-	"person": ["sex", "race", "age", "height", "weight", "perception", "alignment", "welcome", "war"],
-	"skills": ["language", "languages", "swim", "climb"],
-	"effects": ["effects"],
-	"wounds": ["wounds"],
+	"stats": ["ob", "db", "pb", "armour", "wimpy", "abilities"],
+	"alignment": ["alignment"],
+	"travel": ["tp", "neededTp"],
+	"welcome": ["welcome"],
 	"burden": ["pounds", "word"],
+	"progress": ["xp", "neededXp", "renown"],
+	"purse": ["gold", "silver", "copper"],
+	"person": ["sex", "race", "age", "height", "weight", "perception"],
+	"skills": ["language", "languages", "swim", "climb"],
+	"effects": ["affects", "effects", "condition"],
+	"wounds": ["wounds"],
 }
+## MUME's abilities in the order its sheet prints them, with its own names (`Str:19 Int:18 ...`).
 const ABILITIES: PackedStringArray = ["str", "int", "wis", "dex", "con", "wil", "per"]
 ## The Refresh button's command: the whole Info sheet.
 const REFRESH: String = "info"
-## MUME's other sets of abilities (CharSheet.ABILITY_SETS): the column's head, which is its button, and the request
-## MMapper reads the reply of (CHAR_ABILITIES_*_REQUEST in MMapper's CharLines.h).
-const SET_BUTTONS: Dictionary = {"unmodified": "Unmodified", "unaffected": "Unaffected", "reference": "Reference"}
-const SET_REQUESTS: Dictionary = {
-	"unmodified": "info MMAB unmodified %b",
-	"unaffected": "info MMAB unaffected %G",
-	"reference": "info MMAB reference %B",
-}
+## The practice row's command: MUME's table of skills, which says the sessions left (KnownSkills.REQUEST).
+const PRACTICE: String = KnownSkills.REQUEST
 ## The least width of one of the two columns; narrower than two of them, the sheet folds into one column.
 const COLUMN_LEAST: float = 300.0
 ## The portrait's side in the lead block (the unit frame's picture, smaller).
 const PORTRAIT_SIDE: float = 64.0
-## The width of an ability set's head button.
-const SET_BUTTON_W: float = 64.0
+## The stats' type: a step over the sheet's reading text, in the terminal's face (the user: "a bit bigger").
+const STATS_SIZE: int = HudStyle.TITLE_SIZE
 ## The pools' Meter tokens and their names.
 const POOLS: Dictionary = {"hp": ["Hit points", &"hp"], "mana": ["Mana", &"mana"], "mp": ["Moves", &"moves"]}
-## The fight's headline figures: the stat key, the tile's name and the hue of the name (the status line's own).
-const TILES: Array = [["ob", "OB", &"figure_ob"], ["db", "DB", &"figure_db"], ["pb", "PB", &"figure_pb"],
-	["armour", "Armour", &"text_dim"]]
+## The keys of the glance beside the stats, in their order.
+const GLANCE: PackedStringArray = ["Travel points", "Welcome in", "Carried", "Practice"]
 const PortraitScript = preload("res://src/runtime/hud/avatar_portrait.gd")
 
 ## A freshness dot in the palette's three steps (FIX.453; decided by Fable, 2026-11-12, user asleep): fresh a filled
@@ -107,10 +108,11 @@ var refresh_button := Button.new()
 ## then Refresh.
 var head_actions := HBoxContainer.new()
 var status := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
-## The lead: the character's name (FEAT.434), then its level, class and race, then its title.
+## The lead: the character's name (FEAT.434), then its level, class and race, then its title, then its age.
 var lead := HudStyle.text(NONE, HudStyle.TITLE_SIZE, &"title")
 var lead_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var title_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+var age_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var portrait: Control = PortraitScript.new()
 ## The parts out of date, named beside Refresh; empty, and hidden, while none is (guide 10.5).
 var freshness_line := HudStyle.text("", HudStyle.TINY_SIZE, &"warning")
@@ -122,24 +124,26 @@ var dots: Dictionary = {}
 var bodies: Dictionary = {}
 ## Part id -> {key: its value Label} of its key/value rows.
 var values: Dictionary = {}
-## The pools' and the progress' Meters, by pool ("hp", "mana", "mp", "xp", "tp").
+## The pools' and the progress' Meters, by pool ("hp", "mana", "mp", "xp").
 var meters: Dictionary = {}
-## The fight's tiles' figures, by stat key.
-var tile_figures: Dictionary = {}
 ## The purse's three coin counts as MUME states them (src/runtime/hud/money_view.gd).
 var purse_money := MoneyView.new()
-## Part id -> the text of its figures (the abilities' grid as lines), for the tests.
+## Part id -> the text of its figures, for the tests.
 var texts: Dictionary = {}
 ## Command -> its Buttons.
 var buttons: Dictionary = {}
-## The abilities' grid: a heading row (each other set's head is the button that asks for it), then one row per ability.
-var ability_grid := GridContainer.new()
-## Ability set -> its column's Dot.
-var set_dots: Dictionary = {}
-## "ability:column" -> its Label in the grid.
-var cells: Dictionary = {}
-## The two columns under the lead, side by side or folded into one (fit_width()).
+## The stats as MUME prints them, one Label a line (stat_lines()), and the alignment's sentence under them.
+var stat_labels: Array[Label] = []
+var alignment_label := HudStyle.text(NONE, HudStyle.BODY_SIZE, &"title")
+## The practice row's value: the sessions left, and the one click that asks MUME for them.
+var practice_button := Button.new()
+## The stats beside the glance, side by side or folded into one (fit_width()).
 var columns := BoxContainer.new()
+## The one fold-out (the user: "something like a un-collapsing below stats to show all the rest at once"): its toggle,
+## and the parts it holds, in two columns of their own that fold like the others.
+var more_button := Button.new()
+var more := VBoxContainer.new()
+var more_columns := BoxContainer.new()
 ## What the portrait was last given, so that it is not looked up again every second.
 var _portrait_key: String = "?"
 
@@ -180,23 +184,16 @@ func _init() -> void:
 	columns.name = "Columns"
 	columns.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
 	column.add_child(columns)
-	var left := add_column()
-	var right := add_column()
-	build_fight(left)
-	build_abilities(left)
-	build_progress(right)
-	add_section(right, "skills", "Languages and skills", [["Change language", "change language"]])
-	add_rows(right, "skills", ["Speaking", "Languages", "Swim", "Climb", "Sneak"])
-	add_section(right, "person", "Person")
-	add_rows(right, "person", ["Sex", "Age", "Height", "Weight", "Vision", "Hearing", "Smell", "Alignment",
-		"Welcome in", "War"])
+	build_stats(add_column(columns, 3.0))
+	build_glance(add_column(columns, 2.0))
+	column.add_child(build_more())
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(COLUMN_LEAST, 0)
 	status.visible = false
 	column.add_child(status)
 
-## The lead block (guide 10.7): the portrait; the name, level and class, title; the pools as Meters and the position;
-## the purse in the corner.
+## The lead block (guide 10.7): the portrait; the name, level and class, title and age; the pools as Meters and the
+## position; the purse in the corner.
 func build_lead() -> Control:
 	var block := HBoxContainer.new()
 	block.name = "LeadBlock"
@@ -215,7 +212,8 @@ func build_lead() -> Control:
 	HudStyle.embolden(lead)
 	name_line.add_child(lead)
 	identity.add_child(name_line)
-	for line: Label in [lead_line, title_line]:
+	age_line.name = "Age"
+	for line: Label in [lead_line, title_line, age_line]:
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		identity.add_child(line)
 	block.add_child(identity)
@@ -255,20 +253,130 @@ func build_lead() -> Control:
 	bodies["purse"] = purse
 	return block
 
-## One of the two columns under the lead.
-func add_column() -> VBoxContainer:
+## A column of `box`, `ratio` its share of the width beside the other.
+func add_column(box: BoxContainer, ratio: float = 1.0) -> VBoxContainer:
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", HudStyle.GAP)
 	side.custom_minimum_size.x = COLUMN_LEAST
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(side)
+	side.size_flags_stretch_ratio = ratio
+	box.add_child(side)
 	return side
+
+## The stats as MUME prints them (stat_lines()), each line a Label in the terminal's face at STATS_SIZE, wrapping where
+## the column is narrower than MUME's line; the alignment's sentence under them, bold in the title's ink.
+func build_stats(side: VBoxContainer) -> void:
+	add_section(side, "stats", "Stats")
+	var lines := VBoxContainer.new()
+	lines.name = "StatLines"
+	lines.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	for index: int in range(3):
+		var line := HudStyle.text(NONE, STATS_SIZE, &"text")
+		line.name = "StatLine%d" % index
+		line.add_theme_font_override("font", HudStyle.monospace())
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.x = COLUMN_LEAST - 20.0
+		lines.add_child(line)
+		stat_labels.append(line)
+	side.add_child(lines)
+	bodies["stats"] = lines
+	var alignment_line := HBoxContainer.new()
+	alignment_line.name = "AlignmentLine"
+	alignment_line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	add_dot(alignment_line, "alignment", "Alignment")
+	alignment_label.name = "Alignment"
+	alignment_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	alignment_label.custom_minimum_size.x = COLUMN_LEAST - 20.0
+	alignment_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	alignment_label.tooltip_text = "Alignment, in MUME's words"
+	alignment_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	HudStyle.embolden(alignment_label)
+	alignment_line.add_child(alignment_label)
+	side.add_child(alignment_line)
+	bodies["alignment"] = alignment_label
+
+## What players check most, beside the stats: travel points, citizenships, the load, the practice sessions; each row a
+## part of its own (its dot in the gutter). The practice row's value is the button that asks MUME (one click).
+func build_glance(side: VBoxContainer) -> void:
+	add_section(side, "", "At a glance")
+	var grid := add_rows(side, "glance", GLANCE)
+	grid.name = "GlanceRows"
+	var parts: Dictionary = {"Travel points": "travel", "Welcome in": "welcome", "Carried": "burden",
+		"Practice": "practice"}
+	for row: int in range(GLANCE.size()):
+		var key := grid.get_child(row * 2) as Control
+		var id: String = parts[GLANCE[row]]
+		dots[id] = Dot.new()
+		headings[id] = GLANCE[row]
+		add_dot_beside(key, id)
+		bodies[id] = grid.get_child(row * 2 + 1)
+	# The practice row: its value is the one click that asks for it, in place of the label.
+	var shown: Label = (values["glance"] as Dictionary)["Practice"]
+	var at: int = shown.get_index()
+	grid.remove_child(shown)
+	shown.free()
+	var holder := HBoxContainer.new()
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	practice_button.name = "PracticeButton"
+	practice_button.tooltip_text = "Asks MUME `prac` quietly: the practice sessions left"
+	practice_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	add_button(holder, practice_button, "Ask MUME", PRACTICE)
+	grid.add_child(holder)
+	grid.move_child(holder, at)
+	(values["glance"] as Dictionary).erase("Practice")
+	bodies["practice"] = holder
+
+## The one fold-out under the stats: its toggle across the page, and under it, hidden until pressed, the rest of the
+## sheet in two columns: progress, effects and wounds left; the person, languages and skills right.
+func build_more() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "MoreBlock"
+	box.add_theme_constant_override("separation", HudStyle.GAP)
+	box.add_child(HudStyle.rule())
+	more_button.name = "MoreButton"
+	more_button.toggle_mode = true
+	more_button.flat = true
+	more_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	more_button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	more_button.mouse_filter = Control.MOUSE_FILTER_STOP
+	HudStyle.keep_keys_away(more_button)
+	HudStyle.tint(more_button, &"accent")
+	more_button.toggled.connect(show_more)
+	box.add_child(more_button)
+	more.name = "More"
+	more.add_theme_constant_override("separation", HudStyle.GAP)
+	more_columns.name = "MoreColumns"
+	more_columns.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	more.add_child(more_columns)
+	box.add_child(more)
+	var left := add_column(more_columns)
+	var right := add_column(more_columns)
+	build_progress(left)
+	add_section(left, "effects", "Effects and wounds")
+	add_rows(left, "effects", ["Affected by", "Condition"])
+	var wounds := add_rows(left, "wounds", ["Wounds"])
+	dots["wounds"] = Dot.new()
+	headings["wounds"] = "Wounds"
+	add_dot_beside(wounds.get_child(0) as Control, "wounds")
+	add_section(right, "person", "Person")
+	add_rows(right, "person", ["Sex", "Age", "Height", "Weight", "Vision", "Hearing", "Smell", "Alertness"])
+	add_section(right, "skills", "Languages and skills", [["Change language", "change language"]])
+	add_rows(right, "skills", ["Speaking", "Languages", "Swim", "Climb", "Sneak"])
+	show_more(false)
+	return box
+
+## Opens or closes the fold-out.
+func show_more(open: bool) -> void:
+	more.visible = open
+	if more_button.button_pressed != open:
+		more_button.set_pressed_no_signal(open)
+	more_button.text = ("▾ Less" if open else "▸ More: progress, effects and wounds, person, languages and skills")
 
 ## A part's heading (guide 2.4, 4.4): its dot where it is not fresh, the title TINY in capitals, the part's buttons
 ## ([label, command] pairs) at the right end, a rule under it.
 func add_section(side: VBoxContainer, id: String, heading: String, commands: Array = []) -> void:
 	var line := HBoxContainer.new()
-	line.name = id.capitalize() + "Heading"
+	line.name = (id if not id.is_empty() else heading.replace(" ", "")).capitalize().replace(" ", "") + "Heading"
 	line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	if not id.is_empty():
 		add_dot(line, id, heading)
@@ -319,84 +427,7 @@ func add_rows(side: VBoxContainer, id: String, keys: Array) -> GridContainer:
 		bodies[id] = grid
 	return grid
 
-## Fight: OB, DB, PB and Armour as tiles (guide 10.3), their names in the status line's hues; then the rows, with
-## effects, wounds and burden each a row of its own part (its dot in the gutter).
-func build_fight(side: VBoxContainer) -> void:
-	add_section(side, "fight", "Fight")
-	var tiles := HBoxContainer.new()
-	tiles.name = "Tiles"
-	tiles.add_theme_constant_override("separation", HudStyle.GAP)
-	for tile: Array in TILES:
-		var box: Control = HudStyle.tile(str(tile[1]), NONE)
-		box.name = "Tile%s" % str(tile[1])
-		# The status line's own hues for OB, DB and PB have no label variation: inked, and inked again on a palette change.
-		var name_label := box.get_node(^"Name") as Label
-		var token: StringName = tile[2]
-		var hue := func() -> void:
-			var colour: Color = HudStyle.ink(name_label, token)
-			if not name_label.has_theme_color_override("font_color") or name_label.get_theme_color("font_color") != colour:
-				name_label.add_theme_color_override("font_color", colour)
-		hue.call()
-		name_label.theme_changed.connect(hue)
-		tiles.add_child(box)
-		tile_figures[str(tile[0])] = box.get_node(^"Figure")
-	side.add_child(tiles)
-	var grid := add_rows(side, "fight", ["Wimpy", "Mood", "Alertness", "Affected by", "Condition"])
-	bodies["fight"] = grid
-	for part: Array in [["effects", "Effects"], ["wounds", "Wounds"], ["burden", "Burden"]]:
-		var id: String = part[0]
-		var key := HudStyle.text(str(part[1]), HudStyle.SMALL_SIZE, &"text_dim")
-		key.name = "Key"
-		var value := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
-		value.name = "Value"
-		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		value.custom_minimum_size.x = 120.0
-		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(key)
-		grid.add_child(value)
-		dots[id] = Dot.new()
-		headings[id] = str(part[1])
-		add_dot_beside(key, id)
-		values[id] = {str(part[1]): value}
-		bodies[id] = value
-
-## The abilities as a table: Now (bold), then MUME's three other sets, each a dash until its head -- the button that
-## asks for it -- has (guide 10.3; S4). A set's figure that differs from Now is `good` above it, `warning` below.
-func build_abilities(side: VBoxContainer) -> void:
-	add_section(side, "abilities", "Abilities")
-	ability_grid.name = "AbilityGrid"
-	ability_grid.columns = 2 + CharSheet.ABILITY_SETS.size()
-	ability_grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
-	ability_grid.add_theme_constant_override("v_separation", 0)
-	side.add_child(ability_grid)
-	bodies["abilities"] = ability_grid
-	ability_grid.add_child(HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim"))
-	var now := HudStyle.text("Now", HudStyle.TINY_SIZE, &"text_dim")
-	now.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	now.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	ability_grid.add_child(now)
-	for which: String in CharSheet.ABILITY_SETS:
-		var heading := HBoxContainer.new()
-		heading.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-		heading.alignment = BoxContainer.ALIGNMENT_END
-		var dot := Dot.new()
-		heading.add_child(dot)
-		set_dots[which] = dot
-		var button := Button.new()
-		button.custom_minimum_size.x = SET_BUTTON_W
-		add_button(heading, button, str(SET_BUTTONS[which]), str(SET_REQUESTS[which]))
-		ability_grid.add_child(heading)
-	for ability: String in ABILITIES:
-		ability_grid.add_child(HudStyle.text(ability.capitalize(), HudStyle.SMALL_SIZE, &"text_dim"))
-		for column: String in ["now"] + Array(CharSheet.ABILITY_SETS):
-			var cell := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
-			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			if column == "now":
-				HudStyle.embolden(cell)
-			ability_grid.add_child(cell)
-			cells["%s:%s" % [ability, column]] = cell
-
-## Progress: experience and travel points to the next level as Meters (`xp`, `accent`), then renown and time played.
+## Progress: experience to the next level as a Meter (`xp`), then the level, renown, time played and the acts of war.
 func build_progress(side: VBoxContainer) -> void:
 	add_section(side, "progress", "Progress")
 	var grid := GridContainer.new()
@@ -404,13 +435,12 @@ func build_progress(side: VBoxContainer) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
 	grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	for pair: Array in [["xp", "Experience", &"xp"], ["tp", "Travel points", &"accent"]]:
-		grid.add_child(HudStyle.text(str(pair[1]), HudStyle.SMALL_SIZE, &"text_dim"))
-		var meter := Meter.new(pair[2])
-		meter.name = "Meter%s" % str(pair[0]).capitalize()
-		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(meter)
-		meters[str(pair[0])] = meter
+	grid.add_child(HudStyle.text("Experience", HudStyle.SMALL_SIZE, &"text_dim"))
+	var meter := Meter.new(&"xp")
+	meter.name = "MeterXp"
+	meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_child(meter)
+	meters["xp"] = meter
 	side.add_child(grid)
 	bodies["progress"] = grid
 	add_rows(side, "progress", ["Renown", "Played", "Session"])
@@ -433,7 +463,9 @@ func add_button(line: HBoxContainer, button: Button, label: String, command: Str
 func fit_width(width: float) -> void:
 	var wide: float = minf(WindowPlace.class_width(&"workspace", Vector2(width, 0.0)), width)
 	custom_minimum_size.x = wide
-	columns.vertical = wide < 2.0 * COLUMN_LEAST + HudStyle.GAP_COLUMN
+	var folded: bool = wide < 2.0 * COLUMN_LEAST + HudStyle.GAP_COLUMN
+	columns.vertical = folded
+	more_columns.vertical = folded
 
 ## Marks the buttons that sent `command` as waiting for MUME (guide 6.1), until answered() or HudStyle.PENDING_SECONDS.
 func waiting(command: String) -> void:
@@ -456,10 +488,11 @@ func say(text: String, colour: Color = HudStyle.DIM) -> void:
 	status.visible = not text.is_empty()
 	status.add_theme_color_override("font_color", colour)
 
-## Fills every part from what is known: `sheet` (MMapper.Char.Stat/.Score/.Burden/.Level), the
-## live `vitals` (Char.Vitals, Char.StatusVars, CharVitals' reading of MMapper.Char.Level) and the
-## `profile` (the class). Either may be null, which leaves its figures unknown.
-func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes: CharModes = null) -> void:
+## Fills every part from what is known: `sheet` (MMapper.Char.Stat/.Score/.Burden/.Level), the live `vitals`
+## (Char.Vitals, Char.StatusVars, CharVitals' reading of MMapper.Char.Level), the `profile` (the class), the `modes`
+## (sneak, climb, alertness) and `skills` (the practice sessions left). Any may be null, which leaves its figures unknown.
+func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes: CharModes = null,
+		skills: KnownSkills = null) -> void:
 	var said := func(key: String) -> Variant: return sheet.value(key) if sheet != null else null
 	var status_vars: Dictionary = vitals.status if vitals != null else {}
 	var pools: Dictionary = vitals.vitals if vitals != null else {}
@@ -472,14 +505,16 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	var race: String = str(status_vars.get("race", ""))
 	var subrace: String = str(status_vars.get("subrace", ""))
 	var klass: String = str(profile.get("class", ""))
+	var about: Dictionary = sheet.who() if sheet != null else {}
+	var age: String = CharSheet.age_words(about.get("age"))
 	var who: PackedStringArray = [
 		text(who_name),
 		"Race %s%s · Level %s" % [text(race), (" (%s)" % subrace) if not subrace.is_empty() else "",
 			str(level) if level >= 0 else NONE],
 		"Class %s (profile)" % text(klass),
+		"Age %s" % text(age),
 	]
-	# The title the Info sheet ranks the character by; the rest of its head is under Person.
-	var about: Dictionary = sheet.who() if sheet != null else {}
+	# The title the Info sheet ranks the character by.
 	who.append("Title %s" % text(about.get("title")))
 	set_part("who", who, "fresh" if not status_vars.is_empty() or not who_name.is_empty() else "never")
 	lead.text = who_name if not who_name.is_empty() else NONE
@@ -487,6 +522,8 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	lead_line.visible = not lead_line.text.is_empty()
 	title_line.text = str(about.get("title", "")) if about.get("title") != null else ""
 	title_line.visible = not title_line.text.is_empty()
+	age_line.text = ("%s old" % age) if not age.is_empty() else ""
+	age_line.visible = not age_line.text.is_empty()
 	show_portrait(profile, race)
 
 	# Pools: live, as Meters.
@@ -511,77 +548,70 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	put("pools", "Position", text(position))
 	set_part("pools", pool_lines, "fresh" if any_pool else "never")
 
-	# Fight: stat's and info's figures; mood and alertness live where GMCP says them.
-	var wimpy: Variant = said.call("wimpy")
+	# The stats, as MUME prints them; mood and alertness live where GMCP says them.
 	var mood: String = vitals.mood() if vitals != null else ""
 	var alert: String = vitals.alertness() if vitals != null else ""
-	var wimpy_words: String = NONE if wimpy == null else ("fights to the death" if float(wimpy) <= 0.0
-		else "flees below %s hp" % number(wimpy))
-	var mood_words: String = mood if not mood.is_empty() else text(said.call("mood"))
-	var alert_words: String = alert if not alert.is_empty() else text(said.call("alert"))
-	var fight: PackedStringArray = [
-		"OB %s  DB %s  PB %s  Armour %s" % [percent(said.call("ob")), percent(said.call("db")),
-			percent(said.call("pb")), percent(said.call("armour"))],
-		"Wimpy %s" % wimpy_words,
-		"Mood %s · Alertness %s" % [mood_words, alert_words],
-		"Affected by %s" % listed(said.call("affects")),
-		"Condition %s" % listed(said.call("condition")),
-	]
-	for tile: Array in TILES:
-		(tile_figures[str(tile[0])] as Label).text = percent(said.call(str(tile[0])))
-	put("fight", "Wimpy", wimpy_words)
-	put("fight", "Mood", mood_words)
-	put("fight", "Alertness", alert_words)
-	put("fight", "Affected by", listed(said.call("affects")))
-	put("fight", "Condition", listed(said.call("condition")))
-	set_part("fight", fight, dot_of(sheet, "fight"))
+	var mood_word: Variant = mood if not mood.is_empty() else said.call("mood")
+	var alert_word: Variant = alert if not alert.is_empty() else said.call("alert")
+	var xp_needed: float = vitals.xp_to_level() if vitals != null else -1.0
+	var tp_needed: float = vitals.tp_to_level() if vitals != null else -1.0
+	var xp_to: Variant = live_or(xp_needed, said.call("neededXp"))
+	var tp_to: Variant = live_or(tp_needed, said.call("neededTp"))
+	var stats: Dictionary = {}
+	for key: String in ["abilities", "ob", "db", "pb", "armour", "wimpy", "gold", "condition"]:
+		stats[key] = said.call(key)
+	stats["mood"] = mood_word
+	stats["alert"] = alert_word
+	stats["neededXp"] = xp_to
+	stats["neededTp"] = tp_to
+	stats["highest"] = said.call("ob") != null and xp_to == null and tp_to == null
+	var lines: PackedStringArray = stat_lines(stats)
+	for index: int in range(stat_labels.size()):
+		stat_labels[index].text = lines[index]
+	set_part("stats", lines, dot_of(sheet, "stats"))
+	var alignment: String = text(sheet.alignment() if sheet != null else "")
+	alignment_label.text = alignment
+	HudStyle.tint(alignment_label, &"text_dim" if alignment == NONE else &"title")
+	set_part("alignment", [alignment], dot_of(sheet, "alignment"))
 
-	# Abilities: info's, and beside them MUME's other sets where a button asked for them.
-	var abilities: Variant = said.call("abilities")
-	var rows: PackedStringArray = []
-	for ability: String in ABILITIES:
-		var figure: Variant = (abilities as Dictionary).get(ability) if abilities is Dictionary else null
-		var row: PackedStringArray = [ability.capitalize(), number(figure)]
-		(cells["%s:now" % ability] as Label).text = number(figure)
-		for which: String in CharSheet.ABILITY_SETS:
-			var given: Variant = (sheet.ability_set(which) if sheet != null else {}).get(ability)
-			var cell: Label = cells["%s:%s" % [ability, which]]
-			cell.text = number(given)
-			HudStyle.tint(cell, compared(given, figure))
-			row.append(number(given))
-		rows.append(" ".join(row))
-	for which: String in CharSheet.ABILITY_SETS:
-		(set_dots[which] as Dot).set_state(CharSheet.dot(sheet.ability_set_age(which)) if sheet != null else "never")
-		# A set never asked for has no dot: its dashes say so.
-		(set_dots[which] as Dot).visible = (set_dots[which] as Dot).state in ["aging", "stale"]
-	set_part("abilities", rows, dot_of(sheet, "abilities"))
+	# At a glance: travel points, citizenships, the load, the practice sessions.
+	var tp: float = vitals.travel_points() if vitals != null else -1.0
+	var tp_now: Variant = live_or(tp, said.call("tp"))
+	var travel: String = number(tp_now)
+	if tp_to is float or tp_to is int:
+		travel += " · %s to level" % number(tp_to)
+	put("glance", "Travel points", travel)
+	set_part("travel", ["Travel points %s" % travel], dot_of(sheet, "travel"))
+	var welcome: PackedStringArray = sheet.welcome() if sheet != null else PackedStringArray()
+	var welcome_words: String = ", ".join(welcome) if not welcome.is_empty() else NONE
+	put("glance", "Welcome in", welcome_words)
+	set_part("welcome", ["Welcome in %s" % welcome_words], dot_of(sheet, "welcome"))
+	var pounds: Variant = said.call("pounds")
+	var comment: Variant = said.call("word")
+	var burden: String = "%s%s" % ["%s lb" % number(pounds) if pounds != null else NONE,
+		(" · " + str(comment)) if comment != null and not str(comment).is_empty() else ""]
+	put("glance", "Carried", burden)
+	set_part("burden", [burden], dot_of(sheet, "burden"))
+	var left: int = skills.sessions_left if skills != null else -1
+	var practice: String = practice_words(left)
+	practice_button.text = practice if left >= 0 else "Ask MUME"
+	set_part("practice", ["Practice %s" % practice], "fresh" if left >= 0 else "never")
 
 	# Progress: live experience where GMCP gives it, the rest from MMapper.Char.Level and info.
 	var xp: float = CharVitals.number(pools.get("xp"), -1.0)
-	var xp_needed: float = vitals.xp_to_level() if vitals != null else -1.0
-	var tp: float = vitals.travel_points() if vitals != null else -1.0
-	var tp_needed: float = vitals.tp_to_level() if vitals != null else -1.0
 	var renown: Variant = said.call("renown")
 	var xp_now: Variant = live_or(xp, said.call("xp"))
-	var xp_to: Variant = live_or(xp_needed, said.call("neededXp"))
-	var tp_now: Variant = live_or(tp, said.call("tp"))
-	var tp_to: Variant = live_or(tp_needed, said.call("neededTp"))
+	var renown_words: String = "%s%s" % [text(renown),
+		(" (%s wp)" % number(said.call("wp"))) if said.call("wp") != null else ""]
+	var gone: Dictionary = sheet.progress() if sheet != null else {}
 	var progress: PackedStringArray = [
 		"Level %s" % (str(level) if level >= 0 else NONE),
 		"XP %s · %s to level" % [number(xp_now), number(xp_to)],
-		"TP %s · %s to level" % [number(tp_now), number(tp_to)],
-		"Renown %s%s" % [text(renown), (" (%s wp)" % number(said.call("wp"))) if said.call("wp") != null else ""],
+		"Renown %s" % renown_words,
+		"Played %s · Session %s" % [text(gone.get("played")), text(gone.get("session"))],
 	]
-	var xp_share: float = vitals.xp_progress() if vitals != null else -1.0
-	show_progress("xp", xp_now, xp_to, xp_share, level)
-	var tp_share: float = -1.0
-	if tp_now is float or tp_now is int:
-		if tp_to is float or tp_to is int:
-			tp_share = float(tp_now) / maxf(float(tp_now) + float(tp_to), 1.0)
-	show_progress("tp", tp_now, tp_to, tp_share, level)
-	var gone: Dictionary = sheet.progress() if sheet != null else {}
-	progress.append("Played %s · Session %s" % [text(gone.get("played")), text(gone.get("session"))])
-	put("progress", "Renown", progress[3].trim_prefix("Renown "))
+	show_progress("xp", xp_now, xp_to, vitals.xp_progress() if vitals != null else -1.0, level)
+	put("progress", "Renown", renown_words)
 	put("progress", "Played", text(gone.get("played")))
 	put("progress", "Session", text(gone.get("session")))
 	set_part("progress", progress, dot_of(sheet, "progress"))
@@ -590,40 +620,37 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 		number(said.call("silver")), number(said.call("copper"))]], dot_of(sheet, "purse"))
 	purse_money.set_coins(said.call("gold"), said.call("silver"), said.call("copper"))
 
-	# Person: the head of the Info sheet (FEAT.30): sex and race, age, height and weight, the senses, the alertness
-	# and who said it, the alignment, where the character is welcome, the acts of war. The rows leave out what the
-	# lead and the fight already show (the race, the alertness).
-	var about_person: Dictionary = sheet.who() if sheet != null else {}
+	# Effects and wounds: stat's affects and info's effects are one list (the newest), then the condition, the wounds.
+	var affected: Variant = newest_of(sheet, ["affects", "effects"])
+	put("effects", "Affected by", listed(affected))
+	put("effects", "Condition", listed(said.call("condition")))
+	set_part("effects", ["Affected by %s" % listed(affected), "Condition %s" % listed(said.call("condition"))],
+		dot_of(sheet, "effects"))
+	put("wounds", "Wounds", listed(said.call("wounds")))
+	set_part("wounds", [listed(said.call("wounds"))], dot_of(sheet, "wounds"))
+
+	# Person: the head of the Info sheet (FEAT.30) but what the stats and the glance show: sex and race, age, height
+	# and the body's weight, the senses, the alertness and who said it.
 	var sensed: Dictionary = sheet.senses(modes) if sheet != null else {}
 	var senses: Dictionary = sensed.get("perception", {})
-	var war: Variant = (sheet.progress() if sheet != null else {}).get("war")
-	var welcome: PackedStringArray = sheet.welcome() if sheet != null else PackedStringArray()
 	var alert_from: String = str(sensed.get("alertness_from", ""))
-	var alignment: String = text(sheet.alignment() if sheet != null else "")
-	var welcome_words: String = ", ".join(welcome) if not welcome.is_empty() else NONE
 	set_part("person", [
-		"Sex %s · Race %s" % [text(about_person.get("sex")), text(about_person.get("race"))],
-		"Age %s" % text(CharSheet.age_words(about_person.get("age"))),
-		"Height %s · Weight %s" % [text(about_person.get("height")), text(about_person.get("weight"))],
+		"Sex %s · Race %s" % [text(about.get("sex")), text(about.get("race"))],
+		"Age %s" % text(age),
+		"Height %s · Weight %s" % [text(about.get("height")), text(about.get("weight"))],
 		"Vision %s · Hearing %s · Smell %s" % [signed(senses.get("vision")), signed(senses.get("hearing")),
 			signed(senses.get("smell"))],
 		"Alertness %s%s" % [text(sensed.get("alertness")), (" (from %s)" % alert_from) if not alert_from.is_empty() else ""],
-		"Alignment %s" % alignment,
-		"Welcome in %s" % welcome_words,
-		"War %s" % text(war),
+		"War %s" % text(gone.get("war")),
 	], dot_of(sheet, "person"))
-	put("person", "Sex", text(about_person.get("sex")))
-	put("person", "Age", text(CharSheet.age_words(about_person.get("age"))))
-	put("person", "Height", text(about_person.get("height")))
-	put("person", "Weight", text(about_person.get("weight")))
+	put("person", "Sex", text(about.get("sex")))
+	put("person", "Age", text(age))
+	put("person", "Height", text(about.get("height")))
+	put("person", "Weight", text(about.get("weight")))
 	put("person", "Vision", signed(senses.get("vision")))
 	put("person", "Hearing", signed(senses.get("hearing")))
 	put("person", "Smell", signed(senses.get("smell")))
-	put("person", "Alignment", alignment)
-	put("person", "Welcome in", welcome_words)
-	put("person", "War", text(war))
-	if alert_words == NONE and sensed.get("alertness") != null:
-		put("fight", "Alertness", text(sensed.get("alertness")))
+	put("person", "Alertness", text(sensed.get("alertness")))
 
 	# Sneak from MUME's own GMCP Char.Vitals (CharModes): on, blocked (on, but not possible just now) or off.
 	var sneak: String = modes.sneak_state() if modes != null else ""
@@ -645,19 +672,54 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 		put("skills", str(pair[0]), str(pair[1]))
 		skill_lines.append("%s %s" % pair)
 	set_part("skills", skill_lines, dot_of(sheet, "skills"))
-
-	set_part("effects", [listed(said.call("effects"))], dot_of(sheet, "effects"))
-	put("effects", "Effects", listed(said.call("effects")))
-	set_part("wounds", [listed(said.call("wounds"))], dot_of(sheet, "wounds"))
-	put("wounds", "Wounds", listed(said.call("wounds")))
-
-	var pounds: Variant = said.call("pounds")
-	var comment: Variant = said.call("word")
-	var burden: String = "%s%s" % ["%s lb" % number(pounds) if pounds != null else NONE,
-		(" · " + str(comment)) if comment != null and not str(comment).is_empty() else ""]
-	set_part("burden", [burden], dot_of(sheet, "burden"))
-	put("burden", "Burden", burden)
 	say_freshness()
+
+## The stats as MUME prints them, three lines in its own words and order: info's abilities (`Str:19 Int:18 Wis:16 Dex:13
+## Con:14 Wil:14 Per:12`), then stat's two lines (`OB: 93%, DB: 53%, PB: 93%, Armour: 77%. Wimpy: 315. Mood: wimpy.` and
+## `Needed: 813,903 xp, 0 tp. Gold: 262. Alert: normal.`, at the highest level without its Needed, with `Condition:
+## hungry thirsty.` where MUME said one). `stats` holds the figures by MMapper's names, null where unknown ("—").
+static func stat_lines(stats: Dictionary) -> PackedStringArray:
+	var abilities: Variant = stats.get("abilities")
+	var scores: PackedStringArray = []
+	for ability: String in ABILITIES:
+		var figure: Variant = (abilities as Dictionary).get(ability) if abilities is Dictionary else null
+		scores.append("%s:%s" % [ability.capitalize(), whole(figure)])
+	var wimpy: Variant = stats.get("wimpy")
+	var fight: String = "OB: %s, DB: %s, PB: %s, Armour: %s. Wimpy: %s. Mood: %s." % [percent(stats.get("ob")),
+		percent(stats.get("db")), percent(stats.get("pb")), percent(stats.get("armour")), whole(wimpy),
+		text(stats.get("mood"))]
+	var rest: PackedStringArray = []
+	if not bool(stats.get("highest", false)):
+		rest.append("Needed: %s xp, %s tp." % [number(stats.get("neededXp")), number(stats.get("neededTp"))])
+	rest.append("Gold: %s." % number(stats.get("gold")))
+	rest.append("Alert: %s." % text(stats.get("alert")))
+	var condition: Variant = stats.get("condition")
+	if condition is Array and not (condition as Array).is_empty():
+		rest.append("Condition: %s." % " ".join(PackedStringArray(condition)))
+	return [" ".join(scores), fight, " ".join(rest)]
+
+## The practice row's words: "12 sessions left" as `prac` said, or "—" while it has not.
+static func practice_words(left: int) -> String:
+	if left < 0:
+		return NONE
+	return "%d session%s left" % [left, "" if left == 1 else "s"]
+
+## Opens the fold-out, for the capture and the tests.
+func open_more() -> void:
+	show_more(true)
+
+## Of the lists `keys` (stat's `affects`, info's `effects`), the one a reply stated last, or null while none has.
+static func newest_of(sheet: CharSheet, keys: Array) -> Variant:
+	if sheet == null:
+		return null
+	var best: Variant = null
+	var best_age: float = INF
+	for key: String in keys:
+		var age_s: float = sheet.key_age(key)
+		if age_s >= 0.0 and age_s <= best_age:
+			best = sheet.value(key)
+			best_age = age_s
+	return best
 
 ## A progress Meter: `now` and what is still `to` the next level as figures ("1,234,567 · 45,000 to level 31"), the
 ## bar at `share` of the level done (empty where that is not known).
@@ -668,12 +730,6 @@ func show_progress(pool: String, now: Variant, to: Variant, share: float, level:
 	if to is float or to is int:
 		words += " · %s to %s" % [number(to), ("level %d" % (level + 1)) if level >= 0 else "level"]
 	meter.figures.text = words
-
-## The colour of another set's figure beside Now: `good` above it, `warning` below, `text` the same or unknown.
-static func compared(given: Variant, now: Variant) -> StringName:
-	if not (given is float or given is int) or not (now is float or now is int) or float(given) == float(now):
-		return &"text"
-	return &"good" if float(given) > float(now) else &"warning"
 
 ## Sets the value of `key` in part `id`'s rows; "none" (an empty list MUME gave) is dim (guide 10.6).
 func put(id: String, key: String, words: String) -> void:
@@ -777,3 +833,9 @@ static func listed(value: Variant) -> String:
 	for item: Variant in value:
 		items.append(str(item))
 	return ", ".join(items) if not items.is_empty() else "none"
+
+## A whole figure as MUME prints it in its stats ("315", "-45"), or "—".
+static func whole(value: Variant) -> String:
+	if value is float or value is int:
+		return "%d" % roundi(float(value))
+	return NONE

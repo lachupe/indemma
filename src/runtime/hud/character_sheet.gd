@@ -9,10 +9,9 @@ extends Node
 #
 # Each opening asks MUME for the Info sheet once, quietly (FEAT.30): `info` through QuietRead, the
 # reply kept out of the terminal where MMapper has the quiet command; until it comes the sheet shows
-# what the last replies said, each part with a dot for how fresh that is. Refresh asks again, and the
-# Unmodified, Unaffected and Reference buttons ask for MUME's other sets of abilities (`info MMAB
-# <set> %b|%G|%B`, read by MMapper into MMapper.Char.Abilities), all quietly; Change language is sent
-# as typed. The sheet follows when MMapper's package arrives (CharSheet.changed). One dialog at a
+# what the last replies said, each part with a dot for how fresh that is. Refresh asks again, quietly;
+# the practice row asks for the sessions left through KnownSkills.request(), the one sender of `prac`
+# (quiet; FEAT.503); Change language is sent as typed. The sheet follows when MMapper's package arrives (CharSheet.changed). One dialog at a
 # time: opening the sheet closes the inventory, and the inventory closes the sheet (the group
 # DIALOGS). In the first-person view it leaves the pointer to the eyes: Escape frees it for the
 # buttons first (TODO 9.11), and closes the sheet on the next press.
@@ -41,12 +40,7 @@ const REDRAW_S: float = 1.0
 ## "one dialog at a time", wanted, not yet a rule for every dialog).
 const DIALOGS: StringName = &"one_dialog"
 ## The commands asked quietly, and how their Log line names each (FIX.213's "(auto: character sheet)").
-const QUIET_SAID: Dictionary = {
-	"info": "info",
-	"info MMAB unmodified %b": "info MMAB unmodified",
-	"info MMAB unaffected %G": "info MMAB unaffected",
-	"info MMAB reference %B": "info MMAB reference",
-}
+const QUIET_SAID: Dictionary = {"info": "info"}
 
 ## What is read of the explorer, typed; set by its add_feature() through bind_contexts(), before
 ## _ready(). Null for a sheet standing on its own, which then shows nothing and sends nothing.
@@ -79,7 +73,7 @@ func _ready() -> void:
 	if sheet != null:
 		sheet.changed.connect(func(section: String) -> void:
 			# A reply came: the "Sent" line and the buttons' pending look have done their work.
-			if section in ["stat", "score", "burden", "ability_sets"] and sheet.age(section) < 0.5:
+			if section in ["stat", "score", "burden"] and sheet.age(section) < 0.5:
 				window.say("")
 				window.answered()
 			refresh_if_open())
@@ -87,6 +81,14 @@ func _ready() -> void:
 		_mood = vitals.mood()
 		vitals.vitals_changed.connect(on_vitals)
 		vitals.status_changed.connect(refresh_if_open)
+	var skills: KnownSkills = ctx.session.skills
+	if skills != null:
+		# The practice table came, or MUME said the read is over: the practice row stops waiting.
+		skills.changed.connect(func() -> void:
+			if not skills.outstanding():
+				for button: Button in window.buttons.get(WindowScript.PRACTICE, []):
+					HudStyle.pending(button, false)
+			refresh_if_open())
 	var link: MumeLink = ctx.session.link
 	if link != null:
 		ctx.session.router().on(Protocol.MMAPPER_CHAR_ITEM, on_package)
@@ -141,7 +143,8 @@ func back() -> void:
 func refresh() -> void:
 	var profile: Dictionary = ctx.session.profile() if ctx != null else {}
 	var modes: CharModes = ctx.session.char_modes if ctx != null else null
-	window.show_sheet(sheet, vitals, profile, modes)
+	var skills: KnownSkills = ctx.session.skills if ctx != null else null
+	window.show_sheet(sheet, vitals, profile, modes, skills)
 
 func refresh_if_open() -> void:
 	if window.visible:
@@ -179,6 +182,9 @@ func on_vitals() -> void:
 ## status line when it did not go. `by_player`: a button the player pressed for it; the opening's own `info` is the
 ## window's (it waits for the session's gate, FIX.714).
 func ask(command: String, by_player: bool = true) -> void:
+	if command == WindowScript.PRACTICE:
+		ask_practice()
+		return
 	if not QUIET_SAID.has(command):
 		sent.append(command)
 		window.say("Sent `%s`; the sheet follows MUME's reply." % command)
@@ -199,6 +205,16 @@ func ask(command: String, by_player: bool = true) -> void:
 		window.say("`%s` is asked once the fight is over and the room is quiet." % QUIET_SAID[command])
 		return
 	window.say("Asked MUME for `%s`; the sheet follows its reply." % QUIET_SAID[command])
+
+## The practice row's click: MUME's `prac`, quietly, through KnownSkills.request() (the one sender of it, which asks
+## only while this client drives and none is outstanding); the row waits until the table or the read's end comes.
+func ask_practice() -> void:
+	var skills: KnownSkills = ctx.session.skills if ctx != null else null
+	if skills == null or not skills.request():
+		window.say("Not asked: MUME is not connected here, this client does not drive the session, or `prac` is out.")
+		return
+	sent.append(WindowScript.PRACTICE)
+	window.waiting(WindowScript.PRACTICE)
 
 # -- Keys -----------------------------------------------------------------------------------------------
 

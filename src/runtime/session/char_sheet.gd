@@ -17,8 +17,10 @@ extends Node
 #     MMapper.Char.Languages  languages [{name, knowledge, speaking}], speaking: the reply to a bare
 #                          `change language` (languages())
 #     MMapper.Char.Abilities  {unmodified|unaffected|reference: {str, int, wis, dex, con, wil, per}}: the
-#                          replies to the quiet `info MMAB <set> %b|%G|%B` (FEAT.30), one set each,
-#                          merged into the section "ability_sets" (ability_set())
+#                          replies to `info MMAB <set> %b|%G|%B` (FEAT.30), one set each, merged into
+#                          the section "ability_sets" (ability_set()); the sheet no longer asks for them
+#                          (FEAT.503: "No need to make a table of all the additionals"), a reply is kept
+#                          all the same
 #     MMapper.Char.Level   level, xp, neededXp, tp, neededTp: the reply to the quiet request
 #                          `info MMXP ...` (CharLevelRequest); CharVitals reads it for the XP line,
 #                          and it is kept here too, for the time it came

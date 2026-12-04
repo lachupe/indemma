@@ -3182,6 +3182,61 @@
    "drawn_check": "tests/spammed_moves_gait_smoke.gd (the mount's and the rider's animation clip after moves spammed through the explorer's own step: no gait clip once the last walk ends)",
    "ticket": "FIX.867",
    "state": "settled"
+  },
+  {
+   "id": "character.sheet",
+   "sees": "the character info page: the head (portrait, name, level, title, age, pools, purse), the stats as MUME prints them (abilities, OB to mood, needed to alert) and the alignment, travel points, citizenships, the load and the practice sessions at a glance, the rest in one fold-out",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/character_sheet_window.gd:show_sheet",
+   "record": "CharSheet sections (MMapper.Char.Stat, .Score, .Burden, .Level, .Languages), CharVitals, KnownSkills.sessions_left",
+   "readers": [
+    "src/runtime/hud/character_sheet.gd",
+    "tools/hud_capture.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/character_sheet_smoke.gd",
+    "tests/inventory_layout_smoke.gd",
+    "tests/char_sheet_info_smoke.gd"
+   ],
+   "drawn_check": "tests/character_sheet_smoke.gd (the stats Labels read back equal the lines of MUME's stat reply, in order; alignment, travel points, citizenships, load and practice visible in the tree with the fold-out closed; the rest visible only once it opens; the page's Buttons are Refresh, Practice, More and Change language only)",
+   "ticket": "FEAT.503",
+   "state": "settled"
+  },
+  {
+   "id": "character.practice_sessions",
+   "sees": "the practice sessions left (MUME's `prac`: \"You have N practice sessions left.\") on the character sheet and in the skills window",
+   "stage": "6 game",
+   "owner": "src/runtime/session/known_skills.gd:take_sessions",
+   "record": "KnownSkills.sessions_left, from MMapper.Char.Skills / Guild.Teacher sessionsLeft; asked only through KnownSkills.request() (QuietRead)",
+   "readers": [
+    "src/runtime/hud/character_sheet_window.gd",
+    "src/runtime/hud/character_sheet.gd",
+    "src/runtime/hud/skills_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*[(=,]\\s*\"prac\"",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/session/known_skills.gd",
+      "src/runtime/hud/trade_windows.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.503 (the sheet's practice row asks through KnownSkills.request(), never a `prac` of its own)"
+    }
+   ],
+   "guards": [
+    "tests/character_sheet_smoke.gd",
+    "tests/skills_window_smoke.gd"
+   ],
+   "drawn_check": "tests/character_sheet_smoke.gd (the practice button's text after one click and the table: \"4 sessions left\", one quiet `prac` sent)",
+   "ticket": "FEAT.503",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

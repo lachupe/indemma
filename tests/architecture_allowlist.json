@@ -331,7 +331,6 @@
 			"res://tests/body_scale_smoke.gd": 3,
 			"res://tests/call_lightning_smoke.gd": 2,
 			"res://tests/camera_keep_out_smoke.gd": 4,
-			"res://tests/character_sheet_smoke.gd": 3,
 			"res://tests/collector_perf_smoke.gd": 2,
 			"res://tests/collector_smoke.gd": 7,
 			"res://tests/combat_smoke.gd": 29,
