@@ -1,11 +1,15 @@
 ---
 id: "FIX.889"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "f5ba7603ee01 2026-12-04"
+stage: "shots"
+branch: "fix/fidget-walk-889"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.889 — A fidget playing when a walk starts is not cut: after the walk, Walk loops on the spot until the fidget's timer ends
@@ -34,3 +38,13 @@ spammed_moves_gait_smoke (extend it), animation_people_smoke; the user's look li
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+2026-12-04 (fix/fidget-walk-889): cause confirmed in code -- move_path() played the gait over the fidget without
+ending it, so stop_moving() -> BodyActions.resume() returned on `acting == "fidget"`. Fix: BodyActions.yield_to_walk(),
+called by EntityView.move_path() as the gait starts (on the mount too: a rider's move_path() is its mount's). Rule: a
+walk cuts every one-shot except a transition (move_path() waits for it), "knockdown"/"die" (down, not walked) and a
+blow (SWINGS, REACTIONS: the fight's timing and queued swings). Reverse checked: fidgets start only in _process(),
+which skips a moving figure; a seated rider's target() is "ride", so it never fidgets. Test:
+spammed_moves_gait_smoke fidget_walk_checks() (on foot, mounted with 4 quick moves, no fidget while the mount walks).
+Left: a blow's clip is still overplayed by a gait while its timer runs (the walk's end then waits for the blow, under
+a second); a one-shot started during a walk does not return to the gait at its end (resume() returns while moving()).

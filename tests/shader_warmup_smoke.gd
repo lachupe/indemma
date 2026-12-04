@@ -14,6 +14,9 @@ extends "res://tests/test_support.gd"
 #     kind shown, and it ends; a load is held while it runs and no longer, the twins left out of what holds it and
 #     shown by the tail after the view opens (`--warm-twins=held`: in it); a view opened after a pass that was not
 #     cold is not hidden, one after a cold pass is, until its rooms are built, and then shown;
+#   - the stamp (ADR 0242): a start whose stamp matches (same Godot, build, device, view settings, no fewer shader cache
+#     files, the pipeline cache there) holds neither the load nor the view, every kind in the tail; one field changed
+#     or no stamp holds the load; a warm start whose tail grew the shader cache deletes its stamp;
 #   - the modes of the candidate (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up"), each through the same made-up set: `--warm-hold=none` holds
 #     nothing after a cold pass; `--warm-scale` lowers the root's 3D scale as the view is shown and puts its own back
 #     exactly; `--warm-free-view=early` frees the pass's view in the frame the held view is shown; `--warm-hold=hidden`
@@ -23,7 +26,8 @@ extends "res://tests/test_support.gd"
 #     makes no view of its own, shows a kind every second frame in the main view and holds nothing; the pipeline
 #     cache's chunk is put back;
 #   - the record: a kind met that the lists lack is written to the record's file, at most RECORD_MOST of them, and
-#     is in the next run's set; a kind known is not;
+#     is in the next run's set, after the view (held_and_later(): a first start holds the shipped kinds only); a kind
+#     known is not, nor a shader made in code; a recorded kind that cannot be made is forgotten;
 #   - in the game on adra.xml with the shipped layers: a walk into Bree and one into Moria's gate meet at most
 #     UNKNOWN_MOST kinds the shipped list lacks (they are printed: record the list again when they grow, as below);
 #   - where the renderer draws and counts (off screen under xvfb on Mobile or Forward+, with --warm-up=on): the load
@@ -167,6 +171,96 @@ func pieces() -> void:
 	warmup.free()
 
 ## The pass over a made-up set, in this tree: forced, since headless wants none.
+## The stamp (ShaderWarmup.warm_by(), ADR 0242): a start whose stamp matches holds nothing, every kind in the tail;
+## one field changed, fewer shader cache files, the pipeline cache gone, or no stamp: the load is held. A warm start
+## whose tail compiles a shader from its source deletes its stamp; one gone through cleanly writes it.
+func warm_stamp(list: String, folder: String, wanted: int) -> void:
+	var now: Dictionary = {"engine": "e1", "build": "b1", "device": "d1", "view": "msaa=0", "shader_cache_files": 50,
+		"pipeline_cache": "present"}
+	check(ShaderWarmup.warm_by(now.duplicate(), now), "a stamp equal to now proves the start warm")
+	for key: String in ["engine", "build", "device", "view"]:
+		var changed: Dictionary = now.duplicate()
+		changed[key] = "other"
+		check(not ShaderWarmup.warm_by(changed, now), "a stamp of another %s does not" % key)
+	var fewer: Dictionary = now.duplicate()
+	fewer["shader_cache_files"] = 40
+	check(not ShaderWarmup.warm_by(now.duplicate(), fewer), "nor one where the shader cache has fewer files now")
+	var gone: Dictionary = now.duplicate()
+	gone["pipeline_cache"] = "missing"
+	check(not ShaderWarmup.warm_by(now.duplicate(), gone), "nor one whose pipeline cache is gone")
+	check(not ShaderWarmup.warm_by({}, now), "nor no stamp at all")
+	var stamp: String = folder + "/stamp.json"
+	var pipes: String = folder + "/vulkan"
+	DirAccess.make_dir_recursive_absolute(pipes)
+	FileAccess.open(pipes + "/pipelines.test.cache", FileAccess.WRITE).store_string("x")
+	var files: Array[int] = [50]
+	var make := func() -> ShaderWarmup:
+		var made := ShaderWarmup.new()
+		made.shipped_path = list
+		made.record_path = ""
+		made.stamp_path = stamp
+		made.sentinel_key = "test|device"
+		made.pending_path = folder + "/pending.json"
+		made.verdicts_path = folder + "/verdicts.json"
+		made.hold = ShaderWarmup.Hold.NONE
+		made.pipeline_cache_folder = pipes
+		made.cache_files = func() -> int: return files[0]
+		made.materials_provider = WarmMaterials.all
+		root.add_child(made)
+		return made
+	# No stamp: the load is held, and the pass gone through writes one.
+	var first: ShaderWarmup = make.call()
+	first.begin(true)
+	check(first.holding_load() and not first.warm_start, "no stamp: the load is held")
+	var frames: int = 0
+	while first.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	first.view_opening(root)
+	while first.progress()["active"] and frames < 4000:
+		await process_frame
+		frames += 1
+	check(first.cold and ShaderWarmup.read_stamps(stamp).has("test|device"), "a cold pass gone through writes its stamp")
+	first.queue_free()
+	# The stamp matches: nothing held from the first frame, every kind in the tail.
+	var warm: ShaderWarmup = make.call()
+	warm.begin(true)
+	check(warm.warm_start and not warm.holding_load() and warm.set_done and int(warm.progress()["left"]) == wanted,
+		"a matching stamp: the load is not held from the first frame, all %d kinds left for the tail (%d)" % [wanted, int(warm.progress()["left"])])
+	await process_frame
+	check(not warm.holding_load(), "nor in the frame after")
+	warm.view_opening(root)
+	check(not warm.holding_view(), "and the view is not held")
+	files[0] = 51
+	frames = 0
+	while warm.progress()["active"] and frames < 4000:
+		await process_frame
+		frames += 1
+	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device"),
+		"a warm start whose tail grew the shader cache deletes its stamp")
+	warm.queue_free()
+	# A stamp of another build: held again.
+	ShaderWarmup.write_stamp(stamp, "test|device", {"engine": "other"})
+	var changed_build: ShaderWarmup = make.call()
+	changed_build.begin(true)
+	check(changed_build.holding_load() and not changed_build.warm_start, "a stamp that does not match: the load is held")
+	# A load that failed opens no view: told so (view_opening(null), StartupWatch.finish_load()), the pass still ends,
+	# else online Play waits on it for the session (FIX.821 review C).
+	frames = 0
+	while changed_build.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	changed_build.view_opening(null)
+	while not changed_build.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	check(changed_build.done(), "a load that failed (no view) still lets the pass end: done()")
+	changed_build.queue_free()
+	DirAccess.remove_absolute(pipes + "/pipelines.test.cache")
+	DirAccess.remove_absolute(pipes)
+	DirAccess.remove_absolute(stamp)
+	DirAccess.remove_absolute(folder + "/verdicts.json")
+
 func pass_spreads() -> void:
 	var folder: String = "user://shader_warmup_smoke-%d" % OS.get_process_id()
 	DirAccess.make_dir_recursive_absolute(folder)
@@ -234,14 +328,16 @@ func pass_spreads() -> void:
 		"after the view the tail shows the twins (%d of %d), so every kind that can be made was shown (%d)" % [
 		warmup.tail_kinds, twins, warmup.shown])
 	check(not warmup.progress()["active"] and warmup.stage == ShaderWarmup.Stage.OFF and warmup.get_node_or_null("WarmView") == null
-		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("twins in play"),
+		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("kinds in play")
+		and warmup.summary().contains("the set paced:") and warmup.summary().contains("the tail paced:")
+		and int(warmup.pace["set"]["batches"]) > 0,
 		"and the pass is over, its view gone: %s" % warmup.summary())
-	# Cold or warm (ShaderWarmup.cold_by()): the shader cache's growth decides, the time only where it is unreadable or
-	# the pipelines were very slow; a warm set's time is mostly its waits.
-	check(ShaderWarmup.cold_by(false, 100, 101, 1000, 290) and not ShaderWarmup.cold_by(true, 100, 100, 15000, 290)
-		and ShaderWarmup.cold_by(false, 100, 100, 74000, 290) and ShaderWarmup.cold_by(true, -1, 100, 15000, 290)
-		and not ShaderWarmup.cold_by(false, -1, -1, 15000, 290),
-		"a set is cold where the shader cache grew or its pipelines took 80 ms each, warm otherwise; the time's verdict where the cache is not read")
+	# Cold or warm (ShaderWarmup.cold_by()): no stamp for this device is cold; with one, the shader cache's growth
+	# decides, and an unreadable cache says nothing. The time a pipeline took is no verdict (FIX.821).
+	check(ShaderWarmup.cold_by(false, 100, 100) and ShaderWarmup.cold_by(true, 100, 101) and not ShaderWarmup.cold_by(true, 100, 100)
+		and not ShaderWarmup.cold_by(true, -1, -1) and ShaderWarmup.cold_by(false, -1, -1),
+		"a set is cold with no stamp or where the shader cache grew, warm otherwise")
+	await warm_stamp(list, folder, wanted)
 	# `--warm-twins=held`: the twins are in the set that holds the load, as before 2026-10-29.
 	var held_modes: Dictionary = ShaderWarmup.modes_by(PackedStringArray(["--warm-twins=held"]))
 	check(not bool(held_modes["twins_after"]) and bool(ShaderWarmup.modes_by(PackedStringArray())["twins_after"]),
@@ -511,6 +607,27 @@ func record() -> void:
 		and again.shipped_count == before and again.known.has("res://made/up_%d.gdshader#3#3#0" % (ShaderWarmup.RECORD_MOST + 9))
 		and not again.known.has("res://made/up_0.gdshader#3#3#0"),
 		"and the next run's set has them, the newest kept (%d kinds, %d recorded; %s)" % [again.kinds.size(), again.recorded_count, plain.left(20)])
+	# A shader made in code is known by a hash the next start cannot make: not recorded (FIX.821 P3).
+	check(not warmup.note({"m": ShaderWarmup.CODE + "12345", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}),
+		"a shader made in code is not recorded")
+	# A recorded kind that cannot be made leaves the record.
+	var gone: Dictionary = again.recorded.back()
+	again.forget(gone)
+	check(again.recorded.size() == ShaderWarmup.RECORD_MOST - 1 and not again.recorded.has(gone), "a recorded kind that cannot be made is forgotten")
+	# Which kinds hold a first start (ShaderWarmup.held_and_later(), ADR 0243): the shipped ones; the twins, then the
+	# recorded ones, newest first, after the view; all held where the twins are not after.
+	var shipped_kind: Dictionary = {"m": "res://a.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
+	var old_mine: Dictionary = {"m": "res://b.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
+	var new_mine: Dictionary = {"m": "res://c.gdshader", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
+	var twin: Dictionary = {"m": "res://a.gdshader#twin", "f": 3, "p": Mesh.PRIMITIVE_TRIANGLES, "i": false}
+	var drawable: Array[Dictionary] = [shipped_kind, old_mine, new_mine, twin]
+	var record_list: Array[Dictionary] = [old_mine, new_mine]
+	var twins_made: Array[Dictionary] = [twin]
+	var parts: Array = ShaderWarmup.held_and_later(drawable, record_list, twins_made, true)
+	check(str(parts[0]) == str([shipped_kind]) and str(parts[1]) == str([twin, new_mine, old_mine]),
+		"a first start holds the shipped kinds only; the twins, then the record newest first, after the view: %s" % str(parts))
+	var all_held: Array = ShaderWarmup.held_and_later(drawable, record_list, twins_made, false)
+	check(str(all_held[0]) == str(drawable) and (all_held[1] as Array).is_empty(), "without the tail every kind holds")
 	warmup.free()
 	again.free()
 	for name: String in DirAccess.get_files_at(folder):

@@ -107,8 +107,8 @@ func _init() -> void:
 		cell.name = figure.to_upper()
 		# Faded by its age, not recoloured, while it waits or the pointer is on it: the number beside the name is
 		# a label of the same colour.
-		for which: String in ["font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
-			cell.add_theme_color_override(which, HudStyle.TEXT)
+		HudStyle.follow(cell, [&"font_disabled_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"],
+			func(c: Control) -> Color: return HudStyle.ink(c, &"text"))
 		cell.modulate.a = ALPHA_OLD
 		var value := HudStyle.label(UNKNOWN_WORD, HudStyle.SMALL_SIZE, &"text")
 		value.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -226,7 +226,7 @@ func use_compact() -> void:
 		var hue: Color = name_hue(self, figure)
 		for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 			cell.add_theme_color_override(which, hue)
-		_tints[figure] = {"value": NAN, "tint": HudStyle.TEXT, "at": -1.0}
+		_tints[figure] = {"value": NAN, "tint": HudStyle.ink(self, &"text"), "at": -1.0}
 	# The "·" between two pairs stands PAIR_GAP clear on each side, more than a name stands from its number, so that
 	# "OB 23 · DB 25" reads as pairs (FIX.455, decided by Fable 2026-11-12, user asleep).
 	for child: Node in get_children():
@@ -256,12 +256,12 @@ func value_colour(figure: String) -> Color:
 	var entry: Dictionary = _tints.get(figure, {})
 	var at: float = float(entry.get("at", -1.0))
 	if at < 0.0:
-		return HudStyle.TEXT
+		return HudStyle.ink(self, &"text")
 	var left: float = 1.0 - (now() - at) / TINT_SECONDS
 	if left <= 0.0:
 		entry["at"] = -1.0
-		return HudStyle.TEXT
-	return HudStyle.TEXT.lerp(entry["tint"] as Color, clampf(left * 1.5, 0.0, 1.0))
+		return HudStyle.ink(self, &"text")
+	return HudStyle.ink(self, &"text").lerp(entry["tint"] as Color, clampf(left * 1.5, 0.0, 1.0))
 
 ## Notes a figure's number as shown: a rise or a fall from a number shown before starts its tint.
 func note_value(figure: String) -> void:

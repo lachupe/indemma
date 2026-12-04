@@ -306,7 +306,7 @@ class MemberLine extends Control:
 		if member_id <= 0:
 			var font: Font = get_theme_default_font()
 			var baseline: float = (size.y + font.get_ascent(HudStyle.TINY_SIZE) - font.get_descent(HudStyle.TINY_SIZE)) * 0.5
-			draw_string(font, Vector2(row.position.x, baseline), who, HORIZONTAL_ALIGNMENT_LEFT, row.size.x, HudStyle.TINY_SIZE, HudStyle.DIM)
+			draw_string(font, Vector2(row.position.x, baseline), who, HORIZONTAL_ALIGNMENT_LEFT, row.size.x, HudStyle.TINY_SIZE, HudStyle.ink(null, &"text_dim"))
 			return
 		GroupFrames.draw_name_line(self, row, who, hp, state)
 		if pinned:
@@ -541,8 +541,8 @@ class FollowerLine extends Control:
 		# state's words are never dimmed.
 		var said: String = hp.word.to_lower() if hp.known else ""
 		var lying: String = "" if stance == status else stance
-		for part: Array in [[said, Color(HudStyle.DANGER if hp.danger or hp.dying else HudStyle.DIM, dim)], [lying, Color(HudStyle.DIM, dim)],
-				[status, state_colour()], [note, HudStyle.DIM]]:
+		for part: Array in [[said, Color(HudStyle.ink(null, &"danger") if hp.danger or hp.dying else HudStyle.ink(null, &"text_dim"), dim)], [lying, Color(HudStyle.ink(null, &"text_dim"), dim)],
+				[status, state_colour()], [note, HudStyle.ink(null, &"text_dim")]]:
 			var words: String = part[0]
 			if words.is_empty():
 				continue
@@ -554,10 +554,10 @@ class FollowerLine extends Control:
 		var tail_width: float = font.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x if not tail.is_empty() else 0.0
 		var shown: String = UnitFrame.fitted(font, who, maxf(right - left - tail_width, 12.0))
 		draw_string(font, Vector2(left, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE,
-			Color(HudStyle.TITLE if picked else HudStyle.TEXT, dim))
+			Color(HudStyle.ink(null, &"title") if picked else HudStyle.ink(null, &"text"), dim))
 		if not tail.is_empty():
 			var at: float = left + font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
-			draw_string(font, Vector2(at, baseline), tail, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE, Color(HudStyle.TITLE, dim))
+			draw_string(font, Vector2(at, baseline), tail, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE, Color(HudStyle.ink(null, &"title"), dim))
 		if pinned:
 			GroupFrames.draw_pin(self)
 		GroupFrames.draw_peril(self, peril)

@@ -53,7 +53,7 @@ var _ticked: float = -INF
 func _init() -> void:
 	name = "ActionNotice"
 	add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	add_theme_color_override("font_color", HudStyle.WARNING)
+	add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 	add_theme_constant_override("outline_size", 4)
 	add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -76,7 +76,7 @@ func on_noticed(_action: StringName, answer: Dictionary) -> void:
 
 ## Shows `words` for `seconds`, in place of whatever the line said. `color` is what they are drawn in: the
 ## warning's for a block's reason (the default), the plain text's for a toggle's confirmed state (ModeLetters).
-func say(words: String, seconds: float = SHOW_SECONDS, color: Color = HudStyle.WARNING) -> void:
+func say(words: String, seconds: float = SHOW_SECONDS, color: Color = HudStyle.ink(null, &"warning")) -> void:
 	text = words
 	add_theme_color_override("font_color", color)
 	until = now() + seconds if not words.is_empty() else -INF

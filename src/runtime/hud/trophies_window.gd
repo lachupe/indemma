@@ -181,7 +181,10 @@ func make_row(row: Dictionary, at: int) -> ListRow:
 ## Why no row shows, in a short line naming the way out (guide 8.8): nothing listed yet, no trophies, or none matching.
 func empty_words(listed: int) -> String:
 	if state == null or state.trophies.is_empty():
-		return "No trophies listed yet · Refresh"
+		# The way out is named only while it can be taken: offline or while asking, Refresh in the head is off and the
+		# line saying "Refresh" beside it read as a second, dim Refresh (FIX.857 point 13).
+		var can_ask: bool = state != null and state.offers("char.trophies") and not pending()
+		return "No trophies listed yet · Refresh" if can_ask else "No trophies listed yet"
 	if listed == 0:
 		return "No trophies yet"
 	if players_chip.button_pressed and search.text.strip_edges().is_empty():

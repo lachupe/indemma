@@ -22,7 +22,7 @@ const COIN_TONES: Dictionary = {
 ## The amount last shown, in copper (-1 unknown), and whether it is a ceiling.
 var copper: int = -1
 var ceiling: bool = false
-var tone: Color = HudStyle.TEXT
+var tone: Color = HudStyle.ink(null, &"text")
 var font_px: int = HudStyle.SMALL_SIZE
 
 func _init() -> void:
