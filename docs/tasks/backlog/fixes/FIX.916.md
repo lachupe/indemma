@@ -9,6 +9,11 @@ owner: "unassigned"
 ---
 
 # FIX.916 — Deck ends: settle.deck_ends() rule read back from the final floors as a story guarantee; unmet list reported; bank's other sides checked
+Area: bake heights (`bake/settle.py` deck_ends(), `bake/verify.py` guarantee_faults(), `bake/story.py` guarantees)
+Depends on: FIX.798 (step 5 landed in wide5/ui-fixes d7757cbf2)
+Owner: unassigned
+Branch / worktree: text/deck-ends-check (this record only)
+
 ## Goal and scope
 
 Follow-up of FIX.798 step 5, from the Fable fix review of 2026-12-05 (storage `coordinator/FABLE-REVIEW-fixes-1205.md` section 4,
