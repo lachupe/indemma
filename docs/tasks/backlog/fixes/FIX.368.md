@@ -55,3 +55,11 @@ Blockers / unverified: which inland low ground should read wet instead (marsh) i
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 279aafe9c (2026-11-04) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Fix (UI Fixes, 2026-12-04, wide2/ui-fixes)
+
+The 2026-11 fix (sand by height only where the sea is near) read "near" from the sea mask's mip 3: a 4-cell block, filtered between
+blocks, full sand from 12 % sea. At 104303 the mask holds the Lhun's lower reach, so the valley four to eight cells up from the mouth read as
+coast (the laptop's lhun-valley-b, 2026-12-04). Now mip 1 (about a cell) and sand from a quarter of sea: the height band's sand stands
+within about a cell of the sea; the sea's own beach is the classes' coast term, unchanged. Game only (bake/stale.py: fresh).
+Pictures for shots: 104303 at orbit:200:1.1:60 (the laptop's view b) and one Gulf of Lhun coast.
