@@ -3843,6 +3843,36 @@
    "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
    "ticket": "FIX.908",
    "state": "settled"
+  },
+  {
+   "id": "overlay.merged",
+   "sees": "every look, place and reading the overlay layers state for a room, as a load has them: the shipped layers merged field by field, their room keys translated to the map's ids",
+   "stage": "1-2 hand and found layer",
+   "owner": "src/shared/map/overlay_io.gd:merge_layer",
+   "record": "user://cache/products/overlay/<stamp>.bin (OverlayCompiled, a LoadProduct; a release: data/world/overlay.bin)",
+   "readers": [
+    "src/shared/map/overlay_compiled.gd",
+    "src/shared/core/load_product.gd",
+    "tools/overlay_compile.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\bMapOverlay\\.layer\\(",
+     "allow": [
+      "src/shared/map/overlay_io.gd",
+      "tools/overlay_split_probe.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.51"
+    }
+   ],
+   "guards": [
+    "tests/overlay_compiled_smoke.gd"
+   ],
+   "drawn_check": "tests/overlay_compiled_smoke.gd (the compiled overlay a load reads equals the fresh merge field by field and type by type on the real map; a changed layer file changes the stamp)",
+   "ticket": "PERF.51",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
