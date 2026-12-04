@@ -364,3 +364,25 @@ Not done, on purpose: the "cells" median in miniature_levels.level_of() stays. W
 the land rooms of a space follow its front room, so the median of their planes already sits at the front's floor within a walk step;
 replacing it by the front's floor would lay the built rooms of a square (Hobbiton Square) off their land rooms by up to WALK_CAP. The step's
 aim (no space's level from a stale median) is met by the clamp.
+
+### Step 5 rest (worker, 2026-12-04)
+
+Already on the branch before this round (19a262e75, eff893e1e, 04b94a35d, 15a0e8012): `level` names its `anchor` (story.story_hand() lists a
+level without one "no anchor"; the solve and keep_statements() hold the anchor, the others meet it), `above` takes `by_at_most` (validated:
+a number not under by_at_least; applied by keep_statements()' caps), kind `top`, the `at` -> `top` migration, and `request` blocking the stage.
+The 6 `level` rows carry their anchor and say in their reason it was chosen by UI Fixes from that reason: HS.649 3488, HS.650 3487, HS.657
+3482, HS.696 5549 (the deck end), HS.811 5875, HS.822 11923 (the high bank stays). Nothing redone here. The refusal stays in story_hand() (a
+listed row, held false), not a stop in hand_layers.py: hand_layers checks a statement's kind only, and a stop there would end the bake on one
+row the story already lists.
+This round:
+- A deck's ends: bake/settle.py deck_ends(), one rule for every bridge and deck (settle_surface() runs it after the decks and
+  settle_bridges()): each bank of open land a deck leads to stands within STEP_MAX (bake/grid.py STEP_MAX = data/world/bake.json
+  heights.step_max, 2.4) of the deck's floor; the deck keeps its floor (banks, clearance, a held bank) and the bank comes to the step. A
+  built bank (its group stands flat), a deathtrap, or a bank two decks ask of too far apart is listed (`deck_ends_unmet`), not moved.
+  Registry row bridge.deck_end (owner settle.py:deck_ends; drawn_check names the rule test, a baked read-back is still to write: the
+  unchecked ceiling is at 28). tests/test_bake_rules.py's "low banks" check now expects the low bank risen to the step.
+- `held` is every part: bake/story.py statement_held() (story_finish()): an `above` holds only within by_at_least AND by_at_most; a `level`
+  only with every room within the tolerance and its anchor among its rooms; a failing row names its `parts`.
+Tests: tests/test_statement_intent.py (deck ends on made-up rooms; held per part).
+Not done: fine_stage's later passes (keep_statements, water floors, rim_decks raising a deck to its rims) may move a bank or deck after
+deck_ends(); a read-back of every deck end against its bank in bake/verify.py is the next guard (the contract `statements` names it).
