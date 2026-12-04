@@ -211,6 +211,38 @@ def coff_stamp(path):
     return int.from_bytes(data[pe + 8:pe + 12], "little")
 
 
+def pe_exports(path):
+    """The names a PE file exports, read from its export directory (no objdump: the runner's binutils may not read PE)."""
+    with open(path, "rb") as f:
+        data = f.read()
+    u16 = lambda o: int.from_bytes(data[o:o + 2], "little")
+    u32 = lambda o: int.from_bytes(data[o:o + 4], "little")
+    pe = u32(0x3C)
+    sections, opt_size = u16(pe + 6), u16(pe + 20)
+    opt = pe + 24
+    directories = opt + (112 if u16(opt) == 0x20B else 96)
+    export_rva = u32(directories)
+    table = pe + 24 + opt_size
+    spans = [(u32(table + 40 * i + 12), max(u32(table + 40 * i + 8), u32(table + 40 * i + 16)), u32(table + 40 * i + 20))
+             for i in range(sections)]
+
+    def offset(rva):
+        for start, size, raw in spans:
+            if start <= rva < start + size:
+                return rva - start + raw
+        raise ValueError(f"RVA {rva:#x} is in no section")
+
+    if not export_rva:
+        return []
+    exports = offset(export_rva)
+    count, names = u32(exports + 24), offset(u32(exports + 32))
+    out = []
+    for i in range(count):
+        at = offset(u32(names + 4 * i))
+        out.append(data[at:data.index(b"\0", at)].decode("ascii", "replace"))
+    return out
+
+
 def check(platform, folder):
     """The release's checks on a native.sh output folder; returns a list of problems (empty: fine)."""
     problems = []
@@ -242,8 +274,16 @@ def check(platform, folder):
             if stamp != 0:
                 problems.append(f"{name}: COFF TimeDateStamp {stamp}, not 0 (FIX.802)")
             dump = run("objdump", "-p", path, check=False).stdout
-            syms = re.findall(r"^\s*\[\s*\d+\]\s+\+?base\[\s*\d+\]\s+[0-9a-fA-F]+\s+(\S+)", dump, re.M)
+            try:
+                syms = pe_exports(path)
+            except (ValueError, IndexError) as e:
+                problems.append(f"{name}: unreadable export table ({e})")
+                syms = []
             needs = re.findall(r"DLL Name:\s+(\S+)", dump)
+            listed = os.path.join(folder, "imports-" + name[:-4] + ".txt")  # native.sh's, from the MinGW objdump
+            if not needs and os.path.isfile(listed):
+                with open(listed) as f:
+                    needs = f.read().split()
         if entry not in syms:
             problems.append(f"{name}: does not export {entry}")
         refused = [n for n in needs if REFUSED_NEEDS.search(n)]
