@@ -865,6 +865,39 @@
    "state": "open"
   },
   {
+   "id": "face.wall",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the one face that closes, the door's word, face a)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces.py:face_walls",
+   "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, leaf.hinge; written by bake/way_records.py:set_walls, after the side stage)",
+   "readers": [
+    "src/shared/map/way_records.gd:sides",
+    "src/runtime/rooms/way_object.gd",
+    "bake/way_records.py:set_walls"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\\s*\"(wall|hinge|depth)\"\\s*\\]\\s*=",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [
+      "bake/way_records.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.907 slice 1: the rows' face walls, depths and hinge are written by way_records.set_walls() alone, from side_pieces.face_walls() (Fable, 2026-12-04); the edge step's guesses (src/shared/rooms/way_sides.gd face_of()/leaf_of()) go in slice 2 (Caves), with forbids (a) and (c)"
+    }
+   ],
+   "guards": [
+    "tests/test_leaf_seat.py",
+    "tests/test_way_sides_carried.py"
+   ],
+   "drawn_check": "bake/side_pieces.py stage(): face_walls() on the laid pieces counts the leaf ways whose seat stands no wall; extras() stops the bake over tests/leaf_seat_ratchet.json most.unseated (only falls), and a seat whose own record closes its side and laid nothing is T8; tests/test_leaf_seat.py Ratchet reads the stamped rows",
+   "ticket": "FIX.907 (slice 1 Cities: the owner, the seat, the writer; slice 2 Caves: way_sides.gd and WayObject readers)",
+   "state": "open"
+  },
+  {
    "id": "way.side_drawn",
    "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open",
    "stage": "6 game",
