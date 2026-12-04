@@ -129,7 +129,11 @@ def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_
 
 def decks_of(rooms):
     """Marks each room's `deck`: rooms drawn in one cell and storey whose floors stand DECK_APART or more apart (762 In a Tree-top over 619
-    Majestic Trees) are on decks of their own, 0 the lowest, each with its own sides; rooms nearer than a wall's height share one plan (FIX.411)."""
+    Majestic Trees) are on decks of their own, 0 the lowest, each with its own sides; rooms nearer than a wall's height share one plan (FIX.411).
+    A room drawn on another's rectangle (one_rect()) stands on a deck of its own a wall's height OF THAT ROOM'S SCALE over it (FIX.793 r6, the
+    coordinator's rule "two storeys keep their own walls": a miniature's storey, Grey Havens 101441 2.3 over 101440 at scale 0.5, Bree
+    120177 over 120174, Antti's cottage 113281 over 113225 at 0.25): each deck's walls stand on its own floor (side_frames.flat_ground()), never
+    the upper room's course on the lower floor under it."""
     at = defaultdict(list)
     for rid, r in rooms.items():
         r["deck"] = 0
@@ -138,15 +142,27 @@ def decks_of(rooms):
     for ids in at.values():
         if len(ids) < 2:
             continue
-        deck, base = 0, None
+        deck, base, on = 0, None, []
         for rid in sorted(ids, key=lambda i: (float(rooms[i]["floor"]), i)):
             f = float(rooms[rid]["floor"])
             if base is None:
                 base = f
-            elif f - base >= DECK_APART:
-                deck, base = deck + 1, f
+            elif f - base >= DECK_APART or any(f - float(rooms[q]["floor"]) >= wall_of(rooms[q]) and one_rect(rooms[q], rooms[rid]) for q in on):
+                deck, base, on = deck + 1, f, []
             rooms[rid]["deck"] = deck
+            on.append(rid)
     return rooms
+
+
+def wall_of(room):
+    """A room's wall height: DECK_APART at the room's drawn scale (a room drawn smaller than its cell lays its walls at its scale)."""
+    return DECK_APART * min(float(room.get("scale") or 1.0), 1.0) - 1e-6
+
+
+def one_rect(r, q):
+    """Whether rooms `r` and `q` are drawn on one rectangle (their drawn rectangles, `rect` else their cell, share an area)."""
+    p, s = (tuple(x.get("rect") or (x["x"], x["y"], x["x"] + 1, x["y"] + 1)) for x in (r, q))
+    return min(p[2], s[2]) - max(p[0], s[0]) > 1e-6 and min(p[3], s[3]) - max(p[1], s[1]) > 1e-6
 
 
 def level_of(rooms, e):

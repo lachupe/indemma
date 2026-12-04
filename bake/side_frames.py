@@ -104,6 +104,12 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         rows = (py >= y0) & (py <= y1)
         grid[np.ix_(rows, cols)] = rooms[rid]["floor"]
         closed[np.ix_(rows, cols)] = sw.PIT if rooms[rid].get("deathtrap") else sw.WATER if rooms[rid].get("terrain") in cb.WET_TERRAINS else 0
+    if deck > 0:        # FIX.793 r6: an upper deck's floor holds to its rectangle's line (one point past it): the support read there (the seat,
+        for rid in sorted(r for r in rooms if rooms[r].get("deck", 0) == deck):       # side_kits.seat()) is its own floor, never half-way down to the deck under it
+            x0, y0, x1, y1 = rooms[rid]["rect"]
+            cols = (px >= x0 - 1.0 / PER) & (px <= x1 + 1.0 / PER)
+            rows = (py >= y0 - 1.0 / PER) & (py <= y1 + 1.0 / PER)
+            grid[np.ix_(rows, cols)] = np.fmax(np.nan_to_num(grid[np.ix_(rows, cols)], nan=-np.inf), rooms[rid]["floor"])
     for _ in range(SPREAD):
         if not np.isnan(grid).any():
             break

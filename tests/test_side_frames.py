@@ -475,6 +475,37 @@ class KitWalls(unittest.TestCase):
                 # each wall stands from its room's floor (or below it, stretched over a drop) to a wall's height over it
                 self.assertTrue(all(p.z <= floor + 0.5 and p.z + p.h >= floor + 3.5 for p in walls), (key, sorted({(round(p.z, 2), round(p.h, 2)) for p in walls})))
 
+    def test_a_small_room_a_storey_of_its_scale_over_another_keeps_its_walls_on_its_own_floor(self):
+        # FIX.793 r6 (the coordinator's rule "two storeys keep their own walls"): Grey Havens 101441 at 2.3 over 101440, both drawn at half
+        # their cell, were one deck (2.3 under DECK_APART) and the upper room's walls stood on the lower floor (its west wall over 101440's
+        # door). A room on another's rectangle a wall's height of ITS scale over it is a deck of its own, its walls on its own floor.
+        table, facts = house_frame(scale={"h0r2": 0.5})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["top"] = list(rooms["h0r2"][:5]) + [2.3] + list(rooms["h0r2"][6:])
+        facts["top"] = fact("INDOORS")
+        table["edges"] += [dict(closed("top", side), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", outside_kit="dwarven")
+                           for side in ("north", "east", "south")]
+        decks = cb.decks_of(sf.storey_rooms(cb.make_world(facts), rooms, list(rooms)))
+        self.assertEqual((decks["h0r2"]["deck"], decks["top"]["deck"]), (0, 1))
+        framed = sf.lay_frames(cb.make_world(facts), table)
+        self.assertEqual(sf.failures(framed), [])
+        pieces = kit_pieces(framed)
+        for side in ("north", "east", "south"):
+            walls = [p for p in pieces.get("top:%s|" % side, ()) if p.role == "kit_wall"]
+            self.assertTrue(walls, side)
+            # on its own floor along its length, never drawn down over the room under it (its west wall stood over 101440's door); only an
+            # outer wall's end piece, whose foot reaches past the corner over the lower room beside it, is drawn part way down (the seat)
+            zs = sorted(p.z for p in walls)
+            self.assertTrue(zs[len(zs) // 2] >= 2.3 - 0.05 and zs[0] > 1.15, (side, sorted({(round(p.z, 2), round(p.h, 2)) for p in walls})))
+
+    def test_rooms_side_by_side_or_a_half_storey_apart_at_full_scale_share_a_deck(self):
+        # the deck rule's other half: rooms of one cell not on one rectangle, or nearer than a wall of their scale, keep one plan (FIX.411)
+        rooms = {"low": {"x": 0, "y": 0, "z": 0, "floor": 0.0, "rect": (0.0, 0.0, 0.5, 1.0), "scale": 0.5},
+                 "side": {"x": 0, "y": 0, "z": 0, "floor": 2.3, "rect": (0.5, 0.0, 1.0, 1.0), "scale": 0.5},
+                 "full": {"x": 1, "y": 0, "z": 0, "floor": 0.0}, "half_up": {"x": 1, "y": 0, "z": 0, "floor": 2.3}}
+        cb.decks_of(rooms)
+        self.assertEqual({r["deck"] for r in rooms.values()}, {0})
+
     def test_a_way_through_open_ground_in_a_kit_wall_is_laid_as_any_doorway(self):
         # S4b B11: a way EdgeWays calls through (R2: a road, water) still crosses the kit's wall: its arch and entrance, as on the land
         table, facts = house_frame()

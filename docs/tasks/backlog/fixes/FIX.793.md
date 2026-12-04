@@ -258,11 +258,31 @@ Slice S3-rest (worker, 2026-12-04, fix/stretch-table-793): T3 measured by rule, 
   at 2.0) lay both courses on the lower floor: Grey Havens 101441 over 101440, Bree 120174/120177, Antti's cottage 113280/113281, 118069 over
   118054 (the world's storey 1 pass). drawn_together() keeps them apart by the coordinator's rule; whether the upper course stands at its
   floor or one owner lays the line is a design call (a precise "stacked" rule made 101441's west wall stand over 101440's door: reverted).
+- Measured: T0-T10 0, frames failures 0, holds unproven 4 before and after. NEEDS BAKE for the census on shipped data.
 
 Slice r6 (worker, 2026-12-04, wide6/cities): one call, one floor rule, no default pack.
 - Twin holds called once: side_pieces.run() and side_frames.lay_storey() call side_stretches.twin_holds() once each (held and ceded passed in);
   side_small.twins_held() and side_stretches.held_twins() deleted; fact side.stretch_owner forbids both names.
-- Measured: T0-T10 0, frames failures 0, holds unproven 4 before and after. NEEDS BAKE for the census on shipped data.
+- One floor (the Coordinator's decision under the standing rule "two storeys keep their own walls", recorded in Decisions): a course's floor is
+  its deck's (coarse_bodies.decks_of() -> side_frames.flat_ground(): in one deck the lower floor wins under an overlap, so the upper room's
+  walls were laid and seated on the lower floor). decks_of() now puts a room drawn on another's rectangle a wall's height OF THE LOWER ROOM'S
+  SCALE over it (DECK_APART x scale) on a deck of its own; flat_ground() holds an upper deck's floor to one ground point past its rectangle,
+  so the seat (side_kits.seat()) reads its own floor on its line, not the deck under it half-way. Grey Havens 101441 (2.3 over 101440,
+  scale 0.5): its walls' foot at 1.72 (was 0; the seat still reaches part way down past its line), never its west wall from 0 over
+  101440's door; Bree 120176/120177 at 3.6-4.3 (were 1.6-2.0), Antti's 113280/113281 (0.25), camp 117951, Angmar 102847 at 4.25 (was 2.2), and on
+  the land the stacked miniatures 7807-7812, 117592, 113256 lay their own walls (held twin 23 -> 12). Moria's full-scale rooms 2.3 apart
+  stay one deck (a half storey, under a wall).
+  Census (w6d world copy, side stage, before = this branch at 61b40098a): one_floor 56 -> 14, double 0 -> 0; T0-T10 0, frames failures 0,
+  holds unproven 4 -> 4, leaf ways unseated 0 -> 0. Left: 118069 (world storey 1, drawn at 6.93) over 118054 (storey 0 at 6.88), 9
+  positions: one floor in the data, no storey between them; Angmar 102847 east (5) over 102807|102808's line. Tests: test_side_frames
+  KitWalls (a half-scale room 2.3 up; rooms side by side or a half storey apart at full scale share a deck).
+
+## Decisions
+
+- 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey
+  apart but in one deck, the upper room's course stands at its own floor, not the lower one (Grey Havens 101441 over 101440, Bree
+  120174/120177, 113280/113281, 118069/118054). Fable's warning kept: 101441's west wall never stands at the lower floor over 101440's door.
+  Made in coarse_bodies.decks_of() (a wall's height at the room's scale; slice r6).
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
