@@ -289,6 +289,10 @@ Slice r6 (worker, 2026-12-04, wide6/cities): one call, one floor rule, no defaul
   pieces' spans, the city's ring and recipe spans, the land's closing spans), ranked first, and the header's held reasons written from
   plan()'s owner of each key; then prepare()'s `seated`/`city`/`interface` skips, run()'s inline `land` set and side_frames' drop_keys()
   /`beside` additions go.
+  Measured for it (w6d, after r6): of the header's held keys, 15 `miniature` and 10 `model` keys share their line with a key this pass lays
+  (105495 south with 105510/105511 north, 105885 east/south, 112956 east with 113193 west; 6563 north/east/south with 6561/6562,
+  101674|101675 with 101676 north): where the drawer outside the pass draws the line too, a double the census (one frame at a time) cannot
+  see. Under the owner rule the miniature or instance owns those stretches: these are the first lines the plan() view changes.
 
 ## Decisions
 
