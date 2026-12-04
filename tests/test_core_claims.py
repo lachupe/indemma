@@ -52,5 +52,61 @@ class Takes(unittest.TestCase):
         self.assertFalse(got[2, 3])
 
 
+class OverlappingCores(unittest.TestCase):
+    """FIX.878: two rooms whose core boxes cover the same points. A room drawn inside another's rectangle (a house in its front room's
+    cell) takes them all, and its plate (planes_faces round 4b: kept_box() over own_points()) keeps its whole core; rooms on one
+    rectangle (a building's storeys) stand on one land and never peel each other's plate."""
+    shape, origin = (6, 6), (100, 200)
+    field_box, house_box = (200, 206, 100, 106), (201, 205, 102, 105)      # the field's 6 x 6 core, the house's 4 x 3 inside it
+    rects = {"field": (10.0, 20.0, 1.0, 1.0), "house": (10.28, 20.25, 0.44, 0.44), "beside": (11.0, 20.0, 1.0, 1.0)}
+
+    def raster(self):
+        # the nearest middle: the field (plate 1) holds the house's west and east columns, the house (plate 2) the middle two
+        owner = np.full(self.shape, 1, np.int32)
+        owner[2:5, 2:4] = 2
+        return owner
+
+    def stand(self, owner, room, k, ks_of):
+        box = self.house_box if room == "house" else self.field_box
+        mine = cc.box_mask(self.shape, self.origin, box)
+        counts = cc.claims(self.shape, self.origin, [self.field_box, self.house_box])
+        got = cc.takes(mine, mine, owner, k, counts, give=[ks_of[o] for o in cc.yields_to(room, self.rects)])
+        owner[got] = k
+
+    def plate(self, owner, box, room, k_of, rects=None):
+        c0, c1, c2, c3 = box
+        j0, i0 = self.origin
+        sub = cc.own_points(owner[c2 - j0:c3 - j0, c0 - i0:c1 - i0], room, k_of, rects or self.rects)
+        a0, a1, b0, b1 = cc.kept_box(sub)
+        return (b1 - b0, a1 - a0)
+
+    def test_the_relations(self):
+        self.assertEqual(cc.yields_to("house", self.rects), ["field"])
+        self.assertEqual(cc.yields_to("field", self.rects), [])
+        self.assertEqual(cc.yields_to("beside", self.rects), [])
+        self.assertEqual(cc.same_land("house", dict(self.rects, upstairs=self.rects["house"])), ["upstairs"])
+
+    def test_a_house_inside_a_field_keeps_its_whole_core_in_either_order(self):
+        ks_of = {"field": 1, "house": 2}
+        for order in (("field", "house"), ("house", "field")):
+            owner = self.raster()
+            for room in order:
+                self.stand(owner, room, ks_of[room], ks_of)
+            self.assertEqual(self.plate(owner, self.house_box, "house", ks_of), (4, 3), order)
+            # the field gives the house's points up: its plate stands beside the house, never in it
+            w, h = self.plate(owner, self.field_box, "field", ks_of)
+            self.assertLessEqual(w * h, 6 * 6 - 4 * 3, order)
+
+    def test_storeys_on_one_rectangle_keep_one_plate_box(self):
+        owner = np.full(self.shape, -1, np.int32)
+        owner[:, :3], owner[:, 3:] = 3, 4                  # the raster split one plot between its two storeys
+        plot = (10.0, 20.0, 1.0, 1.0)
+        rects, k_of = {"ground": plot, "loft": plot, "field": (9.0, 20.0, 1.0, 1.0)}, {"ground": 3, "loft": 4, "field": 1}
+        self.assertEqual(self.plate(owner, self.field_box, "ground", k_of, rects), (6, 6))
+        self.assertEqual(self.plate(owner, self.field_box, "loft", k_of, rects), (6, 6))
+        owner[0, :] = 1                                     # a neighbour's points still peel them
+        self.assertEqual(self.plate(owner, self.field_box, "ground", k_of, rects), (6, 5))
+
+
 if __name__ == "__main__":
     unittest.main()
