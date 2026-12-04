@@ -148,7 +148,7 @@ func log_checks() -> void:
 	check(shown[2] == "A rat scurries in.", "an ordinary line as before")
 	check(said.size() == 2 and int(said[0]["level"]) == 2 and str(said[0]["line"]) == "Gandalf tells you 'hi'",
 		"highlighted says the line and its level: %s" % [said])
-	check(console._lines.is_empty(), "Main is not touched")
+	check(console.all_lines().is_empty(), "Main is not touched")
 	# FIX.700: a highlighted message of two lines shows as a glow, never as raw [hlpulse ...] tags, in every label it
 	# reaches: the Comms tab's, the Log's, and the split's live part while the Log is read back.
 	var style: Dictionary = feed.entries()[0]["highlight"]
