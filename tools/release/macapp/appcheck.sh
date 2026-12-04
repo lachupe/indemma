@@ -3,12 +3,12 @@
 # libraries load at the engine's start (a missing or refused dylib is an error line), the map and the baked world come
 # from the app's own pack. --arch=x86_64 runs the app's Intel half under Rosetta 2.
 #
-#   tools/release/macos/appcheck.sh [--arch=arm64|x86_64] [--seconds=N] <Indemma.app>
+#   tools/release/macapp/appcheck.sh [--arch=arm64|x86_64] [--seconds=N] <Indemma.app>
 #
 # Passes on the game's "Loaded N map rooms" line with no GDExtension error before it; the app is then stopped. Nothing is
 # drawn (headless): Metal and MoltenVK are untested here.
 set -euo pipefail
-usage="usage: tools/release/macos/appcheck.sh [--arch=arm64|x86_64] [--seconds=N] <Indemma.app>"
+usage="usage: tools/release/macapp/appcheck.sh [--arch=arm64|x86_64] [--seconds=N] <Indemma.app>"
 arch="" seconds=600 app=""
 for argument in "$@"; do
   case "$argument" in

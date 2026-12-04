@@ -1,4 +1,4 @@
-"""FEAT.426: the macOS test app's data (tools/release/macos/app_data.py): packed from a store's git objects at the
+"""FEAT.426: the macOS test app's data (tools/release/macapp/app_data.py): packed from a store's git objects at the
 versions data/store.json records, the same bytes each time, unpacked only into the folders it names.
 
     python3 -m unittest tests.test_release_app_data
@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools", "release", "macos"))
+sys.path.insert(0, os.path.join(ROOT, "tools", "release", "macapp"))
 import app_data  # noqa: E402
 
 

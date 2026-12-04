@@ -46,7 +46,7 @@ REGISTRY = "ghcr.io/lachupe/indemma-builder"
 QT = "qt6.12.0"
 KEEP = 20  # stored builds kept per platform
 QT_KEEP = 3  # stored macOS builders kept (each about a hundred MB)
-APPDATA_KEEP = 2  # stored macOS test-app data sets kept (tools/release/macos/app_data.py, a few hundred MB each)
+APPDATA_KEEP = 2  # stored macOS test-app data sets kept (tools/release/macapp/app_data.py, a few hundred MB each)
 # macOS (FEAT.426): the Xcode the builder and the libraries are made with (GitHub's macos-15 runner holds it; a Mac that
 # builds selects it with xcode-select); a new pin is a new builder key, so Qt is built again.
 XCODE = "16.4"

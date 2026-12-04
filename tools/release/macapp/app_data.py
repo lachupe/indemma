@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The data of the macOS test app (FEAT.426): the part of the private store a CI runner can be given.
+"""The data of the macOS test app (FEAT.426): the part of the private store a CI runner can be given. (Beside, not in,
+tools/release/macos: that folder is part of the native libraries' key, native_store.py SOURCES.)
 
 The store (indemma-store) is a private repository; a workflow's GITHUB_TOKEN reads only its own repository, so CI cannot
 pull it. The test machine packs a small, freely redistributable part of it and keeps it on the `ci-native` draft (never a
@@ -121,7 +122,7 @@ def fetch(checkout, repo):
     name = asset_name(key)
     assets = ns.stored(repo, name)
     if assets is None:
-        print(f"app_data: no {name}: run `python3 tools/release/macos/app_data.py store` on the test machine",
+        print(f"app_data: no {name}: run `python3 tools/release/macapp/app_data.py store` on the test machine",
               file=sys.stderr)
         return 1
     scratch = ns.scratch_dir()
