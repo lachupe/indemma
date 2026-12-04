@@ -32,6 +32,12 @@ Captures on the landed build, one view each, close (FEAT.499 #cam way with a sho
 
 Caves, 2026-12-04. The laptop's read, not a verifier's. Judged by eye from the sheet only; no room numbers for pair-down, land-hole-up and the shell views beyond trial6's looks.txt.
 
+### The user's decisions, 2026-12-04 (relayed by the coordinator)
+- A (stairs over a black pit): "Cut real holes (Recommended)": the land cuts holes at the near rooms' way openings as
+  CaveShellDraw.cut_holes() does, and WayBuilder.throat()'s painting is deleted; its own slice with a package bake, after FIX.905
+  (ADR 0247).
+- B, the tree deck's way down: "Yes, ladder or rope (Recommended)": ADR 0228 amended, a ladder or a rope beside the deck.
+
 ## Handoff / resume
 
 Updated: 2026-12-04 (Europe)
