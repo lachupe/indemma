@@ -52,3 +52,10 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: 104369 River Lhun, the water west of the island (tree clump on water) and the pond to the east.
 
 Pictures:
+
+## For the judge (UI Fixes, 2026-12-04, lane 6; the coordinator: "send it to the judge with the laptop's four pictures, no code")
+
+Development pictures of main from the laptop, 2026-12-04 01:01-01:17 (storage/wide-1203/lane6/laptop/): trees337-a.png, trees337-b.png,
+trees337-c.png (104369 from above, near), wide-104369.png (wide). In none of them does a tree stand on water: the river and the pond east
+are clear, the trees and bushes stand on the land. No code changed; the water class the band and the dial filler already refuse
+(ForestBand.WATER_CLASS, FillerRanks.extras()) seems to have taken effect with the water work since 12-01. Judge on the pictures.
