@@ -76,7 +76,8 @@
 #
 # Exit codes: 75 worktree not ready (tools/worktree_setup.sh --check; the setup ran once); 0 landed (or dry run done); 1 tests
 # failed; 2 lock not taken (or refused beside a live package, R2); 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
-# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record or CHANGELOG.md edited by the branch; 6 under the disk
+# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record, CHANGELOG.md edited by the branch or a fresh data/world
+# no release verify stamped (store_check.py world-pending 4); 1 also when tools/facts.py check refuses the merge result; 6 under the disk
 # floor (DISK_FLOOR_GB: no landing worktree, no bake); 7 landed and pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
 # finish; FIX.740). Each landing appends a line to
 # .git/landing.log, which also says how far the verifier is behind main. LAND_REMOTE (default origin) lets the script be
@@ -500,6 +501,10 @@ rebuild_todo() {
     git add TODO.md docs/tasks/pipeline.md && git commit -q -m "TODO.md rebuilt after the merge" && note "TODO.md rebuilt after the merge"
   fi
   python3 tools/task_index.py check --landing >&2 || { note "task_index.py check refused the records above; nothing pushed" >&2; return 1; }
+  # The fact registry on the merge result (FIX.900): two branches can each pass its unchecked-row ceiling and fail it together.
+  if [[ -f docs/contracts/facts.json && -f tools/facts.py ]]; then
+    python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
+  fi
 }
 
 # The tests the merge's changes against main need (tools/pick_tests.py), or the whole fast tier (--all-fast), then
@@ -572,6 +577,16 @@ for round in 1 2 3; do
     # 4: the probe FAILED, a Godot step of the bake fails with this code: the bake would stop at the same step, so the landing stops here
     if (( fresh == 4 )); then note "${stale%%$'\n'*}; nothing baked, nothing pushed" >&2; exit 1; fi
     (( fresh == 3 )) && fresh=1   # unknown (no kept release, a package runs, or --bake-from): a bake answers it
+    # A fresh world must also be one a release verify stamped (FIX.686, FIX.900): world-pending 4 is one unpublished world no
+    # passed verify stamped, which never lands as fresh. The lander holds the invariant whoever calls it.
+    if (( fresh == 0 )) && [[ -f tools/store_check.py ]]; then
+      pending_line="$(python3 tools/store_check.py world-pending 2>&1)"
+      if (( $? == 4 )); then
+        note "REFUSED: data/world is fresh against the merge result but ${pending_line%%$'\n'*}" >&2
+        note "a world no release verify stamped never lands as fresh: verify it (bake/release.sh --run --no-found --no-push --from=10) or resume its package; nothing pushed" >&2
+        exit 5
+      fi
+    fi
     if (( fresh == 0 )); then
       note "no bake needed: data/world is fresh against the merge result${bake_from:+ ($bake_from not used)}"
     elif (( ! bake )); then

@@ -43,9 +43,17 @@ Proposed priority P2; S bundle.
 
 ## Handoff / resume
 
-Updated: 2026-12-04 (text only, from storage/coordinator/FABLE-LEFTOVERS.md)
-Commit: none (record only)
-Implemented: nothing
-Validation: none
-Next action: check each item against main, then one small tools branch.
-Blockers / unverified: which items the lane sessions already did.
+Updated: 2026-12-04 (worker, branch fix/900-landing-tools-2)
+Commit: the branch's FIX.900 commit
+Implemented: none of 1-5 was on origin/main or any origin branch before this (git grep). 1: land.sh refuses a fresh data/world
+whose `store_check.py world-pending` is 4 (exit 5, nothing pushed). 2: `tools/facts.py check` after every merge in land.sh
+(rebuild_todo, both merge points; exit 1) and after the branch merges in land_package.sh (fail before found/preflight/bake).
+3: publish_pending.sh's verify runs with --no-keep and names `release.sh exit N` when N is not 1. 4: landing.md Exit line has 6
+and 7 (and the two new refusals); skill indemma-run-batch says a land job ending 7 is landed.
+Not done: 5 (the gate's queue place during the compile check): quick_gate.sh has no gate queue yet; FIX.899 builds the gate-token
+FIFO and its acceptance already holds this point, so it stays there (one writer). 6 (a test of land_package's exit 7; FIX.740 for
+a detached shared checkout): not in this round's list, left open.
+Validation: tests.test_landing (44, new tests red on main's land.sh), tests.test_publish_pending (9), test_agent_skills,
+test_facts_merge, test_package_culprit; bash -n; facts.py check. Lands alone (R3).
+Next action: land alone. On arch, from a worktree of this branch: `tools/land.sh --session="FIX.900 check" --gate --dry-run` (the world-pending check on a real data/world and its cost; the facts check after the merge).
+Blockers / unverified: land_package.sh's facts check has no end-to-end test (the package script is not run by tests); land.sh's is.
