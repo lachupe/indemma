@@ -123,7 +123,7 @@ class HandMoveTest(unittest.TestCase):
 
     def test_a_side_of_the_room_dropped_goes_through_its_writer(self):
         path = write(self.root, ("data", "overlays", "sides_hand.json"), {"_comment": [], "lines": {
-            "cliffs": {"kind": "cliff", "sides": ["8469 north", "8470 west"], "origin": "hand", "evidence": "the user"}}},
+            "cliffs": {"kind": "cliff", "sides": ["8469 north", "8470 west"], "origin": "hand", "evidence": "the user", "way": "up"}}},
             indent=1)
         self.assertIn("side:8469.N", self.ids())
         code, _ = self.run_move(carry="all", drop="side:8469.N")

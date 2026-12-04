@@ -138,6 +138,12 @@ const ENTRANCE_TALL: String = "entrance_tall"
 ## The icon's meta that names the way-in piece it draws (build_entrance()): a way-in model, which the game lays no foot of rock under.
 const ENTRANCE_META: StringName = &"entrance"
 
+## The model file the place's line names (its `model`: a hand's or the census's, never EntranceModels.BUILT), "" for none: the one test
+## of whether a rule may draw the place otherwise (CaveMouth.front_shown(), BuildingFront.course_shown()); it may not (FIX.851).
+static func named_model(record: Dictionary) -> String:
+	var path: String = str(record.get("model", ""))
+	return "" if path.is_empty() or path == EntranceModels.BUILT else path
+
 func build(record: Dictionary, look: Dictionary) -> void:
 	model_look = look
 	earthen = false

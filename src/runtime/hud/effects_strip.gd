@@ -577,6 +577,20 @@ func shown_word(trouble: Dictionary) -> String:
 		return ""
 	return str(trouble["word"])
 
+## An effect's icon as the column draws it (its picture, else its word's letters in a disc), in a cell of its own that
+## takes no pointer: for a view that names the effect elsewhere (StatPeek's lines of MUME's `stat`, FEAT.479).
+func icon_cell(effect: String) -> Button:
+	var button := Button.new()
+	HudStyle.status_cell(button, "")
+	button.name = "Icon"
+	button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.keep_keys_away(button)
+	button.custom_minimum_size.x = Mark.ICON + HudStyle.STATUS_PAD * 2.0
+	var mark := Mark.new()
+	button.add_child(mark)
+	dress(mark, CharAffects.normalise(effect), "", false, false, false, false, 0)
+	return button
+
 ## Sets a cell's picture: the effect's own, or a drawn mark of its word's letters.
 func dress(mark: Mark, effect: String, word: String, dim: bool, struck: bool, wait: bool, ringed: bool, count: int) -> void:
 	var picture: Texture2D = icons.texture(effect, "effect") if icons != null else null

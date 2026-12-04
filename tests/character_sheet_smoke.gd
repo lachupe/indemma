@@ -264,7 +264,8 @@ func run() -> void:
 		sent_before = link.packages.size()
 		window.button_for(command).pressed.emit()
 		check(quiet_asked(sent_before) == [command] and link.sent.slice(sent_before).is_empty(), "a button sends `%s`: %s" % [command, str(quiet_asked(sent_before))])
-		var last: String = str(app.console._lines[app.console._lines.size() - 1]) if not app.console._lines.is_empty() else ""
+		var shown_lines: PackedStringArray = app.console.all_lines()
+		var last: String = shown_lines[shown_lines.size() - 1] if not shown_lines.is_empty() else ""
 		check(not last.contains("> " + command), "and is not echoed")
 	check(feature.sent.slice(1) == asked, "the feature counts them: %s" % str(feature.sent))
 	check(window.status.visible and window.status.text.contains("info MMAB reference"), "the window says what was asked")

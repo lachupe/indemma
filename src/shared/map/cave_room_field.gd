@@ -85,19 +85,23 @@ static func in_rock(room: Node, point: Vector3, radius: float) -> bool:
 	var field: CaveRoomField = of(room)
 	return field != null and field.depth_at(point.x, point.z) < radius
 
-## `slot` at the real wall of a room with a field: from `start` along `way` to the last point WALL_KEEP off the rock, facing out of it.
-static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary) -> Dictionary:
+## `slot` at the real wall of a room with a field: from `start` along `way` to the last point `keep` (WALL_KEEP) off the rock, facing out of it.
+## {} where the line finds no hollow at all (a narrow or bent tunnel the line misses): the slot's own place, the cell's wall, lies in
+## the rock there, and a lamp set along the walls hung 2 to 4 units inside it (FIX.667, Excavated Tunnel 113517). A room with no field:
+## `slot` as it is. The one seat of a wall slot in a shell room (PropSlots.wall_slot()).
+static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, keep: float = WALL_KEEP) -> Dictionary:
 	var field: CaveRoomField = of(room)
 	if field == null:
 		return slot
-	var seat: Vector3 = field.against_wall(start, way, WALL_KEEP)
-	if seat != Vector3.INF:
-		slot["position"] = seat
-		# What hangs on the wall (a lamp, shackles: MapProps.place()) takes this back: its back goes on the rock, not the seat's depth off it.
-		slot["off_wall"] = field.depth_at(seat.x, seat.z)
-		var out: Vector3 = field.into(seat.x, seat.z)
-		if out != Vector3.ZERO:
-			slot["yaw"] = atan2(out.x, out.z)
+	var seat: Vector3 = field.against_wall(start, way, keep)
+	if seat == Vector3.INF:
+		return {}
+	slot["position"] = seat
+	# What hangs on the wall (a lamp, shackles: MapProps.place()) takes this back: its back goes on the rock, not the seat's depth off it.
+	slot["off_wall"] = field.depth_at(seat.x, seat.z)
+	var out: Vector3 = field.into(seat.x, seat.z)
+	if out != Vector3.ZERO:
+		slot["yaw"] = atan2(out.x, out.z)
 	return slot
 
 ## The floor of a room with a field as a ground to settle on (a point -> its height), an empty Callable for none.

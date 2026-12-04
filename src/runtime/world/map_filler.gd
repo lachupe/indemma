@@ -415,7 +415,10 @@ func pieces_of(chunk: Vector2i, wanted: Dictionary) -> Array:
 			# The kit's tree of its look while the kit-trees trial is on, the same one for the same cell and piece.
 			var kind: String = NatureKit.trial_swap(_looks, str(piece[0]), cell.x * 7919 + cell.y * 104729 + n)
 			var at: Vector3 = piece[1]
-			var local := Vector3((at.x - corner.x) * Grid.SIZE, int(entry[2]) * Grid.LEVEL_HEIGHT + at.y, -(at.z - corner.z) * Grid.SIZE)
+			# On the drawn land as it is (`land`: the world's ground, whatever storey the seed's room is on): its storey (entry[2]) says only
+			# which cells are free (ForestBand.settle()). FIX.582: it lifted the band round the tree-top rooms east of the Old Forest
+			# (118067-118070, 118101 on storeys 1 and 2) a storey or two into the sky, a block of crowns with no trunks.
+			var local := Vector3((at.x - corner.x) * Grid.SIZE, at.y, -(at.z - corner.z) * Grid.SIZE)
 			var rise: float = rise_of(kind, float(piece[2]))
 			var spread: float = rise / (TerrainDressing.DEEP_STRETCH if canopy and not is_dead(kind) else 1.0)
 			var basis := Basis(Vector3.UP, float(piece[3])).scaled(Vector3(spread, rise, spread))

@@ -1,11 +1,14 @@
 ---
 id: "FIX.645"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "379d3c013d64 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.645 — Cave entered up out of a river: cut its mouth seat into the bank's cliff face (12721)
@@ -33,11 +36,15 @@ Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-03 (Europe)
+Commit: fix/cave-mouths-wide
+Implemented: the land stage seats the ways up out of a river (bake/mouth_land.py up_bank_mouths(), seated_mouths(): the edges' mouths and
+these, one list for apply() and --verify): lay_bank() at mouth_floor() (the door's floor plus the bank row's sill), only where bank_face()
+finds the bank standing INSET_HEIGHT over that floor behind the pocket; all or nothing (no face, or a pocket that does not hold: nothing
+laid, the rock at the water as before, never in `unlaid`). mouth_choice: a seated bank way draws `pocket`. Game: CaveMouth.mouth_of() is
+"bank" for a seated bank way, ModelFooting.mouth_floor() stands the inset at the sill. Fact row wayin.seat.
+Validation: dry run of lay_all on the stored world (storage/caves/wide-lane4/probe/dry645.py): 12721:east seated [-1.5, 0], face_top 4.6,
+verify's mouth_faults (1, []), rims whole, the water untouched; 4745 and 116348 lay nothing (no face, no plate): their rock unchanged.
+tests/test_mouth_land.py UpBank, tests/test_wayin_drawn.py.
+Next action: after the landing bake, capture 12721 and 4745 play and eyes.
+Blockers / unverified: NEEDS BAKE; no footholds drawn from the water up to the inset's sill (the rock's BankMouth footholds are not drawn for the inset).

@@ -152,6 +152,29 @@ class Cut(unittest.TestCase):
                     self.assertLessEqual(float(v[near(v), 1].max()), cap_top + 0.1, name)
         self.assertGreater(float(parts["walls_high"][0][near(parts["walls_high"][0]), 1].max()), cap_top - 3.0)
 
+    def test_the_map_camera_draws_no_way_ups_lining(self):
+        """facts.json shell.batches (drawn check): packed as the game reads it (packing.one_block()), every triangle of a way up that stands
+        over the cap round it is in a batch the map camera does not draw (packing.INSIDE_ONLY); a way down's lining is in a batch it draws."""
+        from bake.cave_shell import packing
+        for direction in ("up", "down"):
+            p = cave(direction, "ladder")
+            parts = step.storey_parts(StoreyField(p, 0), p, 0)
+            cx, cy = p.rooms["1"].centre
+            e, n = p.way_spots[("1", direction)]["at"]
+            cv = parts["cap"][0]
+            cap_top = float(cv[np.hypot(cv[:, 0] - (cx + e), cv[:, 2] + (cy + n)) < 8.0, 1].max())
+            drawn = 0
+            for batch, (v, _n, tri) in packing.one_block(parts).items():
+                middle = v[tri].mean(axis=1)
+                near = np.hypot(middle[:, 0] - (cx + e), middle[:, 2] + (cy + n)) < 3.0
+                over = near & (middle[:, 1] > cap_top + 0.1)
+                if batch not in packing.INSIDE_ONLY:
+                    self.assertFalse(over.any(), "%s: batch %d draws %d triangles over the cap" % (direction, batch, int(over.sum())))
+                    drawn += int(near.sum())
+            self.assertGreater(drawn, 0, direction + ": the map camera still draws the rock round the way")
+        self.assertEqual(packing.BATCHES[packing.LINING_PARTS["down"]] in packing.INSIDE_ONLY, False)
+        self.assertIn(packing.BATCHES[packing.LINING_PARTS["up"]], packing.INSIDE_ONLY)
+
     def test_an_opening_is_round_and_lined_so_no_void_shows(self):
         """FIX.779/780: an opening's corners are rounded and its edge wanders; a lining of rock faces in round it and a lid at its far end
         faces back toward the room, for a way down and a way up."""

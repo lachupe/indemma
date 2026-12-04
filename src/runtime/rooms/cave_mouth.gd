@@ -32,11 +32,15 @@ const HOLD: float = 3.0
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 
 ## The baked `mouth` of the way into the cave `record` (the edge's portal, FEAT.224): "" where the bake set none or the edge is unbaked;
-## a raising mouth the land stage laid as a small hill is a hump (laid_value()).
+## a raising mouth the land stage laid as a small hill is a hump (laid_value()); a way up out of a river at its bank side (BankMouth.way_of():
+## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/mouth_land.py
+## up_bank_mouths(), FIX.645), else none (the rock at the water, BankMouth.build()).
 static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> String:
 	if catalogue == null:
 		return ""
 	way = EntranceModels.way_of(catalogue, record, way)
+	if way.has(BankMouth.SILL):
+		return BANK if not is_nan(seat_of(catalogue, record, way).x) else ""
 	var outside: String = str(way.get("room", ""))
 	if not catalogue.rooms.has(outside):
 		return ""
@@ -60,7 +64,8 @@ const SET_IN_PIECES: Array[String] = ["cut", "inset"]
 ## the Dwarven Halls' hold model stood as a slab over the gate at Marble Staircase 86 W).
 static func front_shown(map: MapCatalogue, visuals: MapOverlay, record: Dictionary) -> Dictionary:
 	var front: Dictionary = map.layout.front_way(StringName(str(record.get("id", ""))))
-	if front.is_empty() or str(record.get("icon", "")) == "cave":
+	# a model the place's line names stands as itself, set in or not (never dropped: FIX.851, the Blue Mountains hold at 86 W)
+	if front.is_empty() or str(record.get("icon", "")) == "cave" or not PortalIcon.named_model(record).is_empty():
 		return record
 	var piece: String = str(EdgeWays.portal_on(map, visuals, str(front.get("room", "")), str(front.get("dir", "")), null, str(record.get("id", ""))).get("piece", ""))
 	if not piece in SET_IN_PIECES:
@@ -407,7 +412,18 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 			build_hole(icon, across, deep, look, aside, bool(portal.get("ramp", false)))
 			icon.earthen = true
 		_:
-			icon.build_inset(look, str(icon.get_meta(MOUTH)) != "hump", crawl_of(catalogue, record, way), frame_of(catalogue, record, way))
+			icon.build_inset(look, str(icon.get_meta(MOUTH)) != "hump", crawl_of(catalogue, record, way), hand_frame(icon, frame_of(catalogue, record, way)))
+	if not str(icon.get_meta(HAND_MOUTH, "")).is_empty() and not icon.has_meta("model"):
+		push_warning("CaveMouth: the mouth model %s a hand gave space %s is not drawn in its look %s" % [icon.get_meta(HAND_MOUTH), icon.space, mouth["look"]])
+
+## The frame a mouth is drawn with: the mouth model a hand gave the place (HAND_MOUTH, as knob_frame() sizes it) over the bake's
+## `baked` frame, which stands only where no hand named one (FIX.851: a hand's model is never dropped, the user, 2026-12-02).
+static func hand_frame(icon: PortalIcon, baked: Dictionary) -> Dictionary:
+	var hand: String = str(icon.get_meta(HAND_MOUTH, ""))
+	if hand.is_empty():
+		return baked
+	var own: Dictionary = knob_frame(hash(icon.look_seed()), true, hand)
+	return own if not own.is_empty() else baked
 
 ## The middle of a mouth drawn on a footprint `across` by `deep`, `aside` along the front, in the icon's frame (the funnel's).
 static func centre_of(across: float, deep: float, aside: float) -> Vector3:

@@ -184,3 +184,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit cb454836d; main commit 50132d0a4: FIX.618: stage note for fixe
 - the branch field was: fix/ground-mechanics
+
+## Under FIX.365 (2026-12-03)
+
+Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.

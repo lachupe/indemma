@@ -28,8 +28,6 @@ class WalkedShores(unittest.TestCase):
     """Mirrormere: 16465 (391,-154) and 16466 (391,-153) at 56.44, the Rocky Path 16291 and 16290 west of them at 65.7 and 69.2 (hills)."""
 
     def setUp(self):
-        if os.environ.get("PYTHONHASHSEED") != "0":
-            self.skipTest("room_planes (planes_faces) needs PYTHONHASHSEED=0")
         import room_planes
         self.rp = room_planes
 
@@ -56,8 +54,6 @@ class RiversStep(unittest.TestCase):
     110781 south of them at 29.67 and 30.30, 110833 at 31.3: the river steps down to lie between its banks (the user's choice)."""
 
     def setUp(self):
-        if os.environ.get("PYTHONHASHSEED") != "0":
-            self.skipTest("room_planes (planes_faces) needs PYTHONHASHSEED=0")
         import room_planes
         self.rp = room_planes
         self.level = {"110836": 37.375, "110839": 33.53125, "110840": 33.53125, "110841": 33.53125, "110842": 26.5}
@@ -117,8 +113,6 @@ class WaterRound(unittest.TestCase):
 
 class ChannelWander(unittest.TestCase):
     def test_a_river_in_a_row_is_no_band_of_one_width(self):
-        if os.environ.get("PYTHONHASHSEED") != "0":
-            self.skipTest("planes_faces needs PYTHONHASHSEED=0")
         from bake import planes_faces as pf
         half = np.full((8, 64), 4.0)
         bank = np.full((8, 64), 0.6)

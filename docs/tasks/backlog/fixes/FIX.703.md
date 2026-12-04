@@ -1,11 +1,14 @@
 ---
 id: "FIX.703"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Cities Icons session (Bree)"
+owner: "unassigned"
+landed: "15cf0003580f 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.703 — Houses: miniature houses near 118170 (Staddle, Combe, Village Trail) stand on pale-green square turf aprons - FIX.668's no-plate rule covers world-land houses only
@@ -53,6 +56,37 @@ Implemented: nothing
 Validation: data read and pictures
 Next action: confirm the apron is the square (a capture with the apron off), then one rule for house_floor()
 Blockers / unverified: see above
+
+### Slice 2026-12-03 (lane 5B, fix/lane5b-minis): one rule for house_floor(), with FIX.689
+
+Cause: the apron half was fixed 2026-11-30 (MapRoof.build_turf_model(): dug holes only). The square that stayed is the built plate:
+MapLayout.house_floor() was false for a realised (miniature) room, so GroundHeight.built_floor() kept it a built floor (its own square
+plate, the land not drawing it), the bake never got it in settle `house_floors`, and surface_io painted its terrace in the room's own
+terrain (INDOORS/CITY ground), not the land's. FIX.668's rule covered the world's land only.
+Fix (one owner, MapLayout.house_floor(), facts row room.house_floor): every room of the world's frame a hand stands a building model
+over is a house floor, on the world's land or in a miniature. So: no built plate (GroundHeight.built_floor() false), the land holds it
+(GroundHeight.land_holds()), the bake receives it (bake_facts.gd house_floors) and paints it the land's terrain (surface_io,
+house_pads.land_terrain()). bake/house_pads.py lay() keeps a miniature's `built` terrace plate (already the land laid flat under the
+whole miniature; a model-sized socket would cut it), row `why` "a miniature's terrace: flat already".
+Tests: tests/local_spaces_synthetic_smoke.gd check_house_floor() (rule on the made-up map: a miniature's and a world room's house
+model are house floors, no built plate; a tower's frame is not); tests/smial_roofs_smoke.gd building_checks() (map tier: no room
+under a hand's building model in the world's frame lays a built plate; no TurfApron); tests/test_house_pads.py Miniature.
+NEEDS BAKE for the paint (surface stage: the terrace's terrain becomes the land's); the client's plate goes with the code.
+Next look after the bake: 118170, 118088, 9904, 14379, 98914 play view.
+
+### Slice 2026-12-03b (lane 5B, after Fable's review; merged with fix/chooser-types)
+
+- house_floor() holds only for a room on its ground (MapLayout.on_its_ground(), facts row room.on_ground): storey 0 of the world's frame,
+  and a miniature's room only when the miniature stands on the land and the room is neither lifted off it nor dug under it
+  (GroundHeight.lifted_off_land()). Lofts and cellars under a model keep their own floor and are not handed to the bake.
+- A building's lid base stands on its rooms on the ground (LidPlacement.base_rooms(), walls_floor()): a model house with a loft no
+  longer takes the loft's floor (the review: 96168-96171, 9757-9759 +2.3, 6561-6563 +4.6, 17767-17770 to +20.4).
+- keep_clear_of_buildings() reads GroundHeight.building() (built floor or house floor): a miniature's model house keeps a neighbour's
+  big props off it again.
+- chooser-types widens house_floors to houses drawn in place (IN_PLACE); the rule above covers them alike.
+- Tests: local_spaces_synthetic_smoke check_house_floor() (loft and cellar are no house floor; base_rooms() keeps the room on the
+  ground; building()); smial_roofs_smoke now checks what is drawn: land_holds() under each house floor and the lid base against the
+  ground rooms' floor (prints how many bases the old highest-room rule would have raised).
 
 ## Work 2026-11-30 (Cities Icons session, branch fix/bree-pads-terraces-1130)
 

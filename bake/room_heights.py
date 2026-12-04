@@ -6,7 +6,7 @@ import collections
 import hashlib
 import heapq
 
-from bake import landform_field, solver, water_rules
+from bake import hand_layers, landform_field, side_hand, solver, water_rules
 from bake.area_solve import drops_across, solve_area
 from bake.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.readings import area_reading_facts, order_states, reading_pass
@@ -693,7 +693,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     forms = {i: {"landform": form, "hill_lift": round(hill_lift.get(i, 0.0), 3)} for i, form in landform_field.side_forms(land).items() if i in height}
     return height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
-                                        "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids))}
+                                        "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
+                                        "faces_across": side_hand.faces_across(side_hand.face_lines(hand_layers.OVERLAYS)[0], rooms, set(ids))}
 
 
 # How far a footprint's level may stand off the land the rooms shape without it before it is seated on that land instead

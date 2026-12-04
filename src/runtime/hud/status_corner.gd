@@ -17,6 +17,11 @@ extends Control
 #   notices    the change notices (EffectNotices), over the top of what stands; where the column is full they lie
 #              over its top rows (they fade within seconds), so the column never gives up rows for them
 #
+# The stat peek (StatPeek, FEAT.479) is a panel this corner hosts in its region: while it shows, MUME's stat text stands
+# on the region's right edge and bottom in place of the rows, which are hidden together (their holder, `rows`) and laid
+# out as ever, so that they come back exactly where they stood, and nothing else of the HUD moves (top(), left() and
+# rest_top() are the rows'). The ground follows the panel (words_rect()).
+#
 # A row that is hidden leaves no gap. Every row stands on the region's right edge. The container spans the HUD layer
 # (its rows' rects are screen rects, as every other block of the HUD), takes no pointer and draws nothing itself; the
 # corner's ground is HudCorners', drawn under words_rect().
@@ -33,6 +38,10 @@ var figures: StatsBar
 var troubles: EffectsStrip
 var letters: Control
 var notices: EffectNotices
+## The rows' one holder: hidden as a whole while the stat peek shows, each row's own `visible` untouched.
+var rows := Control.new()
+## MUME's `stat` in the corner (Peeks' row `stat`).
+var stat := StatPeek.new()
 ## The one rule of the in-play HUD (guide 4.5): between the figures and the modes, while both show.
 var rule: Control = HudStyle.rule()
 var _top: float = 0.0
@@ -45,6 +54,14 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rule.name = "FiguresRule"
 	rule.size_flags_horizontal = Control.SIZE_FILL
+	rows.name = "Rows"
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(rows)
+	add_child(stat)
+	stat.shown_changed.connect(func(on: bool) -> void:
+		rows.visible = not on
+		place_stat())
+	stat.minimum_size_changed.connect(place_stat)
 
 ## Takes in the rows, in their drawing order: the column first, the notices and the buttons over it.
 func hold(system_row: SystemButtons, mode_words: ModeBadges, figure_row: StatsBar, trouble_column: EffectsStrip,
@@ -61,12 +78,13 @@ func hold(system_row: SystemButtons, mode_words: ModeBadges, figure_row: StatsBa
 			continue
 		if row.get_parent() != null:
 			row.get_parent().remove_child(row)
-		add_child(row)
+		rows.add_child(row)
 
 ## Lays the rows out in `area`: its right edge and bottom are where the rows stand, its top the highest the troubles'
 ## column may reach, its width the most the column and the figures may take.
 func place(area: Rect2) -> void:
 	_area = area
+	rows.size = size
 	var right: float = area.end.x
 	var width: float = clampf(area.size.x, minf(LEAST_WIDTH, area.size.x), area.size.x)
 	var foot: float = area.end.y
@@ -111,7 +129,7 @@ func place(area: Rect2) -> void:
 	if troubles.visible and troubles.rows_used > 0:
 		foot -= troubles.column_height() + ROW_GAP
 	# The mode letters, until the command row takes them.
-	if letters != null and letters.get_parent() == self:
+	if letters != null and letters.get_parent() == rows:
 		var letters_width: float = letters.get_combined_minimum_size().x
 		set_row(letters, right, foot - ROW, letters_width, ROW)
 		if letters.visible:
@@ -124,6 +142,18 @@ func place(area: Rect2) -> void:
 	notices.size = Vector2(width, maxf(foot - notice_top, ROW))
 	_top = notices.position.y
 	_left = right - widest
+	place_stat()
+
+## The stat peek on the region's right edge and bottom, as wide as the rows' corner, as tall as its lines (the region at
+## most: past that its first lines are cut, the newest at the foot).
+func place_stat() -> void:
+	if not stat.visible:
+		return
+	var width: float = maxf(_area.end.x - _left, LEAST_WIDTH)
+	stat.size = Vector2(width, 0.0)
+	var height: float = minf(stat.get_combined_minimum_size().y, _area.size.y)
+	stat.position = Vector2(roundf(_area.end.x - width), roundf(_area.end.y - height))
+	stat.size = Vector2(width, height)
 
 func set_row(row: Control, right: float, top: float, width: float, height: float) -> void:
 	row.position = Vector2(roundf(right - width), roundf(top))
@@ -147,11 +177,13 @@ func left() -> float:
 ## What the corner's rows cover now, in the screen, for the corner's ground (HudCorners): the rows that show, and of
 ## the troubles' column only its used rows.
 func words_rect() -> Rect2:
+	if stat.is_visible_in_tree():
+		return stat.get_global_rect()
 	var words := Rect2()
-	var rows: Array[Control] = [system, modes, figures]
-	if letters != null and letters.get_parent() == self:
-		rows.append(letters)
-	for row: Control in rows:
+	var drawn: Array[Control] = [system, modes, figures]
+	if letters != null and letters.get_parent() == rows:
+		drawn.append(letters)
+	for row: Control in drawn:
 		if row != null and row.is_visible_in_tree():
 			words = row.get_global_rect() if not words.has_area() else words.merge(row.get_global_rect())
 	if troubles != null and troubles.is_visible_in_tree() and troubles.rows_used > 0:
