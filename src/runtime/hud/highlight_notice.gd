@@ -34,7 +34,7 @@ func add(text: String, colour: String = "") -> void:
 		return
 	if words.length() > LONGEST:
 		words = words.substr(0, LONGEST - 1).strip_edges() + "…"
-	var shade: Color = Color.from_string(colour, HudStyle.TEXT) if not colour.is_empty() else HudStyle.TEXT
+	var shade: Color = Color.from_string(colour, HudStyle.ink(null, &"text")) if not colour.is_empty() else HudStyle.ink(null, &"text")
 	for line: Dictionary in lines:
 		if line["text"] == words:
 			line["count"] = int(line["count"]) + 1

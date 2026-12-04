@@ -547,8 +547,7 @@ func show_away() -> void:
 	actor.visible = false
 	occupants.visible = false
 	objects_view.visible = false
-	AwayWords.show(hud.info, game_away)
-	main_menu.exit_entries = []
+	update_room_details(true)
 
 ## The world's light, which is no longer one thing: MapLighting keeps the sun, the ambient fill and the carried lamp,
 ## and moves all three towards whatever the current room stands under. Its own values are the overcast light used before.
@@ -603,8 +602,17 @@ func flash(text: String) -> void:
 	hud.info.show_notice(text)
 	update_status()
 
-func update_room_details() -> void:
-	if catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current):
+## The room card's one writer (FIX.862): the away card while the character is away and `away_first` (show_away()) or no
+## room stands to be shown; else the room the body stands in; else, with no room (the map still loading), an empty card,
+## never a stale one: a character logged in during the load leaves "At the menu" at once.
+func update_room_details(away_first: bool = false) -> void:
+	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current)
+	if not game_away.is_empty() and (away_first or no_room):
+		var words: Array = AwayWords.of(game_away)
+		show_card(str(words[0]), str(words[1]))
+		return
+	if no_room:
+		show_card("", "")
 		return
 	if not catalogue.mapped(body_view.current):
 		hud.info.show_room("Undiscovered", "Not discovered yet.", "", "")
@@ -707,6 +715,15 @@ func update_room_details() -> void:
 	main_menu.exit_entries = entries
 	refresh_present()
 	update_status()
+
+## A card with no room on it: the title, and the one dim line where the exits stand (a room's exits would be false
+## there), whether or not the room's description is shown; no description, flags or exits, so the line shows once.
+func show_card(title: String, line: String) -> void:
+	hud.info.show_room(title, "", "", "")
+	hud.info.show_flags(PackedStringArray())
+	hud.info.show_exits([])
+	hud.info.exits.text = "" if line.is_empty() else "[color=#%s]%s[/color]" % [HudStyle.ink(hud.info, &"text_dim").to_html(false), line]
+	main_menu.exit_entries = []
 
 ## The bake's story (data/world/heights.json), read once for the room panel's Height section.
 var _height_story: HeightStory = null

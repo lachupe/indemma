@@ -508,6 +508,10 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		_box(theme, &"grabber", type, outline, Color.TRANSPARENT, 0, _radius(&"scroll"), _pad(&"scroll"))
 		_box(theme, &"grabber_highlight", type, accent, Color.TRANSPARENT, 0, _radius(&"scroll"), _pad(&"scroll"))
 		_box(theme, &"grabber_pressed", type, focus, Color.TRANSPARENT, 0, _radius(&"scroll"), _pad(&"scroll"))
+	# A gap between a scroll body's content and its bar, so that nothing at the content's right edge (the sheet's purse,
+	# a row's last figure) stands against or under the bar (FIX.857, the picture verdict of 2026-12-03). Godot leaves the
+	# gap out where the content is wider than the scroll; the HUD's scroll bodies lay their content out in their width.
+	theme.set_constant(&"scrollbar_h_separation", &"ScrollContainer", int(metric("margins.scroll_bar")))
 	# Embedded dialogs (Godot's own Window popups): the window ground and edge round Godot's title bar.
 	for item: StringName in [&"embedded_border", &"embedded_unfocused_border"]:
 		var border := theme.get_stylebox(item, &"Window") as StyleBoxFlat if theme.has_stylebox(item, &"Window") else null

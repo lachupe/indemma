@@ -883,7 +883,7 @@ func refresh() -> void:
 	var single: bool = whom_text() != ALL_TEXT
 	mode.text = said
 	mode.add_theme_stylebox_override("normal", _mode_styles["one" if single else "all"])
-	mode.add_theme_color_override("font_color", HudStyle.WARNING if not notice.is_empty() or blocked else (HudStyle.TITLE if single else HudStyle.DIM))
+	mode.add_theme_color_override("font_color", HudStyle.ink(null, &"warning") if not notice.is_empty() or blocked else (HudStyle.ink(null, &"title") if single else HudStyle.ink(null, &"text_dim")))
 	aim.text = "→ " + at
 	aim.visible = not at.is_empty()
 	var all: Array[Dictionary] = ORDERS + DOOR_ORDERS

@@ -149,7 +149,7 @@ func _init() -> void:
 	row.add_child(inner)
 	HudStyle.soft_button(which, "", HudStyle.TINY_SIZE)
 	which.name = "Which"
-	which.add_theme_color_override("font_color", HudStyle.TITLE)
+	HudStyle.tint(which, &"title")
 	which.pressed.connect(next_door)
 	inner.add_child(which)
 	for action: Dictionary in ACTIONS:
@@ -427,7 +427,8 @@ func refresh() -> void:
 		offers = places.offers(facts(), current, learnt_states())
 	var several: bool = doors().size() > 1
 	which.text = "%s · %s%s%s" % [one["dir"], word_of(one), " · " + state if state in NOTED else "", SEVERAL if several else ""]
-	which.add_theme_color_override("font_color", WARM if state in LEARNT_STATES.values() else HudStyle.TITLE)
+	var learnt: bool = state in LEARNT_STATES.values()
+	HudStyle.follow(which, [&"font_color"], func(c: Control) -> Color: return WARM if learnt else HudStyle.ink(c, &"title"))
 	KeyHints.set_hint(which, KeyHints.worded(hint_of(&"door.next"), "%s · %s" % [state, NEXT_NOTE] if several else state))
 	for action: Dictionary in ACTIONS:
 		var key: String = action["key"]
@@ -441,7 +442,7 @@ func refresh() -> void:
 		button.modulate.a = 1.0 if lit else (minf(alpha, UNSURE_ALPHA) if need == ActionFacts.UNSAID else alpha)
 		for style: String in ["normal", "disabled"]:
 			button.add_theme_stylebox_override(style, _styles["lit" if lit else "normal"])
-		button.add_theme_color_override("font_color", WARM if lit else HudStyle.TEXT)
+		HudStyle.follow(button, [&"font_color"], func(c: Control) -> Color: return WARM if lit else HudStyle.ink(c, &"text"))
 		KeyHints.set_hint(button, KeyHints.worded(hint_of(KEY_ACTIONS[key]), command_of(key)))
 	for index: int in range(place_buttons.size()):
 		var button: Button = place_buttons[index]
@@ -454,7 +455,7 @@ func refresh() -> void:
 		button.modulate.a = 1.0 if sure else UNSURE_ALPHA
 		for style: String in ["normal", "disabled"]:
 			button.add_theme_stylebox_override(style, _styles["lit" if sure else "normal"])
-		button.add_theme_color_override("font_color", WARM if sure else HudStyle.TEXT)
+		HudStyle.follow(button, [&"font_color"], func(c: Control) -> Color: return WARM if sure else HudStyle.ink(c, &"text"))
 		var also: PackedStringArray = offer["also"]
 		KeyHints.set_hint(button, KeyHints.worded(hint_of(&"door.place") if index == 0 else "",
 			str(offer["command"]) + (" · or: " + ", ".join(also) if not also.is_empty() else "")))

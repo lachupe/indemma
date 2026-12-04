@@ -428,6 +428,29 @@ static func tint(control: Control, token: StringName) -> void:
 			return
 	push_warning("HudStyle.tint: no variation for %s" % token)
 
+## Gives `control` the colour `pick` returns for each of the theme colours `names` (font_color, default_color, ...), at
+## once and again whenever its theme changes (a palette switch), so a colour that depends on state still follows the
+## palette. `pick` takes the control and reads its colours with ink(); a second call replaces the first.
+static func follow(control: Control, names: Array, pick: Callable) -> void:
+	control.set_meta(FOLLOW, [names, pick])
+	if not control.has_meta(FOLLOW_CONNECTED):
+		control.set_meta(FOLLOW_CONNECTED, true)
+		control.theme_changed.connect(HudStyle._refollow.bind(control))
+	_refollow(control)
+
+const FOLLOW: StringName = &"hud_follow"
+const FOLLOW_CONNECTED: StringName = &"hud_follow_connected"
+
+## follow()'s colours now; written only where they differ, since an override changes the theme once more.
+static func _refollow(control: Control) -> void:
+	if not is_instance_valid(control) or not control.has_meta(FOLLOW):
+		return
+	var held: Array = control.get_meta(FOLLOW)
+	var now: Color = (held[1] as Callable).call(control)
+	for name_of: StringName in held[0]:
+		if not control.has_theme_color_override(name_of) or control.get_theme_color(name_of) != now:
+			control.add_theme_color_override(name_of, now)
+
 ## A Button's metas: the token tint() keeps its words in, and that it follows its theme's changes.
 const TINT: StringName = &"hud_tint"
 const TINT_FOLLOWS: StringName = &"hud_tint_follows"

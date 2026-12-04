@@ -146,7 +146,7 @@ func _init() -> void:
 		if status == "unknown" and _operation_mutates and operations.last_lines.size() > 0:
 			note_unread(operations.last_command, str(operations.last_lines.back()))
 		if _operation_mutates or status != "observed":
-			window.say(message, HudStyle.WARNING if status != "observed" else HudStyle.TEXT)
+			window.say(message, HudStyle.ink(null, &"warning") if status != "observed" else HudStyle.ink(null, &"text"))
 		if not _recovery_command.is_empty():
 			if status == "observed" and not _recovery_commands.is_empty() and _recovery_commands[0] == _recovery_command:
 				_recovery_commands.pop_front()
@@ -158,19 +158,19 @@ func _init() -> void:
 				_recovery_commands.clear()
 				_automatic_refresh_failed = true
 				_refresh_due_ms = 0
-				window.say("Refresh stopped: " + message + " Select a container and Examine to retry.", HudStyle.WARNING)
+				window.say("Refresh stopped: " + message + " Select a container and Examine to retry.", HudStyle.ink(null, &"warning"))
 			_recovery_command = ""
 			_recovery_retry_ms = Time.get_ticks_msec() + (0 if status == "observed" else STALE_MS)
 		elif _delayed_action and status != "observed":
 			_automatic_refresh_failed = true
 			_refresh_due_ms = 0
-			window.say(message + " Automatic refresh paused; reopen Inventory when the action finishes.", HudStyle.WARNING)
+			window.say(message + " Automatic refresh paused; reopen Inventory when the action finishes.", HudStyle.ink(null, &"warning"))
 		elif _operation_mutates:
 			schedule_recovery(message, _ground_operation, status in ["observed", "refused"])
 		elif status != "observed" and not _inspect_action:
 			_automatic_refresh_failed = true
 			_refresh_due_ms = 0
-			window.say("Refresh stopped: " + message + " Reopen Inventory or Examine to retry.", HudStyle.WARNING)
+			window.say("Refresh stopped: " + message + " Reopen Inventory or Examine to retry.", HudStyle.ink(null, &"warning"))
 		_inspect_action = false
 		_delayed_action = false
 		_operation_mutates = false
@@ -526,7 +526,7 @@ func gift_settled(status: String, message: String) -> void:
 ## 15). `lantern` is the chooser's entry (InventoryModel.lanterns()) or {role, index} of the lantern's row.
 func fill_lantern(flask: Dictionary, lantern: Dictionary) -> bool:
 	if not item_actions or not may_send() or operations.active:
-		window.say("Wait for the current command; filling requires the updated MMapper bridge.", HudStyle.WARNING)
+		window.say("Wait for the current command; filling requires the updated MMapper bridge.", HudStyle.ink(null, &"warning"))
 		return false
 	var into: String = str(lantern.get("target", ""))
 	if into.is_empty():
@@ -536,7 +536,7 @@ func fill_lantern(flask: Dictionary, lantern: Dictionary) -> bool:
 		from = classifier.keyword(str(flask.get("name", "")))
 	from = from.trim_prefix("1.")
 	if into.is_empty() or from.is_empty():
-		window.say("Cannot tell which lantern or flask; use `fill` on the command line.", HudStyle.WARNING)
+		window.say("Cannot tell which lantern or flask; use `fill` on the command line.", HudStyle.ink(null, &"warning"))
 		return false
 	_recovery_commands.clear()
 	_queued_look = ""
@@ -604,7 +604,7 @@ func sell_item(source: Dictionary) -> bool:
 	var id: String = str(trade.call("sell_carried", selectors))
 	if id.is_empty():
 		var why: String = str(trade_state.get("last_refusal"))
-		window.say(why if not why.is_empty() else "The shop cannot be asked now.", HudStyle.WARNING)
+		window.say(why if not why.is_empty() else "The shop cannot be asked now.", HudStyle.ink(null, &"warning"))
 		return false
 	window.say("sell " + selectors[0] + ("" if selectors.size() == 1 else " (×%d)" % selectors.size()))
 	_selling = id
@@ -617,7 +617,7 @@ func on_trade_operation(op: Dictionary) -> void:
 	_selling = ""
 	var text: String = str(op.get("text", "")) if op.get("text") != null else ""
 	if str(op.get("status", "")) != "done":
-		window.say(text if not text.is_empty() else "Sell: %s." % str(op.get("reason", op.get("status", ""))), HudStyle.WARNING)
+		window.say(text if not text.is_empty() else "Sell: %s." % str(op.get("reason", op.get("status", ""))), HudStyle.ink(null, &"warning"))
 	elif not text.is_empty():
 		window.say(text)
 	_last_command_ms = Time.get_ticks_msec()
@@ -1101,13 +1101,13 @@ func reply_matches(event: Dictionary, expected: Dictionary) -> bool:
 
 func use_item(source: Dictionary) -> bool:
 	if not tracked_use or not may_speak() or operations.active or not _recovery_commands.is_empty():
-		window.say("Wait for the current operation; Use requires the updated MMapper bridge.", HudStyle.WARNING)
+		window.say("Wait for the current operation; Use requires the updated MMapper bridge.", HudStyle.ink(null, &"warning"))
 		return false
 	if source.get("role") not in ["inventory", "equipment"]:
 		return false
 	var item: Dictionary = model.item_at(source)
 	if item.is_empty() or (source.has("observed_item") and source.observed_item != item):
-		window.say("The item changed. Select it again.", HudStyle.WARNING)
+		window.say("The item changed. Select it again.", HudStyle.ink(null, &"warning"))
 		return false
 	var selector: String = classifier.target_in(model._list_of(source), int(source.get("index", -1)))
 	if selector.is_empty():
@@ -1122,7 +1122,7 @@ func item_action(verb: String, source: Dictionary) -> bool:
 			"empty", "recite", "whet", "pour_out"]:
 		return false
 	if not item_actions or not may_speak() or operations.active:
-		window.say("Wait for the current command; item actions require the updated MMapper bridge.", HudStyle.WARNING)
+		window.say("Wait for the current command; item actions require the updated MMapper bridge.", HudStyle.ink(null, &"warning"))
 		return false
 	var role: String = str(source.get("role", ""))
 	var selector: String = ""
@@ -1177,12 +1177,12 @@ func liquid_selector(source: Dictionary) -> String:
 
 func pour_liquid(source: Dictionary, destination: Dictionary, room_water: bool = false) -> bool:
 	if not pour_actions or not may_speak() or operations.active:
-		window.say("Wait for the current command; pouring requires the updated MMapper bridge.", HudStyle.WARNING)
+		window.say("Wait for the current command; pouring requires the updated MMapper bridge.", HudStyle.ink(null, &"warning"))
 		return false
 	var into: String = liquid_selector(destination)
 	var from: String = "water" if room_water else liquid_selector(source)
 	if into.is_empty() or from.is_empty() or from == into:
-		window.say("The source or destination changed. Select it again.", HudStyle.WARNING)
+		window.say("The source or destination changed. Select it again.", HudStyle.ink(null, &"warning"))
 		return false
 	_recovery_commands.clear()
 	_relook.clear()
@@ -1200,7 +1200,7 @@ func get_all(tab_id: String, keyword: String = "") -> bool:
 	if not word.is_empty():
 		# One keyword or an explicit hyphenated conjunction; reject command separators.
 		if WordLists.compiled("^[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*$").search(word) == null:
-			window.say("Enter one keyword, such as flask, or keywords joined with hyphens.", HudStyle.WARNING)
+			window.say("Enter one keyword, such as flask, or keywords joined with hyphens.", HudStyle.ink(null, &"warning"))
 			return false
 	return perform(SubjectVerbs.get_all_from(into, word), {"role": "container", "tab": tab_id}, {"role": "inventory"})
 
@@ -1265,7 +1265,7 @@ func on_item_event(event: Dictionary) -> void:
 		_ground_dirty = true
 		_refresh_due_ms = Time.get_ticks_msec() + REFRESH_DELAY_MS
 	if str(event.get("action", "")) == "refused":
-		window.say(str(event.get("text", "")), HudStyle.WARNING)
+		window.say(str(event.get("text", "")), HudStyle.ink(null, &"warning"))
 		return
 	if confirmed_mode:
 		_last_command_ms = Time.get_ticks_msec()
@@ -1295,7 +1295,7 @@ func refresh_status() -> void:
 	if why == CommandSink.NOT_CONNECTED:
 		window.say(OFFLINE)
 	elif why == CommandSink.OBSERVING:
-		window.say(OBSERVING, HudStyle.WARNING)
+		window.say(OBSERVING, HudStyle.ink(null, &"warning"))
 	elif window.status.text == OBSERVING or window.status.text == OFFLINE:
 		window.say("")
 
@@ -1328,7 +1328,7 @@ func _process(_delta: float) -> void:
 		if window.can_transfer(source, queued.target):
 			perform(command_for(source, window.command_target(queued.target)), source, queued.target)
 		else:
-			window.say("The selected item changed during refresh. Select it again.", HudStyle.WARNING)
+			window.say("The selected item changed during refresh. Select it again.", HudStyle.ink(null, &"warning"))
 	elif not operations.active and not _queued_look.is_empty():
 		var tab_id: String = _queued_look
 		_queued_look = ""

@@ -346,7 +346,7 @@ func _lay_wrapped() -> void:
 ## colour, or the name, its tail, the dot and the state, and the word last; the tail after a sentence.
 func row_runs(row: Dictionary) -> Array:
 	var runs: Array = []
-	var colour: Color = row.get("colour", HudStyle.TEXT)
+	var colour: Color = row.get("colour", HudStyle.ink(null, &"text"))
 	var sentence: String = str(row.get("sentence", ""))
 	var tail: String = str(row.get("tail", ""))
 	if not sentence.is_empty():
@@ -354,20 +354,20 @@ func row_runs(row: Dictionary) -> Array:
 		var named: String = str(row.get("name", ""))
 		var start: int = sentence.to_lower().find(named.to_lower()) if not named.is_empty() else -1
 		if start < 0:
-			runs.append([sentence, plain if colour == HudStyle.TEXT else colour])
+			runs.append([sentence, plain if colour == HudStyle.ink(null, &"text") else colour])
 		else:
 			runs.append([sentence.left(start), plain])
 			runs.append([sentence.substr(start, named.length()), colour])
 			runs.append([sentence.substr(start + named.length()), plain])
-		runs.append([tail, HudStyle.DIM])
+		runs.append([tail, HudStyle.ink(null, &"text_dim")])
 		return runs
 	runs.append([str(row.get("name", "")), colour])
-	runs.append([tail, HudStyle.DIM])
+	runs.append([tail, HudStyle.ink(null, &"text_dim")])
 	if not str(row.get("state", "")).is_empty():
 		runs.append([DOT, DOT_COLOUR])
-		runs.append([str(row["state"]), row.get("state_colour", HudStyle.DIM)])
+		runs.append([str(row["state"]), row.get("state_colour", HudStyle.ink(null, &"text_dim"))])
 	if not str(row.get("word", "")).is_empty():
-		runs.append(["  " + str(row["word"]), HudStyle.DIM])
+		runs.append(["  " + str(row["word"]), HudStyle.ink(null, &"text_dim")])
 	return runs
 
 ## `runs` broken into lines no wider than `room`: between words, a word wider than a line cut to it. Each line is a
@@ -439,7 +439,7 @@ func _draw() -> void:
 	var line: float = line_height()
 	var baseline: float = (line - face.get_height(type)) * 0.5 + face.get_ascent(type)
 	if not message.is_empty():
-		draw_string(face, Vector2(PAD, baseline), cut(message, size.x - PAD * 2.0), HORIZONTAL_ALIGNMENT_LEFT, -1.0, type, HudStyle.DIM)
+		draw_string(face, Vector2(PAD, baseline), cut(message, size.x - PAD * 2.0), HORIZONTAL_ALIGNMENT_LEFT, -1.0, type, HudStyle.ink(null, &"text_dim"))
 		return
 	lay()
 	var room: float = row_width()
@@ -469,15 +469,15 @@ func _draw() -> void:
 			continue
 		var at := Vector2(text_left(), top + baseline)
 		if shown.has("sentence"):
-			at.x += write_sentence(face, at, str(shown["sentence"]), str(row.get("name", "")), row.get("colour", HudStyle.TEXT),
+			at.x += write_sentence(face, at, str(shown["sentence"]), str(row.get("name", "")), row.get("colour", HudStyle.ink(null, &"text")),
 				plain_colour(row))
-			write(face, at, str(row.get("tail", "")), HudStyle.DIM)
+			write(face, at, str(row.get("tail", "")), HudStyle.ink(null, &"text_dim"))
 			continue
-		at.x += write(face, at, str(shown["name"]), row.get("colour", HudStyle.TEXT))
-		at.x += write(face, at, str(row.get("tail", "")), HudStyle.DIM)
+		at.x += write(face, at, str(shown["name"]), row.get("colour", HudStyle.ink(null, &"text")))
+		at.x += write(face, at, str(row.get("tail", "")), HudStyle.ink(null, &"text_dim"))
 		if not str(shown["state"]).is_empty():
 			at.x += write(face, at, DOT, DOT_COLOUR)
-			write(face, at, str(shown["state"]), row.get("state_colour", HudStyle.DIM))
+			write(face, at, str(shown["state"]), row.get("state_colour", HudStyle.ink(null, &"text_dim")))
 		var word: String = str(shown["word"])
 		if not word.is_empty():
 			# In `text` with the glance outline: the far end of the card stands on the least ground (FEAT.266).
@@ -495,8 +495,8 @@ func _draw() -> void:
 ## player (its whole line red, decision 13), else the plain text.
 static func plain_colour(row: Dictionary) -> Color:
 	if bool(row.get("attacker", false)):
-		return HudStyle.DANGER
-	return HudStyle.DIM if row.get("kind") == &"thing" else HudStyle.TEXT
+		return HudStyle.ink(null, &"danger")
+	return HudStyle.ink(null, &"text_dim") if row.get("kind") == &"thing" else HudStyle.ink(null, &"text")
 
 ## Where the rows' words begin: after the scroll mark while the list scrolls.
 func text_left() -> float:
@@ -515,7 +515,7 @@ func write(face: Font, at: Vector2, words: String, colour: Color) -> float:
 func write_sentence(face: Font, at: Vector2, sentence: String, named: String, colour: Color, plain: Color) -> float:
 	var start: int = sentence.to_lower().find(named.to_lower()) if not named.is_empty() else -1
 	if start < 0:
-		return write(face, at, sentence, plain if colour == HudStyle.TEXT else colour)
+		return write(face, at, sentence, plain if colour == HudStyle.ink(null, &"text") else colour)
 	var x: float = at.x
 	x += write(face, Vector2(x, at.y), sentence.left(start), plain)
 	x += write(face, Vector2(x, at.y), sentence.substr(start, named.length()), colour)
