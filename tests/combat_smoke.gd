@@ -1818,10 +1818,12 @@ func fix16_step2_checks() -> void:
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "armour"})
 	check(actor.has_affect("armour") and actor.marks.pulsing(), "armour is kept on the player and washes it")
-	check("Armour" in words_of(director), "and named: %s" % str(words_of(director)))
+	# The user, 2026-12-04: "No need to write text messages on affects, on most of them, i guess. May be armour, shield
+	# and sanctuary down, but for sure not thirsty and hungry": the wash alone, no words, but for a protection lost.
+	check(words_of(director).is_empty(), "and not named: %s" % str(words_of(director)))
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "refresh", "actor": "a burly orc", "detail": "bless"})
-	check(orc.has_affect("bless") and orc.marks.pulsing() and "Bless renewed" in words_of(director),
-		"a renewed bless on the orc: %s" % str(words_of(director)))
+	check(orc.has_affect("bless") and orc.marks.pulsing() and words_of(director).is_empty(),
+		"a renewed bless on the orc, unworded: %s" % str(words_of(director)))
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "a tall man", "detail": "heal"})
 	check(not man.has_affect("heal") and man.marks.pulsing(), "a heal washes the one healed and is not kept")
 	var bless: Color = CombatStates.affect_colour("bless")
@@ -1835,6 +1837,10 @@ func fix16_step2_checks() -> void:
 	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "down", "actor": "you", "detail": "armour"})
 	check(not actor.has_affect("armour") and actor.marks.pulsing() and "Armour fades" in words_of(director),
 		"armour wearing off is forgotten, and fades: %s" % str(words_of(director)))
+	await clear_words(director)
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "you", "detail": "bless"})
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "down", "actor": "you", "detail": "bless"})
+	check(words_of(director).is_empty(), "a bless wearing off says nothing: %s" % str(words_of(director)))
 	await create_timer(CombatDirector.AFFECT_FADE_SECONDS + 0.3).timeout
 	check(not actor.marks.overlaid() and overlays_back(own_overlays), "and leaves the body as it was")
 
