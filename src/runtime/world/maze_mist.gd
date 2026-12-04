@@ -14,6 +14,9 @@ extends WindowHook
 # without mist on that side or none, at full strength. It drifts slowly (a shader with
 # time) and is unshaded, depth-write off; the Compatibility renderer has no fog volumes.
 #
+# FIX.902 (fact way.random_fog): this is the one fog at a RANDOM exit, a way to a room not across its side as much as any;
+# the way keeps its open side and its arrow (RoomExits.way_marker()), which draw no fog of their own.
+#
 # Discovery mode: a room not entered (DiscoveryPolicy.mapped()) has no mist, and counts as no maze
 # room for its neighbour, whose side towards it is then a boundary.
 #

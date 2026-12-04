@@ -11,9 +11,14 @@ nowhere else, and write it back (write()):
   shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
                  hollow (seat_ups() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
 
-Each end also carries `footprint` (the way's floor, boxed square) and `opening` (the hole it cuts: a way down's in the floor, a way up's in
-the ceiling), (x0, y0, x1, y1) east and north from the room's middle: the game's shapes (WayRecords.encode() writes them as offsets from the
-spot, `footprint_off`, `opening_off`, `arrow_off`), laid at the final spot (finish()). No shape and no margin is computed here.
+Each end carries its shape as the game made it (WayRecords.encode()): `footprint_off` (the way's floor, boxed square), `opening_off` (the
+hole it cuts: a way down's in the floor, a way up's in the ceiling) and `arrow_off`, offsets from its spot in the way's own units. No shape and
+no margin is computed here.
+
+An end's `at` is in its room's own frame, which the game draws stretched over the room's rectangle; its shape is drawn at the room's scale
+about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse: every reader of where a way
+stands in plan (placed(), piece_box(), hole_box(), arrow_spot()) takes one, and a stage that moves a way in plan writes the spot back
+through it (bake/cave_shell/ways.py seat_ups()).
 
 The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
 section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are
@@ -45,10 +50,12 @@ def read(path):
 
 
 def write(path, doc):
-    """The records written back, each end finished (finish()) from its spot as the stages left it."""
+    """The records written back as the stages left them. The plan boxes older files carried (`footprint`, `opening`: the spot plus the
+    offsets with no stretch, FIX.905) are dropped: a reader lays the shape in plan through RoomFrame."""
     for room in doc["ends"].values():
-        for direction, end in room.items():
-            finish(direction, end)
+        for end in room.values():
+            end.pop("footprint", None)
+            end.pop("opening", None)
     tmp = path + ".tmp"
     with gzip.open(tmp, "wt", encoding="utf-8") as handle:
         json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
@@ -95,41 +102,67 @@ def anchor_of(end):
             "opening_off": end.get("opening_off"), "arrow_off": end.get("arrow_off")}
 
 
-def placed(anchor, key, grow=0.0):
-    """The rectangle (x0, y0, x1, y1), east and north from the room's middle, of the way's `key` offsets ("footprint_off", "opening_off") at its
-    spot, grown by `grow`; None where the end has none (a way over the ground, an arrow alone)."""
+class RoomFrame:
+    """A room's own frame as the game draws it, in plan units (FIX.905): the frame a way record's `at` is in.
+
+    The game stands a way's well at its spot in the room's frame, which MapRoomView draws stretched over the room's rectangle
+    (RectIndex.size_basis(): its width and depth in cells, `dims`; the Ground's turn back of a mild miniature cancels the relief), and turns
+    the way's pieces back about that spot to their own shape at the room's scale (LocalSpaceRoot.unstretch_by(), RectIndex.shape_back():
+    MapLayout.scale_of(), `scale`). So a spot is `centre + dims * at` in plan, and a shape's offset `scale * off`, whatever the way's facing.
+    (A mild miniature's relief applies only to a room of the WORLD frame, which no shell bakes: FrameGeometry.of().)"""
+
+    __slots__ = ("centre", "dims", "scale")
+
+    def __init__(self, centre, dims=(1.0, 1.0), scale=1.0):
+        self.centre = (float(centre[0]), float(centre[1]))
+        self.dims = (float(dims[0]), float(dims[1]))
+        self.scale = float(scale)
+
+    def in_plan(self, at):
+        """The plan point (east, north) of `at` [east, north] in the room's frame."""
+        return (self.centre[0] + float(at[0]) * self.dims[0], self.centre[1] + float(at[1]) * self.dims[1])
+
+    def from_plan(self, point):
+        """The inverse of in_plan(): plan point (east, north) as [east, north] in the room's frame."""
+        return ((float(point[0]) - self.centre[0]) / self.dims[0], (float(point[1]) - self.centre[1]) / self.dims[1])
+
+    def shape(self, length):
+        """A length of a way's own shape (an offset, a half size) in plan units."""
+        return float(length) * self.scale
+
+    def normal(self, normal):
+        """A direction normal to a face in the room's frame (a support's `normal`) as a unit direction in plan: a normal is carried by the
+        inverse stretch. (0, 0) stays (0, 0)."""
+        nx, ny = float(normal[0]) / self.dims[0], float(normal[1]) / self.dims[1]
+        n = math.hypot(nx, ny)
+        return (nx / n, ny / n) if n > 0.0 else (0.0, 0.0)
+
+
+def placed(anchor, key, frame, grow=0.0):
+    """The plan rectangle (x0, y0, x1, y1) of the way's `key` offsets ("footprint_off", "opening_off") at its spot, in `frame` (RoomFrame,
+    its room's), grown by `grow` plan units; None where the end has none (a way over the ground, an arrow alone)."""
     off = anchor.get(key)
     if not off:
         return None
-    x, y = anchor["at"]
-    return (x + off[0] - grow, y + off[1] - grow, x + off[2] + grow, y + off[3] + grow)
+    x, y = frame.in_plan(anchor["at"])
+    return (x + frame.shape(off[0]) - grow, y + frame.shape(off[1]) - grow, x + frame.shape(off[2]) + grow, y + frame.shape(off[3]) + grow)
 
 
-def piece_box(direction, anchor):
-    """The way's footprint (RoomLayout.stairwell_rect()) at its spot."""
-    return placed(anchor, "footprint_off")
+def piece_box(direction, anchor, frame):
+    """The way's footprint (RoomLayout.stairwell_rect()) at its spot, in plan units (`frame` its room's RoomFrame)."""
+    return placed(anchor, "footprint_off", frame)
 
 
-def hole_box(anchor, grow=0.0):
-    """A way down's opening (RoomLayout.hole_rect()) at its spot, grown by `grow`."""
-    return placed(anchor, "opening_off", grow)
+def hole_box(anchor, frame, grow=0.0):
+    """A way's opening (a way down's RoomLayout.hole_rect(), a way up's in the ceiling) at its spot, in plan units, grown by `grow`."""
+    return placed(anchor, "opening_off", frame, grow)
 
 
-def arrow_spot(anchor):
+def arrow_spot(anchor, frame):
     """The plan point (east, north) of the way's arrow (its mouth, WayBuilder) at its spot; the spot itself where the end has none."""
     off = anchor.get("arrow_off") or (0.0, 0.0)
-    return (anchor["at"][0] + off[0], anchor["at"][1] + off[1])
-
-
-def finish(direction, end):
-    """`footprint` and a way down's `opening` of an end at its spot (none for a way over the ground or an arrow alone)."""
-    end.pop("footprint", None)
-    end.pop("opening", None)
-    a = anchor_of(end)
-    for key, name in (("footprint_off", "footprint"), ("opening_off", "opening")):
-        box = placed(a, key)
-        if box is not None:
-            end[name] = [round(v, 2) for v in box]
+    x, y = frame.in_plan(anchor["at"])
+    return (x + frame.shape(off[0]), y + frame.shape(off[1]))
 
 
 # --- the planes stage ------------------------------------------------------------------------------------------------------------------
@@ -175,7 +208,7 @@ def ring_gates(doc, sockets):
 
 def take_in(world_dir, given=None, say=print):
     """The planes stage's step (tools/world_bake.py, after the planes): the way bake's records (`given`, bake_ways.gd's file) taken into
-    `world_dir` and written back finished, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
+    `world_dir` and written back, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
     plate (WayRules.fit_on_plate(), the record's `plate_fit`): nothing here moves or checks it again. Without `given`, the records the folder
     holds, else data/world's (a trial with no --ways). The number of ends."""
     path = path_in(world_dir)
