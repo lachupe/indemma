@@ -69,7 +69,8 @@ EXTRA = {"linux": (), "windows": ("loadcheck.exe",), "macos": ()}
 MACOS_SYSTEM = ("/usr/lib/", "/System/Library/Frameworks/", "/System/Library/PrivateFrameworks/")
 MACOS_ARCHS = ("arm64", "x86_64")
 # A build machine's folder in a library's bytes (a __FILE__, a build path): the bytes would differ per machine (FIX.802).
-BUILD_PATHS = re.compile(rb"/(Users|private/var|var/folders|tmp|home)/")
+# Not /tmp/: Qt Core holds it as a string (QDir::tempPath's fallback); a Mac builds under /Users or /var/folders.
+BUILD_PATHS = re.compile(rb"/(Users|private/var|var/folders|home)/")
 REFUSED_NEEDS = re.compile(r"Qt6|stdc\+\+|libgcc_s|libwinpthread|zlib1", re.I)
 
 

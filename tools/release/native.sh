@@ -94,7 +94,7 @@ if [[ "$platform" == macos ]]; then
   done
   for lib in "$out"/lib*.dylib; do
     echo "native.sh: $(basename "$lib") $(( $(wc -c < "$lib") / 1024 )) KB, $(lipo -archs "$lib"), loads" \
-      "$(otool -L "$lib" | tail -n +2 | awk '{print $1}' | tr '\n' ' ')" >&2
+      "$(otool -L -arch arm64 "$lib" | tail -n +2 | awk '{print $1}' | tr '\n' ' ')" >&2
     codesign --verify --strict "$lib" || { echo "native.sh: $(basename "$lib"): the signature does not verify" >&2; exit 1; }
   done
   python3 tools/release/native_store.py check --platform=macos "$out"
