@@ -409,8 +409,8 @@ func check_batch_three() -> void:
 	for rule: Variant in (JSON.parse_string(FileAccess.get_file_as_string("res://data/props/rules.json")) as Dictionary)["rules"]:
 		by_id[str((rule as Dictionary).get("id", ""))] = rule
 	check(by_id.has("hollow-tree-desc") and by_id.has("driftwood-desc") and str(by_id["bones-desc"].get("appearance", "")).contains("heap"), "The rules read a hollow tree, driftwood and a heap of bones")
-	check(EntranceModels.pieces_of("ruin").has("single_gate_ruined_carved") and EntranceModels.pieces_of("ruin").has("single_ruin_stairs_arched"),
-		"The ruined gate and the ruin's stair are ways into ruins: %s" % [EntranceModels.pieces_of("ruin")])
+	check(DoorLook.pieces_of("ruin").has("single_gate_ruined_carved") and DoorLook.pieces_of("ruin").has("single_ruin_stairs_arched"),
+		"The ruined gate and the ruin's stair are ways into ruins: %s" % [DoorLook.pieces_of("ruin")])
 
 	# The wall torch: the bracket's model hung with its top 2.15 up, burning one torch's flame; and two huts.
 	var torch: Node3D = stood("torch", "")
