@@ -247,7 +247,7 @@ func _init() -> void:
 	add_child(waterfalls) # Waterfalls hook.
 	add_child(place_cover); add_child(place_particles) # Place cover hook (Y.12).
 	add_child(place_envelope) # The vast places' envelopes (FEAT.29).
-	add_child(map_filler); var sides := SideDraw.new(); sides.attach(self); add_child(sides) # Forest band hook (2.13); the bake's side pieces (P1.6).
+	add_child(map_filler); var sides := SideDraw.new(); sides.async = true; sides.attach(self); add_child(sides) # Forest band hook (2.13); the bake's side pieces (P1.6).
 	edges.name = "Edges"; add_child(edges) # One barrier per edge (FEAT.91 package 11).
 	for layer: String in ["cover", "grass"]: var cover: WindowHook = preload("res://src/runtime/world/cover_clutter.gd").new(); cover.set("layer", layer); cover.attach(self); add_child(cover) # The land cover's near pieces (FEAT.290: crops, plants, tufts) and the near grass (FEAT.298).
 	add_child(chimney_shaft) # Durin's Chimney hook (MAPEDIT.22). The Endless Stair is its rooms' own (SpiralStair, MAPEDIT.17).

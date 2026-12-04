@@ -594,7 +594,6 @@ func check_land_hidden(pieces: SidePieces) -> void:
 	draw.pieces = pieces
 	draw.follow_origin(Vector3i.ZERO)
 	draw.follow_frame(0, [0])
-	draw.async = false   # every tile in reach built in the call (PERF.14: in play a worker poses them)
 	draw.build_near(SideDraw.centre_of(SideDraw.key_of(pieces.tiles.keys()[0])), 40)
 	var land: int = 0
 	for key: Vector4i in draw.built:

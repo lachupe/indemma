@@ -155,11 +155,14 @@ var _meshes: Dictionary[String, Mesh] = {}
 ## The mesh facts workers pose pieces by (learn()), by name: a file mesh name under FACT_FILE, a tree's height under FACT_TREE, a layer
 ## mesh under its own name. Cleared with _meshes.
 var _facts: Dictionary = {}
-## PERF.14: build_near() poses its tiles on workers (pose_tile()) and takes them up a few a frame; false builds them on the main thread
-## (build_tile()), as tests that count what a call built want.
-var async: bool = true
+## PERF.14: build_near() and rebuild_tiles() pose their tiles on workers (pose_tile()) and take them up a few a frame, a rebuilt tile's
+## old node shown until its new one comes; false (a drawer made by a test or tool) builds them on the main thread in the call (build_tile()).
+## The window's drawer sets it (MapWindow).
+var async: bool = false
 var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector4i, bool] = {}
+## The built tiles asked again (rebuild_tiles()): their node stays until the worker's new one is taken up.
+var _rebuild: Dictionary[Vector4i, bool] = {}
 var _kits := SideKitDraw.new()   # the kit walls' meshes and materials, made once per drawer
 var _shell := CaveShellDraw.new()   # FEAT.212 POC: the bake's cave shells
 ## The Trees row the tiles were built for and the kit's trees swapped in (NatureKit.trial_looks(), read again only when
@@ -372,6 +375,13 @@ func follow_discovery() -> void:
 
 func rebuild_tiles(tiles: Array) -> void:
 	forget_asked()   # a tile posed by a worker for the sight before this one is not taken up
+	if async:
+		for tile: Vector4i in tiles:
+			if built.has(tile):
+				_rebuild[tile] = true
+		for tile: Vector4i in _rebuild:
+			ask_tile(tile)   # those of an earlier change still waiting too, for what shows now
+		return
 	for tile: Vector4i in tiles:
 		if built.has(tile):
 			free_tile(tile)
@@ -431,6 +441,7 @@ func built_records(tile: Vector4i) -> PackedInt32Array:
 
 func clear() -> void:
 	forget_asked()
+	_rebuild.clear()
 	_policy = null
 	_map_revision = -1
 	_sight_revision = -1
@@ -492,13 +503,16 @@ func ask_tile(tile: Vector4i) -> void:
 ## and storeys drawn); a job that met names it had no facts for is asked again once they are learnt.
 func took(posed: Dictionary, tile: Vector4i) -> void:
 	_asked.erase(tile)
-	if built.has(tile) or pieces == null or tile.x != _frame or not tile.y in _storeys or not within_reach(tile):
+	var again: bool = _rebuild.has(tile) and built.has(tile)   # a rebuild: the node is there, wherever it stands now
+	if pieces == null or (not again and (built.has(tile) or tile.x != _frame or not tile.y in _storeys or not within_reach(tile))):
 		return
 	var names: PackedStringArray = posed["missing"]
 	if not names.is_empty():
 		learn(names)
 		ask_tile(tile)
 		return
+	if again:
+		free_tile(tile)
 	take_tile(tile, posed)
 
 ## The tiles of the frame drawn (of its storeys drawn, in a frame) within reach and not built yet.
@@ -543,6 +557,7 @@ func free_tile(tile: Vector4i) -> void:
 				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)   # its rooms' faded walls go with it
 	built.erase(tile)
 	_shown.erase(tile)
+	_rebuild.erase(tile)
 	remove_child(node)
 	node.queue_free()
 
