@@ -387,6 +387,7 @@ func _ready() -> void:
 	add_child(window)
 	add_child(rig)
 	add_child(fps)
+	add_child(UnseenWindow.new()) # no drawing while the window is not seen, the link at its rate (FIX.898)
 	add_child(horizon_view) # horizon
 	add_child(world_terrain)
 	add_child(place_labels)

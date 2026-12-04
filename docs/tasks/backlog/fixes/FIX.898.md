@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/898-hidden-present"
 ---
 
 # FIX.898 — A hidden or covered game window must not block on present (1 fps for 24 min, 12-04)
@@ -41,10 +43,14 @@ picture nobody sees, but is still worth the fix.
 
 ## Handoff / resume
 
-Updated: 2026-12-04 (text only, from storage/coordinator/FABLE-LEFTOVERS.md)
-Commit: none (record only)
-Implemented: nothing
-Validation: none
-Next action: find how Godot reports the window as hidden here (Wayland/Hyprland occlusion may not be reported: then use focus or a
-frame-time heuristic: frames over 500 ms in draw for N frames switch to low-processor and a sleep), then build the probe.
-Blockers / unverified: whether the engine can know the window is covered on Hyprland.
+Updated: 2026-12-04 (branch fix/898-hidden-present)
+Commit: see the branch
+Implemented: UnseenWindow (src/runtime/render/unseen_window.gd, fact window.unseen_draw): without the keyboard, 3 frames in a
+row whose drawing waited 0.5 s or more stop the drawing (render_loop_enabled off) and put the loop in low-processor mode at
+the frame cap; drawing again at once on the keyboard, the pointer, a key, or a probe every 10 s whose 3 frames go through.
+Vsync and the swapchain are not touched. Added by MapExplorer.
+Validation: tests/unseen_window_smoke.gd (rules with fed-in present times; ~146 frames a second while stopped, 30 at a cap
+of 30), on the laptop. Live: tools/unseen_window_probe.gd on arch (Hyprland, hyprctl moves the window away and back).
+Next action: the probe on arch; the user's live check (switch workspace for a minute while text arrives).
+Blockers / unverified: whether XWayland/Hyprland drops the keyboard on a workspace switch (else nothing stops: the focused
+window is never stopped); whether the first frame after showing again is clean on NVIDIA.
