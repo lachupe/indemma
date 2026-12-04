@@ -6,6 +6,30 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — After being thrown by your mount (ZBLAM) and remounting, your figure rides on with the mount instead of staying behind on the ground.
+
+## 2026-12-04 — Release updates no longer re-download unchanged libraries and packs: builds give the same bytes for unchanged files.
+
+## 2026-12-04 — A horse (or any figure) no longer keeps running on the spot after quick moves: every way a walk ends now stops its gait.
+
+## 2026-12-04 — Normal-mapped models shade without tangents and without the renderer's warning; their bumps face the right way under every renderer.
+
+## 2026-12-04 — Effects no longer float words over the character, except armour, shield or sanctuary wearing off; hunger and thirst say nothing.
+
+## 2026-12-04 — After being thrown by a mount (ZBLAM) the character gets up at once instead of after about 15 seconds.
+
+## 2026-12-04 — The Ride letter (R) can be clicked right after leading a horse.
+
+## 2026-12-04 — Before login the start windows stand in the middle again, and the start-up Details window no longer jumps as its lines change.
+
+## 2026-12-04 — The embedded core's binding catches in one place, and a test forbids a method that skips it (FIX.823)
+
+## 2026-12-04 — Tests: a stale quick bake, a compile error or an unready worktree each give one clear line instead of many reds; found_equivalence_smoke no longer crashes now and then
+
+## 2026-12-04 — The console no longer fills with "requires tangents" warnings, and normal-mapped models shade with a right surface frame on walls and pieces the game builds itself.
+
+## 2026-12-04 — A broken or unknown message from MUME no longer crashes the game: the embedded core ignores it, or closes the link with the reason (FIX.823)
+
 ## 2026-12-04 — A long script or line no longer fails the gate; gdlint only warns about it.
 
 ## 2026-12-04 — The cave shell's kept tasks are found again whatever number of processes baked them (a busy machine baked two storeys twice).
@@ -273,27 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-12-02 — Cave walls no longer show a straight bright band running along them at head height.
 
 ## 2026-12-02 — Tunnels inside hollow trees and through Mirkwood's webbed canopy are now drawn as wood, bark and spider web instead of rock.
-
-## 2026-12-02 — Ice caves no longer look stretched and streaked: each cave surface takes its own depth and grain.
-
-## 2026-12-01 — Ways up and down in caves open through rounded holes lined with rock, not straight-edged gaps onto nothing.
-
-## 2026-12-01 — Cave floors gather dirt toward their walls, worn off where feet go, dirtiest in lairs and troll holds; fungus and slime, mineral streaks and crusts show where the rooms' words name them.
-
-## 2026-12-01 — Caves draw several surfaces in one hollow (rock, ice, hewn, earth, mud) by their rooms' words, with wet and moss over any of them; earth-dug tunnels take a round, lumpy burrow shape; troll holds (the Warrens and troll lairs) are sized for trolls.
-
-## 2026-12-01 — Play offline's list is shorter (name, role, Discovery) with the details under it and Back beside Play.
-
-## 2026-12-01 — The cave shell bakes on all cores, big caves split by storey and hidden way: the whole step from about 9 minutes to about 2, byte for byte the same.
-
-## 2026-12-01 — The profile list keeps Continue alone at the bottom; Edit and Move aside… sit by the selected profile.
-
-## 2026-12-01 — The cave shell bakes about a third faster (goblin-town 277 to 172 s on one core), byte for byte the same.
-
-## 2026-12-01 — The cave shell has a byte-identity check (tools/cave_shell_identity.py) that proves a bake speed-up keeps every block, in minutes.
-
-## 2026-12-01 — The login names which password MUME asks for (the account's or a character's), and Remember me says what it keeps.
-
-## 2026-12-01 — The launcher starts the installed game within seconds when the update server cannot be reached
-
-## 2026-12-01 — tools/store.sh pull now takes away pack files a new pack version dropped (kept first; restore brings them back)
