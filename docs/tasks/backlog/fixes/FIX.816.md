@@ -1,13 +1,15 @@
 ---
 id: "FIX.816"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "a73e244b86fa 2026-12-04"
+stage: "shots"
 branch: "fix/hewn-816-s3"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.816 — Hewn rooms drawn as the owner says: straight lines, rough flat floor, rough ceiling; one wall per side
