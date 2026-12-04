@@ -15,7 +15,7 @@
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
 			"layout_inputs": "f0b6c3ee9719",
-			"placements": "c2d931662341",
+			"placements": "82908e74bf2d",
 			"rule_inputs": "801015515e5a",
 			"bake": "f0b6c3ee9719"
 		}
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "53ca303380a98ea48a2e27b6a0b332a862b69ce3413044de7cdd8da77db15d29",
-		"bytes": 52447614
+		"sha256": "21d6ac661d6e224f4e6bbb11c36df7819a74043f37b542f0bc27df6d49008194",
+		"bytes": 52447717
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7397,7 +7397,7 @@
 		"held": {
 			"doors": 508,
 			"held": 438,
-			"points_moved": 6462,
+			"points_moved": 6461,
 			"most": 43.87
 		}
 	},
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.4,
+			"seconds": 9.1,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7470,8 +7470,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "23d50dab47b8a4aca690f0f00ffbcc9492fdb7e88b80b880e32f25a7a350810b",
-				"bytes": 2740491
+				"sha256": "98370b7bed00251a21ea23a45fff0772a79b8305b4a9881df631ff85fa762194",
+				"bytes": 2740499
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7479,14 +7479,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "77e191a2964f68be5ca855510e4a245069c3e439443ea94a0667dfe9493e8fe0",
-				"bytes": 4270692
+				"sha256": "7fad6167fe7df59e0bc2c5900d383c6612ec5c01d2afda95480c7a7231f08404",
+				"bytes": 4270779
 			},
 			"stats": {
 				"plate_affinity": 0.222,
-				"plate_edges": 356828,
+				"plate_edges": 356825,
 				"path_affinity": 0.679,
-				"path_edges": 420711
+				"path_edges": 420706
 			}
 		},
 		"water": {
@@ -7503,17 +7503,17 @@
 			"cuts: side cuts": 0.7,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.2,
+			"cuts: lip_cuts": 1.1,
 			"tile_index": 0.1,
-			"read_back": 2.7,
+			"read_back": 3.1,
 			"blades": 0.0,
 			"notch": 0.0,
-			"outputs": 1.0,
-			"paint": 1.8,
-			"total": 5.6,
+			"outputs": 0.6,
+			"paint": 0.6,
+			"total": 4.4,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 223.9,
+			"tile_seconds_sum": 225.2,
 			"cg_iterations_mean": 511.4,
 			"cg_residual_max": 3.6499315664695734e-06
 		},
@@ -7529,7 +7529,7 @@
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 35196,
-			"points": 146238,
+			"points": 146241,
 			"falls": 128,
 			"codec": "deflate",
 			"readers": [
