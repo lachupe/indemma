@@ -6,6 +6,8 @@ priority: "P2"
 area: "presentation/houses"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/building-walls-768"
 ---
 
 # FIX.768 — A neighbour house room seen from inside draws its house model inside the room's white walls: the house drawn twice (110566, 110630)
@@ -61,3 +63,12 @@ Proposed fix: one building = the rooms under one model (the model's identity, as
 through a shared wall's list; the shared wall itself keeps both rooms (each sees it from inside). `whole_buildings()` is
 called inside `bake/side_pieces.py run()` and the change needs a bake: outside lane 5A's limits. To the owner of
 side_pieces run() (Cities S3). Evidence: <storage>/wide-1203/lane5a-STATE.md.
+Slice 1 (2026-12-04, fix/building-walls-768): the cause was the bake's, not the client's: the header's `inside_only` lists grew each kit wall
+under a building model to "its whole building" through every edge between two model rooms (a party wall with no exit too) and again through
+any list naming two rooms, so 110566 and 110630 were one building and each house's kit walls stood round the other's standing model.
+One owner now, side_small.building_of() (fact building.rooms): a building is the model rooms joined by a WAY (MapBuildings.key_of()'s cluster),
+over the whole edge table; union_rooms() takes it, whole_buildings() and the frames' storeys pass it, side_frames.inside_only() joins nothing.
+Forbid: union_rooms( without building_of. Rule tests and the header check: tests/test_building_rooms.py.
+Measure (side stage on a world copy, release map, base 0c85ac518 vs branch): 983 lists, 123 changed (90 shrink, 33 grow: three buildings whose
+rooms a way joins, now one list each); 110566's own walls [110566, 110630] -> [110566], the party wall keeps both; lists reaching into another
+building 90 -> 0; T0-T10 0 on both, unproven 4 on both (FIX.799's). Waits for the bake (header inside_only); no capture taken.

@@ -264,6 +264,7 @@ def storey_world(base, frame_rooms, rids, models=()):
                  scales={rid: r["scale"] for rid, r in rooms.items() if "scale" in r},      # FEAT.210 step 2: drawn smaller than their cell, laid at their scale
                  aloft={rid for rid in rooms if ALOFT in letters(frame_rooms, rid)}, models=frozenset(models), framed=True,
                  over={r: k for r, k in (base.get("over") or {}).items() if r in rooms},     # the rooms a model stands over, of the whole table (lay(), table_rooms())
+                 buildings=base.get("buildings") or {},      # their buildings, of the whole table (a building's rooms in other storeys too, FIX.768)
                  model_paths=base.get("model_paths") or {},
                  way_sides=base.get("way_sides") or {},       # FIX.793 S3: the windows its ways open at (side_compose.window_for())
                  open_world=bool(base.get("open_world")),      # the world's storeys off 0 (world_storeys(): the land pass's world) keep no kit wall but a model's inside (FEAT.271 step 5)
@@ -564,6 +565,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     base = cb.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, land_dir=land[0] if land else None)
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)        # a frame's model rooms, as the land's (a portal's room may lie in another storey)
+    base["buildings"] = side_small.table_buildings(table)      # their buildings, of the whole table (FIX.768: a storey's stair may lie in another part)
     base["model_paths"] = table.get("models") or {}     # their models' files: a model's drawn footprint (side_small.model_boxes(), decision 9 by spans)
     base["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows), as the land's plan reads them
     base["hand_sides"] = side_hand.hand_sides(overlays_dir)     # the hand's lines decide a frame's sides as the land's (MAPEDIT.750, 914: they were read on the land only)
@@ -711,6 +713,7 @@ def table_rooms(world, table, map_path, overlays_dir):
     world.update(unframed=unframed_rooms(table, world["rooms"]), frame_of=side_city.frames_of(table), stands=side_city.stands_of(table),
                  town_edge=side_city.town_edges(map_path, overlays_dir), scales=side_small.scales_of(table),
                  over=side_small.table_over(table),        # the rooms a model stands over (side_small.model_rooms()), laid in any storey or frame
+                 buildings=side_small.table_buildings(table),      # their buildings (side_small.building_of()), of the whole table
                  model_paths=table.get("models") or {},     # their models' files (side_small.model_boxes(), decision 9 by spans)
                  hand_sides=side_hand.hand_sides(overlays_dir))      # the hand's lines: the land's town rings read them (city_ring.hand_open())
     world["ring"] = city_ring.towns(table, dict(world.get("plates") or {}, **world["rooms"]), world["town_edge"])      # FIX.535
@@ -903,11 +906,14 @@ def inside_only(parts, drawn):
     off (MapRoof.take_off()): from outside the model is all one sees (the user, 2026-11-11 and 2026-11-17, MAPEDIT.971-975). A doorway in such a wall
     keeps its entrance row as any kit doorway (the room hangs the bake's leaf in it, shown and hidden with the wall: InsideOnly.tag_leaves());
     typed "model" it hung no leaf at all, and every door of a building FEAT.271 gave a model stood leafless inside (FIX.632, 48 doors).
-    Each list is its whole building's rooms (side_small.whole_buildings() per part, joined here across the parts: a storey's room up its stair),
-    never the side's own room alone (FIX.653)."""
-    every = {k: list(v) for _, _, r in parts for k, v in (r.get("inside") or {}).items()}
-    whole = side_small.union_rooms(every)
-    return dict(sorted((k, whole[k]) for k in every if k in drawn))
+    Each list is its whole building's rooms as each part gave it (side_small.whole_buildings() on the whole table's buildings, building_of():
+    a storey's room up its stair too), never the side's own room alone (FIX.653); nothing is joined here (FIX.768: a second join across the
+    parts made one building of two houses beside each other)."""
+    every = defaultdict(set)
+    for _, _, r in parts:
+        for k, v in (r.get("inside") or {}).items():
+            every[k].update(v)
+    return {k: sorted(every[k]) for k in sorted(every) if k in drawn}
 
 
 def encode(result, framed=()):
