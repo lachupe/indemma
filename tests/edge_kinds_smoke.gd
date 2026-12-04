@@ -334,7 +334,8 @@ func kit_doorways() -> void:
 						tried += 1
 						check(not str(got.get("file", "")).begins_with("dungeonkit/") and not str(got.get("arch", "")).begins_with("dungeonkit/"),
 							"T2: %s with %s across (%s, %s) never stands the dungeon kit's doorway: %s" % [kit, other, cause, way, got])
-						if family == "worked" and faces[0] == own and way.has("door") and str(got.get("piece", "")) == "gate":
+						# a side built in the kit's own family (a rock face across a building's makes the side rock: the cave kit's arch, no dungeon)
+						if family == "worked" and str(got.get("family", "")) == family and way.has("door") and str(got.get("piece", "")) == "gate":
 							check(str(got["file"]).begins_with("wallkits/") or str(got["file"]).begins_with("../"),
 								"T2: %s's door stands its own doorway: %s" % [kit, got])
 	check(tried > 50, "T2: the kits' doorways were asked (%d)" % tried)
