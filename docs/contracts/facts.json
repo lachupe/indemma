@@ -3445,6 +3445,51 @@
    "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
    "ticket": "FIX.797 (O1, Fable's night plan)",
    "state": "open"
+  },
+  {
+   "id": "report.engine_errors",
+   "sees": "the engine's errors and warnings of the run, with their script backtraces, that a player's #createticket request carries (redacted: no home, user or project folder, no web link)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/error_ring.gd",
+   "record": "the request's engine_errors {kept, older_dropped} (FindsShare's outbox record, the mapedit ticket's JSON)",
+   "readers": [
+    "src/runtime/features/edit/mapedit_request.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/explorer_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "extends Logger",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/error_ring.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (one ring from the start)"
+    },
+    {
+     "pattern": "OS\\.add_logger",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/runtime/app/map_explorer.gd",
+      "src/runtime/core/error_ring.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (the composition root adds the one ring)"
+    }
+   ],
+   "guards": [
+    "tests/error_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/error_ring_smoke.gd (the ring drops its oldest past SIZE; push_error, a bad engine call and another thread's error land with a backtrace line; the request's report holds the ring and no absolute path of the machine)",
+   "ticket": "FEAT.505",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

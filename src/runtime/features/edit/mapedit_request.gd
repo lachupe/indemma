@@ -4,10 +4,16 @@ extends RefCounted
 # #createticket: a map request goes only to the Indemma project's Worker (FEAT.280); nothing is written on this machine but
 # FindsShare's outbox, which holds it until the upload succeeds. Filing does not edit the overlay: capture() snapshots the
 # room context, then `send` (FindsShare.queue_request(), wired in explorer_root.gd) queues it, or offers the data collection
-# program to a player not in it (FEAT.281), and says what became of it.
+# program to a player not in it (FEAT.281), and says what became of it. submit() adds the engine's errors of the run
+# (ErrorRing, FEAT.505 slice 5b), redacted, as `engine_errors`.
 const DESCRIPTION_LIMIT: int = 4096
+## The most bytes a request may reach with its engine errors: under the Worker's 16 KiB a record's payload
+## (services/requests-worker MAX_PAYLOAD), so the errors never get a player's request refused.
+const REQUEST_BUDGET: int = 12 * 1024
 ## Takes one captured request; answers {ok, message}: FindsShare.queue_request() in the game, a stand-in in tests.
 var send: Callable = Callable()
+## The engine's errors of this run (FEAT.505 slice 5b), wired by ExplorerRoot; null leaves requests without them.
+var errors: ErrorRing = null
 
 static func capture(description: String, catalogue: MapCatalogue, selected: GeometryOps.Selection,
 		overlay_path: String = "") -> Dictionary:
@@ -69,6 +75,16 @@ static func repo_path(path: String) -> String:
 		return named.trim_prefix("res://")
 	return named if named.is_empty() or named.begins_with("user://") else named.get_file()
 
+## Puts the engine's errors of this run, redacted (ErrorRing), in `request` as `engine_errors` {kept, older_dropped},
+## as many of the newest as fit under REQUEST_BUDGET; nothing when there is no ring or it holds nothing.
+static func attach_errors(request: Dictionary, ring: ErrorRing) -> void:
+	if ring == null:
+		return
+	var budget: int = REQUEST_BUDGET - JSON.stringify(request).to_utf8_buffer().size()
+	var report: Dictionary = ring.report(budget)
+	if not report.is_empty():
+		request["engine_errors"] = report
+
 func submit(description: String, catalogue: MapCatalogue, selected: GeometryOps.Selection,
 		overlay_path: String = "") -> Dictionary:
 	var captured: Dictionary = capture(description, catalogue, selected, overlay_path)
@@ -76,6 +92,8 @@ func submit(description: String, catalogue: MapCatalogue, selected: GeometryOps.
 		return captured
 	if not send.is_valid():
 		return {"ok": false, "message": "map requests go to the Indemma project, and this client cannot send them."}
-	var answer: Dictionary = send.call(captured["request"])
+	var request: Dictionary = captured["request"]
+	attach_errors(request, errors)
+	var answer: Dictionary = send.call(request)
 	answer["request_id"] = str(captured["request"]["request_id"])
 	return answer
