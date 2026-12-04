@@ -770,3 +770,4 @@ prop_amount_dial_smoke fast
 prop_floor_clear_smoke fast
 unseen_window_smoke fast
 bank_storey_smoke fast
+error_ring_smoke fast

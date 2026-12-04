@@ -59,6 +59,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	# once; a #createticket goes only to the project's Worker, through FindsShare's outbox (FEAT.280).
 	var share := FindsShare.new()
 	explorer.session_controller.mapedit_requests.send = share.queue_request
+	explorer.session_controller.mapedit_requests.errors = explorer.error_ring # the run's engine errors ride along (FEAT.505 5b)
 	# What play learns leaves only as updates, reviewed before they reach the data (FEAT.417, ADR 0175).
 	share.listen_store("items", explorer.collector.items.learned, func() -> String: return explorer.collector.items.base_version)
 	share.listen_store("exits", explorer.collector.exits.learned, func() -> String: return explorer.collector.exits.base_version)

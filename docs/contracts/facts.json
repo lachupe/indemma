@@ -3678,6 +3678,83 @@
    "state": "settled"
   },
   {
+   "id": "report.engine_errors",
+   "sees": "the engine's errors and warnings of the run, with their script backtraces, that a player's bug ticket carries (never a change request; redacted: no quoted value, no home, user or project folder, no user name in a path, no web link)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/error_ring.gd",
+   "record": "the request's engine_errors {kept, older_dropped} (FindsShare's outbox record, the mapedit ticket's JSON)",
+   "readers": [
+    "src/runtime/features/edit/mapedit_request.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/explorer_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "extends Logger",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/error_ring.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (one ring from the start)"
+    },
+    {
+     "pattern": "OS\\.add_logger",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/app/map_explorer.gd",
+      "src/runtime/core/error_ring.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (the composition root adds the one ring)"
+    }
+   ],
+   "guards": [
+    "tests/error_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/error_ring_smoke.gd (the ring drops its oldest past SIZE; push_error, a bad engine call and another thread's error land with a backtrace line; the request's report holds the ring and no absolute path of the machine)",
+   "ticket": "FEAT.505",
+   "state": "settled"
+  },
+  {
+   "id": "report.system_info",
+   "sees": "the game's and setup's versions, the system (OS, processor, cores, memory, display server), the graphics card, driver and renderer, and the screen that a player's bug ticket carries (never a change request; nothing naming the person or machine, redacted as the ring)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/system_report.gd:collect",
+   "record": "the request's system {versions, system, graphics, screen} (FindsShare's outbox record, the mapedit ticket's JSON)",
+   "readers": [
+    "src/runtime/features/edit/mapedit_request.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "OS\\.get_(unique_id|model_name|processor_name|video_adapter_driver_info)",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/system_report.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (machine facts that name a person or a machine are read only by the system report)"
+    }
+   ],
+   "guards": [
+    "tests/error_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/error_ring_smoke.gd (a bug ticket carries versions, system, graphics and screen, no folder of the machine and not its host name; a change request carries none)",
+   "ticket": "FEAT.505",
+   "state": "settled"
+  },
+  {
    "id": "frame.water_body",
    "sees": "which rooms of an instance's frame are one body of water and its kind and level: every room of water under the open sky and the underground ones the water runs through (a water gate's arch), never cut by a lid or dammed by the street over it; a room under the water is the body's bed, not its footing; a body the world's water enters at two ends runs (a river); a river or lake has banks over it and runs on past the rooms in a wandering course to the land's edge (the instance study's R1-R5, FIX.908)",
    "stage": "3 bake Python",
