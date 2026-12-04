@@ -311,7 +311,7 @@ Slice T2-doorway (worker, 2026-12-04, fix/stretch-table-793): no fallback kit in
 - Tests: tests/edge_kinds_smoke.gd kit_doorways() (every kit with a gate x every rock kit across x cave/building x door/open/mouth: never
   the dungeon gate; stated dungeon, look and mouth cases); tests/test_side_kit_t2.py forbid of a pack-made way file in bake/ and src/
   (ratchet 0) and doorless() never names a pack; tests/test_side_kits.py's doorless tests give the edge's `arch`.
-- Measured: edge bake + side stage on a world copy (<storage>/tmp/w6c/mine, this branch merged with wide6/cities) against S3's after3:
+- Measured: edge bake + side stage on a world copy (storage scratch w6c/mine, this branch merged with wide6/cities) against S3's after3:
   dungeonkit pieces in side_pieces.bin 161 -> 114; outside places stating dungeon 61 -> 0 (kit_door dungeonkit/gate 46 -> 0, kit_plain 3 -> 0,
   kit_wall 12 -> 0: the 14 left all stand on faces of 118959, 119150 and 16165, which state walls "dungeon"). Edge doorways with a
   dungeonkit file: 248 -> 1 (118959:east|119150:west, stated). T0-T10 0, failures 0, holds unproven 1 (knob). edge_kinds_smoke 753 checks ok. Left (plank_pieces()' 3 kit_plain: slice r6):
