@@ -163,7 +163,8 @@ class PublishBaseTest(fake.FakeReleases, unittest.TestCase):
         import tarfile
         import zipfile
         folder = os.path.join(self.tmp, "r1")
-        for name in ("launcher.x86_64", "launcher.sh", "launcher.pck", "launcher.cfg", "launcher.exe"):
+        for name in ("launcher.x86_64", "launcher.sh", "launcher.pck", "launcher.cfg", "launcher.exe", "CREDITS.md",
+                     "LICENSE.txt"):
             with open(os.path.join(folder, name), "wb") as handle:
                 handle.write(name.encode())
         sign.sign(self.base, self.key, self.pem)
@@ -179,10 +180,12 @@ class PublishBaseTest(fake.FakeReleases, unittest.TestCase):
         with tarfile.open(os.path.join(stage, "indemma-launcher-linux.tar.gz")) as archive:
             modes = {m.name: m.mode for m in archive.getmembers()}
         self.assertEqual(modes, {"indemma/launcher.x86_64": 0o755, "indemma/launcher.sh": 0o755,
-                                 "indemma/launcher.pck": 0o644, "indemma/launcher.cfg": 0o644})
+                                 "indemma/launcher.pck": 0o644, "indemma/launcher.cfg": 0o644,
+                                 "indemma/CREDITS.md": 0o644, "indemma/LICENSE.txt": 0o644})
         with zipfile.ZipFile(os.path.join(stage, "indemma-launcher-windows.zip")) as archive:
             self.assertEqual(sorted(archive.namelist()),
-                             ["indemma/launcher.cfg", "indemma/launcher.exe", "indemma/launcher.pck"])
+                             ["indemma/CREDITS.md", "indemma/LICENSE.txt", "indemma/launcher.cfg",
+                              "indemma/launcher.exe", "indemma/launcher.pck"])
             self.assertEqual(archive.read("indemma/launcher.exe"), b"launcher.exe")
 
     def test_an_unsigned_base_or_a_missing_chunk_is_refused(self):

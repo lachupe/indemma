@@ -15,6 +15,7 @@
 #   chunks/<file>.<sha12>.zst.<n>    every file above as standalone zstd chunks (tools/release/compress.py): what the
 #                                     launcher downloads; the manifest names them
 #   override.cfg                      PackLoader as the first autoload, its own user folder (an engine file)
+#   CREDITS.md, LICENSE.txt           the credits, licence notice and source offer, and the GPL (engine files)
 #   play.sh (Linux)                   starts it (one restart when the game picks a renderer); on Windows indemma.exe
 #                                     itself starts again through the engine's own restart (RendererChoice.restart())
 #   launcher.pck                      the launcher (FEAT.424; export preset Launcher, its own export), an entry of the
@@ -136,6 +137,12 @@ link/default="embedded"
 ReleasePacks="*res://src/runtime/core/pack_loader.gd"
 CFG
 engine+=(override.cfg)
+# The credits and licence notice (FEAT.418: the CC-BY credits and the GPL source offer) and the GPL's text, engine
+# files so that every install has them beside the executable (tools/release/credits.py, from NOTICE.md and
+# data/asset-provenance.json).
+python3 tools/release/credits.py "$out/CREDITS.md"
+cp LICENSE "$out/LICENSE.txt"
+engine+=(CREDITS.md LICENSE.txt)
 engine_args=()
 for name in "${engine[@]}"; do engine_args+=(--engine "$name"); done
 python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --platform "$target" --map "$map" \

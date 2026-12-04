@@ -14,8 +14,8 @@ The assets, all flat (a release page has no folders):
   <file>.<sha12>.zst.<n>             every chunk of every entry (tools/release/compress.py), from the builds' chunks/
   indemma-launcher-linux.tar.gz     the launcher-only download, one archive per platform (a player fetches only
   indemma-launcher-windows.zip      this; the launcher installs the rest from the chunks): a folder "indemma" with
-                                     launcher.x86_64 + launcher.sh (executable) or launcher.exe, and launcher.pck and
-                                     launcher.cfg. Made here from the builds' files, the same bytes for the same files
+                                     launcher.x86_64 + launcher.sh (executable) or launcher.exe, launcher.pck,
+                                     launcher.cfg, CREDITS.md and LICENSE.txt. Made here from the builds' files, the same bytes for the same files
   SHA256SUMS                         sha256 of every other asset
 Refused: a manifest whose signature does not verify, a chunk missing or not matching, two assets of one name with
 different bytes, more than GitHub's ASSET_LIMIT assets, an asset over 2 GiB.
@@ -44,10 +44,11 @@ from bake import paths  # noqa: E402
 ASSET_LIMIT = 1000
 ASSET_BYTES = 2 << 30
 # The launcher-only download per platform: archive name, the files in it (name, executable), what marks the platform.
+NOTICES = (("CREDITS.md", False), ("LICENSE.txt", False))  # build.sh's credits and the GPL: they travel with the program
 LAUNCHERS = (("indemma-launcher-linux.tar.gz", (("launcher.x86_64", True), ("launcher.sh", True),
-                                                 ("launcher.pck", False), ("launcher.cfg", False))),
+                                                 ("launcher.pck", False), ("launcher.cfg", False)) + NOTICES),
              ("indemma-launcher-windows.zip", (("launcher.exe", True), ("launcher.pck", False),
-                                               ("launcher.cfg", False))))
+                                               ("launcher.cfg", False)) + NOTICES))
 ARCHIVE_FOLDER = "indemma"
 ARCHIVE_TIME = (2020, 1, 1, 0, 0, 0)  # a fixed time: the same files give the same archive bytes
 
