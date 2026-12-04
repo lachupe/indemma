@@ -246,6 +246,7 @@ func _init() -> void:
 	name_line.add_child(details_button)
 	# The room's number and the copy icon, on the name's line before Details (FEAT.27).
 	room_id_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.follow(room_id_label, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.7))
 	room_id_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	HudStyle.shadowed(room_id_label)
 	name_line.add_child(room_id_label)
@@ -312,7 +313,10 @@ func _init() -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		line.add_theme_font_override("normal_font", mono)
 		line.add_theme_font_size_override("normal_font_size", EXITS_SIZE if line == exits else DOORS_SIZE)
-		line.add_theme_color_override("default_color", HudStyle.ink(null, &"title") if line == exits else Color(HudStyle.ink(null, &"text_dim"), 0.85))
+		if line == exits:
+			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"title"))
+		else:
+			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.85))
 		HudStyle.shadowed(line)
 		HudStyle.keep_keys_away(line)
 		column.add_child(line)
@@ -352,6 +356,7 @@ func _build_details() -> void:
 	place_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for index: int in range(6):
 		var line := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.ink(null, &"text_dim"), 0.85))
+		HudStyle.follow(line, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.85))
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_column.add_child(line)
 		place_labels.append(line)

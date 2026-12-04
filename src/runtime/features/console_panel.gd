@@ -378,11 +378,19 @@ func ground_style() -> void:
 	else:
 		add_theme_stylebox_override("panel", HudStyle.margins(8.0))
 
-## The input darker than the log over it, a thin line along its top (HUD v1, §7).
+## The input darker than the log over it, a thin line along its top (HUD v1, §7). The box follows a palette change:
+## on the input's theme_changed its colours are written again where they differ (as HudStyle.window_ground()).
 func input_style() -> void:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(HudStyle.ink(null, &"surface_dense"), 0.62)
-	box.border_color = Color(HudStyle.ink(null, &"outline"), 0.6)
+	box.bg_color = Color(HudStyle.ink(input, &"surface_dense"), 0.62)
+	box.border_color = Color(HudStyle.ink(input, &"outline"), 0.6)
+	input.theme_changed.connect(func() -> void:
+		var ground := Color(HudStyle.ink(input, &"surface_dense"), 0.62)
+		var edge := Color(HudStyle.ink(input, &"outline"), 0.6)
+		if box.bg_color != ground:
+			box.bg_color = ground
+		if box.border_color != edge:
+			box.border_color = edge)
 	box.border_width_top = 1
 	box.content_margin_left = 4.0
 	box.content_margin_right = 4.0

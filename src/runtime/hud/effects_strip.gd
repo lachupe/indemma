@@ -814,6 +814,9 @@ func arrange(_names: Array = []) -> void:
 	for cell: Button in cells.values():
 		cell.visible = false
 	unknown.visible = false
+	# The resting colours again, so that they follow a palette switch (arrange() runs on every theme change); paint()
+	# writes only where a colour differs.
+	paint(unknown, ModeLetters.colour(self, ""))
 	for each: Label in _dots:
 		each.visible = false
 	shown = PackedStringArray()
@@ -852,6 +855,8 @@ func arrange(_names: Array = []) -> void:
 		paint(more, trouble_colour(str(troubles[0]["key"])))
 		place_row(more, row, HudStyle.status_width(more, PackedStringArray([more.text])))
 		row += 1
+	else:
+		paint(more, ModeLetters.colour(self, "off"))
 	if row != rows_used:
 		rows_used = row
 		minimum_size_changed.emit()
