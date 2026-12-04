@@ -196,8 +196,8 @@ def fronts_of(edges):
                  "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
         if course:
             front["course"] = True
-        elif p.get("model") and p.get("model") != side_small_built() and not city:
-            front["model_file"] = str(p["model"])     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
+        elif hand_model_of(p):
+            front["model_file"] = hand_model_of(p)     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
         if space:
@@ -254,6 +254,24 @@ def size_of(m):
         return float(m["size"][0]), float(m["size"][1])
     piece = m["piece"]
     return SIZES[piece]
+
+
+def hand_model_of(portal):
+    """The model file a portal way (an edge row's `portal`) is given by its place or a hand, stood by the game at that way (PortalIcon.build()),
+    "" for none: a course gate, a city's gate pick and side_small's built shape are no model of the way's own. A front with one stands it,
+    never a door of another front's house (one_house(), ADR 0216: "We should never drop hand crafted models, unless hand-dropped"; FIX.707,
+    the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure but for side_small's constant."""
+    model = str(portal.get("model") or "")
+    if not model or portal.get("piece") in (CITY, COURSE) or model == side_small_built():
+        return ""
+    return model
+
+
+def house_of(space, model_file=""):
+    """The house a front stands for, by its space and its own model (hand_model_of()): the fronts of one space with no model of their own are
+    one house ("One house, both doors", ADR 0163); a front with its own model is a building of its own. One key for one_house(), lay_all()
+    and house_faults' `double`. Pure."""
+    return "%s %s" % (space, model_file) if model_file else space
 
 
 def side_small_built():
@@ -885,8 +903,8 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     names = vocab.names(4)
     drawn_at = {}                          # space: the name of the front that stands its one model (one_house())
     for m in one_house(fronts):
-        space = m.get("space") if m["piece"] in PIECES else None
-        if space and space in drawn_at:     # one house, both doors (ADR 0163): the space's model stands at its first front that holds one
+        space = house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
+        if space and space in drawn_at:     # one house, both doors (ADR 0163): the house's model stands at its first front that holds one
             w, d = size_of(m)
             rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="one house: its model stands at " + drawn_at[space], **{"with": drawn_at[space]}))
             continue
@@ -996,22 +1014,24 @@ def step_of(plate, other):
 
 def one_house(fronts):
     """`fronts` (fronts_of()) in the order lay_all() stands them: as they come, but the fronts of a space that has several (a building entered
-    by two doorways: 107213 N and E, 11969 E and 11964 W) each where its space's first comes, its main way (the portal's `by` "front") first:
-    the first that holds a model stands the one model, the others are its doors (the user, 2026-11-28, ADR 0163: "One house, both doors").
+    by two doorways: 107213 N and E) each where its space's first comes, its main way (the portal's `by` "front") first: the first that holds
+    a model stands the one model, the others are its doors (the user, 2026-11-28, ADR 0163: "One house, both doors"). A front with a model of
+    its own (house_of(): Jasper's stables at 11964 W beside the tavern's 11969 E) is a house of its own (ADR 0216).
     Pure."""
     groups = {}
+    key = lambda m: house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
     for m in fronts:
-        if m.get("space") and m["piece"] in PIECES:
-            groups.setdefault(m["space"], []).append(m)
+        if key(m):
+            groups.setdefault(key(m), []).append(m)
     out, done = [], set()
     for m in fronts:
-        group = groups.get(m.get("space")) if m["piece"] in PIECES else None
+        group = groups.get(key(m)) if key(m) else None
         if not group or len(group) < 2:
             out.append(m)
             continue
-        if m["space"] in done:
+        if key(m) in done:
             continue
-        done.add(m["space"])
+        done.add(key(m))
         out += sorted(group, key=lambda f: (f.get("by") != "front", f["room"], f["side"]))
     return out
 

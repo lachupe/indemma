@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/cave-hand-ways-wide"
 ---
 
 # FIX.707 — Hand portals with no model: escape-passage 107213 east, jasper-s-tavern 11964 west (entrances_smoke on main)
@@ -29,11 +31,11 @@ entrances_smoke on origin/main 2026-11-29 and on the s1129j bake: the same two; 
 
 ## Handoff / resume
 
-Updated: 2026-11-29 (+01:00)
-Commit: none
+Updated: 2026-12-03 (CET)
+Commit: branch fix/cave-hand-ways-wide (its FIX.707 commit)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet (filed).
-Validation: none.
-Next action: find the cause on main's bake.
-Blockers / unverified: none
+Implemented: Cause: both ways are `with` rows of ADR 0163 one_house(). 107213 E (hand icon only) is rightly a door of the hut at 107213 N; 11964 W names its own hand model (the stables, MAPEDIT.412) and was dropped, against ADR 0216. Fix: building_fronts.house_of(space, own model) the one key of one house (one_house, lay_all, house_faults front_spaces `double`), hand_model_of() the one reader of a way's own model. entrances_smoke counts a `with` door drawn only where its named front stands a model and the way has no model of its own. Facts row building.one_house.
+Validation: test_building_fronts (new test); entrances_smoke in the branch's quick_gate (11964 W NEEDS BAKE).
+Next action: land with the package; the land stage (building fronts) must run so 11964 W stands its stables.
+Blockers / unverified: 11964 W unverified until the bake; the stables' seat (along the tavern's land) not seen in a picture.

@@ -5,6 +5,7 @@
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
 Counts: fixing 82, gate 8, package 0, baking 0, shots 42, live 0, user 16 (148 in flight).
+Counts: fixing 82, gate 9, package 0, baking 0, shots 30, live 0, user 16 (137 in flight).
 
 ## fixing (82) — a worker is on it
 
@@ -92,6 +93,7 @@ Counts: fixing 82, gate 8, package 0, baking 0, shots 42, live 0, user 16 (148 i
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
 ## gate (8) — branch pushed, waiting for or in the quick gate
+## gate (9) — branch pushed, waiting for or in the quick gate
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/shell-lining-high — no note
@@ -101,6 +103,9 @@ Counts: fixing 82, gate 8, package 0, baking 0, shots 42, live 0, user 16 (148 i
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [FIX.667](../../docs/tasks/backlog/fixes/FIX.667.md) Wall lamps of shell room 113517 Excavated Tunnel hang off the rock (p… (open, P2) — fix/cave-hand-ways-wide — no note
+- [FIX.706](../../docs/tasks/backlog/fixes/FIX.706.md) Zaugurz crack 8594 north no longer a plain hand way (entrances_smoke:… (open, P2) — fix/cave-hand-ways-wide — no note
+- [FIX.707](../../docs/tasks/backlog/fixes/FIX.707.md) Hand portals with no model: escape-passage 107213 east, jasper-s-tave… (open, P2) — fix/cave-hand-ways-wide — no note
 
 ## package (0) — gated, waiting for the next landing package
 

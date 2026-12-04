@@ -768,6 +768,27 @@ class Outside(unittest.TestCase):
         from bake import house_faults
         self.assertFalse(house_faults.drawn(rows[1]))
 
+    def test_a_front_with_a_model_of_its_own_is_never_a_door_of_another_house(self):
+        # ADR 0216 (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"); FIX.707: a hand's model at a
+        # place's second way in (Jasper's stables) became a `with` door of the place's house and stood nowhere
+        fronts = [{"key": "100:e|2:x", "room": "100", "side": "e", "piece": "house", "space": "s:h", "by": "front"},
+                  {"key": "100:n|2:x", "room": "100", "side": "n", "piece": "house", "space": "s:h", "by": "hand", "model_file": "res://m.glb"},
+                  {"key": "100:s|2:x", "room": "100", "side": "s", "piece": "house", "space": "s:h", "by": "hand"}]
+        rows = self.lay_all(fronts, np.full(SHAPE, 15.0, np.float32))
+        by_key = {r["key"]: r for r in rows}
+        self.assertNotIn("with", by_key["100:n|2:x"], "the hand's model stands at its own way")
+        self.assertEqual(by_key["100:s|2:x"].get("with"), "100:east", "a door with no model of its own is still the house's")
+        from bake import house_faults
+        self.assertTrue(house_faults.drawn(by_key["100:n|2:x"]))
+        portal = {"space": "s:h", "piece": "house", "model": "res://m.glb"}
+        self.assertEqual(bf.hand_model_of(portal), "res://m.glb")
+        self.assertEqual(bf.hand_model_of(dict(portal, piece=bf.CITY)), "", "a city's gate pick is no way's own model")
+        self.assertEqual(bf.hand_model_of(dict(portal, model=bf.side_small_built())), "")
+        edges = [{"way_kind": "portal", "a": "100", "dir_a": "North", "portal": dict(portal, face="a")},
+                 {"way_kind": "portal", "a": "100", "dir_a": "East", "portal": {"space": "s:h", "piece": "house", "model": "", "face": "a"}}]
+        houses = house_faults.front_spaces(edges)
+        self.assertNotEqual(houses["100:north"], houses["100:east"], "two buildings of one place: no `double`")
+
     def test_a_house_of_two_floors_is_levelled_to_its_front_room_and_the_other_door_steps(self):
         ex, ny = self.grid()
         other = {"c": [6.0, 5.0], "f": 14.2, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}     # room 300 east of 100, 0.8 lower
