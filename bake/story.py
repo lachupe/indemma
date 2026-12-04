@@ -1134,6 +1134,33 @@ def story_document(document, story, finished):
     document["falls"] = story_fall_rows(story.get("water_falls") or [], finished["floors"])
 
 
+def statement_held(row, ends):
+    """FIX.798 step 5: whether a hand statement holds on the floors `ends` (its rooms' floors, in its rooms' order; None for a room without
+    one), every part of it: an `above` its room over the other by `by_at_least` (STORY_STEP_DEFAULT unstated) AND by no more than its
+    `by_at_most` where it states one (HS.771 asked 3, got 25, and was reported held); a `level` every room within STORY_LEVEL_TOLERANCE of
+    the others, its anchor among them. Returns {held, got, why}: why "rounds" where a part fails (`parts` names which), "" where all hold."""
+    if any(v is None for v in ends):
+        return {"held": False, "why": "rounds", "parts": ["a room without a floor"]}
+    failed = []
+    if row["kind"] == "above":
+        got = ends[0] - ends[1]
+        by = float(row["by_at_least"]) if row.get("by_at_least") is not None else STORY_STEP_DEFAULT
+        if got < by - STORY_TOLERANCE:
+            failed.append("by_at_least")
+        if row.get("by_at_most") is not None and got > float(row["by_at_most"]) + STORY_TOLERANCE:
+            failed.append("by_at_most")
+    else:
+        got = max(ends) - min(ends)
+        if got > STORY_LEVEL_TOLERANCE:
+            failed.append("level")
+        if row["kind"] == "level" and row.get("anchor") not in row["rooms"]:
+            failed.append("anchor")
+    out = {"held": not failed, "got": round(got, 3), "why": "rounds" if failed else ""}
+    if failed:
+        out["parts"] = failed
+    return out
+
+
 def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     """After fine_field(): reads every floor back as the client will, checks the pairs and the statements, and returns what
     heights.json and unstacked_ups.json add: {"floors": {room: floor}, "unmet": [...], "statements": [...], "unstacked":
@@ -1185,15 +1212,7 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
         row = dict(row)
         row.pop("union", None)
         if row["held"] is None:
-            ends = [floors.get(r) for r in row["rooms"]]
-            if any(v is None for v in ends):
-                row.update(held=False, why="rounds")
-            elif row["kind"] == "above":
-                by = float(row["by_at_least"]) if row["by_at_least"] is not None else STORY_STEP_DEFAULT
-                row.update(held=ends[0] - ends[1] >= by - STORY_TOLERANCE, got=round(ends[0] - ends[1], 3))
-            else:
-                row.update(held=max(ends) - min(ends) <= STORY_LEVEL_TOLERANCE, got=round(max(ends) - min(ends), 3))
-            row["why"] = "" if row["held"] else "rounds"
+            row.update(statement_held(row, [floors.get(r) for r in row["rooms"]]))
         statements.append(row)
     why_counts = collections.Counter(row["why"] for row in unmet)
     summary = {"links": len(story["links"]), "enforced": len(story["enforced"]), "stacked_links": story["stacked_links"],
