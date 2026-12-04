@@ -47,3 +47,13 @@ Implemented: nothing yet
 Validation: none yet
 Next action: read why build_turf_model() refuses the 5 and why the 7 fronts build no model node
 Blockers / unverified: none
+
+Slice 2026-12-04 (fix/drawn-models-851, Blue Mountains): every cause removed at its source (Decisions above); the ratchet falls to 0 for
+rooms and places. tests/entrance_models_smoke.gd drawn: 0 and 0 drawn nowhere (rooms hand 7 census 138, places hand 45 census 102); it
+reports 4 rooms by a fallback (14112993 first open side; 14160215, 1999421, 591037 under rooms not their own) and 2 places whose gem draws
+another file (savage-garden: the gem's Castle_Ruined_Broken_Road_Leaves.glb, the same castle; the-old-castle: Overgrown_Watchtower
+not in its gem: a question for the user). Run alone and green: cave_mouths_smoke, smial_roofs_smoke, space_model_smoke,
+catacomb_entrance_smoke. portal_icons_smoke fails two checks on main too (new_hobbit_hole's smial ground; four Shire places with a
+house entrance model on a hobbit hole): not this branch's.
+Next action: quick_gate when the Coordinator gives the turn; then PLEASE LAND.
+
