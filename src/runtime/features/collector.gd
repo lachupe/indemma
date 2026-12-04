@@ -191,8 +191,10 @@ var _objects_indexed: bool = false
 ## What subject_of() cuts out of a line: anything in brackets.
 static var _bracket: RegEx = RegEx.create_from_string("\\([^)]*\\)")
 
+## A collector built without the session's classifier (a test's, a probe's) takes the bare one, as the windows do: the
+## keyword guess never meets a null classifier (FIX.815).
 func _init(sorter: ItemClassifier = null) -> void:
-	classifier = sorter
+	classifier = sorter if sorter != null else SessionReaders.bare_classifier()
 	name = "Collector"
 	add_child(exits)
 	add_child(items)

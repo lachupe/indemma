@@ -1784,7 +1784,9 @@ sent empty:
 - `self` has a `phase` of `stunned` (also "An extremely bright flash of light stuns you!", a
   thrown pouch of powder), `sleepy`, `stood` or `fell` ("You fall, and hit yourself!", which
   an earthquake does, with `detail` `earthquake` since FIX.16 step 3; "You lose your balance
-  and fall!", with none).
+  and fall!", with none), or `remounted` ("You find and remount a pony, and begin to ride
+  again." after a ZBLAM, the mount in `target`; FIX.868: the client reads it, MMapper's pattern
+  is still to be added).
 - `condition` has the condition in `detail`, and `actor` `you` for "You are incapacitated and
   will slowly die, if not aided." and "You are mortally wounded and will die soon if not
   aided.". Only MUME's prognosis may follow the condition ("and will ...", "but will ..."),

@@ -107,12 +107,12 @@ func run() -> void:
 	check(dummy.forgotten == 1, "a feature forgets when the link drops")
 
 	# -- Commands --
-	var lines: int = app.console._lines.size()
+	var lines: int = app.console.all_lines().size()
 	app.session_controller.sink.send("look chest", false)
 	check(link.sent.back() == "look chest", "a quiet command is sent")
-	check(app.console._lines.size() == lines, "and kept out of the transcript")
+	check(app.console.all_lines().size() == lines, "and kept out of the transcript")
 	app.session_controller.sink.send("open chest")
-	check(link.sent.back() == "open chest" and app.console._lines.size() == lines + 1,
+	check(link.sent.back() == "open chest" and app.console.all_lines().size() == lines + 1,
 		"an echoed command is sent and shown")
 
 	# -- Flags --

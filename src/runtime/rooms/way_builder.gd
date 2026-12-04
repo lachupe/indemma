@@ -127,21 +127,11 @@ static func throat(view: MapRoomView, ground: Node3D, frame: Transform3D, anchor
 		var at: Vector3 = frame * Vector3(x, 0.0, z)
 		at.y = GroundHeight.in_room(view, at) + lift
 		return at
-	# The hole's dark (OpeningDark.flat(), FIX.715: 518's mine shaft, the user's black square): its UVs 0..1 across the cut, lighter at
-	# the hole's rim, near black in its middle.
+	# The hole's dark: the irregular opening of every way's end (WayMouth.ring(), fact way.mouth) round the hole, as a fan lying on the land,
+	# lighter at its rim, near black in its middle (OpeningDark.fan(); FIX.715: 518's mine shaft, the user's black square).
 	var dark := SurfaceTool.new()
 	dark.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var across: Callable = func(x: float, z: float) -> Vector2:
-		return Vector2((x - cut.position.x) / cut.size.x, (z - cut.position.y) / cut.size.y)
-	var cells: int = 4
-	for i: int in range(cells):
-		for j: int in range(cells):
-			var x0: float = cut.position.x + cut.size.x * i / cells
-			var x1: float = cut.position.x + cut.size.x * (i + 1) / cells
-			var z0: float = cut.position.y + cut.size.y * j / cells
-			var z1: float = cut.position.y + cut.size.y * (j + 1) / cells
-			flat_quad(dark, on_land.call(x0, z0, THROAT_LIFT), on_land.call(x1, z0, THROAT_LIFT), on_land.call(x1, z1, THROAT_LIFT),
-				on_land.call(x0, z1, THROAT_LIFT), [across.call(x0, z0), across.call(x1, z0), across.call(x1, z1), across.call(x0, z1)])
+	WayMouth.fan_to(dark, WayMouth.ring(cut, WayMouth.seed_of(view.id, "down")), func(p: Vector2) -> Vector3: return on_land.call(p.x, p.y, THROAT_LIFT))
 	var way := SurfaceTool.new()
 	way.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var kind: String = str(anchor.get("way", "stairs"))
@@ -188,7 +178,7 @@ static func throat(view: MapRoomView, ground: Node3D, frame: Transform3D, anchor
 		var shown := MeshInstance3D.new()
 		shown.name = part[1]
 		shown.mesh = mesh
-		shown.material_override = OpeningDark.flat(WayPalette.STONE) if part[1] == "Dark" \
+		shown.material_override = OpeningDark.fan(WayPalette.STONE) if part[1] == "Dark" \
 			else WayMaterial.plain(Color.WHITE, WayMaterial.TIMBER if timber else WayMaterial.STONE)
 		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(shown)

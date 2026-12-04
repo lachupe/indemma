@@ -1,6 +1,10 @@
 // MumeCoreGodot: MMapper's core library (mmapper::MumeCore, indemma-libs mumecore/src/core/MumeCore.h) as a Godot Node (ADR 0170).
 // Thin bindings, one call each; the socket to MUME stays GDScript's (src/runtime/session/embedded_core.gd).
 //
+// No exception leaves a method (FIX.823, ADR 0223): each body runs in guarded(); what throws becomes a core fault. The
+// fault's reason is kept (take_fault()), the core refuses MUME's bytes until the next connected(), and CoreTransport
+// closes the link with the reason. The game never sees the exception.
+//
 // One thread: the core is made on the first call (Godot's main thread, where the node is used) and every call must come
 // from there; nothing blocks, nothing calls back. One core per process (its settings and timers are process/thread
 // globals): a second node refuses with an error and answers nothing.
@@ -25,8 +29,17 @@ class MumeCoreGodot : public Node {
 
 	std::unique_ptr<mmapper::MumeCore> core;
 	bool refused = false;
+	// A core fault not yet taken (take_fault()), and whether MUME's bytes are refused until the next connected().
+	String fault;
+	bool faulted = false;
 
 	mmapper::MumeCore *get_core();
+	void record_fault(const char *method, const String &why);
+	// Runs `body` (which returns R) and returns its result; an exception becomes a core fault and `fallback` is returned.
+	template <typename R, typename F>
+	R guarded(const char *method, R fallback, F &&body);
+	template <typename F>
+	void guarded(const char *method, F &&body);
 
 protected:
 	static void _bind_methods();
@@ -60,6 +73,13 @@ public:
 	// The host's map for the position sync (FEAT.414; MMapper's src/frontend/FrontendSync.h has the file's format): an
 	// absolute file path. "" when loaded, else why not (the map loaded before stays).
 	String load_sync_map(const String &path);
+
+	// The last core fault's reason since the last call ("method: what"), "" for none; taking it clears it.
+	String take_fault();
+	// How many inputs from MUME the core ignored instead of failing (indemma-libs global/IgnoredInput.h), process-wide.
+	int64_t ignored_inputs();
+	// The test seam: throws inside the guard, as a failing core call would (FIX.823's smoke).
+	void simulate_fault(const String &reason);
 
 	// Whether this node holds the process's core (false: another node had it first).
 	bool is_core();

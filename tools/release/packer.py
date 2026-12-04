@@ -20,8 +20,11 @@ hold is left out, so a release comes out the same from a release checkout or a l
 the export does not carry is named (a checkout missing a pulled file). The closed files (tools/assets.py release,
 "closed": redistribution not allowed) travel only inside the packs, never as loose files; their count per pack is said.
 
-A pack's version is "<name>-<date>-<n>". With --previous, a pack whose bytes are the same as there keeps its version,
-so an update downloads only what changed; a changed one gets the next n for the date.
+A pack's version is "<name>-<date>-<n>". With --previous, a pack whose content is the same as there keeps its version,
+so an update downloads only what changed; a changed one gets the next n for the date. Content is the pack's paths and
+bytes with Godot's random node ids left out (canonical: every import of a model draws new ones, FIX.802); a pack whose
+content is the same but whose bytes are not ships the previous build's file (beside its manifest), so one version is
+always one set of bytes.
 """
 import argparse
 import datetime
@@ -249,12 +252,70 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
+# Godot 4.6+ gives every node of a PackedScene a random id (`node_ids` in the scene's bundle) each time it packs one, so
+# every import of a model (.glb/.fbx -> .godot/imported/*.scn) writes other bytes for the same scene (FIX.802: the only
+# difference between two imports of one source). In a binary resource the key is a String "node_ids" (tag 5, length 9)
+# and its value an Int32 array (tag 32): count, then the ids.
+NODE_IDS = struct.pack("<2I", 5, 9) + b"node_ids\0" + struct.pack("<I", 32)
+BINARY_RESOURCES = (".scn", ".res")
+RSCC = b"RSCC"  # a compressed binary resource: mode, block size, total size, each block's size, the blocks
+ZSTD_MODE = 2  # Godot's Compression::MODE_ZSTD (the project's default)
+
+
+def _unzstd(frames):
+    """The concatenated zstd frames, decompressed (Python 3.14's module, else the zstd command)."""
+    try:
+        from compression import zstd
+        return zstd.decompress(frames)
+    except ImportError:
+        import subprocess
+        return subprocess.run(["zstd", "-dcq"], input=frames, capture_output=True, check=True).stdout
+
+
+def canonical(path, data):
+    """A file's bytes as its identity: an imported binary scene's random node ids zeroed (a compressed one read
+    uncompressed first), so two imports of one source compare equal; any other file as it is."""
+    if not path.endswith(BINARY_RESOURCES):
+        return data
+    data = bytes(data)
+    if data[:4] == RSCC:
+        mode, block, total = struct.unpack_from("<3I", data, 4)
+        if mode != ZSTD_MODE:
+            return data
+        count = total // block + 1  # as Godot's FileAccessCompressed writes them (a last, maybe empty, block)
+        start = 16 + 4 * count
+        data = _unzstd(data[start:start + sum(struct.unpack_from(f"<{count}I", data, 16))])[:total]
+    if NODE_IDS not in data:
+        return data
+    out = bytearray(data)
+    at = out.find(NODE_IDS)
+    while at >= 0:
+        ids = at + len(NODE_IDS)
+        (n,) = struct.unpack_from("<I", out, ids)
+        out[ids + 4:ids + 4 + 4 * n] = bytes(4 * n)
+        at = out.find(NODE_IDS, ids + 4 + 4 * n)
+    return bytes(out)
+
+
 def content_sum(files):
-    """A pack's identity apart from its version stamp: its paths and bytes, order kept."""
+    """A pack's identity apart from its version stamp and Godot's random node ids (canonical): its paths and bytes,
+    order kept."""
     digest = hashlib.sha256()
     for entry in sorted(files, key=lambda e: e.path):
-        digest.update(entry.path.encode() + b"\0" + hashlib.sha256(entry.data).digest())
+        digest.update(entry.path.encode() + b"\0" + hashlib.sha256(canonical(entry.path, entry.data)).digest())
     return digest.hexdigest()
+
+
+def keep_previous_bytes(previous_dir, old, path):
+    """A pack whose content is the previous build's keeps that build's bytes too (FIX.802): the same version must name
+    the same bytes (delta.py, the launcher's sha256), and a new import gives a scene new random node ids. True when
+    the previous file was there, matched its manifest and was copied over `path`."""
+    import shutil
+    source = os.path.join(previous_dir, old["file"]) if previous_dir else ""
+    if not (source and os.path.isfile(source) and sha256_of(source) == old.get("sha256")):
+        return False
+    shutil.copyfile(source, path)
+    return True
 
 
 def next_version(name, date, content, previous):
@@ -309,15 +370,23 @@ def engine_entry(out_dir, engine, date, previous, format_, godot_text, platform=
             "sha256": parts[0]["sha256"], "content": content, "godot": godot_text}
 
 
-def launcher_entry(out_dir, file, date, previous, format_, godot_text):
+def launcher_entry(out_dir, file, date, previous, format_, godot_text, previous_dir=""):
     """The launcher's entry (FEAT.424): its own export (launcher.pck beside the executable), which PackLoader never
     loads and the launcher installs as any pack. Its version is kept while the files inside are the same (the pack's
-    paths and bytes, as a pack the packer writes), so a launcher is fetched again only when it changed."""
+    paths and bytes, as a pack the packer writes), so a launcher is fetched again only when it changed; then the
+    previous build's file is kept too when the bytes differ (keep_previous_bytes), else it is new."""
     path = os.path.join(out_dir, file)
     content = content_sum(read_pck(path)[1])
-    return {"name": LAUNCHER, "version": next_version(LAUNCHER, date, content, previous), "file": file,
-            "format": format_, "bytes": os.path.getsize(path), "sha256": sha256_of(path), "content": content,
-            "godot": godot_text}
+    version = next_version(LAUNCHER, date, content, previous)
+    sha = sha256_of(path)
+    old = previous.get(LAUNCHER)
+    if old and version == old["version"] and sha != old.get("sha256"):
+        if keep_previous_bytes(previous_dir, old, path):
+            sha = old["sha256"]
+        else:
+            version = next_version(LAUNCHER, date, None, previous)
+    return {"name": LAUNCHER, "version": version, "file": file, "format": format_, "bytes": os.path.getsize(path),
+            "sha256": sha, "content": content, "godot": godot_text}
 
 
 def main(argv):
@@ -353,7 +422,9 @@ def main(argv):
             grouped.setdefault("world", []).append(Entry(SHIPPED_MAP, handle.read()))
     previous = {}
     previous_release = ""
+    previous_dir = ""  # the previous build's folder (the manifest is <folder>/packs/manifest.json)
     if args.previous and os.path.exists(args.previous):
+        previous_dir = os.path.dirname(os.path.dirname(os.path.abspath(args.previous)))
         with open(args.previous) as handle:
             old = json.load(handle)
         previous = {p["name"]: p for p in old.get("packs", [])}
@@ -365,7 +436,7 @@ def main(argv):
                                     godot_text, args.platform))
     if args.launcher:
         entries.append(launcher_entry(args.out, args.launcher, args.date, previous, rules.packs[LAUNCHER]["format"],
-                                      godot_text))
+                                      godot_text, previous_dir))
     built = (pack_rules.CODE, ENGINE, LAUNCHER)  # written by the exports, not split from the full pack
     order = [pack_rules.CODE] + [n for n in rules.packs if n not in built]
     for name in order:
@@ -381,8 +452,22 @@ def main(argv):
         file = CODE_FILE if name == pack_rules.CODE else f"packs/{name}.pck"
         path = os.path.join(args.out, file)
         size = write_pck(path, godot, sorted(members, key=lambda e: e.path))
+        sha = sha256_of(path)
+        old = previous.get(name)
+        if old and version == old["version"] and sha != old.get("sha256"):
+            # The same content in other bytes (scenes imported again): ship the previous bytes under the kept version;
+            # without them the pack is new.
+            if keep_previous_bytes(previous_dir, old, path):
+                size, sha = os.path.getsize(path), old["sha256"]
+                print(f"packer: pack {name}: same content as the previous build, its bytes kept", file=sys.stderr)
+            elif name == PLAYDATA:
+                raise SystemExit("packer: playdata's bytes changed under a kept version (its stamp)")
+            else:
+                version = next_version(name, args.date, None, previous)
+                print(f"packer: pack {name}: same content but the previous build's file is missing: new version",
+                      file=sys.stderr)
         item = {"name": name, "version": version, "file": file, "format": rules.packs[name]["format"],
-                "bytes": size, "sha256": sha256_of(path), "content": content}
+                "bytes": size, "sha256": sha, "content": content}
         if name == pack_rules.CODE:
             item["accepts"] = rules.packs[name].get("accepts", {})
             item["godot"] = godot_text

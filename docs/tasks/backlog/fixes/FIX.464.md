@@ -1,11 +1,15 @@
 ---
 id: "FIX.464"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "4c38177487ae 2026-12-04"
+stage: "shots"
+branch: "fix/lane1-small"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.464 — mgoto view-only travel keeps the current room's panel and draws its people in the viewed room
@@ -40,11 +44,20 @@ tests/mgoto_smoke.gd (tier map) in-game part; live re-check: `mgoto 1` from the 
 
 ## Handoff / resume
 
-Updated: 2026-11-12 (ThinkPad liveworld worker)
-Commit: fix/live-world-state-1112
-Implemented: the gate above.
-Next action: live re-check.
-Blockers / unverified: no live test.
+Updated: 2026-12-03 CET
+Commit: branch fix/lane1-small (record only)
+Implemented: already on main since 615ec82b7 (2026-11-12), carried in the fresh history (aed458f61): one gate,
+Navigator.body_observed() (the body is MMapper's word, or no character can be in the game), read by the room panel
+(MapExplorer.refresh_present(): "Nothing observed here: your body is elsewhere.", InfoBar.NOT_OBSERVED) and the scene
+(Navigator.show_observed(): the occupants and the ground's objects hidden); stand() clears the ground list only where
+the body is observed. The view travel (#goto, which mgoto became; the room search; an explorer step) goes through
+request_room() and so through the gate. No second source: the panel and the crowd read the same gate.
+Validation: tests/goto_smoke.gd's in-game part (with the map): the viewed room draws and lists nobody, the people told
+are kept, nothing is sent to MUME, and MMapper's next position shows them again with no new word from MUME. Run alone
+2026-12-03 on fix/lane1-small.
+Next action: land; then the live re-check (`#goto 1` from the inn, then `look`) at the next live session with the user.
+Blockers / unverified: no live test tonight (no live tests with the character while the user is away); the record
+went back to the pool only because no `Fixes:` trailer ever named it (FIX.791).
 
 ## Unstaged 2026-12-02 (FIX.791)
 

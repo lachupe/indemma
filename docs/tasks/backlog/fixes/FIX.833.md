@@ -6,6 +6,8 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/exit-census-833c"
 ---
 
 # FIX.833 — Every exit of the map is one way record naming its far room (649 exits with none of their own)
@@ -66,6 +68,15 @@ reason; the T10 rules on the real map's edge table; the side census; quick_gate.
   `over_wall: <wall key>`, the arrow naming the far room, no opening, no leaf. The 88 such walls are layout faults (their own ticket).
 - Not covered elsewhere: FIX.794 covers the leaf and cover of rows that exist; FIX.793 S3 the stretch owner. Caves reads `far` in WayObject.
 - Price (Fable): 6 h (rule + T10 + fixture 3 h, side stage and row 2 h, census 1 h).
+- Cities, 2026-12-04 (hole 2c): (1) ONE corridor source: the side stage writes every corridor it cleared and T3 held beside side_pieces.bin,
+  in a bake-only sidecar side_ways.json.gz (`ways`: [key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h, lets], `lets` the keys T3 lets stand
+  in it; `decks` the keys laid off deck 0; the coordinator: not in the header, which the game parses at every start; manifest ("world", False)); the census asks T3's own test (side_checks.corridor_hits()) on exactly those, never a corridor of its own; FILE_SLACK deleted (the
+  only allowance left is what the record's rounding can move, 0.006 of reach, 0.005 of height, which provably never fails a piece T3 passed).
+  (2) Fable's call A widened: a bent way that lays nothing of its own yields to another room's drawn face on its line, a closed face with no
+  exit or a way the stage frames there (its way run); the other face wins and the bent way is its `over_wall` marker. The owner rule covers
+  757 east (the miniature 17538's west way owns the line). One rule, side_pieces.prepare() with side_stretches.wall_over(); no key named.
+  (3) A void face with an exit (`unmapped`) is a way of its face at its WaySides window (side_compose.void_way(), asked by compose() and the
+  stage alike; side_frames' one_way() and its relay deleted): never the face's closure run whole over it, never the whole side given up.
 
 ## Handoff / resume
 
@@ -92,3 +103,44 @@ leading in: _leaders(), one index a stamp); _pairs() and _faces() ask it alike. 
 deleted; a face decided twice is a clash line T10 stops the edge bake on. Test: faces asked forward and backward give the same records
 (edge_kinds_smoke). Real-map edge bake: 75,378 records, identical to the branch's before, T10 0. Hole 2 (the drawn check: no closing
 piece across a way's window, read on side_pieces.bin's header `entrances` and the pieces) is next, with the after-bake tests.
+
+Slice hole 2 (2026-12-04, fix/exit-census-833c): the drawn check is ONE rule, tools/place_walls_census.py across_ways() (a closing piece,
+not a way's own furniture, inside a way's window on its walk), asked by exit_windows() over every side of the map with a flagged exit
+(on side_pieces.bin: the header's `entrances`, `over_wall`, `held` and the pieces) and by the miniatures' census (closed_across_way, the
+same function: its own copy deleted). T3 stays the side stage's placing rule (the corridors of the ways it frames, which also drop pieces
+while laying); the drawn check reads the file. A way under another room's wall (`over_wall`, call A) is reported, never a failure.
+facts.json exit.record's drawn_check names it. tests/test_exit_windows.py: made rooms (a piece across fails, beside or not closing
+passes, an unflagged side is not asked, an over_wall way is reported) and the shipped bake. The `unknown`-direction exits: the edge
+table's `unplaced` [{room, dir, to}] and the bake report's line "counts.unplaced: N ..." (EdgeTable.unplaced(); `counts` stays the tally
+by kind, which test_edge_kinds and tools/edges_merge.py sum); edge_kinds_smoke holds it on a made exit. Needs the edge bake for the file.
+Measured on main's shipped world (4a9c203e7): 80,900 sides with a flagged exit; 530 carry a closing piece across the window, 4 are
+over_wall (reported), 526 fail: 73 the side's own record closes its own exit (70 unmapped voids: the side stage still closes a void face
+with an exit; 3 drawn), 453 another key's piece across it (twin 149, neighbour 146, unlabelled 81, knob 35, others 42; 345 on the land,
+108 in frames). The shipped test is red on them: real findings of the layout and the side stage, not of this branch; list in
+<storage>/wide-1203/fix833c-STATE.md. Open: the side stage's closing rule for a flagged void (unmapped) face, and the 453 layout overlaps.
+
+Slice hole 2b WIP (2026-12-04, fix/exit-census-833c; the coordinator: fix at the source, T3 and the census one rule): side_pieces.exit_way()
+is the one window of every way (corridor_of() for a framed one, flagged_ways() for every other side with a flagged exit, city_ring.way_apart(),
+the census's way_of()); side_small.shrink_ways() deleted (the scale is exit_way()'s). The pass clears every flagged window and T3 holds them all
+but over_wall (calls A, D); a flagged unmapped void is held `open`, nothing laid. The census asks T3's own test (side_checks.corridor_hits())
+on exit_way()'s corridor, on the stage's floors. Measured on a world copy (side_compose + side_pieces): T0-T10 0 but T3 2, unproven 4 as before;
+the census 484 -> 200 (284 windows cleared, none new). Open: the 200 the census sees and T3 does not (kit walls of the world's storeys and
+frames), T3's 2 (a bent way under another room's open way's run), the synthetic stage tests, a look at kit sides left with no piece (115 -> 163).
+Notes: <storage>/wide-1203/fix833c-STATE.md.
+
+Slice hole 2c (2026-12-04, fix/exit-census-833c, continuing 2b): one corridor source. side_pieces.verify()'s T3 writes each corridor it holds
+(way_row(): exit_way()'s rectangle and `lets`, the keys it lets stand there) and side_frames.write() puts them beside side_pieces.bin in
+side_ways.json.gz (ways_doc(): `ways` with each part's deck, `decks`; the header keeps its size); tools/place_walls_census.py
+read_ways()/stage_ways()/way_hits()/across_ways() ask T3's own test on those only (exit_windows()
+and the miniatures' closed_across_way); way_of(), plan_room() and FILE_SLACK deleted. A plank door's wall is laid before the checks (its head
+slab lifted), so T3 asks it too. Call A widened (Decisions, 2026-12-04): a bent way that frames nothing yields to another room's closed face or
+framed way on its line (757 east under the miniature 17538 west, 16000 north under 78758 south). side_compose.void_way(): a void face with an
+exit is a way of its face at its window, compose() and the stage alike (side_frames.one_way() and its relay deleted; the 2b hold-open deleted).
+Tests: tests/test_exit_window_stage.py (made maps: a flagged void face, a twin's and a neighbour's piece, over_wall, the yield),
+test_exit_windows.py and test_place_walls.py on the stage's corridors; the shipped census test skips a world baked before side_ways.json.gz
+(NEEDS BAKE). Measured on the world copy of package w6's inputs (side_compose + the stage; scratch 833c, before and after):
+main's code T0-T10 0, unproven 4, kit sides with no piece 115; this branch T0-T10 0 (frames 0), unproven 4, census 0 = T3 0 (42,371 corridors),
+miniature closed_across_way 0; flagged sides 80,900: windowed 80,768, over_wall 57 (reported), no window 75 (reported: 71 ways of frames held
+`open` that frame nothing and get no corridor, 4 `aloft`); kit sides with no piece 120 (the 115 of main plus 5 ways whose line the facing room
+now frames, T0 0 on them); land sides held open whole 122 -> 0. The header as before; side_ways.json.gz beside it. Open: the 75 flagged sides
+with no corridor (the 71 frame ways framing nothing); the shipped census test needs the package bake. Notes: <storage>/wide-1203/fix833c-STATE.md.

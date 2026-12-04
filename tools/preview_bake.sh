@@ -329,7 +329,7 @@ if (( land || edges || sides || play )); then
     elif (( edges )); then unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
     if (( sides )); then
       [[ -f "$out/edges.json.gz" && ! -L "$out/edges.json.gz" ]] || echo "preview_bake: sides on the shipped edge table (no edge step in this output)"
-      unlink_output sides.json side_pieces.bin frame_land.bin
+      unlink_output sides.json side_pieces.bin side_ways.json.gz frame_land.bin
       run_step compose "${cmd_compose[@]}"
       run_step pieces "${cmd_pieces[@]}"
     fi

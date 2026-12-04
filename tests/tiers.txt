@@ -733,6 +733,7 @@ user_data_migration_smoke fast
 shell_open_smoke fast
 exact_hand_smoke fast
 way_records_smoke fast
+way_openings_smoke fast
 hand_parity_smoke fast
 way_object_smoke fast
 sky_parity_smoke fast
@@ -744,6 +745,8 @@ tt_language_smoke fast
 launcher_chunks_smoke fast
 course_heights_smoke fast
 link_quality_smoke fast
+core_guard_smoke fast own
+way_mouth_smoke fast
 plants_bed_smoke fast
 list_row_smoke fast
 tooltips_smoke fast
@@ -758,3 +761,7 @@ settings_sections_smoke fast
 key_cycles_smoke fast
 peeks_smoke fast
 time_gutter_smoke fast
+stat_peek_smoke fast
+spammed_moves_gait_smoke map
+prop_amount_dial_smoke fast
+prop_floor_clear_smoke fast

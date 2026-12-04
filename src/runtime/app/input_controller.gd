@@ -85,6 +85,10 @@ func feature_typing() -> bool:
 			return true
 	return false
 
+## Whether the account screen (the characters to play) stands.
+func account_open() -> bool:
+	return ports.ui.account_screen() != null and ports.ui.account_screen().visible
+
 func pickers_open() -> bool:
 	return map_picker.visible or overlay_picker.visible or save_picker.visible
 
@@ -125,6 +129,9 @@ func _input(event: InputEvent) -> void:
 		if press_in(key, context):
 			return
 	var pad: String = bindings().pad_command(key)
+	# The pad's Enter is the Enter of the start, offline, profile and account screens, which read it themselves.
+	if (ports.ui.profile_open() or account_open()) and key.physical_keycode == KEY_KP_ENTER:
+		return
 	# While the profile screen is open the movement pad acts on nothing, and its digits are no part of a MUME name.
 	if ports.ui.profile_open() and not pad.is_empty():
 		ports.ui.viewport().set_input_as_handled()
@@ -478,6 +485,9 @@ func popup_input(event: InputEvent, popup: PopupMenu) -> void:
 	if not event is InputEventKey or not event.is_pressed() or event.is_echo(): return
 	var key: InputEventKey = event
 	var pad: String = bindings().pad_command(key)
+	# The pad's Enter is the Enter of the start, offline, profile and account screens, which read it themselves.
+	if (ports.ui.profile_open() or account_open()) and key.physical_keycode == KEY_KP_ENTER:
+		return
 	if pad.is_empty(): return
 	popup.set_input_as_handled()
 	popup.hide()

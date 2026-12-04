@@ -1,11 +1,15 @@
 ---
 id: "FIX.754"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "b5d85a693a3c 2026-12-04"
+stage: "shots"
+branch: "fix/lane7-props-drawing"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.754 — Scattered bones, skulls and armour drawn as props do not change with zoom (the amount rule rises only for cover kinds on the dial)
@@ -45,3 +49,14 @@ Implemented: nothing yet
 Validation: none
 Next action: find where props of amount many/littered are placed (PropAmounts, PiecePlacer) and put them on the dial
 Blockers / unverified: whether bones at 17755 come from the props builder or a cover row (read from the code, not seen)
+
+Slice 1 (Lane 7 props drawing, 2026-12-04, fix/lane7-props-drawing): a scattered or littered prop's spares are on the dial.
+PiecePlacer.thinning() (the one rank owner) gives each spare past ceil(pieces / the amount row's `near`) the t at which it has
+thinned out (between the dial's starts, the last first); PropAmounts.expand() writes it (DIAL_END); MapProps.build() hands those
+holders to DialRanks.thin() (room meta THINNED) and DialFollow.hold_thinned() draws them each frame at DistanceDial.faded_at() (the
+extra ranks' smoothstep reversed): all near, fewer far, counted and few never. Check tests/prop_amount_dial_smoke.gd (every kind that
+scatters, many and littered: near > far >= 1; counted/one/few carry no rank). Facts row prop.amount_dial. Design choice (nodes on the
+dial, not the cover's batches) and the open question of direction (props thin far, the cover's extra ranks grow far) are written
+for Fable's review in <storage>/houses-sides-1202/lane7/PROPS-DRAWING.md. Not done: pictures of 17755 near and far; kinds that do
+not scatter (scatter_max <= 1, arranged) stand one piece whatever the amount.
+

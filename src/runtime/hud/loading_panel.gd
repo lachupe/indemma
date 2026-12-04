@@ -64,6 +64,8 @@ var clock := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var details_button := Button.new()
 ## The Details window (L3): the steps, and why the running one takes a while.
 var details := PanelContainer.new()
+## The Details window's size while open: the largest its contents have asked for since it opened (place()).
+var _details_size := Vector2.ZERO
 ## Why the step being waited on takes a while, once it does: in Details only (L2).
 var why := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var headings: Dictionary[String, Label] = {}
@@ -214,6 +216,7 @@ func _process(delta: float) -> void:
 ## Opens or closes the Details window.
 func toggle_details() -> void:
 	details.visible = not details.visible
+	_details_size = Vector2.ZERO
 	details_button.text = "Hide details" if details.visible else "Details"
 	# Closed after the run settled: the last line stands its time again, then goes.
 	if not details.visible and _since_settled >= 0.0:
@@ -346,11 +349,13 @@ func place() -> void:
 			board.windows.place_all.call_deferred()
 			board.place_sheet.call_deferred()
 	if details.visible:
+		# The user, 2026-12-04: "Start-up details window is jerkin and changing the sizee every time it's strings
+		# change": while open it only grows (a step's words come and go every tick), so it stands still.
 		details.reset_size()
-		var wanted: Vector2 = details.get_combined_minimum_size()
+		_details_size = _details_size.max(details.get_combined_minimum_size())
 		var room := Vector2(screen.x, screen.y - WindowPlace.bottom_band())
-		details.size = wanted
-		details.position = ((room - wanted) * 0.5).max(Vector2.ZERO).round()
+		details.size = _details_size
+		details.position = ((room - _details_size) * 0.5).max(Vector2.ZERO).round()
 
 ## The title's width, fixed at its widest words (TITLES) so that the bar does not move as the percent grows (before
 ## play; place()).

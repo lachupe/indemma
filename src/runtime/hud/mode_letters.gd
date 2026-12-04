@@ -19,8 +19,9 @@ extends HBoxContainer
 #
 # A click sends MUME's own command -- plain `climb`, `swim`, `sneak`; on Ride `lead` while riding (the
 # character gets down and the mount follows; the user, 2026-10-01: "Riding - to lead") and bare `ride`
-# while not riding but with a mount to take (has_mount(): one ridden since the character came into the
-# game, or one whose moves MUME states); Ride does nothing while MUME has said neither -- and never flips
+# while not riding (dimmer where no mount is known, has_mount(): one ridden since the character came into
+# the game, or one whose moves MUME states, but clickable: a horse just led is none of those); Ride does
+# nothing while MUME has not said whether the character rides -- and never flips
 # the cell: it fades and ignores clicks until the next Char.Vitals that carries the key, or
 # AWAIT_SECONDS. When that answer carries the key, the state it confirms is said on the line over the band
 # ("Climb on", "Swim off"; `answer`, FIX.143 -- the user, live play 2026-10-11: toggling climb produced no
@@ -193,13 +194,16 @@ func answer_words(key: String) -> String:
 	return ""
 
 ## What a click on `letter` sends now, or "" for nothing: its command; on R `lead` while riding, bare
-## `ride` while not riding with a mount to take, and nothing otherwise.
+## `ride` while not riding, and nothing while MUME has not said whether the character rides.
 func command_of(letter: String) -> String:
 	if letter != "R":
 		return str(LETTERS[letter][1])
 	match state("R"):
 		"on": return "lead"
-		"off": return "ride" if has_mount() else ""
+		# Always `ride` while not riding: a mount just led or bought is one the client has not heard of (the user,
+		# 2026-12-04: "I cannot click on R (ride) right after leading a horse. It does workd to send just ride
+		# though"); MUME answers where there is none.
+		"off": return "ride"
 	return ""
 
 ## Whether there is a mount to ride again, as far as MUME has said: one ridden since the character came

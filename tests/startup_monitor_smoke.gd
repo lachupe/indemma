@@ -472,6 +472,11 @@ func check_panel() -> void:
 	var opened: Rect2 = panel.details.get_global_rect()
 	check(opened.end.y <= screen.y - WindowPlace.bottom_band() and opened.position.y >= 0.0 and panel.size.y <= LoadingPanel.LINE + 1.0,
 		"as a window of their own above the line, the line still one line: %s" % str(opened))
+	# The user, 2026-12-04: "Start-up details window is jerkin and changing the sizee every time it's strings change".
+	(panel.rows["map"]["explain"] as Label).visible = false
+	panel.place()
+	check(panel.details.get_global_rect() == opened, "a step's words going leave the open details where and as large as they were: %s to %s"
+		% [opened, panel.details.get_global_rect()])
 	panel.details_button.pressed.emit()
 	check(not panel.details.visible and panel.details_button.text == "Details", "the button closes them (no key: the F keys are for play)")
 	var before: float = panel.bar.share()

@@ -54,8 +54,15 @@ func set_mounted(ridden: EntityView) -> void:
 	if ridden != null:
 		ridden.saddle.riders = ridden.saddle.riders.filter(func(rider: Variant) -> bool: return is_instance_valid(rider))
 		ridden.saddle.riders.append(view)
-		if view.motion != null:
-			view.motion.kill()
+		# Seated is up: whoever seats a figure has MUME's word that it rides (Room.Chars' pair), whatever lines came
+		# before, so a figure still down from a throw ("ZBLAM!") or a fall gets up into the saddle rather than lying
+		# where it fell while its mount walks on (FIX.868).
+		if view.floored or view.is_down() or view.actions.acting == "knockdown":
+			if view.actions.acting == "knockdown":
+				view.actions.cut()
+			view.apply_pose("riding")
+		# The rider's own walk ends here (its pose is shown below): from now on its mount walks for it.
+		view.stop_moving(false)
 		follow_mount()
 		hold_saddle(true)
 	elif was != null and is_instance_valid(was):

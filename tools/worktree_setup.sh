@@ -48,6 +48,12 @@ missing_list() {
     [[ "$old" == *" $(basename "$lib") "* ]] && continue
     [[ -e "$lib" && ! -e "native/bin/$(basename "$lib")" ]] && missing+=("native/bin/$(basename "$lib")")
   done
+  # Present is not enough: a library built from other sources (native/bin/lib*.so.key, tools/native_libs.py) runs another
+  # build's code in the native tests (FIX.384).
+  if [[ -f tools/native_libs.py ]]; then
+    local stale
+    stale="$(python3 tools/native_libs.py ready 2>/dev/null)" || missing+=("${stale:-the native libraries (tools/native_libs.py ready failed)}")
+  fi
   (IFS=,; echo "${missing[*]}" | sed 's/,/, /g')
 }
 if [[ "${1:-}" == "--check" ]]; then

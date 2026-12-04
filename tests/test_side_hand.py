@@ -39,7 +39,7 @@ class Read(unittest.TestCase):
         path = os.path.join(tempfile.mkdtemp(), "sides_hand.json")
         with self.assertRaises(ValueError):
             side_kinds.add_line(path, "fog", "mist", ["5 north"], "test")      # a word's barrier, no kind the bake lays
-        side_kinds.add_line(path, "edge", "cliff", ["5 north"], "test")
+        side_kinds.add_line(path, "edge", "cliff", ["5 north"], "test", "up")      # a face line states its way (FIX.798 call C)
         self.assertEqual(sh.hand_sides(os.path.dirname(path)), {("5", "north"): ("cliff_face", "edge")})
 
 
