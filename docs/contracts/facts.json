@@ -2722,6 +2722,29 @@
    "state": "open"
   },
   {
+   "id": "frame.vacated_cell",
+   "sees": "what stands at a cell of a frame (the world or a space) that a room left on MMapper's grid: a closed building only where the room was taken into a frame of its own (an instance) in a town; the frame's open ground where the frame itself draws the room elsewhere (moved, or a miniature's realised into it)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/space_nesting.gd:left_for_another_frame",
+   "record": "",
+   "readers": [
+    "src/shared/map/space_nesting.gd",
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/discovery_neighbours.gd",
+    "src/runtime/map/map_measures.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/moved_room_no_trace_smoke.gd",
+    "tests/rules_build_smoke.gd"
+   ],
+   "drawn_check": "tests/local_spaces_smoke.gd (every closed building the window stands in Bree's street is on a hole of its frame; every hole of every frame is a cell a room drawn in another frame left)",
+   "ticket": "FIX.565 (ADR 0187 extended from the world to every frame)",
+   "state": "settled"
+  },
+  {
    "id": "figure.gait",
    "sees": "a figure's gait while it moves (walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
    "stage": "6 game",

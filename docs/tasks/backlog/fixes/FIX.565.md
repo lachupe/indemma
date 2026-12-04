@@ -36,3 +36,19 @@ Implemented: nothing
 Validation: none
 Next action: find where the town frame's empty cells get their closed house (SpaceNesting.holes()) and stop it for a cell a hand cleared
 Blockers / unverified: none
+
+### Slice lane5a (2026-12-03, branch fix/lane5a-towns)
+
+Cause (the class, not Tharbad): `SpaceNesting.holes()` had two rules. In the world a cell counted only where the room that
+left it was drawn in another frame (ADR 0187, FIX.732); in a space's frame EVERY claimed room's MMapper cell counted,
+so a room a hand moved within the town (The Old Tower Street 11545: MMapper (209,-188), drawn (211,-188)) or a
+miniature realised into it left a closed box house at its old cell. Fix: one rule for every frame,
+`SpaceNesting.left_for_another_frame()` (the owner; registry row `frame.vacated_cell`): a cell is a hole only where its
+room was taken into a frame of its own (an instance, whose building the box stands for); anywhere the frame itself
+draws the room elsewhere, its old cell is the frame's ground. On the 2026-11-25 map the frames' holes fall to 6, each
+left by a room of another frame (Tharbad keeps (217,-191), The Illusionist's Laboratory's instance); 11545 west and
+11602 east have none. Tests: `tests/moved_room_no_trace_smoke.gd` `check_town_space()` (a town space: a street moved
+within it leaves no box, a nested instance keeps its building); `tests/local_spaces_smoke.gd` (every hole of every
+frame is a cell a room drawn in another frame left; every closed building the window stands is on a hole). The pinned
+checks that the Pony's Game Room leaves a box in Bree went: the Game Room is realised in Bree's frame, so by the same
+rule its old cell is Bree's ground. No bake (client only). Left: pictures of 11545 west and 11602 east.

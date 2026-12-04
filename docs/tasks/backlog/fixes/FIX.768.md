@@ -45,3 +45,19 @@ Implemented: nothing
 Validation: none
 Next action: find the rule that draws a neighbour's shell from inside
 Blockers / unverified: none
+
+### Slice lane5a (2026-12-03, branch fix/lane5a-towns): cause found, not fixed here (a bake change inside side_pieces.run())
+
+Not the client's neighbour-shell rule: with the body in 110566 a headless probe shows 110630's room view with every wall shell
+hidden (`MapWindow.turf_walled()` true, `EdgeLayer.under_model()`), and no room-wall mesh in its rectangle, only its own
+`TurfModel`. The white walls are the bake's kit walls under a building model (side_pieces header `inside_only`, MAPEDIT.971),
+drawn by `SideKitDraw` and shown by `InsideOnly.shows()` while the body stands in a room of the wall's list. Those lists are
+unions: `side_small.whole_buildings()` joins "any side between two model rooms", and `side_frames.inside_only()` /
+`side_small.union_rooms()` join every list that holds two rooms, the party wall 110566|110630 included. Two neighbouring
+houses with different models (Elven_House.glb, Elven_Cottage.glb) become one building, so in 110566 all of 110630's kit
+walls show round 110630's model, whose lid (its own) is not taken off. The class: every pair of adjacent rooms that carry
+different house models.
+Proposed fix: one building = the rooms under one model (the model's identity, as MapRoof's lid groups them), never joined
+through a shared wall's list; the shared wall itself keeps both rooms (each sees it from inside). `whole_buildings()` is
+called inside `bake/side_pieces.py run()` and the change needs a bake: outside lane 5A's limits. To the owner of
+side_pieces run() (Cities S3). Evidence: <storage>/wide-1203/lane5a-STATE.md.

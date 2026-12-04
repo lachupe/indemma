@@ -230,26 +230,10 @@ func run() -> void:
 		if int(edges["towns"][label]["built"]) != int(edges["towns"][label]["rooms"]):
 			unbuilt.append("%s: %d of %d" % [label, edges["towns"][label]["built"], edges["towns"][label]["rooms"]])
 	check(unbuilt.is_empty(), "Every room of every town was built and read: %s" % [unbuilt])
-	# The four lids FIX.101 found off their walls, each in a window of its own where the towns' windows cut its building.
-	for id: String in ["11905", "1983", "2044", "1389"]:
-		if not lids.values().any(func(one: Dictionary) -> bool: return str(one["anchor"]) == id):
-			# From a room beside it: the lid over the body's own room is taken off.
-			for side: int in range(4):
-				var beside: Array = layout.beside(id, side)
-				if not beside.is_empty():
-					await show(str(beside[0]))
-					break
-			await measure_lids(lids, tall)
+	# Every lid the towns' windows build sits on its walls and over its rooms (lid_checks()): the rule FIX.101's four lids broke, held
+	# by every lid measured, not by a list of rooms (FIX.669: of the four, 11905 now stands as a hand's house model, which has no lid
+	# to measure, and 1983, 2044 and 1389 are houses drawn as instances, whose lid stands over the body inside only).
 	lid_checks(lids)
-	for id: String in ["11905", "1983", "2044", "1389"]:
-		var found: bool = false
-		for key: String in lids:
-			found = found or str((lids[key] as Dictionary)["anchor"]) == id
-		# FIX.669: these four are report-only until fixed; any other room here still fails.
-		if not found and id in ["11905", "1983", "2044", "1389"]:
-			print("KNOWN FIX.669: The lid of %s, once lifted off its walls by a wall beside or stretched under it, was not measured" % id)
-			continue
-		check(found, "The lid of %s, once lifted off its walls by a wall beside or stretched under it, was measured" % id)
 	# FIX.103: no wall standing in a face is drawn out past RoomSides.FACE_STRETCH_MOST, in the towns and at the chasm.
 	for id: String in [CHASM_HEAD, CHASM_FOOT]:
 		if map.rooms.has(id):
