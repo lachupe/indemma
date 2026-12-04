@@ -2,7 +2,8 @@
 stands over, rooms joined by a way (MapBuildings.key_of()'s cluster); a kit wall under a building model is shown from its own building's rooms
 (the header's `inside_only`). A party wall shows from both houses, every other wall of a house from its own rooms only; a wall with no exit
 never joins two houses. Rule tests on synthetic edges, and a check of the baked header (MUME_WORLD_FINE, else data/world): no `inside_only`
-list holds a room of a building none of its own side's rooms belongs to.
+list holds a room of a building none of its own side's rooms belongs to (a
+room no building model stands over is nobody's building).
 
     python3 -m unittest tests.test_building_rooms
 """
@@ -104,10 +105,10 @@ class Shipped(unittest.TestCase):
             rooms_of.setdefault(owner, set()).add(room)
         bad = []
         for key, rooms in sorted((header.get("inside_only") or {}).items()):
-            own = {h.split(":")[0] for h in key.split("|") if h}
-            allowed = own.union(*(rooms_of[of[r]] for r in own if r in of))
-            if set(rooms) - allowed:
-                bad.append((key, sorted(set(rooms) - allowed)[:4]))
+            ids = {of[h.split(":")[0]] for h in key.split("|") if h.split(":")[0] in of}       # the buildings of the side's own rooms
+            other = sorted(r for r in rooms if r in of and ids and of[r] not in ids)
+            if other:
+                bad.append((key, other[:4]))
         self.assertEqual(bad, [], "%d inside_only lists reach into another building: %s" % (len(bad), bad[:8]))
 
 
