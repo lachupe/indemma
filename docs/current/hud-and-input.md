@@ -467,6 +467,13 @@ cell: it is pending (dimmed, a `partial` line along its foot, `HudStyle.pending(
 pass. `SystemButtons` are 16 px line glyphs (`assets/ui/icons/system`) in framed 24 px squares, each with its name and
 key as its tooltip, or why it is off ("No shop in this room").
 
+The stat peek (FEAT.479, `StatPeek`, Peeks' row `stat`): Keypad Enter held (`#peek stat`, also while typing; the main
+Enter still sends the line) or the figures held asks `stat` once, through the figures' one sender (quietly where
+MMapper has the quiet command, so the answer stays out of the Transcript), and the corner shows MUME's stat text in
+place of its rows, each effect line with the effects column's icon at its left. It stays at least 3 s, goes on the
+release, and at most after 8 s (also for a typed `#peek stat`, which has no key to let go of). The rows are hidden as
+one holder and come back where they stood.
+
 ## Discovery mode
 
 With Discovery mode on, every map draws only what the profile's character has entered (`DiscoveryPolicy`):

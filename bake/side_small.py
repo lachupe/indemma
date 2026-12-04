@@ -283,14 +283,14 @@ def model_unseen(world, e, over, rec=None):
                                                     beside=any(o in over for o in faces if o != r))]
 
 
-def whole_buildings(inside, over, edges):
-    """`inside` ({key: the side's own building rooms}, under_model()) with each list grown to its whole building: the rooms a model stands over
-    ("building" or "storey", `over`) joined by any side of `edges` between two of them, as union_rooms() joins them. The client shows such a wall
-    while the body stands in one of the listed rooms (InsideOnly.shows()), and the model is off from any room of it: listed with the side's own
-    room alone, a house's walls stood only round the room the body was in (FIX.653, the user 2026-11-25 at 6165: "Miniature draws rooms only for
-    the room the char is standing in")."""
-    joined = [[r for r in (e.get("a"), e.get("b")) if r and over.get(r) in ("building", "storey")] for e in edges]
-    return union_rooms(inside, [pair for pair in joined if len(pair) == 2])
+def whole_buildings(inside, building_of):
+    """`inside` ({key: the side's own building rooms}, under_model()) with each list grown to its whole building: every room building_of()
+    gives the id of one of the list's own rooms (union_rooms() on building_of). The client shows such a wall while the body stands in one of the listed rooms
+    (InsideOnly.shows()), and the model is off from any room of it: listed with the side's own room alone, a house's walls stood only round the
+    room the body was in (FIX.653, the user 2026-11-25 at 6165: "Miniature draws rooms only for the room the char is standing in"). A party wall
+    between two houses shows from both, but no other wall of the neighbour is pulled in (FIX.768: The Wavecrest Tavern 110566 showed every kit
+    wall of the Well-kept House 110630 round its standing model)."""
+    return union_rooms(inside, building_of)
 
 
 def seen_inside(world, inside, laid):
@@ -302,26 +302,51 @@ def seen_inside(world, inside, laid):
     return {k: [r for r in v if not chk.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
-def union_rooms(inside, links=()):
-    """`inside` ({key: rooms}) with every list the union of all rooms joined to its own, by a list holding them together or by a pair of `links`:
-    one building's rooms, one list (whole_buildings(), side_frames.inside_only())."""
-    parent = {}
+BUILT_KINDS = ("building", "storey", "inside")      # model_rooms() kinds a building model stands over (a way-in model's "portal" room is its own)
+
+
+def building_of(over, edges):
+    """{room: its building's id} of every room a building model stands over (model_rooms() `over`: "building", "storey", "inside"): the one
+    instance of the model, MapBuildings.key_of()'s cluster that MapRoof.named_house_model() stands one model over: rooms joined by a WAY of
+    `edges` (an exit, a stair up to a storey), keyed by the lowest room id (MapBuildings.register()). A wall with no exit never joins two houses,
+    nor does a list naming two rooms (FIX.768: the party wall between 110566 and 110630 made one building of two houses). The one owner of fact
+    building.rooms; a room no model stands over has no building (None from .get())."""
+    parent = {r: r for r, kind in over.items() if kind in BUILT_KINDS}
 
     def find(room):
-        parent.setdefault(room, room)
         while parent[room] != room:
             parent[room] = parent[parent[room]]
             room = parent[room]
         return room
 
-    for rooms in list(inside.values()) + list(links):
-        rooms = [find(r) for r in rooms]
-        for other in rooms[1:]:
-            parent[find(other)] = find(rooms[0])
-    groups = defaultdict(set)
-    for room in list(parent):
-        groups[find(room)].add(room)
-    return {key: sorted(set().union(*(groups[find(r)] for r in rooms))) if rooms else list(rooms) for key, rooms in inside.items()}
+    for e in edges:
+        a, b = e.get("a"), e.get("b")
+        if a in parent and b in parent and (e.get("exit_a") or e.get("exit_b")):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[max(ra, rb, key=_room_order)] = min(ra, rb, key=_room_order)
+    return {r: find(r) for r in parent}
+
+
+def _room_order(room):
+    """A room id's order: by number (the map's ids), a name after (synthetic tests)."""
+    return (0, int(room), "") if str(room).isdigit() else (1, 0, str(room))
+
+
+def table_buildings(table):
+    """building_of() of a whole edge table (table_over() and every edge): set beside `over` wherever a pass lays a building's kit walls, so a
+    storey's or a frame's part lists its whole building though its own edges miss the stair (FIX.768)."""
+    return building_of(table_over(table), table.get("edges") or ())
+
+
+def union_rooms(inside, building_of):
+    """`inside` ({key: rooms}) with every list the union of the whole buildings of its own rooms (`building_of` {room: id}, building_of()): a
+    party wall's list holds both houses, each house's other walls its own rooms only. A room with no building stays as itself. The one join
+    rule of a building's rooms (whole_buildings()); rooms are never joined by a list naming them together, nor by an edge."""
+    rooms_of = defaultdict(set)
+    for room, owner in building_of.items():
+        rooms_of[owner].add(room)
+    return {key: sorted(set(rooms).union(*(rooms_of[building_of[r]] for r in rooms if r in building_of))) for key, rooms in inside.items()}
 
 
 def inside_kit(rec):
@@ -762,7 +787,7 @@ def crosses(g, way):
 def on_own(gv, w, mine):
     """Whether way `w` (in room units) crosses room-unit side `gv` within the side's own entrance (`mine`, its corridor): a twin's way through
     the same doorway (two rooms drawn on one rectangle, each with its way there), which the side's own gap and doorway already keep. Only as
-    clear as the side's own way keeps it: a lower way (a smaller room's, shrink_ways()) through that doorway stays in the ways, or a tuft the
+    clear as the side's own way keeps it: a lower way (a smaller room's, side_pieces.exit_way()) through that doorway stays in the ways, or a tuft the
     own way lets stand would stand in it (T3)."""
     from bake import side_checks as chk
     return any(crosses(gv, w) and abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) < m["hw"] and w.get("h", chk.CLEAR_H) >= m.get("h", chk.CLEAR_H) for m in mine)
@@ -776,7 +801,7 @@ def rooms_of(e):
 
 def grown(g, gv, w, s):
     """Way (or bridge) `w` near side `g` as seen on its room-unit side `gv`: its middle moved with the side, its width, length and the height a piece
-    in it may have over the scale (the real way stays as clear; a small room's way is as clear as a full room's in its own units: shrink_ways())."""
+    in it may have over the scale (the real way stays as clear; a small room's way is as clear as a full room's in its own units: side_pieces.exit_way())."""
     x, y = moved(g, gv, (w["cx"], w["cy"]), s)
     from bake import side_checks as chk
     return dict(w, cx=x, cy=y, hw=w["hw"] / s, hl=w["hl"] / s, h=w.get("h", chk.CLEAR_H) / s, **({"w": w["w"] / s} if "w" in w else {}))
@@ -822,7 +847,7 @@ def kit_index(P, ways):
 def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None):
     """The pieces of edge `e`'s composed record `rec` on side `g`, at the room's scale (scale_of()): (pieces, main kind), or None where this side is
     laid as a full room's (a coarse body's or a canopy's side: the land's and a tree's, not the room's). Laid as side_pieces.run() lays a side, on
-    the room-unit side over Scaled land, then shrunk; `near`: the ways near the real side (shrink_ways()), kept clear after; T0 and T8's gap along
+    the room-unit side over Scaled land, then shrunk; `near`: the ways near the real side (side_pieces.exit_way()), kept clear after; T0 and T8's gap along
     the room-unit side go into `failures`; `left`, a list, gets the spans a kit wall leaves clear for other rooms' ways (side_kits.lay()); `gaps`, a
     dict, the widest gap left on the room-unit side by its key."""
     from bake import side_bodies as sb
@@ -879,17 +904,6 @@ def land_closed(P, world, e, g, ground):
         return P.chk.land_closed(ground, g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5))
     gv = virtual(P, g, s)
     return [(a * s, b * s) for a, b in P.chk.land_closed(Scaled(ground, g, gv, s), gv.xy, np.arange(0.25, gv.L, 0.5), np.arange(gv.lo, gv.hi + 0.01, 0.5))]
-
-
-def shrink_ways(world, by_key, ways):
-    """The exit corridors of the sides laid at a room's scale (lay()): as narrow as the room's way (corridor_of()'s width times the scale), and as
-    low: a piece taller than CLEAR_H in the room's own units stands in it, whoever's side it is (a piece knee high to a miniature is a wall across
-    its door)."""
-    from bake import side_checks as chk
-    for key, w in ways.items():
-        s = scale_of(world, by_key.get(key) or {})
-        if s < FULL:
-            w["hw"], w["w"], w["hl"], w["h"] = w["hw"] * s, w["w"] * s, w["hl"] * s, w.get("h", chk.CLEAR_H) * s
 
 
 def room_units(world, entrances):

@@ -56,14 +56,14 @@ func run() -> void:
 	var held: Vector3 = area.clamp_in(Vector3(6.0, 0, 3.0), 0.1)
 	check(area.holds(held), "a point outside is brought into the zone: %s" % held)
 	var fight: Array = [{"name": "an orc", "n": 4, "kind": "orc", "role": "person"}]
-	var placed: Array[Dictionary] = RoomMobs.plan(view, fight, RoomMobs.taken_in(view), [])
+	var placed: Array[Dictionary] = RoomMobs.plan(view, fight, FigureFloor.taken(view, view), [])
 	var full: float = RoomMobs.radius_of(null, fight[0])
 	check(placed.size() == 4, "the four of a fight find a place on the strip: %d" % placed.size())
 	for spot: Dictionary in placed:
 		check(area.holds(spot["position"], float(spot["radius"])) and is_equal_approx(float(spot["radius"]), full * 0.4),
 			"each stands in the zone at its size: %s, %.2f" % [spot["position"], float(spot["radius"])])
 	var crowd: Array = [{"name": "a guard", "n": 40, "kind": "human", "role": "person"}]
-	for spot: Dictionary in RoomMobs.plan(view, crowd, RoomMobs.taken_in(view), []):
+	for spot: Dictionary in RoomMobs.plan(view, crowd, FigureFloor.taken(view, view), []):
 		check(area.holds(spot["position"], float(spot["radius"])), "a crowd too big stays in the zone: %s" % spot["position"])
 	var items := GroundItemsView.new()
 	items.keep_in = func(at: Vector3) -> Vector3: return RoomArea.hold_in(view, at)

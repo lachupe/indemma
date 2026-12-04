@@ -44,3 +44,7 @@ A release (or preview) bake; `tools/ways_census.gd` CENSUS ledges count against 
 Updated: 2026-11-15
 Next action: design the owner (plan after the join, or notch with the cut bits cleared under the lanes).
 Blockers / unverified: none
+
+## Under FIX.365 (2026-12-03)
+
+Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.

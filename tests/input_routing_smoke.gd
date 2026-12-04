@@ -871,7 +871,7 @@ func away_checks(link: OfflineLink) -> void:
 	check(not app.room_chars.occupants.is_empty() and not app.vitals.vitals.is_empty(), "with a wolf beside it and its pools known")
 	# FIX.14: coming into the game asks MUME quietly for the level, experience and travel points.
 	check(level_asks(link) == 1, "entering the game sends the level request once, as a quiet command: %s" % str(link.packages))
-	check(not "MMXP" in str(app.console._lines), "and it is not echoed in the transcript")
+	check(not "MMXP" in str(app.console.all_lines()), "and it is not echoed in the transcript")
 	link.feed([["MMapper.Session.State", state.merged({"game": "playing"})]])
 	check(level_asks(link) == 1 and not link.sent.has(LevelRequest.REQUEST), "a second session state while playing asks nothing more, and nothing is typed")
 
@@ -917,7 +917,7 @@ func away_checks(link: OfflineLink) -> void:
 	await settle()
 	skipped[0] += 10.0
 	await settle()
-	check(level_asks(link) == 2 and not "MMXP" in str(app.console._lines),
+	check(level_asks(link) == 2 and not "MMXP" in str(app.console.all_lines()),
 		"back in the game after the quit it asks again, quietly: %s" % str(link.packages))
 
 	# MUME going away under MMapper clears the same things; its coming back undoes it.

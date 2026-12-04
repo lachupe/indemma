@@ -14,7 +14,6 @@ import unittest
 
 import numpy as np
 
-os.environ.setdefault("PYTHONHASHSEED", "0")          # planes_faces asserts the bake's pin; nothing here hashes
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from bake import planes_faces as pf  # noqa: E402
 

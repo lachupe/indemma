@@ -82,7 +82,7 @@ func run() -> void:
 		return
 	written.store_buffer(EdgeTable.encode(table))
 	written.close()
-	var text: String = EdgeTable.report(edges)
+	var text: String = EdgeTable.report(edges, table.get("unplaced", []))
 	var report: String = BakeLoad.argument("report")
 	if not report.is_empty():
 		var file := FileAccess.open(report, FileAccess.WRITE)

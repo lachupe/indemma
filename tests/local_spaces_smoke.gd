@@ -347,21 +347,34 @@ func check_real_layout(layout: MapLayout) -> void:
 	check(stacked.is_empty(), "Elostirion's storeys stand over each other, their side rooms north of them: %s" % [stacked])
 	check((tower["fallbacks"] as Array).is_empty(), "and every storey stacked")
 	check(RectIndex.above(layout, "1494") == ["114531"] and RectIndex.below(layout, "1494") == ["113791"], "Over the tower's ground floor is its first floor")
-	# Bree's 191 rooms, less those of the buildings nested in it: the Pony and the shop by hand, and the
-	# rest by the house rule, which finds every building of more than one room on its streets.
-	var nested: int = 0
+	# Bree, the displaced rule's walled town (FIX.651: the rule, not one map's room count): a portal with the town's icon, its parent
+	# the world, and every room it claims either its own or one of a building nested in it -- the Pony and the shop by hand, the
+	# rest by the house rule, which finds every building of more than one room on its streets -- each counted once.
+	var held: Dictionary[String, int] = {}
+	for id: Variant in bree["members"]:
+		held[str(id)] = held.get(str(id), 0) + 1
 	var nested_by_rule: bool = true
 	for id: StringName in RectIndex.spaces_in(layout, space_holding(layout, "mume:5449420")):
-		nested += (layout.space(id)["claimed"] as Array).size()
+		for room: Variant in layout.space(id)["claimed"]:
+			held[str(room)] = held.get(str(room), 0) + 1
 		# The hand's lifted houses (family `stack`, FIX.52: the guard tower at the East Gate) and its miniatures (`nook`,
 		# FIX.67: An Old Garden in Westhill Way's cell) nest like the rules' houses.
 		nested_by_rule = nested_by_rule and (id in [space_holding(layout, "mume:11103264"), space_holding(layout, "mume:10977145")] or layout.family_of(id) in ["stack", "nook"]
 			or str(layout.space(id)["found"].get("rule", "")) in ["house", "keep", "cave", "tower"])
-	# KNOWN FIX.651 (reported, not failed until it is fixed; the user, 2026-11-25: exact checks that block landings become warnings)
-	if not (bree["display"] == "portal" and bree["icon"] == "town" and (bree["claimed"] as Array).size() == 191
-			and (bree["members"] as Array).size() + nested == 191 and nested_by_rule and bree["parent"] == MapLayout.WORLD):
-		print("KNOWN FIX.651: Bree: the 191 rooms of the displaced rule, %d of its own and %d in the buildings nested in it, a walled town (claimed %d, display %s, icon %s, by rule %s, parent %s)" % [
-			(bree["members"] as Array).size(), nested, (bree["claimed"] as Array).size(), bree["display"], bree["icon"], nested_by_rule, bree["parent"]])
+	var claimed_by_bree: Dictionary[String, bool] = {}
+	for id: Variant in bree["claimed"]:
+		claimed_by_bree[str(id)] = true
+	var stray: Array[String] = []
+	for id: String in held:
+		if held[id] != 1 or not claimed_by_bree.has(id):
+			stray.append(id)
+	for id: String in claimed_by_bree:
+		if not held.has(id):
+			stray.append(id)
+	check(bree["display"] == "portal" and bree["icon"] == "town" and bree["parent"] == MapLayout.WORLD and nested_by_rule and stray.is_empty()
+		and claimed_by_bree.size() > (bree["members"] as Array).size(),
+		"Bree is a walled town portal of the world, each of its %d rooms its own (%d) or a nested building's, once (display %s, icon %s, parent %s, by rule %s, not so: %s)" % [
+			claimed_by_bree.size(), (bree["members"] as Array).size(), bree["display"], bree["icon"], bree["parent"], nested_by_rule, stray.slice(0, 10)])
 	# On the land of the cell its footprint takes (the world surface, docs/current/ground-and-ways.md, "The land on screen"), where one is
 	# laid under the map.
 	var bree_land: float = layout.ground.at_cell(Vector3i(213, -78, 0))
@@ -394,7 +407,19 @@ func check_real_layout(layout: MapLayout) -> void:
 		and layout.frame_of("117647") == space_holding(layout, "mume:5449420")
 		and layout.rect_of("117647").get_center() == layout.rect_of("117644").get_center(),
 		"Elostirion is still an instance, its rooms in its own frame; the tower at Bree's East Gate stands in Bree, its top over its base")
-	check(SpaceNesting.holes(layout, space_holding(layout, "mume:5449420")).has(Vector3i(242, -109, 0)), "The Pony's Game Room leaves a hole in Bree, drawn as a building")
+	# A hole drawn as a building in a frame is a cell a room left for a frame of its own (an instance), never one a room the frame
+	# itself draws elsewhere left -- moved within it, or a miniature's realised into it (ADR 0187, FIX.565): the Pony's Game Room,
+	# realised in Bree's frame, leaves Bree's ground at its old cell.
+	var traces: Array[String] = []
+	for frame: StringName in [MapLayout.WORLD] + layout.frames.spaces.keys():
+		var left: Dictionary[Vector3i, bool] = {}
+		for room: String in layout.rooms:
+			if layout.frame_of(room) != frame:
+				left[layout.mmapper_cell(room)] = true
+		for cell: Vector3i in SpaceNesting.holes(layout, frame):
+			if not left.has(cell):
+				traces.append("%s %s" % [frame, cell])
+	check(traces.is_empty(), "Every hole of every frame is a cell a room drawn in another frame left: %s" % [traces.slice(0, 10)])
 
 ## White Square (a hand's, in the fixture HAND: space:mume:2944614), its footprint a hand placed east
 ## of its door room, the Path Surrounded by Trees (2420). Measured from the door room's rectangle
@@ -903,7 +928,10 @@ func real_crossings() -> void:
 		check(RectIndex.pick(app.layout, window.active_frame, hit, window.origin, app.body_view.current) == "117611", "A click on the Pony's common room picks it")
 	else:
 		check(false, "The Pony's common room is built in the street")
-	check(window.masses.has(Vector3i(242, -109, 0)), "The Game Room's cell stands as a closed building")
+	# A closed building stands only on a hole of the frame drawn (SpaceNesting.holes(); FIX.565: the Game Room, realised in Bree,
+	# leaves Bree's ground at its old cell, no box).
+	var stray_masses: Array = window.masses.keys().filter(func(cell: Vector3i) -> bool: return not SpaceNesting.holes(app.layout, window.active_frame).has(cell))
+	check(stray_masses.is_empty(), "Every closed building in the street stands on a hole of its frame: %s" % [stray_masses])
 
 ## Top of the Hill, a perch: squeezed into the cell of the Foot of the Hill and drawn with it as a
 ## miniature there, the top higher than the foot. Both are walked in place: from the path into the

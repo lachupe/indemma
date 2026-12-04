@@ -11,16 +11,11 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import numpy as np  # noqa: E402
-_seed, os.environ["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED"), "0"
 from bake import abrupt_face as af  # noqa: E402
 from bake import canyon_planes as cp  # noqa: E402
 from bake import planes_faces as pf  # noqa: E402
 from bake import water_verdict  # noqa: E402
 import planes_join  # noqa: E402
-if _seed is None:
-    del os.environ["PYTHONHASHSEED"]
-else:
-    os.environ["PYTHONHASHSEED"] = _seed
 
 
 def _guard():

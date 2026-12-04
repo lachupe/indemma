@@ -481,7 +481,7 @@ DOOR_KINDS = ("doorway", "archway", "portal", "gate", "gateway")      # entrance
 WAY_KINDS = ("opening", "drawn")                 # the edge kinds of a real exit with a door, an arch or a threshold
 DOOR_W = 2.0                                     # units: the opening of a way with no entrance row (a door is 2 wide)
 TILE_UNITS = 64.0
-Piece = collections.namedtuple("Piece", "frame x y d h closes kit ring role mesh key storey", defaults=(0,))
+Piece = collections.namedtuple("Piece", "frame x y d h closes kit ring role mesh key storey z", defaults=(0, 0.0))     # z: the base's height (the file's)
 CANOPY_MESHES = ("crown", "limb")                # side_canopy.py: a room up a tree's leaves and limb, lifted to its platform
 
 
@@ -502,7 +502,7 @@ def located_pieces(head, rec):
     kit = [m.startswith("kit:") for m in meshes]
     ring = [any(r in m for r in RING_MESHES) for m in meshes]
     return [Piece(int(frame[i]), float(x[i]), float(y[i]), rec["w"][i] / 100.0, rec["h"][i] / 100.0, bool(rec["role"][i] & 0x80), kit[rec["mesh"][i]],
-                  ring[rec["mesh"][i]], roles[rec["role"][i] & 0x7F], meshes[rec["mesh"][i]], keys[rec["edge"][i]], int(storey[i])) for i in range(len(rec))]
+                  ring[rec["mesh"][i]], roles[rec["role"][i] & 0x7F], meshes[rec["mesh"][i]], keys[rec["edge"][i]], int(storey[i]), rec["z"][i] / 100.0) for i in range(len(rec))]
 
 
 class Pieces:
@@ -807,51 +807,152 @@ def landing_face(e, rid):
     return not e.get("exit_" + k) and bool(e.get("exit_" + o))
 
 
-def sides_checks(mini, by_face, entrances, index, frame_ix, rect_of=None, named=None, scale_of=None):
+def flagged(e, rid):
+    """Whether edge record `e` flags an exit at room `rid`'s face (`exit_a` for its a, `exit_b` for its b; FIX.833: every exit of the map is one
+    record's flag)."""
+    return bool(e.get("exit_a")) if e.get("a") == rid else bool(e.get("exit_b")) if e.get("b") == rid else False
+
+
+def face_ways(face, rid, entrances):
+    """The ways of room `rid`'s side among the records `face` on it: a flagged exit of the room (FIX.833), an `opening` or `drawn` way (a one-way's
+    landing face too: landing_face()), or a model's entrance (an entrance row of kind `model`)."""
+    return [e for e in face if flagged(e, rid) or e.get("kind") in WAY_KINDS or (row_of(e, rid, entrances) or [0, 0, ""])[2] == "model"]
+
+
+def side_near(index, frame_ix, rect, side, keys_of, storey=None, keep=None):
+    """(line, L, pieces): the line of `rect`'s side, its length and the pieces of frame `frame_ix` standing on it (within OFF_LINE, along its
+    length): of the room's own storey of a frame only (`storey`), never another room's canopy, and `keep(p)` where given (the land's own level)."""
+    line = side_line(rect, side)
+    L = along(line, *line[0])[1]
+    box = (min(line[0][0], line[1][0]) - OFF_LINE, min(line[0][1], line[1][1]) - OFF_LINE, max(line[0][0], line[1][0]) + OFF_LINE, max(line[0][1], line[1][1]) + OFF_LINE)
+    near = [p for p in index.near(frame_ix, *box) if along(line, p.x, p.y)[2] <= OFF_LINE and 0.0 <= along(line, p.x, p.y)[0] <= L
+            and (not frame_ix or storey is None or p.storey == storey) and not (p.mesh in CANOPY_MESHES and p.key not in keys_of) and (keep is None or keep(p))]
+    return line, L, near
+
+
+def way_windows(rid, rect, side, ways, near, entrances, scale, L, rect_of=None, scale_of=None):
+    """[(lo, hi, e)]: each way's window on the side's line (way_window()), clipped to it."""
+    out = []
+    for e in ways:
+        other = e.get("b") if e.get("a") == rid else e.get("a")
+        ws = way_scale_of(scale, other, scale_of)
+        _, lo, hi = way_window(rect, side, e["key"], entrances, near, scale, rid, ws, rect_of(other) if rect_of and other else None)
+        out.append((max(0.0, lo), min(L, hi), e))
+    return out
+
+
+class WayIndex(collections.defaultdict):
+    """stage_ways()'s {way key: rows}, with `decks` {key: deck} (the keys laid off deck 0)."""
+    decks = {}
+
+
+def read_ways(world):
+    """The corridors file beside side_pieces.bin in `world` (bake/side_frames.py WAYS_FILE, ways_doc()), None where the bake wrote none."""
+    from bake import side_frames as sf
+    path = os.path.join(world, sf.WAYS_FILE)
+    if not os.path.exists(path):
+        return None
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def stage_ways(doc, head=None):
+    """{way key: [(frame, (storey, deck), corridor, lets)]}: the corridors the side stage cleared and T3 held, as it wrote them beside
+    side_pieces.bin (`doc`, read_ways(): bake/side_frames.py ways_doc(), FIX.833 hole 2c; the deck of rooms stacked in one storey,
+    side_frames.storey_decks(), whose pass T3 asks over its own pieces only: its `decks`), side_pieces.exit_way()'s rectangle (cx, cy, ax, ay,
+    hw, hl, h) in its frame's units, and `lets`, the keys whose pieces T3 lets stand in it (over the way's head room, another storey's, a way the
+    layout draws over a wall, a small room's beside the way). The frame is the index into side_pieces.bin's header `frames` (`head`: mapped by
+    name). The census never derives a corridor of its own."""
+    doc = doc or {}
+    out = WayIndex(list)
+    out.decks = dict(doc.get("decks") or {})
+    names = doc.get("frames")
+    at = {n: i for i, n in enumerate(head.get("frames") or ())} if head is not None and names is not None else None
+    for key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h, lets in doc.get("ways") or ():
+        fr = int(frame) if at is None else at.get(names[int(frame)], -1)
+        out[key].append((fr, (int(storey), int(deck)), {"cx": cx, "cy": cy, "ax": ax, "ay": ay, "hw": hw, "hl": hl, "h": h}, frozenset(lets)))
+    return out
+
+
+RECORD_REACH = 0.006        # units: the most a piece's reach can move in side_pieces.bin's record (its place, u16 of a 64-unit tile: 0.0005; its
+                            # footprint's radius, the diameter u16 / 100: 0.005); a piece T3 kept out of a corridor reads back at most this far in
+RECORD_HEIGHT = 0.005       # units: the most a piece's height can move in the record (u16 / 100)
+
+
+def way_hits(index, frame, storey, w, lets, decks=None):
+    """[Piece]: the pieces of the drawn file standing in corridor `w` of frame `frame`'s `storey` (storey, deck), as side_pieces.verify()'s T3 asks it
+    (bake/side_checks.py corridor_hits() over the pieces of the 3 x 3 cells about the way's middle, its storey's only, not a way's own furniture
+    by role (side_pieces.NONBLOCK_ROLES), any base: the file keeps no ground, the stage names the keys it lets stand (`lets`)), the corridor
+    narrowed and its clear height raised by what the record's rounding can move (RECORD_REACH, RECORD_HEIGHT): a piece T3 passed never reads
+    back in it, one T3 failed always does past the rounding. One rule: the census and T3 give one answer on one file."""
+    import numpy as np
+    from bake import side_checks as chk
+    from bake import side_pieces as sp
+    i0, j0 = math.floor(w["cx"] / sp.CELL), math.floor(w["cy"] / sp.CELL)
+    box = ((i0 - 1) * sp.CELL, (j0 - 1) * sp.CELL, (i0 + 2) * sp.CELL, (j0 + 2) * sp.CELL)
+    decks = decks or {}
+    cand = [p for p in index.near(frame, *box) if (p.storey, decks.get(p.key, 0)) == storey and abs(math.floor(p.x / sp.CELL) - i0) <= 1 and abs(math.floor(p.y / sp.CELL) - j0) <= 1
+            and p.role not in sp.NONBLOCK_ROLES and p.key not in lets]
+    if not cand:
+        return []
+    hit = chk.corridor_hits(np.array([p.x for p in cand]), np.array([p.y for p in cand]), np.array([p.d / 2.0 for p in cand]), np.array([p.h for p in cand]),
+                            np.array([p.z for p in cand]), chk.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"] - RECORD_REACH, w["hl"] - RECORD_REACH,
+                            w["h"] + RECORD_HEIGHT)
+    return [cand[i] for i in hit]
+
+
+def across_ways(space, rid, rect, scale, side, ways, ways_of, index, named, rect_of=None):
+    """The one rule of a piece across a way (FIX.833 hole 2; batch D4's closed_across_way): rows {"class": "closed_across_way", ...}, one per way of
+    `ways` (edge records of room `rid`'s side) with a piece in a corridor the stage wrote for it (`ways_of`, stage_ways(): under its key, or its
+    face's key where the way is laid on its face alone), way_hits(), T3's own test. Each row's `held` names a remainder's reason: the header's
+    (named_of(): held, city, interface; `over_wall` is Fable's call A, the way drawn as the wall's marker), else landing (a one-way's arriving
+    face), twin, neighbour or tiny. The miniatures' census (sides_checks()) and the census of every way (exit_windows()) both ask it."""
+    rows, face_key = [], "%s:%s|" % (rid, side)
+    for e in ways:
+        across = []
+        for frame, storey, w, lets in ways_of.get(e["key"], ()) or ways_of.get(face_key, ()):
+            across = way_hits(index, frame, storey, w, lets, getattr(ways_of, "decks", None))
+            if across:
+                break
+        if not across:
+            continue
+        other = e.get("b") if e.get("a") == rid else e.get("a")
+        held = sorted({named[k] for k in {p.key for p in across} | {e["key"], face_key} if k in named})
+        if not held and landing_face(e, rid):
+            held = ["landing"]
+        rects = [(rid, rect)] + ([(other, rect_of(other))] if rect_of and other and rect_of(other) is not None else [])
+        if not held and rect_of and rect is not None and all(p.key not in (e["key"], face_key) and any(twin_piece(p, r, q, rect_of) for r, q in rects) for p in across):
+            held = ["twin"]
+        if not held and all(not {rid, other} & set(faces_of(p.key)) and not p.key.startswith("ring:") for p in across):
+            held = ["neighbour"]
+        if not held and scale < TINY and all(p.key not in (e["key"], face_key) for p in across):
+            held = ["tiny"]
+        rows.append({"class": "closed_across_way", "space": space, "room": rid, "dir": side, "key": e["key"], "held": ",".join(held),
+                     "flagged": flagged(e, rid), "across": sorted({p.key for p in across}),
+                     "detail": "%d pieces (%s) in the way" % (len(across), ", ".join(sorted({p.mesh for p in across})[:3]))})
+    return rows
+
+
+def sides_checks(mini, by_face, entrances, index, frame_ix, rect_of=None, named=None, scale_of=None, ways_of=None):
     """Rows of a miniature's door_bare_side and closed_across_way over its rooms' sides. `rect_of(room)`: a room's rect where known (its
     stretch on the side an open floor takes: no course there by design); `named` named_of(): a row's stated reason (`held`); `scale_of(room)`: a
-    room's scale where drawn smaller than its cell (scales_of(); a way into such a room opens at its scale, way_scale_of())."""
+    room's scale where drawn smaller than its cell (scales_of(); a way into such a room opens at its scale, way_scale_of()); `ways_of`
+    stage_ways(): the corridors the stage wrote (closed_across_way asks only those, across_ways())."""
     rows, named = [], named or {}
     for rid, (rect, scale) in sorted(mini["rooms"].items()):
         for side in SIDES:
             face = by_face.get((rid, side), ())
-            ways = [e for e in face if e.get("kind") in WAY_KINDS or (row_of(e, rid, entrances) or [0, 0, ""])[2] == "model"]
-            line = side_line(rect, side)
-            L = along(line, *line[0])[1]
+            ways = face_ways(face, rid, entrances)
             keys_of = {e["key"] for e in face}
-            box = (min(line[0][0], line[1][0]) - OFF_LINE, min(line[0][1], line[1][1]) - OFF_LINE, max(line[0][0], line[1][0]) + OFF_LINE, max(line[0][1], line[1][1]) + OFF_LINE)
-            near = [p for p in index.near(frame_ix, *box) if along(line, p.x, p.y)[2] <= OFF_LINE and 0.0 <= along(line, p.x, p.y)[0] <= L
-                    and (not frame_ix or p.storey == (mini.get("storeys") or {}).get(rid, p.storey)) and not (p.mesh in CANOPY_MESHES and p.key not in keys_of)]
+            line, L, near = side_near(index, frame_ix, rect, side, keys_of, (mini.get("storeys") or {}).get(rid))
             if not ways:
                 if face and all(e.get("kind") in CLOSED_KINDS for e in face) and not near:     # B6 gap: a closed side with no piece of any kind on its line
                     side_keys = keys_of | {"%s:%s|" % (rid, side)}
                     rows.append({"class": "side_no_course", "space": mini["id"], "room": rid, "dir": side, "key": sorted(keys_of)[0],
                                  "held": ",".join(sorted({named[k] for k in side_keys if k in named})), "detail": "a closed side with no course on its line (%.1f units)" % L})
                 continue
-            windows = []
-            for e in ways:
-                ws = way_scale_of(scale, e.get("b") if e.get("a") == rid else e.get("a"), scale_of)
-                other = e.get("b") if e.get("a") == rid else e.get("a")
-                _, lo, hi = way_window(rect, side, e["key"], entrances, near, scale, rid, ws, rect_of(other) if rect_of and other else None)
-                windows.append((max(0.0, lo), min(L, hi), e))
-            for lo, hi, e in windows:
-                ws = way_scale_of(scale, e.get("b") if e.get("a") == rid else e.get("a"), scale_of)
-                across = [p for p in near if p.closes and not is_opening(p) and lo + 0.25 < along(line, p.x, p.y)[0] < hi - 0.25
-                          and on_walk(along(line, p.x, p.y)[0], p, lo, hi, ws)]
-                if across:
-                    held = sorted({named[k] for k in {p.key for p in across} | {e["key"]} if k in named})
-                    if not held and landing_face(e, rid):
-                        held = ["landing"]
-                    other = e.get("b") if e.get("a") == rid else e.get("a")
-                    rects = [(rid, rect)] + ([(other, rect_of(other))] if rect_of and other and rect_of(other) is not None else [])
-                    if not held and rect_of and all(p.key not in (e["key"], "%s:%s|" % (rid, side)) and any(twin_piece(p, r, q, rect_of) for r, q in rects) for p in across):
-                        held = ["twin"]
-                    if not held and all(not {rid, other} & set(faces_of(p.key)) and not p.key.startswith("ring:") for p in across):
-                        held = ["neighbour"]
-                    if not held and scale < TINY and all(p.key not in (e["key"], "%s:%s|" % (rid, side)) for p in across):
-                        held = ["tiny"]
-                    rows.append({"class": "closed_across_way", "space": mini["id"], "room": rid, "dir": side, "key": e["key"], "held": ",".join(held),
-                                 "detail": "%d closing pieces (%s) in the opening" % (len(across), ", ".join(sorted({p.mesh for p in across})[:3]))})
+            windows = way_windows(rid, rect, side, ways, near, entrances, scale, L, rect_of, scale_of)
+            rows += across_ways(mini["id"], rid, rect, scale, side, ways, ways_of or {}, index, named, rect_of)
             doors = [(lo, hi) for lo, hi, e in windows if has_door(e, rid, entrances)]
             if doors:
                 gaps, at = [], 0.0
@@ -912,7 +1013,82 @@ def scales_of(table, found):
     return scale_of
 
 
-def miniature_census(table, found, head, rec, cells=None):
+def by_faces(edges):
+    """{(room, side): [edge records on that face]} of the four sides (a way up or down has no side line)."""
+    out = {}
+    for e in edges:
+        if e.get("dir_a") in SIDES:
+            out.setdefault((e["a"], e["dir_a"]), []).append(e)
+        if e.get("b") and (e.get("dir_b") or OPPOSITE.get(e.get("dir_a"))) in SIDES:
+            out.setdefault((e["b"], e.get("dir_b") or OPPOSITE[e["dir_a"]]), []).append(e)
+    return out
+
+
+def exit_windows(table, found, head, rec, cells, ways):
+    """FIX.833 hole 2c, the drawn check of exit.record on side_pieces.bin: (rows, count). Every corridor the stage wrote beside the file (`ways`, side_ways.json.gz,
+    stage_ways(): every way it framed and every other side with a flagged exit, side_pieces.exit_way()) is asked across_ways()'s one rule, T3's;
+    a row "closed_across_way" is a FAILURE (exit_window_failures()). Every side of the map with a flagged exit (flagged()) is then counted by
+    what the file holds for it: a corridor (`windowed`), a way drawn as another room's face's marker (`over_wall`, Fable's call A: a row
+    "over_wall", reported), or none (a row "no_window" naming the header's reason, reported). `cells` {room: (x, y)}: the map's cells (rects_of())."""
+    rect_of, scale_of, named = rects_of(table, found, cells), scales_of(table, found), named_of(head)
+    over = head.get("over_wall") or {}
+    ways_of = stage_ways(ways, head)
+    index = Pieces(located_pieces(head, rec))
+    by_key = {e["key"]: e for e in table["edges"]}
+    rows, count = [], collections.Counter()
+    for key in sorted(ways_of):
+        count["ways"] += 1
+        e = by_key.get(key) or pseudo_edge(key)      # a key the table lacks (a face laid alone, a frame's own wall past its ways): its first face
+        rid = e["a"] if flagged(e, e["a"]) or not e.get("b") or not flagged(e, e["b"]) else e["b"]
+        side = e["dir_a"] if rid == e["a"] else (e.get("dir_b") or OPPOSITE.get(e["dir_a"]))
+        rows += across_ways("", rid, rect_of(rid), scale_of(rid) or 1.0, side, [e], ways_of, index, named, rect_of)
+    asked = {r["key"] for r in rows}
+    for (rid, side), face in sorted(by_faces(table["edges"]).items()):
+        mine = [e for e in face if flagged(e, rid)]
+        if not mine:
+            continue
+        count["faces"] += 1
+        face_key = "%s:%s|" % (rid, side)
+        for e in mine:
+            if e["key"] in ways_of or face_key in ways_of:
+                count["windowed"] += 1
+                if e["key"] not in ways_of:
+                    rows += [r for r in across_ways("", rid, rect_of(rid), scale_of(rid) or 1.0, side, [e], ways_of, index, named, rect_of) if r["key"] not in asked]
+            elif e["key"] in over or face_key in over:
+                count["over_wall"] += 1
+                rows.append({"class": "over_wall", "space": "", "room": rid, "dir": side, "key": e["key"], "held": "over_wall", "flagged": True,
+                             "across": [over.get(e["key"]) or over.get(face_key)], "detail": "drawn as the marker of %s" % (over.get(e["key"]) or over.get(face_key))})
+            else:
+                count["no_window"] += 1
+                rows.append({"class": "no_window", "space": "", "room": rid, "dir": side, "key": e["key"], "held": named.get(e["key"]) or named.get(face_key) or "",
+                             "flagged": True, "across": [], "detail": "a flagged exit with no corridor in the file (%s)" % e.get("kind")})
+    return rows, dict(count)
+
+
+def pseudo_edge(key):
+    """An edge record for a way key the edge table lacks ("room:dir|..." a face laid alone, side_portals.face_key(); else no room): its first face."""
+    head = key.split("|")[0]
+    rid, _, side = head.rpartition(":")
+    return {"key": key, "a": rid, "dir_a": side if side in SIDES else "", "pseudo": True}
+
+
+def exit_window_failures(rows):
+    """The rows of exit_windows() that fail: a piece in a corridor the stage wrote (T3's rule on the drawn file)."""
+    return [r for r in rows if r["class"] == "closed_across_way"]
+
+
+def run_exit_windows(world, found_path, map_path=""):
+    from bake import mapxml
+    with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
+        table = json.load(handle)
+    with open(found_path, encoding="utf-8") as handle:
+        found = json.load(handle)
+    head, rec = read_pieces(os.path.join(world, "side_pieces.bin"))
+    rooms = list(mapxml.rooms_of(map_path or mapxml.default_map()))
+    return exit_windows(table, found, head, rec, {m.id: (m.x, m.y) for m in rooms}, read_ways(world))
+
+
+def miniature_census(table, found, head, rec, cells=None, ways=None):
     """[row]: every miniature class's findings of the shipped world, with the miniature's `kind`, `display` and `family` (`rows` of the module's words).
     `cells` {room: (x, y)}: the map's cells (rects_of()). Each row's `held` is the reason the side pass states for its keys (named_of()), '' none."""
     minis = miniatures_of(table, found)
@@ -924,18 +1100,14 @@ def miniature_census(table, found, head, rec, cells=None):
         if land_piece(p):
             by_key[p.key].append(p)
     frames = {name: i for i, name in enumerate(head.get("frames") or ())}
-    by_face = {}
-    for e in table["edges"]:
-        if e.get("dir_a") in SIDES:
-            by_face.setdefault((e["a"], e["dir_a"]), []).append(e)
-        if e.get("b") and (e.get("dir_b") or OPPOSITE.get(e.get("dir_a"))) in SIDES:
-            by_face.setdefault((e["b"], e.get("dir_b") or OPPOSITE[e["dir_a"]]), []).append(e)
+    by_face = by_faces(table["edges"])
     entrances = head.get("entrances") or {}
+    ways_of = stage_ways(ways, head)
     gates = course_gate_keys(table["edges"])
     others = {r: m["id"] for m in minis if m["kind"] == "land" for r in m["rooms"]}      # the rooms of every in-place miniature (side_miniature.load()'s mini_rooms)
     rows = []
     for m in minis:
-        got = land_sides(m, index, by_key, rect_of, gates, others) + plate_no_room(m) + sides_checks(m, by_face, entrances, index, frames.get(m["frame"], 0) if m["frame"] else 0, rect_of, named, scale_of)
+        got = land_sides(m, index, by_key, rect_of, gates, others) + plate_no_room(m) + sides_checks(m, by_face, entrances, index, frames.get(m["frame"], 0) if m["frame"] else 0, rect_of, named, scale_of, ways_of)
         rows += [dict(r, kind=m["kind"], display=m["display"], family=m["family"], held=r.get("held", "")) for r in got]
     return minis, rows
 
@@ -978,7 +1150,7 @@ def run_miniatures(world, found_path, map_path=""):
         found = json.load(handle)
     head, rec = read_pieces(os.path.join(world, "side_pieces.bin"))
     cells = {m.id: (m.x, m.y) for m in mapxml.rooms_of(map_path or mapxml.default_map())}
-    return miniature_census(table, found, head, rec, cells)
+    return miniature_census(table, found, head, rec, cells, read_ways(world))
 
 
 def run(world, map_path, found_path, ring=False, buildings=False):
