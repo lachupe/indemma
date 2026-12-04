@@ -17,13 +17,13 @@ import world_bake  # noqa: E402
 MAP = "/nowhere/map.xml"
 
 
-def context(lean):
+def context(lean, finished=None):
     args = SimpleNamespace(planes_faces="off", lean_land=lean, map=MAP, out="/nowhere/out", edges="/nowhere/edges.json.gz", ways=None)
-    return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={})
+    return SimpleNamespace(args=args, planes_dump="/dump", fine_extra={"surface": True}, rooms={}, spaces={}, solve={}, finished=finished)
 
 
 class AfterPlanes(unittest.TestCase):
-    def run_stage(self, lean, side=None):
+    def run_stage(self, lean, side=None, finished=None):
         with mock.patch.object(world_bake.os.path, "exists", return_value=True), \
                 mock.patch.object(world_bake, "paint_after_planes") as paint, \
                 mock.patch.object(world_bake, "vertical_ways_after_planes"), \
@@ -35,7 +35,7 @@ class AfterPlanes(unittest.TestCase):
                 mock.patch("bake.room_floors.write"), \
                 mock.patch("bake.play_zones.write"):   # the site step, the play zones and the room floors at the planes stage's start: their own tests
             try:
-                world_bake.planes_stage(context(lean))
+                world_bake.planes_stage(context(lean, finished))
             finally:
                 pass
         self.cover = cover
@@ -52,6 +52,16 @@ class AfterPlanes(unittest.TestCase):
         paint.assert_called_once()
         sides.assert_called_once()
         self.cover.assert_called_once()
+
+    def test_the_side_stage_answers_in_the_storys_receipt_book(self):
+        book = {}
+        with mock.patch.object(world_bake.hand_receipts, "write") as write:
+            paint, sides = self.run_stage(False, finished={"receipts": book})
+        self.assertIs(sides.call_args.args[4], book)          # FIX.832 slice c: the one book, passed in, no second record
+        write.assert_called_once_with("/nowhere/out", book)
+        with mock.patch.object(world_bake.hand_receipts, "write") as write:
+            self.run_stage(True, finished={"receipts": book})
+        write.assert_not_called()                             # lean stage 1: the story's write stands, the side stage did not run
 
     def test_stage_two_stops_the_release_on_the_side_checks(self):
         failing = mock.Mock(side_effect=SystemExit("side pieces: 1 rule failures (T0/T1/T3/T7/T8/T9), 0 in frames"))

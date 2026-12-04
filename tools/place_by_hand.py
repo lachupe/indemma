@@ -44,7 +44,8 @@ takes out what an earlier apply of the same spec wrote (evidence ending with the
 reads the bases; once written, a room of the spec left lost (OpsWhere.lost(), but those of data/lost_places_known.json)
 or in a clash (OpsClashes.find()) puts the layer back as it was and exits 1 (tests/hand_edits_hold_smoke.gd's rule).
 `check` (tools/place_by_hand_probe.gd --probe, the shipped layers alone) prints each room's rectangle, frame, the space
-and storey of it it is in, its stale lines, and every exit whose two rooms do not meet across the side or over and
+and storey of it it is in, its stale and lost lines (a place data/lost_places_known.json names is said as KNOWN LOST and
+not counted, as apply's guard does), and every exit whose two rooms do not meet across the side or over and
 under, and every hand space entry of the shipped layers that binds no room of the map (UNBOUND, FIX.660: one asking for
 a rules' space by an id the rules no longer find, or whose `rooms` the map lacks); it exits 1 where any is found.
 
@@ -484,6 +485,17 @@ def bases(ids):
 KNOWN_LOST = os.path.join(ROOT, "data", "lost_places_known.json")
 
 
+def known_lost(id, room):
+    """Whether room `id` (map id; `room` as tools/place_by_hand_probe.gd gives it, with its overlay `key`) is one of the lost
+    hand places data/lost_places_known.json names (FEAT.79: lost before the list was made, accepted by
+    tests/hand_edits_hold_smoke.gd and tools/geo.gd lost until answered). The one rule here for which lost or stale line
+    counts: guard() and check() both read it. check() counted the known ones (2026-12-04), so a spec that merely watched 37926
+    A Damp Side Passage (a Moria reading line lost since 2026-10-24) failed bake1204b's preflight as if a base had moved."""
+    with open(KNOWN_LOST) as handle:
+        known = json.load(handle).get("rooms", {})
+    return room.get("key") in known or id in known
+
+
 def space_rooms(spec):
     """The map ids the spec's spaces list as theirs (`rooms`, `add`, as map:<id>)."""
     ids = set()
@@ -534,12 +546,10 @@ def guard(spec):
     if not ids:
         return []
     answer = probe(ids)
-    with open(KNOWN_LOST) as handle:
-        known = json.load(handle).get("rooms", {})
     found = []
     for id in sorted(ids, key=int):
         room = answer["rooms"].get(id, {})
-        for line in room.get("lost", []) if room.get("key") not in known and id not in known else []:
+        for line in room.get("lost", []) if not known_lost(id, room) else []:
             found.append("lost: " + line)
         for line in room.get("clashes", []):
             if "clash: " + line not in found:
@@ -932,10 +942,16 @@ def check(spec, overlay):
         print("%-7s %-30s at %-22s size %-12s %s%s%s" % (id, room["name"][:30], [round(v, 3) for v in room["at"]],
               [round(v, 3) for v in room["size"]], room["frame"], "" if room["space"] in ("", room["frame"]) else " in " + room["space"],
               " (storey %s of it)" % room["sub_storey"] if room["sub_storey"] is not None else ""))
-        for line in room["stale"]:
-            print("        STALE %s" % line)
-            bad += 1
-        for line in room.get("lost", []) + room.get("clashes", []):
+        # A known lost place (known_lost()) is said and not counted: the spec did not lose it, and preflight fails only on
+        # STALE and LOST OR CLASH lines. A clash always counts.
+        known = known_lost(id, room)
+        for line in room["stale"] + (room.get("lost", []) if known else []):
+            if known:
+                print("        KNOWN LOST %s (%s)" % (line, os.path.relpath(KNOWN_LOST, ROOT)))
+            else:
+                print("        STALE %s" % line)
+                bad += 1
+        for line in ([] if known else room.get("lost", [])) + room.get("clashes", []):
             print("        LOST OR CLASH %s" % line)
             bad += 1
         for exit in room["exits"]:

@@ -187,6 +187,36 @@ class MadeUpLayer(unittest.TestCase):
             pbh.probe = saved
         self.assertEqual(asked, [{"8172", "9", "3"}])
 
+    # One rule for which lost line counts (pbh.known_lost()): check() says a known lost place (data/lost_places_known.json) and
+    # does not count it, as apply's guard() does; a new lost line, a stale line and a clash count (bake1204b's preflight, 37926).
+    def test_check_and_guard_read_the_known_lost_list_alike(self):
+        known = os.path.join(self.dir.name, "known.json")
+        with open(known, "w") as handle:
+            json.dump({"rooms": {"mume:70": "moved_by_map", "71": "room_not_in_frame"}}, handle)
+        moved = "the base of the room moved from (106, -205, -6) to (91, -233, 0) in space:a; the hand's position still applies"
+        room = {"name": "A Room", "at": [1, 2], "size": [1, 1], "frame": "space:a", "space": "space:a", "sub_storey": None,
+                "exits": [], "clashes": []}
+        rooms = {"70": dict(room, key="mume:70", stale=[], lost=[moved]),
+                 "71": dict(room, key="mume:71", stale=["its place was made in space:b"], lost=["its place was made in space:b"]),
+                 "72": dict(room, key="mume:72", stale=[], lost=[moved]),
+                 "73": dict(room, key="mume:73", stale=["its place was made in space:b"], lost=[]),
+                 "74": dict(room, key="mume:74", stale=[], lost=[], clashes=["A Room and B at 1, 2, 0"])}
+        saved = (pbh.KNOWN_LOST, pbh.probe)
+        pbh.KNOWN_LOST = known
+        pbh.probe = lambda ids: {"rooms": {id: rooms[id] for id in ids}, "spaces": {}, "warnings": []}
+        out = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(out):
+                bad = pbh.check({"rooms": [], "watch": [70, 71, 72, 73, 74]}, "")
+            guarded = self.saved[4]({"rooms": [{"room": "map:" + id} for id in rooms]})  # the real guard(); setUp stubs it
+        finally:
+            pbh.KNOWN_LOST, pbh.probe = saved
+        text = out.getvalue()
+        self.assertEqual(bad, 3, text)
+        self.assertEqual(text.count("KNOWN LOST"), 3, text)
+        self.assertEqual(len([line for line in text.splitlines() if line.lstrip().startswith(("STALE", "LOST OR CLASH"))]), 3, text)
+        self.assertEqual(guarded, ["lost: " + moved, "clash: A Room and B at 1, 2, 0"])
+
     # FIX.407: what a spec's applies wrote is listed (pbh.APPLIED), so an entry new to an applied spec is added while an entry a
     # hand removed is still refused.
     def extended(self):

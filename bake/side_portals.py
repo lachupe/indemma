@@ -241,7 +241,7 @@ def shared(e, doors=None):
     return out
 
 
-def split(world, table, edges=None, off=frozenset(), dropped=None):
+def split(world, table, edges=None, off=frozenset(), dropped=None, through=None):
     """The edges the side passes lay (the table's `edges`, or `edges`), each way whose faces are laid apart (apart(): two frames, two storeys of a
     frame, a long way through one kit face) as its two faces (one_face()); `world` the land pass's world (its rooms, side_city.city_rooms()).
     Both passes must split alike, or a face one keys alone the other plans by the pair (T7 "no record"). side_compose's world holds only the
@@ -249,7 +249,8 @@ def split(world, table, edges=None, off=frozenset(), dropped=None):
     but rooms up a tree, as land_world() leaves them): 95761's ruined hall's way north to the river room 119686 under it, the ways of 115166.
     `dropped`, a dict, gets {face key: reason} of each face split() lays nothing for, for the file's header (every way the bake decides has a
     row): `open` a yard's face onto a house drawn inside its cell (inside(): the ground between is open), `shared` a face another way's
-    pieces stand on (one drawer a side)."""
+    pieces stand on (one drawer a side). `through`, a dict, gets {face key: the far face's key} of each face dropped `open`: its way is walked
+    through the far face's side, the house's, whose corridor is the way's window (FIX.833: side_frames.ways_doc() writes it under both)."""
     edges = table["edges"] if edges is None else edges
     frame_of = side_city.frames_of(table)
     city, rows, on = side_city.city_rooms(world), rows_of(table), ways_on(edges)
@@ -267,6 +268,8 @@ def split(world, table, edges=None, off=frozenset(), dropped=None):
             if f[0] not in off and inside(world, table, frame_of, f[0], e["b" if k == "a" else "a"]):
                 if dropped is not None:
                     dropped.setdefault(face_key(*f), "open")
+                if through is not None:
+                    through.setdefault(face_key(*f), face_key(*faces(e)[1 if k == "a" else 0]))
                 continue        # FEAT.210: the room across is drawn inside this face's cell; its own side has the doorway, the ground between is open
             laid.add(f)
             out.append(one_face(e, k, table.get("doors"), landing=far_jump(e, world, rows, off)))
