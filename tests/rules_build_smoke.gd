@@ -217,7 +217,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 			if ModelFooting.applies(root_node) and not bool(root_node.record.get("inside", false)) \
 					and maxf(box.size.x, box.size.z) <= ModelFooting.OFF_WATER_LARGEST and ModelFooting.wet_points(layout, box, placed, Vector3i.ZERO) > 0 and not icon.has_meta("off_water") \
 					and not icon.has_meta(BuildingFront.ON_WATER) \
-					and str(icon.get_meta(CaveMouth.MOUTH, "")) != "bank" \
+					and str(icon.get_meta(CaveMouth.MOUTH, "")) != "bank" and str(icon.get_meta(CaveMouth.LOOK, "")) != CaveMouth.BANK \
 					and not (icon.has_meta("inset") and CaveMouth.mouth_of(catalogue, root_node.record, root_node.entry, overlay) in CaveMouth.SEATED):
 				wet.append(name)
 			var wild: bool = icon.kind in ["house", "hut"] and icon.wild(root_node.record) and not icon.has_meta("smial_home") \
@@ -251,9 +251,9 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 	check(bare_drawn.is_empty(), "No model stands at a front the bake gave no ground: %s" % [bare_drawn.slice(0, 12)])
 	check(built > 250, "The portal models of the world are built: %d" % built)
 	# Known reds, reported and not failed (the user, 2026-11-25: exact checks that block landings become warnings), each until its
-	# ticket is fixed; any other model on the lists fails: FIX.648 the Entranceway floats 1.1, FIX.647 A Small Water Cave's stairwell head
-	# in the Green River, FIX.649 the Fish Farm on the River by its words (a design question).
-	var known: Dictionary[String, String] = {"space:entranceway-home": "FIX.648", "space:a-small-water-cave": "FIX.647", "space:house-17240": "FIX.649"}
+	# ticket is fixed; any other model on the lists fails: FIX.649 the Fish Farm on the River by its words (a design question). The rock at
+	# the water (the bake's word water_rock, CaveMouth.look_of() BANK: a cave entered from a river, BankMouth) stands in the water by its rule.
+	var known: Dictionary[String, String] = {"space:house-17240": "FIX.649"}
 	var hard_floating: Array = []
 	for name: String in floating:
 		if known.has(name.get_slice(" ", 0)):

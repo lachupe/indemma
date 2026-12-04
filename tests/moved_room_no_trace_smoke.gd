@@ -41,18 +41,49 @@ static func town() -> Dictionary:
 			rooms[id_at(x, y)] = {"cell": Vector3i(x, y, 0), "terrain": "CITY", "exits": exits}
 	return rooms
 
-## The cells of the world's holes no room the world does not draw left: each a trace of a room drawn elsewhere in the world.
-## Empty on any correct map.
-static func no_trace(layout: MapLayout) -> Array[Vector3i]:
+## The cells of `frame`'s holes no room drawn in another frame left: each a trace of a room `frame` itself draws elsewhere
+## (moved within it, or realised into it). Empty on any correct map, in the world and in every space alike (FIX.565).
+static func no_trace(layout: MapLayout, frame: StringName = MapLayout.WORLD) -> Array[Vector3i]:
 	var left_by_other_frame: Dictionary[Vector3i, bool] = {}
 	for room: String in layout.rooms:
-		if layout.frame_of(room) != MapLayout.WORLD:
+		if layout.frame_of(room) != frame:
 			left_by_other_frame[layout.mmapper_cell(room)] = true
 	var traces: Array[Vector3i] = []
-	for cell: Vector3i in SpaceNesting.holes(layout, MapLayout.WORLD):
+	for cell: Vector3i in SpaceNesting.holes(layout, frame):
 		if not left_by_other_frame.has(cell):
 			traces.append(cell)
 	return traces
+
+## FIX.565 (MAPEDIT.825, "remove this fake house west"; MAPEDIT.921, "without a fake building to the east"): the same rule in a
+## town drawn as a space of its own. The town (every cell a street) is an instance entered north from a field; a hand moves
+## one of its streets within it, and an inn of one room is an instance nested in it. The street's old cell is the town's
+## ground, no closed box; the inn's keeps its building (a box or its footprint).
+func check_town_space() -> void:
+	var rooms: Dictionary = town()
+	rooms["100"] = {"cell": Vector3i(2, -1, 0), "terrain": "FIELD", "exits": {"north": id_at(2, 0)}}
+	(rooms[id_at(2, 0)]["exits"] as Dictionary)["south"] = "100"
+	var map: MapCatalogue = made_up_catalogue(rooms)
+	var town_rooms: Array = []
+	for id: String in town():
+		town_rooms.append(id)
+	var moved: String = id_at(1, 1)
+	var inn: String = id_at(3, 1)
+	town_rooms.erase(inn)
+	map.layout.apply_spaces(SpaceFixture.section({
+		"space:town": {"rooms": town_rooms, "front": "100 north", "origin": "hand", "display": "instance"},
+		"space:inn": {"rooms": [inn], "front": "%s north" % id_at(3, 0), "origin": "hand", "display": "instance"},
+	}), null, {moved: {"local": {"at": [1, 4, 0], "space": "space:town"}}})
+	var layout: MapLayout = map.layout
+	var frame: StringName = layout.frame_of(id_at(0, 0))
+	var holes: Array[Vector3i] = SpaceNesting.holes(layout, frame)
+	check(frame != MapLayout.WORLD and layout.frame_of(moved) == frame and layout.cell_of(moved) != layout.mmapper_cell(moved),
+		"A hand moved the town's street %s within the town's frame %s: %s from %s" % [moved, frame, layout.cell_of(moved), layout.mmapper_cell(moved)])
+	check(layout.frame_of(inn) != frame, "The inn %s is drawn in its own instance: %s" % [inn, layout.frame_of(inn)])
+	check(not holes.has(layout.mmapper_cell(moved)), "No box house in the town where its street %s stood, %s: %s" % [moved, layout.mmapper_cell(moved), holes])
+	check(holes.has(layout.mmapper_cell(inn)) or layout.covered(frame, layout.mmapper_cell(inn)),
+		"The inn %s keeps its building in the town at %s (a box or its footprint): %s" % [inn, layout.mmapper_cell(inn), holes])
+	var traces: Array[Vector3i] = no_trace(layout, frame)
+	check(traces.is_empty(), "Every hole of the town is a cell a room of another frame left; these only a room drawn elsewhere in it: %s" % [traces])
 
 func run() -> void:
 	var map: MapCatalogue = made_up_catalogue(town())
@@ -78,5 +109,6 @@ func run() -> void:
 		"The instance's house %s keeps its building in the town at %s (a box or its footprint): %s" % [kept, layout.mmapper_cell(kept), holes])
 	var traces: Array[Vector3i] = no_trace(layout)
 	check(traces.is_empty(), "Every hole of the world is a cell a room of another frame left; these only a room drawn elsewhere: %s" % [traces])
+	check_town_space()
 	print("Moved room no trace smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

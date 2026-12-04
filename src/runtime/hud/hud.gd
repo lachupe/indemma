@@ -136,7 +136,7 @@ var group_shown: bool = true
 ## (KeyHints): buttons carry no key labels of their own.
 var hints := KeyHints.new()
 var hints_layer := CanvasLayer.new()
-## What a held key shows (Peeks, FEAT.478; `#peek NAME`): the key hints are its first row.
+## What a held key shows (Peeks, FEAT.478; `#peek NAME`): the key hints, and MUME's `stat` in the lower right (FEAT.479).
 var peeks := Peeks.new()
 ## The strip a held `#cycle` shows (KeyCycles, FEAT.478), over everything as the hints are.
 var cycle_strip := CycleStrip.new()
@@ -400,6 +400,11 @@ func _ready() -> void:
 	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice]:
 		base.add_child(control)
 	status_corner.hold(system, mode_row, stats, effects, modes, notices)
+	# The stat peek (FEAT.479): Keypad Enter held (`#peek stat`), or the figures held, the screen's Stat button.
+	peeks.add(status_corner.stat.peek())
+	status_corner.stat.bind(null, stats.press_stat, effects)
+	for cell: Button in stats.figure_cells.values():
+		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
 	mode_row.visible = stats.visible
 	# The settings' cells are as wide as their words on the bare row (the play-test, 2026-10-16): a word that changes
 	# changes the row's width, which stands right-aligned.
@@ -783,13 +788,14 @@ func queue_layout() -> void:
 ## badges the profile the frames were given (the wimpy's share is kept in it). The fight's keys (FightKeys,
 ## TODO 8.7) are bound here as well: assist, rescue, the slots and the mood, each calling what its click calls.
 func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_modes: CharModes,
-		group_state: GroupState, send: Callable, session_gate: SessionGate) -> void:
+		group_state: GroupState, send: Callable, session_gate: SessionGate, quiet: QuietRead = null) -> void:
 	target.bind(targets, send, session_gate, group_state)
 	marker.bind(targets)
 	group.bind_fight(targets)
 	if not group.assist_requested.is_connected(target.request_assist):
 		group.assist_requested.connect(target.request_assist)
-	stats.bind(sheet, vitals, char_modes, send, session_gate)
+	stats.bind(sheet, vitals, char_modes, send, session_gate, quiet)
+	status_corner.stat.bind(sheet, stats.press_stat, effects)
 	# The hero's wimpy line is dragged on the hit-point bar to change the wimpy, sent as the badges send it.
 	frame.wimpy_set = stats.badges.ask_wimpy
 	# A mode letter's click is answered on the line over the band (ActionNotice), with the state MUME

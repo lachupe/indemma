@@ -11,13 +11,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-# planes_faces refuses to load without a pinned hash seed (a bake's order of sets); nothing tested here iterates a set of strings
-_seed, os.environ["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED"), "0"
 from bake import planes_faces as pf  # noqa: E402
-if _seed is None:
-    del os.environ["PYTHONHASHSEED"]
-else:
-    os.environ["PYTHONHASHSEED"] = _seed
 
 # a river bending left on the points' (i, j) axes: east along j 20, then turning to run towards larger j ("south" on the grid)
 BEND = [((0.0, 20.0), (20.0, 20.0)), ((20.0, 20.0), (34.0, 34.0)), ((34.0, 34.0), (34.0, 60.0))]

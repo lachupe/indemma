@@ -1,0 +1,34 @@
+---
+id: "FEAT.499"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+stage: "gate"
+branch: "fix/way-openings-795-ab"
+---
+
+# FEAT.499 — Capture: #cam way up|down aims the eyes at a way's opening in the room
+## Goal and scope
+
+The capture console's `#cam way up|down` (and the view spec `name:ROOM:way:up|down`) puts the eyes on the room's own way up or down,
+aimed at its opening: RoomWays.hatch()'s centre in the way's frame (facts.json way.lid, the outline the throat is built on). `#cam look`
+finds only FarWays' way out to another storey, so the 2026-12-03 ways retakes could not aim at a way's opening (22 of 46 failed with
+"no look down in room N"). Owned path: tools/lib/capture_console.gd (way_spot()). Tool only; nothing the game runs.
+
+Fact and owner: way.lid (src/shared/map/room_ways.gd:hatch), read only.
+
+## Acceptance
+
+- A view `NAME:ROOM:way:down` of a room with a built way down makes a picture with the opening in the middle of the frame.
+- A room with no way built there answers "no way DIR built in room N" (no picture), as `look` does.
+
+## Validation
+
+The FIX.795 step 5b retake capture (way views of the trial's rooms). On fix/way-openings-795-ab.
+
+## Decisions and evidence
+
+The Coordinator, 2026-12-03: "yes. File the ticket and build it small ... It's for every future way check."

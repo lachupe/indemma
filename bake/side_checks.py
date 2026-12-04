@@ -146,6 +146,12 @@ def check_footing(ground, X, Y, Z, R, H, BHI, HERO, LIFT, YAW=None, ALONG=None):
     return np.nonzero(off)[0], np.nonzero(hero)[0], np.nonzero(hang)[0]
 
 
+def ANY_GROUND(x, y):
+    """corridor_hits()'s ground under every piece at any height: every piece counts whatever its base (the drawn file's view: it keeps no ground;
+    side_pieces.verify() names the keys whose pieces stand over the way's head room in the header, tools/place_walls_census.py reads them)."""
+    return np.full(len(x), np.inf)
+
+
 def corridor_hits(X, Y, R, H, Z, ground_at_xy, cx, cy, ax, ay, half_w, half_len, clear_h=CLEAR_H):
     """Indices of the pieces that stand in an exit's corridor: a rectangle centred (cx, cy), long axis (ax, ay) (the way through), `half_w` each side
     of the way, `half_len` along it. A piece counts when taller than CLEAR_H, with its base under HEAD_ROOM over the ground, and its footprint

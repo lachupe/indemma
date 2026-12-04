@@ -53,3 +53,20 @@ Blockers / unverified: the attribution above is from reading code, not a capture
 ## Map edits of this class (intake 2026-11-20, linked 2026-11-21)
 
 MAPEDIT.1123, MAPEDIT.1126, MAPEDIT.1127, MAPEDIT.1132, MAPEDIT.1133: white rocks block an exit / do not read as one. Fixing the class should close them; check each room when this lands.
+
+## Diagnosis (UI Fixes, 2026-12-04, lane 6; the laptop's development pictures storage/wide-1203/lane6/laptop/rock568-a..c.png)
+
+Still as reported: a ring of pale grey round boulders and some black blocky ones round the top of 22650. What draws it, read from main:
+- 22650 On Top of the Huge Rock is MOUNTAINS on storey 1, the top over 9108 (a climb up). Its words: "The sides of the rock are sheer except
+  the western edge where descent seems possible."
+- The edge table (data/world/edges.json.gz) gives it the opposite: west closed as kind `rock` (the client's band, band_growth.gd's
+  BAND_BIG_ROCKS/BAND_ROUND_ROCKS: a bank of boulders on the one side the words open), north, east and south closed as kind `none`.
+- The rest of the ring is terrain_dressing.dress_high_country() for a mountain room: two groups of 3 to 5 boulders 2.8-4.0 wide with stones
+  at their feet, plus loose stones, wherever the room stands: on a sheer rock's top that is a crown of boulders.
+So two causes, both rules: (1) a room's words "sheer" on its closed sides are not read as faces (the sides should be cliffs, the west a
+descent), the same class as FIX.499 and FIX.798's face statements; (2) the high-country groups do not ask whether the room is a summit or
+a ledge with sheer sides (a top has no boulder field round it).
+The look half (pale low-poly boulders, "darker and fewer", textured rock) is a taste call for the user or Fable; no code changed here.
+Next action: a design call (Fable): (a) read "sheer" sides into side kinds as cliff faces at the side-kind stage (one owner: the words'
+side kinds), (b) dress_high_country leaves a room whose closed sides are faces without boulder groups, (c) the band's boulder pools
+darkened or swapped. Then pictures of 22650, 15257 and a mountain room before and after.

@@ -217,6 +217,13 @@ static func size_at(dial: Dictionary, t: float, custom_data: Color) -> float:
 		size *= smoothstep(custom_data.r, custom_data.r + grow(dial), t)
 	return size
 
+## The size factor at dial value `t` of a piece that thins out at `end` (a scattered or littered prop's spare, PiecePlacer.thinning(),
+## FIX.754): whole under `end`, nothing from `end` + grow(), the extra ranks' growing in reversed (size_at()). INF never thins.
+static func faded_at(dial: Dictionary, t: float, end: float) -> float:
+	if not on(dial) or is_inf(end):
+		return 1.0
+	return 1.0 - smoothstep(end, end + grow(dial), t)
+
 ## How big a piece of class `kind` whose rank starts at `start` stands at `point` now, the figure at `focus` and the camera
 ## at t_zoom `zoom`: what the CPU asks of a piece on the dial (size_at() at t_at()).
 static func size_now(dial: Dictionary, point: Vector3, kind: int, start: float, focus: Vector3, zoom: float) -> float:

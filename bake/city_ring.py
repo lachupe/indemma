@@ -645,12 +645,10 @@ def lay_course(P, e, g, kind, out, off, ground, line=None):
 
 
 def way_apart(P, g, key, width=2.4):
-    """A corridor (side_pieces.corridor_of()'s record) across the middle of side `g` for a way into a place of the town entered apart whose face
+    """A corridor (side_pieces.exit_way()'s record) across the middle of side `g` for a way into a place of the town entered apart whose face
     laid none (the client's kit door, a secret's leaf): the ring runs whole over the side but clear() keeps this way, as it keeps a corridor's
     (batch D4, decision 2: a ring never crosses a way; Tharbad 11492 east had the ring's modules over its door)."""
-    from bake import side_checks as chk
-    cx, cy = g.xy(g.L / 2.0, 0.0)
-    return {"key": key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, chk.CLEAR_WAY) / 2.0, "hl": P.WAY_HALF_LEN, "u": g.L / 2.0, "w": width, "to": ""}
+    return dict(P.exit_way(g, g.L / 2.0, width), key=key, to="")      # the one window (side_pieces.exit_way())
 
 
 def shared_ways(world, row, edges):

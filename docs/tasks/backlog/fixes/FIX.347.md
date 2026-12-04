@@ -95,6 +95,11 @@ Decided by Fable, 2026-11-12, user asleep:
 Live check pending for the user: FIX.140's direct click on the innkeeper at the Crown of Arnor Inn in live play (no live
 test through the user's character while the user was away).
 
+Slice (2026-12-04, branch fix/lane7-figures, FIX.806): not solved further here. The keeper's spot now reads the one floor
+rule (FigureFloor) and keeps off the doorways (FIX.364); the board/heap clearance, label stacking and figure-first pick
+stand as before (keeper_in_view_smoke). Left: the live click check, the mounted board (FIX.460), and the verifier's
+doubled Innkeeper/Barman with `#mobs theory` (theory mobs drawn beside the live crowd in a capture; not looked at here).
+
 ## Verification 2026-11-25: failed
 
 The verifier's words (tools/verify_tickets.py, off-screen pictures of main):

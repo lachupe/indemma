@@ -136,6 +136,7 @@ def setup_context(C, inputs):
     # stood at the sea's level with them (water_bake.sea_reaches(), the hand's rooms always among them): the land across their open sides
     # lies under the sea (open_water_areas()), the water stage finds the same reaches
     C.sea_rooms = {str(k) for k in inputs.get("sea_rooms") or ()}
+    C.deck_fronts = dict(inputs["deck_fronts"])      # FIX.807: every room the client stands over water as a deck (water.json `deck_fronts`); inputs before it stop here
     C.under_water = dict(inputs.get("under_water") or {})        # {room: {rect, host, offset}}: the rooms under the water (water_reaches()' bed)
     C.sea_level = float(inputs.get("sea_level", OS.SEA_LEVEL))
     C.sea_water = {str(k) for k in inputs.get("sea_water") or ()} | C.sea_rooms
@@ -678,10 +679,13 @@ def synthetic(box, rooms, land=10.0, rivers=(), summits=(), lakes=()):
         info[r["id"]] = {"sides": r.get("sides", "FFFF"), "core": [i0, i1, j0, j1], "inset": [0, 0, 0, 0], "floor": r["f"]}
         mp[r["id"]] = {"name": r.get("name", "room"), "terrain": r.get("terrain", "FIELD"), "exits": r.get("exits", []), "x": r["x"], "y": r["y"], "z": 0,
                        "rect": rect, "desc": r.get("desc", "")}
+        if r.get("deck_front"):
+            mp[r["id"]]["deck_front"] = r["deck_front"]       # the client's deck (FIX.807), as surface_io puts it
     texels = 2
     return {"box": box, "texels": texels, "coarse": np.full((rows // 4, columns // 4), land, np.float32), "water": np.zeros((rows // 4, columns // 4), np.float32),
             "detail": 0.0, "specs": specs, "info": info, "fixed": {}, "deathtraps": [], "realised": [], "map": mp,
-            "fine_old": np.full((rows, columns), land, np.float16), "summits": list(summits), "rivers": list(rivers), "open_sides": {}, "ridges": [], "lakes": list(lakes)}
+            "fine_old": np.full((rows, columns), land, np.float16), "summits": list(summits), "rivers": list(rivers), "open_sides": {}, "ridges": [], "lakes": list(lakes),
+            "deck_fronts": {r["id"]: r["deck_front"] for r in rooms if r.get("deck_front")}}
 
 
 def tiles_in(box_cells, inputs):

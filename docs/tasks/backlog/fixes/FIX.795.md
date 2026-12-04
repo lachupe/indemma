@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "fix/shell-lining-high"
+branch: "fix/way-openings-795-ab"
 ---
 
 # FIX.795 — One record per way up or down decided once in the bake; the game only draws it (holes, arrows, arrival; root cause 2026-12-02)
@@ -230,6 +230,39 @@ Place.passages): the passage's hollow (field.passage_hollow()) and its ground an
 out_of_water()); no hole is cut for it; a hidden one stays rock. Tests: tests/test_cave_shell_ways.py SidePassage,
 tests/way_placement_smoke.gd side_passage_checks(). Needs the package bake to show.
 
+Slice step 4 (branch fix/way-supports-795, 2026-12-03; ADR 0228): a climbed way (climb, ladder, rope, rope ladder) names what it stands
+against in its record (`support` {kind, at, normal}), WayRules.lean() run in placed_own() after arrange(): a hand's or an entrance's model,
+or the far room's frame front beside the room (11426: the castle's claimed cells north of it); a face of the room's sides (rock or stone,
+every closed side of a cave shell room); the tree a room up a tree stands in; a deck's side. A way not against its support is moved to it
+(RoomWays.place_against(), back to it); with none it takes a walked kind (stairs where worked, else a slope) and `branch` "no support"
+(`climbed` the kind it was). A column (a linked way down, a well's post) takes its partner's support. Ways over the ground carry theirs
+from the plan (a ladder up a land face, a rope from a deck). Bridges (FEAT.272 S4, RoomWays.deck_mode()): a ladder beside the deck at
+its end on the bank (GroundWays.deck_ladder(): past the deck's edge, its foot on the bank where the land under its line is no higher,
+else a pier), through the deck only for hatch/hole words, a flight on the bank for named stairs; a hand's bare point chooses the end
+and edge (667). THROUGH_DECK, beside_bridge(), off_deck_way() and the game's off_deck readers deleted (facts forbid). Step 3's
+leftover pairs: branch "climb at side" (a ladder against the lower room's shared side, the upper its arrow; a one-sided exit draws its
+own end). The shell's seat keeps a climbed way up against its rock (bake/cave_shell/ways.py lean_back()). Tests:
+tests/test_way_supports.py, tests/way_placement_smoke.gd lean_checks(). Needs the package bake to show; look notes for B2 step 2 in
+<storage>/caves/fix795s4/STATE.md.
+
+Slice B2-1 "the mouth" (2026-12-03, branch fix/way-mouth-795): one drawer of a way's end, WayMouth (src/runtime/rooms/way_mouth.gd,
+facts.json way.mouth): natural rooms get an irregular dark ring (the shell's ring generator in GDScript), 5-9 rim stones open toward the
+mouth, a knotted rope from a spike for a natural hole/climb (up: out of the roof, no rock block), an arrow on the floor at RoomWays.mouth();
+rough and built rooms keep the straight kerbed well; shell_cut ways get no second well. GroundWayBuilder.mouth() and WayBuilder.throat()'s
+dark take the ring. Row shell.batches (packing.LINING_PARTS). Not done: B2 step 2 (the pair as one object), a way up's roof opening in
+rooms without a shell (RoomCeiling's), side ways' rim (Mesher.rim()). Needs the package bake and a picture round.
+
+Slice step 5 (branch fix/way-openings-795, 2026-12-03): a way down whose land plate cannot hold its own opening takes the small kind
+(WayRules.SMALL_KIND, a trapdoor's 1.1 x 0.95 hatch) where that fits, recorded `small_kind` (the kind it was); a climb freed to a flight
+on a plate (step 4's "no support") is fitted again. One that fits nowhere keeps its own spot (never the plate's middle) and is named by
+bake_ways.gd; past tests/way_plate_ratchet.json (13, only falls) the bake stops (exit 3). On the stored world: 122 ways down
+fitted nowhere before; now 159 take the small kind and 13 fit nowhere. Growing the planes stage's plates was not done:
+it is FIX.731 (reverted 11-30: the core growth cut the land), which the ratchet's 13 wait on. A way down's lid lies over exactly its
+opening (RoomWays.hatch() reads RoomWays.hole(), the throat's outline, uncapped; the record's `opening` is it + OPENING_MARGIN; facts
+row way.opening). A hidden way down shows its cover over the same outline until found (RoomExits.cover_until_found()); found, the cover
+goes at once and the lid is hung. Tests: tests/way_openings_smoke.gd (fast), tests/door_ways_down_smoke.gd (map). Needs the package
+bake to show.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
@@ -260,3 +293,10 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.795"
 2026-12-02: "I only reported two, but the issue was general. All exits up and down were like that. And the bad things are - square form, unnatural. No connection between up and down. Cave probably needs just a dark opening, with some ornament, stones, rope hanging or ladder visibly going down and arrow down pointing towards it."
 
 Planned as B2 (one drawer of a way's end: an irregular dark opening, a broken ring of stones, rope or ladder over the rim, a floor arrow at it; then the pair as one object with one outline), Fable's review <storage>/fable-1202-trunk-ways/REPORT.md B2; priced before it starts.
+
+Slice step 5b (2026-12-03, fix/way-openings-795-ab on fix/way-openings-795): two fails from the ways trial (fix795-trial5), fixed at the source.
+- WayRules.small_kind(finish, door): a way with a door takes the trapdoor with its leaf in any room. A natural hole has no leaf, so 7211 drew the same hole shut and open, and 651 drew a door frame of planks around a hole. 83 of the trial's 156 small-kind holes have a door.
+- WayRules.HANGING: rope and rope_ladder hang from their opening (support "hang") and never stand free. 7316's rope was drawn as a 2.4 x 5 slope in the rope's material. A flight that stands free takes its own kind's material.
+- Contracts: way_openings_smoke (a way with a door is never a leafless small kind); test_way_supports (no rope drawn as a flight, no flight in a rope's material). The second waits for the bake.
+- The user, asked whether Caves should build the cave slopes after the rope holes land: "Yes". Slope step 0 (the dry run) is done (storage caves-ways/DRY-RUN.md); step 1 waits for the user's look at the pictures.
+- The user: "It has to be overridable, right? Manual "just do a ladder" should be sufficient to manually and permanently place a ladder instead of the slope". Step 1's wish reads RoomWays.way_of(), including the hand kind.

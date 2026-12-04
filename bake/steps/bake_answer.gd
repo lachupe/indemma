@@ -163,9 +163,12 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 		var top: StringName = top_of.get(layout.space_of(room), &"")
 		if top != &"" and not (layout.space(top).get("level", {}) as Dictionary).is_empty():
 			# `storey`: its storey in its miniature less the entrance's (MapLayout.storey_in_space(): -1 a cellar), so the bake stands a
-			# room dug under the land under it (bake/miniature_levels.py dug(); FIX.716).
+			# room dug under the land under it (bake/miniature_levels.py dug(); FIX.716). `lift`: its lift alone (GroundHeight.band_lift(), what
+			# GroundHeight.lifted_off_land() reads), the one number the bake's test of a room on its ground reads (miniature_levels.on_ground()),
+			# never the offset, whose relief is the land's own (FIX.366).
+			var lift: float = snappedf(layout.ground.band_lift(room), 0.001)
 			levels[room] = {"space": str(top), "offset": snappedf(layout.ground.band_lift(room) + float(layout.space(top).get("relief", 0.0)), 0.001),
-				"storey": layout.storey_in_space(room)}
+				"lift": lift, "storey": layout.storey_in_space(room)}
 		if layout.storey_of(room) == 0 and LayoutLand.land_rooms(layout, layout.space_of(room)):
 			land_rooms[room] = {"space": str(layout.space_of(room)), "lift": snappedf(layout.ground.band_lift(room), 0.001)}
 	# FIX.800 step 7: what each CITY room's street is laid in, as the game lays it (MaterialRule.street_floor(), the one rule, read with

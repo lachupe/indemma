@@ -15,14 +15,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 RATCHET = os.path.join(ROOT, 'tests', 'walk_depth_ratchet.json')
 WORLD = os.path.join(ROOT, 'data', 'world', 'water_sheet.bin')
-# planes_faces refuses to load without a pinned hash seed (a bake's order of sets); nothing tested here iterates a set of strings
-_seed, os.environ['PYTHONHASHSEED'] = os.environ.get('PYTHONHASHSEED'), '0'
 from bake import planes_faces as pf  # noqa: E402
 from bake import wade  # noqa: E402
-if _seed is None:
-    del os.environ['PYTHONHASHSEED']
-else:
-    os.environ['PYTHONHASHSEED'] = _seed
 
 
 def count_now():
