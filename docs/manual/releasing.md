@@ -191,7 +191,9 @@ The fix lands on `main` like any change, then the same as 2 with a PATCH version
 - **macOS**: the native libraries are built and stored (FEAT.426); the Godot export for macOS (the .app with the
   libraries in Contents/Frameworks), the launcher, and signing beyond ad hoc (Gatekeeper: testers right-click Open, or
   an Apple developer account for notarization, the user's call) are not.
-- **Owed before anything public**: the CC-BY credits file and the GPL source offer (FEAT.418).
+- **Licences before a public release**: `python3 tools/assets.py release` must show no "no provenance row" and no
+  UNRECORDED licence (2026-12-04: the user's own models recorded, the treant and town/hi3d out). Every build ships
+  CREDITS.md (tools/release/credits.py: attributions, the source offer, Godot's notice) and LICENSE.txt.
 
 ## Handing this job to someone
 They need: commit access to `lachupe/indemma` and `indemma-libs`; the Cloudflare login on the test machine
