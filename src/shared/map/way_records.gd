@@ -28,10 +28,34 @@ static var _rules: bool = false
 ## The catalogue meta LayoutPipeline.load() sets: the map laid out as the game lays it, whose ways are the bake's records. A catalogue of
 ## made-up rooms (a test's, an editor preview's) is no map the bake saw: the rules stand its ways (applies()).
 const LAID_MAP: StringName = &"way_records_map"
+## The catalogue meta ours() keeps its answer in.
+const OURS: StringName = &"way_records_ours"
 
-## Whether `catalogue`'s ways are read from the records: the map, laid out, outside the bake's rules mode.
+## Whether `catalogue`'s ways are read from the records: the map, laid out, outside the bake's rules mode, and the map the records
+## were baked from (ours()). A made-up map laid out by the pipeline (a test's synthetic tower) is no map the bake saw: the rules stand
+## its ways, as for any catalogue of made-up rooms.
 static func applies(catalogue: Object) -> bool:
-	return not _rules and catalogue != null and catalogue.has_meta(LAID_MAP)
+	return not _rules and catalogue != null and catalogue.has_meta(LAID_MAP) and ours(catalogue)
+
+## Whether the records are `catalogue`'s map's: most of the record rooms the catalogue holds carry the name the records carry. Worked
+## out once per catalogue. A room renamed since the bake does not turn the map's records off; a made-up map under the same ids does.
+static func ours(catalogue: Object) -> bool:
+	if catalogue.has_meta(OURS):
+		return bool(catalogue.get_meta(OURS))
+	var file: WayRecords = of(catalogue)
+	var held: int = 0
+	var same: int = 0
+	var rooms: Dictionary = (catalogue as MapCatalogue).rooms
+	for id: Variant in file.rooms:
+		if not rooms.has(id):
+			continue
+		held += 1
+		var own: Dictionary = file.rooms[id]
+		if not own.is_empty() and str((own.values()[0] as Dictionary).get("room_name", "")) == str((rooms[id] as Dictionary).get("name", "")):
+			same += 1
+	var result: bool = held > 0 and same * 2 > held
+	catalogue.set_meta(OURS, result)
+	return result
 
 ## The bake's own mode: the rules stand the ways (WayRules), no records are read. Only a bake step calls this.
 static func use_rules(on: bool = true) -> void:

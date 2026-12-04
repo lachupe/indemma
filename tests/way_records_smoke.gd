@@ -31,5 +31,5 @@ func run() -> void:
 	var made_up := MapCatalogue.new()
 	check(not WayRecords.applies(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
 	made_up.set_meta(WayRecords.LAID_MAP, true)
-	check(WayRecords.applies(made_up), "The map laid out by the pipeline reads the records")
+	check(not WayRecords.applies(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
 	end_test(1 if failed else 0)
