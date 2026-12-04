@@ -13,6 +13,69 @@ from bake import side_pieces as sp
 from bake import side_small as sm
 
 
+class HoldProofs(unittest.TestCase):
+    """FIX.799 E4 (night plan 2026-12-03): every held reason has its proof, or it is no hold."""
+
+    def test_a_reason_with_no_proof_holds_nothing(self):
+        self.assertFalse(chk.holder_stands("anything_new", "r"))
+        self.assertFalse(chk.header_proof("anything_new", {"key": "1:north|2:south", "exit_a": True}))
+
+    def test_a_way_reason_holds_only_a_ways_face(self):
+        way = {"key": "1:north|2:south", "kind": "opening", "exit_a": True}
+        self.assertTrue(chk.header_proof("open", way))
+        self.assertFalse(chk.header_proof("open", {"key": "1:north|2:south", "kind": "closed"}))
+
+    def test_an_open_by_reason_holds_only_a_stated_opening(self):
+        self.assertTrue(chk.header_proof("unstated", {"kind": "closed", "closure_a": {"open_by": "waterfront"}}))
+        self.assertFalse(chk.header_proof("unstated", {"kind": "closed", "closure_a": {}}))
+
+    def test_the_stages_and_the_census_proofs_are_theirs(self):
+        for reason in ("mouth", "bridge", "model", "twin", "stretch", "miniature"):
+            self.assertIsNone(chk.header_proof(reason, {"kind": "closed"}), reason)
+
+    def test_no_hold_says_the_rooms_own_builders_keep_it_but_the_room_drawn_list(self):
+        """FIX.799 E4: a side nobody lays is no hold the client stands down for: the "room keeps it" reasons are gone; the reasons the room's own
+        builder draws are side_checks.ROOM_DRAWN alone (the header's `room_drawn`, the client's one list)."""
+        for reason in ("frame_left", "kit_client", "kit_in_way"):
+            self.assertNotIn(reason, chk.HOLD_PROOFS)
+            self.assertFalse(chk.header_proof(reason, {"kind": "closed"}), reason)
+        self.assertEqual([r for r, kind in chk.HOLD_PROOFS.items() if kind == chk.DRAWER], ["miniature"])
+        self.assertTrue(set(chk.ROOM_DRAWN) <= set(chk.HOLD_PROOFS))
+
+    def test_a_bridge_holds_its_side_by_its_decks_spans(self):
+        g = sp.Geo("1:north|", (0.0, 8.0), (16.0, 8.0), (0.0, 1.0), -1.0, 1.0, {"wave": 10.0, "swell": 30.0, "phase": 0.0, "amp": 0.0})
+        deck = {"key": "bridge:1", "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 16.0}
+        e = {"key": "1:north|", "a": "1", "dir_a": "north"}
+        self.assertTrue(chk.holds_cover(sm.deck_spans([deck], e, g), g.L))
+        self.assertFalse(chk.holds_cover(sm.deck_spans([dict(deck, hl=2.0)], e, g), g.L))      # a deck short of the line
+        self.assertEqual(sm.deck_spans([dict(deck, ax=0.0, ay=1.0)], e, g), [])                 # a deck across the line: not this side's parapet
+        self.assertEqual(sm.deck_spans([dict(deck, approach="north")], e, g), [])
+
+
+class HandUnlaid(unittest.TestCase):
+    """1618 W / 1619 E (FIX.843): a hand line whose family nothing fits (Fable's call C: its family or nothing) is held `hand_unlaid`, proven by
+    the hand line's own "not" fate (side_hand.fates(), the record the report counts), never by a second list; one the hand's kind stands on
+    proves nothing."""
+
+    def unproven(self, fate):
+        from bake import side_frames as sf
+        key = "1618:west|1619:east"
+        result = {"held": {key: "hand_unlaid"}, "hand_lines": {"mapedit-test": {"1619 east": fate}}}
+        return sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])
+
+    def test_a_hand_line_not_laid_is_held_hand_unlaid(self):
+        from bake import side_hand
+        self.assertIn("hand_unlaid", chk.HOLD_PROOFS)
+        self.assertEqual(chk.HOLD_TICKETS["hand_unlaid"], "FIX.843")
+        self.assertEqual(self.unproven(side_hand.UNLAID), {})
+        self.assertTrue(side_hand.refused({"l": {"1619 east": side_hand.UNLAID}}, "1618:west|1619:east"))
+
+    def test_a_hand_line_taken_is_no_hand_unlaid_hold(self):
+        from bake import side_hand
+        self.assertEqual(self.unproven(side_hand.TAKEN + " crag"), {"1618:west|1619:east": "hand_unlaid"})
+        self.assertFalse(side_hand.refused({"l": {"1619 east": side_hand.TAKEN + " crag"}}, "1618:west|1619:east"))
+
+
 class Holds(unittest.TestCase):
     def test_a_model_holds_only_where_a_body_sees_it(self):
         for kind in chk.TAKEN_OFF:      # the model is taken off with the body inside its building, its way-in room, its storey

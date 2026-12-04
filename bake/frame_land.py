@@ -870,9 +870,8 @@ def wanted_rooms(table):
 
 
 def shelled(fid, rows, table, facts=None, waves=(), pilot_path="data/cave_shell_pilot.json"):
-    """The rooms of frame `fid` the cave shell draws: a frame of its waves (bake/cave_shell/step.py wave_frames()), each room by the shell's
-    own rule on the edge table's kits and the rooms' names and words (rooms.frame_rooms(), said_of(): an orc kit is rock, masonry keeps its
-    walls), so the land and the shell agree."""
+    """The rooms of frame `fid` the cave shell draws: a frame of its waves (bake/cave_shell/step.py wave_frames()), each room as the shell owns
+    it (rooms.frame_rooms(): the owner's record, MasonryRule's, FIX.816, and the shell's geometry), so the land and the shell agree."""
     from bake.cave_shell import rooms as shell_rooms
     if fid not in waves:
         return set()
@@ -883,9 +882,8 @@ def shelled(fid, rows, table, facts=None, waves=(), pilot_path="data/cave_shell_
 
 
 def said_of(fact):
-    """What the shell's owner rule reads of a room (rooms.frame_rooms()'s `names`: name, words, load flags) from the map's facts
-    (coarse_bodies.load_world(): `text` its words, `deathtrap`): the words too, so that the land and the shell own a room alike (owner_of()'s
-    cave water and cave words, the undrawn falls; 110036 Landing was the shell's and no shell to the land)."""
+    """What the shell reads of a room (rooms.frame_rooms()'s `names`: name, words, load flags) from the map's facts (coarse_bodies.load_world():
+    `text` its words, `deathtrap`): the undrawn falls, so that the land and the shell own a room alike."""
     fact = fact or {}
     return {"name": str(fact.get("name") or ""), "desc": str(fact.get("text") or ""), "loadflags": "DEATHTRAP" if fact.get("deathtrap") else ""}
 
