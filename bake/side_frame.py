@@ -81,6 +81,33 @@ def free_arch(rec):
     return ((rec.get("enclosure") or {}).get("run") or {}).get("to_corner") is False
 
 
+FRAME_ROLES = ("frame", "lintel", "mouth")      # the pieces frame_pieces() lays: a way's frame, never its side's course
+
+
+def frame_stands(rec, ps, land_closed=False):
+    """Whether way record `rec`'s frame stands (FIX.833, Cities 2026-12-04: a way's frame stands only where its side closes): a piece of the
+    side's own course stands (`ps`, the side's pieces laid so far, none of FRAME_ROLES), the land itself closes the side (`land_closed`: a
+    cliff's mouth), the arch stands free by the words (free_arch(), MAPEDIT.807), or the way is a ford (its stones are the way's floor, no
+    frame). A side with no course of its own beside the way (given up to the facing room's way, or every piece fallen) lays no frame and its
+    entrance row names none (unframed()): the way is open, never a lone arch or post pair in the open street. The one rule both frame_pieces()
+    callers ask (side_pieces.candidates(), side_small.lay()); a kit wall's doorway stands with its modules or not at all (side_kits.layout())."""
+    ent = rec.get("entrance") or {}
+    return bool(land_closed) or free_arch(rec) or ent.get("type") == "ford" or any(p.role not in FRAME_ROLES for p in ps)
+
+
+def unframed(rec):
+    """Way record `rec` with no frame (frame_stands() False): a copy whose entrance's look names frame none, so the client draws no arch and fits
+    the leaf to no opening (the entrance row reads the side's record: side_bodies.entrances_of())."""
+    ent = dict(rec.get("entrance") or {})
+    if not ent or ent.get("frame", "none") == "none":
+        return rec
+    ent["frame"] = "none"
+    ent.pop("opening", None)
+    if ent.get("leaf_size"):
+        ent["leaf_size"] = []
+    return dict(rec, entrance=ent)
+
+
 def lay_enclosure(sp, g, rng, rec):
     """The enclosure run of an opening: the whole side but the entrance's gap (a secret's side is whole), one kind; an arch's `flank` (R2) a wall
     run of its own kind either side of the gap, the course beyond it."""

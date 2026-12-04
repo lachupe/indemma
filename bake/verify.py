@@ -807,7 +807,7 @@ def mouth_rims(mouths, doc, fine, plates=None):
     from bake import vocab
     names = vocab.names(4)
     values = {"%s:%s" % (m["room"], names[m["side"]]): m["value"] for m in mouths}
-    sills = {"%s:%s" % (m["room"], names[m["side"]]): float(m.get("sill", 0.0)) for m in mouths}
+    by_name = {"%s:%s" % (m["room"], names[m["side"]]): m for m in mouths}
     band, crawl = set(doc.get("band") or ()), set(doc.get("crawl") or ())
     torn = []
     for named, runs in sorted((doc.get("laid") or {}).items()):
@@ -836,8 +836,8 @@ def mouth_rims(mouths, doc, fine, plates=None):
         plate = (plates or {}).get(named.rsplit(":", 1)[0])
         bank = values.get(named) == ml.BANK and plate is not None and "f" in plate
         cut = np.s_[:fine.shape[0] - j0, :fine.shape[1] - i0]
-        canyon = ml.canyon_rim(part[cut], ml.door_floor(plate) + sills.get(named, 0.0)) if part.any() and plate is not None and "f" in plate else {}
-        up, down = ml.mouth_rim(fine[j0:j1, i0:i1], mask[cut], stood[cut], ml.door_floor(plate) + sills.get(named, 0.0) if bank else None, **canyon)
+        canyon = ml.canyon_rim(part[cut], ml.mouth_floor(by_name.get(named, {}), plate)) if part.any() and plate is not None and "f" in plate else {}
+        up, down = ml.mouth_rim(fine[j0:j1, i0:i1], mask[cut], stood[cut], ml.mouth_floor(by_name.get(named, {}), plate) if bank else None, **canyon)
         up_most, down_most = ml.rim_most(values.get(named, "outcrop"), named in band, named in crawl)
         if named in (doc.get("buildings") or {}):     # a building's front: its own cap (a front set into a cliff: building_fronts.rim_of())
             up_most, down_most = ml.building_fronts.rim_of(doc["buildings"][named].get("set_into"), doc["buildings"][named].get("face", 0.0))

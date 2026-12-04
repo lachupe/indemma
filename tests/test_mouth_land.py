@@ -541,6 +541,18 @@ class UpBank(unittest.TestCase):
         self.assertTrue((fine == before).all(), "nothing laid")
         self.assertEqual(ml.checked_mouths(mouths, {"seats": {}}), [], "an unseated way up is no mouth of the land's check")
 
+    def test_a_torn_bank_pocket_lays_nothing_and_is_no_unlaid_way(self):
+        # FIX.871: lay_bank()'s tear exit (its rim steps past rim_most()) returns no land and an `unlaid` row; a way up out of a river is all
+        # or nothing: the rock at the water (`skipped`), never a way in the census of unlaid mouths
+        from unittest import mock
+        with mock.patch.object(ml, "rim_most", lambda *a, **k: (-1.0, -1.0)):
+            mouths, rows, laid, fine, before, _wet = self.lay_up("e", 9.0)
+        self.assertEqual(laid, 0)
+        self.assertEqual(rows[0].get("skipped"), ml.UP_LOOSE, rows[0])
+        self.assertNotIn("unlaid", rows[0])
+        self.assertNotIn("seat", rows[0])
+        self.assertTrue((fine == before).all(), "nothing laid")
+
 
 class Band(unittest.TestCase):
     """E12: the cell beyond the mouth holds another room (101, its plate in it): a lip on the side line, never the neighbour's land."""

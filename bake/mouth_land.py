@@ -188,6 +188,11 @@ def seated_mouths(edges, sites, doc=None):
     return mouths if doc is None else checked_mouths(mouths, doc)
 
 
+def world_mouths(world, edges, doc=None):
+    """seated_mouths() of a baked world folder (bake/world_io.as_folder(): its sites.json, none where missing): the readers' one call."""
+    return seated_mouths(edges, world.load("sites.json") if world.exists("sites.json") else None, doc)
+
+
 def checked_mouths(mouths, doc):
     """The mouths of `mouths` the mouths' check holds (bake/verify.py mouth_faults(), laid_check()): every edge's; a way up out of a river only
     where its seat was laid (`doc` seats): one with none is the rock at the water, no mouth of the land's (up_bank_mouths())."""
@@ -1169,7 +1174,9 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
             row["hill"] = True
         elif banked:
             new, bits, row, footprint = lay_bank(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, w_, roof[j0:j1, i0:i1], part_)
-            if m.get("up") and new is not None and "seat" not in row:     # all or nothing: a seated pocket in the bank, or the rock at the water
+            if m.get("up") and "skipped" not in row and (new is None or "seat" not in row):
+                # all or nothing (FIX.871): a seated pocket in the bank, or the rock at the water; a torn pocket too lays nothing and is
+                # no unlaid way (lay_bank()'s tear exit returns no land but an `unlaid` row)
                 new, bits, footprint, row = None, None, None, dict(row, skipped=UP_LOOSE)
                 for k in ("unlaid", "unseated"):
                     row.pop(k, None)
