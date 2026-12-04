@@ -2,7 +2,7 @@
 side_pieces.bin (side_ways.json.gz `ways`: side_pieces.exit_way()'s rectangle and the keys T3 lets stand in it), asked with T3's own test
 (tools/place_walls_census.py exit_windows(), across_ways(), way_hits()), on made pieces, then on the shipped bake (data/world/side_pieces.bin
 and edges.json.gz). Every side with a flagged exit is counted by what the file holds for it: a corridor, a way drawn as another room's face's
-marker (`over_wall`, Fable's call A, reported) or none (reported).
+marker (`over_wall`, Fable's call A, reported) or none (a failure).
 
     python3 -m unittest tests.test_exit_windows
 """
@@ -73,9 +73,9 @@ class Rule(unittest.TestCase):
         other = ["o:north|", 0, 0, 0, 8.0, 16.5, 0.0, 1.0, 1.3, 4.0, 0.4, []]       # another way over the same spot lets nothing stand
         self.assertEqual(len(self.run_on(lintel, ways=(WAY + [["x:east|"]], other))[1]), 1)
 
-    def test_a_flagged_side_with_no_corridor_or_under_a_wall_is_reported_not_failed(self):
+    def test_a_flagged_side_with_no_corridor_fails_one_under_a_wall_is_reported(self):
         rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, "enclosure", "rock", "w:south|")], ways=())
-        self.assertEqual((fails, count["no_window"]), ([], 2))
+        self.assertEqual((len(fails), count["no_window"]), (2, 2))          # FIX.833 acceptance 3: no silent hole
         rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, "enclosure", "rock", "w:south|")], ways=(), over_wall={"h:north|n:south": "w:south|"})
         self.assertEqual(({r["class"] for r in rows}, fails, count["over_wall"]), ({"over_wall"}, [], 2))
 
@@ -84,16 +84,37 @@ class Rule(unittest.TestCase):
         self.assertEqual((rows, count.get("faces", 0)), ([], 0))
 
 
+class StageFile(unittest.TestCase):
+    """FIX.833 acceptance 3 at the writer (bake/side_frames.py ways_doc()): every corridor T3 held is in the file, a frame that lays nothing
+    included (its ways' corridors, no piece in them), and a yard's face onto a house drawn inside its cell (side_portals.split()'s `through`)
+    carries the house's face's corridor, which the census then counts as its window."""
+
+    def test_a_frame_laying_nothing_and_a_yards_face_keep_their_corridors(self):
+        from bake import side_frames as sf
+        row = [8.0, 16.0, 0.0, 1.0, 1.3, 4.0, 0.4, []]
+        land = {"pieces": {"x:east|": [object()]}, "way_checks": {"n:south|": row}, "way_through": {"h:north|": "n:south|"}}
+        tree = {"pieces": {}, "way_checks": {"t:west|u:east": row}}
+        doc = sf.ways_doc(land, [{"frame": "space:tree", "storey": 1, "deck": 0, "result": tree}])
+        self.assertEqual(doc["frames"], ["", "space:tree"])
+        self.assertEqual(sorted((w[0], doc["frames"][w[1]]) for w in doc["ways"]), [("h:north|", ""), ("n:south|", ""), ("t:west|u:east", "space:tree")])
+        table = {"edges": [{"a": "h", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "drawn", "key": "h:north|n:south", "exit_a": True,
+                            "exit_b": True}], "frames": {}, "world": {}}
+        h, rec = head([])
+        rows, count = census.exit_windows(table, {}, h, rec, Rule.CELLS, doc)
+        self.assertEqual((count["windowed"], count.get("no_window", 0), census.exit_window_failures(rows)), (2, 0, []))
+
+
 @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")) and os.path.exists(os.path.join(WORLD, "edges.json.gz")),
                      "no shipped side_pieces.bin / edges.json.gz")
 class Shipped(unittest.TestCase):
     def test_no_piece_in_a_corridor_the_stage_wrote(self):
-        if census.read_ways(WORLD) is None:
-            self.skipTest("the world was baked before side_ways.json.gz (FIX.833 hole 2c; NEEDS BAKE)")
+        from bake import side_frames as sf
+        if (census.read_ways(WORLD) or {}).get("version", 1) < sf.WAYS_VERSION:
+            self.skipTest("the world was baked before side_ways.json.gz version %d (FIX.833 d: every flagged way's corridor; NEEDS BAKE)" % sf.WAYS_VERSION)
         rows, count = census.run_exit_windows(WORLD, FOUND)
         fails = census.exit_window_failures(rows)
         self.assertGreater(count.get("ways", 0), 0)
-        self.assertEqual(len(fails), 0, "%d of %d corridors carry a piece T3 does not let stand; first: %s" % (
+        self.assertEqual(len(fails), 0, "%d of %d corridors carry a piece T3 does not let stand, or a flagged exit has none; first: %s" % (
             len(fails), count["ways"], "; ".join("%s %s %s by %s [%s]" % (r["room"], r["dir"], r["key"], ",".join(r["across"]), r["held"] or "-") for r in fails[:12])))
 
 

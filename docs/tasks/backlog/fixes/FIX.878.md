@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/town-core-878"
 ---
 
 # FIX.878 — A built town room loses half its flat core to a neighbour's overlapping land (121320 Inside a Decaying Building: core 4x3 points peeled to 2x3)
@@ -37,3 +39,22 @@ Implemented: nothing yet
 Validation: none
 Next action: name the neighbour from the planes stage's owner array (one planes dry run), then fix at the town rect or the peel
 Blockers / unverified: the neighbour is inferred from the numbers, not seen
+
+Slice 1 (2026-12-04, branch fix/town-core-878): the neighbour is 121318 Broken Fields (natural, rect 204.5,-139.5 1x1, core
+4522-4526 x 2562-2568). 121320 is a house drawn inside its cell (rect 204.78,-139.5 0.44x0.44): not a storey, not a stand ring.
+Both cores cover the house's points; core_claims.takes() left overlapping cores to the raster's partition (the nearest middle),
+which gave the field the house's west and east columns; round 4b's peel then cut 4x3 to 2x3. One rule now, in bake/core_claims.py
+(new fact row room.stand_points): a room drawn inside another's rectangle takes every point of its stand from it
+(yields_to(), planes_region stand_areas_step's `give`, the owner rule of 12-03); rooms on one rectangle (a building's storeys)
+stand on one land and never peel each other's plate (same_land(), own_points() in round 4b). Other overlaps (quarter-cell town
+rooms whose two-point cores share a point) keep the raster's partition.
+Measure, replaying round 4b's peel on the kept planes tiles of bake1204 (an estimate: the new owner simulated on the final owner
+grid): built rooms with a peeled plate 159 -> 48 (59+11 storeys on one rect and 56 houses inside a room healed; left: 25
+quarter-cell town rooms, 10 rooms peeled by a house inside them, which is the rule, and a few by a non-core plate); natural and
+cultivated rooms peeled 46 -> 54, all by the house drawn inside them (they give the house's points up). Ways down with
+`plate_fit` nowhere whose plate changes: 121320 and 103414 Ruins on a Cliff both regain their core (estimate 14 -> 12); no room
+with a plate-fitted way loses plate. Planes dry run of the block 204,238,-153,-119 on a copy (before/after): 121320's plate
+0.98x1.98 -> 2.98x1.98 (4x3 points), 121318's 2.98x1.98 -> 2.98x0.98; the house's land now level at 5.20 over its whole rect
+(before 5.12-5.24, the field's slope inside its walls); 34 points moved in the block, at most 0.07.
+NEEDS BAKE: bake_ways' plate_nowhere count (tests/way_plate_ratchet.json left at 14; lower it when the bake shows 12 or 13);
+the whole map's peel count read from the bake's planes report (plates_on_shared_cores).

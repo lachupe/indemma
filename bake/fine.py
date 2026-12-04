@@ -10,6 +10,7 @@ import numpy as np
 
 from bake.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, SIDE_DIRS, SIDE_LETTERS, STEEP_MIN, STEP_MAX, Upsampler, east_cells,
                        fine_dims, fine_points, north_cells)
+from bake import core_claims
 from bake.noise import value_noise
 from bake.spaces import rect_of
 from bake import vocab
@@ -78,17 +79,8 @@ def fine_field(box, coarse, texels, water, specs, detail=1.0, mountain=None):
     owner = np.full((rows, columns), -1, np.int32)
     blocks = []
     for spec in specs:
-        i0, i1, j0, j1 = fine_points(spec["rect"], box)
-        west, south, width, height = spec["rect"]
-        if i1 - i0 < 2:
-            centre = (west + width / 2.0 - (box["west"] - 0.5)) * FINE
-            i0 = min(max(0, int(round(centre)) - 1), columns - 2)
-            i1 = i0 + 2
-        if j1 - j0 < 2:
-            centre = (box["north"] + 0.5 - (south + height / 2.0)) * FINE
-            j0 = min(max(0, int(round(centre)) - 1), rows - 2)
-            j1 = j0 + 2
-        blocks.append((i0, i1, j0, j1))
+        # (at least MIN_SIDE a side; neighbours whose widened blocks share points both stand on them: bake/core_claims.py)
+        blocks.append(core_claims.stand_block(fine_points(spec["rect"], box), spec["rect"], box, columns, rows))
     order = sorted(range(len(specs)), key=lambda k: -((blocks[k][1] - blocks[k][0]) * (blocks[k][3] - blocks[k][2])))
     overlaps = set()
     for k in order:
