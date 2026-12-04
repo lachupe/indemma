@@ -1,0 +1,41 @@
+# 0242 — A start proven warm by its stamp does not hold the world for the shader warm-up
+Status: accepted
+Date: 2026-12-04   Decided by: the user (decision D1 of FIX.821's plan, asked in the Release build session)
+Tags: start-up, render, perf   Tickets: FEAT.422, FIX.821
+
+## The user's words
+> "We actually want the world to be built and ready, so that when the user clicks play, evetything is ready"
+
+D1 ("On a start proven warm, may the world be built at once while the shaders are re-checked behind it, with online
+Play still waiting for that check to end?"), 2026-12-04: "Yes (Recommended)".
+
+## Context
+Every start ran the whole shader warm-up again and held the load for it: 1492-1576 pipelines, the world in after
+63-192 s, though nothing was compiled (the shader cache gained no file, the pipeline cache was not rewritten). The pass
+had no memory of having run. Its verdict ("cold" at 80 ms a pipeline) came after the set and misjudged warm starts
+whose pipelines took ~150 ms each on a large pipeline cache (FIX.821, <storage>/fix821/WORKER-PLAN.md P1).
+
+## Decision
+1. A pass that goes through uncapped (its set and its tail) writes a **stamp** for its device (`user://warm_up_stamp.json`):
+   the Godot build, the game's version and shipped kinds, the device key (renderer, adapter, driver), the root
+   viewport's pipeline-relevant settings, the shader cache's file count and whether the pipeline cache file is there.
+2. A start whose stamp matches (`ShaderWarmup.warm_by()`, the one owner: every field equal, no fewer shader cache files,
+   the pipeline cache still there) holds neither the load nor the first view: every kind goes to the tail, which
+   compiles after the view. The world is built at once.
+3. Where that tail compiles a shader from its source all the same, the stamp is deleted: the next start holds again.
+4. Without a matching stamp the pass holds the load as before. Cold or warm is no longer judged by time: a set is cold
+   with no stamp for the device or where the shader cache grew.
+5. Online Play (ADR 0209 item 3) still waits until the pass, tail included, is done (`ShaderWarmup.done()`); offline
+   never waits. The gate itself is not built by this change.
+
+## Why
+The world stays built behind the start window (the user's words above), and a warm machine should have it ready in
+about the time the map takes to load, not two minutes later.
+
+## Consequences
+- Refines ADR 0209 item 3: "the held shader set" is the whole pass on a start proven warm.
+- The first start after this lands, a Godot or game update and a driver change each hold once, then stamp.
+- FIX.821's later slices: S2 (which kinds hold a first start), S3 (the pipeline cache).
+
+## Sources
+FEAT.422, FIX.821; <storage>/fix821/WORKER-PLAN.md (P1, S1); src/runtime/render/shader_warmup.gd (warm_by, stamp_now).

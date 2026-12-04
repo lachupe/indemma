@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "Release build"
 stage: "gate"
-branch: "fix/821-memory-instrument"
+branch: "fix/821-start-round1"
 ---
 
 # FIX.821 — The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine
@@ -87,3 +87,20 @@ status file; -1 without one) is the one reader of the game's own footprint (fact
 reads through ProcessMemory and ends with a MEM line. Plan and measurements: <storage>/fix821/ (WORKER-PLAN.md, NOTES.md).
 The player's record (read only): 199 kinds, 112 of them `code:` ids, which is most of the "130 could not be made".
 Next: M-batch 1 (the coordinator's slot after the O1 bake), then S1 (FEAT.422, branch feat/422-warm-stamp).
+
+### Round 1 (2026-12-04, branch fix/821-start-round1: W0 + S1 + Play gate + S2 + S5, one gate)
+
+The user asked to build several slices before one test round ("tests and bake runs are expensive").
+- S1 (FEAT.422, ADR 0242): `ShaderWarmup.warm_by()` and the stamp `user://warm_up_stamp.json`; a matching start holds
+  neither the load nor the first view, every kind in the tail; a tail that grows the shader cache deletes the stamp.
+  The time rules (`COLD_MS_EACH`, `FIRM_COLD_MS_EACH`) left ShaderWarmup (facts row `start.warm_verdict`, ratchet 0).
+- Play gate (ADR 0209 item 3, the user's "Build it in FIX.821"): `MapContext.world_ready()` (map loaded, no start run
+  in progress, `ShaderWarmup.done()`); the character select's Play is off and says "Preparing the world · N %"
+  meanwhile, and nothing plays a character then (facts row `start.play_ready`). Offline never waits. Not covered: a
+  login MMapper itself puts in the game.
+- S2 (PERF.18, ADR 0243): only the shipped kinds hold a first start (`held_and_later()`); twins, then the record newest
+  first, after the view; no `code:` ids recorded; an unmakeable recorded kind is forgotten. The cap (D2's newest 64)
+  waits for M3.
+- S5 (PERF.2, ADR 0244): `MemoryBudget.plan()` takes the game's own footprint; the 50 % share covers the whole game,
+  floor FLOOR_ROOMS; own swap over the low-water mark is low water.
+Unverified until M-batch 1 and the `s1` runs: the world ready in ~25 s on a stamped start, the memory figures.

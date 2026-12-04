@@ -752,7 +752,7 @@ func follow_graphics(warm: Dictionary, frame_ms: float, loading: bool) -> void:
 	var state: String = state_of("graphics")
 	var active: bool = TypedRead.flag(warm, "active", false)
 	# The warm-up's own word on whether its pipelines were compiled or came from the caches (ShaderWarmup.progress():
-	# by the time each took), where it gives one, in place of the frames' lengths.
+	# by its stamp and the shader cache's growth, ADR 0242), where it gives one, in place of the frames' lengths.
 	if warm.has("cold") and state == "running":
 		_warm_cold = TypedRead.flag(warm, "cold")
 	if pipelines >= 0 and TypedRead.flag(warm, "counted", false) and not active \

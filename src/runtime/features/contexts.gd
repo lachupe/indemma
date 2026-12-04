@@ -539,6 +539,8 @@ class MapContext extends RefCounted:
 	var host_current: Callable
 	var host_loading: Callable
 	var host_starting: Callable
+	var host_world_ready: Callable
+	var host_start_progress: Callable
 	## The land and the sea between and around the rooms (the explorer's `world_terrain`, made once).
 	var terrain: WorldTerrainScript = null
 	## The distant ground seen from the room looked at (the explorer's `horizon_view`, made once).
@@ -581,6 +583,16 @@ class MapContext extends RefCounted:
 	## until it was answered, and was asked again after the restart into Mobile).
 	func starting() -> bool:
 		return host_starting.is_valid() and bool(host_starting.call())
+
+	## Whether online Play may put a character in the game (ADR 0209 item 3, ADR 0242): the map loaded, the start
+	## settled (the world round the body built) and the shader warm-up over, its tail included. The one owner of that
+	## answer (docs/contracts/facts.json `start.play_ready`); true where no host gives one (the tests, the launcher).
+	func world_ready() -> bool:
+		return not host_world_ready.is_valid() or bool(host_world_ready.call())
+
+	## How far the start is, 0..1 (StartupMonitor.progress_of()), for the words of a Play that waits.
+	func start_progress() -> float:
+		return float(host_start_progress.call()) if host_start_progress.is_valid() else 1.0
 
 	func set_catalogue(catalogue: MapCatalogue) -> void:
 		if host_set_catalogue.is_valid(): host_set_catalogue.call(catalogue)

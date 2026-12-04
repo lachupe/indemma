@@ -25,7 +25,8 @@ extends "res://tests/test_support.gd"
 #   - the budget by machine: the least of the ceiling (8 GB, INDEMMA_ROOM_BUDGET_GB, which the setting can only
 #     lower), the share set (half the RAM by default; megabytes or a share) and half of what is available with what
 #     is held; never over the ceiling whatever the RAM; unknown hardware cautious; /proc/meminfo's MemAvailable is
-#     read; the line names the limit that applied; this machine's line is printed;
+#     read; the line names the limit that applied; this machine's line is printed; the share covers the whole game
+#     (ADR 0244): what the game holds beside its rooms comes off it, down to a floor, and its own swap is low water;
 #   - the budget followed, with faked memory: it shrinks and evicts, spread; under the low-water mark everything not
 #     pinned is dropped at once; it grows again.
 #
@@ -455,6 +456,31 @@ func check_budget_by_machine() -> void:
 	var marked: Dictionary = MemoryBudget.plan(8 * gb, int(2.5 * gb_f))
 	check(int(marked["bytes"]) == gb and marked["limit"] == MemoryBudget.BY_LOW_WATER and "low water" in MemoryBudget.words(marked.merged({"physical": 8 * gb})),
 		"8 GB with 2.5 available: 1 GB (the bound), not half of it, 1.25 GB; the line names it")
+	# ADR 0244 (PERF.2): the share covers the whole game. 30.5 GB with the game at 11 GB and no rooms kept: the rooms may
+	# take 15.25 - 11 GB; never under the floor; a share in megabytes stays the cache's own; the game's swap is low water.
+	var whole: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", -1, 0, 11 * gb)
+	check(whole["limit"] == MemoryBudget.BY_GAME and int(whole["bytes"]) == int(30.5 * gb_f * 0.5) - 11 * gb,
+		"the game's share: half the RAM less what the game holds: %s" % [whole])
+	var kept: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", -1, 2 * gb, 13 * gb)
+	check(int(kept["bytes"]) == int(30.5 * gb_f * 0.5) - 11 * gb, "the kept rooms are not counted against themselves")
+	var floor_plan: Dictionary = MemoryBudget.plan(16 * gb, 10 * gb, "", -1, 0, 12 * gb)
+	check(int(floor_plan["rooms"]) == MemoryBudget.FLOOR_ROOMS, "a game over its share alone keeps the floor of rooms: %d" % int(floor_plan["rooms"]))
+	check(MemoryBudget.plan(32 * gb, 28 * gb, "4096", -1, 0, 20 * gb)["limit"] != MemoryBudget.BY_GAME,
+		"a share in megabytes is the cache's own")
+	var swept_game: PackedStringArray = []
+	for own_gb: int in [0, 4, 8, 12, 16, 24]:
+		for held_gb: int in [0, 1, 4]:
+			var phys_g: int = 30 * gb
+			var plan_g: Dictionary = MemoryBudget.plan(phys_g, 25 * gb, "", no_ceiling, held_gb * gb, own_gb * gb + held_gb * gb)
+			var over: bool = own_gb * gb + int(plan_g["bytes"]) > phys_g / 2
+			if over and int(plan_g["rooms"]) > MemoryBudget.FLOOR_ROOMS:
+				swept_game.append("own %d held %d: %d" % [own_gb, held_gb, int(plan_g["bytes"])])
+	check(swept_game.is_empty(), "the game and its rooms never plan past the share except at the floor: %s" % [swept_game])
+	check(bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 8 * gb, 6 * gb)["low"])
+		and not bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 8 * gb, gb)["low"]),
+		"the game's own swap over the low-water mark is low water, though MemAvailable is high")
+	var game_line: String = MemoryBudget.words(whole.merged({"physical": int(30.5 * gb_f)}))
+	check(game_line.contains("the game's share") and game_line.contains("the game holds 11.0 GB"), "the line says what the game holds: " + game_line)
 	check(MemoryBudget.entries_for(0) == 12 and MemoryBudget.entries_for(700) == 12 and MemoryBudget.entries_for(2048) == 35
 		and MemoryBudget.entries_for(16384) == 48, "the entries follow the rooms: 12, 12, 35, 48")
 	check(MemoryBudget.meminfo_available("MemTotal:       31977132 kB\nMemFree:         7757524 kB\nMemAvailable:   15189840 kB\n")

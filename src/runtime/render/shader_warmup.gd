@@ -44,8 +44,8 @@ extends Node3D
 #      the tail has reached it is compiled when first drawn, as without the pass. `--warm-twins=held` puts them
 #      back in the set that holds the load; the plain pass always has them there.
 # Nothing is persisted here but the list of kinds: the engine keeps its shader cache (user://shader_cache) and
-# pipeline cache (user://vulkan), and the driver its own. On a warm start the same pass takes a few seconds beside
-# the map's load.
+# pipeline cache (user://vulkan), and the driver its own, and a pass gone through leaves its stamp (STAMP): a start
+# whose stamp matches (warm_by()) holds nothing and runs every kind in the tail after the view (ADR 0242).
 #
 # The record (the list heals itself). Every GeometryInstance3D that enters the tree is looked at a few frames later
 # if the renderer was asked for a pipeline meanwhile (_examine()): a kind neither shipped nor recorded goes into
@@ -107,17 +107,18 @@ const STAGE_AT := Vector3(-90000.0, -3000.0, -90000.0)
 ## compiles when first seen, as without the pass.
 const SET_CAP_MS: int = 300000
 const VIEW_CAP_MS: int = 120000
-## The pass was cold where its pipelines took this long each or more (ms), as StartupMonitor.COLD_MS_EACH: the
-## engine counts a pipeline whether the driver compiled it or had it cached.
-const COLD_MS_EACH: float = 40.0
-## Where the engine's shader cache can be read (rendering/shader_compiler/shader_cache/enabled), a pass is cold when
-## the cache gained a file during the set (some shader was compiled from its source: a first start, a new Godot, a
-## changed shader), or where its pipelines took FIRM_COLD_MS_EACH each or more (a new driver behind a warm shader
-## cache: 256 ms each on the ThinkPad's iGPU). The time alone misjudged warm sets as cold: a set's time is mostly its
-## waits, and with the twins after the view (header step 6) a warm set of 290 pipelines took 48-55 ms each on the
-## desktop under load and held its first view for nothing (2026-10-29, storage/tmp/warmup).
+## A pass is cold (cold_by()) where no stamp of a pass gone through exists for this device (a first start, a new
+## driver), or where the engine's shader cache (rendering/shader_compiler/shader_cache/enabled) gained a file during
+## the set (some shader was compiled from its source: a new Godot, a changed shader). The time a pipeline took is no
+## verdict: a warm set's time is mostly its waits (48-55 ms each under load, 2026-10-29; 151 ms each on a cache of
+## 172 MB, 2026-12-04, FIX.821), and the time rules called such starts "compiled" and held their first view.
 const SHADER_CACHE: String = "user://shader_cache"
-const FIRM_COLD_MS_EACH: float = 80.0
+## The stamp of the last pass gone through, by device (stamp_now(), warm_by(); FEAT.422, FIX.821): a start whose
+## stamp matches is proven warm and does not hold the world for the pass (ADR 0242).
+const STAMP: String = "user://warm_up_stamp.json"
+## Where the engine keeps its pipeline cache (one file a renderer and device: pipelines.*.cache).
+const PIPELINE_CACHE: String = "user://vulkan"
+const PIPELINE_CACHE_SETTING: String = "rendering/rendering_device/pipeline_cache/enable"
 ## A frame of about a second (ms, from-to): the pace a Wayland compositor gives a window out of sight (another
 ## workspace), which the engine meets by waiting up to a second for the frame it may draw. The user's start of
 ## 2026-10-16 20:54 ran its first 5 minutes so (frames.jsonl: 1000 ms frames, 945 ms of them waiting on the GPU's
@@ -233,6 +234,19 @@ var record_all: bool = false
 var trace: bool = false
 var _traced: String = ""
 var record_path: String = RECORD
+## Where the stamp is read and written ("" neither: the tests that do not ask for it).
+var stamp_path: String = STAMP
+## This start was proven warm by its stamp (warm_by()): every kind went to the tail, nothing held the load.
+var warm_start: bool = false
+## How the shader cache's files are counted, and where the pipeline cache is looked for (the tests give their own).
+var cache_files: Callable = ShaderWarmup.shader_cache_files
+var pipeline_cache_folder: String = PIPELINE_CACHE
+## A stamp exists for this device, matching or not (cold_by()).
+var _stamped: bool = false
+## The tail was stopped by its time cap; the stamp is then not written.
+var tail_capped: bool = false
+## A warm start's tail compiled a shader from its source: the stamp lied, and was deleted.
+var stamp_stale: bool = false
 var shipped_path: String = SHIPPED
 ## The modes (the header), as the command line gives them (_init()) over the adapter's defaults (adopt_device()); a
 ## test sets them by hand.
@@ -1072,6 +1086,10 @@ func note(kind: Dictionary) -> bool:
 	if known.has(id):
 		return false
 	known[id] = true
+	if str(kind["m"]).begins_with(CODE) and not record_all:
+		# A shader made in code is known by a hash of its text, which the next start cannot make again (FEAT.154 S-b):
+		# 112 of the 199 kinds of one machine's record, every one "could not be made" (FIX.821 P3).
+		return false
 	if str(kind["m"]).begins_with(STD):
 		_known_std[str(kind["m"])] = true
 	recorded.append(kind)
@@ -1081,6 +1099,15 @@ func note(kind: Dictionary) -> bool:
 	if _dirty_since_ms < 0:
 		_dirty_since_ms = Time.get_ticks_msec()
 	return true
+
+## A kind of the record that cannot be made (a shader gone, a hash of code no longer there) leaves the record, so that
+## it does not take the place of a live one (RECORD_MOST).
+func forget(kind: Dictionary) -> void:
+	var id: String = kind_id(kind)
+	var before: int = recorded.size()
+	recorded = recorded.filter(func(mine: Dictionary) -> bool: return kind_id(mine) != id)
+	if recorded.size() != before and _dirty_since_ms < 0:
+		_dirty_since_ms = Time.get_ticks_msec()
 
 ## Writes the record, if it has changed.
 func save_record() -> void:
@@ -1118,24 +1145,83 @@ func begin(force: bool = false) -> void:
 		_write_pending()
 	if known.is_empty():
 		read_kinds()
-	var later: Dictionary[String, bool] = {}
+	var made: Array[Dictionary] = []
 	for kind: Dictionary in twins():
-		if _take(kind) and twins_after and pass_mode == Pass.BACKGROUND:
-			later[kind_id(kind)] = true
-			_later.append(kind)
-	_queue = kinds.filter(func(kind: Dictionary) -> bool:
-		return (int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE)) and not later.has(kind_id(kind)))
+		if _take(kind):
+			made.append(kind)
+	var drawable: Array[Dictionary] = kinds.filter(func(kind: Dictionary) -> bool:
+		return int(kind["f"]) != ANY_FORMAT or str(kind["m"]).begins_with(NODE))
+	var parts: Array = held_and_later(drawable, recorded, made, twins_after and pass_mode == Pass.BACKGROUND)
+	_queue = parts[0]
+	_later = parts[1]
 	total = _queue.size() + _later.size()
 	_kick = materials_of(_queue)
 	if pass_mode == Pass.PLAIN:
 		# Each material is made with its piece, in the piece's frame.
 		_kick.clear()
 	_clock = WorkerClock.new()
-	_cache_files0 = shader_cache_files()
+	_cache_files0 = cache_files.call()
 	_started_ms = Time.get_ticks_msec()
 	_pipelines0 = pipelines_all()
 	_wait_frames = 0
 	stage = Stage.PUMP
+	var stamps: Dictionary = read_stamps(stamp_path)
+	_stamped = not sentinel_key.is_empty() and stamps.has(sentinel_key)
+	if _stamped and pass_mode == Pass.BACKGROUND and stamps[sentinel_key] is Dictionary \
+			and warm_by(stamps[sentinel_key], stamp_now()):
+		_begin_warm()
+
+## A start proven warm (warm_by()): every kind goes to the tail, which runs after the view with its own view and
+## stage; the set is empty and done, so neither the load nor the first view is held.
+func _begin_warm() -> void:
+	warm_start = true
+	var all_later: Array[Dictionary] = []
+	all_later.append_array(_queue)
+	all_later.append_array(_later)
+	_later = all_later
+	_queue = []
+	_kick = []
+	cold = false
+	set_done = true
+	set_ms = 0
+	pipelines = 0
+	print("Shader warm-up: this start is proven warm (its stamp matches); the world is not held, %d kinds after the view." % _later.size())
+	if _view_opened:
+		_released(get_viewport())
+		stage = Stage.CLOSE
+	else:
+		stage = Stage.AWAIT_VIEW
+
+## Which kinds hold a first start and which compile after the view (ADR 0243; facts row `start.held_kinds`): of
+## `drawable` (every kind of the set that can be drawn, the twins among them), the held part is all but the twins
+## (`twins_made`) and this machine's record (`record`); the later part is the twins, then the recorded kinds, the newest first. With `after` false (the
+## plain pass, `--warm-twins=held`) everything is held. Returns [held, later].
+static func held_and_later(drawable: Array[Dictionary], record: Array[Dictionary], twins_made: Array[Dictionary], after: bool) -> Array:
+	var held: Array[Dictionary] = []
+	var later: Array[Dictionary] = []
+	if not after:
+		# The twins are in `drawable` too (_take() put them in the set).
+		held.assign(drawable)
+		return [held, later]
+	var mine: Dictionary[String, bool] = {}
+	for kind: Dictionary in record:
+		mine[kind_id(kind)] = true
+	var twin_ids: Dictionary[String, bool] = {}
+	for kind: Dictionary in twins_made:
+		twin_ids[kind_id(kind)] = true
+	later.assign(twins_made)
+	var recorded_later: Array[Dictionary] = []
+	for kind: Dictionary in drawable:
+		var id: String = kind_id(kind)
+		if twin_ids.has(id):
+			continue
+		if mine.has(id):
+			recorded_later.append(kind)
+		else:
+			held.append(kind)
+	recorded_later.reverse()
+	later.append_array(recorded_later)
+	return [held, later]
 
 ## The materials of `queue` to be made ahead, each once, in its order.
 static func materials_of(queue: Array[Dictionary]) -> Array[String]:
@@ -1400,6 +1486,7 @@ func _advance(frame_ms: float) -> void:
 		# What is left of the twins compiles when first seen.
 		_kick.clear()
 		_queue.clear()
+		tail_capped = true
 		_end_tail()
 		return
 	match stage:
@@ -1601,19 +1688,18 @@ func _finish_marker() -> void:
 func _noop() -> void:
 	pass
 
-## Whether the pipelines asked for so far took COLD_MS_EACH each or more.
+## Whether the set is cold as far as is known while it runs: a set with no stamp for this device is (cold_by()).
 func _cold_so_far() -> bool:
 	if set_done or stage == Stage.OFF:
 		return cold
-	var asked: int = pipelines_all() - _pipelines0
-	return asked > 0 and float(Time.get_ticks_msec() - _started_ms) >= COLD_MS_EACH * asked
+	return not _stamped
 
-## Whether a set was cold (COLD_MS_EACH, SHADER_CACHE): `by_time` the time's own verdict, the shader cache's files
-## before and after (-1: not readable), the set's ms and pipelines.
-static func cold_by(by_time: bool, files_before: int, files_after: int, ms: int, asked: int) -> bool:
-	if files_before < 0 or files_after < 0:
-		return by_time
-	return files_after > files_before or (asked > 0 and float(ms) >= FIRM_COLD_MS_EACH * asked)
+## Whether a set was cold (SHADER_CACHE, STAMP): no stamp for this device (`stamped` false), or the shader cache's
+## files grew from `files_before` to `files_after` (-1: not readable, the cache's growth then says nothing).
+static func cold_by(stamped: bool, files_before: int, files_after: int) -> bool:
+	if not stamped:
+		return true
+	return files_before >= 0 and files_after > files_before
 
 ## The files under the engine's shader cache (two levels of folders: the shader, its version), 0 where it is not made
 ## yet, -1 where it is off.
@@ -1635,8 +1721,7 @@ func _end_set() -> void:
 	if tail:
 		_end_tail()
 		return
-	cold = cold_by(_cold_so_far(), _cache_files0, shader_cache_files(), Time.get_ticks_msec() - _started_ms,
-		pipelines_all() - _pipelines0) or capped
+	cold = cold_by(_stamped, _cache_files0, cache_files.call()) or capped
 	set_done = true
 	set_ms = Time.get_ticks_msec() - _started_ms
 	pipelines = pipelines_all() - _pipelines0
@@ -1671,6 +1756,8 @@ func _close() -> void:
 		_begin_tail()
 		return
 	stage = Stage.OFF
+	if not capped and not tail_capped and not stamp_stale and not sentinel_key.is_empty():
+		write_stamp(stamp_path, sentinel_key, stamp_now())
 	print(summary())
 
 ## The tail (header step 6): the twins, with a view and a stage made again, after the first view is open.
@@ -1690,6 +1777,12 @@ func _begin_tail() -> void:
 	stage = Stage.PUMP
 
 func _end_tail() -> void:
+	if warm_start and cold_by(true, _cache_files0, cache_files.call()):
+		# The stamp said warm and a shader was compiled from its source all the same (a cleared cache, a change the
+		# stamp does not see): the next start is judged without it.
+		stamp_stale = true
+		remove_stamp(stamp_path, sentinel_key)
+		print("Shader warm-up: the stamp said warm but the shader cache grew in the tail; stamp deleted, the next start holds the world.")
 	tail_ms = Time.get_ticks_msec() - _tail_started_ms
 	tail_pipelines = pipelines_all() - _tail_pipelines0
 	tail = false
@@ -1697,6 +1790,80 @@ func _end_tail() -> void:
 	_piece = ""
 	_wait_frames = 0
 	stage = Stage.CLOSE
+
+## Whether the pass is over, its tail included, or not running (before begin() too: begin() is called as the load
+## starts). The gate of online Play reads it (ADR 0209, ADR 0242).
+func done() -> bool:
+	return stage == Stage.OFF
+
+# --- The stamp (FEAT.422, FIX.821, ADR 0242) ------------------------------------------------------------------------
+
+## What a start's stamp says, now: {engine, build, device, view, shader_cache_files, pipeline_cache}. `engine` the
+## Godot build's hash; `build` the game's version and the shipped kinds' text; `device` the sentinel's key (renderer,
+## adapter, driver); `view` the root viewport's settings that make pipelines of their own (Godot's "features met
+## late"); `pipeline_cache` whether the engine's file is there ("off" where the setting has it off).
+func stamp_now() -> Dictionary:
+	var shipped: String = FileAccess.get_file_as_string(shipped_path) if FileAccess.file_exists(shipped_path) else ""
+	var build: String = "%s|%d" % [str(ProjectSettings.get_setting("application/config/version", "")), shipped.hash()]
+	var view: String = ""
+	var root: Viewport = get_tree().root if is_inside_tree() else null
+	if root != null:
+		view = "msaa=%d ssaa=%d taa=%s scale=%s mode=%d deband=%s atlas=%d/%s" % [root.msaa_3d, root.screen_space_aa,
+			root.use_taa, number(root.scaling_3d_scale), root.scaling_3d_mode, root.use_debanding,
+			root.positional_shadow_atlas_size, root.positional_shadow_atlas_16_bits]
+	return {"engine": str(Engine.get_version_info().get("hash", "")), "build": build, "device": sentinel_key,
+		"view": view, "shader_cache_files": cache_files.call(), "pipeline_cache": pipeline_cache_state(pipeline_cache_folder),
+		"kinds": total}
+
+## "present", "missing", or "off" (the engine's pipeline cache switched off: nothing to lose).
+static func pipeline_cache_state(folder: String) -> String:
+	if not bool(ProjectSettings.get_setting(PIPELINE_CACHE_SETTING, true)):
+		return "off"
+	if DirAccess.dir_exists_absolute(folder):
+		for file: String in DirAccess.get_files_at(folder):
+			if file.begins_with("pipelines.") and file.ends_with(".cache"):
+				return "present"
+	return "missing"
+
+## Whether a start is proven warm by the stamp `saved` (the one owner of "does this start hold the world for the
+## warm-up", docs/contracts/facts.json `start.warm_verdict`): the same Godot, build, device and view settings, the
+## shader cache with at least the files it had, and the pipeline cache still there (or off).
+static func warm_by(saved: Dictionary, now: Dictionary) -> bool:
+	for key: String in ["engine", "build", "device", "view"]:
+		if not saved.has(key) or str(saved[key]) != str(now.get(key, "")):
+			return false
+		if key != "view" and str(saved[key]).is_empty():
+			return false
+	var files_then: int = TypedRead.int_of(saved, "shader_cache_files", -1)
+	var files_now: int = TypedRead.int_of(now, "shader_cache_files", -1)
+	if files_then >= 0 and files_now < files_then:
+		return false
+	if files_then < 0 and files_now >= 0:
+		return false
+	return str(now.get("pipeline_cache", "")) in ["present", "off"] and str(saved.get("pipeline_cache", "")) == str(now["pipeline_cache"])
+
+## The stamps by device key ({} where there is no file, or it is not readable).
+static func read_stamps(path: String) -> Dictionary:
+	if path.is_empty() or not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JsonFile.read(path)
+	if parsed is Dictionary and (parsed as Dictionary).get("stamps") is Dictionary:
+		return (parsed as Dictionary)["stamps"]
+	return {}
+
+static func write_stamp(path: String, key: String, stamp: Dictionary) -> void:
+	if path.is_empty() or key.is_empty():
+		return
+	var stamps: Dictionary = read_stamps(path)
+	stamps[key] = stamp
+	JsonFile.write(path, {"version": 1, "stamps": stamps})
+
+static func remove_stamp(path: String, key: String) -> void:
+	var stamps: Dictionary = read_stamps(path)
+	if not stamps.has(key):
+		return
+	stamps.erase(key)
+	JsonFile.write(path, {"version": 1, "stamps": stamps})
 
 ## What the pass did, in a line for the log.
 func summary() -> String:
@@ -1712,8 +1879,11 @@ func summary() -> String:
 		said += "; the first view held %.1f s for its own" % (held_ms / 1000.0)
 	if steps > 0:
 		said += ", then let in over %d steps" % steps
+	if warm_start:
+		said += "; proven warm by its stamp, nothing held"
 	if tail_done:
-		said += "; after it, %d twins in play: %d pipelines in %.1f s" % [tail_kinds, tail_pipelines, tail_ms / 1000.0]
+		said += "; after it, %d %s in play: %d pipelines in %.1f s" % [tail_kinds, "kinds" if warm_start else "twins",
+			tail_pipelines, tail_ms / 1000.0]
 	if not modes_default():
 		said += "; %s" % flags()
 	return said + "."
@@ -1796,6 +1966,7 @@ func _make_piece(kind: Dictionary) -> Node3D:
 			piece = instance
 	if piece == null:
 		skipped += 1
+		forget(kind)
 		return null
 	piece.visible = false
 	if piece.get_parent() == null:
