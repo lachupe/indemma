@@ -238,6 +238,10 @@ func build_lead() -> Control:
 		meters[pool] = meter
 	pools.add_child(HudStyle.text("Position", HudStyle.SMALL_SIZE, &"text_dim"))
 	var position_word := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+	# Wrapping as every value of the sheet does: a long position never widens the lead past the class's width and
+	# pushes the purse under the scroll bar (FIX.857 point 7).
+	position_word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	position_word.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	pools.add_child(position_word)
 	values["pools"] = {"Position": position_word}
 	block.add_child(pools)
