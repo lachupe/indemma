@@ -9,9 +9,7 @@ import os
 import sys
 
 from bake.common import PROJECT, log, sha256_of
-# A room's rectangle: the bake's one accessor (FIX.800 step 8). Imported here for this module's own reads and for bake/story.py and
-# bake/settle.py, which still import it from bake.spaces (another session's files tonight): move them to bake.rect_points, then drop the name.
-from bake.rect_points import rect_of  # noqa: F401
+from bake.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
 
 def bake_paths(given, found_path=None):

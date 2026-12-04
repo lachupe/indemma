@@ -14,7 +14,7 @@ import numpy as np
 from bake.common import WATER_TERRAINS
 from bake.fine import stamped_rooms
 from bake.grid import STEP_MAX
-from bake.spaces import rect_of
+from bake.rect_points import rect_of
 
 
 # --- settle_surface() (height-field SPEC section 2, step 2a) --------------------------------------------

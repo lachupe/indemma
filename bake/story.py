@@ -18,7 +18,8 @@ from bake.common import PROJECT, TOOLS, WATERY
 from bake.grid import FINE, rects_overlap, rects_touch
 from bake.room_heights import flat_clusters
 from bake.set_in import SET_IN_SIDES, story_set_in  # noqa: F401  (FIX.618 (a): a set_in's orders, bake/set_in.py)
-from bake.spaces import cut_off_ways, rect_of
+from bake.rect_points import rect_of
+from bake.spaces import cut_off_ways
 from bake.water_falls import hand_falls, story_fall_rows, story_water_falls  # noqa: F401  (FEAT.137 P3: moved to bake/water_falls.py)
 
 HERE = TOOLS  # the tools folder (world_bake.py's HERE)
