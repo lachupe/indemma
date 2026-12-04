@@ -13,7 +13,8 @@ and no resume command is printed.
 
 WHAT A RUNNING PACKAGE WAITS FOR (R7 of Fable's exits3 review, 2026-12-04: "running" for 49 min of landing-queue wait, found
 by hand). Two waits, each from its one owner: its land.sh waiting for the landing queue (the last "waiting in the landing
-queue behind: X (since EPOCH)" of land.log with no "first in the landing queue" after it), and its own jobs waiting for Godot
+queue behind: X (since EPOCH)" of land.log with no "first in the landing queue" or "not free within" after it, and only
+when the newest attempt wrote land.log), and its own jobs waiting for Godot
 slots (the oldest live `queue/p` ticket of tools/godot_slot.sh while `godot-slots/package` names this package; the ticket's
 name holds the time it joined the line). Printed as "waiting in the landing queue behind X for N min" and "waiting for slots
 N min"; `--waits` prints them as `KIND SINCE MINUTES TEXT` lines for tools/wait_for.sh, which wakes the coordinator when one
@@ -30,7 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import paths  # noqa: E402
 
 QUEUE_WAIT = re.compile(r'^land\.sh: waiting in the landing queue (?:\(no worktree made yet\) )?behind: (.*) \(since (\d+)\)\s*$')
-QUEUE_TAKEN = 'land.sh: first in the landing queue'
+QUEUE_ENDS = ('land.sh: first in the landing queue', 'land.sh: the landing queue was not free within')
 STEP = re.compile(r'^== (\d\d:\d\d) (.*)$')
 LOG_IN_TEXT = re.compile(r'\(([\w.-]+\.log)\)')
 # the logs a retry keeps (land_package.sh keep_log) and the step each run of them writes first: an attempt wrote that log
@@ -82,7 +83,7 @@ def queue_wait(land_log):
         m = QUEUE_WAIT.match(line)
         if m:
             since = (int(m.group(2)), m.group(1))
-        elif line.startswith(QUEUE_TAKEN):
+        elif line.startswith(QUEUE_ENDS):
             since = None
     return since
 
@@ -109,10 +110,13 @@ def slot_wait(name, slots):
     return oldest
 
 
-def waits(name, folder, slots, now):
-    """The running package's waits, longest first: [{'kind', 'since', 'minutes', 'text'}]."""
+def waits(name, folder, slots, now, attempts):
+    """The running package's waits, longest first: [{'kind', 'since', 'minutes', 'text'}]. land.log is read only when the newest
+    attempt wrote it: before a resume's land.sh step the file is still the previous attempt's (Fable's r127 review, F1)."""
     out = []
-    queued = queue_wait(read(os.path.join(folder, 'land.log')))
+    queued = None
+    if attempts and 'land.log' in attempts[-1]['wrote']:
+        queued = queue_wait(read(os.path.join(folder, 'land.log')))
     if queued:
         minutes = int((now - queued[0]) // 60)
         out.append({'kind': 'queue', 'since': queued[0], 'minutes': minutes,
@@ -261,7 +265,7 @@ def status(name, storage=None, jobs=None, slots=None, now=None):
         out['state'] = 'running'
     out['attempts'] = attempts
     if out['state'] == 'running':
-        out['waits'] = waits(name, folder, slots if slots is not None else slots_dir(), time.time() if now is None else now)
+        out['waits'] = waits(name, folder, slots if slots is not None else slots_dir(), time.time() if now is None else now, attempts)
     out['next'] = {'running': 'running: tools/wait_for.sh package-%s' % name,
                    'landed': 'landed: nothing to do',
                    'failed': 'tools/land_package.sh --resume %s [BRANCH...]  (BRANCH: the fix branches; --dry-run first shows the steps)' % name,

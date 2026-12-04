@@ -13,7 +13,8 @@
 #   --poll=S      seconds between two looks (default 10)
 #   --wake=S      for a package-NAME: end the wait (exit 3) when the running package has waited S seconds (default 300; 0 never)
 #                 in the landing queue or for slots (tools/package_status.py --waits; R7 of Fable's exits3 review, 2026-12-04:
-#                 49 min of queue wait went unseen). Once per wait: NAME.woke beside the record keeps the waits already said.
+#                 49 min of queue wait went unseen). Once per wait: NAME.woke beside the record keeps the waits already said
+#                 (slots: once per starvation, not once per waiter).
 #
 # One line per job when it ends (`wait_for: NAME DONE` / `FAILED: exit N` / `FAILED: died without a status`), then the last
 # lines of its log. Exit 0 when every job ended with 0, else 1 (a job failed or died), 4 (no record), 124 (timeout), 2 (usage),
@@ -48,8 +49,14 @@ wake_on_waits() {
   local name="$1" kind since minutes text
   while read -r kind since minutes text; do
     [[ "$since" =~ ^[0-9]+$ ]] && (( EPOCHSECONDS - since >= wake )) || continue
-    grep -qxF "$kind $since" "$dir/$name.woke" 2>/dev/null && continue
-    echo "$kind $since" >> "$dir/$name.woke"
+    # NAME.woke: `KIND SINCE WOKE_AT` per wake. A queue wait is said once; a slots wait again only for a ticket that joined
+    # after the last slots wake (the next waiter of the same starvation is not news; Fable's r127 review, F2).
+    if [[ "$kind" == slots ]]; then
+      awk -v s="$since" '$1 == "slots" && $3 >= s { found = 1 } END { exit !found }' "$dir/$name.woke" 2>/dev/null && continue
+    else
+      awk -v k="$kind" -v s="$since" '$1 == k && $2 == s { found = 1 } END { exit !found }' "$dir/$name.woke" 2>/dev/null && continue
+    fi
+    echo "$kind $since $EPOCHSECONDS" >> "$dir/$name.woke"
     echo "wait_for: $name WAITING: $text (it still runs; run wait_for.sh again to go on waiting) (after $SECONDS s)"
     exit 3
   done < <(python3 "$(dirname "$0")/package_status.py" "${name#package-}" --waits 2>/dev/null)

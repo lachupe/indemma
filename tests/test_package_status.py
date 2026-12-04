@@ -109,6 +109,19 @@ class PackageStatus(unittest.TestCase):
             f.write('%d %s other\n' % (me, package_status.proc_start(me)))
         self.assertEqual(package_status.status('p', self.storage, self.jobs, slots=slots, now=1600)['waits'], [])
 
+    def test_a_resume_before_its_land_step_shows_no_old_queue_wait(self):
+        """Fable's r127 review F1: during a resume's merge and preflight, land.log is still the failed attempt's."""
+        queued = "land.sh: waiting in the landing queue behind: RC: x 2026-12-04 00:00 fix/b (land.sh pid 9) (since 1000)\n"
+        resumed = FAIL + "== 10:10 RESUME at land/p abc1234; the failed run stopped in: land\n== 10:11 merged fix/c\n"
+        self.package('p', {'steps.log': resumed, 'land.log': queued})
+        self.running('p')
+        slots = os.path.join(self.storage, 'slots')
+        self.assertEqual(package_status.status('p', self.storage, self.jobs, slots=slots, now=1600)['waits'], [])
+        # The queue's timeout ends a wait too.
+        self.package('p', {'steps.log': FAIL.split('== 10:02')[0],
+                           'land.log': queued + 'land.sh: the landing queue was not free within 120 min\n'})
+        self.assertEqual(package_status.status('p', self.storage, self.jobs, slots=slots, now=1600)['waits'], [])
+
     def test_legacy_single_log(self):
         self.package('p', {'land.log': 'land.sh: landed abc\n'})
         s = self.status('p')

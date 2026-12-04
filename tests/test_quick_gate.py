@@ -626,13 +626,14 @@ class Gate(Scratch):
         """Fable's lane-4 review (2026-12-04): a map test the HANG stopper ended (exit 143) was counted as NEEDS BAKE."""
         self.git("checkout", "-q", "-b", "work")
         (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
-        for code in ("143", "124"):
+        for code, word in (("143", "KILLED"), ("124", "TIMED OUT")):
             with self.subTest(code=code):
                 (self.repo / "tests/gamma_smoke.gd").write_text(f"# killed: {code}\n")
                 said_code, said = self.gate()
                 self.assertEqual(said_code, 1, said)
-                self.assertIn(f"KILLED: gamma_smoke (exit {code}", said)
+                self.assertIn(f"{word}: gamma_smoke (exit {code}", said)
                 self.assertNotIn("NEEDS BAKE", said)
+        self.assertIn("may be the branch's: run it alone", said, "a timeout is not sent back to re-gating")
 
     def test_a_killed_python_module_is_killed_never_waiting_for_the_bake(self):
         self.git("checkout", "-q", "-b", "work")
@@ -644,6 +645,16 @@ class Gate(Scratch):
         self.assertEqual(code, 1, said)
         self.assertIn("KILLED: test_world_read (exit 143", said)
         self.assertNotIn("NEEDS BAKE", said)
+        # The HANG stopper's line written since the gate began is shown under it; an older one is not.
+        slots = Path(self.env["GODOT_SLOT_DIR"])
+        slots.mkdir(parents=True, exist_ok=True)
+        (slots / "runs.log").write_text(
+            "2000-01-01T00:00:00 HANG: stopped pid 1 (old), a job running 999 s, over the 900 s cap, for package old (00:00)\n"
+            "2999-01-01T00:00:00 HANG: stopped pid 2 (sh -c x), a job running 950 s, over the 900 s cap, for package p (00:00)\n")
+        code, said = self.gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("quick_gate:   2999-01-01T00:00:00 HANG: stopped pid 2", said)
+        self.assertNotIn("package old", said)
 
     def test_run_all_names_the_error_lines_of_a_failed_test(self):
         (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n")
