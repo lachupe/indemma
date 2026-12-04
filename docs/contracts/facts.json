@@ -2764,12 +2764,13 @@
   },
   {
    "id": "hud.peek",
-   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing)",
+   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
    "stage": "6 game",
    "owner": "src/runtime/hud/peeks.gd",
    "record": "data/profiles/default/bindings.txt",
    "readers": [
     "src/runtime/hud/key_hints.gd",
+    "src/runtime/hud/stat_peek.gd",
     "src/runtime/hud/hud.gd",
     "src/runtime/app/command_runner.gd"
    ],
@@ -2783,9 +2784,10 @@
     }
    ],
    "guards": [
-    "tests/peeks_smoke.gd"
+    "tests/peeks_smoke.gd",
+    "tests/stat_peek_smoke.gd"
    ],
-   "drawn_check": "tests/peeks_smoke.gd (every peek's show and hide against the held key's time; the key hints' bubbles drawn through the row, the HUD's rects unchanged)",
+   "drawn_check": "tests/peeks_smoke.gd (every peek's show and hide against the held key's time; the key hints' bubbles drawn through the row, the HUD's rects unchanged); tests/stat_peek_smoke.gd (the stat panel's lines and icons, the corner's rows back where they stood)",
    "ticket": "FEAT.478",
    "state": "open"
   },

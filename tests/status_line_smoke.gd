@@ -66,6 +66,10 @@ func click(cell: Control, wait: bool = false) -> void:
 	if wait:
 		await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
 
+## The stat peek a press on the figures showed is over (its least time passed, the button let go): the rows are back.
+func peek_over() -> void:
+	app.hud.peeks.tick(StatPeek.TIMEOUT_SHOW)
+
 func sent_since(from: int) -> Array[String]:
 	return link.sent.slice(from)
 
@@ -192,8 +196,8 @@ func run() -> void:
 	# HUD v1: the switches are the prompt's flags in the console's command row (slice 5); the settings (Mood, Alert,
 	# Cast) are their own row (Hud.mode_row, StatsBar.split_modes()) under the figures, over the system strip.
 	var mode_row: ModeBadges = hud.mode_row
-	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.status_corner and mode_row == badges and mode_row.get_parent() == hud.status_corner
-		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.status_corner and hud.get("corner") == null,
+	check(console.is_ancestor_of(modes) and stats.get_parent() == hud.status_corner.rows and mode_row == badges and mode_row.get_parent() == hud.status_corner.rows
+		and mode_row.is_ancestor_of(stats.effort) and hud.effects.get_parent() == hud.status_corner.rows and hud.get("corner") == null,
 		"the switches stand in the command row, the figures and the settings in rows of their own in the lower right's one container")
 	var left: Rect2 = modes.get_global_rect()
 	var right: Rect2 = stats.get_global_rect()
@@ -286,8 +290,9 @@ func run() -> void:
 			"%s's name in a muted hue of its own: %s" % [figure.to_upper(), hue])
 		hues.append(hue)
 	check(colour(modes.buttons["C"]) == ModeLetters.colour(null, "off") and colour(modes.buttons["W"]) == ModeLetters.colour(null, "off") and colour(modes.buttons["S"]) == ModeLetters.colour(null, "off")
-		and colour(modes.buttons["R"]) == ModeLetters.colour(null, "") and (modes.buttons["R"] as Button).disabled,
-		"off is the plain grey, and Ride with no mount known the faintest, with nothing to click")
+		and colour(modes.buttons["R"]) == ModeLetters.colour(null, "") and not (modes.buttons["R"] as Button).disabled
+		and modes.command_of("R") == "ride",
+		"off is the plain grey, and Ride with no mount known the faintest, but a click still rides (FIX.865: MUME judges whether a mount is at hand)")
 	check(colour(badges.mood) == HudStyle.ink(null, &"mood_normal") and colour(stats.effort) == HudStyle.ink(null, &"mood_normal")
 		and is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_FRESH), "normal modes green, fresh figures drawn fully")
 	say("Char.Vitals", {"ride": true, "mount-moves": "tired", "climb": "c", "swim": true, "sneak": "s", "mood": "aggressive",
@@ -393,24 +398,30 @@ func run() -> void:
 		and colour(modes.buttons["S"]) == ModeLetters.colour(null, "partial"),
 		"and the prompt's small s -- on, but not possible just now -- is said as blocked: %s" % app.hud.notice().text)
 
-	# The three figures: one `stat`, and all three wait.
+	# The three figures: one `stat`, and all three wait. A press on them is the stat peek too (FEAT.479), whose panel
+	# stands over the corner for its least time: each click lets it go (peek_over()) before the next click aims at a figure.
 	mark = link.sent.size()
 	var ob: Button = stats.figure_cells["ob"]
 	var db: Button = stats.figure_cells["db"]
 	var pb: Button = stats.figure_cells["pb"]
 	await click(db)
+	check(app.hud.status_corner.stat.showing, "a press on the figures shows MUME's stat in the corner (the stat peek)")
+	peek_over()
 	var waiting: bool = stats.waiting(StatsBar.STAT)
 	for cell: Button in [ob, db, pb]:
 		waiting = waiting and cell.disabled and is_equal_approx(cell.modulate.a, StatsBar.ALPHA_WAITING)
 	check(sent_since(mark) == ["stat"] and waiting and stats.figure_text("db") == "DB -24", "a click on DB sends stat, and all three are faded and deaf: %s" % [sent_since(mark)])
 	await click(ob)
+	peek_over()
 	await click(pb)
+	peek_over()
 	check(sent_since(mark) == ["stat"], "a click on any of them while they wait sends nothing")
 	say("MMapper.Char.Stat", {"ob": 61, "db": 43, "pb": 56, "affects": [], "wounds": []})
 	check(not stats.waiting(StatsBar.STAT) and not ob.disabled and stats.figure_text("ob") == "OB 61" and is_equal_approx(ob.modulate.a, StatsBar.ALPHA_FRESH),
 		"the sheet's figures arriving anew end the wait: %s" % stats.figure_text("ob"))
 	mark = link.sent.size()
 	await click(pb)
+	peek_over()
 	check(sent_since(mark) == ["stat"] and pb.disabled, "PB sends stat too")
 	(stats.pending[StatsBar.STAT] as Dictionary)["at"] = stats.now() - StatsBar.AWAIT_SECONDS - 1.0
 	stats.refresh()
