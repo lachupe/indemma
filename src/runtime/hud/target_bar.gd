@@ -204,12 +204,21 @@ var _shown: String = ""
 var _ground: StyleBox
 var _fight_ground: StyleBoxFlat
 
-## A palette switch repaints the two grounds in place (they are built once).
+## A palette switch repaints the two grounds in place (they are built once). Written only where a colour differs: a
+## StyleBox's change is a theme change once more, and writing it unconditionally recursed without end (a 24.8 GB gate
+## log, 2026-12-04).
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_THEME_CHANGED and _ground is StyleBoxFlat and _fight_ground != null:
-		(_ground as StyleBoxFlat).bg_color = Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA)
-		_fight_ground.bg_color = (_ground as StyleBoxFlat).bg_color
-		_fight_ground.border_color = Color(HudStyle.ink(self, &"danger"), 0.7)
+	if what != NOTIFICATION_THEME_CHANGED or not _ground is StyleBoxFlat or _fight_ground == null:
+		return
+	var ground := Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA)
+	var edge := Color(HudStyle.ink(self, &"danger"), 0.7)
+	var flat := _ground as StyleBoxFlat
+	if flat.bg_color != ground:
+		flat.bg_color = ground
+	if _fight_ground.bg_color != ground:
+		_fight_ground.bg_color = ground
+	if _fight_ground.border_color != edge:
+		_fight_ground.border_color = edge
 
 func _init() -> void:
 	name = "TargetBar"
