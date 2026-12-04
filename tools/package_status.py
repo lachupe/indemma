@@ -2,7 +2,7 @@
 """Read-only status of a landing package (FEAT.391): its attempts in order, where each failed, the branch and revisions the logs
 name, the evidence files that exist, and the next supported command. A fresh session runs this instead of reading steps.log.
 
-    tools/package_status.py NAME [--json]
+    tools/package_status.py NAME [--json | --waits]
 
 It only reads <storage>/packages/NAME and the job record (<storage>/jobs, as tools/lib/job.sh job_state does): no fetch, no
 sync, no recovery, no cursor, no write. It says nothing about freshness: `python3 bake/stale.py` is the one planner for that.
@@ -10,15 +10,27 @@ An attempt is LANDED only by a `LANDED` step after its own start; a live job rec
 failed nor landed and has no live job was interrupted (killed, machine restarted). Interrupted needs proof: a pid that does not
 answer is dead only on the host and pid namespace that recorded it (jobs/NAME.host); seen from elsewhere the state is UNKNOWN
 and no resume command is printed.
+
+WHAT A RUNNING PACKAGE WAITS FOR (R7 of Fable's exits3 review, 2026-12-04: "running" for 49 min of landing-queue wait, found
+by hand). Two waits, each from its one owner: its land.sh waiting for the landing queue (the last "waiting in the landing
+queue behind: X (since EPOCH)" of land.log with no "first in the landing queue" after it), and its own jobs waiting for Godot
+slots (the oldest live `queue/p` ticket of tools/godot_slot.sh while `godot-slots/package` names this package; the ticket's
+name holds the time it joined the line). Printed as "waiting in the landing queue behind X for N min" and "waiting for slots
+N min"; `--waits` prints them as `KIND SINCE MINUTES TEXT` lines for tools/wait_for.sh, which wakes the coordinator when one
+passes 5 minutes. GODOT_SLOT_DIR names another slots directory, as for godot_slot.sh.
 """
 import json
 import os
 import re
+import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import paths  # noqa: E402
 
+QUEUE_WAIT = re.compile(r'^land\.sh: waiting in the landing queue (?:\(no worktree made yet\) )?behind: (.*) \(since (\d+)\)\s*$')
+QUEUE_TAKEN = 'land.sh: first in the landing queue'
 STEP = re.compile(r'^== (\d\d:\d\d) (.*)$')
 LOG_IN_TEXT = re.compile(r'\(([\w.-]+\.log)\)')
 # the logs a retry keeps (land_package.sh keep_log) and the step each run of them writes first: an attempt wrote that log
@@ -44,6 +56,74 @@ def here():
     return os.uname().nodename, ns
 
 
+def proc_start(pid):
+    """The kernel's start time of a process (/proc/PID/stat field 22), which tells a live pid from a reused one; '' when gone."""
+    stat = read('/proc/%s/stat' % pid)
+    return stat.rsplit(') ', 1)[-1].split()[19] if stat and ') ' in stat else ''
+
+
+def slots_dir():
+    """tools/godot_slot.sh's directory: GODOT_SLOT_DIR, else <git common dir>/godot-slots."""
+    if os.environ.get('GODOT_SLOT_DIR'):
+        return os.environ['GODOT_SLOT_DIR']
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        common = subprocess.run(['git', '-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                                capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return os.path.join(common, 'godot-slots') if common else None
+
+
+def queue_wait(land_log):
+    """(since, behind) of a land.log whose land.sh waits for the landing queue now, else None."""
+    since = None
+    for line in (land_log or '').splitlines():
+        m = QUEUE_WAIT.match(line)
+        if m:
+            since = (int(m.group(2)), m.group(1))
+        elif line.startswith(QUEUE_TAKEN):
+            since = None
+    return since
+
+
+def slot_wait(name, slots):
+    """Since when the package's own oldest live waiter waits for a Godot slot (epoch seconds), else None."""
+    if not slots:
+        return None
+    mark = (read(os.path.join(slots, 'package')) or '').split()
+    if len(mark) < 3 or mark[2] != name or proc_start(mark[0]) != mark[1]:
+        return None
+    oldest = None
+    try:
+        tickets = os.listdir(os.path.join(slots, 'queue'))
+    except OSError:
+        return None
+    for t in tickets:
+        if not re.fullmatch(r'p\d{24}', t):
+            continue
+        holder = (read(os.path.join(slots, 'queue', t)) or '').split()
+        if len(holder) >= 2 and proc_start(holder[0]) == holder[1]:
+            joined = int(t[1:17]) / 1e6
+            oldest = joined if oldest is None else min(oldest, joined)
+    return oldest
+
+
+def waits(name, folder, slots, now):
+    """The running package's waits, longest first: [{'kind', 'since', 'minutes', 'text'}]."""
+    out = []
+    queued = queue_wait(read(os.path.join(folder, 'land.log')))
+    if queued:
+        minutes = int((now - queued[0]) // 60)
+        out.append({'kind': 'queue', 'since': queued[0], 'minutes': minutes,
+                    'text': 'waiting in the landing queue behind %s for %d min' % (queued[1], minutes)})
+    joined = slot_wait(name, slots)
+    if joined is not None:
+        minutes = int((now - joined) // 60)
+        out.append({'kind': 'slots', 'since': int(joined), 'minutes': minutes, 'text': 'waiting for slots %d min' % minutes})
+    return sorted(out, key=lambda w: w['since'])
+
+
 def job_state(name, jobs):
     """tools/lib/job.sh job_state's answer (DONE code / RUNNING pid / DIED pid / NONE), and one more: UNKNOWN pid.
 
@@ -59,9 +139,7 @@ def job_state(name, jobs):
     if record is None or len(record.split()) < 2:
         return 'NONE'
     pid, at = record.split()[:2]
-    stat = read('/proc/%s/stat' % pid)
-    now = stat.rsplit(') ', 1)[-1].split()[19] if stat and ') ' in stat else ''
-    if now == at:
+    if proc_start(pid) == at:
         return 'RUNNING ' + pid
     owner = (read(os.path.join(jobs, name + '.host')) or '').split()
     if len(owner) >= 2 and tuple(owner[:2]) == here():
@@ -121,12 +199,12 @@ def failed_check(log_text):
     return None
 
 
-def status(name, storage=None, jobs=None):
+def status(name, storage=None, jobs=None, slots=None, now=None):
     storage = storage or paths.storage()
     jobs = jobs or os.environ.get('JOBS_DIR') or os.path.join(storage, 'jobs')
     folder = os.path.join(storage, 'packages', name)
     out = {'package': name, 'folder': folder, 'branch': 'land/' + name, 'job': job_state('package-' + name, jobs),
-           'attempts': [], 'evidence': [], 'missing_history': [], 'state': 'unknown', 'next': None}
+           'attempts': [], 'evidence': [], 'missing_history': [], 'state': 'unknown', 'next': None, 'waits': []}
     if not os.path.isdir(folder):
         out['missing_history'].append('no folder %s' % folder)
         out['next'] = 'none: no such package here (start it with tools/land_package.sh %s BRANCH...)' % name
@@ -182,6 +260,8 @@ def status(name, storage=None, jobs=None):
     elif out['job'].startswith('RUNNING'):
         out['state'] = 'running'
     out['attempts'] = attempts
+    if out['state'] == 'running':
+        out['waits'] = waits(name, folder, slots if slots is not None else slots_dir(), time.time() if now is None else now)
     out['next'] = {'running': 'running: tools/wait_for.sh package-%s' % name,
                    'landed': 'landed: nothing to do',
                    'failed': 'tools/land_package.sh --resume %s [BRANCH...]  (BRANCH: the fix branches; --dry-run first shows the steps)' % name,
@@ -193,6 +273,8 @@ def status(name, storage=None, jobs=None):
 
 def show(s):
     print('package %s: %s (job record: %s)' % (s['package'], s['state'].upper(), s['job']))
+    for w in s['waits']:
+        print('  NOW %s' % w['text'])
     print('  branch %s; folder %s' % (s['branch'], s['folder']))
     for a in s['attempts']:
         head = 'attempt %d (%s-%s): %s' % (a['number'], a['from'], a['to'], a['state'])
@@ -216,12 +298,15 @@ def show(s):
 
 
 def main(argv):
-    args = [a for a in argv if a != '--json']
+    args = [a for a in argv if a not in ('--json', '--waits')]
     if len(args) != 1 or args[0].startswith('-'):
         print(__doc__.strip().split('\n\n')[0])
         return 2
     s = status(args[0])
-    if '--json' in argv:
+    if '--waits' in argv:
+        for w in s['waits']:
+            print('%s %d %d %s' % (w['kind'], w['since'], w['minutes'], w['text']))
+    elif '--json' in argv:
         print(json.dumps(s, indent=2, sort_keys=True))
     else:
         show(s)

@@ -4,31 +4,36 @@
 # `pgrep -f` waiters hung for hours on 2026-11-14) and needs no pkill; a job that died without a status ends the wait at once
 # as FAILED instead of leaving a waiter for days (nine were left on the test machine); and it always has a timeout.
 #
-#   tools/wait_for.sh [--timeout=S] [--appear=S] [--poll=S] NAME...
+#   tools/wait_for.sh [--timeout=S] [--appear=S] [--poll=S] [--wake=S] NAME...
 #
 #   NAME          a job record: package-m1115j, preview-indemma-doors, props-indemma-doors, or what job.sh was given
 #   --timeout=S   give up after S seconds (default 7200): exit 124. The job is not touched.
 #   --appear=S    wait up to S seconds for a record that is not there yet (default 60; a package still in the landing queue
 #                 needs more, e.g. --appear=7200). No record by then: exit 4.
 #   --poll=S      seconds between two looks (default 10)
+#   --wake=S      for a package-NAME: end the wait (exit 3) when the running package has waited S seconds (default 300; 0 never)
+#                 in the landing queue or for slots (tools/package_status.py --waits; R7 of Fable's exits3 review, 2026-12-04:
+#                 49 min of queue wait went unseen). Once per wait: NAME.woke beside the record keeps the waits already said.
 #
 # One line per job when it ends (`wait_for: NAME DONE` / `FAILED: exit N` / `FAILED: died without a status`), then the last
-# lines of its log. Exit 0 when every job ended with 0, else 1 (a job failed or died), 4 (no record), 124 (timeout), 2 (usage).
+# lines of its log. Exit 0 when every job ended with 0, else 1 (a job failed or died), 4 (no record), 124 (timeout), 2 (usage),
+# 3 (a package waits too long: `wait_for: package-NAME WAITING: ...`; it still runs, wait again).
 # From the laptop: a background Bash whose command is `ssh TEST_HOST 'cd ~/mume/indemma && tools/wait_for.sh package-NAME'`;
 # stopping that ssh stops only the waiter, never the job.
 set -uo pipefail
 source "$(dirname "$0")/lib/job.sh"
-timeout=7200 appear=60 poll=10 names=()
+timeout=7200 appear=60 poll=10 wake=300 names=()
 for argument in "$@"; do
   case "$argument" in
     --timeout=*) timeout="${argument#--timeout=}" ;;
     --appear=*) appear="${argument#--appear=}" ;;
     --poll=*) poll="${argument#--poll=}" ;;
+    --wake=*) wake="${argument#--wake=}"; [[ "$wake" =~ ^[0-9]+$ ]] || { echo "wait_for.sh: --wake=S takes seconds" >&2; exit 2; } ;;
     -*) echo "wait_for.sh: unknown argument $argument" >&2; exit 2 ;;
     *) job_name_ok "$argument" || { echo "wait_for.sh: '$argument' is not a job name (tools/job.sh list)" >&2; exit 2; }; names+=("$argument") ;;
   esac
 done
-(( ${#names[@]} )) || { sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+(( ${#names[@]} )) || { sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 dir="$(job_dir)"
 worst=0
 ended() {   # ended NAME CODE TEXT: the line, the log's end, the exit code so far
@@ -37,6 +42,17 @@ ended() {   # ended NAME CODE TEXT: the line, the log's end, the exit code so fa
   if [[ -n "$log" && "$log" != - && -f "$log" ]]; then tail -n 4 "$log" | sed 's/^/wait_for:   /'; fi
   (( $2 > worst )) && worst=$2
   return 0
+}
+# A running package's wait past $wake s that this record has not woken for yet: said once, exit 3.
+wake_on_waits() {
+  local name="$1" kind since minutes text
+  while read -r kind since minutes text; do
+    [[ "$since" =~ ^[0-9]+$ ]] && (( EPOCHSECONDS - since >= wake )) || continue
+    grep -qxF "$kind $since" "$dir/$name.woke" 2>/dev/null && continue
+    echo "$kind $since" >> "$dir/$name.woke"
+    echo "wait_for: $name WAITING: $text (it still runs; run wait_for.sh again to go on waiting) (after $SECONDS s)"
+    exit 3
+  done < <(python3 "$(dirname "$0")/package_status.py" "${name#package-}" --waits 2>/dev/null)
 }
 left=("${names[@]}")
 while (( ${#left[@]} )); do
@@ -48,7 +64,8 @@ while (( ${#left[@]} )); do
       DONE*) ended "$name" 1 "FAILED: exit ${state#DONE }" ;;
       DIED*) ended "$name" 1 "FAILED: died without a status (pid ${state#DIED } is gone: killed, or the machine restarted)" ;;
       NONE) if (( SECONDS >= appear )); then ended "$name" 4 "NO RECORD in $dir after $appear s (not started? tools/job.sh list)"; else still+=("$name"); fi ;;
-      *) still+=("$name") ;;
+      *) still+=("$name")
+         [[ "$name" == package-* && "$state" == RUNNING* ]] && (( wake > 0 )) && wake_on_waits "$name" ;;
     esac
   done
   left=("${still[@]+"${still[@]}"}")

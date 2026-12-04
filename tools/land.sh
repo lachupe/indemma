@@ -172,7 +172,7 @@ if [[ -n "$land_sha$land_name" ]]; then
   [[ -n "$land_sha" && "$land_name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "land.sh: --sha=SHA goes with --name=NAME (letters, digits, . _ -)" >&2; exit 5; }
   exec 9>>"$common/landing-queue.lock"
   if ! flock -n 9; then
-    echo "land.sh: waiting in the landing queue (no worktree made yet) behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown)"
+    echo "land.sh: waiting in the landing queue (no worktree made yet) behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
     flock -w $(( queue_wait_min * 60 )) 9 || { echo "land.sh: the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
   fi
   keep_out_beside_a_package held
@@ -410,7 +410,8 @@ trap 'cleanup_exit; exit 130' INT TERM
 if [[ "${LAND_QUEUE_HELD:-}" != 1 ]]; then
   exec 9>>"$common/landing-queue.lock"
   if ! flock -n 9; then
-    note "waiting in the landing queue behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown)"
+    # R7: tools/package_status.py reads this line (and "first in the landing queue") from a package's land.log: keep its form.
+    note "waiting in the landing queue behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
     flock -w $(( queue_wait_min * 60 )) 9 || { note "the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
   fi
   keep_out_beside_a_package held

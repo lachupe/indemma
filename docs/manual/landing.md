@@ -125,7 +125,9 @@ A release that verified but whose store push failed (a GitHub timeout; FIX.671) 
 
 `tools/package_status.py NAME [--json]` (FEAT.391, read-only) shows a package's attempts in order, where each failed, the evidence files (`land.attempt-N.log` keeps an earlier attempt's land log) and the next command; a run that is not landed is never shown as landed.
 
-Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep.
+Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep. A running package says what it
+waits for (R7): `package_status.py` prints `NOW waiting in the landing queue behind X for N min` and `NOW waiting for slots N min`,
+and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package still runs) once either passes `--wake=S` (300 s).
 
 **Exit**: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict (resolve in the worktree and run again), 4 push
 refused or main kept moving, 5 usage, state, a refused gate record or CHANGELOG.md edited by the branch, 75 worktree not
