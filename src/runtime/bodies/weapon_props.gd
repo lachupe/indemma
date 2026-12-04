@@ -492,7 +492,7 @@ static func add_model(prop: Node3D, name: String, kind: String, side: String = "
 		return false
 	var scene: PackedScene = _scenes.get(path)
 	if scene == null:
-		scene = ModelTextures.load_scene(path)
+		scene = KitLoad.scene(path)
 		if scene == null:
 			_broken[path] = true
 			return false
@@ -513,7 +513,7 @@ static func warm(kinds: Array) -> void:
 		var kind: String = str(value)
 		var path: String = model_path("", kind)
 		if not path.is_empty() and not _scenes.has(path):
-			var scene: PackedScene = ModelTextures.load_scene(path)
+			var scene: PackedScene = KitLoad.scene(path)
 			if scene != null:
 				_scenes[path] = scene
 			else:

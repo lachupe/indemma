@@ -2,7 +2,11 @@ class_name KitLoad
 extends RefCounted
 
 # The one reader of the kits' model files (FEAT.154, 2026-10-29): NatureKit's pieces, CaveKit's (and through it the wall
-# kits', the low walls', the doors' models), TownKit's, and the files BarrierPreload makes the barriers' meshes of.
+# kits', the low walls', the doors' models), TownKit's, and the files BarrierPreload makes the barriers' meshes of; since
+# PERF.11 (2026-12-04) every model file the world reads besides (wall pieces, roofs' and smials' models, ships, portal
+# icons, containers, props on bodies: ModelTextures.load_scene() is gone), so that each read is counted, a slow one
+# named (slow()), and a cold one learned by area and read ahead the next time (KitMisses). tests/architecture_smoke.gd's
+# model_read kind forbids a model read past it in src/ (the bodies' own files are what is left, PERF.12).
 #
 # Before, each kit called load() itself on the main thread, and KitWarmer and BarrierPreload each asked the loader's
 # threads on their own (load_threaded_request()), held what came back so that the resource cache kept it, and let it go
@@ -20,7 +24,9 @@ extends RefCounted
 #   - release(): a file held let go (KitWarmer's sweep; take() for BarrierPreload, which hands its scenes to a worker).
 #
 # Looks are unchanged: every kit makes its meshes as before, from the same resource; only when the file is read moves.
-# Main thread only. Paths are as the kits name them; ModelTextures.resolve() picks the copy read (its Low tier).
+# The state is the main thread's: scene() called on another thread (a room's plan, a mesh made in MaterialLibrary's
+# shapes on a worker) reads the file there and touches nothing here. Paths are as the kits name them;
+# ModelTextures.resolve() picks the copy read (its Low tier).
 
 ## INDEMMA_KIT_WARM: "0" off, "1" on; unset, on but under the headless display, where the dummy renderer's storage is not
 ## safe for a resource made on a loading thread beside the main thread ("Attempting to initialize the wrong RID" and
@@ -58,7 +64,11 @@ static func request(path: String) -> bool:
 		return false
 	var resolved: String = ModelTextures.resolve(path)
 	if _held.has(resolved) or _flight.has(resolved) or _failed.has(resolved) or _used.has(resolved) \
-			or ResourceLoader.has_cached(resolved) or not ResourceLoader.exists(resolved):
+			or ResourceLoader.has_cached(resolved):
+		return false
+	# A file not there is never read: ready() at once, so that KitWarmer holds no room for it (scene() gives null).
+	if not ResourceLoader.exists(resolved):
+		_failed[resolved] = true
 		return false
 	if ResourceLoader.load_threaded_request(resolved) != OK:
 		_failed[resolved] = true
@@ -95,6 +105,8 @@ static func scene(path: String, label: StringName = &"kit.load") -> PackedScene:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	var resolved: String = ModelTextures.resolve(path)
+	if not Threads.main():
+		return load(resolved) as PackedScene
 	FrameBudget.begin(label, path)
 	var bytes: int = GpuReadback.gpu_bytes()
 	var started: int = Time.get_ticks_usec()
