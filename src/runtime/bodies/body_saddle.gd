@@ -54,8 +54,8 @@ func set_mounted(ridden: EntityView) -> void:
 	if ridden != null:
 		ridden.saddle.riders = ridden.saddle.riders.filter(func(rider: Variant) -> bool: return is_instance_valid(rider))
 		ridden.saddle.riders.append(view)
-		if view.motion != null:
-			view.motion.kill()
+		# The rider's own walk ends here (its pose is shown below): from now on its mount walks for it.
+		view.stop_moving(false)
 		follow_mount()
 		hold_saddle(true)
 	elif was != null and is_instance_valid(was):

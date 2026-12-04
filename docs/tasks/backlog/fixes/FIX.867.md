@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/run-in-place"
 ---
 
 # FIX.867 — Moves spammed on a mount: the figure reaches the last room in ~300 ms, then the horse keeps running on the spot
@@ -36,6 +38,16 @@ A smoke (rooms/walker or bodies), then the user's look live.
   set_hurry() and set_water() replay _gait while moving(). Walker.size_at_door() runs a tween of its own per step.
   Which path leaves the clip looping is open: reproduce first (several move_path() calls on a mount within ~0.3 s,
   also with the hurry flag and a door-size tween in between).
+- Reproduced headless, 2026-12-04 (tests/spammed_moves_gait_smoke.gd; notes `<storage>/fix867/NOTES.md`): three
+  confirm_room() steps east on the player's own mount, the Room.Chars Set after each, before each, all three in one
+  frame, or unpairing and pairing again between. The mount ended standing in every case; the rider kept the gait of
+  its own cut walk (`_gait` run, pace 1.8) after every re-seat, BodySaddle.set_mounted() having killed the walk
+  without _stopped(). CombatStates' escape played the sprint clip with no walk to end it. The live picture (the
+  mount galloping on the spot) was not seen headless: the user's look decides.
+- Fix (one rule): EntityView.stop_moving() is the one end of a walk (the tween's finished, the next walk, a snap, a
+  zero-length move, a fall, seating, a figure taken away or dying on its way out): it kills the tween, clears the
+  gait and its pace and shows the pose again. facts.json figure.gait forbids `motion.kill()` outside entity_view.gd
+  and a gait clip played outside the walk (tests/test_fact_owners.py).
 
 ## Handoff / resume
 

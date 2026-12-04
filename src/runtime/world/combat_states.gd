@@ -51,8 +51,9 @@ static func on_flee(dir: CombatDirector, event: Dictionary) -> void:
 			if yours:
 				var direction: String = str(event.get("detail", ""))
 				if view != null and dir.occupants != null and dir.occupants.doors.has(direction):
+					# Turned to the door; the sprint itself is the step's walk (hurry() above), which ends it: a gait
+					# played here, with no walk to end it, ran on the spot (FIX.867).
 					view.face_towards(dir.occupants.way_point(direction) - view.global_position)
-					RoomOccupants.mover(view).actions.play("run")
 				CombatBlows.say(dir, view, "Fled %s" % direction if not direction.is_empty() else "Fled", CombatDirector.DEFENCE)
 			else:
 				CombatBlows.say(dir, view, "Escaped", CombatDirector.BYSTANDER)
