@@ -478,10 +478,15 @@ def _old_source(commit, rel, project=None):
     return shown.stdout if shown.returncode == 0 else None
 
 
+FINER = ("write", "planes")       # the stages a per-symbol answer may name (finer_stages()): after the story passes' fine_field
+
+
 def finer_stages(code, record, state, project=None):
     """{file: stage} for the changed Python files of the world and planes steps whose bake-time source is known (the commit the bake
     recorded, or its runs' run.json, and its sum the one the bake recorded): the first stage that runs a changed symbol
-    (code_stages.changed_stage()). A file not known stays at its whole-file stage (code_stage_map())."""
+    (code_stages.changed_stage()), kept only when it is one of FINER (write, planes). An earlier answer counts the whole file: a stage
+    1 from fit..fine_field would start on the snapshot's story shifts, made by the old code (inputs there count from read for that,
+    count_from(); code has no such rule yet). A file not known stays at its whole-file stage (code_stage_map())."""
     from bake import code_stages
     commits = [record.get("commit")]
     for run in ("stage2", "stage1"):
@@ -505,7 +510,7 @@ def finer_stages(code, record, state, project=None):
                     same = False
                 if same:
                     stage = code_stages.changed_stage(rel, text)
-                    if stage:
+                    if stage in FINER:
                         out[rel] = stage
                     break
     return out
@@ -532,7 +537,9 @@ def plan(world, keep, arguments, stage=1, environ=None, project=None, state_path
     names = found["changed"]
     if stage == 1:
         names = [n for n in names if n != "arg:ledges" and n != "code:ledges"]
-    stages = dict(code_stage_map(record, now), **finer_stages(found["code"], record, state, project))
+    stages = code_stage_map(record, now)
+    if attempt:     # per symbol only where a failed release is resumed (FIX.880); every other plan stages code by file
+        stages.update(finer_stages(found["code"], record, state, project))
     start = earliest(names, regenerated=("facts", "godot", "ledges"), code=found["code"], stages=stages)
     why = reason(found, start) if names else "fresh"
     run = "stage1" if stage == 1 else "stage2"

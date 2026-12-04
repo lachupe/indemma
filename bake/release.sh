@@ -228,10 +228,12 @@ settle="$work/settle_input.json" census="$work/census_storyoff.json" land="$work
 # the verify): the keep folder gets the failed attempt's state (bake/stale.py attempt: what it baked from, stage 1's run, stage 2's
 # run as far as it got), and the next release into the same world continues in this folder from where stale.py plan says the change
 # since starts (no later than the stage stage 2 stopped in). Failed before stage 1 ran: the state it continued from is put back.
-current=0
+# Decided by `finished` (set just before the last exit 0), never by $?: a release killed by SIGTERM or SIGHUP runs this trap with
+# $? 0. Nothing once `saved` (stale.py save wrote the verified release's state: a failed store push after it keeps that state).
+current=0 finished=0 saved=0
 attempt_kept() {
   local code=$? r1=- r2=-
-  (( code == 0 )) && return 0
+  (( finished || saved )) && return "$code"
   if (( current >= 6 )); then
     if [[ "${start1:-}" == skip ]]; then r1="${run1:-}"; else r1="$(run_of "$work/step5.log")"; fi
     if (( current >= 7 )); then
@@ -416,7 +418,7 @@ if (( run && keep )); then
     if [[ -n "$tkeep" ]]; then
       python3 bake/stale.py save "$work" "$world" "$landrun" "$worldrun" && python3 bake/stale.py prune-trials && echo "release: kept for the next trial into $world in $work"
     else
-      python3 bake/stale.py save "$work" "$world" "$landrun" "$worldrun" 2 && echo "release: kept for the next release in $work"
+      python3 bake/stale.py save "$work" "$world" "$landrun" "$worldrun" 2 && saved=1 && echo "release: kept for the next release in $work"
     fi
   else
     echo "release: not kept (a rerun --from=$from, or a stage's run is not known): the next release starts over"
@@ -431,4 +433,5 @@ if (( run )); then
   printf '  %s\n' "${times[@]}"
   (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/manifest.py commits)"
 fi
+finished=1
 exit 0

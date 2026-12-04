@@ -393,10 +393,83 @@ class FailedRelease(PlanFixture):
         self.fail_at(7, commit="gone")
         self.assertEqual(self.plan(1), ("full", None))
 
+    def test_a_constant_change_counts_the_whole_file(self):
+        self.old_side = self.old_side.replace("PLAN_SHIFT = CELL / 2.0", "PLAN_SHIFT = CELL / 3.0", 1)
+        self.assertIn("PLAN_SHIFT = CELL / 3.0", self.old_side)
+        self.fail_at(7)
+        self.assertEqual(self.plan(1), ("full", None))
+
+    def test_only_a_resumed_attempt_stages_by_symbol(self):
+        def refused(*_a, **_k):
+            raise AssertionError("a plan that resumes no failed release stages code by file")
+        real, stale.finer_stages = stale.finer_stages, refused
+        try:
+            stale.plan(self.world, self.keep, {"settle": self.settle}, 1, project=self.project)
+            stale.plan(self.world, self.keep, {"settle": self.settle, "ledges": self.ledges}, 2, project=self.project)
+        finally:
+            stale.finer_stages = real
+
     def test_without_the_failed_state_it_starts_over(self):
         os.remove(os.path.join(self.attempt, "state.json"))
         self.assertEqual(stale.resume_keep(self.world, self.project), self.keep)
         self.assertEqual(self.plan(1), ("full", None))
+
+
+class ChangedStage(unittest.TestCase):
+    """FIX.880: code_stages.changed_stage(), the per-symbol stage of a module edit, on the bake's real modules and made-up older
+    sources; finer_stages() keeps only write and planes (stale.FINER)."""
+
+    @staticmethod
+    def edited(path, name):
+        """The source of `path` with one statement added at the head of function `name`'s body."""
+        import ast
+        with open(path) as handle:
+            text = handle.read()
+        node = next(n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == name)
+        lines = text.splitlines(True)
+        at = node.body[0].lineno - 1
+        return "".join(lines[:at] + [" " * node.body[0].col_offset + "_ = 0\n"] + lines[at:])
+
+    def functions(self, wanted):
+        """[(rel, name, stage)] of the bake's top-level functions whose first stage satisfies `wanted` (None: reached by none)."""
+        import ast
+        from bake import code_stages
+        found = []
+        for path, reached in sorted(code_stages._walked()[1].items()):
+            if not path.endswith(".py") or not path.startswith(ROOT + os.sep):
+                continue
+            with open(path) as handle:
+                names = [n.name for n in ast.parse(handle.read()).body if isinstance(n, ast.FunctionDef)]
+            found += [(os.path.relpath(path, ROOT), n, reached.get(n)) for n in names if wanted(reached.get(n))]
+        return found
+
+    def test_a_function_first_run_in_planes_is_planes(self):
+        from bake import code_stages
+        rel, name, _stage = self.functions(lambda s: s == "planes")[0]
+        self.assertEqual(code_stages.changed_stage(rel, self.edited(os.path.join(ROOT, rel), name)), "planes")
+
+    def test_a_symbol_run_by_fine_field_or_earlier_counts_the_whole_file(self):
+        from bake import code_stages
+        early = stale.WORLD[:stale.WORLD.index("fine_field") + 1]
+        rel, name, stage = self.functions(lambda s: s in early)[0]
+        self.assertEqual(code_stages.changed_stage(rel, self.edited(os.path.join(ROOT, rel), name)), stage)
+        self.assertNotIn(stage, stale.FINER)
+
+    def test_a_constant_is_its_import_stage(self):
+        from bake import code_stages
+        with open(os.path.join(ROOT, "bake/side_pieces.py")) as handle:
+            text = handle.read()
+        self.assertEqual(code_stages.changed_stage("bake/side_pieces.py", text.replace("PLAN_SHIFT = CELL / 2.0", "PLAN_SHIFT = CELL / 3.0", 1)), "read")
+
+    def test_a_top_level_change_or_a_removed_or_unreached_name_is_unknown(self):
+        from bake import code_stages
+        with open(os.path.join(ROOT, "bake/side_pieces.py")) as handle:
+            text = handle.read()
+        self.assertIsNone(code_stages.changed_stage("bake/side_pieces.py", "import os.path\n" + text))
+        self.assertIsNone(code_stages.changed_stage("bake/side_pieces.py", text + "\n\ndef removed_since():\n    return 1\n"))
+        rel, name, _stage = self.functions(lambda s: s is None)[0]
+        self.assertIsNone(code_stages.changed_stage(rel, self.edited(os.path.join(ROOT, rel), name)))
+        self.assertIsNone(code_stages.changed_stage("bake/side_pieces.py", text))       # nothing named changed
 
 
 class Probe(PlanFixture):

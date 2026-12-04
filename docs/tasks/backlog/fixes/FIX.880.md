@@ -25,8 +25,9 @@ bake/stale.py plan(), its one owner.
   folder a state (stale.py attempt) naming what it baked from, stage 1's run and stage 2's run as far as it got.
 - The next release into the same world continues in that folder (stale.py keep = resume_keep()), stage 2 never later than the stage
   the failed run stopped in.
-- A change of one function of a module is staged by the first stage that runs a changed symbol (code_stages.changed_stage()), when
-  the bake-time source is known by its recorded sum; else the whole file's stage as before.
+- When a failed release is resumed, a change of one function of a module is staged by the first stage that runs a changed symbol
+  (code_stages.changed_stage()) if that is write or planes and the bake-time source is known by its recorded sum; else the whole
+  file's stage, as every other plan.
 - tests/test_bake_stale.py FailedRelease: a side-rule failure in planes followed by a fix of side_pieces.verify() plans both stages
   from planes on the failed attempt's runs (not full, not from read).
 
@@ -62,6 +63,14 @@ back). A failure before stage 1 puts the continued state back. heights_only and 
 tiles may be partial). finer_stages(): per-symbol staging where the bake-time source (record commit or the runs' commit) matches the
 recorded sum; a changed module top level, an unreached or removed symbol counts the whole file (over-reaching stays the safe error).
 Trials (--out) are not covered: they keep by key as before.
+
+Fable review (2026-12-04, <storage>/coordinator/FABLE-resume-fix.md, LAND AFTER CHANGES), applied in the branch: the trap decides by
+flags (`finished` just before the last exit 0, `saved` after stale.py save), never by $? (0 under SIGTERM/SIGHUP), so a killed release
+keeps its stages and a failed store push keeps the saved state; per-symbol staging is used only when a failed release is resumed, and
+keeps only write or planes (stale.FINER; an earlier answer counts the whole file: story shifts from old code); ChangedStage tests.
+Follow-ups: FIX.881 (stage-1 failure), FIX.882 (run folder logged at creation), FIX.883 (verify-failed world as a normal keep),
+FIX.884 (per-step marker for SIGKILL/reboot), FIX.885 (count_from for code), FEAT.502 (nightly setprofile audit of code stages),
+FIX.886 (non-None key marker).
 
 ## Handoff / resume
 
