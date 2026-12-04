@@ -392,7 +392,7 @@ def doorless(e, family):
         return way
     if e.get("kind") == "open" and not e.get("door") and not way.get("piece") \
             and any((e.get(c) or {}).get("kind") == "stone" for c in ("closure_a", "closure_b")):
-        way.update(piece="gate", file="%s/gate" % PACKS[family])
+        way.update(piece="gate", file=WALLKITS + own if own else "%s/gate" % PACKS[family])      # FIX.793 T2: the kit's own arch where it has one (1020|1021's dwarven_ruined stood the dungeon gate)
     return way
 
 
@@ -674,10 +674,10 @@ class NoKit(ValueError):
 def own_module(family, module, face, key, side):
     """FIX.793 S2b: the family's own module, only where it is the face's answer: natural rock's (the cave kit, the face's own family too where the
     side is laid worked); a kit's slot it has no piece of
-    (the kit's own stand-in: WallKitRule.KITS, "every other slot falls back to the base piece"); or the dungeon kit where the face's place states
+    (the kit's own stand-in: WallKitRule.KITS, "every other slot falls back to the base piece": the KIT's base, a rock kit's the cave kit's); or the dungeon kit where the face's place states
     `walls` "dungeon" (OverlaySchema.SPACE_WALLS). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]`
     default for it is gone."""
-    if family == "natural" or face.get("family") == "natural":      # a rock face of a side the edge lays worked (a house cut into a cave: 15000|15001)
+    if family == "natural" or face.get("family") == "natural" or (TABLE.get(face.get("kit") or "") or {}).get("base") == "natural":      # a rock face of a side the edge lays worked (a house cut into a cave: 15000|15001); a face whose kit is cut in the rock (cut_rock, dwarven_cut, orcish: base natural) on a side laid worked: its kit's base piece, the cave kit's, never the dungeon kit (T2: Moria's 38085|42185)
         return "%s/%s" % (CAVE_PACK, module)
     if face.get("kit") or face.get("walls") == "dungeon":
         return "%s/%s" % (DUNGEON_PACK, module)

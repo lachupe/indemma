@@ -32,6 +32,8 @@ HELD = "stretch"           # the header's `held` reason of a key whose whole lin
 LEAST = 1.0 / cb.CELL      # the shortest stretch (lattice units: one world unit) two keys' courses can double on; shorter is two courses' end pieces meeting
 HOLE = 0.5                 # bare(): a hole between a key's stones shorter than this (lattice units, half a cell) is its own course's: T10 reads a key's
                            # stones by islands() too, so a key laid in such holes is no double there
+LINE_DIGITS = 2           # line_of(): a line's fixed coordinate to a hundredth of a cell (a frame row's third, 120171's -105.499 + 0.5, and its
+                          # neighbour's whole cell, 117700's -105, are one line: to the thousandth they were two, and both laid it, Bree)
 SHIFT = cb.CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT) / CELL
 
 
@@ -45,9 +47,9 @@ def line_of(rooms, e):
     room = rooms.get(e.get("a") or "") or rooms.get(e.get("b") or "") or {}
     storey = room.get("z", 0)
     if abs(y1 - y0) <= EPS and abs(x1 - x0) > EPS:
-        return ("x", round(y0, 3), storey), min(x0, x1), max(x0, x1)
+        return ("x", round(y0, LINE_DIGITS), storey), min(x0, x1), max(x0, x1)
     if abs(x1 - x0) <= EPS and abs(y1 - y0) > EPS:
-        return ("y", round(x0, 3), storey), min(y0, y1), max(y0, y1)
+        return ("y", round(x0, LINE_DIGITS), storey), min(y0, y1), max(y0, y1)
     return None
 
 
@@ -282,23 +284,40 @@ class _Pt:
 
 def drawn_together(world, inside=None):
     """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one's stand under the
-    other's on one rectangle (side_small.below(), for the same side of stacked rooms; two rooms back to back stand side by side, their courses
-    on one ground) or another storey of one miniature holds them (side_small.twin_unseen()), the rule side_small.untwinned()
+    other's on one rectangle (side_small.below(), for the same side of stacked rooms, two of whose drawn rectangles overlap, FIX.793 S3:
+    107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in one cell, stand on one ground and their courses are one line's) or another storey of one miniature holds them (side_small.twin_unseen()), the rule side_small.untwinned()
     lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`: side_pieces.run()'s `inside`, {key: the
     rooms it is shown to})."""
     from bake import side_small as sm
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
+    every = dict(world.get("plates") or {}, **rooms)       # the rooms with a drawn rectangle (side_small.storey_apart()'s)
 
     def shown(a, b):        # b's pieces are shown to every room of a: b is no building's inside, or a's rooms are among those it is shown to
         return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
 
-    def stacked(a, b):      # one room over the other (the same side of rooms on one rectangle), not two rooms side by side on one ground
-        return bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
+    def stacked(a, b):      # one room over the other (the same side of rooms whose drawn rectangles overlap), not two rooms side by side on one ground
+        same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
+        return same and any(r != q and over(r, q) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
+
+    def over(r, q):         # the two rooms' drawn rectangles share an area (a room drawn on another's rectangle: a storey, a deck, a twin)
+        p, s = rect(every.get(r)), rect(every.get(q))
+        return p is not None and s is not None and min(p[2], s[2]) - max(p[0], s[0]) > EPS and min(p[3], s[3]) - max(p[1], s[1]) > EPS
 
     def together(a, b):
         return not (stacked(a, b) and (sm.below(rooms, a, b) or sm.below(rooms, b, a) or sm.storey_apart(world, a, b))) \
             and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
     return together
+
+
+def rect(room):
+    """A room's drawn rectangle (west, south, east, north) on the lattice: its frame row's `rect`, else its cell; None for no room."""
+    if not room:
+        return None
+    if "rect" in room:
+        return tuple(room["rect"])
+    if "x" not in room or "y" not in room:
+        return None
+    return (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
 
 
 def share_of(ln, ps):
@@ -351,12 +370,37 @@ def faces_of(key):
     return faces
 
 
+TWIN = "twin"      # the header's `held` reason of a twin (side_compose's `same_as`) whose twin's course stands on their line
+
+
+def twin_holds(world, sides, by_key, city, pieces, lone=None, held=None, ceded=()):
+    """{key: reason}: the one rule of a twin's hold (side_compose's `same_as`: a side on a line its twin's key lays), a view of the stretch
+    table (FIX.793 S3: the header's `held` written from who lays the line, not decided again by a layer):
+    - HELD ("stretch") where it lays nothing and its twin left its line, or part of it, to another key's course (`held` HELD, or in `ceded`),
+      or it left its own line to one (laid as its own, side_small.untwinned(), then ceded): it shows the courses on its line (proven by
+      covered()), never "twin" of a twin that does not stand there;
+    - TWIN where its twin laid (`pieces`) or its twin's faced wall was laid alone (`lone`: {key laid: its edge}, S4 B2), for an edge of
+      `by_key` not in `city` and not a tree room's (its own canopy keeps its side: the twin's pieces stand on the ground under it).
+    The former side_small.twins_held() and held_twins() are this rule's two halves."""
+    held, ceded = held or {}, ceded or ()
+    walls = {edge for key, edge in (lone or {}).items() if pieces.get(key)}
+    out = {}
+    for k, rec in sides.items():
+        twin = rec.get("same_as")
+        if not twin:
+            continue
+        if not pieces.get(k) and (held.get(twin) == HELD or twin in ceded or k in ceded):
+            out[k] = HELD
+        elif k in by_key and k not in city and (pieces.get(twin) or twin in walls):
+            from bake import side_small as sm
+            if not sm.up_tree(world, by_key[k]):
+                out[k] = TWIN
+    return out
+
+
 def held_twins(sides, held, pieces, ceded=()):
-    """{key: HELD} of the twins (side_compose's `same_as`: a side that shows its twin's pieces) whose twin left its line, or part of it, to
-    another key's course (held HELD, or in `ceded`), or that left their own line to one (laid as their own, side_small.untwinned(), then
-    ceded): they show the courses on their line (proven by covered()), never "twin" of a twin that does not stand there."""
-    return {k: HELD for k, rec in sides.items() if rec.get("same_as") and not pieces.get(k)
-            and (held.get(rec["same_as"]) == HELD or rec["same_as"] in (ceded or ()) or k in (ceded or ()))}
+    """twin_holds()'s HELD half (side_pieces.run(), side_frames call it beside side_small.twins_held(); one call of twin_holds() replaces both)."""
+    return twin_holds(None, sides, {}, (), pieces, None, held, ceded)
 
 
 def others(rooms, by_key, pieces, key):

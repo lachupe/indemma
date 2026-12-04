@@ -1027,12 +1027,10 @@ def settle(P, g, rec, laid, kind, ground, counts):
 
 
 def twins_held(world, sides, by_key, city, pieces, lone=None):
-    """K2: an edge on a side another edge already owns (side_compose's `same_as`: two rooms on one line) shows its twin's pieces: {key: "twin"}, or
-    the pieces of its twin's faced wall laid alone (`lone`: {key laid: its edge}, S4 B2). Not a tree room's: its own canopy keeps its side (the
-    twin's pieces stand on the ground under it)."""
-    walls = {edge for key, edge in (lone or {}).items() if pieces.get(key)}
-    return {k: "twin" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in city and (pieces.get(rec["same_as"]) or rec["same_as"] in walls)
-            and not up_tree(world, by_key[k])}
+    """side_stretches.twin_holds()'s TWIN half (the one rule of a twin's hold, FIX.793 S3): side_pieces.run() and side_frames still call it
+    beside side_stretches.held_twins(); one call of twin_holds() replaces both."""
+    from bake import side_stretches
+    return {k: v for k, v in side_stretches.twin_holds(world, sides, by_key, city, pieces, lone).items() if v == side_stretches.TWIN}
 
 
 def up_tree(world, e):
