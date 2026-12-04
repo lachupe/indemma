@@ -39,7 +39,7 @@ bake/fine.py fine_field() (no fact row yet; add one with the fix).
 ## Validation
 
 A synthetic test: two rects of a sixth of a cell side by side keep disjoint cores or unpeeled plates. Whole map: the round 4b
-peel replay over a bake's kept planes tiles (FIX.878's storage/tmp/fix878/peels_after.py) shows none of these left.
+peel replay over a bake's kept planes tiles (FIX.878's peels_after.py, in the storage scratch folder fix878) shows none of these left.
 
 ## Decisions and evidence
 
