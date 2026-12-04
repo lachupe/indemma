@@ -498,8 +498,8 @@ def exit_way(g, uc, width, e=None, scale=1.0):
     """The ONE window of a way through side `g` (FIX.833 hole 2): its corridor, a rectangle centred on the line at `uc`, along the side's normal
     (the way through), min(width, CLEAR_WAY) wide and WAY_HALF_LEN each way across the line; at a room's `scale` (FEAT.210: a room drawn smaller
     than its cell) as narrow, as short and as low. Every way's: a framed one (corridor_of()), every other side with a flagged exit
-    (flagged_ways()), a town ring's way laid apart (city_ring.way_apart()) and the census of the drawn file (tools/place_walls_census.py
-    way_of()); the pass clears its pieces out of it (clear_ways()) and verify()'s T3 holds it (side_checks.corridor_hits())."""
+    (flagged_ways()) and a town ring's way laid apart (city_ring.way_apart()); the pass clears its pieces out of it (clear_ways()), verify()'s T3
+    holds it (side_checks.corridor_hits()) and writes it in the file's header (way_row()), where the census of the drawn file reads it."""
     cx, cy = g.xy(uc, 0.0)
     w = {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, chk.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": width,
          "to": str((e or {}).get("across") or (e or {}).get("b") or "")}
@@ -916,8 +916,6 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     over_wall = {k: k for k, rec in sides.items() if rec.get("over_wall")}      # FIX.833 call D: a hand-closed face a one-way crosses: the way is the wall's marker        # a room beside it, whose twin side that was, lays its own (3857's wall by 116181 under its cottage)
     for key, rec in list(sides.items()):
         e = by_key.get(key)
-        if e and e.get("unmapped") and (e.get("exit_a") or e.get("exit_b")) and not rec.get("over_wall"):
-            held[key] = chk.OPEN_HELD; counts["unmapped_ways_open"] += 1; continue      # FIX.833: a way to no room of the map is still a way: nothing closes its face
         if key in city and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
             counts["city_sides_without_pieces"] += 1; continue
         if key in deck and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
@@ -1004,6 +1002,11 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
         geos[key] = g
         if "entrance" in rec:
             ways[key] = corridor_of(g, rec, e, sm.scale_of(world, e))          # FEAT.210: a room drawn smaller than its cell has its ways at its scale
+    framed_lines = stretches.closed_lines(world["rooms"], [by_key[k] for k in ways if k in by_key])
+    for e in world.get("storey_edges") or edges:        # FIX.833 call A widened (hole 2c): a bent way that lays nothing yields to another room's drawn face
+        k = e["key"]
+        if e.get("bent") and (e.get("exit_a") or e.get("exit_b")) and k not in ways and k not in over_wall and (wall := stretches.wall_over(world, closed_lines, e) or stretches.wall_over(world, framed_lines, e)):
+            over_wall[k] = wall; held.setdefault(k, OVER_WALL); counts["bent_ways_over_walls"] += 1
     ways.update(flagged_ways(world, world.get("storey_edges") or edges, ways, set(over_wall)))      # FIX.833 hole 2: every other flagged exit's window
     for w in ways.values():
         index.setdefault((int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))), []).append(w)
@@ -1335,6 +1338,14 @@ def flat(result):
     return keys, ps, cols
 
 
+def way_row(w, lets):
+    """The header's row of a way T3 held (side_frames.encode()'s `ways`, FIX.833 hole 2c): [cx, cy, ax, ay, hw, hl, h, [the keys T3 lets stand in it]],
+    exactly the corridor exit_way() gave and the pass cleared; the census of the drawn file (tools/place_walls_census.py across_ways()) runs
+    side_checks.corridor_hits() on these and nothing else, so the census and T3 give one answer on one file."""
+    return [round(float(w["cx"]), 4), round(float(w["cy"]), 4), round(float(w["ax"]), 6), round(float(w["ay"]), 6), round(float(w["hw"]), 4),
+            round(float(w["hl"]), 4), round(float(w.get("h", chk.CLEAR_H)), 4), sorted(lets)]
+
+
 def verify(result, world, edges, doc, ground):
     """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
@@ -1350,6 +1361,7 @@ def verify(result, world, edges, doc, ground):
     cell = np.floor(c["x"] / CELL).astype(np.int64) * 100003 + np.floor(c["y"] / CELL).astype(np.int64)
     order = np.argsort(cell, kind="stable")
     sc_ = cell[order]
+    checked = result["way_checks"] = {}
     for key, w in result["ways"].items():
         idx = []
         for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2):
@@ -1357,13 +1369,27 @@ def verify(result, world, edges, doc, ground):
                 k = i * 100003 + j
                 lo, hi = np.searchsorted(sc_, k, "left"), np.searchsorted(sc_, k, "right")
                 idx.extend(order[lo:hi])
+        lets = set()
         if idx:
             idx = np.array(idx)
-            hits = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
-                                     w["hl"], w.get("h", chk.CLEAR_H))      # FEAT.210: a small room's way as low as its scale (exit_way())
-            hits = [i for i in idx[hits] if ps[i].role not in NONBLOCK_ROLES and ps[i].lift <= 0 and key not in (result.get("over_ways") or {}).get(keys[c["edge"][i]], ()) and not sm.storey_apart(world, edge_of.get(keys[c["edge"][i]]) or {"key": keys[c["edge"][i]]}, w) and sm.in_way(world, edge_of.get(keys[c["edge"][i]]) or {"key": keys[c["edge"][i]]}, w, result["geos"].get(keys[c["edge"][i]]))]
+            seen = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], chk.ANY_GROUND, w["cx"], w["cy"], w["ax"], w["ay"],
+                                     w["hw"], w["hl"], w.get("h", chk.CLEAR_H))      # every piece in the corridor over its clear height, at any base (the file's view)
+            low = set(idx[chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
+                                            w["hl"], w.get("h", chk.CLEAR_H))].tolist())      # FEAT.210: a small room's way as low as its scale (exit_way())
+            hits = []
+            for i in idx[seen].tolist():
+                if ps[i].role in NONBLOCK_ROLES:
+                    continue
+                pk = keys[c["edge"][i]]
+                pe = edge_of.get(pk) or {"key": pk}
+                if i in low and ps[i].lift <= 0 and key not in (result.get("over_ways") or {}).get(pk, ()) and not sm.storey_apart(world, pe, w) and sm.in_way(world, pe, w, result["geos"].get(pk)):
+                    hits.append(i)
+                else:
+                    lets.add(pk)        # T3 lets it stand: a lintel's or a raised floor's (over the ground), another storey's, a way the layout draws over a wall, a small room's beside the way
+            lets -= {keys[c["edge"][i]] for i in hits}
             if hits:
                 fails["T3"].append((key, "piece:" + ps[hits[0]].mesh))
+        checked[key] = way_row(w, lets)
         if chk.way_land_bad(ground, w["cx"], w["cy"], w["ax"], w["ay"], w["hl"]):
             why = side_land.class_reason(edge_of.get(key) or {})          # P1.8: a swum join or a way into a plate is not the land's to walk
             warn["T3_land_steep" + ("_exempt_" + why if why else "")] += 1
@@ -1551,6 +1577,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None):
     world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)      # the town miniatures' cells, the gems that draw their own sides (FEAT.287)
     edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
+    edges = [sc.void_way(e) for e in edges]      # FIX.833 hole 2c: a void face with an exit is a way of its face, as compose() composed it
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
         doc = json.load(handle)
     ground = support.of_folder(out_dir)      # FIX.792: what every piece stands on, the drawn land or a drawn floor inside its rectangle

@@ -1,7 +1,8 @@
-"""FIX.833 hole 2, the drawn check of exit.record (docs/contracts/facts.json): no piece that closes its side stands across the window of a face
-with a flagged exit (tools/place_walls_census.py exit_windows(), across_ways()), on made rooms and made pieces, then on the shipped bake
-(data/world/side_pieces.bin and edges.json.gz). A bent way whose line another room's closed face holds (the header's `over_wall`, Fable's
-call A) is reported, never a failure.
+"""FIX.833 hole 2c, the drawn check of exit.record (docs/contracts/facts.json): no piece stands in a corridor the side stage wrote in
+side_pieces.bin's header (`ways`: side_pieces.exit_way()'s rectangle and the keys T3 lets stand in it), asked with T3's own test
+(tools/place_walls_census.py exit_windows(), across_ways(), way_hits()), on made pieces, then on the shipped bake (data/world/side_pieces.bin
+and edges.json.gz). Every side with a flagged exit is counted by what the file holds for it: a corridor, a way drawn as another room's face's
+marker (`over_wall`, Fable's call A, reported) or none (reported).
 
     python3 -m unittest tests.test_exit_windows
 """
@@ -16,71 +17,80 @@ import place_walls_census as census  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
-ROLES = ["core", "hero", "cover", "small", "enclosure"]
+ROLES = ["core", "hero", "cover", "small", "enclosure", "kit_door"]
+WAY = ["h:north|n:south", 0, 0, 0, 8.0, 16.0, 0.0, 1.0, 1.3, 4.0, 0.4]       # the corridor of h's way north: across the line y = 16 at x = 8, 2.6 wide
 
 
-def head(pieces, over_wall=None):
-    """A side_pieces.bin header and records holding `pieces` [(x, y, d, h, closes, mesh, key)] in the world frame (one tile of 64 units)."""
+def head(pieces, ways=(), over_wall=None):
+    """A side_pieces.bin header and records holding `pieces` [(x, y, d, h, role, mesh, key)] in the world frame (one tile of 64 units), its
+    `ways` rows as the stage writes them ([key, frame, storey, deck] + side_pieces.way_row(): cx, cy, ax, ay, hw, hl, h, lets)."""
     import numpy as np
     meshes = sorted({p[5] for p in pieces}) or ["thicket"]
     keys = sorted({p[6] for p in pieces})
     from bake.side_pieces_file import RECORD
     rec = np.zeros(len(pieces), RECORD)
-    for i, (x, y, d, h, closes, mesh, key) in enumerate(pieces):
+    for i, (x, y, d, h, role, mesh, key) in enumerate(pieces):
         rec[i]["x"], rec[i]["y"] = round(x / 64.0 * 65535), round(y / 64.0 * 65535)
         rec[i]["w"], rec[i]["h"] = round(d * 100), round(h * 100)
         rec[i]["mesh"], rec[i]["edge"] = meshes.index(mesh), keys.index(key)
-        rec[i]["role"] = ROLES.index("enclosure") | (0x80 if closes else 0)
-    return ({"tile": 64.0, "tiles": [[0, 0, 0, len(pieces), 0, 0]], "meshes": meshes, "edges": keys, "frames": [""],
-             "roles": ROLES, "entrances": {}, "held": {}, "over_wall": over_wall or {}}, rec)
+        rec[i]["role"] = ROLES.index(role) | 0x80
+    return ({"tile": 64.0, "tiles": [[0, 0, 0, len(pieces), 0, 0]], "meshes": meshes, "edges": keys, "frames": [""], "roles": ROLES,
+             "entrances": {}, "held": {}, "over_wall": over_wall or {}, "ways": [list(w) for w in ways]}, rec)
 
 
 class Rule(unittest.TestCase):
-    """Room h (cell 0.5, 0.5: units 0..16) with a way north to room n (cell 0.5, 1.5); the window is the middle two units (7..9)."""
+    """Room h (cell 0.5, 0.5: units 0..16) with a way north to room n (cell 0.5, 1.5)."""
     CELLS = {"h": (0.5, 0.5), "n": (0.5, 1.5)}
 
     def table(self, exit_a=True, kind="open"):
         return {"edges": [{"a": "h", "b": "n", "dir_a": "north", "dir_b": "south", "kind": kind, "key": "h:north|n:south", "exit_a": exit_a,
                            "exit_b": exit_a}], "frames": {}, "world": {}}
 
-    def run_on(self, pieces, over_wall=None, **table):
-        h, rec = head(pieces, over_wall)
-        rows, count = census.exit_windows(self.table(**table), {}, h, rec, {k: (v[0], v[1]) for k, v in self.CELLS.items()})
+    def run_on(self, pieces, ways=(WAY + [[]],), over_wall=None, **table):
+        h, rec = head(pieces, ways, over_wall)
+        rows, count = census.exit_windows(self.table(**table), {}, h, rec, self.CELLS)
         return rows, census.exit_window_failures(rows), count
 
-    def test_a_closing_piece_across_an_exits_window_fails(self):
-        rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, True, "rock", "x:east|")])
-        self.assertEqual(count["faces"], 2)                         # h's north and n's south
-        self.assertEqual({(r["room"], r["dir"]) for r in fails}, {("h", "north"), ("n", "south")})
-        self.assertEqual(fails[0]["across"], ["x:east|"])
+    def test_a_piece_in_a_corridor_the_stage_wrote_fails(self):
+        rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, "enclosure", "rock", "x:east|")])
+        self.assertEqual((count["faces"], count["windowed"]), (2, 2))         # h's north and n's south, one corridor
+        self.assertEqual([(r["room"], r["dir"], r["across"]) for r in fails], [("h", "north", ["x:east|"])])
 
-    def test_pieces_beside_the_window_or_under_its_clear_height_pass(self):
-        beside = [(x, 16.0, 3.0, 2.0, True, "rock", "h:north|n:south") for x in (1.5, 4.5, 11.5, 14.5)]
+    def test_pieces_beside_it_under_its_clear_height_or_the_ways_own_pass(self):
+        beside = [(x, 16.0, 3.0, 2.0, "enclosure", "rock", "h:north|n:south") for x in (1.5, 4.5, 11.5, 14.5)]
         self.assertEqual(self.run_on(beside)[1], [])
-        self.assertEqual(self.run_on([(8.0, 16.0, 1.0, 0.3, False, "tuft", "h:north|n:south")])[1], [])        # under CLEAR_H: walked over
+        self.assertEqual(self.run_on([(8.0, 16.0, 1.0, 0.3, "small", "tuft", "x:east|")])[1], [])          # under the clear height: walked over
+        self.assertEqual(self.run_on([(8.0, 16.0, 2.0, 2.5, "kit_door", "kit:x/door", "h:north|n:south")])[1], [])      # its own doorway
 
-    def test_a_side_with_no_flagged_exit_is_not_asked(self):
-        rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, True, "rock", "h:north|n:south")], exit_a=False, kind="closed")
+    def test_a_key_the_stage_lets_stand_passes_and_only_in_its_way(self):
+        lintel = [(8.0, 16.0, 4.0, 2.0, "enclosure", "rock", "x:east|")]
+        self.assertEqual(self.run_on(lintel, ways=(WAY + [["x:east|"]],))[1], [])
+        other = ["o:north|", 0, 0, 0, 8.0, 16.5, 0.0, 1.0, 1.3, 4.0, 0.4, []]       # another way over the same spot lets nothing stand
+        self.assertEqual(len(self.run_on(lintel, ways=(WAY + [["x:east|"]], other))[1]), 1)
+
+    def test_a_flagged_side_with_no_corridor_or_under_a_wall_is_reported_not_failed(self):
+        rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, "enclosure", "rock", "w:south|")], ways=())
+        self.assertEqual((fails, count["no_window"]), ([], 2))
+        rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, "enclosure", "rock", "w:south|")], ways=(), over_wall={"h:north|n:south": "w:south|"})
+        self.assertEqual(({r["class"] for r in rows}, fails, count["over_wall"]), ({"over_wall"}, [], 2))
+
+    def test_a_side_with_no_flagged_exit_is_not_counted(self):
+        rows, fails, count = self.run_on([], ways=(), exit_a=False, kind="closed")
         self.assertEqual((rows, count.get("faces", 0)), ([], 0))
-
-    def test_a_way_under_another_rooms_wall_is_reported_not_failed(self):
-        # Fable's call A: the bent way's side lies under another room's closed face; the wall stands whole, the way is its marker
-        wall = [(8.0, 16.0, 4.0, 2.0, True, "rock", "w:south|")]
-        rows, fails, _ = self.run_on(wall, over_wall={"h:north|n:south": "w:south|"})
-        self.assertEqual([r["held"] for r in rows], ["over_wall", "over_wall"])
-        self.assertEqual(fails, [])
 
 
 @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")) and os.path.exists(os.path.join(WORLD, "edges.json.gz")),
                      "no shipped side_pieces.bin / edges.json.gz")
 class Shipped(unittest.TestCase):
-    def test_no_closing_piece_across_a_flagged_exits_window(self):
+    def test_no_piece_in_a_corridor_the_stage_wrote(self):
+        head, _rec = census.read_pieces(os.path.join(WORLD, "side_pieces.bin"))
+        if "ways" not in head:
+            self.skipTest("the world was baked before the header's `ways` (FIX.833 hole 2c; NEEDS BAKE)")
         rows, count = census.run_exit_windows(WORLD, FOUND)
         fails = census.exit_window_failures(rows)
-        self.assertGreater(count.get("faces", 0), 0)
-        self.assertEqual(len(fails), 0, "%d of %d sides with a flagged exit carry a closing piece across the window (over_wall reported: %d); first: %s" % (
-            len(fails), count["faces"], len(rows) - len(fails), "; ".join("%s %s %s by %s [%s]" % (r["room"], r["dir"], r["key"], ",".join(r["across"]), r["held"] or "-")
-                                                                         for r in fails[:12])))
+        self.assertGreater(count.get("ways", 0), 0)
+        self.assertEqual(len(fails), 0, "%d of %d corridors carry a piece T3 does not let stand; first: %s" % (
+            len(fails), count["ways"], "; ".join("%s %s %s by %s [%s]" % (r["room"], r["dir"], r["key"], ",".join(r["across"]), r["held"] or "-") for r in fails[:12])))
 
 
 if __name__ == "__main__":

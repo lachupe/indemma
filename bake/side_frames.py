@@ -244,7 +244,7 @@ def plank_pieces(world, room, side, facts, key):
     out = []
     for lo, hi, foot, tall in ((0.0, mid - PLANK_GAP, 0.0, PLANK_WALL[1]), (mid + PLANK_GAP, g.L, 0.0, PLANK_WALL[1]),
                                (mid - PLANK_GAP, mid + PLANK_GAP, PLANK_OVER, PLANK_WALL[1] - PLANK_OVER)):
-        out.append(sk.piece(sp, g, mesh, sk.PLAIN, (lo + hi) / 2.0, 0.0, hi - lo, tall, yaw, look, 1, floor + foot, False))
+        out.append(sk.piece(sp, g, mesh, sk.PLAIN, (lo + hi) / 2.0, 0.0, hi - lo, tall, yaw, look, 1, floor + foot, foot > 0.0))      # the slab over the gap is lifted: T1 and T3 ask it as a lintel
     return out
 
 
@@ -395,26 +395,6 @@ def edge_deck(here, e):
     return max((here[r].get("deck", 0) for r, _ in faces(e) if r in here), default=0)
 
 
-def exit_void(e):
-    """Whether `e` is a void side whose room has an exit there to a room that is not across it (a long way in the same frame)."""
-    return e.get("kind") == "void" and not e.get("b") and bool(e.get("exit_a"))
-
-
-def one_way(e, ways_out=frozenset()):
-    """Edge `e` as the storey lays it: a void side of `ways_out` (exit_void(): the catacombs' 95233 north and 95287 east to 95211, the Last
-    Bridge fortress's 123186 north), whose kit wall would stand in the exit's own way, is a way of its one face, its doorway planned, never a
-    kit wall left to the room's builders (the study of 2026-11-11; lay_storey() lays the storey again with them). The edge bake gives a void no
-    `doorway` (KitFace.annotate(): a closed side's or a void's), and kit_edge() lays a way through a kit wall only with one, so the way gets the
-    doorway KitFace.doorway() gives a doorless way in that wall (its family's, no piece: side_kits.doorless() makes it the kit's arch where the
-    kit has one, else the gap with its half walls), as any kit way's."""
-    if e["key"] not in ways_out or not exit_void(e):
-        return e
-    way = dict(e, kind="opening")
-    if e.get("kit_a") and not e.get("doorway"):
-        way["doorway"] = {"piece": "", "file": "", "family": sk.family_of([e["kit_a"]]), "kit": str(e.get("side_kit") or "")}
-    return way
-
-
 def way_left(e, frame_rooms):
     """The held reason of a way the storey chose and frames nothing for (the file's header row, held_rows()): `ring` or `aloft` where a face's
     letter is the ring's or a tree room's (their own pieces stand there), else `open` (a through-way or a ford over open ground: open floor)."""
@@ -429,7 +409,7 @@ def way_left(e, frame_rooms):
     return OPEN_HELD
 
 
-def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), own=None, ways_out=frozenset(), land=None):
+def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), own=None, land=None):
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
     pieces only on those edges, with `course` (course keys, a stone side's field wall among them), `kit` (kit wall keys: closed sides and ways
@@ -437,7 +417,6 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     door's wall, plank_pieces()). `city`: keys the land's pass lists as a city's or its interface (no piece). `models`: the frame's way-in models.
     `own`: the keys the land's pass gives the city itself (side_city.own_keys(): its outer walls, gates and entrances, S4b B6), `city` when None."""
     from bake import side_pieces as sp
-    own_given = own
     world = storey_world(base, frame_rooms, rids, models)
     world["city_own"] = frozenset(city if own is None else own)     # the land's answer: the storey holds only its own rooms (S4b B6)
     world["town_edge"] = base.get("town_edge")                        # the towns' stated edges (side_city.town_edges())
@@ -447,7 +426,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     if not here:
         return None
     seen, chosen, course, kit, client, ways, planks = set(), [], set(), set(), set(), set(), {}
-    own = [one_way(e, ways_out) for rid in sorted(here) for e in edges_of.get(rid, ())]
+    own = [sc.void_way(e) for rid in sorted(here) for e in edges_of.get(rid, ())]      # a void face with an exit is a way of its face (FIX.833)
     world["ring_edges"] = [e for e in own if edge_deck(here, e) == deck]      # FIX.535: the ring reads every edge of the storey's rooms (a way out to the land is its gate)
     world["storey_edges"] = own                # decision 10: the ways of every deck of the storey (a cellar's door under the ring, city_ring.shared_ways())
     for e in own + rests(here, {rid: rect_of(frame_rooms[rid]) for rid in rids}, own, deck, city):
@@ -494,10 +473,11 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["pieces"] = {k: ps for k, ps in result["pieces"].items() if (k in kept or k.startswith("ring:")) and k not in drops | beside}       # a way out of a course's run is the room's: none laid, none checked
     result["failures"] = {t: [f for f in fs if f[0] in kept and f[0] not in drops] for t, fs in result["failures"].items()}
     # T7/T8 for the ways the frame lays (a kit wall's way with its pieces); one left to the room (in another way's line) is the room's
+    for key, (ps, _look) in planks.items():         # a plank door's wall: the gap at the side's middle, the room's leaf in it (a door, not a model's);
+        result["pieces"][key] = ps                  # laid before the checks, so T3 asks its way as every other (FIX.833 hole 2c: its head slab stood unasked)
     result = sp.verify(result, world, [e for e in chosen if result["pieces"].get(e["key"]) or e.get("kind") not in WAY_KINDS + ("open",)], doc, ground)
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
-    for key, (ps, look) in planks.items():          # a plank door's wall: the gap at the side's middle, the room's leaf in it (a door, not a model's)
-        result["pieces"][key] = ps
+    for key, (_ps, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
     result["land"] = []
     # S4 B4: a twin (two rooms on one cell line, side_compose's `same_as`) shows its twin's pieces laid here, as on the land (K2's `held`)
@@ -529,9 +509,6 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             result["held"][key] = sc.UNSTATED     # Fable E1: nothing states a closure here (side_compose.unstated()): nothing laid, its row says so
             continue
         empty.append(key)
-    again = {k for k in empty if k not in ways_out and exit_void(edge_of[k])}
-    if again:       # a kit wall left in its own exit's way: the exit's doorway instead (one_way())
-        return lay_storey(base, frame_rooms, rids, edges_of, city, deck, models, own_given, ways_out | again, land)
     # FIX.799 E4: no key is "kept by the room's builders" (the old `left`, held frame_left, which the client stood down for): each key that laid
     # nothing gets the reason that is true, or fails T0
     owned_by = sp.stretches.edges_of(edge_of, dict(result["pieces"], **{k: () for k in empty}))
@@ -916,6 +893,7 @@ def encode(result, framed=()):
     from bake import side_pieces as sp
     from bake import side_checks as chk
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
+    decks = [0] + [int(f.get("deck") or 0) for f in framed]      # FIX.833 hole 2c: each part's deck (storey_decks()): T3 asks a deck's corridors over its own pieces
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})      # "" the world, its storeys off 0 too (S4 B2)
     keys, ps, cols = [], [], defaultdict(list)
     for frame, storey, r in parts:
@@ -980,6 +958,8 @@ def encode(result, framed=()):
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),      # FIX.666: sides with pieces past their own stretch (none)
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),      # decision 9 (batch D4b): model rooms' sides the drawn model does not reach, laid from their words
                        "hand_lines": result.get("hand_lines") or {},
+                       "ways": sorted([k, names.index(frame), storey, deck] + row for (frame, storey, r), deck in zip(parts, decks) if frame in names for k, row in (r.get("way_checks") or {}).items()),      # FIX.833 hole 2c: every corridor T3 held, [key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h, lets] (side_pieces.way_row()): the census's only windows
+                       "decks": dict(sorted((k, deck) for (_, _, r), deck in zip(parts, decks) if deck for k, ps in r["pieces"].items() if ps)),      # ... and the deck of each key laid off deck 0 (its pieces are its deck's: T3 never asks another deck's)
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),      # FIX.833: {way key: the wall's key}: a way drawn as its marker, the wall whole      # every hand line's sides and what became of each (side_hand.fates(): laid, held, or why not; never dropped)
                        "open_world_kits": "model_inside",      # FEAT.271 step 5: the world's frame lays kit walls only as a building model's inside (side_kits.model_inside())
                        "count": n,
