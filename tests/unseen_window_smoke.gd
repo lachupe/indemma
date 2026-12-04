@@ -2,20 +2,23 @@
 extends "res://tests/test_support.gd"
 
 # UnseenWindow (src/runtime/render/unseen_window.gd, FIX.898): a window that is not seen does not block the game on
-# its presents.
+# its presents, and a window in sight never freezes on a few slow frames.
 #
 #   ./run.sh --headless --script tests/unseen_window_smoke.gd
 #
-# The rules, with the presents' times fed in (headless nothing is presented): a window with the keyboard is never
-# stopped however its presents wait; without it, held presents in a row (not two, a quick one between) stop the
-# drawing and put the loop in low-processor mode; while stopped the game's frames go on at the link's rate (counted
-# over two seconds, with the frame cap off and at 30: a timing, it warns); the keyboard coming back, a key or the
-# pointer, and a probe whose frames went through each draw again at once with what stopping set put back; a probe
-# whose frame waits stops again; leaving the tree draws again.
+# The rules, with the presents' times fed in. Headless nothing is presented: whether a workspace switch on Hyprland
+# takes the keyboard away and holds the presents is for tools/unseen_window_probe.gd on a real display. A window that
+# never had the keyboard, or has it, is never stopped however its presents wait; without it, held presents must come
+# in a row and last long enough together (longer with the pointer in the window) before the drawing stops and the
+# loop goes to low-processor mode; while stopped the game's frames go on at the link's rate (a timing, it warns); the
+# first probe comes about a second after stopping, also when the engine still draws a frame meanwhile, and each held
+# probe doubles the wait up to its ceiling; the keyboard coming back, the pointer, and a probe whose frames go through
+# each draw again at once with what stopping set put back; leaving the tree draws again.
 
 var failed: bool = false
 
 const HELD: int = 1_002_000
+const HITCH: int = 600_000
 const QUICK: int = 16_000
 
 func run() -> void:
@@ -25,65 +28,95 @@ func run() -> void:
 	var window := UnseenWindow.new()
 	root.add_child(window)
 	await process_frame
+	window.pointer_inside = false
+
+	# Never had the keyboard (a start-up before focus, an Xvfb job): never stopped.
+	if not window.ever_focused:
+		window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		feed(window, HELD, 20)
+		check(window.drawing() and RenderingServer.render_loop_enabled, "a window that never had the keyboard draws on")
 
 	# With the keyboard: never stopped.
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
-	for i: int in range(UnseenWindow.STALL_FRAMES * 4):
-		window.note_drawing(HELD)
-	check(window.state == UnseenWindow.State.DRAWING and RenderingServer.render_loop_enabled,
-		"a window with the keyboard draws on, however long its presents wait")
+	feed(window, HELD, 20)
+	check(window.drawing() and RenderingServer.render_loop_enabled, "a window with the keyboard draws on, however long its presents wait")
 
-	# Without it: held presents must come in a row.
+	# Without it: hitches short together, or held presents broken by a quick frame, do not stop it.
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	for i: int in range(UnseenWindow.STALL_FRAMES - 1):
-		window.note_drawing(HELD)
-	window.note_drawing(QUICK)
-	for i: int in range(UnseenWindow.STALL_FRAMES - 1):
-		window.note_drawing(HELD)
-	check(window.state == UnseenWindow.State.DRAWING, "held presents with a quick one between do not stop the drawing")
-	window.note_drawing(HELD)
-	check(window.state == UnseenWindow.State.STOPPED and not RenderingServer.render_loop_enabled
-		and OS.low_processor_usage_mode, "%d held presents in a row without the keyboard: nothing is drawn, low-processor mode"
-		% UnseenWindow.STALL_FRAMES)
+	feed(window, HITCH, UnseenWindow.HELD_FRAMES)
+	check(window.drawing(), "%d hitches of %d ms (under %.0f s together) do not stop a window in sight"
+		% [UnseenWindow.HELD_FRAMES, HITCH / 1000, UnseenWindow.HELD_SPAN_USEC / 1_000_000.0])
+	feed(window, QUICK, 1)
+	feed(window, HELD, 2)
+	feed(window, QUICK, 1)
+	feed(window, HELD, 2)
+	check(window.drawing(), "held presents with a quick one between do not stop the drawing")
+	feed(window, HELD, 1)
+	check(not window.drawing() and not RenderingServer.render_loop_enabled and OS.low_processor_usage_mode,
+		"%d held presents in a row over %.0f s without the keyboard: nothing drawn, low-processor mode"
+		% [UnseenWindow.HELD_FRAMES, UnseenWindow.HELD_SPAN_USEC / 1_000_000.0])
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+
+	# The pointer in the window asks for longer.
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	window.pointer_inside = true
+	feed(window, HELD, 6)
+	check(window.drawing(), "the pointer in the window: 6 s of held presents do not stop it")
+	feed(window, HELD, 5)
+	check(not window.drawing(), "the pointer in the window: over %.0f s of them do" % (UnseenWindow.POINTER_SPAN_USEC / 1_000_000.0))
+	window.pointer_inside = false
+
+	# The first probe about a second after stopping, a frame the engine drew meanwhile notwithstanding.
+	var started: int = Time.get_ticks_usec()
+	await process_frame
+	feed(window, QUICK, 1)
+	var probed: bool = await await_until(func() -> bool: return window.drawing(), 4.0, "a probe")
+	var after: float = (Time.get_ticks_usec() - started) / 1_000_000.0
+	check(probed and RenderingServer.render_loop_enabled and after >= UnseenWindow.PROBE_FIRST_USEC / 1_000_000.0 * 0.9,
+		"a probe draws %.1f s after stopping (first wait %.0f s)" % [after, UnseenWindow.PROBE_FIRST_USEC / 1_000_000.0])
+
+	# A held probe stops again and doubles the wait; the wait stops at its ceiling.
+	var wait_before: int = window.probe_wait_usec
+	feed(window, QUICK, 1)
+	feed(window, HELD, 1)
+	check(not window.drawing() and window.probe_wait_usec == mini(wait_before * 2, UnseenWindow.PROBE_MAX_USEC),
+		"a held probe: stopped again, the next wait twice as long (%d ms)" % (window.probe_wait_usec / 1000))
 
 	# Stopped, the game's frames (the link's) go on at their rate: with no cap, and at a cap of 30.
-	var rate: float = await frames_a_second(2.0)
+	window.probe_wait_usec = UnseenWindow.PROBE_MAX_USEC
+	var rate: float = await frames_a_second(1.5)
 	timing_check(rate >= 30.0, "stopped, no frame cap: %.0f frames a second (30 or more)" % rate)
 	Engine.max_fps = 30
-	rate = await frames_a_second(2.0)
+	rate = await frames_a_second(1.5)
 	timing_check(rate >= 20.0 and rate <= 40.0, "stopped, a cap of 30: %.0f frames a second (about 30)" % rate)
 	Engine.max_fps = cap_before
-	check(window.state == UnseenWindow.State.STOPPED, "the frames went on with the drawing still stopped")
+	check(not window.drawing(), "the frames went on with the drawing still stopped")
 
-	# The keyboard back: drawing again at once, low-processor mode put back.
+	window.probe_wait_usec = 100_000
+	await await_until(func() -> bool: return window.drawing(), 3.0, "a second probe")
+	window.probe_wait_usec = UnseenWindow.PROBE_MAX_USEC
+	feed(window, HELD, 1)
+	check(not window.drawing() and window.probe_wait_usec == UnseenWindow.PROBE_MAX_USEC,
+		"the wait between probes stops at %d s" % (UnseenWindow.PROBE_MAX_USEC / 1_000_000))
+	window.probe_wait_usec = 100_000
+	await await_until(func() -> bool: return window.drawing(), 3.0, "a third probe")
+	feed(window, QUICK, UnseenWindow.PROBE_FRAMES)
+	check(window.drawing() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
+		"a probe whose frames go through: drawing again, as before")
+	check(window.probe_wait_usec == UnseenWindow.PROBE_FIRST_USEC, "seen again, the next stop's first probe comes soon again")
+
+	# The keyboard back, and the pointer: drawing again at once.
+	stop(window)
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
-	check(window.state == UnseenWindow.State.DRAWING and RenderingServer.render_loop_enabled
-		and OS.low_processor_usage_mode == low_before, "the keyboard back: drawing again in the same frame, as before")
-
-	# A key or the pointer over the window draws again.
+	check(window.drawing() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
+		"the keyboard back: drawing again in the same frame, as before")
 	stop(window)
 	var motion := InputEventMouseMotion.new()
 	motion.position = Vector2(10, 10)
 	Input.parse_input_event(motion)
 	Input.flush_buffered_events()
 	await process_frame
-	check(window.state == UnseenWindow.State.DRAWING and RenderingServer.render_loop_enabled, "the pointer moving: drawing again")
-
-	# A probe: it draws; a frame of it waiting stops again, frames going through draw on.
-	stop(window)
-	window.probe_every_usec = 100_000
-	await await_until(func() -> bool: return window.state == UnseenWindow.State.PROBING, 3.0, "a probe")
-	check(window.state == UnseenWindow.State.PROBING and RenderingServer.render_loop_enabled, "stopped a while: a probe draws")
-	window.note_drawing(QUICK)
-	window.note_drawing(HELD)
-	check(window.state == UnseenWindow.State.STOPPED and not RenderingServer.render_loop_enabled,
-		"a probe frame that waits on the display: stopped again")
-	await await_until(func() -> bool: return window.state == UnseenWindow.State.PROBING, 3.0, "a second probe")
-	for i: int in range(UnseenWindow.PROBE_FRAMES):
-		window.note_drawing(QUICK)
-	check(window.state == UnseenWindow.State.DRAWING and RenderingServer.render_loop_enabled
-		and OS.low_processor_usage_mode == low_before, "a probe whose frames go through: drawing again, as before")
-	window.probe_every_usec = 10_000_000
+	check(window.drawing() and RenderingServer.render_loop_enabled, "the pointer: drawing again")
 
 	# Leaving the tree while stopped draws again.
 	stop(window)
@@ -99,12 +132,19 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 
-## Stops the drawing as held presents without the keyboard do.
+## `count` frames whose drawing took `usec` each.
+func feed(window: UnseenWindow, usec: int, count: int) -> void:
+	for i: int in range(count):
+		window.note_drawing(usec)
+
+
+## Stops the drawing as held presents without the keyboard do (after the keyboard once).
 func stop(window: UnseenWindow) -> void:
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
-	for i: int in range(UnseenWindow.STALL_FRAMES):
-		window.note_drawing(HELD)
-	check(window.state == UnseenWindow.State.STOPPED, "stopped again")
+	window.pointer_inside = false
+	feed(window, HELD, UnseenWindow.HELD_FRAMES + 1)
+	check(not window.drawing(), "stopped again")
 
 
 ## Process frames a second over `seconds` of the clock.

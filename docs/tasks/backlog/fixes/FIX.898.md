@@ -43,14 +43,17 @@ picture nobody sees, but is still worth the fix.
 
 ## Handoff / resume
 
-Updated: 2026-12-04 (branch fix/898-hidden-present)
-Commit: see the branch
-Implemented: UnseenWindow (src/runtime/render/unseen_window.gd, fact window.unseen_draw): without the keyboard, 3 frames in a
-row whose drawing waited 0.5 s or more stop the drawing (render_loop_enabled off) and put the loop in low-processor mode at
-the frame cap; drawing again at once on the keyboard, the pointer, a key, or a probe every 10 s whose 3 frames go through.
-Vsync and the swapchain are not touched. Added by MapExplorer.
-Validation: tests/unseen_window_smoke.gd (rules with fed-in present times; ~146 frames a second while stopped, 30 at a cap
-of 30), on the laptop. Live: tools/unseen_window_probe.gd on arch (Hyprland, hyprctl moves the window away and back).
-Next action: the probe on arch; the user's live check (switch workspace for a minute while text arrives).
-Blockers / unverified: whether XWayland/Hyprland drops the keyboard on a workspace switch (else nothing stops: the focused
-window is never stopped); whether the first frame after showing again is clean on NVIDIA.
+Updated: 2026-12-04 (branch fix/898-hidden-present, after a Fable read)
+Commit: see the branch (trailer Refs: FIX.898, not Fixes: the ticket stays open until proven live)
+Implemented: UnseenWindow (src/runtime/render/unseen_window.gd, fact window.unseen_draw), added by MapExplorer only as the
+game's main scene. Once the window has had the keyboard and lost it, held presents in a row (each 0.5 s or more, frame_pre_draw
+to frame_post_draw; 3 s together, 10 s with the pointer inside) stop the drawing (render_loop_enabled off) and put the loop in
+low-processor mode at the frame cap; drawing again at once on the keyboard, the pointer, a key, or a probe 1 s after stopping
+whose 3 frames go through (each held probe doubles the wait, up to 60 s). Vsync and the swapchain are not touched.
+Validation: tests/unseen_window_smoke.gd (the rules with fed-in present times; ~145 frames a second while stopped, 30 at a cap
+of 30), on the laptop.
+Next action: the coordinator closes this ticket only after, on arch:
+`tools/godot_slot.sh ./run.sh --script tools/unseen_window_probe.gd -- --seconds=40 --hide-at=10 --show-at=30`
+(verdict=ok, focused=false while hidden) and the user's live check (switch workspace for a minute while text arrives).
+Blockers / unverified: the whole fix rests on Hyprland/XWayland taking the keyboard away on a workspace switch (a window with
+the keyboard is never stopped); whether the first frame after showing again is clean on NVIDIA.
