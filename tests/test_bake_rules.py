@@ -28,7 +28,8 @@ from bake.readings import readings_settings
 from bake.relief_land import exit_verdict
 from bake.room_heights import COMPASS_STEP, room_heights
 from bake.settle import AFLOAT_DECK, BRIDGE_CLEARANCE_MIN, RIVER_DIP, Settling, settle_surface
-from bake.spaces import placed_cell, rect_of
+from bake.rect_points import rect_of
+from bake.spaces import placed_cell
 from bake.story import (STORY_CAP, STORY_STEP_DEFAULT, STORY_TOLERANCE, STORY_UPDOWN_LEAST, story_begin, story_clues, story_cycles,
                         story_links, story_reaches, story_solve, story_squeeze, story_step, unstacked_pairs)
 from bake.verify import ledge_faults

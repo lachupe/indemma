@@ -168,8 +168,7 @@ def side_line(ctx, i, letter, point):
 
 def world_room_cells(rooms, left_out=()):
     """The cells {(x, y)} the world's rooms on the land stand over (world_bake.py's `rooms`, storey 0): every cell of each room's rectangle
-    (surface_outputs.rect_cells(), spaces.rect_of()), not the cell its middle floors to: a room set off the grid stands over two."""
-    from bake.spaces import rect_of
+    (surface_outputs.rect_cells(), rect_of()), not the cell its middle floors to: a room set off the grid stands over two."""
     from bake.surface_outputs import rect_cells
     out = set()
     for k, r in rooms.items():

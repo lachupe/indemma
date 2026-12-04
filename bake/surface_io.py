@@ -15,7 +15,7 @@ from bake import house_pads, land_codecs, marsh, socket_bed, socket_fit, steps, 
 from bake.common import WATER_TERRAINS, UnionFind, log, write_deflated
 from bake.fine import natural_places, realised_over_cellars, water_of_the_land
 from bake.grid import sides_touch
-from bake.spaces import rect_of
+from bake.rect_points import rect_of
 from bake.surface_paint import PAINT_MARGIN
 from bake.surface_recipe import CARVED_ROCK
 from bake.world_io import WorldFolder, as_folder
