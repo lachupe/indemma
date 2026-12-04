@@ -68,6 +68,15 @@ Classic is not among the three offered. The frame level stays Ruled by default (
 This replaces the earlier request to keep "Claude" (2026-12-03: "Just for fun, keep the theme and style "Claude" with
 current values").
 
+## Answer 2026-12-04 (ornaments)
+
+The user asked for ornament directions by people: "I'd offer similar direction - elven, dwarven, numenor, may be later
+to follow with orcish, troll or just one dark lord, whatever". Shown three styles on the three palettes
+(<storage>/fable-1203-review/ornaments.png, drawn by make_ornaments.py), the user: "The ornaments do not fit much i
+think. Lets skip them for now". So slice 5 (frames: decoration files, corner pieces, ornate level) is skipped for now;
+the palettes' plain frame stays. Whether the red first letter and the head rule (the Ruled level) stay is open; until
+asked, nothing beyond today's frame is built.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 (CET)
