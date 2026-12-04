@@ -1,13 +1,13 @@
 {
  "code": {
-  "census": "c500d641691035301a8cc8678d092b820effc3314f08a4eb6c86584a0f5a2b1f",
-  "edges": "3d60bd1e770b32a620ae46095ba84000ad493e2b8451a22b598d9280913b2819",
+  "census": "a6a69eeb9bafb9949466338fea136fdf47c864c39a4cf9704f35e2638648ada3",
+  "edges": "337be869be10dc72d8a903c4ebf06e8d37998b4b776a7c74aac4b0924d24f1d7",
   "facts": "2808f82c228394681945f6ca97e6e03b1bd54c26c482e5926500645691cd2448",
-  "ledges": "87bed7b33cd084e5a2f79341ac915e84c8780510c052afb5e3931c7dbcf2a2c2",
+  "ledges": "df340e1002e344e38611d20179b7e22011088c96385cc253bc32914e8640ebf6",
   "people": "6c82d9ff5762277b3553b934e562623324243adc117456d6210c5e1a9adb2a0e",
   "planes": "01b2e2aeb7380efbd7c42a71d2d0e8f664c26665e2a6440c56809ef189e1f1f9",
-  "settle": "c500d641691035301a8cc8678d092b820effc3314f08a4eb6c86584a0f5a2b1f",
-  "ways": "0914a5732ad2337efd09d4ff3437fac6a02e8a17326b9db13655b471bf64ef7e",
+  "settle": "a6a69eeb9bafb9949466338fea136fdf47c864c39a4cf9704f35e2638648ada3",
+  "ways": "39c60fdc2510536a776d94f7bb34d24936100f0f3f9544b59ebe40f37a97a724",
   "world": "5c7c49342b9133cd8b67cfe4a419041f69a288b765da17b6111a650cb2f0e3c7"
  },
  "code_files": {
@@ -70,9 +70,10 @@
    "src/shared/core/io_job.gd": "df6381edf67547197404947d9fe4eaa6ec42e1ef45ac76acd2ff61f8866464b2",
    "src/shared/core/io_queue.gd": "45cba0be242cd59d4272582411b2e189f534fc668da5e3b753c36bee28b57927",
    "src/shared/core/json_file.gd": "0d691a51045d5df55c751786944518d909d173c89e941634fdcdbc504487290a",
+   "src/shared/core/process_memory.gd": "30bcb80b1520237fdf845ff6af2a5c96ad2fffbb5867f6069a390dd289e05595",
    "src/shared/core/prof.gd": "c9b90350404209252ed0e7718149fa486221627cec0085f1a9e61cadefc7bdbb",
    "src/shared/core/quit_clock.gd": "0c1ea29a05d8063fecef8b9439ca26bedf68247216827ebf85005f47067e7bbe",
-   "src/shared/core/startup_monitor.gd": "5597dbb185d696d71229731637a1081c949b96864a59770ab222d48525dda992",
+   "src/shared/core/startup_monitor.gd": "7203b2e61e32235aa4d353469ad7b9b8dfd4ed4ce19df5576710bc3097d0db4a",
    "src/shared/core/threads.gd": "ef01df3bac19524a56b0739590a944e5c1367f49771d2e788dbc0592b92d2c16",
    "src/shared/core/typed_read.gd": "ef17d575b738c00fd3c5c54a28cebb9daeb12ce9eddd61fa95027e818a617c43",
    "src/shared/core/value_hash.gd": "383029437a80e041d86d45b89105df97b4d16569f851a26507c509073eee865f",
@@ -245,9 +246,10 @@
    "src/shared/core/io_job.gd": "df6381edf67547197404947d9fe4eaa6ec42e1ef45ac76acd2ff61f8866464b2",
    "src/shared/core/io_queue.gd": "45cba0be242cd59d4272582411b2e189f534fc668da5e3b753c36bee28b57927",
    "src/shared/core/json_file.gd": "0d691a51045d5df55c751786944518d909d173c89e941634fdcdbc504487290a",
+   "src/shared/core/process_memory.gd": "30bcb80b1520237fdf845ff6af2a5c96ad2fffbb5867f6069a390dd289e05595",
    "src/shared/core/prof.gd": "c9b90350404209252ed0e7718149fa486221627cec0085f1a9e61cadefc7bdbb",
    "src/shared/core/quit_clock.gd": "0c1ea29a05d8063fecef8b9439ca26bedf68247216827ebf85005f47067e7bbe",
-   "src/shared/core/startup_monitor.gd": "5597dbb185d696d71229731637a1081c949b96864a59770ab222d48525dda992",
+   "src/shared/core/startup_monitor.gd": "7203b2e61e32235aa4d353469ad7b9b8dfd4ed4ce19df5576710bc3097d0db4a",
    "src/shared/core/threads.gd": "ef01df3bac19524a56b0739590a944e5c1367f49771d2e788dbc0592b92d2c16",
    "src/shared/core/typed_read.gd": "ef17d575b738c00fd3c5c54a28cebb9daeb12ce9eddd61fa95027e818a617c43",
    "src/shared/core/value_hash.gd": "383029437a80e041d86d45b89105df97b4d16569f851a26507c509073eee865f",
@@ -456,9 +458,10 @@
    "src/shared/core/io_job.gd": "df6381edf67547197404947d9fe4eaa6ec42e1ef45ac76acd2ff61f8866464b2",
    "src/shared/core/io_queue.gd": "45cba0be242cd59d4272582411b2e189f534fc668da5e3b753c36bee28b57927",
    "src/shared/core/json_file.gd": "0d691a51045d5df55c751786944518d909d173c89e941634fdcdbc504487290a",
+   "src/shared/core/process_memory.gd": "30bcb80b1520237fdf845ff6af2a5c96ad2fffbb5867f6069a390dd289e05595",
    "src/shared/core/prof.gd": "c9b90350404209252ed0e7718149fa486221627cec0085f1a9e61cadefc7bdbb",
    "src/shared/core/quit_clock.gd": "0c1ea29a05d8063fecef8b9439ca26bedf68247216827ebf85005f47067e7bbe",
-   "src/shared/core/startup_monitor.gd": "5597dbb185d696d71229731637a1081c949b96864a59770ab222d48525dda992",
+   "src/shared/core/startup_monitor.gd": "7203b2e61e32235aa4d353469ad7b9b8dfd4ed4ce19df5576710bc3097d0db4a",
    "src/shared/core/threads.gd": "ef01df3bac19524a56b0739590a944e5c1367f49771d2e788dbc0592b92d2c16",
    "src/shared/core/typed_read.gd": "ef17d575b738c00fd3c5c54a28cebb9daeb12ce9eddd61fa95027e818a617c43",
    "src/shared/core/value_hash.gd": "383029437a80e041d86d45b89105df97b4d16569f851a26507c509073eee865f",
@@ -894,9 +897,10 @@
    "src/shared/core/io_job.gd": "df6381edf67547197404947d9fe4eaa6ec42e1ef45ac76acd2ff61f8866464b2",
    "src/shared/core/io_queue.gd": "45cba0be242cd59d4272582411b2e189f534fc668da5e3b753c36bee28b57927",
    "src/shared/core/json_file.gd": "0d691a51045d5df55c751786944518d909d173c89e941634fdcdbc504487290a",
+   "src/shared/core/process_memory.gd": "30bcb80b1520237fdf845ff6af2a5c96ad2fffbb5867f6069a390dd289e05595",
    "src/shared/core/prof.gd": "c9b90350404209252ed0e7718149fa486221627cec0085f1a9e61cadefc7bdbb",
    "src/shared/core/quit_clock.gd": "0c1ea29a05d8063fecef8b9439ca26bedf68247216827ebf85005f47067e7bbe",
-   "src/shared/core/startup_monitor.gd": "5597dbb185d696d71229731637a1081c949b96864a59770ab222d48525dda992",
+   "src/shared/core/startup_monitor.gd": "7203b2e61e32235aa4d353469ad7b9b8dfd4ed4ce19df5576710bc3097d0db4a",
    "src/shared/core/threads.gd": "ef01df3bac19524a56b0739590a944e5c1367f49771d2e788dbc0592b92d2c16",
    "src/shared/core/typed_read.gd": "ef17d575b738c00fd3c5c54a28cebb9daeb12ce9eddd61fa95027e818a617c43",
    "src/shared/core/value_hash.gd": "383029437a80e041d86d45b89105df97b4d16569f851a26507c509073eee865f",
@@ -1067,9 +1071,10 @@
    "src/shared/core/io_job.gd": "df6381edf67547197404947d9fe4eaa6ec42e1ef45ac76acd2ff61f8866464b2",
    "src/shared/core/io_queue.gd": "45cba0be242cd59d4272582411b2e189f534fc668da5e3b753c36bee28b57927",
    "src/shared/core/json_file.gd": "0d691a51045d5df55c751786944518d909d173c89e941634fdcdbc504487290a",
+   "src/shared/core/process_memory.gd": "30bcb80b1520237fdf845ff6af2a5c96ad2fffbb5867f6069a390dd289e05595",
    "src/shared/core/prof.gd": "c9b90350404209252ed0e7718149fa486221627cec0085f1a9e61cadefc7bdbb",
    "src/shared/core/quit_clock.gd": "0c1ea29a05d8063fecef8b9439ca26bedf68247216827ebf85005f47067e7bbe",
-   "src/shared/core/startup_monitor.gd": "5597dbb185d696d71229731637a1081c949b96864a59770ab222d48525dda992",
+   "src/shared/core/startup_monitor.gd": "7203b2e61e32235aa4d353469ad7b9b8dfd4ed4ce19df5576710bc3097d0db4a",
    "src/shared/core/threads.gd": "ef01df3bac19524a56b0739590a944e5c1367f49771d2e788dbc0592b92d2c16",
    "src/shared/core/typed_read.gd": "ef17d575b738c00fd3c5c54a28cebb9daeb12ce9eddd61fa95027e818a617c43",
    "src/shared/core/value_hash.gd": "383029437a80e041d86d45b89105df97b4d16569f851a26507c509073eee865f",
@@ -1696,7 +1701,7 @@
   "arg:people": "bf63bb75af64691fa03ba03fab54e2de349a13c46d39ea53877c2ef17723355c",
   "arg:readings": "58ed00624462ae522ed129c4d6ea28ce438b483f85241217fb1cdae7db7dabe1",
   "arg:recipe": "83174f47f379dbfe1fec557d5196879df7870406dfbeee2fa131cfd8710f736c",
-  "arg:settle": "b171c051f4c325886f7e57e043c620e9e68460991d3ade5ca111c16d2ed4c079",
+  "arg:settle": "4d7b382d17eee83797572624759daf0113379c492edccd22977ff23e34929f8a",
   "arg:statements": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
   "arg:ways": "106a992a375fadb166061e0f46baa84e763dc67daffc83a975c054788fc4b719",
   "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
@@ -1745,7 +1750,7 @@
   "data/world/terrain_facts.json": "bcee67859de0e96df18ad0e15fdeb2f1bbbf9acee5fda6d5eb3862d2b61db0cc",
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b"
  },
- "key": "7f4f9818868e0ea6c38a70f9e18cc4b2081a3f0746fb50803a42894d1b378336",
+ "key": "9e64c12c5fa93f9e7e6d550bdadac56c5d3841c29a7ccd88edd6234f355fde2f",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -1789,7 +1794,7 @@
   },
   "found_land.json": {
    "bytes": 181461,
-   "sha256": "14deaa9e058c1a93305abd3a912a717aafadc1547b739543f7abf7c785555eea"
+   "sha256": "9a4b9d8bceb3df867a1c8a54e317c2fe1da8fadff13e371ae50ef513a28b7220"
   },
   "frame_land.bin": {
    "bytes": 123857,
@@ -1852,8 +1857,8 @@
    "sha256": "bf63bb75af64691fa03ba03fab54e2de349a13c46d39ea53877c2ef17723355c"
   },
   "planes_faces.json": {
-   "bytes": 643043,
-   "sha256": "993b93babfea9baf34b2f4e939ae523f9b368537768a3b240a961042991288d0"
+   "bytes": 643044,
+   "sha256": "ad88d4405c02f75fa275b69069c953092bcaee04a632970fadeea153347aecdf"
   },
   "play_zones.json": {
    "bytes": 1098494,
@@ -1873,7 +1878,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248367,
-   "sha256": "7b4a8abf95efb2c6969f8a84661612cc2f54439291c206c9b7f29abffeeedd16"
+   "sha256": "5b12cadeb28a5323d24a93a77fb9447e04b8edeb4075e8229bf0818f9534f153"
   },
   "sea_mask.bin": {
    "bytes": 10376,
@@ -1901,7 +1906,7 @@
   },
   "side_ways.json.gz": {
    "bytes": 440004,
-   "sha256": "9f59ca81a3e91f906ac8d757338dc10936f3a94a14df195f2f0ee361e32ace82"
+   "sha256": "528c87750a0a4a05bae68c528d12519f0e86381a4f8230dea6ae87669f753e7e"
   },
   "sides.json": {
    "bytes": 11444523,
@@ -1917,7 +1922,7 @@
   },
   "surface.json": {
    "bytes": 9550253,
-   "sha256": "3e844d1d4ccc5adb4ac7902e6ce7f02bba846f0e4f9ca31ed4f326f7b2e3de66"
+   "sha256": "7861b40f16132a46c32d0467cf1017e1bdca926c402a8a5e29d11508b8facc21"
   },
   "surface_mask.bin": {
    "bytes": 3090,
@@ -1941,11 +1946,11 @@
   },
   "ways.json.gz": {
    "bytes": 2872320,
-   "sha256": "c9d2306e697c56cc378ffe366bba1e796afd8e3757514661ee4e4616fcf31876"
+   "sha256": "fe3615b4d0baa478a7dec803863ffdae7847ed247a9a1316be73bb256539b696"
   },
   "world.json": {
    "bytes": 2913588,
-   "sha256": "386e11e028db530f45f3f400833a5eacc033edac4702f4ed5e82c69d0ce2537d"
+   "sha256": "6301725999ac0a5b39bf8897fdc766b4893f985da3a72d3ce99fa14e6a40662b"
   }
  },
  "schema": 1,
