@@ -4,8 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 82, gate 8, package 0, baking 0, shots 42, live 0, user 16 (148 in flight).
-Counts: fixing 82, gate 7, package 0, baking 0, shots 30, live 0, user 16 (135 in flight).
+Counts: fixing 82, gate 10, package 0, baking 0, shots 42, live 0, user 16 (150 in flight).
 
 ## fixing (82) — a worker is on it
 
@@ -92,8 +91,7 @@ Counts: fixing 82, gate 7, package 0, baking 0, shots 30, live 0, user 16 (135 i
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (8) — branch pushed, waiting for or in the quick gate
-## gate (7) — branch pushed, waiting for or in the quick gate
+## gate (10) — branch pushed, waiting for or in the quick gate
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
@@ -103,6 +101,7 @@ Counts: fixing 82, gate 7, package 0, baking 0, shots 30, live 0, user 16 (135 i
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
 - [FEAT.499](../../docs/tasks/backlog/features/FEAT.499.md) Capture: #cam way up/down aims the eyes at a way's opening in the room (open, P2) — fix/way-openings-795-ab — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
+- [FIX.731](../../docs/tasks/backlog/fixes/FIX.731.md) B10a follow-up: a plate grows to hold its way-down opening only where… (open, P2) — fix/plate-holds-opening-731 — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
 
 ## package (0) — gated, waiting for the next landing package
