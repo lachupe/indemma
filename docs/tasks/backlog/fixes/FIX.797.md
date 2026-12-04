@@ -401,6 +401,9 @@ Question for the user (ratchet tests/space_kind_ratchet.json, 6, may only fall):
 their family, kept as drawn (the hand's icon wins): Centre of a Village (112891 W, house), Middle of a Camp (118483 W, hut), Secluded
 Village (12780 N, hut), The Burned Down Village (8839 W, house), The Inn at the Last Bridge (5550 S, house), Trail to a Farm (120307 E,
 house). For each: keep the house/hut (drop `family: village`), or draw the village (drop the icon)?
+Visible too: the four hand villages that had no icon lose the house piece the bake gave them (a village has none) and draw the village;
+Middle of a Camp and The Inn at the Last Bridge (one level) leave the two-storey ruined house for a one-storey ruin. portal_icons_smoke is
+red on the shipped bake for exactly these six (NEEDS BAKE); views list: <storage>/houses-sides-1202/wide5/FIX797.md.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
