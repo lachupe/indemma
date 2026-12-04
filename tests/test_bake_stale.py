@@ -108,8 +108,8 @@ class Earliest(unittest.TestCase):
         self.assertEqual(stale.earliest(["arg:ledges"]), "fine_field")
         self.assertEqual(stale.earliest(["code:ledges"]), "fine_field")       # the ledges feed stage 2's fine_field
         self.assertEqual(stale.earliest(["code:settle"]), "read")              # the settle input is read by `read`
-        # first opened in fine_field, but the story passes read it before the bake: it counts from read
-        self.assertEqual(manifest.INPUTS["data/overlays/regions.json"], "fine_field")
+        # read at the bake's start (bake/folk.py, a room's area's and region's people, O1): it counts from read
+        self.assertEqual(manifest.INPUTS["data/overlays/regions.json"], "read")
         self.assertEqual(stale.earliest(["data/overlays/regions.json"]), "read")
         self.assertEqual(stale.earliest(["arg:census"]), "write")
         # read by land_compile at the bake's start (FEAT.226) as well as the planes stage: it counts from read
@@ -326,6 +326,152 @@ class Plan(PlanFixture):
         self.assertEqual(self.plan(2), ("full", None))
 
 
+class FailedRelease(PlanFixture):
+    """FIX.880 (bake1204, 2026-12-04): a release whose world bake failed its side rules (T3) in the planes stage, then a fix of one
+    function of the side stage (side_pieces.verify()). The resume continues the failed attempt's keep at the side stage (planes), not
+    a full bake from read in a new keep folder."""
+
+    SIDE = "bake/side_pieces.py"
+
+    def setUp(self):
+        super().setUp()
+        with open(os.path.join(ROOT, self.SIDE)) as handle:
+            source = handle.read()
+        marker = '    fails, warn = result["failures"], result.setdefault("warnings", Counter())\n'
+        self.assertIn(marker, source, "verify() of the side stage as the test changes it")
+        self.old_side = source.replace(marker, marker + "    _ = 0\n", 1)        # the failed attempt's verify(): one line more
+        self.attempt = os.path.join(self.project, "attempt-keep")
+        self.stage1 = os.path.join(self.attempt, "runs", "land")
+        self.stage2 = os.path.join(self.attempt, "runs", "world")
+        write_run(self.stage1)
+        write_run(self.stage2, ("read", "fit", "solve", "land", "fine_field", "write"))      # stopped in planes
+        self.real_old_source = stale._old_source
+        stale._old_source = lambda commit, rel, project=None: self.old_side if commit == "attempt" and rel == self.SIDE else None
+        self.fail_at(7)
+
+    def tearDown(self):
+        stale._old_source = self.real_old_source
+        super().tearDown()
+
+    def fail_at(self, step, stage2=True, commit="attempt"):
+        import ast
+        import hashlib
+        made = stale.attempt_record({"settle": self.settle, "ledges": self.ledges}, project=self.project)
+        made["commit"] = commit
+        made["code"]["world"] = "the attempt's"
+        made["code_files"]["world"][self.SIDE] = hashlib.sha256(manifest.normal_tree(ast.parse(self.old_side))).hexdigest()
+        stale.save_attempt(self.attempt, self.world, step, self.stage1, self.stage2 if stage2 else None, made)
+        os.utime(os.path.join(self.attempt, "state.json"), (2 ** 31, 2 ** 31))     # newer than the release kept before it
+
+    def plan(self, stage, **arguments):
+        named = {"settle": self.settle}
+        if stage == 2:
+            named["ledges"] = self.ledges
+        named.update(arguments)
+        return stale.plan(self.world, self.attempt, named, stage, project=self.project)[:2]
+
+    def test_the_resume_continues_the_failed_attempt(self):
+        self.assertEqual(stale.resume_keep(self.world, self.project), self.attempt)
+        self.assertEqual(stale.resume_keep(os.path.join(self.project, "another"), self.project), None)
+
+    def test_a_side_stage_fix_restarts_at_the_side_stage(self):
+        self.assertEqual(self.plan(1), ("planes", self.stage1))
+        self.assertEqual(self.plan(2), ("planes", self.stage2))
+
+    def test_stage_two_restarts_no_later_than_where_it_stopped(self):
+        write_run(self.stage2, ("read", "fit", "solve", "land", "fine_field"))
+        import shutil
+        shutil.rmtree(os.path.join(self.stage2, "05-write"))                              # stopped in write
+        self.assertEqual(self.plan(2), ("write", self.stage2))
+
+    def test_a_failure_before_stage_two_keeps_stage_one(self):
+        self.fail_at(6, stage2=False)
+        self.assertEqual(self.plan(1), ("planes", self.stage1))
+        self.assertEqual(self.plan(2), ("full", None))
+
+    def test_an_unknown_older_source_counts_the_whole_file(self):
+        self.fail_at(7, commit="gone")
+        self.assertEqual(self.plan(1), ("full", None))
+
+    def test_a_constant_change_counts_the_whole_file(self):
+        self.old_side = self.old_side.replace("PLAN_SHIFT = CELL / 2.0", "PLAN_SHIFT = CELL / 3.0", 1)
+        self.assertIn("PLAN_SHIFT = CELL / 3.0", self.old_side)
+        self.fail_at(7)
+        self.assertEqual(self.plan(1), ("full", None))
+
+    def test_only_a_resumed_attempt_stages_by_symbol(self):
+        def refused(*_a, **_k):
+            raise AssertionError("a plan that resumes no failed release stages code by file")
+        real, stale.finer_stages = stale.finer_stages, refused
+        try:
+            stale.plan(self.world, self.keep, {"settle": self.settle}, 1, project=self.project)
+            stale.plan(self.world, self.keep, {"settle": self.settle, "ledges": self.ledges}, 2, project=self.project)
+        finally:
+            stale.finer_stages = real
+
+    def test_without_the_failed_state_it_starts_over(self):
+        os.remove(os.path.join(self.attempt, "state.json"))
+        self.assertEqual(stale.resume_keep(self.world, self.project), self.keep)
+        self.assertEqual(self.plan(1), ("full", None))
+
+
+class ChangedStage(unittest.TestCase):
+    """FIX.880: code_stages.changed_stage(), the per-symbol stage of a module edit, on the bake's real modules and made-up older
+    sources; finer_stages() keeps only write and planes (stale.FINER)."""
+
+    @staticmethod
+    def edited(path, name):
+        """The source of `path` with one statement added at the head of function `name`'s body."""
+        import ast
+        with open(path) as handle:
+            text = handle.read()
+        node = next(n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == name)
+        lines = text.splitlines(True)
+        at = node.body[0].lineno - 1
+        return "".join(lines[:at] + [" " * node.body[0].col_offset + "_ = 0\n"] + lines[at:])
+
+    def functions(self, wanted):
+        """[(rel, name, stage)] of the bake's top-level functions whose first stage satisfies `wanted` (None: reached by none)."""
+        import ast
+        from bake import code_stages
+        found = []
+        for path, reached in sorted(code_stages._walked()[1].items()):
+            if not path.endswith(".py") or not path.startswith(ROOT + os.sep):
+                continue
+            with open(path) as handle:
+                names = [n.name for n in ast.parse(handle.read()).body if isinstance(n, ast.FunctionDef)]
+            found += [(os.path.relpath(path, ROOT), n, reached.get(n)) for n in names if wanted(reached.get(n))]
+        return found
+
+    def test_a_function_first_run_in_planes_is_planes(self):
+        from bake import code_stages
+        rel, name, _stage = self.functions(lambda s: s == "planes")[0]
+        self.assertEqual(code_stages.changed_stage(rel, self.edited(os.path.join(ROOT, rel), name)), "planes")
+
+    def test_a_symbol_run_by_fine_field_or_earlier_counts_the_whole_file(self):
+        from bake import code_stages
+        early = stale.WORLD[:stale.WORLD.index("fine_field") + 1]
+        rel, name, stage = self.functions(lambda s: s in early)[0]
+        self.assertEqual(code_stages.changed_stage(rel, self.edited(os.path.join(ROOT, rel), name)), stage)
+        self.assertNotIn(stage, stale.FINER)
+
+    def test_a_constant_is_its_import_stage(self):
+        from bake import code_stages
+        with open(os.path.join(ROOT, "bake/side_pieces.py")) as handle:
+            text = handle.read()
+        self.assertEqual(code_stages.changed_stage("bake/side_pieces.py", text.replace("PLAN_SHIFT = CELL / 2.0", "PLAN_SHIFT = CELL / 3.0", 1)), "read")
+
+    def test_a_top_level_change_or_a_removed_or_unreached_name_is_unknown(self):
+        from bake import code_stages
+        with open(os.path.join(ROOT, "bake/side_pieces.py")) as handle:
+            text = handle.read()
+        self.assertIsNone(code_stages.changed_stage("bake/side_pieces.py", "import os.path\n" + text))
+        self.assertIsNone(code_stages.changed_stage("bake/side_pieces.py", text + "\n\ndef removed_since():\n    return 1\n"))
+        rel, name, _stage = self.functions(lambda s: s is None)[0]
+        self.assertIsNone(code_stages.changed_stage(rel, self.edited(os.path.join(ROOT, rel), name)))
+        self.assertIsNone(code_stages.changed_stage("bake/side_pieces.py", text))       # nothing named changed
+
+
 class Probe(PlanFixture):
     """BAKE.10 G2: the Godot outputs a probe makes, held by content against the bake's; a change of the Godot code alone is `probe first`."""
 
@@ -396,6 +542,45 @@ class Probe(PlanFixture):
             record["key"] = stale.load(self.world)["key"]
             sig = stale.probe_signature(record, stale.current(None, self.project))
             self.assertIsNone(stale.probed_unchanged(sig.replace(sig.split(" ", 1)[1], "{}"), memory))
+        finally:
+            stale.keep_root = real_root
+
+    def test_decide_lets_the_probe_answer_a_change_of_the_godot_code_alone(self):
+        """stale.py --decide (2026-12-04: an edges script's change said 3, unknown, to quick_gate.sh, which then could not class the
+        bake's reds): the probe runs only where only the Godot code changed and a release keep holds the bake (without one release.sh
+        --probe bakes a whole trial, Fable's F1); unchanged is fresh and remembered, changed is stale, a package running is unknown (3),
+        a probe that failed is the branch's red (4, Fable's F2)."""
+        import json
+        args = {"settle": self.settle, "ledges": self.ledges}
+        calls = []
+
+        def prober(code):
+            return lambda: calls.append(code) or (code, "probe.log")
+        memory = os.path.join(self.project, "keeps")
+        real_root = stale.keep_root
+        stale.keep_root = lambda: memory
+        try:
+            self.assertEqual(stale.decide(args, prober(0), self.world, self.project)[0], 0)
+            self.assertEqual(calls, [], "a fresh bake asks no probe")
+            record = stale.load(self.world)
+            record["code"]["edges"] = "other"
+            record["code_files"]["edges"] = {"src/shared/rooms/way_sides.gd": "old"}
+            write(os.path.join(self.world, "manifest.json"), json.dumps(record))
+            code, line = stale.decide(args, prober(0), self.world, self.project)
+            self.assertEqual((code, calls), (3, []), "no release keep: unknown, and no probe (it would bake a trial)")
+            self.assertIn("no kept release", line)
+            write(os.path.join(memory, "20261204-000000.k", "state.json"), json.dumps({"key": record["key"]}))
+            self.assertEqual(stale.decide(args, prober(3), self.world, self.project)[0], 1)
+            code, line = stale.decide(args, prober(75), self.world, self.project)
+            self.assertEqual(code, 3)
+            self.assertIn("could not run", line)
+            code, line = stale.decide(args, prober(1), self.world, self.project)
+            self.assertEqual(code, 4, "a Godot step failed with this code: the branch's red")
+            self.assertIn("probe.log", line)
+            self.assertEqual(stale.decide(args, prober(0), self.world, self.project)[0], 0)
+            self.assertEqual(calls, [3, 75, 1, 0])
+            self.assertEqual(stale.decide(args, prober(3), self.world, self.project)[0], 0, "a passed probe is remembered")
+            self.assertEqual(calls, [3, 75, 1, 0])
         finally:
             stale.keep_root = real_root
 

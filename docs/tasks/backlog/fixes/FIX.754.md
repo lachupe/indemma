@@ -60,3 +60,5 @@ dial, not the cover's batches) and the open question of direction (props thin fa
 for Fable's review in <storage>/houses-sides-1202/lane7/PROPS-DRAWING.md. Not done: pictures of 17755 near and far; kinds that do
 not scatter (scatter_max <= 1, arranged) stand one piece whatever the amount.
 
+Confirmed by the user, 2026-12-04 (relayed by the Coordinator), of Fable's taste calls in the lane 7 review: many/littered props show every copy near and a half or a third far (PiecePlacer.thinning()); the cover follows in FIX.873. The user's words:
+"Agree, i thought second was already done".

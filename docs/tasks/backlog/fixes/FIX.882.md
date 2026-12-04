@@ -1,0 +1,40 @@
+---
+id: "FIX.882"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.882 — world_bake.py names its snapshot run when it creates it: a second failure inside planes otherwise costs stage 2 from fine_field
+## Goal and scope
+
+A --from-stage=planes run that fails before its first snapshot prints no "snapshot" line, so release.sh names no stage-2 run
+(r2 = -) and the next resume bakes stage 2 from fine_field. The child run exists (snapshots.Run.new saves run.json with the linked
+stages at once). Do NOT fall back to the parent run ($run2): with a start at write that would skip the write stage under new code.
+
+Fact and owner: none in docs/contracts/facts.json (a pipeline fact); where a resume restarts is bake/stale.py plan().
+
+## Acceptance
+
+- world_bake.py logs its run folder when it creates it; release.sh's run_of() reads that line, so the failed attempt names the child run.
+- Contract test: a failure before the first snapshot of a --from-stage run plans the restart on the child run.
+
+## Validation
+
+python3 -m unittest tests.test_bake_stale; tools/quick_gate.sh.
+
+## Decisions and evidence
+
+Found by the Fable review of FIX.880 (fix/resume-after-verify, 2026-12-04; <storage>/coordinator/FABLE-resume-fix.md, finding 6). Depends on FIX.880.
+
+## Handoff / resume
+
+Updated: 2026-12-04 CET
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: build it as its own branch
+Blockers / unverified: none

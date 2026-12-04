@@ -76,8 +76,9 @@ INPUTS = {
     "data/overlays/readings_places_over.json": "planes",
     "data/overlays/house_census.json": "read",            # FIX.797 H1: the census's models, through the Godot steps' settle house_floors
     "data/overlays/readings_skies.json": "planes",
-    "data/overlays/readings_instances.json": "planes",     # bake/sites.py (the instances group reading, between hand and rule)
-    "data/overlays/regions.json": "fine_field",            # bake/regions.py
+    "data/overlays/readings_instances.json": "read",       # bake/sites.py (the planes stage); bake/folk.py's people step (a site reading's people), before Godot
+    "data/folk_sizes.json": "read",                        # bake/folk.py: the people rows (the people step, before Godot) and their sizes
+    "data/overlays/regions.json": "read",                  # bake/regions.py; bake/folk.py's people step (a room's area's and region's people), before Godot
     "data/world/pandora_areas.json": "solve",
     "data/world/pandora_match.json": "solve",
     "data/world/terrain_facts.json": "solve",
@@ -91,7 +92,7 @@ INPUTS = {
     "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_hand.py
                                                            # faces_across(), room_heights()); the planes' side kinds read it again. The side
                                                            # kinds' table is made on the bake's own land, not read from a file; these are
-    "data/overlays/place_culture.json": "planes",          # tools/place_culture.py: the kit a room wears (the edge bake)
+    "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/folk.py's people step (a room's people), before Godot
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     "data/props/imported_pieces.json": "solve",            # FEAT.287: a gem piece's `gem` block (size, floor, sink, spots) for its socket's bed
@@ -103,7 +104,7 @@ INPUTS = {
     "data/props/murals.json": "planes",                    # FEAT.212: the sides wall art is on, where the shell dresses a flat face
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/room_floors.py: the table of the floors the game has a texture for
-    "data/overlays/readings_materials.json": "planes",     # bake/room_floors.py: the floor a room's words state (also under data/overlays/*.json)
+    "data/overlays/readings_materials.json": "read",       # bake/folk.py's people step (a room's own reading of its people), before Godot; bake/room_floors.py
 }
 # the hand's layers, named once in bake/hand_layers.py (BAKE.8: its LAYERS; the only module that names their files)
 # (FEAT.137 P3: the landmarks layer is an input since its `fall` facts compile into the story's solve and the water stage, world_bake.py
@@ -111,9 +112,9 @@ INPUTS = {
 NOT_YET_INPUTS = ()
 # each layer with the stage that first opens it (the 2026-10-30 audit; `read` for a layer not seen; land and sea_sides `read`: land_compile
 # at the bake's start keeps a canyon wall off their open-water sides, FEAT.289)
-HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "solve",
+HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides": "read", "facts": "solve", "layout": "read",
                "readings": "solve", "landmarks": "solve",
-               "instances": "planes",     # bake/sites.py, at the start of the planes stage
+               "instances": "read",       # bake/folk.py's people step, before the Godot steps (O1); bake/sites.py at the planes stage
                "gems": "solve",
                "play_zones": "planes"}    # FEAT.268: bake/play_zones.py, at the start of the planes stage (beside the sites)           # FEAT.287: an AWAY gem's bed is a node of the height solve (bake/gem_nodes.py), the beds plates of the surface
 INPUTS.update({os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in _HAND_LAYERS
@@ -126,6 +127,7 @@ NOT_READ = ("data/overlays/readings_sides.json",) + tuple(os.path.relpath(_hand_
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "ledges": "fine_field", "ways": "planes",
+                   "people": "read",       # O1: the people step's record (bake/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
 }
@@ -133,6 +135,7 @@ ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": 
 # step -> entry modules (Python) or scripts (Godot, res:// paths under the project)
 CODE = {
     "facts": ("terrain_facts",),
+    "people": ("bake.folk",),       # O1: the release's people step (bake/folk.py write), before the Godot steps
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
 }
@@ -145,7 +148,8 @@ CODE = {
 # itself IS counted (the Codex review, 2026-11-28): Pixels feeds the terrain reading (tools/world_bake.py) and --from-stage loads its
 # contexts, so an edit of either changes the bake; only the retention split off it shapes no byte.
 NO_BYTES = ("bake.manifest", "bake.verify", "bake.snapshot_retention")
-CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES}
+CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES,
+             "people": ("bake.stale",) + NO_BYTES}
 GODOT_CODE = {
     # one Godot start writes both (found.gd bake-input, BAKE.7): the tool that lays the map out and BakeFacts, which says what is written
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
@@ -215,6 +219,9 @@ OUTPUTS = {
     "massifs.json": ("git", True),
     "sites.json": ("git", False),               # the site per space (bake/sites.py, FEAT.224 package 5): hand > reading > rule pass, written at the
                                                 # start of the planes stage from the edge table the bake read; the land and side steps will read it
+    "people.json": ("git", True),               # which people built each room (bake/folk.py write_people(), O1 place.people, ADR 0231): written by the
+                                                # release's people step before any Godot step (--people), held and copied here by the world bake;
+                                                # read by bake/folk.py people_of() and the game's PlacePeople
     "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone
     "room_floors.json": ("git", True),          # the floor each room's words state, on every terrain (bake/room_floors.py, B9 FIX.444): read by RoomFloors
     "mouth_seats.json": ("git", True),          # the cave mouths' seats on the land the planes stage raised for them (bake/mouth_land.py, FEAT.224):
@@ -314,6 +321,12 @@ def _strip_docstrings(tree):
     return tree
 
 
+def normal_tree(tree):
+    """What a code key holds of a parsed Python module (source_bytes()): its syntax tree without docstrings, dumped. One owner for the
+    sum code_file_sums() records and bake/stale.py's check that an older source is the one a bake recorded (FIX.880)."""
+    return ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
+
+
 def _parse(path, root):
     root = root_of(path, root)
     stat = os.stat(path)
@@ -342,7 +355,7 @@ def _parse(path, root):
             if base:
                 names.append(base)
             names += [(base + "." if base else "") + alias.name for alias in node.names]
-    normal = ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
+    normal = normal_tree(tree)
     _PARSED[(root, path)] = (signature, names, normal)
     _PARSED_SOURCE[(package, source)] = (names, normal)
     return names, normal

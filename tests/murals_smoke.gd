@@ -95,7 +95,7 @@ func run() -> void:
 			continue
 		var patch: Dictionary = overlay.resolve(catalogue, id)
 		var materials: Variant = patch.get("materials")
-		var culture: String = WallKitRule.culture_of(materials, str(patch.get("culture", "")))
+		var culture: String = PlacePeople.kit_culture(catalogue, id)
 		var state: String = str((materials as Dictionary).get("state", "")) if materials is Dictionary else ""
 		var text: String = catalogue.field(id, "description", "") + " " + catalogue.field(id, "contents", "")
 		var look: String = said if not said.is_empty() else PropLooks.faceted(facets, looks, key, text, culture, state)

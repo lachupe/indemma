@@ -112,6 +112,13 @@ func run() -> void:
 		overlay.set_room_entry(id, {"culture": "elven", "masonry": "worked"})
 	for id: String in ["200", "201"]:
 		overlay.set_room_entry(id, {"culture": "dwarven", "masonry": "worked"})
+	# Who built them: the people step's record (bake/folk.py; made up here as its chain reads those layer lines, O1).
+	var built: Dictionary = {}
+	for id: String in ["130", "131", "140", "150", "151"]:
+		built[id] = ["elven", "spread"]
+	for id: String in ["200", "201"]:
+		built[id] = ["dwarven", "spread"]
+	PlacePeople.use_record({"rooms": built})
 	check(str(overlay.resolve(map, "130").get("wall_kit", "")) == "elven" and str(overlay.resolve(map, "140").get("wall_kit", "")) == "elven",
 		"The garden and the grove wear the elven wall kit: %s, %s" % [overlay.resolve(map, "130").get("wall_kit", ""), overlay.resolve(map, "140").get("wall_kit", "")])
 	var looks: Dictionary = {"10": "ground", "20": "growth", "30": "fence", "40": "", "50": "rock", "60": "", "70": "rock",
@@ -172,6 +179,7 @@ func run() -> void:
 		said.append("NatureKit missing: the leaves were not looked at")
 	said.append(await check_unfound(map, overlay))
 	print(("PASS: outdoor doors (%d checks): %s" % [checks_run, "; ".join(said)]) if not failed else "FAIL: outdoor doors")
+	PlacePeople.reset()
 	end_test(1 if failed else 0)
 
 ## The room `id` built and its east (or, for an odd id, west) way hung as WayObject draws it from the door record.

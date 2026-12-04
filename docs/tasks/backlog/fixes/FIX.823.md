@@ -41,9 +41,18 @@ indemma-libs ctest with the two inputs; the embedded-core smokes; MMapper ctest.
 
 - Order (the coordinator, 2026-12-03): FIX.818 first, then ADR 0223 slices 1-2, ahead of FIX.817 and the feed's slice b.
 
+## Answer 2026-12-04 (MMapper's copy)
+
+The user, on MMapper's half: "Please, remove warnings, this suffix thing and zlib exception should return." So MMapper
+(fork and the upstream pull request) carries only the three crash fixes (telnet: TTABLE-IS ignored, a corrupt MCCP2
+stream stops compression, subnegotiation length checks and a 4 MiB cap; proxy: empty go-ahead text; sanitizer:
+control characters to '?'), with no log lines, no IgnoredInput counting, no ZBLAM matcher, and zlib's reset() throwing
+as before. Upstream branch: lachupe/MMapper upstream/net-crash-guards-2 (the pull request is the user's to open).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
+MMapper: https://github.com/lachupe/MMapper.git fix/net-crash-823-on-mume3d-2 22e335d0d2b9e630c9a60a7f8e5df5ee3e9f928c
 Commit: indemma-libs main c1952498ac78 (the libs fix, already on libs main; the sibling libs checkout the native build
 reads is there); this branch fix/native-guards-823 (merged with main 2026-12-03 evening).
 Implemented: libs: TTABLE-IS ignored, corrupt MCCP2 ends compression (IAC DONT COMPRESS2, refused for the connection),
