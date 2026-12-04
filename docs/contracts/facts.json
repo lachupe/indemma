@@ -1279,6 +1279,68 @@
    "state": "open"
   },
   {
+   "id": "room.house_floor",
+   "sees": "whether a room under a hand's building model stands on the land levelled under the model, in the land's own surface (no built square plate, no turf apron), on the world's land or in a miniature, when it is on its ground (room.on_ground)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/map_layout.gd:house_floor",
+   "record": "",
+   "readers": [
+    "bake/house_pads.py",
+    "bake/steps/bake_facts.gd",
+    "src/runtime/rooms/map_roof.gd",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_exits.gd",
+    "src/shared/map/height/ground_height.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/local_spaces_synthetic_smoke.gd",
+    "tests/test_house_pads.py"
+   ],
+   "drawn_check": "tests/smial_roofs_smoke.gd building_checks(): every non-hole building model is drawn with no TurfApron piece and no room under it in the world's frame lays a built plate (GroundHeight.built_floor())",
+   "ticket": "FIX.703, FIX.689 (FIX.668 covered the world's land only)",
+   "state": "settled"
+  },
+  {
+   "id": "room.on_ground",
+   "sees": "whether a miniature's room stands on its ground (the land laid at its floor, a house model's floor) or off it (a loft over it, a cellar dug under it)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/map_layout.gd:on_its_ground",
+   "record": "found.json bake.levels `lift`",
+   "readers": [
+    "src/shared/map/height/ground_height.gd",
+    "src/runtime/rooms/lid_placement.gd",
+    "bake/steps/bake_answer.gd",
+    "bake/spaces.py",
+    "bake/fine.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/miniature_levels.py",
+     "of": "src/shared/map/map_layout.gd",
+     "parity": "tests/test_world_bake.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "\"lift\" in v else",
+     "allow": [],
+     "known": [
+      "bake/spaces.py"
+     ],
+     "removed_by": "FIX.366 (the landing that carries the regenerated found.json)"
+    }
+   ],
+   "guards": [
+    "tests/test_miniature_levels.py",
+    "tests/local_spaces_synthetic_smoke.gd"
+   ],
+   "drawn_check": "tests/smial_roofs_smoke.gd building_checks(): a model house with a room off its ground has its lid's base (LidPlacement.walls_floor()) on its ground rooms' floor; tests/miniature_census_smoke.gd reports each held room's floor against the land under it (worst_off)",
+   "ticket": "FIX.366 (the bake read the offset, relief included, as the lift), FIX.792",
+   "state": "settled"
+  },
+  {
    "id": "room.rect_python",
    "sees": "a room's rectangle and cell, as the bake's Python reads them",
    "stage": "3 bake Python",

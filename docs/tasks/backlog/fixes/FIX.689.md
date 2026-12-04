@@ -45,3 +45,26 @@ Implemented: nothing (ticket)
 Validation: none
 Next action: the coordinator places it (cellar-gaps worker or block B6)
 Blockers / unverified: whether FIX.668 and this are one class
+
+### Slice 2026-12-03 (lane 5B, fix/lane5b-minis): same class as FIX.703, fixed there
+
+Answer to "whether FIX.668 and this are one class": yes. 98919 (Barn) and 78443/79965 (Village_Timber) carry hand models (edges.json.gz
+`models`) and are miniature rooms; MapLayout.house_floor() excluded realised rooms, so their floor was a built plate painted in the
+room's own terrain (city ground). One rule now: see FIX.703's slice (house_floor() for every world-frame room under a building model;
+house_pads.lay() keeps the miniature's terrace; facts row room.house_floor; tests local_spaces_synthetic_smoke check_house_floor,
+smial_roofs_smoke building_checks, test_house_pads Miniature). The map-wide detector asked for is the smial_roofs_smoke check (rooms
+under a model with a built plate: must be none). NEEDS BAKE (surface paint). Pictures of 14379 and 98914 after the bake.
+
+### Slice 2026-12-03b (lane 5B, after Fable's review; merged with fix/chooser-types)
+
+- house_floor() holds only for a room on its ground (MapLayout.on_its_ground(), facts row room.on_ground): storey 0 of the world's frame,
+  and a miniature's room only when the miniature stands on the land and the room is neither lifted off it nor dug under it
+  (GroundHeight.lifted_off_land()). Lofts and cellars under a model keep their own floor and are not handed to the bake.
+- A building's lid base stands on its rooms on the ground (LidPlacement.base_rooms(), walls_floor()): a model house with a loft no
+  longer takes the loft's floor (the review: 96168-96171, 9757-9759 +2.3, 6561-6563 +4.6, 17767-17770 to +20.4).
+- keep_clear_of_buildings() reads GroundHeight.building() (built floor or house floor): a miniature's model house keeps a neighbour's
+  big props off it again.
+- chooser-types widens house_floors to houses drawn in place (IN_PLACE); the rule above covers them alike.
+- Tests: local_spaces_synthetic_smoke check_house_floor() (loft and cellar are no house floor; base_rooms() keeps the room on the
+  ground; building()); smial_roofs_smoke now checks what is drawn: land_holds() under each house floor and the lid base against the
+  ground rooms' floor (prints how many bases the old highest-room rule would have raised).

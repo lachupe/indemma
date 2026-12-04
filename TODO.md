@@ -78,3 +78,4 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 More: `python3 tools/task_index.py list --priority=P1`.
 
 Accounting: 2790 records; blocked=7; done=1366; needs-decision=8; needs-review=6; needs-verification=66; open=1162; parked=16; superseded=159.
+Accounting: 2781 records; blocked=7; done=1357; needs-decision=8; needs-review=6; needs-verification=52; open=1176; parked=16; superseded=159.
