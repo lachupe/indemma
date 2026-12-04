@@ -82,7 +82,10 @@ def rooms_of(text: str) -> list[str]:
         except ValueError:
             pass
     title = re.sub(r"^\S+\s*", "", re.search(r"^# (.+)$", text, re.M)[1])
-    out += [n for n in re.findall(accept.NO_ROOM_BEFORE + r"(\d{3,6})\b", title)
+    # a title's number is a room only in a room's context: "room 649" or "649 Dark Cave" (accept.rooms_in_text), or a bare
+    # 4-6 digit id of the map ("5245 south"); a bare 3-digit number is a count ("649 exits", "266 lines", "~200 s", FIX.833)
+    out += accept.rooms_in_text(title)
+    out += [n for n in re.findall(accept.NO_ROOM_BEFORE + r"(\d{4,6})\b", title)
             if (not n.startswith("20") or len(n) != 4) and accept.is_room(n, "")]  # no year, no FIX.497, a room of the map
     seen = []
     for r in out:
