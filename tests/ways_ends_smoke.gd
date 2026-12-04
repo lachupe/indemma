@@ -152,6 +152,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 	var buried: Array[String] = []
 	var standing: Array[String] = []
 	var mouths: int = 0
+	var holes: int = 0
 	for id: String in rooms:
 		if not catalogue.rooms.has(id):
 			continue
@@ -163,7 +164,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 		if well == null:
 			buried.append(id + " (no descent)")
 		elif (view.surfaced and view.buried_way(well as Node3D) or id == "8551") and view.find_child("Mouth", true, false) == null \
-				and not ground_piece(catalogue, overlay, id, "down"):
+				and not LandHoles.opening_of(view).has_area() and not ground_piece(catalogue, overlay, id, "down"):
 			buried.append(id)
 		elif view.find_child("Mouth", true, false) != null and id == "101262":
 			var ring: Node3D = view.find_child("Mouth", true, false)
@@ -171,6 +172,8 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			var box: AABB = CeilingScript.box_in(piece as MeshInstance3D, view)
 			var land: float = GroundHeight.in_room(view, box.get_center())
 			check(box.position.y > land - 0.6 and box.size.y < 2.0, "101262's mouth stands on the land (from %.2f, land %.2f)" % [box.position.y, land])
+		if LandHoles.opening_of(view).has_area():
+			holes += 1   # seen through the land's hole (ADR 0247): no dark painted on the land
 		for mouth: Node in view.find_children("Mouth", "Node3D", true, false):
 			if str(mouth.get_meta(&"way_direction", "")) != "down":
 				continue
@@ -182,12 +185,12 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 					standing.append("%s: %s" % [id, bad])
 		view.queue_free()
 	check(buried.is_empty(), "every way down into a space keeps a visible piece (%d rooms built, buried: %s)" % [rooms.size(), buried])
-	print("Ways down's dark openings measured: %d, standing or off the land: %s" % [mouths, standing])
+	print("Ways down's dark openings measured: %d (and %d seen through the land's hole), standing or off the land: %s" % [mouths, holes, standing])
 	# FIX.524 (518's mine shaft, the user 2026-11-15: "black squares"): a way down's opening in the land lies on it, never stands up.
-	check(mouths > 0 and standing.is_empty(), "every way down's dark opening lies on the land (%d mouths): %s" % [mouths, standing])
+	check(mouths + holes > 0 and standing.is_empty(), "every way down's dark opening lies on the land (%d mouths, %d holes): %s" % [mouths, holes, standing])
 
-## How far a way down's dark opening may stand off the land under it (the throat's lift, WayBuilder.THROAT_LIFT, or the flat
-## disc of GroundWayBuilder.mouth() a stride across a slope).
+## How far a way down's dark opening may stand off the land under it (the flat disc of GroundWayBuilder.mouth() a stride across a
+## slope).
 const MOUTH_OFF_LAND: float = 0.6
 
 ## "" when the dark `dark` of a way down's mouth lies on the land of room `view`: none of its faces stands more upright than

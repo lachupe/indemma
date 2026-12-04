@@ -3123,7 +3123,7 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the dark throat (the well's lining, a covered way's mouth on the land), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut RoomWays.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut RoomWays.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
    "owner": "src/shared/map/room_ways.gd:hole",
    "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by RoomWays.OPENING_MARGIN, WayRecords.encode())",
@@ -3133,7 +3133,7 @@
     "src/shared/map/way_rules.gd:opening_outline",
     "src/shared/map/room_ways.gd:hatch",
     "src/runtime/rooms/room_ways_builder.gd",
-    "src/runtime/rooms/way_builder.gd:throat",
+    "src/runtime/rooms/land_holes.gd:mark",
     "src/runtime/rooms/room_exits.gd:stair_hole",
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/way_records.py:hole_box"
@@ -3156,8 +3156,41 @@
     "tests/way_openings_smoke.gd",
     "tests/opening_record_smoke.gd"
    ],
-   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly RoomWays.hole(); opened, a covered way down shows its mouth and dark)",
+   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly RoomWays.hole(); opened, a covered way down is marked for the land's hole and not painted on the land)",
    "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",
+   "state": "settled"
+  },
+  {
+   "id": "way.land_hole",
+   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells)",
+   "stage": "6 game",
+   "owner": "src/runtime/world/world_terrain.gd:set_cuts",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/land_holes.gd:of_views",
+    "src/runtime/rooms/way_builder.gd:build_room",
+    "src/runtime/world/shaders/world_terrain.gdshader"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "func throat\\(|THROAT_(STEPS|LIFT|WAY_LIFT|DARK)\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.879 (ADR 0247: WayBuilder.throat()'s painted dark and flat treads, rails and rope on the land deleted; the land cuts the way's opening)"
+    }
+   ],
+   "guards": [
+    "tests/land_holes_smoke.gd",
+    "tests/door_ways_down_smoke.gd"
+   ],
+   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way)",
+   "ticket": "FIX.879 (ADR 0247)",
    "state": "settled"
   },
   {
