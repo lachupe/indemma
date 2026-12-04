@@ -81,7 +81,7 @@ func _fill() -> void:
 		button.button_group = _group
 		var highlight := StyleBoxFlat.new()
 		highlight.bg_color = Color("26352f")
-		highlight.border_color = HudStyle.TITLE
+		highlight.border_color = HudStyle.ink(null, &"title")
 		highlight.set_border_width_all(2)
 		highlight.set_corner_radius_all(3)
 		button.add_theme_stylebox_override("pressed", highlight)

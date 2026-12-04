@@ -794,7 +794,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	frame.wimpy_set = stats.badges.ask_wimpy
 	# A mode letter's click is answered on the line over the band (ActionNotice), with the state MUME
 	# confirms for the toggle (FIX.143: "Climb on", "Swim off"), in the plain text colour.
-	modes.bind(char_modes, send, session_gate, func(words: String) -> void: notice().say(words, ActionNotice.SHOW_SECONDS, HudStyle.TEXT))
+	modes.bind(char_modes, send, session_gate, func(words: String) -> void: notice().say(words, ActionNotice.SHOW_SECONDS, HudStyle.ink(null, &"text")))
 	skill_buttons.bind(targets, send, session_gate)
 	spell_buttons.bind(targets, send, session_gate)
 	extra_buttons.bind(targets, send, session_gate)

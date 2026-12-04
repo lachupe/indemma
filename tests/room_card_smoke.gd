@@ -246,20 +246,20 @@ func rows_alone() -> void:
 		"rider_name": "Stolb", "role": "innkeeper"}
 	var states: Array = [
 		[{}, "fighting you", HudStyle.DANGER],
-		[{"fighting": "a black wolf"}, "fighting black wolf", InfoBar.STATE_COLOUR],
-		[{"fighting": 7, "fighting_name": "big orc"}, "fighting big orc", InfoBar.STATE_COLOUR],
-		[{"fighting": 7}, "fighting", InfoBar.STATE_COLOUR],
-		[{"fighting": null}, "resting", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "sleeping"}, "sleeping", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "sitting"}, "sitting", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "fighting"}, "fighting", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "standing"}, "riding pony", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "riding", "mount_name": ""}, "riding", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "standing", "mount_name": ""}, "ridden by Stolb", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": ""}, "innkeeper", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "you"}, "innkeeper", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "you", "role": ""}, "your mount", InfoBar.STATE_COLOUR],
-		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "", "role": ""}, "", InfoBar.STATE_COLOUR],
+		[{"fighting": "a black wolf"}, "fighting black wolf", InfoBar.state_colour_of()],
+		[{"fighting": 7, "fighting_name": "big orc"}, "fighting big orc", InfoBar.state_colour_of()],
+		[{"fighting": 7}, "fighting", InfoBar.state_colour_of()],
+		[{"fighting": null}, "resting", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "sleeping"}, "sleeping", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "sitting"}, "sitting", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "fighting"}, "fighting", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "standing"}, "riding pony", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "riding", "mount_name": ""}, "riding", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "standing", "mount_name": ""}, "ridden by Stolb", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": ""}, "innkeeper", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "you"}, "innkeeper", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "you", "role": ""}, "your mount", InfoBar.state_colour_of()],
+		[{"fighting": null, "position": "standing", "mount_name": "", "rider_name": "", "role": ""}, "", InfoBar.state_colour_of()],
 	]
 	for case: Array in states:
 		var mob: Dictionary = all.duplicate()
@@ -267,7 +267,7 @@ func rows_alone() -> void:
 		var state: Array = InfoBar.person_state(mob)
 		check(state[0] == case[1] and (state[1] as Color).is_equal_approx(case[2]) and row(mob)["state"] == case[1],
 			"with %s the one state is \"%s\": %s" % [case[0], case[1], state])
-	check(not HudStyle.DANGER.is_equal_approx(InfoBar.STATE_COLOUR) and InfoBar.STATE_COLOUR.is_equal_approx(HudStyle.DIM),
+	check(not HudStyle.DANGER.is_equal_approx(InfoBar.state_colour_of()) and InfoBar.STATE_COLOUR.is_equal_approx(HudStyle.DIM),
 		"\"fighting you\" alone has the danger colour; every other state is dim")
 	# No bare name: MUME's sentence.
 	var nameless: Dictionary = row({"id": 9, "name": "", "desc": "Someone is standing here, wrapped in a cloak."})

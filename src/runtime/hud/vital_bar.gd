@@ -21,7 +21,7 @@ const HATCH_ALPHA: float = 0.6
 ## Space kept between the text and the bar's ends.
 const INSET: float = 4.0
 
-var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.DENSE, 3, 0.0, 0.0)
+var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.ink(null, &"surface_dense"), 3, 0.0, 0.0)
 var _fill_box: StyleBoxFlat = HudStyle.soft_panel(HudStyle.fade(1.0), 2, 0.0, 0.0)
 var _edge_box: StyleBoxFlat = HudStyle.soft_panel(Color.TRANSPARENT, 3, 0.0, 0.0)
 

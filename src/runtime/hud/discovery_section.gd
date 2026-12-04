@@ -87,4 +87,4 @@ func update_greying() -> void:
 	for control: BaseButton in [deathtraps, minimap, secrets_early, signs_early, door_names]:
 		control.disabled = off
 	for label: Label in [_minimap_label, _door_names_label]:
-		label.add_theme_color_override("font_color", HudStyle.DIM if off else HudStyle.TEXT)
+		HudStyle.tint(label, &"text_dim" if off else &"text")

@@ -83,7 +83,7 @@ func _ready() -> void:
 	frame.add_child(top)
 	header.text = "Editor"
 	header.add_theme_font_size_override("font_size", TITLE_SIZE)
-	header.add_theme_color_override("font_color", HudStyle.TITLE)
+	header.add_theme_color_override("font_color", HudStyle.ink(null, &"title"))
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(header)
 	undo_button = add_tool(top, "↶ Undo", "Undo the last change: Ctrl+Z", func() -> void: editor.run_panel("undo"))
@@ -109,12 +109,12 @@ func _ready() -> void:
 		label.custom_minimum_size.x = LINE_WIDTH
 	for label: Label in [room_state, space_label, origin_label, add_hint]:
 		label.add_theme_font_size_override("font_size", SMALL_SIZE)
-		label.add_theme_color_override("font_color", HudStyle.DIM)
+		label.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim"))
 	things.add_theme_constant_override("separation", 6)
 	column.add_child(things)
 
 	var room := foldable(things, "This room", true)
-	room_label.add_theme_color_override("font_color", HudStyle.TEXT)
+	room_label.add_theme_color_override("font_color", HudStyle.ink(null, &"text"))
 	room.add_child(room_label)
 	room.add_child(room_state)
 	room.add_child(space_label)
@@ -124,7 +124,7 @@ func _ready() -> void:
 	pin_all_button = add_button_to(room_row, "Pin all", func() -> void: editor.pin_all(editor.selected_room()))
 	reset_button = add_button_to(room_row, "Reset room", func() -> void: editor.reset_room(editor.selected_room()))
 	reset_button.tooltip_text = "Returns the whole room's entry in this file to the layers below: every prop move, removal, addition and other change here, not only the selected prop"
-	stale_label.add_theme_color_override("font_color", HudStyle.WARNING)
+	stale_label.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 	room.add_child(stale_label)
 	room.add_child(stale_row)
 	add_button_to(stale_row, "Drop them", func() -> void: editor.drop_stale(editor.selected_room()))
@@ -219,7 +219,7 @@ func _ready() -> void:
 	adding.add_child(kinds)
 	adding.add_child(add_hint)
 	add_button = add_button_to(adding, "Add to the room", func() -> void: add_chosen())
-	warning.add_theme_color_override("font_color", HudStyle.WARNING)
+	warning.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 	things.add_child(warning)
 
 	var file := foldable(column, "File", false)
@@ -233,7 +233,7 @@ func _ready() -> void:
 	# over it at the next save.
 	disk_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	disk_label.custom_minimum_size.x = LINE_WIDTH
-	disk_label.add_theme_color_override("font_color", HudStyle.WARNING)
+	disk_label.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 	disk_label.text = "The file changed on disk since it was loaded or saved here, and there are unsaved changes here."
 	file.add_child(disk_label)
 	file.add_child(disk_row)
@@ -245,7 +245,7 @@ func _ready() -> void:
 		+ "Ctrl+Z / Ctrl+Y: undo / redo, as undo and redo typed · Ctrl+S: save\n"
 		+ "Right click: add here, set a spot here, reset the room\nF6: leave the editor")
 	help.add_theme_font_size_override("font_size", SMALL_SIZE)
-	help.add_theme_color_override("font_color", HudStyle.DIM)
+	help.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim"))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size.x = LINE_WIDTH
 	keys.add_child(help)
@@ -259,10 +259,10 @@ static func tool_theme() -> Theme:
 	var look := Theme.new()
 	look.default_font_size = CONTROL_SIZE
 	var states: Dictionary[String, Array] = {
-		"normal": [Color(0.14, 0.18, 0.21, 0.95), HudStyle.EDGE],
+		"normal": [Color(0.14, 0.18, 0.21, 0.95), HudStyle.ink(null, &"outline")],
 		"hover": [Color(0.20, 0.25, 0.29, 0.95), Color(0.38, 0.46, 0.52, 0.9)],
-		"pressed": [Color(0.27, 0.24, 0.15, 0.95), Color(HudStyle.TITLE, 0.7)],
-		"hover_pressed": [Color(0.32, 0.28, 0.18, 0.95), Color(HudStyle.TITLE, 0.85)],
+		"pressed": [Color(0.27, 0.24, 0.15, 0.95), Color(HudStyle.ink(null, &"title"), 0.7)],
+		"hover_pressed": [Color(0.32, 0.28, 0.18, 0.95), Color(HudStyle.ink(null, &"title"), 0.85)],
 		"disabled": [Color(0.10, 0.12, 0.14, 0.6), Color(0.2, 0.24, 0.27, 0.5)]}
 	for type: String in ["Button", "OptionButton"]:
 		for state: String in states:
@@ -272,10 +272,10 @@ static func tool_theme() -> Theme:
 			box.content_margin_bottom = 4.0
 			look.set_stylebox(state, type, box)
 		look.set_stylebox("focus", type, StyleBoxEmpty.new())
-		look.set_color("font_color", type, HudStyle.TEXT)
+		look.set_color("font_color", type, HudStyle.ink(null, &"text"))
 		look.set_color("font_hover_color", type, Color.WHITE)
-		look.set_color("font_pressed_color", type, HudStyle.TITLE)
-		look.set_color("font_hover_pressed_color", type, HudStyle.TITLE)
+		look.set_color("font_pressed_color", type, HudStyle.ink(null, &"title"))
+		look.set_color("font_hover_pressed_color", type, HudStyle.ink(null, &"title"))
 		look.set_color("font_disabled_color", type, Color(0.5, 0.54, 0.57))
 	# A check box would take the buttons' frame as a kind of button: it keeps no frame.
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
@@ -283,7 +283,7 @@ static func tool_theme() -> Theme:
 		bare.set_content_margin_all(4.0)
 		look.set_stylebox(state, "CheckBox", bare)
 	for state: String in ["font_color", "font_pressed_color", "font_hover_pressed_color"]:
-		look.set_color(state, "CheckBox", HudStyle.TEXT)
+		look.set_color(state, "CheckBox", HudStyle.ink(null, &"text"))
 	look.set_color("font_hover_color", "CheckBox", Color.WHITE)
 	return look
 
@@ -297,7 +297,7 @@ static func foldable(parent: Node, title: String, open: bool) -> VBoxContainer:
 	toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	toggle.add_theme_font_size_override("font_size", CONTROL_SIZE + 1)
 	for state: String in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
-		toggle.add_theme_color_override(state, HudStyle.TITLE)
+		toggle.add_theme_color_override(state, HudStyle.ink(null, &"title"))
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
 	body.visible = open
@@ -391,7 +391,7 @@ func refresh() -> void:
 	else:
 		file_label.text = path.get_file() + (" · unsaved changes" if editor.dirty else " · saved")
 	file_label.tooltip_text = path
-	file_label.add_theme_color_override("font_color", HudStyle.WARNING if editor.dirty else HudStyle.DIM)
+	file_label.add_theme_color_override("font_color", HudStyle.ink(null, &"warning") if editor.dirty else HudStyle.ink(null, &"text_dim"))
 	undo_button.disabled = not editor.history.has_undo()
 	redo_button.disabled = not editor.history.has_redo()
 	show_disk_change(not ctx.disk_changed().is_empty())

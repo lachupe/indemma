@@ -40,7 +40,6 @@ const WEAPON_KINDS: PackedStringArray = ["slash", "pierce", "crush", "cleave"]
 const WIELDED: PackedStringArray = ["with one hand", "with two hands", "dual"]
 const MOST_AT_ONCE: int = 20
 ## A price the purse cannot pay: the palette's dim tone, a little fainter (no cool grey: the review's palette rule 5).
-const DIMMED := Color(HudStyle.DIM, 0.6)
 
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
 
@@ -522,7 +521,7 @@ func rebuild_stock() -> void:
 			rule.set_selectable(0, false)
 			for i: int in range(STOCK_COLUMNS):
 				rule.set_selectable(i, false)
-				rule.set_custom_color(i, HudStyle.DIM)
+				rule.set_custom_color(i, HudStyle.ink(null, &"text_dim"))
 		group = row["group"]
 		var item: TreeItem = stock.create_item(root)
 		fill(item, str(number), str(row["singular"]), str(row["count"]), condition_words(row), price_words(row), "", int(row.get("price_copper", -1)), bool(row.get("price_exact", false)))
@@ -603,13 +602,13 @@ func fill(item: TreeItem, number: String, name_text: String, count_text: String,
 		artwork_name: String = "", price_copper: int = -1, price_exact: bool = false) -> void:
 	for i: int in range(4):
 		item.set_text(i, [number, name_text, count_text, condition][i])
-		item.set_custom_color(i, HudStyle.DIM if i == 3 else HudStyle.TEXT)
+		item.set_custom_color(i, HudStyle.ink(null, &"text_dim") if i == 3 else HudStyle.ink(null, &"text"))
 	item.set_text_alignment(2, HORIZONTAL_ALIGNMENT_RIGHT)
 	item.set_icon(1, picture_of(name_text if artwork_name.is_empty() else artwork_name))
 	item.set_icon_max_width(1, 24)
 	# The price as words (price_of()); column 4 shows only the "≤" of a ceiling, so that the coins line up.
 	item.set_metadata(4, price)
-	item.set_custom_color(4, HudStyle.TEXT)
+	item.set_custom_color(4, HudStyle.ink(null, &"text"))
 	if narrowed:
 		item.set_text(4, price)
 		item.set_text_alignment(4, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -622,7 +621,7 @@ func fill(item: TreeItem, number: String, name_text: String, count_text: String,
 		for k: int in range(coins.size()):
 			var column: int = 5 + k
 			item.set_text_alignment(column, HORIZONTAL_ALIGNMENT_RIGHT)
-			item.set_custom_color(column, HudStyle.TEXT)
+			item.set_custom_color(column, HudStyle.ink(null, &"text"))
 			if shown.has(coins[k]):
 				item.set_text(column, str(shown[coins[k]]))
 				item.set_icon(column, MoneyView.coin_texture(coins[k]))
@@ -656,9 +655,10 @@ func item_picture(item_name: String) -> TextureRect:
 
 ## A row the purse cannot pay: only its price is dimmed, the coins with it, so that the list does not look disabled (FIX.456).
 static func dim(item: TreeItem) -> void:
+	var dimmed := Color(HudStyle.ink(null, &"text_dim"), 0.6)
 	for i: int in range(4, STOCK_COLUMNS):
-		item.set_custom_color(i, DIMMED)
-		item.set_icon_modulate(i, DIMMED)
+		item.set_custom_color(i, dimmed)
+		item.set_icon_modulate(i, dimmed)
 
 static func condition_words(row: Dictionary) -> String:
 	var parts: PackedStringArray = []
@@ -845,7 +845,7 @@ func rebuild_yours() -> void:
 		# keeper's line, whole (FIX.363). Nothing where no amount was read.
 		var value := MoneyView.new()
 		value.name = "OfferMoney"
-		value.tone = HudStyle.DIM
+		value.tone = HudStyle.ink(null, &"text_dim")
 		value.set_copper(offer_copper(target))
 		value.visible = offer_copper(target) >= 0
 		var row := ListRow.new([tick, item_picture(str(item["name"])), "%s%s" % [item["name"],
@@ -962,7 +962,7 @@ func rebuild_mend() -> void:
 		var target: String = item["target"]
 		var quote := MoneyView.new()
 		quote.name = "MendQuote"
-		quote.tone = HudStyle.DIM
+		quote.tone = HudStyle.ink(null, &"text_dim")
 		quote.set_copper(mend_copper(target))
 		quote.visible = mend_copper(target) >= 0
 		var row := ListRow.new([item_picture(str(item["name"])), str(item["name"]), str(item.get("condition", "")), quote],
@@ -1100,7 +1100,7 @@ func on_deal(deal: Dictionary) -> void:
 	var who: String = str(deal.get("keeper", "")) if not str(deal.get("keeper", "")).is_empty() else keeper
 	if kind == "closed":
 		keeper_said(who, said if not said.is_empty() else "Closed.", true)
-		say("The shop is closed: buying and selling wait until it opens.", HudStyle.WARNING)
+		say("The shop is closed: buying and selling wait until it opens.", HudStyle.ink(null, &"warning"))
 	elif kind in ["value", "mend", "resize"]:
 		# The keeper's answer to an item's question, whole, as MMapper matched it to the request (FIX.351, FIX.363): to an
 		# Offer the price only (the mending quote goes to the Mend tab); to Mend and Resize MUME's lines as they came.
@@ -1122,7 +1122,7 @@ func update_purse() -> void:
 	purse.text = "" if freshness in ["fresh", "never"] else "●"
 	purse.tooltip_text = {"aging": "Purse · read a while ago", "stale": "Purse · in doubt since a deal"}.get(freshness, "")
 	purse.visible = not purse.text.is_empty()
-	purse_money.tone = HudStyle.TEXT if freshness == "fresh" else HudStyle.DIM
+	purse_money.tone = HudStyle.ink(null, &"text") if freshness == "fresh" else HudStyle.ink(null, &"text_dim")
 	purse_money.tooltip_text = "Purse" + {"aging": " · read a while ago", "stale": " · in doubt since a deal"}.get(freshness, "")
 	if purse_money.copper != copper or purse_money.tone != purse_money.get_meta("shown_tone", Color()):
 		purse_money.set_copper(copper)

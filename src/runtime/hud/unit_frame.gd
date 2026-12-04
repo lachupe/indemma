@@ -397,12 +397,12 @@ func _draw() -> void:
 		var name_width: float = font.get_string_size(who, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE).x
 		var level_width: float = font.get_string_size(level_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE).x
 		var start: float = PAD + (width - name_width - 4.0 - level_width) * 0.5
-		draw_string(font, Vector2(start, baseline), who, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE, HudStyle.TEXT)
+		draw_string(font, Vector2(start, baseline), who, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.SMALL_SIZE, HudStyle.ink(null, &"text"))
 		draw_string(font, Vector2(start + name_width + 4.0, baseline), level_text(), HORIZONTAL_ALIGNMENT_LEFT, -1,
-			HudStyle.TINY_SIZE, HudStyle.DIM)
+			HudStyle.TINY_SIZE, HudStyle.ink(null, &"text_dim"))
 	else:
 		draw_string(font, Vector2(PAD, baseline), fitted(font, who, width), HORIZONTAL_ALIGNMENT_CENTER, width,
-			HudStyle.SMALL_SIZE, HudStyle.TEXT)
+			HudStyle.SMALL_SIZE, HudStyle.ink(null, &"text"))
 
 ## The hero frame's own drawing: the name and level over the bars, and each pool's mark before its track (a heart,
 ## a diamond, a chevron), so that the tracks need no written headings and are told apart by shape as well as colour.

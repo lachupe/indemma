@@ -116,7 +116,7 @@ func press_quit() -> void:
 		"elsewhere":
 			step = "quit1"
 			text.text = QUIT_WARNING
-			text.add_theme_color_override("font_color", HudStyle.WARNING)
+			text.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 			detail.text = ""
 			quit_button.text = QUIT_SECOND
 			show_buttons([quit_button, cancel_button])
@@ -141,7 +141,7 @@ func show_buttons(shown: Array[Button]) -> void:
 	for button: Button in [rent_button, drop_button, quit_button, cancel_button]:
 		button.visible = button in shown
 	if step != "quit1" and step != "quit2":
-		text.add_theme_color_override("font_color", HudStyle.TEXT)
+		text.add_theme_color_override("font_color", HudStyle.ink(null, &"text"))
 
 func cancel() -> void:
 	step = ""
