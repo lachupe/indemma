@@ -114,8 +114,6 @@ jobs:
     runs-on: macos-15
     env:
       INDEMMA_LIBS_DIR: ${{ github.workspace }}/indemma-libs
-      INDEMMA_MACOS_BUILDER: ${{ github.workspace }}/../macos-builder
-      SCRATCH: ${{ github.workspace }}/../scratch
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       JOBS: "3"
       GODOT: "4.7.2"
@@ -130,6 +128,9 @@ jobs:
       - name: key (Xcode pin, builder, libs commit, sources)
         id: key
         run: |
+          # outside the checkout and without "..": actions/cache refuses a relative part in a path (2026-12-04)
+          echo "INDEMMA_MACOS_BUILDER=$RUNNER_TEMP/macos-builder" >> "$GITHUB_ENV"
+          echo "SCRATCH=$RUNNER_TEMP/scratch" >> "$GITHUB_ENV"
           eval "$(python3 tools/release/native_store.py pins)"
           sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
           xcodebuild -version
@@ -195,11 +196,11 @@ jobs:
         id: godot-cache
         uses: actions/cache@v4
         with:
-          path: ${{ github.workspace }}/../godot
+          path: ${{ runner.temp }}/godot
           key: godot-${{ env.GODOT }}-macos-universal
       - name: load in Godot, natively and under Rosetta 2
         run: |
-          godot_dir="$GITHUB_WORKSPACE/../godot"
+          godot_dir="$RUNNER_TEMP/godot"
           if [[ ! -x "$godot_dir/Godot.app/Contents/MacOS/Godot" ]]; then
             mkdir -p "$godot_dir"
             curl -fsSL -o "$godot_dir/godot.zip" \
