@@ -60,6 +60,12 @@ Next: (1) the warm-up twice with one shader cache (a first-start cost only?); (2
 but held?); (3) a heap profile of the built world (heaptrack) to name its holders. The acceptance (< 6 GB at the
 character select) is to be checked against the world built.
 
+- 2026-12-04, Fable's plan (<storage>/fix821/WORKER-PLAN.md): ADR 0209's online Play gate ("online Play waits until
+  the world can run", the "Preparing the world" state) was not found in src (`grep "Preparing the world" src` is empty).
+  S1 only exposes ShaderWarmup.done(); whether the gate is built here or under its own ticket is the worker's question to
+  the user. The user's answers D1, D2, D5 (yes) are in the plan's last section; the work moved to a worker on the test
+  machine.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
