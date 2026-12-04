@@ -3227,6 +3227,36 @@
    "state": "settled"
   },
   {
+   "id": "shell.hollow_closed",
+   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's or a shaft's column, a built room)",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/mesh.py:build",
+   "record": "the shell's tiles (floor, walls, walls_high, ceiling, dark: points shared on the file's grid)",
+   "readers": [
+    "bake/cave_shell/outline.py",
+    "bake/cave_shell/step.py",
+    "tools/cave_shell_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(ground|ceiling|sheet)\\s*=\\s*grid_mesh\\(",
+     "paths": [
+      "bake/cave_shell/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.796 step 3 (the floor, the ceiling and the dark sheet were whole grid cells, the walls strips along their own outline: no shared edge, the lid torn between them)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell_closed.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_closed.py test_the_hollow_is_closed_but_at_its_declared_openings (the built parts welded on the file's grid, as the tiles carry them: every edge used by two triangles but at a declared opening); the bake's own check, bake/cave_shell/step.py LOOSE_MOST",
+   "ticket": "FIX.796 step 3 (MAPEDIT.1261, REQ-69: 118902 Lofty Cavern's torn lid)",
+   "state": "open"
+  },
+  {
    "id": "building.one_house",
    "sees": "which ways into a place are doors of one house (one model, the others stand nothing) and which stand a building of their own: a way with its own model (a hand's) is never another's door",
    "stage": "3 bake Python",
