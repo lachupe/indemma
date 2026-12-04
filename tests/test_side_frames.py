@@ -812,6 +812,21 @@ class Ways(unittest.TestCase):
         self.assertTrue(facts_of[sk.BOX] and facts_of["depth"] == sf.PLANK_WALL[0])
         self.assertNotIn(key, laid(*plank_frame(secret=True))[0]["result"]["pieces"])     # a secret is never framed (D4)
 
+    def test_a_plank_doors_wall_wears_its_faces_kit_and_a_face_with_none_stops_the_bake(self):
+        """FIX.793 T2: the plain wall round a plank door is the face's kit's wall file (side_kits.file_of(), the one resolver), never a default
+        pack; a worked face with no kit, no look and no stated dungeon stops the bake with its edge named, as file_of() does."""
+        table, facts = plank_frame()
+        kit = next(k for k, row in tk.KIT_TABLE.items() if row.get("base") == "worked" and (row.get("files") or {}).get("wall"))
+        table["edges"][-1]["kit_b"] = tk.stone("building", kit=kit, roofed=True)
+        ps = laid(table, facts)[0]["result"]["pieces"][sf.face_key("h0r0", "east")]
+        self.assertEqual({p.mesh for p in ps}, {sk.mesh_name(sk.WALLKITS + tk.KIT_TABLE[kit]["files"]["wall"]) + ":" + sk.BOX})
+        table, facts = plank_frame()
+        bare = tk.stone("building", roofed=True)
+        bare.pop("walls")
+        table["edges"][-1]["kit_b"] = bare
+        with self.assertRaises(sk.NoKit):
+            laid(table, facts)
+
 
 def ring_frame():
     """A palisaded settlement's frame of three forest rooms in a row (`frame_table()`): every side that looks out of it lettered the ring's

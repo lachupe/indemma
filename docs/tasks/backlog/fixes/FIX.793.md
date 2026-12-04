@@ -276,6 +276,11 @@ Slice r6 (worker, 2026-12-04, wide6/cities): one call, one floor rule, no defaul
   holds unproven 4 -> 4, leaf ways unseated 0 -> 0. Left: 118069 (world storey 1, drawn at 6.93) over 118054 (storey 0 at 6.88), 9
   positions: one floor in the data, no storey between them; Angmar 102847 east (5) over 102807|102808's line. Tests: test_side_frames
   KitWalls (a half-scale room 2.3 up; rooms side by side or a half storey apart at full scale share a deck).
+- T2, plank_pieces(): the plain wall round a plank door takes its face's kit through the one resolver (side_kits.record() + file_of(), as
+  parapet() does); the `sk.PACKS.get(family, sk.PACKS["worked"])` default is gone, a worked face with no kit, no look and no stated dungeon
+  stops the bake (NoKit) with its edge named. The Farm House's foyer 117467 east: dungeonkit/template-wall:box -> wallkits/mannish/wall:box.
+  dungeonkit pieces 161 -> 158 (kit_plain 3 -> 0). Left for T2: 46 kit doors dungeonkit/gate (the EDGE table's doorway, KitFace.doorway()
+  in kit_face.gd: another worker's) and 112 kit walls in places stating dungeon.
 
 ## Decisions
 

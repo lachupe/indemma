@@ -242,8 +242,8 @@ def plank_pieces(world, room, side, facts, key):
     p, q = cb.corners_of(r, side)
     p, q = min(p, q), max(p, q)
     g = sp.Geo(key, sp.plan_to_world(p), sp.plan_to_world(q), cb.SIDES[side], -PLANK_WALL[0] / 2.0, PLANK_WALL[0] / 2.0, sc.run_course(key, 1, 1.0))
-    family = sk.family_of([facts])
-    mesh = sk.mesh_name("%s/%s" % (sk.PACKS.get(family, sk.PACKS["worked"]), sk.WALL)) + ":box"
+    rec = sk.record(world, {"key": key, "a": room, "kit_a": facts})       # FIX.793 T2: the face's kit through the one resolver (file_of(), as parapet()); a face with none stops the bake (NoKit), never a default pack
+    mesh = sk.mesh_name(sk.file_of(rec["family"], sk.WALL, rec["faces"]["a"], key, "a", 0)) + ":box"
     look = sk.look_of([str(facts.get("palette") or ""), facts.get("saturation", -1.0), "", list(facts.get("tint") or [1.0, 1.0, 1.0])])
     yaw, floor, mid = math.atan2(g.nx, -g.ny), float(r["floor"]), g.L / 2.0
     out = []
